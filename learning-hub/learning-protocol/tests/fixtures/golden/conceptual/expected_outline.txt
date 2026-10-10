@@ -1,0 +1,34 @@
+h1 Conceptual Sample Course
+h4 How to use this guide
+unit u1
+h2 Unit 1 · Basics of Competence
+lesson s-1-1
+h3 1.1 Subject Areas, Terms, and Definitions
+h4 Definitions
+h4 Watch out
+h4 Misconceptions
+h4 Recall
+lesson s-1-2
+h3 1.2 Significance of Intercultural and Ethical Behavior
+h4 Definitions
+h4 Watch out
+h4 Misconceptions
+h4 Recall
+lesson s-1-3
+h3 1.3 Intercultural Behavior - Diversity, Globalization, and Ethics
+h4 Definitions
+h4 Recall
+h4 Unit self-test
+h2 Glossary
+h2 About this guide: evidence, sources and AI-tutor notes
+h4 Whole course
+h4 Repeated across the course
+h4 Unit 1
+h4 Repeated across the course
+h4 Repeated across the course
+h4 Unit 1 › 1.1 Subject Areas, Terms, and Definitions
+h4 Sources
+h4 Unit 1 › 1.2 Significance of Intercultural and Ethical Behavior
+h4 Sources
+h4 Unit 1 › 1.3 Intercultural Behavior - Diversity, Globalization, and Ethics
+h4 Sources

@@ -1,0 +1,16 @@
+{
+  "id": "google_people_readonly",
+  "service": "contacts",
+  "live": true,
+  "enabled_by_default": false,
+  "operations": [
+    "list_contacts",
+    "get_contact"
+  ],
+  "write_operations": [],
+  "credential_reference_required": true,
+  "description": "Reviewed read-only Google People provider descriptor; transport activation is deployment-owned.",
+  "required_oauth_scopes": [
+    "https://www.googleapis.com/auth/contacts.readonly"
+  ]
+}

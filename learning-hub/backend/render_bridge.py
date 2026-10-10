@@ -1,0 +1,730 @@
+"""One renderer for the GUI (PLAN 5.1 B4, a3 C36).
+
+Tutor replies, notes, ``.md`` sources and study sections all render through the same
+Python engines the offline guide uses: A4's ``markdown``/``mathml``/``codefmt`` (F2)
+and A3's ``render_section`` (F3). So math is MathML, tables are tables, code is
+highlighted, and the guide and the chat can never disagree.
+
+``dispatch_render(hub, method, parts, payload, query)`` serves two routes; C1 wires it
+into ``server.dispatch`` (hot spot 5.2):
+
+* ``POST render`` -- ``{text, kind?, lang?, display?}`` -> ``{html, engine, truncated, chars}``,
+  or ``{items: [{id, text, ...}]}`` -> ``{items: [{id, html, engine, truncated, chars}]}``.
+  In markdown, a fenced ``visual`` (or ``lh-visual``) block holding one JSON visual spec is
+  drawn by A4's SVG engine, the same one the guide's figures use (R15 G4: tutor diagrams).
+  A fenced ``lh-offer`` block holding ``{kind, topic, label}`` is a resource the tutor
+  offers (R16 H3): it is lifted out before markdown runs, never shown, validated, and
+  returned as ``offers`` (at most three; invalid ones are dropped). The key is absent when
+  a reply offers nothing, so the answer keeps its old shape. A fenced ``lh-debate`` block (one
+  debate-mode turn, R17 K9) is drawn as position / counter / "your turn" or verdict cards,
+  each field through the same markdown engine and ``safe_fragment`` check.
+* ``GET courses/<id>/study/<section_id>`` -- one study section: the published guide's
+  ``learner_view.json`` (F5, written by C3) when it exists, else the course contract
+  through A3's ``learner_view``.
+
+Nothing here raises for a missing or broken engine: the answer is escaped text with
+``engine: "escaped"``. Bad input raises ``ValueError``; an unknown route, course
+section or route raises ``KeyError`` (the server's 404). Stdlib only, offline, and
+the Learning Protocol package is imported without writing bytecode.
+"""
+from __future__ import annotations
+
+import html
+import importlib
+import importlib.util
+import json
+import os
+import re
+import secrets
+import sys
+import threading
+from pathlib import Path
+from urllib.parse import parse_qs
+
+from course_catalog import COURSES
+
+APP_ROOT = Path(__file__).resolve().parents[1]
+PACKAGE = "lh_guide_html"
+KINDS = ("markdown", "math", "code", "text")
+FIELDS = {"text", "kind", "lang", "display"}
+MAX_TEXT = 200_000           # one text; longer input is cut AND flagged (a3 C8: never silently)
+MAX_ITEMS = 100              # one batch: a transcript poll renders every new row at once
+MAX_TOTAL = 600_000          # all texts in one request
+MAX_VIEW_BYTES = 64 * 1024 * 1024
+MAX_GLOSS_CHARS = 600
+SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._~-]{0,127}$")
+LANG = re.compile(r"^[A-Za-z0-9_+#.-]{1,32}$")
+VISUAL_LANGS = ("visual", "lh-visual")  # fenced JSON visual specs in markdown (R15 G4)
+MAX_VISUAL_JSON = 20_000
+MAX_VISUALS = 12
+OFFER_LANG = "lh-offer"     # one fenced JSON offer {kind, topic, label} a tutor reply may end with (R16 H3)
+OFFER_KINDS = ("image", "diagram", "narration", "podcast", "video", "flashcards", "quiz", "explainer")
+OFFER_FIELDS = frozenset({"kind", "topic", "label"})
+MAX_OFFERS = 3
+MAX_OFFER_JSON = 2_000
+MAX_OFFER_TOPIC = 160
+MAX_OFFER_LABEL = 120
+
+# Defence in depth over A4's escape-first engines: a tag that could run script, load a
+# resource or post a form makes the fragment fall back to escaped text. Only real tags
+# are inspected: escaped prose ("x = 1 if one = 2", "javascript: basics") is text.
+_DENY_TAGS = {"script", "style", "link", "iframe", "frame", "frameset", "object", "embed", "applet", "img",
+              "image", "picture", "video", "audio", "source", "track", "base", "meta", "form",
+              "textarea", "select", "option", "foreignobject", "use", "animate", "animatemotion",
+              "animatetransform", "set", "portal", "template", "noscript", "svg:script"}
+_TAG = re.compile(r"<\s*/?\s*([A-Za-z][A-Za-z0-9:-]*)([^>]*)>")
+_BAD_ATTR = re.compile(r"(?:^|\s)on[a-z]+\s*=|javascript:|vbscript:|data:|url\s*\(|expression\s*\(", re.I)
+_INPUT = re.compile(r"<\s*input\b([^>]*)>", re.I)
+_BUTTON = re.compile(r"<\s*button\b([^>]*)>", re.I)  # allowed only as type="button": no form can exist
+_URL_ATTR = re.compile(r"\s(?:href|xlink:href|src|srcset|action|formaction|poster|background)\s*=\s*(['\"])(.*?)\1", re.I | re.S)
+_SAFE_URL = re.compile(r"^(?:#[A-Za-z0-9_.:-]{1,128}|https?://[^\s\"'<>]{1,2000})$", re.I)
+_GLOSS_REF = re.compile(r"href=\"#(g-[A-Za-z0-9-]{1,120})\"")
+
+_LOCK = threading.RLock()
+_ENGINES: dict = {}
+_VIEWS: dict = {}
+
+
+# ------------------------------------------------------------------ engines
+
+def protocol_root(explicit=None):
+    """The Learning Protocol root B1's practice store resolves (owner config, else bundled)."""
+    try:
+        import practice  # B1: one resolver for the protocol root and catalog
+        return practice.protocol_root(explicit)
+    except Exception:  # noqa: BLE001 - B1 absent or broken: the bundled copy only
+        if explicit is not None:
+            return Path(explicit)
+        bundled = APP_ROOT / "learning-protocol"
+        return bundled if bundled.is_dir() else None
+
+
+def _guide_dir(root):
+    if root is None:
+        return None
+    path = Path(root) / "tools" / "guide_html"
+    return path if (path / "__init__.py").is_file() else None
+
+
+def _stamp(directory: Path) -> tuple:
+    """Engine cache key: every engine source file's path and mtime. render.py imports
+    mathdetect, kinds/* and svg/*, so a fixed file list kept a stale engine after an edit to
+    one of them and never saw a new submodule."""
+    files = sorted(p for p in directory.rglob("*.py") if p.is_file())
+    return (str(directory), *((p.relative_to(directory).as_posix(), p.stat().st_mtime_ns) for p in files))
+
+
+def _import_package(directory: Path) -> dict:
+    """Import guide_html as one private package, without bytecode; absent parts are skipped."""
+    for name in [n for n in sys.modules if n == PACKAGE or n.startswith(PACKAGE + ".")]:
+        del sys.modules[name]
+    root = str(directory.parent.parent)
+    added = root not in sys.path
+    if added:  # only while importing: mathml's normaliser imports tools.math_literal_guard lazily
+        sys.path.insert(0, root)
+    try:
+        try:
+            importlib.import_module("tools.math_literal_guard")
+        except Exception:  # noqa: BLE001 - without it LaTeX shows as a code chip, nothing breaks
+            pass
+        spec = importlib.util.spec_from_file_location(PACKAGE, directory / "__init__.py",
+                                                      submodule_search_locations=[str(directory)])
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[PACKAGE] = module
+        spec.loader.exec_module(module)
+        out = {}
+        for name in ("markdown", "mathml", "codefmt", "render", "learner_view", "svg"):
+            try:
+                out[name] = importlib.import_module(f"{PACKAGE}.{name}")
+            except Exception:  # noqa: BLE001 - an engine that does not import is simply absent
+                continue
+        return out
+    finally:
+        if added and root in sys.path:
+            sys.path.remove(root)
+
+
+def load_engines(root=None) -> dict:
+    """F2/F3 modules by name (``markdown, mathml, codefmt, render, learner_view``).
+
+    ``GUIDE_HTML_ENGINES=none`` (A3's switch) disables them all: escaped text everywhere."""
+    if os.environ.get("GUIDE_HTML_ENGINES", "").strip().lower() == "none":
+        return {}
+    directory = _guide_dir(protocol_root(root))
+    if directory is None:
+        return {}
+    key = _stamp(directory)
+    with _LOCK:
+        if key not in _ENGINES:
+            old = sys.dont_write_bytecode
+            sys.dont_write_bytecode = True
+            try:
+                found = _import_package(directory)
+            except Exception:  # noqa: BLE001 - a broken package means "no engines"
+                found = {}
+            finally:
+                sys.dont_write_bytecode = old
+            _ENGINES.clear()
+            _ENGINES[key] = found
+        return dict(_ENGINES[key])
+
+
+
+# ------------------------------------------------------------------ text
+
+_STYLE_BLOCK = re.compile(r"<style\b[^>]*>(.*?)</style\s*>", re.I | re.S)
+_LOCAL_URL = re.compile(r"url\(\s*#[A-Za-z0-9_.:-]{1,128}\s*\)", re.I)
+
+
+def _style_ok(css: str) -> bool:
+    """A4's SVG stylesheet: every rule scoped to ``.lhv``; nothing that can load or escape."""
+    if re.search(r"[@<\\]|url\s*\(|expression|behavior", css, re.I):
+        return False
+    selectors = re.findall(r"([^{}]+)\{[^{}]*\}", css)
+    if re.sub(r"[^{}]+\{[^{}]*\}", "", css).strip():
+        return False
+    return all(part.strip().startswith(".lhv") for sel in selectors for part in sel.split(","))
+
+
+def safe_fragment(fragment) -> bool:
+    """True when an engine fragment can only display: no script, no resource load, no
+    form, links only to ``#anchor`` or http(s), the only input a checkbox, and the only
+    stylesheet A4's ``.lhv``-scoped SVG one."""
+    if not isinstance(fragment, str):
+        return False
+    styles = _STYLE_BLOCK.findall(fragment)
+    if not all(_style_ok(css) for css in styles):
+        return False
+    rest = _LOCAL_URL.sub("", _STYLE_BLOCK.sub("", fragment))
+    for name, attrs in _TAG.findall(rest):
+        if name.lower() in _DENY_TAGS or _BAD_ATTR.search(html.unescape(attrs)):
+            return False
+    for attrs in _INPUT.findall(rest):
+        if not re.search(r"\btype\s*=\s*(['\"])checkbox\1", attrs, re.I):
+            return False
+    for attrs in _BUTTON.findall(rest):
+        if not re.search(r"\btype\s*=\s*(['\"])button\1", attrs, re.I):
+            return False
+    return all(_SAFE_URL.match(html.unescape(m.group(2)).strip()) for m in _URL_ATTR.finditer(rest))
+
+
+def escaped(text: str, kind: str = "text") -> str:
+    """The fallback every caller can show: escaped paragraphs, or one escaped code block."""
+    if kind == "code":
+        return f'<pre class="md-code"><code>{html.escape(text, quote=True)}</code></pre>'
+    paras = [p for p in re.split(r"\n\s*\n", text.replace("\r\n", "\n")) if p.strip()]
+    return "".join(f"<p>{html.escape(p.strip(), quote=True).replace(chr(10), '<br>')}</p>" for p in paras)
+
+
+# ------------------------------------------------------------------ diagrams in markdown (R15 G4)
+
+_VISUAL_FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})[ \t]*(?:lh-)?visual[ \t]*$", re.I | re.M)
+# The markdown engine's own fence opener (guide_html/markdown.py ``_FENCE``): any info
+# string. The splitters below must see every fence the engine sees, so a ``visual`` or
+# ``lh-offer`` line inside ANY code block (``python title=x`` too) stays code (R16 H3).
+_FENCE_OPEN = re.compile(r"^( {0,3})(`{3,}|~{3,})(.*)$")
+
+
+def _fence_end(lines: list, i: int, fence: str) -> int:
+    """Index of the line closing the fence opened at ``i``; ``len(lines)`` when unclosed."""
+    close = re.compile(r"^ {0,3}" + re.escape(fence[0]) + "{" + str(len(fence)) + r",}[ \t]*$")
+    j = i + 1
+    while j < len(lines) and not close.match(lines[j]):
+        j += 1
+    return j
+
+
+def _split_visuals(text: str):
+    """Lift fenced ``visual`` blocks out of markdown: (text with placeholders, [(token, body)]).
+
+    Every other fence is copied through untouched, so a ``visual`` line inside a code block
+    stays code. Placeholders are letters and digits only, so the markdown engine keeps them
+    as one paragraph each; a per-call nonce means learner or tutor text cannot forge one."""
+    lines = text.split("\n")
+    out, found, i = [], [], 0
+    nonce = secrets.token_hex(6)
+    while i < len(lines):
+        m = _FENCE_OPEN.match(lines[i])
+        if not m:
+            out.append(lines[i])
+            i += 1
+            continue
+        j = _fence_end(lines, i, m.group(2))
+        if m.group(3).strip().lower() in VISUAL_LANGS and j < len(lines) and len(found) < MAX_VISUALS:
+            token = f"LHVIS{nonce}N{len(found)}"
+            found.append((token, "\n".join(lines[i + 1:j])))
+            out += ["", token, ""]
+        else:
+            out += lines[i:j + 1]
+        i = j + 1
+    return "\n".join(out), found
+
+
+# ------------------------------------------------------------------ resource offers (R16 H3)
+
+_OFFER_FENCE = re.compile(r"^ {0,3}(?:`{3,}|~{3,})[ \t]*lh-offer(?:[ \t]|$)", re.I | re.M)
+# Control, zero-width and bidi-override characters: a label must read as what it says.
+_INVISIBLE = re.compile("[\x00-\x1f\x7f-\x9f\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e"
+                        "\u2060-\u2064\u2066-\u2069\ufeff]")
+_OFFER_ASK = {"image": "Make an image of {}?", "diagram": "Make a diagram of {}?",
+              "narration": "Make a narrated explanation of {}?", "podcast": "Make a podcast on {}?",
+              "video": "Make a video explainer of {}?", "flashcards": "Make flashcards on {}?",
+              "quiz": "Make a quiz on {}?", "explainer": "Make a step-by-step explainer of {}?"}
+
+
+def _offer_text(value, limit: int):
+    """One line of plain text, 1..limit chars after cleaning; None when it is not that."""
+    if not isinstance(value, str):
+        return None
+    text = re.sub(r"\s+", " ", _INVISIBLE.sub("", re.sub(r"\s+", " ", value))).strip()
+    return text if 0 < len(text) <= limit else None
+
+
+def default_offer_label(kind: str, topic: str) -> str:
+    """The chip question for an offer that names no label, e.g. 'Make a diagram of X?'."""
+    ask = _OFFER_ASK[kind]
+    room = MAX_OFFER_LABEL - len(ask) + 2
+    return ask.format(topic if len(topic) <= room else topic[:room - 1].rstrip() + "\u2026")
+
+
+def _unique_pairs(items):
+    keys = [k for k, _ in items]
+    if len(set(keys)) != len(keys):
+        raise ValueError("duplicate key")
+    return dict(items)
+
+
+def parse_offer(body):
+    """One ``lh-offer`` body -> ``{kind, topic, label}``, or None when it is not exactly that:
+    one JSON object, no other or repeated keys, a known kind, bounded one-line strings."""
+    if not isinstance(body, str) or not body.strip() or len(body) > MAX_OFFER_JSON:
+        return None
+    try:
+        data = json.loads(body, object_pairs_hook=_unique_pairs)
+    except (ValueError, RecursionError):
+        return None
+    if not isinstance(data, dict) or not set(data) <= OFFER_FIELDS or "kind" not in data or "topic" not in data:
+        return None
+    kind = data["kind"]
+    if not isinstance(kind, str) or kind not in OFFER_KINDS:
+        return None
+    topic = _offer_text(data["topic"], MAX_OFFER_TOPIC)
+    if topic is None:
+        return None
+    label = _offer_text(data["label"], MAX_OFFER_LABEL) if "label" in data else default_offer_label(kind, topic)
+    if label is None:
+        return None
+    return {"kind": kind, "topic": topic, "label": label}
+
+
+def split_offers(text: str):
+    """Lift every top-level ``lh-offer`` fence out of markdown: (text, [offer]).
+
+    Runs BEFORE markdown, over the same fences the markdown engine sees: an ``lh-offer``
+    line inside another fence stays code. Every offer fence is removed, valid or not, and
+    an unclosed one hides the rest of the text, so no offer JSON ever reaches the page.
+    The first ``MAX_OFFERS`` distinct valid offers are kept. No placeholder is left
+    behind, so there is nothing for reply text to forge."""
+    if not isinstance(text, str) or not _OFFER_FENCE.search(text):
+        return text, []
+    lines = text.split("\n")
+    out, offers, seen, i = [], [], set(), 0
+    while i < len(lines):
+        m = _FENCE_OPEN.match(lines[i])
+        if not m:
+            out.append(lines[i])
+            i += 1
+            continue
+        j = _fence_end(lines, i, m.group(2))
+        info = m.group(3).strip()
+        if (info.split()[0].lower() if info else "") == OFFER_LANG:
+            found = parse_offer("\n".join(lines[i + 1:j])) if j < len(lines) else None
+            key = (found["kind"], found["topic"].casefold()) if found else None
+            if found and key not in seen and len(offers) < MAX_OFFERS:
+                seen.add(key)
+                offers.append(found)
+            out.append("")
+        else:
+            out += lines[i:j + 1]
+        i = j + 1
+    return "\n".join(out), offers
+
+
+def _visual_html(eng: dict, body: str) -> str:
+    """One visual spec as A4's SVG figure, or its JSON shown as code with a plain note."""
+    try:
+        if len(body) > MAX_VISUAL_JSON:
+            raise ValueError("too long")
+        spec = json.loads(body)
+        if not isinstance(spec, dict) or eng.get("svg") is None:
+            raise ValueError("not drawable here")
+        drawn = eng["svg"].render(spec)
+        if not safe_fragment(drawn):
+            raise ValueError("unsafe")
+        title = spec.get("title") if isinstance(spec.get("title"), str) else ""
+        cap = f"<figcaption>{html.escape(title.strip()[:300], quote=True)}</figcaption>" if title.strip() else ""
+        return (f'<figure class="lh-visual" data-kind="{html.escape(spec["kind"], quote=True)}">'
+                f'<div class="svg">{drawn}</div>{cap}</figure>')
+    except Exception:  # noqa: BLE001 - any failure shows the description, never an error
+        return ('<figure class="lh-visual lh-visual-error"><p class="lh-truncated" role="note">This diagram could not '
+                'be drawn, so its description is shown instead.</p>'
+                f'<pre class="md-code" data-lang="json"><code>{html.escape(body, quote=True)}</code></pre></figure>')
+
+
+def _markdown_html(eng: dict, text: str) -> str:
+    """Markdown through A4's engine, with fenced visual specs drawn as SVG figures."""
+    if not _VISUAL_FENCE.search(text):
+        return eng["markdown"].to_html(text)
+    stripped, visuals = _split_visuals(text)
+    out = eng["markdown"].to_html(stripped)
+    for token, body in visuals:
+        figure = _visual_html(eng, body)
+        out = out.replace(f"<p>{token}</p>", figure) if f"<p>{token}</p>" in out else out.replace(token, figure)
+    return out
+
+
+# ------------------------------------------------------------------ debate turns (R17 K9, G2)
+
+DEBATE_LANG = "lh-debate"   # one fenced JSON debate turn (tutor_modes.DEBATE_CONTRACT), drawn as cards
+DEBATE_FIELDS = frozenset({"claim", "position", "counter", "your_turn", "verdict"})
+DEBATE_RATINGS = {"strong": "Strong reasoning", "partial": "Partly sound", "weak": "Needs work"}
+MAX_DEBATES = 3
+MAX_DEBATE_JSON = 16_000
+MAX_DEBATE_CLAIM = 300
+MAX_DEBATE_TEXT = 4_000
+MAX_DEBATE_TURN = 1_000
+_DEBATE_FENCE = re.compile(r"^ {0,3}(?:`{3,}|~{3,})[ \t]*lh-debate[ \t]*$", re.I | re.M)
+# _INVISIBLE minus newline and tab: a card's Markdown keeps its paragraphs and lists.
+_DEBATE_INVISIBLE = re.compile("[\x00-\x08\x0b-\x1f\x7f-\x9f\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e"
+                               "\u2060-\u2064\u2066-\u2069\ufeff]")
+
+
+def _debate_text(value, limit: int):
+    """One card's Markdown, 1..limit chars after cleaning; None when it is not that."""
+    if not isinstance(value, str):
+        return None
+    text = _DEBATE_INVISIBLE.sub("", value.replace("\r\n", "\n")).strip()
+    return text if 0 < len(text) <= limit else None
+
+
+def parse_debate(body):
+    """One ``lh-debate`` body -> ``{position, claim?, counter?, your_turn?, verdict?}``, or None
+    when it is not exactly that: one JSON object, no other or repeated keys, bounded strings,
+    and a verdict of ``{rating: strong|partial|weak, text}``."""
+    if not isinstance(body, str) or not body.strip() or len(body) > MAX_DEBATE_JSON:
+        return None
+    try:
+        data = json.loads(body, object_pairs_hook=_unique_pairs)
+    except (ValueError, RecursionError):
+        return None
+    if not isinstance(data, dict) or not set(data) <= DEBATE_FIELDS or "position" not in data:
+        return None
+    out = {}
+    for key, limit in (("position", MAX_DEBATE_TEXT), ("counter", MAX_DEBATE_TEXT), ("your_turn", MAX_DEBATE_TURN)):
+        if key in data:
+            out[key] = _debate_text(data[key], limit)
+            if out[key] is None:
+                return None
+    if "claim" in data:
+        out["claim"] = _offer_text(data["claim"], MAX_DEBATE_CLAIM)
+        if out["claim"] is None:
+            return None
+    if "verdict" in data:
+        verdict = data["verdict"]
+        if (not isinstance(verdict, dict) or set(verdict) != {"rating", "text"}
+                or not isinstance(verdict["rating"], str) or verdict["rating"] not in DEBATE_RATINGS):
+            return None
+        text = _debate_text(verdict["text"], MAX_DEBATE_TEXT)
+        if text is None:
+            return None
+        out["verdict"] = {"rating": verdict["rating"], "text": text}
+    return out
+
+
+def _split_debates(text: str):
+    """Lift fenced ``lh-debate`` blocks out of markdown, as ``_split_visuals`` does for visuals:
+    (text with nonce placeholders, [(token, body)]). Other fences are copied through, so an
+    ``lh-debate`` line inside a code block stays code; an unclosed block or one past
+    ``MAX_DEBATES`` is left to the markdown engine, which shows it as code."""
+    lines = text.split("\n")
+    out, found, i = [], [], 0
+    nonce = secrets.token_hex(6)
+    while i < len(lines):
+        m = _FENCE_OPEN.match(lines[i])
+        if not m:
+            out.append(lines[i])
+            i += 1
+            continue
+        j = _fence_end(lines, i, m.group(2))
+        if m.group(3).strip().lower() == DEBATE_LANG and j < len(lines) and len(found) < MAX_DEBATES:
+            token = f"LHDEB{nonce}N{len(found)}"
+            found.append((token, "\n".join(lines[i + 1:j])))
+            out += ["", token, ""]
+        else:
+            out += lines[i:j + 1]
+        i = j + 1
+    return "\n".join(out), found
+
+
+def _debate_field(eng: dict, text: str) -> str:
+    """One card's text through the reply's own markdown engine, else escaped."""
+    try:
+        out = _markdown_html(eng, text)
+    except Exception:  # noqa: BLE001 - a field that does not render shows escaped
+        out = None
+    return out if isinstance(out, str) and safe_fragment(out) else escaped(text)
+
+
+def _debate_html(eng: dict, body: str) -> str:
+    """One debate turn as position / counter cards, then the verdict and the learner's turn;
+    an invalid block shows its text escaped as code with a plain note, never as raw JSON."""
+    turn = parse_debate(body)
+    if turn is None:
+        return ('<section class="lh-debate lh-debate-error" data-part="debate-error"><p class="lh-truncated" role="note">'
+                'This debate turn could not be laid out as cards, so the tutor\u2019s text is shown as written.</p>'
+                f'<pre class="md-code" data-lang="json"><code>{html.escape(body, quote=True)}</code></pre></section>')
+    claim = (f'<p class="lh-debate-claim"><strong>{html.escape(turn["claim"], quote=True)}</strong></p>'
+             if "claim" in turn else "")
+    cards = ['<article class="lh-debate-card" data-side="position"><h4 class="lh-debate-k">Tutor\u2019s position</h4>'
+             f'{claim}<div class="lh-debate-body">{_debate_field(eng, turn["position"])}</div></article>']
+    if "counter" in turn:
+        cards.append('<article class="lh-debate-card" data-side="counter"><h4 class="lh-debate-k">The other side</h4>'
+                     f'<div class="lh-debate-body">{_debate_field(eng, turn["counter"])}</div></article>')
+    parts = [f'<div class="lh-debate-sides">{"".join(cards)}</div>']
+    if "verdict" in turn:
+        rating = turn["verdict"]["rating"]
+        parts.append(f'<aside class="lh-debate-verdict" data-part="debate-verdict" data-rating="{rating}">'
+                     '<h4 class="lh-debate-k">Verdict on your reasoning</h4>'
+                     f'<p class="lh-debate-rating"><span class="lh-badge">{DEBATE_RATINGS[rating]}</span></p>'
+                     f'<div class="lh-debate-body">{_debate_field(eng, turn["verdict"]["text"])}</div></aside>')
+    if "your_turn" in turn:
+        parts.append('<aside class="lh-debate-turn" data-part="debate-turn"><h4 class="lh-debate-k">Your turn</h4>'
+                     f'<div class="lh-debate-body">{_debate_field(eng, turn["your_turn"])}</div>'
+                     '<p class="lh-debate-hint">Argue back in the message box, with Debate still chosen.</p></aside>')
+    return f'<section class="lh-debate" data-part="debate" aria-label="Debate">{"".join(parts)}</section>'
+
+
+def _debate_markdown_html(eng: dict, text: str) -> str:
+    """``_markdown_html`` with fenced ``lh-debate`` turns drawn as cards; unchanged without one."""
+    if not _DEBATE_FENCE.search(text):
+        return _markdown_html(eng, text)
+    stripped, debates = _split_debates(text)
+    out = _markdown_html(eng, stripped)
+    for token, body in debates:
+        block = _debate_html(eng, body)
+        out = out.replace(f"<p>{token}</p>", block) if f"<p>{token}</p>" in out else out.replace(token, block)
+    return out
+
+
+def _engine_html(eng: dict, text: str, kind: str, lang, display: bool):
+    if kind == "markdown" and "markdown" in eng:
+        return _debate_markdown_html(eng, text), "markdown"
+    if kind == "math" and "mathml" in eng:
+        math = eng["mathml"].latex_to_mathml(text.strip(), display=display)
+        return (f'<div class="md-math">{math}</div>' if display else math), "mathml"
+    if kind == "code" and "codefmt" in eng:
+        tag = f' data-lang="{html.escape(lang)}"' if lang else ""
+        cls = f' class="language-{html.escape(lang)}"' if lang else ""
+        return f'<pre class="md-code"{tag}><code{cls}>{eng["codefmt"].highlight(text, lang)}</code></pre>', "codefmt"
+    return None, "escaped"
+
+
+def render_text(text, *, kind="markdown", lang=None, display=False, engines=None) -> dict:
+    """One text as an HTML fragment. ``kind``: markdown (default), math (LaTeX), code, text."""
+    if not isinstance(text, str):
+        raise ValueError("text must be a string")
+    if kind not in KINDS:
+        raise ValueError(f"kind must be one of {', '.join(KINDS)}")
+    if lang is not None and (not isinstance(lang, str) or not LANG.fullmatch(lang)):
+        raise ValueError("lang must be a short language name such as 'python'")
+    if not isinstance(display, bool):
+        raise ValueError("display must be true or false")
+    truncated = len(text) > MAX_TEXT
+    source = text[:MAX_TEXT]
+    offers = []
+    if kind == "markdown":  # before markdown and before the escaped fallback (R16 H3)
+        source, offers = split_offers(source)
+    eng = load_engines() if engines is None else engines
+    out, used = None, "escaped"
+    try:
+        out, used = _engine_html(eng, source, kind, lang, display)
+    except Exception:  # noqa: BLE001 - any engine failure means escaped text, never an error
+        out, used = None, "escaped"
+    if out is None or not safe_fragment(out):
+        out, used = escaped(source, "code" if kind == "code" else "text"), "escaped"
+    if truncated:
+        out += (f'<p class="lh-truncated" role="note">This text is longer than {MAX_TEXT:,} characters, '
+                'so only the first part is shown here.</p>')
+    result = {"html": out, "engine": used, "truncated": truncated, "chars": len(text)}
+    if offers:
+        result["offers"] = offers
+    return result
+
+
+def _options(item: dict) -> dict:
+    extra = set(item) - FIELDS - {"id"}
+    if extra:
+        raise ValueError(f"Unsupported render field: {sorted(extra)[0]}")
+    return {"kind": item.get("kind", "markdown"), "lang": item.get("lang"), "display": item.get("display", False)}
+
+
+def render_request(payload) -> dict:
+    """``POST render``: one ``{text, ...}`` or a batch ``{items: [{id, text, ...}]}``."""
+    if not isinstance(payload, dict):
+        raise ValueError("The render request must be a JSON object")
+    if "items" in payload:
+        if set(payload) != {"items"}:
+            raise ValueError("A batch render request holds only 'items'")
+        items = payload["items"]
+        if not isinstance(items, list) or not 1 <= len(items) <= MAX_ITEMS:
+            raise ValueError(f"items must be a list of 1 to {MAX_ITEMS} texts")
+        total, seen, out = 0, set(), []
+        for item in items:
+            if not isinstance(item, dict) or not isinstance(item.get("id"), str) or not SAFE_ID.fullmatch(item["id"]):
+                raise ValueError("Every item needs a short id")
+            if item["id"] in seen:
+                raise ValueError("Item ids must be unique")
+            seen.add(item["id"])
+            total += len(item.get("text") or "") if isinstance(item.get("text"), str) else 0
+            if total > MAX_TOTAL:
+                raise ValueError(f"A batch holds at most {MAX_TOTAL:,} characters")
+            out.append({"id": item["id"], **render_text(item.get("text"), **_options(item))})
+        return {"items": out}
+    return render_text(payload.get("text"), **_options(payload))
+
+
+# ------------------------------------------------------------------ study sections
+
+def _app_data() -> Path:
+    import study_timer  # the app data root every other store uses (study_timer.py:97-99)
+    return study_timer._app_data()
+
+
+def _read_view(path: Path):
+    key = ("file", str(path), path.stat().st_mtime_ns)
+    with _LOCK:
+        if key not in _VIEWS:
+            if path.stat().st_size > MAX_VIEW_BYTES:
+                raise ValueError(f"{path.name} is larger than expected; refusing to read it")
+            _VIEWS[key] = json.loads(path.read_text(encoding="utf-8"))
+        return _VIEWS[key]
+
+
+def _contract_view(course: str, root, eng: dict):
+    """A3's learner view of the course contract, found through B1's catalog resolver."""
+    lv = eng.get("learner_view")
+    if lv is None:
+        return None
+    try:
+        import practice
+        path = practice.package_path(course, root)
+    except Exception:  # noqa: BLE001 - no resolver means no contract
+        path = None
+    if path is None or not Path(path).is_file():
+        return None
+    path = Path(path)
+    key = ("contract", str(path), path.stat().st_mtime_ns, id(lv))
+    with _LOCK:
+        if key not in _VIEWS:
+            if path.stat().st_size > MAX_VIEW_BYTES:
+                raise ValueError(f"{path.name} is larger than expected; refusing to read it")
+            _VIEWS[key] = lv.learner_view(json.loads(path.read_text(encoding="utf-8")))
+        return _VIEWS[key]
+
+
+def guide_view(course: str, *, root=None, data_root=None, engines=None):
+    """(view, source): the published guide (F5) first, else the contract; (None, None)."""
+    published = Path(data_root if data_root is not None else _app_data()) / "guides" / course / "learner_view.json"
+    if published.is_file():
+        view = _read_view(published)
+        if isinstance(view, dict) and isinstance(view.get("units"), list):
+            return view, "published"
+    eng = load_engines(root) if engines is None else engines
+    root = protocol_root(root)
+    view = _contract_view(course, root, eng)
+    return (view, "contract") if isinstance(view, dict) else (None, None)
+
+
+def _order(view: dict) -> list:
+    rows = []
+    for unit in view.get("units", []):
+        for s in unit.get("sections", []):
+            if isinstance(s, dict) and isinstance(s.get("id"), str):
+                rows.append((unit, s))
+    return rows
+
+
+def _brief(unit, s) -> dict:
+    return {"id": s["id"], "title": str(s.get("title") or ""), "unit_id": str(unit.get("id") or "")}
+
+
+def _glossary(view: dict, fragment: str) -> dict:
+    """Definitions for the glossary terms the fragment links to (A3 marks first uses)."""
+    wanted = set(_GLOSS_REF.findall(fragment))
+    out = {}
+    for b in view.get("glossary", []):
+        data = b.get("data") if isinstance(b, dict) else None
+        gid = data.get("gid") if isinstance(data, dict) else None
+        if gid in wanted:
+            term = (data.get("term") or {}).get("text") or ""
+            definition = (data.get("definition") or {}).get("text") or ""
+            out[gid] = {"term": str(term)[:200], "definition": str(definition)[:MAX_GLOSS_CHARS]}
+    return out
+
+
+def study_section(course: str, section_id: str, *, root=None, data_root=None, engines=None) -> dict:
+    """``GET courses/<id>/study/<section_id>``: one section as the guide shows it."""
+    if course not in COURSES:
+        raise KeyError("Unknown course")
+    if not isinstance(section_id, str) or not SAFE_ID.fullmatch(section_id):
+        raise ValueError("That section id is not valid")
+    eng = load_engines(root) if engines is None else engines
+    view, source = guide_view(course, root=root, data_root=data_root, engines=eng)
+    if view is None:
+        return {"state": "not-available", "course_id": course, "section_id": section_id,
+                "detail": "This course's study guide is not published yet."}
+    rows = _order(view)
+    index = next((i for i, (_, s) in enumerate(rows) if s["id"] == section_id), None)
+    if index is None:
+        raise KeyError("No such section in this course guide")
+    renderer = eng.get("render")
+    if renderer is None:
+        return {"state": "not-available", "course_id": course, "section_id": section_id,
+                "detail": "The study guide renderer is not installed with this copy of Learning Hub."}
+    fragment = renderer.render_section(view, section_id)
+    if not safe_fragment(fragment):
+        return {"state": "not-available", "course_id": course, "section_id": section_id,
+                "detail": "This section could not be shown safely, so it is not displayed."}
+    unit, sec = rows[index]
+    units = view.get("units", [])
+    return {
+        "state": "ready", "course_id": course, "source": source,
+        "section": {**_brief(unit, sec), "priority": str(sec.get("priority") or ""),
+                    "unit_title": str(unit.get("title") or ""), "unit_index": units.index(unit),
+                    "index": index, "count": len(rows)},
+        "prev": _brief(*rows[index - 1]) if index > 0 else None,
+        "next": _brief(*rows[index + 1]) if index + 1 < len(rows) else None,
+        "html": fragment,
+        "glossary": _glossary(view, fragment),
+    }
+
+
+# ------------------------------------------------------------------ route
+
+def dispatch_render(hub, method, parts, payload, query):
+    """Routes for C1's ``server.dispatch``; ``hub`` is accepted for the dispatcher shape.
+
+    ``parts`` are the decoded path segments (a leading ``api`` is ignored), ``query`` the
+    raw query string. Unknown routes raise ``KeyError`` like the server's own."""
+    parts = [p for p in parts]
+    if parts and parts[0] == "api":
+        parts = parts[1:]
+    if parts == ["render"] and method == "POST":
+        if query:
+            raise ValueError("The render route takes no query")
+        return render_request(payload)
+    if len(parts) == 4 and parts[0] == "courses" and parts[2] == "study" and method == "GET":
+        if parse_qs(query or ""):
+            raise ValueError("The study route takes no query")
+        return study_section(parts[1], parts[3])
+    raise KeyError("Unknown route")

@@ -1,0 +1,84 @@
+schema: personal.protocol_buzz_scope.v1
+version: 1
+state: LOCAL_SCOPE_READBACK
+
+# This file contains public routing identifiers only. It intentionally does
+# not contain private keys, auth tags, or credentials.
+relay_url: wss://protocol.communities.buzz.xyz
+community_stable_name: protocol
+identity_source: buzz-verified-identity
+require_owner_attestation: true
+require_verified_agent_pubkey: true
+
+agent_pubkeys:
+  PPL-01: b25e4ae88ddfc65541112a5e15e2741f527e42a30da72e20c11c1cf9481913aa
+  ADM-01: 1ce1d207886763157717a6e77e3f2aad04a45a952d8a8e9edb2a30388e8cca34
+  SOC-01: c1dbcd99cd7e2302f248cada7637717cac038684a8524faa8df41fb3f35fc675
+  HLT-01: ea5be9a971e74e50ee12c3b2d91e9a96be0c5d78772351cd94ee7438f53d50ce
+  LRN-01: 564547910823d4bb90f9e728664e86bcf7dded19096ff364e6826296a38eb341
+  RES-01: ae9b5abe88eccfea62b13125bf669a920c00cbdefaf6998bfeaa9c9baf77a2e1
+  FIN-01: 558cd2b54a636fb621559d85b78c1c97f64b9bd33927f686044af729e8589223
+  MEM-01: 0830573d62006c89214fd6dfb33b573210b2214a1e14e9100cee900bad84d249
+  SAF-01: 4587b765fd6cc5207cba6ee0f34c8b6c3c49cf4a7d91ede9aaea49443f34464a
+  SYS-01: f5b269cc3c3b6473bbddaf3f06efd6e876b73e9efe53e89002bb014e80759c24
+
+channels:
+  admin: 0dfd9ccf-691e-4358-be0f-22a990e1cbec
+  calendar: 9beb2df7-b6e3-49b5-bd76-2d577b47bd76
+  home: c7893eb3-8967-416c-af42-f190bfb1487b
+  mail: a3b5465d-947e-415a-a9dc-2790141e7892
+  briefs: 1bcef10b-8d23-419f-9d97-625629b55c5b
+  command: 96ba4018-8533-4534-adbd-96ea546b0125
+  inbox: b231d2b3-1c96-43d0-ba48-f314da8d8951
+  today: 9e40d1b1-38b5-47d9-b11d-2bc3aae84944
+  weekly: e7c2f47d-7e14-44cc-8ea3-3fa6741f9284
+  dates: a34da203-7d27-450f-b1bd-9ed758f1599d
+  family: 4a93ee70-62f7-4886-bddd-3ddec9fbdd03
+  gifts: f62c5392-1fbe-410f-ba12-63c05b9af0d2
+  social: ff13961c-f336-4139-8224-736edddf8b02
+  care: 783cad2c-9468-4a34-9f46-0bff4ee67091
+  habits: 173520e2-a014-4064-ba5e-e222c9974736
+  health: 1ecf0df2-910a-410b-ba77-8f2709db319b
+  sleep: 2329ab66-576b-4a5d-ad0c-9eb8a1c4ef9d
+  german: d4c9f48c-17de-4934-aef6-a662bb72441c
+  learn: d5ca58a3-85f5-4306-b18c-c809e7dffc6c
+  review: 090ff12d-7add-4cb3-84a4-9e0165ac6992
+  decisions: 1a1d41f5-c866-448f-b60b-065f8a418861
+  research: cc5a8cbb-4e9b-4366-a77c-c0343bbeae8a
+  travel: 1628d8ad-7804-4024-9cbd-916479d25551
+  budget: c965c0ee-6c92-4165-a69c-f9a8755ad835
+  finance: af028bdc-e906-4c17-9fb9-f1a6c8d733fa
+  receipts: 2b79c8fa-18f6-4ab7-abb5-e82b45d25cd0
+  scenarios: cad3234c-e490-4126-9b46-966c530675a5
+  lessons: 50d1be34-f82b-4a35-9362-60e7be2db167
+  memory: 7063fbc5-cbe9-4b59-a88c-2027b70a66c8
+  prefs: 93cfbc0d-20bd-4e9e-8052-7f0cdd1449ee
+  rules: 71207bfd-3fe6-4136-8610-3f646b7a509b
+  approvals: 6ae6cd92-84a2-457c-ac63-52fe70606925
+  audit: ec091f2d-a1b0-4666-85e8-bd13499ce423
+  safety: eac2011a-48c9-4bb1-a36d-ad53a154cd91
+  sandbox: d7081496-da59-4c06-84a2-e794de7f2382
+  systems: 57a9d1c1-3a2a-4d28-81f8-e8b935fb844d
+  verify: b4896e60-08bf-4687-85b8-107d88bf1941
+
+# The wrapper passes this as a single comma-separated --channels value.
+channel_subscription_ids: >-
+  0dfd9ccf-691e-4358-be0f-22a990e1cbec,9beb2df7-b6e3-49b5-bd76-2d577b47bd76,
+  c7893eb3-8967-416c-af42-f190bfb1487b,a3b5465d-947e-415a-a9dc-2790141e7892,
+  1bcef10b-8d23-419f-9d97-625629b55c5b,96ba4018-8533-4534-adbd-96ea546b0125,
+  b231d2b3-1c96-43d0-ba48-f314da8d8951,9e40d1b1-38b5-47d9-b11d-2bc3aae84944,
+  e7c2f47d-7e14-44cc-8ea3-3fa6741f9284,a34da203-7d27-450f-b1bd-9ed758f1599d,
+  4a93ee70-62f7-4886-bddd-3ddec9fbdd03,f62c5392-1fbe-410f-ba12-63c05b9af0d2,
+  ff13961c-f336-4139-8224-736edddf8b02,783cad2c-9468-4a34-9f46-0bff4ee67091,
+  173520e2-a014-4064-ba5e-e222c9974736,1ecf0df2-910a-410b-ba77-8f2709db319b,
+  2329ab66-576b-4a5d-ad0c-9eb8a1c4ef9d,d4c9f48c-17de-4934-aef6-a662bb72441c,
+  d5ca58a3-85f5-4306-b18c-c809e7dffc6c,090ff12d-7add-4cb3-84a4-9e0165ac6992,
+  1a1d41f5-c866-448f-b60b-065f8a418861,cc5a8cbb-4e9b-4366-a77c-c0343bbeae8a,
+  1628d8ad-7804-4024-9cbd-916479d25551,c965c0ee-6c92-4165-a69c-f9a8755ad835,
+  af028bdc-e906-4c17-9fb9-f1a6c8d733fa,2b79c8fa-18f6-4ab7-abb5-e82b45d25cd0,
+  cad3234c-e490-4126-9b46-966c530675a5,50d1be34-f82b-4a35-9362-60e7be2db167,
+  7063fbc5-cbe9-4b59-a88c-2027b70a66c8,93cfbc0d-20bd-4e9e-8052-7f0cdd1449ee,
+  71207bfd-3fe6-4136-8610-3f646b7a509b,6ae6cd92-84a2-457c-ac63-52fe70606925,
+  ec091f2d-a1b0-4666-85e8-bd13499ce423,eac2011a-48c9-4bb1-a36d-ad53a154cd91,
+  d7081496-da59-4c06-84a2-e794de7f2382,57a9d1c1-3a2a-4d28-81f8-e8b935fb844d,
+  b4896e60-08bf-4687-85b8-107d88bf1941

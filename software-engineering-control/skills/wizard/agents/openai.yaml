@@ -1,0 +1,3 @@
+interface:
+  display_name: "Wizard"
+  short_description: "Generate a step-by-step human setup checklist"

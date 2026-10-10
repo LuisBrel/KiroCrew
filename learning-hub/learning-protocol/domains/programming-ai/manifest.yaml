@@ -1,0 +1,14 @@
+id: programming-ai
+display_name: Programming and AI
+kind: domain
+inherits: ../core/manifest.yaml
+skills:
+  - instructor-programming
+agents:
+  - programming-instructor
+workflows:
+  - W12-programming-apprenticeship
+mcps:
+  - forge
+  - math-sympy
+  - reproducibility

@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/luis_b_claim.schema.json",
+  "title": "luis_b_claim",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "claim",
+    "domain",
+    "epistemic_type",
+    "confidence",
+    "evidence_ids",
+    "status",
+    "requires_confirmation",
+    "created_at"
+  ],
+  "properties": {
+    "claim": {
+      "type": "string",
+      "minLength": 1
+    },
+    "domain": {
+      "type": "string",
+      "minLength": 1
+    },
+    "epistemic_type": {
+      "enum": [
+        "explicit",
+        "observed",
+        "inferred",
+        "predicted",
+        "simulated"
+      ]
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "evidence_ids": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "confirmed",
+        "contradicted",
+        "superseded",
+        "archived"
+      ]
+    },
+    "requires_confirmation": {
+      "type": "boolean"
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "valid_from": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "valid_to": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "superseded_reason": {
+      "type": "string"
+    }
+  }
+}

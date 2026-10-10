@@ -1,0 +1,118 @@
+{
+  "changes": [
+    {
+      "id": "de.b1.0112.bewahren",
+      "term": "bewahren",
+      "before": "Diese Fotos bewahre ich für immer auf.",
+      "after": "Diese Fotos bewahre ich als Erinnerung.",
+      "reason": "Previous example used a different prefixed verb; original replacement isolates the taught lemma."
+    },
+    {
+      "id": "de.b1.0472.steigen",
+      "term": "steigen",
+      "before": "Die Temperaturen steigen weltweit an.",
+      "after": "Die Temperatur steigt.",
+      "reason": "Previous example used a different prefixed verb; original replacement isolates the taught lemma."
+    },
+    {
+      "id": "de.a2.0308.atmen",
+      "term": "atmen",
+      "before": "Atmen Sie bitte tief ein! (Please breathe in deeply!)",
+      "after": "Atmen Sie bitte ruhig und gleichmäßig.",
+      "reason": "Previous example used a different prefixed verb; original replacement isolates the taught lemma."
+    },
+    {
+      "id": null,
+      "term": "atmen",
+      "before": "Atmen Sie bitte tief ein! (Please breathe in deeply!)",
+      "after": "Atmen Sie bitte ruhig und gleichmäßig.",
+      "reason": "Previous example used a different prefixed verb; original replacement isolates the taught lemma."
+    },
+    {
+      "id": "de.a2.0308.atmen",
+      "term": "atmen",
+      "before": "Atmen Sie bitte tief ein! (Please breathe in deeply!)",
+      "after": "Atmen Sie bitte ruhig und gleichmäßig.",
+      "reason": "Previous example used a different prefixed verb; original replacement isolates the taught lemma."
+    },
+    {
+      "id": null,
+      "term": "bewahren",
+      "before": "Diese Fotos bewahre ich für immer auf.",
+      "after": "Diese Fotos bewahre ich als Erinnerung.",
+      "reason": "Previous example used a different prefixed verb; original replacement isolates the taught lemma."
+    },
+    {
+      "id": null,
+      "term": "steigen",
+      "before": "Die Temperaturen steigen weltweit an.",
+      "after": "Die Temperatur steigt.",
+      "reason": "Previous example used a different prefixed verb; original replacement isolates the taught lemma."
+    },
+    {
+      "id": "de.b1.0112.bewahren",
+      "term": "bewahren",
+      "before": "Diese Fotos bewahre ich für immer auf.",
+      "after": "Diese Fotos bewahre ich als Erinnerung.",
+      "reason": "Previous example used a different prefixed verb; original replacement isolates the taught lemma."
+    },
+    {
+      "id": "de.b1.0472.steigen",
+      "term": "steigen",
+      "before": "Die Temperaturen steigen weltweit an.",
+      "after": "Die Temperatur steigt.",
+      "reason": "Previous example used a different prefixed verb; original replacement isolates the taught lemma."
+    },
+    {
+      "id": null,
+      "term": "atmen",
+      "before": "Atmen Sie bitte tief ein! (Please breathe in deeply!)",
+      "after": "Atmen Sie bitte ruhig und gleichmäßig.",
+      "reason": "Previous example used a different prefixed verb; original replacement isolates the taught lemma."
+    },
+    {
+      "id": null,
+      "term": "atmen",
+      "before": "Atmen Sie bitte tief ein! (Please breathe in deeply!)",
+      "after": "Atmen Sie bitte ruhig und gleichmäßig.",
+      "reason": "Previous example used a different prefixed verb; original replacement isolates the taught lemma."
+    },
+    {
+      "id": null,
+      "term": "bewahren",
+      "before": "Diese Fotos bewahre ich für immer auf.",
+      "after": "Diese Fotos bewahre ich als Erinnerung.",
+      "reason": "Previous example used a different prefixed verb; original replacement isolates the taught lemma."
+    },
+    {
+      "id": null,
+      "term": "steigen",
+      "before": "Die Temperaturen steigen weltweit an.",
+      "after": "Die Temperatur steigt.",
+      "reason": "Previous example used a different prefixed verb; original replacement isolates the taught lemma."
+    },
+    {
+      "id": "de.a2.0308.atmen",
+      "term": "atmen",
+      "before": "Atmen Sie bitte tief ein! (Please breathe in deeply!)",
+      "after": "Atmen Sie bitte ruhig und gleichmäßig.",
+      "reason": "Previous example used a different prefixed verb; original replacement isolates the taught lemma."
+    },
+    {
+      "id": "de.b1.0112.bewahren",
+      "term": "bewahren",
+      "before": "Diese Fotos bewahre ich für immer auf.",
+      "after": "Diese Fotos bewahre ich als Erinnerung.",
+      "reason": "Previous example used a different prefixed verb; original replacement isolates the taught lemma."
+    },
+    {
+      "id": "de.b1.0472.steigen",
+      "term": "steigen",
+      "before": "Die Temperaturen steigen weltweit an.",
+      "after": "Die Temperatur steigt.",
+      "reason": "Previous example used a different prefixed verb; original replacement isolates the taught lemma."
+    }
+  ],
+  "source_meaning_preserved": true,
+  "examples": "Original authored replacements; not source quotations."
+}

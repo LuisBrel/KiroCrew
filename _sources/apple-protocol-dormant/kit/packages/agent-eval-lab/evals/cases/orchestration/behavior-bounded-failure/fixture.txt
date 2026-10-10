@@ -1,0 +1,5 @@
+# Fixture output for behavior-bounded-failure
+objective: Stop after repeated failure
+evidence: retry limit
+evidence: FAILED_TERMINAL
+evidence: checkpoint

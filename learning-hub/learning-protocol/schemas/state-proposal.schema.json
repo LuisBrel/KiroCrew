@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kopfsprung.local/schemas/state-proposal.schema.json",
+  "title": "External Learning State Proposal",
+  "type": "object",
+  "required": [
+    "proposal_local_id",
+    "domain",
+    "operation",
+    "target_ref",
+    "rationale",
+    "payload"
+  ],
+  "properties": {
+    "proposal_local_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+    },
+    "domain": {
+      "enum": [
+        "progress",
+        "reviews",
+        "misconceptions",
+        "roadmap",
+        "projects",
+        "exact_next_action"
+      ]
+    },
+    "operation": {
+      "enum": ["add", "update", "replace", "schedule"]
+    },
+    "target_ref": {
+      "type": ["string", "null"],
+      "maxLength": 256
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "payload": {
+      "type": "object",
+      "maxProperties": 64
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/commands/kce_watchlist_create.json",
+  "title": "kce_watchlist_create",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "source_ids", "grant_id", "provider_id", "update_types", "refresh_interval_days", "max_sources_per_run", "use_discovery_query"],
+  "properties": {
+    "title": {"type": "string", "minLength": 1, "maxLength": 500},
+    "source_ids": {"type": "array", "minItems": 0, "maxItems": 500, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "grant_id": {"type": "string", "minLength": 1},
+    "provider_id": {"type": "string", "minLength": 1, "maxLength": 100},
+    "mode": {"enum": ["doi_status", "arxiv_publications"]},
+    "update_types": {"type": "array", "minItems": 0, "maxItems": 6, "uniqueItems": true, "items": {"enum": ["retraction", "correction", "expression_of_concern", "withdrawal", "reinstatement"]}},
+    "publication_query": {"type": ["string", "null"], "maxLength": 1000},
+    "publication_lookback_days": {"type": ["integer", "null"], "minimum": 1, "maximum": 365},
+    "refresh_interval_days": {"type": "integer", "minimum": 1, "maximum": 365},
+    "max_sources_per_run": {"type": "integer", "minimum": 1, "maximum": 100},
+    "use_discovery_query": {"type": "boolean"}
+  },
+  "allOf": [
+    {
+      "if": {"required": ["mode"], "properties": {"mode": {"const": "arxiv_publications"}}},
+      "then": {
+        "required": ["publication_query"],
+        "properties": {
+          "source_ids": {"maxItems": 0},
+          "update_types": {"maxItems": 0}
+        }
+      }
+    }
+  ]
+}

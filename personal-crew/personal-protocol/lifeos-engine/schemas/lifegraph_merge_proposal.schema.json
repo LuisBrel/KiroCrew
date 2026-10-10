@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schema/lifegraph_merge_proposal.schema.json",
+  "title": "Lifegraph Merge Proposal",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "primary_id",
+    "duplicate_id",
+    "object_type",
+    "primary_version",
+    "duplicate_version",
+    "primary_hash",
+    "duplicate_hash",
+    "field_strategy",
+    "state",
+    "requires_user_confirmation",
+    "created_at",
+    "applied_at"
+  ],
+  "properties": {
+    "primary_id": {
+      "type": "string"
+    },
+    "duplicate_id": {
+      "type": "string"
+    },
+    "object_type": {
+      "type": "string"
+    },
+    "primary_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "duplicate_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "primary_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "duplicate_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "field_strategy": {
+      "type": "object",
+      "additionalProperties": {
+        "enum": [
+          "primary",
+          "duplicate",
+          "union"
+        ]
+      }
+    },
+    "state": {
+      "enum": [
+        "proposed",
+        "applied",
+        "cancelled"
+      ]
+    },
+    "requires_user_confirmation": {
+      "const": true
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "applied_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    }
+  }
+}

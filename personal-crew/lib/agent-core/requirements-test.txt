@@ -1,0 +1,5 @@
+# Test-only extras for tests/ (pins as in the agents repository's former
+# tests/consolidation/requirements.txt). Runtime needs are in requirements.txt.
+-r requirements-bounded-workers.txt
+pytest==9.0.2
+reportlab==4.4.9

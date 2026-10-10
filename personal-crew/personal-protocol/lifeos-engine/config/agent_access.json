@@ -1,0 +1,253 @@
+{
+  "profiles": {
+    "orchestrator": {
+      "max_sensitivity": "sensitive",
+      "types": "*",
+      "sealed": false
+    },
+    "luis_b_curator": {
+      "max_sensitivity": "restricted",
+      "types": [
+        "personal_evidence",
+        "luis_b_claim",
+        "memory",
+        "contradiction_case",
+        "selected_conversation_excerpt",
+        "life_epoch",
+        "autobiographical_event",
+        "person",
+        "relationship",
+        "relationship_event",
+        "place",
+        "context",
+        "interpretation_record",
+        "life_graph_correction_request",
+        "erasure_request"
+      ],
+      "sealed": false
+    },
+    "iics": {
+      "max_sensitivity": "sensitive",
+      "types": [
+        "calibration_domain",
+        "calibration_question",
+        "calibration_session",
+        "calibration_answer",
+        "personal_evidence",
+        "luis_b_claim"
+      ],
+      "sealed": false
+    },
+    "memory": {
+      "max_sensitivity": "restricted",
+      "types": [
+        "memory",
+        "life_epoch",
+        "personal_evidence",
+        "journal_proposal",
+        "selected_conversation_excerpt",
+        "autobiographical_event",
+        "person",
+        "relationship",
+        "relationship_event",
+        "place",
+        "context",
+        "interpretation_record",
+        "life_graph_correction_request",
+        "erasure_request"
+      ],
+      "sealed": false
+    },
+    "reflection": {
+      "max_sensitivity": "private",
+      "types": [
+        "journal_entry",
+        "reflection_record",
+        "memory",
+        "goal",
+        "luis_b_claim",
+        "autobiographical_event",
+        "life_epoch",
+        "interpretation_record",
+        "person",
+        "relationship",
+        "place",
+        "context"
+      ],
+      "sealed": false
+    },
+    "identity_audit": {
+      "max_sensitivity": "sensitive",
+      "types": [
+        "personal_evidence",
+        "luis_b_claim",
+        "contradiction_case",
+        "interpretation_record",
+        "life_graph_correction_request",
+        "autobiographical_event",
+        "life_epoch"
+      ],
+      "sealed": false
+    },
+    "simulation": {
+      "max_sensitivity": "private",
+      "types": [
+        "goal",
+        "preference",
+        "value",
+        "motivation",
+        "future_self_scenario"
+      ],
+      "sealed": false
+    },
+    "planner": {
+      "max_sensitivity": "private",
+      "types": [
+        "goal",
+        "project",
+        "task",
+        "plan",
+        "calendar_event",
+        "energy_state",
+        "preference"
+      ],
+      "sealed": false
+    },
+    "research": {
+      "max_sensitivity": "ordinary",
+      "types": [
+        "knowledge_source",
+        "source_verification",
+        "knowledge_claim",
+        "claim_evidence",
+        "knowledge_conflict",
+        "knowledge_unit",
+        "research_report",
+        "research_fetch_record",
+        "research_search_record",
+        "research_request_record"
+      ],
+      "sealed": false
+    },
+    "calendar": {
+      "max_sensitivity": "private",
+      "types": [
+        "calendar_event",
+        "goal",
+        "project",
+        "task",
+        "plan",
+        "energy_state"
+      ],
+      "sealed": false
+    },
+    "knowledge": {
+      "max_sensitivity": "ordinary",
+      "types": [
+        "knowledge_source",
+        "source_verification",
+        "knowledge_claim",
+        "claim_evidence",
+        "knowledge_conflict",
+        "knowledge_unit",
+        "knowledge_digest",
+        "learning_objective",
+        "retrieval_prompt",
+        "application_exercise",
+        "capability_assessment",
+        "capability_state",
+        "transfer_challenge",
+        "review_schedule"
+      ],
+      "sealed": false
+    },
+    "health": {
+      "max_sensitivity": "sensitive",
+      "types": [
+        "health_observation",
+        "sleep_record",
+        "meal_plan",
+        "nutrition_preference",
+        "activity_plan",
+        "energy_state"
+      ],
+      "sealed": false
+    },
+    "relationships": {
+      "max_sensitivity": "private",
+      "types": [
+        "person",
+        "relationship",
+        "relationship_event",
+        "social_plan",
+        "autobiographical_event",
+        "place",
+        "context",
+        "interpretation_record"
+      ],
+      "sealed": false
+    },
+    "admin": {
+      "max_sensitivity": "private",
+      "types": [
+        "admin_item",
+        "document_record",
+        "calendar_event",
+        "message_draft"
+      ],
+      "sealed": false
+    },
+    "finance": {
+      "max_sensitivity": "sensitive",
+      "types": [
+        "financial_account_metadata",
+        "budget",
+        "transaction_summary"
+      ],
+      "sealed": false
+    },
+    "privacy": {
+      "max_sensitivity": "restricted",
+      "types": "*",
+      "sealed": false
+    },
+    "security": {
+      "max_sensitivity": "ordinary",
+      "types": [
+        "tool_definition",
+        "permission_grant",
+        "action_proposal",
+        "action_receipt",
+        "trace_record",
+        "system_health"
+      ],
+      "sealed": false
+    },
+    "audit": {
+      "max_sensitivity": "sensitive",
+      "types": [
+        "audit_event",
+        "trace_record",
+        "action_proposal",
+        "action_receipt",
+        "migration_record",
+        "backup_record"
+      ],
+      "sealed": false
+    },
+    "evaluation": {
+      "max_sensitivity": "ordinary",
+      "types": [
+        "system_health",
+        "research_report",
+        "capability_assessment"
+      ],
+      "sealed": false
+    },
+    "user": {
+      "max_sensitivity": "restricted",
+      "types": "*",
+      "sealed": true
+    }
+  }
+}

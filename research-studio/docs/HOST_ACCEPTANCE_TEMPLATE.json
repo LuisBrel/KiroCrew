@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "release": "0.5.1",
+  "status": "not_run",
+  "host": {
+    "os": null,
+    "python": null,
+    "kirocrew_version": null,
+    "kirocrew_commit": null,
+    "installation_type": null,
+    "data_home_override_present": null
+  },
+  "checks": [
+    {
+      "id": "package_integrity",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "id": "trusted_hook_loading",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "id": "operator_auth_and_agent_refusal",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "id": "normal_native_ui_light_dark",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "id": "keyboard_small_host_panel",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "id": "scoped_drafts_and_explicit_save",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "id": "guided_attempt_feedback_advance",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "id": "real_fixed_experiment",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "id": "manuscript_export",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "id": "additive_native_folders_sessions",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "id": "restricted_role_model_dispatch",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "id": "pause_cancel_restart_unknown_execution",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "id": "backup_restore",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "id": "optional_docker",
+      "status": "not_run",
+      "evidence": null
+    },
+    {
+      "id": "optional_quarto",
+      "status": "not_run",
+      "evidence": null
+    }
+  ],
+  "limitations": [],
+  "secrets_policy": "No tokens, cookies, passphrases, sensitive prompts or private dataset content in this receipt. Use redacted diagnostics.",
+  "signed_off_by": null,
+  "completed_at": null
+}

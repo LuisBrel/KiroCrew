@@ -1,0 +1,941 @@
+{
+  "version": "2026-09-06",
+  "provenance": "Original pedagogical synthesis grounded in the retained lesson contract; not substituted primary source text.",
+  "courses": {
+    "introduction_to_computer_vision": {
+      "1.1": {
+        "intuition": "An optical system first makes light measurable; interpretation assigns meaning to those measurements. Good capture and correct recognition are different achievements.",
+        "why_it_matters": "A blurred rank symbol and a sharp but mislabelled rank call for different repairs. Inspect the actual model input before changing the classifier.",
+        "method_selection": [
+          "Check focus, saturation and resolution at the input actually used by the model.",
+          "If discriminating marks survive, inspect labels and recognition errors rather than changing camera focus blindly."
+        ],
+        "considerations": [
+          "The camera analogy is functional. Retinal organization and neural processing are not reproduced by a uniform pixel grid. Optical power uses focal length in metres."
+        ],
+        "connections": "The next camera model quantifies projection. Later filtering can alter captured evidence, but cannot guarantee recovery of distinctions that were never recorded."
+      },
+      "1.2": {
+        "intuition": "Perspective is a size ratio: the same object occupies less of a fixed image plane as its distance increases.",
+        "why_it_matters": "Use geometry when estimating image size or field of view; use exposure and focus reasoning when the geometry is correct but the details are unreadable.",
+        "method_selection": [
+          "Draw the optical axis, object and image plane before choosing signs.",
+          "Use similar triangles for the pinhole model; use the thin-lens relation only when its assumptions fit.",
+          "Compare aperture, shutter duration and gain by what each physically changes."
+        ],
+        "considerations": [
+          "Convert lengths to one unit system. A physical rear image plane and a virtual front plane can have opposite coordinate signs. Focal length is not generally the focused sensor distance."
+        ],
+        "connections": "Projection determines how many image samples cover a feature; the sensor lesson explains what each sample records."
+      },
+      "1.3": {
+        "intuition": "The sensor provides a grid of measurements; a stored RGB pixel may include values inferred from neighboring raw samples.",
+        "why_it_matters": "Unexpected colors, shapes or clipping often originate at a representation boundary rather than in the recognition model.",
+        "method_selection": [
+          "Write height, width, channel order, dtype and value range.",
+          "Distinguish Bayer measurements from demosaiced channels.",
+          "Calculate raw storage from pixels, channels and bytes, excluding compression unless it is specified."
+        ],
+        "considerations": [
+          "Grayscale retains two spatial dimensions. A rolling acquisition does not necessarily represent one simultaneous scene state."
+        ],
+        "connections": "The next filters operate on the recorded array, so axis, range and boundary conventions must remain consistent."
+      },
+      "2.1": {
+        "intuition": "A filter moves a local rule across the image. Each response records how one neighborhood matches that rule.",
+        "why_it_matters": "Use a small hand calculation to resolve disagreements between filtering implementations before testing on a full image.",
+        "method_selection": [
+          "Write the neighborhood and displayed weights.",
+          "Decide whether the kernel is reversed: mathematical convolution differs from correlation.",
+          "Multiply every pair, sum once, then apply the declared output conversion."
+        ],
+        "considerations": [
+          "State padding, stride and output type. A normalized kernel preserves a constant interior, but padding can change border responses."
+        ],
+        "connections": "The point-spread response explains spatial filtering; the Fourier representation explains its frequency response."
+      },
+      "2.2": {
+        "intuition": "Frequency asks how quickly an intensity pattern repeats across space, while phase helps locate that pattern.",
+        "why_it_matters": "Use frequency reasoning to predict which detail a smoothing operation suppresses, and why fine texture can alias during downsampling.",
+        "method_selection": [
+          "Compare patterns over the same physical or pixel width.",
+          "Separate amplitude from phase.",
+          "Relate the retained frequency band to the feature the task needs."
+        ],
+        "considerations": [
+          "A Fourier component is not an object identity. State spatial units and sampling; magnitude alone does not determine all image structure."
+        ],
+        "connections": "The common-filter lesson makes the low-pass tradeoff visible: reduced rapid variation can mean less noise and less useful edge detail."
+      },
+      "2.3": {
+        "intuition": "Mean, median and mode answer different neighborhood questions: average magnitude, middle rank and most frequent value.",
+        "why_it_matters": "A single extreme pixel exposes the difference between averaging and rank-based filtering.",
+        "method_selection": [
+          "Identify the corruption and the smallest legitimate feature.",
+          "Compare a retained original with the filtered result.",
+          "Test a constant patch and an outlier patch before deciding whether the change helps recognition."
+        ],
+        "considerations": [
+          "Gaussian dimensional normalization and discrete kernel normalization must be explicit. Rank and mode ties need conventions; smoother appearance alone is not an accuracy metric."
+        ],
+        "connections": "Smoothing controls the noise that derivative-based edge and interest-point detectors will amplify."
+      },
+      "3.1": {
+        "intuition": "A blob response is evidence of a distinctive region at a scale, not a label for what the region means.",
+        "why_it_matters": "Compare several scales when a small spot and a broad patch should both be detectable.",
+        "method_selection": [
+          "Choose a smoothing scale and state derivative normalization.",
+          "Distinguish Laplacian sums, scale differences and Hessian determinants.",
+          "Verify candidate extrema against the scene task."
+        ],
+        "considerations": [
+          "Different Gaussian scales can still produce equal values on a constant interior. A mixed derivative is not a sum of two first derivatives."
+        ],
+        "connections": "Edges emphasize boundaries; blob detectors emphasize regional curvature. They can describe different aspects of the same object."
+      },
+      "3.2": {
+        "intuition": "The gradient points across the strongest local intensity change; the boundary runs approximately perpendicular to it.",
+        "why_it_matters": "Use an edge profile to distinguish a genuine boundary from noise, and Hough voting to group many local points into a possible line.",
+        "method_selection": [
+          "Keep signed derivatives until the requested magnitude step.",
+          "For Canny, distinguish smoothing, gradients, suppression and hysteresis.",
+          "For a Hough calculation, label the normal angle rather than silently using the direction along the line."
+        ],
+        "considerations": [
+          "A constant patch must have zero derivative in the interior. Noise, thresholds, border policy and angle convention affect the result."
+        ],
+        "connections": "The structure tensor in corner detection combines first-derivative information across a neighborhood."
+      },
+      "3.3": {
+        "intuition": "A straight edge changes strongly across one direction; a corner-like patch changes in more than one direction.",
+        "why_it_matters": "Choose well-conditioned local features when matching or tracking motion in two dimensions.",
+        "method_selection": [
+          "Compare the two structure-tensor eigenvalues.",
+          "Distinguish Harris from minimum-eigenvalue scoring.",
+          "For FAST, check the configured contiguous arc, not isolated bright pixels.",
+          "State the structuring element before interpreting morphology."
+        ],
+        "considerations": [
+          "A structure tensor and a Hessian contain different derivative information. Basic corner response alone does not establish full scale invariance."
+        ],
+        "connections": "Two-direction variation helps optical-flow constraints determine motion that a straight edge leaves ambiguous."
+      },
+      "4.1": {
+        "intuition": "A network composes weighted calculations and nonlinear transformations. Learning changes parameters, not the definition of every operation.",
+        "why_it_matters": "A tiny hand-calculated neuron and a shape trace expose mistakes that a large training run can hide.",
+        "method_selection": [
+          "Write the affine value, activation, prediction and loss separately.",
+          "Track batch, spatial and channel axes.",
+          "Separate training behavior such as dropout from inference behavior."
+        ],
+        "considerations": [
+          "A CNN is a neural-network subtype. Weights and additive biases are parameters; lower training loss alone does not establish generalization."
+        ],
+        "connections": "Classification, segmentation and detection can reuse learned representations while requiring different output contracts."
+      },
+      "4.2": {
+        "intuition": "The label belongs to a specified prediction unit: an image, a crop or a pixel. Decide that unit before evaluating a score.",
+        "why_it_matters": "Class imbalance can make overall accuracy look strong while an important class is missed.",
+        "method_selection": [
+          "State single-label or multilabel targets.",
+          "Count false positives and false negatives separately.",
+          "Choose the denominator that answers the decision question, then inspect class-specific errors."
+        ],
+        "considerations": [
+          "A softmax score is not automatically calibrated confidence. Clusters and semantic class labels are not interchangeable."
+        ],
+        "connections": "Segmentation changes the prediction unit to spatial labels; detection also requires instance locations."
+      },
+      "4.3": {
+        "intuition": "A semantic mask labels each spatial location; an instance mask additionally separates different objects sharing a class.",
+        "why_it_matters": "Use overlap and boundary checks when a background-dominated accuracy score hides poor foreground localization.",
+        "method_selection": [
+          "Identify whether class or instance identity is required.",
+          "Trace how the encoder loses resolution and how the decoder and skips support localization.",
+          "Compute union without double-counting the intersection."
+        ],
+        "considerations": [
+          "Dilation changes the kernel span, not the number of coefficients. State the empty-union policy before reporting IoU."
+        ],
+        "connections": "A detection box localizes more coarsely than a foreground mask; select the representation required by the task."
+      },
+      "4.4": {
+        "intuition": "Detection pairs an object category with an instance location; classification alone does not say where each object is.",
+        "why_it_matters": "Use a declared box-coordinate and matching convention when checking duplicate, misplaced or missed detections.",
+        "method_selection": [
+          "Calculate overlap width and height before areas.",
+          "Distinguish class correctness from localization quality.",
+          "Compare proposal-based and unified prediction strategies as architecture choices, not permanent speed rankings."
+        ],
+        "considerations": [
+          "Historical model names are not claims of the latest version. A high box overlap does not establish correct class or persistent identity."
+        ],
+        "connections": "Tracking adds time and identity association to per-frame detections."
+      },
+      "5.1": {
+        "intuition": "Optical flow describes movement of image patterns. The camera, an object or its appearance may change that pattern.",
+        "why_it_matters": "One local brightness equation can constrain motion across an edge without resolving motion along it.",
+        "method_selection": [
+          "Write frame interval and pixel/time units.",
+          "State brightness constancy and the small-motion approximation.",
+          "Add compatible independent neighborhood constraints before claiming a full velocity."
+        ],
+        "considerations": [
+          "Raw bytes per second are not encoded file size. Illumination change and occlusion can invalidate the local flow assumptions."
+        ],
+        "connections": "Corner-like image structure helps motion estimation; tracking then associates observations over time."
+      },
+      "5.2": {
+        "intuition": "A track is a hypothesis of continuity. A detected location and a prediction through occlusion are different kinds of evidence.",
+        "why_it_matters": "Two accurate boxes can still be assigned to the wrong previous identities when similar objects cross.",
+        "method_selection": [
+          "Predict using the stated motion model.",
+          "Compare eligible associations rather than greedily forcing every match.",
+          "Keep unmatched and uncertain states explicit and update after a new observation."
+        ],
+        "considerations": [
+          "A track ID is not verified real-world identity. Constant velocity is an assumption, not a measurement of every future motion."
+        ],
+        "connections": "Action recognition uses ordered temporal evidence, but neither continuity nor motion alone establishes intent."
+      },
+      "5.3": {
+        "intuition": "The same postures in a different order can describe a different action: temporal structure carries information a still frame loses.",
+        "why_it_matters": "Choose a clip label or a localized event interval according to what the output must support.",
+        "method_selection": [
+          "Compare appearance and ordered motion.",
+          "Declare clip sampling and annotation boundaries.",
+          "Evaluate new subjects/scenes separately when claiming transfer beyond the training videos."
+        ],
+        "considerations": [
+          "An activity label does not prove intention or wrongdoing. Clip accuracy does not measure the accuracy of event start/end boundaries."
+        ],
+        "connections": "The acquisition and sampling choices from earlier units still constrain which temporal evidence is available."
+      }
+    },
+    "python_zero_to_ml_ai": {
+      "1.1": {
+        "intuition": "An implementation is only one answer to a specification. Write an observable requirement before deciding what a passing test should see.",
+        "why_it_matters": "A generated implementation and its generated tests may share the same mistaken assumption.",
+        "method_selection": [
+          "Describe one boundary case independently, then compare the implementation against it."
+        ]
+      },
+      "1.2": {
+        "intuition": "Permission is enforced at the execution boundary, not by asking a model to behave.",
+        "why_it_matters": "A valid-looking tool request may still target an unauthorized resource.",
+        "method_selection": [
+          "Keep read, edit and external-effect permissions distinct; test a denial as well as an allowed action."
+        ]
+      },
+      "2.1": {
+        "intuition": "A script starts with arguments, an environment and a working directory; an interactive session can carry hidden state.",
+        "why_it_matters": "A relative path can work in one terminal directory and fail in another.",
+        "method_selection": [
+          "Record the interpreter and working directory; run the script from a fresh process."
+        ]
+      },
+      "2.2": {
+        "intuition": "A Git commit records a coherent snapshot, while a notebook also has an execution history.",
+        "why_it_matters": "Visible notebook order can disagree with the order that created its variables.",
+        "method_selection": [
+          "Restart, run from the top, then review the diff before creating a commit."
+        ]
+      },
+      "3.1": {
+        "intuition": "Names refer to objects. Rebinding a name differs from mutating an object another name also reaches.",
+        "why_it_matters": "Type changes the meaning of operations such as addition and multiplication.",
+        "method_selection": [
+          "Trace bindings before and after one statement; check exact versus approximate numeric expectations."
+        ]
+      },
+      "3.2": {
+        "intuition": "A loop needs a reason that it reaches a stopping state.",
+        "why_it_matters": "A condition can be syntactically valid yet never change inside the loop.",
+        "method_selection": [
+          "Trace one boundary input and the variable that makes progress; locate the first relevant traceback frame."
+        ]
+      },
+      "4.1": {
+        "intuition": "Container choice follows the required lookup, ordering and mutation behavior.",
+        "why_it_matters": "A shallow copy may separate the outer list while retaining shared inner lists.",
+        "method_selection": [
+          "Draw object references before predicting a nested mutation."
+        ]
+      },
+      "4.2": {
+        "intuition": "An iterable supplies values; a comprehension selects and transforms them under an explicit order.",
+        "why_it_matters": "Sorting by a key and mutating the source are separate operations.",
+        "method_selection": [
+          "Predict the filtered values first, then the transformation and final order."
+        ]
+      },
+      "5.1": {
+        "intuition": "Each call has local bindings; return transfers a result to the caller.",
+        "why_it_matters": "Printing a value is not a substitute for returning it to another computation.",
+        "method_selection": [
+          "Trace arguments, locals and returned values separately; test repeated calls for shared defaults."
+        ]
+      },
+      "5.2": {
+        "intuition": "A pure calculation accepts values and returns a result; the boundary layer handles files, interfaces or messages.",
+        "why_it_matters": "A hidden external dependency makes a small calculation harder to test independently.",
+        "method_selection": [
+          "Move the calculation into an input/result contract, then test the boundary translation separately."
+        ]
+      },
+      "6.1": {
+        "intuition": "Parsing establishes a representation; domain validation establishes whether that data is acceptable.",
+        "why_it_matters": "Syntactically valid JSON can still omit a required value or use an unsuitable type.",
+        "method_selection": [
+          "Declare encoding, required fields and ranges before consuming external data."
+        ]
+      },
+      "6.2": {
+        "intuition": "An exception should be handled where useful recovery or context is available.",
+        "why_it_matters": "A blanket catch can conceal the defect rather than repair bad input.",
+        "method_selection": [
+          "Reproduce the smallest failure and catch only the exceptions the interface can handle."
+        ]
+      },
+      "7.1": {
+        "intuition": "Import initializes and caches a module, so top-level side effects can make a dependency surprising.",
+        "why_it_matters": "A successful import in an interactive session does not prove clean startup.",
+        "method_selection": [
+          "Test imports in a fresh process and keep external work behind explicit functions."
+        ]
+      },
+      "7.2": {
+        "intuition": "A command has separate channels for results, diagnostics and status.",
+        "why_it_matters": "A human-readable success message can contradict a failing exit code.",
+        "method_selection": [
+          "Check stdout, stderr and return status together, including a rejected argument."
+        ]
+      },
+      "8.1": {
+        "intuition": "An object groups state with allowed transitions; the class does not enforce an invariant automatically.",
+        "why_it_matters": "A rejected operation should not leave partially changed state.",
+        "method_selection": [
+          "State the invariant and test both valid and rejected transitions."
+        ]
+      },
+      "8.2": {
+        "intuition": "An iterator remembers what has been consumed.",
+        "why_it_matters": "Converting the same exhausted generator to a list twice does not replay its inputs.",
+        "method_selection": [
+          "Trace next and iteration consumption; construct a new iterator when a second traversal is required."
+        ]
+      },
+      "9.1": {
+        "intuition": "A test oracle must be independent of the behavior it is testing.",
+        "why_it_matters": "A mutation such as replacing <= with < exposes whether a boundary test is meaningful.",
+        "method_selection": [
+          "Derive cases from the requirement and deliberately try a seeded defect."
+        ]
+      },
+      "9.2": {
+        "intuition": "Type annotations and runtime validation solve different boundary problems.",
+        "why_it_matters": "A string passed to an int-annotated function may still reach ordinary Python operations.",
+        "method_selection": [
+          "Use static checking during development and validate external values before relying on their type."
+        ]
+      },
+      "9.3": {
+        "intuition": "A distribution installs code; an import package defines the names the interpreter sees.",
+        "why_it_matters": "An editable checkout can hide missing files in a built wheel.",
+        "method_selection": [
+          "Build, install into a fresh environment and import from outside the repository."
+        ]
+      },
+      "10.1": {
+        "intuition": "A complexity model describes growth; a benchmark measures a specified workload on a specified environment.",
+        "why_it_matters": "One tiny timing does not establish application latency at scale.",
+        "method_selection": [
+          "Vary input size, separate setup cost and measure the actual bottleneck."
+        ]
+      },
+      "10.2": {
+        "intuition": "Untrusted input must cross a validation and authorization boundary before causing effects.",
+        "why_it_matters": "Separating SQL values from query syntax prevents values being treated as instructions.",
+        "method_selection": [
+          "Use parameter binding, least privilege and explicit secret-handling tests."
+        ]
+      },
+      "11.1": {
+        "intuition": "Array axes represent different meanings; equal element counts do not make shapes interchangeable.",
+        "why_it_matters": "A view can share storage even when its Python name is new.",
+        "method_selection": [
+          "Write shape and dtype, align broadcasting dimensions from the right, then check ownership before mutation."
+        ]
+      },
+      "11.2": {
+        "intuition": "A notebook is reproducible only when its visible procedure recreates its state.",
+        "why_it_matters": "A plot without units can show a real calculation but communicate the wrong comparison.",
+        "method_selection": [
+          "Restart and run in order; label axes, data provenance and transformations."
+        ]
+      },
+      "12.1": {
+        "intuition": "pandas aligns by labels, not merely by row positions.",
+        "why_it_matters": "A join can duplicate rows when its key is not unique.",
+        "method_selection": [
+          "Declare join cardinality and missing-value policy; compare row counts and keys before and after."
+        ]
+      },
+      "12.2": {
+        "intuition": "A database query and a Python transformation have different execution and data-movement costs.",
+        "why_it_matters": "Loading every row can be unnecessary when one database aggregate answers the question.",
+        "method_selection": [
+          "Parameterize values, bound the query and retain the data/version contract."
+        ]
+      },
+      "13.1": {
+        "intuition": "An estimate summarizes evidence about a stated target under a sampling model.",
+        "why_it_matters": "A population expectation need not be a possible individual observation.",
+        "method_selection": [
+          "Name the estimand, sample mechanism and uncertainty before interpreting a simulation."
+        ]
+      },
+      "13.2": {
+        "intuition": "Statistical surprise under a null model is not the size or practical value of an effect.",
+        "why_it_matters": "Repeated comparisons can change the interpretation of an isolated small p-value.",
+        "method_selection": [
+          "Report effect and uncertainty with the declared testing procedure."
+        ]
+      },
+      "14.1": {
+        "intuition": "The prediction timestamp determines which features legitimately exist.",
+        "why_it_matters": "Preprocessing fitted on held-out examples can leak evaluation information.",
+        "method_selection": [
+          "Split first; learn transformations only from the training partition."
+        ]
+      },
+      "14.2": {
+        "intuition": "Precision and recall condition on different sets of examples.",
+        "why_it_matters": "Good ranking, calibrated scores and a useful decision threshold are different properties.",
+        "method_selection": [
+          "Write metric denominators and evaluate meaningful error slices before choosing a threshold."
+        ]
+      },
+      "15.1": {
+        "intuition": "A pipeline ties learned preprocessing to the estimator that consumes it.",
+        "why_it_matters": "Fitting a transform outside cross-validation can leak validation-fold information.",
+        "method_selection": [
+          "Keep fitting steps inside the training fold and compare against a clear baseline."
+        ]
+      },
+      "15.2": {
+        "intuition": "Tuning selects among candidates and therefore uses information from the selection set.",
+        "why_it_matters": "Repeated tuning on a final test set undermines the claimed held-out evaluation.",
+        "method_selection": [
+          "Separate selection from final assessment and preserve search configuration."
+        ]
+      },
+      "16.1": {
+        "intuition": "Autograd differentiates the computation actually recorded, including shape and device choices.",
+        "why_it_matters": "A gradient can have plausible values while flowing through the wrong broadcasted axes.",
+        "method_selection": [
+          "Use a tiny shape-labelled calculation and an independent derivative check."
+        ]
+      },
+      "16.2": {
+        "intuition": "The optimizer updates parameters using accumulated gradients under the chosen loop.",
+        "why_it_matters": "Forgetting to reset gradients can silently change the next step.",
+        "method_selection": [
+          "Trace zeroing, forward computation, loss, backward pass and update in order."
+        ]
+      },
+      "17.1": {
+        "intuition": "A deployed predictor is weights plus preprocessing, schema and output meaning.",
+        "why_it_matters": "The same weights can produce different behavior under changed input normalization.",
+        "method_selection": [
+          "Test the complete prediction contract in a fresh environment."
+        ]
+      },
+      "17.2": {
+        "intuition": "Monitoring detects a change; an agreed response policy decides what to do about it.",
+        "why_it_matters": "Input drift alone does not quantify a change in task performance.",
+        "method_selection": [
+          "Separate service incidents from model-quality evidence and rehearse the response."
+        ]
+      },
+      "18.1": {
+        "intuition": "A project is evidence only when its behavior, construction and limitations can be demonstrated.",
+        "why_it_matters": "A polished repository does not establish independent implementation.",
+        "method_selection": [
+          "Defend a specific test, explain a repaired fault and reproduce a changed task."
+        ]
+      },
+      "18.2": {
+        "intuition": "AI assistance can change how code is produced without transferring responsibility for its behavior.",
+        "why_it_matters": "An explanation that sounds plausible is not an independent test result.",
+        "method_selection": [
+          "Record assistance and keep the final acceptance oracle under learner control."
+        ]
+      },
+      "19.1": {
+        "intuition": "Preserve a loop invariant while shrinking the unresolved problem.",
+        "why_it_matters": "An insertion point is not proof of membership.",
+        "method_selection": [
+          "Check sortedness, bounds and equality separately."
+        ]
+      },
+      "19.2": {
+        "intuition": "A lost response leaves the outcome unknown, not necessarily failed.",
+        "why_it_matters": "Blind retries can repeat a committed side effect.",
+        "method_selection": [
+          "Bind an operation identity to its request and retained result."
+        ]
+      },
+      "20.1": {
+        "intuition": "Separate a weighted sum, nonlinear output and task loss.",
+        "why_it_matters": "Changing a target changes the loss, not the already computed prediction.",
+        "method_selection": [
+          "Calculate one neuron by hand and label each tensor axis."
+        ]
+      },
+      "20.2": {
+        "intuition": "Gradient contributions add when a parameter reaches the loss through several paths.",
+        "why_it_matters": "Replacing rather than adding a contribution gives the wrong derivative.",
+        "method_selection": [
+          "Compare a tiny differentiable example with a finite-difference oracle."
+        ]
+      },
+      "21.1": {
+        "intuition": "Kernel size, stride, padding and dilation each change spatial geometry.",
+        "why_it_matters": "A hard-coded flatten width can hide an error until the input size changes.",
+        "method_selection": [
+          "Compute height and width independently, including odd input sizes."
+        ]
+      },
+      "21.2": {
+        "intuition": "Pretrained weights depend on an input convention, not only an architecture name.",
+        "why_it_matters": "A scene-random split may still share the same subject across partitions.",
+        "method_selection": [
+          "Match preprocessing and split by the intended independent deployment unit."
+        ]
+      },
+      "22.1": {
+        "intuition": "Hidden state carries earlier information into the next transition.",
+        "why_it_matters": "State carried across unrelated sequences creates accidental context.",
+        "method_selection": [
+          "Trace a recurrence and mark the intended reset boundary."
+        ]
+      },
+      "22.2": {
+        "intuition": "Padding fills storage positions, not observed content.",
+        "why_it_matters": "A loss over padded tokens can reward the wrong behavior.",
+        "method_selection": [
+          "Mask invalid positions and normalize by the declared valid count."
+        ]
+      },
+      "23.1": {
+        "intuition": "Queries and keys determine weights; values determine the information combined.",
+        "why_it_matters": "A plausible output shape can still mix the wrong attention axes.",
+        "method_selection": [
+          "Check weights sum to one over eligible keys and verify a tiny weighted sum."
+        ]
+      },
+      "23.2": {
+        "intuition": "A causal prediction may use its past and present input, not a future answer.",
+        "why_it_matters": "A shifted-target or mask-polarity error can leak the next token.",
+        "method_selection": [
+          "Draw a three-position permitted-attention matrix before training."
+        ]
+      },
+      "24.1": {
+        "intuition": "Cosine compares direction; dot product also reflects magnitude.",
+        "why_it_matters": "A zero vector has no defined normalized direction.",
+        "method_selection": [
+          "State the zero-vector policy and compare an exact tiny ranking."
+        ]
+      },
+      "24.2": {
+        "intuition": "Authorization determines which documents may become evidence.",
+        "why_it_matters": "Hiding restricted text only in the final answer is too late.",
+        "method_selection": [
+          "Filter eligibility before passing content to downstream processing."
+        ]
+      },
+      "25.1": {
+        "intuition": "Parsing, retrieving and supporting a claim are separate stages.",
+        "why_it_matters": "A related citation may not support the number asserted in an answer.",
+        "method_selection": [
+          "Bind each claim to its supporting passage or state the evidence gap."
+        ]
+      },
+      "25.2": {
+        "intuition": "A useful evaluation includes expected refusal and missing-evidence cases.",
+        "why_it_matters": "Happy-path questions miss deleted sources and injected instructions.",
+        "method_selection": [
+          "Retain expected evidence and forbidden claims independently of the generated answer."
+        ]
+      },
+      "26.1": {
+        "intuition": "A schema checks shape; authorization checks permitted action on a resource.",
+        "why_it_matters": "A syntactically valid request can still be forbidden.",
+        "method_selection": [
+          "Test actor, action and resource scope before execution."
+        ]
+      },
+      "26.2": {
+        "intuition": "Durable state distinguishes a completed effect from a proposal after a restart.",
+        "why_it_matters": "An unknown outcome cannot safely be treated as a failed operation.",
+        "method_selection": [
+          "Reconcile operation identity and receipt before retrying."
+        ]
+      },
+      "27.1": {
+        "intuition": "The complete inference contract includes preprocessing and environment.",
+        "why_it_matters": "Identical model weights are not enough to reproduce deployed behavior.",
+        "method_selection": [
+          "Bind configuration, code and preprocessing to the evaluated artifact."
+        ]
+      },
+      "27.2": {
+        "intuition": "A recovery plan is useful only when its actual steps work.",
+        "why_it_matters": "A rollback can fail if schemas and preprocessing are incompatible.",
+        "method_selection": [
+          "Rehearse a bounded bad candidate and confirm detection, decision and recovery."
+        ]
+      }
+    },
+    "german_a1_b2_researched": {
+      "1.1": {
+        "intuition": "A language profile can be uneven across skills.",
+        "why_it_matters": "Reading fluency does not demonstrate listening or pronunciation.",
+        "method_selection": [
+          "Place each skill from its own task evidence."
+        ]
+      },
+      "1.2": {
+        "intuition": "Revisit a skill by producing something before rereading the model.",
+        "why_it_matters": "Recognition of a familiar answer can disguise weak recall.",
+        "method_selection": [
+          "Use a short attempt, targeted repair and a later changed situation."
+        ]
+      },
+      "1.3": {
+        "intuition": "A tutor can scaffold an exchange without doing both sides for you.",
+        "why_it_matters": "A fluent copied dialogue is not independent interaction.",
+        "method_selection": [
+          "Ask for one turn, wait, repair one high-value issue, then change a detail."
+        ]
+      },
+      "2.1": {
+        "intuition": "A greeting also signals the relationship between speakers.",
+        "why_it_matters": "The same introduction changes when addressing a friend or a stranger.",
+        "method_selection": [
+          "Choose du or Sie consistently and exchange one genuinely missing detail."
+        ]
+      },
+      "2.2": {
+        "intuition": "A letter name and its sound in a word are different things.",
+        "why_it_matters": "Spelling a name aloud requires letter names rather than reading the word.",
+        "method_selection": [
+          "Practise spelling separately from word pronunciation; verify sound with actual audio."
+        ]
+      },
+      "2.3": {
+        "intuition": "German compound numbers can place the unit before the ten.",
+        "why_it_matters": "Confusing a price with a telephone sequence changes what must be understood.",
+        "method_selection": [
+          "Identify whether you need a quantity, price or digit sequence before responding."
+        ]
+      },
+      "3.1": {
+        "intuition": "Learn a person noun together with its article and plural.",
+        "why_it_matters": "Gender of a noun and the article ending in a sentence are different choices.",
+        "method_selection": [
+          "Introduce a person with a complete noun phrase, then change number or relationship."
+        ]
+      },
+      "3.2": {
+        "intuition": "The subject determines the finite form; the situation determines the choice of sein or haben.",
+        "why_it_matters": "A polite Sie and a plural sie share spelling but need contextual interpretation.",
+        "method_selection": [
+          "Identify the referent and conjugate the selected verb."
+        ]
+      },
+      "4.1": {
+        "intuition": "A daily routine combines a time with an action.",
+        "why_it_matters": "An arrival time and a meeting time may be different.",
+        "method_selection": [
+          "Confirm the requested clock time, then use it in a complete sentence."
+        ]
+      },
+      "4.2": {
+        "intuition": "A verb pattern becomes useful when you can change its subject.",
+        "why_it_matters": "Repeating ich forms alone does not establish the plural forms.",
+        "method_selection": [
+          "Change speaker and activity while keeping the finite verb agreement correct."
+        ]
+      },
+      "5.1": {
+        "intuition": "Ordering requires a usable quantity and noun phrase, not just a food label.",
+        "why_it_matters": "A menu can ask you to distinguish an item price from the total.",
+        "method_selection": [
+          "Request an item politely, confirm quantity and respond to one unavailable option."
+        ]
+      },
+      "5.2": {
+        "intuition": "The purchased item is an accusative object in the taught kaufen pattern.",
+        "why_it_matters": "A noun keeps its gender while its article changes for case.",
+        "method_selection": [
+          "Name the item with its article, then place it in the purchase sentence."
+        ]
+      },
+      "6.1": {
+        "intuition": "A room description locates objects relative to useful reference points.",
+        "why_it_matters": "Listing furniture words alone does not tell another person where to look.",
+        "method_selection": [
+          "Describe one object and its location, then respond to a clarification."
+        ]
+      },
+      "6.2": {
+        "intuition": "Directions move a listener through ordered landmarks.",
+        "why_it_matters": "A left turn is meaningful only from a shared route and viewpoint.",
+        "method_selection": [
+          "Give one step at a time and check the listener has reached the intended landmark."
+        ]
+      },
+      "7.1": {
+        "intuition": "A practical exchange succeeds when a real arrangement or request is resolved.",
+        "why_it_matters": "A memorized script may fail when an opening time changes.",
+        "method_selection": [
+          "Ask for the missing information and update the plan."
+        ]
+      },
+      "8.1": {
+        "intuition": "The perfect-tense bracket combines a finite auxiliary with a participle.",
+        "why_it_matters": "Bodily movement alone is not a universal rule for selecting sein.",
+        "method_selection": [
+          "Learn the verb construction and auxiliary, then place the participle at the end."
+        ]
+      },
+      "8.2": {
+        "intuition": "Common past forms often give the background state of a story.",
+        "why_it_matters": "A past ability and a present ability need different time reference.",
+        "method_selection": [
+          "Select the intended time, then use the appropriate war, hatte or modal form."
+        ]
+      },
+      "9.1": {
+        "intuition": "A description can separate a lasting trait from a temporary feeling.",
+        "why_it_matters": "One adjective does not justify an unsupported judgment about a person.",
+        "method_selection": [
+          "Describe the relevant experience and choose the grammatical expression for the feeling."
+        ]
+      },
+      "9.2": {
+        "intuition": "Case comes from a verb or preposition pattern, not from translating an English object.",
+        "why_it_matters": "helfen selects a dative complement in the taught pattern.",
+        "method_selection": [
+          "Identify the governing word, then choose the noun phrase or pronoun form."
+        ]
+      },
+      "10.1": {
+        "intuition": "Useful symptom language tells another person where and when a problem occurs.",
+        "why_it_matters": "A language role-play is not a diagnosis.",
+        "method_selection": [
+          "State location, duration and the practical request; use fictional symptoms for practice."
+        ]
+      },
+      "10.2": {
+        "intuition": "A modal verb is finite while the main lexical verb stays at the right bracket.",
+        "why_it_matters": "Ability, obligation and permission are different meanings.",
+        "method_selection": [
+          "Choose the meaning first, then build the modal-plus-infinitive sentence."
+        ]
+      },
+      "11.1": {
+        "intuition": "Travel information connects a departure, destination and time.",
+        "why_it_matters": "A departure platform is not the same as a destination.",
+        "method_selection": [
+          "Confirm route, time and place before accepting a proposed journey."
+        ]
+      },
+      "11.2": {
+        "intuition": "For the taught spatial two-way patterns, location and directed destination differ.",
+        "why_it_matters": "Running within a park involves motion but can still express location.",
+        "method_selection": [
+          "Ask whether the relevant spatial relation is a location or a destination, then select case."
+        ]
+      },
+      "12.1": {
+        "intuition": "A job inquiry needs concrete information such as hours or responsibilities.",
+        "why_it_matters": "A fluent general description may omit the condition that matters for a decision.",
+        "method_selection": [
+          "Ask one specific question and summarize the answer before proposing a next step."
+        ]
+      },
+      "12.2": {
+        "intuition": "A subordinating connector changes the clause structure as well as its logical relation.",
+        "why_it_matters": "After a fronted subordinate clause, the main finite verb still follows the first constituent.",
+        "method_selection": [
+          "Build each clause separately, then join it with the intended connector."
+        ]
+      },
+      "13.1": {
+        "intuition": "An organizer links what happened with the next practical action.",
+        "why_it_matters": "A proposed appointment is not confirmed until both parties agree.",
+        "method_selection": [
+          "Explain the event, request an alternative and confirm the final details."
+        ]
+      },
+      "14.1": {
+        "intuition": "Narration needs a coherent time frame and event order.",
+        "why_it_matters": "Switching tense without a reason can obscure what happened before what.",
+        "method_selection": [
+          "Establish the narrative frame, then add connectors that preserve the order."
+        ]
+      },
+      "14.2": {
+        "intuition": "The antecedent supplies gender and number; the relative clause supplies grammatical role.",
+        "why_it_matters": "Copying the antecedent article can give the wrong relative-pronoun case.",
+        "method_selection": [
+          "Identify the pronoun function inside its own clause before choosing its form."
+        ]
+      },
+      "15.1": {
+        "intuition": "A hypothetical situation is not the same as a report of what actually happened.",
+        "why_it_matters": "Present hypothetical and unreal-past constructions express different time reference.",
+        "method_selection": [
+          "Choose time and intended hypothetical meaning before selecting the verb construction."
+        ]
+      },
+      "15.2": {
+        "intuition": "Politeness depends on the relationship and the practical request.",
+        "why_it_matters": "Adding a long formula does not automatically make an unclear request appropriate.",
+        "method_selection": [
+          "State the request clearly, soften it suitably and allow a response."
+        ]
+      },
+      "16.1": {
+        "intuition": "An environmental argument needs a claim, a reason and an appropriately qualified example.",
+        "why_it_matters": "A classroom example should not be presented as measured public data.",
+        "method_selection": [
+          "Attribute evidence and separate it from your proposed action."
+        ]
+      },
+      "16.2": {
+        "intuition": "A passive clause changes what is foregrounded, not whether a claim is true.",
+        "why_it_matters": "werden-passive and sein-state descriptions have different viewpoints.",
+        "method_selection": [
+          "Choose process or state and retain the agent when responsibility matters."
+        ]
+      },
+      "17.1": {
+        "intuition": "A career account connects experience to a specific opportunity.",
+        "why_it_matters": "An attractive phrase does not establish a qualification you do not have.",
+        "method_selection": [
+          "Describe a truthful or explicitly fictional experience and explain its relevance."
+        ]
+      },
+      "17.2": {
+        "intuition": "Nominal style compresses actions into noun phrases, increasing the need to track relationships.",
+        "why_it_matters": "Converting a verb into a noun can require a different case or preposition.",
+        "method_selection": [
+          "Expand the noun phrase back into a clause to check who does what."
+        ]
+      },
+      "18.1": {
+        "intuition": "An argument should respond to a point rather than repeat an opinion.",
+        "why_it_matters": "Disagreement can acknowledge part of a claim without accepting its conclusion.",
+        "method_selection": [
+          "State your position, give a reason and address one counterargument."
+        ]
+      },
+      "18.2": {
+        "intuition": "Connectors encode relations and impose different word-order patterns.",
+        "why_it_matters": "deshalb and weil do not take identical clause positions.",
+        "method_selection": [
+          "Choose cause, contrast or purpose, then apply that connector’s syntax."
+        ]
+      },
+      "19.1": {
+        "intuition": "A solution must accommodate another person’s constraint.",
+        "why_it_matters": "Restating your preference is not negotiation.",
+        "method_selection": [
+          "Acknowledge the obstacle, propose a changed option and confirm agreement."
+        ]
+      },
+      "20.1": {
+        "intuition": "Advanced connectors refine an argument but still need a clear logical relation.",
+        "why_it_matters": "A formal connector cannot repair a contradiction in the underlying claims.",
+        "method_selection": [
+          "Check the relation in plain language, then select syntax and register."
+        ]
+      },
+      "20.2": {
+        "intuition": "A noun–verb expression packages meaning as a conventional combination.",
+        "why_it_matters": "Word-for-word substitution may produce an unnatural expression.",
+        "method_selection": [
+          "Learn the whole pattern and compare it with a simpler meaning-preserving clause."
+        ]
+      },
+      "21.1": {
+        "intuition": "Reported speech marks attribution rather than automatically expressing disbelief.",
+        "why_it_matters": "A report and the writer’s evaluation should remain distinguishable.",
+        "method_selection": [
+          "Identify the original speaker, preserve the claim and choose the reported form."
+        ]
+      },
+      "21.2": {
+        "intuition": "An extended attribute is a compressed clause attached to a noun.",
+        "why_it_matters": "Long pre-nominal modifiers can hide the relationship between actor and action.",
+        "method_selection": [
+          "Expand it to a relative clause, check the meaning, then compress carefully."
+        ]
+      },
+      "22.1": {
+        "intuition": "Economic discussion needs distinctions between a claim, its evidence and its implications.",
+        "why_it_matters": "A fictional exercise statistic is not current economic data.",
+        "method_selection": [
+          "Attribute the source, qualify the inference and explain the decision relevance."
+        ]
+      },
+      "22.2": {
+        "intuition": "A scientific explanation separates hypothesis, observation and inference.",
+        "why_it_matters": "Technical vocabulary alone does not establish evidence.",
+        "method_selection": [
+          "Describe what was measured before explaining what the result may support."
+        ]
+      },
+      "23.1": {
+        "intuition": "A legal or political text has a speaker, institutional context and intended claim.",
+        "why_it_matters": "Language practice is not confirmation that a rule is current or applicable.",
+        "method_selection": [
+          "Identify attribution and uncertainty; verify current rules separately before real decisions."
+        ]
+      },
+      "23.2": {
+        "intuition": "Passive alternatives can add possibility or necessity, not merely change style.",
+        "why_it_matters": "A meaning-preserving rewrite must keep the intended modality.",
+        "method_selection": [
+          "Name the modality explicitly before replacing the construction."
+        ]
+      },
+      "24.1": {
+        "intuition": "Interpretation connects a claim about a work with observable details.",
+        "why_it_matters": "Your reading of a work is not automatically the author’s intention.",
+        "method_selection": [
+          "Describe the detail, propose an interpretation and distinguish evidence from inference."
+        ]
+      },
+      "24.2": {
+        "intuition": "An idiom is a conventional expression whose social register matters.",
+        "why_it_matters": "A literal translation can preserve the words while losing the meaning.",
+        "method_selection": [
+          "State the meaning in neutral language before choosing whether the idiom fits the situation."
+        ]
+      },
+      "25.1": {
+        "intuition": "Synthesis must preserve what each source actually claims.",
+        "why_it_matters": "Two favorable statements do not prove a universal conclusion.",
+        "method_selection": [
+          "Compare evidence and limitations, then defend a qualified recommendation."
+        ]
+      }
+    }
+  }
+}

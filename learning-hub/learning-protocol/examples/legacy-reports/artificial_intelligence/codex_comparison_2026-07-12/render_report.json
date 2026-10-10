@@ -1,0 +1,84 @@
+{
+  "generated_at": "2026-07-12T15:34:21.649495+00:00",
+  "course_slug": "artificial_intelligence",
+  "dpi": 150,
+  "files": [
+    {
+      "docx": "/private/tmp/university-ai-final-v5/output/Assessment_Companion.docx",
+      "pdf": "/private/tmp/university-ai-final-v5/render/Assessment_Companion/Assessment_Companion.pdf",
+      "pages": 3,
+      "page_images": [
+        "/private/tmp/university-ai-final-v5/render/Assessment_Companion/page-1.png",
+        "/private/tmp/university-ai-final-v5/render/Assessment_Companion/page-2.png",
+        "/private/tmp/university-ai-final-v5/render/Assessment_Companion/page-3.png"
+      ],
+      "inspection_required": true
+    },
+    {
+      "docx": "/private/tmp/university-ai-final-v5/output/Revision_Companion.docx",
+      "pdf": "/private/tmp/university-ai-final-v5/render/Revision_Companion/Revision_Companion.pdf",
+      "pages": 12,
+      "page_images": [
+        "/private/tmp/university-ai-final-v5/render/Revision_Companion/page-01.png",
+        "/private/tmp/university-ai-final-v5/render/Revision_Companion/page-02.png",
+        "/private/tmp/university-ai-final-v5/render/Revision_Companion/page-03.png",
+        "/private/tmp/university-ai-final-v5/render/Revision_Companion/page-04.png",
+        "/private/tmp/university-ai-final-v5/render/Revision_Companion/page-05.png",
+        "/private/tmp/university-ai-final-v5/render/Revision_Companion/page-06.png",
+        "/private/tmp/university-ai-final-v5/render/Revision_Companion/page-07.png",
+        "/private/tmp/university-ai-final-v5/render/Revision_Companion/page-08.png",
+        "/private/tmp/university-ai-final-v5/render/Revision_Companion/page-09.png",
+        "/private/tmp/university-ai-final-v5/render/Revision_Companion/page-10.png",
+        "/private/tmp/university-ai-final-v5/render/Revision_Companion/page-11.png",
+        "/private/tmp/university-ai-final-v5/render/Revision_Companion/page-12.png"
+      ],
+      "inspection_required": true
+    },
+    {
+      "docx": "/private/tmp/university-ai-final-v5/output/Study_Guide.docx",
+      "pdf": "/private/tmp/university-ai-final-v5/render/Study_Guide/Study_Guide.pdf",
+      "pages": 35,
+      "page_images": [
+        "/private/tmp/university-ai-final-v5/render/Study_Guide/page-01.png",
+        "/private/tmp/university-ai-final-v5/render/Study_Guide/page-02.png",
+        "/private/tmp/university-ai-final-v5/render/Study_Guide/page-03.png",
+        "/private/tmp/university-ai-final-v5/render/Study_Guide/page-04.png",
+        "/private/tmp/university-ai-final-v5/render/Study_Guide/page-05.png",
+        "/private/tmp/university-ai-final-v5/render/Study_Guide/page-06.png",
+        "/private/tmp/university-ai-final-v5/render/Study_Guide/page-07.png",
+        "/private/tmp/university-ai-final-v5/render/Study_Guide/page-08.png",
+        "/private/tmp/university-ai-final-v5/render/Study_Guide/page-09.png",
+        "/private/tmp/university-ai-final-v5/render/Study_Guide/page-10.png",
+        "/private/tmp/university-ai-final-v5/render/Study_Guide/page-11.png",
+        "/private/tmp/university-ai-final-v5/render/Study_Guide/page-12.png",
+        "/private/tmp/university-ai-final-v5/render/Study_Guide/page-13.png",
+        "/private/tmp/university-ai-final-v5/render/Study_Guide/page-14.png",
+        "/private/tmp/university-ai-final-v5/render/Study_Guide/page-15.png",
+        "/private/tmp/university-ai-final-v5/render/Study_Guide/page-16.png",
+        "/private/tmp/university-ai-final-v5/render/Study_Guide/page-17.png",
+        "/private/tmp/university-ai-final-v5/render/Study_Guide/page-18.png",
+        "/private/tmp/university-ai-final-v5/render/Study_Guide/page-19.png",
+        "/private/tmp/university-ai-final-v5/render/Study_Guide/page-20.png",
+        "/private/tmp/university-ai-final-v5/render/Study_Guide/page-21.png",
+        "/private/tmp/university-ai-final-v5/render/Study_Guide/page-22.png",
+        "/private/tmp/university-ai-final-v5/render/Study_Guide/page-23.png",
+        "/private/tmp/university-ai-final-v5/render/Study_Guide/page-24.png",
+        "/private/tmp/university-ai-final-v5/render/Study_Guide/page-25.png",
+        "/private/tmp/university-ai-final-v5/render/Study_Guide/page-26.png",
+        "/private/tmp/university-ai-final-v5/render/Study_Guide/page-27.png",
+        "/private/tmp/university-ai-final-v5/render/Study_Guide/page-28.png",
+        "/private/tmp/university-ai-final-v5/render/Study_Guide/page-29.png",
+        "/private/tmp/university-ai-final-v5/render/Study_Guide/page-30.png",
+        "/private/tmp/university-ai-final-v5/render/Study_Guide/page-31.png",
+        "/private/tmp/university-ai-final-v5/render/Study_Guide/page-32.png",
+        "/private/tmp/university-ai-final-v5/render/Study_Guide/page-33.png",
+        "/private/tmp/university-ai-final-v5/render/Study_Guide/page-34.png",
+        "/private/tmp/university-ai-final-v5/render/Study_Guide/page-35.png"
+      ],
+      "inspection_required": true
+    }
+  ],
+  "errors": [],
+  "inspection_required": true,
+  "inspection_note": "A human or capable visual model must inspect every listed page image."
+}

@@ -1,0 +1,369 @@
+{
+  "version": "course-coverage-v1",
+  "scope": "Programming foundations, software construction, data/ML and a progressively deeper AI implementation pathway. This is not every library, a complete CS degree, or proof of professional/research mastery.",
+  "target": "Independently specify, implement, test, debug, evaluate and maintain software; construct small learning models from random initialization; progress to reproducible framework and research projects.",
+  "limitations": [
+    "Mapping a topic to a chapter is not proof that its teaching depth is sufficient.",
+    "implemented means a bounded full code example exists; reviewed additionally needs substantive educational review.",
+    "Larger-scale model training and live services require resources and separate acceptance tests."
+  ],
+  "external_prerequisites": {
+    "MATH-FOUNDATIONS": "Arithmetic, fractions, algebra, functions, vectors/matrices, probability and derivatives must be learned and assessed before advanced models."
+  },
+  "reference_basis": [
+    {
+      "title": "ACM/IEEE-CS/AAAI CS2023 knowledge areas",
+      "url": "https://csed.acm.org/knowledge-areas/",
+      "accessed_on": "2026-09-06"
+    },
+    {
+      "title": "IEEE SWEBOK V4 topics",
+      "url": "https://www.computer.org/education/bodies-of-knowledge/software-engineering/topics",
+      "accessed_on": "2026-09-06"
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "PY-CORE",
+      "outcome": "Write and debug small Python programs without generated solutions",
+      "sections": [
+        "2.1",
+        "3.1",
+        "3.2",
+        "4.1",
+        "5.1"
+      ],
+      "prerequisites": [],
+      "status": "partial",
+      "assessment": "Implement an unseen input/output specification; explain state, boundary cases and the first defect."
+    },
+    {
+      "id": "PY-TOOLS",
+      "outcome": "Use Git, packaging, tests and a reproducible environment",
+      "sections": [
+        "2.2",
+        "7.1",
+        "7.2",
+        "9.1",
+        "9.2",
+        "9.3"
+      ],
+      "prerequisites": [
+        "PY-CORE"
+      ],
+      "status": "partial",
+      "assessment": "Build a wheel, install outside the source checkout, run its CLI, reproduce a bug and repair it with a regression test."
+    },
+    {
+      "id": "PY-ALGORITHMS",
+      "outcome": "Choose and implement data structures and algorithms with justified costs",
+      "sections": [
+        "4.1",
+        "4.2",
+        "10.1",
+        "19.1"
+      ],
+      "prerequisites": [
+        "PY-CORE",
+        "MATH-FOUNDATIONS"
+      ],
+      "status": "partial",
+      "assessment": "Implement search, sorting, traversal and a graph task; prove key invariants and measure representative costs."
+    },
+    {
+      "id": "PY-SYSTEMS",
+      "outcome": "Reason about memory, processes, threads, files and operating-system boundaries",
+      "sections": [
+        "19.2"
+      ],
+      "prerequisites": [
+        "PY-CORE"
+      ],
+      "status": "partial",
+      "assessment": "Build bounded concurrent work, diagnose a resource leak and explain virtual memory, scheduling and synchronization from observed behavior.",
+      "implementation_ids": [
+        "PY-IMPLEMENT-PROCESS"
+      ],
+      "limitations": "A complete bounded implementation and tests now exist. Broader professional/research capability still needs independent transfer and domain-scale evaluation."
+    },
+    {
+      "id": "PY-NETWORKS",
+      "outcome": "Implement and diagnose networked clients and service contracts",
+      "sections": [
+        "19.2",
+        "17.1"
+      ],
+      "prerequisites": [
+        "PY-TOOLS"
+      ],
+      "status": "partial",
+      "assessment": "Test HTTP semantics, timeouts, cancellation, retries, TLS assumptions and an unavailable dependency; measure complete request latency."
+    },
+    {
+      "id": "PY-DATABASE",
+      "outcome": "Implement transactional storage, constraints and scoped reads",
+      "sections": [
+        "12.2"
+      ],
+      "prerequisites": [
+        "PY-CORE"
+      ],
+      "status": "implemented",
+      "requires_code": true,
+      "implementation_ids": [
+        "PY-IMPLEMENT-TRANSACTION"
+      ],
+      "assessment": "Run and extend the complete task-store lab; demonstrate retry conflicts, rollback, tenant isolation and a schema migration."
+    },
+    {
+      "id": "PY-APPLICATION",
+      "outcome": "Deliver an accessible tested full-stack application",
+      "sections": [],
+      "prerequisites": [
+        "PY-DATABASE",
+        "PY-NETWORKS"
+      ],
+      "status": "planned",
+      "assessment": "Implement an interface and API with authentication, validation, accessibility, error states, integration tests and a deployment/rollback procedure."
+    },
+    {
+      "id": "PY-ENGINEERING",
+      "outcome": "Handle requirements, design tradeoffs, review and maintenance",
+      "sections": [
+        "1.1",
+        "5.2",
+        "18.1",
+        "27.1"
+      ],
+      "prerequisites": [
+        "PY-TOOLS"
+      ],
+      "status": "partial",
+      "assessment": "Write a design proposal, compare alternatives, review a patch, migrate an interface and explain operational and maintenance costs."
+    },
+    {
+      "id": "PY-SECURITY",
+      "outcome": "Apply threat modelling and least-privilege boundaries",
+      "sections": [
+        "10.2",
+        "17.2",
+        "26.1"
+      ],
+      "prerequisites": [
+        "PY-TOOLS"
+      ],
+      "status": "partial",
+      "assessment": "Exercise unauthorized input, unsafe serialization, dependency risk and secret exposure with deny-case tests and reviewed mitigation."
+    },
+    {
+      "id": "PY-NUMERICAL",
+      "outcome": "Use NumPy, pandas and scientific calculations correctly",
+      "sections": [
+        "11.1",
+        "11.2",
+        "12.1",
+        "13.1",
+        "13.2"
+      ],
+      "prerequisites": [
+        "PY-CORE",
+        "MATH-FOUNDATIONS"
+      ],
+      "status": "partial",
+      "assessment": "Predict shapes and dtype behavior; validate joins, missing values, numerical tolerances and uncertainty against small independent oracles."
+    },
+    {
+      "id": "PY-ML-EVAL",
+      "outcome": "Build leakage-resistant classical ML experiments",
+      "sections": [
+        "14.1",
+        "14.2",
+        "15.1",
+        "15.2"
+      ],
+      "prerequisites": [
+        "PY-NUMERICAL"
+      ],
+      "status": "partial",
+      "assessment": "Fit a baseline and pipeline inside appropriate splits; inspect error slices, calibration, uncertainty and changed-population limitations."
+    },
+    {
+      "id": "PY-MANUAL-NN",
+      "outcome": "Implement and train a neural network with manual backpropagation",
+      "sections": [
+        "20.1",
+        "20.2"
+      ],
+      "prerequisites": [
+        "PY-NUMERICAL",
+        "MATH-FOUNDATIONS"
+      ],
+      "status": "implemented",
+      "requires_code": true,
+      "implementation_ids": [
+        "PY-IMPLEMENT-MLP"
+      ],
+      "assessment": "Derive and implement all gradients; pass finite-difference checks, train the nonlinear toy task and reproduce checkpoint predictions."
+    },
+    {
+      "id": "PY-FRAMEWORK",
+      "outcome": "Build reliable PyTorch training and recovery",
+      "sections": [
+        "16.1",
+        "16.2"
+      ],
+      "prerequisites": [
+        "PY-MANUAL-NN"
+      ],
+      "status": "partial",
+      "assessment": "Compare a framework model with the manual oracle; test batch shapes, gradient accumulation, device transitions and interrupted-run recovery."
+    },
+    {
+      "id": "PY-VISION-SEQUENCE",
+      "outcome": "Implement convolutional and recurrent models",
+      "sections": [
+        "21.1",
+        "21.2",
+        "22.1",
+        "22.2"
+      ],
+      "prerequisites": [
+        "PY-FRAMEWORK"
+      ],
+      "status": "partial",
+      "assessment": "Implement a convolution oracle and recurrent cell; test padding masks, state reset, split-safe augmentation and task-specific evaluation."
+    },
+    {
+      "id": "PY-MANUAL-LM",
+      "outcome": "Construct and train a miniature autoregressive attention model",
+      "sections": [
+        "23.1",
+        "23.2"
+      ],
+      "prerequisites": [
+        "PY-MANUAL-NN"
+      ],
+      "status": "implemented",
+      "requires_code": true,
+      "implementation_ids": [
+        "PY-IMPLEMENT-DECODER"
+      ],
+      "assessment": "Trace all tensor axes; implement manual attention/backprop; test causality, gradients, checkpoint replay and held-out loss without downloaded weights."
+    },
+    {
+      "id": "PY-MODEL-TRAINING",
+      "outcome": "Train and adapt useful models beyond a toy corpus",
+      "sections": [
+        "23.2"
+      ],
+      "prerequisites": [
+        "PY-MANUAL-LM",
+        "PY-FRAMEWORK"
+      ],
+      "status": "partial",
+      "assessment": "Create a licensed corpus and tokenizer, train with held-out evaluation, compare pretraining/fine-tuning choices, estimate compute and inspect instruction-following and safety limits.",
+      "implementation_ids": [
+        "PY-IMPLEMENT-TORCH-TRAINING"
+      ],
+      "limitations": "A complete bounded implementation and tests now exist. Broader professional/research capability still needs independent transfer and domain-scale evaluation."
+    },
+    {
+      "id": "PY-RETRIEVAL",
+      "outcome": "Build and evaluate retrieval and grounded answer systems",
+      "sections": [
+        "24.1",
+        "24.2",
+        "25.1",
+        "25.2"
+      ],
+      "prerequisites": [
+        "PY-ML-EVAL",
+        "PY-DATABASE"
+      ],
+      "status": "partial",
+      "assessment": "Compare exact and approximate search, permissions, citation support, deletion propagation, stale indexes and abstention cases."
+    },
+    {
+      "id": "PY-AGENTS",
+      "outcome": "Implement bounded stateful tool use",
+      "sections": [
+        "26.1",
+        "26.2"
+      ],
+      "prerequisites": [
+        "PY-SECURITY",
+        "PY-NETWORKS"
+      ],
+      "status": "partial",
+      "assessment": "Test approvals, resource authorization, budgets, cancellation, replay and unknown side-effect outcomes; a prompt is not an authorization mechanism."
+    },
+    {
+      "id": "PY-DISTRIBUTED",
+      "outcome": "Scale numerical computation and serving under explicit resource budgets",
+      "sections": [
+        "19.2"
+      ],
+      "prerequisites": [
+        "PY-SYSTEMS",
+        "PY-FRAMEWORK"
+      ],
+      "status": "partial",
+      "assessment": "Profile bottlenecks, implement bounded parallelism, compare precision/quantization tradeoffs and recover an interrupted distributed experiment.",
+      "implementation_ids": [
+        "PY-IMPLEMENT-DISTRIBUTED"
+      ],
+      "limitations": "A complete bounded implementation and tests now exist. Broader professional/research capability still needs independent transfer and domain-scale evaluation."
+    },
+    {
+      "id": "PY-RESEARCH",
+      "outcome": "Reproduce, challenge and improve an AI research result",
+      "sections": [
+        "27.2"
+      ],
+      "prerequisites": [
+        "PY-MODEL-TRAINING",
+        "PY-ML-EVAL"
+      ],
+      "status": "partial",
+      "assessment": "State a falsifiable hypothesis, reproduce a baseline, run controlled ablations, quantify uncertainty and resource cost, retain failures and write a reproducible report.",
+      "implementation_ids": [
+        "PY-IMPLEMENT-RESEARCH"
+      ],
+      "limitations": "A complete bounded implementation and tests now exist. Broader professional/research capability still needs independent transfer and domain-scale evaluation."
+    },
+    {
+      "id": "PY-PRODUCTION",
+      "outcome": "Release and maintain an evaluated AI system",
+      "sections": [
+        "17.1",
+        "17.2",
+        "27.1",
+        "27.2"
+      ],
+      "prerequisites": [
+        "PY-ENGINEERING",
+        "PY-SECURITY",
+        "PY-ML-EVAL"
+      ],
+      "status": "partial",
+      "assessment": "Build the exact inference artifact, run end-to-end tests, measure service behavior, rehearse rollout/rollback and document unresolved risks."
+    },
+    {
+      "id": "PY-ASYNC",
+      "outcome": "Implement bounded cooperative work with explicit task ownership",
+      "sections": [
+        "19.2"
+      ],
+      "prerequisites": [
+        "PY-CORE",
+        "PY-TOOLS"
+      ],
+      "status": "implemented",
+      "requires_code": true,
+      "implementation_ids": [
+        "PY-IMPLEMENT-ASYNC"
+      ],
+      "assessment": "Demonstrate backpressure, ordered results, per-job timeouts, propagated failures and complete child-task cleanup; distinguish concurrency from CPU parallelism."
+    }
+  ]
+}

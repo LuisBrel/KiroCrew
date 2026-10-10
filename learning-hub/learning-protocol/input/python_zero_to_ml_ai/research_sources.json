@@ -1,0 +1,486 @@
+{
+  "schema_version": "1.0",
+  "course_slug": "python_zero_to_ml_ai",
+  "research_policy": {
+    "authority_order": [
+      "standard",
+      "government",
+      "official-assessment",
+      "official-documentation",
+      "primary-research",
+      "reviewed-secondary"
+    ],
+    "inference_rule": "Official sources determine external requirements. Pedagogical sequencing, workload, and internal gates are labelled as curriculum decisions.",
+    "refresh_rule": "Re-check versioned documentation, exam pages, security standards, and library guidance before a major rebuild."
+  },
+  "sources": [
+    {
+      "id": "PY-TUTORIAL",
+      "title": "The Python Tutorial",
+      "owner": "Python Software Foundation",
+      "url": "https://docs.python.org/3/tutorial/index.html",
+      "authority": "official-documentation",
+      "published_or_updated": null,
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Primary structural reference for Python syntax, data structures, control flow, functions, modules, errors, classes, and environments.",
+          "evidence": "direct",
+          "used_in": [
+            "foundations",
+            "software-engineering"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PY-DATAMODEL",
+      "title": "Python Data Model",
+      "owner": "Python Software Foundation",
+      "url": "https://docs.python.org/3/reference/datamodel.html",
+      "authority": "official-documentation",
+      "published_or_updated": null,
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Defines objects, identity, mutability, attributes, classes, iteration, and special methods.",
+          "evidence": "direct",
+          "used_in": [
+            "data-structures",
+            "oop"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PY-PEP8",
+      "title": "PEP 8",
+      "owner": "Python Software Foundation",
+      "url": "https://peps.python.org/pep-0008/",
+      "authority": "standard",
+      "published_or_updated": null,
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Defines the standard Python style guidance while emphasizing project consistency and justified exceptions.",
+          "evidence": "direct",
+          "used_in": [
+            "code-quality"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PY-TYPING",
+      "title": "Python typing specification",
+      "owner": "Python typing community",
+      "url": "https://typing.python.org/en/latest/spec/",
+      "authority": "standard",
+      "published_or_updated": null,
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Defines Python's static typing model and clarifies that annotations are not runtime validation.",
+          "evidence": "direct",
+          "used_in": [
+            "typing"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PY-PACKAGING",
+      "title": "Python Packaging User Guide",
+      "owner": "Python Packaging Authority",
+      "url": "https://packaging.python.org/en/latest/",
+      "authority": "official-documentation",
+      "published_or_updated": null,
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Defines modern environment, dependency, pyproject, build, wheel, source-distribution, and installation workflows.",
+          "evidence": "direct",
+          "used_in": [
+            "packaging",
+            "reproducibility"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PY-PYTEST",
+      "title": "pytest documentation",
+      "owner": "pytest project",
+      "url": "https://docs.pytest.org/en/stable/",
+      "authority": "official-documentation",
+      "published_or_updated": null,
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Defines behavior-focused assertions, fixtures, parametrization, test isolation, and packaging test practices.",
+          "evidence": "direct",
+          "used_in": [
+            "testing"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PY-GIT",
+      "title": "Git documentation",
+      "owner": "Git project",
+      "url": "https://git-scm.com/docs/gittutorial",
+      "authority": "official-documentation",
+      "published_or_updated": null,
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Defines working tree, index, commits, branches, diffs, merges, and recovery fundamentals.",
+          "evidence": "direct",
+          "used_in": [
+            "version-control"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PY-JUPYTER",
+      "title": "Project Jupyter documentation",
+      "owner": "Project Jupyter",
+      "url": "https://docs.jupyter.org/en/latest/",
+      "authority": "official-documentation",
+      "published_or_updated": null,
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Defines notebooks as interactive documents combining code, prose, data, and visualization; reproducibility still requires restart-and-run-all.",
+          "evidence": "direct",
+          "used_in": [
+            "notebooks"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PY-NUMPY",
+      "title": "NumPy user guide",
+      "owner": "NumPy project",
+      "url": "https://numpy.org/doc/stable/user/index.html",
+      "authority": "official-documentation",
+      "published_or_updated": null,
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Defines arrays, shapes, dtypes, indexing, broadcasting, copies/views, vectorization, random generation, and numerical workflows.",
+          "evidence": "direct",
+          "used_in": [
+            "numpy"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PY-PANDAS",
+      "title": "pandas user guide",
+      "owner": "pandas project",
+      "url": "https://pandas.pydata.org/docs/user_guide/index.html",
+      "authority": "official-documentation",
+      "published_or_updated": null,
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Defines Series/DataFrame operations, dtypes, missing data, grouping, joins, reshaping, time data, and input/output.",
+          "evidence": "direct",
+          "used_in": [
+            "pandas"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PY-MATPLOTLIB",
+      "title": "Matplotlib quick start",
+      "owner": "Matplotlib project",
+      "url": "https://matplotlib.org/stable/users/explain/quick_start.html",
+      "authority": "official-documentation",
+      "published_or_updated": null,
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Defines the Figure/Axes object model and fundamental plotting workflow.",
+          "evidence": "direct",
+          "used_in": [
+            "visualization"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PY-SCIPY",
+      "title": "SciPy user guide",
+      "owner": "SciPy project",
+      "url": "https://docs.scipy.org/doc/scipy/tutorial/index.html",
+      "authority": "official-documentation",
+      "published_or_updated": null,
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Defines scientific algorithms built on NumPy, including statistics, optimization, and sparse computation.",
+          "evidence": "direct",
+          "used_in": [
+            "statistics",
+            "scientific-python"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PY-SQLITE",
+      "title": "Python sqlite3 documentation",
+      "owner": "Python Software Foundation",
+      "url": "https://docs.python.org/3/library/sqlite3.html",
+      "authority": "official-documentation",
+      "published_or_updated": null,
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Defines local relational persistence, transactions, cursors, and parameterized queries.",
+          "evidence": "direct",
+          "used_in": [
+            "sql",
+            "data-engineering"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PY-SKLEARN",
+      "title": "scikit-learn user guide",
+      "owner": "scikit-learn project",
+      "url": "https://scikit-learn.org/stable/user_guide.html",
+      "authority": "official-documentation",
+      "published_or_updated": null,
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Defines estimators, transformers, pipelines, model selection, metrics, calibration, inspection, and persistence.",
+          "evidence": "direct",
+          "used_in": [
+            "machine-learning"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PY-SKLEARN-PITFALLS",
+      "title": "scikit-learn common pitfalls",
+      "owner": "scikit-learn project",
+      "url": "https://scikit-learn.org/stable/common_pitfalls.html",
+      "authority": "official-documentation",
+      "published_or_updated": null,
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Explains inconsistent preprocessing and data leakage and recommends split-first pipelines.",
+          "evidence": "direct",
+          "used_in": [
+            "machine-learning",
+            "anti-leakage"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PY-PYTORCH",
+      "title": "PyTorch Learn the Basics",
+      "owner": "PyTorch project",
+      "url": "https://docs.pytorch.org/tutorials/beginner/basics/intro.html",
+      "authority": "official-documentation",
+      "published_or_updated": null,
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Defines tensors, datasets/loaders, modules, autograd, optimization, and model persistence in a complete workflow.",
+          "evidence": "direct",
+          "used_in": [
+            "deep-learning"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PY-PYTORCH-REPRO",
+      "title": "PyTorch reproducibility notes",
+      "owner": "PyTorch project",
+      "url": "https://docs.pytorch.org/docs/stable/notes/randomness.html",
+      "authority": "official-documentation",
+      "published_or_updated": null,
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Warns that exact reproducibility is not guaranteed across releases, platforms, or devices and motivates environment-scoped claims.",
+          "evidence": "direct",
+          "used_in": [
+            "deep-learning",
+            "reproducibility"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PY-FASTAPI",
+      "title": "FastAPI tutorial",
+      "owner": "FastAPI project",
+      "url": "https://fastapi.tiangolo.com/tutorial/",
+      "authority": "official-documentation",
+      "published_or_updated": null,
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Provides an optional typed API implementation for validated request/response contracts and testing.",
+          "evidence": "direct",
+          "used_in": [
+            "deployment"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PY-NIST-AI",
+      "title": "AI Risk Management Framework",
+      "owner": "NIST",
+      "url": "https://www.nist.gov/itl/ai-risk-management-framework",
+      "authority": "government",
+      "published_or_updated": null,
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Provides Govern, Map, Measure, and Manage functions for responsible AI risk work.",
+          "evidence": "direct",
+          "used_in": [
+            "responsible-ai",
+            "release-gate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PY-NIST-SSDF",
+      "title": "Secure Software Development Framework",
+      "owner": "NIST",
+      "url": "https://csrc.nist.gov/Projects/ssdf",
+      "authority": "government",
+      "published_or_updated": null,
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Provides secure-development practices for requirements, provenance, review, testing, and vulnerability response.",
+          "evidence": "direct",
+          "used_in": [
+            "secure-development"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PY-OWASP",
+      "title": "OWASP Top 10:2025",
+      "owner": "OWASP Foundation",
+      "url": "https://owasp.org/Top10/2025/",
+      "authority": "standard",
+      "published_or_updated": null,
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Provides common application-risk categories used to drive concrete tests and controls.",
+          "evidence": "direct",
+          "used_in": [
+            "secure-development",
+            "ai-coding"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PY-OPENSSF",
+      "title": "Concise guide for evaluating open-source software",
+      "owner": "OpenSSF",
+      "url": "https://best.openssf.org/Concise-Guide-for-Evaluating-Open-Source-Software.html",
+      "authority": "standard",
+      "published_or_updated": null,
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Requires checking whether a dependency is necessary, authentic, maintained, secure, suitable, and current.",
+          "evidence": "direct",
+          "used_in": [
+            "dependencies",
+            "ai-coding"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PY-AI-NOVICES",
+      "title": "How novices use LLM code generators",
+      "owner": "arXiv preprint",
+      "url": "https://arxiv.org/abs/2309.14049",
+      "authority": "primary-research",
+      "published_or_updated": "2023",
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Documents step-by-step, hybrid, manual, and one-shot AI coding patterns and signs of over-reliance.",
+          "evidence": "direct",
+          "used_in": [
+            "ai-coding-policy"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PY-AI-LEARNING",
+      "title": "Effect of AI code generators on novice learning",
+      "owner": "CHI 2023",
+      "url": "https://terpconnect.umd.edu/~weintrop/papers/Kazemitabaar_et_al_CHI_2023.pdf",
+      "authority": "primary-research",
+      "published_or_updated": "2023",
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Shows potential performance and frustration benefits while motivating independent knowledge checks and cautious transfer claims.",
+          "evidence": "direct",
+          "used_in": [
+            "ai-coding-policy"
+          ]
+        }
+      ]
+    }
+  ],
+  "conflicts": [],
+  "updated_at": "2026-08-26T00:00:00+02:00"
+}

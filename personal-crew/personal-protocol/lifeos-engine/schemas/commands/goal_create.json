@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "title"
+  ],
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "why": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 10000
+    },
+    "success_criteria": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "string",
+        "maxLength": 2000
+      }
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "active",
+        "paused",
+        "completed",
+        "abandoned"
+      ]
+    }
+  },
+  "$id": "https://lifeos.local/schemas/commands/goal_create.json",
+  "title": "goal_create"
+}

@@ -1,0 +1,165 @@
+{
+  "name": "learning-hub",
+  "version": "0.3.2",
+  "displayName": "Learning",
+  "description": "Course workspaces, saved learning progress and reusable interactive lessons powered by Learning Protocol.",
+  "author": "luisbrel",
+  "license": "MIT",
+  "tags": [
+    "learning",
+    "education"
+  ],
+  "iconPath": "ui/icon.svg",
+  "iconPathDark": "ui/icon-dark.svg",
+  "agents": [
+    "agents/learning-hub-conductor.json",
+    "agents/learning-hub-study-coach.json",
+    "agents/math-analysis.json",
+    "agents/computer-vision.json",
+    "agents/statistics.json",
+    "agents/artificial-intelligence.json",
+    "agents/german.json",
+    "agents/python.json",
+    "agents/cloud-computing.json",
+    "agents/interdisciplinary-knowledge.json",
+    "agents/communication-business.json"
+  ],
+  "skills": [
+    "skills/course-tutor",
+    "skills/learning-protocol",
+    "skills/study-pack",
+    "skills/course-factory",
+    "setup/session-folders"
+  ],
+  "ui": {
+    "entry": "index.mjs",
+    "pages": [
+      {
+        "route": "/apps/learning-hub",
+        "label": "Learning",
+        "icon": "GraduationCap"
+      }
+    ]
+  },
+  "backend": {
+    "entryPoint": "backend/server.py",
+    "port": "auto",
+    "healthCheck": "/health",
+    "routes": "/api/apps/learning-hub",
+    "type": "python",
+    "hooks": {
+      "routes": "backend.gateway_routes:register_routes"
+    }
+  },
+  "permissions": {
+    "api": [
+      "/apps/learning-hub/api",
+      "/api/apps/learning-hub",
+      "/api/chat/slots",
+      "/api/models",
+      "/api/upload/file",
+      "/api/stt/transcribe"
+    ],
+    "events": [],
+    "storage": true,
+    "mcpTools": [
+      "@kirocrew-dashboard/chat_folder_tree",
+      "@kirocrew-dashboard/chat_folder_create"
+    ]
+  },
+  "platform": {
+    "os": [
+      "macos",
+      "linux",
+      "windows"
+    ]
+  },
+  "dependencies": {
+    "managedBy": "gateway",
+    "commands": [
+      "python3"
+    ]
+  },
+  "mcpServers": {
+    "math-analysis": {
+      "command": "python3",
+      "args": [
+        "mcp/course.py",
+        "--course",
+        "math-analysis"
+      ]
+    },
+    "computer-vision": {
+      "command": "python3",
+      "args": [
+        "mcp/course.py",
+        "--course",
+        "computer-vision"
+      ]
+    },
+    "statistics": {
+      "command": "python3",
+      "args": [
+        "mcp/course.py",
+        "--course",
+        "statistics"
+      ]
+    },
+    "artificial-intelligence": {
+      "command": "python3",
+      "args": [
+        "mcp/course.py",
+        "--course",
+        "artificial-intelligence"
+      ]
+    },
+    "german": {
+      "command": "python3",
+      "args": [
+        "mcp/course.py",
+        "--course",
+        "german"
+      ]
+    },
+    "python": {
+      "command": "python3",
+      "args": [
+        "mcp/course.py",
+        "--course",
+        "python"
+      ]
+    },
+    "cloud-computing": {
+      "command": "python3",
+      "args": [
+        "mcp/course.py",
+        "--course",
+        "cloud-computing"
+      ]
+    },
+    "interdisciplinary-knowledge": {
+      "command": "python3",
+      "args": [
+        "mcp/course.py",
+        "--course",
+        "interdisciplinary-knowledge"
+      ]
+    },
+    "communication-business": {
+      "command": "python3",
+      "args": [
+        "mcp/course.py",
+        "--course",
+        "communication-business"
+      ]
+    },
+    "conductor": {
+      "command": "python3",
+      "args": [
+        "mcp/conductor.py"
+      ]
+    }
+  },
+  "minKiroCrewVersion": "0.8.0",
+  "curriculumRevision": "2026-09-18.1"
+}

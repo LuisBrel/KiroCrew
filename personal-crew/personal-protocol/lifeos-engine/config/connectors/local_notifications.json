@@ -1,0 +1,14 @@
+{
+  "id": "local_notifications",
+  "service": "notifications",
+  "live": false,
+  "default": true,
+  "operations": [
+    "list_notifications",
+    "create_notification",
+    "dismiss_notification",
+    "snooze_notification"
+  ],
+  "external_delivery": false,
+  "description": "Local-only LifeOS notification center."
+}

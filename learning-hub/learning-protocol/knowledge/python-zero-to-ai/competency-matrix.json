@@ -1,0 +1,452 @@
+{
+  "schema_version": "1.0",
+  "knowledge_pack": "python-zero-to-ai",
+  "status": "Canonical 15-phase matrix aligned with program.json and project-ladder.json.",
+  "base_contract": {
+    "course_slug": "python_zero_to_ml_ai",
+    "unit_count": 18,
+    "path": "learning-protocol/input/python_zero_to_ml_ai/study_package.json",
+    "relationship": "The 18-unit contract is the required foundation. This matrix strengthens its gates and adds the advanced continuation; it does not replace or renumber the original units."
+  },
+  "scope_statement": "Progress from no programming experience to independent design, implementation, evaluation, security, deployment, and operation of bounded Python ML and AI systems.",
+  "completion_definition": {
+    "required_phases": "Z0 through Z12 in order",
+    "required_projects": "P01 through P15 with all acceptance evidence",
+    "required_transfer": "Every phase must include a cold no-AI task in a changed context and a live explanation.",
+    "required_retention": "Every phase must include delayed retrieval or reconstruction after at least seven days.",
+    "excluded_claim": "Completion does not imply mastery of every Python package, AI model, cloud, or research specialty."
+  },
+  "curriculum_inference_label": "Phase boundaries, ordering, project mappings, hours, thresholds, and transfer rules are Learning Protocol curriculum inferences. Source IDs support technical content, not the curriculum sequence.",
+  "phases": [
+    {
+      "phase_id": "P00",
+      "title": "Learning contract and computational ownership",
+      "status_in_base_contract": "implemented",
+      "prerequisites": [],
+      "competencies": [
+        "Operate the interpreter, terminal, editor, virtual environment, and Git without confusing source code, process state, and saved artifacts.",
+        "Trace values, types, expressions, branches, loops, input validation, and exceptions before execution.",
+        "Write a behavior contract and an acceptance oracle before using AI-generated code.",
+        "Use AI with explicit permissions while retaining ownership of specifications, tests, dependencies, secrets, and external effects."
+      ],
+      "observable_evidence": [
+        "Predict at least 18 of 20 short program traces correctly.",
+        "Build a 150-line bounded program from a written contract and repair three seeded faults.",
+        "Explain every dependency and external effect in the submitted program."
+      ],
+      "knowledge_gate": "K0: Rebuild an unfamiliar small program without AI, predict its outputs, and repair three seeded faults.",
+      "project_ids": [
+        "PY00"
+      ],
+      "source_ids": [
+        "PY-TUTORIAL",
+        "PY-DATAMODEL",
+        "NIST-SSDF"
+      ]
+    },
+    {
+      "phase_id": "P01",
+      "title": "Python foundations",
+      "status_in_base_contract": "implemented",
+      "prerequisites": [
+        "P00"
+      ],
+      "competencies": [
+        "Select lists, tuples, dictionaries, sets, iterators, and generators based on semantics, mutability, and cost.",
+        "Design functions with explicit contracts, cohesive modules, pure cores, and controlled input/output boundaries.",
+        "Read and write text, bytes, CSV, and JSON safely; distinguish expected domain errors from programming defects.",
+        "Use classes, data classes, composition, protocols, and special methods only where they preserve invariants and simplify change."
+      ],
+      "observable_evidence": [
+        "Implement the same data transformation imperatively, functionally, and lazily and justify the selected design.",
+        "Diagnose aliasing, iterator exhaustion, import execution, exception masking, and path-handling faults.",
+        "Refactor a monolithic program while preserving behavior with tests."
+      ],
+      "knowledge_gate": "K1: Build and explain a multi-module data-processing program without AI and repair one mutability fault and one error-boundary fault.",
+      "project_ids": [
+        "PY01"
+      ],
+      "source_ids": [
+        "PY-TUTORIAL",
+        "PY-DATAMODEL",
+        "PY-TYPING"
+      ]
+    },
+    {
+      "phase_id": "P02",
+      "title": "Software engineering",
+      "status_in_base_contract": "implemented",
+      "prerequisites": [
+        "P01"
+      ],
+      "competencies": [
+        "Design unit, integration, CLI, boundary, property-style, and regression tests that can detect meaningful defects.",
+        "Type public interfaces with unions, narrowing, protocols, generics, and typed records while validating untrusted runtime input separately.",
+        "Build wheel and source distributions from pyproject metadata and verify clean installation outside the checkout.",
+        "Profile CPU and memory before optimizing and evaluate dependencies for necessity, provenance, maintenance, and risk."
+      ],
+      "observable_evidence": [
+        "A strictly typed packaged CLI passes unit, integration, and subprocess tests in a clean environment.",
+        "The test suite detects at least five seeded behavioral mutations.",
+        "A profiling report ties every optimization to a measured bottleneck and unchanged behavior."
+      ],
+      "knowledge_gate": "K2: Produce, package, install, test, profile, and defend a typed CLI without AI assistance.",
+      "project_ids": [
+        "PY02"
+      ],
+      "source_ids": [
+        "PY-TYPING",
+        "PY-PACKAGING",
+        "PY-PYTEST",
+        "NIST-SSDF",
+        "OPENSSF"
+      ]
+    },
+    {
+      "phase_id": "P03",
+      "title": "Algorithms, databases, networking, and concurrency",
+      "status_in_base_contract": "expanded continuation",
+      "prerequisites": [
+        "P02"
+      ],
+      "competencies": [
+        "Implement and analyze searching, sorting, hashing, heaps, trees, graph traversal, shortest paths, recursion, greedy methods, and dynamic programming.",
+        "Design relational schemas, constraints, transactions, migrations, indexes, query plans, isolation tests, retries, and recovery procedures.",
+        "Explain DNS, TCP, TLS, and HTTP boundaries and build clients with timeouts, bounded retries, backoff, idempotency, and resource cleanup.",
+        "Choose sequential execution, async I/O, threads, or processes and handle cancellation, backpressure, races, deadlocks, partial failure, and shutdown."
+      ],
+      "observable_evidence": [
+        "Complexity claims are supported by derivation and scaling measurements across at least four input sizes.",
+        "A database project demonstrates a migration, constraint failure, isolation behavior, index plan, retry, and restore.",
+        "A fault-injected network workflow terminates deterministically without leaked tasks, sockets, or unbounded retries."
+      ],
+      "knowledge_gate": "K3: Solve an unseen graph or dynamic-programming problem, then repair a transaction anomaly and an async cancellation defect without AI.",
+      "project_ids": [
+        "PY03"
+      ],
+      "source_ids": [
+        "MIT-6006",
+        "PY-SOCKET",
+        "PY-ASYNCIO",
+        "PY-FUTURES",
+        "PY-SQLITE",
+        "PG-TRANSACTIONS",
+        "PG-EXPLAIN"
+      ]
+    },
+    {
+      "phase_id": "P04",
+      "title": "Scientific and data Python",
+      "status_in_base_contract": "implemented with strengthened gates",
+      "prerequisites": [
+        "P03"
+      ],
+      "competencies": [
+        "Reason about NumPy shape, dtype, broadcasting, indexing, views, copies, vectorization, randomness, tolerance, and memory.",
+        "Enforce pandas schemas, missing-value semantics, index alignment, join cardinality, row-count invariants, grouping, and reshaping.",
+        "Use SciPy for simulation, estimation, testing, optimization, and sparse computation with assumptions and uncertainty stated.",
+        "Create reproducible notebooks and honest visualizations with units, uncertainty, readable encodings, and no hidden state."
+      ],
+      "observable_evidence": [
+        "A restart-and-run-all analysis reproduces the same declared outputs from raw inputs.",
+        "Schema, shape, cardinality, numerical-tolerance, and statistical-assumption checks fail on seeded corruptions.",
+        "The learner explains uncertainty and distinguishes statistical from practical significance."
+      ],
+      "knowledge_gate": "K4: Reproduce an unseen data analysis from raw inputs and defend its schemas, numerical tolerances, uncertainty, and visualization choices.",
+      "project_ids": [
+        "PY04"
+      ],
+      "source_ids": [
+        "NUMPY",
+        "PANDAS",
+        "SCIPY",
+        "MATPLOTLIB"
+      ]
+    },
+    {
+      "phase_id": "P05",
+      "title": "Classical machine learning",
+      "status_in_base_contract": "implemented with strengthened gates",
+      "prerequisites": [
+        "P04"
+      ],
+      "competencies": [
+        "Frame prediction problems, define baselines, split before learning from data, and prevent leakage with pipelines.",
+        "Select metrics from decision costs; use cross-validation, calibration, thresholding, uncertainty, slices, and error analysis.",
+        "Compare linear, tree, ensemble, and kernel models without treating tuning as a substitute for problem formulation.",
+        "Document intended use, limitations, subgroup behavior, provenance, privacy, and human oversight in a model card."
+      ],
+      "observable_evidence": [
+        "A frozen holdout remains untouched until the documented final evaluation.",
+        "The learner detects planted target, temporal, duplicate, and preprocessing leakage.",
+        "Model selection and operating threshold are justified against a baseline and declared costs."
+      ],
+      "knowledge_gate": "K5: Diagnose a deliberately leaking pipeline and independently defend framing, split, baseline, metric, calibration, threshold, slices, and limitations.",
+      "project_ids": [
+        "PY05"
+      ],
+      "source_ids": [
+        "SKLEARN",
+        "SKLEARN-PITFALLS",
+        "NIST-AI"
+      ]
+    },
+    {
+      "phase_id": "P06",
+      "title": "Neural networks from scratch",
+      "status_in_base_contract": "new continuation",
+      "prerequisites": [
+        "P05"
+      ],
+      "competencies": [
+        "Derive affine layers, activations, losses, the chain rule, reverse-mode differentiation, and gradient descent.",
+        "Implement forward and backward passes with NumPy and verify gradients with finite differences.",
+        "Reason about initialization, saturation, normalization, learning rate, regularization, batch size, and overfitting.",
+        "Use tiny-batch overfitting and gradient/activation inspection as mandatory diagnostic tools."
+      ],
+      "observable_evidence": [
+        "A NumPy multilayer perceptron passes finite-difference checks at relative error below 1e-4 on sampled parameters.",
+        "The implementation overfits a fixed 32-example batch to its declared near-zero-loss criterion.",
+        "The learner derives one backward pass live and diagnoses bad initialization and a sign error."
+      ],
+      "knowledge_gate": "K6: Implement and gradient-check a small neural network without autograd or AI, then diagnose a broken training run.",
+      "project_ids": [
+        "PY06"
+      ],
+      "source_ids": [
+        "PYTORCH-NN-SCRATCH",
+        "PYTORCH-AUTOGRAD"
+      ]
+    },
+    {
+      "phase_id": "P07",
+      "title": "Reliable deep learning with PyTorch",
+      "status_in_base_contract": "implemented with advanced parity continuation",
+      "prerequisites": [
+        "P06"
+      ],
+      "competencies": [
+        "Manage tensor shape, dtype, device, dataset, data loader, module, autograd, optimizer, and train/eval state contracts.",
+        "Build explicit training and evaluation loops with checkpoint/resume, deterministic controls, and scoped reproducibility claims.",
+        "Diagnose device mismatch, detached gradients, wrong loss reductions, train/eval leakage, bad masks, and unstable optimization.",
+        "Compare a framework model against the first-principles implementation before adding framework complexity."
+      ],
+      "observable_evidence": [
+        "PyTorch and NumPy implementations agree within declared numerical tolerance on a fixed mini-batch.",
+        "Checkpoint/resume reproduces the uninterrupted next-step metric within the declared environment.",
+        "Tests detect seeded shape, device, mode, gradient, and checkpoint faults."
+      ],
+      "knowledge_gate": "K7: Rebuild a reliable training loop without AI and repair two hidden framework-state faults.",
+      "project_ids": [
+        "PY07"
+      ],
+      "source_ids": [
+        "PYTORCH-BASICS",
+        "PYTORCH-AUTOGRAD",
+        "PYTORCH-REPRO"
+      ]
+    },
+    {
+      "status_in_base_contract": "new continuation",
+      "competencies": [
+        "Derive and test convolution output shapes, receptive fields, parameter sharing, padding, stride, dilation, pooling, and normalization.",
+        "Build a CNN baseline and compare it fairly with an MLP or classical baseline under one split and metric contract.",
+        "Apply image augmentation and transfer learning without validation leakage while preserving normalization, license, and model-card constraints.",
+        "Evaluate task metrics, class and corruption slices, calibration where relevant, and changed-image transfer; diagnose channel and shape faults."
+      ],
+      "observable_evidence": [
+        "A hand-computed convolution oracle matches the framework result for controlled tensors.",
+        "Shape tests cover channels, padding, stride, batches, and changed image sizes.",
+        "The learner repairs a split-leakage or augmentation fault and explains its effect on reported performance."
+      ],
+      "knowledge_gate": "K08: Implement and trace a small CNN, diagnose a shape or leakage fault, and defend the evaluation under a changed image distribution.",
+      "source_ids": [
+        "PYTORCH-CNN",
+        "PYTORCH-BASICS"
+      ],
+      "phase_id": "P08",
+      "title": "CNNs and computer vision",
+      "prerequisites": [
+        "P07"
+      ],
+      "project_ids": [
+        "PY08"
+      ]
+    },
+    {
+      "status_in_base_contract": "new continuation",
+      "competencies": [
+        "Construct temporal windows and sequence splits without future leakage and define sequence-specific baselines and metrics.",
+        "Implement and trace a recurrent cell and backpropagation through time while explaining vanishing and exploding gradients.",
+        "Explain and compare LSTM and GRU gates, state updates, initialization, clipping, and regularization.",
+        "Handle padding, packing, masks, bidirectionality, state reset, sequence classification, and forecasting evaluation correctly."
+      ],
+      "observable_evidence": [
+        "A manual recurrent-cell oracle matches the framework transition on a controlled sequence.",
+        "Padding invariance and state-reset tests prove that unrelated examples cannot contaminate one another.",
+        "The learner finds a future-leakage or hidden-state fault and transfers the repair to a changed sequence task."
+      ],
+      "knowledge_gate": "K09: Implement and trace a recurrent model, diagnose leakage or state contamination, and defend a changed-context sequence evaluation.",
+      "source_ids": [
+        "PYTORCH-SEQUENCE",
+        "KERAS-RNN"
+      ],
+      "phase_id": "P09",
+      "title": "RNN, LSTM, GRU, and sequence models",
+      "prerequisites": [
+        "P08"
+      ],
+      "project_ids": [
+        "PY09"
+      ]
+    },
+    {
+      "phase_id": "P10",
+      "title": "Attention and transformers",
+      "status_in_base_contract": "new continuation",
+      "prerequisites": [
+        "P09"
+      ],
+      "competencies": [
+        "Explain tokenization, vocabularies, embeddings, positional information, sequence batching, masks, and next-token objectives.",
+        "Implement scaled dot-product attention, causal masking, multi-head attention, residual connections, normalization, and feed-forward blocks.",
+        "Train and sample from a small decoder-only transformer and distinguish training loss, generation behavior, and task evaluation.",
+        "Use pretrained transformer libraries while preserving tokenizer, mask, dtype, device, batching, and license/model-card boundaries."
+      ],
+      "observable_evidence": [
+        "Causal-mask tests prove that changing a future token cannot alter earlier logits.",
+        "Attention weights have valid shape and normalize over permitted keys within tolerance.",
+        "The learner explains every tensor dimension in one transformer block and repairs a shifted-target fault."
+      ],
+      "knowledge_gate": "K8: Implement masked self-attention and a minimal transformer block without copying framework source, then diagnose a mask or target-alignment fault.",
+      "project_ids": [
+        "PY10"
+      ],
+      "source_ids": [
+        "ATTENTION-PAPER",
+        "HF-TRANSFORMERS"
+      ]
+    },
+    {
+      "phase_id": "P11",
+      "title": "Embeddings and vector search",
+      "status_in_base_contract": "new continuation",
+      "prerequisites": [
+        "P10"
+      ],
+      "competencies": [
+        "Explain embedding geometry, normalization, cosine similarity, dot product, batching, dimensionality, drift, privacy, and task-specific evaluation.",
+        "Implement exact vector search and compare it with approximate indexes using recall at k, latency, memory, and build cost.",
+        "Use metadata filters, hybrid lexical/vector retrieval, reranking, and versioned indexes without cross-tenant leakage.",
+        "Choose chunk and query representations from measured retrieval behavior rather than intuition alone."
+      ],
+      "observable_evidence": [
+        "Exact cosine and normalized dot-product rankings agree on nonzero vectors.",
+        "An approximate-index report includes recall@k and p50/p95 latency against the exact-search oracle.",
+        "Access-filter tests return zero forbidden records across all adversarial fixtures."
+      ],
+      "knowledge_gate": "K9: Build an exact retrieval baseline, evaluate an approximate index, and repair a normalization or metadata-filter fault without AI.",
+      "project_ids": [
+        "PY11"
+      ],
+      "source_ids": [
+        "OPENAI-EMBEDDINGS",
+        "PGVECTOR"
+      ]
+    },
+    {
+      "phase_id": "P12",
+      "title": "Evaluated retrieval-augmented generation",
+      "status_in_base_contract": "new continuation",
+      "prerequisites": [
+        "P11"
+      ],
+      "competencies": [
+        "Build versioned ingestion, parsing, chunking, metadata, indexing, retrieval, reranking, grounded synthesis, citations, freshness, and deletion flows.",
+        "Separate retrieval, answer, citation, safety, latency, and cost evaluation with representative and adversarial datasets.",
+        "Require abstention when evidence is insufficient and preserve document-level and tenant-level authorization through retrieval.",
+        "Treat retrieved content as untrusted data and test indirect prompt injection, stale sources, poisoned chunks, and citation mismatch."
+      ],
+      "observable_evidence": [
+        "A versioned evaluation set measures retrieval recall@k, grounded-answer accuracy, citation validity, abstention, p95 latency, and cost.",
+        "Every factual answer sentence is supported by an allowed retrieved chunk or the system abstains.",
+        "Deletion and document-update tests prove stale content is no longer returned."
+      ],
+      "knowledge_gate": "K10: Diagnose a failing RAG system by separating ingestion, retrieval, reranking, generation, citation, authorization, and evaluation evidence.",
+      "project_ids": [
+        "PY12"
+      ],
+      "source_ids": [
+        "RAG-PAPER",
+        "OPENAI-RETRIEVAL",
+        "OPENAI-EVALS",
+        "OWASP-LLM"
+      ]
+    },
+    {
+      "phase_id": "P13",
+      "title": "Bounded tool-using agents",
+      "status_in_base_contract": "new continuation",
+      "prerequisites": [
+        "P12"
+      ],
+      "competencies": [
+        "Define narrow typed tools with validated arguments, validated results, idempotency behavior, timeouts, retries, and explicit permission boundaries.",
+        "Implement bounded tool loops with stop conditions, budgets, traces, human approvals, partial-failure handling, and deterministic fallbacks.",
+        "Design HTTP schemas, authentication, authorization, pagination, rate limits, idempotency, error contracts, and async boundaries.",
+        "Evaluate tool selection, argument correctness, authorization, workflow outcome, prompt injection resistance, latency, and cost."
+      ],
+      "observable_evidence": [
+        "Representative evals reach the project threshold for tool and argument correctness with zero unauthorized consequential calls.",
+        "Every run has a maximum step count, time budget, cost budget, correlation ID, and inspectable trace.",
+        "Contract tests cover authentication, authorization, idempotency, malformed requests, rate limits, and tool failures."
+      ],
+      "knowledge_gate": "K11: Implement one new read-only tool and its evals without AI, then block an indirect-injection and excessive-agency attack.",
+      "project_ids": [
+        "PY13"
+      ],
+      "source_ids": [
+        "OPENAI-FUNCTION-CALLING",
+        "OPENAI-AGENTS",
+        "OPENAI-EVALS",
+        "FASTAPI",
+        "OWASP-LLM"
+      ]
+    },
+    {
+      "phase_id": "P14",
+      "title": "Production AI, MLOps, and independent capstone",
+      "status_in_base_contract": "expanded continuation",
+      "prerequisites": [
+        "P13"
+      ],
+      "competencies": [
+        "Build reproducible minimal containers and CI artifacts with non-root execution, pinned dependencies, health/readiness checks, and documented resource limits.",
+        "Track code, data, configuration, metrics, and artifacts; register models; promote through environments; preserve lineage; and rehearse rollback.",
+        "Emit structured logs, metrics, and traces; define SLIs/SLOs, dashboards, alerts, runbooks, and incident evidence.",
+        "Threat-model software and GenAI risks, enforce least privilege and human oversight, measure subgroup behavior and drift, and document lifecycle ownership."
+      ],
+      "observable_evidence": [
+        "CI reproduces tests, evaluation, image build, provenance evidence, and policy checks from a clean runner.",
+        "A canary and rollback drill meet declared SLOs and preserve traceable model, data, and configuration versions.",
+        "An adversarial review finds no critical unresolved issue and verifies incident, privacy, model-card, and risk-register evidence."
+      ],
+      "knowledge_gate": "K12: Defend the complete system, respond to a seeded incident, identify the affected version and users, and execute rollback within the declared recovery objective.",
+      "project_ids": [
+        "PY14"
+      ],
+      "source_ids": [
+        "DOCKER",
+        "MLFLOW-TRACKING",
+        "MLFLOW-REGISTRY",
+        "MLFLOW-DEPLOYMENT",
+        "OTEL-PYTHON",
+        "PROMETHEUS",
+        "NIST-AI",
+        "NIST-SSDF",
+        "OWASP-LLM"
+      ]
+    }
+  ],
+  "execution_phase_model": "P00-P14; one competency matrix phase per execution phase"
+}

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/research_request_record.schema.json",
+  "title": "research_request_record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "grant_id", "grantee", "provider_id", "operation", "request_sha256",
+    "allowed_domains", "status", "estimated_cost_usd", "actual_cost_usd",
+    "started_at", "completed_at", "error_class", "raw_request_persisted",
+    "credentials_persisted"
+  ],
+  "properties": {
+    "grant_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "grantee": {"type": "string", "minLength": 1, "maxLength": 200},
+    "provider_id": {"type": "string", "minLength": 1, "maxLength": 100},
+    "operation": {"enum": ["fetch", "fetch_binary", "search"]},
+    "request_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "allowed_domains": {
+      "type": "array", "minItems": 1, "maxItems": 100, "uniqueItems": true,
+      "items": {"type": "string", "minLength": 3, "maxLength": 253}
+    },
+    "status": {"enum": ["initiated", "success", "cache_hit", "cache_fallback", "unavailable", "rejected"]},
+    "estimated_cost_usd": {"type": "number", "minimum": 0, "maximum": 10000},
+    "actual_cost_usd": {"type": "number", "minimum": 0, "maximum": 10000},
+    "started_at": {"type": "string", "format": "date-time"},
+    "completed_at": {"type": ["string", "null"], "format": "date-time"},
+    "error_class": {"type": ["string", "null"], "maxLength": 200},
+    "raw_request_persisted": {"const": false},
+    "credentials_persisted": {"const": false}
+  }
+}

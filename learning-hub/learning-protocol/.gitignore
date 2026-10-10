@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Generated course outputs and local learner state
+output/*
+!output/README.md
+workspaces/
+*.local.json
+
+# Office/render temporaries
+~$*
+*.tmp
+*.bak
+*.pdf.png
+rendered/
+
+# Release artifacts
+*.zip
+manifest.json
+CHECKSUMS.sha256
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# User-provided course originals are local intake, never default Git uploads.
+input/*/sources/

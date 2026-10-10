@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/calendar_grant.schema.json",
+  "title": "calendar_grant",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "grantee",
+    "provider_ids",
+    "allowed_calendar_ids",
+    "allow_calendar_discovery",
+    "detail_ceiling",
+    "status",
+    "created_at",
+    "expires_at",
+    "max_requests_total",
+    "max_requests_per_minute",
+    "max_events_per_request",
+    "max_window_days",
+    "max_response_bytes",
+    "max_cost_usd",
+    "allow_offline_fallback"
+  ],
+  "properties": {
+    "grantee": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "provider_ids": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100
+      }
+    },
+    "allowed_calendar_ids": {
+      "type": "array",
+      "maxItems": 50,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024,
+        "pattern": "^(?!\\*$)[^\\r\\n]+$"
+      }
+    },
+    "allow_calendar_discovery": {
+      "type": "boolean"
+    },
+    "detail_ceiling": {
+      "enum": [
+        "availability",
+        "basic"
+      ]
+    },
+    "status": {
+      "enum": [
+        "active",
+        "revoked",
+        "expired"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "revoked_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "revocation_reason": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "max_requests_total": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100000
+    },
+    "max_requests_per_minute": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "max_events_per_request": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 250
+    },
+    "max_window_days": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 366
+    },
+    "max_response_bytes": {
+      "type": "integer",
+      "minimum": 1024,
+      "maximum": 1048576
+    },
+    "allow_offline_fallback": {
+      "type": "boolean"
+    },
+    "max_cost_usd": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10000
+    }
+  }
+}

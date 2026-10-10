@@ -1,0 +1,12 @@
+{
+  "version": "grounded-gap-review-v1",
+  "status": "proposal_received_not_applied",
+  "request_id": "REVIEW-72383983f9f57add0fa95679",
+  "response_sha256": "6925fac0fb2e4853b02fc2f75016269ac3f9a1ddbbf10ee00884417ebcc59e00",
+  "findings_received": 12,
+  "new_gap_proposals": 1,
+  "content_changed": false,
+  "mastery_changed": false,
+  "claims_verified": false,
+  "next_action": "Review proposals, retrieve/check evidence, author a candidate, validate and test it; then regenerate this queue."
+}

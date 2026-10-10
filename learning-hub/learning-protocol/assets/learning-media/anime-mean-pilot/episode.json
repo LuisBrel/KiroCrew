@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "id": "mira-fair-share-pilot-v1",
+  "title": "Mira and the Fair Share",
+  "course_id": "statistics",
+  "source_status": "supplemental-authored",
+  "style": "original limited 2D anime-influenced cutout; not full cel anime",
+  "voice": "Samantha",
+  "language": "en",
+  "shots": [
+    {
+      "id": "arrival",
+      "camera": "wide studio",
+      "action": "walk right from doorway to kit stand; anticipate reach",
+      "text": "Hi, I am Mira. Three teams have two, four, and six energy tiles. What would a fair share look like? Let us bring the counting kit to our table."
+    },
+    {
+      "id": "transfer",
+      "camera": "wide studio",
+      "action": "reach, grip kit handle, lift, carry right with walking legs, place, release",
+      "text": "I will carry the kit across. We may move the counters between teams, but we must keep their total unchanged. Nothing is added and nothing is thrown away."
+    },
+    {
+      "id": "count",
+      "camera": "board medium",
+      "action": "look toward board; point; thinking brows",
+      "text": "First, add the three amounts. Two plus four is six. Six plus six is twelve. So there are twelve tiles altogether. There are three teams, not twelve teams."
+    },
+    {
+      "id": "redistribute",
+      "camera": "board medium",
+      "action": "gesture tracks two counters transferred from right group to left; surprise then delight",
+      "text": "Move two tiles from the team with six to the team with two. Watch the first team gain exactly what the last team loses. Now every team has four."
+    },
+    {
+      "id": "formula",
+      "camera": "board medium",
+      "action": "point from sum to count to result; nod and settle",
+      "text": "The mean is the total divided by the number of observations. Twelve divided by three is four tiles per team. Check: three times four equals twelve. The total is preserved."
+    },
+    {
+      "id": "practice",
+      "camera": "wide studio",
+      "action": "open hand toward practice; settle into listening hold",
+      "text": "Your turn. Three teams have three, five, and ten tiles. Find their mean. Write the sum, the count, and the division. Pause here and check that your answer preserves the total."
+    }
+  ]
+}

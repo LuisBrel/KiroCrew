@@ -1,0 +1,115 @@
+h1 German A1-B2 Comprehensive Learning Program
+h4 Programme roadmap
+unit u1
+h2 Unit 1 · Learning System, Placement, and AI Tutor Contract
+lesson s-1-1
+h3 1.1 Placement and the CEFR evidence profile
+h4 Recall
+h4 Knowledge gate
+h4 Unit self-test
+unit u2
+h2 Unit 2 · A1 - Erste Kontakte (First contacts)
+lesson s-2-1
+h3 2.1 Begrüßung und Vorstellung (Greetings and introductions)
+h4 Vocabulary
+h4 Core vocabulary
+h4 Dialogues
+h4 Try it
+h4 Recall
+h4 Knowledge gate
+h4 Unit self-test
+unit u3
+h2 Unit 8 · A2 - Alltag und Vergangenheit (Everyday life and the past)
+lesson s-8-1
+h3 8.1 Das Perfekt: über Vergangenes sprechen (The perfect tense)
+h4 Vocabulary
+h4 Core vocabulary
+h4 Dialogues
+h4 Try it
+h4 Recall
+h4 Knowledge gate
+h4 Unit self-test
+part r1
+h2 A1 grammar: complete domain reference and targeted checks
+lesson r1-s1
+h3 Noun Gender, Article, And Plural
+h4 Examples
+h4 Practice
+part r2
+h2 A2 grammar: complete domain reference and targeted checks
+lesson r2-s1
+h3 Perfect Tense With Haben And Sein
+h4 Examples
+h4 Practice
+part r3
+h2 Grammar contrast clinics: understand the choice
+lesson r3-s1
+h3 Keep the finite verb in the second main-clause position
+h4 Nodes
+h4 Examples
+h4 Practice
+lesson r3-s2
+h3 Build the perfect tense with the correct auxiliary
+h4 Nodes
+h4 Examples
+h4 Practice
+part r4
+h2 A1 lexical reference — verbs, nouns and other word classes
+lesson r4-s1
+h3 Lexicon
+h4 Lexicon
+part r5
+h2 A2 lexical reference — verbs, nouns and other word classes
+lesson r5-s1
+h3 Lexicon
+h4 Lexicon
+part listening
+h2 Listening practice
+lesson listening-s1
+h3 A changed meeting time
+h4 Pronunciation
+h4 Questions
+lesson listening-s2
+h3 Cancelled train, new route
+h4 Pronunciation
+h4 Questions
+part lexical-prerequisites
+h2 Words you need first
+h4 Words you need first
+h2 Glossary
+h2 About this guide: evidence, sources and AI-tutor notes
+h4 Whole course
+h4 Repeated across the course
+h4 Unit 1
+h4 Unit 2
+h4 Unit 8
+h4 Whole course
+h4 Ai use policy
+h4 Repeated across the course
+h4 Unit 1 › 1.1 Placement and the CEFR evidence profile
+h4 Generated scaffold replacements
+h4 Unit 2 › 2.1 Begrüßung und Vorstellung (Greetings and introductions)
+h4 Vocabulary
+h4 Core vocabulary
+h4 Unit 8 › 8.1 Das Perfekt: über Vergangenes sprechen (The perfect tense)
+h4 Vocabulary
+h4 Core vocabulary
+h4 Grammar contrast clinics: understand the choice › Keep the finite verb in the second main-clause position
+h4 Grammar contrast clinics: understand the choice › Build the perfect tense with the correct auxiliary
+h4 A1 lexical reference — verbs, nouns and other word classes
+h4 Lexicon
+h4 A2 lexical reference — verbs, nouns and other word classes
+h4 Lexicon
+h4 Words you need first
+h4 Words you need first
+h4 Repeated across the course
+h4 Unit 1 › 1.1 Placement and the CEFR evidence profile
+h4 Sources
+h4 Unit 2 › 2.1 Begrüßung und Vorstellung (Greetings and introductions)
+h4 Sources
+h4 Unit 8 › 8.1 Das Perfekt: über Vergangenes sprechen (The perfect tense)
+h4 Sources
+h4 Grammar contrast clinics: understand the choice › Keep the finite verb in the second main-clause position
+h4 Sources
+h4 Grammar contrast clinics: understand the choice › Build the perfect tense with the correct auxiliary
+h4 Sources

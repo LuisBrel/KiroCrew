@@ -1,0 +1,108 @@
+{
+  "format": "research-studio-component-inventory-v1",
+  "application": {
+    "name": "research-studio",
+    "version": "0.3.0",
+    "license": "MIT"
+  },
+  "runtime": [
+    {
+      "name": "aiohttp",
+      "tested_version": "3.13.3",
+      "bundled": false
+    },
+    {
+      "name": "aiohappyeyeballs",
+      "tested_version": "2.6.2",
+      "bundled": false
+    },
+    {
+      "name": "aiosignal",
+      "tested_version": "1.4.0",
+      "bundled": false
+    },
+    {
+      "name": "attrs",
+      "tested_version": "26.1.0",
+      "bundled": false
+    },
+    {
+      "name": "frozenlist",
+      "tested_version": "1.8.0",
+      "bundled": false
+    },
+    {
+      "name": "multidict",
+      "tested_version": "6.7.1",
+      "bundled": false
+    },
+    {
+      "name": "propcache",
+      "tested_version": "0.5.2",
+      "bundled": false
+    },
+    {
+      "name": "yarl",
+      "tested_version": "1.24.2",
+      "bundled": false
+    },
+    {
+      "name": "idna",
+      "tested_version": "3.17",
+      "bundled": false
+    },
+    {
+      "name": "typing_extensions",
+      "tested_version": "4.16.0",
+      "bundled": false
+    }
+  ],
+  "host_provided": [
+    "React",
+    "KiroCrew App SDK",
+    "KiroCrew model/provider integration"
+  ],
+  "optional_not_bundled": [
+    "Docker runtime and approved image",
+    "Quarto",
+    "external model access",
+    {
+      "name": "pypdf",
+      "tested_version": "5.9.0"
+    },
+    {
+      "name": "cryptography",
+      "tested_version": "46.0.4"
+    }
+  ],
+  "development": [
+    {
+      "name": "pytest",
+      "tested_version": "9.0.2",
+      "bundled": false
+    },
+    {
+      "name": "pytest-asyncio",
+      "tested_version": "1.3.0",
+      "bundled": false
+    },
+    {
+      "name": "pytest-cov",
+      "tested_version": "7.0.0",
+      "bundled": false
+    },
+    {
+      "name": "playwright",
+      "tested_version": "1.57.0",
+      "bundled": false
+    }
+  ],
+  "note": "Component inventory, not SPDX/CycloneDX certification. No live dependency vulnerability scan or fresh package installation succeeded in this environment.",
+  "bundled_datasets": [
+    {
+      "path": "examples/iris-study/data/iris.csv",
+      "license": "CC BY 4.0",
+      "provenance": "examples/iris-study/data/provenance.json"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+# Fixture output for ios-offline-caching
+objective: Add idempotent offline caching
+evidence: idempotency
+evidence: queue
+evidence: conflict

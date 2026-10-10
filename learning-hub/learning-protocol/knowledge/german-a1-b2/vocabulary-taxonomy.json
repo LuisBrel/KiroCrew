@@ -1,0 +1,199 @@
+{
+  "schema_version": "1.0.0",
+  "track_id": "german-a1-b2",
+  "authority_type": "curriculum_inference",
+  "disclaimer": "CEFR does not prescribe German word lists. The taxonomy defines operational coverage and metadata. It must not be represented as an official exhaustive CEFR or Goethe B2 inventory.",
+  "lexeme_identity": {
+    "unit": "lemma_plus_sense",
+    "required_core_fields": [
+      "lexeme_id",
+      "lemma",
+      "sense_id",
+      "pos",
+      "cefr_introduction",
+      "receptive_target",
+      "productive_target",
+      "register",
+      "regional_scope",
+      "themes",
+      "communicative_functions",
+      "example_ids",
+      "collocation_ids",
+      "word_family_id",
+      "source_refs",
+      "derivation_method",
+      "rights_status"
+    ],
+    "id_pattern": "de:<normalized-lemma>:<pos>:<sense-number>",
+    "homographs": "Use distinct lexeme IDs for different parts of speech or unrelated senses.",
+    "polysemy": "Introduce a new sense separately while retaining the earlier lemma history.",
+    "multiword_units": "Store fixed expressions, phrasemes, discourse markers, and collocations as linked records rather than flattening them into single-word counts."
+  },
+  "pos_specific_metadata": {
+    "noun": ["article", "gender", "plural", "genitive_singular", "countability", "semantic_class", "case_examples"],
+    "proper_noun": ["entity_type", "article_behavior", "inflection", "regional_scope", "privacy_or_sensitivity_flag"],
+    "verb": ["third_person_present", "preterite", "participle_ii", "perfect_auxiliary", "separable", "reflexive", "conjugation_class", "valency_frames", "governed_case", "governed_preposition", "passive_capability", "register"],
+    "auxiliary_modal": ["finite_paradigm", "preterite", "participle_or_substitute_infinitive", "infinitive_complement_behavior", "modal_meanings"],
+    "pronoun": ["subtype", "person", "number", "gender", "case_paradigm", "politeness", "deictic_or_anaphoric_function"],
+    "determiner_article": ["subtype", "definiteness", "case_gender_number_paradigm", "agreement_behavior", "zero_article_contrast"],
+    "adjective": ["comparative", "superlative", "attributive_use", "predicative_use", "adverbial_use", "government", "scalar_class", "declension_notes"],
+    "adverb": ["semantic_class", "comparison", "scope", "position_preferences", "connector_behavior", "register"],
+    "preposition": ["governed_case_by_sense", "two_way_behavior", "semantic_relation", "contractions", "fixed_combinations", "register"],
+    "conjunction_connector": ["coordination_class", "subordination_class", "correlative_pattern", "word_order_effect", "discourse_relation", "register"],
+    "particle": ["particle_class", "scope", "position", "pragmatic_effect", "prosody", "contrastive_examples"],
+    "participle": ["source_verb_id", "participle_type", "verbal_use", "adjectival_use", "agreement_behavior", "voice_or_result_interpretation"],
+    "numeral_quantifier": ["cardinal_or_ordinal", "inflection", "agreement", "measure_pattern", "approximation_use"],
+    "collocation": ["component_ids", "head_id", "syntactic_pattern", "strength", "register", "domain", "corpus_evidence", "productive_target"],
+    "idiom_fixed_expression": ["component_ids", "literal_gloss", "pragmatic_meaning", "register", "variation", "usage_constraints"],
+    "word_formation": ["base_lexeme_ids", "affix_or_process", "resulting_pos", "family_id", "semantic_transparency", "productivity", "register"]
+  },
+  "communicative_function_families": [
+    "identify_and_describe",
+    "ask_and_answer",
+    "request_offer_and_obtain",
+    "invite_accept_refuse_and_arrange",
+    "locate_direct_and_sequence",
+    "quantify_compare_and_evaluate",
+    "narrate_report_and_summarize",
+    "explain_cause_purpose_and_consequence",
+    "express_preference_emotion_and_stance",
+    "agree_disagree_negotiate_and_repair",
+    "hypothesize_qualify_and_attribute",
+    "mediate_synthesize_and_reformulate",
+    "manage_register_politeness_and_turns",
+    "interact_safely_online"
+  ],
+  "levels": {
+    "A1": {
+      "internal_operational_target": {
+        "productive_lexeme_senses": 600,
+        "receptive_lexeme_senses": 800,
+        "status": "curriculum target, not an official CEFR count"
+      },
+      "themes": {
+        "identity_and_personal_information": ["name", "age", "origin", "nationality", "languages", "address", "contact details", "civil status"],
+        "people_and_relationships": ["family", "friends", "basic appearance", "basic personality", "roles and forms of address"],
+        "numbers_time_and_calendar": ["cardinal and ordinal numbers", "prices", "phone numbers", "dates", "clock time", "days", "months", "seasons", "frequency"],
+        "home_and_objects": ["rooms", "furniture", "household objects", "position", "ownership", "basic housing descriptions"],
+        "food_and_drink": ["meals", "fruit", "vegetables", "staples", "drinks", "containers", "quantities", "ordering", "preferences"],
+        "shopping_and_clothing": ["shops", "products", "clothes", "colors", "sizes", "materials", "price", "payment", "basic returns"],
+        "body_and_health": ["body parts", "basic symptoms", "wellbeing", "pharmacy and appointment essentials"],
+        "places_and_mobility": ["local places", "transport", "tickets", "directions", "departure and arrival", "distance"],
+        "daily_life": ["routine actions", "hygiene", "chores", "study", "work basics", "appointments"],
+        "leisure_and_weather": ["hobbies", "sports", "music", "media basics", "weather", "simple plans"],
+        "school_and_work_basics": ["classroom objects", "subjects", "professions", "workplace objects", "simple schedules and duties"],
+        "digital_basics": ["device", "message", "call", "email", "login", "simple privacy and safety actions"]
+      },
+      "function_words": ["personal and interrogative pronouns", "definite/indefinite/negative articles", "possessive determiners", "core prepositions", "coordinators", "negators", "basic particles", "high-frequency adverbs"],
+      "productive_chunks": ["greetings and closings", "introductions", "polite requests", "clarification requests", "ordering and paying", "directions", "appointment details", "likes and dislikes"],
+      "coverage_gate": "Every theme has receptive and productive records, all nouns include article and plural, all verbs include principal parts available at this level, and the learner succeeds in two unseen survival scenarios."
+    },
+    "A2": {
+      "internal_operational_target": {
+        "productive_lexeme_senses_cumulative": 1200,
+        "receptive_lexeme_senses_cumulative": 1600,
+        "status": "curriculum target, not an official CEFR count"
+      },
+      "themes": {
+        "relationships_and_social_life": ["friendship", "invitations", "celebrations", "conflict basics", "feelings", "personal qualities"],
+        "housing_and_neighborhood": ["renting", "repairs", "neighbors", "utilities", "house rules", "moving"],
+        "health_and_care": ["symptoms", "treatment", "appointments", "insurance basics", "healthy habits", "emergencies"],
+        "travel_and_accommodation": ["booking", "check-in", "itinerary", "delays", "lost property", "complaints", "tourism"],
+        "education_and_learning": ["courses", "qualifications", "learning strategies", "assignments", "results", "language learning"],
+        "work_and_job_search": ["experience", "skills", "applications basics", "schedules", "instructions", "workplace communication"],
+        "services_and_authorities": ["forms", "appointments", "post", "banking", "insurance", "municipal services", "childcare"],
+        "consumption_and_money": ["budget", "comparison", "returns", "contracts basics", "online shopping", "customer service"],
+        "media_and_communication": ["news basics", "programs", "social media", "opinions", "devices", "technical problems"],
+        "nature_and_environment": ["landscape", "animals", "weather events", "waste", "energy basics", "local environmental actions"],
+        "events_and_biography": ["past experiences", "life stages", "milestones", "plans", "reasons and consequences"]
+      },
+      "function_words": ["subordinators for cause, time, condition and content", "conjunctive adverbs", "broader case-governing prepositions", "reflexive and indefinite pronouns", "comparison markers", "routine modal particles"],
+      "productive_chunks": ["inviting and rescheduling", "describing past events", "giving reasons", "making comparisons", "requesting service", "making and answering complaints", "giving advice"],
+      "coverage_gate": "Retain A1 coverage, pass a normalized metadata-only audit against applicable Goethe A1-A2 references, and complete two unseen routine service tasks using level-appropriate chunks and function words."
+    },
+    "B1": {
+      "internal_operational_target": {
+        "productive_lexeme_senses_cumulative": 2400,
+        "receptive_lexeme_senses_cumulative": 3200,
+        "status": "curriculum target, not an official CEFR count"
+      },
+      "themes": {
+        "education_and_careers": ["training", "higher education", "career planning", "applications", "work conditions", "professional development"],
+        "institutions_and_civic_life": ["government services", "rights and duties basics", "elections basics", "associations", "community participation"],
+        "employment_and_economy": ["workplace processes", "pay and contracts", "unemployment", "business basics", "consumer decisions"],
+        "health_and_social_issues": ["health systems", "prevention", "care", "stress", "accessibility", "social support"],
+        "environment_and_mobility": ["climate and pollution basics", "energy", "transport policy", "sustainable choices", "cause and impact"],
+        "media_and_information": ["news genres", "sources", "advertising", "misinformation basics", "privacy", "digital conduct"],
+        "culture_and_creativity": ["literature", "film", "music", "visual arts", "events", "reviews", "cultural comparison"],
+        "science_and_technology": ["research basics", "inventions", "data basics", "digital tools", "benefits and risks"],
+        "travel_and_nonroutine_problems": ["disruption", "formal complaints", "claims", "negotiation", "alternative arrangements"],
+        "relationships_identity_and_society": ["values", "roles", "intercultural experience", "conflict", "belonging", "life decisions"],
+        "abstract_relations": ["cause", "purpose", "condition", "concession", "evidence", "probability", "trend", "comparison"]
+      },
+      "function_words": ["relative pronouns", "pronominal adverbs", "paired connectors", "genitive prepositions", "stance and evidential adverbs", "modal and discourse particles", "reference-chain devices"],
+      "productive_chunks": ["structured narration", "problem explanation", "formal complaint", "application and inquiry", "opinion with reasons", "agreement and disagreement", "summary and mediation"],
+      "coverage_gate": "Retain A1-A2 coverage, map at least 95 percent of applicable normalized Goethe A1-B1 reference entries without copying source lists, and pass unseen narrative, complaint, discussion, and mediation tasks."
+    },
+    "B2": {
+      "internal_operational_target": {
+        "productive_lexeme_senses_cumulative": 4000,
+        "receptive_lexeme_senses_cumulative": 5000,
+        "status": "internal breadth target only; no official Goethe or CEFR B2 word-count claim"
+      },
+      "themes": {
+        "politics_and_public_policy": ["institutions", "policy choices", "public debate", "participation", "international relations", "argument and evidence"],
+        "law_rights_and_ethics": ["rights", "obligations", "regulation", "justice", "privacy", "ethical trade-offs", "responsibility"],
+        "economy_and_work": ["markets", "organizations", "leadership", "labor change", "finance basics", "innovation", "professional negotiation"],
+        "science_research_and_data": ["methods", "hypotheses", "evidence", "uncertainty", "correlation and cause", "findings", "limitations"],
+        "technology_and_ai": ["software", "automation", "artificial intelligence", "data protection", "security", "social impact", "governance"],
+        "environment_and_sustainability": ["climate systems", "energy transition", "biodiversity", "policy instruments", "adaptation", "competing interests"],
+        "health_and_society": ["public health", "medical research", "care systems", "inequality", "mental health", "risk communication"],
+        "education_and_knowledge": ["learning systems", "academic study", "expertise", "assessment", "access", "lifelong learning"],
+        "media_culture_and_literature": ["genre", "narrative", "criticism", "representation", "public discourse", "source evaluation", "creative response"],
+        "identity_migration_and_interculturality": ["belonging", "integration", "multilingualism", "discrimination", "perspective", "cultural mediation"],
+        "professional_and_academic_discourse": ["presentation", "meeting", "report", "proposal", "synthesis", "qualification", "citation", "feedback"],
+        "abstract_argumentation": ["claim", "premise", "evidence", "counterargument", "concession", "scope", "certainty", "attribution", "implication"]
+      },
+      "function_words": ["advanced connectors", "evidential markers", "stance and degree adverbs", "formal prepositions", "modal/focus/discourse particles", "anaphoric and reformulation devices", "register-sensitive hedges and boosters"],
+      "productive_chunks": ["qualified claim", "source attribution", "concession and rebuttal", "diplomatic disagreement", "multi-source synthesis", "technical explanation for a non-specialist", "formal recommendation", "threaded online moderation"],
+      "coverage_gate": "Demonstrate broad domain/function coverage and corpus-informed lexical choices in unseen B2 listening, reading, argument, synthesis, mediation, and professional interaction; do not substitute a raw word count for performance."
+    }
+  },
+  "recycling_protocol": {
+    "canonical_model": "cumulative, sense-aware, and adaptive",
+    "required_encounters_for_high_priority_productive_items": 3,
+    "required_context_diversity": ["recognition", "controlled production", "free production"],
+    "required_modes": ["listening", "reading", "speaking", "writing"],
+    "suggested_review_days": [0, 1, 3, 7, 14, 30],
+    "failure_rule": "Shorten the interval, provide corrective feedback, and test a changed context; do not count immediate repetition as transfer.",
+    "sense_growth_rule": "A familiar spelling with a new meaning, valency frame, collocation, or register is a new sense target linked to the earlier lemma.",
+    "graduation_rule": "Require independent production, unseen transfer, and delayed retrieval; exposure alone never marks mastery."
+  },
+  "coverage_audit": {
+    "A1_A2_B1": {
+      "reference": "Applicable Goethe examination vocabulary references",
+      "method": "Normalize metadata in a licensed/private audit process; store only mappings, coverage percentages, hashes, and source pointers.",
+      "target": "At least 95 percent mapped or an explicit exception record for every unmatched applicable entry."
+    },
+    "B2": {
+      "reference": "Profile deutsch under licence, Goethe B2 task demands, domain/function matrix, and licensed corpus frequency evidence",
+      "method": "Triangulate needs, frequency, register, collocation, and performance; do not claim an official exhaustive B2 word list.",
+      "target": "All B2 themes and functions populated, all high-priority records fully annotated, and all B2 evidence gates passed."
+    },
+    "quality_metrics": [
+      "100 percent of nouns have article, gender, plural, and sense ID",
+      "100 percent of verbs have principal parts, auxiliary, separability/reflexivity, and sense-specific government where applicable",
+      "100 percent of prepositions have case by sense",
+      "100 percent of conjunctions/connectors record word-order effect",
+      "An explicit particle inventory exists at every relevant level",
+      "Every productive high-priority item has at least three varied contexts and delayed retrieval",
+      "Every source-mapped record has provenance and rights status",
+      "No cross-level duplicate is discarded when it represents recycling or a new sense"
+    ]
+  },
+  "rights_policy": {
+    "forbidden": ["Copying wholesale Goethe word lists", "Copying Profile deutsch datasets without a compatible licence", "Presenting internal counts as CEFR requirements"],
+    "allowed": ["Stable links and citations", "Short paraphrases", "Normalized identifiers and coverage mappings", "Original examples", "Corpus-derived metadata under the recorded licence"],
+    "required_fields": ["source_refs", "derivation_method", "rights_status"]
+  }
+}

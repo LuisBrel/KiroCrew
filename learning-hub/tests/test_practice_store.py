@@ -1,0 +1,224 @@
+"""The practice store: guide-built quiz/flashcard sets per course, unit or section, tutor sets, SM-2 cards.
+
+Offline. The app data root is a temp dir; the study guide is the bundled
+learning-protocol/input/math_analysis/study_package.json, read only.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+LP = ROOT / "learning-protocol"
+sys.path.insert(0, str(ROOT / "backend"))
+import practice  # noqa: E402
+import study_timer  # noqa: E402
+
+COURSE = "math-analysis"
+NOW = datetime(2026, 10, 2, 12, 0, tzinfo=timezone.utc)
+
+
+@pytest.fixture
+def data(monkeypatch, tmp_path):
+    root = tmp_path / "data"
+    monkeypatch.setattr(study_timer, "_app_data", lambda: root)
+    return root
+
+
+def tree_hashes(path):
+    return {p.relative_to(path).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in sorted(path.rglob("*")) if p.is_file()}
+
+
+def test_guide_builds_quiz_and_flashcards_per_unit_and_section_from_learner_view_atoms(data):
+    index = practice.guide(COURSE)
+    assert index["state"] == "ready" and index["learner_view"] is True
+    module = practice.learner_view_module(LP)
+    contract = json.loads((LP / "input/math_analysis/study_package.json").read_text(encoding="utf-8"))
+    atoms = set(module.atoms(module.learner_view(contract)))
+    counts = {}
+    for scope in ("course", "unit:u1", "section:s-1-1"):
+        for kind in practice.KINDS:
+            items, meta = practice.scope_items(index, scope, kind)
+            counts[(scope, kind)] = len(items)
+            assert items and meta["title"]
+            for item in items:
+                assert item["item_id"] in atoms, item["item_id"]
+                assert item["prompt"].strip() and item["answer"].strip()
+    assert counts[("section:s-1-1", "quiz")] == 2 and counts[("unit:u1", "quiz")] == 8
+    assert counts[("section:s-1-1", "flashcards")] >= counts[("section:s-1-1", "quiz")]
+    assert counts[("course", "quiz")] > counts[("unit:u1", "quiz")] > counts[("section:s-1-1", "quiz")]
+    section_items = practice.scope_items(index, "section:s-1-1", "quiz")[0]
+    assert {i["origin"] for i in section_items} == {"recall"}
+    assert {i["topic_id"] for i in section_items} == {"section-1.1"}
+    unit_quiz = practice.scope_items(index, "unit:u1", "quiz")[0]
+    assert any(i["origin"] == "self-test" and i["topic_id"] == "unit-1" for i in unit_quiz)
+    assert practice.scope_for_topic(index, "section-1.1") == "section:s-1-1"
+    assert practice.scope_for_topic(index, "unit-1") == "unit:u1"
+
+
+def test_without_the_learner_view_the_same_atoms_are_built_from_the_package(data, monkeypatch):
+    with_view = practice.guide(COURSE)
+    monkeypatch.setattr(practice, "learner_view_module", lambda root: None)
+    without = practice.guide(COURSE)
+    assert without["state"] == "ready" and without["learner_view"] is False
+    for scope in ("unit:u2", "section:s-3-2"):
+        for kind in practice.KINDS:
+            a = [i["item_id"] for i in practice.scope_items(with_view, scope, kind)[0]]
+            b = [i["item_id"] for i in practice.scope_items(without, scope, kind)[0]]
+            assert a == b and a
+
+
+def test_guide_sets_are_deterministic_idempotent_and_stored_only_in_app_data(data):
+    before = tree_hashes(LP / "input/math_analysis")
+    first = practice.save_set(COURSE, "unit:u1", "quiz", now=NOW)
+    assert first["status"] == "saved" and first["set"]["count"] == 8 and first["set"]["source"] == "guide"
+    stored = practice.sets_path(COURSE).read_bytes()
+    again = practice.save_set(COURSE, "unit:u1", "quiz", now=NOW + timedelta(hours=1))
+    assert again["status"] == "already-saved" and again["set"]["set_id"] == first["set"]["set_id"]
+    assert practice.sets_path(COURSE).read_bytes() == stored
+    assert not stored.startswith(b"\xef\xbb\xbf") and b"\r\n" not in stored
+    flash = practice.save_set(COURSE, "section:s-1-1", "flashcards", now=NOW)["set"]
+    assert flash["count"] >= 2
+    listing = practice.list_sets(COURSE, now=NOW)
+    assert [s["set_id"] for s in listing["sets"]] == [first["set"]["set_id"], flash["set_id"]]
+    assert all(i["schedule"]["status"] == "new" and i["schedule"]["due"] for s in listing["sets"] for i in s["items"])
+    assert listing["guide"]["state"] == "ready"
+    outline = listing["guide"]["outline"]
+    assert outline[0]["scope"] == "unit:u1" and outline[0]["quiz"] == 8
+    assert outline[0]["sections"][0] == {"id": "s-1-1", "number": "1.1", "title": "Sequences: Convergence and Monotony",
+                                         "scope": "section:s-1-1", "quiz": 2,
+                                         "flashcards": outline[0]["sections"][0]["flashcards"]}
+    assert {a["kind"]: a["count"] for a in practice.list_sets(COURSE, "unit:u1")["available"]}["quiz"] == 8
+    assert tree_hashes(LP / "input/math_analysis") == before
+    assert sorted(p.relative_to(data).as_posix() for p in data.rglob("*") if p.is_file()) == \
+        ["tutor/sets/math-analysis.json"]
+
+
+@pytest.mark.parametrize("scope", ["unit", "unit:1", "section:../x", "course:all", "", None, 5])
+def test_bad_scopes_are_refused(data, scope):
+    with pytest.raises(ValueError):
+        practice.save_set(COURSE, scope, "quiz")
+
+
+def test_unknown_unit_or_section_and_bad_kind_or_source_are_refused(data):
+    for args in ((COURSE, "unit:u99", "quiz"), (COURSE, "section:s-9-9", "flashcards"),
+                 (COURSE, "unit:u1", "essay"), ("not-a-course", "unit:u1", "quiz")):
+        with pytest.raises(ValueError):
+            practice.save_set(*args)
+    with pytest.raises(ValueError):
+        practice.save_set(COURSE, "unit:u1", "quiz", source="model")
+    with pytest.raises(ValueError):
+        practice.save_set(COURSE, "unit:u1", "quiz", items=[{"prompt": "x", "answer": "y"}], source="guide")
+
+
+def test_tutor_sets_are_validated_and_inherit_the_scope_topic(data):
+    items = [{"prompt": "State the ratio test.", "answer": "If lim |a_(n+1)/a_n| < 1 the series converges.",
+              "hint": "Compare consecutive terms."},
+             {"prompt": "Which converges?", "answer": "sum 1/n^2", "choices": ["sum 1/n", "sum 1/n^2"], "correct": 1,
+              "item_id": "tutor:q2", "artifact_id": "artifact-7"}]
+    saved = practice.save_set(COURSE, "section:s-1-2", "quiz", items, "tutor", title="Ratio test drill", now=NOW)["set"]
+    assert saved["source"] == "tutor" and saved["title"] == "Ratio test drill" and saved["count"] == 2
+    assert {i["topic_id"] for i in saved["items"]} == {"section-1.2"}
+    assert saved["items"][1]["artifact_id"] == "artifact-7" and saved["items"][1]["correct"] == 1
+    assert saved["items"][0]["card_id"] == practice.card_id_for(COURSE, saved["items"][0]["item_id"])
+    for bad in ([], [{"prompt": "x"}], [{"prompt": "x", "answer": "y", "course_id": "german"}],
+                [{"prompt": "x", "answer": "y", "item_id": "../etc"}],
+                [{"prompt": "x", "answer": "y", "choices": ["a", "b"], "correct": 2}],
+                [{"prompt": "x", "answer": "y", "item_id": "a"}, {"prompt": "z", "answer": "w", "item_id": "a"}],
+                [{"prompt": "x" * (practice.MAX_PROMPT + 1), "answer": "y"}], "not a list"):
+        with pytest.raises(ValueError):
+            practice.save_set(COURSE, "unit:u1", "quiz", bad, "tutor")
+
+
+def test_sm2_intervals_advance_and_a_lapse_resets_them():
+    state, intervals = None, []
+    moment = NOW
+    for grade in (4, 4, 4, 5):
+        state = practice.sm2(state, grade, moment)
+        intervals.append(state["interval_days"])
+        moment = moment + timedelta(days=state["interval_days"])
+    assert intervals[:2] == [1, 3] and intervals[2] == round(3 * 2.5) and intervals[3] > intervals[2]
+    assert state["repetitions"] == 4 and state["lapses"] == 0 and state["ease"] == 2.6
+    lapsed = practice.sm2(state, 1, moment)
+    assert (lapsed["repetitions"], lapsed["interval_days"], lapsed["lapses"]) == (0, 1, 1)
+    assert lapsed["ease"] < state["ease"] and lapsed["reviews"] == 5
+    assert lapsed["due_at"] == practice.iso(moment + timedelta(days=1))
+    floor = None
+    for _ in range(10):
+        floor = practice.sm2(floor, 0, moment)
+    assert floor["ease"] == 1.3 and floor["lapses"] == 10
+    relearn = practice.sm2(lapsed, 4, moment)
+    assert relearn["interval_days"] == 1 and relearn["repetitions"] == 1
+
+
+def test_review_appends_events_and_quiz_and_flashcard_of_one_atom_share_a_card(data):
+    quiz = practice.save_set(COURSE, "section:s-1-1", "quiz", now=NOW)["set"]
+    flash = practice.save_set(COURSE, "section:s-1-1", "flashcards", now=NOW)["set"]
+    card = quiz["items"][0]["card_id"]
+    assert card in {i["card_id"] for i in flash["items"]}
+    moment, seen = NOW, []
+    for grade in ("good", "good", "good"):
+        result = practice.review(card, grade, now=moment)
+        seen.append(result["schedule"]["interval_days"])
+        moment = moment + timedelta(days=result["schedule"]["interval_days"])
+    assert seen == [1, 3, 8]
+    lapse = practice.review(card, "again", now=moment)
+    assert lapse["result"] == "fail" and lapse["schedule"]["interval_days"] == 1 and lapse["schedule"]["lapses"] == 1
+    lines = practice.cards_path().read_text(encoding="utf-8").splitlines()
+    assert len(lines) == 4 and all(json.loads(x)["card_id"] == card for x in lines)
+    event = json.loads(lines[-1])
+    assert event["item_id"] == quiz["items"][0]["item_id"] and event["topic_id"] == "section-1.1"
+    assert event["set_id"] == quiz["set_id"] and event["kind"] == "quiz"
+    listed = practice.list_sets(COURSE, "section:s-1-1", now=moment + timedelta(days=2))
+    schedules = {i["card_id"]: i["schedule"] for s in listed["sets"] for i in s["items"]}
+    assert schedules[card]["due"] is True and schedules[card]["lapses"] == 1 and schedules[card]["reviews"] == 4
+    summary = practice.topic_summary(COURSE, now=moment + timedelta(days=2))
+    assert summary["section-1.1"]["reviews"] == 4 and summary["section-1.1"]["lapses"] == 1
+    assert summary["section-1.1"]["due_cards"] == [card]
+    assert practice.topic_summary(COURSE, now=moment, kind="flashcards") == {}
+
+
+def test_review_refuses_unknown_cards_and_bad_grades(data):
+    card = practice.save_set(COURSE, "section:s-1-1", "quiz", now=NOW)["set"]["items"][0]["card_id"]
+    with pytest.raises(KeyError):
+        practice.review("c-" + "0" * 20, 4)
+    for grade in (6, -1, True, 2.5, "maybe", None):
+        with pytest.raises(ValueError):
+            practice.review(card, grade)
+    for bad in ("c-xyz", "../c", 7):
+        with pytest.raises(ValueError):
+            practice.review(bad, 4)
+    assert not practice.cards_path().exists()
+
+
+def test_a_course_without_a_study_package_degrades_but_tutor_sets_still_work(data):
+    listing = practice.list_sets("communication-business")
+    assert listing["guide"]["state"] == "not-available" and listing["available"] == [] and listing["sets"] == []
+    with pytest.raises(ValueError):
+        practice.save_set("communication-business", "course", "flashcards")
+    saved = practice.save_set("communication-business", "course", "flashcards",
+                              [{"prompt": "Stakeholder", "answer": "Anyone affected by a decision."}], "tutor")
+    assert saved["status"] == "saved" and "topic_id" not in saved["set"]["items"][0]
+
+
+def test_vocabulary_glossary_and_choices_from_an_inline_package(data):
+    package = {"units": [{"number": "1", "title": "Begruessen", "sections": [{
+        "number": "1.1", "title": "Hallo", "vocabulary": [
+            {"term": "Hallo", "meaning": "hello", "example": "Hallo, ich bin Tom."},
+            {"term": "Tschuess", "meaning": "bye"}],
+        "practice_problems": [{"question": "Pick the greeting.", "options": ["Hallo", "Tisch"], "correct": 0,
+                               "answer": "Hallo"}]}]}],
+        "glossary": [{"term": "Anrede", "definition": "form of address", "unit": "1"}, ["Du", "informal you"]]}
+    index = practice.guide("german", package=package)
+    cards = practice.scope_items(index, "unit:u1", "flashcards")[0]
+    assert [c["prompt"] for c in cards] == ["Hallo", "Tschuess", "Anrede"]
+    assert cards[0]["answer"] == "hello\ne.g. Hallo, ich bin Tom." and cards[0]["item_id"] == "/units/0/sections/0/vocabulary/0/term"
+    assert [c["prompt"] for c in practice.scope_items(index, "course", "flashcards")[0]][-1] == "Du"
+    quiz = practice.scope_items(index, "section:s-1-1", "quiz")[0]
+    assert quiz[0]["choices"] == ["Hallo", "Tisch"] and quiz[0]["correct"] == 0 and quiz[0]["origin"] == "practice"

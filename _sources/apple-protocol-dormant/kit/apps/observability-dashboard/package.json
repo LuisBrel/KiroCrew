@@ -1,0 +1,10 @@
+{
+  "name": "@apple-agent-system/observability-dashboard",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node ../../scripts/run_node_tests.mjs dashboard"
+  },
+  "type": "module",
+  "version": "1.0.0"
+}

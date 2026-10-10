@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schema/pilot_check.schema.json",
+  "title": "Pilot Check",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "pilot_id",
+    "check_id",
+    "outcome",
+    "receipt_digest",
+    "bounded_receipt",
+    "recorded_at",
+    "personal_content_persisted",
+    "credentials_persisted"
+  ],
+  "properties": {
+    "pilot_id": {
+      "type": "string"
+    },
+    "check_id": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "pass",
+        "fail",
+        "blocked"
+      ]
+    },
+    "receipt_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "bounded_receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "operation": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "object_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "integrity": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "duration_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "error_class": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 100
+        },
+        "artifact_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "recorded_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "personal_content_persisted": {
+      "const": false
+    },
+    "credentials_persisted": {
+      "const": false
+    }
+  }
+}

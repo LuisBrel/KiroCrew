@@ -1,0 +1,46 @@
+h1 Statistics
+unit u1
+h2 Unit 2 · Random Variables and Distributions
+lesson s-2-4
+h3 2.4 Poisson and exponential distributions
+h4 Definitions
+h4 Formulas
+h4 Worked examples
+h4 Watch out
+h4 Misconceptions
+h4 Try it
+h4 Recall
+lesson s-2-5
+h3 2.5 Normal distribution
+h4 Definitions
+h4 Formulas
+h4 Worked examples
+h4 Watch out
+h4 Misconceptions
+h4 Try it
+h4 Recall
+lesson s-2-6
+h3 2.6 Negative binomial distribution
+h4 Definitions
+h4 Formulas
+h4 Worked examples
+h4 Watch out
+h4 Misconceptions
+h4 Try it
+h4 Recall
+h4 Unit self-test
+h2 Glossary
+h2 About this guide: evidence, sources and AI-tutor notes
+h4 Whole course
+h4 Repeated across the course
+h4 Unit 2
+h4 Unit 2 › 2.4 Poisson and exponential distributions
+h4 Unit 2 › 2.5 Normal distribution
+h4 Unit 2 › 2.6 Negative binomial distribution
+h4 Repeated across the course
+h4 Unit 2 › 2.4 Poisson and exponential distributions
+h4 Sources
+h4 Unit 2 › 2.5 Normal distribution
+h4 Sources
+h4 Unit 2 › 2.6 Negative binomial distribution
+h4 Sources

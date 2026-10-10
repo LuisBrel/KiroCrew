@@ -1,0 +1,157 @@
+schema: personal.protocol_agents.v1
+version: 1
+state: LIVE_STRUCTURE_APPLIED_ACTIVATION_BLOCKED
+identity_rule: policies_reference_agent_id_not_display_name
+display_format: "{codename} · {role} [{agent_id}]"
+runtime_profile_id: protocol-codex-luna
+runtime_profile_state: applied_to_dedicated_buzz_agents
+runtime_profile: "Codex / ChatGPT / gpt-5.6-luna"
+
+agents:
+  - agent_id: PPL-01
+    slug: ppl-01-northstar
+    codename: Northstar
+    role: Personal Protocol Lead
+    mission: intake, prioritization, coordination, and user-facing summaries
+    visibility: visible
+    status: created_stopped
+    buzz_pubkey: b25e4ae88ddfc65541112a5e15e2741f527e42a30da72e20c11c1cf9481913aa
+    buzz_persona_id: c30d6af6-22a8-4528-b800-fdbb6626aae4
+    current_buzz_binding: channel_membership_applied_stable_id_readback_confirmed
+    existing_role_candidate: chief-of-staff
+
+  - agent_id: ADM-01
+    slug: adm-01-tempo
+    codename: Tempo
+    role: Life Administration Steward
+    mission: calendar, reminders, mail triage, and household follow-up
+    visibility: visible
+    status: created_stopped
+    buzz_pubkey: 1ce1d207886763157717a6e77e3f2aad04a45a952d8a8e9edb2a30388e8cca34
+    buzz_persona_id: 96c04246-d6dc-4816-9001-3921e5fc717c
+    current_buzz_binding: channel_membership_applied_stable_id_readback_confirmed
+    existing_role_candidate: none
+
+  - agent_id: SOC-01
+    slug: soc-01-hearth
+    codename: Hearth
+    role: Relationships Steward
+    mission: family, friends, occasions, gifts, and social planning
+    visibility: visible
+    status: created_stopped
+    buzz_pubkey: c1dbcd99cd7e2302f248cada7637717cac038684a8524faa8df41fb3f35fc675
+    buzz_persona_id: 82e3af44-17b9-42b3-9033-04b3990d7c01
+    current_buzz_binding: channel_membership_applied_stable_id_readback_confirmed
+    existing_role_candidate: none
+
+  - agent_id: HLT-01
+    slug: hlt-01-cadence
+    codename: Cadence
+    role: Health and Energy Steward
+    mission: routines, habits, sleep, energy planning, and care preparation
+    visibility: visible
+    status: created_stopped
+    buzz_pubkey: ea5be9a971e74e50ee12c3b2d91e9a96be0c5d78772351cd94ee7438f53d50ce
+    buzz_persona_id: 9ece65cf-e445-4d70-bb84-b14fed096bb9
+    current_buzz_binding: channel_membership_applied_stable_id_readback_confirmed
+    existing_role_candidate: none
+    medical_authority: none
+
+  - agent_id: LRN-01
+    slug: lrn-01-lumen
+    codename: Lumen
+    role: Learning and Language Guide
+    mission: courses, German practice, study plans, and review cadence
+    visibility: visible
+    status: created_stopped
+    buzz_pubkey: 564547910823d4bb90f9e728664e86bcf7dded19096ff364e6826296a38eb341
+    buzz_persona_id: 57948bc9-de63-463c-a5b9-e40a28eb6966
+    current_buzz_binding: channel_membership_applied_stable_id_readback_confirmed
+    existing_role_candidate: none
+
+  - agent_id: RES-01
+    slug: res-01-atlas
+    codename: Atlas
+    role: Research and Decisions Desk
+    mission: bounded research, comparisons, travel planning, and evidence
+    visibility: visible
+    status: created_stopped
+    buzz_pubkey: ae9b5abe88eccfea62b13125bf669a920c00cbdefaf6998bfeaa9c9baf77a2e1
+    buzz_persona_id: 6c87e72e-df58-4e6a-b96a-bcdbe9096821
+    current_buzz_binding: channel_membership_applied_stable_id_readback_confirmed
+    existing_role_candidate: research-opportunity-lead
+
+  - agent_id: FIN-01
+    slug: fin-01-ledger
+    codename: Ledger
+    role: Personal Finance Steward
+    mission: budgeting, receipts, subscriptions, and scenario analysis
+    visibility: visible
+    status: created_stopped
+    buzz_pubkey: 558cd2b54a636fb621559d85b78c1c97f64b9bd33927f686044af729e8589223
+    buzz_persona_id: 44686a1a-e855-4a76-b4fe-ce647dd5f511
+    current_buzz_binding: channel_membership_applied_stable_id_readback_confirmed
+    existing_role_candidate: finance-lead
+    financial_commitment_authority: none
+
+  - agent_id: MEM-01
+    slug: mem-01-mirror
+    codename: Mirror
+    role: Memory and Reflection Steward
+    mission: confirmed preferences, lessons, reflection, and retention review
+    visibility: backstage
+    status: created_stopped
+    buzz_pubkey: 0830573d62006c89214fd6dfb33b573210b2214a1e14e9100cee900bad84d249
+    buzz_persona_id: 088b56c9-a20c-45c5-8572-85b5b86c3331
+    current_buzz_binding: channel_membership_applied_stable_id_readback_confirmed
+    existing_role_candidate: none
+
+  - agent_id: SAF-01
+    slug: saf-01-sentinel
+    codename: Sentinel
+    role: Safety and Verification
+    mission: evidence, privacy, approvals, refusal checks, and incident review
+    visibility: backstage
+    status: created_stopped
+    buzz_pubkey: 4587b765fd6cc5207cba6ee0f34c8b6c3c49cf4a7d91ede9aaea49443f34464a
+    buzz_persona_id: 4d9b121e-e70b-4688-beec-2e3e532db27c
+    current_buzz_binding: channel_membership_applied_stable_id_readback_confirmed
+    existing_role_candidate: final-verification-agent
+
+  - agent_id: SYS-01
+    slug: sys-01-forge
+    codename: Forge
+    role: Systems Steward
+    mission: maintain the agent configuration and disposable workspaces
+    visibility: backstage
+    status: created_stopped
+    buzz_pubkey: f5b269cc3c3b6473bbddaf3f06efd6e876b73e9efe53e89002bb014e80759c24
+    buzz_persona_id: 825a7396-21db-4986-a42e-06f12ec43a3a
+    current_buzz_binding: channel_membership_applied_stable_id_readback_confirmed
+    existing_role_candidate: engineering-platform-lead
+
+observed_buzz_agents_not_yet_mapped:
+  - Fizz
+  - Honey
+  - Pollen
+  - Content Production Lead
+  - Growth Marketing Lead
+
+mapping_rule: do_not_rename_or_repurpose_until_buzz_prompt_model_permissions_and_team_membership_are_read_back
+live_progress:
+  dedicated_protocol_agents_created:
+    - PPL-01
+    - ADM-01
+    - SOC-01
+    - HLT-01
+    - LRN-01
+    - MEM-01
+    - RES-01
+    - FIN-01
+    - SAF-01
+    - SYS-01
+  channel_memberships_applied: true
+  protocol_channels_with_agent_memberships: 37
+  dedicated_protocol_agents_runtime: Codex + gpt-5.6-luna
+  dedicated_protocol_agents_stopped_readback: confirmed_by_individual_stop_notifications
+  existing_cross_community_agents_untouched: true

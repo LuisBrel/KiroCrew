@@ -1,0 +1,13 @@
+The new open-weights release ships a 128k context window, and the model card puts retrieval accuracy at 41% past 32k tokens.
+
+That figure is in the appendix, not the announcement. The headline number is the context length, which is the easy half of the claim. Every long context model has to answer the second half, and this one publishes it.
+
+Reading the eval_harness.py config explains the gap: retrieval is scored on a single needle per document, inserted at a uniform random depth. Production traffic asks for several facts at once, so 41% is an upper bound on what a support-ticket workload sees.
+
+Cost moves the same way. Uncached input is priced at $0.55 per million tokens vs $0.11 for the cached path.
+
+The generous reading is fair: publishing a weak retrieval number at all is more transparency than the two nearest comparables offer, and 41% on a hard split beats a marketing page with no split. I would still size the context window at 32k for anything user-facing, because that is where the published curve stops being flat.
+
+If you are evaluating it, run your own document mix through the harness before trusting either number. It took about ten minutes on 2026-07-20.
+
+#LLMInference

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "domain",
+    "coverage",
+    "confidence",
+    "freshness",
+    "calibration_debt",
+    "updated_at"
+  ],
+  "properties": {
+    "domain": {
+      "type": "string"
+    },
+    "coverage": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "freshness": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "calibration_debt": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "updated_at": {
+      "type": "string"
+    }
+  },
+  "$id": "https://lifeos.local/schemas/calibration_coverage.schema.json"
+}

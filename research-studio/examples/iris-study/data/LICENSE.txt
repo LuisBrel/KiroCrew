@@ -1,0 +1,7 @@
+Iris data: Creative Commons Attribution4.0 International (CC BY4.0).
+License: https://creativecommons.org/licenses/by/4.0/
+Source: https://archive.ics.uci.edu/dataset/53/iris
+Attribution: Fisher, R. A. (1936). Iris. UCI Machine Learning Repository. DOI10.24432/C56C76.
+Headers and labels were transformed from the installed scikit-learn1.8.0 copy.
+See provenance.json for exact hashes, transformation and historical variant caveats.
+The application MIT license does not supersede the data license.

@@ -1,0 +1,14 @@
+{
+  "status": "needs-revalidation",
+  "source": "Supplied old conversation, not authoritative course evidence",
+  "track": "mathematics-analysis",
+  "claimed_completed": [
+    "sequence foundations",
+    "arithmetic sequence explicit form",
+    "arithmetic sequence recursive form",
+    "explicit-versus-recursive comparison"
+  ],
+  "claimed_next": "geometric sequences — explicit form",
+  "confidence": "low",
+  "required_action": "Run a short revalidation diagnostic against the actual course book before importing completion."
+}

@@ -1,0 +1,177 @@
+{
+  "course": "introduction_to_computer_vision",
+  "review_date": "2026-09-07",
+  "review_type": "Primary-source comparison and direct visual inspection, not independent human certification",
+  "previous_content_sha256": "9c7b262bb219faa8075a3ce4d6ec26edc1e62dc19762856b2f0e163bb51be9fb",
+  "new_content_sha256": "3574cb426c23d28c510affc2c4b08678f6e4297722eefc1f24e0e5eb7e24faee",
+  "course_changes": [
+    {
+      "pointer": "/units/0/sections/0/key_points/1",
+      "before": "The pupil controls an opening; the lens and cornea provide refraction.",
+      "after": "The pupil is the opening; the iris regulates the light entering through it. The lens and cornea provide refraction."
+    },
+    {
+      "pointer": "/units/0/sections/0/visuals/0/nodes/1/detail",
+      "before": "Pupil / camera aperture controls the opening",
+      "after": "Pupil opening, regulated by iris / camera aperture opening"
+    },
+    {
+      "pointer": "/units/0/sections/0/visuals/0/alt_text",
+      "before": "Optics: Cornea and lens / camera lens; Aperture: Pupil / camera aperture controls the opening; Transduction: Retina / electronic sensor; Processing: Neural pathways / software; Interpretation: A task-dependent inference about the scene.",
+      "after": "Optics: Cornea and lens / camera lens; Aperture: Pupil opening, regulated by iris / camera aperture opening; Transduction: Retina / electronic sensor; Processing: Neural pathways / software; Interpretation: A task-dependent inference about the scene."
+    },
+    {
+      "pointer": "/units/0/sections/1/visuals/0/caption",
+      "before": "Schematic ray geometry, not to scale. The plotted f label denotes image-plane distance in this drawing; the lesson uses d to avoid confusing it with a lens focal length.",
+      "after": "Schematic ray geometry, not to scale. The label d denotes the pinhole-to-image-plane distance, as in the lesson; it is not automatically a lens focal length."
+    },
+    {
+      "pointer": "/units/0/sections/2/formulas/0/meaning",
+      "before": "Ideal tightly bit-packed sample storage for H rows, W columns, C channels and b stored bits per sample, ignoring padding and metadata. Byte-aligned containers can use more: a 10-bit measurement stored in uint16 occupies two bytes per sample, not 10/8 bytes.",
+      "after": "Ideal tightly bit-packed sample storage for H rows, W columns, C channels and b stored bits per sample, ignoring padding and metadata. Byte-aligned containers can use more: a 10-bit measurement stored in uint16 occupies two bytes per sample, not 10/8 bytes. The quotient is byte-equivalent payload size. For a byte-addressed buffer, round up to a whole byte when the quotient is not an integer, assuming a contiguous packed bitstream with no row padding."
+    },
+    {
+      "pointer": "/units/2/sections/0/visuals/0/answer",
+      "before": "Use the caption and lesson to explain the represented mechanism. Do not infer a measured performance result or a semantic conclusion that is absent from the visual.",
+      "after": "The flow starts by selecting a scale and smoothing, computes a curvature or scale-difference response, and searches for extrema in position and scale before validating candidates. It does not establish an object's semantic class or a universally best scale.",
+      "basis": "Original instructional answers derived from the retained lessons and directly inspected synthetic visuals; not empirical model-performance claims."
+    },
+    {
+      "pointer": "/units/2/sections/1/visuals/0/answer",
+      "before": "Use the caption and lesson to explain the represented mechanism. Do not infer a measured performance result or a semantic conclusion that is absent from the visual.",
+      "after": "The arrows show smoothing, signed-gradient estimation, nonmaximum suppression, and connected strong/weak thresholding before interpreting an edge map. This is a Canny-style mechanism, not proof that every retained edge is an object boundary or that its thresholds suit every image.",
+      "basis": "Original instructional answers derived from the retained lessons and directly inspected synthetic visuals; not empirical model-performance claims."
+    },
+    {
+      "pointer": "/units/2/sections/1/visuals/1/answer",
+      "before": "Use the caption and lesson to explain the represented mechanism. Do not infer a measured performance result or a semantic conclusion that is absent from the visual.",
+      "after": "The plotted step rises abruptly, the ramp changes over a wider interval, and the ridge rises and then falls. Their slopes therefore produce different derivative responses. These synthetic intensity profiles do not identify the class or physical cause of a boundary.",
+      "basis": "Original instructional answers derived from the retained lessons and directly inspected synthetic visuals; not empirical model-performance claims."
+    },
+    {
+      "pointer": "/units/2/sections/2/visuals/0/answer",
+      "before": "Use the caption and lesson to explain the represented mechanism. Do not infer a measured performance result or a semantic conclusion that is absent from the visual.",
+      "after": "Two small structure-tensor eigenvalues indicate a flat-like patch; one large and one small indicate edge-like variation; two large values indicate corner-like variation. Large and small depend on scaling and thresholds. This comparison does not certify a repeatable object corner under every view.",
+      "basis": "Original instructional answers derived from the retained lessons and directly inspected synthetic visuals; not empirical model-performance claims."
+    },
+    {
+      "pointer": "/units/2/sections/2/visuals/1/answer",
+      "before": "Use the caption and lesson to explain the represented mechanism. Do not infer a measured performance result or a semantic conclusion that is absent from the visual.",
+      "after": "The original image has one foreground pixel. Separately applying the stated centred 3-by-3 element gives nine foreground pixels by dilation and none by erosion. They are not consecutive operations, and this toy case does not show that morphology understands an object's meaning.",
+      "basis": "Original instructional answers derived from the retained lessons and directly inspected synthetic visuals; not empirical model-performance claims."
+    },
+    {
+      "pointer": "/units/3/sections/0/visuals/0/answer",
+      "before": "Use the caption and lesson to explain the represented mechanism. Do not infer a measured performance result or a semantic conclusion that is absent from the visual.",
+      "after": "The diagram connects inputs through hidden layers to outputs; a unit combines weighted inputs and applies its activation rule. The connections depict a model structure, not trained weight values, a measured accuracy, or a literal biological brain.",
+      "basis": "Original instructional answers derived from the retained lessons and directly inspected synthetic visuals; not empirical model-performance claims."
+    },
+    {
+      "pointer": "/units/3/sections/1/visuals/0/answer",
+      "before": "Use the caption and lesson to explain the represented mechanism. Do not infer a measured performance result or a semantic conclusion that is absent from the visual.",
+      "after": "The panels contrast one label for an image or crop, several valid labels for an image or crop, and a class at each pixel. They distinguish required outputs, not model accuracy. A soft score distribution is not itself the distinction between single-label and multilabel targets.",
+      "basis": "Original instructional answers derived from the retained lessons and directly inspected synthetic visuals; not empirical model-performance claims."
+    },
+    {
+      "pointer": "/units/3/sections/2/visuals/0/answer",
+      "before": "Use the caption and lesson to explain the represented mechanism. Do not infer a measured performance result or a semantic conclusion that is absent from the visual.",
+      "after": "Both foreground objects share one semantic class in the semantic mask, while the instance mask gives them separate identities 1 and 2. The drawing explains two output representations; it does not demonstrate that a trained model actually separated the objects or recovered their exact boundaries.",
+      "basis": "Original instructional answers derived from the retained lessons and directly inspected synthetic visuals; not empirical model-performance claims."
+    },
+    {
+      "pointer": "/units/3/sections/2/visuals/1/answer",
+      "before": "Use the caption and lesson to explain the represented mechanism. Do not infer a measured performance result or a semantic conclusion that is absent from the visual.",
+      "after": "The encoder gathers coarser context and the decoder refines spatial predictions. The cross-path links carry features from corresponding resolutions to help localization. This is a conceptual U-Net diagram, not a layer-exact architecture or a guarantee of segmentation quality.",
+      "basis": "Original instructional answers derived from the retained lessons and directly inspected synthetic visuals; not empirical model-performance claims."
+    },
+    {
+      "pointer": "/units/3/sections/3/visuals/0/answer",
+      "before": "Use the caption and lesson to explain the represented mechanism. Do not infer a measured performance result or a semantic conclusion that is absent from the visual.",
+      "after": "The drawing associates each illustrated object with a class and a bounding box. Boxes localize instances more coarsely than pixel masks. The example does not establish detection accuracy, exact foreground pixels, or persistent identity over time.",
+      "basis": "Original instructional answers derived from the retained lessons and directly inspected synthetic visuals; not empirical model-performance claims."
+    },
+    {
+      "pointer": "/units/4/sections/0/visuals/0/answer",
+      "before": "Use the caption and lesson to explain the represented mechanism. Do not infer a measured performance result or a semantic conclusion that is absent from the visual.",
+      "after": "The label ID 7 is retained while the illustrated object's image position changes across three frames. The arrows show image displacement. The sequence does not measure calibrated world velocity or prove that an actual tracker would preserve identity during occlusion.",
+      "basis": "Original instructional answers derived from the retained lessons and directly inspected synthetic visuals; not empirical model-performance claims."
+    },
+    {
+      "pointer": "/units/4/sections/0/visuals/1/answer",
+      "before": "Use the caption and lesson to explain the represented mechanism. Do not infer a measured performance result or a semantic conclusion that is absent from the visual.",
+      "after": "The line goes from 10 pixels at 0 seconds to 22 pixels at 0.6 seconds, so its slope is 20 pixels per second. It illustrates a constant image-velocity model; it is not a measured trajectory or a physical speed without geometric calibration.",
+      "basis": "Original instructional answers derived from the retained lessons and directly inspected synthetic visuals; not empirical model-performance claims."
+    },
+    {
+      "pointer": "/units/4/sections/1/visuals/0/answer",
+      "before": "Use the caption and lesson to explain the represented mechanism. Do not infer a measured performance result or a semantic conclusion that is absent from the visual.",
+      "after": "The loop initializes identity and state, predicts the next state, associates new observations, and updates or marks uncertainty before continuing. A prediction during missing data is not a new observation. The workflow does not guarantee correct identities in every ambiguous scene.",
+      "basis": "Original instructional answers derived from the retained lessons and directly inspected synthetic visuals; not empirical model-performance claims."
+    },
+    {
+      "pointer": "/units/4/sections/2/visuals/0/answer",
+      "before": "Use the caption and lesson to explain the represented mechanism. Do not infer a measured performance result or a semantic conclusion that is absent from the visual.",
+      "after": "Earlier frames, a transition, and later frames provide ordered evidence for a clip label or localized event. Reversing the sequence can change the inferred action. Visible posture and motion alone do not establish intention or eliminate uncertainty about event boundaries.",
+      "basis": "Original instructional answers derived from the retained lessons and directly inspected synthetic visuals; not empirical model-performance claims."
+    }
+  ],
+  "canonical_unit_changes": [
+    {
+      "pointer": "/sections/0/key_points/1",
+      "before": "The pupil controls an opening; the lens and cornea provide refraction.",
+      "after": "The pupil is the opening; the iris regulates the light entering through it. The lens and cornea provide refraction."
+    },
+    {
+      "pointer": "/sections/0/visuals/0/nodes/1/detail",
+      "before": "Pupil / camera aperture controls the opening",
+      "after": "Pupil opening, regulated by iris / camera aperture opening"
+    },
+    {
+      "pointer": "/sections/1/visuals/0/caption",
+      "before": "Schematic ray geometry, not to scale. The plotted f label denotes image-plane distance in this drawing; the lesson uses d to avoid confusing it with a lens focal length.",
+      "after": "Schematic ray geometry, not to scale. The label d denotes the pinhole-to-image-plane distance, as in the lesson; it is not automatically a lens focal length."
+    },
+    {
+      "pointer": "/sections/2/formulas/0/meaning",
+      "before": "Storage in bytes for H rows, W columns, C equally sized channels and b bits per channel, ignoring padding and metadata.",
+      "after": "Ideal tightly bit-packed sample storage for H rows, W columns, C channels and b stored bits per sample, ignoring padding and metadata. Byte-aligned containers can use more: a 10-bit measurement stored in uint16 occupies two bytes per sample, not 10/8 bytes. The quotient is byte-equivalent payload size. For a byte-addressed buffer, round up to a whole byte when the quotient is not an integer, assuming a contiguous packed bitstream with no row padding."
+    }
+  ],
+  "retired_review_records": [
+    {
+      "id": "REVIEW-STORAGE",
+      "origin": "model",
+      "kind": "inference",
+      "status": "inferred",
+      "target": {
+        "pointer": "/units/0/sections/2/formulas/0/meaning",
+        "text": "a 10-bit measurement stored in uint16 occupies two bytes per sample, not 10/8 bytes.",
+        "field_sha256": "73642499915651894640b4244ce4a850d35463f09be46cec48ab73120c77bae0"
+      },
+      "time_scope": "stable",
+      "support": [
+        {
+          "source_id": "NUMPY-BYTES-R2-20260907",
+          "start_line": 1,
+          "end_line": 2,
+          "excerpt": "Total bytes consumed by the elements of the array.\nDoes not include memory consumed by non-element attributes of the array object."
+        }
+      ],
+      "challenge": "Check the stated construction or storage representation against a counterexample; do not generalize beyond the qualifier.",
+      "limitations": "This selected statement is reviewed, not every assertion in its paragraph or course.",
+      "reasoning": "The source establishes the relevant distinction; the course applies it to the specified construction or uint16 representation.",
+      "assumptions": [
+        "Use the exact stated meaning and representation; other constructions and containers need a separate check."
+      ],
+      "review": {
+        "reviewer": "AI-assisted source comparison and authored-answer check; not independent human certification",
+        "reviewed_on": "2026-09-07",
+        "rationale": "Compared the narrow claim with the retained primary excerpt and inspected context; inference is labelled explicitly.",
+        "binding_sha256": "92110952b69d33d263b5d0d84441d5dfa384a9ec0fd800e7c995feb4fc2ea4ac"
+      }
+    }
+  ],
+  "retired_field_reviews": [],
+  "original_wording_retained": true,
+  "entire_course_certified": false
+}

@@ -1,0 +1,5 @@
+# Fixture output for backend-add-endpoint
+objective: Add an authenticated contract-first endpoint
+evidence: requestID
+evidence: authorization
+evidence: OpenAPI

@@ -1,0 +1,1 @@
+client.onEvent = { self.consume($0) }

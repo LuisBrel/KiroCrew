@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "title": "Snooze local notification",
+  "required": [
+    "notification_id",
+    "until"
+  ],
+  "properties": {
+    "notification_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "until": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "$id": "https://lifeos.local/schema/command/local_notification_snooze.json"
+}

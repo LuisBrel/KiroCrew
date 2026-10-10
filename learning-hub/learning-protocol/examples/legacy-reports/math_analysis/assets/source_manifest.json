@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "course_slug": "math_analysis",
+  "course_path": "<university-root>\\input\\math_analysis",
+  "generated_at": "2026-07-13T21:27:29.273279+00:00",
+  "exclusion_rules": [
+    ".DS_Store",
+    ".git",
+    ".study_cache",
+    ".venv",
+    "__pycache__",
+    "generated",
+    "node_modules",
+    "study_content.py",
+    "study_outputs",
+    "study_package.json",
+    "venv"
+  ],
+  "sources": [
+    {
+      "source_id": "004-2025-0602_DLBDSMFC01_Course_Book copy.pdf",
+      "path": "004-2025-0602_DLBDSMFC01_Course_Book copy.pdf",
+      "role": "coursebook",
+      "type": "pdf",
+      "bytes": 15340073,
+      "sha256": "153d770e14439e32ed13b178e997f273149a2d96419e31db70796676bb0c44ec",
+      "status": "extracted",
+      "extracted_chars": 204651,
+      "pages": 174,
+      "extractor": "pymupdf"
+    },
+    {
+      "source_id": "COURSE_PROJECT.md",
+      "path": "COURSE_PROJECT.md",
+      "role": "course_config",
+      "type": "md",
+      "bytes": 4478,
+      "sha256": "dd132186221857f1218f337671ca2c3b70d7f2da61db8105e554cdcbbcdf9748",
+      "status": "extracted",
+      "extracted_chars": 4470
+    },
+    {
+      "source_id": "Fundamental Mathematical Analysis.pdf",
+      "path": "Fundamental Mathematical Analysis.pdf",
+      "role": "reading",
+      "type": "pdf",
+      "bytes": 26974536,
+      "sha256": "c64407d99de5128467ed6e98f4984ee3ef69911c3c2f79acb0bcd1c3914213db",
+      "status": "extracted",
+      "extracted_chars": 5507,
+      "pages": 432,
+      "extractor": "pymupdf"
+    },
+    {
+      "source_id": "Hard Exercises Math.docx",
+      "path": "Hard Exercises Math.docx",
+      "role": "reading",
+      "type": "docx",
+      "bytes": 33056,
+      "sha256": "d61d5fe1f7a7701589629ac55a308e622a1b41d67059af9504c5e3eb12b2f7b9",
+      "status": "extracted",
+      "extracted_chars": 6914,
+      "paragraphs": 122,
+      "tables": 4,
+      "header_footer_lines": 0
+    }
+  ],
+  "summary": {
+    "total_sources": 4,
+    "extracted": 4,
+    "needs_transcription": 0,
+    "skipped_unsupported": 0,
+    "errors": 0,
+    "characters": 221542
+  }
+}

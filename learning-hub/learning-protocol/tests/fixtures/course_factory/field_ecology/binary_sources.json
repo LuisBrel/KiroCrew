@@ -1,0 +1,26 @@
+{
+ "_comment": "Synthetic test-only sources. The course-factory tests write these into a temporary course folder as a real PDF (PyMuPDF) and a real DOCX (python-docx); nothing here is real course content.",
+ "sources/Coursebook.pdf": {
+  "pages": [
+   "Field Ecology Methods - Coursebook (synthetic test source)\nUnit 1 Sampling a Population\n1.1 Quadrat Sampling\nA quadrat is a square frame of known area placed at random positions in a habitat.\nCount the individuals of the target species inside each quadrat.\nPopulation density is D = n / (k x a): n is the total count over all quadrats,\nk is the number of quadrats and a is the area of one quadrat.\nMultiply the density by the habitat area to estimate the population size.\nPlace quadrats at random coordinates; placing them where plants look dense biases the estimate upward.\nExample: five quadrats of 0.25 m2 hold 3, 5, 2, 4 and 6 plants.\nThe total is 20 plants on 1.25 m2, so D = 16 plants per m2.\nA 400 m2 meadow then holds about 6400 plants.",
+   "1.2 Mark and Recapture\nUse mark and recapture for animals that move.\nCapture M animals, mark them and release them.\nLater capture a second sample of C animals and count the R marked animals in it.\nThe Lincoln-Petersen estimate is N = M x C / R.\nThe method assumes a closed population (no births, deaths or migration between the samples),\nmarks that are not lost, and equal chances of capture for marked and unmarked animals,\nwhich must mix again before the second sample.\nExample: 40 beetles are marked; a second sample of 50 contains 10 marked beetles,\nso N = 40 x 50 / 10 = 200 beetles.",
+   "Unit 2 Describing Communities\n2.1 Species Richness and Evenness\nSpecies richness S is the number of species in a sample.\nEvenness describes how equally the individuals are spread across those species.\nTwo samples can have the same richness but different evenness:\nsample A holds 25, 25, 25 and 25 individuals of four species; sample B holds 85, 5, 5 and 5.\nBoth have S = 4, but A is perfectly even and B is dominated by one species.\nRichness alone hides dominance.",
+   "2.2 Simpson's Diversity Index\nSimpson's index combines richness and evenness: D = 1 - sum of n(n - 1) / (N(N - 1)),\nwhere n is the count of one species and N is the total count of all species.\nD is the probability that two individuals picked at random without replacement belong to different species.\nD runs from 0 (one species only) towards 1 (many species with even counts).\nFor sample A, the sum of n(n - 1) is 2400 and N(N - 1) is 9900, so D = 1 - 2400/9900 = 0.76.\nFor sample B the sum is 7200, so D = 1 - 7200/9900 = 0.27."
+  ]
+ },
+ "sources/Practice_Exam_Questions.docx": {
+  "paragraphs": [
+   "Practice exam questions (synthetic test source)",
+   "The written exam has 30 multiple-choice questions and 2 calculation tasks.",
+   "Both calculation tasks come from Unit 1: one density estimate and one mark-and-recapture estimate.",
+   "Each calculation task asks you to state the assumptions of the method you used; marks are given for the assumptions as well as for the number.",
+   "Diversity questions in the multiple-choice part ask you to compare two samples."
+  ],
+  "table": [
+   ["Question", "Topic"],
+   ["Q1", "Quadrat density"],
+   ["Q2", "Mark and recapture"],
+   ["Q3", "Simpson's index"]
+  ]
+ }
+}

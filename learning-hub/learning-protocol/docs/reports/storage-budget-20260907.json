@@ -1,0 +1,41 @@
+{
+  "checked_at": "2026-09-06T23:31:02.006038+00:00",
+  "source_base": "86c3b72fa78e385bfff81a8f36288abc4a4c4c6d",
+  "storage": {
+    "whole_repo_git_directory_bytes": 168599552,
+    "learning_and_adapter_tracked_bytes": 63729528,
+    "remaining_ignored_output_bytes": 11735252992,
+    "preserved_worktree_archive_bytes": 5832105984
+  },
+  "cleanup": {
+    "removed_files": 31360,
+    "reclaimed_bytes": 4253021888,
+    "originals_releases_personal_files_untouched": true,
+    "history_rewritten": false
+  },
+  "guards": {
+    "tracked_component_ceiling_bytes": 104857600,
+    "ordinary_file_ceiling_bytes": 5242880,
+    "two_existing_large_json_files_have_exact_non_growing_exceptions": true,
+    "force_added_generated_outputs_rejected": true,
+    "destructive_history_rewrite_performed": false
+  },
+  "validation": {
+    "new_storage_tests_passed": 12,
+    "core_tests_passed": 469,
+    "subtests_passed": 3,
+    "common_checks_passed": true,
+    "principal_guides_structure_and_render_passed": true,
+    "portable_drift": []
+  },
+  "pending": {
+    "latest_download_release": "Still the previous 97164ae edition; catalogue/progress source has not yet been released as new downloads.",
+    "german_interactive_edition": "CV and Python complete HTML readers are locally browser-tested; German complete HTML remains pending.",
+    "german_required_metadata_entries": 909,
+    "factual_and_manual_page_review": "Partial/incomplete, not certified by build tests.",
+    "github_hosted_ci": "Latest job had no steps; account billing/spending restriction remains.",
+    "archive_retention": "Unique preserved archives remain local and ignored; no blind deletion."
+  },
+  "learner_state_changed": false,
+  "new_course_release_published": false
+}

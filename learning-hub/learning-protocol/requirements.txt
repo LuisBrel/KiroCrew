@@ -1,0 +1,2 @@
+# Compatibility entry for pip. The canonical environment is pyproject.toml + uv.lock.
+-r requirements.lock

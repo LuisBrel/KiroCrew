@@ -1,0 +1,138 @@
+[
+  {
+    "section": "2.1",
+    "old_title": "Minimal complete terminal, interpreter, scripts, and virtual environments example"
+  },
+  {
+    "section": "3.1",
+    "old_title": "Minimal complete values, names, types, operators, and floating point example"
+  },
+  {
+    "section": "3.2",
+    "old_title": "Minimal complete branches, loops, input validation, and tracebacks example"
+  },
+  {
+    "section": "4.1",
+    "old_title": "Minimal complete lists, tuples, dictionaries, sets, and copying example"
+  },
+  {
+    "section": "4.2",
+    "old_title": "Minimal complete iteration, comprehensions, sorting, and qualitative complexity example"
+  },
+  {
+    "section": "5.1",
+    "old_title": "Minimal complete function contracts, parameters, return values, and scope example"
+  },
+  {
+    "section": "5.2",
+    "old_title": "Minimal complete pure core, input/output shell, closures, and maintainable boundaries example"
+  },
+  {
+    "section": "6.1",
+    "old_title": "Minimal complete paths, text, bytes, csv, json, and data boundaries example"
+  },
+  {
+    "section": "6.2",
+    "old_title": "Minimal complete exceptions, tracebacks, logging, and evidence-driven debugging example"
+  },
+  {
+    "section": "7.1",
+    "old_title": "Minimal complete modules, import execution, package structure, and dependencies example"
+  },
+  {
+    "section": "7.2",
+    "old_title": "Minimal complete cli contracts, streams, exit status, branches, diffs, and merges example"
+  },
+  {
+    "section": "8.1",
+    "old_title": "Minimal complete classes, data classes, composition, inheritance, and invariants example"
+  },
+  {
+    "section": "8.2",
+    "old_title": "Minimal complete iterables, iterators, generators, higher-order functions, and lazy pipelines example"
+  },
+  {
+    "section": "9.1",
+    "old_title": "Minimal complete pytest, fixtures, parametrization, isolation, and mutation thinking example"
+  },
+  {
+    "section": "9.2",
+    "old_title": "Minimal complete type hints, protocols, generic interfaces, and runtime validation example"
+  },
+  {
+    "section": "9.3",
+    "old_title": "Minimal complete pyproject, builds, wheels, source distributions, and clean installation example"
+  },
+  {
+    "section": "10.1",
+    "old_title": "Minimal complete complexity, benchmarking, profiling, and memory evidence example"
+  },
+  {
+    "section": "10.2",
+    "old_title": "Minimal complete input safety, secrets, dependencies, provenance, and least privilege example"
+  },
+  {
+    "section": "11.1",
+    "old_title": "Minimal complete numpy arrays, shapes, dtypes, broadcasting, indexing, and views example"
+  },
+  {
+    "section": "11.2",
+    "old_title": "Minimal complete jupyter reasoning, matplotlib visual grammar, and reproducible narratives example"
+  },
+  {
+    "section": "12.1",
+    "old_title": "Minimal complete pandas indexes, dtypes, missing values, joins, groupby, and tidy transformations example"
+  },
+  {
+    "section": "12.2",
+    "old_title": "Minimal complete sql boundaries, data contracts, provenance, and reproducible pipelines example"
+  },
+  {
+    "section": "13.1",
+    "old_title": "Minimal complete distributions, sampling, uncertainty, estimation, and simulation example"
+  },
+  {
+    "section": "13.2",
+    "old_title": "Minimal complete hypothesis tests, effect sizes, multiple comparisons, and practical significance example"
+  },
+  {
+    "section": "14.1",
+    "old_title": "Minimal complete problem framing, baselines, splits, features, and data leakage example"
+  },
+  {
+    "section": "14.2",
+    "old_title": "Minimal complete metrics, cross-validation, uncertainty, thresholding, and error analysis example"
+  },
+  {
+    "section": "15.1",
+    "old_title": "Minimal complete pipelines, model families, regularization, and reproducibility example"
+  },
+  {
+    "section": "15.2",
+    "old_title": "Minimal complete hyperparameter search, calibration, inspection, fairness slices, and model cards example"
+  },
+  {
+    "section": "16.1",
+    "old_title": "Minimal complete tensor shapes, modules, autograd, datasets, loaders, and devices example"
+  },
+  {
+    "section": "16.2",
+    "old_title": "Minimal complete training loops, optimization, checkpoints, reproducibility, and diagnosis example"
+  },
+  {
+    "section": "17.1",
+    "old_title": "Minimal complete prediction interfaces, apis, containers, observability, and operational testing example"
+  },
+  {
+    "section": "17.2",
+    "old_title": "Minimal complete risk, privacy, security, drift, human oversight, and incident response example"
+  },
+  {
+    "section": "18.1",
+    "old_title": "Minimal complete the five-project ladder and evidence-based portfolio defense example"
+  },
+  {
+    "section": "18.2",
+    "old_title": "Minimal complete ai-assisted coding contract, progressive permissions, and long-term practice example"
+  }
+]

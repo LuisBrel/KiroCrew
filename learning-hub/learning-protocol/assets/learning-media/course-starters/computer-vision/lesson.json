@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "id": "computer-vision-media-starter-v1",
+  "title": "How much data is in a tiny RGB image?",
+  "course_id": "computer-vision",
+  "topic_id": "media.rgb-storage",
+  "style": "pearl-and-ink-vector-presenter-v1",
+  "source_refs": [
+    {
+      "path": "knowledge/learning-hub/media-notes/computer-vision.md",
+      "scope": "supplemental-authored",
+      "sha256": "e9cca96af55a855ec143e81b4277856e2032346c9eef1969ee285f426f0ce512"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "question",
+      "heading": "Six pixels: how many values?",
+      "kind": "asset",
+      "lines": [
+        "A pixel is one image position.",
+        "RGB stores red, green and blue at each position."
+      ],
+      "narration": "This image is three pixels wide and two pixels high, so it has six positions. Each RGB pixel stores three channel values: red, green, and blue. Count positions first, then values.",
+      "visual_assets": [
+        {
+          "path": "assets/learning-media/course-starters/computer-vision/question.svg",
+          "sha256": "6d53176cbacb20f4fa70f2cf930878df5f58060fba87f8db450cec6dfd069973",
+          "at": 0,
+          "alt": "A three-column two-row grid contains six colored pixels."
+        }
+      ]
+    },
+    {
+      "id": "meaning",
+      "heading": "One position contains three channels",
+      "kind": "asset",
+      "lines": [
+        "A channel is one kind of stored value.",
+        "Here each channel is an 8-bit integer: 0 to 255."
+      ],
+      "narration": "A channel is one kind of value at a position. In this example, each channel uses eight bits, so its integer range is zero to two hundred fifty-five. Three channels use three bytes per pixel.",
+      "visual_assets": [
+        {
+          "path": "assets/learning-media/course-starters/computer-vision/meaning.svg",
+          "sha256": "b30ea3804073cc63b0c51588dbb1d7910059cb4a6c7fc4eb35e2b77accf5619c",
+          "at": 0,
+          "alt": "One RGB pixel is expanded into red 120, green 80 and blue 200; each channel takes one byte."
+        }
+      ]
+    },
+    {
+      "id": "example",
+      "heading": "Calculate the raw pixel payload",
+      "kind": "asset",
+      "lines": [
+        "Assume 8 bits per channel and no alpha channel.",
+        "Exclude file headers, compression and row padding."
+      ],
+      "narration": "Multiply six pixels by three channels to get eighteen stored values. At one byte per value, that is eighteen bytes of raw pixel data. A saved image file can have a different size.",
+      "visual_assets": [
+        {
+          "path": "assets/learning-media/course-starters/computer-vision/example.svg",
+          "sha256": "5936b598d3d367caac02c6cf7c785eccfd57e73e9eaea6ec6fbfe16a50685003",
+          "at": 0,
+          "alt": "Two multiplication steps produce eighteen raw bytes; a caution distinguishes raw payload from file size."
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "heading": "Pause: change the channel count",
+      "kind": "asset",
+      "lines": [
+        "A 4 by 2 grayscale image has one channel.",
+        "At 8 bits per value, how many raw bytes?"
+      ],
+      "narration": "Now try a four by two grayscale image with one channel and eight bits per value. How many raw bytes does it need? State what you are excluding. Do not multiply by three for grayscale.",
+      "visual_assets": [
+        {
+          "path": "assets/learning-media/course-starters/computer-vision/practice.svg",
+          "sha256": "f4ae1db35a8d058453ac6b826d542522924ceafaa236c180c7bf2cb89c8cc95b",
+          "at": 0,
+          "alt": "Three boxes show four times two positions, one channel and an unknown raw byte count."
+        }
+      ]
+    }
+  ]
+}

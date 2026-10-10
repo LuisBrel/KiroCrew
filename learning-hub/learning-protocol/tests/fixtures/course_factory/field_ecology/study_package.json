@@ -1,0 +1,598 @@
+{
+ "schema_version": "1.0",
+ "meta": {
+  "course_name": "Field Ecology Methods (synthetic test course)",
+  "course_code": "TEST-FEM-01",
+  "course_type": "hybrid",
+  "assessment_type": "exam",
+  "language": "en",
+  "institution": "none (synthetic course-factory test fixture)",
+  "source_policy": "Synthetic test fixture. Every statement restates the four fixture sources (Coursebook.pdf, Practice_Exam_Questions.docx, Lecture_Diversity.html, Field_Notes.md). It stands in for the model step of the course factory and is not real course content.",
+  "generated_from": [
+   "sources/Coursebook.pdf",
+   "sources/Practice_Exam_Questions.docx",
+   "sources/Lecture_Diversity.html",
+   "sources/Field_Notes.md"
+  ],
+  "excluded_sources": [
+   "study_outputs/**"
+  ],
+  "answer_support_required": true
+ },
+ "how_to_use": "Synthetic test course. Work through Unit 1 first: both calculation tasks of the exam come from its two methods, and each asks for the method's assumptions as well as the number. Then use Unit 2 to compare samples by richness, evenness and Simpson's index. Open each answer only after you have written your own.",
+ "units": [
+  {
+   "number": "1",
+   "title": "Sampling a Population",
+   "exam_priority": "HIGH",
+   "priority_rationale": "Practice_Exam_Questions.docx: both calculation tasks come from Unit 1, one density estimate and one mark-and-recapture estimate.",
+   "objectives": [
+    "Estimate population density and size from quadrat counts.",
+    "Estimate the size of a moving animal population with mark and recapture, and state the method's assumptions."
+   ],
+   "sections": [
+    {
+     "number": "1.1",
+     "title": "Quadrat Sampling",
+     "priority": "HIGH",
+     "priority_rationale": "The exam's first calculation task is a density estimate (Practice_Exam_Questions.docx, Q1).",
+     "summary": "A quadrat is a square frame of known area placed at random positions in a habitat. You count the individuals of the target species inside each quadrat, turn the counts into a density, and multiply the density by the habitat area to estimate the population size.",
+     "explanation": "Density divides the total count by the total area sampled, not by the number of quadrats: the total area is the number of quadrats times the area of one quadrat. Placing quadrats at random coordinates matters, because putting them where plants look dense biases the estimate upward.",
+     "why_it_matters": "Counting every plant in a meadow is impossible; a few random quadrats give an estimate you can check and repeat.",
+     "key_points": [
+      "Density is the total count divided by the total sampled area.",
+      "Population size is density times habitat area.",
+      "Random placement avoids an upward bias."
+     ],
+     "formulas": [
+      {
+       "name": "Quadrat density",
+       "expression": "D = \\frac{n}{k \\cdot a}",
+       "meaning": "Individuals per unit area from k quadrats of area a holding n individuals in total.",
+       "symbols": [
+        {
+         "symbol": "D",
+         "meaning": "Population density (individuals per m2)"
+        },
+        {
+         "symbol": "n",
+         "meaning": "Total count over all quadrats"
+        },
+        {
+         "symbol": "k",
+         "meaning": "Number of quadrats"
+        },
+        {
+         "symbol": "a",
+         "meaning": "Area of one quadrat (m2)"
+        }
+       ],
+       "verified_with": "Python: 20 / (5 * 0.25) == 16.0 for the coursebook example.",
+       "answer_explanation": "k quadrats of area a cover k times a square metres, so dividing the total count by that area gives individuals per square metre.",
+       "answer_example": "Coursebook example: 20 plants in five quadrats of 0.25 m2 is 20 / 1.25 = 16 plants per m2."
+      }
+     ],
+     "worked_examples": [
+      {
+       "id": "FEM-1.1-A",
+       "title": "Meadow plants from five quadrats",
+       "difficulty": "easy",
+       "question": "Five quadrats of 0.25 m2 hold 3, 5, 2, 4 and 6 plants. Estimate the density and the number of plants in a 400 m2 meadow.",
+       "steps": [
+        {
+         "work": "n = 3 + 5 + 2 + 4 + 6 = 20",
+         "reason": "Add the counts of all quadrats."
+        },
+        {
+         "work": "k a = 5 x 0.25 m2 = 1.25 m2",
+         "reason": "The total sampled area is the number of quadrats times one quadrat's area."
+        },
+        {
+         "work": "D = 20 / 1.25 = 16 plants per m2",
+         "reason": "Density is the total count over the total area."
+        },
+        {
+         "work": "16 x 400 = 6400 plants",
+         "reason": "Multiply the density by the habitat area."
+        }
+       ],
+       "answer": "16 plants per m2, so about 6400 plants in the meadow."
+      }
+     ],
+     "practice_problems": [
+      {
+       "problem": "Four quadrats of 1 m2 hold 7, 9, 5 and 11 plants. What is the density?",
+       "answer": "8 plants per m2.",
+       "difficulty": "easy",
+       "answer_explanation": "The total is 32 plants and the total area is 4 x 1 = 4 m2, so the density is 32 / 4.",
+       "answer_example": "Field notes: the same four quadrats give 32 plants on 4 m2."
+      }
+     ],
+     "recall_questions": [
+      {
+       "question": "Why must quadrats be placed at random coordinates?",
+       "answer": "Placing them where plants look dense biases the estimate upward.",
+       "answer_explanation": "Chosen spots over-represent dense patches, so the average count per quadrat is too high for the habitat as a whole.",
+       "answer_example": "Field notes: record each quadrat's random coordinates before counting so the placement can be checked."
+      }
+     ],
+     "misconceptions": [
+      "Dividing the total count by the number of quadrats only gives plants per quadrat, not per square metre (Field_Notes.md)."
+     ],
+     "exam_notes": [
+      "The density calculation task also asks for the method's assumptions; marks are given for them as well as for the number."
+     ],
+     "source_refs": [
+      {
+       "file": "sources/Coursebook.pdf",
+       "pages": "1"
+      },
+      {
+       "file": "sources/Practice_Exam_Questions.docx",
+       "location": "paragraphs 2-4, Q1"
+      },
+      {
+       "file": "sources/Field_Notes.md",
+       "location": "Field day checklist; Mistakes I made; Practice numbers"
+      }
+     ],
+     "visuals": [
+      {
+       "id": "FEM-1.1-FLOW",
+       "kind": "flow",
+       "title": "From quadrats to a population estimate",
+       "purpose": "Show the order of the quadrat method so each step can be recalled.",
+       "caption": "Random placement comes first: it is what keeps the estimate unbiased.",
+       "alt_text": "Five steps: place quadrats at random, count inside each, add counts and areas, divide to get density, multiply by habitat area.",
+       "nodes": [
+        {
+         "label": "Place at random",
+         "detail": "Random coordinates"
+        },
+        {
+         "label": "Count",
+         "detail": "Target species in each quadrat"
+        },
+        {
+         "label": "Add up",
+         "detail": "Total count n and area k a"
+        },
+        {
+         "label": "Density",
+         "detail": "D = n / (k a)"
+        },
+        {
+         "label": "Scale up",
+         "detail": "D times habitat area"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "number": "1.2",
+     "title": "Mark and Recapture",
+     "priority": "HIGH",
+     "priority_rationale": "The exam's second calculation task is a mark-and-recapture estimate (Practice_Exam_Questions.docx, Q2), and it asks for the assumptions.",
+     "summary": "Mark and recapture estimates the size of a population of animals that move. Capture M animals, mark and release them; later capture a second sample of C animals and count the R marked animals in it. The Lincoln-Petersen estimate is N = M C / R.",
+     "explanation": "The share of marked animals in the second sample, R / C, estimates the share of marked animals in the whole population, M / N. Setting the two equal and solving gives N = M C / R. The estimate holds only when the population is closed (no births, deaths or migration between the samples), marks are not lost, and marked and unmarked animals have equal chances of capture after mixing again.",
+     "why_it_matters": "Animals move, so quadrat counts cannot be used for them; mark and recapture turns two samples into a population estimate.",
+     "key_points": [
+      "N = M C / R.",
+      "Assumptions: closed population, marks not lost, equal catchability after mixing.",
+      "R is the number of marked animals in the second sample, not the second sample's size."
+     ],
+     "formulas": [
+      {
+       "name": "Lincoln-Petersen estimate",
+       "expression": "N = \\frac{M C}{R}",
+       "meaning": "Population size from M marked animals, a second sample of C animals and R marked animals in it.",
+       "symbols": [
+        {
+         "symbol": "N",
+         "meaning": "Estimated population size"
+        },
+        {
+         "symbol": "M",
+         "meaning": "Animals marked in the first capture"
+        },
+        {
+         "symbol": "C",
+         "meaning": "Animals in the second sample"
+        },
+        {
+         "symbol": "R",
+         "meaning": "Marked animals in the second sample"
+        }
+       ],
+       "verified_with": "Python: 40 * 50 / 10 == 200.0 for the coursebook example.",
+       "answer_explanation": "The marked share of the second sample, R over C, stands for the marked share of the population, M over N; solving for N gives M C over R.",
+       "answer_example": "Coursebook example: 40 marked, 50 in the second sample, 10 of them marked: N = 2000 / 10 = 200 beetles."
+      }
+     ],
+     "worked_examples": [
+      {
+       "id": "FEM-1.2-A",
+       "title": "Beetles in a field",
+       "difficulty": "medium",
+       "question": "40 beetles are marked and released. A second sample of 50 beetles contains 10 marked ones. Estimate the population and state the assumptions.",
+       "steps": [
+        {
+         "work": "M = 40, C = 50, R = 10",
+         "reason": "Name the three counts before substituting."
+        },
+        {
+         "work": "N = 40 x 50 / 10",
+         "reason": "Apply the Lincoln-Petersen estimate."
+        },
+        {
+         "work": "N = 200 beetles",
+         "reason": "2000 divided by 10."
+        },
+        {
+         "work": "Closed population; marks not lost; equal chances of capture after mixing",
+         "reason": "The exam gives marks for the assumptions as well as the number."
+        }
+       ],
+       "answer": "About 200 beetles, assuming a closed population, marks that are not lost and equal catchability after mixing."
+      }
+     ],
+     "practice_problems": [
+      {
+       "problem": "30 beetles are marked. A second sample of 45 holds 9 marked beetles. Estimate the population.",
+       "answer": "150 beetles.",
+       "difficulty": "easy",
+       "answer_explanation": "N = M C / R = 30 x 45 / 9; 30 x 45 is 1350, and 1350 / 9 is 150.",
+       "answer_example": "Field notes: the same field-day numbers give N = 150 beetles."
+      }
+     ],
+     "recall_questions": [
+      {
+       "question": "Why does the method wait before the second capture?",
+       "answer": "Marked animals must mix with unmarked ones again, so both have equal chances of capture.",
+       "answer_explanation": "If marked animals stayed together, the second sample would hold too many or too few of them, and R / C would not represent M / N.",
+       "answer_example": "Field notes: wait one day before the second capture so that marked beetles mix again."
+      }
+     ],
+     "misconceptions": [
+      "Using the second-sample size C as the number of recaptured animals R (Field_Notes.md)."
+     ],
+     "exam_notes": [
+      "State the three assumptions with the number: marks are given for the assumptions as well."
+     ],
+     "source_refs": [
+      {
+       "file": "sources/Coursebook.pdf",
+       "pages": "2"
+      },
+      {
+       "file": "sources/Practice_Exam_Questions.docx",
+       "location": "paragraphs 3-4, Q2"
+      },
+      {
+       "file": "sources/Field_Notes.md",
+       "location": "Field day checklist; Mistakes I made; Practice numbers"
+      }
+     ],
+     "visuals": [
+      {
+       "id": "FEM-1.2-CONTRAST",
+       "kind": "contrast",
+       "title": "Quadrats or mark and recapture",
+       "purpose": "Choose the method from whether the organisms move.",
+       "caption": "Quadrats count organisms that stay put; mark and recapture is for animals that move.",
+       "alt_text": "Two boxes: quadrat sampling for organisms that stay in place, mark and recapture for animals that move between samples.",
+       "nodes": [
+        {
+         "label": "Quadrat sampling",
+         "detail": "Organisms that stay in place"
+        },
+        {
+         "label": "Mark and recapture",
+         "detail": "Animals that move between samples"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "unit_self_test": [
+    {
+     "question": "Which of the two Unit 1 methods suits a population of beetles, and why?",
+     "answer": "Mark and recapture, because beetles move.",
+     "answer_explanation": "Quadrat counts assume the organisms stay inside the frame while counted; animals that move need two samples and marks instead.",
+     "answer_example": "Coursebook example: 40 marked beetles and a second sample of 50 with 10 marked give about 200 beetles."
+    }
+   ]
+  },
+  {
+   "number": "2",
+   "title": "Describing Communities",
+   "exam_priority": "MEDIUM",
+   "priority_rationale": "Practice_Exam_Questions.docx: diversity appears only in the multiple-choice part, where questions ask you to compare two samples (Q3); no calculation task comes from Unit 2.",
+   "objectives": [
+    "Tell species richness from evenness and say why richness alone hides dominance.",
+    "Compute Simpson's diversity index and use it to compare two samples."
+   ],
+   "sections": [
+    {
+     "number": "2.1",
+     "title": "Species Richness and Evenness",
+     "priority": "MEDIUM",
+     "priority_rationale": "Multiple-choice diversity questions compare two samples (Practice_Exam_Questions.docx); richness and evenness are what they compare.",
+     "summary": "Species richness S is the number of species in a sample. Evenness describes how equally the individuals are spread across those species. Two samples can have the same richness but different evenness, so richness alone hides dominance.",
+     "explanation": "Sample A holds 25, 25, 25 and 25 individuals of four species; sample B holds 85, 5, 5 and 5. Both have S = 4, but A is perfectly even, while B is dominated by one species. A description that reports only richness would call the two samples equally diverse.",
+     "why_it_matters": "Comparing two samples is what the diversity questions ask, and the comparison is wrong if only species are counted.",
+     "key_points": [
+      "Richness S counts species.",
+      "Evenness describes how equally individuals are spread.",
+      "Same richness can hide very different evenness."
+     ],
+     "definitions": [
+      [
+       "Species richness",
+       "The number of species in a sample."
+      ],
+      [
+       "Evenness",
+       "How equally the individuals are spread across the species in a sample."
+      ]
+     ],
+     "recall_questions": [
+      {
+       "question": "Samples A (25, 25, 25, 25) and B (85, 5, 5, 5) both have four species. How do they differ?",
+       "answer": "They have the same richness but different evenness: A is perfectly even, B is dominated by one species.",
+       "answer_explanation": "Richness only counts the four species; evenness looks at the counts, and B puts 85 of its 100 individuals in one species.",
+       "answer_example": "Lecture 4 recap table: species 1 holds 25 individuals in sample A and 85 in sample B."
+      }
+     ],
+     "source_refs": [
+      {
+       "file": "sources/Coursebook.pdf",
+       "pages": "3"
+      },
+      {
+       "file": "sources/Lecture_Diversity.html",
+       "location": "Two samples with the same richness (table)"
+      }
+     ],
+     "visuals": [
+      {
+       "id": "FEM-2.1-PLOT",
+       "kind": "plot",
+       "title": "Same richness, different evenness",
+       "purpose": "See at a glance that samples A and B have four species each but very different spreads.",
+       "caption": "Counts per species from the Lecture 4 recap table.",
+       "alt_text": "Sample A is a flat line at 25 individuals for each of four species; sample B starts at 85 for species 1 and drops to 5 for species 2 to 4.",
+       "x_label": "Species (1 to 4)",
+       "y_label": "Individuals counted",
+       "series": [
+        {
+         "label": "Sample A",
+         "x": [
+          1,
+          2,
+          3,
+          4
+         ],
+         "y": [
+          25,
+          25,
+          25,
+          25
+         ]
+        },
+        {
+         "label": "Sample B",
+         "x": [
+          1,
+          2,
+          3,
+          4
+         ],
+         "y": [
+          85,
+          5,
+          5,
+          5
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "number": "2.2",
+     "title": "Simpson's Diversity Index",
+     "priority": "HIGH",
+     "priority_rationale": "Simpson's index is the Unit 2 topic named in the practice questions (Practice_Exam_Questions.docx, Q3), and it is how two samples are compared.",
+     "summary": "Simpson's index D combines richness and evenness. D is the probability that two individuals picked at random without replacement belong to different species; it runs from 0 (one species only) towards 1 (many species with even counts).",
+     "explanation": "Compute it in order: count each species, compute n(n - 1) for each species, add them up, divide by N(N - 1), then subtract the result from 1. For sample A the sum is 2400 and N(N - 1) is 9900, so D = 0.76; for sample B the sum is 7200, so D = 0.27. A higher D means a more diverse sample. D is a probability, so it has no unit; report it to two decimal places.",
+     "why_it_matters": "One number that accounts for both richness and evenness makes two samples directly comparable.",
+     "key_points": [
+      "D = 1 minus the sum of n(n - 1) over N(N - 1).",
+      "Higher D means more diverse.",
+      "No unit; two decimal places."
+     ],
+     "formulas": [
+      {
+       "name": "Simpson's diversity index",
+       "expression": "D = 1 - \\frac{\\sum_i n_i (n_i - 1)}{N (N - 1)}",
+       "meaning": "Probability that two individuals drawn without replacement belong to different species.",
+       "symbols": [
+        {
+         "symbol": "D",
+         "meaning": "Simpson's diversity index (no unit)"
+        },
+        {
+         "symbol": "n_i",
+         "meaning": "Count of species i"
+        },
+        {
+         "symbol": "N",
+         "meaning": "Total count of all species"
+        }
+       ],
+       "verified_with": "Python: 1 - 2400/9900 == 0.7575..., 1 - 7200/9900 == 0.2727..., 1 - 36/90 == 0.6.",
+       "answer_explanation": "The fraction is the chance that two individuals drawn without replacement are the same species; subtracting it from 1 gives the chance that they differ.",
+       "answer_example": "Coursebook: sample A gives 1 - 2400/9900 = 0.76."
+      }
+     ],
+     "worked_examples": [
+      {
+       "id": "FEM-2.2-A",
+       "title": "Compare samples A and B",
+       "difficulty": "medium",
+       "question": "Compute Simpson's D for sample A (25, 25, 25, 25) and sample B (85, 5, 5, 5). Which is more diverse?",
+       "steps": [
+        {
+         "work": "N = 100 for both, so N(N - 1) = 100 x 99 = 9900",
+         "reason": "Both samples hold 100 individuals."
+        },
+        {
+         "work": "A: 4 x 25 x 24 = 2400; B: 85 x 84 + 3 x 5 x 4 = 7140 + 60 = 7200",
+         "reason": "Add n(n - 1) over the species of each sample."
+        },
+        {
+         "work": "A: D = 1 - 2400/9900 = 0.76; B: D = 1 - 7200/9900 = 0.27",
+         "reason": "Divide by N(N - 1) and subtract from 1; report two decimals."
+        }
+       ],
+       "answer": "Sample A, with D = 0.76 against 0.27 for sample B."
+      }
+     ],
+     "practice_problems": [
+      {
+       "problem": "A pond sample holds 6, 3 and 1 individuals of three species. Compute Simpson's D.",
+       "answer": "D = 0.6 (0.60 to two decimals).",
+       "difficulty": "easy",
+       "answer_explanation": "N = 10, so N(N - 1) = 90; the sum of n(n - 1) is 30 + 6 + 0 = 36; D = 1 - 36/90.",
+       "answer_example": "Field notes: the same pond numbers give D = 1 - 36/90 = 0.6."
+      }
+     ],
+     "recall_questions": [
+      {
+       "question": "What does a Simpson's D near 0 tell you about a sample?",
+       "answer": "Two random individuals almost always belong to the same species: one species dominates or is alone.",
+       "answer_explanation": "D is the probability that two individuals drawn without replacement differ in species, so a value near 0 means they almost never differ.",
+       "answer_example": "Coursebook: sample B, dominated by one species, has D = 0.27, far below sample A's 0.76."
+      }
+     ],
+     "source_refs": [
+      {
+       "file": "sources/Coursebook.pdf",
+       "pages": "4"
+      },
+      {
+       "file": "sources/Lecture_Diversity.html",
+       "location": "Reporting Simpson's D; computation order"
+      },
+      {
+       "file": "sources/Field_Notes.md",
+       "location": "Practice numbers (pond sample)"
+      }
+     ],
+     "visuals": [
+      {
+       "id": "FEM-2.2-SEQ",
+       "kind": "sequence",
+       "title": "Computing Simpson's D",
+       "purpose": "Fix the order of the computation so no step is skipped.",
+       "caption": "The order given in the Lecture 4 recap.",
+       "alt_text": "Five steps in order: count each species, compute n(n - 1) per species, add them, divide by N(N - 1), subtract from 1.",
+       "nodes": [
+        {
+         "label": "Count",
+         "detail": "n for each species"
+        },
+        {
+         "label": "n(n - 1)",
+         "detail": "For each species"
+        },
+        {
+         "label": "Sum",
+         "detail": "Add them up"
+        },
+        {
+         "label": "Divide",
+         "detail": "By N(N - 1)"
+        },
+        {
+         "label": "Subtract",
+         "detail": "From 1"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "unit_self_test": [
+    {
+     "question": "Two samples have the same number of species. What else must you compare before calling them equally diverse?",
+     "answer": "Their evenness, for example with Simpson's index.",
+     "answer_explanation": "Richness only counts species; Simpson's index also weighs how equally individuals are spread, so it separates an even sample from a dominated one.",
+     "answer_example": "Samples A and B both have S = 4, but Simpson's D is 0.76 for A and 0.27 for B."
+    }
+   ]
+  }
+ ],
+ "glossary": [
+  {
+   "term": "Quadrat",
+   "definition": "A square frame of known area placed at random positions in a habitat.",
+   "unit": "1"
+  },
+  {
+   "term": "Population density",
+   "definition": "Individuals per unit area: the total count over all quadrats divided by the total sampled area.",
+   "unit": "1"
+  },
+  {
+   "term": "Mark and recapture",
+   "definition": "Estimating the size of a moving animal population from a marked first capture and a second sample.",
+   "unit": "1"
+  },
+  {
+   "term": "Lincoln-Petersen estimate",
+   "definition": "N = M C / R, the population estimate of mark and recapture.",
+   "unit": "1"
+  },
+  {
+   "term": "Closed population",
+   "definition": "A population with no births, deaths or migration between the two samples.",
+   "unit": "1"
+  },
+  {
+   "term": "Species richness",
+   "definition": "The number of species in a sample.",
+   "unit": "2"
+  },
+  {
+   "term": "Evenness",
+   "definition": "How equally the individuals are spread across the species in a sample.",
+   "unit": "2"
+  },
+  {
+   "term": "Simpson's diversity index",
+   "definition": "The probability that two individuals picked at random without replacement belong to different species.",
+   "unit": "2"
+  }
+ ],
+ "assessment": {
+  "overview": "A written exam with 30 multiple-choice questions and 2 calculation tasks (Practice_Exam_Questions.docx). Both calculation tasks come from Unit 1, and each asks for the assumptions of the method used as well as the number.",
+  "signals": [
+   "Both calculation tasks come from Unit 1: one density estimate and one mark-and-recapture estimate.",
+   "Marks are given for the assumptions as well as for the number.",
+   "Diversity questions in the multiple-choice part ask you to compare two samples."
+  ],
+  "task_types": [
+   "Estimate a population density and size from quadrat counts.",
+   "Estimate a population with the Lincoln-Petersen formula and state its assumptions.",
+   "Compare two samples by richness, evenness and Simpson's index (multiple choice)."
+  ],
+  "where_marks_are": [
+   "The assumptions of the method, stated with the calculation.",
+   "The number itself, with its unit."
+  ]
+ }
+}

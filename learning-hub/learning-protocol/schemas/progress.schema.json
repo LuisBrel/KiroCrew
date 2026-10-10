@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kopfsprung.local/schemas/progress.schema.json",
+  "title": "Topic Progress",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "learner_id",
+    "topics",
+    "evidence",
+    "exact_next_action",
+    "updated_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "learner_id": {
+      "type": "string"
+    },
+    "topics": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "status",
+          "highest_evidence_stage",
+          "evidence_ids",
+          "confidence",
+          "review_required"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "not-started",
+              "diagnosing",
+              "learning",
+              "guided-practice",
+              "independent-practice",
+              "transfer-ready",
+              "mastered-pending-retention",
+              "mastered",
+              "remediation"
+            ]
+          },
+          "highest_evidence_stage": {
+            "enum": [
+              "none",
+              "recognition",
+              "recall",
+              "explanation",
+              "guided-execution",
+              "independent-execution",
+              "transfer",
+              "delayed-retention"
+            ]
+          },
+          "evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "confidence": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "last_practiced_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "next_review_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "review_required": {
+            "type": "boolean"
+          },
+          "active_misconception_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "topic_id",
+          "stage",
+          "created_at",
+          "result",
+          "confirmed"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "topic_id": {
+            "type": "string"
+          },
+          "stage": {
+            "$ref": "#/$defs/stage"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "result": {
+            "enum": [
+              "pass",
+              "partial",
+              "fail",
+              "not-scored",
+              "not_passed"
+            ]
+          },
+          "score": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "confidence": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "support_used": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "artifact_path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "notes": {
+            "type": "string"
+          },
+          "confirmed": {
+            "type": "boolean",
+            "description": "True only when the learner personally confirmed the evidence; only confirmed passing evidence unlocks mastery gates."
+          },
+          "source_version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "active_track_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "exact_next_action": {
+      "type": "string"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "$defs": {
+    "stage": {
+      "enum": [
+        "recognition",
+        "recall",
+        "explanation",
+        "guided-execution",
+        "independent-execution",
+        "transfer",
+        "delayed-retention"
+      ]
+    }
+  },
+  "additionalProperties": true
+}

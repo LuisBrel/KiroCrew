@@ -1,0 +1,927 @@
+{
+  "units": [
+    {
+      "number": "4",
+      "title": "High-Level Vision",
+      "objectives": [
+        "Explain a neural-network forward computation and distinguish learned parameters from training choices.",
+        "Choose between image classification, detection, semantic segmentation and instance segmentation by the required output.",
+        "Compare the course's CNN, U-Net, DeepLab, YOLO and R-CNN-family ideas without presenting historical versions as the latest state of the art."
+      ],
+      "sections": [
+        {
+          "number": "4.1",
+          "title": "Deep Learning",
+          "pdf_pages": "69–76",
+          "summary": "Deep learning uses compositions of parameterized functions to learn useful representations. A convolutional neural network is a type of artificial neural network, not an opposing category. A neuron forms a weighted sum plus a bias and then applies an activation. Weights and biases are learned parameters; choices such as learning rate, architecture and batch size are hyperparameters or training configuration choices.",
+          "explanation": "For inputs xi and weights wi, a pre-activation is z = sum(wi xi) + b, followed by output a = φ(z). The bias is an additive learned parameter, not automatically the prediction error or statistical bias of an estimator. Nonlinear activations such as ReLU and tanh make the composition more expressive than a stack of purely linear maps. Different layers can use different activations; the output transformation should match the task. The number and width of hidden layers are architecture choices, not a guarantee that adding layers improves generalization.\n\nConvolutional layers exploit local connectivity and weight sharing. Each output channel combines information across the input channels and local spatial neighborhoods. Padding, stride, kernel size and dilation determine output geometry. A feature map is an intermediate activation array, not necessarily a human-readable edge map at every layer. Pooling summarizes neighborhoods; max pooling chooses a maximum, while average pooling calculates an average. These operations can reduce spatial resolution and discard location detail.\n\nA fully connected layer combines all supplied features in the chosen representation. Flattening is one way to connect a spatial feature map to such a layer, but it is not required by every modern architecture. Dropout randomly masks selected activations during training under its specified convention; it does not permanently delete those neurons from the saved model. Training and evaluation modes must therefore be controlled.\n\nTraining compares predictions with targets through a loss, computes gradients and updates parameters. A decreasing training loss is not sufficient evidence of useful performance on new data. Keep independent validation and final evaluation data, avoid leakage and inspect failure cases. CNNs still need input data and suitable learned or supplied parameters; assembling random layers does not create a reliable recognizer. The biological analogy motivates terminology but does not establish a faithful model of the brain.",
+          "definitions": [
+            {
+              "term": "Parameter",
+              "definition": "A model value such as a weight or bias that is learned or otherwise set within the model."
+            },
+            {
+              "term": "Hyperparameter",
+              "definition": "A configuration choice controlling architecture or training rather than an ordinary learned weight."
+            },
+            {
+              "term": "Activation",
+              "definition": "A transformation applied to a pre-activation; nonlinear choices change the function class of the network."
+            },
+            {
+              "term": "Feature map",
+              "definition": "An intermediate spatial activation array produced by a layer."
+            },
+            {
+              "term": "Dropout",
+              "definition": "A training-time stochastic masking operation under a specified convention, not permanent removal of model units."
+            }
+          ],
+          "key_points": [
+            "A CNN belongs to the neural-network family.",
+            "Separate the weighted sum, activation, prediction, target and loss.",
+            "Track spatial, channel and batch dimensions.",
+            "Validate on independent data rather than relying on training loss."
+          ],
+          "formulas": [
+            {
+              "name": "Neuron computation",
+              "expression": "z=\\sum_i w_i x_i+b,\\qquad a=\\phi(z)",
+              "meaning": "First calculate an affine pre-activation, then apply the chosen activation function.",
+              "symbols": [
+                {
+                  "symbol": "x_i",
+                  "meaning": "input feature i"
+                },
+                {
+                  "symbol": "w_i",
+                  "meaning": "corresponding learned weight"
+                },
+                {
+                  "symbol": "b",
+                  "meaning": "additive bias"
+                },
+                {
+                  "symbol": "z",
+                  "meaning": "pre-activation"
+                },
+                {
+                  "symbol": "a",
+                  "meaning": "output activation"
+                }
+              ],
+              "verified_with": "CV-NEURON reference check",
+              "answer_explanation": "First multiply each input by its corresponding weight and add the bias. Then apply the specified activation. The two stages separate the weighted combination from its nonlinear response.",
+              "answer_example": "With hypothetical inputs [2, -1], weights [0.5, 1] and bias 1, z = 1 - 1 + 1 = 1. With ReLU, the output is max(0,1) = 1.",
+              "common_mistake": "Do not omit the bias or assume an activation that the question did not specify.",
+              "explanation_required": true
+            }
+          ],
+          "worked_examples": [
+            {
+              "id": "CV-NEURON",
+              "title": "Calculate a complete neuron output",
+              "difficulty": "easy",
+              "question": "Inputs are 2 and -1; weights are 0.5 and 1; bias is 1. Apply ReLU and calculate squared error against target 3.",
+              "steps": [
+                {
+                  "working": "$z=0.5(2)+1(-1)+1=1-1+1=1$.",
+                  "reason": "Calculate every weighted contribution and add the bias."
+                },
+                {
+                  "working": "$a=\\max(0,1)=1$.",
+                  "reason": "Apply ReLU after forming the weighted sum."
+                },
+                {
+                  "working": "$L=(1-3)^2=(-2)^2=4$.",
+                  "reason": "Compare the prediction with the target through the stated loss."
+                }
+              ],
+              "answer": "Pre-activation 1, ReLU output 1 and squared error 4.",
+              "verification_id": "CV-NEURON"
+            },
+            {
+              "id": "CV-POOLING",
+              "title": "Different pooling rules discard different information",
+              "difficulty": "easy",
+              "question": "For a two-by-two patch [[1,0],[4,6]], calculate max, min, average and sum pooling.",
+              "steps": [
+                {
+                  "working": "Maximum = 6; minimum = 0.",
+                  "reason": "Select the largest and smallest values."
+                },
+                {
+                  "working": "Sum = $1+0+4+6=11$.",
+                  "reason": "Include all four values once."
+                },
+                {
+                  "working": "Average = $11/4=2.75$.",
+                  "reason": "Divide the sum by the number of values."
+                }
+              ],
+              "answer": "Max 6; min 0; average 2.75; sum 11. None of these single values preserves the original positions of all four inputs.",
+              "verification_id": "CV-POOLING"
+            }
+          ],
+          "practice_problems": [
+            {
+              "problem": "Which are learned parameters: weights, bias, learning rate and number of layers?",
+              "answer": "Weights and bias are learned parameters in the stated model. Learning rate and number of layers are training or architecture choices.",
+              "difficulty": "easy",
+              "answer_explanation": "Training fits weights and biases. Learning rate controls update size; layer count is an architecture choice for the stated training setup.",
+              "answer_example": "Hypothetical example: In z=w×x+b, w and b are fitted. A learning rate of 0.01 helps determine how an optimizer changes them.",
+              "explanation_required": true
+            },
+            {
+              "problem": "Why should dropout behavior differ between training and ordinary inference?",
+              "answer": "Training uses the specified random masking regularizer. Ordinary inference uses the model's evaluation behavior rather than unpredictably removing activations under the training rule.",
+              "difficulty": "medium",
+              "answer_explanation": "Dropout is a specified random regularizer during training. Ordinary evaluation uses the corresponding inference behavior so training masking is not accidentally left on.",
+              "answer_example": "Hypothetical example: Compare validation predictions with the documented evaluation mode enabled rather than unknowingly using random training dropout.",
+              "explanation_required": true
+            },
+            {
+              "problem": "A model's training accuracy improves while validation performance worsens. What concern should be investigated?",
+              "answer": "Overfitting or another mismatch between training and evaluation, including leakage, split quality and preprocessing differences. Training improvement alone does not prove generalization.",
+              "difficulty": "medium",
+              "answer_explanation": "Training results describe fit to seen examples; held-out validation probes performance beyond those examples. Divergence suggests investigating generalization and evaluation setup.",
+              "answer_example": "Hypothetical example: A card classifier learns training-table backgrounds but fails on a new table. Inspect the split and preprocessing as well as model complexity.",
+              "explanation_required": true
+            }
+          ],
+          "recall_questions": [
+            {
+              "question": "Why are several purely linear layers without nonlinearities limited?",
+              "answer": "Their composition is still a linear or affine map under the corresponding bias convention; depth alone does not introduce nonlinear decision structure.",
+              "type": "explain",
+              "answer_explanation": "Composing linear maps only produces another linear map; adding biases gives an affine map. Nonlinear activations change the kinds of functions the model can represent.",
+              "answer_example": "Hypothetical example: Without an activation, h=2x followed by y=3h is simply y=6x, despite using two layers.",
+              "explanation_required": true
+            }
+          ],
+          "visual_key": "neural_network"
+        },
+        {
+          "number": "4.2",
+          "title": "Image Classification",
+          "pdf_pages": "76–81",
+          "summary": "Image classification assigns a category or set of categories to an image or selected crop. Pixelwise semantic labeling is segmentation, even though some source passages use 'classification' broadly. Define the prediction unit first: one image, one object proposal or one pixel. This choice determines what labels, loss, metrics and error analysis are appropriate.",
+          "explanation": "In supervised classification, training examples include target labels. Unsupervised methods discover structure without the same supplied target labels, but they still rely on representations, assumptions and optimization choices. A cluster is not automatically a semantic class with the meaning the learner intended. A hand-engineered feature pipeline followed by a classifier and a learned CNN representation are alternative approaches; compare them using the task and data rather than treating one as universally superior.\n\nHard output chooses a class under a decision rule. Soft output supplies scores or membership estimates. A softmax output sums to one across the configured mutually exclusive classes, but this alone does not establish calibrated probabilities or reliable uncertainty outside the training distribution. Multilabel classification is a different target setup in which more than one label may be valid; do not confuse it with uncertainty over a single-label decision.\n\nParametric and nonparametric are model-family distinctions about assumptions and complexity, not a claim that one family has no parameters or no assumptions. The source's broad examples should be interpreted cautiously: a fixed neural architecture has a specified finite set of learned parameters. Model choice, training data and decision rules all impose assumptions.\n\nApplications include categorizing products, classifying a selected medical image under a validated clinical workflow, identifying a logo class and supporting visual search. These applications differ in risk and required evidence. A classifier's benchmark accuracy is not automatic authorization or proof of suitability for an identification or medical decision.\n\nUse a confusion matrix to inspect which classes are confused. For a chosen positive class, precision is TP/(TP+FP) and recall is TP/(TP+FN). State how zero denominators are handled. Accuracy can hide poor minority-class performance, and train/test examples from the same scene or subject can overstate transfer.",
+          "definitions": [
+            {
+              "term": "Image classification",
+              "definition": "Assigning a category or categories to an image or specified crop."
+            },
+            {
+              "term": "Supervised learning",
+              "definition": "Learning from examples with supplied targets for the stated prediction task."
+            },
+            {
+              "term": "Confusion matrix",
+              "definition": "A table comparing predicted and true class assignments under a defined class order."
+            },
+            {
+              "term": "Precision",
+              "definition": "The fraction of predicted positives that are true positives."
+            },
+            {
+              "term": "Recall",
+              "definition": "The fraction of actual positives that are found as positives."
+            }
+          ],
+          "key_points": [
+            "Define the unit being labelled before choosing a model.",
+            "Soft scores are not automatically calibrated probabilities.",
+            "Unsupervised and nonparametric do not mean assumption-free.",
+            "Inspect class-specific errors and independent splits."
+          ],
+          "worked_examples": [
+            {
+              "id": "CV-CLASS-METRICS",
+              "title": "Compute precision and recall from counts",
+              "difficulty": "medium",
+              "question": "For one target class, TP = 8, FP = 2 and FN = 4. Calculate precision and recall.",
+              "steps": [
+                {
+                  "working": "Predicted positives: $TP+FP=8+2=10$.",
+                  "reason": "Precision conditions on what the model called positive."
+                },
+                {
+                  "working": "Precision: $8/10=0.8$.",
+                  "reason": "Eight of ten predicted positives are correct."
+                },
+                {
+                  "working": "Actual positives: $TP+FN=8+4=12$.",
+                  "reason": "Recall conditions on the actual positive set."
+                },
+                {
+                  "working": "Recall: $8/12=2/3\\approx0.667$.",
+                  "reason": "Eight of twelve actual positives were found."
+                }
+              ],
+              "answer": "Precision 0.80; recall approximately 0.667. They answer different questions.",
+              "verification_id": "CV-CLASS-METRICS"
+            }
+          ],
+          "practice_problems": [
+            {
+              "problem": "An image contains both a dog and a bicycle and the task allows both labels. Is this necessarily a soft single-label classification problem?",
+              "answer": "No. It may be a multilabel problem with two valid labels. Uncertainty among mutually exclusive classes is a different setup.",
+              "difficulty": "medium",
+              "answer_explanation": "A multilabel target permits several classes to be true for the same input. Uncertainty over mutually exclusive alternatives is a different question.",
+              "answer_example": "Hypothetical example: Dog and bicycle can both be correct labels for one photograph; uncertainty between dog and wolf for one animal is different.",
+              "explanation_required": true
+            },
+            {
+              "problem": "Why might a classifier with high overall accuracy still be unsuitable for a rare but important class?",
+              "answer": "The common classes may dominate the average while recall or precision for the rare class is poor. Inspect class-specific evidence and decision costs.",
+              "difficulty": "medium",
+              "answer_explanation": "Common classes can dominate aggregate accuracy. Inspect the rare class itself and the costs of misses and false alarms.",
+              "answer_example": "Hypothetical example: If 990 items are ordinary and 10 are rare, always predicting ordinary gives 99% accuracy but zero recall for rare items.",
+              "explanation_required": true
+            }
+          ],
+          "recall_questions": [
+            {
+              "question": "How does classification differ from semantic segmentation?",
+              "answer": "Classification labels an image or crop; semantic segmentation labels spatial elements such as pixels with semantic classes.",
+              "type": "comparison",
+              "answer_explanation": "The output has a different unit: one class for the whole chosen image/crop versus a class associated with each spatial element.",
+              "answer_example": "Hypothetical example: Classification says this crop is a card; semantic segmentation marks which pixels belong to the card class.",
+              "explanation_required": true
+            }
+          ],
+          "visual": {
+            "kind": "contrast",
+            "nodes": [
+              {
+                "label": "Single-label classification",
+                "detail": "One category for the chosen image or crop"
+              },
+              {
+                "label": "Multilabel classification",
+                "detail": "Several categories may be valid"
+              },
+              {
+                "label": "Semantic segmentation",
+                "detail": "A class at each pixel"
+              }
+            ],
+            "caption": "The required output defines the task. A soft score distribution is not the same distinction as single-label versus multilabel targets."
+          }
+        },
+        {
+          "number": "4.3",
+          "title": "Semantic Segmentation",
+          "pdf_pages": "82–86",
+          "summary": "Semantic segmentation assigns a class label to each pixel or other spatial unit. Different objects of the same class share that class label. Instance segmentation additionally distinguishes separate object instances. A segmentation architecture must combine contextual recognition with spatial localization; aggressively reducing resolution can make boundaries difficult to recover.",
+          "explanation": "Imagine two separate sheep in an image. A semantic mask labels both sets of sheep pixels with the same semantic class. An instance result separates sheep one from sheep two while retaining the common class. A bounding box provides coarser localization and is not a pixel mask. State the required output before deciding whether a segmentation model is necessary.\n\nU-Net combines a contracting encoder path with an expanding decoder path and skip connections that carry information from corresponding resolutions. The encoder gathers context; the decoder reconstructs a spatial prediction; skip connections help preserve or recover localization information. The original architecture was developed for biomedical segmentation, but the key lesson here is how context and localization are combined, not a claim that every U-shaped model is identical.\n\nAtrous or dilated convolution spaces the kernel's sampled positions. With kernel width k and dilation d, the effective span is d(k-1)+1. Dilation enlarges the sampled receptive-field span without adding kernel coefficients. Output resolution still depends on stride and padding; dilation is not a universal promise of unchanged output size. DeepLab-family methods use such ideas and multiscale context. The encoder–decoder with atrous separable convolution described in the supplied book as 'version 3' should be distinguished from the DeepLabv3+ formulation in the corresponding primary paper. Historical architecture descriptions are not current rankings.\n\nA common overlap metric is intersection over union: the shared positive area divided by the area positive in either prediction or reference. Pixel accuracy can be dominated by background, so inspect relevant class overlap and boundary failures. An empty union requires an explicit metric convention. Labels themselves can be uncertain at object boundaries, so evaluate annotation quality rather than assuming every disagreement is purely a model error.",
+          "definitions": [
+            {
+              "term": "Semantic segmentation",
+              "definition": "Assigning semantic classes to spatial elements while sharing one class across instances of that class."
+            },
+            {
+              "term": "Instance segmentation",
+              "definition": "Assigning masks that also distinguish separate object instances."
+            },
+            {
+              "term": "Skip connection",
+              "definition": "A connection carrying information across an intermediate sequence of layers or resolutions."
+            },
+            {
+              "term": "Dilated convolution",
+              "definition": "Convolution or correlation using spaced kernel sample positions under a specified dilation factor."
+            },
+            {
+              "term": "Intersection over union",
+              "definition": "The size of an intersection divided by the size of the corresponding union, with an explicit empty-set policy."
+            }
+          ],
+          "key_points": [
+            "Class identity and instance identity are different outputs.",
+            "Context and spatial localization both matter.",
+            "Dilation changes effective span; stride and padding still control geometry.",
+            "Evaluate overlap and class-specific failures, not background-heavy accuracy alone."
+          ],
+          "worked_examples": [
+            {
+              "id": "CV-SEGMENT-IOU",
+              "title": "Calculate overlap without double-counting the intersection",
+              "difficulty": "easy",
+              "question": "A predicted foreground mask has 6 pixels; the reference has 8; their intersection has 5. Calculate intersection over union.",
+              "steps": [
+                {
+                  "working": "Union size: $6+8-5=9$.",
+                  "reason": "The shared pixels were counted twice when the two sizes were added."
+                },
+                {
+                  "working": "IoU: $5/9\\approx0.556$.",
+                  "reason": "Divide intersection by union, not by one mask's size."
+                }
+              ],
+              "answer": "IoU is 5/9, approximately 0.556.",
+              "verification_id": "CV-SEGMENT-IOU"
+            },
+            {
+              "id": "CV-DILATION",
+              "title": "Separate kernel coefficients from effective span",
+              "difficulty": "medium",
+              "question": "A one-dimensional kernel has three coefficients and dilation 2. What span of input positions does it cover?",
+              "steps": [
+                {
+                  "working": "$k_{effective}=d(k-1)+1$.",
+                  "reason": "There are k - 1 gaps between k sampled positions."
+                },
+                {
+                  "working": "$2(3-1)+1=2(2)+1=5$.",
+                  "reason": "Dilation expands the gaps, not the number of learned coefficients."
+                }
+              ],
+              "answer": "An effective span of five input positions, using three sampled positions and three coefficients.",
+              "verification_id": "CV-DILATION"
+            }
+          ],
+          "practice_problems": [
+            {
+              "problem": "Two cars share the same value in a semantic mask. Is that necessarily an error?",
+              "answer": "No. They share the car class. Separate instance IDs are required only when the task also distinguishes individual cars.",
+              "difficulty": "easy",
+              "answer_explanation": "A semantic code identifies class, not individual object identity. Two objects of the same class can therefore share it.",
+              "answer_example": "Hypothetical example: Two cars both have class code 1, while an instance output can distinguish car A from car B.",
+              "explanation_required": true
+            },
+            {
+              "problem": "Why can a segmentation model predict background everywhere and still obtain a high pixel accuracy?",
+              "answer": "Background may occupy most pixels. The metric can conceal failure on the smaller foreground classes.",
+              "difficulty": "medium",
+              "answer_explanation": "Pixel accuracy counts all correct pixels. A large background provides many easy correct predictions that can hide complete foreground failure.",
+              "answer_example": "Hypothetical example: With 95% background, an all-background prediction gets 95% pixel accuracy while missing every foreground pixel.",
+              "explanation_required": true
+            }
+          ],
+          "recall_questions": [
+            {
+              "question": "What problem do encoder–decoder skip connections help address?",
+              "answer": "They carry information that supports spatial localization while deeper representations provide context.",
+              "type": "explain",
+              "answer_explanation": "Downsampling can trade exact spatial detail for broader context. Skip connections make earlier spatial information available when constructing a higher-resolution output.",
+              "answer_example": "Hypothetical example: When making a pixel mask, fine border information can help place the outline while deep features help decide the object class.",
+              "explanation_required": true
+            }
+          ],
+          "visual_key": "segmentation",
+          "extra_visual_key": "unet"
+        },
+        {
+          "number": "4.4",
+          "title": "Object Recognition",
+          "pdf_pages": "86–88",
+          "summary": "Object recognition is a broad task family. Detection typically combines class prediction with localization, often using bounding boxes. It does not universally require a completed semantic segmentation first. Choose the representation that the downstream task actually needs. The course's YOLO and R-CNN examples illustrate architectural strategies rather than a permanent list of the latest models.",
+          "explanation": "A detector must find relevant objects, identify their classes and estimate locations. A box alone is localization; a label alone is classification; a set of labelled boxes is a typical detection result. A score expresses the model's output under its training setup and should not be treated as guaranteed real-world probability. Duplicate predictions may require a suppression or matching policy. Thresholds trade missed objects against false detections and should be evaluated on the intended use case.\n\nThe original R-CNN approach proposes candidate regions, extracts features for them and classifies the resulting representations. Fast R-CNN shares more feature computation across regions. Faster R-CNN introduces a learned region-proposal network into the architecture. The important contrast is how candidate regions and shared features are produced, not merely that a name contains 'fast'.\n\nThe original YOLO formulation predicts detection information through a unified network computation rather than running an independent classifier over thousands of separately processed proposals. Later YOLO-family implementations differ, so do not assume every version has the original grid, anchor or training details. The supplied book's statement naming YOLOv5 as the latest version is historical and must not be repeated as a current fact.\n\nEvaluate localization and classification together under a declared matching rule. Bounding-box IoU uses overlap area divided by union area. A high overlap between two boxes does not alone prove correct class or object identity. In crowded scenes, ambiguous associations and overlapping objects need explicit treatment. For the playing-card case, perspective and repeated designs can create duplicate or misplaced detections; test new scenes rather than near-duplicate crops from the training photograph.",
+          "definitions": [
+            {
+              "term": "Object detection",
+              "definition": "Finding and classifying object instances while estimating their spatial locations."
+            },
+            {
+              "term": "Region proposal",
+              "definition": "A candidate image region selected for further object analysis."
+            },
+            {
+              "term": "Bounding box",
+              "definition": "A rectangular localization representation under a stated coordinate convention."
+            },
+            {
+              "term": "Nonmaximum suppression",
+              "definition": "A policy for reducing selected overlapping detections, commonly using scores and overlap thresholds."
+            }
+          ],
+          "key_points": [
+            "Classification, localization, detection and segmentation have different outputs.",
+            "R-CNN-family methods differ in region proposals and shared computation.",
+            "Historical model names are not claims of current state of the art.",
+            "Define box coordinates and matching rules before calculating metrics."
+          ],
+          "worked_examples": [
+            {
+              "id": "CV-BOX-IOU",
+              "title": "Calculate the intersection of two boxes",
+              "difficulty": "medium",
+              "question": "Using continuous half-open-style coordinate extents, box A spans x = 0 to 4 and y = 0 to 3. Box B spans x = 2 to 6 and y = 1 to 4. Calculate their IoU.",
+              "steps": [
+                {
+                  "working": "Intersection width: $\\min(4,6)-\\max(0,2)=2$.",
+                  "reason": "Use the overlap of the horizontal intervals."
+                },
+                {
+                  "working": "Intersection height: $\\min(3,4)-\\max(0,1)=2$.",
+                  "reason": "Use the overlap of the vertical intervals."
+                },
+                {
+                  "working": "Intersection area = $2\\times2=4$; each box area = $4\\times3=12$.",
+                  "reason": "Multiply widths and heights under the declared coordinate convention."
+                },
+                {
+                  "working": "Union = $12+12-4=20$; IoU = $4/20=0.2$.",
+                  "reason": "Subtract the double-counted overlap."
+                }
+              ],
+              "answer": "IoU = 0.20. No extra +1 is added under the specified continuous extent convention.",
+              "verification_id": "CV-BOX-IOU"
+            }
+          ],
+          "practice_problems": [
+            {
+              "problem": "A system returns only 'card' for an entire photo containing several cards. Has it produced an object-detection result?",
+              "answer": "No. It has classified the image or crop. Detection also needs instance locations under the intended output convention.",
+              "difficulty": "easy",
+              "answer_explanation": "Detection must locate individual instances, commonly through boxes plus classes. One image-wide word supplies no locations.",
+              "answer_example": "Hypothetical example: A photo containing three cards may require three labelled rectangles; the single label card cannot locate them.",
+              "explanation_required": true
+            },
+            {
+              "problem": "What architectural change distinguishes Faster R-CNN from a pipeline relying only on externally supplied region proposals?",
+              "answer": "It includes a learned region-proposal network as part of the detector architecture.",
+              "difficulty": "medium",
+              "answer_explanation": "The learned proposal component suggests candidate object regions within the detector pipeline, rather than relying solely on externally supplied proposals.",
+              "answer_example": "Hypothetical example: A candidate card region is proposed and then classified/refined; the architectural difference is the learned proposal stage.",
+              "explanation_required": true
+            }
+          ],
+          "recall_questions": [
+            {
+              "question": "Why is the phrase 'YOLOv5 is the latest YOLO' unsuitable in an undated regenerated guide?",
+              "answer": "It is a time-sensitive historical statement from the source edition, not a stable architectural fact. The guide should date it or omit the latest-version claim.",
+              "type": "source literacy",
+              "answer_explanation": "A version ranking can change after publication while the historical architecture description remains meaningful for its edition.",
+              "answer_example": "Hypothetical example: Write that the supplied 2024 material discusses YOLOv5, rather than presenting it as the newest release today.",
+              "explanation_required": true
+            }
+          ],
+          "visual_key": "detection"
+        }
+      ],
+      "visuals": [
+        {
+          "id": "unit-4-map",
+          "kind": "concept_map",
+          "title": "Unit 4 concept map",
+          "root": "High-Level Vision",
+          "nodes": [
+            {
+              "label": "4.1 Deep Learning"
+            },
+            {
+              "label": "4.2 Image Classification"
+            },
+            {
+              "label": "4.3 Semantic Segmentation"
+            },
+            {
+              "label": "4.4 Object Recognition"
+            }
+          ],
+          "purpose": "Orient the learner within this unit and support reconstruction of its section structure.",
+          "caption": "Branches mean \"contains\". They do not assert causation or prove prerequisite relationships.",
+          "alt_text": "The unit contains: 4.1 Deep Learning; 4.2 Image Classification; 4.3 Semantic Segmentation; 4.4 Object Recognition.",
+          "question": "Explain the main topics in this unit in plain language, then use the card example to show one connection.",
+          "answer": "The branches are 4.1 Deep Learning; 4.2 Image Classification; 4.3 Semantic Segmentation; 4.4 Object Recognition. A valid connection must be justified using the relevant lessons.",
+          "source_refs": [
+            {
+              "file": "authored course hierarchy",
+              "role": "curriculum structure"
+            }
+          ],
+          "answer_explanation": "Section 4.1 introduces neural learning. Section 4.2 covers classification outputs; 4.3 covers segmentation; 4.4 covers detection. Start by deciding what kind of output the task needs.",
+          "answer_example": "Name a cropped card with classification, locate several cards with detection, or label foreground pixels with segmentation. The outputs answer different questions.",
+          "explanation_required": true
+        }
+      ]
+    },
+    {
+      "number": "5",
+      "title": "Video",
+      "objectives": [
+        "Add time, frame rate and processing budgets to the image representation.",
+        "Explain apparent motion, optical-flow assumptions and why one local equation can be ambiguous.",
+        "Distinguish detecting objects, maintaining track identities and recognizing or localizing actions."
+      ],
+      "sections": [
+        {
+          "number": "5.1",
+          "title": "Fundamentals of Video Data, Motion, and Optical Flow",
+          "pdf_pages": "91–93",
+          "summary": "A video adds a time axis to a sequence of images. Frame size, channel format, bit depth and frame rate determine a simple uncompressed data-volume calculation, while actual encoded file size also depends on compression and container details. Optical flow estimates apparent image motion. Camera movement, object movement, illumination changes and occlusion can all affect the observed pattern.",
+          "explanation": "A channel-last color video may be represented as (time, height, width, channels); frameworks can arrange these axes differently. Frames per second describes temporal sampling. At 30 frames per second, the nominal interval is one thirtieth of a second, about 33.3 ms. Throughput and end-to-end latency are different: a pipeline can process many frames per second while an individual frame still waits in a queue. Measure the complete pipeline, including acquisition, preprocessing, inference and output handling.\n\nA simple brightness-constancy model assumes that a tracked image pattern retains similar intensity between nearby times: I(x,y,t) approximately equals I(x+dx,y+dy,t+dt). For small motion and differentiable intensity, a first-order expansion yields Ix u + Iy v + It = 0. Here u and v are image-plane velocity components under the chosen time unit. One equation has two unknown components, so a single local constraint generally cannot determine the full motion. This is related to the aperture problem along a straight edge.\n\nLucas–Kanade-style reasoning collects constraints from a neighborhood assumed to share motion and solves a least-squares problem. The spatial-gradient matrix must contain sufficient independent directional information. Corners are often more informative than flat patches or isolated straight edges. Pyramids help represent larger apparent displacements at coarser scales, but do not remove occlusion or brightness-change failures.\n\nFrame differencing can reveal change, but change is not necessarily object motion: a moving camera or lighting variation can affect many pixels. Optical flow is apparent two-dimensional motion, not a direct measurement of three-dimensional object velocity. Additional geometry, calibration and assumptions are needed for physical-world units.",
+          "definitions": [
+            {
+              "term": "Frame rate",
+              "definition": "The number of sampled or displayed frames per unit time under a stated convention."
+            },
+            {
+              "term": "Optical flow",
+              "definition": "An estimate of apparent motion of image patterns between times."
+            },
+            {
+              "term": "Brightness constancy",
+              "definition": "An approximate assumption that a tracked pattern retains intensity over a small time displacement."
+            },
+            {
+              "term": "Aperture problem",
+              "definition": "Local ambiguity in full motion when the observed structure constrains only some motion directions."
+            },
+            {
+              "term": "Latency",
+              "definition": "Elapsed time from a particular input event to its corresponding output."
+            }
+          ],
+          "key_points": [
+            "State every array axis and the time unit.",
+            "Uncompressed pixel volume is not encoded file size.",
+            "One optical-flow equation does not generally determine two velocity components.",
+            "Apparent pixel motion is not automatically physical-world speed."
+          ],
+          "formulas": [
+            {
+              "name": "Optical-flow constraint",
+              "expression": "I_xu+I_yv+I_t=0",
+              "meaning": "First-order local brightness-constancy constraint for sufficiently small motion under the stated assumptions.",
+              "symbols": [
+                {
+                  "symbol": "I_x,I_y",
+                  "meaning": "spatial intensity derivatives"
+                },
+                {
+                  "symbol": "I_t",
+                  "meaning": "temporal intensity derivative"
+                },
+                {
+                  "symbol": "u,v",
+                  "meaning": "image-plane velocity components"
+                }
+              ],
+              "verified_with": "CV-FLOW reference equations",
+              "answer_explanation": "This local equation expresses the assumption that a moving image point keeps approximately the same brightness over a small motion. It links spatial brightness changes with the change over time. One equation generally cannot determine both velocity components.",
+              "answer_example": "If hypothetical derivatives are Ix = 2, Iy = 0 and It = -6, then u = 3 satisfies the equation, but v remains undetermined by this equation alone.",
+              "common_mistake": "Optical flow is apparent image motion. Brightness changes, large motion or insufficient texture can undermine these assumptions.",
+              "explanation_required": true
+            }
+          ],
+          "worked_examples": [
+            {
+              "id": "CV-VIDEO-RATE",
+              "title": "Compute a raw video data rate",
+              "difficulty": "medium",
+              "question": "A video has 1920 by 1080 pixels, three 8-bit channels and 30 frames per second. Compute uncompressed pixel bytes per frame and per second, excluding all overhead and compression.",
+              "steps": [
+                {
+                  "working": "Pixels per frame: $1920\\times1080=2073600$.",
+                  "reason": "Multiply the spatial dimensions."
+                },
+                {
+                  "working": "Bytes per frame: $2073600\\times3=6220800$.",
+                  "reason": "Each pixel has three one-byte channels."
+                },
+                {
+                  "working": "Bytes per second: $6220800\\times30=186624000$.",
+                  "reason": "Multiply by the frame rate."
+                }
+              ],
+              "answer": "6,220,800 bytes per frame and 186,624,000 bytes per second of raw pixel data. This is not the expected compressed file size.",
+              "verification_id": "CV-VIDEO-RATE"
+            },
+            {
+              "id": "CV-FLOW",
+              "title": "Identify what a flow equation can and cannot determine",
+              "difficulty": "medium",
+              "question": "At one sample, Ix = 2, Iy = 0 and It = -6. What can be inferred? A second compatible sample has Ix = 0, Iy = 2 and It = -4; what does it add?",
+              "steps": [
+                {
+                  "working": "First sample: $2u+0v-6=0$, so $u=3$.",
+                  "reason": "Only the horizontal component is constrained."
+                },
+                {
+                  "working": "The first equation supplies no value for v.",
+                  "reason": "Its coefficient is zero, so many vertical components satisfy it."
+                },
+                {
+                  "working": "Second sample: $0u+2v-4=0$, so $v=2$.",
+                  "reason": "Under the shared-motion assumption, the second independent direction resolves the remaining component."
+                }
+              ],
+              "answer": "The first sample yields u = 3 with v undetermined. Together the compatible equations give (u,v) = (3,2) in the chosen pixel/time units.",
+              "verification_id": "CV-FLOW"
+            }
+          ],
+          "practice_problems": [
+            {
+              "problem": "What nominal time interval corresponds to 25 frames per second?",
+              "answer": "1/25 second = 0.04 second = 40 ms.",
+              "difficulty": "easy",
+              "answer_explanation": "Frames per second is a rate; its reciprocal is the nominal time per frame under regular timing. Multiply seconds by 1000 for milliseconds.",
+              "answer_example": "Hypothetical example: At 50 fps the interval is 20 ms, half the 25 fps interval. Actual timestamps are needed for irregular or dropped frames.",
+              "explanation_required": true
+            },
+            {
+              "problem": "A stationary object appears to move across the image because the camera pans. Is that inconsistent with optical flow?",
+              "answer": "No. Optical flow describes apparent image motion and can be caused by camera movement.",
+              "difficulty": "medium",
+              "answer_explanation": "Optical flow uses image coordinates. Objects can change image position because the camera moves even when their world positions are fixed.",
+              "answer_example": "Hypothetical example: A stationary lamp sweeps across the image while the camera pans.",
+              "explanation_required": true
+            }
+          ],
+          "recall_questions": [
+            {
+              "question": "Name two causes of brightness-constancy failure.",
+              "answer": "Examples include changing illumination, occlusion, specular effects and substantial appearance change. Large motion can also invalidate the local linear approximation.",
+              "type": "explain",
+              "answer_explanation": "Brightness constancy assumes a moving scene point keeps similar recorded brightness across frames. Illumination and visibility changes can violate that assumption.",
+              "answer_example": "Hypothetical example: A stationary card becomes brighter when a lamp switches on: a brightness change alone is not proof that the card moved.",
+              "explanation_required": true
+            }
+          ],
+          "visual_key": "tracking",
+          "extra_visual_key": "trajectory_plot"
+        },
+        {
+          "number": "5.2",
+          "title": "Object Tracking",
+          "pdf_pages": "93–95",
+          "summary": "Tracking maintains information about an object over time, often including a persistent identity, position and motion state. Detection supplies observations in individual frames; tracking associates observations and predictions across frames. A detector can be correct in every frame while a tracker still swaps identities. Tracking does not inherently require deep learning, although learned representations can be useful components.",
+          "explanation": "A practical tracking loop initializes a target or set of targets, represents appearance, predicts motion, associates new observations with existing tracks and updates the state. The motion model narrows plausible next locations; appearance and other constraints help resolve associations. A missing detection should not automatically create a new identity, and a prediction should not automatically be reported as an observed fact. Record which outputs are measured, inferred or temporarily uncertain.\n\nSingle-object tracking follows an initialized target. Multi-object tracking must also manage multiple identities, new arrivals, disappearances and ambiguous matches. Occlusion, crossing paths, similar appearances, camera motion and lighting changes can all break simplistic nearest-position association. Thresholds and 'no match' options are important; forcing every detection to a track can create confident but wrong identities.\n\nA constant-velocity model is a useful teaching baseline. It predicts the next position from the previous position and velocity, but cannot anticipate every acceleration or abrupt direction change. Uncertainty should grow when observations are missing. Compare the prediction with the next actual observation and correct the state under the chosen model.\n\nApplications include following manufactured parts, vehicles or sports objects. When tracking people, privacy, consent, purpose limitation and error consequences require appropriate governance. A track identifier is a continuity label within a system; it is not automatically a verified real-world identity.",
+          "definitions": [
+            {
+              "term": "Track identity",
+              "definition": "A persistent identifier used to associate observations of a target over time."
+            },
+            {
+              "term": "Data association",
+              "definition": "Matching new observations to existing tracks under a declared policy."
+            },
+            {
+              "term": "Occlusion",
+              "definition": "A target becoming partly or fully hidden from the current view."
+            },
+            {
+              "term": "Motion model",
+              "definition": "A rule predicting how an object's state evolves between observations."
+            }
+          ],
+          "key_points": [
+            "Detection accuracy does not guarantee identity continuity.",
+            "Separate predicted state from observed state.",
+            "Allow uncertain or unmatched observations.",
+            "A track ID is not automatically a verified person or object identity."
+          ],
+          "worked_examples": [
+            {
+              "id": "CV-TRACK-PREDICT",
+              "title": "Predict one step with constant velocity",
+              "difficulty": "easy",
+              "question": "An object's horizontal image position changes from 10 to 14 pixels over 0.2 seconds. Under constant velocity, predict its position another 0.2 seconds later.",
+              "steps": [
+                {
+                  "working": "Displacement: $14-10=4$ pixels.",
+                  "reason": "Subtract earlier position from later position."
+                },
+                {
+                  "working": "Velocity: $4/0.2=20$ pixels per second.",
+                  "reason": "Divide by elapsed time."
+                },
+                {
+                  "working": "Next position: $14+20(0.2)=18$ pixels.",
+                  "reason": "Apply the constant-velocity model for one more interval."
+                }
+              ],
+              "answer": "18 pixels under the constant-velocity assumption; it remains a prediction until checked against an observation.",
+              "verification_id": "CV-TRACK-PREDICT"
+            },
+            {
+              "id": "CV-ASSOCIATION",
+              "title": "Compare two complete assignments",
+              "difficulty": "medium",
+              "question": "Matching costs from tracks A,B to detections 1,2 are [[1,4],[3,2]]. Each track must receive one different detection in this toy case. Compare the two possible total costs.",
+              "steps": [
+                {
+                  "working": "Assignment A→1, B→2 has cost $1+2=3$.",
+                  "reason": "Use one different detection for each track."
+                },
+                {
+                  "working": "Assignment A→2, B→1 has cost $4+3=7$.",
+                  "reason": "Evaluate the alternative complete assignment."
+                },
+                {
+                  "working": "Choose the lower-cost assignment under this toy contract.",
+                  "reason": "The stated objective is to minimize total matching cost."
+                }
+              ],
+              "answer": "A→1 and B→2, total cost 3. Real systems also need rejection and uncertainty policies rather than always forcing a match.",
+              "verification_id": "CV-ASSOCIATION"
+            }
+          ],
+          "practice_problems": [
+            {
+              "problem": "Two similar objects cross and the detector still finds both boxes. What tracking failure can occur?",
+              "answer": "An identity swap: the tracker can associate each box with the wrong earlier object even though detection remains correct.",
+              "difficulty": "medium",
+              "answer_explanation": "Detection can locate the right current boxes while association connects them to the wrong earlier tracks. Location and identity continuity are different outputs.",
+              "answer_example": "Hypothetical example: After similar cards cross, ID 1 can follow the card that previously had ID 2 although both boxes are still detected.",
+              "explanation_required": true
+            },
+            {
+              "problem": "Why should a predicted location during occlusion be labelled differently from a detected location?",
+              "answer": "It is model-based inference without a current observation. Its uncertainty and failure risk differ from measured evidence.",
+              "difficulty": "medium",
+              "answer_explanation": "Prediction extrapolates past observations with a model; detection uses current image evidence. Missing evidence increases uncertainty.",
+              "answer_example": "Hypothetical example: A hidden card might be predicted to continue right, but could stop behind the hand. Mark the location as predicted.",
+              "explanation_required": true
+            }
+          ],
+          "recall_questions": [
+            {
+              "question": "What does tracking add beyond independently detecting each frame?",
+              "answer": "Temporal association, persistent identities and a state or motion history across frames.",
+              "type": "comparison",
+              "answer_explanation": "Independent detections identify objects in separate images. Tracking links detections across time and estimates how an object state changes.",
+              "answer_example": "Hypothetical example: A card at x=10 in one frame and x=14 in the next can retain track ID 7 rather than receiving an unrelated identity each time.",
+              "explanation_required": true
+            }
+          ],
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              "Initialize track identity and state",
+              "Predict the next state",
+              "Associate new observations",
+              "Update or mark uncertainty",
+              "Retain identity and repeat"
+            ],
+            "caption": "Tracking is a stateful loop. A missing or ambiguous observation should not be silently converted into certainty."
+          }
+        },
+        {
+          "number": "5.3",
+          "title": "Action Recognition",
+          "pdf_pages": "95–97",
+          "summary": "Action recognition infers an activity from visual evidence over time. Action classification labels a clip or specified observation; action localization also identifies where or when the activity occurs. Temporal order and context can distinguish actions with similar single frames. A model's action label is not direct access to a person's intent or proof of wrongdoing.",
+          "explanation": "A single frame may show a person between sitting and standing without revealing which transition is underway. The ordered sequence provides direction. Representations can use appearance, motion information such as optical flow, trajectories of interest points, or learned spatiotemporal features. The course introduces improved dense trajectories and deep architectures involving CNNs, RNNs and LSTMs. These are families of methods rather than a guarantee that one model solves all activity contexts.\n\nTrajectory-based methods track selected points, describe their local appearance or motion and aggregate evidence into a clip representation. Learned approaches can combine spatial features with temporal models or operations that process multiple frames. Deep learning does not eliminate every preprocessing choice: frame sampling, resizing, normalization, clip duration and missing-frame handling still affect the input.\n\nAction labels can be ambiguous or hierarchical. The start and end of an event may not have a single uncontested frame, and a gesture's meaning may depend on the surrounding task. Define the annotation policy before evaluating. Train/test splits should avoid near-duplicate clips or repeated subjects and scenes when the intended claim is transfer to new ones. If source videos disappear from a linked dataset, record the actually available evaluation set rather than pretending every run used the same material.\n\nMetrics must match the task. A clip-classification score does not measure temporal boundary accuracy. For an optional interval-overlap exercise, temporal IoU uses the overlap duration divided by the union duration under a stated interval convention. In any consequential application, examine false alarms, missed events and subgroup or context failures rather than using a vague label such as suspicious activity as ground truth.",
+          "definitions": [
+            {
+              "term": "Action classification",
+              "definition": "Assigning an activity label to a clip or specified observation."
+            },
+            {
+              "term": "Action localization",
+              "definition": "Identifying the temporal interval and possibly spatial extent of an activity."
+            },
+            {
+              "term": "Spatiotemporal representation",
+              "definition": "A representation incorporating both spatial structure and temporal relationships."
+            },
+            {
+              "term": "Trajectory",
+              "definition": "A sequence of associated positions across time."
+            }
+          ],
+          "key_points": [
+            "Temporal order can distinguish actions with similar still frames.",
+            "Classification and localization need different evidence.",
+            "Deep models still require explicit input and sampling choices.",
+            "An action label does not establish intent or wrongdoing."
+          ],
+          "worked_examples": [
+            {
+              "id": "CV-ACTION-ORDER",
+              "title": "Use the sequence rather than one ambiguous frame",
+              "difficulty": "easy",
+              "question": "Two clips contain the same three postures, but one orders them upright → bent knees → seated and the other reverses the order. Why can a single-frame classifier be insufficient?",
+              "steps": [
+                {
+                  "working": "The set of observed postures is the same in both clips.",
+                  "reason": "Ignoring order discards the distinction introduced by the sequence."
+                },
+                {
+                  "working": "The transition direction differs.",
+                  "reason": "One sequence is consistent with sitting down and the other with standing up."
+                },
+                {
+                  "working": "Use temporal evidence and retain uncertainty if context is insufficient.",
+                  "reason": "A posture alone does not establish the complete action."
+                }
+              ],
+              "answer": "Temporal order carries information that an unordered set or single ambiguous frame can lose.",
+              "verification": "Conceptual sequence comparison; not a measured action-recognition experiment."
+            },
+            {
+              "id": "CV-TEMPORAL-IOU",
+              "title": "Optional extension: evaluate temporal overlap",
+              "difficulty": "medium",
+              "question": "A reference event spans seconds 2 to 6 and a predicted event spans seconds 4 to 8. Using continuous interval durations, calculate temporal IoU.",
+              "steps": [
+                {
+                  "working": "Overlap duration: $\\min(6,8)-\\max(2,4)=2$ seconds.",
+                  "reason": "The common interval is from 4 to 6."
+                },
+                {
+                  "working": "Each interval lasts 4 seconds; union duration is $4+4-2=6$ seconds.",
+                  "reason": "Subtract the double-counted overlap."
+                },
+                {
+                  "working": "Temporal IoU = $2/6=1/3$.",
+                  "reason": "Divide overlap by union duration."
+                }
+              ],
+              "answer": "One third, approximately 0.333. This is an authored extension of the overlap idea, not an asserted official exam requirement.",
+              "verification_id": "CV-TEMPORAL-IOU"
+            }
+          ],
+          "practice_problems": [
+            {
+              "problem": "A system labels an entire ten-second clip as jumping. Has it necessarily identified the start and end of the jump?",
+              "answer": "No. Clip classification does not by itself provide temporal localization.",
+              "difficulty": "easy",
+              "answer_explanation": "A clip label describes the chosen window. Temporal localization must additionally specify the start and end of the event within that window.",
+              "answer_example": "Hypothetical example: A jump may occur only from seconds 4 to 6; the ten-second clip label jumping alone gives no such boundaries.",
+              "explanation_required": true
+            },
+            {
+              "problem": "Why is random frame splitting from the same original videos a weak test of transfer to new videos?",
+              "answer": "Closely related frames may appear in both training and test sets. The evaluation can exploit shared scene or subject information rather than genuine transfer.",
+              "difficulty": "medium",
+              "answer_explanation": "Nearby frames share scene, subject and appearance. Random frame splitting may make the test resemble material used for learning.",
+              "answer_example": "Hypothetical example: Training on frame 100 and testing on nearly identical frame 101 is weaker transfer evidence than holding out a whole original video.",
+              "explanation_required": true
+            }
+          ],
+          "recall_questions": [
+            {
+              "question": "Name three input choices that remain important when using a deep action-recognition model.",
+              "answer": "Examples include frame sampling rate, clip duration, resizing, normalization, channel ordering and missing-frame handling.",
+              "type": "recall",
+              "answer_explanation": "A model operates on the clip you actually supply. Sampling and preprocessing affect which motion and appearance information is available to it.",
+              "answer_example": "Hypothetical example: Sampling one frame each second can omit a quick hand action that denser sampling would show; changing channel order can alter the colour input.",
+              "explanation_required": true
+            }
+          ],
+          "visual": {
+            "kind": "sequence",
+            "nodes": [
+              {
+                "label": "Earlier frames",
+                "detail": "What state and context are visible?"
+              },
+              {
+                "label": "Transition",
+                "detail": "How do appearance and motion change?"
+              },
+              {
+                "label": "Later frames",
+                "detail": "What state is reached?"
+              },
+              {
+                "label": "Task output",
+                "detail": "Clip label or localized event, with uncertainty"
+              }
+            ],
+            "caption": "Action reasoning uses ordered temporal evidence. The diagram does not imply that visible motion uniquely identifies intention."
+          }
+        }
+      ],
+      "visuals": [
+        {
+          "id": "unit-5-map",
+          "kind": "concept_map",
+          "title": "Unit 5 concept map",
+          "root": "Video",
+          "nodes": [
+            {
+              "label": "5.1 Fundamentals of Video Data, Motion, and Optical Flow"
+            },
+            {
+              "label": "5.2 Object Tracking"
+            },
+            {
+              "label": "5.3 Action Recognition"
+            }
+          ],
+          "purpose": "Orient the learner within this unit and support reconstruction of its section structure.",
+          "caption": "Branches mean \"contains\". They do not assert causation or prove prerequisite relationships.",
+          "alt_text": "The unit contains: 5.1 Fundamentals of Video Data, Motion, and Optical Flow; 5.2 Object Tracking; 5.3 Action Recognition.",
+          "question": "Explain the main topics in this unit in plain language, then use the card example to show one connection.",
+          "answer": "The branches are 5.1 Fundamentals of Video Data, Motion, and Optical Flow; 5.2 Object Tracking; 5.3 Action Recognition. A valid connection must be justified using the relevant lessons.",
+          "source_refs": [
+            {
+              "file": "authored course hierarchy",
+              "role": "curriculum structure"
+            }
+          ],
+          "answer_explanation": "Section 5.1 explains video timing and apparent motion; 5.2 links observations into tracks; 5.3 interprets ordered frames as actions. Position change, identity continuity and action labels are different results.",
+          "answer_example": "For a moving card, motion describes changing image positions, tracking maintains an ID, and action recognition labels a temporal pattern. Occluded positions remain predictions.",
+          "explanation_required": true
+        }
+      ]
+    }
+  ]
+}

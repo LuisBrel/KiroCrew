@@ -1,0 +1,288 @@
+{
+ "schema": "method-cards/1",
+ "label": "authored-R15",
+ "course": "python_zero_to_ml_ai",
+ "applies_to": [
+  "PY-ZERO-MLAI"
+ ],
+ "note": "Authored in R15 (item G2) from this course's study_package.json; it never edits the contract. Cards cover every formula, procedure and grammar rule; checks run at build time (python -m tools.method_cards build python_zero_to_ml_ai --write).",
+ "run_labs": true,
+ "cards": [
+  {
+   "id": "PY-3.2",
+   "section": "3.2",
+   "lesson_title": "Branches, loops, input validation, and tracebacks",
+   "title": "Predict, run, explain, modify, debug a Python program",
+   "covers": [
+    "Terminal, interpreter, scripts, and virtual environments#procedure",
+    "Values, names, types, operators, and floating point#procedure",
+    "Branches, loops, input validation, and tracebacks#procedure",
+    "Lists, tuples, dictionaries, sets, and copying#procedure",
+    "Iteration, comprehensions, sorting, and qualitative complexity#procedure",
+    "Function contracts, parameters, return values, and scope#procedure",
+    "Pure core, input/output shell, closures, and maintainable boundaries#procedure",
+    "Paths, text, bytes, CSV, JSON, and data boundaries#procedure",
+    "Exceptions, tracebacks, logging, and evidence-driven debugging#procedure",
+    "CLI contracts, streams, exit status, branches, diffs, and merges#procedure",
+    "Classes, data classes, composition, inheritance, and invariants#procedure",
+    "Iterables, iterators, generators, higher-order functions, and lazy pipelines#procedure",
+    "pytest, fixtures, parametrization, isolation, and mutation thinking#procedure",
+    "Type hints, protocols, generic interfaces, and runtime validation#procedure",
+    "Complexity, benchmarking, profiling, and memory evidence#procedure",
+    "NumPy arrays, shapes, dtypes, broadcasting, indexing, and views#procedure",
+    "SQL boundaries, data contracts, provenance, and reproducible pipelines#procedure",
+    "Distributions, sampling, uncertainty, estimation, and simulation#procedure",
+    "Problem framing, baselines, splits, features, and data leakage#procedure",
+    "Metrics, cross-validation, uncertainty, thresholding, and error analysis#procedure",
+    "Tensor shapes, modules, autograd, datasets, loaders, and devices#procedure",
+    "Training loops, optimization, checkpoints, reproducibility, and diagnosis#procedure"
+   ],
+   "when": [
+    "Any code you must understand, trust or change: an execution lab, an exam 'what does this print?', a bug report.",
+    "Before accepting code from a tutorial or an AI assistant."
+   ],
+   "steps": [
+    "Read the code and name every variable that changes state.",
+    "Predict the exact output (or error) and write one reason.",
+    "Run exactly the reviewed code; record the actual stdout, result or traceback.",
+    "Compare: if it differs, explain the mechanism (branch, loop bound, mutation, type) before editing.",
+    "Change ONE condition, predict again, run again.",
+    "Boundary/debug: write the smallest failing input, find the cause, fix it, re-run the earlier cases."
+   ],
+   "checks": [
+    "Prediction written BEFORE running.",
+    "Expected output comes from an independent reasoning or oracle, not from the code itself.",
+    "Edge cases: empty input, one element, the stop value of a range, negative numbers."
+   ],
+   "pitfalls": [
+    "Accepting output because it ran once.",
+    "Letting an assistant rewrite the whole program after one defect.",
+    "Reading the first traceback frame instead of the one in your code."
+   ],
+   "example": {
+    "task": "Trace `total = 0` then `for value in range(1, 6, 2): total += value` and predict `print(total)`.",
+    "lines": [
+     "Prediction: range(1, 6, 2) gives 1, 3, 5 (the stop 6 is excluded).",
+     "Trace table: (value, total) = (1, 1), (3, 4), (5, 9).",
+     "Run: the program prints 9.",
+     "Modify: stop 6 -> 5 gives values 1, 3 and total 4.",
+     "Boundary test: an empty range (stop 1) leaves total at 0."
+    ],
+    "answer": "9 (and 4 after the change); the execution lab PY-LOOP-TRACE is run when the guide is built."
+   },
+   "sheet": [
+    "Prediction: output = ... because ...",
+    "Trace table: one row per iteration/state change.",
+    "Actual output (copied exactly).",
+    "Explanation of any difference (one sentence).",
+    "Changed condition -> new prediction -> new output.",
+    "Minimal failing case -> cause -> fix -> regression check."
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "id": "PY-21.2-w0",
+   "section": "Transfer learning and evaluation under change",
+   "example": "A frozen feature extractor can still feed a changing predictor",
+   "code": "x, w, c = 2, 3, 1\noriginal = c * (w * x)\nhead_only = 1.5 * (w * x)            # feature weight w frozen, head changed\nfine_tuned = 1.5 * (2.5 * x)         # both changed\nprint(\"original:\", original, \"| head only:\", head_only, \"| fine-tuned:\", fine_tuned)\n",
+   "claims": [
+    {
+     "var": "original",
+     "text": "6"
+    },
+    {
+     "var": "head_only",
+     "text": "9"
+    },
+    {
+     "var": "fine_tuned",
+     "text": "7.5"
+    }
+   ],
+   "output": "original: 6 | head only: 9.0 | fine-tuned: 7.5\n",
+   "code_sha256": "2071aed2512eb2b05d9ffcd726ddb7a0fcb12cbe0c7a8fbe7b92137bbd2bf3fb",
+   "status": "ok",
+   "result": [
+    {
+     "var": "original",
+     "text": "6",
+     "ok": true,
+     "computed": "6"
+    },
+    {
+     "var": "head_only",
+     "text": "9",
+     "ok": true,
+     "computed": "9.0"
+    },
+    {
+     "var": "fine_tuned",
+     "text": "7.5",
+     "ok": true,
+     "computed": "7.5"
+    }
+   ]
+  }
+ ],
+ "labs": [
+  {
+   "key": "Terminal, interpreter, scripts, and virtual environments#lab:PY-FIRST-RUN",
+   "n": 0,
+   "code_sha256": "36ad5ea25be255624a0873eff97e257a793a9a8fc683d0fad8f6dcec50584049",
+   "status": "ok",
+   "stdout": "Hello, Ada!\n"
+  },
+  {
+   "key": "Values, names, types, operators, and floating point#lab:PY-BINDING",
+   "n": 0,
+   "code_sha256": "14fb33f6141e97a576b7700d9f83c5a67679f8e0d11d71b55324774fe82cc31c",
+   "status": "ok",
+   "stdout": "7 4\n"
+  },
+  {
+   "key": "Branches, loops, input validation, and tracebacks#lab:PY-LOOP-TRACE",
+   "n": 0,
+   "code_sha256": "a5c6810e0f9890640189bb53ef87234f3bbc1802cb603a4945a26500b4bbb313",
+   "status": "ok",
+   "stdout": "9\n"
+  },
+  {
+   "key": "Lists, tuples, dictionaries, sets, and copying#lab:PY-ALIAS-COPY",
+   "n": 0,
+   "code_sha256": "f3f8bc4657d52218d1ba5148846a1a8c4058cf840a536f33844b690ed2d0a91a",
+   "status": "ok",
+   "stdout": "[1, 2, 3]\n[1, 2, 3]\n[1, 2]\n"
+  },
+  {
+   "key": "Iteration, comprehensions, sorting, and qualitative complexity#lab:PY-COMPREHENSION",
+   "n": 0,
+   "code_sha256": "e023dae415b78f92c571851cc57a30729789243268769ca740eb36abb0dd7de7",
+   "status": "ok",
+   "stdout": "[1, 9]\n[3, -2, 1, 0]\n"
+  },
+  {
+   "key": "Function contracts, parameters, return values, and scope#lab:PY-RETURN-CONTRACT",
+   "n": 0,
+   "code_sha256": "6ef42f35480de5ceff4fc79d33c16fd6198f30e2f96db55e5051da5f9589a98a",
+   "status": "ok",
+   "stdout": "4.0\n"
+  },
+  {
+   "key": "Pure core, input/output shell, closures, and maintainable boundaries#lab:PY-PURE-CORE",
+   "n": 0,
+   "code_sha256": "dd765490428b4c0e9cda4a5be04625e073a64f8e377fd0bce7536e984bbe9cff",
+   "status": "ok",
+   "stdout": "450\n"
+  },
+  {
+   "key": "Paths, text, bytes, CSV, JSON, and data boundaries#lab:PY-JSON-BOUNDARY",
+   "n": 0,
+   "code_sha256": "23d94ba7d734af33b2eee7f9218449cddc39d402512d48b94ea15c99a39a78d5",
+   "status": "ok",
+   "stdout": "21\n"
+  },
+  {
+   "key": "Exceptions, tracebacks, logging, and evidence-driven debugging#lab:PY-EXCEPTION",
+   "n": 0,
+   "code_sha256": "e001cdf5a2c2e2db2d81d1a8a7ed5501e4891737391b6ff0a009b8212d34cc0b",
+   "status": "ok",
+   "stdout": "Please enter a whole number.\n"
+  },
+  {
+   "key": "CLI contracts, streams, exit status, branches, diffs, and merges#lab:PY-CLI-PARSE",
+   "n": 0,
+   "code_sha256": "5a0c964934c310e47705ce805e0d83ec41022f401c5d8028499041a9e19c7bb2",
+   "status": "ok",
+   "stdout": "3 int\n"
+  },
+  {
+   "key": "Classes, data classes, composition, inheritance, and invariants#lab:PY-CLASS-INVARIANT",
+   "n": 0,
+   "code_sha256": "84d36219de640de75f887b734e07791625822dd6ea1be8a657c85e52bd08adb2",
+   "status": "ok",
+   "stdout": "7\n"
+  },
+  {
+   "key": "Iterables, iterators, generators, higher-order functions, and lazy pipelines#lab:PY-GENERATOR",
+   "n": 0,
+   "code_sha256": "cc08c89fe673a89a4baedc054cfb2a5e4b76e1e99ba07c49cd149f5d74e464bc",
+   "status": "ok",
+   "stdout": "1\n[4, 9]\n"
+  },
+  {
+   "key": "pytest, fixtures, parametrization, isolation, and mutation thinking#lab:PY-BOUNDARY-TEST",
+   "n": 0,
+   "code_sha256": "ee09724659a5517c91bb391b04aee10e376a6d7a2edf3ab85a4af77f0efc4eac",
+   "status": "ok",
+   "stdout": "boundary checks passed\n"
+  },
+  {
+   "key": "Type hints, protocols, generic interfaces, and runtime validation#lab:PY-TYPE-HINT",
+   "n": 0,
+   "code_sha256": "0941fd467e72af80c82b1559113a20a9b02665da8f50da58f912b542881f0a36",
+   "status": "ok",
+   "stdout": "33\n"
+  },
+  {
+   "key": "Complexity, benchmarking, profiling, and memory evidence#lab:PY-BISECT",
+   "n": 0,
+   "code_sha256": "518cdc7a042e66a37d49c57278bfa80eeb8baa5230efc5216fb2b16a1ecf0276",
+   "status": "ok",
+   "stdout": "2\n2\n"
+  },
+  {
+   "key": "NumPy arrays, shapes, dtypes, broadcasting, indexing, and views#lab:PY-BROADCAST",
+   "n": 0,
+   "code_sha256": "36457bc46d9d59110448d2d5da15d77e9569985462f5570fe2374634b337f62c",
+   "status": "ok",
+   "stdout": "(2, 3)\n[[11, 21, 31], [12, 22, 32]]\n"
+  },
+  {
+   "key": "SQL boundaries, data contracts, provenance, and reproducible pipelines#lab:PY-SQL-AGGREGATE",
+   "n": 0,
+   "code_sha256": "0f1177627880577511c68fbcef6ca2130142461898f45164af4d09022896c5b8",
+   "status": "ok",
+   "stdout": "400\n"
+  },
+  {
+   "key": "Distributions, sampling, uncertainty, estimation, and simulation#lab:PY-EXPECTED-VALUE",
+   "n": 0,
+   "code_sha256": "5d3a413e48e8ed0a7b91a8474a8f3107eeca723c888a153a2c5eaa8e8b983fd6",
+   "status": "ok",
+   "stdout": "3.5\n"
+  },
+  {
+   "key": "Problem framing, baselines, splits, features, and data leakage#lab:PY-LEAKAGE",
+   "n": 0,
+   "code_sha256": "d06a00f0c24caf554bfc68347174fb8c0bc9577ae4fae54b64bccd7f5433888a",
+   "status": "ok",
+   "stdout": "10.0\n90.0\n"
+  },
+  {
+   "key": "Metrics, cross-validation, uncertainty, thresholding, and error analysis#lab:PY-PRECISION-RECALL",
+   "n": 0,
+   "code_sha256": "979d106d233634adc6c53a9eea6aaf41b996c1dec905c44663f4a1c14086282e",
+   "status": "ok",
+   "stdout": "0.75 0.60\n"
+  },
+  {
+   "key": "Tensor shapes, modules, autograd, datasets, loaders, and devices#lab:PY-GRADIENT-CHECK",
+   "n": 0,
+   "code_sha256": "4dfcb14445355fc52b90d005b2972346de3ef7b13ac4c7728854669b3117dddf",
+   "status": "ok",
+   "stdout": "4.0\n"
+  },
+  {
+   "key": "Training loops, optimization, checkpoints, reproducibility, and diagnosis#lab:PY-GRADIENT-DESCENT",
+   "n": 0,
+   "code_sha256": "0082633129ac04f9c28d91e5bb05580b9bd66de597ec18fc891f50c7c13b7cb5",
+   "status": "ok",
+   "stdout": "1.5\n2.25\n"
+  }
+ ],
+ "built_with": {
+  "python": "3.13.2",
+  "sympy": "1.14.0"
+ }
+}

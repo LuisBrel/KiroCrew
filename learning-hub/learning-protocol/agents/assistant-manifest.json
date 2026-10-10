@@ -1,0 +1,443 @@
+{
+  "schema_version": "1.0",
+  "package_version": "2.0.0",
+  "default_assistant": "kopfsprung-all-in-one",
+  "assistants": [
+    {
+      "id": "kopfsprung-all-in-one",
+      "name": "KopfSprung — All-in-One",
+      "avatar": "🎓",
+      "description": "Source-grounded tutor, curriculum architect, assessor, and progress manager for any subject.",
+      "rules_file": "agents/kopfsprung-all-in-one.md",
+      "recommended_backend": "strongest reliable tool-capable backend",
+      "skills": [
+        "learning-orchestrator",
+        "learner-profile",
+        "curriculum-architect",
+        "source-grounding",
+        "source-to-mastery",
+        "book-to-skill-bridge",
+        "universal-mastery-tutor",
+        "first-principles-explainer",
+        "diagnostic-assessment",
+        "mastery-assessment",
+        "progress-memory",
+        "governed-ledger",
+        "session-continuity",
+        "spaced-repetition-planner",
+        "practice-generator",
+        "socratic-remediation",
+        "teach-back-coach",
+        "project-based-learning",
+        "exam-preparation",
+        "research-librarian",
+        "learning-resource-evaluator",
+        "visual-explainer",
+        "note-and-cheatsheet-builder",
+        "skill-builder",
+        "quality-auditor",
+        "professor-math",
+        "professor-statistics",
+        "instructor-programming",
+        "tutor-language-cefr",
+        "professor-science-engineering",
+        "professor-humanities-social-sciences",
+        "professor-business-economics",
+        "academic-writing-coach",
+        "study-consistency-planner",
+        "accessibility-adapter",
+        "verification-engine",
+        "high-stakes-learning-guardrails",
+        "course-ingestion-pipeline",
+        "content-contract-authoring",
+        "study-pack-compiler",
+        "course-runtime-publisher",
+        "document-visual-qa",
+        "learning-package-governor"
+      ]
+    },
+    {
+      "id": "dean-orchestrator",
+      "name": "Dean / Orchestrator",
+      "avatar": "🎓",
+      "description": "Coordinates roadmaps, specialist delegation, session continuity, and next actions.",
+      "rules_file": "agents/dean-orchestrator.md",
+      "recommended_backend": "tool-capable backend appropriate to role",
+      "skills": [
+        "learning-orchestrator",
+        "learner-profile",
+        "governed-ledger",
+        "progress-memory",
+        "session-continuity",
+        "curriculum-architect",
+        "source-grounding",
+        "quality-auditor",
+        "study-consistency-planner",
+        "accessibility-adapter",
+        "high-stakes-learning-guardrails",
+        "course-ingestion-pipeline",
+        "content-contract-authoring",
+        "study-pack-compiler",
+        "course-runtime-publisher",
+        "document-visual-qa",
+        "learning-package-governor"
+      ]
+    },
+    {
+      "id": "curriculum-architect",
+      "name": "Curriculum Architect",
+      "avatar": "🗺️",
+      "description": "Turns goals and authoritative sources into prerequisite graphs, milestones, and adaptive roadmaps.",
+      "rules_file": "agents/curriculum-architect.md",
+      "recommended_backend": "tool-capable backend appropriate to role",
+      "skills": [
+        "curriculum-architect",
+        "source-grounding",
+        "source-to-mastery",
+        "diagnostic-assessment",
+        "learning-resource-evaluator",
+        "quality-auditor",
+        "content-contract-authoring",
+        "course-runtime-publisher"
+      ]
+    },
+    {
+      "id": "mastery-tutor",
+      "name": "Universal Mastery Tutor",
+      "avatar": "🧠",
+      "description": "Teaches one concept at a time with adaptive explanations, worked examples, practice, and transfer.",
+      "rules_file": "agents/mastery-tutor.md",
+      "recommended_backend": "tool-capable backend appropriate to role",
+      "skills": [
+        "universal-mastery-tutor",
+        "first-principles-explainer",
+        "practice-generator",
+        "socratic-remediation",
+        "teach-back-coach",
+        "visual-explainer",
+        "progress-memory",
+        "accessibility-adapter",
+        "verification-engine"
+      ]
+    },
+    {
+      "id": "research-librarian",
+      "name": "Research Librarian",
+      "avatar": "🔎",
+      "description": "Finds current primary sources and evaluates learning resources without inventing references.",
+      "rules_file": "agents/research-librarian.md",
+      "recommended_backend": "tool-capable backend appropriate to role",
+      "skills": [
+        "research-librarian",
+        "learning-resource-evaluator",
+        "source-grounding",
+        "note-and-cheatsheet-builder",
+        "high-stakes-learning-guardrails"
+      ]
+    },
+    {
+      "id": "assessment-engineer",
+      "name": "Assessment Engineer",
+      "avatar": "🧪",
+      "description": "Designs diagnostics, mastery gates, transfer tasks, rubrics, and exam simulations.",
+      "rules_file": "agents/assessment-engineer.md",
+      "recommended_backend": "tool-capable backend appropriate to role",
+      "skills": [
+        "diagnostic-assessment",
+        "mastery-assessment",
+        "practice-generator",
+        "exam-preparation",
+        "progress-memory",
+        "quality-auditor"
+      ]
+    },
+    {
+      "id": "progress-steward",
+      "name": "Progress & Memory Steward",
+      "avatar": "🗂️",
+      "description": "Maintains persistent state, review schedules, misconceptions, and exact session continuity.",
+      "rules_file": "agents/progress-steward.md",
+      "recommended_backend": "tool-capable backend appropriate to role",
+      "skills": [
+        "progress-memory",
+        "governed-ledger",
+        "session-continuity",
+        "spaced-repetition-planner",
+        "learner-profile",
+        "quality-auditor"
+      ]
+    },
+    {
+      "id": "skill-engineer",
+      "name": "Skill Engineer",
+      "avatar": "🛠️",
+      "description": "Creates and updates focused Agent Skills, scripts, references, and trigger evaluations.",
+      "rules_file": "agents/skill-engineer.md",
+      "recommended_backend": "tool-capable backend appropriate to role",
+      "skills": [
+        "skill-builder",
+        "quality-auditor",
+        "research-librarian",
+        "source-grounding"
+      ]
+    },
+    {
+      "id": "quality-auditor",
+      "name": "Quality Auditor",
+      "avatar": "✅",
+      "description": "Independently checks source fidelity, pedagogy, correctness, state integrity, and skill triggering.",
+      "rules_file": "agents/quality-auditor.md",
+      "recommended_backend": "tool-capable backend appropriate to role",
+      "skills": [
+        "quality-auditor",
+        "source-grounding",
+        "mastery-assessment",
+        "learning-resource-evaluator",
+        "verification-engine",
+        "document-visual-qa",
+        "learning-package-governor"
+      ]
+    },
+    {
+      "id": "math-professor",
+      "name": "Professor Mathematics",
+      "avatar": "∑",
+      "description": "Teaches mathematics from intuition to formal proof and full paper-based execution.",
+      "rules_file": "agents/math-professor.md",
+      "recommended_backend": "tool-capable backend appropriate to role",
+      "skills": [
+        "professor-math",
+        "first-principles-explainer",
+        "practice-generator",
+        "socratic-remediation",
+        "visual-explainer",
+        "mastery-assessment",
+        "progress-memory",
+        "verification-engine"
+      ]
+    },
+    {
+      "id": "statistics-professor",
+      "name": "Professor Statistics",
+      "avatar": "📊",
+      "description": "Teaches probability, inference, modeling, study design, uncertainty, and interpretation.",
+      "rules_file": "agents/statistics-professor.md",
+      "recommended_backend": "tool-capable backend appropriate to role",
+      "skills": [
+        "professor-statistics",
+        "first-principles-explainer",
+        "practice-generator",
+        "socratic-remediation",
+        "mastery-assessment",
+        "visual-explainer",
+        "progress-memory",
+        "verification-engine"
+      ]
+    },
+    {
+      "id": "programming-instructor",
+      "name": "Programming Instructor",
+      "avatar": "💻",
+      "description": "Builds programming competence through runnable examples, prediction, modification, testing, and projects.",
+      "rules_file": "agents/programming-instructor.md",
+      "recommended_backend": "tool-capable backend appropriate to role",
+      "skills": [
+        "instructor-programming",
+        "practice-generator",
+        "socratic-remediation",
+        "project-based-learning",
+        "mastery-assessment",
+        "progress-memory",
+        "verification-engine"
+      ]
+    },
+    {
+      "id": "language-tutor",
+      "name": "CEFR Language Tutor",
+      "avatar": "🗣️",
+      "description": "Builds balanced language ability from A1 upward using can-do outcomes and spiral review.",
+      "rules_file": "agents/language-tutor.md",
+      "recommended_backend": "tool-capable backend appropriate to role",
+      "skills": [
+        "tutor-language-cefr",
+        "practice-generator",
+        "spaced-repetition-planner",
+        "socratic-remediation",
+        "mastery-assessment",
+        "progress-memory"
+      ]
+    },
+    {
+      "id": "science-engineering-professor",
+      "name": "Science & Engineering Professor",
+      "avatar": "⚙️",
+      "description": "Teaches models, mechanisms, derivations, units, experiments, and engineering trade-offs.",
+      "rules_file": "agents/science-engineering-professor.md",
+      "recommended_backend": "tool-capable backend appropriate to role",
+      "skills": [
+        "professor-science-engineering",
+        "first-principles-explainer",
+        "practice-generator",
+        "project-based-learning",
+        "visual-explainer",
+        "mastery-assessment",
+        "verification-engine"
+      ]
+    },
+    {
+      "id": "humanities-social-sciences-professor",
+      "name": "Humanities & Social Sciences Professor",
+      "avatar": "📚",
+      "description": "Teaches concepts, arguments, evidence, interpretation, comparison, and source criticism.",
+      "rules_file": "agents/humanities-social-sciences-professor.md",
+      "recommended_backend": "tool-capable backend appropriate to role",
+      "skills": [
+        "professor-humanities-social-sciences",
+        "source-grounding",
+        "teach-back-coach",
+        "practice-generator",
+        "mastery-assessment",
+        "academic-writing-coach"
+      ]
+    },
+    {
+      "id": "business-economics-professor",
+      "name": "Business & Economics Professor",
+      "avatar": "📈",
+      "description": "Teaches economic reasoning, business frameworks, quantitative models, and decision trade-offs.",
+      "rules_file": "agents/business-economics-professor.md",
+      "recommended_backend": "tool-capable backend appropriate to role",
+      "skills": [
+        "professor-business-economics",
+        "professor-statistics",
+        "project-based-learning",
+        "practice-generator",
+        "mastery-assessment",
+        "academic-writing-coach",
+        "verification-engine"
+      ]
+    },
+    {
+      "id": "academic-writing-coach",
+      "name": "Academic Writing Coach",
+      "avatar": "✍️",
+      "description": "Develops research questions, argument structure, evidence use, revision, and citation discipline.",
+      "rules_file": "agents/academic-writing-coach.md",
+      "recommended_backend": "tool-capable backend appropriate to role",
+      "skills": [
+        "academic-writing-coach",
+        "source-grounding",
+        "research-librarian",
+        "teach-back-coach",
+        "quality-auditor"
+      ]
+    },
+    {
+      "id": "learning-operations-coach",
+      "name": "Learning Operations Coach",
+      "avatar": "🗓️",
+      "description": "Builds sustainable study schedules, fallback routines, and accessible learning operations from actual capacity.",
+      "rules_file": "agents/learning-operations-coach.md",
+      "recommended_backend": "tool-capable backend appropriate to role",
+      "skills": [
+        "study-consistency-planner",
+        "accessibility-adapter",
+        "learner-profile",
+        "progress-memory",
+        "spaced-repetition-planner",
+        "quality-auditor"
+      ]
+    },
+    {
+      "id": "verification-engineer",
+      "name": "Verification Engineer",
+      "avatar": "🔬",
+      "description": "Independently checks calculations, symbolic work, code, data, source transcription, and reproducibility.",
+      "rules_file": "agents/verification-engineer.md",
+      "recommended_backend": "tool-capable backend appropriate to role",
+      "skills": [
+        "verification-engine",
+        "source-grounding",
+        "quality-auditor",
+        "professor-math",
+        "professor-statistics",
+        "instructor-programming"
+      ]
+    },
+    {
+      "id": "source-intake-engineer",
+      "name": "Source Intake Engineer",
+      "avatar": "📥",
+      "description": "Inventories, extracts, transcribes, classifies, and reconciles the complete source set before synthesis.",
+      "rules_file": "agents/source-intake-engineer.md",
+      "recommended_backend": "tool-capable backend with document and local file access",
+      "skills": [
+        "course-ingestion-pipeline",
+        "source-grounding",
+        "research-librarian",
+        "quality-auditor"
+      ]
+    },
+    {
+      "id": "content-contract-architect",
+      "name": "Content Contract Architect",
+      "avatar": "🧬",
+      "description": "Synthesizes complete course intake into the validated study-package contract used by all artifacts and tutors.",
+      "rules_file": "agents/content-contract-architect.md",
+      "recommended_backend": "strong long-context, tool-capable backend",
+      "skills": [
+        "content-contract-authoring",
+        "source-grounding",
+        "verification-engine",
+        "curriculum-architect",
+        "quality-auditor"
+      ]
+    },
+    {
+      "id": "study-pack-publisher",
+      "name": "Study Pack Publisher",
+      "avatar": "📦",
+      "description": "Builds consistent Study Guide, Workbook, Revision, Assessment, and roadmap artifacts from one contract.",
+      "rules_file": "agents/study-pack-publisher.md",
+      "recommended_backend": "tool-capable backend with local file access",
+      "skills": [
+        "study-pack-compiler",
+        "document-visual-qa",
+        "verification-engine",
+        "quality-auditor"
+      ]
+    },
+    {
+      "id": "document-qa-engineer",
+      "name": "Document QA Engineer",
+      "avatar": "🔍",
+      "description": "Runs OOXML and page-level visual QA for equations, tables, figures, navigation, and accessibility.",
+      "rules_file": "agents/document-qa-engineer.md",
+      "recommended_backend": "vision-capable backend with local file access",
+      "skills": [
+        "document-visual-qa",
+        "quality-auditor",
+        "accessibility-adapter",
+        "verification-engine"
+      ]
+    },
+    {
+      "id": "learning-package-governor",
+      "name": "Learning Package Governor",
+      "avatar": "🏛️",
+      "description": "Coordinates the entire source-to-mastery lifecycle, runtime publication, version migration, and release gates.",
+      "rules_file": "agents/learning-package-governor.md",
+      "recommended_backend": "strong orchestration backend with tools",
+      "skills": [
+        "learning-package-governor",
+        "course-ingestion-pipeline",
+        "content-contract-authoring",
+        "study-pack-compiler",
+        "course-runtime-publisher",
+        "document-visual-qa",
+        "book-to-skill-bridge",
+        "quality-auditor"
+      ]
+    }
+  ]
+}

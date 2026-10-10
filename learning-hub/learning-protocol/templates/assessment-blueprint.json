@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "assessment_id": "replace-me",
+  "assessment_type": "mastery",
+  "topic_ids": [],
+  "outcomes": [],
+  "permitted_support": [],
+  "time_limit_minutes": null,
+  "items": [
+    {
+      "id": "item-1",
+      "outcome_id": "",
+      "evidence_stage": "independent-execution",
+      "prompt": "",
+      "answer_or_rubric": {},
+      "hint_policy": "none during scored attempt",
+      "source_locators": [],
+      "exposure_count": 0
+    }
+  ],
+  "decision_rule": {
+    "critical_errors_block": true,
+    "minimum_dimensions": {}
+  },
+  "retention_delay_days": 7
+}

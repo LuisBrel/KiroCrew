@@ -1,0 +1,65 @@
+[
+  {
+    "id": "IDS-SPATIAL-R2-20260907",
+    "title": "Wechselpräpositionen",
+    "owner": "Leibniz-Institut für Deutsche Sprache",
+    "url": "https://grammis.ids-mannheim.de/progr%40mm/6858",
+    "accessed_on": "2026-09-07",
+    "html_sha256": "349902c5d25ed66da025b37ba762ce72343558320837ebc20786b4510046a535",
+    "excerpts": [
+      "Ich gehe auf der Straße. (Dativ)",
+      "Ich gehe auf die Straße. (Akkusativ)"
+    ],
+    "scope": "Short exact excerpts located within the inspected primary source; surrounding claims remain separately reviewed."
+  },
+  {
+    "id": "IDS-MODAL-R2-20260907",
+    "title": "Modalverben im Verbalkomplex",
+    "owner": "Leibniz-Institut für Deutsche Sprache",
+    "url": "https://grammis.ids-mannheim.de/kontrastive-grammatik/3363",
+    "accessed_on": "2026-09-07",
+    "html_sha256": "23c9fd1bdca0f9c4cdcecc41124a78eb151f9cefdeb35d195156780ab6fc0888",
+    "excerpts": [
+      "als eine Verpflichtung (= müssen) oder als eine Möglichkeit (= können) interpretiert werden:"
+    ],
+    "scope": "Short exact excerpts located within the inspected primary source; surrounding claims remain separately reviewed."
+  },
+  {
+    "id": "IDS-REPORTED-R2-20260907",
+    "title": "Indirekte Redewiedergabe",
+    "owner": "Leibniz-Institut für Deutsche Sprache",
+    "url": "https://grammis.ids-mannheim.de/fragen/3548",
+    "accessed_on": "2026-09-07",
+    "html_sha256": "65ebba5eb277d631af472045441845504e89719a57b95bdc66bd507353ac2cd6",
+    "excerpts": [
+      "Julian sagte, dass er Durst hat/habe/hätte."
+    ],
+    "scope": "Short exact excerpts located within the inspected primary source; surrounding claims remain separately reviewed."
+  },
+  {
+    "id": "IDS-POLITENESS-R2-20260907",
+    "title": "Modalitätskontext der Höflichkeit",
+    "owner": "Leibniz-Institut für Deutsche Sprache",
+    "url": "https://grammis.ids-mannheim.de/systematische-grammatik/4563",
+    "accessed_on": "2026-09-07",
+    "html_sha256": "3c7665ddef2c430e4f56833975b8440b463a78f42b557fc72f6b10b56b73ba3f",
+    "excerpts": [
+      "Also mir läge daran, dass wir uns einigen.",
+      "Das käme pro Shirt auf € 23,40."
+    ],
+    "scope": "Short exact excerpts located within the inspected primary source; surrounding claims remain separately reviewed."
+  },
+  {
+    "id": "NUMPY-BYTES-R2-20260907",
+    "title": "numpy.ndarray.nbytes",
+    "owner": "NumPy developers",
+    "url": "https://numpy.org/doc/stable/reference/generated/numpy.ndarray.nbytes.html",
+    "accessed_on": "2026-09-07",
+    "html_sha256": "e8d6da20be70f89ed245fb02cc78feb6524bd1322d7383f8009c80f555a75872",
+    "excerpts": [
+      "Total bytes consumed by the elements of the array.",
+      "Does not include memory consumed by non-element attributes of the array object."
+    ],
+    "scope": "Short exact excerpts located within the inspected primary source; surrounding claims remain separately reviewed."
+  }
+]

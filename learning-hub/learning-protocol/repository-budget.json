@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "max_file_bytes": 5242880,
+  "max_total_bytes": 104857600,
+  "reviewed_large_files": {
+    "learning-protocol/knowledge/german-a1-b2/morphology-migration-journal.json": {
+      "max_bytes": 19927377,
+      "reason": "Existing audit history retained. No automatic growth; compact future corrections need explicit review."
+    },
+    "learning-protocol/input/german_a1_b2_researched/study_package.json": {
+      "max_bytes": 13105706,
+      "reason": "Existing combined authored contract. Increases require explicit budget review, not silent expansion."
+    }
+  },
+  "policy": "Source and compact evidence belong in Git. Generated guides, raster pages, environments, model weights and personal records do not. Existing history is not rewritten by this guard.",
+  "retained_source_notes": []
+}

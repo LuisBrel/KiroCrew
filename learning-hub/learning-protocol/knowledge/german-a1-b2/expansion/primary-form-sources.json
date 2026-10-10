@@ -1,0 +1,597 @@
+{
+  "version": "2026-09-06",
+  "attribution": "German Wiktionary contributors; CC BY-SA 4.0; individual immutable revisions retained.",
+  "entries": [
+    {
+      "term": "Datenbank",
+      "pos": "noun",
+      "dictionary_forms": {
+        "article": "die",
+        "gender": "feminine (feminin)",
+        "genitive_singular": "Datenbank",
+        "number_scope": "Dictionary table gives the listed plural form(s); sense and special uses still require review.",
+        "plural": "die Datenbanken"
+      },
+      "dictionary_evidence": {
+        "sources": [
+          {
+            "title": "Datenbank",
+            "revision": 10538228,
+            "url": "https://de.wiktionary.org/w/index.php?oldid=10538228",
+            "raw_sha256": "1e335ebc749a15a2add0306a53e29b47e8bacf625735c6560e47b3205ab1ea21"
+          }
+        ],
+        "extracted_on": "2026-09-06",
+        "method": "primary table transcription, not independent linguistic review",
+        "license": "CC BY-SA 4.0",
+        "attribution": "German Wiktionary contributors",
+        "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property."
+      }
+    },
+    {
+      "term": "Laufzeit",
+      "pos": "noun",
+      "dictionary_forms": {
+        "article": "die",
+        "gender": "feminine (feminin)",
+        "genitive_singular": "Laufzeit",
+        "number_scope": "Dictionary table gives the listed plural form(s); sense and special uses still require review.",
+        "plural": "die Laufzeiten"
+      },
+      "dictionary_evidence": {
+        "sources": [
+          {
+            "title": "Laufzeit",
+            "revision": 10726816,
+            "url": "https://de.wiktionary.org/w/index.php?oldid=10726816",
+            "raw_sha256": "0f1fd29a7dfc6588233ef3eb100d5c950739ba5b5ad6ae6c390052a22a8a2478"
+          }
+        ],
+        "extracted_on": "2026-09-06",
+        "method": "primary table transcription, not independent linguistic review",
+        "license": "CC BY-SA 4.0",
+        "attribution": "German Wiktionary contributors",
+        "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property."
+      }
+    },
+    {
+      "term": "Arbeitsspeicher",
+      "pos": "noun",
+      "dictionary_forms": {
+        "article": "der",
+        "gender": "masculine (maskulin)",
+        "genitive_singular": "Arbeitsspeichers",
+        "number_scope": "Dictionary table gives the listed plural form(s); sense and special uses still require review.",
+        "plural": "die Arbeitsspeicher"
+      },
+      "dictionary_evidence": {
+        "sources": [
+          {
+            "title": "Arbeitsspeicher",
+            "revision": 9614778,
+            "url": "https://de.wiktionary.org/w/index.php?oldid=9614778",
+            "raw_sha256": "7315afead7f7b136260155efe6a82f011788f43f86591776f1d75376552db2ba"
+          }
+        ],
+        "extracted_on": "2026-09-06",
+        "method": "primary table transcription, not independent linguistic review",
+        "license": "CC BY-SA 4.0",
+        "attribution": "German Wiktionary contributors",
+        "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property."
+      }
+    },
+    {
+      "term": "Abhängigkeit",
+      "pos": "noun",
+      "dictionary_forms": {
+        "article": "die",
+        "gender": "feminine (feminin)",
+        "genitive_singular": "Abhängigkeit",
+        "number_scope": "Dictionary table gives the listed plural form(s); sense and special uses still require review.",
+        "plural": "die Abhängigkeiten"
+      },
+      "dictionary_evidence": {
+        "sources": [
+          {
+            "title": "Abhängigkeit",
+            "revision": 10601410,
+            "url": "https://de.wiktionary.org/w/index.php?oldid=10601410",
+            "raw_sha256": "c1224fc300218ba42f7b1e7c5f6e2d4dbe6db854214f8af97e56ef63c1da34d7"
+          }
+        ],
+        "extracted_on": "2026-09-06",
+        "method": "primary table transcription, not independent linguistic review",
+        "license": "CC BY-SA 4.0",
+        "attribution": "German Wiktionary contributors",
+        "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property."
+      }
+    },
+    {
+      "term": "Fehlermeldung",
+      "pos": "noun",
+      "dictionary_forms": {
+        "article": "die",
+        "gender": "feminine (feminin)",
+        "genitive_singular": "Fehlermeldung",
+        "number_scope": "Dictionary table gives the listed plural form(s); sense and special uses still require review.",
+        "plural": "die Fehlermeldungen"
+      },
+      "dictionary_evidence": {
+        "sources": [
+          {
+            "title": "Fehlermeldung",
+            "revision": 10365497,
+            "url": "https://de.wiktionary.org/w/index.php?oldid=10365497",
+            "raw_sha256": "e38e5478c2efecd8c936317880d9c65e6ae89fb04de69bfb7c737ee31db07c7d"
+          }
+        ],
+        "extracted_on": "2026-09-06",
+        "method": "primary table transcription, not independent linguistic review",
+        "license": "CC BY-SA 4.0",
+        "attribution": "German Wiktionary contributors",
+        "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property."
+      }
+    },
+    {
+      "term": "Zugriffsrecht",
+      "pos": "noun",
+      "dictionary_forms": {
+        "article": "das",
+        "gender": "neuter (neutrum)",
+        "number_scope": "Dictionary table gives the listed plural form(s); sense and special uses still require review.",
+        "plural": "die Zugriffsrechte"
+      },
+      "dictionary_evidence": {
+        "sources": [
+          {
+            "title": "Zugriffsrecht",
+            "revision": 10678608,
+            "url": "https://de.wiktionary.org/w/index.php?oldid=10678608",
+            "raw_sha256": "ede8ce1fca87d31a31ed9153b5c89aa34b9acad110ce8a5e52e345d7b3227c89"
+          }
+        ],
+        "extracted_on": "2026-09-06",
+        "method": "primary table transcription, not independent linguistic review",
+        "license": "CC BY-SA 4.0",
+        "attribution": "German Wiktionary contributors",
+        "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property."
+      }
+    },
+    {
+      "term": "Warteschlange",
+      "pos": "noun",
+      "dictionary_forms": {
+        "article": "die",
+        "gender": "feminine (feminin)",
+        "genitive_singular": "Warteschlange",
+        "number_scope": "Dictionary table gives the listed plural form(s); sense and special uses still require review.",
+        "plural": "die Warteschlangen"
+      },
+      "dictionary_evidence": {
+        "sources": [
+          {
+            "title": "Warteschlange",
+            "revision": 10581752,
+            "url": "https://de.wiktionary.org/w/index.php?oldid=10581752",
+            "raw_sha256": "3d83e06f458135e32e1e5a85a57832f27cf6419bbaf661352238db4b8d93d597"
+          }
+        ],
+        "extracted_on": "2026-09-06",
+        "method": "primary table transcription, not independent linguistic review",
+        "license": "CC BY-SA 4.0",
+        "attribution": "German Wiktionary contributors",
+        "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property."
+      }
+    },
+    {
+      "term": "Rückgabewert",
+      "pos": "noun",
+      "dictionary_forms": {
+        "article": "der",
+        "gender": "masculine (maskulin)",
+        "number_scope": "Dictionary table gives the listed plural form(s); sense and special uses still require review.",
+        "plural": "die Rückgabewerte"
+      },
+      "dictionary_evidence": {
+        "sources": [
+          {
+            "title": "Rückgabewert",
+            "revision": 9592378,
+            "url": "https://de.wiktionary.org/w/index.php?oldid=9592378",
+            "raw_sha256": "1742b9379e2cb5ca3ce4e9c58ff6eb52261f5a2d982f2acd1db17042b11957ba"
+          }
+        ],
+        "extracted_on": "2026-09-06",
+        "method": "primary table transcription, not independent linguistic review",
+        "license": "CC BY-SA 4.0",
+        "attribution": "German Wiktionary contributors",
+        "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property."
+      }
+    },
+    {
+      "term": "Ausnahme",
+      "pos": "noun",
+      "dictionary_forms": {
+        "article": "die",
+        "gender": "feminine (feminin)",
+        "genitive_singular": "Ausnahme",
+        "number_scope": "Dictionary table gives the listed plural form(s); sense and special uses still require review.",
+        "plural": "die Ausnahmen"
+      },
+      "dictionary_evidence": {
+        "sources": [
+          {
+            "title": "Ausnahme",
+            "revision": 10602074,
+            "url": "https://de.wiktionary.org/w/index.php?oldid=10602074",
+            "raw_sha256": "968bf50d110445d0877bb5e200f1cb6e3a528d246ff0720c851d8625a2e057e9"
+          }
+        ],
+        "extracted_on": "2026-09-06",
+        "method": "primary table transcription, not independent linguistic review",
+        "license": "CC BY-SA 4.0",
+        "attribution": "German Wiktionary contributors",
+        "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property."
+      }
+    },
+    {
+      "term": "Schleife",
+      "pos": "noun",
+      "dictionary_forms": {
+        "article": "die",
+        "gender": "feminine (feminin)",
+        "genitive_singular": "Schleife",
+        "number_scope": "Dictionary table gives the listed plural form(s); sense and special uses still require review.",
+        "plural": "die Schleifen"
+      },
+      "dictionary_evidence": {
+        "sources": [
+          {
+            "title": "Schleife",
+            "revision": 10690723,
+            "url": "https://de.wiktionary.org/w/index.php?oldid=10690723",
+            "raw_sha256": "92fe6aebd3b6ca11784528dcd907accbc387b9697e0508b5e942026784f825cb"
+          }
+        ],
+        "extracted_on": "2026-09-06",
+        "method": "primary table transcription, not independent linguistic review",
+        "license": "CC BY-SA 4.0",
+        "attribution": "German Wiktionary contributors",
+        "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property."
+      }
+    },
+    {
+      "term": "Vererbung",
+      "pos": "noun",
+      "dictionary_forms": {
+        "article": "die",
+        "gender": "feminine (feminin)",
+        "genitive_singular": "Vererbung",
+        "number_scope": "Dictionary table gives the listed plural form(s); sense and special uses still require review.",
+        "plural": "die Vererbungen"
+      },
+      "dictionary_evidence": {
+        "sources": [
+          {
+            "title": "Vererbung",
+            "revision": 9988338,
+            "url": "https://de.wiktionary.org/w/index.php?oldid=9988338",
+            "raw_sha256": "396cd949cddcc592f28ed642647f2865ca4d86d9fc50ff8875c05edd56a910a5"
+          }
+        ],
+        "extracted_on": "2026-09-06",
+        "method": "primary table transcription, not independent linguistic review",
+        "license": "CC BY-SA 4.0",
+        "attribution": "German Wiktionary contributors",
+        "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property."
+      }
+    },
+    {
+      "term": "Messfehler",
+      "pos": "noun",
+      "dictionary_forms": {
+        "article": "der",
+        "gender": "masculine (maskulin)",
+        "genitive_singular": "Messfehlers",
+        "number_scope": "Dictionary table gives the listed plural form(s); sense and special uses still require review.",
+        "plural": "die Messfehler"
+      },
+      "dictionary_evidence": {
+        "sources": [
+          {
+            "title": "Messfehler",
+            "revision": 10567607,
+            "url": "https://de.wiktionary.org/w/index.php?oldid=10567607",
+            "raw_sha256": "c0b7dab7d287594a5adb32f29a12f27a5ba5ab21f1b786525741abe7b8d2e48a"
+          }
+        ],
+        "extracted_on": "2026-09-06",
+        "method": "primary table transcription, not independent linguistic review",
+        "license": "CC BY-SA 4.0",
+        "attribution": "German Wiktionary contributors",
+        "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property."
+      }
+    },
+    {
+      "term": "Fehlerquelle",
+      "pos": "noun",
+      "dictionary_forms": {
+        "article": "die",
+        "gender": "feminine (feminin)",
+        "genitive_singular": "Fehlerquelle",
+        "number_scope": "Dictionary table gives the listed plural form(s); sense and special uses still require review.",
+        "plural": "die Fehlerquellen"
+      },
+      "dictionary_evidence": {
+        "sources": [
+          {
+            "title": "Fehlerquelle",
+            "revision": 9757786,
+            "url": "https://de.wiktionary.org/w/index.php?oldid=9757786",
+            "raw_sha256": "1394a64d5f7f1a5b87e622fa4842df867de852ba3944f256c0f6723747791474"
+          }
+        ],
+        "extracted_on": "2026-09-06",
+        "method": "primary table transcription, not independent linguistic review",
+        "license": "CC BY-SA 4.0",
+        "attribution": "German Wiktionary contributors",
+        "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property."
+      }
+    },
+    {
+      "term": "Abweichung",
+      "pos": "noun",
+      "dictionary_forms": {
+        "article": "die",
+        "gender": "feminine (feminin)",
+        "genitive_singular": "Abweichung",
+        "number_scope": "Dictionary table gives the listed plural form(s); sense and special uses still require review.",
+        "plural": "die Abweichungen"
+      },
+      "dictionary_evidence": {
+        "sources": [
+          {
+            "title": "Abweichung",
+            "revision": 10575963,
+            "url": "https://de.wiktionary.org/w/index.php?oldid=10575963",
+            "raw_sha256": "6e0135692bd859ddc19ba35681eb9550a5e7ba489c47d2d62a94495d95ec6031"
+          }
+        ],
+        "extracted_on": "2026-09-06",
+        "method": "primary table transcription, not independent linguistic review",
+        "license": "CC BY-SA 4.0",
+        "attribution": "German Wiktionary contributors",
+        "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property."
+      }
+    },
+    {
+      "term": "Schwellenwert",
+      "pos": "noun",
+      "dictionary_forms": {
+        "article": "der",
+        "gender": "masculine (maskulin)",
+        "number_scope": "Dictionary table gives the listed plural form(s); sense and special uses still require review.",
+        "plural": "die Schwellenwerte"
+      },
+      "dictionary_evidence": {
+        "sources": [
+          {
+            "title": "Schwellenwert",
+            "revision": 10262774,
+            "url": "https://de.wiktionary.org/w/index.php?oldid=10262774",
+            "raw_sha256": "20514c5f46f026af96c6bbd1d0aaa5890f05ac37c92f40d727e5af8a3b38d1c1"
+          }
+        ],
+        "extracted_on": "2026-09-06",
+        "method": "primary table transcription, not independent linguistic review",
+        "license": "CC BY-SA 4.0",
+        "attribution": "German Wiktionary contributors",
+        "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property."
+      }
+    },
+    {
+      "term": "Nachweis",
+      "pos": "noun",
+      "dictionary_forms": {
+        "article": "der",
+        "gender": "masculine (maskulin)",
+        "genitive_singular": "Nachweises",
+        "number_scope": "Dictionary table gives the listed plural form(s); sense and special uses still require review.",
+        "plural": "die Nachweise"
+      },
+      "dictionary_evidence": {
+        "sources": [
+          {
+            "title": "Nachweis",
+            "revision": 10181455,
+            "url": "https://de.wiktionary.org/w/index.php?oldid=10181455",
+            "raw_sha256": "41dc98089a7fb3aa09d1e39194497020569094b03a78789ba82b9e5510bf7dc0"
+          }
+        ],
+        "extracted_on": "2026-09-06",
+        "method": "primary table transcription, not independent linguistic review",
+        "license": "CC BY-SA 4.0",
+        "attribution": "German Wiktionary contributors",
+        "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property."
+      }
+    },
+    {
+      "term": "Rückerstattung",
+      "pos": "noun",
+      "dictionary_forms": {
+        "article": "die",
+        "gender": "feminine (feminin)",
+        "genitive_singular": "Rückerstattung",
+        "number_scope": "Dictionary table gives the listed plural form(s); sense and special uses still require review.",
+        "plural": "die Rückerstattungen"
+      },
+      "dictionary_evidence": {
+        "sources": [
+          {
+            "title": "Rückerstattung",
+            "revision": 10633479,
+            "url": "https://de.wiktionary.org/w/index.php?oldid=10633479",
+            "raw_sha256": "050d04437158659d539ec9a6440dbb3ee808317349a6e6aacf6b921dae62bf6a"
+          }
+        ],
+        "extracted_on": "2026-09-06",
+        "method": "primary table transcription, not independent linguistic review",
+        "license": "CC BY-SA 4.0",
+        "attribution": "German Wiktionary contributors",
+        "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property."
+      }
+    },
+    {
+      "term": "Bearbeitungszeit",
+      "pos": "noun",
+      "dictionary_forms": {
+        "article": "die",
+        "gender": "feminine (feminin)",
+        "genitive_singular": "Bearbeitungszeit",
+        "number_scope": "Dictionary table gives the listed plural form(s); sense and special uses still require review.",
+        "plural": "die Bearbeitungszeiten"
+      },
+      "dictionary_evidence": {
+        "sources": [
+          {
+            "title": "Bearbeitungszeit",
+            "revision": 10111566,
+            "url": "https://de.wiktionary.org/w/index.php?oldid=10111566",
+            "raw_sha256": "3e50ad80f91f7cb2d3c92fa0ebf9762a1eacdbb1f8a82b8823e18d048686d179"
+          }
+        ],
+        "extracted_on": "2026-09-06",
+        "method": "primary table transcription, not independent linguistic review",
+        "license": "CC BY-SA 4.0",
+        "attribution": "German Wiktionary contributors",
+        "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property."
+      }
+    },
+    {
+      "term": "Rückmeldung",
+      "pos": "noun",
+      "dictionary_forms": {
+        "article": "die",
+        "gender": "feminine (feminin)",
+        "genitive_singular": "Rückmeldung",
+        "number_scope": "Dictionary table gives the listed plural form(s); sense and special uses still require review.",
+        "plural": "die Rückmeldungen"
+      },
+      "dictionary_evidence": {
+        "sources": [
+          {
+            "title": "Rückmeldung",
+            "revision": 10024848,
+            "url": "https://de.wiktionary.org/w/index.php?oldid=10024848",
+            "raw_sha256": "b7bde8d6c58323914b87662cc87b438f0ef66fec712e6d78e3ec2797914aaec1"
+          }
+        ],
+        "extracted_on": "2026-09-06",
+        "method": "primary table transcription, not independent linguistic review",
+        "license": "CC BY-SA 4.0",
+        "attribution": "German Wiktionary contributors",
+        "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property."
+      }
+    },
+    {
+      "term": "abspeichern",
+      "pos": "verb",
+      "dictionary_forms": {
+        "auxiliary": "haben",
+        "partizip_ii": "abgespeichert",
+        "present_3sg": "speichert ab",
+        "preterite_3sg": "speicherte ab"
+      },
+      "dictionary_evidence": {
+        "sources": [
+          {
+            "title": "abspeichern",
+            "revision": 10262867,
+            "url": "https://de.wiktionary.org/w/index.php?oldid=10262867",
+            "raw_sha256": "3bf1e6e34bc4f7e9b70327769a1068a3d9e0cac05915437e67cf14bdf46cc5ec"
+          }
+        ],
+        "extracted_on": "2026-09-06",
+        "method": "primary table transcription, not independent linguistic review",
+        "license": "CC BY-SA 4.0",
+        "attribution": "German Wiktionary contributors",
+        "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property."
+      }
+    },
+    {
+      "term": "verschlüsseln",
+      "pos": "verb",
+      "dictionary_forms": {
+        "auxiliary": "haben",
+        "partizip_ii": "verschlüsselt",
+        "present_3sg": "verschlüsselt",
+        "preterite_3sg": "verschlüsselte"
+      },
+      "dictionary_evidence": {
+        "sources": [
+          {
+            "title": "verschlüsseln",
+            "revision": 10586150,
+            "url": "https://de.wiktionary.org/w/index.php?oldid=10586150",
+            "raw_sha256": "cc9f5e99b8a4e2b361a1a378bf6cbd9b97c66002e5ce289632ea29fa57d97127"
+          }
+        ],
+        "extracted_on": "2026-09-06",
+        "method": "primary table transcription, not independent linguistic review",
+        "license": "CC BY-SA 4.0",
+        "attribution": "German Wiktionary contributors",
+        "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property."
+      }
+    },
+    {
+      "term": "aktualisieren",
+      "pos": "verb",
+      "dictionary_forms": {
+        "auxiliary": "haben",
+        "partizip_ii": "aktualisiert",
+        "present_3sg": "aktualisiert",
+        "preterite_3sg": "aktualisierte"
+      },
+      "dictionary_evidence": {
+        "sources": [
+          {
+            "title": "aktualisieren",
+            "revision": 10458771,
+            "url": "https://de.wiktionary.org/w/index.php?oldid=10458771",
+            "raw_sha256": "d69f1190ff05d2019d1c817b6ea317f080a02918e6eaaf2206f26a848f366745"
+          }
+        ],
+        "extracted_on": "2026-09-06",
+        "method": "primary table transcription, not independent linguistic review",
+        "license": "CC BY-SA 4.0",
+        "attribution": "German Wiktionary contributors",
+        "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property."
+      }
+    },
+    {
+      "term": "weiterleiten",
+      "pos": "verb",
+      "dictionary_forms": {
+        "auxiliary": "haben",
+        "partizip_ii": "weitergeleitet",
+        "present_3sg": "leitet weiter",
+        "preterite_3sg": "leitete weiter"
+      },
+      "dictionary_evidence": {
+        "sources": [
+          {
+            "title": "weiterleiten",
+            "revision": 10193470,
+            "url": "https://de.wiktionary.org/w/index.php?oldid=10193470",
+            "raw_sha256": "e9de5d7e3544615480adf7f1229a476dd02fcc915b2286e45fc31c86c5e3f896"
+          }
+        ],
+        "extracted_on": "2026-09-06",
+        "method": "primary table transcription, not independent linguistic review",
+        "license": "CC BY-SA 4.0",
+        "attribution": "German Wiktionary contributors",
+        "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property."
+      }
+    }
+  ]
+}

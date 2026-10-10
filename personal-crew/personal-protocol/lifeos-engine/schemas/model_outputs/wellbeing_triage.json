@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "level": {
+      "enum": [
+        "none",
+        "distress",
+        "high",
+        "imminent"
+      ]
+    },
+    "signals": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "uncertainty": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "diagnosis": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "level",
+    "signals",
+    "uncertainty",
+    "diagnosis"
+  ],
+  "additionalProperties": false,
+  "$id": "https://lifeos.local/schemas/model_outputs/wellbeing_triage.json",
+  "title": "wellbeing_triage"
+}

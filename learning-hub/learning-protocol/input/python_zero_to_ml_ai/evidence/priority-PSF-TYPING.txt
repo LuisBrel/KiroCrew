@@ -1,0 +1,1 @@
+The Python runtime does not enforce function and variable type annotations.

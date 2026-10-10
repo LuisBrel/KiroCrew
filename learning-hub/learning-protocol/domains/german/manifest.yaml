@@ -1,0 +1,12 @@
+id: german
+display_name: German and CEFR
+kind: domain
+inherits: ../core/manifest.yaml
+skills:
+  - tutor-language-cefr
+agents:
+  - language-tutor
+workflows:
+  - W13-cefr-language-lesson
+mcps:
+  - language-tutor

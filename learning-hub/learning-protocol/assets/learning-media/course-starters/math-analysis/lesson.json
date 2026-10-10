@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "id": "math-analysis-media-starter-v1",
+  "title": "Why flip the second fraction?",
+  "course_id": "math-analysis",
+  "topic_id": "P0.5.division",
+  "style": "pearl-and-ink-vector-presenter-v1",
+  "source_refs": [
+    {
+      "path": "knowledge/learning-hub/media-notes/math-analysis.md",
+      "scope": "supplemental-authored",
+      "sha256": "1c8ceffb235288392f6d8a79879027b5afd57deff01cdd8b592ee7313360456a"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "question",
+      "heading": "What undoes multiplying by 2/5?",
+      "kind": "asset",
+      "lines": [
+        "A reciprocal multiplies a nonzero number to make 1.",
+        "Think: what restores one whole?"
+      ],
+      "narration": "A reciprocal is a number that multiplies with another number to make one. For two fifths, we need five halves. This is why dividing by a fraction means multiplying by its reciprocal.",
+      "visual_assets": [
+        {
+          "path": "assets/learning-media/course-starters/math-analysis/question.svg",
+          "sha256": "b3695285910f0d08a2c58ae9eb288ba89e7e8967952cb6cf547bdb48209b7131",
+          "at": 0,
+          "alt": "Three boxes show one, multiply by two fifths, then undo with five halves; the product is one."
+        }
+      ]
+    },
+    {
+      "id": "meaning",
+      "heading": "The divisor must be nonzero",
+      "kind": "asset",
+      "lines": [
+        "The divisor is the number you divide by.",
+        "Zero has no reciprocal."
+      ],
+      "narration": "The divisor means the number we divide by. It must not be zero. Two fifths times five halves is ten tenths, which equals one. Zero cannot pass this check.",
+      "visual_assets": [
+        {
+          "path": "assets/learning-media/course-starters/math-analysis/meaning.svg",
+          "sha256": "ca0f1c1a2c7b3e8ee72bafdc8feaf0b987385afb952c357de872593b36fc3416",
+          "at": 0,
+          "alt": "The reciprocal check is written as four separate lines ending in one."
+        }
+      ]
+    },
+    {
+      "id": "example",
+      "heading": "Divide, then multiply back to check",
+      "kind": "asset",
+      "lines": [
+        "Given: 3/4 divided by 2/5.",
+        "Keep 3/4; multiply by the reciprocal 5/2."
+      ],
+      "narration": "For three quarters divided by two fifths, keep three quarters and multiply by five halves. The result is fifteen eighths. Multiplying that answer by two fifths gives back three quarters.",
+      "visual_assets": [
+        {
+          "path": "assets/learning-media/course-starters/math-analysis/example.svg",
+          "sha256": "4111be949daae972bbde9d81158794147aef6827b6462650d8c858300e121002",
+          "at": 0,
+          "alt": "The example gives fifteen eighths, then reverses the operation to recover three quarters."
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "heading": "Pause: find and check a reciprocal",
+      "kind": "asset",
+      "lines": [
+        "What is the reciprocal of 3/7?",
+        "Multiply the two numbers to check your answer."
+      ],
+      "narration": "Now pause. Find the reciprocal of three sevenths. Explain why it works by multiplying the two numbers. Watching this example records no assessment; your own reasoning is the next step.",
+      "visual_assets": [
+        {
+          "path": "assets/learning-media/course-starters/math-analysis/practice.svg",
+          "sha256": "eed07d29e17c5f44a2850195f57bac4bf893d9ac2ef6a739436672f02a997626",
+          "at": 0,
+          "alt": "Three boxes ask which number multiplies with three sevenths to make one."
+        }
+      ]
+    }
+  ]
+}

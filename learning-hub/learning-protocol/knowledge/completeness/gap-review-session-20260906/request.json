@@ -1,0 +1,780 @@
+{
+  "version": "grounded-gap-review-v1",
+  "content_sha256": "68cb32c4a78599ddc92d3164c1c2d6d7efac7e839dfdf0d67f7e8bbc02b17408",
+  "evidence_sha256": "9f651074d0a1a34e43b8222ac848b5963c7f7126f02de932f0161df1207e458a",
+  "mode": "verified_expansion",
+  "research_authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06.",
+  "tasks": [
+    {
+      "kind": "model_blind_spot_check",
+      "pointer": "/units/0/sections/0",
+      "detail": {
+        "question": "Inspect prerequisites, omitted concepts, examples, counterexamples, assessment and visuals. Do not assume the deterministic checks detected every gap."
+      },
+      "priority": 50,
+      "id": "GAP-b581312344598b8d2df8",
+      "target_sha256": "92127114f1bb976a5d0e3204f29f103825340b1b4fba36e8c0fb112dcb383a72",
+      "target_excerpt": "{\"connections\": \"Use this section in the next project, revisit it through delayed retrieval, and require one modification that was not present in the worked model.\", \"considerations\": [\"What input is trusted?\", \"What state can change?\", \"What can fail?\", \"How will correctness be checked independently?\"], \"definitions\": [{\"definition\": \"A precise statement of externally observable behavior and constraints.\", \"term\": \"Specification\"}, {\"definition\": \"A condition that must remain true across valid state changes.\", \"term\": \"Invariant\"}, {\"definition\": \"An independent basis for deciding the expected result.\", \"term\": \"Test oracle\"}], \"exam_notes\": [\"Predict before running\", \"Explain every block\", \"Use independent expected results\", \"Record assumptions and limitations\"], \"explanation\": \"Start by turning a request into an observable rule. For a program that totals purchases, state whether inputs are integer cents, whether negative values are allowed, what an empty basket means, and what is returned. Write two ordinary examples and one boundary example before implementation. These examples are a small specification, not a proof that every input has been covered.\\n\\nBreak the task into data, transformation and presentation. A pure subtotal function can return an integer; a command-line interface can decide how to print it. If the function instead reads input, computes and prints in one place, testing a calculation also requires simulating the interface. Separating those responsibilities creates smaller things to reason about.\\n\\nProgrammer ownership means you can explain each state change, locate a failure and modify behavior while preserving the contract. A generated solution is a candidate. Demonstrate ownership by predicting an unseen example and repairing a deliberately inse",
+      "excerpt_truncated": true
+    },
+    {
+      "kind": "capability",
+      "pointer": "/coverage_requirements/capabilities/0",
+      "detail": {
+        "kind": "capability",
+        "id": "PY-CORE",
+        "status": "partial",
+        "outcome": "Write and debug small Python programs without generated solutions"
+      },
+      "priority": 20,
+      "id": "GAP-701c4abd6378320f8b56",
+      "target_sha256": "a4bb3bda1d35820e89d6310e861d23319350acf66c59d0a1ed595bc5b414798a",
+      "target_excerpt": "{\"assessment\": \"Implement an unseen input/output specification; explain state, boundary cases and the first defect.\", \"id\": \"PY-CORE\", \"outcome\": \"Write and debug small Python programs without generated solutions\", \"prerequisites\": [], \"sections\": [\"2.1\", \"3.1\", \"3.2\", \"4.1\", \"5.1\"], \"status\": \"partial\"}",
+      "excerpt_truncated": false
+    },
+    {
+      "kind": "capability",
+      "pointer": "/coverage_requirements/capabilities/1",
+      "detail": {
+        "kind": "capability",
+        "id": "PY-TOOLS",
+        "status": "partial",
+        "outcome": "Use Git, packaging, tests and a reproducible environment"
+      },
+      "priority": 20,
+      "id": "GAP-bc28aec5f6c0a0b1a7e8",
+      "target_sha256": "8029011587163fc843232b509e01bc4db51a3ab99954cf3407a58e49e336e639",
+      "target_excerpt": "{\"assessment\": \"Build a wheel, install outside the source checkout, run its CLI, reproduce a bug and repair it with a regression test.\", \"id\": \"PY-TOOLS\", \"outcome\": \"Use Git, packaging, tests and a reproducible environment\", \"prerequisites\": [\"PY-CORE\"], \"sections\": [\"2.2\", \"7.1\", \"7.2\", \"9.1\", \"9.2\", \"9.3\"], \"status\": \"partial\"}",
+      "excerpt_truncated": false
+    },
+    {
+      "kind": "capability",
+      "pointer": "/coverage_requirements/capabilities/10",
+      "detail": {
+        "kind": "capability",
+        "id": "PY-ML-EVAL",
+        "status": "partial",
+        "outcome": "Build leakage-resistant classical ML experiments"
+      },
+      "priority": 20,
+      "id": "GAP-cadcd1bd226c490367f3",
+      "target_sha256": "dab85256afb4c906e2c0f96dce86a073980e6a1e0bf246a7613f557d042ea949",
+      "target_excerpt": "{\"assessment\": \"Fit a baseline and pipeline inside appropriate splits; inspect error slices, calibration, uncertainty and changed-population limitations.\", \"id\": \"PY-ML-EVAL\", \"outcome\": \"Build leakage-resistant classical ML experiments\", \"prerequisites\": [\"PY-NUMERICAL\"], \"sections\": [\"14.1\", \"14.2\", \"15.1\", \"15.2\"], \"status\": \"partial\"}",
+      "excerpt_truncated": false
+    },
+    {
+      "kind": "capability",
+      "pointer": "/coverage_requirements/capabilities/11",
+      "detail": {
+        "kind": "capability",
+        "id": "PY-MANUAL-NN",
+        "status": "implemented",
+        "outcome": "Implement and train a neural network with manual backpropagation"
+      },
+      "priority": 20,
+      "id": "GAP-f4a1e3c65875b7083487",
+      "target_sha256": "4426d13631d0ea1dd585bc47b612350dacf4fe0cdd3b9879a940abbe6759afe1",
+      "target_excerpt": "{\"assessment\": \"Derive and implement all gradients; pass finite-difference checks, train the nonlinear toy task and reproduce checkpoint predictions.\", \"id\": \"PY-MANUAL-NN\", \"implementation_ids\": [\"PY-IMPLEMENT-MLP\"], \"outcome\": \"Implement and train a neural network with manual backpropagation\", \"prerequisites\": [\"PY-NUMERICAL\", \"MATH-FOUNDATIONS\"], \"requires_code\": true, \"sections\": [\"20.1\", \"20.2\"], \"status\": \"implemented\"}",
+      "excerpt_truncated": false
+    },
+    {
+      "kind": "capability",
+      "pointer": "/coverage_requirements/capabilities/12",
+      "detail": {
+        "kind": "capability",
+        "id": "PY-FRAMEWORK",
+        "status": "partial",
+        "outcome": "Build reliable PyTorch training and recovery"
+      },
+      "priority": 20,
+      "id": "GAP-b02e9909511fba1a1c5e",
+      "target_sha256": "b6822cd60d6305104e428486c2a49fa6796484706f2109d6574029c08e1e5fa8",
+      "target_excerpt": "{\"assessment\": \"Compare a framework model with the manual oracle; test batch shapes, gradient accumulation, device transitions and interrupted-run recovery.\", \"id\": \"PY-FRAMEWORK\", \"outcome\": \"Build reliable PyTorch training and recovery\", \"prerequisites\": [\"PY-MANUAL-NN\"], \"sections\": [\"16.1\", \"16.2\"], \"status\": \"partial\"}",
+      "excerpt_truncated": false
+    },
+    {
+      "kind": "capability",
+      "pointer": "/coverage_requirements/capabilities/13",
+      "detail": {
+        "kind": "capability",
+        "id": "PY-VISION-SEQUENCE",
+        "status": "partial",
+        "outcome": "Implement convolutional and recurrent models"
+      },
+      "priority": 20,
+      "id": "GAP-726e22e0e073925ebacd",
+      "target_sha256": "e4db335bead44e5196d3d0d826879d7aac42b7130f199d9c4d9f3337e20b2fcc",
+      "target_excerpt": "{\"assessment\": \"Implement a convolution oracle and recurrent cell; test padding masks, state reset, split-safe augmentation and task-specific evaluation.\", \"id\": \"PY-VISION-SEQUENCE\", \"outcome\": \"Implement convolutional and recurrent models\", \"prerequisites\": [\"PY-FRAMEWORK\"], \"sections\": [\"21.1\", \"21.2\", \"22.1\", \"22.2\"], \"status\": \"partial\"}",
+      "excerpt_truncated": false
+    },
+    {
+      "kind": "capability",
+      "pointer": "/coverage_requirements/capabilities/14",
+      "detail": {
+        "kind": "capability",
+        "id": "PY-MANUAL-LM",
+        "status": "implemented",
+        "outcome": "Construct and train a miniature autoregressive attention model"
+      },
+      "priority": 20,
+      "id": "GAP-6fe30f2f03f994c82225",
+      "target_sha256": "d19969cee24a374aec6808a4f0b8775f2f0231de2f8aa6f5307fcc9cb282b89e",
+      "target_excerpt": "{\"assessment\": \"Trace all tensor axes; implement manual attention/backprop; test causality, gradients, checkpoint replay and held-out loss without downloaded weights.\", \"id\": \"PY-MANUAL-LM\", \"implementation_ids\": [\"PY-IMPLEMENT-DECODER\"], \"outcome\": \"Construct and train a miniature autoregressive attention model\", \"prerequisites\": [\"PY-MANUAL-NN\"], \"requires_code\": true, \"sections\": [\"23.1\", \"23.2\"], \"status\": \"implemented\"}",
+      "excerpt_truncated": false
+    },
+    {
+      "kind": "capability",
+      "pointer": "/coverage_requirements/capabilities/15",
+      "detail": {
+        "kind": "capability",
+        "id": "PY-MODEL-TRAINING",
+        "status": "planned",
+        "outcome": "Train and adapt useful models beyond a toy corpus"
+      },
+      "priority": 20,
+      "id": "GAP-4bf6e4615047d764c4ba",
+      "target_sha256": "760431761350e09af8198879ff7c1a2ef283eaec69b08897cf7b1d26077a3550",
+      "target_excerpt": "{\"assessment\": \"Create a licensed corpus and tokenizer, train with held-out evaluation, compare pretraining/fine-tuning choices, estimate compute and inspect instruction-following and safety limits.\", \"id\": \"PY-MODEL-TRAINING\", \"outcome\": \"Train and adapt useful models beyond a toy corpus\", \"prerequisites\": [\"PY-MANUAL-LM\", \"PY-FRAMEWORK\"], \"sections\": [], \"status\": \"planned\"}",
+      "excerpt_truncated": false
+    },
+    {
+      "kind": "capability",
+      "pointer": "/coverage_requirements/capabilities/16",
+      "detail": {
+        "kind": "capability",
+        "id": "PY-RETRIEVAL",
+        "status": "partial",
+        "outcome": "Build and evaluate retrieval and grounded answer systems"
+      },
+      "priority": 20,
+      "id": "GAP-6e0c3fc040b402c58618",
+      "target_sha256": "bda6dd2cf07a67c57ada392f3739a49f47d041c73a530df6359a7e622b9ea63f",
+      "target_excerpt": "{\"assessment\": \"Compare exact and approximate search, permissions, citation support, deletion propagation, stale indexes and abstention cases.\", \"id\": \"PY-RETRIEVAL\", \"outcome\": \"Build and evaluate retrieval and grounded answer systems\", \"prerequisites\": [\"PY-ML-EVAL\", \"PY-DATABASE\"], \"sections\": [\"24.1\", \"24.2\", \"25.1\", \"25.2\"], \"status\": \"partial\"}",
+      "excerpt_truncated": false
+    },
+    {
+      "kind": "capability",
+      "pointer": "/coverage_requirements/capabilities/17",
+      "detail": {
+        "kind": "capability",
+        "id": "PY-AGENTS",
+        "status": "partial",
+        "outcome": "Implement bounded stateful tool use"
+      },
+      "priority": 20,
+      "id": "GAP-bec73290ecab014267de",
+      "target_sha256": "56a938016b4cd4c4a4012f9ea489de72a90e0e8e3835675048cdb1e4e2a174d0",
+      "target_excerpt": "{\"assessment\": \"Test approvals, resource authorization, budgets, cancellation, replay and unknown side-effect outcomes; a prompt is not an authorization mechanism.\", \"id\": \"PY-AGENTS\", \"outcome\": \"Implement bounded stateful tool use\", \"prerequisites\": [\"PY-SECURITY\", \"PY-NETWORKS\"], \"sections\": [\"26.1\", \"26.2\"], \"status\": \"partial\"}",
+      "excerpt_truncated": false
+    },
+    {
+      "kind": "capability",
+      "pointer": "/coverage_requirements/capabilities/18",
+      "detail": {
+        "kind": "capability",
+        "id": "PY-DISTRIBUTED",
+        "status": "planned",
+        "outcome": "Scale numerical computation and serving under explicit resource budgets"
+      },
+      "priority": 20,
+      "id": "GAP-9d8fe83284d6072d7c48",
+      "target_sha256": "764a41503f44431c3967e73323d31075be69d8ef4902c98647b912e754b626dd",
+      "target_excerpt": "{\"assessment\": \"Profile bottlenecks, implement bounded parallelism, compare precision/quantization tradeoffs and recover an interrupted distributed experiment.\", \"id\": \"PY-DISTRIBUTED\", \"outcome\": \"Scale numerical computation and serving under explicit resource budgets\", \"prerequisites\": [\"PY-SYSTEMS\", \"PY-FRAMEWORK\"], \"sections\": [], \"status\": \"planned\"}",
+      "excerpt_truncated": false
+    }
+  ],
+  "outline": [
+    {
+      "unit": "1",
+      "title": "Learning to Program With and Without AI",
+      "objectives": [
+        "Own specifications and expected behavior",
+        "Use AI progressively without surrendering understanding",
+        "Verify code, dependencies, permissions, and tests independently"
+      ],
+      "sections": [
+        {
+          "id": "1.1",
+          "title": "Computational ownership and specifications"
+        },
+        {
+          "id": "1.2",
+          "title": "Progressive AI permissions and verification"
+        }
+      ]
+    },
+    {
+      "unit": "2",
+      "title": "Tools, Execution, Git, and Reproducible Workspaces",
+      "objectives": [
+        "Run Python predictably from the terminal",
+        "Create disposable environments",
+        "Use Git as a reviewable history",
+        "Keep notebooks reproducible"
+      ],
+      "sections": [
+        {
+          "id": "2.1",
+          "title": "Terminal, interpreter, scripts, and virtual environments"
+        },
+        {
+          "id": "2.2",
+          "title": "Git snapshots and Jupyter reproducibility"
+        }
+      ]
+    },
+    {
+      "unit": "3",
+      "title": "Values, Types, Expressions, and Control Flow",
+      "objectives": [
+        "Predict expression values and types",
+        "Model name binding and identity",
+        "Write terminating control flow",
+        "Validate external input"
+      ],
+      "sections": [
+        {
+          "id": "3.1",
+          "title": "Values, names, types, operators, and floating point"
+        },
+        {
+          "id": "3.2",
+          "title": "Branches, loops, input validation, and tracebacks"
+        }
+      ]
+    },
+    {
+      "unit": "4",
+      "title": "Collections, Mutability, Iteration, and Complexity",
+      "objectives": [
+        "Choose correct data structures",
+        "Predict aliasing and copying",
+        "Iterate and sort clearly",
+        "Reason qualitatively about cost"
+      ],
+      "sections": [
+        {
+          "id": "4.1",
+          "title": "Lists, tuples, dictionaries, sets, and copying"
+        },
+        {
+          "id": "4.2",
+          "title": "Iteration, comprehensions, sorting, and qualitative complexity"
+        }
+      ]
+    },
+    {
+      "unit": "5",
+      "title": "Functions, Scope, and Decomposition",
+      "objectives": [
+        "Write clear function contracts",
+        "Avoid hidden mutable state",
+        "Separate pure logic from effects",
+        "Refactor safely"
+      ],
+      "sections": [
+        {
+          "id": "5.1",
+          "title": "Function contracts, parameters, return values, and scope"
+        },
+        {
+          "id": "5.2",
+          "title": "Pure core, input/output shell, closures, and maintainable boundaries"
+        }
+      ]
+    },
+    {
+      "unit": "6",
+      "title": "Files, Structured Data, Exceptions, Logging, and Debugging",
+      "objectives": [
+        "Read and write data safely",
+        "Validate schemas and domains",
+        "Design exception contracts",
+        "Debug from evidence"
+      ],
+      "sections": [
+        {
+          "id": "6.1",
+          "title": "Paths, text, bytes, CSV, JSON, and data boundaries"
+        },
+        {
+          "id": "6.2",
+          "title": "Exceptions, tracebacks, logging, and evidence-driven debugging"
+        }
+      ]
+    },
+    {
+      "unit": "7",
+      "title": "Modules, Packages, Command-Line Interfaces, and Git Workflow",
+      "objectives": [
+        "Structure importable code",
+        "Design stable command-line contracts",
+        "Review diffs",
+        "Use Git branches and recovery safely"
+      ],
+      "sections": [
+        {
+          "id": "7.1",
+          "title": "Modules, import execution, package structure, and dependencies"
+        },
+        {
+          "id": "7.2",
+          "title": "CLI contracts, streams, exit status, branches, diffs, and merges"
+        }
+      ]
+    },
+    {
+      "unit": "8",
+      "title": "Object-Oriented, Functional, and Lazy Python",
+      "objectives": [
+        "Choose classes only when justified",
+        "Protect domain invariants",
+        "Prefer composition",
+        "Build and reason about lazy streams"
+      ],
+      "sections": [
+        {
+          "id": "8.1",
+          "title": "Classes, data classes, composition, inheritance, and invariants"
+        },
+        {
+          "id": "8.2",
+          "title": "Iterables, iterators, generators, higher-order functions, and lazy pipelines"
+        }
+      ]
+    },
+    {
+      "unit": "9",
+      "title": "Testing, Static Typing, and Packaging",
+      "objectives": [
+        "Write strong tests",
+        "Use static types without confusing them with validation",
+        "Package and install reproducibly"
+      ],
+      "sections": [
+        {
+          "id": "9.1",
+          "title": "pytest, fixtures, parametrization, isolation, and mutation thinking"
+        },
+        {
+          "id": "9.2",
+          "title": "Type hints, protocols, generic interfaces, and runtime validation"
+        },
+        {
+          "id": "9.3",
+          "title": "pyproject, builds, wheels, source distributions, and clean installation"
+        }
+      ]
+    },
+    {
+      "unit": "10",
+      "title": "Performance, Secure Coding, and Dependency Discipline",
+      "objectives": [
+        "Measure before optimizing",
+        "Preserve behavior",
+        "Secure trust boundaries",
+        "Review dependencies and permissions independently"
+      ],
+      "sections": [
+        {
+          "id": "10.1",
+          "title": "Complexity, benchmarking, profiling, and memory evidence"
+        },
+        {
+          "id": "10.2",
+          "title": "Input safety, secrets, dependencies, provenance, and least privilege"
+        }
+      ]
+    },
+    {
+      "unit": "11",
+      "title": "Scientific Python: NumPy, Notebooks, and Visualization",
+      "objectives": [
+        "Reason about array shape and memory",
+        "Build reproducible computational narratives",
+        "Choose truthful visual encodings"
+      ],
+      "sections": [
+        {
+          "id": "11.1",
+          "title": "NumPy arrays, shapes, dtypes, broadcasting, indexing, and views"
+        },
+        {
+          "id": "11.2",
+          "title": "Jupyter reasoning, Matplotlib visual grammar, and reproducible narratives"
+        }
+      ]
+    },
+    {
+      "unit": "12",
+      "title": "Data Systems: pandas, SQL, Quality, and Reproducibility",
+      "objectives": [
+        "Build auditable table pipelines",
+        "Assert joins and schemas",
+        "Use SQL and Python at deliberate boundaries"
+      ],
+      "sections": [
+        {
+          "id": "12.1",
+          "title": "pandas indexes, dtypes, missing values, joins, groupby, and tidy transformations"
+        },
+        {
+          "id": "12.2",
+          "title": "SQL boundaries, data contracts, provenance, and reproducible pipelines"
+        }
+      ]
+    },
+    {
+      "unit": "13",
+      "title": "Statistics, Probability, Simulation, and SciPy",
+      "objectives": [
+        "Define statistical targets before computing",
+        "Validate uncertainty with simulation",
+        "Report effects without threshold mythology"
+      ],
+      "sections": [
+        {
+          "id": "13.1",
+          "title": "Distributions, sampling, uncertainty, estimation, and simulation"
+        },
+        {
+          "id": "13.2",
+          "title": "Hypothesis tests, effect sizes, multiple comparisons, and practical significance"
+        }
+      ]
+    },
+    {
+      "unit": "14",
+      "title": "Machine Learning Foundations and Leakage-Resistant Evaluation",
+      "objectives": [
+        "Frame ML as a decision system",
+        "Prevent leakage",
+        "Evaluate against baselines with deployment-matched evidence"
+      ],
+      "sections": [
+        {
+          "id": "14.1",
+          "title": "Problem framing, baselines, splits, features, and data leakage"
+        },
+        {
+          "id": "14.2",
+          "title": "Metrics, cross-validation, uncertainty, thresholding, and error analysis"
+        }
+      ]
+    },
+    {
+      "unit": "15",
+      "title": "scikit-learn Pipelines, Models, Tuning, and Interpretation",
+      "objectives": [
+        "Encapsulate preprocessing",
+        "Compare models fairly",
+        "Tune without contaminating evidence",
+        "Interpret with explicit limits"
+      ],
+      "sections": [
+        {
+          "id": "15.1",
+          "title": "Pipelines, model families, regularization, and reproducibility"
+        },
+        {
+          "id": "15.2",
+          "title": "Hyperparameter search, calibration, inspection, fairness slices, and model cards"
+        }
+      ]
+    },
+    {
+      "unit": "16",
+      "title": "PyTorch: Tensors, Autograd, Training, and Reliable Experiments",
+      "objectives": [
+        "Reason from tensor shapes",
+        "Build transparent training loops",
+        "Compare neural models to strong baselines",
+        "Record reproducible evidence"
+      ],
+      "sections": [
+        {
+          "id": "16.1",
+          "title": "Tensor shapes, modules, autograd, datasets, loaders, and devices"
+        },
+        {
+          "id": "16.2",
+          "title": "Training loops, optimization, checkpoints, reproducibility, and diagnosis"
+        }
+      ]
+    },
+    {
+      "unit": "17",
+      "title": "Serving, Monitoring, Responsible AI, and Production Boundaries",
+      "objectives": [
+        "Turn models into bounded services",
+        "Test operations and rollback",
+        "Govern privacy, security, drift, and human oversight"
+      ],
+      "sections": [
+        {
+          "id": "17.1",
+          "title": "Prediction interfaces, APIs, containers, observability, and operational testing"
+        },
+        {
+          "id": "17.2",
+          "title": "Risk, privacy, security, drift, human oversight, and incident response"
+        }
+      ]
+    },
+    {
+      "unit": "18",
+      "title": "Portfolio Capstones, AI-Coding Discipline, and Independent Readiness",
+      "objectives": [
+        "Complete and defend five cumulative projects",
+        "Use AI without surrendering specification or judgment",
+        "Maintain skills through delayed independent practice"
+      ],
+      "sections": [
+        {
+          "id": "18.1",
+          "title": "The five-project ladder and evidence-based portfolio defense"
+        },
+        {
+          "id": "18.2",
+          "title": "AI-assisted coding contract, progressive permissions, and long-term practice"
+        }
+      ]
+    },
+    {
+      "unit": "19",
+      "title": "Algorithms, Systems and Reliable Boundaries",
+      "objectives": [
+        "Algorithms as invariants and resource tradeoffs",
+        "Retries, idempotency and bounded concurrency"
+      ],
+      "sections": [
+        {
+          "id": "19.1",
+          "title": "Algorithms as invariants and resource tradeoffs"
+        },
+        {
+          "id": "19.2",
+          "title": "Retries, idempotency and bounded concurrency"
+        }
+      ]
+    },
+    {
+      "unit": "20",
+      "title": "Neural Networks from First Principles",
+      "objectives": [
+        "Forward computation, shapes and loss",
+        "Backpropagation, accumulation and gradient checks"
+      ],
+      "sections": [
+        {
+          "id": "20.1",
+          "title": "Forward computation, shapes and loss"
+        },
+        {
+          "id": "20.2",
+          "title": "Backpropagation, accumulation and gradient checks"
+        }
+      ]
+    },
+    {
+      "unit": "21",
+      "title": "Convolutional Vision Systems",
+      "objectives": [
+        "Convolutional geometry and receptive fields",
+        "Transfer learning and evaluation under change"
+      ],
+      "sections": [
+        {
+          "id": "21.1",
+          "title": "Convolutional geometry and receptive fields"
+        },
+        {
+          "id": "21.2",
+          "title": "Transfer learning and evaluation under change"
+        }
+      ]
+    },
+    {
+      "unit": "22",
+      "title": "Sequence Models and Temporal Evidence",
+      "objectives": [
+        "Recurrent state, gates and sequence boundaries",
+        "Padding, masks and temporal splits"
+      ],
+      "sections": [
+        {
+          "id": "22.1",
+          "title": "Recurrent state, gates and sequence boundaries"
+        },
+        {
+          "id": "22.2",
+          "title": "Padding, masks and temporal splits"
+        }
+      ]
+    },
+    {
+      "unit": "23",
+      "title": "Attention and Transformers",
+      "objectives": [
+        "Queries, keys, values and attention weights",
+        "Causal masks, shifted targets and honest evaluation"
+      ],
+      "sections": [
+        {
+          "id": "23.1",
+          "title": "Queries, keys, values and attention weights"
+        },
+        {
+          "id": "23.2",
+          "title": "Causal masks, shifted targets and honest evaluation"
+        }
+      ]
+    },
+    {
+      "unit": "24",
+      "title": "Embeddings and Evaluated Retrieval",
+      "objectives": [
+        "Similarity geometry and exact-search oracles",
+        "Filtering, ranking and retrieval evaluation"
+      ],
+      "sections": [
+        {
+          "id": "24.1",
+          "title": "Similarity geometry and exact-search oracles"
+        },
+        {
+          "id": "24.2",
+          "title": "Filtering, ranking and retrieval evaluation"
+        }
+      ]
+    },
+    {
+      "unit": "25",
+      "title": "Grounded Generation and RAG Evaluation",
+      "objectives": [
+        "From source documents to attributable answers",
+        "A small but discriminating RAG evaluation set"
+      ],
+      "sections": [
+        {
+          "id": "25.1",
+          "title": "From source documents to attributable answers"
+        },
+        {
+          "id": "25.2",
+          "title": "A small but discriminating RAG evaluation set"
+        }
+      ]
+    },
+    {
+      "unit": "26",
+      "title": "Bounded Tool-Using Agents",
+      "objectives": [
+        "A tool schema is not an authorization decision",
+        "Budgets, durable state and recovery"
+      ],
+      "sections": [
+        {
+          "id": "26.1",
+          "title": "A tool schema is not an authorization decision"
+        },
+        {
+          "id": "26.2",
+          "title": "Budgets, durable state and recovery"
+        }
+      ]
+    },
+    {
+      "unit": "27",
+      "title": "Production AI: Release, Observe and Recover",
+      "objectives": [
+        "Version the complete inference contract",
+        "Observe quality and rehearse rollback"
+      ],
+      "sections": [
+        {
+          "id": "27.1",
+          "title": "Version the complete inference contract"
+        },
+        {
+          "id": "27.2",
+          "title": "Observe quality and rehearse rollback"
+        }
+      ]
+    }
+  ],
+  "scope": "Programming foundations, software construction, data/ML and a progressively deeper AI implementation pathway. This is not every library, a complete CS degree, or proof of professional/research mastery.",
+  "batch": {
+    "offset": 0,
+    "limit": 12,
+    "total_detected": 313,
+    "next_offset": 12
+  },
+  "grounding_errors": [],
+  "coverage_errors": [],
+  "sources": [
+    {
+      "id": "PSF-DEFAULT-312",
+      "title": "Default Argument Values",
+      "url": "https://docs.python.org/3.12/tutorial/controlflow.html#default-argument-values",
+      "authority": "official-documentation",
+      "excerpt": "The default values are evaluated at the point of function definition in the defining scope, so that\n",
+      "excerpt_truncated": false
+    },
+    {
+      "id": "PSF-COPY",
+      "title": "copy — Shallow and deep copy operations",
+      "url": "https://docs.python.org/3.12/library/copy.html",
+      "authority": "official-documentation",
+      "excerpt": "Assignment statements in Python do not copy objects\ninserts references into it to the objects found in the original.\n",
+      "excerpt_truncated": false
+    },
+    {
+      "id": "NUMPY-VIEWS",
+      "title": "Copies and views",
+      "url": "https://numpy.org/doc/2.3/user/basics.copies.html",
+      "authority": "official-documentation",
+      "excerpt": "basic indexing always creates views.\nAdvanced indexing, on the other hand, always creates copies.\nthe assignment happens in-place\n",
+      "excerpt_truncated": false
+    },
+    {
+      "id": "NUMPY-BROADCAST",
+      "title": "Broadcasting",
+      "url": "https://numpy.org/doc/2.3/user/basics.broadcasting.html",
+      "authority": "official-documentation",
+      "excerpt": "the trailing (i.e. rightmost) dimension\nthey are equal, or\none of them is 1.\n",
+      "excerpt_truncated": false
+    },
+    {
+      "id": "SKLEARN-LEAKAGE",
+      "title": "Common pitfalls — data leakage",
+      "url": "https://scikit-learn.org/1.7/common_pitfalls.html",
+      "authority": "official-documentation",
+      "excerpt": "Never include test data when using the fit and fit_transform methods.\n",
+      "excerpt_truncated": false
+    },
+    {
+      "id": "PSF-TYPING",
+      "title": "typing — Support for type hints",
+      "url": "https://docs.python.org/3.12/library/typing.html",
+      "authority": "official-documentation",
+      "excerpt": "The Python runtime does not enforce function and variable type annotations.\n",
+      "excerpt_truncated": false
+    },
+    {
+      "id": "PSF-ITERATOR",
+      "title": "Built-in Types — Iterator Types",
+      "url": "https://docs.python.org/3.12/library/stdtypes.html#iterator-types",
+      "authority": "official-documentation",
+      "excerpt": "Once an iterator’s __next__() method raises StopIteration, it must continue to do so on subsequent calls.\n",
+      "excerpt_truncated": false
+    }
+  ],
+  "boundaries": [
+    "No automatic model/network invocation.",
+    "No claim or mastery promotion.",
+    "Model review is advisory; exact evidence and executable checks are separate.",
+    "Do not send source text to external search queries. Retrieve by public topic/identifier only."
+  ],
+  "request_id": "REVIEW-72383983f9f57add0fa95679"
+}

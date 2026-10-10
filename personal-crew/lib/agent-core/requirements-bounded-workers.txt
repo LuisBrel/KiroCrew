@@ -1,0 +1,6 @@
+# Install only in an explicitly approved isolated extraction runtime.
+# Dependency presence is not host acceptance or a permission grant.
+# The separate math-sympy MCP is retired; Learning Protocol is unchanged.
+pypdf==5.9.0
+pdfplumber==0.11.9
+psutil==7.2.2

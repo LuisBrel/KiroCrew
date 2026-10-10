@@ -1,0 +1,91 @@
+{
+  "decisions": [
+    {
+      "default": "fail_closed_no_activation",
+      "id": "approval_threshold_conflict",
+      "reason": "P2 silent-execution threshold RESOLVED by founder 2026-08-10 (\"do a.\"): confidence threshold = 0.8 (0.0-1.0) FOUNDER-CONFIRMED; objective unit/limit CONFIRMED objective_unit / 50 (strict '<' ceiling; contribution==50 requires approval). Value must be supplied to ApprovalQueue construction (ADR-0003 has no policy default). Recorded in RT9_DECISION_ANSWERS_RECOMMENDED_2026-08-09.md.",
+      "state": "RESOLVED"
+    },
+    {
+      "default": "fail_closed_no_activation",
+      "id": "journal_adapter_gap",
+      "reason": "Approval-event family composed via CompanyJournal (append_approval_event, submission/decision families). Residual read-back/bulk/verify families are NOT composed and refuse typed \u2014 tracked in RUNTIME_GAP_REGISTER G7.",
+      "state": "RESOLVED"
+    },
+    {
+      "default": "fail_closed_no_activation",
+      "id": "r37_approval_routing",
+      "reason": "ADR-0004 binding (R38\u2192R32\u2192R6) accepted (RT-9 (c), verification-backed). R37 direct routing superseded; marketplace approvals route via central approvals (MarketplaceBroker central gating).",
+      "state": "RESOLVED"
+    },
+    {
+      "default": "fail_closed_no_activation",
+      "id": "founder_ui_toolchain",
+      "reason": "P9 UI package/toolchain gate DR-001 RESOLVED by founder 2026-08-10 (\"do it all\"): Founder UI canary scope CONFIRMED \u2014 (1) during the canary the Founder UI may read/project declarative manifest counts + gate state (read-only, from verified snapshot), NOT journal/audit read projection yet; (2) journal/audit read projection ONLY after the canary proves every chain link AND a separate founder GO; (3) founder_ui_backend_enabled remains false until canary chain proof AND separate GO. Recorded in RT9_DECISION_ANSWERS_RECOMMENDED_2026-08-09.md (sign-off block).",
+      "state": "RESOLVED"
+    },
+    {
+      "default": "fail_closed_no_activation",
+      "id": "license_review",
+      "reason": "Copied/recovered components need owner/redistribution review.",
+      "state": "LICENSE_PENDING"
+    },
+    {
+      "default": "fail_closed_no_activation",
+      "id": "canonical_remotes_and_p0",
+      "reason": "Canonical remotes and full P0 acceptance are not established.",
+      "state": "GATED_BY_P0"
+    },
+    {
+      "default": "fail_closed_no_activation",
+      "id": "content_designer_mcp",
+      "reason": "Founder-delegated decision (T17, \"your call\") ACCEPTED 2026-08-10: content-designer remains adapter-only (content-drafting/local-model-inference), NO MCP server attached. Its declared role has no MCP-relevant capability; attaching one would be attach-all. Fail-closed: PARTIAL by design, recorded in AGENT_INTEGRATION_COMPLETION_2026-08-10.md.",
+      "state": "RESOLVED"
+    },
+    {
+      "default": "fail_closed_no_activation",
+      "id": "aionui_builtins_import",
+      "reason": "The 3 AionUI built-in assistants are NOT staged as .agent.json files; they require the founder Desktop-UI import step (manual Desktop import, runbook overview recorded 2026-08-08). No config is invented for them. Recorded 2026-08-10 (T17); exact import step documented in AGENT_INTEGRATION_COMPLETION_2026-08-10.md \u00a74.",
+      "state": "FOUNDER_IMPORT_REQUIRED"
+    },
+    {
+      "default": "fail_closed_no_activation",
+      "id": "apple_team_integration",
+      "reason": "Founder-directed BOTH PATHS (T19, 2026-08-10): the 8 apple-ecosystem team members are integrated via (A) the company roster (R4 definitions + roster.yaml + apple-ecosystem department, team identity preserved) and (B) the staged snapshot schema (optional skills/mcp_servers/declared_tools fields, backward compatible, fail-closed validation). Roster is the runtime source of truth; snapshots mirror it. Manifest rebuilt: digest fc30dc43 -> 77e52eb1 (roster 38->46), allowlist digest d0a09df5 recorded in the current 2026-08-31 manifest reconciliation. Recorded in APPLE_TEAM_INTEGRATION_2026-08-10.md.",
+      "state": "RESOLVED"
+    },
+    {
+      "default": "fail_closed_no_activation",
+      "id": "canary_live_execution",
+      "reason": "ONE live canary run AUTHORIZED by the founder 2026-08-11 (\"do all pending items\") per LIVE_CANARY_AUTHORIZATION_PACKAGE_2026-08-10.md, scope canary-go-live-20260809-98f9. Executes the 6 chain links through the real composed root (RuntimeAuthority + CanaryScopeVerifier + CompositionRoot Gate 1b + real ApprovalQueue/DecisionJournal), local allowlisted capabilities ONLY; NO network/substrate/MCP contact; capabilities requiring the master switch are DENIED and recorded (expected fail-closed proof). company_runtime_enabled stays false in BOTH yaml files (the canary proves master_switch_remains_false); external-action flags stay false; kill token remains founder-held (only SHA-256 in the record; no new token generated). fail_closed_no_activation kept. Evidence: CANARY_LIVE_EVIDENCE_2026-08-11.md. SIGN-OFF: founder Luis Brel, 2026-08-11 (UTC), via team dispatch T24.",
+      "state": "FOUNDER-AUTHORIZED"
+    },
+    {
+      "default": "fail_closed_no_activation",
+      "id": "deepseek_rotation_status",
+      "reason": "DeepSeek plaintext key rotation (flag OPEN) cannot be done by agents (no credential access). Runbook prepared: DEEPSEEK_ROTATION_RUNBOOK_2026-08-10.md. Recorded 2026-08-11 (T24).",
+      "state": "AWAITING_FOUNDER_EXECUTION"
+    },
+    {
+      "default": "fail_closed_no_activation",
+      "id": "builtins_import_status",
+      "reason": "Manual Desktop import of the 3 AionUI builtins (Fizz/Honey/Bumble) requires the founder Desktop-UI action (no automation API). Pack: BUILTINS_IMPORT_PACK_2026-08-10.md (46->49 verification). Recorded 2026-08-11 (T24).",
+      "state": "AWAITING_FOUNDER_EXECUTION"
+    },
+    {
+      "default": "fail_closed_no_activation",
+      "id": "remotes_ownership_status",
+      "reason": "Canonical private remotes + repo ownership require the founder/operator. Checklist: REMOTES_OWNERSHIP_CHECKLIST_2026-08-10.md. Recorded 2026-08-11 (T24).",
+      "state": "AWAITING_FOUNDER_EXECUTION"
+    },
+    {
+      "default": "fail_closed_no_activation",
+      "id": "licence_review_status",
+      "reason": "Licence/provenance review is founder/legal (LICENSE_PENDING). Read-only audit prepared: LICENCE_AUDIT_2026-08-10.md. Recorded 2026-08-11 (T24).",
+      "state": "AWAITING_FOUNDER_EXECUTION"
+    }
+  ],
+  "schema": "kirocrew.venture-control.decision-register.v1",
+  "status": "legacy-reference-not-approval-authority",
+  "targetRule": "Historical source decisions are reference material. KiroCrew Core remains the only approval authority."
+}

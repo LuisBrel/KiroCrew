@@ -1,0 +1,4 @@
+interface:
+  display_name: "Documentation Desk"
+  short_description: "Version-matched library and API guidance"
+  default_prompt: "Use $documentation to answer this library question from version-matched documentation."

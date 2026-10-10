@@ -1,0 +1,21 @@
+{
+  "external_connectors": false,
+  "loopback_only": true,
+  "mutation_methods": [],
+  "name": "LifeOS / Luis-B read-only shell",
+  "read_only": true,
+  "routes": [
+    "/health",
+    "/api/overview",
+    "/api/catalog",
+    "/api/luis-b",
+    "/api/journal",
+    "/api/goals",
+    "/api/knowledge",
+    "/api/iics",
+    "/api/scheduler",
+    "/api/briefing/daily",
+    "/api/briefing/weekly"
+  ],
+  "sealed_content_exposed": false
+}

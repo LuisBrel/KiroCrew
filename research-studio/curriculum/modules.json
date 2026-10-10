@@ -1,0 +1,535 @@
+{
+  "version": 1,
+  "scope": "Original instructional modules and formative practice. Not a complete domain doctorate or validated educational intervention.",
+  "assessment_notice": "Automatic checks evaluate limited numerical/choice answers. Open reasoning needs review. External assistance cannot be verified by software.",
+  "modules": [
+    {
+      "id": "arithmetic",
+      "title": "Arithmetic, parentheses and units",
+      "prerequisites": [],
+      "lesson": "A calculation is an argument with a precise order. Parentheses identify work that must be done first. Multiplication and division then come before addition and subtraction. Operations at the same priority are normally performed from left to right. Write one equality per line so that the first wrong operation can be found. An equals sign says both sides have the same value; it does not mean “and next I did”.\n\nA scientific quantity also has a unit. Adding two lengths in centimetres is meaningful; adding a length to a time does not create a meaningful total length. Before calculating, write what is given, what you seek, the rule you will use, and the units. Keep exact intermediate values until the final rounding step. A calculator can execute an expression correctly while the expression represents the wrong question.\n\nFor repeated measurements, distinguish a count from a measurement: n=4 means four observations, while x=4 cm is a length. A missing value is not the number zero. Zero is an observed value that changes a total or average. A negative difference can be valid: new minus old is negative when a quantity decreases. Do not delete a negative answer merely because it is inconvenient.\n\nCheck your result with a rough estimate and, where possible, reverse the operation. If a final time is shorter than every component time you added, recheck the expression and units. These habits are prerequisites for statistics, not unimportant preliminaries.",
+      "worked_example": "Given: two setup actions of 3 minutes each and 4 minutes of measurement.\nFormula: total = 2 × setup + measurement.\nSubstitute: total = 2 × 3 + 4.\nMultiply first: total = 6 + 4.\nAdd: total = 10 minutes.\nCheck: 3 + 3 + 4 = 10. In contrast, 2 × (3 + 4) = 2 × 7 = 14 minutes describes two whole seven-minute cycles, a different situation.",
+      "practice": "order_of_operations",
+      "hints": [
+        "Circle parentheses before doing anything else.",
+        "Complete multiplication before addition; retain the units."
+      ],
+      "self_check": [
+        "Explain why 2 × (3+4) is not the same expression as 2 × 3+4.",
+        "Check an answer by expanding a repeated addition."
+      ],
+      "references": [
+        "https://openstax.org/details/books/introductory-statistics-2e"
+      ]
+    },
+    {
+      "id": "fractions",
+      "title": "Fractions, ratios and percentages",
+      "prerequisites": [
+        "arithmetic"
+      ],
+      "lesson": "A fraction a/b divides a quantity into b equal parts and takes a of those parts; b must not be zero. The numerator is a and the denominator is b. The same fraction can describe a proportion of observations: 3 successes among 5 attempts is 3/5. Multiplying numerator and denominator by the same nonzero number preserves the value, so 3/5=6/10.\n\nTo add fractions with different denominators, use a common denominator: a/b+c/d=(ad+bc)/(bd). This formula is useful, but choosing the least common denominator can reduce arithmetic. To multiply, multiply numerators and denominators. To divide by c/d, multiply by d/c; both the original denominator and the divisor must be valid. A fraction can be written as a decimal by dividing, then as a percentage by multiplying by 100. A percentage always needs a denominator: 90% of which cases?\n\nDistinguish an absolute change in percentage points from a relative percentage change. A rate rising from 20% to 30% rises by 10 percentage points. The relative increase is (30−20)/20 ×100%=50%. Neither number is wrong; they answer different questions. Report the reference value.\n\nIn research, denominators make claims interpretable. Saying “six failures” without total attempts hides the rate. Do not average group percentages without considering group sizes. Converting to counts or using a weighted average is often safer. Keep small fractions visible before rounding so that the denominator is auditable.",
+      "worked_example": "Given: 6 correct decisions in 8 cases.\nProportion = correct / total = 6/8 = 3/4.\nDecimal = 3 ÷ 4 = 0.75.\nPercentage = 0.75 × 100 = 75%.\nCheck: 75% × 8 = 0.75 × 8 = 6.\nA second group with 1/2 correct cannot be combined by averaging 75% and 50% unless group weights are equal. Here the pooled proportion is (6+1)/(8+2)=7/10=70%, not 62.5%.",
+      "practice": "percentage",
+      "hints": [
+        "Write successes/total first.",
+        "A percentage is the fraction multiplied by 100."
+      ],
+      "self_check": [
+        "Name the denominator of your reported rate.",
+        "Explain percentage points versus relative change."
+      ],
+      "references": [
+        "https://openstax.org/details/books/introductory-statistics-2e"
+      ]
+    },
+    {
+      "id": "variables",
+      "title": "Variables, tables and missing data",
+      "prerequisites": [
+        "fractions"
+      ],
+      "lesson": "A variable is an attribute that can differ across observations. Define the unit of observation before naming columns: one row might be a plant, a participant, a measurement occasion, a paper, or a complete model run. A table with ten repeated measurements from one participant does not necessarily contain ten independent participants.\n\nA data dictionary names each column, its meaning, unit, possible values, missing-value representation and source. Categorical variables such as species are labels, not magnitudes; coding them 0, 1 and 2 does not make their average biologically meaningful. Numerical variables may be counts or continuous measurements. Identifiers are labels even when they look numerical.\n\nPreserve raw data separately from transformations. Record exclusions rather than silently deleting inconvenient rows. Missingness can itself be informative: a broken instrument, a participant who stopped responding, and a question not applicable are different reasons. Choosing an imputation procedure requires assumptions, not just a convenient library call.\n\nBefore analysis, count rows, inspect ranges and unique categories, detect duplicates, check units, and compare expected versus observed sample sizes. A duplicated row might be a valid repeated observation or a copying error; do not merge it without examining provenance. Dataset versions and hashes identify the actual inputs. They do not certify that measurements were accurate.",
+      "worked_example": "Suppose a table has columns participant_id, visit, height_cm and outcome. Rows A/1 and A/2 are two visits for participant A, not two people. First count unique participant_id values, then count visits. Record that height_cm=NA means “not measured”, while height_cm=0 would be a measurement or error requiring investigation. Your data dictionary makes that distinction before any mean is calculated.",
+      "practice": "table_unit",
+      "hints": [
+        "Ask what one row represents.",
+        "Count unique people separately from measurements."
+      ],
+      "self_check": [
+        "Can every column be interpreted without the author present?",
+        "Are missing values distinguishable from zero?"
+      ],
+      "references": [
+        "https://openstax.org/details/books/introductory-statistics-2e",
+        "https://book.the-turing-way.org/reproducible-research/overview"
+      ]
+    },
+    {
+      "id": "means",
+      "title": "Means, medians and weighted summaries",
+      "prerequisites": [
+        "variables"
+      ],
+      "lesson": "The arithmetic mean summarizes a total spread equally across n observations: x̄=(Σxᵢ)/n for n>0. The symbol Σ means “sum”; i indexes observations. For a complete finite population the same arithmetic form may be written μ=(Σxᵢ)/N. This change of symbol is about the interpretation, not a different addition rule.\n\nThe median is the middle observation after sorting. For an even count it is usually defined as the average of the two middle values. A median is less sensitive than a mean to a few extreme values, but it answers a different question. Reporting the median is not a cure for inaccurate data or a reason to delete legitimate extremes.\n\nWhen groups have different sizes, the pooled mean is a weighted mean: Σ(n_g × mean_g)/Σn_g. Averaging group means without weights treats each group equally regardless of its size. That is sometimes the intended estimand, but it must be stated. A mean of ratios, a ratio of means and a pooled proportion can differ.\n\nUse a summary because it matches the question, not because software prints it first. Always retain sample size and an indication of variation. Two datasets can share a mean and have very different shapes. Plotting or inspecting individual values is often the fastest way to discover that the summary hides a problem.",
+      "worked_example": "Given: 2, 4, 6 and 8.\nMean = (2+4+6+8)/4 = 20/4 = 5.\nSorted values are already 2,4,6,8.\nMedian = (4+6)/2 = 10/2 = 5.\nNow replace 8 by 80. Mean = (2+4+6+80)/4 = 92/4 = 23.\nMedian remains (4+6)/2 = 5. This is not disagreement about arithmetic; the summaries react differently to an extreme value.",
+      "practice": "mean",
+      "hints": [
+        "Add every value before dividing by the count.",
+        "Verify that the mean lies between the smallest and largest value."
+      ],
+      "self_check": [
+        "Why could the median be preferable for a skewed distribution?",
+        "Which weights are implied by your summary?"
+      ],
+      "references": [
+        "https://openstax.org/details/books/introductory-statistics-2e"
+      ]
+    },
+    {
+      "id": "spread",
+      "title": "Variation, variance and standard deviation",
+      "prerequisites": [
+        "means"
+      ],
+      "lesson": "A mean describes location, not spread. A deviation xᵢ−x̄ measures how far one observation is from the mean. Deviations sum to zero, so squaring prevents positive and negative deviations from cancelling. The sample variance s²=Σ(xᵢ−x̄)²/(n−1) uses n−1 when estimating population variance from an independently sampled dataset with an estimated mean; n must exceed one. The descriptive population variance uses N in the denominator when the listed values are the whole population of interest.\n\nThe standard deviation s=√s² returns the measure to the original units. Variance of lengths in centimetres has units cm²; standard deviation has units cm. Neither is the uncertainty of the mean. They describe dispersion of observations under their stated interpretation.\n\nWrite the calculation as a table: value, deviation, squared deviation, then sum. Software may default to either denominator; inspect the ddof or sample setting. With very small samples, estimates of spread are themselves unstable. Outliers can dominate squared deviations, making robust alternatives useful for some questions. An interquartile range describes the middle half of sorted observations but does not estimate the same quantity as standard deviation.\n\nDo not interpret a smaller standard deviation as automatically better. A process might be consistently wrong. Bias and variability are separate properties.",
+      "worked_example": "Given sample values 2,4,6; n=3.\nx̄=(2+4+6)/3=12/3=4.\nDeviations: −2,0,2. Squared deviations: 4,0,4.\nSum of squares = 4+0+4=8.\ns²=8/(3−1)=8/2=4.\ns=√4=2.\nCheck: original units are restored by the square root. Using 8/3 would calculate the population-form variance of these three listed values, not this sample estimator.",
+      "practice": "sample_variance",
+      "hints": [
+        "Find the mean before the deviations.",
+        "For the stated sample estimator, divide squared deviations by n−1."
+      ],
+      "self_check": [
+        "Is your software using n or n−1?",
+        "What are the units of variance and standard deviation?"
+      ],
+      "references": [
+        "https://openstax.org/details/books/introductory-statistics-2e"
+      ]
+    },
+    {
+      "id": "probability",
+      "title": "Probability, conditional statements and simulation",
+      "prerequisites": [
+        "fractions"
+      ],
+      "lesson": "Probability describes uncertainty under an explicit model. For equally likely finite outcomes, P(A)=number of outcomes in A/number of possible outcomes. That simple counting rule is not applicable when outcomes have unequal probabilities. Probability lies between zero and one; a simulated frequency is an estimate, not an exact law for every finite run.\n\nConditional probability P(A|B) is the probability of A among situations where B holds. It need not equal P(B|A). Independence means P(A∩B)=P(A)P(B), equivalently P(A|B)=P(A) when the conditioning probability is nonzero. Two events occurring in different rows are not automatically independent.\n\nSimulation draws observations from a model you specify, then applies the same analysis repeatedly. Write the data-generating assumptions first. A simulation can show behavior under those assumptions; it does not establish that the real world follows them. More simulated repetitions reduce Monte Carlo noise, not model misspecification.\n\nA seed makes a particular pseudorandom sequence reproducible for a compatible generator implementation. It is not a guarantee of representative sampling or unbiased design. Report both the seed and generator/environment. Use independent streams or deliberately paired randomness according to the comparison; shared randomness can reduce noise in paired comparisons, but should be documented.",
+      "worked_example": "Imagine 100 cases: 20 truly have a condition, and a test is positive for 16 of those. Sensitivity is 16/20=80%. If the test is also positive for 8 of the other 80 cases, the fraction of positive tests with the condition is 16/(16+8)=16/24≈66.7%. The denominators differ, so the two conditional probabilities differ. This is an arithmetic teaching example, not medical guidance.",
+      "practice": "conditional_probability",
+      "hints": [
+        "Write “among which group?” before dividing.",
+        "The denominator of P(A|B) is the number satisfying B."
+      ],
+      "self_check": [
+        "Is independence assumed or supported by design?",
+        "Does a simulated result answer a question about the model or real measurements?"
+      ],
+      "references": [
+        "https://openstax.org/details/books/introductory-statistics-2e"
+      ]
+    },
+    {
+      "id": "sampling",
+      "title": "Samples, populations and selection bias",
+      "prerequisites": [
+        "variables",
+        "means",
+        "probability"
+      ],
+      "lesson": "A population is the set of units about which you want to draw conclusions. A sample is the subset observed. A sampling frame is the list or process from which units can actually be selected. These can differ: a website survey reaches visitors who respond, not necessarily every person in the intended population.\n\nRandom sampling concerns selection into the dataset. Random assignment concerns allocation to conditions. They support different inferences. Random assignment can strengthen causal comparisons among studied units without making those units representative of a larger population. Random sampling does not by itself remove confounding in an observational comparison.\n\nSelection bias arises when the selection process changes the relationship you are estimating. A huge biased sample can be precisely misleading. Increasing n reduces some forms of sampling noise under suitable conditions, but does not automatically repair coverage gaps, nonresponse, measurement bias or label errors.\n\nFor clustered or repeated observations, effective information can be lower than the raw row count suggests. Split or resample at the relevant independent unit. Document recruitment, eligibility, exclusions, missingness and coverage. When representativeness is weak, narrow the claim instead of inventing a correction factor. Treat claims about a sampled dataset and claims about deployment as separate statements.",
+      "worked_example": "You compare two classifiers on 150 archived plants. The directly supported statement concerns those measurements under your split protocol. It does not automatically establish performance on a new continent, instrument or season. To investigate deployment you would define the target setting and collect or identify appropriate external validation data. This is a new evidence requirement, not a wording trick.",
+      "practice": "selection_bias",
+      "hints": [
+        "Name the target population and the actual sampling frame.",
+        "Ask what a larger sample would fail to repair."
+      ],
+      "self_check": [
+        "Are rows independent units?",
+        "Which populations are outside your evidence?"
+      ],
+      "references": [
+        "https://openstax.org/details/books/introductory-statistics-2e",
+        "https://book.the-turing-way.org/reproducible-research/overview"
+      ]
+    },
+    {
+      "id": "standard-error",
+      "title": "Sampling distributions and standard error",
+      "prerequisites": [
+        "spread",
+        "sampling"
+      ],
+      "lesson": "A sampling distribution describes how a statistic changes across repeated samples from a specified population or data-generating model. The standard deviation of individual observations and the standard deviation of sample means answer different questions. The latter is the standard error of the mean.\n\nFor independent, identically distributed observations with finite variance σ², Var(x̄)=σ²/n and SE(x̄)=σ/√n. When σ is unknown, s/√n is an estimate, not a known exact uncertainty. Dependence changes the variance of the mean through covariance terms; the familiar formula can underestimate uncertainty for correlated observations.\n\nWhen comparing sample sizes while σ stays fixed, SE_large/SE_small=√(n_small/n_large). Quadrupling n halves standard error under these assumptions. It does not divide uncertainty by four. This square-root relationship is why gaining precision can require substantial additional data.\n\nA finite simulation will not ordinarily yield the theoretical ratio exactly. Increase repetitions to inspect Monte Carlo stability, but preserve all specified runs rather than selecting the most attractive seed. An empirical ratio close to theory supports that implementation check; it is not a proof that every program component or real-world assumption is correct.\n\nState what is fixed, what is random, and what varies between repetitions before interpreting a chart.",
+      "worked_example": "Given σ=10, n_small=25 and n_large=100.\nSE_small=10/√25=10/5=2.\nSE_large=10/√100=10/10=1.\nRatio=1/2=0.5.\nEquivalent form: √(25/100)=√(1/4)=1/2=0.5.\nCheck: n was multiplied by four and SE was divided by two. The calculation assumes independent observations and a common σ.",
+      "practice": "se_ratio",
+      "hints": [
+        "Compute the square root of each sample size.",
+        "Cancel the common σ when forming the ratio."
+      ],
+      "self_check": [
+        "Are you plotting observations or statistics from repeated samples?",
+        "What breaks if observations are strongly correlated?"
+      ],
+      "references": [
+        "https://openstax.org/details/books/introductory-statistics-2e"
+      ]
+    },
+    {
+      "id": "questions",
+      "title": "Turn an interest into a researchable question",
+      "prerequisites": [],
+      "lesson": "An interest such as “make AI better” is not yet a research question. A useful question specifies the object, comparison, outcome and scope. Start with a small uncertainty that can be reduced by an accessible observation, derivation or comparison. The question should fit the method and resources, not force a favorite tool onto an unsuitable problem.\n\nSeparate a descriptive question (what happens?), a predictive one (what can be forecast?), a causal one (what changes under intervention?), and a theoretical one (what follows from assumptions?). Their evidence requirements differ. A benchmark comparison is not automatically a causal claim about every deployment environment.\n\nWrite a definition of completion that allows an inconclusive result. “Produce a paper proving my idea works” is not a scientific stopping rule. A better initial milestone might be to reproduce a baseline, test one scoped modification, document the comparison, and state the remaining uncertainty.\n\nA research contribution can be a new explanation, counterexample, measurement, dataset, method, synthesis, or credible negative result. Novelty is a claim about prior work and must be investigated. For an apprenticeship project, a known result may be deliberately chosen so you can compare your process with a reliable reference.\n\nA small next action is preferable to an enormous plan: write one candidate question and identify the first piece of evidence needed.",
+      "worked_example": "Interest: “Do larger datasets help?”\nQuestion: “For independent normal draws with fixed variance, how does the standard deviation of the sample mean change when n goes from 25 to 100?”\nObject: means from simulated samples. Comparison: two sample sizes. Outcome: standard deviation across repeated means. Scope: the stated simulation, not all scientific data.\nCompletion: run the declared repeats, compare with the theoretical ratio, and explain any discrepancy without hiding failed runs.",
+      "practice": "question_scope",
+      "hints": [
+        "Write object, comparison, outcome and boundary on four separate lines.",
+        "Choose the smallest uncertainty you can test."
+      ],
+      "self_check": [
+        "Would an inconclusive result still complete the task?",
+        "Can you identify what evidence would answer this exact question?"
+      ],
+      "references": [
+        "https://book.the-turing-way.org/reproducible-research/overview"
+      ]
+    },
+    {
+      "id": "sources",
+      "title": "Search, read and verify sources",
+      "prerequisites": [
+        "questions"
+      ],
+      "lesson": "Search is an evidence-gathering procedure, not a popularity contest. Translate the question into concepts, synonyms and domain vocabulary. Record the query, provider or database, date, filters and what was screened. Use citation trails and contrasting terminology to seek work that challenges the initial idea, not only confirms it.\n\nBibliographic metadata establish that a record exists. An abstract is a short author summary. Full text may expose restrictions, methods and limitations absent from the abstract. Do not describe a paper as inspected when only its title or DOI was retrieved. Access rights, text availability and scientific support are separate fields.\n\nRead with a claim in mind: what exactly is asserted, what observation or argument supports it, under what assumptions, and where is it stated? Record the passage and page or section. A phrase can be quoted accurately yet misused by omitting its conditions. Tables, figures and equations may need visual inspection because text extraction can lose their structure.\n\nRetain contradictory evidence and ambiguous findings. Check for corrections and retractions, but absence of a notice in one provider is not certification that none exists. Match title, authors, year and identifier before merging duplicate records. Different versions of a work may need separate records.\n\nUse licensed APIs, open material or user-authorized documents. A search result is not permission to republish a complete paper.",
+      "worked_example": "A search returns a paper titled “Improved X”. That proves neither that X improved in your setting nor that the improvement was independently replicated. First inspect its defined outcome and baseline, then locate the relevant result and limitations. Record “metadata only” until you have the material. The correct next action may be “obtain authorized full text”, not “cite the title as proof”.",
+      "practice": "metadata_support",
+      "hints": [
+        "Find the passage supporting one precise claim.",
+        "Record what level of access you actually had."
+      ],
+      "self_check": [
+        "Can a reviewer trace the claim to a location?",
+        "What did your search fail to cover?"
+      ],
+      "references": [
+        "https://www.crossref.org/documentation/retrieve-metadata/rest-api/",
+        "https://www.prisma-statement.org/prisma-2020"
+      ]
+    },
+    {
+      "id": "hypotheses",
+      "title": "Hypotheses, predictions and alternative explanations",
+      "prerequisites": [
+        "questions",
+        "sources"
+      ],
+      "lesson": "A hypothesis is a tentative explanatory or relational claim. A prediction describes what should be observed under a hypothesis and specified conditions. State both the expected pattern and an outcome that would challenge your account. A claim that explains every possible result after the fact offers little discriminating value.\n\nDistinguish the scientific hypothesis from a statistical null hypothesis. A null may be a particular parameter value used by a test, not the total opposite of your scientific theory. Failing to reject it is not automatically evidence that the scientific effect is absent. The design might have low sensitivity or the chosen measurement might be uninformative.\n\nGenerate alternatives before looking at the result. An improvement might reflect data leakage, an easier evaluation split, more compute, a different stopping rule, a coding error or a genuine method change. Choose controls that distinguish these explanations.\n\nRecord exploratory insights honestly. It is legitimate to notice a pattern and form a new hypothesis; it is not legitimate to portray that later hypothesis as prospectively specified. Maintain a dated distinction between the original plan and amendments. An amendment needs a reason and an account of what results were already visible.\n\nPrioritize hypotheses by scientific importance, testability, available resources and potential to change your conclusion, not merely by how exciting a positive result would sound.",
+      "worked_example": "Hypothesis: a proposed preprocessing change improves classification.\nPrediction: under the same fixed split, baseline, compute and metric, the modified pipeline makes fewer errors.\nAlternative: the change accidentally uses the full dataset mean, including test data.\nDiscriminating check: calculate transformations from training rows only and verify that changing held-out feature values cannot change fitted training parameters.",
+      "practice": "alternative_explanation",
+      "hints": [
+        "List one implementation error that could imitate success.",
+        "Describe an observation that would make you revise the hypothesis."
+      ],
+      "self_check": [
+        "Was this hypothesis written before or after the relevant result?",
+        "Which alternative does your next test distinguish?"
+      ],
+      "references": [
+        "https://www.cos.io/initiatives/prereg",
+        "https://book.the-turing-way.org/reproducible-research/overview"
+      ]
+    },
+    {
+      "id": "design",
+      "title": "Study design, controls and stopping rules",
+      "prerequisites": [
+        "hypotheses",
+        "sampling"
+      ],
+      "lesson": "Research design connects a question to an evidential comparison. Identify the unit, primary outcome, comparison, inclusion criteria, measurement process, analysis plan, resource budget and stopping rule. Controls should isolate plausible alternatives. A familiar method is not automatically valid for a new question.\n\nChoose the estimand: the quantity you want to learn about. The mean difference between randomized groups, prediction error on a stated population, and performance per unit compute are different targets. Decide whether pairing is appropriate: evaluating two algorithms on the same splits can permit a paired comparison, but reused observations also create dependence across repeated splits.\n\nSpecify what is confirmatory and what is exploratory. A local protocol records intent but is not an external preregistration. A plan written after results should be labeled retrospective, with the visible information disclosed. Changing the primary outcome after seeing results without disclosure undermines interpretation.\n\nA stopping rule can be a fixed sample size, fixed computational budget, specified search boundary or a correctly designed sequential analysis. Repeatedly checking significance and stopping at the first desired value requires methods accounting for that behavior. For an apprenticeship, a fixed modest budget is usually easier to audit.\n\nAddress ethics and data rights before acquisition. Human participants, sensitive data, regulated domains or dangerous experiments can require qualified oversight or approval that the app cannot grant. Missing authorization is a reason to stop or redesign, not a tool error to bypass.",
+      "worked_example": "For a small classifier comparison, freeze the dataset checksum, train/test protocol, preprocessing fitted on training rows, two algorithms, primary accuracy metric, seeds and run budget. Preserve an unchanged baseline. Record the plan before running it. If you later inspect another metric, label it exploratory and keep the primary result even when it is disappointing.",
+      "practice": "leakage_design",
+      "hints": [
+        "Write the primary outcome before choosing visualizations.",
+        "Fix one budget or stopping boundary you can actually enforce."
+      ],
+      "self_check": [
+        "What result would trigger a method amendment?",
+        "Which approval cannot be delegated to an agent?"
+      ],
+      "references": [
+        "https://www.cos.io/initiatives/prereg",
+        "https://book.the-turing-way.org/reproducible-research/overview"
+      ]
+    },
+    {
+      "id": "code",
+      "title": "Reproducible code and data transformations",
+      "prerequisites": [
+        "arithmetic",
+        "variables"
+      ],
+      "lesson": "A reproducible script makes the transformation from input to output inspectable. Keep raw data unchanged, write derived files separately, and record code and input versions. Prefer a small script that runs from a clean start over a notebook that depends on hidden execution order. Notebooks remain useful when their narrative and computation can be rerun top to bottom.\n\nUse explicit functions with inputs and outputs. Check shapes, types, ranges, missing values, denominators and assumptions before computation. A test should fail on a deliberately wrong implementation; a test that merely asserts a file exists does not establish that its contents are correct.\n\nPin the environment relevant to the computation and record the actual interpreter/library versions. A dependency lock reduces ambiguity but does not prove security or scientific correctness. A seed describes randomness within an implementation; other nondeterminism can remain in hardware or parallel algorithms.\n\nSeparate a unit test, an integration test and a scientific validation. A mean function can pass its unit test while a study averages the wrong unit of analysis. A complete pipeline can execute without producing valid evidence. Both software and scientific checks are necessary.\n\nReview code and dependencies before execution. A virtual environment separates packages, not permissions. Do not run arbitrary generated code on the host merely because it is Python.",
+      "worked_example": "A mean function can be checked on [2,4,6] with expected output 4, on [4,4] with expected output 4, and on an empty input with an explicit refusal. Add a unit test that converting cm to mm multiplies the mean by 10. Then run the real pipeline from a fresh directory and compare outputs. These checks catch different classes of failure.",
+      "practice": "test_quality",
+      "hints": [
+        "Create a tiny input with a hand-calculated answer.",
+        "Ask whether the test would fail after a known wrong change."
+      ],
+      "self_check": [
+        "Can another person run this from a clean start?",
+        "Are raw and derived data separated?"
+      ],
+      "references": [
+        "https://book.the-turing-way.org/reproducible-research/overview",
+        "https://swcarpentry.github.io/python-novice-inflammation/"
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Baselines, data leakage and fair comparisons",
+      "prerequisites": [
+        "design",
+        "code"
+      ],
+      "lesson": "A baseline is a reference that makes the comparison interpretable. It can be a simple rule, established method or current production procedure. A sophisticated method beating no baseline tells little about the value of its complexity. Match data, outcome definitions, resource budgets and tuning opportunities where appropriate.\n\nData leakage occurs when information unavailable at the intended prediction time enters training or evaluation. Common examples include preprocessing on the entire dataset, splitting rows that share a person across training and test sets, and choosing hyperparameters using the final test results. Fit learned transformations on training data only. Split by the relevant independent unit and chronology.\n\nDistinguish training, validation and final test roles. Repeatedly adapting to a test set turns it into a development set. For small datasets, cross-validation can estimate performance more efficiently, but nested decisions need appropriate separation. Folds or repeated splits with overlapping cases are not automatically independent experiments.\n\nReport exact counts, paired differences, per-class behavior and relevant failure cases, not only a headline average. A higher overall accuracy can hide a worse minority-class error rate. A method that consumes much more compute may be preferable or not depending on the research question; make that trade-off explicit.\n\nA benchmark result establishes behavior under its protocol. External validation is a separate evidence requirement.",
+      "worked_example": "Suppose a scaler subtracts the feature mean. Wrong: compute that mean on all 150 rows, then split. Correct: split first, compute the mean using training rows, and apply that stored value to both training and test rows. Check that editing a test row leaves every fitted scaler parameter unchanged. This test checks the boundary directly instead of trusting a comment saying “no leakage”.",
+      "practice": "leakage_design",
+      "hints": [
+        "Trace which rows determine every fitted parameter.",
+        "Keep the final test untouched by model selection."
+      ],
+      "self_check": [
+        "Did each method receive comparable tuning opportunities?",
+        "What dependency exists between your repeats?"
+      ],
+      "references": [
+        "https://book.the-turing-way.org/reproducible-research/overview",
+        "https://scikit-learn.org/stable/common_pitfalls.html"
+      ]
+    },
+    {
+      "id": "uncertainty",
+      "title": "Intervals, tests and limits of statistical conclusions",
+      "prerequisites": [
+        "standard-error",
+        "design"
+      ],
+      "lesson": "An estimate should be accompanied by uncertainty appropriate to the design. A frequentist confidence procedure is calibrated over repeated samples under its assumptions; a realized interval is not, in that framework, a probability distribution over a fixed parameter. A Bayesian credible interval summarizes a posterior distribution conditional on a model and prior. Neither is assumption-free.\n\nA p-value is calculated under a specified statistical model and null, measuring how incompatible the observed test statistic is with that model through its tail probability. It is not the probability that the null is true, the probability that a discovery is false, or a measure of effect size. A threshold does not convert weak measurements into strong evidence.\n\nFor a normal-mean problem with known σ and suitable sampling, an interval has form x̄ ± z × σ/√n. With unknown σ and a normal sample, a t-based form uses s and degrees of freedom n−1. With skewed, dependent or complex data, different methods and diagnostics may be needed. Do not select formulas solely by sample-size folklore.\n\nMultiple comparisons, optional stopping, selection and model misspecification affect interpretation. Report effect magnitude, uncertainty, assumptions and the analysis path. A nonsignificant difference does not establish equivalence; equivalence requires a meaningful margin and an appropriate design.\n\nFor correlated resamples, report observed variability without inventing independent-sample confidence bounds.",
+      "worked_example": "Illustrative calculation with known σ: x̄=10, σ=2, n=100, and an approximate 95% normal multiplier 1.96.\nSE=2/√100=2/10=0.2.\nMargin=1.96×0.2=0.392.\nInterval=[10−0.392,10+0.392]=[9.608,10.392].\nThe arithmetic is not enough: the known-σ and sampling assumptions must actually apply. Do not silently substitute this calculation into an unrelated observational dataset.",
+      "practice": "interval_margin",
+      "hints": [
+        "Separate the estimate, standard error and multiplier.",
+        "State the sampling/model assumptions alongside the interval."
+      ],
+      "self_check": [
+        "Does your conclusion confuse evidence of absence with absence of evidence?",
+        "Is your effect scientifically meaningful?"
+      ],
+      "references": [
+        "https://openstax.org/details/books/introductory-statistics-2e",
+        "https://www.amstat.org/asa/files/pdfs/P-ValueStatement.pdf"
+      ]
+    },
+    {
+      "id": "robustness",
+      "title": "Robustness, ablations and negative results",
+      "prerequisites": [
+        "validation",
+        "uncertainty"
+      ],
+      "lesson": "A robustness analysis asks whether a conclusion persists under reasonable changes that were not chosen just to preserve success. Vary plausible measurement, preprocessing, parameter, data-subset or model assumptions. State which changes are scientifically justified and which are exploratory stress tests.\n\nAn ablation removes or changes a component to investigate its contribution. Interpret it with care: removing a component can also change compute, optimization behavior or interactions. A single ablation is not always a clean causal isolation of one mechanism. Compare alternatives that discriminate between explanations.\n\nPreserve failures and null results. A negative outcome can narrow a claim, identify a boundary or reveal a measurement problem. It is not automatically a failure of the researcher. A good failure record states expected behavior, observed behavior, possible causes, a discriminating check and a stopping decision.\n\nDo not search through seeds, metrics and subsets until a positive figure appears, then present only that figure. Retain the complete analysis ledger. When exploring many variants, treat the selected finding as a candidate requiring fresh confirmation.\n\nResource limits are part of the method. A robust harness should stop at a declared budget and summarize uncertainty rather than looping until an attractive answer is found.",
+      "worked_example": "A new method gains two points on one split. Before a general claim, check the same frozen protocol on additional predeclared splits, compare a simple alternative, inspect per-class errors, and account for compute. If the gain disappears after removing leaked preprocessing, record the original result as invalidated—not as an inconvenient run to hide.",
+      "practice": "robustness_case",
+      "hints": [
+        "Name a plausible alternative explanation before adding another run.",
+        "Preserve the negative result with the same detail as the positive one."
+      ],
+      "self_check": [
+        "Which conditions make the conclusion fail?",
+        "Are you choosing checks because they can falsify your claim?"
+      ],
+      "references": [
+        "https://book.the-turing-way.org/reproducible-research/overview"
+      ]
+    },
+    {
+      "id": "synthesis",
+      "title": "Evidence synthesis and calibrated claims",
+      "prerequisites": [
+        "sources",
+        "uncertainty"
+      ],
+      "lesson": "A synthesis connects claims to evidence while preserving differences in design, population and measurement. Agreement among several summaries is not necessarily independent support: the summaries may cite the same underlying study, dataset or model output. Track the dependency between sources.\n\nSeparate direct observations, derived quantities, interpretations and hypotheses. A claim such as “this algorithm is better” is incomplete without a comparator, metric, setting and uncertainty. Qualifiers are part of the scientific content, not decorative disclaimers added at the end.\n\nContradictory findings require investigation. Differences may arise from measurement, implementation, sampling or genuinely different conditions. Do not resolve them by counting sources or choosing the most confident author. Record both the conflict and a test that could distinguish explanations.\n\nAn exact quotation establishes that text occurs in a source; it does not establish the truth of the source, the suitability of the method, or support for your broader claim. A model triage decision remains advisory. Human review should name the relevant passage, the applicable scope and the reason it supports or fails to support the statement.\n\nConclude with the narrowest useful statement justified by the investigation and explicit open questions. It is acceptable for that statement to be “the current evidence is insufficient”.",
+      "worked_example": "Too broad: “Standardization improves classification.”\nScoped: “Under the recorded split protocol on this version of the Iris measurements, pipeline A achieved this recorded accuracy relative to baseline B.”\nRemaining gap: a different dataset or deployment environment was not evaluated. The scoped claim is more informative because another researcher can identify the experiment it refers to.",
+      "practice": "claim_scope",
+      "hints": [
+        "Underline every word that broadens the claim beyond the data.",
+        "Find the primary evidence behind repeated secondary citations."
+      ],
+      "self_check": [
+        "Is the claim observation, interpretation or hypothesis?",
+        "What important evidence contradicts it?"
+      ],
+      "references": [
+        "https://book.the-turing-way.org/reproducible-research/overview"
+      ]
+    },
+    {
+      "id": "writing",
+      "title": "Write a traceable scientific argument",
+      "prerequisites": [
+        "synthesis"
+      ],
+      "lesson": "A research paper is an argument whose evidence can be inspected. The introduction motivates a precise problem and contribution. Related work situates the claim without erasing inconvenient precedents. Methods explain enough of the design, data, implementation and analysis for meaningful scrutiny or reproduction. Results state what was observed. Discussion interprets those observations without silently expanding their scope.\n\nWrite the claim and evidence structure before polishing sentences. Each substantial quantitative statement should identify its execution record or source. Figures need readable axes, units, sample sizes, definitions and captions explaining what is varied. A beautiful image is not a substitute for a reproducible calculation.\n\nDifferent fields organize manuscripts differently. A theorem paper may center definitions and proofs; a qualitative study may use different standards of reflexivity and contextual interpretation. Match the structure to the contribution rather than forcing every investigation into an identical template.\n\nDraft in your own words first in apprenticeship mode. Use feedback to identify unsupported generalizations, missing definitions and logical jumps. Inspect proposed revisions instead of accepting wholesale replacements. You should be able to explain every equation, figure and significant claim in the final text.\n\nDistinguish a private draft, a preprint, a submission, and a reviewed publication. Text generation does not confer authorship legitimacy, peer review or publication readiness. Record human contributions and AI assistance according to the actual target venue policy.",
+      "worked_example": "Weak result sentence: “Our amazing model is significantly superior.”\nRevision process: remove praise; name comparator and setting; replace “significantly” with the actual statistical claim or omit it; insert the measured values; reference the run; add the uncertainty and limitations. The result may become one modest sentence, but it now makes a claim that can be checked.",
+      "practice": "writing_claim",
+      "hints": [
+        "Attach each number to its source or execution record.",
+        "Separate observed results from your explanation of them."
+      ],
+      "self_check": [
+        "Could a reviewer reproduce the central comparison?",
+        "Can you explain every statement without reading an agent summary?"
+      ],
+      "references": [
+        "https://quarto.org/docs/manuscripts/",
+        "https://book.the-turing-way.org/reproducible-research/overview"
+      ]
+    },
+    {
+      "id": "publication",
+      "title": "Publication preparation, rights and review",
+      "prerequisites": [
+        "writing"
+      ],
+      "lesson": "Choose a venue because its scope, contribution types and review standards fit the work. Inspect the current official author instructions, editorial policies, fees, data/code requirements, ethical standards and AI-use rules. A familiar name, indexing claim or attractive invitation is not sufficient verification. Record the date and exact policy sources you inspected.\n\nA preprint makes material public before or apart from journal review; it is not equivalent to accepted peer review. Posting can affect anonymity, embargoes, licensing or venue eligibility. Resolve these issues before release. Data and figure permissions must be checked independently of whether code is open source.\n\nPrepare a submission checklist tied to the exact manuscript version: authorship and contributions, conflicts, funding, ethics approvals where applicable, data availability, reproducibility materials, reference accuracy, disclosures and correspondence. The app can help prepare these records, but cannot grant an ethics approval, sign another person's authorship statement or accept terms on their behalf.\n\nA response to reviewers should distinguish a requested correction, an additional analysis, and a disagreement. Quote or paraphrase the concern accurately, explain the action, point to the changed location, and provide evidence. Do not claim an experiment was run when it is merely planned.\n\nMaintain private and public exports separately. Exclude learner assessments, credentials, personal notes and licensed full text unless their release is appropriate and explicitly authorized.",
+      "worked_example": "Before public release, freeze the manuscript and output hashes. Check the target venue's current author page rather than an old agent summary. Review a data/code availability statement against the actual archive. If a reviewer requests an analysis that changes the primary design, document the amendment and distinguish it from the original result.",
+      "practice": "publication_status",
+      "hints": [
+        "Open the official venue instructions and record the date.",
+        "Inspect the exact export, not merely its filename."
+      ],
+      "self_check": [
+        "Which rights cover each redistributed component?",
+        "Who must approve the final submission?"
+      ],
+      "references": [
+        "https://thinkchecksubmit.org/journals/",
+        "https://info.arxiv.org/help/submit/index.html"
+      ]
+    },
+    {
+      "id": "proof",
+      "title": "Definitions, counterexamples and proof checking",
+      "prerequisites": [
+        "arithmetic",
+        "questions"
+      ],
+      "lesson": "A mathematical claim is evaluated through definitions, assumptions and valid inference rather than statistical confirmation alone. State the domain and quantifiers precisely. “For every x” is different from “there exists x”. A proof of an existential claim can construct one witness; a universal claim needs an argument covering the entire stated domain.\n\nExamples can build intuition and reveal errors, but finitely many successful examples do not usually prove a universal statement. One valid counterexample refutes a universal claim. When a proof fails, identify the first unjustified inference and return to the last valid step. Do not hide the gap by replacing it with a confident summary.\n\nCommon methods include direct proof, contrapositive, contradiction, induction, and construction. Choose the method because of the logical structure. Induction needs a base case and an inductive step that establishes the next case from the hypothesis; merely testing several integers is not induction.\n\nA proof assistant can check a formal statement within a specified logic and library environment. It does not ensure that the formal statement matches the intended informal question. State exactly what has been formalized, the assumptions, version, and any unproved axioms or placeholders. A model saying “Lean would accept this” is not a compiler result.\n\nDocument failed approaches and counterexamples as research artifacts; they can sharpen the conjecture.",
+      "worked_example": "Claim: the square of every real number is strictly positive.\nCounterexample: choose x=0. Then x²=0, which is not strictly positive. Thus the universal claim is false.\nRepaired claim: for every real x, x²≥0. For x≥0, x×x≥0; for x<0, write x=−a with a>0, so x²=(−a)(−a)=a²>0. The repaired quantifier and inequality are part of the result.",
+      "practice": "counterexample",
+      "hints": [
+        "Try boundary cases such as zero and empty sets.",
+        "Write every assumption used at the disputed step."
+      ],
+      "self_check": [
+        "Did you prove the intended statement or a weaker one?",
+        "Does a computational check cover the entire domain?"
+      ],
+      "references": [
+        "https://lean-lang.org/theorem_proving_in_lean4/"
+      ]
+    },
+    {
+      "id": "qualitative",
+      "title": "Qualitative questions and interpretive rigor",
+      "prerequisites": [
+        "questions",
+        "sources"
+      ],
+      "lesson": "Qualitative research can investigate meaning, experience, processes and context that are poorly represented by a single numeric outcome. The question, sampling strategy, data-generation process and analysis approach must be coherent. Do not treat a small convenience set of text fragments as automatically representative of a population.\n\nBefore collecting human material, establish consent, privacy, data handling and appropriate oversight. Public accessibility is not the same as ethical permission for every reuse. Minimize identifying content and avoid sending sensitive interviews to external services without authorization.\n\nRecord why cases were selected and what contextual information shapes interpretation. An analytic memo distinguishes a quotation, a code applied to it, a developing theme and the researcher's interpretation. Keep a reflexive record of how assumptions, position and decisions may affect the analysis. Contradictory or deviant cases should be examined rather than removed.\n\nDifferent approaches use different standards; inter-rater agreement is not a universal quality requirement for every qualitative tradition. Name the approach and justify any checking procedure. Automated coding or summarization can assist organization, but model agreement does not establish interpretive validity.\n\nA defensible output traces interpretations to appropriately protected evidence and explains transferability, boundaries and unresolved alternatives. The app can record this chain, not certify that a qualitative method was used correctly.",
+      "worked_example": "A participant says a tool felt “fast”. Do not immediately code that as lower measured latency. The phrase might refer to ease, familiarity or responsiveness. Preserve the quotation and context, propose an interpretation in a memo, compare with other evidence, and seek disconfirming cases. Measurement and perceived experience are related but different constructs.",
+      "practice": "qualitative_inference",
+      "hints": [
+        "Separate the participant’s words from your interpretation.",
+        "Write one alternative interpretation and a way to examine it."
+      ],
+      "self_check": [
+        "Is the analysis approach explicitly named?",
+        "Are evidence exports safe for participants?"
+      ],
+      "references": [
+        "https://book.the-turing-way.org/reproducible-research/overview"
+      ]
+    },
+    {
+      "id": "systematic-review",
+      "title": "Systematic review and screening decisions",
+      "prerequisites": [
+        "sources",
+        "design"
+      ],
+      "lesson": "A systematic review is a protocol-driven evidence synthesis, not simply a long search summary. Specify the question, eligibility criteria, databases, search strings, dates, screening process, extraction fields and synthesis approach before seeing all outcomes. Record deviations and their timing.\n\nDeduplicate records carefully, preserving identifiers and version relationships. Screen titles/abstracts and full texts according to the declared procedure. Keep exclusion reasons and unresolved disagreements. A second reviewer can reduce some errors, but two agents using the same model or shared summaries should not be represented as two independent human reviewers.\n\nAssessment of study limitations or risk of bias depends on study design and review purpose. Use a suitable established framework with trained interpretation rather than inventing a universal numeric “paper quality” score. A meta-analysis additionally needs comparable estimands, appropriate effect sizes, uncertainty estimates and assumptions about heterogeneity; it is not mandatory for every systematic review.\n\nPRISMA guides transparent reporting. Completing its checklist does not retrospectively make an incomplete search comprehensive or a biased study valid. The application's screening counts describe only what was recorded. Document inaccessible material and language/database coverage limits.\n\nWhen the question changes materially, assess whether the protocol and eligibility decisions must be reconsidered. Preserve prior screening history rather than overwriting it.",
+      "worked_example": "Two reviewers disagree about including a paper because “adult population” was underspecified for a mixed-age sample. Record both decisions and rationales. Clarify the eligibility rule, record the amendment, and revisit affected papers. Do not silently count the paper as excluded merely because the latest button click said exclude.",
+      "practice": "screening_conflict",
+      "hints": [
+        "Write an operational eligibility criterion, not a vague preference.",
+        "Retain the reason for every full-text exclusion."
+      ],
+      "self_check": [
+        "Can another reviewer apply your rules consistently?",
+        "Are PRISMA counts derived from actual records?"
+      ],
+      "references": [
+        "https://www.prisma-statement.org/prisma-2020",
+        "https://www.cos.io/initiatives/prereg"
+      ]
+    },
+    {
+      "id": "improvement",
+      "title": "Evaluate a change without moving the goalposts",
+      "prerequisites": [
+        "validation",
+        "robustness"
+      ],
+      "lesson": "A self-improving harness is a research subject. First define what may change: a prompt, tool-selection rule, extraction component or workflow. Keep security policy, evaluators, reference answers and approval requirements outside the candidate's authority. A candidate must explain the failure it addresses and make a testable prediction.\n\nSeparate development evidence from evaluation material. If the improver sees every test and adapts to them repeatedly, gains may reflect overfitting. Freeze the comparison protocol before results, run both versions under comparable conditions, preserve failed runs and measure cost as well as accuracy. Repeat stochastic comparisons when feasible and report variation without treating overlapping tasks as independent evidence.\n\nA valid JSON response can be scientifically wrong. Evaluate substantive decisions, critical safety cases, source handling and scope. An average gain should not conceal a serious regression on an important subgroup. Public regression examples are useful engineering checks but do not establish held-out generalization.\n\nPromotion should require an explicit human decision over exact candidate/evaluation versions. Begin with a limited trial. Preserve rollback and require semantic review where no automatic oracle exists. A clean exit code is not a successful scientific outcome.\n\nModel-weight training is a different operation from editing a prompt. It requires a trainable model, licensed data, resources and its own evaluation. Do not describe prompt changes as weight learning.",
+      "worked_example": "Candidate: require an inspected matching passage before labeling a citation “supported”. Compare it with the baseline on both routine and adversarial evidence cases. Withhold reference decisions from the model prompts. Record each error, not just the mean score. If the candidate raises accuracy but misclassifies a retracted source as trusted evidence, refuse promotion under the predeclared critical-case rule.",
+      "practice": "evaluation_leakage",
+      "hints": [
+        "Freeze the evaluator before running the candidate.",
+        "Name one regression that an average score could hide."
+      ],
+      "self_check": [
+        "Could the candidate alter its own grade?",
+        "Are improvements demonstrated beyond the development examples?"
+      ],
+      "references": [
+        "https://github.com/gepa-ai/gepa",
+        "https://book.the-turing-way.org/reproducible-research/overview"
+      ]
+    },
+    {
+      "id": "defense",
+      "title": "Independent explanation and research judgment",
+      "prerequisites": [
+        "writing",
+        "robustness"
+      ],
+      "lesson": "A defense tests whether you understand the investigation rather than whether you can repeat its final prose. Explain the question, contribution, strongest evidence, weakest assumption, most important failure mode and next discriminating test. Be able to derive a key calculation, interpret a figure and justify a methodological choice without an agent filling every gap.\n\nUse unseen tasks and delayed review to distinguish temporary assisted performance from retained understanding. A familiar exercise can become a memory test for a particular answer. A transfer problem changes the surface or conditions so you must choose the method again. Reading a worked example is useful learning; it should simply be recorded as assistance during an assessed attempt.\n\nEvaluate task-specific behavior, not personal worth. Revising a belief, acknowledging a limitation and deciding not to run a wasteful experiment are often signs of good research judgment. “Resolve” should mean observable habits such as documenting obstacles, proposing a useful next action and asking for help at the right point—not a moral score.\n\nExternal expert feedback is especially important for advanced domain claims. Automated rubrics and peer agents can find issues, but cannot confer a doctorate or guarantee novelty. A high-quality defense can end by explaining exactly why the available evidence is insufficient.\n\nClose each session with what changed, what is uncertain and one concrete next action. This makes recovery after a break possible without recreating the whole plan.",
+      "worked_example": "Examiner: “Why did you fit preprocessing only on training data?”\nA substantive answer explains what information would be unavailable at prediction time, how full-data fitting leaks information, and a test that detects it. A memorized answer merely says “because that is best practice”. Next transfer: explain how the boundary changes for repeated measurements from the same participant.",
+      "practice": "defense_transfer",
+      "hints": [
+        "Explain the mechanism behind your choice.",
+        "State what you would change under a new assumption."
+      ],
+      "self_check": [
+        "Can you reconstruct a central result from its inputs?",
+        "What would make you abandon the current conclusion?"
+      ],
+      "references": [
+        "https://book.the-turing-way.org/reproducible-research/overview",
+        "https://ies.ed.gov/ncee/wwc/PracticeGuide/1"
+      ]
+    }
+  ]
+}

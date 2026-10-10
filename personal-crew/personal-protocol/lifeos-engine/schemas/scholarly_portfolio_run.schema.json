@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/scholarly_portfolio_run.schema.json",
+  "title": "scholarly_portfolio_run",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["run_id", "portfolio_id", "provider_id", "grant_id", "status", "started_at", "completed_at", "group_results", "card_ids", "counts", "raw_content_persisted", "automatic_application", "initiated_by"],
+  "properties": {
+    "run_id": {"type": "string", "minLength": 1, "maxLength": 100},
+    "portfolio_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "provider_id": {"type": "string", "minLength": 1, "maxLength": 100},
+    "grant_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "status": {"enum": ["completed", "partial", "failed"]},
+    "started_at": {"type": "string", "minLength": 1, "maxLength": 40},
+    "completed_at": {"type": "string", "minLength": 1, "maxLength": 40},
+    "group_results": {
+      "type": "array", "maxItems": 100,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["group_id", "tier", "status", "discovery_id", "observed", "eligible", "excluded", "duplicates", "deferred", "created_cards", "error"],
+        "properties": {
+          "group_id": {"type": "string", "minLength": 1, "maxLength": 200},
+          "tier": {"type": "integer", "minimum": 1, "maximum": 3},
+          "status": {"enum": ["completed", "failed", "disabled", "skipped"]},
+          "discovery_id": {"type": ["string", "null"], "maxLength": 100},
+          "observed": {"type": "integer", "minimum": 0},
+          "eligible": {"type": "integer", "minimum": 0},
+          "excluded": {"type": "integer", "minimum": 0},
+          "duplicates": {"type": "integer", "minimum": 0},
+          "deferred": {"type": "integer", "minimum": 0},
+          "created_cards": {"type": "integer", "minimum": 0},
+          "error": {"type": ["string", "null"], "maxLength": 500}
+        }
+      }
+    },
+    "card_ids": {"type": "array", "maxItems": 100, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 100}},
+    "counts": {
+      "type": "object", "additionalProperties": false,
+      "required": ["observed", "eligible", "excluded", "duplicates", "deferred", "created_cards", "errors"],
+      "properties": {
+        "observed": {"type": "integer", "minimum": 0},
+        "eligible": {"type": "integer", "minimum": 0},
+        "excluded": {"type": "integer", "minimum": 0},
+        "duplicates": {"type": "integer", "minimum": 0},
+        "deferred": {"type": "integer", "minimum": 0},
+        "created_cards": {"type": "integer", "minimum": 0},
+        "errors": {"type": "integer", "minimum": 0}
+      }
+    },
+    "raw_content_persisted": {"const": false},
+    "automatic_application": {"const": false},
+    "initiated_by": {"type": "string", "minLength": 1, "maxLength": 200}
+  }
+}

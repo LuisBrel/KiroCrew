@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "job_id": "protocol-scholarly-radar-daily-scan",
+  "name": "Protocol scholarly radar daily scan",
+  "owner": "Protocol",
+  "runner": "local_codex_automation",
+  "schedule": {
+    "frequency": "daily",
+    "time": "08:00",
+    "timezone": "Europe/Berlin"
+  },
+  "command": {
+    "entrypoint": "python tools/lifeos_local.py",
+    "arguments": [
+      "--storage-backend", "encrypted_memory",
+      "--db-passphrase-env", "LIFEOS_DB_PASSPHRASE",
+      "--allow-live-research-network",
+      "--enable-research-provider", "https_readonly",
+      "--enable-scholarly-provider", "arxiv_api",
+      "scholarly", "scheduled-scan",
+      "--provider-id", "arxiv_api"
+    ],
+    "grant_id_env": "PROTOCOL_SCHOLARLY_GRANT_ID"
+  },
+  "safety": {
+    "paper_agents_have_no_shell_or_arbitrary_tools": true,
+    "archive_requires_explicit_user_approval": true,
+    "buzz_publication_requires_reviewed_digest": true,
+    "external_buzz_delivery_default": false,
+    "secrets_must_not_be_printed": true
+  },
+  "outputs": {
+    "scan_state": "canonical_protocol_state",
+    "review_queue": "scholarly_portfolio_status",
+    "publication_outbox": "agents/exports/buzz/scholarly"
+  }
+}

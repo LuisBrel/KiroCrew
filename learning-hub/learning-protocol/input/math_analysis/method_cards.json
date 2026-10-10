@@ -1,0 +1,3367 @@
+{
+ "schema": "method-cards/1",
+ "label": "authored-R15",
+ "course": "math_analysis",
+ "applies_to": [
+  "DLBDSMFC01"
+ ],
+ "note": "Authored in R15 (item G2) from this course's study_package.json; it never edits the contract. Cards cover every formula, procedure and grammar rule; checks run at build time (python -m tools.method_cards build math_analysis --write).",
+ "run_labs": false,
+ "cards": [
+  {
+   "id": "MA-1.1",
+   "section": "1.1",
+   "lesson_title": "Sequences: Convergence and Monotony",
+   "title": "Prove monotony and find the limit of a sequence",
+   "covers": [
+    "Sequences: Convergence and Monotony#formula:Epsilon definition",
+    "Sequences: Convergence and Monotony#formula:Consecutive-term difference",
+    "Sequences: Convergence and Monotony#procedure"
+   ],
+   "when": [
+    "The task asks whether $(a_n)$ increases/decreases, is bounded, or what $\\lim_{n\\to\\infty} a_n$ is.",
+    "Clue words: 'monotone', 'bounded', 'converges', 'for large n', 'find N such that'."
+   ],
+   "steps": [
+    "Write $a_n$ and the index domain ($n\\in\\mathbb N$, $n\\ge1$).",
+    "Monotony: form $a_{n+1}-a_n$ (or $a_{n+1}/a_n$ for positive terms) and simplify to one fraction.",
+    "Decide the sign for every admissible $n$ and say 'increasing' or 'decreasing'.",
+    "Limit of a rational sequence: divide numerator and denominator by the highest power $n^k$.",
+    "Apply $1/n^p\\to0$ and write $\\lim a_n=L$; for an epsilon task solve $|a_n-L|<\\varepsilon$ for $n$ and pick an integer $N$.",
+    "State the conclusion in one sentence (monotone + bounded, limit $L$)."
+   ],
+   "checks": [
+    "The sign argument must hold for all $n$ in the domain, not only for the first terms.",
+    "Insert a large $n$ (e.g. $n=1000$) into $a_n$: the value must be close to your $L$.",
+    "For epsilon tasks the inequality must be strict and $N$ an integer."
+   ],
+   "pitfalls": [
+    "Checking a few terms and declaring convergence: that is evidence, not proof.",
+    "Bounded is not convergent: $(-1)^n$ is bounded and divergent.",
+    "Dividing by the wrong power of $n$ (use the highest power of the denominator)."
+   ],
+   "example": {
+    "title": "Prove monotonicity"
+   },
+   "sheet": [
+    "Given: $a_n=\\dots$, $n\\in\\mathbb N$.",
+    "Monotony: $a_{n+1}-a_n=\\dots=\\frac{\\dots}{\\dots}$ (one fraction).",
+    "Sign: numerator and denominator $>0$ for all $n$ $\\Rightarrow$ increasing.",
+    "Limit: $\\lim\\frac{\\dots/n}{\\dots/n}=\\dots=L$.",
+    "Answer sentence: '$(a_n)$ is strictly increasing and converges to $L$.'"
+   ]
+  },
+  {
+   "id": "MA-1.2",
+   "section": "1.2",
+   "lesson_title": "Series: Definition and Convergence",
+   "title": "Decide whether a series converges and compute its sum",
+   "covers": [
+    "Series: Definition and Convergence#formula:Partial sum",
+    "Series: Definition and Convergence#formula:Infinite geometric series",
+    "Series: Definition and Convergence#procedure"
+   ],
+   "when": [
+    "The object is an infinite sum $\\sum a_k$ or a partial sum $s_n$.",
+    "A constant ratio between consecutive terms (geometric) or terms that cancel (telescoping)."
+   ],
+   "steps": [
+    "Name the object: term $a_k$, partial sum $s_n=\\sum_{k=1}^{n}a_k$, or infinite series.",
+    "Run the term test: if $a_k\\not\\to0$ the series diverges; if $a_k\\to0$ you still need a theorem.",
+    "Recognise the structure: geometric ($a_0q^k$), telescoping (partial fractions), or harmonic-type.",
+    "Check the theorem's condition, e.g. $|q|<1$, before using $\\frac{a_0}{1-q}$.",
+    "Compute $s_n$ or the sum; for a tail write $R_n=S-s_n$.",
+    "Conclude in words: 'the partial sums converge to ..., so the series converges'."
+   ],
+   "checks": [
+    "$|q|<1$ is written down before the sum formula.",
+    "The first term $a_0$ matches the starting index (n=0 or n=1).",
+    "Partial sum plus tail equals the infinite sum."
+   ],
+   "pitfalls": [
+    "Using $a_n\\to0$ as a proof of convergence (harmonic series).",
+    "Computing a term when the question asks for a partial sum.",
+    "Dropping the sign of a negative ratio $q$."
+   ],
+   "example": {
+    "title": "Partial sum and tail error"
+   },
+   "sheet": [
+    "Object: $\\sum_{n=0}^{\\infty}a_0q^n$ with $a_0=\\dots$, $q=\\dots$.",
+    "Condition: $|q|=\\dots<1$ $\\checkmark$.",
+    "Formula: $S=\\frac{a_0}{1-q}$ (finite: $s_n=a_0\\frac{1-q^n}{1-q}$).",
+    "Substitute on a new line and simplify.",
+    "Answer sentence with the value (and the tail if asked)."
+   ]
+  },
+  {
+   "id": "MA-1.3",
+   "section": "1.3",
+   "lesson_title": "Specific Sequences and Series",
+   "title": "Arithmetic and geometric sequences from given terms",
+   "covers": [
+    "Specific Sequences and Series#formula:Arithmetic term",
+    "Specific Sequences and Series#formula:Arithmetic sum",
+    "Specific Sequences and Series#formula:Geometric term",
+    "Specific Sequences and Series#procedure"
+   ],
+   "when": [
+    "Constant difference (additive change) $\\Rightarrow$ arithmetic; constant ratio or a percentage $\\Rightarrow$ geometric.",
+    "Prose with 'increases by the same amount' or 'grows by p % each period'."
+   ],
+   "steps": [
+    "Translate the prose into indexed terms, e.g. $a_3=95$, $a_8=230$.",
+    "Arithmetic: $d=\\frac{a_q-a_p}{q-p}$ (count transitions, not terms).",
+    "Insert one known term into $a_n=a_1+(n-1)d$ and solve for $a_1$.",
+    "Geometric: $q=1+p$ for growth by $p$; $a_n=a_1q^{n-1}$ (or $A_0q^t$ when time starts at 0).",
+    "Sum of an arithmetic sequence: $S_n=\\frac n2(2a_1+(n-1)d)$; solve the quadratic for $n$ if $S_n$ is given.",
+    "Substitute the requested index and interpret with units; round only at the end."
+   ],
+   "checks": [
+    "Recompute a given term from your formula (e.g. $a_8$).",
+    "Count of terms $n$ must be a positive integer.",
+    "Threshold tasks: test the year before and the year found."
+   ],
+   "pitfalls": [
+    "Dividing by the number of terms instead of the number of steps $q-p$.",
+    "Using 25 instead of 1.25 as the growth factor.",
+    "Off-by-one: $a_1q^{n-1}$ versus $A_0q^n$."
+   ],
+   "example": {
+    "title": "Hidden arithmetic indexing"
+   },
+   "sheet": [
+    "Known: $a_p=\\dots$, $a_q=\\dots$, type (arithmetic/geometric).",
+    "Difference/ratio line: $d=\\frac{a_q-a_p}{q-p}=\\dots$.",
+    "First term: $a_p=a_1+(p-1)d\\Rightarrow a_1=\\dots$.",
+    "General formula: $a_n=\\dots$.",
+    "Requested value with units, boxed."
+   ]
+  },
+  {
+   "id": "MA-2.1",
+   "section": "2.1",
+   "lesson_title": "Functions and Their Properties",
+   "title": "Composition, injectivity and the inverse function",
+   "covers": [
+    "Functions and Their Properties#formula:Composition",
+    "Functions and Their Properties#formula:Inverse identities",
+    "Functions and Their Properties#procedure"
+   ],
+   "when": [
+    "Questions about one-to-one/onto, composing $f\\circ g$, or 'find $f^{-1}$'.",
+    "A rule that is not one-to-one on $\\mathbb R$ (e.g. $x^2$) and must be restricted."
+   ],
+   "steps": [
+    "Write $f:A\\to B$ with domain and codomain.",
+    "Injective: assume $f(x_1)=f(x_2)$ and show $x_1=x_2$; surjective: show every $y\\in B$ is reached.",
+    "Composition $(f\\circ g)(x)=f(g(x))$: apply $g$ first; the domain is where $g(x)$ lies in the domain of $f$.",
+    "Inverse: set $y=f(x)$, solve for $x$, then rename $y\\to x$.",
+    "State the domain of $f^{-1}$ = range of $f$ (exclusions swap).",
+    "Verify $f(f^{-1}(x))=x$ and $f^{-1}(f(x))=x$."
+   ],
+   "checks": [
+    "Both compositions simplify to $x$.",
+    "Excluded values of $f$ become excluded values of the range of $f^{-1}$.",
+    "Restricted domain stated explicitly when $f$ is not one-to-one."
+   ],
+   "pitfalls": [
+    "Swapping $x$ and $y$ without actually solving.",
+    "Ignoring the codomain when deciding surjectivity.",
+    "Composition in the wrong order."
+   ],
+   "example": {
+    "title": "Inverse of a linear function"
+   },
+   "sheet": [
+    "$f:A\\to B$, $f(x)=\\dots$; injective? surjective? (one line each).",
+    "$y=f(x)\\Rightarrow x=\\dots$ (solve, one operation per line).",
+    "$f^{-1}(x)=\\dots$, domain $=\\dots$.",
+    "Check: $f(f^{-1}(x))=\\dots=x$."
+   ]
+  },
+  {
+   "id": "MA-2.2",
+   "section": "2.2",
+   "lesson_title": "Exponential and Logarithmic Functions",
+   "title": "Exponential growth and solving for the time",
+   "covers": [
+    "Exponential and Logarithmic Functions#formula:Discrete exponential model",
+    "Exponential and Logarithmic Functions#formula:Solve exponential time",
+    "Exponential and Logarithmic Functions#procedure"
+   ],
+   "when": [
+    "Constant percentage change per period, doubling time, half-life, or 'when does it exceed ...'.",
+    "Continuous models $A_0e^{kt}$ versus discrete models $A_0(1+r)^n$."
+   ],
+   "steps": [
+    "Identify $A_0$, the rate $r$ (as a decimal) or $k$, and the time unit.",
+    "Write the model first: $A_n=A_0(1+r)^n$ or $A(t)=A_0e^{kt}$.",
+    "Future value: substitute and calculate.",
+    "Unknown time: divide by $A_0$, take logarithms: $n=\\frac{\\ln(A_n/A_0)}{\\ln(1+r)}$ (continuous: $t=\\frac{\\ln(A/A_0)}{k}$).",
+    "Threshold in whole periods: round UP to the first integer that crosses it.",
+    "Interpret with the unit; round only on the last line."
+   ],
+   "checks": [
+    "Plug the time back in: the model returns the target value.",
+    "Doubling time does not depend on $A_0$.",
+    "For whole periods check the period before (still below/above)."
+   ],
+   "pitfalls": [
+    "Using 4 instead of 0.04.",
+    "Taking ln of a sum: isolate the exponential first.",
+    "Rounding intermediate values."
+   ],
+   "example": {
+    "title": "Doubling time"
+   },
+   "sheet": [
+    "Model: $A_n=A_0(1+r)^n$, $A_0=\\dots$, $r=\\dots$.",
+    "Equation: $A_0(1+r)^n=\\text{target}$.",
+    "$\\frac{\\text{target}}{A_0}=(1+r)^n\\Rightarrow n=\\frac{\\ln(\\dots)}{\\ln(\\dots)}=\\dots$",
+    "Whole periods: $n=\\lceil\\dots\\rceil$; answer sentence with unit."
+   ]
+  },
+  {
+   "id": "MA-2.3",
+   "section": "2.3",
+   "lesson_title": "Trigonometric Functions",
+   "title": "Solve a trigonometric equation on an interval",
+   "covers": [
+    "Trigonometric Functions#formula:Pythagorean identity",
+    "Trigonometric Functions#formula:Double-angle sine",
+    "Trigonometric Functions#formula:General sine solutions",
+    "Trigonometric Functions#procedure"
+   ],
+   "when": [
+    "An equation in $\\sin$, $\\cos$ or $\\tan$ with an interval such as $[0,2\\pi]$.",
+    "Doubled or shifted angles, quadratics in $\\sin x$, or mixed functions that need an identity."
+   ],
+   "steps": [
+    "State the equation and the interval.",
+    "Reduce to a basic equation: substitute $u=2x$ or $u=x-\\pi/4$ (transform the interval too), or use an identity such as $\\cos2x=1-2\\sin^2x$.",
+    "Find the reference angle $\\alpha$ (e.g. $\\arcsin\\frac12=\\frac\\pi6$).",
+    "Choose the quadrants with the required sign.",
+    "Write the general solutions ($\\alpha+2k\\pi$, $\\pi-\\alpha+2k\\pi$ for sine; $\\alpha+k\\pi$ for tangent).",
+    "Filter $k$ so the solutions lie in the interval; back-substitute $x$ from $u$."
+   ],
+   "checks": [
+    "Insert each solution into the ORIGINAL equation.",
+    "The count is plausible: a doubled angle doubles the number of solutions on the interval.",
+    "Values of $\\sin x$ outside $[-1,1]$ are discarded."
+   ],
+   "pitfalls": [
+    "Writing $\\sin2x=2\\sin x$ (the cosine factor is missing).",
+    "Giving only the calculator's principal value.",
+    "Forgetting to transform the interval after substituting $u$."
+   ],
+   "example": {
+    "title": "Double angle changes the period"
+   },
+   "sheet": [
+    "Equation, interval; substitution $u=\\dots$, $u\\in[\\dots]$.",
+    "Reference angle $\\alpha=\\dots$; quadrants: ...",
+    "General solution: $u=\\dots+2k\\pi$ or $u=\\dots+2k\\pi$.",
+    "List $k$ values and solutions in the interval.",
+    "Solution set $\\{\\dots\\}$ and a one-line check."
+   ]
+  },
+  {
+   "id": "MA-3.1",
+   "section": "3.1",
+   "lesson_title": "First Derivative and Power Rule",
+   "title": "Differentiate powers and find a tangent line",
+   "covers": [
+    "First Derivative and Power Rule#formula:Derivative definition",
+    "First Derivative and Power Rule#formula:Power rule",
+    "First Derivative and Power Rule#procedure"
+   ],
+   "when": [
+    "Slope, instantaneous rate, tangent line, or 'differentiate' a polynomial or radical.",
+    "'Use the definition' signals the difference quotient limit."
+   ],
+   "steps": [
+    "Rewrite roots and reciprocals as powers: $\\sqrt x=x^{1/2}$, $\\frac2x=2x^{-1}$.",
+    "Differentiate term by term: $\\frac{d}{dx}cx^p=c\\,p\\,x^{p-1}$.",
+    "Simplify and rewrite back to roots/fractions if asked.",
+    "Only now substitute the point: slope $m=f'(x_0)$, point $(x_0,f(x_0))$.",
+    "Tangent: $y=m(x-x_0)+f(x_0)$, then simplify.",
+    "Definition tasks: expand $f(x+h)-f(x)$, cancel $h$, then let $h\\to0$."
+   ],
+   "checks": [
+    "The tangent passes through $(x_0,f(x_0))$: substitute $x_0$.",
+    "Degree drops by one for each power term.",
+    "Domain restrictions (e.g. $x>0$ for $\\sqrt x$) are restated."
+   ],
+   "pitfalls": [
+    "Lowering the exponent without multiplying by it.",
+    "Substituting $x_0$ before differentiating.",
+    "Assuming continuity implies differentiability ($|x|$ at 0)."
+   ],
+   "example": {
+    "title": "Tangent line from a derivative"
+   },
+   "sheet": [
+    "$f(x)=\\dots$ rewritten as powers.",
+    "$f'(x)=\\dots$ (term by term).",
+    "$f(x_0)=\\dots$, $f'(x_0)=\\dots$.",
+    "Tangent: $y=f'(x_0)(x-x_0)+f(x_0)=\\dots$ (boxed)."
+   ]
+  },
+  {
+   "id": "MA-3.2",
+   "section": "3.2",
+   "lesson_title": "Differentiation Rules and Higher Derivatives",
+   "title": "Product, quotient and chain rule; classify a stationary point",
+   "covers": [
+    "Differentiation Rules and Higher Derivatives#formula:Product rule",
+    "Differentiation Rules and Higher Derivatives#formula:Quotient rule",
+    "Differentiation Rules and Higher Derivatives#formula:Chain rule",
+    "Differentiation Rules and Higher Derivatives#procedure"
+   ],
+   "when": [
+    "The outermost operation is a product, a quotient or a composition.",
+    "Second derivatives, or a parameter that moves a maximum."
+   ],
+   "steps": [
+    "Mark the outer structure; name $u$, $v$ (product/quotient) or outer/inner (chain).",
+    "Write the rule symbolically first: $(uv)'=u'v+uv'$, $\\left(\\frac uv\\right)'=\\frac{u'v-uv'}{v^2}$, $F(g)'=F'(g)\\,g'$.",
+    "Compute the component derivatives on separate lines.",
+    "Substitute with brackets, then expand and simplify.",
+    "Restate exclusions (denominator $\\ne0$).",
+    "Extrema: solve $f'=0$, classify with the sign of $f''$, give the point $(x_0,f(x_0))$."
+   ],
+   "checks": [
+    "Differentiate a simple test value numerically (difference quotient) if unsure.",
+    "Quotient numerator order: 'low d-high minus high d-low'.",
+    "Inner derivative present for every composition."
+   ],
+   "pitfalls": [
+    "Forgetting the inner derivative.",
+    "Reversing the subtraction in the quotient rule.",
+    "Simplifying before the rule is visible (lost method marks)."
+   ],
+   "example": {
+    "title": "Quotient rule with exclusion"
+   },
+   "sheet": [
+    "Structure: quotient with $u=\\dots$, $v=\\dots$.",
+    "Rule: $f'=\\frac{u'v-uv'}{v^2}$.",
+    "$u'=\\dots$, $v'=\\dots$.",
+    "Substitute with brackets; simplify; exclusions $x\\ne\\dots$."
+   ]
+  },
+  {
+   "id": "MA-3.3",
+   "section": "3.3",
+   "lesson_title": "Taylor Series and Taylor Polynomial",
+   "title": "Build a Taylor polynomial and estimate the error",
+   "covers": [
+    "Taylor Series and Taylor Polynomial#formula:Taylor polynomial",
+    "Taylor Series and Taylor Polynomial#formula:Remainder",
+    "Taylor Series and Taylor Polynomial#procedure"
+   ],
+   "when": [
+    "'Approximate near $a$', 'Maclaurin polynomial', 'degree $n$', or derivative data at a point."
+   ],
+   "steps": [
+    "State $f$, the centre $a$, the degree $n$ and the evaluation point.",
+    "Make a table of $f^{(k)}(x)$ for $k=0..n$.",
+    "Evaluate the table at $x=a$.",
+    "Coefficients: $c_k=\\frac{f^{(k)}(a)}{k!}$.",
+    "Assemble $P_n(x)=\\sum c_k(x-a)^k$.",
+    "Substitute the requested $x$; if asked, error $=|f(x)-P_n(x)|$."
+   ],
+   "checks": [
+    "$P_n(a)=f(a)$ and $P_n'(a)=f'(a)$.",
+    "Every coefficient carries its $k!$.",
+    "The error shrinks when $x$ moves closer to $a$."
+   ],
+   "pitfalls": [
+    "Omitting the factorials.",
+    "Powers of $x$ instead of $(x-a)$ for a non-zero centre.",
+    "Treating the polynomial value as the error."
+   ],
+   "example": {
+    "title": "Approximation and actual error"
+   },
+   "sheet": [
+    "Centre $a=\\dots$, degree $n=\\dots$.",
+    "Table: $k\\,|\\,f^{(k)}(x)\\,|\\,f^{(k)}(a)\\,|\\,c_k$.",
+    "$P_n(x)=\\dots$",
+    "$P_n(x_1)=\\dots$; error $=|f(x_1)-P_n(x_1)|=\\dots$."
+   ]
+  },
+  {
+   "id": "MA-3.4",
+   "section": "3.4",
+   "lesson_title": "Curve Sketching",
+   "title": "Curve sketching and optimisation",
+   "covers": [
+    "Curve Sketching#formula:Necessary extremum condition",
+    "Curve Sketching#formula:Second derivative test",
+    "Curve Sketching#procedure"
+   ],
+   "when": [
+    "Extrema, monotony intervals, inflection points, asymptotes, or a maximise/minimise story."
+   ],
+   "steps": [
+    "Domain, intercepts and symmetry.",
+    "$f'(x)$; solve $f'(x)=0$ and add the domain points where $f'(x)$ does not exist: these are the candidates.",
+    "Classify each candidate: sign of $f''(x_0)$ or a sign chart of $f'$.",
+    "Coordinates: $(x_0,f(x_0))$ for every extremum.",
+    "Optimisation: write the constraint, eliminate one variable, then use the same steps on the domain of the story.",
+    "Full sketch: inflection ($f''=0$ with sign change) and asymptotes."
+   ],
+   "checks": [
+    "Each candidate is classified (no unclassified 'extremum').",
+    "Values lie in the domain (e.g. $x>0$ for lengths).",
+    "Endpoints compared when the domain is closed."
+   ],
+   "pitfalls": [
+    "Reporting $x$-values without $y$-values.",
+    "Calling every $f'=0$ point an extremum.",
+    "Treating a vertical asymptote as a critical point."
+   ],
+   "example": {
+    "title": "Classify extrema of a cubic"
+   },
+   "sheet": [
+    "Domain; $f'(x)=\\dots=0\\Rightarrow x\\in\\{\\dots\\}$.",
+    "$f''(x)=\\dots$; table $x_0\\,|\\,f''(x_0)\\,|\\,$type.",
+    "Points: max $(\\dots)$, min $(\\dots)$.",
+    "Answer sentence (with units for an optimisation)."
+   ]
+  },
+  {
+   "id": "MA-3.5",
+   "section": "3.5",
+   "lesson_title": "Outlook: Partial Derivatives",
+   "title": "Partial derivatives, gradient and directional derivative",
+   "covers": [
+    "Outlook: Partial Derivatives#formula:Gradient",
+    "Outlook: Partial Derivatives#procedure"
+   ],
+   "when": [
+    "A function of several variables; 'find $f_x$, $f_y$', 'gradient', 'directional derivative', 'critical point'."
+   ],
+   "steps": [
+    "Name the active variable ($\\partial/\\partial x$).",
+    "Freeze every other variable as a constant.",
+    "Apply the ordinary rules, including the chain factor (e.g. $\\partial_x e^{xy}=y\\,e^{xy}$).",
+    "Collect $\\nabla f=(f_x,f_y)$ in the requested order.",
+    "Directional derivative: normalise the direction, $u=v/|v|$, then $D_uf=\\nabla f\\cdot u$.",
+    "Critical point: solve $f_x=f_y=0$ together; classify with the Hessian if asked."
+   ],
+   "checks": [
+    "Mixed partials agree: $f_{xy}=f_{yx}$ for smooth $f$.",
+    "The direction vector has length 1.",
+    "Evaluate at the point only after differentiating."
+   ],
+   "pitfalls": [
+    "Differentiating $y$ while computing $f_x$.",
+    "Dropping the chain factor in $e^{xy}$.",
+    "Using a non-unit direction vector."
+   ],
+   "example": {
+    "title": "Gradient and directional derivative"
+   },
+   "sheet": [
+    "$f_x=\\dots$ ($y$ constant); $f_y=\\dots$ ($x$ constant).",
+    "$\\nabla f(x_0,y_0)=(\\dots,\\dots)$.",
+    "$v=\\dots$, $|v|=\\dots$, $u=\\dots$.",
+    "$D_uf=\\nabla f\\cdot u=\\dots$ (boxed)."
+   ]
+  },
+  {
+   "id": "MA-4.1",
+   "section": "4.1",
+   "lesson_title": "The Indefinite Integral and Integration Rules",
+   "title": "Find an antiderivative: power rule, substitution, parts",
+   "covers": [
+    "The Indefinite Integral and Integration Rules#formula:Power integration",
+    "The Indefinite Integral and Integration Rules#formula:Logarithmic integral",
+    "The Indefinite Integral and Integration Rules#formula:Integration by parts",
+    "The Indefinite Integral and Integration Rules#procedure"
+   ],
+   "when": [
+    "'Evaluate $\\int\\dots\\,dx$' without bounds: the answer is a family $F(x)+C$."
+   ],
+   "steps": [
+    "Inspect and rewrite the integrand (expand, split fractions, factor the denominator).",
+    "Choose the method: powers $\\to$ power rule; inner function with its derivative $\\to$ substitution; product polynomial $\\times$ exponential $\\to$ parts; rational $\\to$ partial fractions.",
+    "Substitution: $u=\\dots$, $du=\\dots\\,dx$, replace everything, integrate in $u$, substitute back.",
+    "Parts: choose $u$ (to be differentiated) and $dv$; $\\int u\\,dv=uv-\\int v\\,du$; repeat if needed.",
+    "Add $+C$.",
+    "Differentiate the result: you must get the integrand back."
+   ],
+   "checks": [
+    "$F'(x)$ equals the integrand.",
+    "Logarithms carry absolute values: $\\ln|\\dots|$.",
+    "$+C$ is written."
+   ],
+   "pitfalls": [
+    "Forgetting $+C$.",
+    "$\\ln(4x-3)$ without absolute value.",
+    "Choosing $u=e^x$ in parts (the polynomial should be differentiated)."
+   ],
+   "example": {
+    "title": "Integration by parts once"
+   },
+   "sheet": [
+    "Method choice in words (one line).",
+    "Substitution/parts set-up: $u=\\dots$, $dv=\\dots$.",
+    "Integration line(s).",
+    "Result $+C$; check: $\\frac{d}{dx}(\\dots)=\\text{integrand}$."
+   ]
+  },
+  {
+   "id": "MA-4.2",
+   "section": "4.2",
+   "lesson_title": "The Definite Integral and the Fundamental Theorem of Calculus",
+   "title": "Definite integral, area and the fundamental theorem",
+   "covers": [
+    "The Definite Integral and the Fundamental Theorem of Calculus#formula:Fundamental theorem",
+    "The Definite Integral and the Fundamental Theorem of Calculus#formula:Area with sign changes",
+    "The Definite Integral and the Fundamental Theorem of Calculus#procedure"
+   ],
+   "when": [
+    "An integral with bounds (signed accumulation) or the word 'area' (absolute value needed).",
+    "Average value, unknown bounds, or a variable limit $\\int_{g(x)}^{h(x)}$."
+   ],
+   "steps": [
+    "Find an antiderivative $F$ with $F'=f$.",
+    "Write $[F(x)]_a^b$ before substituting.",
+    "Compute $F(b)-F(a)$ (upper minus lower).",
+    "Area: find the zeros of $f$ in $[a,b]$, split there, add the absolute values.",
+    "Average value: $\\frac{1}{b-a}\\int_a^bf$.",
+    "Variable limits: $\\frac{d}{dx}\\int_{g(x)}^{h(x)}f=f(h(x))h'(x)-f(g(x))g'(x)$."
+   ],
+   "checks": [
+    "No $+C$ in a definite result.",
+    "Area is never negative.",
+    "Sketch the sign of $f$ to see which parts are below the axis."
+   ],
+   "pitfalls": [
+    "Lower minus upper.",
+    "Integrating across a zero when area is asked.",
+    "Forgetting the chain factor for variable limits."
+   ],
+   "example": {
+    "title": "Area requires a sign split"
+   },
+   "sheet": [
+    "$F(x)=\\dots$",
+    "$\\int_a^bf\\,dx=[F(x)]_a^b=F(b)-F(a)=\\dots$",
+    "Area: zeros $x=\\dots$; $A=|\\int\\dots|+|\\int\\dots|=\\dots$",
+    "Answer with 'square units' when it is an area."
+   ]
+  },
+  {
+   "id": "MA-4.3",
+   "section": "4.3",
+   "lesson_title": "Volume and Lateral Surface of Solids of Revolution and Arc Length",
+   "title": "Volume, surface of revolution and arc length",
+   "covers": [
+    "Volume and Lateral Surface of Solids of Revolution and Arc Length#formula:Disk volume about x-axis",
+    "Volume and Lateral Surface of Solids of Revolution and Arc Length#formula:Arc length",
+    "Volume and Lateral Surface of Solids of Revolution and Arc Length#formula:Surface about x-axis",
+    "Volume and Lateral Surface of Solids of Revolution and Arc Length#procedure"
+   ],
+   "when": [
+    "A region rotates about the x-axis (volume or lateral surface), or 'length of the curve'."
+   ],
+   "steps": [
+    "Sketch: axis, interval $[a,b]$, radius $r(x)=|f(x)|$ (washer: outer and inner radius).",
+    "Write the formula before any algebra: $V=\\pi\\int_a^b f^2$, $L=\\int_a^b\\sqrt{1+f'^2}$, $S=2\\pi\\int_a^b|f|\\sqrt{1+f'^2}$.",
+    "Square the WHOLE radius (washer: $R^2-r^2$).",
+    "Integrate (often parts or substitution).",
+    "Evaluate the bounds exactly.",
+    "Multiply by $\\pi$ (or $2\\pi$); give a decimal only if asked."
+   ],
+   "checks": [
+    "Units: cubic units for volume, square units for surface, units for length.",
+    "Plausibility: compare with a cylinder of the same height and maximal radius.",
+    "Exact value kept until the last line."
+   ],
+   "pitfalls": [
+    "$\\pi\\int f$ instead of $\\pi\\int f^2$.",
+    "$(R-r)^2$ instead of $R^2-r^2$ for washers.",
+    "Rounding $e^6$ early."
+   ],
+   "example": {
+    "title": "Product inside a disk formula"
+   },
+   "sheet": [
+    "Axis, interval, radius $r(x)=\\dots$.",
+    "Formula: $V=\\pi\\int_a^b r(x)^2\\,dx$.",
+    "$r(x)^2=\\dots$; antiderivative; $[\\dots]_a^b$.",
+    "$V=\\dots$ exact $\\approx\\dots$ cubic units."
+   ]
+  },
+  {
+   "id": "MA-5.1",
+   "section": "5.1",
+   "lesson_title": "Introduction and Basic Terms",
+   "title": "Classify an ODE and verify a candidate solution",
+   "covers": [
+    "Introduction and Basic Terms#formula:First-order linear standard form",
+    "Introduction and Basic Terms#procedure"
+   ],
+   "when": [
+    "An equation linking an unknown function and its derivatives; 'order', 'linear', 'verify', 'for which r'."
+   ],
+   "steps": [
+    "Name the unknown $y(x)$ and the highest derivative: that is the order.",
+    "Bring it into standard form $y'+p(x)y=q(x)$ (first order).",
+    "Linear: no $y^2$, $yy'$, $\\sin y$; homogeneous: right-hand side $0$.",
+    "For a candidate: compute the needed derivatives.",
+    "Substitute and simplify the residual symbolically (not at one point).",
+    "With an ansatz $e^{rx}$: divide by $e^{rx}$ and solve the characteristic equation."
+   ],
+   "checks": [
+    "Residual is identically 0 for all $x$.",
+    "Initial conditions are checked separately.",
+    "Order depends on derivatives, not on powers of $y$."
+   ],
+   "pitfalls": [
+    "Calling $y^2$ 'second order'.",
+    "Checking only at one $x$-value.",
+    "Forgetting the initial conditions."
+   ],
+   "example": {
+    "title": "Characteristic parameter from a candidate"
+   },
+   "sheet": [
+    "Order: highest derivative $=\\dots$; linear? homogeneous?",
+    "Candidate: $y=\\dots$, $y'=\\dots$, $y''=\\dots$.",
+    "Substitute: LHS $=\\dots=$ RHS (residual 0).",
+    "Conclusion sentence."
+   ]
+  },
+  {
+   "id": "MA-5.2",
+   "section": "5.2",
+   "lesson_title": "Solution of First-Order Linear Homogeneous Differential Equations",
+   "title": "Solve $y'=ky$ with an initial condition",
+   "covers": [
+    "Solution of First-Order Linear Homogeneous Differential Equations#formula:Proportional growth/decay",
+    "Solution of First-Order Linear Homogeneous Differential Equations#formula:Initial-value solution",
+    "Solution of First-Order Linear Homogeneous Differential Equations#procedure"
+   ],
+   "when": [
+    "'Rate proportional to the amount': growth, decay, half-life, doubling, drug elimination."
+   ],
+   "steps": [
+    "Write $y'=ky$ and note the equilibrium $y=0$.",
+    "Separate for $y\\ne0$: $\\frac{dy}{y}=k\\,dt$.",
+    "Integrate: $\\ln|y|=kt+C_1$, so $y=Ce^{kt}$.",
+    "Apply the initial condition (at $t_0$ if not 0: $y=y_0e^{k(t-t_0)}$).",
+    "Unknown $k$ or time: take logarithms.",
+    "Verify by differentiating; interpret the sign of $k$."
+   ],
+   "checks": [
+    "$y(t_0)$ returns the given value.",
+    "Half-life $\\frac{\\ln2}{|k|}$ is positive.",
+    "The unit of $k$ is 1/time."
+   ],
+   "pitfalls": [
+    "Losing $y\\equiv0$ when dividing by $y$.",
+    "Treating 3 % as $k=3$.",
+    "Applying $y(0)$ when the condition is given at $t=1$."
+   ],
+   "example": {
+    "title": "Exponential decay"
+   },
+   "sheet": [
+    "$y'=ky$, $k=\\dots$ (per time unit); equilibrium $y=0$.",
+    "$y(t)=Ce^{kt}$; $y(t_0)=\\dots\\Rightarrow C=\\dots$.",
+    "Solve for the asked quantity with $\\ln$.",
+    "Answer with units; check $y'=ky$."
+   ]
+  },
+  {
+   "id": "MA-5.3",
+   "section": "5.3",
+   "lesson_title": "Solution of First-Order Linear Non-homogeneous Differential Equations",
+   "title": "First-order linear non-homogeneous ODE",
+   "covers": [
+    "Solution of First-Order Linear Non-homogeneous Differential Equations#formula:Limited-growth equation",
+    "Solution of First-Order Linear Non-homogeneous Differential Equations#formula:Limited-growth solution",
+    "Solution of First-Order Linear Non-homogeneous Differential Equations#procedure"
+   ],
+   "when": [
+    "A source term or approach to a capacity/ambient value: $y'=k(K-y)$, cooling, $y'+p\\,y=q$."
+   ],
+   "steps": [
+    "Translate the prose: unknown, units, $K$, $k$, initial value.",
+    "Constant coefficients: equilibrium $y^*=q/p$ and $y=y^*+Ce^{-pt}$.",
+    "Variable coefficients: integrating factor $\\mu=e^{\\int p\\,dt}$, then $(\\mu y)'=\\mu q$.",
+    "Apply the initial value to find $C$.",
+    "Threshold: isolate the exponential, take logarithms.",
+    "Check the ODE, the initial value and the long-run limit."
+   ],
+   "checks": [
+    "$y(0)$ matches; $\\lim_{t\\to\\infty}y=y^*$ when $p>0$.",
+    "Initial direction: the sign of $y'(0)$ fits the story.",
+    "Time is positive."
+   ],
+   "pitfalls": [
+    "Using $y'=ky$ for a capacity-limited model.",
+    "Sign error in $C$ (start below the capacity means $C<0$).",
+    "Forgetting to multiply the right-hand side by $\\mu$."
+   ],
+   "example": {
+    "title": "Limited growth"
+   },
+   "sheet": [
+    "ODE: $y'=\\dots$ (units).",
+    "General: $y=\\dots+Ce^{\\dots}$; $y(0)=\\dots\\Rightarrow C=\\dots$.",
+    "Particular solution boxed.",
+    "Threshold: $\\dots\\Rightarrow t=\\frac{\\ln(\\dots)}{\\dots}\\approx\\dots$."
+   ]
+  },
+  {
+   "id": "MA-5.4",
+   "section": "5.4",
+   "lesson_title": "Outlook: Partial Differential Equations",
+   "title": "Recognise a PDE and verify a candidate",
+   "covers": [
+    "Outlook: Partial Differential Equations#formula:Two-dimensional Laplace equation",
+    "Outlook: Partial Differential Equations#procedure"
+   ],
+   "when": [
+    "Partial derivatives of an unknown $u(x,y)$ or $u(x,t)$: Laplace, heat equation, 'show that u satisfies'."
+   ],
+   "steps": [
+    "Identify $u$ and all independent variables.",
+    "State order and linearity.",
+    "Compute every required partial derivative, labelling the active variable.",
+    "Substitute into the PDE.",
+    "Simplify the residual; use boundary data to fix constants.",
+    "Conclude: residual 0 $\\Rightarrow$ the candidate satisfies the PDE."
+   ],
+   "checks": [
+    "Each partial derivative is labelled ($u_{xx}$, $u_{yy}$, $u_t$).",
+    "The residual is 0 for all points, not one point.",
+    "Boundary value substituted after the general check."
+   ],
+   "pitfalls": [
+    "Treating $u_y$ as a derivative in $x$.",
+    "Claiming a general solution method not in the course.",
+    "Stopping before the residual is simplified."
+   ],
+   "example": {
+    "title": "Boundary value selects a constant"
+   },
+   "sheet": [
+    "$u=\\dots$, variables $x,y$ (order 2, linear).",
+    "$u_{xx}=\\dots$, $u_{yy}=\\dots$.",
+    "$u_{xx}+u_{yy}=\\dots=0$.",
+    "Conclusion sentence (and the constant from the boundary value)."
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "id": "MA-1.1-w0",
+   "section": "Sequences: Convergence and Monotony",
+   "example": "Dominant powers",
+   "code": "import sympy as sp\nn = sp.symbols(\"n\", positive=True)\nL = sp.limit((5*n + 2) / (2*n - 1), n, sp.oo)   # divide by the highest power n\nprint(\"lim a_n =\", L)\n",
+   "claims": [
+    {
+     "var": "L",
+     "text": "\\frac52"
+    }
+   ],
+   "output": "lim a_n = 5/2\n",
+   "code_sha256": "baa27b99ad1cbc1ad469e2ac709d8e37d0f857cd6576c02f4aba759239320305",
+   "status": "ok",
+   "result": [
+    {
+     "var": "L",
+     "text": "\\frac52",
+     "ok": true,
+     "computed": "5/2"
+    }
+   ]
+  },
+  {
+   "id": "MA-1.1-w1",
+   "section": "Sequences: Convergence and Monotony",
+   "example": "Prove monotonicity",
+   "code": "import sympy as sp\nn = sp.symbols(\"n\", positive=True)\na = lambda k: (3*k + 1) / (k + 2)\ndiff = sp.simplify(a(n + 1) - a(n))              # sign of a_(n+1) - a_n\nprint(\"a_(n+1) - a_n =\", sp.factor(diff))\nincreasing = bool(sp.simplify(diff) > 0)\nL = sp.limit(a(n), n, sp.oo)\nprint(\"increasing:\", increasing, \"| limit:\", L)\n",
+   "claims": [
+    {
+     "var": "increasing",
+     "text": "strictly increasing",
+     "expect": true
+    },
+    {
+     "var": "L",
+     "text": "3"
+    }
+   ],
+   "output": "a_(n+1) - a_n = 5/((n + 2)*(n + 3))\nincreasing: True | limit: 3\n",
+   "code_sha256": "e711ab8234af9d7605e156cc97487f28bbc22ebd341941ee222ca608f64ff9a2",
+   "status": "ok",
+   "result": [
+    {
+     "var": "increasing",
+     "text": "strictly increasing",
+     "ok": true,
+     "computed": "True"
+    },
+    {
+     "var": "L",
+     "text": "3",
+     "ok": true,
+     "computed": "3"
+    }
+   ]
+  },
+  {
+   "id": "MA-1.1-w2",
+   "section": "Sequences: Convergence and Monotony",
+   "example": "Turn epsilon into an index",
+   "code": "from fractions import Fraction\neps = Fraction(2, 100)\nN = next(n for n in range(1, 1000) if Fraction(1, n) < eps)   # first index with 1/n < 0.02\nprint(\"N =\", N, \"| 1/50 < 0.02:\", Fraction(1, 50) < eps, \"| 1/51 < 0.02:\", Fraction(1, 51) < eps)\n",
+   "claims": [
+    {
+     "var": "N",
+     "text": "51"
+    }
+   ],
+   "output": "N = 51 | 1/50 < 0.02: False | 1/51 < 0.02: True\n",
+   "code_sha256": "a52f02b4bc4ea2613a7161316752c1de4570c4ef0b880c2a9aae19d4f116816b",
+   "status": "ok",
+   "result": [
+    {
+     "var": "N",
+     "text": "51",
+     "ok": true,
+     "computed": "51"
+    }
+   ]
+  },
+  {
+   "id": "MA-1.1-w4",
+   "section": "Sequences: Convergence and Monotony",
+   "example": "Parameter from a limit",
+   "code": "import sympy as sp\nn, a = sp.symbols(\"n a\")\nlim = sp.limit((a*n**2 + 1) / (2*n**2 - 3), n, sp.oo)    # ratio of leading coefficients\na_val = sp.solve(sp.Eq(lim, 3), a)[0]\nprint(\"limit =\", lim, \"-> a =\", a_val)\n",
+   "claims": [
+    {
+     "var": "a_val",
+     "text": "6"
+    }
+   ],
+   "output": "limit = a/2 -> a = 6\n",
+   "code_sha256": "ecb6ac622475b3f788b0158e05c24acdf016e8a7d2732e08f19174de768fd688",
+   "status": "ok",
+   "result": [
+    {
+     "var": "a_val",
+     "text": "6",
+     "ok": true,
+     "computed": "6"
+    }
+   ]
+  },
+  {
+   "id": "MA-1.1-w5",
+   "section": "Sequences: Convergence and Monotony",
+   "example": "Recurrence, bounds, and fixed point",
+   "code": "from fractions import Fraction\nterms = [Fraction(2)]\nfor _ in range(3):\n    x = terms[-1]\n    terms.append((x + 2 / x) / 2)          # exact: 2, 3/2, 17/12, 577/408\nprint(terms, [float(t) for t in terms])\ndecrease = all(u > v for u, v in zip(terms, terms[1:])) and all(t * t >= 2 for t in terms)\nimport sympy as sp\nLsym = sp.symbols(\"L\", positive=True)\nL = sp.solve(sp.Eq(Lsym, (Lsym + 2 / Lsym) / 2), Lsym)[0]       # fixed point of the recurrence\nprint(\"decreasing and a_n^2 >= 2:\", decrease, \"| fixed point:\", L)\n",
+   "claims": [
+    {
+     "var": "decrease",
+     "text": "decrease from $2$",
+     "expect": true
+    },
+    {
+     "var": "L",
+     "text": "\\sqrt2"
+    }
+   ],
+   "output": "[Fraction(2, 1), Fraction(3, 2), Fraction(17, 12), Fraction(577, 408)] [2.0, 1.5, 1.4166666666666667, 1.4142156862745099]\ndecreasing and a_n^2 >= 2: True | fixed point: sqrt(2)\n",
+   "code_sha256": "3fa1cb081afe25d220075cf46dbfa441ad008be3c2c99e78b74ec112b28cff4a",
+   "status": "ok",
+   "result": [
+    {
+     "var": "decrease",
+     "text": "decrease from $2$",
+     "ok": true,
+     "computed": "True"
+    },
+    {
+     "var": "L",
+     "text": "\\sqrt2",
+     "ok": true,
+     "computed": "sqrt(2)"
+    }
+   ]
+  },
+  {
+   "id": "MA-1.2-w0",
+   "section": "Series: Definition and Convergence",
+   "example": "Direct geometric sum",
+   "code": "from fractions import Fraction\nq = Fraction(1, 4)                  # |q| < 1, so the infinite sum exists\nS = 1 / (1 - q)\nprint(\"S =\", S)\n",
+   "claims": [
+    {
+     "var": "S",
+     "text": "4/3"
+    }
+   ],
+   "output": "S = 4/3\n",
+   "code_sha256": "a9a37ed62afc2794548be0662af68c02f6d2770aa3e42f0baf2b2bd25fe6edc0",
+   "status": "ok",
+   "result": [
+    {
+     "var": "S",
+     "text": "4/3",
+     "ok": true,
+     "computed": "Fraction(4, 3)"
+    }
+   ]
+  },
+  {
+   "id": "MA-1.2-w1",
+   "section": "Series: Definition and Convergence",
+   "example": "Alternating geometric sum",
+   "code": "from fractions import Fraction\na0, q = Fraction(3), Fraction(-1, 2)\nS = a0 / (1 - q)\nprint(\"S =\", S)\n",
+   "claims": [
+    {
+     "var": "S",
+     "text": "2"
+    }
+   ],
+   "output": "S = 2\n",
+   "code_sha256": "1ad1dc8a62b2cdefc45d09acdc7d677ed6d273e037398ef0c6c8d1788a9056d2",
+   "status": "ok",
+   "result": [
+    {
+     "var": "S",
+     "text": "2",
+     "ok": true,
+     "computed": "Fraction(2, 1)"
+    }
+   ]
+  },
+  {
+   "id": "MA-1.2-w2",
+   "section": "Series: Definition and Convergence",
+   "example": "Partial sum and tail error",
+   "code": "from fractions import Fraction\nq = Fraction(1, 3)\nS5 = sum(q**n for n in range(5))    # n = 0..4\ntail = 1 / (1 - q) - S5\nprint(\"S_5 =\", S5, \"| tail =\", tail)\n",
+   "claims": [
+    {
+     "var": "S5",
+     "text": "121/81"
+    },
+    {
+     "var": "tail",
+     "text": "1/162"
+    }
+   ],
+   "output": "S_5 = 121/81 | tail = 1/162\n",
+   "code_sha256": "e78e45ebc3ad8d96366dfb6fd5db680a6e225861bc7795b71d7ec740bc760a03",
+   "status": "ok",
+   "result": [
+    {
+     "var": "S5",
+     "text": "121/81",
+     "ok": true,
+     "computed": "Fraction(121, 81)"
+    },
+    {
+     "var": "tail",
+     "text": "1/162",
+     "ok": true,
+     "computed": "Fraction(1, 162)"
+    }
+   ]
+  },
+  {
+   "id": "MA-1.2-w3",
+   "section": "Series: Definition and Convergence",
+   "example": "Necessary test is not sufficient",
+   "code": "import sympy as sp\nn, x, b = sp.symbols(\"n x b\", positive=True)\nterm_limit = sp.limit(1 / n, n, sp.oo)\nintegral = sp.integrate(1 / x, (x, 1, sp.oo))      # integral comparison\ndiverges = integral == sp.oo\nprint(\"lim 1/n =\", term_limit, \"| integral =\", integral)\n",
+   "claims": [
+    {
+     "var": "term_limit",
+     "text": "0"
+    },
+    {
+     "var": "diverges",
+     "text": "diverges",
+     "expect": true
+    }
+   ],
+   "output": "lim 1/n = 0 | integral = oo\n",
+   "code_sha256": "0c9f9f5e3cd9edf7092f2e10a91c9a040bd494fb97f24fc3aa0fc5aae0332c6c",
+   "status": "ok",
+   "result": [
+    {
+     "var": "term_limit",
+     "text": "0",
+     "ok": true,
+     "computed": "0"
+    },
+    {
+     "var": "diverges",
+     "text": "diverges",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "MA-1.2-w4",
+   "section": "Series: Definition and Convergence",
+   "example": "Recover a geometric ratio",
+   "code": "import sympy as sp\nq = sp.symbols(\"q\")\nq_val = sp.solve(sp.Eq(2 / (1 - q), 6), q)[0]\nprint(\"q =\", q_val, \"| |q| < 1:\", abs(q_val) < 1, \"| back-substitution:\", 2 / (1 - q_val))\n",
+   "claims": [
+    {
+     "var": "q_val",
+     "text": "2/3"
+    }
+   ],
+   "output": "q = 2/3 | |q| < 1: True | back-substitution: 6\n",
+   "code_sha256": "3c2d1ae3f190dd17dda3afb47dc715555fdedd80213271e6a645c96b3de9a1c0",
+   "status": "ok",
+   "result": [
+    {
+     "var": "q_val",
+     "text": "2/3",
+     "ok": true,
+     "computed": "2/3"
+    }
+   ]
+  },
+  {
+   "id": "MA-1.2-w5",
+   "section": "Series: Definition and Convergence",
+   "example": "Telescoping structure",
+   "code": "import sympy as sp\nn, N = sp.symbols(\"n N\", positive=True, integer=True)\nS_N = sp.simplify(sp.summation(1 / (n*(n + 1)), (n, 1, N)))\nS = sp.limit(S_N, N, sp.oo)\nprint(\"S_N =\", S_N, \"| S =\", S)\n",
+   "claims": [
+    {
+     "var": "S",
+     "text": "1"
+    }
+   ],
+   "output": "S_N = N/(N + 1) | S = 1\n",
+   "code_sha256": "da5686599e19cbe95849b90a3db7356d2c058c5e954d29f5c9ca2f6332726675",
+   "status": "ok",
+   "result": [
+    {
+     "var": "S",
+     "text": "1",
+     "ok": true,
+     "computed": "1"
+    }
+   ]
+  },
+  {
+   "id": "MA-1.3-w0",
+   "section": "Specific Sequences and Series",
+   "example": "Arithmetic term",
+   "code": "a1, d, n = 5, 3, 12\na12 = a1 + (n - 1) * d\nprint(\"a_12 =\", a12)\n",
+   "claims": [
+    {
+     "var": "a12",
+     "text": "38"
+    }
+   ],
+   "output": "a_12 = 38\n",
+   "code_sha256": "1a7b51f4007d4d5013b27b02418f724470cd2a1a04f1e23e1e50e386d451a37d",
+   "status": "ok",
+   "result": [
+    {
+     "var": "a12",
+     "text": "38",
+     "ok": true,
+     "computed": "38"
+    }
+   ]
+  },
+  {
+   "id": "MA-1.3-w1",
+   "section": "Specific Sequences and Series",
+   "example": "Two terms reveal the sequence",
+   "code": "from fractions import Fraction\nd = Fraction(41 - 17, 10 - 4)       # six equal steps from index 4 to 10\na1 = 17 - 3 * d\nprint(\"d =\", d, \"| a_1 =\", a1)\n",
+   "claims": [
+    {
+     "var": "a1",
+     "text": "5"
+    },
+    {
+     "var": "d",
+     "text": "4"
+    }
+   ],
+   "output": "d = 4 | a_1 = 5\n",
+   "code_sha256": "f6592095659c75b2a59d0edb573e8504a85c53e5715946e1dc5047a74b949dbc",
+   "status": "ok",
+   "result": [
+    {
+     "var": "a1",
+     "text": "5",
+     "ok": true,
+     "computed": "Fraction(5, 1)"
+    },
+    {
+     "var": "d",
+     "text": "4",
+     "ok": true,
+     "computed": "Fraction(4, 1)"
+    }
+   ]
+  },
+  {
+   "id": "MA-1.3-w2",
+   "section": "Specific Sequences and Series",
+   "example": "Geometric percentage change",
+   "code": "A6 = 800 * 1.25 ** 6\nprint(\"A_6 =\", A6, \"-> about\", round(A6))\nA6 = round(A6)\n",
+   "claims": [
+    {
+     "var": "A6",
+     "text": "3052"
+    }
+   ],
+   "output": "A_6 = 3051.7578125 -> about 3052\n",
+   "code_sha256": "e975437ab0c458144ce9d19b88a3fc1639f6e872b2658c4d5bd74dae0789332f",
+   "status": "ok",
+   "result": [
+    {
+     "var": "A6",
+     "text": "3052",
+     "ok": true,
+     "computed": "3052"
+    }
+   ]
+  },
+  {
+   "id": "MA-1.3-w3",
+   "section": "Specific Sequences and Series",
+   "example": "Hidden arithmetic indexing",
+   "code": "d = (230 - 95) // (8 - 3)           # five transitions\na1 = 95 - 2 * d\na20 = a1 + 19 * d\nprint(\"d =\", d, \"| day 1 =\", a1, \"| day 20 =\", a20)\n",
+   "claims": [
+    {
+     "var": "a1",
+     "text": "41"
+    },
+    {
+     "var": "d",
+     "text": "27"
+    },
+    {
+     "var": "a20",
+     "text": "554"
+    }
+   ],
+   "output": "d = 27 | day 1 = 41 | day 20 = 554\n",
+   "code_sha256": "d02f945cda39d7c563f00bae566132bc4b2a76c5a3cff93a20c07bfd2cc97c5c",
+   "status": "ok",
+   "result": [
+    {
+     "var": "a1",
+     "text": "41",
+     "ok": true,
+     "computed": "41"
+    },
+    {
+     "var": "d",
+     "text": "27",
+     "ok": true,
+     "computed": "27"
+    },
+    {
+     "var": "a20",
+     "text": "554",
+     "ok": true,
+     "computed": "554"
+    }
+   ]
+  },
+  {
+   "id": "MA-1.3-w4",
+   "section": "Specific Sequences and Series",
+   "example": "Number of terms from a sum",
+   "code": "import sympy as sp\nn = sp.symbols(\"n\", positive=True)\nS = n / 2 * (2*3 + (n - 1) * 4)\nn_val = [s for s in sp.solve(sp.Eq(S, 210), n) if s.is_integer][0]\nprint(\"S_n =\", sp.expand(S), \"| n =\", n_val)\n",
+   "claims": [
+    {
+     "var": "n_val",
+     "text": "10"
+    }
+   ],
+   "output": "S_n = 2*n**2 + n | n = 10\n",
+   "code_sha256": "4fb240d92669433b39c00f212d25a4868eb98fc2ac736be5872f8deb43834ff8",
+   "status": "ok",
+   "result": [
+    {
+     "var": "n_val",
+     "text": "10",
+     "ok": true,
+     "computed": "10"
+    }
+   ]
+  },
+  {
+   "id": "MA-1.3-w5",
+   "section": "Specific Sequences and Series",
+   "example": "First whole period below a threshold",
+   "code": "V = 12000.0\nyear = 0\nwhile V >= 6000:\n    V *= 0.85\n    year += 1\nprint(\"first year below 6000:\", year, \"| value:\", round(V, 2))\n",
+   "claims": [
+    {
+     "var": "year",
+     "text": "5"
+    }
+   ],
+   "output": "first year below 6000: 5 | value: 5324.46\n",
+   "code_sha256": "6badcd2297d36921abbc96deea8f2b44f759d6dfa6ede8766df5ce18c68fb7db",
+   "status": "ok",
+   "result": [
+    {
+     "var": "year",
+     "text": "5",
+     "ok": true,
+     "computed": "5"
+    }
+   ]
+  },
+  {
+   "id": "MA-2.1-w0",
+   "section": "Functions and Their Properties",
+   "example": "Inverse of a linear function",
+   "code": "import sympy as sp\nx, y = sp.symbols(\"x y\")\ninv = sp.solve(sp.Eq(y, 3*x - 5), x)[0].subs(y, x)\nprint(\"f^-1(x) =\", inv, \"| f(f^-1(x)) =\", sp.simplify(3*inv - 5))\n",
+   "claims": [
+    {
+     "var": "inv",
+     "text": "(x+5)/3"
+    }
+   ],
+   "output": "f^-1(x) = x/3 + 5/3 | f(f^-1(x)) = x\n",
+   "code_sha256": "c6a358ae42a6223dc2216f3615328e296df15b4116069fb6027f8816a797e4d3",
+   "status": "ok",
+   "result": [
+    {
+     "var": "inv",
+     "text": "(x+5)/3",
+     "ok": true,
+     "computed": "x/3 + 5/3"
+    }
+   ]
+  },
+  {
+   "id": "MA-2.1-w1",
+   "section": "Functions and Their Properties",
+   "example": "Composition with a restricted domain",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\", real=True)\ncomp = sp.sqrt(x**2 - 1)            # f(g(x)) with f = sqrt, g = x^2 - 1\ndomain = sp.solveset(x**2 - 1 >= 0, x, sp.S.Reals)\nprint(\"f(g(x)) =\", comp, \"| domain:\", domain)\ndomain_ok = domain == sp.Union(sp.Interval(-sp.oo, -1), sp.Interval(1, sp.oo))\n",
+   "claims": [
+    {
+     "var": "comp",
+     "text": "\\sqrt{x^2-1}"
+    },
+    {
+     "var": "domain_ok",
+     "text": "(-\\infty,-1]\\cup[1,\\infty)",
+     "expect": true
+    }
+   ],
+   "output": "f(g(x)) = sqrt(x**2 - 1) | domain: Union(Interval(-oo, -1), Interval(1, oo))\n",
+   "code_sha256": "74fe8e63dc704f5c7feb0750beb83aa991e6b236836b85634e99bea16319bb34",
+   "status": "ok",
+   "result": [
+    {
+     "var": "comp",
+     "text": "\\sqrt{x^2-1}",
+     "ok": true,
+     "computed": "sqrt(x**2 - 1)"
+    },
+    {
+     "var": "domain_ok",
+     "text": "(-\\infty,-1]\\cup[1,\\infty)",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "MA-2.1-w2",
+   "section": "Functions and Their Properties",
+   "example": "Restrict before inverting",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\", nonnegative=True)\ny = sp.symbols(\"y\", nonnegative=True)\nnot_injective_on_R = (-1)**2 == 1**2\nroots = sp.solve(sp.Eq(y, x**2), x)\ninv = [r for r in roots if r.subs(y, 4) >= 0][0].subs(y, x)    # the branch with outputs in [0, oo)\nprint(\"g(-1) == g(1):\", not_injective_on_R, \"| inverse on [0, oo):\", inv)\n",
+   "claims": [
+    {
+     "var": "inv",
+     "text": "\\sqrt{x}"
+    }
+   ],
+   "output": "g(-1) == g(1): True | inverse on [0, oo): sqrt(x)\n",
+   "code_sha256": "01dbe8e16ca4e25603cb6967abd55ab31902c76390588cdebb54ed7d3b85fd7d",
+   "status": "ok",
+   "result": [
+    {
+     "var": "inv",
+     "text": "\\sqrt{x}",
+     "ok": true,
+     "computed": "sqrt(x)"
+    }
+   ]
+  },
+  {
+   "id": "MA-2.1-w4",
+   "section": "Functions and Their Properties",
+   "example": "Parameter controls invertibility",
+   "code": "import sympy as sp\nx, y, a, b = sp.symbols(\"x y a b\")\ninv = sp.solve(sp.Eq(y, a*x + b), x)[0].subs(y, x)    # solving divides by a: needs a != 0\nprint(\"f^-1(x) =\", inv, \"| check:\", sp.simplify(a*inv + b))\n",
+   "claims": [
+    {
+     "var": "inv",
+     "text": "(x-b)/a"
+    }
+   ],
+   "output": "f^-1(x) = (-b + x)/a | check: x\n",
+   "code_sha256": "8bbba33c2bfd8a02081fe52462d5dd5d65d0987dcbe738c4c51f2416dd339305",
+   "status": "ok",
+   "result": [
+    {
+     "var": "inv",
+     "text": "(x-b)/a",
+     "ok": true,
+     "computed": "(-b + x)/a"
+    }
+   ]
+  },
+  {
+   "id": "MA-2.1-w5",
+   "section": "Functions and Their Properties",
+   "example": "Rational inverse with excluded values",
+   "code": "import sympy as sp\nx, y = sp.symbols(\"x y\")\ninv = sp.solve(sp.Eq(y, (2*x - 3) / (x + 4)), x)[0].subs(y, x)\nprint(\"f^-1(x) =\", sp.simplify(inv), \"| f(f^-1(x)) =\", sp.simplify((2*inv - 3) / (inv + 4)))\n",
+   "claims": [
+    {
+     "var": "inv",
+     "text": "(3+4x)/(2-x)"
+    }
+   ],
+   "output": "f^-1(x) = (-4*x - 3)/(x - 2) | f(f^-1(x)) = x\n",
+   "code_sha256": "a06c7a8f419c35fd65292b3a880f6b8947b66b3036e33be2357d559a2542bfc5",
+   "status": "ok",
+   "result": [
+    {
+     "var": "inv",
+     "text": "(3+4x)/(2-x)",
+     "ok": true,
+     "computed": "(-4*x - 3)/(x - 2)"
+    }
+   ]
+  },
+  {
+   "id": "MA-2.2-w0",
+   "section": "Exponential and Logarithmic Functions",
+   "example": "Future value",
+   "code": "A10 = 500 * 1.04 ** 10\nprint(\"A_10 =\", A10)\n",
+   "claims": [
+    {
+     "var": "A10",
+     "text": "740.12"
+    }
+   ],
+   "output": "A_10 = 740.1221424591722\n",
+   "code_sha256": "77d91b91ccc6ded0b387712d86b6e0cd349f6657cfc5531111f4963c862e7b2a",
+   "status": "ok",
+   "result": [
+    {
+     "var": "A10",
+     "text": "740.12",
+     "ok": true,
+     "computed": "740.1221424591722"
+    }
+   ]
+  },
+  {
+   "id": "MA-2.2-w1",
+   "section": "Exponential and Logarithmic Functions",
+   "example": "Doubling time",
+   "code": "import math\nt = math.log(2) / math.log(1.04)\nprint(\"doubling time =\", t)\n",
+   "claims": [
+    {
+     "var": "t",
+     "text": "17.67"
+    }
+   ],
+   "output": "doubling time = 17.672987685129698\n",
+   "code_sha256": "f5912f2f8d66a49ed2b862b15094dfe052e5ec9c8e3ddc2cf87d48c2da4b09c9",
+   "status": "ok",
+   "result": [
+    {
+     "var": "t",
+     "text": "17.67",
+     "ok": true,
+     "computed": "17.672987685129698"
+    }
+   ]
+  },
+  {
+   "id": "MA-2.2-w2",
+   "section": "Exponential and Logarithmic Functions",
+   "example": "Decay and half-life",
+   "code": "import math\nt_half = math.log(2) / 0.12          # 40 = 80 e^(-0.12 t)\nprint(\"half-life =\", t_half)\n",
+   "claims": [
+    {
+     "var": "t_half",
+     "text": "5.78"
+    }
+   ],
+   "output": "half-life = 5.776226504666211\n",
+   "code_sha256": "6d90c3b4e0b351eb6bc08c0f5f2a3b0fad89ba8de4bbae5686c85998d9d8cb94",
+   "status": "ok",
+   "result": [
+    {
+     "var": "t_half",
+     "text": "5.78",
+     "ok": true,
+     "computed": "5.776226504666211"
+    }
+   ]
+  },
+  {
+   "id": "MA-2.2-w3",
+   "section": "Exponential and Logarithmic Functions",
+   "example": "First integer threshold",
+   "code": "import math\nn_exact = math.log(2000 / 1200) / math.log(1.07)\nmonth = math.ceil(n_exact)\nprint(\"n =\", n_exact, \"-> first whole month:\", month, \"| P_8 =\", round(1200 * 1.07 ** 8, 1))\n",
+   "claims": [
+    {
+     "var": "month",
+     "text": "8"
+    }
+   ],
+   "output": "n = 7.550041794933128 -> first whole month: 8 | P_8 = 2061.8\n",
+   "code_sha256": "ea8927ed8d0fb574ef6617158109b5ab65e9f650c222b5486d961c7b96f02e45",
+   "status": "ok",
+   "result": [
+    {
+     "var": "month",
+     "text": "8",
+     "ok": true,
+     "computed": "8"
+    }
+   ]
+  },
+  {
+   "id": "MA-2.2-w4",
+   "section": "Exponential and Logarithmic Functions",
+   "example": "Infer a model from two observations",
+   "code": "from fractions import Fraction\nq3 = Fraction(1440, 180)            # A_5 / A_2 = q^3\nq = round(q3 ** (1 / 3))\nassert q ** 3 == q3\nA0 = Fraction(180, q ** 2)\nprint(\"q^3 =\", q3, \"| q =\", q, \"| A_0 =\", A0)\n",
+   "claims": [
+    {
+     "var": "q",
+     "text": "2"
+    },
+    {
+     "var": "A0",
+     "text": "45"
+    }
+   ],
+   "output": "q^3 = 8 | q = 2 | A_0 = 45\n",
+   "code_sha256": "a71b9918cee3ed8f35ede77384dcd2b8ce8c361cc66a9b5fcc87c78af89c68b1",
+   "status": "ok",
+   "result": [
+    {
+     "var": "q",
+     "text": "2",
+     "ok": true,
+     "computed": "2"
+    },
+    {
+     "var": "A0",
+     "text": "45",
+     "ok": true,
+     "computed": "Fraction(45, 1)"
+    }
+   ]
+  },
+  {
+   "id": "MA-2.2-w5",
+   "section": "Exponential and Logarithmic Functions",
+   "example": "Compare discrete and continuous models",
+   "code": "import math\nt_disc = math.log(2) / math.log(1.1)\nt_cont = math.log(2) / 0.1\ncont_larger = math.exp(0.1) > 1.1    # e^0.1 > 1.1, so e^(0.1t) > 1.1^t for t > 0\nprint(\"discrete:\", t_disc, \"| continuous:\", t_cont, \"| e^0.1 > 1.1:\", cont_larger)\n",
+   "claims": [
+    {
+     "var": "t_cont",
+     "text": "6.93"
+    },
+    {
+     "var": "t_disc",
+     "text": "7.27"
+    },
+    {
+     "var": "cont_larger",
+     "text": "continuous model is larger",
+     "expect": true
+    }
+   ],
+   "output": "discrete: 7.272540897341713 | continuous: 6.931471805599452 | e^0.1 > 1.1: True\n",
+   "code_sha256": "4e587f6ada0c2f8530a0566fe0fa732267b5d7706e6db3a2279f7451dd8e631b",
+   "status": "ok",
+   "result": [
+    {
+     "var": "t_cont",
+     "text": "6.93",
+     "ok": true,
+     "computed": "6.931471805599452"
+    },
+    {
+     "var": "t_disc",
+     "text": "7.27",
+     "ok": true,
+     "computed": "7.272540897341713"
+    },
+    {
+     "var": "cont_larger",
+     "text": "continuous model is larger",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "MA-2.3-w0",
+   "section": "Trigonometric Functions",
+   "example": "Basic sine equation",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\", real=True)\nxs = sorted(sp.solveset(sp.sin(x) - sp.Rational(1, 2), x, sp.Interval(0, 2*sp.pi)), key=float)\nprint(xs)\n",
+   "claims": [
+    {
+     "var": "xs",
+     "text": "\\pi/6,5\\pi/6"
+    }
+   ],
+   "output": "[pi/6, 5*pi/6]\n",
+   "code_sha256": "666639cb45a4df02dee72b359cd05a5a51dbf9271dc1d7b487955c43c6819d85",
+   "status": "ok",
+   "result": [
+    {
+     "var": "xs",
+     "text": "\\pi/6,5\\pi/6",
+     "ok": true,
+     "computed": "[pi/6, 5*pi/6]"
+    }
+   ]
+  },
+  {
+   "id": "MA-2.3-w1",
+   "section": "Trigonometric Functions",
+   "example": "Cosine on a symmetric interval",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\", real=True)\nxs = sorted(sp.solveset(sp.cos(x) + sp.sqrt(3)/2, x, sp.Interval(-sp.pi, sp.pi)), key=float)\nx_pos = xs[-1]\nsymmetric = len(xs) == 2 and xs[0] == -xs[1]\nprint(xs)\n",
+   "claims": [
+    {
+     "var": "x_pos",
+     "text": "5\\pi/6"
+    },
+    {
+     "var": "symmetric",
+     "text": "\\pm5\\pi/6",
+     "expect": true
+    }
+   ],
+   "output": "[-5*pi/6, 5*pi/6]\n",
+   "code_sha256": "55b4595d4ef85ddc3fb35fad42ed1f150e3957b50e47d0349a3a1ce7e42c0405",
+   "status": "ok",
+   "result": [
+    {
+     "var": "x_pos",
+     "text": "5\\pi/6",
+     "ok": true,
+     "computed": "5*pi/6"
+    },
+    {
+     "var": "symmetric",
+     "text": "\\pm5\\pi/6",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "MA-2.3-w2",
+   "section": "Trigonometric Functions",
+   "example": "Double angle changes the period",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\", real=True)\nxs = sorted(sp.solveset(sp.sin(2*x) - sp.sqrt(3)/2, x, sp.Interval(0, 2*sp.pi)), key=float)\nprint(xs)\n",
+   "claims": [
+    {
+     "var": "xs",
+     "text": "\\pi/6,\\pi/3,7\\pi/6,4\\pi/3"
+    }
+   ],
+   "output": "[pi/6, pi/3, 7*pi/6, 4*pi/3]\n",
+   "code_sha256": "f4522a97affcf4f189a2ef3c40999522657f8307845ca95f98ad56fb345ae149",
+   "status": "ok",
+   "result": [
+    {
+     "var": "xs",
+     "text": "\\pi/6,\\pi/3,7\\pi/6,4\\pi/3",
+     "ok": true,
+     "computed": "[pi/6, pi/3, 7*pi/6, 4*pi/3]"
+    }
+   ]
+  },
+  {
+   "id": "MA-2.3-w3",
+   "section": "Trigonometric Functions",
+   "example": "Quadratic in sine",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\", real=True)\nxs = sorted(sp.solveset(2*sp.sin(x)**2 - 3*sp.sin(x) + 1, x, sp.Interval(0, 2*sp.pi)), key=float)\nprint(xs)\n",
+   "claims": [
+    {
+     "var": "xs",
+     "text": "\\pi/6,\\pi/2,5\\pi/6"
+    }
+   ],
+   "output": "[pi/6, pi/2, 5*pi/6]\n",
+   "code_sha256": "6d78e5cb47ec0bfcf8bbbf959719a58100c32fc18c1a5d2af92f1d20acb12c0a",
+   "status": "ok",
+   "result": [
+    {
+     "var": "xs",
+     "text": "\\pi/6,\\pi/2,5\\pi/6",
+     "ok": true,
+     "computed": "[pi/6, pi/2, 5*pi/6]"
+    }
+   ]
+  },
+  {
+   "id": "MA-2.3-w4",
+   "section": "Trigonometric Functions",
+   "example": "Shifted tangent",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\", real=True)\nxs = sorted(sp.solveset(sp.tan(x - sp.pi/4) - 1, x, sp.Interval.Ropen(0, 2*sp.pi)), key=float)\nx1, x2 = xs\nprint(xs)\n",
+   "claims": [
+    {
+     "var": "x1",
+     "text": "\\pi/2"
+    },
+    {
+     "var": "x2",
+     "text": "3\\pi/2"
+    }
+   ],
+   "output": "[pi/2, 3*pi/2]\n",
+   "code_sha256": "7bdee5d5a5569052820dd8234bdc19b122dada84ca9adf42b8b10d885a55879d",
+   "status": "ok",
+   "result": [
+    {
+     "var": "x1",
+     "text": "\\pi/2",
+     "ok": true,
+     "computed": "pi/2"
+    },
+    {
+     "var": "x2",
+     "text": "3\\pi/2",
+     "ok": true,
+     "computed": "3*pi/2"
+    }
+   ]
+  },
+  {
+   "id": "MA-2.3-w5",
+   "section": "Trigonometric Functions",
+   "example": "Identity reveals a mixed equation",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\", real=True)\nu = sp.symbols(\"u\")\nroots = sp.solve(sp.Eq(u, 1 - 2*u**2), u)           # cos 2x = 1 - 2 sin^2 x, u = sin x\nxs = sorted(set().union(*[sp.solveset(sp.sin(x) - r, x, sp.Interval(0, 2*sp.pi)) for r in roots]), key=float)\nprint(\"sin x in\", roots, \"->\", xs)\n",
+   "claims": [
+    {
+     "var": "xs",
+     "text": "\\pi/6,5\\pi/6,3\\pi/2"
+    }
+   ],
+   "output": "sin x in [-1, 1/2] -> [pi/6, 5*pi/6, 3*pi/2]\n",
+   "code_sha256": "af2fc3b905b360b771aac5d131742165d83436d814f28518338fc0c18e36ccc7",
+   "status": "ok",
+   "result": [
+    {
+     "var": "xs",
+     "text": "\\pi/6,5\\pi/6,3\\pi/2",
+     "ok": true,
+     "computed": "[pi/6, 5*pi/6, 3*pi/2]"
+    }
+   ]
+  },
+  {
+   "id": "MA-3.1-w0",
+   "section": "First Derivative and Power Rule",
+   "example": "Polynomial derivative",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\")\nd = sp.diff(x**4 - 3*x**2 + 2, x)\nprint(\"f'(x) =\", d)\n",
+   "claims": [
+    {
+     "var": "d",
+     "text": "4x^3-6x"
+    }
+   ],
+   "output": "f'(x) = 4*x**3 - 6*x\n",
+   "code_sha256": "3f75532ac9855115e9556c306bb5c70599177eb3674205675f6c3b2994fdf45e",
+   "status": "ok",
+   "result": [
+    {
+     "var": "d",
+     "text": "4x^3-6x",
+     "ok": true,
+     "computed": "4*x**3 - 6*x"
+    }
+   ]
+  },
+  {
+   "id": "MA-3.1-w1",
+   "section": "First Derivative and Power Rule",
+   "example": "Rewrite radicals and reciprocals",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\", positive=True)\nd = sp.diff(sp.sqrt(x) + 2/x, x)\nprint(\"f'(x) =\", d)\n",
+   "claims": [
+    {
+     "var": "d",
+     "text": "1/(2\\sqrt x)-2/x^2"
+    }
+   ],
+   "output": "f'(x) = -2/x**2 + 1/(2*sqrt(x))\n",
+   "code_sha256": "032fe47e7e4bd85d17e0364198f26a1f51c47e8410a737d3b9db4465b8173a70",
+   "status": "ok",
+   "result": [
+    {
+     "var": "d",
+     "text": "1/(2\\sqrt x)-2/x^2",
+     "ok": true,
+     "computed": "-2/x**2 + 1/(2*sqrt(x))"
+    }
+   ]
+  },
+  {
+   "id": "MA-3.1-w2",
+   "section": "First Derivative and Power Rule",
+   "example": "Tangent line from a derivative",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\")\nf = x**3 - 2*x\nm = sp.diff(f, x).subs(x, 2)\ntangent = sp.expand(m*(x - 2) + f.subs(x, 2))\nprint(\"f(2) =\", f.subs(x, 2), \"| slope =\", m, \"| y =\", tangent)\n",
+   "claims": [
+    {
+     "var": "tangent",
+     "text": "10x-16"
+    }
+   ],
+   "output": "f(2) = 4 | slope = 10 | y = 10*x - 16\n",
+   "code_sha256": "615cdabb252d3516098d9453680888cf2fec97c8c739ba591e2be8ea6ceba08e",
+   "status": "ok",
+   "result": [
+    {
+     "var": "tangent",
+     "text": "10x-16",
+     "ok": true,
+     "computed": "10*x - 16"
+    }
+   ]
+  },
+  {
+   "id": "MA-3.1-w3",
+   "section": "First Derivative and Power Rule",
+   "example": "Derivative from first principles",
+   "code": "import sympy as sp\nx, h = sp.symbols(\"x h\")\nd = sp.limit(((x + h)**2 - x**2) / h, h, 0)\nprint(\"f'(x) =\", d)\n",
+   "claims": [
+    {
+     "var": "d",
+     "text": "2x"
+    }
+   ],
+   "output": "f'(x) = 2*x\n",
+   "code_sha256": "3ead7bba17073bcf63c7e334189a8f28f9c50d96b8c15ece70b6b48e8a00cb3f",
+   "status": "ok",
+   "result": [
+    {
+     "var": "d",
+     "text": "2x",
+     "ok": true,
+     "computed": "2*x"
+    }
+   ]
+  },
+  {
+   "id": "MA-3.1-w4",
+   "section": "First Derivative and Power Rule",
+   "example": "Continuity without differentiability",
+   "code": "import sympy as sp\nh = sp.symbols(\"h\", real=True)\nleft = sp.limit(sp.Abs(h) / h, h, 0, \"-\")\nright = sp.limit(sp.Abs(h) / h, h, 0, \"+\")\ncontinuous = sp.limit(sp.Abs(h), h, 0) == 0\nnot_diff = continuous and left != right\nprint(\"left quotient:\", left, \"| right quotient:\", right, \"| continuous:\", continuous)\n",
+   "claims": [
+    {
+     "var": "not_diff",
+     "text": "not differentiable at $0$",
+     "expect": true
+    }
+   ],
+   "output": "left quotient: -1 | right quotient: 1 | continuous: True\n",
+   "code_sha256": "99a2323fd874016f83e46aca1bbf145d87f19ed83daee2d78aeeba2e376c7913",
+   "status": "ok",
+   "result": [
+    {
+     "var": "not_diff",
+     "text": "not differentiable at $0$",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "MA-3.2-w0",
+   "section": "Differentiation Rules and Higher Derivatives",
+   "example": "Product rule",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\")\nd = sp.diff(x**2 * sp.exp(x), x)\nprint(\"f'(x) =\", sp.factor(d))\n",
+   "claims": [
+    {
+     "var": "d",
+     "text": "e^x(x^2+2x)"
+    }
+   ],
+   "output": "f'(x) = x*(x + 2)*exp(x)\n",
+   "code_sha256": "112fad7d63799b78d4ae63f5e6e3ba55fd5f518f047eec81a63f538866db3345",
+   "status": "ok",
+   "result": [
+    {
+     "var": "d",
+     "text": "e^x(x^2+2x)",
+     "ok": true,
+     "computed": "x**2*exp(x) + 2*x*exp(x)"
+    }
+   ]
+  },
+  {
+   "id": "MA-3.2-w1",
+   "section": "Differentiation Rules and Higher Derivatives",
+   "example": "Quotient rule with exclusion",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\")\nd = sp.simplify(sp.diff((x**2 + 1) / (x + 1), x))\nprint(\"f'(x) =\", sp.factor(d))\n",
+   "claims": [
+    {
+     "var": "d",
+     "text": "(x^2+2x-1)/(x+1)^2"
+    }
+   ],
+   "output": "f'(x) = (x**2 + 2*x - 1)/(x + 1)**2\n",
+   "code_sha256": "cb138694f2ef27db5f6371206f124642d3a2f51569909eca9fa868d35e3c2399",
+   "status": "ok",
+   "result": [
+    {
+     "var": "d",
+     "text": "(x^2+2x-1)/(x+1)^2",
+     "ok": true,
+     "computed": "(-x**2 + 2*x*(x + 1) - 1)/(x + 1)**2"
+    }
+   ]
+  },
+  {
+   "id": "MA-3.2-w2",
+   "section": "Differentiation Rules and Higher Derivatives",
+   "example": "Chain rule",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\")\nd = sp.diff(sp.sin(x**2 + 1), x)\nprint(\"g'(x) =\", d)\n",
+   "claims": [
+    {
+     "var": "d",
+     "text": "2x\\cos(x^2+1)"
+    }
+   ],
+   "output": "g'(x) = 2*x*cos(x**2 + 1)\n",
+   "code_sha256": "f6a27e6bb03b0a6baa7e474b1b16eae1f326b0156b963219a19607b69d472932",
+   "status": "ok",
+   "result": [
+    {
+     "var": "d",
+     "text": "2x\\cos(x^2+1)",
+     "ok": true,
+     "computed": "2*x*cos(x**2 + 1)"
+    }
+   ]
+  },
+  {
+   "id": "MA-3.2-w3",
+   "section": "Differentiation Rules and Higher Derivatives",
+   "example": "Nested product and chain rules",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\")\nd = sp.diff(x * sp.sin(x**2), x)\nprint(\"h'(x) =\", d)\n",
+   "claims": [
+    {
+     "var": "d",
+     "text": "\\sin(x^2)+2x^2\\cos(x^2)"
+    }
+   ],
+   "output": "h'(x) = 2*x**2*cos(x**2) + sin(x**2)\n",
+   "code_sha256": "4e3bca706e1b404af79ad20d4a4e7a35fe271a9cfd2912294f1378555a5564ca",
+   "status": "ok",
+   "result": [
+    {
+     "var": "d",
+     "text": "\\sin(x^2)+2x^2\\cos(x^2)",
+     "ok": true,
+     "computed": "2*x**2*cos(x**2) + sin(x**2)"
+    }
+   ]
+  },
+  {
+   "id": "MA-3.2-w4",
+   "section": "Differentiation Rules and Higher Derivatives",
+   "example": "Second derivative of a quotient",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\")\nd2 = sp.diff(1 / (x + 1), x, 2)\nprint(\"f''(x) =\", d2)\n",
+   "claims": [
+    {
+     "var": "d2",
+     "text": "2/(x+1)^3"
+    }
+   ],
+   "output": "f''(x) = 2/(x + 1)**3\n",
+   "code_sha256": "6b2005f2c4e57bb962c8596241142d07c8f2e912146399452f5975f440dbd1dd",
+   "status": "ok",
+   "result": [
+    {
+     "var": "d2",
+     "text": "2/(x+1)^3",
+     "ok": true,
+     "computed": "2/(x + 1)**3"
+    }
+   ]
+  },
+  {
+   "id": "MA-3.2-w5",
+   "section": "Differentiation Rules and Higher Derivatives",
+   "example": "Parameter controls the peak",
+   "code": "import sympy as sp\nx, a = sp.symbols(\"x a\", positive=True)\nf = x * sp.exp(-a*x)\nx0 = sp.solve(sp.diff(f, x), x)[0]\ny0 = sp.simplify(f.subs(x, x0))\nis_max = sp.simplify(sp.diff(f, x, 2).subs(x, x0)) < 0\nprint(\"x0 =\", x0, \"| f(x0) =\", y0, \"| f''(x0) < 0:\", is_max)\n",
+   "claims": [
+    {
+     "var": "x0",
+     "text": "1/a"
+    },
+    {
+     "var": "y0",
+     "text": "1/(ae)"
+    },
+    {
+     "var": "is_max",
+     "text": "local maximum",
+     "expect": true
+    }
+   ],
+   "output": "x0 = 1/a | f(x0) = exp(-1)/a | f''(x0) < 0: True\n",
+   "code_sha256": "2a4eb03f2fb3504e76906e375a9be0c97f1f4a8b8bc0b91f49844c0d4dadd3dd",
+   "status": "ok",
+   "result": [
+    {
+     "var": "x0",
+     "text": "1/a",
+     "ok": true,
+     "computed": "1/a"
+    },
+    {
+     "var": "y0",
+     "text": "1/(ae)",
+     "ok": true,
+     "computed": "exp(-1)/a"
+    },
+    {
+     "var": "is_max",
+     "text": "local maximum",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "MA-3.3-w0",
+   "section": "Taylor Series and Taylor Polynomial",
+   "example": "Maclaurin polynomial for the exponential",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\")\nP3 = sp.series(sp.exp(x), x, 0, 4).removeO()\nprint(\"P_3(x) =\", P3)\n",
+   "claims": [
+    {
+     "var": "P3",
+     "text": "1+x+x^2/2+x^3/6"
+    }
+   ],
+   "output": "P_3(x) = x**3/6 + x**2/2 + x + 1\n",
+   "code_sha256": "ff5f1ccfc626bfb765370b761d60ab4c6ce3aa8ef6bd7ddd5bf49d6a3d3de18c",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P3",
+     "text": "1+x+x^2/2+x^3/6",
+     "ok": true,
+     "computed": "x**3/6 + x**2/2 + x + 1"
+    }
+   ]
+  },
+  {
+   "id": "MA-3.3-w1",
+   "section": "Taylor Series and Taylor Polynomial",
+   "example": "Logarithm near zero",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\")\nP3 = sp.series(sp.log(1 + x), x, 0, 4).removeO()\nprint(\"P_3(x) =\", P3)\n",
+   "claims": [
+    {
+     "var": "P3",
+     "text": "x-x^2/2+x^3/3"
+    }
+   ],
+   "output": "P_3(x) = x**3/3 - x**2/2 + x\n",
+   "code_sha256": "84369d193bb601439d91681037e4d531ff338e45335fc989a88be3cd2a7fb3f4",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P3",
+     "text": "x-x^2/2+x^3/3",
+     "ok": true,
+     "computed": "x**3/3 - x**2/2 + x"
+    }
+   ]
+  },
+  {
+   "id": "MA-3.3-w2",
+   "section": "Taylor Series and Taylor Polynomial",
+   "example": "Taylor polynomial away from zero",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\")\na = sp.pi / 2\nP4 = sum(sp.diff(sp.sin(x), x, k).subs(x, a) / sp.factorial(k) * (x - a)**k for k in range(5))\nprint(\"P_4(x) =\", P4)\n",
+   "claims": [
+    {
+     "var": "P4",
+     "text": "1-(x-\\pi/2)^2/2+(x-\\pi/2)^4/24"
+    }
+   ],
+   "output": "P_4(x) = (x - pi/2)**4/24 - (x - pi/2)**2/2 + 1\n",
+   "code_sha256": "fad97bfc16d54f11a799320f46e5a43713dd9f5e61b3eae79c8d7eb991143287",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P4",
+     "text": "1-(x-\\pi/2)^2/2+(x-\\pi/2)^4/24",
+     "ok": true,
+     "computed": "(x - pi/2)**4/24 - (x - pi/2)**2/2 + 1"
+    }
+   ]
+  },
+  {
+   "id": "MA-3.3-w3",
+   "section": "Taylor Series and Taylor Polynomial",
+   "example": "Approximation and actual error",
+   "code": "import math\nfrom fractions import Fraction\nx = Fraction(1, 2)\nP4 = sum(x**k / math.factorial(k) for k in range(5))\nerror = abs(math.exp(0.5) - float(P4))\nprint(\"P_4(0.5) =\", P4, \"=\", float(P4), \"| actual error =\", error)\nP4 = float(P4)\n",
+   "claims": [
+    {
+     "var": "P4",
+     "text": "1.6484375"
+    },
+    {
+     "var": "error",
+     "text": "2.84\\times10^{-4}"
+    }
+   ],
+   "output": "P_4(0.5) = 211/128 = 1.6484375 | actual error = 0.00028377070012819416\n",
+   "code_sha256": "614fd9ffc9bdb13c471453f71b053a36e5bf6c0e27b119e2ad83c540b7dbde0e",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P4",
+     "text": "1.6484375",
+     "ok": true,
+     "computed": "1.6484375"
+    },
+    {
+     "var": "error",
+     "text": "2.84\\times10^{-4}",
+     "ok": true,
+     "computed": "0.00028377070012819416"
+    }
+   ]
+  },
+  {
+   "id": "MA-3.3-w4",
+   "section": "Taylor Series and Taylor Polynomial",
+   "example": "Reciprocal around a nonzero center",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\")\nP3 = sum(sp.diff(1/x, x, k).subs(x, 1) / sp.factorial(k) * (x - 1)**k for k in range(4))\nprint(\"P_3(x) =\", P3)\n",
+   "claims": [
+    {
+     "var": "P3",
+     "text": "1-(x-1)+(x-1)^2-(x-1)^3"
+    }
+   ],
+   "output": "P_3(x) = -x - (x - 1)**3 + (x - 1)**2 + 2\n",
+   "code_sha256": "fe18d58bada57c5ffebd307510ac8e7a58004e286196a9e7e289fe29cdcc6441",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P3",
+     "text": "1-(x-1)+(x-1)^2-(x-1)^3",
+     "ok": true,
+     "computed": "-x - (x - 1)**3 + (x - 1)**2 + 2"
+    }
+   ]
+  },
+  {
+   "id": "MA-3.3-w5",
+   "section": "Taylor Series and Taylor Polynomial",
+   "example": "Recover a Taylor polynomial from derivative data",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\")\nderivs = [3, -1, 4, 6]                 # f(2), f'(2), f''(2), third derivative at 2\nP3 = sum(sp.Rational(c) / sp.factorial(k) * (x - 2)**k for k, c in enumerate(derivs))\nvalue = P3.subs(x, sp.Rational(21, 10))\nprint(\"P_3(x) =\", P3, \"| P_3(2.1) =\", value, \"=\", float(value))\n",
+   "claims": [
+    {
+     "var": "P3",
+     "text": "3-(x-2)+2(x-2)^2+(x-2)^3"
+    },
+    {
+     "var": "value",
+     "text": "2.921"
+    }
+   ],
+   "output": "P_3(x) = -x + (x - 2)**3 + 2*(x - 2)**2 + 5 | P_3(2.1) = 2921/1000 = 2.921\n",
+   "code_sha256": "26203cbc8b23291c50ea7c658dbb17e692951c07ae7e9036eeaa35e149db9dbd",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P3",
+     "text": "3-(x-2)+2(x-2)^2+(x-2)^3",
+     "ok": true,
+     "computed": "-x + (x - 2)**3 + 2*(x - 2)**2 + 5"
+    },
+    {
+     "var": "value",
+     "text": "2.921",
+     "ok": true,
+     "computed": "2921/1000"
+    }
+   ]
+  },
+  {
+   "id": "MA-3.4-w0",
+   "section": "Curve Sketching",
+   "example": "Classify extrema of a cubic",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\")\nf = 2*x**3 - 3*x**2 - 12*x\ncrit = sp.solve(sp.diff(f, x), x)\npts = {c: (c, f.subs(x, c), sp.diff(f, x, 2).subs(x, c)) for c in crit}\nprint(\"candidates (x, f, f''):\", list(pts.values()))\nmax_pt = next((c, f.subs(x, c)) for c in crit if sp.diff(f, x, 2).subs(x, c) < 0)\nmin_pt = next((c, f.subs(x, c)) for c in crit if sp.diff(f, x, 2).subs(x, c) > 0)\n",
+   "claims": [
+    {
+     "var": "max_pt",
+     "text": "(-1,7)"
+    },
+    {
+     "var": "min_pt",
+     "text": "(2,-20)"
+    }
+   ],
+   "output": "candidates (x, f, f''): [(-1, 7, -18), (2, -20, 18)]\n",
+   "code_sha256": "a3d6561f399bdb95ea3b93ae802645aa74a00fb26ffd4d4ee09887f28089f74c",
+   "status": "ok",
+   "result": [
+    {
+     "var": "max_pt",
+     "text": "(-1,7)",
+     "ok": true,
+     "computed": "(-1, 7)"
+    },
+    {
+     "var": "min_pt",
+     "text": "(2,-20)",
+     "ok": true,
+     "computed": "(2, -20)"
+    }
+   ]
+  },
+  {
+   "id": "MA-3.4-w1",
+   "section": "Curve Sketching",
+   "example": "Rational function behavior",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\", real=True)\nf = x + 1/x\ncrit = sp.solve(sp.diff(f, x), x)\nf2 = sp.diff(f, x, 2)\nmax_pt = next((c, f.subs(x, c)) for c in crit if f2.subs(x, c) < 0)\nmin_pt = next((c, f.subs(x, c)) for c in crit if f2.subs(x, c) > 0)\nprint(\"critical:\", crit, \"| max:\", max_pt, \"| min:\", min_pt)\n",
+   "claims": [
+    {
+     "var": "max_pt",
+     "text": "(-1,-2)"
+    },
+    {
+     "var": "min_pt",
+     "text": "(1,2)"
+    }
+   ],
+   "output": "critical: [-1, 1] | max: (-1, -2) | min: (1, 2)\n",
+   "code_sha256": "9bf7e15f3f635b995a27fb7a1c1aee36d2d57aac89effec93b972d03b57d713f",
+   "status": "ok",
+   "result": [
+    {
+     "var": "max_pt",
+     "text": "(-1,-2)",
+     "ok": true,
+     "computed": "(-1, -2)"
+    },
+    {
+     "var": "min_pt",
+     "text": "(1,2)",
+     "ok": true,
+     "computed": "(1, 2)"
+    }
+   ]
+  },
+  {
+   "id": "MA-3.4-w2",
+   "section": "Curve Sketching",
+   "example": "Symmetric quartic",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\", real=True)\nf = x**4 - 4*x**2\ncrit = sp.solve(sp.diff(f, x), x)\nf2 = sp.diff(f, x, 2)\nprint([(c, f.subs(x, c), f2.subs(x, c)) for c in crit])\nmax_pt = next((c, f.subs(x, c)) for c in crit if f2.subs(x, c) < 0)\nmins = sorted(c for c in crit if f2.subs(x, c) > 0)\ny_min = f.subs(x, mins[0])\nminima_ok = mins == [-sp.sqrt(2), sp.sqrt(2)] and f.subs(x, mins[1]) == y_min\n",
+   "claims": [
+    {
+     "var": "max_pt",
+     "text": "(0,0)"
+    },
+    {
+     "var": "y_min",
+     "text": "-4"
+    },
+    {
+     "var": "minima_ok",
+     "text": "(\\pm\\sqrt2,-4)",
+     "expect": true
+    }
+   ],
+   "output": "[(0, 0, -8), (-sqrt(2), -4, 16), (sqrt(2), -4, 16)]\n",
+   "code_sha256": "ee3651f85f83953e4d5a42b23e1bb0dcab399bb17cb2036fa3e347aa4cf52428",
+   "status": "ok",
+   "result": [
+    {
+     "var": "max_pt",
+     "text": "(0,0)",
+     "ok": true,
+     "computed": "(0, 0)"
+    },
+    {
+     "var": "y_min",
+     "text": "-4",
+     "ok": true,
+     "computed": "-4"
+    },
+    {
+     "var": "minima_ok",
+     "text": "(\\pm\\sqrt2,-4)",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "MA-3.4-w3",
+   "section": "Curve Sketching",
+   "example": "Parameter-dependent extrema",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\", real=True)\na = sp.symbols(\"a\", positive=True)          # the case a > 0\nf = x**3 - 3*a*x\ncrit = sorted(sp.solve(sp.diff(f, x), x), key=lambda c: c.subs(a, 1))\ny_max = sp.simplify(f.subs(x, crit[0]))      # at -sqrt(a)\ny_min = sp.simplify(f.subs(x, crit[1]))      # at +sqrt(a)\nprint(\"critical:\", crit, \"| f(-sqrt a) =\", y_max, \"| f(sqrt a) =\", y_min)\n",
+   "claims": [
+    {
+     "var": "y_max",
+     "text": "2a^{3/2}"
+    },
+    {
+     "var": "y_min",
+     "text": "-2a^{3/2}"
+    }
+   ],
+   "output": "critical: [-sqrt(a), sqrt(a)] | f(-sqrt a) = 2*a**(3/2) | f(sqrt a) = -2*a**(3/2)\n",
+   "code_sha256": "b3d23a77e2b795e8a0804a6bca2b28a74cce4c88da6abfc224d9e34c0f9fac1a",
+   "status": "ok",
+   "result": [
+    {
+     "var": "y_max",
+     "text": "2a^{3/2}",
+     "ok": true,
+     "computed": "2*a**(3/2)"
+    },
+    {
+     "var": "y_min",
+     "text": "-2a^{3/2}",
+     "ok": true,
+     "computed": "-2*a**(3/2)"
+    }
+   ]
+  },
+  {
+   "id": "MA-3.4-w4",
+   "section": "Curve Sketching",
+   "example": "Full domain and asymptote check",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\", real=True)\nf = x + 1/x\nvertical = sp.limit(f, x, 0, \"+\") == sp.oo and sp.limit(f, x, 0, \"-\") == -sp.oo\noblique = sp.limit(f - x, x, sp.oo) == 0 and sp.limit(f - x, x, -sp.oo) == 0\nprint(\"vertical asymptote x=0:\", vertical, \"| f(x) - x -> 0:\", oblique)\nasymptotes = vertical and oblique\n",
+   "claims": [
+    {
+     "var": "asymptotes",
+     "text": "oblique asymptote y=x",
+     "expect": true
+    }
+   ],
+   "output": "vertical asymptote x=0: True | f(x) - x -> 0: True\n",
+   "code_sha256": "86a3a7a5bc91e775beca4c36f28c942fc39d653cc2d623c103d9db3261eb45ea",
+   "status": "ok",
+   "result": [
+    {
+     "var": "asymptotes",
+     "text": "oblique asymptote y=x",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "MA-3.4-w5",
+   "section": "Curve Sketching",
+   "example": "Optimization hidden in prose",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\", positive=True)\nA = x * (20 - x)                       # y = 20 - x from 2x + 2y = 40\nx_best = sp.solve(sp.diff(A, x), x)[0]\narea = A.subs(x, x_best)\nprint(\"x =\", x_best, \"| y =\", 20 - x_best, \"| A =\", area, \"| A'' =\", sp.diff(A, x, 2))\n",
+   "claims": [
+    {
+     "var": "x_best",
+     "text": "10"
+    },
+    {
+     "var": "area",
+     "text": "100"
+    }
+   ],
+   "output": "x = 10 | y = 10 | A = 100 | A'' = -2\n",
+   "code_sha256": "08aed146910fbdb0edbea8bfc480baa03334088041912bec6873461e8b1c4479",
+   "status": "ok",
+   "result": [
+    {
+     "var": "x_best",
+     "text": "10",
+     "ok": true,
+     "computed": "10"
+    },
+    {
+     "var": "area",
+     "text": "100",
+     "ok": true,
+     "computed": "100"
+    }
+   ]
+  },
+  {
+   "id": "MA-3.5-w0",
+   "section": "Outlook: Partial Derivatives",
+   "example": "Basic partial derivatives",
+   "code": "import sympy as sp\nx, y = sp.symbols(\"x y\")\nf = x**2*y + 3*y**2\nfx, fy = sp.diff(f, x), sp.diff(f, y)\nprint(\"f_x =\", fx, \"| f_y =\", fy)\n",
+   "claims": [
+    {
+     "var": "fx",
+     "text": "2xy"
+    },
+    {
+     "var": "fy",
+     "text": "x^2+6y"
+    }
+   ],
+   "output": "f_x = 2*x*y | f_y = x**2 + 6*y\n",
+   "code_sha256": "7f09ba8b1c98f5463810600cdb82114215e003bd6be3599304fe0f5e2fcc0885",
+   "status": "ok",
+   "result": [
+    {
+     "var": "fx",
+     "text": "2xy",
+     "ok": true,
+     "computed": "2*x*y"
+    },
+    {
+     "var": "fy",
+     "text": "x^2+6y",
+     "ok": true,
+     "computed": "x**2 + 6*y"
+    }
+   ]
+  },
+  {
+   "id": "MA-3.5-w1",
+   "section": "Outlook: Partial Derivatives",
+   "example": "Exponential coupling",
+   "code": "import sympy as sp\nx, y = sp.symbols(\"x y\")\nf = x**2*y + sp.exp(x*y)\nfx, fy = sp.diff(f, x), sp.diff(f, y)\nprint(\"f_x =\", fx, \"| f_y =\", fy)\n",
+   "claims": [
+    {
+     "var": "fx",
+     "text": "2xy+ye^{xy}"
+    },
+    {
+     "var": "fy",
+     "text": "x^2+xe^{xy}"
+    }
+   ],
+   "output": "f_x = 2*x*y + y*exp(x*y) | f_y = x**2 + x*exp(x*y)\n",
+   "code_sha256": "51fa412c23f8780942dde7d9c5bb43fae8c8416387d571d37db0185bb543eaa7",
+   "status": "ok",
+   "result": [
+    {
+     "var": "fx",
+     "text": "2xy+ye^{xy}",
+     "ok": true,
+     "computed": "2*x*y + y*exp(x*y)"
+    },
+    {
+     "var": "fy",
+     "text": "x^2+xe^{xy}",
+     "ok": true,
+     "computed": "x**2 + x*exp(x*y)"
+    }
+   ]
+  },
+  {
+   "id": "MA-3.5-w2",
+   "section": "Outlook: Partial Derivatives",
+   "example": "Gradient and directional derivative",
+   "code": "import sympy as sp\nx, y = sp.symbols(\"x y\")\nf = x**2 + 3*x*y\ngrad = tuple(sp.diff(f, v).subs({x: 1, y: 2}) for v in (x, y))\nu = (sp.Rational(3, 5), sp.Rational(4, 5))      # (4,6) - (1,2) = (3,4), length 5\nD = grad[0]*u[0] + grad[1]*u[1]\nprint(\"grad f(1,2) =\", grad, \"| D_u f =\", D)\n",
+   "claims": [
+    {
+     "var": "grad",
+     "text": "(8,3)"
+    },
+    {
+     "var": "D",
+     "text": "36/5"
+    }
+   ],
+   "output": "grad f(1,2) = (8, 3) | D_u f = 36/5\n",
+   "code_sha256": "df1c228f457c99fafc1f22a719855f92f2d795de53b5af0586df8fb3aaad0a2c",
+   "status": "ok",
+   "result": [
+    {
+     "var": "grad",
+     "text": "(8,3)",
+     "ok": true,
+     "computed": "(8, 3)"
+    },
+    {
+     "var": "D",
+     "text": "36/5",
+     "ok": true,
+     "computed": "36/5"
+    }
+   ]
+  },
+  {
+   "id": "MA-3.5-w3",
+   "section": "Outlook: Partial Derivatives",
+   "example": "Find and classify a multivariable critical point",
+   "code": "import sympy as sp\nx, y = sp.symbols(\"x y\")\nf = x**2 + y**2 - 4*x + 6*y\nsol = sp.solve([sp.diff(f, x), sp.diff(f, y)], [x, y])\npoint = (sol[x], sol[y])\nvalue = f.subs(sol)\nH = sp.hessian(f, (x, y))\nprint(\"critical point:\", point, \"| value:\", value, \"| Hessian eigenvalues:\", list(H.eigenvals()))\n",
+   "claims": [
+    {
+     "var": "point",
+     "text": "(2,-3)"
+    },
+    {
+     "var": "value",
+     "text": "-13"
+    }
+   ],
+   "output": "critical point: (2, -3) | value: -13 | Hessian eigenvalues: [2]\n",
+   "code_sha256": "1d655a7bf172b5c3299bfe4c891ebb664477d6313c95779be38860e61262528d",
+   "status": "ok",
+   "result": [
+    {
+     "var": "point",
+     "text": "(2,-3)",
+     "ok": true,
+     "computed": "(2, -3)"
+    },
+    {
+     "var": "value",
+     "text": "-13",
+     "ok": true,
+     "computed": "-13"
+    }
+   ]
+  },
+  {
+   "id": "MA-3.5-w4",
+   "section": "Outlook: Partial Derivatives",
+   "example": "Partial versus total derivative",
+   "code": "import sympy as sp\nt, x, y = sp.symbols(\"t x y\")\nz = x**2 * y\ndirect = sp.diff(z.subs({x: t, y: t**2}), t)\nchain = (sp.diff(z, x)*1 + sp.diff(z, y)*2*t).subs({x: t, y: t**2})\nprint(\"direct:\", direct, \"| chain rule:\", sp.expand(chain))\n",
+   "claims": [
+    {
+     "var": "direct",
+     "text": "4t^3"
+    },
+    {
+     "var": "chain",
+     "text": "4t^3"
+    }
+   ],
+   "output": "direct: 4*t**3 | chain rule: 4*t**3\n",
+   "code_sha256": "81a4c011484bfc59ef7ea14e04e93d49eb54420776a7f4b5245bfd654bf0a63e",
+   "status": "ok",
+   "result": [
+    {
+     "var": "direct",
+     "text": "4t^3",
+     "ok": true,
+     "computed": "4*t**3"
+    },
+    {
+     "var": "chain",
+     "text": "4t^3",
+     "ok": true,
+     "computed": "4*t**3"
+    }
+   ]
+  },
+  {
+   "id": "MA-3.5-w5",
+   "section": "Outlook: Partial Derivatives",
+   "example": "Mixed partials and smoothness",
+   "code": "import sympy as sp\nx, y = sp.symbols(\"x y\")\nf = x**2 * y**3\nfxy = sp.diff(f, x, y)\nfyx = sp.diff(f, y, x)\nprint(\"f_xy =\", fxy, \"| f_yx =\", fyx)\n",
+   "claims": [
+    {
+     "var": "fxy",
+     "text": "6xy^2"
+    },
+    {
+     "var": "fyx",
+     "text": "6xy^2"
+    }
+   ],
+   "output": "f_xy = 6*x*y**2 | f_yx = 6*x*y**2\n",
+   "code_sha256": "b1467c1d5b9c90213c71e226fe2a06b9799bdb189d736646d2f75bbe91c1ecf6",
+   "status": "ok",
+   "result": [
+    {
+     "var": "fxy",
+     "text": "6xy^2",
+     "ok": true,
+     "computed": "6*x*y**2"
+    },
+    {
+     "var": "fyx",
+     "text": "6xy^2",
+     "ok": true,
+     "computed": "6*x*y**2"
+    }
+   ]
+  },
+  {
+   "id": "MA-4.1-w0",
+   "section": "The Indefinite Integral and Integration Rules",
+   "example": "Power-rule antiderivative",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\")\nF = sp.integrate(3*x**2 - 4*x + 5, x)\nprint(\"F(x) =\", F, \"+ C\")\n",
+   "claims": [
+    {
+     "var": "F",
+     "text": "x^3-2x^2+5x"
+    }
+   ],
+   "output": "F(x) = x**3 - 2*x**2 + 5*x + C\n",
+   "code_sha256": "eb8913dfb8db52e38a43a2fa0302241abf51e2125491cab88b0e842727e65904",
+   "status": "ok",
+   "result": [
+    {
+     "var": "F",
+     "text": "x^3-2x^2+5x",
+     "ok": true,
+     "computed": "x**3 - 2*x**2 + 5*x"
+    }
+   ]
+  },
+  {
+   "id": "MA-4.1-w1",
+   "section": "The Indefinite Integral and Integration Rules",
+   "example": "Logarithmic substitution",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\", real=True)\nF = 2*sp.log(sp.Abs(4*x - 3))\nback = sp.simplify(sp.diff(F, x).subs(x, 2) - sp.Rational(8, 5)) == 0 and \\\n       sp.simplify(sp.diff(F, x).subs(x, 0) - sp.Rational(8, -3)) == 0\nprint(\"d/dx 2 ln|4x-3| at x=2 and x=0 equals 8/(4x-3):\", back)\n",
+   "claims": [
+    {
+     "var": "back",
+     "text": "2\\ln|4x-3|+C",
+     "expect": true
+    }
+   ],
+   "output": "d/dx 2 ln|4x-3| at x=2 and x=0 equals 8/(4x-3): True\n",
+   "code_sha256": "22979c132cd6c34b835b302ff0cb6f425343556ae0f8a574f3caf104f0c5bb38",
+   "status": "ok",
+   "result": [
+    {
+     "var": "back",
+     "text": "2\\ln|4x-3|+C",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "MA-4.1-w2",
+   "section": "The Indefinite Integral and Integration Rules",
+   "example": "Integration by parts once",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\")\nF = sp.integrate(x*sp.exp(x), x)\nprint(\"F(x) =\", sp.factor(F), \"+ C\")\n",
+   "claims": [
+    {
+     "var": "F",
+     "text": "e^x(x-1)"
+    }
+   ],
+   "output": "F(x) = (x - 1)*exp(x) + C\n",
+   "code_sha256": "0c32fd12cb8f85184b980e0323eb12ceb90fe7dd7d8aa0ea49b9fe459175c53f",
+   "status": "ok",
+   "result": [
+    {
+     "var": "F",
+     "text": "e^x(x-1)",
+     "ok": true,
+     "computed": "(x - 1)*exp(x)"
+    }
+   ]
+  },
+  {
+   "id": "MA-4.1-w3",
+   "section": "The Indefinite Integral and Integration Rules",
+   "example": "Partial fractions hidden by a quadratic",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\", real=True)\nF = sp.log(sp.Abs(x + 1)) + sp.log(sp.Abs(x + 2))\nintegrand = (2*x + 3) / (x**2 + 3*x + 2)\nback = all(sp.simplify(sp.diff(F, x).subs(x, v) - integrand.subs(x, v)) == 0 for v in (0, -3, sp.Rational(-3, 2)))\nprint(\"apart:\", sp.apart(integrand), \"| derivative check on three intervals:\", back)\n",
+   "claims": [
+    {
+     "var": "back",
+     "text": "\\ln|x+1|+\\ln|x+2|+C",
+     "expect": true
+    }
+   ],
+   "output": "apart: 1/(x + 2) + 1/(x + 1) | derivative check on three intervals: True\n",
+   "code_sha256": "3e0b5ca10437c3a1fd4bc4f2d37ba396ce8dc7bd140b5dce5a479c185cf871b7",
+   "status": "ok",
+   "result": [
+    {
+     "var": "back",
+     "text": "\\ln|x+1|+\\ln|x+2|+C",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "MA-4.1-w4",
+   "section": "The Indefinite Integral and Integration Rules",
+   "example": "Substitution with a radical",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\", real=True)\nF = sp.integrate(x*sp.sqrt(x**2 + 1), x)\nprint(\"F(x) =\", F, \"+ C\")\n",
+   "claims": [
+    {
+     "var": "F",
+     "text": "(x^2+1)^{3/2}/3"
+    }
+   ],
+   "output": "F(x) = x**2*sqrt(x**2 + 1)/3 + sqrt(x**2 + 1)/3 + C\n",
+   "code_sha256": "5ee022f56f010fc932c6dffbae4e4f76fcc59504415952e1abe990f4b08fbffb",
+   "status": "ok",
+   "result": [
+    {
+     "var": "F",
+     "text": "(x^2+1)^{3/2}/3",
+     "ok": true,
+     "computed": "x**2*sqrt(x**2 + 1)/3 + sqrt(x**2 + 1)/3"
+    }
+   ]
+  },
+  {
+   "id": "MA-4.1-w5",
+   "section": "The Indefinite Integral and Integration Rules",
+   "example": "Repeated integration by parts",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\")\nF = sp.integrate(x**2*sp.exp(x), x)\nprint(\"F(x) =\", sp.factor(F), \"+ C\")\n",
+   "claims": [
+    {
+     "var": "F",
+     "text": "e^x(x^2-2x+2)"
+    }
+   ],
+   "output": "F(x) = (x**2 - 2*x + 2)*exp(x) + C\n",
+   "code_sha256": "0b56054ba67221fed058b49931c6317b87068dfb93fbf0c547cb12bd8525857a",
+   "status": "ok",
+   "result": [
+    {
+     "var": "F",
+     "text": "e^x(x^2-2x+2)",
+     "ok": true,
+     "computed": "(x**2 - 2*x + 2)*exp(x)"
+    }
+   ]
+  },
+  {
+   "id": "MA-4.2-w0",
+   "section": "The Definite Integral and the Fundamental Theorem of Calculus",
+   "example": "Fundamental theorem",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\")\nI = sp.integrate(sp.sin(x), (x, 0, sp.pi))      # [-cos x] from 0 to pi\nprint(\"integral =\", I)\n",
+   "claims": [
+    {
+     "var": "I",
+     "text": "2"
+    }
+   ],
+   "output": "integral = 2\n",
+   "code_sha256": "e39a84ef60756545bd47ef62fa9f6f5028ca7a684dbfbc879dbb278b901f343e",
+   "status": "ok",
+   "result": [
+    {
+     "var": "I",
+     "text": "2",
+     "ok": true,
+     "computed": "2"
+    }
+   ]
+  },
+  {
+   "id": "MA-4.2-w1",
+   "section": "The Definite Integral and the Fundamental Theorem of Calculus",
+   "example": "Polynomial accumulation",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\")\nI = sp.integrate(2*x + 1, (x, 1, 3))\nprint(\"integral =\", I)\n",
+   "claims": [
+    {
+     "var": "I",
+     "text": "10"
+    }
+   ],
+   "output": "integral = 10\n",
+   "code_sha256": "cba5e32a56f7c70c095c4e18ca8850032a276d592a0e88b5b64f3052df64cf6b",
+   "status": "ok",
+   "result": [
+    {
+     "var": "I",
+     "text": "10",
+     "ok": true,
+     "computed": "10"
+    }
+   ]
+  },
+  {
+   "id": "MA-4.2-w2",
+   "section": "The Definite Integral and the Fundamental Theorem of Calculus",
+   "example": "Area requires a sign split",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\", real=True)\nf = x**2 - 1\nsigned = sp.integrate(f, (x, -2, 2))\narea = sum(abs(sp.integrate(f, (x, a, b))) for a, b in [(-2, -1), (-1, 1), (1, 2)])   # split at the zeros\nprint(\"signed integral =\", signed, \"| geometric area =\", area)\n",
+   "claims": [
+    {
+     "var": "area",
+     "text": "4"
+    }
+   ],
+   "output": "signed integral = 4/3 | geometric area = 4\n",
+   "code_sha256": "13094b31c1a3c8be11d0c42e36dc16dd03bfac3387206bcd009dc84e39caf68d",
+   "status": "ok",
+   "result": [
+    {
+     "var": "area",
+     "text": "4",
+     "ok": true,
+     "computed": "4"
+    }
+   ]
+  },
+  {
+   "id": "MA-4.2-w3",
+   "section": "The Definite Integral and the Fundamental Theorem of Calculus",
+   "example": "Unknown upper bound",
+   "code": "import sympy as sp\nb = sp.symbols(\"b\", positive=True)\nx = sp.symbols(\"x\")\nb_val = sp.solve(sp.Eq(sp.integrate(2*x, (x, 0, b)), 9), b)[0]\nprint(\"b =\", b_val)\n",
+   "claims": [
+    {
+     "var": "b_val",
+     "text": "3"
+    }
+   ],
+   "output": "b = 3\n",
+   "code_sha256": "b9a51d827c5a3832c30665f957558f70066f5f1670345ca6a193181f8685ab85",
+   "status": "ok",
+   "result": [
+    {
+     "var": "b_val",
+     "text": "3",
+     "ok": true,
+     "computed": "3"
+    }
+   ]
+  },
+  {
+   "id": "MA-4.2-w4",
+   "section": "The Definite Integral and the Fundamental Theorem of Calculus",
+   "example": "Average value",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\", nonnegative=True)\navg = sp.integrate(x**2, (x, 0, 3)) / (3 - 0)\nx_star = sp.solve(sp.Eq(x**2, avg), x)[0]\nprint(\"average =\", avg, \"| attained at x =\", x_star)\n",
+   "claims": [
+    {
+     "var": "avg",
+     "text": "3"
+    },
+    {
+     "var": "x_star",
+     "text": "\\sqrt3"
+    }
+   ],
+   "output": "average = 3 | attained at x = sqrt(3)\n",
+   "code_sha256": "dff3f8dbcded78e3f12ef21839a6c83b5bc4d0b1ea15afa2f80cad793763b276",
+   "status": "ok",
+   "result": [
+    {
+     "var": "avg",
+     "text": "3",
+     "ok": true,
+     "computed": "3"
+    },
+    {
+     "var": "x_star",
+     "text": "\\sqrt3",
+     "ok": true,
+     "computed": "sqrt(3)"
+    }
+   ]
+  },
+  {
+   "id": "MA-4.2-w5",
+   "section": "The Definite Integral and the Fundamental Theorem of Calculus",
+   "example": "Variable limits and the chain rule",
+   "code": "import sympy as sp\nx, t = sp.symbols(\"x t\")\nF = sp.integrate(t**2, (t, x**2, x))\ndF = sp.expand(sp.diff(F, x))\nprint(\"F(x) =\", sp.expand(F), \"| F'(x) =\", dF)\n",
+   "claims": [
+    {
+     "var": "dF",
+     "text": "x^2-2x^5"
+    }
+   ],
+   "output": "F(x) = -x**6/3 + x**3/3 | F'(x) = -2*x**5 + x**2\n",
+   "code_sha256": "4c9ffdd7537c59e02e51f6d286fa5af8502c3a1f5be59b5246c6c8622e63d0de",
+   "status": "ok",
+   "result": [
+    {
+     "var": "dF",
+     "text": "x^2-2x^5",
+     "ok": true,
+     "computed": "-2*x**5 + x**2"
+    }
+   ]
+  },
+  {
+   "id": "MA-4.3-w0",
+   "section": "Volume and Lateral Surface of Solids of Revolution and Arc Length",
+   "example": "Disk volume",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\")\nV = sp.pi * sp.integrate(x**2, (x, 0, 1))\nprint(\"V =\", V)\n",
+   "claims": [
+    {
+     "var": "V",
+     "text": "\\pi/3"
+    }
+   ],
+   "output": "V = pi/3\n",
+   "code_sha256": "0603bfdc0468401d4bea1e118a546ebbe3b4e2e440aeb5822a08f0a1bc235327",
+   "status": "ok",
+   "result": [
+    {
+     "var": "V",
+     "text": "\\pi/3",
+     "ok": true,
+     "computed": "pi/3"
+    }
+   ]
+  },
+  {
+   "id": "MA-4.3-w1",
+   "section": "Volume and Lateral Surface of Solids of Revolution and Arc Length",
+   "example": "Square the whole radius",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\", nonnegative=True)\nV = sp.pi * sp.integrate(sp.sqrt(x)**2, (x, 0, 4))   # square the whole radius\nprint(\"V =\", V)\n",
+   "claims": [
+    {
+     "var": "V",
+     "text": "8\\pi"
+    }
+   ],
+   "output": "V = 8*pi\n",
+   "code_sha256": "ce5f16c8a791d1301aff8ec94fe1fe8e98040c7853fcd11bf8e5ce285baed56d",
+   "status": "ok",
+   "result": [
+    {
+     "var": "V",
+     "text": "8\\pi",
+     "ok": true,
+     "computed": "8*pi"
+    }
+   ]
+  },
+  {
+   "id": "MA-4.3-w2",
+   "section": "Volume and Lateral Surface of Solids of Revolution and Arc Length",
+   "example": "Arc length becomes elementary",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\", nonnegative=True)\ny = sp.Rational(2, 3) * x**sp.Rational(3, 2)\nL = sp.integrate(sp.sqrt(1 + sp.diff(y, x)**2), (x, 0, 3))\nprint(\"y' =\", sp.diff(y, x), \"| L =\", L)\n",
+   "claims": [
+    {
+     "var": "L",
+     "text": "14/3"
+    }
+   ],
+   "output": "y' = sqrt(x) | L = 14/3\n",
+   "code_sha256": "8d3374c9b25441f60012337f0042d607b0a12f7ea76424b677f4c91ca1e85a65",
+   "status": "ok",
+   "result": [
+    {
+     "var": "L",
+     "text": "14/3",
+     "ok": true,
+     "computed": "14/3"
+    }
+   ]
+  },
+  {
+   "id": "MA-4.3-w3",
+   "section": "Volume and Lateral Surface of Solids of Revolution and Arc Length",
+   "example": "Product inside a disk formula",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\", nonnegative=True)\nV = sp.simplify(sp.pi * sp.integrate(x*sp.exp(2*x), (x, 0, 3)))   # (sqrt(x) e^x)^2 = x e^(2x)\nV_num = float(V)\nprint(\"V =\", V, \"~\", V_num)\n",
+   "claims": [
+    {
+     "var": "V",
+     "text": "\\pi(5e^6+1)/4"
+    },
+    {
+     "var": "V_num",
+     "text": "1585.05"
+    }
+   ],
+   "output": "V = pi*(1 + 5*exp(6))/4 ~ 1585.0465655176106\n",
+   "code_sha256": "778fe416a66cbb9ea4df3f613338c3d68ca4280d99e21018c5ef3342d06bf481",
+   "status": "ok",
+   "result": [
+    {
+     "var": "V",
+     "text": "\\pi(5e^6+1)/4",
+     "ok": true,
+     "computed": "pi*(1 + 5*exp(6))/4"
+    },
+    {
+     "var": "V_num",
+     "text": "1585.05",
+     "ok": true,
+     "computed": "1585.0465655176106"
+    }
+   ]
+  },
+  {
+   "id": "MA-4.3-w4",
+   "section": "Volume and Lateral Surface of Solids of Revolution and Arc Length",
+   "example": "Surface area",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\", nonnegative=True)\nS = 2*sp.pi * sp.integrate(x * sp.sqrt(1 + 1**2), (x, 0, 2))\nprint(\"S =\", S)\n",
+   "claims": [
+    {
+     "var": "S",
+     "text": "4\\pi\\sqrt2"
+    }
+   ],
+   "output": "S = 4*sqrt(2)*pi\n",
+   "code_sha256": "585f06244e979223b64bb2e383384e6e83e4f769820695d8b4f67319647a7810",
+   "status": "ok",
+   "result": [
+    {
+     "var": "S",
+     "text": "4\\pi\\sqrt2",
+     "ok": true,
+     "computed": "4*sqrt(2)*pi"
+    }
+   ]
+  },
+  {
+   "id": "MA-4.3-w5",
+   "section": "Volume and Lateral Surface of Solids of Revolution and Arc Length",
+   "example": "Washer between two curves",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\", nonnegative=True)\nV = sp.pi * sp.integrate(sp.sqrt(x)**2 - x**2, (x, 0, 1))   # outer^2 - inner^2\nprint(\"V =\", V)\n",
+   "claims": [
+    {
+     "var": "V",
+     "text": "\\pi/6"
+    }
+   ],
+   "output": "V = pi/6\n",
+   "code_sha256": "e3c3e6baa878ed99f4fdefb419b06615be0318708738aaeebb3e940cefb8495a",
+   "status": "ok",
+   "result": [
+    {
+     "var": "V",
+     "text": "\\pi/6",
+     "ok": true,
+     "computed": "pi/6"
+    }
+   ]
+  },
+  {
+   "id": "MA-5.1-w3",
+   "section": "Introduction and Basic Terms",
+   "example": "Characteristic parameter from a candidate",
+   "code": "import sympy as sp\nx, r = sp.symbols(\"x r\")\ny = sp.exp(r*x)\nresidual = sp.simplify((sp.diff(y, x, 2) - 5*sp.diff(y, x) + 6*y) / y)   # r^2 - 5r + 6\nroots = sorted(sp.solve(residual, r))\nprint(\"characteristic polynomial:\", sp.factor(residual), \"| r =\", roots)\n",
+   "claims": [
+    {
+     "var": "roots",
+     "text": "2,3"
+    }
+   ],
+   "output": "characteristic polynomial: (r - 3)*(r - 2) | r = [2, 3]\n",
+   "code_sha256": "5ede09051ea9dc701a5cfabf70b293dc8780b5357bb2849aef1e83dd6c84e856",
+   "status": "ok",
+   "result": [
+    {
+     "var": "roots",
+     "text": "2,3",
+     "ok": true,
+     "computed": "[2, 3]"
+    }
+   ]
+  },
+  {
+   "id": "MA-5.1-w4",
+   "section": "Introduction and Basic Terms",
+   "example": "Recover the ODE from a solution family",
+   "code": "import sympy as sp\nx, C1, C2 = sp.symbols(\"x C1 C2\")\ny = C1*sp.cos(2*x) + C2*sp.sin(2*x)\nresidual = sp.simplify(sp.diff(y, x, 2) + 4*y)\nprint(\"y'' + 4y =\", residual)\nsolves = residual == 0\n",
+   "claims": [
+    {
+     "var": "solves",
+     "text": "$y''+4y=0$",
+     "expect": true
+    }
+   ],
+   "output": "y'' + 4y = 0\n",
+   "code_sha256": "edb184ffc76c3c5b37f573d20c8663ab7372a08ba3b141410ce37bb780d383cc",
+   "status": "ok",
+   "result": [
+    {
+     "var": "solves",
+     "text": "$y''+4y=0$",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "MA-5.2-w0",
+   "section": "Solution of First-Order Linear Homogeneous Differential Equations",
+   "example": "Proportional growth",
+   "code": "import math\ny10 = 200 * math.exp(0.03 * 10)\nprint(\"y(10) =\", y10)\n",
+   "claims": [
+    {
+     "var": "y10",
+     "text": "269.97"
+    }
+   ],
+   "output": "y(10) = 269.9717615152006\n",
+   "code_sha256": "2bd4dcdb7ff9ce01b2766dc592fcd29b44fe393ca841577ee013a53548c5f599",
+   "status": "ok",
+   "result": [
+    {
+     "var": "y10",
+     "text": "269.97",
+     "ok": true,
+     "computed": "269.9717615152006"
+    }
+   ]
+  },
+  {
+   "id": "MA-5.2-w1",
+   "section": "Solution of First-Order Linear Homogeneous Differential Equations",
+   "example": "Exponential decay",
+   "code": "import math\nt_half = math.log(2) / 0.4\nprint(\"half-life =\", t_half)\n",
+   "claims": [
+    {
+     "var": "t_half",
+     "text": "1.73"
+    }
+   ],
+   "output": "half-life = 1.732867951399863\n",
+   "code_sha256": "7cbd298ff82af6b7995810f93f3a53a42daa83ff3f7b290fb4bf8ae5a277b7f5",
+   "status": "ok",
+   "result": [
+    {
+     "var": "t_half",
+     "text": "1.73",
+     "ok": true,
+     "computed": "1.732867951399863"
+    }
+   ]
+  },
+  {
+   "id": "MA-5.2-w2",
+   "section": "Solution of First-Order Linear Homogeneous Differential Equations",
+   "example": "Initial condition away from zero",
+   "code": "import sympy as sp\nt = sp.symbols(\"t\")\ny = sp.Function(\"y\")\nsol = sp.dsolve(sp.Eq(y(t).diff(t) + 2*y(t), 0), y(t), ics={y(1): 5}).rhs\nprint(\"y(t) =\", sol)\n",
+   "claims": [
+    {
+     "var": "sol",
+     "text": "5e^{-2(t-1)}"
+    }
+   ],
+   "output": "y(t) = 5*exp(2)*exp(-2*t)\n",
+   "code_sha256": "2063c70f8e864f16f7ecb5c7be17aa7b32f795a258715c05ff638bf8f88d4cca",
+   "status": "ok",
+   "result": [
+    {
+     "var": "sol",
+     "text": "5e^{-2(t-1)}",
+     "ok": true,
+     "computed": "5*exp(2)*exp(-2*t)"
+    }
+   ]
+  },
+  {
+   "id": "MA-5.2-w3",
+   "section": "Solution of First-Order Linear Homogeneous Differential Equations",
+   "example": "Infer the rate constant",
+   "code": "import sympy as sp\nk = sp.symbols(\"k\", real=True)\nk_val = sp.simplify(sp.solve(sp.Eq(12*sp.exp(4*k), 3), k)[0])\nprint(\"k =\", k_val, \"~\", float(k_val))\n",
+   "claims": [
+    {
+     "var": "k_val",
+     "text": "-\\ln2/2"
+    }
+   ],
+   "output": "k = -log(2)/2 ~ -0.34657359027997264\n",
+   "code_sha256": "c0e6c07004eebe1f83db24a6c303497cdf11fd30929a158d403e34ab9e110924",
+   "status": "ok",
+   "result": [
+    {
+     "var": "k_val",
+     "text": "-\\ln2/2",
+     "ok": true,
+     "computed": "-log(2)/2"
+    }
+   ]
+  },
+  {
+   "id": "MA-5.2-w4",
+   "section": "Solution of First-Order Linear Homogeneous Differential Equations",
+   "example": "Threshold time with units",
+   "code": "import math\nt = math.log(120 / 20) / 0.18        # 20 = 120 e^(-0.18 t)\nprint(\"t =\", t)\n",
+   "claims": [
+    {
+     "var": "t",
+     "text": "9.95"
+    }
+   ],
+   "output": "t = 9.954219273489194\n",
+   "code_sha256": "e16ed80ec1da5941c4582028f5bd7dfd9f01f116fbd2c75ab468f240f0094d70",
+   "status": "ok",
+   "result": [
+    {
+     "var": "t",
+     "text": "9.95",
+     "ok": true,
+     "computed": "9.954219273489194"
+    }
+   ]
+  },
+  {
+   "id": "MA-5.2-w5",
+   "section": "Solution of First-Order Linear Homogeneous Differential Equations",
+   "example": "Do not lose the equilibrium solution",
+   "code": "import sympy as sp\nt, k, C = sp.symbols(\"t k C\")\ny = C*sp.exp(k*t)\ngeneral_ok = sp.simplify(sp.diff(y, t) - k*y) == 0\nzero_ok = sp.diff(sp.Integer(0), t) == k*0          # y = 0 solves y' = ky\nboth = general_ok and zero_ok and y.subs(C, 0) == 0\nprint(\"C e^(kt) solves y' = ky:\", general_ok, \"| y = 0 is the C = 0 member:\", both)\n",
+   "claims": [
+    {
+     "var": "both",
+     "text": "$y\\equiv0$ when $C=0$",
+     "expect": true
+    }
+   ],
+   "output": "C e^(kt) solves y' = ky: True | y = 0 is the C = 0 member: True\n",
+   "code_sha256": "22e60cedfc3d44985e746b9f35212fa164d965c98d845623ac3abfc927db54b2",
+   "status": "ok",
+   "result": [
+    {
+     "var": "both",
+     "text": "$y\\equiv0$ when $C=0$",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "MA-5.3-w0",
+   "section": "Solution of First-Order Linear Non-homogeneous Differential Equations",
+   "example": "Constant forcing",
+   "code": "import sympy as sp\nt = sp.symbols(\"t\")\ny = sp.Function(\"y\")\nsol = sp.dsolve(sp.Eq(y(t).diff(t) + 2*y(t), 6), y(t), ics={y(0): 1}).rhs\nprint(\"y(t) =\", sol)\n",
+   "claims": [
+    {
+     "var": "sol",
+     "text": "3-2e^{-2t}"
+    }
+   ],
+   "output": "y(t) = 3 - 2*exp(-2*t)\n",
+   "code_sha256": "3cb4ffc1a042df30925a6107d246bef5277e0544115a1bdad1225d24832add0f",
+   "status": "ok",
+   "result": [
+    {
+     "var": "sol",
+     "text": "3-2e^{-2t}",
+     "ok": true,
+     "computed": "3 - 2*exp(-2*t)"
+    }
+   ]
+  },
+  {
+   "id": "MA-5.3-w1",
+   "section": "Solution of First-Order Linear Non-homogeneous Differential Equations",
+   "example": "Limited growth",
+   "code": "import math\nC = 500 - 3000                         # y = 3000 + C e^(-0.02 t), y(0) = 500\nt = math.log(2500 / 1000) / 0.02       # 2000 = 3000 - 2500 e^(-0.02 t)\nprint(\"C =\", C, \"| t =\", t)\n",
+   "claims": [
+    {
+     "var": "t",
+     "text": "45.8"
+    }
+   ],
+   "output": "C = -2500 | t = 45.81453659370776\n",
+   "code_sha256": "4018943af4b9ff5b6b72527582a80b63d518aeeccc481af650253b95e70d676a",
+   "status": "ok",
+   "result": [
+    {
+     "var": "t",
+     "text": "45.8",
+     "ok": true,
+     "computed": "45.81453659370776"
+    }
+   ]
+  },
+  {
+   "id": "MA-5.3-w2",
+   "section": "Solution of First-Order Linear Non-homogeneous Differential Equations",
+   "example": "Integrating factor with variable forcing",
+   "code": "import sympy as sp\nt = sp.symbols(\"t\")\ny = sp.Function(\"y\")\nsol = sp.dsolve(sp.Eq(y(t).diff(t) + y(t), t), y(t), ics={y(0): 0}).rhs\nprint(\"y(t) =\", sol)\n",
+   "claims": [
+    {
+     "var": "sol",
+     "text": "t-1+e^{-t}"
+    }
+   ],
+   "output": "y(t) = t - 1 + exp(-t)\n",
+   "code_sha256": "1f7e59350596b27ed22a631f8fc77cb6304702de761b2b64762536faca695a5e",
+   "status": "ok",
+   "result": [
+    {
+     "var": "sol",
+     "text": "t-1+e^{-t}",
+     "ok": true,
+     "computed": "t - 1 + exp(-t)"
+    }
+   ]
+  },
+  {
+   "id": "MA-5.3-w3",
+   "section": "Solution of First-Order Linear Non-homogeneous Differential Equations",
+   "example": "Variable coefficient integrating factor",
+   "code": "import sympy as sp\nt = sp.symbols(\"t\", positive=True)\ny = sp.Function(\"y\")\nsol = sp.dsolve(sp.Eq(y(t).diff(t) + 2/t*y(t), t**2), y(t), ics={y(1): 0}).rhs\nprint(\"y(t) =\", sp.expand(sol))\n",
+   "claims": [
+    {
+     "var": "sol",
+     "text": "t^3/5-1/(5t^2)"
+    }
+   ],
+   "output": "y(t) = t**3/5 - 1/(5*t**2)\n",
+   "code_sha256": "da873b0b7e8dfd1fecde043f178ac8c8ab0238251035cc14cd7d17985028e29f",
+   "status": "ok",
+   "result": [
+    {
+     "var": "sol",
+     "text": "t^3/5-1/(5t^2)",
+     "ok": true,
+     "computed": "(t**5/5 - 1/5)/t**2"
+    }
+   ]
+  },
+  {
+   "id": "MA-5.3-w4",
+   "section": "Solution of First-Order Linear Non-homogeneous Differential Equations",
+   "example": "Infer a cooling rate and predict",
+   "code": "import math\nimport sympy as sp\nk = sp.log(2) / 10                     # 35 = 70 e^(-10k)\nt = float(sp.log(7) / k)               # 10 = 70 e^(-k t)\nprint(\"k =\", k, \"| t =\", t)\n",
+   "claims": [
+    {
+     "var": "k",
+     "text": "\\ln2/10"
+    },
+    {
+     "var": "t",
+     "text": "28.07"
+    }
+   ],
+   "output": "k = log(2)/10 | t = 28.07354922057604\n",
+   "code_sha256": "0191ecd6501d2bd91ea1ca2ab1c93034341bdb4a25b23473c317f4f60b8683e8",
+   "status": "ok",
+   "result": [
+    {
+     "var": "k",
+     "text": "\\ln2/10",
+     "ok": true,
+     "computed": "log(2)/10"
+    },
+    {
+     "var": "t",
+     "text": "28.07",
+     "ok": true,
+     "computed": "28.07354922057604"
+    }
+   ]
+  },
+  {
+   "id": "MA-5.3-w5",
+   "section": "Solution of First-Order Linear Non-homogeneous Differential Equations",
+   "example": "Source, equilibrium, and threshold",
+   "code": "import sympy as sp\nt = sp.symbols(\"t\", positive=True)\ny = 8*(1 - sp.exp(-t/2))\nresidual = sp.simplify(sp.diff(y, t) + y/2 - 4)\nt6 = sp.solve(sp.Eq(y, 6), t)[0]\nt6_num = float(t6)\nprint(\"residual =\", residual, \"| y(0) =\", y.subs(t, 0), \"| t =\", t6, \"~\", t6_num)\n",
+   "claims": [
+    {
+     "var": "t6",
+     "text": "2\\ln4"
+    },
+    {
+     "var": "t6_num",
+     "text": "2.77"
+    }
+   ],
+   "output": "residual = 0 | y(0) = 0 | t = log(16) ~ 2.772588722239781\n",
+   "code_sha256": "952a772d95ce9d0264a9b3e250838031053d72bbd636a7686425e840b8729629",
+   "status": "ok",
+   "result": [
+    {
+     "var": "t6",
+     "text": "2\\ln4",
+     "ok": true,
+     "computed": "log(16)"
+    },
+    {
+     "var": "t6_num",
+     "text": "2.77",
+     "ok": true,
+     "computed": "2.772588722239781"
+    }
+   ]
+  },
+  {
+   "id": "MA-5.4-w1",
+   "section": "Outlook: Partial Differential Equations",
+   "example": "Another Laplace candidate",
+   "code": "import sympy as sp\nx, y = sp.symbols(\"x y\")\nu = x*y\nharmonic = sp.diff(u, x, 2) + sp.diff(u, y, 2) == 0\nprint(\"u_xx + u_yy =\", sp.diff(u, x, 2) + sp.diff(u, y, 2))\n",
+   "claims": [
+    {
+     "var": "harmonic",
+     "text": "harmonic",
+     "expect": true
+    }
+   ],
+   "output": "u_xx + u_yy = 0\n",
+   "code_sha256": "d1ee1a1ee93f5b85d0689b711e53cb756133afc4d69dc7df4759589a7375eec2",
+   "status": "ok",
+   "result": [
+    {
+     "var": "harmonic",
+     "text": "harmonic",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "MA-5.4-w4",
+   "section": "Outlook: Partial Differential Equations",
+   "example": "Boundary value selects a constant",
+   "code": "import sympy as sp\nx, y, C = sp.symbols(\"x y C\")\nu = x**2 - y**2 + C\nC_val = sp.solve(sp.Eq(u.subs({x: 0, y: 0}), 5), C)[0]\nlaplace = sp.diff(u, x, 2) + sp.diff(u, y, 2)\nprint(\"C =\", C_val, \"| u_xx + u_yy =\", laplace)\n",
+   "claims": [
+    {
+     "var": "C_val",
+     "text": "5"
+    }
+   ],
+   "output": "C = 5 | u_xx + u_yy = 0\n",
+   "code_sha256": "01b878a616dc6c0a9de045b868bdf64ff79dddbe3064433fb30fb6f05f9c5f28",
+   "status": "ok",
+   "result": [
+    {
+     "var": "C_val",
+     "text": "5",
+     "ok": true,
+     "computed": "5"
+    }
+   ]
+  },
+  {
+   "id": "MA-5.4-w5",
+   "section": "Outlook: Partial Differential Equations",
+   "example": "Exponential-trigonometric harmonic family",
+   "code": "import sympy as sp\nx, y, k = sp.symbols(\"x y k\", real=True)\nu = sp.exp(k*x) * sp.cos(k*y)\nresidual = sp.simplify(sp.diff(u, x, 2) + sp.diff(u, y, 2))\nharmonic = residual == 0\nprint(\"u_xx + u_yy =\", residual)\n",
+   "claims": [
+    {
+     "var": "harmonic",
+     "text": "harmonic for every real k",
+     "expect": true
+    }
+   ],
+   "output": "u_xx + u_yy = 0\n",
+   "code_sha256": "d508eaeb5ee36643295414cd90e2b6eca0a0c809047cfc9add36c262af76b3a5",
+   "status": "ok",
+   "result": [
+    {
+     "var": "harmonic",
+     "text": "harmonic for every real k",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  }
+ ]
+}

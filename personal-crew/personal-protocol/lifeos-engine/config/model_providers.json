@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "default_provider": "disabled",
+  "fallback_provider": "fixture",
+  "default_budget": {
+    "max_input_tokens": 4096,
+    "max_output_tokens": 1024,
+    "max_total_tokens": 5120,
+    "max_cost_usd": 0.05,
+    "max_attempts": 2,
+    "allow_offline_fallback": false
+  },
+  "providers": [
+    {
+      "provider_id": "disabled",
+      "model_id": "none",
+      "status": "disabled",
+      "offline": true,
+      "structured_output": true,
+      "json_schema": true,
+      "max_input_tokens": 4096,
+      "max_output_tokens": 1024,
+      "input_usd_per_million": 0.0,
+      "output_usd_per_million": 0.0,
+      "timeout_seconds": 1.0,
+      "max_retries": 0,
+      "secret_ref": null
+    },
+    {
+      "provider_id": "fixture",
+      "model_id": "deterministic-structured-v1",
+      "status": "sandbox",
+      "offline": true,
+      "structured_output": true,
+      "json_schema": true,
+      "max_input_tokens": 8192,
+      "max_output_tokens": 2048,
+      "input_usd_per_million": 0.0,
+      "output_usd_per_million": 0.0,
+      "timeout_seconds": 5.0,
+      "max_retries": 1,
+      "secret_ref": null
+    },
+    {
+      "provider_id": "openai_responses",
+      "model_id": "deployment-required",
+      "status": "disabled",
+      "offline": false,
+      "structured_output": true,
+      "json_schema": true,
+      "max_input_tokens": 8192,
+      "max_output_tokens": 2048,
+      "input_usd_per_million": 0.0,
+      "output_usd_per_million": 0.0,
+      "timeout_seconds": 30.0,
+      "max_retries": 2,
+      "secret_ref": "openai_api"
+    }
+  ]
+}

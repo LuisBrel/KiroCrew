@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "title": "Revoke personal connector grant",
+  "required": [
+    "grant_id"
+  ],
+  "properties": {
+    "grant_id": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "$id": "https://lifeos.local/schema/command/personal_connector_grant_revoke.json"
+}

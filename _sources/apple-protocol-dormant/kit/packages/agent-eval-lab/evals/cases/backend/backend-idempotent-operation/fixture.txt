@@ -1,0 +1,5 @@
+# Fixture output for backend-idempotent-operation
+objective: Implement idempotent write
+evidence: Idempotency-Key
+evidence: fingerprint
+evidence: 409

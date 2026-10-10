@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/curriculum_node.schema.json",
+  "title": "curriculum_node",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "curriculum_id", "key", "topic", "target_level", "digest_ids", "objective_ids", "prerequisite_node_ids", "priority", "estimated_minutes", "status", "completion_evidence_ids", "rationale", "created_at", "updated_at"],
+  "properties": {
+    "title": {"type": "string", "minLength": 1, "maxLength": 500},
+    "curriculum_id": {"type": "string", "minLength": 1},
+    "key": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,99}$"},
+    "topic": {"type": "string", "minLength": 1, "maxLength": 500},
+    "target_level": {"enum": ["recognizes", "recalls", "explains", "applies_guided", "applies_independently", "transfers", "teaches_derives_builds"]},
+    "digest_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "objective_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "prerequisite_node_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "priority": {"type": "number", "minimum": 0, "maximum": 1},
+    "estimated_minutes": {"type": "integer", "minimum": 1, "maximum": 480},
+    "status": {"enum": ["blocked", "available", "in_progress", "completed", "paused", "retired"]},
+    "completion_evidence_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 4000},
+    "created_at": {"type": "string", "minLength": 1},
+    "updated_at": {"type": "string", "minLength": 1}
+  }
+}

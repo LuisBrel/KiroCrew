@@ -1,0 +1,2272 @@
+{
+  "version": "0.13.0.dev1-scope-audit-v2",
+  "policy": "Initial release completeness is capability-based: implemented skills are in scope; audited aliases and retirements are resolved; audited deferred domain extensions are explicitly post-1.0 and remain fail-closed.",
+  "counts": {
+    "implemented": 115,
+    "merged_alias": 20,
+    "post_1_0_optional": 64,
+    "retired": 2
+  },
+  "registry_counts": {
+    "implemented": 115,
+    "merged_alias": 20,
+    "post_1_0_optional": 64,
+    "retired": 2
+  },
+  "skills_total": 201,
+  "retired_engine_contracts_total": 22,
+  "known_contracts_total": 223,
+  "release_blocking_skills": [],
+  "internal_scope_resolved": true,
+  "skills": [
+    {
+      "id": "answer_calibration_question",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "iics_state_machine"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "apply_life_graph_correction",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "approve_action",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "action_policy",
+        "connector_specific_executor"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "archive_goal",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "goals_projects_tasks_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "assess_capability",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "backup_state",
+      "registry_status": "unavailable",
+      "release_disposition": "merged_alias",
+      "release_blocking": false,
+      "priority": "none",
+      "replacement_skills": [
+        "backup_state_encrypted"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "id": "backup_state_encrypted",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "block_calibration_topic",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "iics_state_machine"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "build_daily_plan",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "build_mental_model",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P1",
+      "replacement_skills": [],
+      "dependencies": [
+        "kce_pipeline"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "build_monthly_review",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "goals_projects_tasks_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "build_weekly_plan",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "calendar_activity",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "calendar_agenda",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "calendar_grants",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "calendar_list_calendars",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "calendar_list_events",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "calendar_status",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "calibration_coverage",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "calibration_debt",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "cancel_life_graph_erasure",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "capabilities",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "clarify_goal",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "goals_projects_tasks_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "compare_sources",
+      "registry_status": "unavailable",
+      "release_disposition": "merged_alias",
+      "release_blocking": false,
+      "priority": "none",
+      "replacement_skills": [
+        "verify_claim_support",
+        "detect_source_conflict"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "id": "complete_review",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "confirm_life_graph_object",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "confirm_luis_b_update",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "consult_luis_b",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "contacts_get",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "contacts_list",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "correct_luis_b",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "create_activity_plan",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P1",
+      "replacement_skills": [],
+      "dependencies": [
+        "health_scope_policy",
+        "user_preferences"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "create_admin_item",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P2",
+      "replacement_skills": [],
+      "dependencies": [
+        "life_domain_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "create_autobiographical_event",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "create_budget",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P2",
+      "replacement_skills": [],
+      "dependencies": [
+        "life_domain_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "create_build_project",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P1",
+      "replacement_skills": [],
+      "dependencies": [
+        "kce_pipeline"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "create_calendar_grant",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "create_career_plan",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P2",
+      "replacement_skills": [],
+      "dependencies": [
+        "life_domain_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "create_context_record",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "create_digest",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "create_experience_plan",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P2",
+      "replacement_skills": [],
+      "dependencies": [
+        "life_domain_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "create_goal",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "create_grocery_plan",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P1",
+      "replacement_skills": [],
+      "dependencies": [
+        "health_scope_policy",
+        "user_preferences"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "create_habit",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P2",
+      "replacement_skills": [],
+      "dependencies": [
+        "life_domain_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "create_knowledge_curriculum",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "create_knowledge_unit",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "create_life_epoch",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "create_life_interpretation",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "create_meal_plan",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P1",
+      "replacement_skills": [],
+      "dependencies": [
+        "health_scope_policy",
+        "user_preferences"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "create_memory",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "create_model_provider_grant",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "create_person_record",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "create_personal_connector_grant",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "create_place_record",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "create_plan",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "create_project",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "create_relationship_event_record",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "create_relationship_record",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "create_research_report",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P1",
+      "replacement_skills": [],
+      "dependencies": [
+        "research_gateway",
+        "kce_pipeline"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "create_scholarly_watchlist",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "create_sleep_plan",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P1",
+      "replacement_skills": [],
+      "dependencies": [
+        "health_scope_policy",
+        "user_preferences"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "create_social_plan",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P2",
+      "replacement_skills": [],
+      "dependencies": [
+        "life_domain_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "create_task",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "create_transfer_challenge",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "create_travel_plan",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P2",
+      "replacement_skills": [],
+      "dependencies": [
+        "life_domain_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "decision_journal_create",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "journal_proposal_pipeline"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "decision_journal_review",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "journal_proposal_pipeline"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "decompose_goal",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "goals_projects_tasks_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "decrypt_state_export",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "defer_calibration_question",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "iics_state_machine"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "deny_action",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "action_policy",
+        "connector_specific_executor"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "detect_health_scope_boundary",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P1",
+      "replacement_skills": [],
+      "dependencies": [
+        "health_scope_policy",
+        "user_preferences"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "detect_overload",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "goals_projects_tasks_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "detect_source_conflict",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "discover_knowledge",
+      "registry_status": "unavailable",
+      "release_disposition": "merged_alias",
+      "release_blocking": false,
+      "priority": "none",
+      "replacement_skills": [
+        "research_fetch",
+        "search_sources",
+        "research_register_source"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "id": "discover_scholarly_updates",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "email_get_metadata",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "email_list_metadata",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "estimate_capacity",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "goals_projects_tasks_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "estimate_energy",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P1",
+      "replacement_skills": [],
+      "dependencies": [
+        "health_scope_policy",
+        "user_preferences"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "evaluate_action_policy",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "action_policy",
+        "connector_specific_executor"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "execute_life_graph_erasure",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "execute_staged_action",
+      "registry_status": "unavailable",
+      "release_disposition": "retired",
+      "release_blocking": false,
+      "priority": "none",
+      "replacement_skills": [],
+      "dependencies": [],
+      "rationale": "Generic connector execution is intentionally forbidden; each connector must expose a reviewed operation-specific executor."
+    },
+    {
+      "id": "export_state",
+      "registry_status": "unavailable",
+      "release_disposition": "merged_alias",
+      "release_blocking": false,
+      "priority": "none",
+      "replacement_skills": [
+        "export_state_encrypted"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "id": "export_state_encrypted",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "extract_supported_claims",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "goals",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "import_state",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "initialize_calibration_domains",
+      "registry_status": "unavailable",
+      "release_disposition": "merged_alias",
+      "release_blocking": false,
+      "priority": "none",
+      "replacement_skills": [
+        "initialize_onboarding"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "id": "initialize_onboarding",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "inspect_audit",
+      "registry_status": "unavailable",
+      "release_disposition": "merged_alias",
+      "release_blocking": false,
+      "priority": "none",
+      "replacement_skills": [
+        "inspect_traces"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "id": "inspect_provenance",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P1",
+      "replacement_skills": [],
+      "dependencies": [
+        "canonical_store",
+        "privacy_policy"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "inspect_trace",
+      "registry_status": "unavailable",
+      "release_disposition": "merged_alias",
+      "release_blocking": false,
+      "priority": "none",
+      "replacement_skills": [
+        "inspect_traces"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "id": "inspect_traces",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "invalidate_memory_lineage",
+      "registry_status": "unavailable",
+      "release_disposition": "merged_alias",
+      "release_blocking": false,
+      "priority": "none",
+      "replacement_skills": [
+        "preview_life_graph_erasure",
+        "execute_life_graph_erasure"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "id": "journal_accept_proposal",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "journal_proposal_pipeline"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "journal_add",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "journal_follow_up",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "journal_proposal_pipeline"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "journal_ingest",
+      "registry_status": "unavailable",
+      "release_disposition": "merged_alias",
+      "release_blocking": false,
+      "priority": "none",
+      "replacement_skills": [
+        "journal_add"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "id": "journal_pattern_check",
+      "registry_status": "unavailable",
+      "release_disposition": "merged_alias",
+      "release_blocking": false,
+      "priority": "none",
+      "replacement_skills": [
+        "reflect_on_journal"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "id": "journal_problem_solve",
+      "registry_status": "unavailable",
+      "release_disposition": "merged_alias",
+      "release_blocking": false,
+      "priority": "none",
+      "replacement_skills": [
+        "reflect_on_journal"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "id": "journal_reject_proposal",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "journal_proposal_pipeline"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "journal_select_excerpt",
+      "registry_status": "unavailable",
+      "release_disposition": "retired",
+      "release_blocking": false,
+      "priority": "none",
+      "replacement_skills": [],
+      "dependencies": [],
+      "rationale": "Conversation retention is governed by the session-bound selected-excerpt workflow, not a general agent skill."
+    },
+    {
+      "id": "journal_semantic_proposal",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "journal_proposal_pipeline"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "kce_dashboard",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "knowledge",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "life_graph",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "link_cross_domain_model",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P1",
+      "replacement_skills": [],
+      "dependencies": [
+        "kce_pipeline"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "link_dependency",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "goals_projects_tasks_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "link_memory",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P1",
+      "replacement_skills": [],
+      "dependencies": [
+        "canonical_store",
+        "privacy_policy"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "local_notifications",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "luis_b_claims",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "model_detect_contradiction",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "model_extract_autobiographical_candidates",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "model_extract_knowledge_claims",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "model_generate_calibration_question",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "model_interpret_journal",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "model_propose_luis_b_update",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "model_provider_grants",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "model_reflect",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "model_synthesize_knowledge",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "next_calibration_question",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "iics_state_machine"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "onboarding_status",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "personal_connector_activity",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "personal_connector_grants",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "personal_evidence",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "personal_services_status",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "plans",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "preview_life_graph_erasure",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "propose_luis_b_update",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "protect_basic_needs",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P1",
+      "replacement_skills": [],
+      "dependencies": [
+        "health_scope_policy",
+        "user_preferences"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "queue_calibration_question",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "rank_calibration_questions",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "iics_state_machine"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "rank_knowledge_candidate",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "rank_priorities",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "goals_projects_tasks_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "reconcile_plan",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "goals_projects_tasks_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "record_application",
+      "registry_status": "unavailable",
+      "release_disposition": "merged_alias",
+      "release_blocking": false,
+      "priority": "none",
+      "replacement_skills": [
+        "record_transfer"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "id": "record_food_preference",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P1",
+      "replacement_skills": [],
+      "dependencies": [
+        "health_scope_policy",
+        "user_preferences"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "record_habit",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P2",
+      "replacement_skills": [],
+      "dependencies": [
+        "life_domain_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "record_health_observation",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P1",
+      "replacement_skills": [],
+      "dependencies": [
+        "health_scope_policy",
+        "user_preferences"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "record_outcome",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "record_relationship_context",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P2",
+      "replacement_skills": [],
+      "dependencies": [
+        "life_domain_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "record_sleep",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P1",
+      "replacement_skills": [],
+      "dependencies": [
+        "health_scope_policy",
+        "user_preferences"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "record_transaction_summary",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P2",
+      "replacement_skills": [],
+      "dependencies": [
+        "life_domain_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "record_transfer",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "record_uncertainty",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P1",
+      "replacement_skills": [],
+      "dependencies": [
+        "research_gateway",
+        "kce_pipeline"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "red_team_research",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P1",
+      "replacement_skills": [],
+      "dependencies": [
+        "research_gateway",
+        "kce_pipeline"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "reflect_on_journal",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "refresh_knowledge_curriculum",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "refresh_research",
+      "registry_status": "unavailable",
+      "release_disposition": "merged_alias",
+      "release_blocking": false,
+      "priority": "none",
+      "replacement_skills": [
+        "research_fetch",
+        "refresh_stale_knowledge"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "id": "refresh_scholarly_status",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "refresh_scholarly_watchlist",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "refresh_stale_knowledge",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "register_document",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P2",
+      "replacement_skills": [],
+      "dependencies": [
+        "life_domain_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "register_opportunity",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P2",
+      "replacement_skills": [],
+      "dependencies": [
+        "life_domain_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "register_source",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "request_action_approval",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "action_policy",
+        "connector_specific_executor"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "request_calibration",
+      "registry_status": "unavailable",
+      "release_disposition": "merged_alias",
+      "release_blocking": false,
+      "priority": "none",
+      "replacement_skills": [
+        "queue_calibration_question"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "id": "request_life_graph_correction",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "research_activity",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "research_fetch",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "research_grant_create",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "research_grant_revoke",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "research_register_source",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "research_status",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "resolve_identity_contradiction",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "restore_state",
+      "registry_status": "unavailable",
+      "release_disposition": "merged_alias",
+      "release_blocking": false,
+      "priority": "none",
+      "replacement_skills": [
+        "restore_state_encrypted"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "id": "restore_state_encrypted",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "retrieve_memory",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "review_calibration_debt",
+      "registry_status": "unavailable",
+      "release_disposition": "merged_alias",
+      "release_blocking": false,
+      "priority": "none",
+      "replacement_skills": [
+        "calibration_debt"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "id": "review_goal",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "goals_projects_tasks_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "review_habit",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P2",
+      "replacement_skills": [],
+      "dependencies": [
+        "life_domain_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "review_scholarly_status",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "revoke_calendar_grant",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "revoke_model_provider_grant",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "revoke_personal_connector_grant",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "run_goal_discovery",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "iics_state_machine"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "run_life_story_session",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "run_preference_calibration",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "iics_state_machine"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "run_values_session",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "iics_state_machine"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "schedule_capability_review",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "schedule_focus_block",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "goals_projects_tasks_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "scholarly_status",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "scholarly_status_candidates",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "scholarly_watchlists",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "scope_research",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P1",
+      "replacement_skills": [],
+      "dependencies": [
+        "research_gateway",
+        "kce_pipeline"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "search_sources",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "set_calibration_coverage",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "set_scholarly_watchlist_status",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "skip_calibration_question",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "iics_state_machine"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "stage_action",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "action_policy",
+        "connector_specific_executor"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "start_calibration_session",
+      "registry_status": "unavailable",
+      "release_disposition": "post_1_0_optional",
+      "release_blocking": false,
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "iics_state_machine"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "id": "submit_personal_evidence",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "synthesize_evidence",
+      "registry_status": "unavailable",
+      "release_disposition": "merged_alias",
+      "release_blocking": false,
+      "priority": "none",
+      "replacement_skills": [
+        "extract_supported_claims",
+        "create_knowledge_unit",
+        "create_digest"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "id": "system_health",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "teach_back_assessment",
+      "registry_status": "unavailable",
+      "release_disposition": "merged_alias",
+      "release_blocking": false,
+      "priority": "none",
+      "replacement_skills": [
+        "assess_capability"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "id": "update_identity_coverage",
+      "registry_status": "unavailable",
+      "release_disposition": "merged_alias",
+      "release_blocking": false,
+      "priority": "none",
+      "replacement_skills": [
+        "set_calibration_coverage"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "id": "update_task",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "verify_claim_support",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    },
+    {
+      "id": "verify_source_identity",
+      "registry_status": "unavailable",
+      "release_disposition": "merged_alias",
+      "release_blocking": false,
+      "priority": "none",
+      "replacement_skills": [
+        "verify_sources"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "id": "verify_sources",
+      "registry_status": "implemented",
+      "release_disposition": "implemented",
+      "release_blocking": false,
+      "replacement_skills": [],
+      "rationale": "A governed executable handler and role-specific grants are present."
+    }
+  ],
+  "retired_engine_contracts": [
+    {
+      "id": "abandon_learning_session",
+      "kind": "skill",
+      "status": "retired",
+      "release_disposition": "retired",
+      "source_path": "runtime/learning.py",
+      "replacement": "learning-protocol",
+      "replacement_path": "/Users/luisbrel/Desktop/agents/learning-protocol",
+      "command_ids": [
+        "kce.learning.abandon"
+      ]
+    },
+    {
+      "id": "complete_learning_session",
+      "kind": "skill",
+      "status": "retired",
+      "release_disposition": "retired",
+      "source_path": "runtime/learning.py",
+      "replacement": "learning-protocol",
+      "replacement_path": "/Users/luisbrel/Desktop/agents/learning-protocol",
+      "command_ids": [
+        "kce.learning.complete"
+      ]
+    },
+    {
+      "id": "confirm_learning_evaluation",
+      "kind": "skill",
+      "status": "retired",
+      "release_disposition": "retired",
+      "source_path": "runtime/learning.py",
+      "replacement": "learning-protocol",
+      "replacement_path": "/Users/luisbrel/Desktop/agents/learning-protocol",
+      "command_ids": [
+        "kce.learning.review"
+      ]
+    },
+    {
+      "id": "evaluate_learning_attempt",
+      "kind": "skill",
+      "status": "retired",
+      "release_disposition": "retired",
+      "source_path": "runtime/learning.py",
+      "replacement": "learning-protocol",
+      "replacement_path": "/Users/luisbrel/Desktop/agents/learning-protocol",
+      "command_ids": [
+        "kce.learning.evaluate"
+      ]
+    },
+    {
+      "id": "learning_sessions",
+      "kind": "skill",
+      "status": "retired",
+      "release_disposition": "retired",
+      "source_path": "runtime/learning.py",
+      "replacement": "learning-protocol",
+      "replacement_path": "/Users/luisbrel/Desktop/agents/learning-protocol",
+      "command_ids": []
+    },
+    {
+      "id": "start_learning_session",
+      "kind": "skill",
+      "status": "retired",
+      "release_disposition": "retired",
+      "source_path": "runtime/learning.py",
+      "replacement": "learning-protocol",
+      "replacement_path": "/Users/luisbrel/Desktop/agents/learning-protocol",
+      "command_ids": [
+        "kce.learning.start"
+      ]
+    },
+    {
+      "id": "submit_learning_attempt",
+      "kind": "skill",
+      "status": "retired",
+      "release_disposition": "retired",
+      "source_path": "runtime/learning.py",
+      "replacement": "learning-protocol",
+      "replacement_path": "/Users/luisbrel/Desktop/agents/learning-protocol",
+      "command_ids": [
+        "kce.learning.submit"
+      ]
+    },
+    {
+      "id": "analyze_errors",
+      "kind": "skill",
+      "status": "retired",
+      "release_disposition": "retired",
+      "source_path": "skills/analyze_errors.md",
+      "replacement": "learning-protocol",
+      "replacement_path": "/Users/luisbrel/Desktop/agents/learning-protocol",
+      "command_ids": []
+    },
+    {
+      "id": "assess_learning",
+      "kind": "skill",
+      "status": "retired",
+      "release_disposition": "retired",
+      "source_path": "skills/assess_learning.md",
+      "replacement": "learning-protocol",
+      "replacement_path": "/Users/luisbrel/Desktop/agents/learning-protocol",
+      "command_ids": []
+    },
+    {
+      "id": "compare_methods",
+      "kind": "skill",
+      "status": "retired",
+      "release_disposition": "retired",
+      "source_path": "skills/compare_methods.md",
+      "replacement": "learning-protocol",
+      "replacement_path": "/Users/luisbrel/Desktop/agents/learning-protocol",
+      "command_ids": []
+    },
+    {
+      "id": "create_exam_plan",
+      "kind": "skill",
+      "status": "retired",
+      "release_disposition": "retired",
+      "source_path": "skills/create_exam_plan.md",
+      "replacement": "learning-protocol",
+      "replacement_path": "/Users/luisbrel/Desktop/agents/learning-protocol",
+      "command_ids": []
+    },
+    {
+      "id": "create_study_plan",
+      "kind": "skill",
+      "status": "retired",
+      "release_disposition": "retired",
+      "source_path": "skills/create_study_plan.md",
+      "replacement": "learning-protocol",
+      "replacement_path": "/Users/luisbrel/Desktop/agents/learning-protocol",
+      "command_ids": []
+    },
+    {
+      "id": "create_worked_example",
+      "kind": "skill",
+      "status": "retired",
+      "release_disposition": "retired",
+      "source_path": "skills/create_worked_example.md",
+      "replacement": "learning-protocol",
+      "replacement_path": "/Users/luisbrel/Desktop/agents/learning-protocol",
+      "command_ids": []
+    },
+    {
+      "id": "explain_concept",
+      "kind": "skill",
+      "status": "retired",
+      "release_disposition": "retired",
+      "source_path": "skills/explain_concept.md",
+      "replacement": "learning-protocol",
+      "replacement_path": "/Users/luisbrel/Desktop/agents/learning-protocol",
+      "command_ids": []
+    },
+    {
+      "id": "generate_practice",
+      "kind": "skill",
+      "status": "retired",
+      "release_disposition": "retired",
+      "source_path": "skills/generate_practice.md",
+      "replacement": "learning-protocol",
+      "replacement_path": "/Users/luisbrel/Desktop/agents/learning-protocol",
+      "command_ids": []
+    },
+    {
+      "id": "record_error",
+      "kind": "skill",
+      "status": "retired",
+      "release_disposition": "retired",
+      "source_path": "skills/record_error.md",
+      "replacement": "learning-protocol",
+      "replacement_path": "/Users/luisbrel/Desktop/agents/learning-protocol",
+      "command_ids": []
+    },
+    {
+      "id": "register_course",
+      "kind": "skill",
+      "status": "retired",
+      "release_disposition": "retired",
+      "source_path": "skills/register_course.md",
+      "replacement": "learning-protocol",
+      "replacement_path": "/Users/luisbrel/Desktop/agents/learning-protocol",
+      "command_ids": []
+    },
+    {
+      "id": "register_learning_objective",
+      "kind": "skill",
+      "status": "retired",
+      "release_disposition": "retired",
+      "source_path": "skills/register_learning_objective.md",
+      "replacement": "learning-protocol",
+      "replacement_path": "/Users/luisbrel/Desktop/agents/learning-protocol",
+      "command_ids": []
+    },
+    {
+      "id": "run_cumulative_review",
+      "kind": "skill",
+      "status": "retired",
+      "release_disposition": "retired",
+      "source_path": "skills/run_cumulative_review.md",
+      "replacement": "learning-protocol",
+      "replacement_path": "/Users/luisbrel/Desktop/agents/learning-protocol",
+      "command_ids": []
+    },
+    {
+      "id": "schedule_retrieval",
+      "kind": "skill",
+      "status": "retired",
+      "release_disposition": "retired",
+      "source_path": "skills/schedule_retrieval.md",
+      "replacement": "learning-protocol",
+      "replacement_path": "/Users/luisbrel/Desktop/agents/learning-protocol",
+      "command_ids": []
+    },
+    {
+      "id": "schedule_spaced_review",
+      "kind": "skill",
+      "status": "retired",
+      "release_disposition": "retired",
+      "source_path": "skills/schedule_spaced_review.md",
+      "replacement": "learning-protocol",
+      "replacement_path": "/Users/luisbrel/Desktop/agents/learning-protocol",
+      "command_ids": []
+    },
+    {
+      "id": "track_confidence",
+      "kind": "skill",
+      "status": "retired",
+      "release_disposition": "retired",
+      "source_path": "skills/track_confidence.md",
+      "replacement": "learning-protocol",
+      "replacement_path": "/Users/luisbrel/Desktop/agents/learning-protocol",
+      "command_ids": []
+    }
+  ],
+  "redirect_boundary": {
+    "status": "retired",
+    "scope": "local_learning_session_engine",
+    "replacement": "learning-protocol",
+    "replacement_path": "/Users/luisbrel/Desktop/agents/learning-protocol",
+    "message": "The local learning-session and evaluation engine is retired and fail-closed. Use the external learning-protocol repository for curriculum, session, assessment and review operations.",
+    "retired_contract_ids": [
+      "abandon_learning_session",
+      "complete_learning_session",
+      "confirm_learning_evaluation",
+      "evaluate_learning_attempt",
+      "learning_sessions",
+      "start_learning_session",
+      "submit_learning_attempt",
+      "analyze_errors",
+      "assess_learning",
+      "compare_methods",
+      "create_exam_plan",
+      "create_study_plan",
+      "create_worked_example",
+      "explain_concept",
+      "generate_practice",
+      "record_error",
+      "register_course",
+      "register_learning_objective",
+      "run_cumulative_review",
+      "schedule_retrieval",
+      "schedule_spaced_review",
+      "track_confidence"
+    ]
+  },
+  "principles": [
+    "External consequential writes remain excluded unless separately reviewed.",
+    "Merged aliases do not create a second execution path.",
+    "Retired unsafe or obsolete identifiers remain fail-closed.",
+    "Retired local learning-session contracts redirect to the external learning-protocol path.",
+    "Post-1.0 optional extensions remain visible in the roadmap without blocking the safe core release.",
+    "External real-user and independent-review gates are tracked separately and cannot be self-certified."
+  ]
+}

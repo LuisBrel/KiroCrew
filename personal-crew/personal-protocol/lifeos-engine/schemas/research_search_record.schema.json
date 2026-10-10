@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/research_search_record.schema.json",
+  "title": "research_search_record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "grant_id", "grantee", "provider_id", "query_sha256", "query_length",
+    "allowed_domains", "result_count", "max_results", "status", "searched_at",
+    "tainted", "raw_query_persisted", "raw_results_persisted", "credentials_persisted"
+  ],
+  "properties": {
+    "grant_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "grantee": {"type": "string", "minLength": 1, "maxLength": 200},
+    "provider_id": {"type": "string", "minLength": 1, "maxLength": 100},
+    "query_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "query_length": {"type": "integer", "minimum": 1, "maximum": 1000},
+    "allowed_domains": {
+      "type": "array", "minItems": 1, "maxItems": 100, "uniqueItems": true,
+      "items": {"type": "string", "minLength": 3, "maxLength": 253}
+    },
+    "result_count": {"type": "integer", "minimum": 0, "maximum": 100},
+    "max_results": {"type": "integer", "minimum": 1, "maximum": 25},
+    "status": {"enum": ["success", "offline_fallback"]},
+    "searched_at": {"type": "string", "format": "date-time"},
+    "tainted": {"const": true},
+    "raw_query_persisted": {"const": false},
+    "raw_results_persisted": {"const": false},
+    "credentials_persisted": {"const": false}
+  }
+}

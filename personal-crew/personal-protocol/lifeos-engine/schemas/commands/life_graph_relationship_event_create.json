@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schema/commands/life_graph_relationship_event_create.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "relationship_id", "event_id", "title", "summary", "event_time",
+    "privacy_mode", "confidence"
+  ],
+  "properties": {
+    "relationship_id": {"type": "string", "minLength": 1},
+    "event_id": {"type": ["string", "null"]},
+    "title": {"type": "string", "minLength": 1, "maxLength": 240},
+    "summary": {"type": "string", "minLength": 1, "maxLength": 8000},
+    "event_time": {"type": ["string", "null"]},
+    "source_statement": {"type": ["string", "null"], "maxLength": 12000},
+    "privacy_mode": {"enum": ["private", "restricted"]},
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1}
+  }
+}

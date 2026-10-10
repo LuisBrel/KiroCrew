@@ -1,0 +1,2 @@
+The function does actually compute correlation, not the convolution:
+That is, the kernel is not mirrored around the anchor point.

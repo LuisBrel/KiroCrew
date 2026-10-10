@@ -1,0 +1,122 @@
+/** Learning Hub GUI entry: mountLearningHub(el, {api, host}) -> {dispose, ctx}.
+ * Framework-free; the React adapter (ui/index.mjs) and the test harness both call it.
+ * `api` is the host transport: {get(path), post(path, body)} returning parsed JSON. */
+import {createStore, findSection} from './store.mjs';
+import {createApi, normalizeCourses, normalizeOutline, outlineFromTopics, friendlyError} from './api.mjs';
+import {createRouter} from './router.mjs';
+import {createTheme} from './theme.mjs';
+import {createDialogs, createToaster, h} from './dom.mjs';
+import {VIEW_IDS} from './views/index.mjs';
+import {createShell} from './shell.mjs';
+import {sanitize} from './render-client.mjs';
+
+function safeStorage(win) { try { return win.localStorage || null; } catch { return null; } }
+
+/** Plain text as paragraphs: the fallback whenever the server renderer is unavailable. */
+function textFragment(text) {
+  const frag = document.createDocumentFragment();
+  for (const para of String(text || '').split(/\n{2,}/)) if (para.trim()) frag.appendChild(h('p', {text: para.trim()}));
+  return frag;
+}
+
+export function mountLearningHub(el, {api: transport, host = false, win = window, storage, timeoutMs = 30000, importer} = {}) {
+  if (!transport || typeof transport.get !== 'function') throw new TypeError('mountLearningHub needs an api transport');
+  el.classList.add('lh-app');
+  if (host) el.dataset.embedded = 'true';
+  const store = createStore({
+    route: {course: null, unit: null, section: null, view: 'home'},
+    courses: {state: 'loading', list: [], error: ''},
+    course: {id: null, state: 'idle', detail: null, outline: null, error: ''},
+    theme: {pref: 'auto', theme: 'light'},
+  });
+  const api = createApi(transport, {timeoutMs, win});
+  const theme = createTheme(el, {win, storage: storage === undefined ? safeStorage(win) : storage, onChange: t => store.set({theme: t})});
+  const router = createRouter({win, views: VIEW_IDS, onChange: route => store.set({route})});
+  store.set({route: router.current()});
+  const toast = createToaster(el, {win});
+  const dialog = createDialogs(el);
+
+  /** ctx.render: the app's own server renderer (POST /render); escaped text otherwise. The HTML is
+   * filtered by render-client's sanitize, like every other rendered fragment (R16 H5: quiz and
+   * flashcard popups used to insert it unfiltered). */
+  async function render(text, options = {}) {
+    try {
+      const out = await api.render({text: String(text || ''), ...options});
+      if (out && typeof out.html === 'string') return sanitize(out.html, el.ownerDocument || document);
+    } catch { /* fall through to plain text */ }
+    return textFragment(text);
+  }
+
+  let listSeq = 0, courseSeq = 0, disposed = false;
+  async function loadCourses() {
+    const seq = ++listSeq;
+    store.set({courses: {state: 'loading', list: store.get().courses.list, error: ''}});
+    try {
+      const list = normalizeCourses(await api.courses());
+      if (disposed || seq !== listSeq) return;
+      store.set({courses: {state: 'ready', list, error: ''}});
+      const wanted = store.get().route.course;
+      if (!list.length) return;
+      if (!wanted || !list.some(c => c.id === wanted)) {
+        if (wanted) toast('That course could not be found, so your first course is open instead.');
+        router.navigate({course: list[0].id}, {replace: true});
+      } else if (store.get().course.id !== wanted || store.get().course.state === 'error') loadCourse(wanted);
+    } catch (err) {
+      if (disposed || seq !== listSeq) return;
+      store.set({courses: {state: 'error', list: [], error: friendlyError(err)}});
+    }
+  }
+
+  async function loadCourse(id) {
+    if (!id) return;
+    const seq = ++courseSeq;
+    store.set({course: {id, state: 'loading', detail: null, outline: null, error: ''}});
+    const [detail, outline] = await Promise.allSettled([api.course(id), api.outline(id)]);
+    if (disposed || seq !== courseSeq) return;
+    if (detail.status === 'rejected') {
+      store.set({course: {id, state: 'error', detail: null, outline: null, error: friendlyError(detail.reason)}});
+      return;
+    }
+    const shaped = (outline.status === 'fulfilled' && normalizeOutline(outline.value)) || outlineFromTopics(detail.value) || {units: [], source: 'empty'};
+    store.set({course: {id, state: 'ready', detail: detail.value, outline: shaped, error: ''}});
+    tidyRoute();
+  }
+
+  /** Drop a unit or section the outline does not have, so the page never shows a ghost. */
+  function tidyRoute() {
+    const {route, course} = store.get();
+    if (course.state !== 'ready' || course.id !== route.course || !route.unit) return;
+    const hit = findSection(course.outline, route.unit, route.section);
+    if (!hit) router.navigate({unit: null}, {replace: true});
+    else if (route.section && !hit.section) router.navigate({section: null}, {replace: true});
+  }
+
+  const unsubscribe = store.subscribe((s, prev) => {
+    if (s.route === prev.route) return;
+    if (s.route.course !== prev.route.course && s.courses.state === 'ready') {
+      if (s.courses.list.some(c => c.id === s.route.course)) loadCourse(s.route.course);
+      else if (s.courses.list.length) router.navigate({course: s.courses.list[0].id}, {replace: true});
+    } else tidyRoute();
+  });
+
+  const ctx = Object.freeze({api, store, navigate: router.navigate, render, dialog, toast});
+  const actions = {
+    retryCourses: () => loadCourses(),
+    retryCourse: () => loadCourse(store.get().route.course),
+    setAppearance: pref => theme.set(pref),
+  };
+  const shell = createShell(el, {store, router, theme, ctx, actions, importer});
+  loadCourses();
+
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    unsubscribe();
+    dialog.closeAll();
+    shell.dispose();
+    router.dispose();
+    theme.dispose();
+    toast.dispose();
+  }
+  return {dispose, ctx, store, router, actions};
+}

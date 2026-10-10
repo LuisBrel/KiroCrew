@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/model_provider_grant.schema.json",
+  "title": "model_provider_grant",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "grantee", "provider_ids", "allowed_contracts", "sensitivity_ceiling",
+    "status", "created_at", "expires_at", "max_requests_total",
+    "max_requests_per_minute", "max_cost_usd", "allow_offline_fallback"
+  ],
+  "properties": {
+    "grantee": {"type": "string", "minLength": 1, "maxLength": 200},
+    "provider_ids": {
+      "type": "array", "minItems": 1, "maxItems": 20, "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1, "maxLength": 100}
+    },
+    "allowed_contracts": {
+      "type": "array", "minItems": 1, "maxItems": 100, "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1, "maxLength": 100}
+    },
+    "sensitivity_ceiling": {"enum": ["public", "ordinary", "private", "sensitive", "restricted"]},
+    "status": {"enum": ["active", "revoked", "expired"]},
+    "created_at": {"type": "string", "format": "date-time"},
+    "expires_at": {"type": "string", "format": "date-time"},
+    "revoked_at": {"type": "string", "format": "date-time"},
+    "revocation_reason": {"type": "string", "maxLength": 1000},
+    "max_requests_total": {"type": "integer", "minimum": 1, "maximum": 100000},
+    "max_requests_per_minute": {"type": "integer", "minimum": 1, "maximum": 1000},
+    "max_cost_usd": {"type": "number", "minimum": 0, "maximum": 10000},
+    "allow_offline_fallback": {"type": "boolean"}
+  }
+}

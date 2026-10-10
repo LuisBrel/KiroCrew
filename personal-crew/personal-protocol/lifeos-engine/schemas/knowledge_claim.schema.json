@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/knowledge_claim.schema.json",
+  "title": "knowledge_claim",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "title",
+    "summary",
+    "status",
+    "created_at",
+    "updated_at",
+    "data"
+  ],
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "status": {
+      "enum": [
+        "candidate",
+        "provisional",
+        "supported",
+        "contested",
+        "unsupported",
+        "rejected",
+        "stale",
+        "superseded"
+      ]
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "updated_at": {
+      "type": "string"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "source_ids",
+        "evidence_link_ids",
+        "confidence",
+        "certainty",
+        "domain",
+        "claim_type",
+        "scope",
+        "limitations",
+        "freshness_status",
+        "review_due_at"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "source_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "evidence_link_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "certainty": {
+          "enum": [
+            "high",
+            "moderate",
+            "low",
+            "very_low"
+          ]
+        },
+        "domain": {
+          "type": "string",
+          "minLength": 1
+        },
+        "claim_type": {
+          "enum": [
+            "definition",
+            "descriptive",
+            "empirical",
+            "causal",
+            "mechanistic",
+            "procedural",
+            "predictive",
+            "normative",
+            "interpretive",
+            "other"
+          ]
+        },
+        "scope": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "freshness_status": {
+          "enum": [
+            "current",
+            "due",
+            "stale",
+            "unknown"
+          ]
+        },
+        "review_due_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

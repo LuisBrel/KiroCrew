@@ -1,0 +1,1181 @@
+{
+  "version": "2026-09-06",
+  "studios": [
+    {
+      "id": "DE-STUDIO-A1-READ",
+      "level": "A1",
+      "title": "Read a plan and make an arrangement",
+      "provenance": "Original curriculum practice authored 2026-09-06. People, events and numerical claims in the practice passages are fictional. These are not official Goethe examination items.",
+      "explanation": "Hallo Anna, am Samstag lerne ich am Vormittag Deutsch. Um zwölf Uhr esse ich zu Hause. Am Nachmittag habe ich Zeit. Wir können zusammen in die Bibliothek gehen. Sie ist am Samstag bis siebzehn Uhr geöffnet. Ich möchte um vierzehn Uhr dort sein. Treffen wir uns um dreizehn Uhr dreißig vor dem Bahnhof? Ich komme mit dem Bus. Bring bitte dein Heft mit. Am Sonntag kann ich leider nicht. Da besuche ich meine Schwester. Viele Grüße, Nora\n\nFirst identify who is writing, what is proposed and which information you need to answer. Separate the meeting time from the arrival time and closing time. You do not need to translate every word to respond to the arrangement. In your reply, accept or decline, confirm one concrete detail, and ask one missing question.",
+      "reading_views": {
+        "explanation": [
+          {
+            "title": "Read for the practical details",
+            "text": "Hallo Anna, am Samstag lerne ich am Vormittag Deutsch. Um zwölf Uhr esse ich zu Hause. Am Nachmittag habe ich Zeit. Wir können zusammen in die Bibliothek gehen. Sie ist am Samstag bis siebzehn Uhr geöffnet. Ich möchte um vierzehn Uhr dort sein. Treffen wir uns um dreizehn Uhr dreißig vor dem Bahnhof? Ich komme mit dem Bus. Bring bitte dein Heft mit. Am Sonntag kann ich leider nicht. Da besuche ich meine Schwester. Viele Grüße, Nora",
+            "emphasis": [
+              {
+                "text": "Am Nachmittag",
+                "role": "key"
+              },
+              {
+                "text": "um dreizehn Uhr dreißig",
+                "role": "contrast"
+              }
+            ]
+          },
+          {
+            "title": "Turn details into an action",
+            "text": "First identify who is writing, what is proposed and which information you need to answer. Separate the meeting time from the arrival time and closing time. You do not need to translate every word to respond to the arrangement. In your reply, accept or decline, confirm one concrete detail, and ask one missing question.",
+            "emphasis": [
+              {
+                "text": "meeting time",
+                "role": "key"
+              },
+              {
+                "text": "closing time",
+                "role": "contrast"
+              }
+            ]
+          }
+        ]
+      },
+      "practice": [
+        {
+          "question": "Where and when do the two people meet? Answer in German.",
+          "answer": "Sie treffen sich um dreizehn Uhr dreißig vor dem Bahnhof.",
+          "type": "reading"
+        },
+        {
+          "question": "Why is Sunday not possible for Nora?",
+          "answer": "Sie besucht am Sonntag ihre Schwester.",
+          "type": "reading"
+        },
+        {
+          "question": "Write two sentences declining 13:30 and suggesting 14:00.",
+          "answer": "For example: Um dreizehn Uhr dreißig kann ich leider nicht. Können wir uns um vierzehn Uhr treffen? This changes the arrangement, so a new arrival time may need agreement.",
+          "type": "production"
+        },
+        {
+          "question": "Your partner agrees to a new time but not a place. Ask for the missing information.",
+          "answer": "For example: Wo treffen wir uns? Accept other clear, appropriate questions.",
+          "type": "interaction"
+        }
+      ],
+      "source_refs": [
+        {
+          "file": "https://grammis.ids-mannheim.de/systematische-grammatik/1241",
+          "location": "Clause structure reference; checked 2026-09-06",
+          "role": "grammar authority"
+        },
+        {
+          "file": "https://www.goethe.de/de/spr/prf/ueb.html",
+          "location": "External practice/calibration route, not the source of these authored tasks; checked 2026-09-06",
+          "role": "calibration"
+        }
+      ],
+      "voice_activity": "The tutor asks one question, waits for the attempt, prompts one self-repair, and introduces one changed constraint. Hide the passage and arrange a different library visit. Say the agreed time back to your partner. Written text is reading evidence. Assess listening only with actual audio and without simply reading the transcript; speech recognition alone does not certify pronunciation.",
+      "delayed_review": "Return in a later session with new names, times, objects or constraints. Produce a new response without the model. Record assistance separately from independent performance.",
+      "visuals": [
+        {
+          "kind": "timeline",
+          "events": [
+            {
+              "label": "13:30",
+              "detail": "Meet at the station"
+            },
+            {
+              "label": "14:00",
+              "detail": "Arrive at the library"
+            },
+            {
+              "label": "17:00",
+              "detail": "Library closes"
+            }
+          ],
+          "alt_text": "The proposed meeting is at 13:30, arrival at 14:00 and closing at 17:00. These are three different time references.",
+          "question": "Which time belongs in a confirmation of the meeting?",
+          "answer": "13:30, not the 14:00 arrival time or the 17:00 closing time.",
+          "id": "DE-STUDIO-A1-READ-VIS",
+          "title": "Read a plan and make an arrangement — language map",
+          "purpose": "Show the grammatical or communicative relationship that the learner must reconstruct.",
+          "caption": "An authored fictional schedule or event sequence, not a measured result.",
+          "source_refs": [
+            {
+              "file": "https://grammis.ids-mannheim.de/systematische-grammatik/1241",
+              "location": "Clause structure reference; checked 2026-09-06",
+              "role": "grammar authority"
+            },
+            {
+              "file": "https://www.goethe.de/de/spr/prf/ueb.html",
+              "location": "External practice/calibration route, not the source of these authored tasks; checked 2026-09-06",
+              "role": "calibration"
+            }
+          ]
+        }
+      ],
+      "worked_examples": [
+        {
+          "id": "DE-STUDIO-A1-READ-MODEL",
+          "title": "Model a different appointment",
+          "difficulty": "medium",
+          "question": "Confirm a Tuesday meeting at ten at the language school, then ask what to bring.",
+          "steps": [
+            {
+              "work": "Gern. Wir treffen uns am Dienstag um zehn Uhr vor der Sprachschule.",
+              "reason": "Confirm day, time and place in an intelligible main clause.",
+              "format": "text"
+            },
+            {
+              "work": "Was soll ich mitbringen?",
+              "reason": "Ask one relevant unanswered question rather than repeating known information.",
+              "format": "text"
+            },
+            {
+              "work": "Check: Dienstag; zehn Uhr; Sprachschule; one question.",
+              "reason": "Verify the message against the requested facts.",
+              "format": "text"
+            }
+          ],
+          "answer": "Gern. Wir treffen uns am Dienstag um zehn Uhr vor der Sprachschule. Was soll ich mitbringen?",
+          "verification": "Authored model reviewed against the stated communicative and grammatical target. Meaning-preserving alternatives remain acceptable; no certified level score is implied."
+        }
+      ]
+    },
+    {
+      "id": "DE-STUDIO-A1-FORM",
+      "level": "A1",
+      "title": "Move a phrase without losing the finite verb",
+      "provenance": "Original curriculum practice authored 2026-09-06. People, events and numerical claims in the practice passages are fictional. These are not official Goethe examination items.",
+      "explanation": "In an ordinary declarative main clause, moving a time phrase to the front does not move the finite verb out of second constituent position. Ich lerne heute Deutsch becomes Heute lerne ich Deutsch. Am Montagmorgen is also one time constituent, despite containing more than one written word. This clinic concerns the normal taught declarative pattern, not every possible clause type.\n\nA yes/no question commonly begins with the finite verb: Lernst du heute Deutsch? A question with an initial question phrase can instead begin Wann lernst du Deutsch? Do not memorize a single universal subject–verb template. Identify whether you are making a statement or asking a question, then place the finite verb accordingly.",
+      "reading_views": {
+        "explanation": [
+          {
+            "title": "One constituent can contain several words",
+            "text": "In an ordinary declarative main clause, moving a time phrase to the front does not move the finite verb out of second constituent position. Ich lerne heute Deutsch becomes Heute lerne ich Deutsch. Am Montagmorgen is also one time constituent, despite containing more than one written word. This clinic concerns the normal taught declarative pattern, not every possible clause type.",
+            "emphasis": [
+              {
+                "text": "second constituent position",
+                "role": "key"
+              },
+              {
+                "text": "one time constituent",
+                "role": "contrast"
+              }
+            ]
+          },
+          {
+            "title": "Questions use a different arrangement",
+            "text": "A yes/no question commonly begins with the finite verb: Lernst du heute Deutsch? A question with an initial question phrase can instead begin Wann lernst du Deutsch? Do not memorize a single universal subject–verb template. Identify whether you are making a statement or asking a question, then place the finite verb accordingly.",
+            "emphasis": [
+              {
+                "text": "yes/no question",
+                "role": "contrast"
+              },
+              {
+                "text": "finite verb",
+                "role": "key"
+              }
+            ]
+          }
+        ]
+      },
+      "practice": [
+        {
+          "question": "Start Ich kaufe morgen ein Heft with Morgen.",
+          "answer": "Morgen kaufe ich ein Heft.",
+          "type": "production"
+        },
+        {
+          "question": "Turn Du lernst heute Deutsch into a yes/no question.",
+          "answer": "Lernst du heute Deutsch?",
+          "type": "production"
+        },
+        {
+          "question": "Correct: Am Abend ich habe Zeit.",
+          "answer": "Am Abend habe ich Zeit. The finite verb habe immediately follows the fronted time constituent.",
+          "type": "repair"
+        },
+        {
+          "question": "Create a new statement with a two-word time phrase in front.",
+          "answer": "For example: Am Dienstag besuche ich meine Freundin. Accept another grammatical statement with one time constituent before the finite verb.",
+          "type": "transfer"
+        }
+      ],
+      "source_refs": [
+        {
+          "file": "https://grammis.ids-mannheim.de/systematische-grammatik/1241",
+          "location": "Clause structure reference; checked 2026-09-06",
+          "role": "grammar authority"
+        },
+        {
+          "file": "https://www.goethe.de/de/spr/prf/ueb.html",
+          "location": "External practice/calibration route, not the source of these authored tasks; checked 2026-09-06",
+          "role": "calibration"
+        }
+      ],
+      "voice_activity": "The tutor asks one question, waits for the attempt, prompts one self-repair, and introduces one changed constraint. Alternate statements and yes/no questions; name the finite verb after each attempt. Written text is reading evidence. Assess listening only with actual audio and without simply reading the transcript; speech recognition alone does not certify pronunciation.",
+      "delayed_review": "Return in a later session with new names, times, objects or constraints. Produce a new response without the model. Record assistance separately from independent performance.",
+      "visuals": [
+        {
+          "kind": "sentence_lanes",
+          "columns": [
+            "First field",
+            "Finite verb",
+            "Remaining clause"
+          ],
+          "rows": [
+            [
+              "Heute",
+              "lerne",
+              "ich Deutsch."
+            ],
+            [
+              "Am Montagmorgen",
+              "lerne",
+              "ich Deutsch."
+            ],
+            [
+              "Wann",
+              "lernst",
+              "du Deutsch?"
+            ],
+            [
+              "—",
+              "Lernst",
+              "du heute Deutsch?"
+            ]
+          ],
+          "alt_text": "In the first two statements a time constituent precedes the finite verb. Wann precedes the verb in the question phrase example; the yes/no question starts with the verb.",
+          "question": "Why is Am Montagmorgen still one first position?",
+          "answer": "The position concerns one constituent, not the number of written words.",
+          "id": "DE-STUDIO-A1-FORM-VIS",
+          "title": "Move a phrase without losing the finite verb — language map",
+          "purpose": "Show the grammatical or communicative relationship that the learner must reconstruct.",
+          "caption": "Original teaching schematic. Sentence slots represent constituents, not individual words.",
+          "source_refs": [
+            {
+              "file": "https://grammis.ids-mannheim.de/systematische-grammatik/1241",
+              "location": "Clause structure reference; checked 2026-09-06",
+              "role": "grammar authority"
+            },
+            {
+              "file": "https://www.goethe.de/de/spr/prf/ueb.html",
+              "location": "External practice/calibration route, not the source of these authored tasks; checked 2026-09-06",
+              "role": "calibration"
+            }
+          ]
+        }
+      ],
+      "worked_examples": [
+        {
+          "id": "DE-STUDIO-A1-FORM-MODEL",
+          "title": "Model the change in three steps",
+          "difficulty": "medium",
+          "question": "Start Ich arbeite am Samstag with Am Samstag.",
+          "steps": [
+            {
+              "work": "Identify am Samstag as the time constituent.",
+              "reason": "Treat the phrase as one unit.",
+              "format": "text"
+            },
+            {
+              "work": "Place the finite verb arbeite next.",
+              "reason": "Preserve the declarative second-position rule.",
+              "format": "text"
+            },
+            {
+              "work": "Place the subject ich after the verb.",
+              "reason": "The subject did not remain in the first field.",
+              "format": "text"
+            }
+          ],
+          "answer": "Am Samstag arbeite ich.",
+          "verification": "Authored model reviewed against the stated communicative and grammatical target. Meaning-preserving alternatives remain acceptable; no certified level score is implied."
+        }
+      ]
+    },
+    {
+      "id": "DE-STUDIO-A2-READ",
+      "level": "A2",
+      "title": "Explain a delay and repair an appointment",
+      "provenance": "Original curriculum practice authored 2026-09-06. People, events and numerical claims in the practice passages are fictional. These are not official Goethe examination items.",
+      "explanation": "Guten Tag Frau Weber, gestern habe ich auf den Techniker gewartet, aber er ist nicht gekommen. Am Abend habe ich eine Nachricht bekommen: Sein Auto war kaputt. Ich verstehe das Problem, trotzdem brauche ich einen neuen Termin. Meine Waschmaschine funktioniert seit Montag nicht mehr. Am Mittwoch arbeite ich bis fünfzehn Uhr. Danach bin ich zu Hause. Am Donnerstag habe ich nur am Vormittag Zeit. Können Sie mir bitte einen Termin bestätigen? Der Techniker soll vor der Ankunft kurz anrufen, weil die Klingel manchmal nicht funktioniert. Meine Nachbarin kann die Tür öffnen, wenn ich den Anruf nicht höre. Vielen Dank und freundliche Grüße, Mia Berger\n\nReport what happened, state the current problem and make an actionable request. Use the past forms for the missed visit, but do not describe the future appointment as if it already happened. A useful reply resolves the availability constraint and the arrival instruction. The details matter more than producing an unnecessarily complicated sentence.",
+      "reading_views": {
+        "explanation": [
+          {
+            "title": "Read the message",
+            "text": "Guten Tag Frau Weber, gestern habe ich auf den Techniker gewartet, aber er ist nicht gekommen. Am Abend habe ich eine Nachricht bekommen: Sein Auto war kaputt. Ich verstehe das Problem, trotzdem brauche ich einen neuen Termin. Meine Waschmaschine funktioniert seit Montag nicht mehr. Am Mittwoch arbeite ich bis fünfzehn Uhr. Danach bin ich zu Hause. Am Donnerstag habe ich nur am Vormittag Zeit. Können Sie mir bitte einen Termin bestätigen? Der Techniker soll vor der Ankunft kurz anrufen, weil die Klingel manchmal nicht funktioniert. Meine Nachbarin kann die Tür öffnen, wenn ich den Anruf nicht höre. Vielen Dank und freundliche Grüße, Mia Berger",
+            "emphasis": [
+              {
+                "text": "ist nicht gekommen",
+                "role": "key"
+              },
+              {
+                "text": "weil die Klingel manchmal nicht funktioniert",
+                "role": "contrast"
+              }
+            ]
+          },
+          {
+            "title": "Keep the timeline and request separate",
+            "text": "Report what happened, state the current problem and make an actionable request. Use the past forms for the missed visit, but do not describe the future appointment as if it already happened. A useful reply resolves the availability constraint and the arrival instruction. The details matter more than producing an unnecessarily complicated sentence.",
+            "emphasis": [
+              {
+                "text": "what happened",
+                "role": "key"
+              },
+              {
+                "text": "actionable request",
+                "role": "contrast"
+              }
+            ]
+          }
+        ]
+      },
+      "practice": [
+        {
+          "question": "Why did the technician not come yesterday?",
+          "answer": "Sein Auto war kaputt.",
+          "type": "reading"
+        },
+        {
+          "question": "Give one appointment time consistent with Wednesday availability.",
+          "answer": "For example: Mittwoch um sechzehn Uhr. It must be after the stated work period ends at 15:00; other suitable times require agreement.",
+          "type": "application"
+        },
+        {
+          "question": "Write a polite confirmation including a call before arrival.",
+          "answer": "For example: Vielen Dank. Mittwoch um sechzehn Uhr passt gut. Bitte rufen Sie kurz vor Ihrer Ankunft an.",
+          "type": "production"
+        },
+        {
+          "question": "Join these ideas with weil: Bitte rufen Sie an. Die Klingel funktioniert nicht immer.",
+          "answer": "Bitte rufen Sie an, weil die Klingel nicht immer funktioniert.",
+          "type": "repair"
+        }
+      ],
+      "source_refs": [
+        {
+          "file": "https://grammis.ids-mannheim.de/systematische-grammatik/1241",
+          "location": "Clause structure reference; checked 2026-09-06",
+          "role": "grammar authority"
+        },
+        {
+          "file": "https://www.goethe.de/de/spr/prf/ueb.html",
+          "location": "External practice/calibration route, not the source of these authored tasks; checked 2026-09-06",
+          "role": "calibration"
+        }
+      ],
+      "voice_activity": "The tutor asks one question, waits for the attempt, prompts one self-repair, and introduces one changed constraint. Supply an unavailable day after the first request so the learner must propose an alternative. Written text is reading evidence. Assess listening only with actual audio and without simply reading the transcript; speech recognition alone does not certify pronunciation.",
+      "delayed_review": "Return in a later session with new names, times, objects or constraints. Produce a new response without the model. Record assistance separately from independent performance.",
+      "visuals": [
+        {
+          "kind": "timeline",
+          "events": [
+            {
+              "label": "Past event",
+              "detail": "Technician did not arrive"
+            },
+            {
+              "label": "Present problem",
+              "detail": "Machine still not working"
+            },
+            {
+              "label": "Next action",
+              "detail": "Confirm a new appointment"
+            },
+            {
+              "label": "Arrival rule",
+              "detail": "Call before arriving"
+            }
+          ],
+          "alt_text": "The message separates a missed past visit, an unresolved present problem, a requested future appointment and an arrival instruction.",
+          "question": "Which detail should the technician confirm besides the appointment time?",
+          "answer": "That they will call shortly before arrival because the doorbell may not work.",
+          "id": "DE-STUDIO-A2-READ-VIS",
+          "title": "Explain a delay and repair an appointment — language map",
+          "purpose": "Show the grammatical or communicative relationship that the learner must reconstruct.",
+          "caption": "An authored fictional schedule or event sequence, not a measured result.",
+          "source_refs": [
+            {
+              "file": "https://grammis.ids-mannheim.de/systematische-grammatik/1241",
+              "location": "Clause structure reference; checked 2026-09-06",
+              "role": "grammar authority"
+            },
+            {
+              "file": "https://www.goethe.de/de/spr/prf/ueb.html",
+              "location": "External practice/calibration route, not the source of these authored tasks; checked 2026-09-06",
+              "role": "calibration"
+            }
+          ]
+        }
+      ],
+      "worked_examples": [
+        {
+          "id": "DE-STUDIO-A2-READ-MODEL",
+          "title": "Model a different service request",
+          "difficulty": "medium",
+          "question": "Say that your bicycle broke yesterday and request Friday morning.",
+          "steps": [
+            {
+              "work": "Gestern ist mein Fahrrad kaputtgegangen.",
+              "reason": "State the completed event.",
+              "format": "text"
+            },
+            {
+              "work": "Haben Sie am Freitagvormittag einen Termin frei?",
+              "reason": "Ask about a concrete future option.",
+              "format": "text"
+            },
+            {
+              "work": "Check politeness and the intended time.",
+              "reason": "The request must not claim that the appointment is already confirmed.",
+              "format": "text"
+            }
+          ],
+          "answer": "Gestern ist mein Fahrrad kaputtgegangen. Haben Sie am Freitagvormittag einen Termin frei?",
+          "verification": "Authored model reviewed against the stated communicative and grammatical target. Meaning-preserving alternatives remain acceptable; no certified level score is implied."
+        }
+      ]
+    },
+    {
+      "id": "DE-STUDIO-A2-SPACE",
+      "level": "A2",
+      "title": "Distinguish movement within a place from entering it",
+      "provenance": "Original curriculum practice authored 2026-09-06. People, events and numerical claims in the practice passages are fictional. These are not official Goethe examination items.",
+      "explanation": "For the familiar spatial use of a two-way preposition, ask whether the expression describes a location or a directed destination. Ich laufe im Park contains motion, but the running occurs within the park. Ich laufe in den Park describes entering the park. A mechanical rule that all motion requires accusative would misanalyse the first sentence.\n\nCompare Ich stelle die Flasche auf den Tisch with Die Flasche steht auf dem Tisch. The first describes placement onto a destination; the second describes the resulting location. Learn the verb and preposition construction together. Fixed abstract complements are a separate topic and cannot all be derived from a physical where/where-to picture.",
+      "reading_views": {
+        "explanation": [
+          {
+            "title": "Movement alone is not the case rule",
+            "text": "For the familiar spatial use of a two-way preposition, ask whether the expression describes a location or a directed destination. Ich laufe im Park contains motion, but the running occurs within the park. Ich laufe in den Park describes entering the park. A mechanical rule that all motion requires accusative would misanalyse the first sentence.",
+            "emphasis": [
+              {
+                "text": "location or a directed destination",
+                "role": "key"
+              },
+              {
+                "text": "all motion requires accusative",
+                "role": "caution"
+              }
+            ]
+          },
+          {
+            "title": "Connect the action to the resulting position",
+            "text": "Compare Ich stelle die Flasche auf den Tisch with Die Flasche steht auf dem Tisch. The first describes placement onto a destination; the second describes the resulting location. Learn the verb and preposition construction together. Fixed abstract complements are a separate topic and cannot all be derived from a physical where/where-to picture.",
+            "emphasis": [
+              {
+                "text": "placement",
+                "role": "contrast"
+              },
+              {
+                "text": "resulting location",
+                "role": "contrast"
+              }
+            ]
+          }
+        ]
+      },
+      "practice": [
+        {
+          "question": "Complete: Das Buch liegt auf ___ Tisch.",
+          "answer": "dem: Das Buch liegt auf dem Tisch.",
+          "type": "production"
+        },
+        {
+          "question": "Complete: Ich lege das Buch auf ___ Tisch.",
+          "answer": "den: Ich lege das Buch auf den Tisch.",
+          "type": "production"
+        },
+        {
+          "question": "Explain the difference between Wir gehen in der Stadt spazieren and Wir gehen in die Stadt.",
+          "answer": "The first describes walking around within the city; the second describes going into the city as the destination.",
+          "type": "contrast"
+        },
+        {
+          "question": "Give a placement instruction and then describe the resulting location of a cup.",
+          "answer": "For example: Stell die Tasse auf den Tisch. Die Tasse steht auf dem Tisch. Accept another coherent location/destination pair.",
+          "type": "transfer"
+        }
+      ],
+      "source_refs": [
+        {
+          "file": "https://grammis.ids-mannheim.de/systematische-grammatik/1241",
+          "location": "Clause structure reference; checked 2026-09-06",
+          "role": "grammar authority"
+        },
+        {
+          "file": "https://www.goethe.de/de/spr/prf/ueb.html",
+          "location": "External practice/calibration route, not the source of these authored tasks; checked 2026-09-06",
+          "role": "calibration"
+        }
+      ],
+      "voice_activity": "The tutor asks one question, waits for the attempt, prompts one self-repair, and introduces one changed constraint. Describe real or fictional objects in a room, then ask the partner to move one of them. Written text is reading evidence. Assess listening only with actual audio and without simply reading the transcript; speech recognition alone does not certify pronunciation.",
+      "delayed_review": "Return in a later session with new names, times, objects or constraints. Produce a new response without the model. Record assistance separately from independent performance.",
+      "visuals": [
+        {
+          "kind": "sentence_lanes",
+          "columns": [
+            "Situation",
+            "Spatial phrase",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "Ich laufe",
+              "im Park.",
+              "within the park"
+            ],
+            [
+              "Ich laufe",
+              "in den Park.",
+              "into the park"
+            ],
+            [
+              "Ich stelle die Flasche",
+              "auf den Tisch.",
+              "placement"
+            ],
+            [
+              "Die Flasche steht",
+              "auf dem Tisch.",
+              "location"
+            ]
+          ],
+          "alt_text": "Running within the park uses im Park while running into it uses in den Park. Placement onto a table contrasts with a bottle already standing on it.",
+          "question": "Why does motion in Ich laufe im Park not force accusative?",
+          "answer": "The prepositional phrase states where the motion occurs, not a destination entered.",
+          "id": "DE-STUDIO-A2-SPACE-VIS",
+          "title": "Distinguish movement within a place from entering it — language map",
+          "purpose": "Show the grammatical or communicative relationship that the learner must reconstruct.",
+          "caption": "Original teaching schematic. Sentence slots represent constituents, not individual words.",
+          "source_refs": [
+            {
+              "file": "https://grammis.ids-mannheim.de/systematische-grammatik/1241",
+              "location": "Clause structure reference; checked 2026-09-06",
+              "role": "grammar authority"
+            },
+            {
+              "file": "https://www.goethe.de/de/spr/prf/ueb.html",
+              "location": "External practice/calibration route, not the source of these authored tasks; checked 2026-09-06",
+              "role": "calibration"
+            }
+          ]
+        }
+      ],
+      "worked_examples": [
+        {
+          "id": "DE-STUDIO-A2-SPACE-MODEL",
+          "title": "Model placement and result",
+          "difficulty": "medium",
+          "question": "Place a picture on a wall, then describe its location.",
+          "steps": [
+            {
+              "work": "Ich hänge das Bild an die Wand.",
+              "reason": "Express the directed placement.",
+              "format": "text"
+            },
+            {
+              "work": "Das Bild hängt an der Wand.",
+              "reason": "Express the resulting location.",
+              "format": "text"
+            },
+            {
+              "work": "Compare die and der in this feminine noun phrase.",
+              "reason": "The noun retains its gender while case changes with the construction.",
+              "format": "text"
+            }
+          ],
+          "answer": "Ich hänge das Bild an die Wand. Danach hängt es an der Wand.",
+          "verification": "Authored model reviewed against the stated communicative and grammatical target. Meaning-preserving alternatives remain acceptable; no certified level score is implied."
+        }
+      ]
+    },
+    {
+      "id": "DE-STUDIO-B1-READ",
+      "level": "B1",
+      "title": "Mediate a disagreement and propose a workable plan",
+      "provenance": "Original curriculum practice authored 2026-09-06. People, events and numerical claims in the practice passages are fictional. These are not official Goethe examination items.",
+      "explanation": "Unsere Lerngruppe möchte den Gemeinschaftsraum zweimal pro Woche nutzen. Einige Nachbarn finden die Idee gut, weil wir einander beim Lernen helfen. Andere beschweren sich über den Lärm am Abend. Die Hausverwaltung erlaubt Treffen bis zwanzig Uhr, möchte aber, dass danach alle Fenster geschlossen sind und der Raum sauber bleibt. Drei Mitglieder können erst um neunzehn Uhr kommen; zwei andere müssen um zwanzig Uhr arbeiten. Wir haben deshalb vorgeschlagen, dienstags nur eine kurze Besprechung zu machen und samstags länger zu lernen. Wer am Dienstag fehlt, bekommt eine schriftliche Zusammenfassung. Nächste Woche wollen wir prüfen, ob diese Lösung für alle funktioniert. Noch offen ist, wer am Samstag aufräumt.\n\nDistinguish the shared goal, the constraint, the proposed compromise and the unresolved responsibility. Do not turn a proposal into a confirmed agreement. A useful mediating message acknowledges the competing concerns and identifies the next decision. It need not reproduce every sentence of the notice.",
+      "reading_views": {
+        "explanation": [
+          {
+            "title": "Two viewpoints in one notice",
+            "text": "Unsere Lerngruppe möchte den Gemeinschaftsraum zweimal pro Woche nutzen. Einige Nachbarn finden die Idee gut, weil wir einander beim Lernen helfen. Andere beschweren sich über den Lärm am Abend. Die Hausverwaltung erlaubt Treffen bis zwanzig Uhr, möchte aber, dass danach alle Fenster geschlossen sind und der Raum sauber bleibt. Drei Mitglieder können erst um neunzehn Uhr kommen; zwei andere müssen um zwanzig Uhr arbeiten. Wir haben deshalb vorgeschlagen, dienstags nur eine kurze Besprechung zu machen und samstags länger zu lernen. Wer am Dienstag fehlt, bekommt eine schriftliche Zusammenfassung. Nächste Woche wollen wir prüfen, ob diese Lösung für alle funktioniert. Noch offen ist, wer am Samstag aufräumt.",
+            "emphasis": [
+              {
+                "text": "Andere beschweren sich",
+                "role": "contrast"
+              },
+              {
+                "text": "Noch offen ist",
+                "role": "caution"
+              }
+            ]
+          },
+          {
+            "title": "A summary should preserve disagreement",
+            "text": "Distinguish the shared goal, the constraint, the proposed compromise and the unresolved responsibility. Do not turn a proposal into a confirmed agreement. A useful mediating message acknowledges the competing concerns and identifies the next decision. It need not reproduce every sentence of the notice.",
+            "emphasis": [
+              {
+                "text": "proposal",
+                "role": "contrast"
+              },
+              {
+                "text": "confirmed agreement",
+                "role": "contrast"
+              }
+            ]
+          }
+        ]
+      },
+      "practice": [
+        {
+          "question": "State the neighbours’ two different reactions without taking sides.",
+          "answer": "Einige Nachbarn unterstützen die Lerngruppe; andere stören sich am Lärm am Abend.",
+          "type": "mediation"
+        },
+        {
+          "question": "Why is a short Tuesday session proposed?",
+          "answer": "Some participants arrive only at 19:00 and others start work at 20:00, while the room must not be used beyond the stated limit.",
+          "type": "reading"
+        },
+        {
+          "question": "Write three German sentences summarizing the compromise and asking about cleanup.",
+          "answer": "For example: Dienstags schlagen wir eine kurze Besprechung vor. Samstags möchten wir länger lernen. Wer kann am Samstag beim Aufräumen helfen?",
+          "type": "production"
+        },
+        {
+          "question": "A new member cannot attend Saturday. Propose another way for that person to participate.",
+          "answer": "For example: Du könntest uns deine Fragen vorher schicken und danach unsere Zusammenfassung lesen. Accept an actionable response that acknowledges the constraint.",
+          "type": "interaction"
+        }
+      ],
+      "source_refs": [
+        {
+          "file": "https://grammis.ids-mannheim.de/systematische-grammatik/1241",
+          "location": "Clause structure reference; checked 2026-09-06",
+          "role": "grammar authority"
+        },
+        {
+          "file": "https://www.goethe.de/de/spr/prf/ueb.html",
+          "location": "External practice/calibration route, not the source of these authored tasks; checked 2026-09-06",
+          "role": "calibration"
+        }
+      ],
+      "voice_activity": "The tutor asks one question, waits for the attempt, prompts one self-repair, and introduces one changed constraint. Introduce one new constraint after the compromise; ask the learner to revise it rather than replay the same speech. Written text is reading evidence. Assess listening only with actual audio and without simply reading the transcript; speech recognition alone does not certify pronunciation.",
+      "delayed_review": "Return in a later session with new names, times, objects or constraints. Produce a new response without the model. Record assistance separately from independent performance.",
+      "visuals": [
+        {
+          "kind": "concept_map",
+          "root": "Reach a workable agreement",
+          "nodes": [
+            {
+              "label": "Shared goal",
+              "detail": "Study together"
+            },
+            {
+              "label": "Constraint",
+              "detail": "Noise and availability"
+            },
+            {
+              "label": "Proposal",
+              "detail": "Short Tuesday; longer Saturday"
+            },
+            {
+              "label": "Open question",
+              "detail": "Saturday cleanup"
+            }
+          ],
+          "alt_text": "The plan has four parts: shared goal, constraints, a proposed schedule and an unresolved cleanup task.",
+          "question": "Which item is still unresolved?",
+          "answer": "Who will clean up on Saturday.",
+          "id": "DE-STUDIO-B1-READ-VIS",
+          "title": "Mediate a disagreement and propose a workable plan — language map",
+          "purpose": "Show the grammatical or communicative relationship that the learner must reconstruct.",
+          "caption": "An authored map of a communication task. Branches group components; they do not establish causation.",
+          "source_refs": [
+            {
+              "file": "https://grammis.ids-mannheim.de/systematische-grammatik/1241",
+              "location": "Clause structure reference; checked 2026-09-06",
+              "role": "grammar authority"
+            },
+            {
+              "file": "https://www.goethe.de/de/spr/prf/ueb.html",
+              "location": "External practice/calibration route, not the source of these authored tasks; checked 2026-09-06",
+              "role": "calibration"
+            }
+          ]
+        }
+      ],
+      "worked_examples": [
+        {
+          "id": "DE-STUDIO-B1-READ-MODEL",
+          "title": "Model a different compromise",
+          "difficulty": "medium",
+          "question": "Two people want a quiet meeting but a café is noisy. Propose the library and mention one condition.",
+          "steps": [
+            {
+              "work": "Ich schlage vor, dass wir uns in der Bibliothek treffen.",
+              "reason": "State the proposal clearly.",
+              "format": "text"
+            },
+            {
+              "work": "Dort ist es ruhiger, aber wir müssen einen Raum reservieren.",
+              "reason": "Give a reason and a practical condition.",
+              "format": "text"
+            },
+            {
+              "work": "Wer kümmert sich um die Reservierung?",
+              "reason": "Resolve ownership of the next action.",
+              "format": "text"
+            }
+          ],
+          "answer": "Ich schlage vor, dass wir uns in der Bibliothek treffen. Dort ist es ruhiger, aber wir müssen einen Raum reservieren. Wer kümmert sich darum?",
+          "verification": "Authored model reviewed against the stated communicative and grammatical target. Meaning-preserving alternatives remain acceptable; no certified level score is implied."
+        }
+      ]
+    },
+    {
+      "id": "DE-STUDIO-B1-RELATIVE",
+      "level": "B1",
+      "title": "Choose a relative pronoun by its role",
+      "provenance": "Original curriculum practice authored 2026-09-06. People, events and numerical claims in the practice passages are fictional. These are not official Goethe examination items.",
+      "explanation": "The antecedent determines gender and number. The pronoun’s function inside the relative clause determines its case. Das ist der Mann, den ich kenne uses den because the pronoun is the object of kenne. Das ist der Mann, der hier wohnt uses der because the pronoun is the subject of wohnt. The main clause’s article is not copied mechanically.\n\nIn der Mann, mit dem ich arbeite, mit governs dative. Keep the preposition with the relative pronoun, then place the finite verb according to the relative-clause pattern. Reconstruct a simple separate clause first when the role is unclear: Ich arbeite mit dem Mann. That reconstruction exposes the required relationship.",
+      "reading_views": {
+        "explanation": [
+          {
+            "title": "Two decisions, not one copied article",
+            "text": "The antecedent determines gender and number. The pronoun’s function inside the relative clause determines its case. Das ist der Mann, den ich kenne uses den because the pronoun is the object of kenne. Das ist der Mann, der hier wohnt uses der because the pronoun is the subject of wohnt. The main clause’s article is not copied mechanically.",
+            "emphasis": [
+              {
+                "text": "gender and number",
+                "role": "contrast"
+              },
+              {
+                "text": "inside the relative clause",
+                "role": "key"
+              }
+            ]
+          },
+          {
+            "title": "A preposition can decide the case",
+            "text": "In der Mann, mit dem ich arbeite, mit governs dative. Keep the preposition with the relative pronoun, then place the finite verb according to the relative-clause pattern. Reconstruct a simple separate clause first when the role is unclear: Ich arbeite mit dem Mann. That reconstruction exposes the required relationship.",
+            "emphasis": [
+              {
+                "text": "mit governs dative",
+                "role": "key"
+              },
+              {
+                "text": "separate clause first",
+                "role": "key"
+              }
+            ]
+          }
+        ]
+      },
+      "practice": [
+        {
+          "question": "Complete: Das ist die Frau, ___ ich geholfen habe.",
+          "answer": "der. helfen selects dative, and the antecedent is feminine singular.",
+          "type": "production"
+        },
+        {
+          "question": "Complete: Ich suche das Buch, ___ du empfohlen hast.",
+          "answer": "das. The neuter singular pronoun is the accusative object inside the relative clause.",
+          "type": "production"
+        },
+        {
+          "question": "Join: Das ist der Nachbar. Ich spreche oft mit ihm.",
+          "answer": "Das ist der Nachbar, mit dem ich oft spreche.",
+          "type": "application"
+        },
+        {
+          "question": "Diagnose: Das ist der Mann, der ich gestern gesehen habe.",
+          "answer": "Use den: Das ist der Mann, den ich gestern gesehen habe. The pronoun is the object of gesehen habe, not its subject.",
+          "type": "repair"
+        }
+      ],
+      "source_refs": [
+        {
+          "file": "https://grammis.ids-mannheim.de/systematische-grammatik/1241",
+          "location": "Clause structure reference; checked 2026-09-06",
+          "role": "grammar authority"
+        },
+        {
+          "file": "https://www.goethe.de/de/spr/prf/ueb.html",
+          "location": "External practice/calibration route, not the source of these authored tasks; checked 2026-09-06",
+          "role": "calibration"
+        }
+      ],
+      "voice_activity": "The tutor asks one question, waits for the attempt, prompts one self-repair, and introduces one changed constraint. Ask for a new relative clause in which the same antecedent changes grammatical role. Written text is reading evidence. Assess listening only with actual audio and without simply reading the transcript; speech recognition alone does not certify pronunciation.",
+      "delayed_review": "Return in a later session with new names, times, objects or constraints. Produce a new response without the model. Record assistance separately from independent performance.",
+      "visuals": [
+        {
+          "kind": "sentence_lanes",
+          "columns": [
+            "Antecedent",
+            "Relative opening",
+            "Role inside its clause"
+          ],
+          "rows": [
+            [
+              "der Mann",
+              "der hier wohnt",
+              "subject"
+            ],
+            [
+              "der Mann",
+              "den ich kenne",
+              "accusative object"
+            ],
+            [
+              "der Mann",
+              "mit dem ich arbeite",
+              "dative after mit"
+            ]
+          ],
+          "alt_text": "The same masculine singular antecedent yields der as subject, den as accusative object and mit dem after a dative-governing preposition.",
+          "question": "Does the antecedent alone determine the relative pronoun’s case?",
+          "answer": "No. Case depends on the pronoun’s role or governing preposition inside the relative clause.",
+          "id": "DE-STUDIO-B1-RELATIVE-VIS",
+          "title": "Choose a relative pronoun by its role — language map",
+          "purpose": "Show the grammatical or communicative relationship that the learner must reconstruct.",
+          "caption": "Original teaching schematic. Sentence slots represent constituents, not individual words.",
+          "source_refs": [
+            {
+              "file": "https://grammis.ids-mannheim.de/systematische-grammatik/1241",
+              "location": "Clause structure reference; checked 2026-09-06",
+              "role": "grammar authority"
+            },
+            {
+              "file": "https://www.goethe.de/de/spr/prf/ueb.html",
+              "location": "External practice/calibration route, not the source of these authored tasks; checked 2026-09-06",
+              "role": "calibration"
+            }
+          ]
+        }
+      ],
+      "worked_examples": [
+        {
+          "id": "DE-STUDIO-B1-RELATIVE-MODEL",
+          "title": "Model the choice step by step",
+          "difficulty": "medium",
+          "question": "Join Das ist der Lehrer and Ich danke dem Lehrer.",
+          "steps": [
+            {
+              "work": "Identify Lehrer as masculine singular.",
+              "reason": "This supplies gender and number.",
+              "format": "text"
+            },
+            {
+              "work": "Reconstruct Ich danke dem Lehrer.",
+              "reason": "danken requires dative in this construction.",
+              "format": "text"
+            },
+            {
+              "work": "Use dem and move the finite verb to the relative-clause end.",
+              "reason": "Combine both decisions instead of copying der.",
+              "format": "text"
+            }
+          ],
+          "answer": "Das ist der Lehrer, dem ich danke.",
+          "verification": "Authored model reviewed against the stated communicative and grammatical target. Meaning-preserving alternatives remain acceptable; no certified level score is implied."
+        }
+      ]
+    },
+    {
+      "id": "DE-STUDIO-B2-READ",
+      "level": "B2",
+      "title": "Separate an observation from a recommendation",
+      "provenance": "Original curriculum practice authored 2026-09-06. People, events and numerical claims in the practice passages are fictional. These are not official Goethe examination items.",
+      "explanation": "Die Hochschule hat ein neues Lernformat in einer freiwilligen Pilotgruppe getestet. Zwölf Teilnehmende berichteten, dass sie die kurzen Aufgaben gut in ihren Alltag einbauen konnten. Eine Vergleichsgruppe gab es nicht. Die Projektleitung bezeichnet die Rückmeldungen als ermutigend und schlägt einen größeren Versuch vor. Die Studierendenvertretung unterstützt weitere Tests, warnt aber davor, aus den Rückmeldungen bereits auf bessere Prüfungsergebnisse zu schließen. Außerdem hätten mehrere Interessierte wegen ihrer Arbeitszeiten nicht teilnehmen können. Für den nächsten Durchgang sollen deshalb unterschiedliche Termine angeboten und nicht nur Zufriedenheit, sondern auch die Bearbeitung vergleichbarer Aufgaben dokumentiert werden. Über eine allgemeine Einführung wurde noch nicht entschieden.\n\nA balanced response preserves both facts: the reported feedback is positive, and the design does not establish improved exam results for everyone. Do not replace uncertainty with a categorical rejection. Attribute claims, name the missing evidence and propose a next step proportionate to that uncertainty. All numbers in this passage belong to a fictional language exercise.",
+      "reading_views": {
+        "explanation": [
+          {
+            "title": "Read the fictional evidence brief",
+            "text": "Die Hochschule hat ein neues Lernformat in einer freiwilligen Pilotgruppe getestet. Zwölf Teilnehmende berichteten, dass sie die kurzen Aufgaben gut in ihren Alltag einbauen konnten. Eine Vergleichsgruppe gab es nicht. Die Projektleitung bezeichnet die Rückmeldungen als ermutigend und schlägt einen größeren Versuch vor. Die Studierendenvertretung unterstützt weitere Tests, warnt aber davor, aus den Rückmeldungen bereits auf bessere Prüfungsergebnisse zu schließen. Außerdem hätten mehrere Interessierte wegen ihrer Arbeitszeiten nicht teilnehmen können. Für den nächsten Durchgang sollen deshalb unterschiedliche Termine angeboten und nicht nur Zufriedenheit, sondern auch die Bearbeitung vergleichbarer Aufgaben dokumentiert werden. Über eine allgemeine Einführung wurde noch nicht entschieden.",
+            "emphasis": [
+              {
+                "text": "Eine Vergleichsgruppe gab es nicht",
+                "role": "caution"
+              },
+              {
+                "text": "noch nicht entschieden",
+                "role": "caution"
+              }
+            ]
+          },
+          {
+            "title": "Qualify the conclusion without dismissing the observation",
+            "text": "A balanced response preserves both facts: the reported feedback is positive, and the design does not establish improved exam results for everyone. Do not replace uncertainty with a categorical rejection. Attribute claims, name the missing evidence and propose a next step proportionate to that uncertainty. All numbers in this passage belong to a fictional language exercise.",
+            "emphasis": [
+              {
+                "text": "reported feedback is positive",
+                "role": "key"
+              },
+              {
+                "text": "does not establish",
+                "role": "caution"
+              }
+            ]
+          }
+        ]
+      },
+      "practice": [
+        {
+          "question": "Summarize the main disagreement in two German sentences.",
+          "answer": "For example: Die Projektleitung bewertet die Rückmeldungen positiv und empfiehlt einen größeren Versuch. Die Studierendenvertretung unterstützt weitere Tests, hält einen Nachweis besserer Prüfungsergebnisse aber noch für nicht erbracht.",
+          "type": "mediation"
+        },
+        {
+          "question": "Correct the overclaim: Das neue Format verbessert nachweislich die Noten aller Studierenden.",
+          "answer": "For example: Die bisherigen Rückmeldungen sind positiv; eine Verbesserung der Prüfungsnoten für alle Studierenden ist damit jedoch nicht nachgewiesen.",
+          "type": "repair"
+        },
+        {
+          "question": "Recommend one next step and explain why.",
+          "answer": "For example: Ein breiter angelegter Versuch mit unterschiedlichen Terminen und vergleichbaren Aufgaben wäre sinnvoll, damit mehr Gruppen teilnehmen können und zusätzliche Ergebnisdaten vorliegen.",
+          "type": "production"
+        },
+        {
+          "question": "Does the lack of a comparison group prove the reported satisfaction is false?",
+          "answer": "No. It limits what can be inferred about comparative effectiveness; it does not by itself falsify the satisfaction reports.",
+          "type": "source reasoning"
+        }
+      ],
+      "source_refs": [
+        {
+          "file": "https://grammis.ids-mannheim.de/systematische-grammatik/1241",
+          "location": "Clause structure reference; checked 2026-09-06",
+          "role": "grammar authority"
+        },
+        {
+          "file": "https://www.goethe.de/de/spr/prf/ueb.html",
+          "location": "External practice/calibration route, not the source of these authored tasks; checked 2026-09-06",
+          "role": "calibration"
+        }
+      ],
+      "voice_activity": "The tutor asks one question, waits for the attempt, prompts one self-repair, and introduces one changed constraint. Ask for a counterargument and then a revised recommendation when costs or participation change. Written text is reading evidence. Assess listening only with actual audio and without simply reading the transcript; speech recognition alone does not certify pronunciation.",
+      "delayed_review": "Return in a later session with new names, times, objects or constraints. Produce a new response without the model. Record assistance separately from independent performance.",
+      "visuals": [
+        {
+          "kind": "concept_map",
+          "root": "A qualified recommendation",
+          "nodes": [
+            {
+              "label": "Observation",
+              "detail": "Positive participant feedback"
+            },
+            {
+              "label": "Limitation",
+              "detail": "Voluntary group; no comparison"
+            },
+            {
+              "label": "Missing claim support",
+              "detail": "No proven exam improvement"
+            },
+            {
+              "label": "Next step",
+              "detail": "Broader, better-documented test"
+            }
+          ],
+          "alt_text": "Positive feedback, design limitations, unsupported generalization and the proposed next test are separate parts of the argument.",
+          "question": "Which claim would go beyond the passage?",
+          "answer": "That the format has already been proved to improve exam performance for all students.",
+          "id": "DE-STUDIO-B2-READ-VIS",
+          "title": "Separate an observation from a recommendation — language map",
+          "purpose": "Show the grammatical or communicative relationship that the learner must reconstruct.",
+          "caption": "An authored map of a communication task. Branches group components; they do not establish causation.",
+          "source_refs": [
+            {
+              "file": "https://grammis.ids-mannheim.de/systematische-grammatik/1241",
+              "location": "Clause structure reference; checked 2026-09-06",
+              "role": "grammar authority"
+            },
+            {
+              "file": "https://www.goethe.de/de/spr/prf/ueb.html",
+              "location": "External practice/calibration route, not the source of these authored tasks; checked 2026-09-06",
+              "role": "calibration"
+            }
+          ]
+        }
+      ],
+      "worked_examples": [
+        {
+          "id": "DE-STUDIO-B2-READ-MODEL",
+          "title": "Model a concise evidence-based recommendation",
+          "difficulty": "medium",
+          "question": "A fictional workshop has promising feedback but no follow-up evidence. Write a formal recommendation.",
+          "steps": [
+            {
+              "work": "Die Rückmeldungen zum Workshop sind ermutigend.",
+              "reason": "State the supported observation.",
+              "format": "text"
+            },
+            {
+              "work": "Über die langfristige Anwendung lässt sich bisher jedoch wenig sagen.",
+              "reason": "Name the missing evidence without overstating it.",
+              "format": "text"
+            },
+            {
+              "work": "Daher empfehle ich eine Nachbefragung, bevor das Angebot ausgeweitet wird.",
+              "reason": "Make a proportionate recommendation.",
+              "format": "text"
+            }
+          ],
+          "answer": "Die Rückmeldungen zum Workshop sind ermutigend. Über die langfristige Anwendung lässt sich bisher jedoch wenig sagen. Daher empfehle ich eine Nachbefragung, bevor das Angebot ausgeweitet wird.",
+          "verification": "Authored model reviewed against the stated communicative and grammatical target. Meaning-preserving alternatives remain acceptable; no certified level score is implied."
+        }
+      ]
+    },
+    {
+      "id": "DE-STUDIO-B2-REGISTER",
+      "level": "B2",
+      "title": "Change register without changing the evidence",
+      "provenance": "Original curriculum practice authored 2026-09-06. People, events and numerical claims in the practice passages are fictional. These are not official Goethe examination items.",
+      "explanation": "A more formal sentence should preserve the original meaning and degree of certainty. Vielleicht ist ein weiterer Test sinnvoll can become Ein weiterer Test könnte sinnvoll sein. Replacing könnte with ist notwendig changes the claim rather than merely the register. Check whether your rewrite keeps the same speaker, evidence, time reference and modal force.\n\nDeshalb and weil can express related reasoning through different clause structures. Die Daten sind unvollständig. Deshalb prüfen wir die Frage weiter. In the corresponding subordinate construction: Wir prüfen die Frage weiter, weil die Daten unvollständig sind. Do not move the finite verb to the end after every connector; identify the connector’s syntactic role.",
+      "reading_views": {
+        "explanation": [
+          {
+            "title": "Formality is not extra certainty",
+            "text": "A more formal sentence should preserve the original meaning and degree of certainty. Vielleicht ist ein weiterer Test sinnvoll can become Ein weiterer Test könnte sinnvoll sein. Replacing könnte with ist notwendig changes the claim rather than merely the register. Check whether your rewrite keeps the same speaker, evidence, time reference and modal force.",
+            "emphasis": [
+              {
+                "text": "degree of certainty",
+                "role": "key"
+              },
+              {
+                "text": "changes the claim",
+                "role": "caution"
+              }
+            ]
+          },
+          {
+            "title": "Connect clauses with the correct structure",
+            "text": "Deshalb and weil can express related reasoning through different clause structures. Die Daten sind unvollständig. Deshalb prüfen wir die Frage weiter. In the corresponding subordinate construction: Wir prüfen die Frage weiter, weil die Daten unvollständig sind. Do not move the finite verb to the end after every connector; identify the connector’s syntactic role.",
+            "emphasis": [
+              {
+                "text": "different clause structures",
+                "role": "key"
+              },
+              {
+                "text": "not move the finite verb to the end after every connector",
+                "role": "caution"
+              }
+            ]
+          }
+        ]
+      },
+      "practice": [
+        {
+          "question": "Rewrite casually worded Das klappt vielleicht as a cautious formal statement.",
+          "answer": "For example: Dieser Ansatz könnte funktionieren. Accept another equivalent tentative formulation; do not replace possibility with certainty.",
+          "type": "production"
+        },
+        {
+          "question": "Join with weil: Wir warten noch. Die Ergebnisse fehlen.",
+          "answer": "Wir warten noch, weil die Ergebnisse fehlen.",
+          "type": "application"
+        },
+        {
+          "question": "Begin a new main clause with Deshalb after Die Ergebnisse fehlen.",
+          "answer": "Die Ergebnisse fehlen. Deshalb warten wir noch.",
+          "type": "application"
+        },
+        {
+          "question": "What changes between Die Methode könnte helfen and Die Methode hilft?",
+          "answer": "The first expresses a possibility; the second makes a direct present assertion. That is a change in certainty, not just style.",
+          "type": "contrast"
+        }
+      ],
+      "source_refs": [
+        {
+          "file": "https://grammis.ids-mannheim.de/systematische-grammatik/1241",
+          "location": "Clause structure reference; checked 2026-09-06",
+          "role": "grammar authority"
+        },
+        {
+          "file": "https://www.goethe.de/de/spr/prf/ueb.html",
+          "location": "External practice/calibration route, not the source of these authored tasks; checked 2026-09-06",
+          "role": "calibration"
+        }
+      ],
+      "voice_activity": "The tutor asks one question, waits for the attempt, prompts one self-repair, and introduces one changed constraint. Ask the learner to rewrite the same recommendation for a friend and a formal committee while preserving its uncertainty. Written text is reading evidence. Assess listening only with actual audio and without simply reading the transcript; speech recognition alone does not certify pronunciation.",
+      "delayed_review": "Return in a later session with new names, times, objects or constraints. Produce a new response without the model. Record assistance separately from independent performance.",
+      "visuals": [
+        {
+          "kind": "sentence_lanes",
+          "columns": [
+            "Connector / first field",
+            "Finite-verb position",
+            "Example continuation"
+          ],
+          "rows": [
+            [
+              "Deshalb",
+              "prüfen",
+              "wir die Frage weiter."
+            ],
+            [
+              "weil",
+              "at clause end",
+              "die Daten unvollständig sind."
+            ],
+            [
+              "Ein weiterer Test",
+              "könnte",
+              "sinnvoll sein."
+            ]
+          ],
+          "alt_text": "Deshalb occupies a main-clause first field before the finite verb. A weil clause normally puts the finite verb at its end. könnte preserves a tentative recommendation.",
+          "question": "Why is Deshalb wir prüfen ... unsuitable in the taught main-clause pattern?",
+          "answer": "The finite verb should follow the initial connector constituent: Deshalb prüfen wir ...",
+          "id": "DE-STUDIO-B2-REGISTER-VIS",
+          "title": "Change register without changing the evidence — language map",
+          "purpose": "Show the grammatical or communicative relationship that the learner must reconstruct.",
+          "caption": "Original teaching schematic. Sentence slots represent constituents, not individual words.",
+          "source_refs": [
+            {
+              "file": "https://grammis.ids-mannheim.de/systematische-grammatik/1241",
+              "location": "Clause structure reference; checked 2026-09-06",
+              "role": "grammar authority"
+            },
+            {
+              "file": "https://www.goethe.de/de/spr/prf/ueb.html",
+              "location": "External practice/calibration route, not the source of these authored tasks; checked 2026-09-06",
+              "role": "calibration"
+            }
+          ]
+        }
+      ],
+      "worked_examples": [
+        {
+          "id": "DE-STUDIO-B2-REGISTER-MODEL",
+          "title": "Model a register-preserving rewrite",
+          "difficulty": "medium",
+          "question": "Rewrite Vielleicht sollten wir erst noch mehr Daten sammeln in a formal recommendation.",
+          "steps": [
+            {
+              "work": "Retain the tentative recommendation.",
+              "reason": "Do not strengthen it into an unsupported requirement.",
+              "format": "text"
+            },
+            {
+              "work": "Use a formal but direct construction.",
+              "reason": "Avoid unnecessary nominal complexity that obscures the action.",
+              "format": "text"
+            },
+            {
+              "work": "Preserve the action: gather more data before deciding.",
+              "reason": "A faithful rewrite keeps both sequence and uncertainty.",
+              "format": "text"
+            }
+          ],
+          "answer": "Es wäre sinnvoll, vor einer Entscheidung weitere Daten zu erheben.",
+          "verification": "Authored model reviewed against the stated communicative and grammatical target. Meaning-preserving alternatives remain acceptable; no certified level score is implied."
+        }
+      ]
+    }
+  ]
+}

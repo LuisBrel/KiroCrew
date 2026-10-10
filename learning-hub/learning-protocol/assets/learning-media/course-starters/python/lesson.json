@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "id": "python-media-starter-v1",
+  "title": "How does a loop build a total?",
+  "course_id": "python",
+  "topic_id": "media.loop-accumulator",
+  "style": "pearl-and-ink-vector-presenter-v1",
+  "source_refs": [
+    {
+      "path": "knowledge/learning-hub/media-notes/python.md",
+      "scope": "supplemental-authored",
+      "sha256": "99235013e999bb644e1e858b56c17b617c25f13c957767f4d27f0fc09f6808a6"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "question",
+      "heading": "Trace the values instead of guessing",
+      "kind": "asset",
+      "lines": [
+        "The list supplies one number on each iteration.",
+        "An iteration is one pass through the loop."
+      ],
+      "narration": "This loop adds the numbers two and three. An iteration is one pass through its body. Start with total equal to zero, then follow each value of number in order. Do not guess from the final line.",
+      "visual_assets": [
+        {
+          "path": "assets/learning-media/course-starters/python/question.svg",
+          "sha256": "4c28ee301173b5ec5809c229433af3219821f95d3531d15f2e1ba3cad033f0ff",
+          "at": 0,
+          "alt": "Python code starts total at zero, loops over two and three, adds number to total, then prints total."
+        }
+      ]
+    },
+    {
+      "id": "meaning",
+      "heading": "Assignment replaces the stored value",
+      "kind": "asset",
+      "lines": [
+        "Read the old total on the right first.",
+        "Then store the result in total on the left."
+      ],
+      "narration": "Assignment computes the right side first and stores the result on the left. On the first iteration, the old total is zero and number is two. Zero plus two becomes the new total, two.",
+      "visual_assets": [
+        {
+          "path": "assets/learning-media/course-starters/python/meaning.svg",
+          "sha256": "fb3bf39e9855a049c7479945f4c8d925cef69304e042008d811bb12418ae51fa",
+          "at": 0,
+          "alt": "Three boxes trace the first iteration from old total zero through number two to new total two."
+        }
+      ]
+    },
+    {
+      "id": "example",
+      "heading": "The next pass uses the updated total",
+      "kind": "asset",
+      "lines": [
+        "Second iteration: total is 2 and number is 3.",
+        "The print is outside the loop, so it runs once."
+      ],
+      "narration": "On the second iteration, total is already two and number becomes three. The new total is five. Print is not indented inside the loop, so it runs once after both iterations and displays five.",
+      "visual_assets": [
+        {
+          "path": "assets/learning-media/course-starters/python/example.svg",
+          "sha256": "88e8d4445fcfec39fb7c01061fcd92c21fcb62cf08345e480060bebc6c71718c",
+          "at": 0,
+          "alt": "The second iteration adds three to the previous total two, then the output is five."
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "heading": "Pause: trace a different list",
+      "kind": "asset",
+      "lines": [
+        "Use the same code with the list [4, 1].",
+        "Write both intermediate totals and the output."
+      ],
+      "narration": "Now change only the list to four and one. Write the total after each iteration and the final output. As an extra check, think about an empty list: no loop body runs, so the starting total remains.",
+      "visual_assets": [
+        {
+          "path": "assets/learning-media/course-starters/python/practice.svg",
+          "sha256": "787e850dd9309799a28bc25ec25efe541cd3fa6cef70c1d654bbbf2545d672c9",
+          "at": 0,
+          "alt": "The same loop now processes four and one; the learner must trace its intermediate totals."
+        }
+      ]
+    }
+  ],
+  "teaching_code": {
+    "language": "python",
+    "code": "total = 0\nfor number in [2, 3]:\n    total = total + number\nprint(total)\n",
+    "practice_code": "total = 0\nfor number in [4, 1]:\n    total = total + number\nprint(total)\n"
+  }
+}

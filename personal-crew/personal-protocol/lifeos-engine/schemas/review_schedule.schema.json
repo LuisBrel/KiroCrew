@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/review_schedule.schema.json",
+  "title": "review_schedule",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "target_id",
+    "review_type",
+    "level",
+    "due_at",
+    "status",
+    "created_at"
+  ],
+  "properties": {
+    "target_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "review_type": {
+      "enum": [
+        "retrieval",
+        "application",
+        "transfer",
+        "capability",
+        "reconfirmation",
+        "goal",
+        "memory",
+        "knowledge_freshness"
+      ]
+    },
+    "level": {
+      "type": "string",
+      "minLength": 1
+    },
+    "due_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "scheduled",
+        "due",
+        "completed",
+        "skipped"
+      ]
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "completed_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "result": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source_session_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source_attempt_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source_evaluation_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "adaptive_reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 2000
+    },
+    "interval_days": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 3650
+    },
+    "supersedes_review_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "evidence_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "attempt_number": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    }
+  }
+}

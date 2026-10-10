@@ -1,0 +1,523 @@
+/** Tutor chat model (PLAN B4; a3 C11, C13, C14, C26, C17). Framework-free; the tutor
+ * view (views/tutor.mjs) draws it. One session per course is kept for the life of the
+ * page, so a draft, an unconfirmed delivery and the transcript survive switching views
+ * and courses (C14). A poll that began before a send can never undo that send (C13).
+ * The scroll follower keeps the newest turn in view unless the learner scrolled up
+ * (C11). When a turn ends, artifacts the tutor made during it are attached after the
+ * reply (C26). Routes: api.mjs paths for the app and gateway; the host slot read below. */
+import {paths, friendlyError, ApiError, isSafeId, MODEL_ID} from './api.mjs';
+
+/** The native slot read the SDK's own embed uses (host route, not an app route). */
+export const SLOT_PATH = '/api/chat/slots/';
+export const TRANSCRIPT_LIMIT = 200;
+export const POLL_ACTIVE_MS = 1500;
+export const POLL_IDLE_MS = 5000;
+export const FOLLOW_SLACK_PX = 48;
+/** Host push (R15 G7): ui/index.mjs turns the SDK's chat_chunk / chat_done for this app's own slots
+ * into this window event, carrying the slot id ONLY (never reply text). A session that owns that slot
+ * brings its next slot read forward; what is shown still comes only from that read. */
+export const SLOT_ACTIVITY_EVENT = 'learning-hub:slot-activity';
+export const PUSH_MIN_GAP_MS = 250;
+/** Tutor modes for one learner message (R17 K9, G2; backend/tutor_modes.py MODES). 'default' goes
+ * on the wire as no mode at all, so a normal turn is sent exactly as before. */
+export const TUTOR_MODES = Object.freeze(['default', 'debate']);
+const SAFE_SLOT = /^[A-Za-z0-9][A-Za-z0-9._:~@-]{0,199}$/;
+export const SPEAKERS = Object.freeze({user: 'You', assistant: 'Tutor', streaming: 'Tutor'});
+const NON_MESSAGES = new Set(['done', 'queue']);
+const DRAFT_KEY = 'learning-hub:tutor-draft:v1:';
+
+export function slotPath(slot) {
+  if (typeof slot !== 'string' || !SAFE_SLOT.test(slot)) throw new ApiError('bad-id', 'That tutor session cannot be opened.');
+  return `${SLOT_PATH}${encodeURIComponent(slot)}?limit=${TRANSCRIPT_LIMIT}`;
+}
+
+/** Message content as text: strings as-is, structured parts joined (C17). */
+export function contentText(content) {
+  if (typeof content === 'string') return content;
+  if (Array.isArray(content)) return content.map(p => (typeof p === 'string' ? p : (p && typeof p.text === 'string' ? p.text : ''))).join('');
+  return '';
+}
+
+/** Wire rows -> displayable rows. Speaker rows keep their text; other roles become steps.
+ * A host stop card (role system, meta.kind 'stop_event'; chat_handlers.py _open_stop_event_card)
+ * becomes one 'stopped' row, and the reply it cut short is marked stopped (R16 H1). */
+export function normalizeRows(data) {
+  const rows = Array.isArray(data?.messages) ? data.messages : [];
+  const out = [];
+  for (const m of rows) {
+    if (!m || typeof m !== 'object' || NON_MESSAGES.has(String(m.role || ''))) continue;
+    const seq = Number.isFinite(m.seq) ? m.seq : null;
+    if (isStopRow(m)) {
+      let marked = false;
+      for (let i = out.length - 1; i >= 0 && out[i].role !== 'user'; i -= 1) {
+        if (out[i].role === 'assistant' || out[i].role === 'streaming') { out[i].stopped = true; marked = true; break; }
+      }
+      out.push({role: 'stopped', content: marked ? 'stopped-reply' : 'stopped-early', seq, cls: ''});
+      continue;
+    }
+    const row = {role: String(m.role || 'step'), content: contentText(m.content), seq, cls: m.cls || ''};
+    if (row.content.trim().length > 0) out.push(row);
+  }
+  return out;
+}
+
+/** Is this wire row the host's stop card? meta first (parsed cls), else the JSON content. */
+export function isStopRow(m) {
+  if (!m || m.role !== 'system') return false;
+  if (m.meta && typeof m.meta === 'object') return m.meta.kind === 'stop_event';
+  try { const d = JSON.parse(typeof m.content === 'string' ? m.content : ''); return !!d && d.kind === 'stop_event'; } catch { return false; }
+}
+
+/** After a stop, the host may leave the partial reply as a 'streaming' row with the slot idle:
+ * that text is final now, so it reads as a (stopped) reply. */
+export function settleStopped(rows, running) {
+  return running ? rows : rows.map(r => (r.role === 'streaming' && r.stopped ? {...r, role: 'assistant'} : r));
+}
+
+function norm(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
+
+/** Did the server transcript receive this pending message? It counts only user rows
+ * after the baseline it was sent at, so an older identical message never matches. */
+export function isDelivered(rows, pending) {
+  const users = rows.filter(r => r.role === 'user');
+  if (users.length <= pending.baseline) return false;
+  const want = norm(pending.content);
+  return users.slice(pending.baseline).some(u => norm(u.content) === want || norm(u.content).endsWith(want));
+}
+
+/** Server rows plus every pending message the server has not shown yet (C13). */
+export function mergeTranscript(rows, pending) {
+  const waiting = pending.filter(p => !isDelivered(rows, p));
+  return {rows: rows.concat(waiting.map(p => ({role: 'user', content: p.content, seq: null, pending: true, id: p.id}))), waiting};
+}
+
+/** The reply to the newest delivered message has finished when the server is idle and
+ * the last speaker row after it is a final tutor row, or the learner stopped it (R16 H1). */
+export function turnFinished(rows, running) {
+  if (running) return false;
+  let lastUser = -1;
+  rows.forEach((r, i) => { if (r.role === 'user') lastUser = i; });
+  const tail = rows.slice(lastUser + 1);
+  if (lastUser >= 0 && tail.some(r => r.role === 'stopped')) return true;
+  const after = tail.filter(r => SPEAKERS[r.role]);
+  return after.length > 0 && after[after.length - 1].role === 'assistant';
+}
+
+/** Was the newest turn stopped (a stop card after the last user row)? */
+export function turnStopped(rows) {
+  let lastUser = -1;
+  rows.forEach((r, i) => { if (r.role === 'user') lastUser = i; });
+  return lastUser >= 0 && rows.slice(lastUser + 1).some(r => r.role === 'stopped');
+}
+
+/** A stable key per row: seq when the host sends one, else role + position + length
+ * of the text before it, which does not change when a streaming row grows. */
+export function rowKeys(rows) {
+  let offset = 0;
+  return rows.map((r, i) => {
+    const key = r.pending ? `p-${r.id}` : (r.seq !== null && r.seq !== undefined ? `s-${r.seq}` : `i-${i}-${offset}`);
+    offset += r.content.length;
+    return key;
+  });
+}
+
+/** Artifacts in a course record, by id (records without an id cannot be attached). */
+export function artifactMap(detail) {
+  const list = Array.isArray(detail?.artifacts) ? detail.artifacts : [];
+  return new Map(list.filter(a => a && typeof a === 'object' && typeof a.id === 'string').map(a => [a.id, a]));
+}
+
+/** Scroll-follow for a transcript element (C11): measured BEFORE new rows land. */
+export function createScrollFollower(el, {slack = FOLLOW_SLACK_PX, onChange} = {}) {
+  let follow = true;
+  const atBottom = () => el.scrollHeight - el.scrollTop - el.clientHeight <= slack;
+  const onScroll = () => { const next = atBottom(); if (next !== follow) { follow = next; if (onChange) onChange(follow); } };
+  el.addEventListener('scroll', onScroll, {passive: true});
+  return {
+    following: () => follow,
+    /** Call around a DOM update: keeps the bottom pinned when the learner was there. */
+    update(mutate) { const pinned = follow; mutate(); if (pinned) el.scrollTop = el.scrollHeight; return pinned; },
+    toBottom() { el.scrollTop = el.scrollHeight; follow = true; if (onChange) onChange(true); },
+    dispose() { el.removeEventListener('scroll', onScroll); },
+  };
+}
+
+function readDraft(storage, course) {
+  try { return storage?.getItem(DRAFT_KEY + course) || ''; } catch { return ''; }
+}
+function writeDraft(storage, course, text) {
+  try { if (text) storage?.setItem(DRAFT_KEY + course, text); else storage?.removeItem(DRAFT_KEY + course); } catch { /* storage denied */ }
+}
+
+
+/** A plain sentence for a tutor failure; a 409 from the gateway means "not set up". */
+export function tutorError(err) {
+  if (Number(err?.status ?? err?.cause?.status) === 409) {
+    return 'The tutor for this course is not ready yet. Ask the Learning Hub conductor in KiroCrew to set it up, then try again.';
+  }
+  return friendlyError(err);
+}
+
+export const MAX_WAIT_MS = 180000;
+/** After a Stop that has not taken effect yet, offer Stop again after this long (R16 H1). */
+export const STOP_RETRY_MS = 8000;
+
+/** GET /api/models rows -> [{id, label, note}]. The host's wire id is `model_name`
+ * (kiro_crew dashboard/handlers/agents.py:2313); 'auto', routed and qualified ids are
+ * dropped because a course tutor needs one concrete model (backend/isolation.py verify). */
+export function normalizeModels(raw) {
+  const rows = Array.isArray(raw) ? raw : (Array.isArray(raw?.models) ? raw.models : []);
+  const seen = new Set(), out = [];
+  for (const r of rows) {
+    if (!r || typeof r !== 'object') continue;
+    const id = [r.model_name, r.model_id, r.id].find(v => typeof v === 'string' && v.trim());
+    if (!id || !MODEL_ID.test(id) || id.toLowerCase() === 'auto' || seen.has(id)) continue;
+    seen.add(id);
+    const label = [r.display_name, r.name].find(v => typeof v === 'string' && v.trim()) || id;
+    out.push({id, label: label.trim().slice(0, 80), note: typeof r.description === 'string' ? r.description.trim().slice(0, 160) : ''});
+  }
+  return out;
+}
+
+/** Past tutor conversations in a course record (sessions bound to a tutor slot), newest
+ * first. Only titles and dates are kept for display; ids stay internal. */
+export function historyFrom(detail) {
+  const rows = Array.isArray(detail?.sessions) ? detail.sessions : [];
+  const topics = detail?.topics && typeof detail.topics === 'object' ? detail.topics : {};
+  const catalog = Array.isArray(detail?.course?.topics) ? detail.course.topics : [];
+  const text = v => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '');
+  const topicTitle = id => text(topics[id]?.title) || text(catalog.find(t => t && t.id === id)?.title);
+  return rows.filter(x => x && isSafeId(x.id) && typeof x.slot_key === 'string' && x.slot_key)
+    .map(x => ({id: x.id, topic: topicTitle(x.topic_id), started: text(x.started_at), ended: text(x.ended_at)}))
+    .sort((a, b) => b.started.localeCompare(a.started));
+}
+
+/** One course's tutor session: bind, poll, send, drafts, delivery lock, artifacts. */
+export function createChatSession({api, courseId, win = globalThis, storage = null, now = () => Date.now(), onDetail = null}) {
+  const s = {courseId, phase: 'idle', error: '', slot: null, sessionId: null, rows: [], running: false, pending: [],
+    awaiting: false, awaitSince: 0, sending: false, lock: null, notice: '', draft: readDraft(storage, courseId),
+    everRead: false, readError: '', known: null, inline: [], reading: false,
+    model: null, defaultModel: null, models: [], modelsState: 'idle', modelBusy: false, history: [], generation: 0,
+    stopping: false, stoppedTurn: false, tutorMode: 'default'};
+  const listeners = new Set();
+  let epoch = 0, timer = 0, active = false, disposed = false, nextId = 0, pushTimer = 0, lastPush = -Infinity, stopTimer = 0;
+  const emit = () => { for (const fn of Array.from(listeners)) { try { fn(s); } catch (e) { queueMicrotask(() => { throw e; }); } } };
+
+  function canSend() {
+    return s.phase === 'ready' && s.everRead && !s.awaiting && !s.lock && !s.sending && !s.readError && !s.modelBusy;
+  }
+  const busy = () => s.awaiting || s.sending || !!s.lock || s.running || s.modelBusy;
+  /** Stop is offered while this conversation's turn runs on the host (after Send was accepted). */
+  function canStop() {
+    return s.phase === 'ready' && !!s.slot && (s.awaiting || s.running) && !s.sending && !s.lock && !s.stopping && !s.modelBusy;
+  }
+
+  async function refreshArtifacts(initial) {
+    let detail;
+    try { detail = await api.course(courseId); } catch { return null; }
+    if (disposed) return null;
+    const map = artifactMap(detail);
+    s.history = historyFrom(detail);
+    if (initial || !s.known) { s.known = new Set(map.keys()); }
+    else {
+      const fresh = Array.from(map.values()).filter(a => !s.known.has(a.id));
+      fresh.forEach(a => s.known.add(a.id));
+      if (fresh.length) {
+        const keys = rowKeys(s.rows);
+        let anchor = null;
+        s.rows.forEach((r, i) => { if (r.role === 'assistant') anchor = keys[i]; });
+        for (const artifact of fresh) s.inline.push({anchor, artifact});
+      }
+    }
+    if (onDetail) onDetail(courseId, detail);
+    emit();
+    return detail;
+  }
+
+  function apply(rows, running) {
+    rows = settleStopped(rows, running);
+    s.pending = mergeTranscript(rows, s.pending).waiting;
+    s.rows = rows; s.running = running; s.everRead = true;
+    if (s.lock) {
+      if (isDelivered(rows, s.lock)) {
+        s.awaiting = true; s.awaitSince = now(); s.draft = '';
+        s.notice = 'Your message reached the tutor.';
+      } else s.notice = 'Your message did not reach the tutor. It is still in the box below; send it again when you are ready.';
+      s.lock = null;
+      writeDraft(storage, courseId, s.draft);
+    }
+    let ended = false;
+    if (s.awaiting && !s.pending.length && turnFinished(rows, running)) {
+      s.awaiting = false; ended = true;
+      s.stoppedTurn = turnStopped(rows);
+      s.notice = s.stoppedTurn ? 'You stopped the reply. What the tutor had written so far is kept above.'
+        : (s.stopping ? 'The tutor had already finished its reply.' : '');
+    } else if (s.awaiting && !running && !s.pending.length && now() - s.awaitSince > MAX_WAIT_MS) {
+      s.awaiting = false;
+      s.notice = 'The tutor has not answered yet. You can send another message.';
+    }
+    if (!s.awaiting && !running && s.stopping) { s.stopping = false; win.clearTimeout(stopTimer); }
+    if (ended) refreshArtifacts(false);
+  }
+
+  async function poll() {
+    if (!s.slot || s.reading || disposed) return;
+    const mine = epoch;
+    s.reading = true;
+    try {
+      const data = await api.get(slotPath(s.slot));
+      if (disposed || mine !== epoch) return; // began before a send: stale, never applied (C13)
+      apply(normalizeRows(data), !!data?.running);
+      s.readError = '';
+    } catch (err) {
+      if (mine === epoch) s.readError = 'The conversation could not be read just now. It will retry by itself.';
+    } finally {
+      s.reading = false;
+      if (!disposed) { emit(); if (mine !== epoch) schedule(0); }
+    }
+  }
+
+  /** A push for this session's own slot: one read in flight, at most one per PUSH_MIN_GAP_MS. Events
+   * for another slot, or with anything but a slot id string, are ignored. Polling is unchanged. */
+  function pushRead() {
+    pushTimer = 0;
+    if (disposed || !s.slot) return;
+    if (s.reading) { pushTimer = win.setTimeout(pushRead, PUSH_MIN_GAP_MS); return; }
+    lastPush = now();
+    poll();
+  }
+  function onSlotActivity(ev) {
+    const slot = ev && ev.detail ? ev.detail.slot : null;
+    if (disposed || !s.slot || typeof slot !== 'string' || slot !== s.slot || pushTimer) return;
+    pushTimer = win.setTimeout(pushRead, Math.max(0, lastPush + PUSH_MIN_GAP_MS - now()));
+  }
+  const canListen = !!win && typeof win.addEventListener === 'function';
+  if (canListen) win.addEventListener(SLOT_ACTIVITY_EVENT, onSlotActivity);
+
+  function schedule(delay) {
+    win.clearTimeout(timer);
+    if (disposed || !s.slot) return;
+    const busy = s.awaiting || s.running || !!s.lock || s.sending;
+    if (!active && !busy) return; // hidden and quiet: nothing to watch
+    timer = win.setTimeout(async () => { await poll(); schedule(); }, delay ?? (busy ? POLL_ACTIVE_MS : POLL_IDLE_MS));
+  }
+
+  async function bind(wanted = null) {
+    if (s.phase === 'binding' || s.phase === 'ready' || disposed) return;
+    s.phase = 'binding'; s.error = ''; emit();
+    try {
+      const app = await api.post(paths.resume(courseId), wanted ? {mode: 'learn', session_id: wanted} : {mode: 'learn'});
+      const body = app && typeof app.session_id === 'string' ? {session_id: app.session_id} : {};
+      const t = await api.post(paths.tutorResume(courseId), body);
+      if (!t || typeof t.slot_key !== 'string') throw new ApiError('server', 'The tutor did not answer.');
+      slotPath(t.slot_key);
+      if (disposed) return;
+      s.slot = t.slot_key; s.sessionId = typeof t.session_id === 'string' ? t.session_id : (body.session_id || null);
+      // The gateway names the model this course's tutor runs (R15 G4); older gateways do not.
+      s.model = typeof t.model === 'string' && t.model ? t.model : null;
+      s.defaultModel = typeof t.default_model === 'string' && t.default_model ? t.default_model : s.model;
+      s.phase = 'ready'; emit();
+      await refreshArtifacts(true);
+      await poll();
+    } catch (err) {
+      if (disposed) return;
+      s.phase = 'error'; s.error = tutorError(err); emit();
+    }
+    schedule();
+  }
+
+  /** opts.mode: one of TUTOR_MODES for this message only (the learner's own composer send);
+   * add-on sends pass none, so a resource request is never framed as a debate (R17 K9). */
+  async function send(text, opts = {}) {
+    const message = String(text ?? '').trim();
+    const mode = opts && TUTOR_MODES.includes(opts.mode) && opts.mode !== 'default' ? opts.mode : null;
+    if (!message || !canSend()) return false;
+    const p = {id: (nextId += 1), content: message, baseline: s.rows.filter(r => r.role === 'user').length};
+    epoch += 1; // any read already in flight began before this send
+    s.pending.push(p); s.awaiting = true; s.awaitSince = now(); s.sending = true; s.notice = ''; s.stoppedTurn = false;
+    s.draft = ''; writeDraft(storage, courseId, '');
+    emit();
+    // true only when the send was accepted: Create (tutor-create.mjs) trusts it to say "your tutor is
+    // writing it", and a refused send used to read as sent, so a card waited 20 minutes (R17 K5).
+    let delivered = false;
+    try {
+      await api.post(paths.tutorSend(courseId), mode ? {message, slot_key: s.slot, mode} : {message, slot_key: s.slot});
+      s.sending = false;
+      s.notice = 'Sent. The tutor is answering.';
+      delivered = true;
+    } catch (err) {
+      s.sending = false;
+      s.pending = s.pending.filter(x => x !== p);
+      s.draft = message;
+      const status = Number(err?.status ?? err?.cause?.status) || 0;
+      if (status >= 400 && status < 500) {
+        s.awaiting = false;
+        s.notice = status === 409 ? 'The tutor is still answering your last message. Wait a moment, then send this one.' : friendlyError(err);
+      } else {
+        // The server may have stored the message before failing: check before any retry.
+        s.awaiting = false;
+        s.lock = {...p};
+        epoch += 1;
+        s.notice = 'Delivery not confirmed. Checking the conversation before you can send again.';
+      }
+      writeDraft(storage, courseId, s.draft);
+    }
+    emit();
+    schedule(0);
+    return delivered;
+  }
+
+  /** Stop THIS conversation's running turn through the host's own stop route (the
+   * dashboard's authenticated transport; the host lets an app stop only its own slot).
+   * The partial reply stays; the next slot read shows the host's stop card. If the turn
+   * is still running after STOP_RETRY_MS, Stop is offered again: the host's second stop
+   * of the same turn ends it at once, still for this slot only. */
+  async function stop() {
+    if (disposed || !canStop()) return false;
+    const slot = s.slot;
+    s.stopping = true; s.notice = 'Stopping the reply…'; emit();
+    try {
+      const out = await api.post(paths.slotStop(slot), {});
+      if (out && out.ok === false) throw new ApiError('server', 'The reply could not be stopped.');
+    } catch (err) {
+      if (disposed) return false;
+      s.stopping = false;
+      s.notice = `The reply could not be stopped. ${friendlyError(err)}`;
+      emit();
+      return false;
+    }
+    if (disposed) return false;
+    win.clearTimeout(stopTimer);
+    stopTimer = win.setTimeout(() => {
+      if (disposed || !s.stopping || s.slot !== slot) return;
+      if (s.awaiting || s.running) {
+        s.stopping = false;
+        s.notice = 'The tutor has not stopped yet. Press Stop again to end the reply now.';
+        emit();
+      }
+    }, STOP_RETRY_MS);
+    emit();
+    schedule(0);
+    return true;
+  }
+
+  /** Open another conversation of this course (history) in place of the current one. */
+  async function reopen(sessionId) {
+    if (!isSafeId(sessionId) || disposed || s.phase === 'binding' || busy()) return false;
+    epoch += 1; // any read of the old conversation is now stale
+    win.clearTimeout(timer);
+    Object.assign(s, {phase: 'idle', error: '', slot: null, sessionId: null, rows: [], pending: [], running: false,
+      awaiting: false, lock: null, notice: '', everRead: false, readError: '', known: null, inline: [],
+      model: null, defaultModel: null, stopping: false, stoppedTurn: false, generation: s.generation + 1});
+    win.clearTimeout(stopTimer);
+    emit();
+    await bind(sessionId);
+    return s.phase === 'ready';
+  }
+
+  /** Start a fresh conversation on the course's current topic, then open it. */
+  async function startNew() {
+    if (disposed || s.phase === 'binding' || busy()) return false;
+    try {
+      const detail = await api.course(courseId);
+      const topic = detail?.progress?.active_topic_id;
+      if (!isSafeId(topic)) { s.notice = 'This course has no current topic yet, so a new conversation cannot start.'; emit(); return false; }
+      const out = await api.post(paths.sessions(courseId), {topic_id: topic, title: 'Tutor conversation'});
+      if (!isSafeId(out?.session?.id)) throw new ApiError('server', 'No conversation was started.');
+      return reopen(out.session.id);
+    } catch (err) { s.notice = friendlyError(err); emit(); return false; }
+  }
+
+  /** The models KiroCrew offers (host GET /api/models), read when the picker is opened. */
+  async function loadModels() {
+    if (!s.model || s.modelsState === 'loading' || s.modelsState === 'ready' || disposed) return;
+    s.modelsState = 'loading'; emit();
+    try {
+      s.models = normalizeModels(await api.get(paths.models()));
+      s.modelsState = s.models.length ? 'ready' : 'unavailable';
+    } catch { s.modelsState = 'unavailable'; }
+    emit();
+  }
+
+  const labelFor = id => (s.models.find(m => m.id === id) || {}).label || id;
+
+  /** Switch THIS conversation's session through the host (the dashboard's own authenticated
+   * transport; the app holds no credential), then record the pick for this slot only. Only a
+   * model in the host's latest GET /api/models answer, or the course default, can be chosen. */
+  async function setModel(choice) {
+    const target = choice || s.defaultModel;
+    if (s.phase !== 'ready' || !s.slot || !s.model || !target || target === s.model || busy()) return false;
+    const listed = s.modelsState === 'ready' && s.models.some(m => m.id === target);
+    if (target !== s.defaultModel && !(listed && MODEL_ID.test(target))) return false;
+    const before = s.model;
+    s.modelBusy = true; s.notice = ''; emit();
+    try {
+      await api.post(paths.slotModel(s.slot), {model: target});
+    } catch (err) {
+      const status = Number(err?.status ?? err?.cause?.status) || 0;
+      s.modelBusy = false;
+      s.notice = status === 409 ? 'The tutor is still answering. Change the model when it has finished.'
+        : status === 400 ? 'KiroCrew does not accept that model for this tutor. Pick another one.' : friendlyError(err);
+      emit();
+      return false;
+    }
+    try {
+      await api.post(paths.tutorModel(courseId), {slot_key: s.slot, model: target === s.defaultModel ? null : target});
+      s.model = target;
+      s.notice = `The tutor now answers with ${labelFor(target)}.`;
+    } catch {
+      try { await api.post(paths.slotModel(s.slot), {model: before}); } catch { /* the next resume restores it */ }
+      s.notice = `The change could not be saved for this course, so the tutor stays on ${labelFor(before)}.`;
+    }
+    s.modelBusy = false;
+    emit();
+    return s.model === target;
+  }
+
+  /** The learner's mode for their next messages (R17 K9): kept for the life of the page. */
+  function setTutorMode(mode) {
+    if (disposed || !TUTOR_MODES.includes(mode) || mode === s.tutorMode) return false;
+    s.tutorMode = mode;
+    s.notice = mode === 'debate'
+      ? 'Debate is on: the tutor takes a side on your next message, you argue back, and it judges your reasoning.'
+      : 'Back to normal: the tutor explains and answers.';
+    emit();
+    return true;
+  }
+
+  return {
+    state: () => s,
+    canSend,
+    canStop,
+    busy,
+    bind, poll, send, stop, reopen, startNew, loadModels, setModel, setTutorMode,
+    subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+    setDraft(text) { s.draft = String(text ?? ''); writeDraft(storage, courseId, s.draft); },
+    setActive(on) {
+      active = !!on;
+      if (active && s.phase === 'idle') bind();
+      else schedule(active ? 0 : undefined);
+    },
+    retry() { if (s.phase === 'error') { s.phase = 'idle'; bind(); } else schedule(0); },
+    refreshArtifacts,
+    dispose() {
+      disposed = true; win.clearTimeout(timer); win.clearTimeout(pushTimer); win.clearTimeout(stopTimer); listeners.clear();
+      if (canListen) win.removeEventListener(SLOT_ACTIVITY_EVENT, onSlotActivity);
+    },
+  };
+}
+
+/** Sessions live per api object and course for the life of the page (C14). */
+const REGISTRY = new WeakMap();
+export function chatSession(api, courseId, options = {}) {
+  let byCourse = REGISTRY.get(api);
+  if (!byCourse) { byCourse = new Map(); REGISTRY.set(api, byCourse); }
+  if (!byCourse.has(courseId)) byCourse.set(courseId, createChatSession({api, courseId, ...options}));
+  return byCourse.get(courseId);
+}
+export function disposeChatSessions(api) {
+  const byCourse = REGISTRY.get(api);
+  if (!byCourse) return;
+  for (const session of byCourse.values()) session.dispose();
+  REGISTRY.delete(api);
+}

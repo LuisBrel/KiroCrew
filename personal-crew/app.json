@@ -1,0 +1,79 @@
+{
+  "name": "personal-crew",
+  "version": "0.3.2",
+  "displayName": "Personal Crew",
+  "description": "Personal-assistant skills for Luis: iCloud and Google Workspace accounts, daily briefings, date planning, LinkedIn posts and the spoken voice brief, with confirm-gated writes, one shared mail-triage SOP, and the bundled personal-protocol tree (Buzz Protocol runtime, sealed LifeOS engine, knowledge library), plus the vendor-managed ego-browser adapter (also the home of the LinkedIn desk and the browser-first site packs), the third-party i-have-adhd output skill and the source of two host crons, which are not registered.",
+  "author": "luisbrel",
+  "minKiroCrewVersion": "0.8.0",
+  "tags": ["personal", "assistant", "mail", "calendar", "briefing", "linkedin"],
+  "highlights": [
+    "iCloud Mail, Calendar, Reminders and Notes through self-contained scripts",
+    "Gmail, Google Workspace, Google Scholar, arXiv and YouTube in the browser through ego-browser site packs (one pack per site, T0/T1/T2 approvals), with the Keychain-backed gapi CLI as the fallback for Google",
+    "Morning, afternoon and night briefs from a data-driven section registry, plus GitHub trending by stars gained and releases, YouTube channel transcripts reduced to the news in them, and a topic source finder (Discover mode) that never adds a source without your yes",
+    "Date and outing plans with verified venues, timing, budget and a weather fallback",
+    "LinkedIn research, drafting, linting and publishing with a gate at every step, as the LinkedIn section of the ego-browser skill",
+    "Bundles personal-protocol: the Buzz Protocol runtime (launch paths retired), the sealed LifeOS engine and the knowledge library",
+    "Keeps two host crons as source only (Google inbox triage, Protocol research radar): neither is registered, by owner decision, and the app registers no cron; a read-only Apple canary runs only by hand",
+    "Vendor-managed ego-browser adapter for the Ego Lite browser under vendor-skills/, behind a local router with a preflight, hard timeouts and an upgrade refresh tool; it posts only when Luis asks, after his yes on the exact draft",
+    "Third-party i-have-adhd output skill (MIT, ayghri/i-have-adhd) under github-public-skills/, always-on once installed",
+    "Writes are gated, not all previewed: the apple scripts refuse every write without --confirm; gapi previews its sends, deletes, shares (drive share --user and --anyone), invitations (cal create --attendees, a notifying cal update), ratings, uploads, sheets update and non-GET raw calls unless --confirm, while its other writes (for example tasks add, docs create, cal create without attendees) run at once and need Luis's yes before they are run. The full list is in skills/google-workspace/SKILL.md (Write-path gates); --confirm and --approved are execution latches, never approval",
+    "A dashboard page to manage the brief's sources (switch any registry source on or off, add RSS, Atom, GitHub releases, web pages and YouTube channels, accept Discover proposals), read every skill, edit your own skills' text and the main parameters with a diff and checks before each save, and keep an edit journal that survives app updates; posting safety is shown read-only",
+    "A personal-crew-conductor agent that explains the app and its modes and helps configure sources, topics, channels and your LinkedIn voice; it changes them only through the page's validated files, after showing the diff and getting your yes"
+  ],
+  "useCases": [
+    "Triage an inbox, prepare a reply, check the day's calendar and capture reminders or notes.",
+    "Get a morning brief, plan a Saturday, or draft and publish a LinkedIn post."
+  ],
+  "configuration": [
+    "Enroll the iCloud app-specific password and the Google OAuth client in the macOS Keychain (see each skill's setup section); there is no file fallback",
+    "The briefing engine imports the bundled lib/agent-core and lib/sloplib (no agents checkout); its interpreter needs PyYAML, httpx, feedparser and pydantic-settings",
+    "The voice brief needs skills/voice-brief/scripts/voice_brief.py, copied in from the host; this package does not ship it, and without it the skill stops with a message",
+    "ego-browser needs the Ego Lite app (macOS); run vendor-skills/ego-browser/tools/preflight_ego_browser.py before browser work, and install Ego Lite only with Luis's yes. Its LinkedIn drafting, linting and records need no browser and run on any OS",
+    "personal-protocol/lifeos-engine is sealed: its MANIFEST.sha256 must verify; run its own preflight before use",
+    "crons/ is source only: google_workspace_triage and the research radar are not registered and must not be, because Luis wants no scheduled calls to Google, Apple or other external services (see crons/README.md)",
+    "Private state stays in each skill's state/ folder and is never committed",
+    "YouTube transcripts need yt-dlp on PATH",
+    "The dashboard page's routes run inside the gateway (backend.hooks); after installing or updating the app, restart the gateway (or disable and re-enable the app from the dashboard) so the page and its routes load. It writes only inside this app's skills/ and data/ folders"
+  ],
+  "agents": ["agents/personal-assistant.json", "agents/personal-crew-conductor.json"],
+  "skills": [
+    "skills/apple",
+    "skills/briefing",
+    "skills/date-planner",
+    "skills/google-workspace",
+    "skills/personal-crew",
+    "skills/personal-protocol",
+    "skills/voice-brief",
+    "github-public-skills/i-have-adhd",
+    "vendor-skills/ego-browser",
+    "setup/session-folders"
+  ],
+  "sops": ["sops/mail-triage.md"],
+  "ui": {
+    "entry": "index.mjs",
+    "pages": [
+      {"route": "/apps/personal-crew", "label": "Personal Crew", "icon": "User"}
+    ]
+  },
+  "backend": {
+    "hooks": {"routes": "backend.routes:register_routes"}
+  },
+  "permissions": {
+    "api": ["/api/apps/personal-crew"],
+    "events": [],
+    "mcpTools": ["execute_bash", "fs_read", "grep", "glob", "web_search", "web_fetch"],
+    "storage": false,
+    "cron": false,
+    "memory": "",
+    "network": true,
+    "spawn": false
+  },
+  "dependencies": {
+    "managedBy": "gateway",
+    "commands": ["python3"]
+  },
+  "platform": {
+    "os": ["macos"],
+    "arch": []
+  }
+}

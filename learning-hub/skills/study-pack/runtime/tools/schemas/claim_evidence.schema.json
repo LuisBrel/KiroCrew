@@ -1,0 +1,487 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "claim-evidence-v1"
+    },
+    "content_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "source_only",
+            "verified_expansion"
+          ]
+        },
+        "authorization": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "mode",
+        "authorization"
+      ]
+    },
+    "coverage_claim": {
+      "type": "string",
+      "enum": [
+        "partial",
+        "complete"
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "supplied",
+              "web"
+            ]
+          },
+          "authority": {
+            "type": "string",
+            "enum": [
+              "official-documentation",
+              "official-assessment",
+              "standard",
+              "government",
+              "primary-research",
+              "reviewed-secondary",
+              "supplied-course",
+              "learner-note"
+            ]
+          },
+          "url": {
+            "type": "string"
+          },
+          "edition": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "accessed_on": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "capture_method": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "rights_note": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "snapshot": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            },
+            "required": [
+              "path",
+              "sha256"
+            ]
+          },
+          "capture_kind": {
+            "enum": [
+              "source_passage",
+              "supplied_document",
+              "search_result"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "owner",
+          "origin",
+          "authority",
+          "url",
+          "edition",
+          "accessed_on",
+          "capture_method",
+          "rights_note",
+          "snapshot",
+          "capture_kind"
+        ]
+      },
+      "maxItems": 500
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "fact",
+              "inference",
+              "example"
+            ]
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "source",
+              "web",
+              "model"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "supported",
+              "inferred",
+              "illustrative",
+              "unverified",
+              "disputed"
+            ]
+          },
+          "target": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "pointer": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "field_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "context": {
+                "type": "array",
+                "maxItems": 16,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "pointer",
+                    "sha256"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "pointer": {
+                      "type": "string",
+                      "pattern": "^/"
+                    },
+                    "sha256": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    }
+                  }
+                },
+                "description": "Optional reviewed question, table, formula or example context. A changed context invalidates the review even if the answer text is unchanged."
+              }
+            },
+            "required": [
+              "pointer",
+              "text",
+              "field_sha256"
+            ]
+          },
+          "support": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "source_id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$"
+                },
+                "start_line": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "end_line": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "excerpt": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "source_id",
+                "start_line",
+                "end_line",
+                "excerpt"
+              ]
+            }
+          },
+          "time_scope": {
+            "type": "string",
+            "enum": [
+              "stable",
+              "versioned",
+              "current"
+            ]
+          },
+          "version_scope": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "valid_through": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "challenge": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "limitations": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "reasoning": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "assumptions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          },
+          "review": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "reviewer": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "reviewed_on": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "rationale": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "binding_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            },
+            "required": [
+              "reviewer",
+              "reviewed_on",
+              "rationale",
+              "binding_sha256"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "origin",
+          "status",
+          "target",
+          "support",
+          "time_scope",
+          "challenge"
+        ]
+      },
+      "maxItems": 10000
+    },
+    "field_reviews": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "pointer": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "text_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "claim_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$"
+            }
+          },
+          "claims_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "classification": {
+            "type": "string",
+            "enum": [
+              "claims_mapped",
+              "instruction_or_example"
+            ]
+          },
+          "reviewer": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "reviewed_on": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "rationale": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "pointer",
+          "text_sha256",
+          "claim_ids",
+          "claims_sha256",
+          "classification",
+          "reviewer",
+          "reviewed_on",
+          "rationale"
+        ]
+      },
+      "maxItems": 50000
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$"
+          },
+          "claim_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$"
+            },
+            "minItems": 1
+          },
+          "source_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$"
+            },
+            "minItems": 2
+          },
+          "source_statement": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "alternative_statement": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "disposition": {
+            "type": "string",
+            "enum": [
+              "unresolved",
+              "present_both",
+              "correction_proposed"
+            ]
+          },
+          "reviewer": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "rationale": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "id",
+          "claim_ids",
+          "source_ids",
+          "source_statement",
+          "alternative_statement",
+          "disposition",
+          "reviewer",
+          "rationale"
+        ]
+      },
+      "maxItems": 1000
+    }
+  },
+  "required": [
+    "version",
+    "content_sha256",
+    "policy",
+    "coverage_claim",
+    "sources",
+    "claims",
+    "field_reviews",
+    "conflicts"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Claim evidence ledger — integrity and reviewer records, not proof of truth"
+}

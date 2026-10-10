@@ -1,0 +1,567 @@
+"""Resources the learner creates from the tutor chat's Create button (R16 H2).
+
+One creation is one card in one conversation: an image, a diagram, a narration, a
+two-voice podcast, a narrated-slides "video explainer", or a flashcard / quiz deck.
+Every kind runs through what already exists, unedited:
+
+* image -- an image brief built here from the topic (and the learner's optional focus)
+  is saved with ``content.api.save_script`` and rendered by B2's ``image`` backend, the
+  configured Pruna Qwen-Image model id; nothing here loads or runs a model.
+* narration, podcast, video -- the words are written by the course tutor on the
+  conversation's own model: the card sends ``request_text`` to the tutor, the tutor saves
+  the script with its ``save_content_script`` tool, and the next refresh here claims that
+  script and starts B2's ``narration`` / ``podcast`` / ``narrated-slides`` job.
+* diagram -- the tutor replies with one fenced ``visual`` spec; ``submit_visual`` keeps
+  the spec and draws it with A4's SVG engine through ``render_bridge.render_text``.
+* flashcards, quiz -- with no focus, ``practice.save_set(..., source="guide")`` builds the
+  deck from the study guide at once; with a focus (or when the guide has nothing here)
+  the tutor writes it with ``save_practice_set`` and the refresh claims it.
+* explainer (R17 K8, gap G1) -- made here at once, with no maker and no tutor turn:
+  ``explainer.section_steps`` walks the section's worked example (or its procedure) and
+  ``explainer.frames_view`` draws one frame per step with A4's MathML and SVG engines
+  through the render bridge.
+
+A backend that is not ready is an answer, never a fake success: the creation reads
+``unavailable`` with B2's own detail and fix, and nothing is started or asked.
+
+Creations are kept per conversation slot in
+``data/content/<course>/creations/<sha256(slot)[:24]>.json`` and re-read when the
+conversation reopens. Bad input raises ``ValueError`` (the server's 400); an unknown
+creation raises ``KeyError`` (404).
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import secrets
+import threading
+import time
+
+from content import api as content_api
+from content import config, jobs, registry, scripts
+from content.base import ContentError, check_course, now_iso
+
+SCHEMA = "learning-hub.tutor-creations/v1"
+KINDS = ("image", "diagram", "narration", "podcast", "video", "flashcards", "quiz", "explainer")
+RENDER_BACKEND = {"image": "image", "narration": "narration", "podcast": "podcast", "video": "narrated-slides"}
+SCRIPT_KIND = {"narration": "narration", "podcast": "podcast", "video": "slides"}
+STATES = ("waiting", "queued", "running", "done", "failed", "unavailable")
+CREATE_FIELDS = {"slot", "kind", "topic", "prompt", "section_id"}
+VISUAL_FIELDS = {"slot", "text"}
+MAX_TOPIC = 200
+MAX_PROMPT = 500
+MAX_REPLY = 60_000
+MAX_VISUAL_JSON = 20_000
+MAX_PER_SLOT = 200
+MAX_FILE_BYTES = 2 * 1024 * 1024
+#: How long a creation waits for the tutor's script, deck or diagram before it reads failed.
+WAIT_SECONDS = 20 * 60
+CREATION_ID = re.compile(r"^cc-[0-9a-f]{24}$")
+SAFE_SLOT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:~@-]{0,199}$")
+SECTION_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._~-]{0,127}$")
+_VISUAL_OPEN = re.compile(r"^ {0,3}(`{3,}|~{3,})[ \t]*(?:lh-)?visual[ \t]*$", re.I)
+_CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+_LOCK = threading.RLock()
+
+WAIT_EXPIRED = {
+    "script": "The tutor did not save a script in time, so nothing was made. Ask again from Create.",
+    "deck": "The tutor did not save the deck in time. Ask again from Create.",
+    "visual": "The tutor's diagram did not arrive. Ask again from Create.",
+}
+
+
+# ------------------------------------------------------------------ validation
+
+def _text(value, what, high, *, required):
+    if value is None and not required:
+        return ""
+    if not isinstance(value, str):
+        raise ValueError(f"{what} must be text")
+    text = " ".join(_CONTROL.sub(" ", value).split())
+    if required and not text:
+        raise ValueError(f"{what} is required")
+    if len(text) > high:
+        raise ValueError(f"{what} must be at most {high} characters")
+    if "[[" in text:
+        raise ValueError(f"{what} cannot contain speech-control markup")
+    return text
+
+
+def check_slot(course, slot):
+    """Only this course's own tutor conversations (the gateway's ``learning-<course>-`` rule)."""
+    if not isinstance(slot, str) or not SAFE_SLOT.fullmatch(slot) or not slot.startswith(f"learning-{course}-"):
+        raise ValueError("That tutor conversation cannot hold creations")
+    return slot
+
+
+def check_creation_id(value):
+    if not isinstance(value, str) or not CREATION_ID.fullmatch(value):
+        raise ValueError("Invalid creation id")
+    return value
+
+
+def _body(payload, allowed, required):
+    payload = {} if payload is None else payload
+    if not isinstance(payload, dict):
+        raise ValueError("Expected a JSON object")
+    extra = set(payload) - set(allowed)
+    if extra:
+        raise ValueError(f"Unsupported field: {sorted(extra)[0]}")
+    missing = [key for key in required if key not in payload]
+    if missing:
+        raise ValueError(f"Missing field: {missing[0]}")
+    return payload
+
+
+# ------------------------------------------------------------------ storage
+
+def _folder(course):
+    check_course(course)
+    return config.content_root() / course / "creations"
+
+
+def store_path(course, slot):
+    return _folder(course) / (hashlib.sha256(slot.encode("utf-8")).hexdigest()[:24] + ".json")
+
+
+def _read(course, slot):
+    path = store_path(course, slot)
+    if not path.is_file():
+        return {"schema": SCHEMA, "course_id": course, "slot": slot, "items": []}
+    if path.is_symlink() or path.stat().st_size > MAX_FILE_BYTES:
+        raise ContentError("The creations file of this conversation cannot be read")
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError):
+        raise ContentError("The creations file of this conversation is unreadable") from None
+    if not isinstance(data, dict) or data.get("slot") != slot or data.get("course_id") != course \
+            or not isinstance(data.get("items"), list):
+        raise ContentError("The creations file does not match this conversation")
+    return data
+
+
+def _write(course, slot, data):
+    jobs.write_json(store_path(course, slot), data)
+
+
+def _claimed(course):
+    """Script ids and set ids already claimed by any creation of this course."""
+    found = set()
+    folder = _folder(course)
+    if not folder.is_dir():
+        return found
+    for path in folder.glob("*.json"):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, ValueError):
+            continue
+        for item in data.get("items", []) if isinstance(data, dict) else []:
+            if isinstance(item, dict):
+                found.update(v for v in (item.get("script_id"), item.get("set_id")) if isinstance(v, str))
+    return found
+
+
+# ------------------------------------------------------------------ words for the tutor
+
+def language_for(course):
+    return "de" if course == "german" else "en"
+
+
+def _focus(prompt):
+    return f", focusing on {prompt}" if prompt else ""
+
+
+def image_brief(topic, prompt):
+    """The image-brief script for B2's image backend (content.scripts.image_brief)."""
+    focus = f" Focus: {prompt}." if prompt else ""
+    return {"prompt": (f"An educational explainer illustration of {topic}.{focus} Clean flat style, clear shapes, "
+                       "high contrast, at most a few short labels.")[:2000],
+            "negative_prompt": "blurry, cluttered, long paragraphs of text, watermark",
+            "alt": f"Explainer picture about {topic}"[:300],
+            "caption": (prompt or topic)[:500]}
+
+
+def tutor_request(kind, topic, prompt, course, *, scope=None):
+    """What the Create card sends the tutor when the words come from the tutor's model."""
+    lang = language_for(course)
+    focus = _focus(prompt)
+    made = "Learning Hub makes it as soon as you save it, so you do not need to call request_content."
+    if kind == "narration":
+        return (f'Please write a short narration script about "{topic}"{focus} from my course sources: 3-8 scenes, '
+                f'each a few clear sentences. Save it with save_content_script (kind "narration", language "{lang}"). '
+                + made)
+    if kind == "podcast":
+        return (f'Please write a two-voice podcast script about "{topic}"{focus} from my course sources: host A asks '
+                'and host B explains, 8-20 turns, under ten minutes, with a name for each host. Save it with '
+                f'save_content_script (kind "podcast", language "{lang}", names for A and B). ' + made)
+    if kind == "video":
+        return (f'Please write a narrated-slides script about "{topic}"{focus} from my course sources: at most eight '
+                'slides, each with one or two sentences of narration (plain colour cards are fine). Save it with '
+                f'save_content_script (kind "slides", language "{lang}"). ' + made)
+    if kind == "diagram":
+        return (f'Please draw "{topic}"{focus} as one diagram from my course sources. Reply with a single fenced '
+                '```visual block holding one JSON object: {"kind": "flow", "sequence", "concept_map", "mind_map", '
+                '"contrast" or "timeline", "title": "...", "alt_text": "one sentence describing the diagram", '
+                '"nodes": [{"label": "short label", "detail": "one short line"}]} (a timeline uses "events" instead '
+                'of "nodes"). Keep the labels short.')
+    noun = "a deck of 10 flashcards" if kind == "flashcards" else "a short quiz of 5 questions with model answers"
+    where = f' (scope "{scope}")' if scope else ""
+    return (f'Please write {noun} on "{topic}"{focus} from my course sources and save it with save_practice_set '
+            f'(kind "{kind}"{where}), so it opens here in the chat.')
+
+
+# ------------------------------------------------------------------ state
+
+def _new(kind, topic, prompt, section_id):
+    stamp = now_iso()
+    return {"creation_id": "cc-" + secrets.token_hex(12), "kind": kind, "topic": topic, "prompt": prompt,
+            "section_id": section_id or None, "created_at": stamp, "updated_at": stamp, "created_ts": time.time(),
+            "state": "queued", "waiting_for": None, "backend": RENDER_BACKEND.get(kind), "backend_state": None,
+            "detail": "", "fix": None, "script_id": None, "job_id": None, "set_id": None, "scope": None,
+            "visual": None, "request_text": None, "error": None}
+
+
+def _unavailable(record, status):
+    record.update(state="unavailable", backend_state=status.get("state"), detail=str(status.get("detail") or "")[:500],
+                  fix=status.get("fix"))
+    return record
+
+
+def _wait(record, what, text):
+    record.update(state="waiting", waiting_for=what, request_text=text)
+    return record
+
+
+def _from_job(record, job):
+    status = job.get("status")
+    record["state"] = {"queued": "queued", "running": "running", "completed": "done"}.get(status, "failed")
+    record["error"] = (job.get("error") or "The job did not finish.")[:500] if record["state"] == "failed" else None
+    return record
+
+
+def _start_job(course, record, script_id):
+    """Start (or adopt) B2's job for one saved script; never fakes a start."""
+    record["script_id"] = script_id
+    for job in jobs.list_jobs(course):
+        if job.get("script_id") == script_id and job.get("backend") == record["backend"]:
+            record["job_id"] = job["job_id"]
+            return _from_job(record, job)
+    try:
+        started = content_api.request(course, script_id, record["backend"])
+    except ContentError as exc:
+        record.update(state="failed", error=str(exc)[:500])
+        return record
+    if not started.get("started"):
+        return _unavailable(record, started)
+    record["job_id"] = started["job_id"]
+    return _from_job(record, started)
+
+
+def _guide_scope(course, section_id, topic, kind):
+    """The practice scope for this section (by id, then title), else its unit, else the course."""
+    import practice
+    listing = practice.list_sets(course)
+    guide = listing.get("guide") or {}
+    if guide.get("state") != "ready":
+        return None, guide.get("detail") or "The study guide for this course is not ready."
+    outline = guide.get("outline") or []
+
+    def norm(value):
+        value = re.sub(r"^\s*(?:unit|section)?\s*\d+(?:\.\d+)*[.:)]?\s+", "", str(value or "").lower())
+        return " ".join(re.sub(r"[^\w]+", " ", value).split())
+
+    wanted = norm(topic)
+    candidates = []
+    for unit in outline:
+        for section in unit.get("sections", []):
+            if (section_id and section.get("id") == section_id) or (wanted and norm(section.get("title")) == wanted):
+                candidates.append(section)
+        if (section_id and unit.get("id") == section_id) or (wanted and norm(unit.get("title")) == wanted):
+            candidates.append(unit)
+    candidates.append({"scope": "course", kind: sum(int(u.get(kind) or 0) for u in outline)})
+    for row in candidates:
+        if int(row.get(kind) or 0) > 0:
+            return row["scope"], None
+    return None, f"The study guide has no {kind} for this part yet."
+
+
+def _deck_from_guide(course, record):
+    import practice
+    scope, problem = _guide_scope(course, record["section_id"], record["topic"], record["kind"])
+    if scope is None:
+        return problem
+    try:
+        saved = practice.save_set(course, scope, record["kind"], source="guide")
+    except ValueError as exc:
+        return str(exc)
+    record.update(state="done", set_id=saved["set"]["set_id"], scope=scope)
+    return None
+
+
+def _explain(course, record):
+    """The explainer, made at once from the study guide (no maker, no tutor turn); never faked."""
+    import explainer
+    try:
+        spec = explainer.section_steps(course, record["section_id"], record["topic"], record["prompt"])
+    except ValueError as exc:
+        record.update(state="failed", error=str(exc)[:500])
+        return record
+    if spec is None:
+        record.update(state="failed", error="This part of the study guide has no worked example or procedure "
+                      "to explain step by step.")
+    else:
+        record.update(state="done", explainer=spec)
+    return record
+
+
+def create(course, payload):
+    """Start one creation for a conversation; returns its view."""
+    check_course(course)
+    body = _body(payload, CREATE_FIELDS, ("slot", "kind", "topic"))
+    slot = check_slot(course, body["slot"])
+    kind = body["kind"]
+    if kind not in KINDS:
+        raise ValueError("kind must be one of " + ", ".join(KINDS))
+    topic = _text(body["topic"], "topic", MAX_TOPIC, required=True)
+    prompt = _text(body.get("prompt"), "prompt", MAX_PROMPT, required=False)
+    section_id = body.get("section_id")
+    if section_id is not None and (not isinstance(section_id, str) or not SECTION_ID.fullmatch(section_id)):
+        raise ValueError("Invalid section id")
+    record = _new(kind, topic, prompt, section_id)
+    if kind in RENDER_BACKEND:
+        status = registry.status_of(record["backend"])
+        if status["state"] != "ready":
+            _unavailable(record, status)
+        elif kind == "image":
+            try:
+                script = content_api.save_script(course, "image-brief", image_brief(topic, prompt))
+            except ContentError as exc:
+                raise ValueError(str(exc)) from None
+            _start_job(course, record, script["script_id"])
+        else:
+            _wait(record, "script", tutor_request(kind, topic, prompt, course))
+    elif kind == "diagram":
+        if _svg_engine() is None:
+            _unavailable(record, {"state": "not-installed", "detail": "The diagram engine of the study guide is not "
+                                  "available in this copy of Learning Hub.", "fix": None})
+        else:
+            _wait(record, "visual", tutor_request(kind, topic, prompt, course))
+    elif kind == "explainer":
+        _explain(course, record)
+    else:
+        problem = _deck_from_guide(course, record) if not prompt else "focus"
+        if problem is not None:
+            scope, _ = _guide_scope_safe(course, section_id, topic, kind)
+            _wait(record, "deck", tutor_request(kind, topic, prompt, course, scope=scope))
+            record["scope"] = scope
+    with _LOCK:
+        data = _read(course, slot)
+        if len(data["items"]) >= MAX_PER_SLOT:
+            raise ValueError(f"This conversation already holds {MAX_PER_SLOT} creations")
+        data["items"].append(record)
+        _write(course, slot, data)
+    return view(course, record)
+
+
+def _guide_scope_safe(course, section_id, topic, kind):
+    try:
+        return _guide_scope(course, section_id, topic, kind)
+    except Exception:  # noqa: BLE001 - only names a scope for the tutor; the course is the fallback
+        return None, None
+
+
+def _refresh(course, record, claimed, now=None):
+    """Move one creation forward; True when it changed."""
+    before = json.dumps(record, sort_keys=True)
+    now = time.time() if now is None else now
+    expired = now > float(record.get("created_ts") or 0) + WAIT_SECONDS
+    if record["state"] == "waiting" and record["waiting_for"] == "script":
+        wanted = SCRIPT_KIND[record["kind"]]
+        found = [s for s in scripts.list_scripts(course) if s["kind"] == wanted
+                 and s["created_at"] >= record["created_at"] and s["script_id"] not in claimed]
+        if found:
+            script_id = sorted(found, key=lambda s: s["created_at"])[0]["script_id"]
+            claimed.add(script_id)
+            record["waiting_for"] = None
+            _start_job(course, record, script_id)
+        elif expired:
+            record.update(state="failed", waiting_for=None, error=WAIT_EXPIRED["script"])
+    elif record["state"] == "waiting" and record["waiting_for"] == "deck":
+        import practice
+        sets = [s for s in practice.list_sets(course).get("sets", []) if s.get("kind") == record["kind"]
+                and s.get("source") == "tutor" and str(s.get("created_at", "")) >= record["created_at"]
+                and s.get("set_id") not in claimed]
+        if sets:
+            chosen = sorted(sets, key=lambda s: s.get("created_at", ""))[0]
+            claimed.add(chosen["set_id"])
+            record.update(state="done", waiting_for=None, set_id=chosen["set_id"], scope=chosen.get("scope"))
+        elif expired:
+            record.update(state="failed", waiting_for=None, error=WAIT_EXPIRED["deck"])
+    elif record["state"] == "waiting" and record["waiting_for"] == "visual" and expired:
+        record.update(state="failed", waiting_for=None, error=WAIT_EXPIRED["visual"])
+    elif record["state"] in ("queued", "running") and record.get("job_id"):
+        try:
+            _from_job(record, jobs.status(record["job_id"]))
+        except ContentError as exc:
+            record.update(state="failed", error=str(exc)[:500])
+    changed = json.dumps(record, sort_keys=True) != before
+    if changed:
+        record["updated_at"] = now_iso()
+    return changed
+
+
+def list_for_slot(course, slot, *, now=None):
+    """Every creation of one conversation, oldest first, each moved forward first."""
+    check_course(course)
+    check_slot(course, slot)
+    with _LOCK:
+        data = _read(course, slot)
+        claimed = _claimed(course)
+        if any(_refresh(course, item, claimed, now) for item in list(data["items"])):
+            _write(course, slot, data)
+        items = list(data["items"])
+    return {"course_id": course, "slot": slot, "items": [view(course, item) for item in items]}
+
+
+def get(course, slot, creation_id, *, now=None):
+    check_creation_id(creation_id)
+    for item in list_for_slot(course, slot, now=now)["items"]:
+        if item["creation_id"] == creation_id:
+            return item
+    raise KeyError("Unknown creation")
+
+
+def extract_visual(text):
+    """The first fenced ``visual`` / ``lh-visual`` JSON object in a reply, or None."""
+    lines = text.replace("\r\n", "\n").split("\n")
+    for i, line in enumerate(lines):
+        opened = _VISUAL_OPEN.match(line)
+        if not opened:
+            continue
+        fence = opened.group(1)
+        close = re.compile(r"^ {0,3}" + re.escape(fence[0]) + "{" + str(len(fence)) + r",}[ \t]*$")
+        for j in range(i + 1, len(lines)):
+            if close.match(lines[j]):
+                body = "\n".join(lines[i + 1:j])
+                if len(body) > MAX_VISUAL_JSON:
+                    return None
+                try:
+                    spec = json.loads(body)
+                except ValueError:
+                    return None
+                return spec if isinstance(spec, dict) and isinstance(spec.get("kind"), str) else None
+        return None
+    return None
+
+
+def _svg_engine():
+    try:
+        import render_bridge
+        return render_bridge.load_engines().get("svg")
+    except Exception:  # noqa: BLE001 - no engine means the diagram kind is unavailable
+        return None
+
+
+def draw(spec):
+    """A4's SVG figure for one spec, through the chat's own renderer; None when it cannot be drawn."""
+    import render_bridge
+    fence = "```visual\n" + json.dumps(spec, ensure_ascii=False) + "\n```"
+    out = render_bridge.render_text(fence, kind="markdown")
+    html = out.get("html") or ""
+    if '<figure class="lh-visual"' not in html or "lh-visual-error" in html:
+        return None
+    return html
+
+
+def submit_visual(course, creation_id, payload):
+    """The tutor's reply for a waiting diagram: keep its spec when A4 can draw it."""
+    check_course(course)
+    check_creation_id(creation_id)
+    body = _body(payload, VISUAL_FIELDS, ("slot", "text"))
+    slot = check_slot(course, body["slot"])
+    if not isinstance(body["text"], str) or len(body["text"]) > MAX_REPLY:
+        raise ValueError(f"text must be at most {MAX_REPLY} characters")
+    with _LOCK:
+        data = _read(course, slot)
+        record = next((r for r in data["items"] if r.get("creation_id") == creation_id), None)
+        if record is None:
+            raise KeyError("Unknown creation")
+        if record["kind"] != "diagram" or record["state"] != "waiting":
+            raise ValueError("This creation is not waiting for a diagram")
+        spec = extract_visual(body["text"])
+        if spec is None:
+            record.update(state="failed", waiting_for=None,
+                          error="The tutor's reply had no diagram Learning Hub can read. Ask again from Create.")
+        elif draw(spec) is None:
+            record.update(state="failed", waiting_for=None,
+                          error="The tutor's diagram could not be drawn. Ask again from Create.")
+        else:
+            record.update(state="done", waiting_for=None, visual=spec, error=None)
+        record["updated_at"] = now_iso()
+        _write(course, slot, data)
+    return view(course, record)
+
+
+# ------------------------------------------------------------------ what the card reads
+
+def _job_extras(record):
+    out = {}
+    try:
+        job = content_api.job_view(record["job_id"])
+    except (ContentError, KeyError):
+        return out
+    out["roles"] = sorted(k for k in (job.get("outputs") or {}) if k in content_api.OUTPUT_ROLES)
+    out["review"] = job.get("review")
+    out["label"] = job.get("label")
+    if record["kind"] in ("narration", "podcast", "video"):
+        out["transcript"] = job.get("transcript")
+    try:
+        spec = jobs.read_spec(jobs.load(record["job_id"]))
+    except ContentError:
+        spec = {}
+    if record["kind"] == "image":
+        out["alt"], out["caption"] = spec.get("alt") or "", spec.get("caption") or ""
+    if record["kind"] == "podcast" and isinstance(spec.get("names"), dict):
+        out["speakers"] = [spec["names"].get("A", "Host A"), spec["names"].get("B", "Host B")]
+    if spec.get("language") in ("en", "de"):
+        out["language"] = spec["language"]
+    if spec.get("title"):
+        out["title"] = str(spec["title"])[:200]
+    return out
+
+
+def _deck_extras(course, record):
+    import practice
+    try:
+        sets = practice.list_sets(course).get("sets", [])
+    except ValueError:
+        return {"count": 0}
+    found = next((s for s in sets if s.get("set_id") == record["set_id"]), None)
+    if found is None:
+        return {"count": 0, "missing": True}
+    return {"count": len(found.get("items") or []), "due": found.get("due", 0), "set_title": found.get("title"),
+            "source": found.get("source")}
+
+
+def view(course, record):
+    """The card's view: never the request internals beyond what the card shows or sends."""
+    shown = {key: record.get(key) for key in ("creation_id", "kind", "topic", "prompt", "section_id", "created_at",
+                                              "updated_at", "state", "waiting_for", "backend", "backend_state",
+                                              "detail", "fix", "job_id", "set_id", "scope", "request_text", "error")}
+    shown["course_id"] = course
+    if record["state"] == "done" and record.get("job_id"):
+        shown.update(_job_extras(record))
+    elif record["state"] == "done" and record.get("set_id"):
+        shown.update(_deck_extras(course, record))
+    elif record["state"] == "done" and record["kind"] == "diagram" and record.get("visual"):
+        html = draw(record["visual"])
+        shown["html"] = html
+        shown["title"] = str(record["visual"].get("title") or record["topic"])[:300]
+        shown["alt"] = str(record["visual"].get("alt_text") or "")[:500]
+        if html is None:
+            shown.update(state="failed", error="This diagram can no longer be drawn here.")
+    elif record["state"] == "done" and record["kind"] == "explainer" and record.get("explainer"):
+        import explainer
+        shown.update(explainer.frames_view(record["explainer"]))
+    return shown

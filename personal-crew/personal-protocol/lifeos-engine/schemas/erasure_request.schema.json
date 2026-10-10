@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/erasure_request.schema.json",
+  "title": "erasure_request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "target_ids",
+    "scope",
+    "reason",
+    "status",
+    "requested_at",
+    "previewed_at",
+    "confirmed_at",
+    "executed_at",
+    "affected_ids",
+    "affected_count",
+    "confirmation_digest",
+    "execution_allowed",
+    "blocked_reason"
+  ],
+  "properties": {
+    "target_ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "maxItems": 100,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "scope": {
+      "enum": [
+        "target_only",
+        "derived_lineage"
+      ]
+    },
+    "reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 4000
+    },
+    "status": {
+      "enum": [
+        "previewed",
+        "confirmed",
+        "executing",
+        "executed",
+        "cancelled",
+        "failed"
+      ]
+    },
+    "requested_at": {
+      "type": "string"
+    },
+    "previewed_at": {
+      "type": "string"
+    },
+    "confirmed_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "executed_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "affected_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 5000,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "affected_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5000
+    },
+    "confirmation_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "execution_allowed": {
+      "type": "boolean"
+    },
+    "blocked_reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 2000
+    },
+    "failure_reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 2000
+    }
+  }
+}

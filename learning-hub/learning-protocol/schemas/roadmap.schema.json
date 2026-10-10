@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kopfsprung.local/schemas/roadmap.schema.json",
+  "title": "Learning Roadmap",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "roadmap_id",
+    "curriculum_id",
+    "version",
+    "milestones",
+    "sequence",
+    "assumptions",
+    "updated_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "roadmap_id": {
+      "type": "string"
+    },
+    "curriculum_id": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "learner_id": {
+      "type": "string"
+    },
+    "goal_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "active_topic_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "sequence": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "milestones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "topic_ids",
+          "exit_evidence",
+          "effort_hours"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "topic_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "exit_evidence": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "effort_hours": {
+            "type": "object",
+            "required": [
+              "optimistic",
+              "expected",
+              "conservative"
+            ],
+            "properties": {
+              "optimistic": {
+                "type": "number"
+              },
+              "expected": {
+                "type": "number"
+              },
+              "conservative": {
+                "type": "number"
+              }
+            }
+          },
+          "target_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "risks": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "recalibration": {
+      "type": "object"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "additionalProperties": true
+}

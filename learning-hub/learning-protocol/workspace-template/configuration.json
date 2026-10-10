@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "workspace_name": "KopfSprung Workspace",
+  "learner_id": "default",
+  "package_version": "2.0.0",
+  "created_at": "2026-08-02T00:00:00Z",
+  "skills_root": "~/.agents/skills",
+  "separate_indexes": [
+    "mathematics",
+    "statistics",
+    "programming",
+    "language",
+    "course",
+    "research",
+    "memory",
+    "bench",
+    "projects",
+    "course-artifacts",
+    "course-skills"
+  ],
+  "state_policy": "Files are authoritative; conversational memory is not.",
+  "timezone": "local",
+  "compiler": {
+    "course_input_root": "input",
+    "course_output_root": "output",
+    "content_contract": "study_package.json",
+    "publication_policy": "validated-contract-only"
+  }
+}

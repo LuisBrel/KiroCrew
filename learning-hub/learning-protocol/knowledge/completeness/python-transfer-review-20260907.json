@@ -1,0 +1,66 @@
+{
+  "review_date": "2026-09-07",
+  "source_url": "https://docs.pytorch.org/tutorials/beginner/transfer_learning_tutorial.html",
+  "old_course_content_sha256": "945ffd02d017da5c896fea711beb295a6e6e35d2c94764d1d211d009aad5dfa3",
+  "new_course_content_sha256": "b10412ac70435202ac959782b9eb0c67844e8fc66f941cc7f3aaa95652f28a22",
+  "section": "21.2",
+  "before_worked_examples": [],
+  "added_example": {
+    "id": "PY-FROZEN-VS-FINETUNED",
+    "title": "A frozen feature extractor can still feed a changing predictor",
+    "difficulty": "easy",
+    "question": "In this scalar toy model, input x = 2, pretrained feature weight w = 3 and new head weight c = 1 produce y = c(wx). First hold w fixed and change only c to 1.5. Then, in a separate fine-tuning case, use c = 1.5 and change w to 2.5. Calculate all three predictions and explain which parameter is frozen.",
+    "knowns": [
+      "Original authored scalar example, not a real training run.",
+      "x = 2, original feature weight w = 3, original head weight c = 1.",
+      "The specified parameter changes are hypothetical; no optimizer is claimed to have learned them."
+    ],
+    "steps": [
+      {
+        "work": "Original prediction: $y=1(3\\times2)=6$.",
+        "reason": "Apply the feature transform and then the head."
+      },
+      {
+        "work": "Frozen feature weight: $y=1.5(3\\times2)=9$.",
+        "reason": "The pretrained w remains 3, but changing the new head c changes the prediction."
+      },
+      {
+        "work": "Fine-tuned feature weight: $y=1.5(2.5\\times2)=7.5$.",
+        "reason": "In this separate case the formerly pretrained weight w is allowed to change too."
+      }
+    ],
+    "answer": "The predictions are 6, 9 and 7.5. A fixed feature extractor leaves its pretrained parameters unchanged while a new head can be trained. Fine-tuning allows selected pretrained parameters to be updated. This example has no dropout or normalization buffers; real model mode and buffer behavior require separate choices.",
+    "verification": "Original finite arithmetic checked using exact rational values; no training quality or generalization is measured.",
+    "source_refs": [
+      {
+        "file": "https://docs.pytorch.org/tutorials/beginner/transfer_learning_tutorial.html",
+        "location": "Two major transfer-learning scenarios",
+        "role": "primary documentation for the distinction; numerical example is authored"
+      }
+    ]
+  },
+  "old_canonical_section": {
+    "title": "Transfer learning and evaluation under change",
+    "summary": "Transfer learning reuses a representation learned elsewhere, but preprocessing, model mode and evaluation still need explicit contracts. Match the expected normalization and channel convention to the selected weights. Distinguish a frozen feature extractor from fine-tuning trainable layers. Data augmentation changes the training distribution; stochastic training augmentation should not silently contaminate validation comparisons. Separate training, validation and final held-out evaluation by the actual deployment structure, including people, scenes or time when relevant.",
+    "explanation": "Compare against a simple baseline and inspect error slices rather than reporting only a single accuracy. A classifier may work well overall while failing systematically in low light or on one device. Detection, segmentation and classification require different task metrics. Document the license and intended use of pretrained weights. A successful training run on one split does not establish robustness to new cameras, subjects or conditions.",
+    "key_points": [
+      "Match preprocessing to the chosen pretrained weights.",
+      "Declare which layers are trainable.",
+      "Keep validation transforms controlled.",
+      "Inspect task metrics and meaningful data slices."
+    ],
+    "question": "Why can an image-random split overestimate performance when many images come from the same patient or scene?",
+    "answer": "Closely related examples may enter both training and test sets. The split no longer measures transfer to a genuinely unseen patient or scene.",
+    "visual": {
+      "kind": "flow",
+      "nodes": [
+        "Choose task and independent split",
+        "Match preprocessing and baseline",
+        "Freeze or fine-tune deliberately",
+        "Evaluate held-out data and error slices",
+        "Document limits and deployment conditions"
+      ]
+    }
+  },
+  "scope": "One source-grounded teaching clarification; no full factual certification."
+}

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "action_levels": {
+    "A0": "analysis",
+    "A1": "recommendation",
+    "A2": "canonical local write",
+    "A3": "reversible scoped change",
+    "A4": "external commitment",
+    "A5": "financial or contractual",
+    "A6": "high-impact final decision"
+  },
+  "rules": [
+    "A4 and A5 require explicit execution-time approval",
+    "A6 is never autonomous",
+    "unknown grants fail closed"
+  ]
+}

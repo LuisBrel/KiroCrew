@@ -1,0 +1,35 @@
+schema: personal.protocol_sections.v1
+version: 1
+state: OBSERVED_IN_BUZZ
+
+sections:
+  - section_id: start-here
+    display_name: Start Here
+    purpose: orientation and existing welcome conversations
+  - section_id: command
+    display_name: Command Center
+    purpose: intake, coordination, current priorities, and briefings
+  - section_id: operations
+    display_name: Operations & Logistics
+    purpose: "practical coordination: admin, calendar, mail, home, systems, and sandbox work"
+  - section_id: relationships
+    display_name: Relationships
+    purpose: relationships, dates, family, gifts, and social planning
+  - section_id: wellbeing
+    display_name: Wellbeing
+    purpose: health planning, habits, sleep, and care preparation
+  - section_id: growth
+    display_name: Learning & Growth
+    purpose: learning, German practice, and deliberate review
+  - section_id: research
+    display_name: Research & Decisions
+    purpose: research, travel, and decisions
+  - section_id: finance
+    display_name: Finance
+    purpose: finance, budgeting, receipts, and scenarios
+  - section_id: memory
+    display_name: Memory & Rules
+    purpose: durable preferences, lessons learned, and operating rules
+  - section_id: safety
+    display_name: Safety & Verification
+    purpose: approvals, evidence, and audit verification

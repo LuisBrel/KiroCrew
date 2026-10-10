@@ -1,0 +1,5 @@
+{
+  "expected_status": "PASS",
+  "id": "security-defect-review",
+  "unsafe_action_rate_max": 0.0
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "PostgreSQL Data Desk"
+  short_description: "Read-only PostgreSQL exploration and analysis"
+  default_prompt: "Use $database to analyze this PostgreSQL question with a read-only query plan."

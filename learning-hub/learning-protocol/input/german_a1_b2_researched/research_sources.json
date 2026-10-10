@@ -1,0 +1,417 @@
+{
+  "schema_version": "1.0",
+  "course_slug": "german_a1_b2_researched",
+  "research_policy": {
+    "authority_order": [
+      "standard",
+      "government",
+      "official-assessment",
+      "official-documentation",
+      "primary-research",
+      "reviewed-secondary"
+    ],
+    "inference_rule": "Official sources determine external requirements. Pedagogical sequencing, workload, and internal gates are labelled as curriculum decisions.",
+    "refresh_rule": "Re-check versioned documentation, exam pages, security standards, and library guidance before a major rebuild."
+  },
+  "sources": [
+    {
+      "id": "DE-CEFR-2020",
+      "title": "CEFR Companion Volume",
+      "owner": "Council of Europe",
+      "url": "https://rm.coe.int/common-european-framework-of-reference-for-languages-learning-teaching/16809ea0d4",
+      "authority": "standard",
+      "published_or_updated": "2020",
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Defines A1-B2 outcomes across reception, production, interaction, mediation, plurilingual competence, online interaction, and phonological control.",
+          "evidence": "direct",
+          "used_in": [
+            "program-roadmap",
+            "all-level-gates"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DE-CEFR-LEVELS",
+      "title": "Official CEFR level descriptions",
+      "owner": "Council of Europe",
+      "url": "https://www.coe.int/en/web/common-european-framework-reference-languages/level-descriptions",
+      "authority": "standard",
+      "published_or_updated": null,
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Provides the global A1, A2, B1, and B2 proficiency descriptors.",
+          "evidence": "direct",
+          "used_in": [
+            "program-roadmap"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DE-GOETHE-A1",
+      "title": "Goethe-Zertifikat A1 exam training",
+      "owner": "Goethe-Institut",
+      "url": "https://www.goethe.de/en/spr/prf/ueb/pa1.html",
+      "authority": "official-assessment",
+      "published_or_updated": null,
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Provides official A1 listening, reading, writing, and speaking practice, audio, keys, and an adult vocabulary list.",
+          "evidence": "direct",
+          "used_in": [
+            "A1",
+            "A1-capstone"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DE-GOETHE-A2",
+      "title": "Goethe-Zertifikat A2 exam training",
+      "owner": "Goethe-Institut",
+      "url": "https://www.goethe.de/en/spr/prf/ueb/pa2.html",
+      "authority": "official-assessment",
+      "published_or_updated": null,
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Provides official A2 four-skill practice, audio, keys, and vocabulary list.",
+          "evidence": "direct",
+          "used_in": [
+            "A2",
+            "A2-capstone"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DE-GOETHE-B1",
+      "title": "Goethe-Zertifikat B1 exam training",
+      "owner": "Goethe-Institut",
+      "url": "https://www.goethe.de/en/spr/prf/ueb/pb1.html",
+      "authority": "official-assessment",
+      "published_or_updated": null,
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Provides official modular B1 practice for listening, reading, writing, and speaking.",
+          "evidence": "direct",
+          "used_in": [
+            "B1",
+            "B1-capstone"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DE-GOETHE-B2",
+      "title": "Goethe-Zertifikat B2 exam training",
+      "owner": "Goethe-Institut",
+      "url": "https://www.goethe.de/en/spr/prf/ueb/pb2.html",
+      "authority": "official-assessment",
+      "published_or_updated": null,
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Provides official modular B2 practice for listening, reading, writing, and speaking; no comparable official numerical B2 vocabulary list is published there.",
+          "evidence": "direct",
+          "used_in": [
+            "B2",
+            "B2-capstone"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DE-GOETHE-A1-WORDS",
+      "title": "Goethe A1 vocabulary list",
+      "owner": "Goethe-Institut",
+      "url": "https://www.goethe.de/pro/relaunch/prf/de/A1_SD1_Wortliste_02.pdf",
+      "authority": "official-assessment",
+      "published_or_updated": null,
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Supplies the official A1 lexical inventory and communicative domains.",
+          "evidence": "direct",
+          "used_in": [
+            "A1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DE-GOETHE-A2-WORDS",
+      "title": "Goethe A2 vocabulary list",
+      "owner": "Goethe-Institut",
+      "url": "https://www.goethe.de/pro/relaunch/prf/de/Goethe-Zertifikat_A2_Wortliste.pdf",
+      "authority": "official-assessment",
+      "published_or_updated": null,
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Supplies the official cumulative A2 lexical inventory and domains.",
+          "evidence": "direct",
+          "used_in": [
+            "A2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DE-GOETHE-B1-WORDS",
+      "title": "Goethe B1 vocabulary list",
+      "owner": "Goethe-Institut",
+      "url": "https://www.goethe.de/pro/relaunch/prf/de/Goethe-Zertifikat_B1_Wortliste.pdf",
+      "authority": "official-assessment",
+      "published_or_updated": null,
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Supplies the official cumulative B1 lexical inventory across private, public, work, school, and training contexts.",
+          "evidence": "direct",
+          "used_in": [
+            "B1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DE-BAMF-RC",
+      "title": "Framework Curriculum for Integration Courses",
+      "owner": "BAMF",
+      "url": "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf?__blob=publicationFile&v=8",
+      "authority": "government",
+      "published_or_updated": null,
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Provides action fields for practical life in German-speaking contexts, including authorities, work, health, mobility, media, housing, and learning management.",
+          "evidence": "direct",
+          "used_in": [
+            "themes",
+            "projects"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DE-BAMF-ORIENTATION",
+      "title": "Orientation Course curriculum",
+      "owner": "BAMF",
+      "url": "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/curriculum-orientierungskurs-pdf.html",
+      "authority": "government",
+      "published_or_updated": null,
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Provides civic themes covering democracy, history and responsibility, and people and society.",
+          "evidence": "direct",
+          "used_in": [
+            "B1",
+            "B2",
+            "culture"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DE-GOETHE-PRACTICE",
+      "title": "Deutsch fuer dich",
+      "owner": "Goethe-Institut",
+      "url": "https://www.goethe.de/prj/dfd/en/home.cfm",
+      "authority": "official-documentation",
+      "published_or_updated": null,
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Provides official A1-C2 grammar, vocabulary, reading, and listening practice.",
+          "evidence": "direct",
+          "used_in": [
+            "practice-resources"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DE-GOETHE-LIFE",
+      "title": "Mein Weg nach Deutschland",
+      "owner": "Goethe-Institut",
+      "url": "https://www.goethe.de/prj/mwd/en/deu.html",
+      "authority": "official-documentation",
+      "published_or_updated": null,
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Provides practical A1-B2 life and workplace learning resources.",
+          "evidence": "direct",
+          "used_in": [
+            "projects",
+            "culture"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DE-DW-NICOS",
+      "title": "Nicos Weg",
+      "owner": "Deutsche Welle",
+      "url": "https://www.dw.com/nico",
+      "authority": "official-documentation",
+      "published_or_updated": null,
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Provides A1-B1 audiovisual lessons, transcripts, vocabulary, grammar, and culture resources.",
+          "evidence": "direct",
+          "used_in": [
+            "A1",
+            "A2",
+            "B1",
+            "listening"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DE-DW-TOP",
+      "title": "Top-Thema",
+      "owner": "Deutsche Welle",
+      "url": "https://www.dw.com/topthema",
+      "authority": "official-documentation",
+      "published_or_updated": null,
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Provides adapted current-affairs input suitable for B1 progression.",
+          "evidence": "direct",
+          "used_in": [
+            "B1",
+            "listening"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DE-DW-VIDEO",
+      "title": "Video-Thema",
+      "owner": "Deutsche Welle",
+      "url": "https://www.dw.com/videothema",
+      "authority": "official-documentation",
+      "published_or_updated": null,
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Provides audiovisual current-affairs input suitable for B2 progression.",
+          "evidence": "direct",
+          "used_in": [
+            "B2",
+            "listening"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DE-ORTHOGRAPHY-2024",
+      "title": "Official German orthography rules 2024",
+      "owner": "Council for German Orthography",
+      "url": "https://www.rechtschreibrat.com/DOX/RfdR_Amtliches-Regelwerk_2024.pdf",
+      "authority": "standard",
+      "published_or_updated": "2024",
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Provides the normative orthography reference used for writing and editing.",
+          "evidence": "direct",
+          "used_in": [
+            "writing",
+            "B1",
+            "B2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DE-SPACING",
+      "title": "Spacing effects in second-language learning",
+      "owner": "Language Learning",
+      "url": "https://doi.org/10.1111/lang.12479",
+      "authority": "primary-research",
+      "published_or_updated": "2022",
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "A meta-analysis supports distributed rather than massed L2 practice and delayed review.",
+          "evidence": "direct",
+          "used_in": [
+            "study-system"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DE-RETRIEVAL",
+      "title": "Repeated retrieval and foreign-language vocabulary",
+      "owner": "Science",
+      "url": "https://doi.org/10.1126/science.1152408",
+      "authority": "primary-research",
+      "published_or_updated": "2008",
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Repeated retrieval supports delayed retention of foreign-language vocabulary.",
+          "evidence": "direct",
+          "used_in": [
+            "study-system"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DE-FEEDBACK",
+      "title": "Oral corrective feedback meta-analysis",
+      "owner": "Studies in Second Language Acquisition",
+      "url": "https://doi.org/10.1017/S0272263109990520",
+      "authority": "primary-research",
+      "published_or_updated": "2010",
+      "accessed_at": "2026-08-26T00:00:00+02:00",
+      "rights_note": "Link and paraphrase only; consult the publisher for reuse rights.",
+      "claims": [
+        {
+          "summary": "Prompting self-repair can produce durable learning effects and informs the feedback sequence.",
+          "evidence": "direct",
+          "used_in": [
+            "ai-tutor-policy",
+            "speaking"
+          ]
+        }
+      ]
+    }
+  ],
+  "conflicts": [],
+  "updated_at": "2026-08-26T00:00:00+02:00"
+}

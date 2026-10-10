@@ -1,0 +1,432 @@
+{
+  "schema_version": "1.0.0",
+  "track_id": "german-a1-b2",
+  "accessed_at": "2026-08-26",
+  "source_policy": {
+    "priority": [
+      "normative framework",
+      "German reference-level specification",
+      "official examination guidance",
+      "normative orthography",
+      "authoritative grammar",
+      "licensed corpus",
+      "learning-science evidence"
+    ],
+    "rule": "Use sources only for the claim scopes recorded below. Preserve links, attribution, derivation method, and rights status."
+  },
+  "sources": [
+    {
+      "source_id": "coe-cefr-cv-2020",
+      "authority": "Council of Europe",
+      "title": "Common European Framework of Reference for Languages: Learning, teaching, assessment - Companion volume",
+      "url": "https://rm.coe.int/cefr-companion-volume-with-new-descriptors-2020/16809ea0d4",
+      "version": "2020",
+      "source_type": "normative framework",
+      "claim_scope": [
+        "communicative language activities",
+        "A1-B2 proficiency outcomes",
+        "mediation",
+        "online interaction",
+        "phonological control",
+        "linguistic, sociolinguistic and pragmatic competence"
+      ],
+      "authority_boundary": "Language-neutral; does not prescribe a German grammar or vocabulary syllabus.",
+      "rights_status": "Council of Europe copyright",
+      "permitted_use": "Link, cite, and paraphrase briefly; seek permission for reproduction, republication, or translation beyond applicable exceptions.",
+      "used_by": [
+        "competency-matrix.json",
+        "README.md"
+      ]
+    },
+    {
+      "source_id": "coe-cefr-uses-objectives",
+      "authority": "Council of Europe",
+      "title": "Purposes of the CEFR",
+      "url": "https://www.coe.int/en/web/common-european-framework-reference-languages/uses-and-objectives",
+      "version": "current web page accessed 2026-08-26",
+      "source_type": "official implementation guidance",
+      "claim_scope": [
+        "CEFR is non-language-specific",
+        "contextual adaptation",
+        "relationship to Reference Level Descriptions"
+      ],
+      "rights_status": "Council of Europe copyright",
+      "permitted_use": "Link and concise paraphrase.",
+      "used_by": [
+        "README.md",
+        "grammar-inventory.json",
+        "vocabulary-taxonomy.json"
+      ]
+    },
+    {
+      "source_id": "coe-cefr-mediation",
+      "authority": "Council of Europe",
+      "title": "Mediation",
+      "url": "https://www.coe.int/en/web/common-european-framework-reference-languages/mediation",
+      "version": "current web page accessed 2026-08-26",
+      "source_type": "official construct guidance",
+      "claim_scope": [
+        "mediating text",
+        "mediating concepts",
+        "mediating communication",
+        "collaborative meaning-making"
+      ],
+      "rights_status": "Council of Europe copyright",
+      "permitted_use": "Link and concise paraphrase.",
+      "used_by": [
+        "competency-matrix.json"
+      ]
+    },
+    {
+      "source_id": "coe-cefr-online-interaction",
+      "authority": "Council of Europe",
+      "title": "Online interaction",
+      "url": "https://www.coe.int/en/web/common-european-framework-reference-languages/online-interaction",
+      "version": "current web page accessed 2026-08-26",
+      "source_type": "official construct guidance",
+      "claim_scope": [
+        "synchronous and asynchronous interaction",
+        "multimodality",
+        "online collaboration and transaction"
+      ],
+      "rights_status": "Council of Europe copyright",
+      "permitted_use": "Link and concise paraphrase.",
+      "used_by": [
+        "competency-matrix.json"
+      ]
+    },
+    {
+      "source_id": "coe-cefr-phonological-competence",
+      "authority": "Council of Europe",
+      "title": "Phonological competence",
+      "url": "https://www.coe.int/en/web/common-european-framework-reference-languages/phonological-competence",
+      "version": "current web page accessed 2026-08-26",
+      "source_type": "official construct guidance",
+      "claim_scope": [
+        "intelligibility",
+        "sound articulation",
+        "prosodic features"
+      ],
+      "rights_status": "Council of Europe copyright",
+      "permitted_use": "Link and concise paraphrase.",
+      "used_by": [
+        "competency-matrix.json",
+        "grammar-inventory.json"
+      ]
+    },
+    {
+      "source_id": "coe-copyright-policy",
+      "authority": "Council of Europe",
+      "title": "Copyright, licensing and permissions",
+      "url": "https://www.coe.int/it/web/portal/copyright-licensing-permissions",
+      "version": "current web page accessed 2026-08-26",
+      "source_type": "official rights policy",
+      "claim_scope": [
+        "permission requirements",
+        "linking policy",
+        "non-endorsement"
+      ],
+      "rights_status": "public policy page",
+      "permitted_use": "Link and summarize the policy; obtain permission where required.",
+      "used_by": [
+        "README.md",
+        "source-manifest.json"
+      ]
+    },
+    {
+      "source_id": "goethe-profile-deutsch",
+      "authority": "Goethe-Institut",
+      "title": "Profile deutsch",
+      "url": "https://www.goethe.de/de/spr/sbp/prd.html",
+      "version": "commercial reference product page accessed 2026-08-26",
+      "source_type": "German Reference Level Description",
+      "claim_scope": [
+        "German-specific can-do specifications",
+        "German grammar descriptions",
+        "German vocabulary and communicative means",
+        "curriculum auditing"
+      ],
+      "authority_boundary": "Commercial product; use requires lawful access and does not authorize copying its database into this repository.",
+      "rights_status": "commercial, all rights reserved",
+      "permitted_use": "Link publicly; use under licence for private normalized coverage auditing; do not reproduce lists or database content.",
+      "used_by": [
+        "README.md",
+        "grammar-inventory.json",
+        "vocabulary-taxonomy.json"
+      ]
+    },
+    {
+      "source_id": "goethe-examinations-a1-c2",
+      "authority": "Goethe-Institut",
+      "title": "German examinations A1-C2",
+      "url": "https://www.goethe.de/en/spr/prf.html",
+      "version": "current web page accessed 2026-08-26",
+      "source_type": "official examination guidance",
+      "claim_scope": [
+        "A1-B2 exam-facing outcomes",
+        "listening, reading, writing and speaking modules",
+        "availability of A1-B1 vocabulary references",
+        "absence of a published Goethe B2 word-list claim"
+      ],
+      "rights_status": "Goethe-Institut copyright",
+      "permitted_use": "Link and concise paraphrase; use official practice material under its stated terms.",
+      "used_by": [
+        "competency-matrix.json",
+        "vocabulary-taxonomy.json"
+      ]
+    },
+    {
+      "source_id": "goethe-a1-reference-inventory",
+      "authority": "Goethe-Institut",
+      "title": "Goethe-Zertifikat A1 examination objectives and reference vocabulary",
+      "url": "https://www.goethe.de/pro/relaunch/prf/de/Pruefungsziele_Testbeschreibung_A1_SD1.pdf",
+      "version": "official PDF accessed 2026-08-26",
+      "source_type": "official exam reference inventory",
+      "claim_scope": [
+        "A1 exam vocabulary coverage audit",
+        "A1 communicative functions and task demands"
+      ],
+      "rights_status": "Goethe-Institut copyright",
+      "permitted_use": "Do not copy the list; store normalized mappings, coverage results, and source/page pointers only.",
+      "used_by": [
+        "vocabulary-taxonomy.json"
+      ]
+    },
+    {
+      "source_id": "goethe-a2-reference-inventory",
+      "authority": "Goethe-Institut",
+      "title": "Goethe-Zertifikat A2 word list",
+      "url": "https://www.goethe.de/pro/relaunch/prf/de/Goethe-Zertifikat_A2_Wortliste.pdf",
+      "version": "official PDF accessed 2026-08-26",
+      "source_type": "official exam reference inventory",
+      "claim_scope": [
+        "A2 exam vocabulary coverage audit"
+      ],
+      "rights_status": "Goethe-Institut copyright",
+      "permitted_use": "Do not copy the list; store normalized mappings, coverage results, and source/page pointers only.",
+      "used_by": [
+        "vocabulary-taxonomy.json"
+      ]
+    },
+    {
+      "source_id": "goethe-b1-reference-inventory",
+      "authority": "Goethe-Institut",
+      "title": "Goethe-Zertifikat B1 word list",
+      "url": "https://www.goethe.de/pro/relaunch/prf/de/Goethe-Zertifikat_B1_Wortliste.pdf",
+      "version": "official PDF accessed 2026-08-26",
+      "source_type": "official exam reference inventory",
+      "claim_scope": [
+        "B1 exam vocabulary coverage audit"
+      ],
+      "rights_status": "Goethe-Institut copyright",
+      "permitted_use": "Do not copy the list; store normalized mappings, coverage results, and source/page pointers only.",
+      "used_by": [
+        "vocabulary-taxonomy.json"
+      ]
+    },
+    {
+      "source_id": "bamf-integration-course-curriculum",
+      "authority": "Bundesamt fuer Migration und Fluechtlinge with Goethe-Institut",
+      "title": "Rahmencurriculum fuer Integrationskurse - Deutsch als Zweitsprache",
+      "url": "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf?__blob=publicationFile&v=8",
+      "version": "official PDF accessed 2026-08-26",
+      "source_type": "target-group curriculum",
+      "claim_scope": [
+        "adult migrant needs",
+        "authorities",
+        "work",
+        "education",
+        "banking and insurance",
+        "childcare",
+        "health",
+        "mobility",
+        "housing",
+        "learning how to learn"
+      ],
+      "authority_boundary": "Relevant to migrant integration through approximately B1; not a universal A1-B2 German syllabus.",
+      "rights_status": "government/Goethe publication; no permissive reuse licence asserted here",
+      "permitted_use": "Link, cite, and paraphrase conservatively.",
+      "used_by": [
+        "vocabulary-taxonomy.json"
+      ]
+    },
+    {
+      "source_id": "rfdr-orthography-2024",
+      "authority": "Rat fuer deutsche Rechtschreibung",
+      "title": "Amtliches Regelwerk der deutschen Rechtschreibung: Regeln und Woerterverzeichnis",
+      "url": "https://www.rechtschreibrat.com/DOX/RfdR_Amtliches-Regelwerk_2024.pdf",
+      "version": "2024, valid from 2024-07-01",
+      "source_type": "normative orthography",
+      "claim_scope": [
+        "sound-letter correspondence",
+        "separate and combined writing",
+        "hyphenation",
+        "capitalization",
+        "punctuation",
+        "word division"
+      ],
+      "rights_status": "official publication; no permissive repository licence asserted here",
+      "permitted_use": "Cite rule sections and paraphrase; do not copy the dictionary component wholesale.",
+      "used_by": [
+        "competency-matrix.json",
+        "grammar-inventory.json"
+      ]
+    },
+    {
+      "source_id": "ids-evalbu",
+      "authority": "Leibniz-Institut fuer Deutsche Sprache",
+      "title": "E-VALBU - Woerterbuch zur Verbvalenz",
+      "url": "https://grammis.ids-mannheim.de/verbs/",
+      "version": "current web resource accessed 2026-08-26",
+      "source_type": "authoritative grammar and valency resource",
+      "claim_scope": [
+        "verb principal parts",
+        "conjugation",
+        "sense-specific valency",
+        "complement structures",
+        "passive capability",
+        "meaning",
+        "register",
+        "pronunciation"
+      ],
+      "rights_status": "IDS resource; individual use terms apply",
+      "permitted_use": "Link and derive original metadata with attribution subject to applicable terms; do not bulk-copy entries without permission.",
+      "used_by": [
+        "grammar-inventory.json",
+        "vocabulary-taxonomy.json"
+      ]
+    },
+    {
+      "source_id": "ids-derewo",
+      "authority": "Leibniz-Institut fuer Deutsche Sprache",
+      "title": "DeReWo corpus-based word lists - general remarks",
+      "url": "https://www.ids-mannheim.de/fileadmin/kl/derewo/derewo-general-remarks.pdf",
+      "version": "technical report and licence accessed 2026-08-26",
+      "source_type": "corpus-frequency resource",
+      "claim_scope": [
+        "corpus-informed frequency",
+        "lemma normalization",
+        "frequency-based audit"
+      ],
+      "rights_status": "CC BY-NC 3.0 for the documented DeReWo resource; verify the exact release terms before use",
+      "permitted_use": "Non-commercial use with attribution under the exact release licence; do not assume commercial compatibility.",
+      "used_by": [
+        "vocabulary-taxonomy.json"
+      ]
+    },
+    {
+      "source_id": "leipzig-corpora-terms",
+      "authority": "Leipzig University Wortschatz project",
+      "title": "Terms of Usage",
+      "url": "https://www.wortschatz.uni-leipzig.de/en/usage",
+      "version": "current web page accessed 2026-08-26",
+      "source_type": "corpus licence and usage policy",
+      "claim_scope": [
+        "downloadable corpus licensing",
+        "usage constraints",
+        "corpus-derived frequency and examples"
+      ],
+      "rights_status": "Downloadable corpora stated as CC BY; web/app outputs and access methods may have different terms",
+      "permitted_use": "Use only the specific dataset under its recorded licence with attribution; observe automated-access restrictions.",
+      "used_by": [
+        "vocabulary-taxonomy.json"
+      ]
+    },
+    {
+      "source_id": "ud-german-gsd",
+      "authority": "Universal Dependencies",
+      "title": "UD German GSD",
+      "url": "https://universaldependencies.org/treebanks/de_gsd/index.html",
+      "version": "UD v2 page accessed 2026-08-26",
+      "source_type": "annotated corpus",
+      "claim_scope": [
+        "part-of-speech validation",
+        "morphological features",
+        "dependency patterns"
+      ],
+      "authority_boundary": "Useful for morphology and syntax QA, not CEFR assignment.",
+      "rights_status": "CC BY-SA 4.0 for the treebank annotation as stated by the source; verify underlying text and release terms",
+      "permitted_use": "Attribute and share adaptations under compatible terms; do not infer CEFR levels from the treebank.",
+      "used_by": [
+        "grammar-inventory.json",
+        "vocabulary-taxonomy.json"
+      ]
+    },
+    {
+      "source_id": "kim-2022-l2-spacing-meta-analysis",
+      "authority": "Language Learning journal",
+      "title": "The Effects of Spaced Practice on Second Language Learning: A Meta-Analysis",
+      "url": "https://doi.org/10.1111/lang.12479",
+      "version": "2022",
+      "source_type": "peer-reviewed meta-analysis",
+      "claim_scope": [
+        "spaced practice in second-language learning",
+        "delayed retention",
+        "spacing design should depend on learning and test conditions"
+      ],
+      "rights_status": "publisher copyright; bibliographic citation and summary only",
+      "permitted_use": "Cite and summarize; do not reproduce the article.",
+      "used_by": [
+        "README.md",
+        "vocabulary-taxonomy.json"
+      ]
+    },
+    {
+      "source_id": "carpenter-pan-butler-2022",
+      "authority": "Nature Reviews Psychology",
+      "title": "The science of effective learning with spacing and retrieval practice",
+      "url": "https://doi.org/10.1038/s44159-022-00089-1",
+      "version": "2022",
+      "source_type": "peer-reviewed review",
+      "claim_scope": [
+        "retrieval practice",
+        "spacing",
+        "application in educational settings"
+      ],
+      "rights_status": "publisher copyright; bibliographic citation and summary only",
+      "permitted_use": "Cite and summarize; do not reproduce the article.",
+      "used_by": [
+        "README.md",
+        "vocabulary-taxonomy.json"
+      ]
+    },
+    {
+      "source_id": "wiktionary-morphology-20260906",
+      "authority": "German Wiktionary contributors",
+      "title": "Selected German morphology tables with immutable revision IDs",
+      "url": "https://de.wiktionary.org",
+      "version": "Per-entry revisions retained in dictionary-morphology.json",
+      "source_type": "primary community dictionary transcription",
+      "claim_scope": [
+        "Selected form tables, gender and inflection labels where explicitly supplied"
+      ],
+      "authority_boundary": "Automated transcription is not independent sense, government, reflexivity or factual review. Ambiguities remain pending.",
+      "rights_status": "CC BY-SA 4.0",
+      "permitted_use": "Attributed form-data adaptation with individual revision links; no source images/audio/literary examples copied.",
+      "used_by": [
+        "dictionary-morphology.json",
+        "lexicon/*.jsonl"
+      ]
+    }
+  ],
+  "unresolved_or_licensed_dependencies": [
+    {
+      "dependency": "Profile deutsch",
+      "status": "licensed external dependency",
+      "required_for": "Strong German-specific reference-level audit",
+      "repository_policy": "Store only rights-safe mappings, coverage results, and citations."
+    },
+    {
+      "dependency": "Goethe A1-A2-B1 vocabulary inventories",
+      "status": "official copyrighted references",
+      "required_for": "Exam-facing lexical coverage audit through B1",
+      "repository_policy": "Do not copy lists; retain normalized match reports and source pointers."
+    },
+    {
+      "dependency": "B2 lexical completeness",
+      "status": "no official exhaustive Goethe list identified",
+      "required_for": "B2 curriculum breadth",
+      "repository_policy": "Use domain/function coverage, licensed reference-level data, corpus evidence, and demonstrated B2 performance; make no official numeric completeness claim."
+    }
+  ]
+}

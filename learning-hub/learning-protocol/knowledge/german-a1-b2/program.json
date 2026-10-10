@@ -1,0 +1,1452 @@
+{
+  "schema_version": "1.0",
+  "program_id": "german-a1-b2",
+  "title": "German A1 to B2",
+  "version": "2026.08",
+  "generated_at": "2026-08-26T21:43:27Z",
+  "scope": "Comprehensive local learning inventory, not every word in the German language and not an official CEFR word list.",
+  "source_policy": "Paraphrase performance descriptors; preserve rights and URLs; use locally authored lexical records.",
+  "phases": [
+    {
+      "id": "A1",
+      "title": "German A1",
+      "topic_ids": [
+        "de.a1.can-do.listening",
+        "de.a1.can-do.reading",
+        "de.a1.can-do.spoken-production",
+        "de.a1.can-do.writing",
+        "de.a1.can-do.interaction",
+        "de.a1.can-do.online-interaction",
+        "de.a1.can-do.mediation",
+        "de.a1.can-do.sociolinguistics",
+        "de.a1.can-do.pronunciation",
+        "de.a1.grammar.noun-gender-article-and-plural",
+        "de.a1.grammar.nominative-and-accusative",
+        "de.a1.grammar.personal-and-possessive-pronouns",
+        "de.a1.grammar.present-tense-and-verb-second-order",
+        "de.a1.grammar.sein-and-haben",
+        "de.a1.grammar.regular-and-common-irregular-verbs",
+        "de.a1.grammar.modal-and-separable-verbs",
+        "de.a1.grammar.questions-and-negation",
+        "de.a1.grammar.imperative-and-polite-requests",
+        "de.a1.grammar.numbers-dates-and-time",
+        "de.a1.grammar.basic-temporal-and-local-prepositions",
+        "de.a1.grammar.coordination-and-sentence-bracket",
+        "de.a1.grammar.basic-adjective-and-adverb-use",
+        "de.a1.grammar.compound-nouns-and-transparent-word-families",
+        "de.a1.lexicon.identity-and-personal-data",
+        "de.a1.lexicon.countries-and-languages",
+        "de.a1.lexicon.family-and-people",
+        "de.a1.lexicon.numbers-dates-and-time",
+        "de.a1.lexicon.daily-routine",
+        "de.a1.lexicon.food-and-drink",
+        "de.a1.lexicon.fruit-and-vegetables",
+        "de.a1.lexicon.shopping-money-colors-and-sizes",
+        "de.a1.lexicon.housing-rooms-and-furniture",
+        "de.a1.lexicon.local-places-and-directions",
+        "de.a1.lexicon.transport",
+        "de.a1.lexicon.weather",
+        "de.a1.lexicon.basic-health",
+        "de.a1.lexicon.school-and-work-identity",
+        "de.a1.lexicon.leisure",
+        "de.a1.lexicon.phone-post-and-emergency-services"
+      ],
+      "lexical_records": 552,
+      "pronunciation": [
+        "alphabet and spelling",
+        "long and short vowels",
+        "umlauts and diphthongs",
+        "ich and ach sounds",
+        "final devoicing",
+        "initial sp and st",
+        "basic word stress",
+        "statement and question melody"
+      ],
+      "exit_gate": "Integrated reception, interaction or production, mediation, and delayed-retention evidence."
+    },
+    {
+      "id": "A2",
+      "title": "German A2",
+      "topic_ids": [
+        "de.a2.can-do.listening",
+        "de.a2.can-do.reading",
+        "de.a2.can-do.spoken-production",
+        "de.a2.can-do.writing",
+        "de.a2.can-do.interaction",
+        "de.a2.can-do.online-interaction",
+        "de.a2.can-do.mediation",
+        "de.a2.can-do.sociolinguistics",
+        "de.a2.can-do.pronunciation",
+        "de.a2.grammar.perfect-tense-with-haben-and-sein",
+        "de.a2.grammar.preterite-of-sein-haben-and-modal-verbs",
+        "de.a2.grammar.dative-case-and-object-pronouns",
+        "de.a2.grammar.reflexive-and-reciprocal-verbs",
+        "de.a2.grammar.two-way-prepositions",
+        "de.a2.grammar.adjective-declension-in-common-cases",
+        "de.a2.grammar.comparative-and-superlative",
+        "de.a2.grammar.weil-dass-wenn-and-ob-clauses",
+        "de.a2.grammar.future-plans-and-temporal-sequencing",
+        "de.a2.grammar.zu-infinitive-patterns",
+        "de.a2.grammar.verb-preposition-government",
+        "de.a2.grammar.pronominal-adverbs-introduction",
+        "de.a2.grammar.word-formation-with-common-prefixes-and-suffixes",
+        "de.a2.lexicon.past-experiences",
+        "de.a2.lexicon.plans-and-appointments",
+        "de.a2.lexicon.relationships-and-feelings",
+        "de.a2.lexicon.travel-and-accommodation",
+        "de.a2.lexicon.education-and-training",
+        "de.a2.lexicon.work-routines",
+        "de.a2.lexicon.health-care-and-the-body",
+        "de.a2.lexicon.household-problems",
+        "de.a2.lexicon.public-services",
+        "de.a2.lexicon.banking-and-insurance-basics",
+        "de.a2.lexicon.media-and-digital-life",
+        "de.a2.lexicon.celebrations-and-invitations",
+        "de.a2.lexicon.consumer-situations"
+      ],
+      "lexical_records": 550,
+      "pronunciation": [
+        "consonant clusters",
+        "schwa and unstressed endings",
+        "prefix and compound stress",
+        "separable-prefix stress",
+        "phrase chunking",
+        "polite-request intonation"
+      ],
+      "exit_gate": "Integrated reception, interaction or production, mediation, and delayed-retention evidence."
+    },
+    {
+      "id": "B1",
+      "title": "German B1",
+      "topic_ids": [
+        "de.b1.can-do.listening",
+        "de.b1.can-do.reading",
+        "de.b1.can-do.spoken-production",
+        "de.b1.can-do.writing",
+        "de.b1.can-do.interaction",
+        "de.b1.can-do.online-interaction",
+        "de.b1.can-do.mediation",
+        "de.b1.can-do.sociolinguistics",
+        "de.b1.can-do.pronunciation",
+        "de.b1.grammar.narrative-preterite-and-past-perfect",
+        "de.b1.grammar.full-relative-clauses",
+        "de.b1.grammar.konjunktiv-ii-requests-and-hypotheses",
+        "de.b1.grammar.active-and-passive-voice",
+        "de.b1.grammar.genitive-and-n-declension",
+        "de.b1.grammar.full-common-adjective-declension",
+        "de.b1.grammar.indirect-questions",
+        "de.b1.grammar.temporal-causal-conditional-final-and-concessive-clauses",
+        "de.b1.grammar.um-zu-and-ohne-zu-infinitives",
+        "de.b1.grammar.prepositional-verbs-and-adjective-government",
+        "de.b1.grammar.da-and-wo-compounds",
+        "de.b1.grammar.paired-connectors",
+        "de.b1.grammar.participles-as-adjectives",
+        "de.b1.grammar.nominalization-and-extended-word-families",
+        "de.b1.lexicon.authorities-and-administration",
+        "de.b1.lexicon.work-and-job-search",
+        "de.b1.lexicon.education-and-childcare",
+        "de.b1.lexicon.banks-and-insurance",
+        "de.b1.lexicon.shopping-and-consumer-rights",
+        "de.b1.lexicon.health",
+        "de.b1.lexicon.media-use",
+        "de.b1.lexicon.mobility",
+        "de.b1.lexicon.housing",
+        "de.b1.lexicon.current-events",
+        "de.b1.lexicon.environment-and-sustainability",
+        "de.b1.lexicon.cultural-life",
+        "de.b1.lexicon.social-participation-and-conflict",
+        "de.b1.lexicon.learning-strategies"
+      ],
+      "lexical_records": 1056,
+      "pronunciation": [
+        "sentence and contrastive stress",
+        "narrative chunking",
+        "subordination rhythm",
+        "agreement, doubt, and correction intonation",
+        "self-repair",
+        "standard-variety recognition"
+      ],
+      "exit_gate": "Integrated reception, interaction or production, mediation, and delayed-retention evidence."
+    },
+    {
+      "id": "B2",
+      "title": "German B2",
+      "topic_ids": [
+        "de.b2.can-do.listening",
+        "de.b2.can-do.reading",
+        "de.b2.can-do.spoken-production",
+        "de.b2.can-do.writing",
+        "de.b2.can-do.interaction",
+        "de.b2.can-do.online-interaction",
+        "de.b2.can-do.mediation",
+        "de.b2.can-do.sociolinguistics",
+        "de.b2.can-do.pronunciation",
+        "de.b2.grammar.konjunktiv-i-reported-speech",
+        "de.b2.grammar.konjunktiv-ii-past-and-irrealis",
+        "de.b2.grammar.passive-alternatives-and-state-passive",
+        "de.b2.grammar.advanced-connector-systems",
+        "de.b2.grammar.nominal-style-and-function-verb-constructions",
+        "de.b2.grammar.extended-participial-attributes",
+        "de.b2.grammar.formal-and-genitive-prepositions",
+        "de.b2.grammar.complex-clause-embedding",
+        "de.b2.grammar.information-structure-and-expanded-prefields",
+        "de.b2.grammar.modal-particles-and-stance",
+        "de.b2.grammar.register-and-connotation",
+        "de.b2.grammar.advanced-word-formation-and-specialist-compounds",
+        "de.b2.grammar.collocations-idioms-and-stylistic-alternatives",
+        "de.b2.grammar.formal-punctuation-and-dense-noun-phrases",
+        "de.b2.lexicon.society-and-public-policy",
+        "de.b2.lexicon.education-policy",
+        "de.b2.lexicon.science-and-technology",
+        "de.b2.lexicon.environment",
+        "de.b2.lexicon.economy-and-business",
+        "de.b2.lexicon.culture-and-literature",
+        "de.b2.lexicon.media-criticism",
+        "de.b2.lexicon.health-debates",
+        "de.b2.lexicon.mobility",
+        "de.b2.lexicon.identity-and-relationships",
+        "de.b2.lexicon.consumption-and-abstract-values",
+        "de.b2.lexicon.current-affairs",
+        "de.b2.lexicon.job-applications-and-workplace-life",
+        "de.b2.lexicon.customer-communication",
+        "de.b2.lexicon.workplace-regulation-and-conflict"
+      ],
+      "lexical_records": 1432,
+      "pronunciation": [
+        "discourse prosody",
+        "argument and contrast highlighting",
+        "parenthetical phrasing",
+        "deaccenting given information",
+        "connected-speech recognition",
+        "specialist-word stress prediction"
+      ],
+      "exit_gate": "Integrated reception, interaction or production, mediation, and delayed-retention evidence."
+    }
+  ],
+  "topics": [
+    {
+      "id": "de.a1.can-do.listening",
+      "title": "A1 listening",
+      "phase": "A1",
+      "kind": "competency",
+      "outcome": "Recognize familiar words, times, places, and concrete information in very slow clear speech.",
+      "gate": "Three observations including one unrehearsed transfer task."
+    },
+    {
+      "id": "de.a1.can-do.reading",
+      "title": "A1 reading",
+      "phase": "A1",
+      "kind": "competency",
+      "outcome": "Understand very short simple texts one phrase at a time and reread as needed.",
+      "gate": "Three observations including one unrehearsed transfer task."
+    },
+    {
+      "id": "de.a1.can-do.spoken-production",
+      "title": "A1 spoken production",
+      "phase": "A1",
+      "kind": "competency",
+      "outcome": "Produce simple phrases about self, people, possessions, routines, and places.",
+      "gate": "Three observations including one unrehearsed transfer task."
+    },
+    {
+      "id": "de.a1.can-do.writing",
+      "title": "A1 writing",
+      "phase": "A1",
+      "kind": "competency",
+      "outcome": "Complete basic forms and write isolated phrases and short practical messages.",
+      "gate": "Three observations including one unrehearsed transfer task."
+    },
+    {
+      "id": "de.a1.can-do.interaction",
+      "title": "A1 interaction",
+      "phase": "A1",
+      "kind": "competency",
+      "outcome": "Ask and answer simple questions with repetition or cooperative support.",
+      "gate": "Three observations including one unrehearsed transfer task."
+    },
+    {
+      "id": "de.a1.can-do.online-interaction",
+      "title": "A1 online interaction",
+      "phase": "A1",
+      "kind": "competency",
+      "outcome": "Exchange formulaic messages and basic personal information.",
+      "gate": "Three observations including one unrehearsed transfer task."
+    },
+    {
+      "id": "de.a1.can-do.mediation",
+      "title": "A1 mediation",
+      "phase": "A1",
+      "kind": "competency",
+      "outcome": "Relay predictable information from simple signs, schedules, and notices.",
+      "gate": "Three observations including one unrehearsed transfer task."
+    },
+    {
+      "id": "de.a1.can-do.sociolinguistics",
+      "title": "A1 sociolinguistics",
+      "phase": "A1",
+      "kind": "competency",
+      "outcome": "Use greetings, introductions, thanks, apologies, and basic formal/informal address.",
+      "gate": "Three observations including one unrehearsed transfer task."
+    },
+    {
+      "id": "de.a1.can-do.pronunciation",
+      "title": "A1 pronunciation",
+      "phase": "A1",
+      "kind": "competency",
+      "outcome": "Remain intelligible in a learned repertoire with basic sound and word-stress control.",
+      "gate": "Three observations including one unrehearsed transfer task."
+    },
+    {
+      "id": "de.a1.grammar.noun-gender-article-and-plural",
+      "title": "noun gender, article, and plural",
+      "phase": "A1",
+      "kind": "grammar",
+      "outcome": "Use noun gender, article, and plural accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.a1.grammar.nominative-and-accusative",
+      "title": "nominative and accusative",
+      "phase": "A1",
+      "kind": "grammar",
+      "outcome": "Use nominative and accusative accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.a1.grammar.personal-and-possessive-pronouns",
+      "title": "personal and possessive pronouns",
+      "phase": "A1",
+      "kind": "grammar",
+      "outcome": "Use personal and possessive pronouns accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.a1.grammar.present-tense-and-verb-second-order",
+      "title": "present tense and verb-second order",
+      "phase": "A1",
+      "kind": "grammar",
+      "outcome": "Use present tense and verb-second order accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.a1.grammar.sein-and-haben",
+      "title": "sein and haben",
+      "phase": "A1",
+      "kind": "grammar",
+      "outcome": "Use sein and haben accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.a1.grammar.regular-and-common-irregular-verbs",
+      "title": "regular and common irregular verbs",
+      "phase": "A1",
+      "kind": "grammar",
+      "outcome": "Use regular and common irregular verbs accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.a1.grammar.modal-and-separable-verbs",
+      "title": "modal and separable verbs",
+      "phase": "A1",
+      "kind": "grammar",
+      "outcome": "Use modal and separable verbs accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.a1.grammar.questions-and-negation",
+      "title": "questions and negation",
+      "phase": "A1",
+      "kind": "grammar",
+      "outcome": "Use questions and negation accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.a1.grammar.imperative-and-polite-requests",
+      "title": "imperative and polite requests",
+      "phase": "A1",
+      "kind": "grammar",
+      "outcome": "Use imperative and polite requests accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.a1.grammar.numbers-dates-and-time",
+      "title": "numbers, dates, and time",
+      "phase": "A1",
+      "kind": "grammar",
+      "outcome": "Use numbers, dates, and time accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.a1.grammar.basic-temporal-and-local-prepositions",
+      "title": "basic temporal and local prepositions",
+      "phase": "A1",
+      "kind": "grammar",
+      "outcome": "Use basic temporal and local prepositions accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.a1.grammar.coordination-and-sentence-bracket",
+      "title": "coordination and sentence bracket",
+      "phase": "A1",
+      "kind": "grammar",
+      "outcome": "Use coordination and sentence bracket accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.a1.grammar.basic-adjective-and-adverb-use",
+      "title": "basic adjective and adverb use",
+      "phase": "A1",
+      "kind": "grammar",
+      "outcome": "Use basic adjective and adverb use accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.a1.grammar.compound-nouns-and-transparent-word-families",
+      "title": "compound nouns and transparent word families",
+      "phase": "A1",
+      "kind": "grammar",
+      "outcome": "Use compound nouns and transparent word families accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.a1.lexicon.identity-and-personal-data",
+      "title": "identity and personal data",
+      "phase": "A1",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for identity and personal data.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.a1.lexicon.countries-and-languages",
+      "title": "countries and languages",
+      "phase": "A1",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for countries and languages.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.a1.lexicon.family-and-people",
+      "title": "family and people",
+      "phase": "A1",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for family and people.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.a1.lexicon.numbers-dates-and-time",
+      "title": "numbers, dates, and time",
+      "phase": "A1",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for numbers, dates, and time.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.a1.lexicon.daily-routine",
+      "title": "daily routine",
+      "phase": "A1",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for daily routine.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.a1.lexicon.food-and-drink",
+      "title": "food and drink",
+      "phase": "A1",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for food and drink.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.a1.lexicon.fruit-and-vegetables",
+      "title": "fruit and vegetables",
+      "phase": "A1",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for fruit and vegetables.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.a1.lexicon.shopping-money-colors-and-sizes",
+      "title": "shopping, money, colors, and sizes",
+      "phase": "A1",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for shopping, money, colors, and sizes.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.a1.lexicon.housing-rooms-and-furniture",
+      "title": "housing, rooms, and furniture",
+      "phase": "A1",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for housing, rooms, and furniture.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.a1.lexicon.local-places-and-directions",
+      "title": "local places and directions",
+      "phase": "A1",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for local places and directions.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.a1.lexicon.transport",
+      "title": "transport",
+      "phase": "A1",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for transport.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.a1.lexicon.weather",
+      "title": "weather",
+      "phase": "A1",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for weather.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.a1.lexicon.basic-health",
+      "title": "basic health",
+      "phase": "A1",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for basic health.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.a1.lexicon.school-and-work-identity",
+      "title": "school and work identity",
+      "phase": "A1",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for school and work identity.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.a1.lexicon.leisure",
+      "title": "leisure",
+      "phase": "A1",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for leisure.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.a1.lexicon.phone-post-and-emergency-services",
+      "title": "phone, post, and emergency services",
+      "phase": "A1",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for phone, post, and emergency services.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.a2.can-do.listening",
+      "title": "A2 listening",
+      "phase": "A2",
+      "kind": "competency",
+      "outcome": "Understand high-frequency language and slowly articulated speech for concrete needs.",
+      "gate": "Three observations including one unrehearsed transfer task."
+    },
+    {
+      "id": "de.a2.can-do.reading",
+      "title": "A2 reading",
+      "phase": "A2",
+      "kind": "competency",
+      "outcome": "Understand short concrete texts using high-frequency everyday and work language.",
+      "gate": "Three observations including one unrehearsed transfer task."
+    },
+    {
+      "id": "de.a2.can-do.spoken-production",
+      "title": "A2 spoken production",
+      "phase": "A2",
+      "kind": "competency",
+      "outcome": "Describe routines, people, past events, conditions, preferences, and plans in short sequences.",
+      "gate": "Three observations including one unrehearsed transfer task."
+    },
+    {
+      "id": "de.a2.can-do.writing",
+      "title": "A2 writing",
+      "phase": "A2",
+      "kind": "competency",
+      "outcome": "Link simple sentences and write routine notes, messages, invitations, and personal correspondence.",
+      "gate": "Three observations including one unrehearsed transfer task."
+    },
+    {
+      "id": "de.a2.can-do.interaction",
+      "title": "A2 interaction",
+      "phase": "A2",
+      "kind": "competency",
+      "outcome": "Manage predictable transactions, arrangements, invitations, suggestions, and social exchanges.",
+      "gate": "Three observations including one unrehearsed transfer task."
+    },
+    {
+      "id": "de.a2.can-do.online-interaction",
+      "title": "A2 online interaction",
+      "phase": "A2",
+      "kind": "competency",
+      "outcome": "Complete simple transactions and short predictable exchanges online.",
+      "gate": "Three observations including one unrehearsed transfer task."
+    },
+    {
+      "id": "de.a2.can-do.mediation",
+      "title": "A2 mediation",
+      "phase": "A2",
+      "kind": "competency",
+      "outcome": "Convey relevant points from short, clearly structured everyday texts or conversations.",
+      "gate": "Three observations including one unrehearsed transfer task."
+    },
+    {
+      "id": "de.a2.can-do.sociolinguistics",
+      "title": "A2 sociolinguistics",
+      "phase": "A2",
+      "kind": "competency",
+      "outcome": "Handle invitations, suggestions, apologies, politeness, and routine register choices.",
+      "gate": "Three observations including one unrehearsed transfer task."
+    },
+    {
+      "id": "de.a2.can-do.pronunciation",
+      "title": "A2 pronunciation",
+      "phase": "A2",
+      "kind": "competency",
+      "outcome": "Make familiar words generally clear using phrase chunking and basic sentence intonation.",
+      "gate": "Three observations including one unrehearsed transfer task."
+    },
+    {
+      "id": "de.a2.grammar.perfect-tense-with-haben-and-sein",
+      "title": "perfect tense with haben and sein",
+      "phase": "A2",
+      "kind": "grammar",
+      "outcome": "Use perfect tense with haben and sein accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.a2.grammar.preterite-of-sein-haben-and-modal-verbs",
+      "title": "preterite of sein, haben, and modal verbs",
+      "phase": "A2",
+      "kind": "grammar",
+      "outcome": "Use preterite of sein, haben, and modal verbs accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.a2.grammar.dative-case-and-object-pronouns",
+      "title": "dative case and object pronouns",
+      "phase": "A2",
+      "kind": "grammar",
+      "outcome": "Use dative case and object pronouns accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.a2.grammar.reflexive-and-reciprocal-verbs",
+      "title": "reflexive and reciprocal verbs",
+      "phase": "A2",
+      "kind": "grammar",
+      "outcome": "Use reflexive and reciprocal verbs accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.a2.grammar.two-way-prepositions",
+      "title": "two-way prepositions",
+      "phase": "A2",
+      "kind": "grammar",
+      "outcome": "Use two-way prepositions accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.a2.grammar.adjective-declension-in-common-cases",
+      "title": "adjective declension in common cases",
+      "phase": "A2",
+      "kind": "grammar",
+      "outcome": "Use adjective declension in common cases accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.a2.grammar.comparative-and-superlative",
+      "title": "comparative and superlative",
+      "phase": "A2",
+      "kind": "grammar",
+      "outcome": "Use comparative and superlative accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.a2.grammar.weil-dass-wenn-and-ob-clauses",
+      "title": "weil, dass, wenn, and ob clauses",
+      "phase": "A2",
+      "kind": "grammar",
+      "outcome": "Use weil, dass, wenn, and ob clauses accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.a2.grammar.future-plans-and-temporal-sequencing",
+      "title": "future plans and temporal sequencing",
+      "phase": "A2",
+      "kind": "grammar",
+      "outcome": "Use future plans and temporal sequencing accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.a2.grammar.zu-infinitive-patterns",
+      "title": "zu-infinitive patterns",
+      "phase": "A2",
+      "kind": "grammar",
+      "outcome": "Use zu-infinitive patterns accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.a2.grammar.verb-preposition-government",
+      "title": "verb-preposition government",
+      "phase": "A2",
+      "kind": "grammar",
+      "outcome": "Use verb-preposition government accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.a2.grammar.pronominal-adverbs-introduction",
+      "title": "pronominal adverbs introduction",
+      "phase": "A2",
+      "kind": "grammar",
+      "outcome": "Use pronominal adverbs introduction accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.a2.grammar.word-formation-with-common-prefixes-and-suffixes",
+      "title": "word formation with common prefixes and suffixes",
+      "phase": "A2",
+      "kind": "grammar",
+      "outcome": "Use word formation with common prefixes and suffixes accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.a2.lexicon.past-experiences",
+      "title": "past experiences",
+      "phase": "A2",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for past experiences.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.a2.lexicon.plans-and-appointments",
+      "title": "plans and appointments",
+      "phase": "A2",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for plans and appointments.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.a2.lexicon.relationships-and-feelings",
+      "title": "relationships and feelings",
+      "phase": "A2",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for relationships and feelings.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.a2.lexicon.travel-and-accommodation",
+      "title": "travel and accommodation",
+      "phase": "A2",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for travel and accommodation.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.a2.lexicon.education-and-training",
+      "title": "education and training",
+      "phase": "A2",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for education and training.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.a2.lexicon.work-routines",
+      "title": "work routines",
+      "phase": "A2",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for work routines.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.a2.lexicon.health-care-and-the-body",
+      "title": "health care and the body",
+      "phase": "A2",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for health care and the body.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.a2.lexicon.household-problems",
+      "title": "household problems",
+      "phase": "A2",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for household problems.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.a2.lexicon.public-services",
+      "title": "public services",
+      "phase": "A2",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for public services.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.a2.lexicon.banking-and-insurance-basics",
+      "title": "banking and insurance basics",
+      "phase": "A2",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for banking and insurance basics.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.a2.lexicon.media-and-digital-life",
+      "title": "media and digital life",
+      "phase": "A2",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for media and digital life.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.a2.lexicon.celebrations-and-invitations",
+      "title": "celebrations and invitations",
+      "phase": "A2",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for celebrations and invitations.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.a2.lexicon.consumer-situations",
+      "title": "consumer situations",
+      "phase": "A2",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for consumer situations.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.b1.can-do.listening",
+      "title": "B1 listening",
+      "phase": "B1",
+      "kind": "competency",
+      "outcome": "Understand main points and relevant details in clear everyday or job-related discourse.",
+      "gate": "Three observations including one unrehearsed transfer task."
+    },
+    {
+      "id": "de.b1.can-do.reading",
+      "title": "B1 reading",
+      "phase": "B1",
+      "kind": "competency",
+      "outcome": "Understand straightforward factual texts related to personal and professional interests.",
+      "gate": "Three observations including one unrehearsed transfer task."
+    },
+    {
+      "id": "de.b1.can-do.spoken-production",
+      "title": "B1 spoken production",
+      "phase": "B1",
+      "kind": "competency",
+      "outcome": "Sustain a reasonably fluent linear account of experiences, events, opinions, and plans.",
+      "gate": "Three observations including one unrehearsed transfer task."
+    },
+    {
+      "id": "de.b1.can-do.writing",
+      "title": "B1 writing",
+      "phase": "B1",
+      "kind": "competency",
+      "outcome": "Produce connected narratives, explanations, summaries, and personal or formal correspondence.",
+      "gate": "Three observations including one unrehearsed transfer task."
+    },
+    {
+      "id": "de.b1.can-do.interaction",
+      "title": "B1 interaction",
+      "phase": "B1",
+      "kind": "competency",
+      "outcome": "Enter unprepared conversations, check information, explain problems, and support opinions.",
+      "gate": "Three observations including one unrehearsed transfer task."
+    },
+    {
+      "id": "de.b1.can-do.online-interaction",
+      "title": "B1 online interaction",
+      "phase": "B1",
+      "kind": "competency",
+      "outcome": "Contribute connected messages and collaborate on routine problems online.",
+      "gate": "Three observations including one unrehearsed transfer task."
+    },
+    {
+      "id": "de.b1.can-do.mediation",
+      "title": "B1 mediation",
+      "phase": "B1",
+      "kind": "competency",
+      "outcome": "Relay main points from uncomplicated longer texts and support collaboration with questions.",
+      "gate": "Three observations including one unrehearsed transfer task."
+    },
+    {
+      "id": "de.b1.can-do.sociolinguistics",
+      "title": "B1 sociolinguistics",
+      "phase": "B1",
+      "kind": "competency",
+      "outcome": "Use common functions in a neutral register and observe salient politeness conventions.",
+      "gate": "Three observations including one unrehearsed transfer task."
+    },
+    {
+      "id": "de.b1.can-do.pronunciation",
+      "title": "B1 pronunciation",
+      "phase": "B1",
+      "kind": "competency",
+      "outcome": "Remain intelligible with useful sentence stress, narrative chunking, and self-repair.",
+      "gate": "Three observations including one unrehearsed transfer task."
+    },
+    {
+      "id": "de.b1.grammar.narrative-preterite-and-past-perfect",
+      "title": "narrative preterite and past perfect",
+      "phase": "B1",
+      "kind": "grammar",
+      "outcome": "Use narrative preterite and past perfect accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.b1.grammar.full-relative-clauses",
+      "title": "full relative clauses",
+      "phase": "B1",
+      "kind": "grammar",
+      "outcome": "Use full relative clauses accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.b1.grammar.konjunktiv-ii-requests-and-hypotheses",
+      "title": "Konjunktiv II requests and hypotheses",
+      "phase": "B1",
+      "kind": "grammar",
+      "outcome": "Use Konjunktiv II requests and hypotheses accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.b1.grammar.active-and-passive-voice",
+      "title": "active and passive voice",
+      "phase": "B1",
+      "kind": "grammar",
+      "outcome": "Use active and passive voice accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.b1.grammar.genitive-and-n-declension",
+      "title": "genitive and n-declension",
+      "phase": "B1",
+      "kind": "grammar",
+      "outcome": "Use genitive and n-declension accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.b1.grammar.full-common-adjective-declension",
+      "title": "full common adjective declension",
+      "phase": "B1",
+      "kind": "grammar",
+      "outcome": "Use full common adjective declension accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.b1.grammar.indirect-questions",
+      "title": "indirect questions",
+      "phase": "B1",
+      "kind": "grammar",
+      "outcome": "Use indirect questions accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.b1.grammar.temporal-causal-conditional-final-and-concessive-clauses",
+      "title": "temporal, causal, conditional, final, and concessive clauses",
+      "phase": "B1",
+      "kind": "grammar",
+      "outcome": "Use temporal, causal, conditional, final, and concessive clauses accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.b1.grammar.um-zu-and-ohne-zu-infinitives",
+      "title": "um zu and ohne zu infinitives",
+      "phase": "B1",
+      "kind": "grammar",
+      "outcome": "Use um zu and ohne zu infinitives accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.b1.grammar.prepositional-verbs-and-adjective-government",
+      "title": "prepositional verbs and adjective government",
+      "phase": "B1",
+      "kind": "grammar",
+      "outcome": "Use prepositional verbs and adjective government accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.b1.grammar.da-and-wo-compounds",
+      "title": "da and wo compounds",
+      "phase": "B1",
+      "kind": "grammar",
+      "outcome": "Use da and wo compounds accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.b1.grammar.paired-connectors",
+      "title": "paired connectors",
+      "phase": "B1",
+      "kind": "grammar",
+      "outcome": "Use paired connectors accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.b1.grammar.participles-as-adjectives",
+      "title": "participles as adjectives",
+      "phase": "B1",
+      "kind": "grammar",
+      "outcome": "Use participles as adjectives accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.b1.grammar.nominalization-and-extended-word-families",
+      "title": "nominalization and extended word families",
+      "phase": "B1",
+      "kind": "grammar",
+      "outcome": "Use nominalization and extended word families accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.b1.lexicon.authorities-and-administration",
+      "title": "authorities and administration",
+      "phase": "B1",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for authorities and administration.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.b1.lexicon.work-and-job-search",
+      "title": "work and job search",
+      "phase": "B1",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for work and job search.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.b1.lexicon.education-and-childcare",
+      "title": "education and childcare",
+      "phase": "B1",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for education and childcare.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.b1.lexicon.banks-and-insurance",
+      "title": "banks and insurance",
+      "phase": "B1",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for banks and insurance.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.b1.lexicon.shopping-and-consumer-rights",
+      "title": "shopping and consumer rights",
+      "phase": "B1",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for shopping and consumer rights.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.b1.lexicon.health",
+      "title": "health",
+      "phase": "B1",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for health.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.b1.lexicon.media-use",
+      "title": "media use",
+      "phase": "B1",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for media use.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.b1.lexicon.mobility",
+      "title": "mobility",
+      "phase": "B1",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for mobility.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.b1.lexicon.housing",
+      "title": "housing",
+      "phase": "B1",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for housing.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.b1.lexicon.current-events",
+      "title": "current events",
+      "phase": "B1",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for current events.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.b1.lexicon.environment-and-sustainability",
+      "title": "environment and sustainability",
+      "phase": "B1",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for environment and sustainability.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.b1.lexicon.cultural-life",
+      "title": "cultural life",
+      "phase": "B1",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for cultural life.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.b1.lexicon.social-participation-and-conflict",
+      "title": "social participation and conflict",
+      "phase": "B1",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for social participation and conflict.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.b1.lexicon.learning-strategies",
+      "title": "learning strategies",
+      "phase": "B1",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for learning strategies.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.b2.can-do.listening",
+      "title": "B2 listening",
+      "phase": "B2",
+      "kind": "competency",
+      "outcome": "Understand complex discourse, extended argument, and broadcasts in standard or familiar varieties.",
+      "gate": "Three observations including one unrehearsed transfer task."
+    },
+    {
+      "id": "de.b2.can-do.reading",
+      "title": "B2 reading",
+      "phase": "B2",
+      "kind": "competency",
+      "outcome": "Read independently, vary strategy, follow viewpoints, and use references selectively.",
+      "gate": "Three observations including one unrehearsed transfer task."
+    },
+    {
+      "id": "de.b2.can-do.spoken-production",
+      "title": "B2 spoken production",
+      "phase": "B2",
+      "kind": "competency",
+      "outcome": "Give clear developed descriptions, presentations, and arguments with supporting examples.",
+      "gate": "Three observations including one unrehearsed transfer task."
+    },
+    {
+      "id": "de.b2.can-do.writing",
+      "title": "B2 writing",
+      "phase": "B2",
+      "kind": "competency",
+      "outcome": "Produce clear structured texts that synthesize information and develop arguments and counterarguments.",
+      "gate": "Three observations including one unrehearsed transfer task."
+    },
+    {
+      "id": "de.b2.can-do.interaction",
+      "title": "B2 interaction",
+      "phase": "B2",
+      "kind": "competency",
+      "outcome": "Interact spontaneously, sustain views, negotiate alternatives, and manage formality.",
+      "gate": "Three observations including one unrehearsed transfer task."
+    },
+    {
+      "id": "de.b2.can-do.online-interaction",
+      "title": "B2 online interaction",
+      "phase": "B2",
+      "kind": "competency",
+      "outcome": "Sustain multiparty discussion, clarify misunderstandings, and manage tone online.",
+      "gate": "Three observations including one unrehearsed transfer task."
+    },
+    {
+      "id": "de.b2.can-do.mediation",
+      "title": "B2 mediation",
+      "phase": "B2",
+      "kind": "competency",
+      "outcome": "Reliably convey arguments and details from complex structured texts and bridge perspectives.",
+      "gate": "Three observations including one unrehearsed transfer task."
+    },
+    {
+      "id": "de.b2.can-do.sociolinguistics",
+      "title": "B2 sociolinguistics",
+      "phase": "B2",
+      "kind": "competency",
+      "outcome": "Distinguish registers and interpret sociocultural cues without conspicuous inappropriacy.",
+      "gate": "Three observations including one unrehearsed transfer task."
+    },
+    {
+      "id": "de.b2.can-do.pronunciation",
+      "title": "B2 pronunciation",
+      "phase": "B2",
+      "kind": "competency",
+      "outcome": "Use clear articulation and generally appropriate stress and discourse intonation.",
+      "gate": "Three observations including one unrehearsed transfer task."
+    },
+    {
+      "id": "de.b2.grammar.konjunktiv-i-reported-speech",
+      "title": "Konjunktiv I reported speech",
+      "phase": "B2",
+      "kind": "grammar",
+      "outcome": "Use Konjunktiv I reported speech accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.b2.grammar.konjunktiv-ii-past-and-irrealis",
+      "title": "Konjunktiv II past and irrealis",
+      "phase": "B2",
+      "kind": "grammar",
+      "outcome": "Use Konjunktiv II past and irrealis accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.b2.grammar.passive-alternatives-and-state-passive",
+      "title": "passive alternatives and state passive",
+      "phase": "B2",
+      "kind": "grammar",
+      "outcome": "Use passive alternatives and state passive accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.b2.grammar.advanced-connector-systems",
+      "title": "advanced connector systems",
+      "phase": "B2",
+      "kind": "grammar",
+      "outcome": "Use advanced connector systems accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.b2.grammar.nominal-style-and-function-verb-constructions",
+      "title": "nominal style and function-verb constructions",
+      "phase": "B2",
+      "kind": "grammar",
+      "outcome": "Use nominal style and function-verb constructions accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.b2.grammar.extended-participial-attributes",
+      "title": "extended participial attributes",
+      "phase": "B2",
+      "kind": "grammar",
+      "outcome": "Use extended participial attributes accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.b2.grammar.formal-and-genitive-prepositions",
+      "title": "formal and genitive prepositions",
+      "phase": "B2",
+      "kind": "grammar",
+      "outcome": "Use formal and genitive prepositions accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.b2.grammar.complex-clause-embedding",
+      "title": "complex clause embedding",
+      "phase": "B2",
+      "kind": "grammar",
+      "outcome": "Use complex clause embedding accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.b2.grammar.information-structure-and-expanded-prefields",
+      "title": "information structure and expanded prefields",
+      "phase": "B2",
+      "kind": "grammar",
+      "outcome": "Use information structure and expanded prefields accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.b2.grammar.modal-particles-and-stance",
+      "title": "modal particles and stance",
+      "phase": "B2",
+      "kind": "grammar",
+      "outcome": "Use modal particles and stance accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.b2.grammar.register-and-connotation",
+      "title": "register and connotation",
+      "phase": "B2",
+      "kind": "grammar",
+      "outcome": "Use register and connotation accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.b2.grammar.advanced-word-formation-and-specialist-compounds",
+      "title": "advanced word formation and specialist compounds",
+      "phase": "B2",
+      "kind": "grammar",
+      "outcome": "Use advanced word formation and specialist compounds accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.b2.grammar.collocations-idioms-and-stylistic-alternatives",
+      "title": "collocations, idioms, and stylistic alternatives",
+      "phase": "B2",
+      "kind": "grammar",
+      "outcome": "Use collocations, idioms, and stylistic alternatives accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.b2.grammar.formal-punctuation-and-dense-noun-phrases",
+      "title": "formal punctuation and dense noun phrases",
+      "phase": "B2",
+      "kind": "grammar",
+      "outcome": "Use formal punctuation and dense noun phrases accurately in a level-appropriate communicative task.",
+      "gate": "Recognition, controlled production, free production, and delayed review."
+    },
+    {
+      "id": "de.b2.lexicon.society-and-public-policy",
+      "title": "society and public policy",
+      "phase": "B2",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for society and public policy.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.b2.lexicon.education-policy",
+      "title": "education policy",
+      "phase": "B2",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for education policy.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.b2.lexicon.science-and-technology",
+      "title": "science and technology",
+      "phase": "B2",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for science and technology.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.b2.lexicon.environment",
+      "title": "environment",
+      "phase": "B2",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for environment.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.b2.lexicon.economy-and-business",
+      "title": "economy and business",
+      "phase": "B2",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for economy and business.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.b2.lexicon.culture-and-literature",
+      "title": "culture and literature",
+      "phase": "B2",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for culture and literature.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.b2.lexicon.media-criticism",
+      "title": "media criticism",
+      "phase": "B2",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for media criticism.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.b2.lexicon.health-debates",
+      "title": "health debates",
+      "phase": "B2",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for health debates.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.b2.lexicon.mobility",
+      "title": "mobility",
+      "phase": "B2",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for mobility.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.b2.lexicon.identity-and-relationships",
+      "title": "identity and relationships",
+      "phase": "B2",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for identity and relationships.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.b2.lexicon.consumption-and-abstract-values",
+      "title": "consumption and abstract values",
+      "phase": "B2",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for consumption and abstract values.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.b2.lexicon.current-affairs",
+      "title": "current affairs",
+      "phase": "B2",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for current affairs.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.b2.lexicon.job-applications-and-workplace-life",
+      "title": "job applications and workplace life",
+      "phase": "B2",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for job applications and workplace life.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.b2.lexicon.customer-communication",
+      "title": "customer communication",
+      "phase": "B2",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for customer communication.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    },
+    {
+      "id": "de.b2.lexicon.workplace-regulation-and-conflict",
+      "title": "workplace regulation and conflict",
+      "phase": "B2",
+      "kind": "lexicon-theme",
+      "outcome": "Understand and productively use core language for workplace regulation and conflict.",
+      "gate": "Receptive recall, productive retrieval, collocation use, and changed-context communication."
+    }
+  ],
+  "sources": [
+    {
+      "id": "CEFR-2020",
+      "url": "https://rm.coe.int/cefr-companion-volume-with-new-descriptors-2020/16809ea0d4",
+      "role": "performance descriptors",
+      "rights": "copyrighted; paraphrase and link, do not bulk-copy"
+    },
+    {
+      "id": "GOETHE-A1",
+      "url": "https://www.goethe.de/pro/relaunch/prf/ja/A1_SD1_Wortliste_02.pdf",
+      "role": "A1 exam and lexical reference",
+      "rights": "copyrighted reference"
+    },
+    {
+      "id": "GOETHE-A2",
+      "url": "https://www.goethe.de/pro/relaunch/prf/de/Goethe-Zertifikat_A2_Wortliste.pdf",
+      "role": "A2 exam and lexical reference",
+      "rights": "copyrighted reference"
+    },
+    {
+      "id": "GOETHE-B1",
+      "url": "https://www.goethe.de/pro/relaunch/prf/de/Goethe-Zertifikat_B1_Wortliste.pdf",
+      "role": "B1 exam and lexical reference",
+      "rights": "copyrighted reference"
+    },
+    {
+      "id": "BAMF-B2",
+      "url": "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Berufsbezsprachf-ESF-BAMF/BSK-Konzepte/kurskonzept-b2.pdf?__blob=publicationFile&v=15",
+      "role": "B2 occupational language coverage",
+      "rights": "public reference; no open-data license assumed"
+    }
+  ]
+}

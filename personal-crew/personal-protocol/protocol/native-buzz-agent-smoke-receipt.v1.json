@@ -1,0 +1,55 @@
+{
+  "schema": "protocol.native-buzz-agent-smoke-receipt.v1",
+  "community": "protocol",
+  "captured_at": "2026-08-22T18:00:19Z",
+  "fixture": {
+    "vm_name": "protocol-qemu-base",
+    "vm_type": "qemu",
+    "arch": "aarch64",
+    "snapshot_tag": "protocol-clean",
+    "snapshot_restored_after_test": true,
+    "fixture_stopped_after_test": true,
+    "storage_audit_proven": true,
+    "duplicate_snapshots": false,
+    "detached_disks": false
+  },
+  "worker": {
+    "official_buzz_acp_source": true,
+    "official_buzz_agent_source": true,
+    "guest_binary_elf_aarch64": true,
+    "credentialless_generated_identity": true,
+    "agent_child_is_test_fixture": false,
+    "agent_child_is_official_buzz_agent": true,
+    "model_gateway": "local-deterministic-mock-openai",
+    "model_label": "gpt-5.6-luna",
+    "real_provider_credentials_used": false,
+    "host_mounts": false,
+    "direct_external_network": false,
+    "loopback_reverse_tunnel_only": true,
+    "mcp_servers": [],
+    "memory_enabled": false,
+    "permission_mode": "plan",
+    "side_effects": 0
+  },
+  "native_acp_relay_chain": {
+    "websocket_connected": true,
+    "nip42_auth_accepted": true,
+    "http_query_channel_discovery": true,
+    "channel_subscription": true,
+    "signed_kind9_event_delivered": true,
+    "acp_session_created": true,
+    "acp_prompt_completed": true,
+    "llm_call_completed": true,
+    "mock_model_response_marker": "native-buzz-agent-ok"
+  },
+  "scope": {
+    "buzz_managed_agent_started": false,
+    "protocol_agent_started": false,
+    "persistent_provider_assignment_proven": false,
+    "provider_credential_lifecycle_proven": false,
+    "effective_buzz_isolation_proven": false,
+    "raw_credentials_recorded": false,
+    "raw_prompt_persisted": false
+  },
+  "activation_allowed": false
+}

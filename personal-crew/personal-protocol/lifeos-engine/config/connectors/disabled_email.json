@@ -1,0 +1,9 @@
+{
+  "id": "disabled_email",
+  "service": "email",
+  "live": false,
+  "default": true,
+  "operations": [],
+  "credentials": false,
+  "description": "Fail-closed email provider."
+}

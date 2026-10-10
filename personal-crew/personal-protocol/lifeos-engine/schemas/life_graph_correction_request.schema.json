@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/life_graph_correction_request.schema.json",
+  "title": "life_graph_correction_request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "target_id",
+    "target_type",
+    "action",
+    "changes",
+    "reason",
+    "supporting_evidence_id",
+    "status",
+    "requested_at",
+    "resolved_at",
+    "result_object_id",
+    "previous_version",
+    "previous_payload_sha256"
+  ],
+  "properties": {
+    "target_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target_type": {
+      "type": "string",
+      "minLength": 1
+    },
+    "action": {
+      "enum": [
+        "correct_fields",
+        "annotate",
+        "unlink_reference"
+      ]
+    },
+    "changes": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 12,
+      "additionalProperties": true
+    },
+    "reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 4000
+    },
+    "supporting_evidence_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "applied",
+        "rejected",
+        "cancelled"
+      ]
+    },
+    "requested_at": {
+      "type": "string"
+    },
+    "resolved_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "result_object_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "previous_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "previous_payload_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "resolution_summary": {
+      "type": "string",
+      "maxLength": 4000
+    }
+  }
+}

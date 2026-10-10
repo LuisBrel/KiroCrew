@@ -1,0 +1,343 @@
+{
+  "version": "2026-09-06",
+  "studios": [
+    {
+      "id": "PY-VISUAL-SCOPE",
+      "title": "Follow a return value through two calls",
+      "provenance": "Original supplemental practice, authored 2026-09-06. Examples, names and numerical data are fictional; not official examination items or measured model results.",
+      "explanation": "A call introduces local bindings for its arguments. Those names can have the same spelling as names elsewhere without referring to the same binding. In this example, price delegates a calculation to subtotal. The module-level rate is read by subtotal, but local exists only inside that call.\n\nTrace the call stack from the module into price and then subtotal. Returning unwinds the active computation and supplies a value to the caller. Printing remains a separate operation at the module boundary. Changing a local variable does not by itself reassign the module variable.\n\nThe drawing shows the chosen tiny program, not the entire Python execution model. A returned object may outlive the call that created it. Distinguish the lifetime of a local name from the lifetime of the object it referenced.",
+      "visuals": [
+        {
+          "id": "PY-VISUAL-SCOPE-FIG",
+          "kind": "stack_frames",
+          "scene_revision": "v1",
+          "title": "Calls hold local state; return supplies a value",
+          "purpose": "Inspect a concrete representation and distinguish what the model does and does not establish.",
+          "caption": "Original synthetic schematic, not to scale and not measured model performance.",
+          "alt_text": "Module rate is 2. price(3) calls subtotal(3), whose local result is 6; that value returns through the callers.",
+          "question": "Which binding supplies the rate in subtotal?",
+          "answer": "The module rate is read by subtotal in this example; subtotal does not assign to rate.",
+          "source_refs": [
+            {
+              "file": "Visual_Teaching_20260906.md",
+              "role": "supplement"
+            }
+          ]
+        }
+      ],
+      "source_refs": [
+        {
+          "file": "Visual_Teaching_20260906.md",
+          "location": "Original visual studios; Python 3.12 tutorial scopes/errors and scikit-learn common pitfalls",
+          "role": "supplement"
+        }
+      ],
+      "practice": [
+        {
+          "question": "Change rate from 2 to 4 before the call. What are the two printed values?",
+          "answer": "12 and 4, on separate lines.",
+          "type": "changed-context application"
+        },
+        {
+          "question": "Replace return local with print(local). What changes?",
+          "answer": "subtotal displays 6 but implicitly returns None; the outer print then displays None, followed by the module rate 2.",
+          "type": "changed-context application"
+        },
+        {
+          "question": "Why should a unit test assert a returned value rather than only inspect a printed sentence?",
+          "answer": "The returned value is the interface consumed by another computation. Printing tests a different observable channel.",
+          "type": "changed-context application"
+        }
+      ],
+      "worked_examples": [
+        {
+          "id": "PY-VISUAL-SCOPE-MODEL",
+          "title": "Trace without executing",
+          "difficulty": "medium",
+          "question": "What value reaches the first outer print?",
+          "steps": [
+            {
+              "work": "subtotal receives quantity = 3.",
+              "reason": "Its parameter is a local binding.",
+              "format": "text"
+            },
+            {
+              "work": "local = 3 × 2 = 6.",
+              "reason": "The function reads the module rate.",
+              "format": "text"
+            },
+            {
+              "work": "Both return statements pass 6 back to the module.",
+              "reason": "Returning and printing are separate.",
+              "format": "text"
+            }
+          ],
+          "answer": "6",
+          "verification": "Authored model reasoning. Numerical/program behavior is checked separately; alternative language responses can be valid."
+        }
+      ],
+      "voice_activity": "Explain the visual without reading its labels, attempt the task, and revise one specific error. Change one condition before repeating. Record whether a hint was used.",
+      "delayed_review": "In a later session, reconstruct the reasoning and complete a different example before seeing the earlier answer.",
+      "section": "5.1",
+      "code": "rate = 2\n\ndef subtotal(quantity):\n    local = quantity * rate\n    return local\n\ndef price(quantity):\n    return subtotal(quantity)\n\nprint(price(3))\nprint(rate)\n",
+      "expected_stdout": "6\n2\n",
+      "prediction": "Predict each printed line before running. Explain which scope, count or exception determines it.",
+      "execution_reason": "Compare the actual output with the declared contract, then change an input and explain the result."
+    },
+    {
+      "id": "PY-VISUAL-METRICS",
+      "title": "Read the counts before choosing a metric",
+      "provenance": "Original supplemental practice, authored 2026-09-06. Examples, names and numerical data are fictional; not official examination items or measured model results.",
+      "explanation": "A confusion matrix organizes counts under an explicit positive-class convention. Here rows are predicted classes and columns are actual classes. Correct positives, false alarms and missed positives describe different events.\n\nPrecision conditions on the set predicted positive. Recall conditions on the set actually positive. Both use true positives in the numerator, which makes the two expressions look deceptively similar. Write the denominator in words before calculating. True negatives contribute to other measures, but not to these two denominators.\n\nThe counts are synthetic. They demonstrate arithmetic and interpretation, not a benchmark or a calibrated probability. A zero denominator needs an explicit policy; this example raises an error rather than silently inserting a number.",
+      "visuals": [
+        {
+          "id": "PY-VISUAL-METRICS-FIG",
+          "kind": "metric_grid",
+          "scene_revision": "v1",
+          "title": "Find the two denominator sets",
+          "purpose": "Inspect a concrete representation and distinguish what the model does and does not establish.",
+          "caption": "Original synthetic schematic, not to scale and not measured model performance.",
+          "alt_text": "Counts are 8 true positives, 2 false positives, 4 false negatives and 16 true negatives. Rows are predictions and columns actual labels.",
+          "question": "Which errors reduce recall when true positives stay fixed?",
+          "answer": "False negatives increase the actual-positive denominator and reduce recall.",
+          "source_refs": [
+            {
+              "file": "Visual_Teaching_20260906.md",
+              "role": "supplement"
+            }
+          ]
+        }
+      ],
+      "source_refs": [
+        {
+          "file": "Visual_Teaching_20260906.md",
+          "location": "Original visual studios; Python 3.12 tutorial scopes/errors and scikit-learn common pitfalls",
+          "role": "supplement"
+        }
+      ],
+      "practice": [
+        {
+          "question": "With TP = 6, FP = 3 and FN = 2, find precision and recall.",
+          "answer": "Precision = 6/9 = 2/3; recall = 6/8 = 0.75.",
+          "type": "changed-context application"
+        },
+        {
+          "question": "Why is TN absent from the precision denominator?",
+          "answer": "Precision examines predicted positives. True negatives belong to the predicted-negative group.",
+          "type": "changed-context application"
+        },
+        {
+          "question": "What should a system do when TP + FP is zero?",
+          "answer": "Apply and document the chosen undefined-metric policy; do not silently imply a meaningful observed precision.",
+          "type": "changed-context application"
+        }
+      ],
+      "worked_examples": [
+        {
+          "id": "PY-VISUAL-METRICS-MODEL",
+          "title": "Two fractions from one table",
+          "difficulty": "medium",
+          "question": "Calculate precision and recall for the displayed matrix.",
+          "steps": [
+            {
+              "work": "Predicted positives = 8 + 2 = 10.",
+              "reason": "Precision asks how many predicted positives were correct.",
+              "format": "text"
+            },
+            {
+              "work": "Actual positives = 8 + 4 = 12.",
+              "reason": "Recall asks how many actual positives were found.",
+              "format": "text"
+            },
+            {
+              "work": "8/10 = 0.8; 8/12 ≈ 0.6667.",
+              "reason": "Keep the denominators distinct.",
+              "format": "text"
+            }
+          ],
+          "answer": "Precision 0.80 and recall about 0.67.",
+          "verification": "Authored model reasoning. Numerical/program behavior is checked separately; alternative language responses can be valid."
+        }
+      ],
+      "voice_activity": "Explain the visual without reading its labels, attempt the task, and revise one specific error. Change one condition before repeating. Record whether a hint was used.",
+      "delayed_review": "In a later session, reconstruct the reasoning and complete a different example before seeing the earlier answer.",
+      "section": "14.2",
+      "code": "def fraction(numerator, denominator):\n    if denominator == 0:\n        raise ValueError('undefined denominator')\n    return numerator / denominator\n\ntp, fp, fn, tn = 8, 2, 4, 16\nprint(f'{fraction(tp, tp + fp):.2f}')\nprint(f'{fraction(tp, tp + fn):.2f}')\nassert tp + fp + fn + tn == 30\n",
+      "expected_stdout": "0.80\n0.67\n",
+      "prediction": "Predict each printed line before running. Explain which scope, count or exception determines it.",
+      "execution_reason": "Compare the actual output with the declared contract, then change an input and explain the result."
+    },
+    {
+      "id": "PY-VISUAL-FIT",
+      "title": "Freeze the fitted statistic before evaluating",
+      "provenance": "Original supplemental practice, authored 2026-09-06. Examples, names and numerical data are fictional; not official examination items or measured model results.",
+      "explanation": "A preprocessing statistic is part of a learned system. A mean fitted on training data is not just a harmless formatting constant. If held-out values help determine it, the evaluation no longer describes exactly the intended training-only procedure.\n\nThe example separates fit_mean from center. fit_mean derives one number from the training partition. center applies that number to any later sequence without refitting. Keeping these functions separate makes the boundary testable. The extreme held-out value is intentional: it makes the effect of leakage obvious.\n\nThis tiny transformation is not a complete estimator pipeline. Cross-validation must refit within each training fold, and real temporal or grouped data need appropriate splits. The same boundary principle applies even when one numerical example happens not to change a final prediction.",
+      "visuals": [
+        {
+          "id": "PY-VISUAL-FIT-FIG",
+          "kind": "data_split",
+          "scene_revision": "v1",
+          "title": "One fitted mean, separate held-out inputs",
+          "purpose": "Inspect a concrete representation and distinguish what the model does and does not establish.",
+          "caption": "Original synthetic schematic, not to scale and not measured model performance.",
+          "alt_text": "The training set supplies fitted statistics. Validation and final test data receive the fixed transform rather than participating in fitting.",
+          "question": "Can center calculate a new mean from its input under this contract?",
+          "answer": "No. It must use the explicitly supplied fitted mean; refitting would change the contract.",
+          "source_refs": [
+            {
+              "file": "Visual_Teaching_20260906.md",
+              "role": "supplement"
+            }
+          ]
+        }
+      ],
+      "source_refs": [
+        {
+          "file": "Visual_Teaching_20260906.md",
+          "location": "Original visual studios; Python 3.12 tutorial scopes/errors and scikit-learn common pitfalls",
+          "role": "supplement"
+        }
+      ],
+      "practice": [
+        {
+          "question": "Train is [2,4,6] and a held-out value is 20. Find the fitted mean and centered held-out value.",
+          "answer": "Training mean 4; centered held-out value 16.",
+          "type": "changed-context application"
+        },
+        {
+          "question": "For that example, what is the leaked mean using all four values?",
+          "answer": "(2+4+6+20)/4 = 8.",
+          "type": "changed-context application"
+        },
+        {
+          "question": "Why must preprocessing be refitted inside each cross-validation training fold?",
+          "answer": "A statistic fitted on all folds would include information from the fold currently being evaluated.",
+          "type": "changed-context application"
+        }
+      ],
+      "worked_examples": [
+        {
+          "id": "PY-VISUAL-FIT-MODEL",
+          "title": "Check the partition boundary",
+          "difficulty": "medium",
+          "question": "Transform test = [100] using train = [8,10,12].",
+          "steps": [
+            {
+              "work": "Training sum = 30; training count = 3.",
+              "reason": "Only training data fit the statistic.",
+              "format": "text"
+            },
+            {
+              "work": "Fitted mean = 30/3 = 10.",
+              "reason": "This value becomes fixed for the transform.",
+              "format": "text"
+            },
+            {
+              "work": "Centered held-out value = 100 - 10 = 90.",
+              "reason": "No refitting occurs on the test value.",
+              "format": "text"
+            }
+          ],
+          "answer": "The held-out transform returns [90.0].",
+          "verification": "Authored model reasoning. Numerical/program behavior is checked separately; alternative language responses can be valid."
+        }
+      ],
+      "voice_activity": "Explain the visual without reading its labels, attempt the task, and revise one specific error. Change one condition before repeating. Record whether a hint was used.",
+      "delayed_review": "In a later session, reconstruct the reasoning and complete a different example before seeing the earlier answer.",
+      "section": "14.1",
+      "code": "def fit_mean(values):\n    if not values:\n        raise ValueError(\"empty training data\")\n    return sum(values) / len(values)\n\ndef center(values, fitted_mean):\n    return [value - fitted_mean for value in values]\n\ntrain, test = [8, 10, 12], [100]\nfitted = fit_mean(train)\nprint(fitted)\nprint(center(test, fitted))\nprint(fit_mean(train + test))\nassert train == [8, 10, 12]\n",
+      "expected_stdout": "10.0\n[90.0]\n32.5\n",
+      "prediction": "Predict each printed line before running. Explain which scope, count or exception determines it.",
+      "execution_reason": "Compare the actual output with the declared contract, then change an input and explain the result."
+    },
+    {
+      "id": "PY-VISUAL-ERRORS",
+      "title": "Recover from bad input without hiding a defect",
+      "provenance": "Original supplemental practice, authored 2026-09-06. Examples, names and numerical data are fictional; not official examination items or measured model results.",
+      "explanation": "An exception handler should cover the failure an interface can meaningfully recover from. This interface accepts text for an integer and reports an invalid textual value. It deliberately does not claim to repair every possible programming error.\n\nThe ValueError from int(\"three\") is expected input failure. Passing None raises a different exception under this example. If the interface caught Exception and returned zero for both, it would confuse a meaningful zero with invalid input and hide a caller-contract defect.\n\nThe diagram describes control flow, not a parallel execution. After a matched handler, the function continues at its explicit return. The returned None is a deliberate sentinel here; other interfaces can choose a structured error result or propagate the exception. Choose and test one contract.",
+      "visuals": [
+        {
+          "id": "PY-VISUAL-ERRORS-FIG",
+          "kind": "flow",
+          "title": "Match the failure you know how to handle",
+          "nodes": [
+            "Attempt integer conversion",
+            "ValueError: report invalid textual input",
+            "Other exception: propagate to the caller",
+            "Valid integer: return the value"
+          ],
+          "purpose": "Distinguish a chosen recovery path from unrelated failures.",
+          "caption": "Control-flow overview of the stated interface; branches are alternatives, not a guarantee of arbitrary recovery.",
+          "alt_text": "Valid conversion returns an integer. ValueError maps to None. Other exception types remain visible to the caller.",
+          "question": "Why not return zero after every exception?",
+          "answer": "Zero is a valid integer and would conceal both rejected input and unrelated programming defects.",
+          "source_refs": [
+            {
+              "file": "Visual_Teaching_20260906.md",
+              "location": "Original visual studios; Python 3.12 tutorial scopes/errors and scikit-learn common pitfalls",
+              "role": "supplement"
+            }
+          ]
+        }
+      ],
+      "source_refs": [
+        {
+          "file": "Visual_Teaching_20260906.md",
+          "location": "Original visual studios; Python 3.12 tutorial scopes/errors and scikit-learn common pitfalls",
+          "role": "supplement"
+        }
+      ],
+      "practice": [
+        {
+          "question": "What does parse_integer(\"0\") return?",
+          "answer": "The integer zero, not None.",
+          "type": "changed-context application"
+        },
+        {
+          "question": "What does parse_integer(\"3.5\") return?",
+          "answer": "None under the stated interface, because that text is not accepted by int as an integer literal.",
+          "type": "changed-context application"
+        },
+        {
+          "question": "Why is TypeError not swallowed by this function?",
+          "answer": "The function only promises recovery from invalid integer text. A different argument type is a caller-contract issue that remains visible.",
+          "type": "changed-context application"
+        }
+      ],
+      "worked_examples": [
+        {
+          "id": "PY-VISUAL-ERRORS-MODEL",
+          "title": "Separate result from recovery",
+          "difficulty": "medium",
+          "question": "Trace parse_integer(\"three\").",
+          "steps": [
+            {
+              "work": "int(\"three\") raises ValueError.",
+              "reason": "The text cannot be converted by the chosen operation.",
+              "format": "text"
+            },
+            {
+              "work": "The ValueError handler returns None.",
+              "reason": "That sentinel is the declared invalid-input result.",
+              "format": "text"
+            },
+            {
+              "work": "No zero is fabricated.",
+              "reason": "A valid zero must remain distinguishable from rejection.",
+              "format": "text"
+            }
+          ],
+          "answer": "None is returned; unrelated exception types are not hidden.",
+          "verification": "Authored model reasoning. Numerical/program behavior is checked separately; alternative language responses can be valid."
+        }
+      ],
+      "voice_activity": "Explain the visual without reading its labels, attempt the task, and revise one specific error. Change one condition before repeating. Record whether a hint was used.",
+      "delayed_review": "In a later session, reconstruct the reasoning and complete a different example before seeing the earlier answer.",
+      "section": "6.2",
+      "code": "def parse_integer(text):\n    try:\n        return int(text)\n    except ValueError:\n        return None\n\nprint(parse_integer('7'))\nprint(parse_integer('three'))\ntry:\n    parse_integer(None)\nexcept TypeError:\n    print('caller type error remains visible')\n",
+      "expected_stdout": "7\nNone\ncaller type error remains visible\n",
+      "prediction": "Predict each printed line before running. Explain which scope, count or exception determines it.",
+      "execution_reason": "Compare the actual output with the declared contract, then change an input and explain the result."
+    }
+  ]
+}

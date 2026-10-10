@@ -1,0 +1,162 @@
+# Source registry: the ONE map of sources for the briefing skill and for
+# ego-browser's LinkedIn Discovery mode. Owner: skills/briefing.
+#
+# What each field means
+#   category  one of the `categories` keys below
+#   fetch     rss | atom | api | page | ego-browser
+#             rss/atom/api are free public feeds fetched read-only (rule W9-D2);
+#             page is one plain GET of a public page with no feed and no login;
+#             ego-browser is for pages that need a login or a rendered browser.
+#   cadence   D daily · W weekly · E event-driven (only when something prompts it)
+#   status    enabled     fetched by the live brief (must also be in interests.yaml)
+#             manual      read by hand (LinkedIn discovery, deep dives); not fetched
+#             candidate   proposed, NOT fetched, waiting for Luis's yes
+#             unavailable no usable public source; listed so nobody re-hunts it
+#   verified  true only when a live fetch has been seen working. Candidates added
+#             offline say false: run R12-B runbook step "verify candidates" first.
+#   used_by   brief and/or linkedin-discovery
+#   collector rss | hf_daily_papers | hf_org | lab_news (optional). A source read
+#             through scripts/engine/brief/fetchers/collectors.py. It may be
+#             enabled only once a live capture exists at
+#             tests/fixtures/live/<id>.<ext> (scripts/capture_live_fixture.py,
+#             run on the Mac with Luis present) and tests/test_live_fixtures.py
+#             passes; tests/test_source_registry.py enforces this.
+#   lead      true: items are tier-3 leads (Leads tab), never ranked or cited
+#             (references/sources.md §3.9). Forum threads are leads anyway.
+#   approved  Luis's yes, with date and words, when a candidate was enabled.
+#
+# Rules
+#   * A candidate becomes enabled only with Luis's yes, recorded in `approved`
+#     (scripts/discover_sources.py add refuses without it).
+#   * tests/test_source_registry.py fails when this file and interests.yaml
+#     disagree, or when ego-browser's discovery §1a release list drifts from here.
+
+version: 1
+
+categories:
+  ai_labs: "AI labs and vendors: official blogs and release notes"
+  ai_news: "AI news coverage and analysis"
+  research: "Preprints, paper shortlists, peer review"
+  github_trending: "Repositories gaining stars now"
+  github_releases: "Releases of the load-bearing repositories"
+  huggingface: "Models and datasets being published and adopted"
+  youtube: "YouTube channels: transcripts reduced to takeaways"
+  community: "Forums and aggregators (tier 3: leads only, never cited)"
+  newsletters: "Curated newsletters and expert blogs"
+  benchmarks: "Leaderboards and eval harnesses"
+  tech: "General technology and engineering"
+  security: "Cybersecurity advisories and reporting"
+  world: "Geopolitics, Europe and Spain"
+  economy: "Economy and markets"
+  health: "Health and nutrition"
+  local: "Barcelona and Catalonia"
+
+sources:
+  # ---------------------------------------------------------------- tech (rss)
+  - {id: ars-technica, name: "Ars Technica · Tech", category: tech, fetch: rss, url: "https://feeds.arstechnica.com/arstechnica/index", cadence: D, status: enabled, used_by: [brief]}
+  - {id: hn-rss, name: "HN via RSS", category: tech, fetch: rss, url: "https://hnrss.org/frontpage", cadence: D, status: enabled, used_by: [brief]}
+  - {id: lobsters, name: "Lobsters · Development", category: tech, fetch: rss, url: "https://lobste.rs/rss", cadence: D, status: enabled, used_by: [brief]}
+  - {id: github-blog, name: "GitHub Blog · Development", category: tech, fetch: rss, url: "https://github.blog/feed/", cadence: D, status: enabled, used_by: [brief]}
+  - {id: github-changelog, name: "GitHub Changelog · Releases", category: tech, fetch: rss, url: "https://github.blog/changelog/feed/", cadence: D, status: enabled, used_by: [brief]}
+  - {id: rust-blog, name: "Rust Blog · Development", category: tech, fetch: rss, url: "https://blog.rust-lang.org/feed.xml", cadence: W, status: enabled, used_by: [brief]}
+  - {id: kubernetes-blog, name: "Kubernetes · Infrastructure", category: tech, fetch: rss, url: "https://kubernetes.io/feed.xml", cadence: W, status: enabled, used_by: [brief]}
+  - {id: mozilla-hacks, name: "Mozilla Hacks · Web", category: tech, fetch: rss, url: "https://hacks.mozilla.org/feed/", cadence: W, status: enabled, used_by: [brief]}
+  - {id: python-insider, name: "Python Insider · Development", category: tech, fetch: rss, url: "https://blog.python.org/feeds/posts/default", cadence: W, status: enabled, used_by: [brief]}
+  - {id: stackoverflow-blog, name: "Stack Overflow · Development", category: tech, fetch: rss, url: "https://stackoverflow.blog/feed/", cadence: W, status: enabled, used_by: [brief]}
+
+  # ------------------------------------------------------------ security (rss)
+  - {id: cisa, name: "CISA · Cybersecurity", category: security, fetch: rss, url: "https://www.cisa.gov/cybersecurity-advisories/all.xml", cadence: D, status: enabled, used_by: [brief]}
+  - {id: krebs, name: "Krebs · Cybersecurity", category: security, fetch: rss, url: "https://krebsonsecurity.com/feed/", cadence: D, status: enabled, used_by: [brief]}
+  - {id: bleepingcomputer, name: "BleepingComputer · Cybersecurity", category: security, fetch: rss, url: "https://www.bleepingcomputer.com/feed/", cadence: D, status: enabled, used_by: [brief]}
+  - {id: the-record, name: "The Record · Cybersecurity", category: security, fetch: rss, url: "https://therecord.media/feed", cadence: D, status: enabled, used_by: [brief]}
+  - {id: sans-isc, name: "SANS ISC · Cybersecurity", category: security, fetch: rss, url: "https://isc.sans.edu/rssfeed.xml", cadence: D, status: enabled, used_by: [brief]}
+
+  # --------------------------------------------------------------- world (rss)
+  - {id: war-on-the-rocks, name: "War on the Rocks · Geopolitics", category: world, fetch: rss, url: "https://warontherocks.com/feed/", cadence: D, status: enabled, used_by: [brief]}
+  - {id: bbc-world, name: "BBC World · Geopolitics", category: world, fetch: rss, url: "https://feeds.bbci.co.uk/news/world/rss.xml", cadence: D, status: enabled, used_by: [brief]}
+  - {id: bbc-europe, name: "BBC Europe · Europe", category: world, fetch: rss, url: "https://feeds.bbci.co.uk/news/world/europe/rss.xml", cadence: D, status: enabled, used_by: [brief]}
+  - {id: guardian-world, name: "The Guardian · Geopolitics", category: world, fetch: rss, url: "https://www.theguardian.com/world/rss", cadence: D, status: enabled, used_by: [brief]}
+  - {id: guardian-europe, name: "The Guardian · Europe", category: world, fetch: rss, url: "https://www.theguardian.com/world/europe-news/rss", cadence: D, status: enabled, used_by: [brief]}
+  - {id: guardian-spain, name: "The Guardian · Spain", category: world, fetch: rss, url: "https://www.theguardian.com/world/spain/rss", cadence: D, status: enabled, used_by: [brief]}
+
+  # ------------------------------------------------------- economy, health (rss)
+  - {id: bbc-business, name: "BBC Business · Economy", category: economy, fetch: rss, url: "https://feeds.bbci.co.uk/news/business/rss.xml", cadence: D, status: enabled, used_by: [brief]}
+  - {id: guardian-business, name: "The Guardian · Business", category: economy, fetch: rss, url: "https://www.theguardian.com/business/rss", cadence: D, status: enabled, used_by: [brief]}
+  - {id: euronews-business, name: "Euronews Business · Economy", category: economy, fetch: rss, url: "https://www.euronews.com/rss?level=theme&name=business", cadence: D, status: enabled, used_by: [brief]}
+  - {id: bbc-health, name: "BBC Health · Health", category: health, fetch: rss, url: "https://feeds.bbci.co.uk/news/health/rss.xml", cadence: D, status: enabled, used_by: [brief]}
+  - {id: harvard-gazette, name: "Harvard Gazette · Health and Science", category: health, fetch: rss, url: "https://news.harvard.edu/gazette/feed/", cadence: W, status: enabled, used_by: [brief]}
+  - {id: nutritionfacts, name: "NutritionFacts · Nutrition", category: health, fetch: rss, url: "https://nutritionfacts.org/feed/", cadence: W, status: enabled, used_by: [brief]}
+
+  # --------------------------------------------------------------- local (rss)
+  - {id: vilaweb, name: "VilaWeb · Catalonia", category: local, fetch: rss, url: "https://www.vilaweb.cat/feed/", cadence: D, status: enabled, used_by: [brief]}
+  - {id: elpais-catalunya, name: "El Pais Catalunya · Local", category: local, fetch: rss, url: "https://feeds.elpais.com/mrss-s/pages/ep/site/cat.elpais.com/portada", cadence: D, status: enabled, used_by: [brief]}
+
+  # ------------------------------------------------------------- AI labs (rss)
+  - {id: openai-news, name: "OpenAI · Research and Releases", category: ai_labs, fetch: rss, url: "https://openai.com/news/rss.xml", cadence: D, status: enabled, used_by: [brief, linkedin-discovery]}
+  - {id: google-research, name: "Google Research · Research", category: ai_labs, fetch: rss, url: "https://research.google/blog/rss/", cadence: W, status: enabled, used_by: [brief, linkedin-discovery]}
+  - {id: microsoft-research, name: "Microsoft Research · Research", category: ai_labs, fetch: rss, url: "https://www.microsoft.com/en-us/research/feed/", cadence: W, status: enabled, used_by: [brief]}
+  - {id: huggingface-blog, name: "Hugging Face · AI", category: ai_labs, fetch: rss, url: "https://huggingface.co/blog/feed.xml", cadence: D, status: enabled, used_by: [brief, linkedin-discovery]}
+  - {id: nvidia-developer, name: "NVIDIA Developer · AI Systems", category: ai_labs, fetch: rss, url: "https://developer.nvidia.com/blog/feed/", cadence: W, status: enabled, used_by: [brief]}
+  - {id: deepmind-blog, name: "Google DeepMind · Blog", category: ai_labs, fetch: rss, url: "https://deepmind.google/blog/rss.xml", cadence: W, status: candidate, verified: false, used_by: [brief, linkedin-discovery], why: "DeepMind releases appear only second-hand today"}
+  - {id: anthropic-news, name: "Anthropic · News", category: ai_labs, fetch: page, collector: lab_news, url: "https://www.anthropic.com/news", link_pattern: "^/news/[a-z0-9-]+$", max_items: 5, cadence: D, status: candidate, verified: false, used_by: [brief, linkedin-discovery], why: "no public feed; one plain GET of the news index (G10). URL shape and link_pattern unverified until a Mac capture"}
+  - {id: deepseek-news, name: "DeepSeek · Releases", category: ai_labs, fetch: ego-browser, url: "https://www.deepseek.com/", cadence: E, status: unavailable, used_by: [linkedin-discovery], why: "no reliable public feed verified (2026-09)"}
+  - {id: zhipu-glm, name: "Zhipu · GLM", category: ai_labs, fetch: ego-browser, url: "https://www.zhipuai.cn/", cadence: E, status: unavailable, used_by: [linkedin-discovery], why: "no reliable public feed verified (2026-09)"}
+  - {id: moonshot-kimi, name: "Moonshot · Kimi", category: ai_labs, fetch: ego-browser, url: "https://www.moonshot.cn/", cadence: E, status: unavailable, used_by: [linkedin-discovery], why: "no reliable public feed verified (2026-09)"}
+  - {id: deepseek-hf, name: "DeepSeek · Hugging Face releases", category: ai_labs, fetch: api, collector: hf_org, hf_author: deepseek-ai, url: "https://huggingface.co/api/models?author=deepseek-ai&sort=lastModified&direction=-1&limit=10", since_days: 30, max_items: 5, cadence: E, status: candidate, verified: false, used_by: [brief, linkedin-discovery], why: "open-weight releases straight from the lab's org (G10); same endpoint and shape as hf-models; org name unverified until a Mac capture"}
+  - {id: glm-hf, name: "Zhipu GLM · Hugging Face releases", category: ai_labs, fetch: api, collector: hf_org, hf_author: zai-org, url: "https://huggingface.co/api/models?author=zai-org&sort=lastModified&direction=-1&limit=10", since_days: 30, max_items: 5, cadence: E, status: candidate, verified: false, used_by: [brief, linkedin-discovery], why: "GLM open-weight releases (G10); org name zai-org unverified until a Mac capture"}
+  - {id: kimi-hf, name: "Moonshot Kimi · Hugging Face releases", category: ai_labs, fetch: api, collector: hf_org, hf_author: moonshotai, url: "https://huggingface.co/api/models?author=moonshotai&sort=lastModified&direction=-1&limit=10", since_days: 30, max_items: 5, cadence: E, status: candidate, verified: false, used_by: [brief, linkedin-discovery], why: "Kimi open-weight releases (G10); org name moonshotai unverified until a Mac capture"}
+  - {id: vendor-changelogs, name: "Model API changelogs (OpenAI, Claude, Gemini, Mistral, Cohere)", category: ai_labs, fetch: page, url: "https://platform.openai.com/docs/changelog", cadence: D, status: manual, used_by: [linkedin-discovery], why: "changed defaults and limits; see discovery.md §1d for the full list"}
+
+  # ------------------------------------------------------------ research (api)
+  - {id: arxiv, name: "arXiv API (11 categories)", category: research, fetch: api, url: "https://export.arxiv.org/api/query", cadence: D, status: enabled, used_by: [brief, linkedin-discovery]}
+  - {id: hf-daily-papers, name: "Hugging Face daily papers", category: research, fetch: api, collector: hf_daily_papers, url: "https://huggingface.co/api/daily_papers", max_items: 10, cadence: D, status: candidate, verified: false, used_by: [brief, linkedin-discovery], why: "the community's paper shortlist (G12); the parser was written offline, so it stays candidate until a Mac capture parses"}
+  - {id: openreview, name: "OpenReview venue forums", category: research, fetch: page, url: "https://openreview.net/", cadence: W, status: manual, used_by: [linkedin-discovery]}
+
+  # ------------------------------------------------------------ GitHub
+  - {id: github-trending, name: "GitHub trending (stars gained)", category: github_trending, fetch: page, url: "https://github.com/trending", cadence: D, status: enabled, used_by: [brief, linkedin-discovery], why: "no feed or API exists; one plain GET of the public page"}
+  - {id: github-new-repos, name: "GitHub Search API (new repos by stars)", category: github_trending, fetch: api, url: "https://api.github.com/search/repositories", cadence: D, status: manual, used_by: [brief], why: "github_trending mode new_repos; not trending"}
+  - {id: github-topics, name: "GitHub topic pages", category: github_trending, fetch: page, url: "https://github.com/topics/llm", cadence: W, status: manual, used_by: [linkedin-discovery]}
+  - {id: gh-vllm, name: "vllm-project/vllm releases", category: github_releases, fetch: atom, url: "https://github.com/vllm-project/vllm/releases.atom", cadence: D, status: enabled, used_by: [brief, linkedin-discovery]}
+  - {id: gh-sglang, name: "sgl-project/sglang releases", category: github_releases, fetch: atom, url: "https://github.com/sgl-project/sglang/releases.atom", cadence: D, status: enabled, used_by: [brief, linkedin-discovery]}
+  - {id: gh-llama-cpp, name: "ggml-org/llama.cpp releases", category: github_releases, fetch: atom, url: "https://github.com/ggml-org/llama.cpp/releases.atom", cadence: D, status: enabled, used_by: [brief, linkedin-discovery]}
+  - {id: gh-transformers, name: "huggingface/transformers releases", category: github_releases, fetch: atom, url: "https://github.com/huggingface/transformers/releases.atom", cadence: D, status: enabled, used_by: [brief, linkedin-discovery]}
+  - {id: gh-lerobot, name: "huggingface/lerobot releases", category: github_releases, fetch: atom, url: "https://github.com/huggingface/lerobot/releases.atom", cadence: D, status: enabled, used_by: [brief, linkedin-discovery]}
+  - {id: gh-pytorch, name: "pytorch/pytorch releases", category: github_releases, fetch: atom, url: "https://github.com/pytorch/pytorch/releases.atom", cadence: D, status: enabled, used_by: [brief, linkedin-discovery]}
+  - {id: gh-triton, name: "triton-lang/triton releases", category: github_releases, fetch: atom, url: "https://github.com/triton-lang/triton/releases.atom", cadence: D, status: enabled, used_by: [brief, linkedin-discovery]}
+  - {id: gh-tensorrt-llm, name: "NVIDIA/TensorRT-LLM releases", category: github_releases, fetch: atom, url: "https://github.com/NVIDIA/TensorRT-LLM/releases.atom", cadence: D, status: enabled, used_by: [brief, linkedin-discovery]}
+  - {id: gh-deepspeed, name: "microsoft/DeepSpeed releases", category: github_releases, fetch: atom, url: "https://github.com/microsoft/DeepSpeed/releases.atom", cadence: D, status: enabled, used_by: [brief, linkedin-discovery]}
+  - {id: gh-ray, name: "ray-project/ray releases", category: github_releases, fetch: atom, url: "https://github.com/ray-project/ray/releases.atom", cadence: D, status: enabled, used_by: [brief, linkedin-discovery]}
+  - {id: gh-ollama, name: "ollama/ollama releases", category: github_releases, fetch: atom, url: "https://github.com/ollama/ollama/releases.atom", cadence: D, status: enabled, used_by: [brief, linkedin-discovery]}
+  - {id: gh-unsloth, name: "unslothai/unsloth releases", category: github_releases, fetch: atom, url: "https://github.com/unslothai/unsloth/releases.atom", cadence: D, status: enabled, used_by: [brief, linkedin-discovery]}
+  - {id: gh-lm-eval-harness, name: "EleutherAI/lm-evaluation-harness releases", category: github_releases, fetch: atom, url: "https://github.com/EleutherAI/lm-evaluation-harness/releases.atom", cadence: D, status: enabled, used_by: [brief, linkedin-discovery]}
+  - {id: gh-mcp-servers, name: "modelcontextprotocol/servers releases", category: github_releases, fetch: atom, url: "https://github.com/modelcontextprotocol/servers/releases.atom", cadence: D, status: enabled, used_by: [brief, linkedin-discovery]}
+  - {id: gh-langchain, name: "langchain-ai/langchain releases", category: github_releases, fetch: atom, url: "https://github.com/langchain-ai/langchain/releases.atom", cadence: D, status: enabled, used_by: [brief, linkedin-discovery]}
+
+  # ------------------------------------------------------------ Hugging Face
+  - {id: hf-models, name: "Hugging Face model listing (queries: llm, reasoning)", category: huggingface, fetch: api, url: "https://huggingface.co/api/models", cadence: D, status: enabled, used_by: [brief, linkedin-discovery]}
+  - {id: hf-trending-models, name: "Hugging Face trending models", category: huggingface, fetch: page, url: "https://huggingface.co/models?sort=trending", cadence: D, status: manual, used_by: [linkedin-discovery]}
+
+  # ------------------------------------------------------------ YouTube
+  - {id: yt-worldofai, name: "WorldofAI (@intheworldofai)", category: youtube, fetch: atom, url: "https://www.youtube.com/feeds/videos.xml?channel_id=UC2WmuBuFq6gL08QYG-JjXKw", handle: "@intheworldofai", cadence: D, status: enabled, used_by: [brief]}
+  - {id: yt-ai-explained, name: "AI Explained", category: youtube, fetch: atom, handle: "@aiexplained-official", url: "https://www.youtube.com/@aiexplained-official", cadence: W, status: enabled, verified: false, used_by: [brief], why: "model-release analysis with sources; the channel id is resolved at fetch time on the Mac and cached in the channel file", approved: {by: Luis, date: 2026-10-01, words: "R12-B-D2 yes: turn on AI Explained and Two Minute Papers (23:21, relayed by chat-266)"}}
+  - {id: yt-two-minute-papers, name: "Two Minute Papers", category: youtube, fetch: atom, handle: "@TwoMinutePapers", url: "https://www.youtube.com/@TwoMinutePapers", cadence: W, status: enabled, verified: false, used_by: [brief], why: "research explainers; the channel id is resolved at fetch time on the Mac and cached in the channel file", approved: {by: Luis, date: 2026-10-01, words: "R12-B-D2 yes: turn on AI Explained and Two Minute Papers (23:21, relayed by chat-266)"}}
+  - {id: yt-yannic-kilcher, name: "Yannic Kilcher", category: youtube, fetch: atom, handle: "@YannicKilcher", url: "https://www.youtube.com/@YannicKilcher", cadence: W, status: candidate, verified: false, used_by: [brief], why: "paper walkthroughs and ML news; resolve the handle before enabling"}
+  - {id: yt-dwarkesh, name: "Dwarkesh Patel", category: youtube, fetch: atom, handle: "@DwarkeshPatel", url: "https://www.youtube.com/@DwarkeshPatel", cadence: W, status: candidate, verified: false, used_by: [brief], why: "long interviews with lab leads; transcripts are long, keep transcript_limit low"}
+
+  # ------------------------------------------------------------ community (tier 3)
+  - {id: hackernews, name: "Hacker News (keyword-filtered API)", category: community, fetch: api, url: "https://hacker-news.firebaseio.com/v0/", cadence: D, status: enabled, used_by: [brief, linkedin-discovery]}
+  - {id: reddit-localllama, name: "r/LocalLLaMA", category: community, fetch: atom, url: "https://www.reddit.com/r/LocalLLaMA/top.rss", cadence: D, status: enabled, lead: true, used_by: [brief]}
+  - {id: reddit-machinelearning, name: "r/MachineLearning", category: community, fetch: atom, url: "https://www.reddit.com/r/MachineLearning/top.rss", cadence: D, status: enabled, lead: true, used_by: [brief]}
+
+  # ------------------------------------------------------------ newsletters (candidates, G11)
+  # lead: true = a link blog or digest (tier 3, Leads tab); lead: false = first-person
+  # analysis that can carry a finding (tier 2). See R13-F-D1.
+  - {id: simon-willison, name: "Simon Willison's Weblog", category: newsletters, fetch: atom, collector: rss, url: "https://simonwillison.net/atom/everything/", lead: true, cadence: D, status: candidate, verified: false, used_by: [brief, linkedin-discovery], why: "hands-on LLM tooling notes with primary links; the everything feed mixes link posts, so it is a lead"}
+  - {id: interconnects, name: "Interconnects (Nathan Lambert)", category: newsletters, fetch: rss, collector: rss, url: "https://www.interconnects.ai/feed", lead: false, cadence: W, status: candidate, verified: false, used_by: [brief, linkedin-discovery], why: "post-training and open-model analysis"}
+  - {id: latent-space, name: "Latent Space", category: newsletters, fetch: rss, collector: rss, url: "https://www.latent.space/feed", lead: true, cadence: W, status: candidate, verified: false, used_by: [brief], why: "AI engineering news roundups and interviews"}
+  - {id: import-ai, name: "Import AI (Jack Clark)", category: newsletters, fetch: rss, collector: rss, url: "https://jack-clark.net/feed/", lead: true, cadence: W, status: candidate, verified: false, used_by: [brief], why: "weekly research digest; feed URL unconfirmed"}
+  - {id: ahead-of-ai, name: "Ahead of AI (Sebastian Raschka)", category: newsletters, fetch: rss, collector: rss, url: "https://magazine.sebastianraschka.com/feed", lead: false, cadence: W, status: candidate, verified: false, used_by: [brief, linkedin-discovery], why: "LLM training and architecture analysis; standard substack /feed, unverified"}
+  - {id: last-week-in-ai, name: "Last Week in AI", category: newsletters, fetch: rss, collector: rss, url: "https://lastweekin.ai/feed", lead: true, cadence: W, status: candidate, verified: false, used_by: [brief], why: "weekly news digest, a coverage check; standard substack /feed, unverified"}
+
+  # ------------------------------------------------------------ benchmarks (manual)
+  - {id: leaderboards, name: "Leaderboards (LMArena, LiveBench, SWE-bench, Artificial Analysis, Epoch)", category: benchmarks, fetch: page, url: "https://lmarena.ai/leaderboard", cadence: W, status: manual, used_by: [linkedin-discovery], why: "see discovery.md §1f; rank moves under 1 point are noise"}

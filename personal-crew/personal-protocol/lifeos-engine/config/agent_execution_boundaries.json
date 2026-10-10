@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "profiles": {
+    "tainted_research_reader": {
+      "description": "Research-only data plane for agents that may receive hostile paper or web content.",
+      "shell_access": false,
+      "filesystem_access": false,
+      "browser_access": false,
+      "arbitrary_tool_access": false,
+      "connector_execution": false,
+      "model_tool_calls": false,
+      "network_access": "research_gateway_only",
+      "write_exports": false,
+      "read_local_files": false,
+      "allowed_capabilities": [
+        "research_gateway.search",
+        "research_gateway.fetch"
+      ],
+      "operation_by_skill": {
+        "search_sources": "search",
+        "research_fetch": "fetch",
+        "discover_scholarly_updates": "scholarly_discovery",
+        "refresh_scholarly_watchlist": "scholarly_discovery",
+        "refresh_scholarly_status": "status_review",
+        "review_scholarly_status": "status_review"
+      },
+      "content_boundary": "untrusted_research_content",
+      "output_boundary": "bounded_structured_records_only"
+    }
+  },
+  "agent_bindings": {
+    "deep_researcher": {
+      "profile": "tainted_research_reader",
+      "allowed_operations": ["search", "fetch"]
+    },
+    "evidence_synthesizer": {
+      "profile": "tainted_research_reader",
+      "allowed_operations": ["search", "fetch"]
+    },
+    "knowledge_scout": {
+      "profile": "tainted_research_reader",
+      "allowed_operations": ["search", "fetch"]
+    },
+    "research_director": {
+      "profile": "tainted_research_reader",
+      "allowed_operations": ["search", "fetch"]
+    },
+    "source_verifier": {
+      "profile": "tainted_research_reader",
+      "allowed_operations": ["search", "fetch", "scholarly_discovery", "status_review"]
+    }
+  }
+}

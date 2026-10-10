@@ -1,0 +1,7 @@
+# Validation evidence
+
+The latest validate.py receipt is validation.json, for 0.5.1 after the round-2 fixes, with junit.xml and pytest.txt: an offline Windows run of `tools/validate.py` on 2026-10-08 with `RS_CHROMIUM_PATH` pointing at a Chromium already on the host, so the browser tests ran. Counts and the source fingerprint are in validation.json; the 7 skips are host limits (no symlink creation for this user; pypdf not importable by the isolated extraction worker). This run did not collect coverage. Local paths and the host name are redacted (`[redacted local path]`, `[redacted local validation path]`, `[redacted local host]`); the results are unchanged. See ../docs/VALIDATION.md and ../docs/GUI_VALIDATION.md for interpretation. gui-capture.json records the current fixture-browser screenshot provenance.
+
+history/0.3.0 preserves the inherited backend release reports; history/0.4.0, history/0.4.1, history/0.4.2, history/0.4.3 and history/0.5.0 preserve prior release reports (0.5.0: 488 tests, 380 passed, 108 skipped, browser tests not run). The 0.4.1 capture receipt is historical; its images remain retrievable from the 0.4.1 Git tree. The 0.4.2 screenshots remain in the preceding Git commit. No history report is a test of 0.5.1. Do not substitute historical evidence for current results.
+
+The host acceptance template remains not_run. No test fixture or screenshot is a live KiroCrew/model acceptance receipt.

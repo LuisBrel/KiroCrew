@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/commands/journal_reflect.json",
+  "title": "journal_reflect",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "text",
+    "mode",
+    "context_scope",
+    "provider_id",
+    "allow_offline_fallback"
+  ],
+  "properties": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 50000
+    },
+    "mode": {
+      "enum": [
+        "listen",
+        "reflect",
+        "perspective",
+        "problem_solve",
+        "pattern_check",
+        "challenge",
+        "next_step",
+        "luis_b_view"
+      ]
+    },
+    "context_scope": {
+      "enum": [
+        "none",
+        "bounded_luis_b"
+      ]
+    },
+    "provider_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "allow_offline_fallback": {
+      "type": "boolean"
+    }
+  }
+}

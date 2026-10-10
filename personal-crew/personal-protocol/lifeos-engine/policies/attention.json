@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "ordinary_interaction_calibration_max": 1,
+  "urgent_interruption_calibration_max": 0,
+  "dedicated_session_unbounded": true,
+  "controls": [
+    "later",
+    "skip",
+    "do_not_know",
+    "prefer_not_to_answer",
+    "never_ask"
+  ]
+}

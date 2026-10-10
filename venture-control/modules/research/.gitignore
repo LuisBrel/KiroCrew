@@ -1,0 +1,5 @@
+# Private/runtime experiment outputs are not source, permissions or baselines.
+/output/
+__pycache__/
+.pytest_cache/
+*.pyc

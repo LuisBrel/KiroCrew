@@ -1,0 +1,448 @@
+{
+  "schema_version": "1.0",
+  "course_slug": "statistics",
+  "updated_at": "2026-10-04T23:26:20.806267+00:00",
+  "research_policy": {
+    "rule": "Public, licence-checked sources only; terms read for AI, LLM and text-and-data mining limits; a source whose terms forbid that is not ingested.",
+    "authority_note": "The IU originals stay the course authority; they are not on this PC (meta.unresolved_sources)."
+  },
+  "sources": [
+    {
+      "id": "GS-PROB",
+      "title": "Grinstead and Snell's Introduction to Probability (The CHANCE Project version dated 4 July 2006)",
+      "owner": "Charles M. Grinstead and J. Laurie Snell (version by Peter G. Doyle)",
+      "edition": "2nd edition (American Mathematical Society, 2003); free version dated 4 July 2006",
+      "url": "https://math.dartmouth.edu/~prob/prob/prob.pdf",
+      "authority": "reviewed-secondary",
+      "published_or_updated": "2006-07-04",
+      "accessed_at": "2026-10-04T22:37:03Z",
+      "licence": "GNU Free Documentation License",
+      "licence_quote": "This work is freely redistributable under the terms of the GNU Free Documentation License.",
+      "licence_where": "PDF page 1 (title page footnote)",
+      "terms_url": "https://www.gnu.org/licenses/fdl-1.3.html",
+      "ai_tdm_terms_check": "No restriction found: the licence is the GFDL stated on the PDF's own title page; the host directory https://math.dartmouth.edu/~prob/ is a plain file index with no terms page (prob.html returns 404).",
+      "rights_note": "Verbatim excerpts kept for private study under the licence above, with attribution.",
+      "verified_how": "Fetched by HTTPS GET from the host named in url (no login, no forms); title, authors and licence read from the host's own pages or the PDF title page on 2026-10-04.",
+      "claims": [
+        {
+          "summary": "Verification source: definitions, formulas and rules of the sections listed in used_in (exact quotes in S/review/verified.json).",
+          "evidence": "direct",
+          "used_in": [
+            "1.1",
+            "1.3",
+            "2.1",
+            "2.3",
+            "2.4",
+            "5.2",
+            "5.4"
+          ]
+        }
+      ],
+      "files": [
+        {
+          "path": "sources/grinstead-snell/introduction-to-probability-excerpt.md",
+          "bytes": 627106,
+          "sha256": "b1b8a9ceba0a54a57ea089a2f1cdbeca8f01d27106180bfb5a4e2640d1a82d92",
+          "raw_url": "https://math.dartmouth.edu/~prob/prob/prob.pdf",
+          "raw_sha256": "763eab9894983ddfd6cd7f84685548d1515a9326a2d9fd015474534460551a5e",
+          "retrieved_utc": "2026-10-04T22:37:03Z"
+        }
+      ]
+    },
+    {
+      "id": "NIST-EHB",
+      "title": "NIST/SEMATECH e-Handbook of Statistical Methods",
+      "owner": "National Institute of Standards and Technology (NIST), Information Technology Laboratory",
+      "edition": "online edition, https://www.itl.nist.gov/div898/handbook/",
+      "url": "https://www.itl.nist.gov/div898/handbook/",
+      "authority": "government",
+      "published_or_updated": null,
+      "accessed_at": "2026-10-04T22:37:59Z",
+      "licence": "U.S. government public information (NIST)",
+      "licence_quote": "With the exception of material marked as copyrighted, information presented on NIST sites are considered public information and may be distributed or copied. Use of appropriate byline/photo/image credits is requested.",
+      "licence_where": "https://www.nist.gov/copyrights-disclaimers (Use of NIST information)",
+      "terms_url": "https://www.nist.gov/copyrights-disclaimers",
+      "ai_tdm_terms_check": "No restriction found: the NIST copyrights and disclaimers page has no clause on AI, LLM, machine learning, scraping or text-and-data mining (searched 2026-10-04).",
+      "rights_note": "Verbatim excerpts kept for private study under the licence above, with attribution.",
+      "verified_how": "Fetched by HTTPS GET from the host named in url (no login, no forms); title, authors and licence read from the host's own pages or the PDF title page on 2026-10-04.",
+      "claims": [
+        {
+          "summary": "Verification source: definitions, formulas and rules of the sections listed in used_in (exact quotes in S/review/verified.json).",
+          "evidence": "direct",
+          "used_in": [
+            "2.5",
+            "3.5"
+          ]
+        }
+      ],
+      "files": [
+        {
+          "path": "sources/nist-sematech/eda3661-normal.md",
+          "bytes": 5446,
+          "sha256": "550a319979dfba0146036f45404c9c71e1456fa34ba63aa1ef6de240f0c1a82c",
+          "raw_url": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda3661.htm",
+          "raw_sha256": "3bbac7dfe40d5f53d847067030c2396775bfe5362b74a63588bb0e5b412b68c3",
+          "retrieved_utc": "2026-10-04T22:38:02Z"
+        },
+        {
+          "path": "sources/nist-sematech/eda3667-exponential.md",
+          "bytes": 4500,
+          "sha256": "e2099e8fea5e6bf6185e190d7736ef345efb8fb0ffaa03c454699b4a5d044b1a",
+          "raw_url": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda3667.htm",
+          "raw_sha256": "6f28bcd8e78704dd7e6bb5863b5a0c7c34ac0bda3dc32194018f89ede3f1a585",
+          "retrieved_utc": "2026-10-04T22:37:59Z"
+        },
+        {
+          "path": "sources/nist-sematech/eda366b-gamma.md",
+          "bytes": 5626,
+          "sha256": "6418797f8cc34d513aa7c4660bfaeebf7fa9aeb80f5ce2a7e426d334135e5ee0",
+          "raw_url": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda366b.htm",
+          "raw_sha256": "90b808fcba7f4e9d199472c054d35c8d379bad41382ef8f5e0a41900cfee692a",
+          "retrieved_utc": "2026-10-04T22:38:04Z"
+        },
+        {
+          "path": "sources/nist-sematech/eda366i-binomial.md",
+          "bytes": 3594,
+          "sha256": "98a3c4643347f943fa7bb83d8839cca9680bbc1d836f0deb5277d6a1b5fb6d35",
+          "raw_url": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda366i.htm",
+          "raw_sha256": "8f43aae2cdbc91f990ceb881c8a6e57dca0e7565c87bf37fbddd9d02bde34bd3",
+          "retrieved_utc": "2026-10-04T22:38:03Z"
+        },
+        {
+          "path": "sources/nist-sematech/eda366j-poisson.md",
+          "bytes": 3207,
+          "sha256": "28609a35d6a23f5a8076eda370ebc741da635a2ef72e9076d02abf569374a617",
+          "raw_url": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda366j.htm",
+          "raw_sha256": "ecd8bec8d7f406bc1cf416563d6c7e7896c22ad8355f4ed00803198875f33d39",
+          "retrieved_utc": "2026-10-04T22:38:01Z"
+        },
+        {
+          "path": "sources/nist-sematech/eda35b-skewness-kurtosis.md",
+          "bytes": 8656,
+          "sha256": "a890d77fc4a06d5fe3588c5a1bd77e82c9be8dad99240008a42843f06a0c0cd1",
+          "raw_url": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda35b.htm",
+          "raw_sha256": "669cacd09f03a1df27fb914f6fbea4fdba8967d8a81eda711f950c95394be120",
+          "retrieved_utc": "2026-10-04T22:38:06Z"
+        },
+        {
+          "path": "sources/nist-sematech/eda33q-scatter-plot.md",
+          "bytes": 4413,
+          "sha256": "f4c421a1f713da343680c2cf213f8a7e5ca38e11619c6fa5aac1e8107277b666",
+          "raw_url": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda33q.htm",
+          "raw_sha256": "0b32ccaf5265ce52785f0380fdc0f86d6775b22b0c55a2b1b3c02ccd69ef05fe",
+          "retrieved_utc": "2026-10-04T22:50:03Z"
+        }
+      ]
+    },
+    {
+      "id": "SIEGRIST-RANDOM",
+      "title": "Random: Probability, Mathematical Statistics, Stochastic Processes",
+      "owner": "Kyle Siegrist, Department of Mathematical Sciences, University of Alabama in Huntsville",
+      "edition": "online edition, https://www.randomservices.org/random/",
+      "url": "https://www.randomservices.org/random/",
+      "authority": "reviewed-secondary",
+      "published_or_updated": null,
+      "accessed_at": "2026-10-04T22:40:52Z",
+      "licence": "Creative Commons Attribution 2.0 (CC BY 2.0)",
+      "licence_quote": "This work is licensed under a Creative Commons License. Basically, you are free to copy, distribute, and display this work, to make derivative works, and to make commercial use of the work. However you must give proper attribution and provide a link to the home site: http://www.randomservices.org/random/",
+      "licence_where": "https://www.randomservices.org/random/index.html (Rights and Permissions; links creativecommons.org/licenses/by/2.0/)",
+      "terms_url": "https://www.randomservices.org/random/index.html",
+      "ai_tdm_terms_check": "No restriction found: the home page (Rights and Permissions), Credits and Introduction pages carry no clause on AI, LLM, machine learning, scraping or text-and-data mining (searched 2026-10-04).",
+      "rights_note": "Verbatim excerpts kept for private study under the licence above, with attribution.",
+      "verified_how": "Fetched by HTTPS GET from the host named in url (no login, no forms); title, authors and licence read from the host's own pages or the PDF title page on 2026-10-04.",
+      "claims": [
+        {
+          "summary": "Verification source: definitions, formulas and rules of the sections listed in used_in (exact quotes in S/review/verified.json).",
+          "evidence": "direct",
+          "used_in": [
+            "1.1",
+            "1.2",
+            "1.3",
+            "1.4",
+            "2.1",
+            "2.2",
+            "2.3",
+            "2.4",
+            "2.5",
+            "2.6",
+            "2.7",
+            "2.8",
+            "3.1",
+            "3.2",
+            "3.3",
+            "3.4",
+            "3.5",
+            "4.1",
+            "4.2",
+            "4.3",
+            "5.1",
+            "5.2",
+            "5.3",
+            "5.4"
+          ]
+        }
+      ],
+      "files": [
+        {
+          "path": "sources/siegrist-random/prob-Events.md",
+          "bytes": 56784,
+          "sha256": "411629e8e6f28096ebcb46d3f1fca6cbe123bd3965f83196af8191f4adb3a37d",
+          "raw_url": "https://www.randomservices.org/random/prob/Events.html",
+          "raw_sha256": "510418f107a11631155faaf9854f524c0e241b1319a4bc335ace7a769ee0aec3",
+          "retrieved_utc": "2026-10-04T22:40:52Z"
+        },
+        {
+          "path": "sources/siegrist-random/prob-Probability.md",
+          "bytes": 68466,
+          "sha256": "420508a8b15965b8dad62c714d2e9e638a2221ca1e84b0226b87122f739abf65",
+          "raw_url": "https://www.randomservices.org/random/prob/Probability.html",
+          "raw_sha256": "381bc53d4a8e0bf0259a5ce1093eb2d759a56e205c38c362ddb3b1a03879c7e6",
+          "retrieved_utc": "2026-10-04T22:40:53Z"
+        },
+        {
+          "path": "sources/siegrist-random/prob-Conditional.md",
+          "bytes": 48087,
+          "sha256": "5f2e6d5e0d1c9489e2f80f8aab8c178c0383557e2cea2044c513135a7ef8998f",
+          "raw_url": "https://www.randomservices.org/random/prob/Conditional.html",
+          "raw_sha256": "32cfb9e6dc98cf7d7e99ddef2a57d71822ec0a4ba5374097807f548ea3566079",
+          "retrieved_utc": "2026-10-04T22:40:54Z"
+        },
+        {
+          "path": "sources/siegrist-random/prob-Independence.md",
+          "bytes": 58296,
+          "sha256": "8305d97b0de5fba92afd3a0fbba286f40db3ca03a7e223c6b799c450f8658f17",
+          "raw_url": "https://www.randomservices.org/random/prob/Independence.html",
+          "raw_sha256": "5f47788c1c3a1a7a6b7b916b9d339bb59184c723dc6d2ccd05fd1a11639054c9",
+          "retrieved_utc": "2026-10-04T22:40:55Z"
+        },
+        {
+          "path": "sources/siegrist-random/urn-Introduction.md",
+          "bytes": 17666,
+          "sha256": "f4789ede0366b487ba35a75238cc3f4fbb4a4aed2dbc0667c36ac4928ab70dc9",
+          "raw_url": "https://www.randomservices.org/random/urn/Introduction.html",
+          "raw_sha256": "32cb2b68070d4a61c61ff3772b9eb371ed582196aa3d7ec4ad65c254056d22fe",
+          "retrieved_utc": "2026-10-04T22:40:56Z"
+        },
+        {
+          "path": "sources/siegrist-random/dist-Discrete.md",
+          "bytes": 60701,
+          "sha256": "f0176311304d690791dfca05ea56cfbb859b348d49e3428b44011bc735ca2c98",
+          "raw_url": "https://www.randomservices.org/random/dist/Discrete.html",
+          "raw_sha256": "5e0c93156553d2ef42ae0822655df7b395f7b555f4e9940c2519be1ad294fc04",
+          "retrieved_utc": "2026-10-04T22:40:58Z"
+        },
+        {
+          "path": "sources/siegrist-random/dist-Continuous.md",
+          "bytes": 52189,
+          "sha256": "03f36316a6d12759493b519d775c0d3b0aec0607ce9f3d313794b91db513e10f",
+          "raw_url": "https://www.randomservices.org/random/dist/Continuous.html",
+          "raw_sha256": "a6b8f96ad2620d57282798c6fc697c4a604cbd64cdd2407b61e97864aeccc4df",
+          "retrieved_utc": "2026-10-04T22:40:59Z"
+        },
+        {
+          "path": "sources/siegrist-random/dist-Joint.md",
+          "bytes": 58873,
+          "sha256": "0e44dc2662efa9528918b996b466a7d095b64afa6c90e5617a2b5f079b68d8bf",
+          "raw_url": "https://www.randomservices.org/random/dist/Joint.html",
+          "raw_sha256": "2192ffa7b60a3d5e969c74398a7c539483ce8d4e484febd66b251b19897f1f98",
+          "retrieved_utc": "2026-10-04T22:41:00Z"
+        },
+        {
+          "path": "sources/siegrist-random/dist-Conditional.md",
+          "bytes": 49327,
+          "sha256": "85b730d046e6f41d2ff22b10a484d8480450fa244f937007d32ed29291481d6a",
+          "raw_url": "https://www.randomservices.org/random/dist/Conditional.html",
+          "raw_sha256": "ad76250f09b0c4438869894ebb75a07a5cf0465944d7b5ff2b3c270fcc3b369e",
+          "retrieved_utc": "2026-10-04T22:41:01Z"
+        },
+        {
+          "path": "sources/siegrist-random/bernoulli-Binomial.md",
+          "bytes": 58255,
+          "sha256": "42bad41cfe502b86173e51cce4738096d2cef9cd21597f3507f535ab48b312d9",
+          "raw_url": "https://www.randomservices.org/random/bernoulli/Binomial.html",
+          "raw_sha256": "223ab179871c6da69d1e68811192935c2f12d9762a62de02336f446dd47b10b9",
+          "retrieved_utc": "2026-10-04T22:41:02Z"
+        },
+        {
+          "path": "sources/siegrist-random/bernoulli-NegativeBinomial.md",
+          "bytes": 38978,
+          "sha256": "24b6d740748fcae1937e6a63c3aa69d8c08101c7fd910e2e53674f903990514b",
+          "raw_url": "https://www.randomservices.org/random/bernoulli/NegativeBinomial.html",
+          "raw_sha256": "090f2543374cd589ff963f4addb35f897d0bd1c0c8ff5c08cc7086f659858916",
+          "retrieved_utc": "2026-10-04T22:41:03Z"
+        },
+        {
+          "path": "sources/siegrist-random/bernoulli-Multinomial.md",
+          "bytes": 10627,
+          "sha256": "7708ac87863e02d6b73493d97caf5dd27988b9b40546d9ae87a3fb5f8e4c17fa",
+          "raw_url": "https://www.randomservices.org/random/bernoulli/Multinomial.html",
+          "raw_sha256": "eee1779c2c22be3a73f51f9149c846395c8ba2cbe8609433afd865b3c9a50e2e",
+          "retrieved_utc": "2026-10-04T22:41:05Z"
+        },
+        {
+          "path": "sources/siegrist-random/poisson-Poisson.md",
+          "bytes": 36067,
+          "sha256": "065e3e2982ed8378ba5e59c850ad95b203ea3315f2f851af6b567f9d860125a3",
+          "raw_url": "https://www.randomservices.org/random/poisson/Poisson.html",
+          "raw_sha256": "cf3d0aacfdb40291bb729d32f6f7692b39e4c4a13a1e09f86ef8826bef61f688",
+          "retrieved_utc": "2026-10-04T22:41:06Z"
+        },
+        {
+          "path": "sources/siegrist-random/poisson-Exponential.md",
+          "bytes": 38156,
+          "sha256": "3a6473dc7e8141669eaaa9e13e78e3ab6128ac5a417a268ecf0d1f1268673229",
+          "raw_url": "https://www.randomservices.org/random/poisson/Exponential.html",
+          "raw_sha256": "db0eebaa01377dfc5e07ca838f9ae6c3b06b9653e6d10032de301cb07c4aad63",
+          "retrieved_utc": "2026-10-04T22:41:07Z"
+        },
+        {
+          "path": "sources/siegrist-random/poisson-Gamma.md",
+          "bytes": 20861,
+          "sha256": "749148702064dfd2534cfbe9e84e8c28a56c21b40c16f4f7d77123c9cab6ecb4",
+          "raw_url": "https://www.randomservices.org/random/poisson/Gamma.html",
+          "raw_sha256": "bbea5da3e0577d07d2670905b5727657c25b044f8382e17cee3bdfdd723bbe16",
+          "retrieved_utc": "2026-10-04T22:41:08Z"
+        },
+        {
+          "path": "sources/siegrist-random/special-Normal.md",
+          "bytes": 23334,
+          "sha256": "8db4e588c156f06d5150649ba88a13f59dc6bb488faa804511ab067accf4ba38",
+          "raw_url": "https://www.randomservices.org/random/special/Normal.html",
+          "raw_sha256": "f4e2fe70308bf064dc44f62716075c9be463a2de262cb0aca8de1d6a0c6ffc84",
+          "retrieved_utc": "2026-10-04T22:41:09Z"
+        },
+        {
+          "path": "sources/siegrist-random/special-Gamma.md",
+          "bytes": 22121,
+          "sha256": "b7600e64b14d9effc2fa3bd532865f47762df35822aad8a8a2e573b6bab83802",
+          "raw_url": "https://www.randomservices.org/random/special/Gamma.html",
+          "raw_sha256": "24d8bfbac0c1cdc05848961605509fb8cc7f4182127be1ff73bf9be78fedfeb6",
+          "retrieved_utc": "2026-10-04T22:41:10Z"
+        },
+        {
+          "path": "sources/siegrist-random/special-MultiNormal.md",
+          "bytes": 45467,
+          "sha256": "b9c64686b298c46bc98e98c86b86e980d8bed9999d6d5a65e46f7912e0583946",
+          "raw_url": "https://www.randomservices.org/random/special/MultiNormal.html",
+          "raw_sha256": "829c923637c9907efbf36b40d66f9abfdf79b2374e04193e99705ae10df83a7f",
+          "retrieved_utc": "2026-10-04T22:41:11Z"
+        },
+        {
+          "path": "sources/siegrist-random/urn-MultiHypergeometric.md",
+          "bytes": 22668,
+          "sha256": "ebd2e4f559fca3f0f9abb5d5ed6740edd373cdd20221cab780161a9f8c6b3ce0",
+          "raw_url": "https://www.randomservices.org/random/urn/MultiHypergeometric.html",
+          "raw_sha256": "ce429ccb0682c9be25603fb52bab837daa32b2910c2aeba0603daf193a8cf978",
+          "retrieved_utc": "2026-10-04T22:41:12Z"
+        },
+        {
+          "path": "sources/siegrist-random/expect-Properties.md",
+          "bytes": 48820,
+          "sha256": "15df18a569ec02938a9f89b4824e04902e795bd2def9928162c5356d75fa4eb9",
+          "raw_url": "https://www.randomservices.org/random/expect/Properties.html",
+          "raw_sha256": "3228c869ff2a03804690236fc072d1cf7bd9b040855c67156791b50e7d3cfba9",
+          "retrieved_utc": "2026-10-04T22:41:13Z"
+        },
+        {
+          "path": "sources/siegrist-random/expect-Properties2.md",
+          "bytes": 20297,
+          "sha256": "c1b398c34aa42b495b30968dc086b6d8b1a7879361904ed1b14107f8e1370432",
+          "raw_url": "https://www.randomservices.org/random/expect/Properties2.html",
+          "raw_sha256": "80150b157fee54ddfea427e726a32493121464235644d38eec5997fdd9ca7321",
+          "retrieved_utc": "2026-10-04T22:41:13Z"
+        },
+        {
+          "path": "sources/siegrist-random/expect-Variance.md",
+          "bytes": 34311,
+          "sha256": "f2135fdb27b71f77cb6898fda367bcdf9ab188439ffbda69edb929721ec3b2d4",
+          "raw_url": "https://www.randomservices.org/random/expect/Variance.html",
+          "raw_sha256": "f0c1c5b0b4846e96d07f956599d1a428069c9402f2481a9e9ab3d6ca123f02bf",
+          "retrieved_utc": "2026-10-04T22:41:14Z"
+        },
+        {
+          "path": "sources/siegrist-random/expect-Covariance.md",
+          "bytes": 45394,
+          "sha256": "59dba7b470ee437b2b5b81a2ed9adca6b71294033bf7beed6076f43ddc36a576",
+          "raw_url": "https://www.randomservices.org/random/expect/Covariance.html",
+          "raw_sha256": "23ef4758146296b9865ca3f82f0e849934a667dcc8643afaa28147ad146feef7",
+          "retrieved_utc": "2026-10-04T22:41:15Z"
+        },
+        {
+          "path": "sources/siegrist-random/expect-Generating.md",
+          "bytes": 48588,
+          "sha256": "ba25494347934c85ba12c9cb159c24e67999c1770babdfcb340539a47b13cbc6",
+          "raw_url": "https://www.randomservices.org/random/expect/Generating.html",
+          "raw_sha256": "40fa48baaa2d9caa1ce28569da70af31c2cf65cd86f0fe091974481ad6a2b625",
+          "retrieved_utc": "2026-10-04T22:41:16Z"
+        },
+        {
+          "path": "sources/siegrist-random/expect-Skew.md",
+          "bytes": 22219,
+          "sha256": "8484c74fccbc7eda40c319afa49e0357ce2b5d1e2d60a992fbfb931d0e218b3b",
+          "raw_url": "https://www.randomservices.org/random/expect/Skew.html",
+          "raw_sha256": "45d1ae0c75cf3412cbf7e56ea88b6715cbd7520b581ff1e2808468f3d5b534c2",
+          "retrieved_utc": "2026-10-04T22:41:17Z"
+        },
+        {
+          "path": "sources/siegrist-random/expect-Spaces.md",
+          "bytes": 36985,
+          "sha256": "9e012968ab8a96c8b7b7310ad14038d090248f25ab11378bf8e5a210c63cf6a4",
+          "raw_url": "https://www.randomservices.org/random/expect/Spaces.html",
+          "raw_sha256": "7b46ecf8080d4285750f276f0c2c76ffdfc278a191878956a2da60b67e4e7ae8",
+          "retrieved_utc": "2026-10-04T22:41:18Z"
+        },
+        {
+          "path": "sources/siegrist-random/sample-Mean.md",
+          "bytes": 31628,
+          "sha256": "ad91a8b0cf379852f168fee2b789e2bdae0b694fdf39a1be0372668cec9d938e",
+          "raw_url": "https://www.randomservices.org/random/sample/Mean.html",
+          "raw_sha256": "e21a3da7773a6f7f925b4cb0c583d5331abb1656fe01ed952c8d42b26f238cab",
+          "retrieved_utc": "2026-10-04T22:41:19Z"
+        },
+        {
+          "path": "sources/siegrist-random/sample-LLN.md",
+          "bytes": 23826,
+          "sha256": "47c4f5842d4751b3de32c633dc77733619d37c83180a1bb987b754b5408782d0",
+          "raw_url": "https://www.randomservices.org/random/sample/LLN.html",
+          "raw_sha256": "8662dfc55683fa40c79a5d453a450730e2ba151716a20eb61a2db307c33f5e85",
+          "retrieved_utc": "2026-10-04T22:41:20Z"
+        },
+        {
+          "path": "sources/siegrist-random/sample-CLT.md",
+          "bytes": 30174,
+          "sha256": "8e88d119244e1d05f82c491e9e03f7f82de6c585e9a065392677681bec4d62e3",
+          "raw_url": "https://www.randomservices.org/random/sample/CLT.html",
+          "raw_sha256": "ee6dc9f8e9feb14f19f96a0206c3289a4aedfc014f5e3dabf79422e1dc29f9e3",
+          "retrieved_utc": "2026-10-04T22:41:21Z"
+        }
+      ]
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "OpenIntro Statistics, Fourth Edition (Diez, Cetinkaya-Rundel, Barr)",
+      "url": "https://www.openintro.org/book/os/",
+      "licence": "CC BY-SA 3.0 (repository LICENSE.md)",
+      "not_ingested_because": "openintro.org/terms, 'Website scraping agreement': \"Any company that obtains content from this website (openintro.org) through automated means from openintro.org to train an AI or ML system agrees that as compensation it will provide OpenIntro with an indefinite option to obtain 1% of the company's stock\". Kept as a link only.",
+      "terms_url": "https://www.openintro.org/terms/"
+    },
+    {
+      "title": "STAT 414 Introduction to Probability Theory (Penn State)",
+      "url": "https://online.stat.psu.edu/stat414/",
+      "licence": "CC BY-NC 4.0 (course home page)",
+      "not_ingested_because": "Covers the same topics as Siegrist, Random, whose CC BY 2.0 licence is less restrictive; its AI/TDM terms were not reviewed."
+    }
+  ],
+  "dropped": [
+    {
+      "title": "OpenStax Introductory Statistics 2e",
+      "url": "https://openstax.org/details/books/introductory-statistics-2e",
+      "reason": "R24 coordinator: OpenStax terms forbid ingesting its books into LLMs or generative AI without permission (found by Q-math_analysis); also its details page needs JavaScript and the CMS API returned HTTP 400, so title and licence were not verified by GET."
+    },
+    {
+      "title": "Blitzstein and Hwang, Introduction to Probability",
+      "url": "http://probabilitybook.net/",
+      "reason": "The author link redirects to a Google Drive page that requires sign-in, and stat110.hsites.harvard.edu returned HTTP 403; a free author-hosted copy could not be verified without a login."
+    }
+  ]
+}

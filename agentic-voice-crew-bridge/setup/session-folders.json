@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "app": "agentic-voice-crew-bridge",
+  "folders": [
+    {"path": "Voice Crew", "default_agent": null},
+    {"path": "Voice Crew/Conductor", "default_agent": "agentic-voice-crew-bridge-conductor"}
+  ]
+}

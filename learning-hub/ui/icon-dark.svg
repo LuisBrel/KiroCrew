@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Graduation cap">
+  <path fill="#3d9a76" d="M256 88 496 200 256 312 16 200Z"/>
+  <path fill="#2b7a5d" d="M16 200 256 312 496 200v30L256 342 16 230Z"/>
+  <path fill="#4aa986" d="M128 262c0 46 56 76 128 76s128-30 128-76v56c0 46-56 82-128 82s-128-36-128-82Z"/>
+  <circle cx="256" cy="96" r="16" fill="#e8b923"/>
+  <path d="M474 212c8 40 10 72 8 106" fill="none" stroke="#e8b923" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="482" cy="336" r="22" fill="#e8b923"/>
+</svg>

@@ -1,0 +1,2146 @@
+{
+  "schema_version": "1.0",
+  "courses": [
+    {
+      "id": "math-analysis",
+      "title": "Mathematics: Analysis",
+      "source_folder": "input/math_analysis",
+      "topics": [
+        {
+          "id": "P0.1",
+          "title": "Basic arithmetic",
+          "kind": "foundation"
+        },
+        {
+          "id": "P0.2",
+          "title": "Order of operations",
+          "kind": "foundation"
+        },
+        {
+          "id": "P0.3",
+          "title": "Negative numbers",
+          "kind": "foundation"
+        },
+        {
+          "id": "P0.4",
+          "title": "Multiplication and division fluency",
+          "kind": "foundation"
+        },
+        {
+          "id": "P0.5",
+          "title": "Fractions",
+          "kind": "foundation"
+        },
+        {
+          "id": "P0.6",
+          "title": "Decimals",
+          "kind": "foundation"
+        },
+        {
+          "id": "P0.7",
+          "title": "Percentages",
+          "kind": "foundation"
+        },
+        {
+          "id": "P0.8",
+          "title": "Powers and exponents",
+          "kind": "foundation"
+        },
+        {
+          "id": "P0.9",
+          "title": "Roots",
+          "kind": "foundation"
+        },
+        {
+          "id": "P0.10",
+          "title": "Variables and algebra notation",
+          "kind": "foundation"
+        },
+        {
+          "id": "P0.11",
+          "title": "Algebraic expressions and brackets",
+          "kind": "foundation"
+        },
+        {
+          "id": "P0.12",
+          "title": "Solving equations",
+          "kind": "foundation"
+        },
+        {
+          "id": "P0.13",
+          "title": "Rearranging formulas",
+          "kind": "foundation"
+        },
+        {
+          "id": "P0.14",
+          "title": "Coordinates and basic function notation",
+          "kind": "foundation"
+        },
+        {
+          "id": "P0.15",
+          "title": "Mixed foundation assessment",
+          "kind": "foundation"
+        },
+        {
+          "id": "P0.5.division",
+          "title": "Divide fractions independently",
+          "parent_id": "P0.5",
+          "kind": "foundation"
+        },
+        {
+          "id": "P0.5.mixed",
+          "title": "Improper fractions, mixed numbers and mixed operations",
+          "parent_id": "P0.5",
+          "kind": "foundation"
+        },
+        {
+          "id": "unit-1",
+          "title": "Sequences and Series",
+          "kind": "unit"
+        },
+        {
+          "id": "section-1.1",
+          "title": "Sequences: Convergence and Monotony",
+          "parent_id": "unit-1",
+          "kind": "section"
+        },
+        {
+          "id": "section-1.2",
+          "title": "Series: Definition and Convergence",
+          "parent_id": "unit-1",
+          "kind": "section"
+        },
+        {
+          "id": "section-1.3",
+          "title": "Specific Sequences and Series",
+          "parent_id": "unit-1",
+          "kind": "section"
+        },
+        {
+          "id": "unit-2",
+          "title": "Functions and Inverse Functions",
+          "kind": "unit"
+        },
+        {
+          "id": "section-2.1",
+          "title": "Functions and Their Properties",
+          "parent_id": "unit-2",
+          "kind": "section"
+        },
+        {
+          "id": "section-2.2",
+          "title": "Exponential and Logarithmic Functions",
+          "parent_id": "unit-2",
+          "kind": "section"
+        },
+        {
+          "id": "section-2.3",
+          "title": "Trigonometric Functions",
+          "parent_id": "unit-2",
+          "kind": "section"
+        },
+        {
+          "id": "unit-3",
+          "title": "Differential Calculus",
+          "kind": "unit"
+        },
+        {
+          "id": "section-3.1",
+          "title": "First Derivative and Power Rule",
+          "parent_id": "unit-3",
+          "kind": "section"
+        },
+        {
+          "id": "section-3.2",
+          "title": "Differentiation Rules and Higher Derivatives",
+          "parent_id": "unit-3",
+          "kind": "section"
+        },
+        {
+          "id": "section-3.3",
+          "title": "Taylor Series and Taylor Polynomial",
+          "parent_id": "unit-3",
+          "kind": "section"
+        },
+        {
+          "id": "section-3.4",
+          "title": "Curve Sketching",
+          "parent_id": "unit-3",
+          "kind": "section"
+        },
+        {
+          "id": "section-3.5",
+          "title": "Outlook: Partial Derivatives",
+          "parent_id": "unit-3",
+          "kind": "section"
+        },
+        {
+          "id": "unit-4",
+          "title": "Integral Calculus",
+          "kind": "unit"
+        },
+        {
+          "id": "section-4.1",
+          "title": "The Indefinite Integral and Integration Rules",
+          "parent_id": "unit-4",
+          "kind": "section"
+        },
+        {
+          "id": "section-4.2",
+          "title": "The Definite Integral and the Fundamental Theorem of Calculus",
+          "parent_id": "unit-4",
+          "kind": "section"
+        },
+        {
+          "id": "section-4.3",
+          "title": "Volume and Lateral Surface of Solids of Revolution and Arc Length",
+          "parent_id": "unit-4",
+          "kind": "section"
+        },
+        {
+          "id": "unit-5",
+          "title": "Differential Equations",
+          "kind": "unit"
+        },
+        {
+          "id": "section-5.1",
+          "title": "Introduction and Basic Terms",
+          "parent_id": "unit-5",
+          "kind": "section"
+        },
+        {
+          "id": "section-5.2",
+          "title": "Solution of First-Order Linear Homogeneous Differential Equations",
+          "parent_id": "unit-5",
+          "kind": "section"
+        },
+        {
+          "id": "section-5.3",
+          "title": "Solution of First-Order Linear Non-homogeneous Differential Equations",
+          "parent_id": "unit-5",
+          "kind": "section"
+        },
+        {
+          "id": "section-5.4",
+          "title": "Outlook: Partial Differential Equations",
+          "parent_id": "unit-5",
+          "kind": "section"
+        }
+      ],
+      "source_status": "authored-package-needs-source-verification",
+      "source_roles": [
+        {
+          "id": "coursebook-2025",
+          "role": "primary",
+          "title": "2025 IU Mathematics: Analysis coursebook",
+          "availability": "not-registered",
+          "required": true
+        },
+        {
+          "id": "review-book",
+          "role": "practice",
+          "title": "IU Mathematics: Analysis review book",
+          "availability": "not-registered",
+          "required": true
+        },
+        {
+          "id": "practice-exam",
+          "role": "assessment",
+          "title": "IU practice exam",
+          "availability": "not-registered",
+          "required": true
+        },
+        {
+          "id": "master-solution",
+          "role": "assessment-solution",
+          "title": "Official master solution",
+          "availability": "not-registered",
+          "required": true
+        },
+        {
+          "id": "formulary",
+          "role": "exam-reference",
+          "title": "Official exam formulary",
+          "availability": "not-registered",
+          "required": true
+        },
+        {
+          "id": "generated-study-guide",
+          "role": "supplemental",
+          "title": "Generated study guide: useful support, not proof of source coverage",
+          "availability": "not-registered",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "computer-vision",
+      "title": "Computer Vision",
+      "source_folder": "input/introduction_to_computer_vision",
+      "topics": [
+        {
+          "id": "unit-1",
+          "title": "Vision Fundamentals",
+          "kind": "unit"
+        },
+        {
+          "id": "section-1.1",
+          "title": "The Human Visual System",
+          "parent_id": "unit-1",
+          "kind": "section"
+        },
+        {
+          "id": "section-1.2",
+          "title": "Pinhole and Lens Cameras",
+          "parent_id": "unit-1",
+          "kind": "section"
+        },
+        {
+          "id": "section-1.3",
+          "title": "Image Sensors",
+          "parent_id": "unit-1",
+          "kind": "section"
+        },
+        {
+          "id": "unit-2",
+          "title": "Image Filtering",
+          "kind": "unit"
+        },
+        {
+          "id": "section-2.1",
+          "title": "Linear Shift Invariant Systems, Convolutions, and the Point Spread Function",
+          "parent_id": "unit-2",
+          "kind": "section"
+        },
+        {
+          "id": "section-2.2",
+          "title": "Fourier Transform and Spatial Frequency",
+          "parent_id": "unit-2",
+          "kind": "section"
+        },
+        {
+          "id": "section-2.3",
+          "title": "Common Image Filters",
+          "parent_id": "unit-2",
+          "kind": "section"
+        },
+        {
+          "id": "unit-3",
+          "title": "Low-Level Vision",
+          "kind": "unit"
+        },
+        {
+          "id": "section-3.1",
+          "title": "Blobs",
+          "parent_id": "unit-3",
+          "kind": "section"
+        },
+        {
+          "id": "section-3.2",
+          "title": "Edges and Lines",
+          "parent_id": "unit-3",
+          "kind": "section"
+        },
+        {
+          "id": "section-3.3",
+          "title": "Corners and Points of Interest",
+          "parent_id": "unit-3",
+          "kind": "section"
+        },
+        {
+          "id": "unit-4",
+          "title": "High-Level Vision",
+          "kind": "unit"
+        },
+        {
+          "id": "section-4.1",
+          "title": "Deep Learning",
+          "parent_id": "unit-4",
+          "kind": "section"
+        },
+        {
+          "id": "section-4.2",
+          "title": "Image Classification",
+          "parent_id": "unit-4",
+          "kind": "section"
+        },
+        {
+          "id": "section-4.3",
+          "title": "Semantic Segmentation",
+          "parent_id": "unit-4",
+          "kind": "section"
+        },
+        {
+          "id": "section-4.4",
+          "title": "Object Recognition",
+          "parent_id": "unit-4",
+          "kind": "section"
+        },
+        {
+          "id": "unit-5",
+          "title": "Video",
+          "kind": "unit"
+        },
+        {
+          "id": "section-5.1",
+          "title": "Fundamentals of Video Data, Motion, and Optical Flow",
+          "parent_id": "unit-5",
+          "kind": "section"
+        },
+        {
+          "id": "section-5.2",
+          "title": "Object Tracking",
+          "parent_id": "unit-5",
+          "kind": "section"
+        },
+        {
+          "id": "section-5.3",
+          "title": "Action Recognition",
+          "parent_id": "unit-5",
+          "kind": "section"
+        }
+      ],
+      "source_status": "authored-package-needs-source-verification",
+      "source_roles": [
+        {
+          "id": "primary-course-source",
+          "role": "primary",
+          "title": "Official coursebook or approved primary syllabus",
+          "availability": "not-registered",
+          "required": true
+        },
+        {
+          "id": "generated-study-guide",
+          "role": "supplemental",
+          "title": "Generated study guide: useful support, not proof of source coverage",
+          "availability": "not-registered",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "statistics",
+      "title": "Statistics",
+      "source_folder": "input/statistics",
+      "topics": [
+        {
+          "id": "unit-1",
+          "title": "Introduction to Probability Theory",
+          "kind": "unit"
+        },
+        {
+          "id": "section-1.1",
+          "title": "Basic probability concepts",
+          "parent_id": "unit-1",
+          "kind": "section"
+        },
+        {
+          "id": "section-1.2",
+          "title": "Ordered and unordered samples (with/without replacement)",
+          "parent_id": "unit-1",
+          "kind": "section"
+        },
+        {
+          "id": "section-1.3",
+          "title": "Tree diagrams for conditional probabilities",
+          "parent_id": "unit-1",
+          "kind": "section"
+        },
+        {
+          "id": "section-1.4",
+          "title": "Bayesian statistics",
+          "parent_id": "unit-1",
+          "kind": "section"
+        },
+        {
+          "id": "unit-2",
+          "title": "Random Variables and Distributions",
+          "kind": "unit"
+        },
+        {
+          "id": "section-2.1",
+          "title": "Continuous and discrete random variables",
+          "parent_id": "unit-2",
+          "kind": "section"
+        },
+        {
+          "id": "section-2.2",
+          "title": "Range and original image",
+          "parent_id": "unit-2",
+          "kind": "section"
+        },
+        {
+          "id": "section-2.3",
+          "title": "Binomial distribution",
+          "parent_id": "unit-2",
+          "kind": "section"
+        },
+        {
+          "id": "section-2.4",
+          "title": "Poisson and exponential distributions",
+          "parent_id": "unit-2",
+          "kind": "section"
+        },
+        {
+          "id": "section-2.5",
+          "title": "Normal distribution",
+          "parent_id": "unit-2",
+          "kind": "section"
+        },
+        {
+          "id": "section-2.6",
+          "title": "Negative binomial distribution",
+          "parent_id": "unit-2",
+          "kind": "section"
+        },
+        {
+          "id": "section-2.7",
+          "title": "Multinomial distribution",
+          "parent_id": "unit-2",
+          "kind": "section"
+        },
+        {
+          "id": "section-2.8",
+          "title": "Erlang and gamma distributions",
+          "parent_id": "unit-2",
+          "kind": "section"
+        },
+        {
+          "id": "unit-3",
+          "title": "Multivariate Distributions",
+          "kind": "unit"
+        },
+        {
+          "id": "section-3.1",
+          "title": "Joint distributions, marginals, and conditionals",
+          "parent_id": "unit-3",
+          "kind": "section"
+        },
+        {
+          "id": "section-3.2",
+          "title": "Multivariate hypergeometric distribution",
+          "parent_id": "unit-3",
+          "kind": "section"
+        },
+        {
+          "id": "section-3.3",
+          "title": "Multivariate normal distribution",
+          "parent_id": "unit-3",
+          "kind": "section"
+        },
+        {
+          "id": "section-3.4",
+          "title": "Independence and conditional distributions",
+          "parent_id": "unit-3",
+          "kind": "section"
+        },
+        {
+          "id": "section-3.5",
+          "title": "Stochastic independence and causality",
+          "parent_id": "unit-3",
+          "kind": "section"
+        },
+        {
+          "id": "unit-4",
+          "title": "Expectation and Moments",
+          "kind": "unit"
+        },
+        {
+          "id": "section-4.1",
+          "title": "Calculation of expected values",
+          "parent_id": "unit-4",
+          "kind": "section"
+        },
+        {
+          "id": "section-4.2",
+          "title": "Covariance, moments, and moment generating function",
+          "parent_id": "unit-4",
+          "kind": "section"
+        },
+        {
+          "id": "section-4.3",
+          "title": "Skewness and kurtosis",
+          "parent_id": "unit-4",
+          "kind": "section"
+        },
+        {
+          "id": "unit-5",
+          "title": "Limit Theorems and Inequalities",
+          "kind": "unit"
+        },
+        {
+          "id": "section-5.1",
+          "title": "Inequalities (Markov's inequality)",
+          "parent_id": "unit-5",
+          "kind": "section"
+        },
+        {
+          "id": "section-5.2",
+          "title": "The law of large numbers",
+          "parent_id": "unit-5",
+          "kind": "section"
+        },
+        {
+          "id": "section-5.3",
+          "title": "Expectation inequalities: Cauchy–Schwarz and Jensen",
+          "kind": "section"
+        },
+        {
+          "id": "section-5.4",
+          "title": "The central limit theorem and sample means",
+          "kind": "section"
+        }
+      ],
+      "source_status": "authored-package-needs-source-verification",
+      "source_roles": [
+        {
+          "id": "primary-course-source",
+          "role": "primary",
+          "title": "Official coursebook or approved primary syllabus",
+          "availability": "not-registered",
+          "required": true
+        },
+        {
+          "id": "generated-study-guide",
+          "role": "supplemental",
+          "title": "Generated study guide: useful support, not proof of source coverage",
+          "availability": "not-registered",
+          "required": false
+        }
+      ],
+      "roadmap_review": "Local teaching outline, not official section numbering. Recovered source maps21official sections to24local lessons; original PDF remains missing."
+    },
+    {
+      "id": "artificial-intelligence",
+      "title": "Artificial Intelligence",
+      "source_folder": "input/artificial_intelligence",
+      "topics": [
+        {
+          "id": "intake",
+          "title": "Confirm syllabus and complete diagnostic",
+          "kind": "intake"
+        },
+        {
+          "id": "unit-1",
+          "title": "History of AI",
+          "kind": "unit",
+          "provenance": "recovered-generated-unverified"
+        },
+        {
+          "id": "section-1.1",
+          "title": "Historical Developments",
+          "kind": "section",
+          "provenance": "recovered-generated-unverified"
+        },
+        {
+          "id": "section-1.2",
+          "title": "AI Winter",
+          "kind": "section",
+          "provenance": "recovered-generated-unverified"
+        },
+        {
+          "id": "section-1.3",
+          "title": "Expert Systems",
+          "kind": "section",
+          "provenance": "recovered-generated-unverified"
+        },
+        {
+          "id": "section-1.4",
+          "title": "Notable Advances",
+          "kind": "section",
+          "provenance": "recovered-generated-unverified"
+        },
+        {
+          "id": "unit-2",
+          "title": "Modern AI Systems",
+          "kind": "unit",
+          "provenance": "recovered-generated-unverified"
+        },
+        {
+          "id": "section-2.1",
+          "title": "Narrow versus General AI",
+          "kind": "section",
+          "provenance": "recovered-generated-unverified"
+        },
+        {
+          "id": "section-2.2",
+          "title": "Application Areas",
+          "kind": "section",
+          "provenance": "recovered-generated-unverified"
+        },
+        {
+          "id": "unit-3",
+          "title": "Reinforcement Learning",
+          "kind": "unit",
+          "provenance": "recovered-generated-unverified"
+        },
+        {
+          "id": "section-3.1",
+          "title": "What is Reinforcement Learning?",
+          "kind": "section",
+          "provenance": "recovered-generated-unverified"
+        },
+        {
+          "id": "section-3.2",
+          "title": "Markov Decision Process and Value Function",
+          "kind": "section",
+          "provenance": "recovered-generated-unverified"
+        },
+        {
+          "id": "section-3.3",
+          "title": "Temporal Difference and Q-Learning",
+          "kind": "section",
+          "provenance": "recovered-generated-unverified"
+        },
+        {
+          "id": "unit-4",
+          "title": "Natural Language Processing",
+          "kind": "unit",
+          "provenance": "recovered-generated-unverified"
+        },
+        {
+          "id": "section-4.1",
+          "title": "Introduction to NLP and Application Areas",
+          "kind": "section",
+          "provenance": "recovered-generated-unverified"
+        },
+        {
+          "id": "section-4.2",
+          "title": "Basic NLP Techniques",
+          "kind": "section",
+          "provenance": "recovered-generated-unverified"
+        },
+        {
+          "id": "section-4.3",
+          "title": "Vectorizing Data",
+          "kind": "section",
+          "provenance": "recovered-generated-unverified"
+        },
+        {
+          "id": "unit-5",
+          "title": "Computer Vision",
+          "kind": "unit",
+          "provenance": "recovered-generated-unverified"
+        },
+        {
+          "id": "section-5.1",
+          "title": "Introduction to Computer Vision",
+          "kind": "section",
+          "provenance": "recovered-generated-unverified"
+        },
+        {
+          "id": "section-5.2",
+          "title": "Image Representation and Geometry",
+          "kind": "section",
+          "provenance": "recovered-generated-unverified"
+        },
+        {
+          "id": "section-5.3",
+          "title": "Feature Detection",
+          "kind": "section",
+          "provenance": "recovered-generated-unverified"
+        },
+        {
+          "id": "section-5.4",
+          "title": "Semantic segmentation",
+          "kind": "section",
+          "provenance": "recovered-generated-unverified"
+        }
+      ],
+      "source_status": "intake-required",
+      "source_roles": [
+        {
+          "id": "primary-course-source",
+          "role": "primary",
+          "title": "Official coursebook or approved primary syllabus",
+          "availability": "not-registered",
+          "required": true
+        },
+        {
+          "id": "generated-study-guide",
+          "role": "supplemental",
+          "title": "Generated study guide: useful support, not proof of source coverage",
+          "availability": "not-registered",
+          "required": false
+        },
+        {
+          "id": "practice-exam",
+          "role": "assessment",
+          "title": "IU Artificial Intelligence practice exam (EXAMID751824)",
+          "availability": "not-registered",
+          "required": false
+        }
+      ],
+      "roadmap_review": "Provisional recovered generated outline; official source still missing."
+    },
+    {
+      "id": "german",
+      "title": "German A1 to B2",
+      "program_id": "german-a1-b2",
+      "source_folder": "knowledge/german-a1-b2",
+      "topics": [
+        {
+          "id": "de.a1.can-do.listening",
+          "title": "A1 listening",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a1.can-do.reading",
+          "title": "A1 reading",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a1.can-do.spoken-production",
+          "title": "A1 spoken production",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a1.can-do.writing",
+          "title": "A1 writing",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a1.can-do.interaction",
+          "title": "A1 interaction",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a1.can-do.online-interaction",
+          "title": "A1 online interaction",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a1.can-do.mediation",
+          "title": "A1 mediation",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a1.can-do.sociolinguistics",
+          "title": "A1 sociolinguistics",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a1.can-do.pronunciation",
+          "title": "A1 pronunciation",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a1.grammar.noun-gender-article-and-plural",
+          "title": "noun gender, article, and plural",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a1.grammar.nominative-and-accusative",
+          "title": "nominative and accusative",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a1.grammar.personal-and-possessive-pronouns",
+          "title": "personal and possessive pronouns",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a1.grammar.present-tense-and-verb-second-order",
+          "title": "present tense and verb-second order",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a1.grammar.sein-and-haben",
+          "title": "sein and haben",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a1.grammar.regular-and-common-irregular-verbs",
+          "title": "regular and common irregular verbs",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a1.grammar.modal-and-separable-verbs",
+          "title": "modal and separable verbs",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a1.grammar.questions-and-negation",
+          "title": "questions and negation",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a1.grammar.imperative-and-polite-requests",
+          "title": "imperative and polite requests",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a1.grammar.numbers-dates-and-time",
+          "title": "numbers, dates, and time",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a1.grammar.basic-temporal-and-local-prepositions",
+          "title": "basic temporal and local prepositions",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a1.grammar.coordination-and-sentence-bracket",
+          "title": "coordination and sentence bracket",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a1.grammar.basic-adjective-and-adverb-use",
+          "title": "basic adjective and adverb use",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a1.grammar.compound-nouns-and-transparent-word-families",
+          "title": "compound nouns and transparent word families",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a1.lexicon.identity-and-personal-data",
+          "title": "identity and personal data",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a1.lexicon.countries-and-languages",
+          "title": "countries and languages",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a1.lexicon.family-and-people",
+          "title": "family and people",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a1.lexicon.numbers-dates-and-time",
+          "title": "numbers, dates, and time",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a1.lexicon.daily-routine",
+          "title": "daily routine",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a1.lexicon.food-and-drink",
+          "title": "food and drink",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a1.lexicon.fruit-and-vegetables",
+          "title": "fruit and vegetables",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a1.lexicon.shopping-money-colors-and-sizes",
+          "title": "shopping, money, colors, and sizes",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a1.lexicon.housing-rooms-and-furniture",
+          "title": "housing, rooms, and furniture",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a1.lexicon.local-places-and-directions",
+          "title": "local places and directions",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a1.lexicon.transport",
+          "title": "transport",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a1.lexicon.weather",
+          "title": "weather",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a1.lexicon.basic-health",
+          "title": "basic health",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a1.lexicon.school-and-work-identity",
+          "title": "school and work identity",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a1.lexicon.leisure",
+          "title": "leisure",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a1.lexicon.phone-post-and-emergency-services",
+          "title": "phone, post, and emergency services",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a2.can-do.listening",
+          "title": "A2 listening",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a2.can-do.reading",
+          "title": "A2 reading",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a2.can-do.spoken-production",
+          "title": "A2 spoken production",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a2.can-do.writing",
+          "title": "A2 writing",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a2.can-do.interaction",
+          "title": "A2 interaction",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a2.can-do.online-interaction",
+          "title": "A2 online interaction",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a2.can-do.mediation",
+          "title": "A2 mediation",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a2.can-do.sociolinguistics",
+          "title": "A2 sociolinguistics",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a2.can-do.pronunciation",
+          "title": "A2 pronunciation",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a2.grammar.perfect-tense-with-haben-and-sein",
+          "title": "perfect tense with haben and sein",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a2.grammar.preterite-of-sein-haben-and-modal-verbs",
+          "title": "preterite of sein, haben, and modal verbs",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a2.grammar.dative-case-and-object-pronouns",
+          "title": "dative case and object pronouns",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a2.grammar.reflexive-and-reciprocal-verbs",
+          "title": "reflexive and reciprocal verbs",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a2.grammar.two-way-prepositions",
+          "title": "two-way prepositions",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a2.grammar.adjective-declension-in-common-cases",
+          "title": "adjective declension in common cases",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a2.grammar.comparative-and-superlative",
+          "title": "comparative and superlative",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a2.grammar.weil-dass-wenn-and-ob-clauses",
+          "title": "weil, dass, wenn, and ob clauses",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a2.grammar.future-plans-and-temporal-sequencing",
+          "title": "future plans and temporal sequencing",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a2.grammar.zu-infinitive-patterns",
+          "title": "zu-infinitive patterns",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a2.grammar.verb-preposition-government",
+          "title": "verb-preposition government",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a2.grammar.pronominal-adverbs-introduction",
+          "title": "pronominal adverbs introduction",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a2.grammar.word-formation-with-common-prefixes-and-suffixes",
+          "title": "word formation with common prefixes and suffixes",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a2.lexicon.past-experiences",
+          "title": "past experiences",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a2.lexicon.plans-and-appointments",
+          "title": "plans and appointments",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a2.lexicon.relationships-and-feelings",
+          "title": "relationships and feelings",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a2.lexicon.travel-and-accommodation",
+          "title": "travel and accommodation",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a2.lexicon.education-and-training",
+          "title": "education and training",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a2.lexicon.work-routines",
+          "title": "work routines",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a2.lexicon.health-care-and-the-body",
+          "title": "health care and the body",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a2.lexicon.household-problems",
+          "title": "household problems",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a2.lexicon.public-services",
+          "title": "public services",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a2.lexicon.banking-and-insurance-basics",
+          "title": "banking and insurance basics",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a2.lexicon.media-and-digital-life",
+          "title": "media and digital life",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a2.lexicon.celebrations-and-invitations",
+          "title": "celebrations and invitations",
+          "kind": "topic"
+        },
+        {
+          "id": "de.a2.lexicon.consumer-situations",
+          "title": "consumer situations",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b1.can-do.listening",
+          "title": "B1 listening",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b1.can-do.reading",
+          "title": "B1 reading",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b1.can-do.spoken-production",
+          "title": "B1 spoken production",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b1.can-do.writing",
+          "title": "B1 writing",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b1.can-do.interaction",
+          "title": "B1 interaction",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b1.can-do.online-interaction",
+          "title": "B1 online interaction",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b1.can-do.mediation",
+          "title": "B1 mediation",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b1.can-do.sociolinguistics",
+          "title": "B1 sociolinguistics",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b1.can-do.pronunciation",
+          "title": "B1 pronunciation",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b1.grammar.narrative-preterite-and-past-perfect",
+          "title": "narrative preterite and past perfect",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b1.grammar.full-relative-clauses",
+          "title": "full relative clauses",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b1.grammar.konjunktiv-ii-requests-and-hypotheses",
+          "title": "Konjunktiv II requests and hypotheses",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b1.grammar.active-and-passive-voice",
+          "title": "active and passive voice",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b1.grammar.genitive-and-n-declension",
+          "title": "genitive and n-declension",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b1.grammar.full-common-adjective-declension",
+          "title": "full common adjective declension",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b1.grammar.indirect-questions",
+          "title": "indirect questions",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b1.grammar.temporal-causal-conditional-final-and-concessive-clauses",
+          "title": "temporal, causal, conditional, final, and concessive clauses",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b1.grammar.um-zu-and-ohne-zu-infinitives",
+          "title": "um zu and ohne zu infinitives",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b1.grammar.prepositional-verbs-and-adjective-government",
+          "title": "prepositional verbs and adjective government",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b1.grammar.da-and-wo-compounds",
+          "title": "da and wo compounds",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b1.grammar.paired-connectors",
+          "title": "paired connectors",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b1.grammar.participles-as-adjectives",
+          "title": "participles as adjectives",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b1.grammar.nominalization-and-extended-word-families",
+          "title": "nominalization and extended word families",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b1.lexicon.authorities-and-administration",
+          "title": "authorities and administration",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b1.lexicon.work-and-job-search",
+          "title": "work and job search",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b1.lexicon.education-and-childcare",
+          "title": "education and childcare",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b1.lexicon.banks-and-insurance",
+          "title": "banks and insurance",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b1.lexicon.shopping-and-consumer-rights",
+          "title": "shopping and consumer rights",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b1.lexicon.health",
+          "title": "health",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b1.lexicon.media-use",
+          "title": "media use",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b1.lexicon.mobility",
+          "title": "mobility",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b1.lexicon.housing",
+          "title": "housing",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b1.lexicon.current-events",
+          "title": "current events",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b1.lexicon.environment-and-sustainability",
+          "title": "environment and sustainability",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b1.lexicon.cultural-life",
+          "title": "cultural life",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b1.lexicon.social-participation-and-conflict",
+          "title": "social participation and conflict",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b1.lexicon.learning-strategies",
+          "title": "learning strategies",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b2.can-do.listening",
+          "title": "B2 listening",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b2.can-do.reading",
+          "title": "B2 reading",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b2.can-do.spoken-production",
+          "title": "B2 spoken production",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b2.can-do.writing",
+          "title": "B2 writing",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b2.can-do.interaction",
+          "title": "B2 interaction",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b2.can-do.online-interaction",
+          "title": "B2 online interaction",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b2.can-do.mediation",
+          "title": "B2 mediation",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b2.can-do.sociolinguistics",
+          "title": "B2 sociolinguistics",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b2.can-do.pronunciation",
+          "title": "B2 pronunciation",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b2.grammar.konjunktiv-i-reported-speech",
+          "title": "Konjunktiv I reported speech",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b2.grammar.konjunktiv-ii-past-and-irrealis",
+          "title": "Konjunktiv II past and irrealis",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b2.grammar.passive-alternatives-and-state-passive",
+          "title": "passive alternatives and state passive",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b2.grammar.advanced-connector-systems",
+          "title": "advanced connector systems",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b2.grammar.nominal-style-and-function-verb-constructions",
+          "title": "nominal style and function-verb constructions",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b2.grammar.extended-participial-attributes",
+          "title": "extended participial attributes",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b2.grammar.formal-and-genitive-prepositions",
+          "title": "formal and genitive prepositions",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b2.grammar.complex-clause-embedding",
+          "title": "complex clause embedding",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b2.grammar.information-structure-and-expanded-prefields",
+          "title": "information structure and expanded prefields",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b2.grammar.modal-particles-and-stance",
+          "title": "modal particles and stance",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b2.grammar.register-and-connotation",
+          "title": "register and connotation",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b2.grammar.advanced-word-formation-and-specialist-compounds",
+          "title": "advanced word formation and specialist compounds",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b2.grammar.collocations-idioms-and-stylistic-alternatives",
+          "title": "collocations, idioms, and stylistic alternatives",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b2.grammar.formal-punctuation-and-dense-noun-phrases",
+          "title": "formal punctuation and dense noun phrases",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b2.lexicon.society-and-public-policy",
+          "title": "society and public policy",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b2.lexicon.education-policy",
+          "title": "education policy",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b2.lexicon.science-and-technology",
+          "title": "science and technology",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b2.lexicon.environment",
+          "title": "environment",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b2.lexicon.economy-and-business",
+          "title": "economy and business",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b2.lexicon.culture-and-literature",
+          "title": "culture and literature",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b2.lexicon.media-criticism",
+          "title": "media criticism",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b2.lexicon.health-debates",
+          "title": "health debates",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b2.lexicon.mobility",
+          "title": "mobility",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b2.lexicon.identity-and-relationships",
+          "title": "identity and relationships",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b2.lexicon.consumption-and-abstract-values",
+          "title": "consumption and abstract values",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b2.lexicon.current-affairs",
+          "title": "current affairs",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b2.lexicon.job-applications-and-workplace-life",
+          "title": "job applications and workplace life",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b2.lexicon.customer-communication",
+          "title": "customer communication",
+          "kind": "topic"
+        },
+        {
+          "id": "de.b2.lexicon.workplace-regulation-and-conflict",
+          "title": "workplace regulation and conflict",
+          "kind": "topic"
+        }
+      ],
+      "source_status": "canonical-program",
+      "source_roles": [
+        {
+          "id": "primary-course-source",
+          "role": "primary",
+          "title": "Official coursebook or approved primary syllabus",
+          "availability": "not-registered",
+          "required": false
+        },
+        {
+          "id": "generated-study-guide",
+          "role": "supplemental",
+          "title": "Generated study guide: useful support, not proof of source coverage",
+          "availability": "not-registered",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "python",
+      "title": "Python from Zero to Production AI",
+      "program_id": "python-zero-to-ai",
+      "source_folder": "knowledge/python-zero-to-ai",
+      "topics": [
+        {
+          "id": "py.p00.specification",
+          "title": "specification",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p00.trace-and-prediction",
+          "title": "trace and prediction",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p00.ai-permission-levels",
+          "title": "AI permission levels",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p00.independent-oracle",
+          "title": "independent oracle",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p00.debugging-discipline",
+          "title": "debugging discipline",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p01.values-and-binding",
+          "title": "values and binding",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p01.control-flow",
+          "title": "control flow",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p01.collections-and-mutability",
+          "title": "collections and mutability",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p01.functions-and-scope",
+          "title": "functions and scope",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p01.files-and-exceptions",
+          "title": "files and exceptions",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p01.modules-and-cli",
+          "title": "modules and CLI",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p02.git-and-environments",
+          "title": "Git and environments",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p02.object-design",
+          "title": "object design",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p02.testing",
+          "title": "testing",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p02.typing",
+          "title": "typing",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p02.packaging",
+          "title": "packaging",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p02.security-and-dependency-review",
+          "title": "security and dependency review",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p03.stacks-queues-heaps-trees-and-graphs",
+          "title": "stacks, queues, heaps, trees, and graphs",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p03.search-recursion-and-dynamic-programming",
+          "title": "search, recursion, and dynamic programming",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p03.sql-schema-indexes-transactions-and-migrations",
+          "title": "SQL schema, indexes, transactions, and migrations",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p03.http-apis-retries-and-idempotency",
+          "title": "HTTP, APIs, retries, and idempotency",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p03.async-threads-processes-cancellation-and-backpressure",
+          "title": "async, threads, processes, cancellation, and backpressure",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p04.numpy",
+          "title": "NumPy",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p04.pandas",
+          "title": "pandas",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p04.scipy-and-statistics",
+          "title": "SciPy and statistics",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p04.sql-data-pipelines",
+          "title": "SQL data pipelines",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p04.matplotlib-and-seaborn",
+          "title": "Matplotlib and seaborn",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p04.reproducible-notebooks",
+          "title": "reproducible notebooks",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p05.problem-framing-and-baselines",
+          "title": "problem framing and baselines",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p05.leakage-resistant-splits",
+          "title": "leakage-resistant splits",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p05.scikit-learn-pipelines",
+          "title": "scikit-learn pipelines",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p05.metrics-and-calibration",
+          "title": "metrics and calibration",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p05.interpretation-fairness-slices-and-model-cards",
+          "title": "interpretation, fairness slices, and model cards",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p06.linear-algebra-for-networks",
+          "title": "linear algebra for networks",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p06.losses-and-gradient-descent",
+          "title": "losses and gradient descent",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p06.manual-backpropagation",
+          "title": "manual backpropagation",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p06.numpy-multilayer-perceptron",
+          "title": "NumPy multilayer perceptron",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p06.finite-difference-gradient-checks",
+          "title": "finite-difference gradient checks",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p07.tensors-and-autograd",
+          "title": "tensors and autograd",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p07.datasets-and-data-loaders",
+          "title": "datasets and data loaders",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p07.training-validation-and-checkpoint-loops",
+          "title": "training, validation, and checkpoint loops",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p07.initialization-normalization-regularization-and-optimizers",
+          "title": "initialization, normalization, regularization, and optimizers",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p07.reproducibility-mixed-precision-distributed-concepts-and-profiling",
+          "title": "reproducibility, mixed precision, distributed concepts, and profiling",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p08.convolution-padding-stride-and-receptive-fields",
+          "title": "convolution, padding, stride, and receptive fields",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p08.pooling-and-normalization",
+          "title": "pooling and normalization",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p08.image-augmentation-without-leakage",
+          "title": "image augmentation without leakage",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p08.cnn-architectures-and-transfer-learning",
+          "title": "CNN architectures and transfer learning",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p08.vision-metrics-corruption-slices-and-shape-debugging",
+          "title": "vision metrics, corruption slices, and shape debugging",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p09.temporal-windows-and-sequence-leakage",
+          "title": "temporal windows and sequence leakage",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p09.recurrent-cells-and-backpropagation-through-time",
+          "title": "recurrent cells and backpropagation through time",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p09.vanishing-gradients-and-lstm-and-gru-gates",
+          "title": "vanishing gradients and LSTM and GRU gates",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p09.padding-packing-masking-and-bidirectionality",
+          "title": "padding, packing, masking, and bidirectionality",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p09.sequence-classification-and-forecasting-evaluation",
+          "title": "sequence classification and forecasting evaluation",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p10.tokenization-and-embeddings",
+          "title": "tokenization and embeddings",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p10.scaled-dot-product-and-multi-head-attention",
+          "title": "scaled dot-product and multi-head attention",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p10.causal-and-padding-masks-plus-positional-encoding",
+          "title": "causal and padding masks plus positional encoding",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p10.encoder-and-decoder-blocks",
+          "title": "encoder and decoder blocks",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p10.pretraining-fine-tuning-generation-and-ablation",
+          "title": "pretraining, fine-tuning, generation, and ablation",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p11.embedding-models-and-similarity",
+          "title": "embedding models and similarity",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p11.exact-search-baseline",
+          "title": "exact-search baseline",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p11.approximate-nearest-neighbor-indexes",
+          "title": "approximate nearest-neighbor indexes",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p11.metadata-filtering-and-tenant-isolation",
+          "title": "metadata filtering and tenant isolation",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p11.hybrid-search-reranking-recall-at-k-latency-and-cost",
+          "title": "hybrid search, reranking, recall-at-k, latency, and cost",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p12.versioned-ingestion-and-chunking",
+          "title": "versioned ingestion and chunking",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p12.citation-grounded-generation-and-abstention",
+          "title": "citation-grounded generation and abstention",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p12.retrieval-grounding-citation-and-answer-evaluation",
+          "title": "retrieval, grounding, citation, and answer evaluation",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p12.prompt-injection-and-poisoned-document-resistance",
+          "title": "prompt-injection and poisoned-document resistance",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p12.authorization-aware-retrieval-and-deletion-propagation",
+          "title": "authorization-aware retrieval and deletion propagation",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p13.typed-tool-contracts-and-structured-outputs",
+          "title": "typed tool contracts and structured outputs",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p13.bounded-orchestration-and-durable-state",
+          "title": "bounded orchestration and durable state",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p13.permissions-approvals-budgets-and-sandboxing",
+          "title": "permissions, approvals, budgets, and sandboxing",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p13.retries-idempotency-trace-replay-and-human-escalation",
+          "title": "retries, idempotency, trace replay, and human escalation",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p13.agent-tool-adversarial-and-end-to-end-evaluation",
+          "title": "agent, tool, adversarial, and end-to-end evaluation",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p14.fastapi-and-authenticated-typed-services",
+          "title": "FastAPI and authenticated typed services",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p14.containers-ci-cd-and-software-supply-chain-controls",
+          "title": "containers, CI/CD, and software supply-chain controls",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p14.experiment-tracking-data-lineage-and-model-registry",
+          "title": "experiment tracking, data lineage, and model registry",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p14.structured-logs-opentelemetry-metrics-traces-and-slos",
+          "title": "structured logs, OpenTelemetry, metrics, traces, and SLOs",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p14.drift-canary-rollback-incident-response-and-cost-control",
+          "title": "drift, canary, rollback, incident response, and cost control",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p14.nist-owasp-privacy-fairness-and-responsible-ai-controls",
+          "title": "NIST, OWASP, privacy, fairness, and responsible-AI controls",
+          "kind": "topic"
+        },
+        {
+          "id": "py.p14.live-requirement-change-seeded-defect-repair-and-delayed-maintenance-defense",
+          "title": "live requirement change, seeded-defect repair, and delayed maintenance defense",
+          "kind": "topic"
+        }
+      ],
+      "source_status": "canonical-program",
+      "source_roles": [
+        {
+          "id": "primary-course-source",
+          "role": "primary",
+          "title": "Official coursebook or approved primary syllabus",
+          "availability": "not-registered",
+          "required": false
+        },
+        {
+          "id": "generated-study-guide",
+          "role": "supplemental",
+          "title": "Generated study guide: useful support, not proof of source coverage",
+          "availability": "not-registered",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "cloud-computing",
+      "title": "Cloud Computing",
+      "source_folder": "input/cloud_computing",
+      "topics": [
+        {
+          "id": "unit-1",
+          "title": "Introduction to Cloud Computing",
+          "kind": "unit"
+        },
+        {
+          "id": "section-1.1",
+          "title": "Cloud delivery models (IaaS, PaaS, SaaS)",
+          "parent_id": "unit-1",
+          "kind": "section"
+        },
+        {
+          "id": "section-1.2",
+          "title": "Cloud service models",
+          "parent_id": "unit-1",
+          "kind": "section"
+        },
+        {
+          "id": "section-1.3",
+          "title": "Cloud provider market overview",
+          "parent_id": "unit-1",
+          "kind": "section"
+        },
+        {
+          "id": "section-1.4",
+          "title": "Cloud reference architectures",
+          "parent_id": "unit-1",
+          "kind": "section"
+        },
+        {
+          "id": "unit-2",
+          "title": "Enabling Technologies",
+          "kind": "unit"
+        },
+        {
+          "id": "section-2.1",
+          "title": "Containerization with Docker",
+          "parent_id": "unit-2",
+          "kind": "section"
+        },
+        {
+          "id": "section-2.2",
+          "title": "Working with Docker - applied examples",
+          "parent_id": "unit-2",
+          "kind": "section"
+        },
+        {
+          "id": "section-2.3",
+          "title": "Flask in practice",
+          "parent_id": "unit-2",
+          "kind": "section"
+        },
+        {
+          "id": "unit-3",
+          "title": "Serverless Computing",
+          "kind": "unit"
+        },
+        {
+          "id": "section-3.1",
+          "title": "Serverless concepts",
+          "parent_id": "unit-3",
+          "kind": "section"
+        },
+        {
+          "id": "section-3.2",
+          "title": "Serverless function in practice",
+          "parent_id": "unit-3",
+          "kind": "section"
+        },
+        {
+          "id": "unit-4",
+          "title": "Established Cloud Platforms",
+          "kind": "unit"
+        },
+        {
+          "id": "section-4.1",
+          "title": "Amazon Web Services (AWS) - Storage, Compute, Analysis, Security",
+          "parent_id": "unit-4",
+          "kind": "section"
+        },
+        {
+          "id": "section-4.2",
+          "title": "Microsoft Azure - Storage, Compute, Analysis, Security, Monitoring",
+          "parent_id": "unit-4",
+          "kind": "section"
+        },
+        {
+          "id": "section-4.3",
+          "title": "Google Cloud Platform (GCP) - Storage, Compute, Analysis",
+          "parent_id": "unit-4",
+          "kind": "section"
+        },
+        {
+          "id": "unit-5",
+          "title": "Data Science in the Cloud",
+          "kind": "unit"
+        },
+        {
+          "id": "section-5.1",
+          "title": "Data Science on AWS (SageMaker)",
+          "parent_id": "unit-5",
+          "kind": "section"
+        },
+        {
+          "id": "section-5.2",
+          "title": "Data Science on Azure",
+          "parent_id": "unit-5",
+          "kind": "section"
+        },
+        {
+          "id": "section-5.3",
+          "title": "Data Science on GCP",
+          "parent_id": "unit-5",
+          "kind": "section"
+        },
+        {
+          "id": "section-5.4",
+          "title": "Introduction to Databricks",
+          "parent_id": "unit-5",
+          "kind": "section"
+        },
+        {
+          "id": "unit-6",
+          "title": "MLOps and Workflow Management",
+          "kind": "unit"
+        },
+        {
+          "id": "section-6.1",
+          "title": "MLflow - simple and intermediate examples",
+          "parent_id": "unit-6",
+          "kind": "section"
+        },
+        {
+          "id": "section-6.2",
+          "title": "MLflow projects - applied examples",
+          "parent_id": "unit-6",
+          "kind": "section"
+        },
+        {
+          "id": "section-6.3",
+          "title": "Fundamental roles in cloud architectures",
+          "parent_id": "unit-6",
+          "kind": "section"
+        }
+      ],
+      "source_status": "authored-package-needs-source-verification",
+      "source_roles": [
+        {
+          "id": "primary-course-source",
+          "role": "primary",
+          "title": "Official coursebook or approved primary syllabus",
+          "availability": "not-registered",
+          "required": true
+        },
+        {
+          "id": "generated-study-guide",
+          "role": "supplemental",
+          "title": "Generated study guide: useful support, not proof of source coverage",
+          "availability": "not-registered",
+          "required": false
+        }
+      ]
+    }
+  ],
+  "policy": {
+    "global_memory": false,
+    "global_graph": false,
+    "progress_authority": "Learning Protocol StateStore",
+    "mastery": "independent execution, transfer and delayed retention require governed evidence review"
+  }
+}

@@ -1,0 +1,436 @@
+{
+  "schema_version": "1.0",
+  "course_slug": "cloud_computing",
+  "course_path": "<university-root>\\input\\cloud_computing",
+  "generated_at": "2026-07-13T18:21:03.385988+00:00",
+  "exclusion_rules": [
+    ".DS_Store",
+    ".git",
+    ".study_cache",
+    ".venv",
+    "__pycache__",
+    "generated",
+    "node_modules",
+    "study_content.py",
+    "study_outputs",
+    "study_package.json",
+    "venv"
+  ],
+  "sources": [
+    {
+      "source_id": "001-2024-0812_DLBDSCC01_Course_Book.pdf",
+      "path": "001-2024-0812_DLBDSCC01_Course_Book.pdf",
+      "role": "coursebook",
+      "type": "pdf",
+      "bytes": 7038066,
+      "sha256": "ea6183430248ccd013170679320deb8a656b2e3091c32c4319aa33967f1b72fd",
+      "status": "extracted",
+      "extracted_chars": 370021,
+      "pages": 186,
+      "extractor": "pymupdf"
+    },
+    {
+      "source_id": "Cloud Computing.docx",
+      "path": "Cloud Computing.docx",
+      "role": "reading",
+      "type": "docx",
+      "bytes": 7352884,
+      "sha256": "cde68721cf281f1d93a9b23787c6c35f67e8f01fe360f36f2f1aaf1a6db18dd9",
+      "status": "extracted",
+      "extracted_chars": 195212,
+      "paragraphs": 2692,
+      "tables": 18
+    },
+    {
+      "source_id": "COURSE_PROJECT.md",
+      "path": "COURSE_PROJECT.md",
+      "role": "course_config",
+      "type": "md",
+      "bytes": 2278,
+      "sha256": "a74937bbe0b6c73bedec33afff23df9a53903a826da303423c4484ae6755804e",
+      "status": "extracted",
+      "extracted_chars": 2258
+    },
+    {
+      "source_id": "DLBDSCC01 Mastersolution.pdf",
+      "path": "DLBDSCC01 Mastersolution.pdf",
+      "role": "assessment",
+      "type": "pdf",
+      "bytes": 825306,
+      "sha256": "f32ff7f08c189fbd0fab8cf35367debc49aaa9e84f0439bbba23947aa99fa4b8",
+      "status": "extracted",
+      "extracted_chars": 23653,
+      "pages": 11,
+      "extractor": "pymupdf"
+    },
+    {
+      "source_id": "Slide Sets - Folder-20260418/DLBDSCC01_01_Introduction_to_cloud_computing.pdf",
+      "path": "Slide Sets - Folder-20260418/DLBDSCC01_01_Introduction_to_cloud_computing.pdf",
+      "role": "reading",
+      "type": "pdf",
+      "bytes": 497969,
+      "sha256": "1ea8defadb3ea4dc4a29b7630778013d3fc41f0db8d7096cb215090d6e78e7e4",
+      "status": "extracted",
+      "extracted_chars": 5692,
+      "pages": 25,
+      "extractor": "pymupdf"
+    },
+    {
+      "source_id": "Slide Sets - Folder-20260418/DLBDSCC01_02_Enabling_technologies.pdf",
+      "path": "Slide Sets - Folder-20260418/DLBDSCC01_02_Enabling_technologies.pdf",
+      "role": "reading",
+      "type": "pdf",
+      "bytes": 575229,
+      "sha256": "6237e47248486412f6283b56810027b56ea6b4a9ffa1ca9fdb048c82dd7663d2",
+      "status": "extracted",
+      "extracted_chars": 5509,
+      "pages": 21,
+      "extractor": "pymupdf"
+    },
+    {
+      "source_id": "Slide Sets - Folder-20260418/DLBDSCC01_03_Serverless_computing.pdf",
+      "path": "Slide Sets - Folder-20260418/DLBDSCC01_03_Serverless_computing.pdf",
+      "role": "reading",
+      "type": "pdf",
+      "bytes": 515259,
+      "sha256": "b615e2b7938ecf609edabb9c0470fb01bd7819d5476e52d41437344fdf923df6",
+      "status": "extracted",
+      "extracted_chars": 6274,
+      "pages": 26,
+      "extractor": "pymupdf"
+    },
+    {
+      "source_id": "Slide Sets - Folder-20260418/DLBDSCC01_04_Established_cloud_platforms.pdf",
+      "path": "Slide Sets - Folder-20260418/DLBDSCC01_04_Established_cloud_platforms.pdf",
+      "role": "reading",
+      "type": "pdf",
+      "bytes": 340276,
+      "sha256": "51bd417d529e2c566e566a993feeea8e9218b8c4529b300c88a5e9383afb1cf1",
+      "status": "extracted",
+      "extracted_chars": 7705,
+      "pages": 26,
+      "extractor": "pymupdf"
+    },
+    {
+      "source_id": "Slide Sets - Folder-20260418/DLBDSCC01_05_Data_science_in_the_cloud.pdf",
+      "path": "Slide Sets - Folder-20260418/DLBDSCC01_05_Data_science_in_the_cloud.pdf",
+      "role": "reading",
+      "type": "pdf",
+      "bytes": 876315,
+      "sha256": "79c6f38863053f9703d380d6ede7c4df3f58f7257a21887025030398c24eb506",
+      "status": "extracted",
+      "extracted_chars": 8104,
+      "pages": 23,
+      "extractor": "pymupdf"
+    },
+    {
+      "source_id": "Slide Sets - Folder-20260418/DLBDSCC01_06_OverallWrapUp.pdf",
+      "path": "Slide Sets - Folder-20260418/DLBDSCC01_06_OverallWrapUp.pdf",
+      "role": "reading",
+      "type": "pdf",
+      "bytes": 691442,
+      "sha256": "f81ce2da23333799d5e94900d38b3c06ca52f065dc8e39fa29ef4a5f054c000e",
+      "status": "extracted",
+      "extracted_chars": 5494,
+      "pages": 21,
+      "extractor": "pymupdf"
+    },
+    {
+      "source_id": "Transcripts/en-A serverless function in practice.txt",
+      "path": "Transcripts/en-A serverless function in practice.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 4296,
+      "sha256": "9967ace6ecddff2f7732bbabaaa54c9ab0fd4efa700aa2d16320015f339d6506",
+      "status": "extracted",
+      "extracted_chars": 4296
+    },
+    {
+      "source_id": "Transcripts/en-A short overview of the cloud provider market.txt",
+      "path": "Transcripts/en-A short overview of the cloud provider market.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 3601,
+      "sha256": "bc3de3822a6a8d11a143a1e328f46a11efbbb9f463d445294eade1ee83a8491a",
+      "status": "extracted",
+      "extracted_chars": 3601
+    },
+    {
+      "source_id": "Transcripts/en-A very brief overview of Amazon Web Services (AWS)_ Compute, Analysis & Security.txt",
+      "path": "Transcripts/en-A very brief overview of Amazon Web Services (AWS)_ Compute, Analysis & Security.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 4311,
+      "sha256": "d296a996dbd7191d9ed31c2ce5f5b3fd2ef9785d2727c8d462a051d765d1402b",
+      "status": "extracted",
+      "extracted_chars": 4311
+    },
+    {
+      "source_id": "Transcripts/en-A very brief overview of Amazon Web Services (AWS)_ Storage and Databases.txt",
+      "path": "Transcripts/en-A very brief overview of Amazon Web Services (AWS)_ Storage and Databases.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 3890,
+      "sha256": "d7d5cb4f5da5cb0cc2578c571870d63248ae1172fb1b8c56d7a0d448440e59e4",
+      "status": "extracted",
+      "extracted_chars": 3890
+    },
+    {
+      "source_id": "Transcripts/en-A very brief overview of Google Cloud Platform (GCP)_ Compute, Analysis & Security.txt",
+      "path": "Transcripts/en-A very brief overview of Google Cloud Platform (GCP)_ Compute, Analysis & Security.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 3170,
+      "sha256": "e243aa0cfe08fe272deea453938582e0618a625d78a5fc8310e6d3c5e206a5f1",
+      "status": "extracted",
+      "extracted_chars": 3170
+    },
+    {
+      "source_id": "Transcripts/en-A very brief overview of Google Cloud Platform (GCP)_ Storage and Databases.txt",
+      "path": "Transcripts/en-A very brief overview of Google Cloud Platform (GCP)_ Storage and Databases.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 3360,
+      "sha256": "c30786fd74df5a86b78492730393f57fea5c3b37f692f87efb5029500dfee790",
+      "status": "extracted",
+      "extracted_chars": 3360
+    },
+    {
+      "source_id": "Transcripts/en-A very brief overview of Microsoft Azure_ Compute, Analysis & Data Processing.txt",
+      "path": "Transcripts/en-A very brief overview of Microsoft Azure_ Compute, Analysis & Data Processing.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 3629,
+      "sha256": "79cd72195f6a9d2de77c92836e0f20d66df4ed7f37c6fabef659829b3bdfa000",
+      "status": "extracted",
+      "extracted_chars": 3629
+    },
+    {
+      "source_id": "Transcripts/en-A very brief overview of Microsoft Azure_ Security, Monitoring and Networking Services.txt",
+      "path": "Transcripts/en-A very brief overview of Microsoft Azure_ Security, Monitoring and Networking Services.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 4110,
+      "sha256": "e2888e747d7797bb112bb7fd47da5d8f5d206111bb67234703791816ec8b6e90",
+      "status": "extracted",
+      "extracted_chars": 4110
+    },
+    {
+      "source_id": "Transcripts/en-A very brief overview of Microsoft Azure_ Storage and Databases.txt",
+      "path": "Transcripts/en-A very brief overview of Microsoft Azure_ Storage and Databases.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 3329,
+      "sha256": "8f98788ca0a60c0946b5a78bd15ae35ca13f267f472cc131db986701130b3467",
+      "status": "extracted",
+      "extracted_chars": 3329
+    },
+    {
+      "source_id": "Transcripts/en-An introduction to containerization with Docker.txt",
+      "path": "Transcripts/en-An introduction to containerization with Docker.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 2335,
+      "sha256": "54cbae99f1640480b9c5c833f0a8d430482132c658c2f246d3d585eaffb38f5e",
+      "status": "extracted",
+      "extracted_chars": 2335
+    },
+    {
+      "source_id": "Transcripts/en-An overview of AWS SageMaker.txt",
+      "path": "Transcripts/en-An overview of AWS SageMaker.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 4265,
+      "sha256": "69691664336b59dab6c57b853408983f5492897c458c1efa98f59b561ec29085",
+      "status": "extracted",
+      "extracted_chars": 4265
+    },
+    {
+      "source_id": "Transcripts/en-Cloud delivery models.txt",
+      "path": "Transcripts/en-Cloud delivery models.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 4116,
+      "sha256": "5fa39576905a6649f4e2de20313233cf4c5a2d4444350dc86490ab4f111faac3",
+      "status": "extracted",
+      "extracted_chars": 4116
+    },
+    {
+      "source_id": "Transcripts/en-Cloud reference architectures.txt",
+      "path": "Transcripts/en-Cloud reference architectures.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 4546,
+      "sha256": "2134656e4dadd036cb0e308fecc9a54834062c72789e8b94e5ab75e57af606fd",
+      "status": "extracted",
+      "extracted_chars": 4546
+    },
+    {
+      "source_id": "Transcripts/en-Cloud service models.txt",
+      "path": "Transcripts/en-Cloud service models.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 4428,
+      "sha256": "46861160ff2554cb2ed3efe2375b62b27960d37925e9a75352c2fbf07dc5abd9",
+      "status": "extracted",
+      "extracted_chars": 4428
+    },
+    {
+      "source_id": "Transcripts/en-Data Science in the Cloud.txt",
+      "path": "Transcripts/en-Data Science in the Cloud.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 10039,
+      "sha256": "d2a827591124777bc74ff0651f920a278b3dae5251f8171e66aec5af409dcc7c",
+      "status": "extracted",
+      "extracted_chars": 10039
+    },
+    {
+      "source_id": "Transcripts/en-Data Science on Amazon Web Services (AWS).txt",
+      "path": "Transcripts/en-Data Science on Amazon Web Services (AWS).txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 4799,
+      "sha256": "ec21a3685ac098abb05c0b9d67fff46ba84bd7ae2231311fcc001e8287e80c59",
+      "status": "extracted",
+      "extracted_chars": 4799
+    },
+    {
+      "source_id": "Transcripts/en-Data Science on Microsoft Azure.txt",
+      "path": "Transcripts/en-Data Science on Microsoft Azure.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 4287,
+      "sha256": "10776e40d356bec69cf5506fe5cc7498112a63ff969c03b934f95feabf55fd00",
+      "status": "extracted",
+      "extracted_chars": 4287
+    },
+    {
+      "source_id": "Transcripts/en-Data Science on the Google Cloud Platform (GCP).txt",
+      "path": "Transcripts/en-Data Science on the Google Cloud Platform (GCP).txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 3145,
+      "sha256": "ef33fe5cc1719afc762454d5034eaf8f2e109126b60bec05ad0fc720a90cdbad",
+      "status": "extracted",
+      "extracted_chars": 3145
+    },
+    {
+      "source_id": "Transcripts/en-Enabling Technology.txt",
+      "path": "Transcripts/en-Enabling Technology.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 12017,
+      "sha256": "242050199630c619baa8a37081dad1481d2b949f6e78077b2fcd0f0b0dde962d",
+      "status": "extracted",
+      "extracted_chars": 12017
+    },
+    {
+      "source_id": "Transcripts/en-Established Cloud Platforms.txt",
+      "path": "Transcripts/en-Established Cloud Platforms.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 12571,
+      "sha256": "3224aa19f04696c70f4b74c578635fb8130fa04c7b1922105e677d4d96d3649e",
+      "status": "extracted",
+      "extracted_chars": 12571
+    },
+    {
+      "source_id": "Transcripts/en-Flask in practice.txt",
+      "path": "Transcripts/en-Flask in practice.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 6132,
+      "sha256": "c81b7fe0e212d34ea2ed000e3091f2396ff959cdca2c03806d0c07903e790a57",
+      "status": "extracted",
+      "extracted_chars": 6132
+    },
+    {
+      "source_id": "Transcripts/en-Fundamental roles in the context of cloud architectures.txt",
+      "path": "Transcripts/en-Fundamental roles in the context of cloud architectures.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 5611,
+      "sha256": "5362ea41453f40eda006abaa4581528c1ecf45ac33ba999a3325350f2e85b3f5",
+      "status": "extracted",
+      "extracted_chars": 5611
+    },
+    {
+      "source_id": "Transcripts/en-Introduction to Cloud Computing.txt",
+      "path": "Transcripts/en-Introduction to Cloud Computing.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 11721,
+      "sha256": "9c2cd2c16425f6fdb173085b1594c0ed37908aa3cc5ee5bb9252e299d33ac1ed",
+      "status": "extracted",
+      "extracted_chars": 11721
+    },
+    {
+      "source_id": "Transcripts/en-Introduction to Databricks.txt",
+      "path": "Transcripts/en-Introduction to Databricks.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 3836,
+      "sha256": "0bdce1244cb11bca9dd869532c2a9e97fff4ec1b30c3711b8d718e1a3bcd0584",
+      "status": "extracted",
+      "extracted_chars": 3836
+    },
+    {
+      "source_id": "Transcripts/en-MLflow - A simple example.txt",
+      "path": "Transcripts/en-MLflow - A simple example.txt",
+      "role": "assessment",
+      "type": "txt",
+      "bytes": 4589,
+      "sha256": "4e44e3d820d36997952c1dcdf1095dfb412a646253bd075621832ae4b971505f",
+      "status": "extracted",
+      "extracted_chars": 4589
+    },
+    {
+      "source_id": "Transcripts/en-MLflow - An intermediate example.txt",
+      "path": "Transcripts/en-MLflow - An intermediate example.txt",
+      "role": "assessment",
+      "type": "txt",
+      "bytes": 4662,
+      "sha256": "301cef65693345dacc829b6f7bbc1ece8ce9b72ce23257811c5e225ece5cf6cb",
+      "status": "extracted",
+      "extracted_chars": 4662
+    },
+    {
+      "source_id": "Transcripts/en-MLflow projects - An applied example.txt",
+      "path": "Transcripts/en-MLflow projects - An applied example.txt",
+      "role": "assessment",
+      "type": "txt",
+      "bytes": 3301,
+      "sha256": "8ade8b50e2a0088cbea094ac97cf66214c4d1fea08b207961be85fcf4c0c37dd",
+      "status": "extracted",
+      "extracted_chars": 3301
+    },
+    {
+      "source_id": "Transcripts/en-Serverless Computing.txt",
+      "path": "Transcripts/en-Serverless Computing.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 14123,
+      "sha256": "7be444a2678ef6c8534c1b27ec9222fc77860d9b13c6282114eefcd95f498f5d",
+      "status": "extracted",
+      "extracted_chars": 14123
+    },
+    {
+      "source_id": "Transcripts/en-Working with Docker - An applied example.txt",
+      "path": "Transcripts/en-Working with Docker - An applied example.txt",
+      "role": "assessment",
+      "type": "txt",
+      "bytes": 4530,
+      "sha256": "0d894f0b73828d58383c7dabe556aa7d2b84de6b76a6c1860daa5164cdb5e553",
+      "status": "extracted",
+      "extracted_chars": 4530
+    }
+  ],
+  "summary": {
+    "total_sources": 39,
+    "extracted": 39,
+    "needs_transcription": 0,
+    "errors": 0,
+    "characters": 788671
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "schema": "protocol.installed-runtime-registration-receipt.v1",
+  "captured_at": "2026-08-23",
+  "scope": "protocol",
+  "installed_buzz": {
+    "path": "/Applications/Buzz.app",
+    "bundle_id": "xyz.block.buzz.app",
+    "version": "0.5.18",
+    "desktop_executable_sha256": "78aafe1e3e5457c91985d4f3f7bdff57eed5ecb53ad6249b2ce299b2dd29a0a0",
+    "official_release_tag": "desktop-v0.5.18",
+    "official_aarch64_app_tar_sha256": "d56dc786201fad80e603f4c4a699041beba524424e5eb8dfebacb9730e9cca39",
+    "official_asset_digest_match": true,
+    "codesign_verify": "failed_invalid_signature",
+    "spctl_assess": "failed_internal_error",
+    "trusted_signed_notarized_proven": false
+  },
+  "codex_cli": {
+    "path": "/Users/luisbrel/.local/bin/codex",
+    "version": "codex-cli 0.148.0",
+    "version_exit_code": 0,
+    "executable_observed": true
+  },
+  "buzz_runtime_registration": {
+    "harness_id": "protocol-safe-acp-v2",
+    "template_path": "/Users/luisbrel/Library/Application Support/xyz.block.buzz.app/custom_harnesses/protocol-safe-acp-v2.json",
+    "command": "/bin/sh",
+    "wrapper_path": "/Users/luisbrel/Desktop/agents/personal/protocol/runtime/protocol_safe_agent_exec.sh",
+    "no_tools_launcher_path": "/Users/luisbrel/Desktop/agents/personal/protocol/runtime/protocol_no_mcp_server.sh",
+    "ui_status_observed": "Ready",
+    "protocol_backing_rows": 20,
+    "all_protocol_agents_stopped": true,
+    "protocol_runtime_pids": 0,
+    "protocol_start_on_launch": false,
+    "durable_provider_assignments": 0
+  },
+  "limitations": [
+    "Runtime registration is not provider assignment or authorization.",
+    "Stored no-tools policy is not effective isolation proof.",
+    "The synthetic protocol-qemu provider is disposable test infrastructure, not a persistent personal relay.",
+    "No Protocol agent was started and native activation remains blocked."
+  ],
+  "activation_allowed": false,
+  "raw_values_exposed": false
+}

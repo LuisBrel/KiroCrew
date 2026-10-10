@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "text",
+    "privacy_mode",
+    "ingested_at",
+    "interpretation_status"
+  ],
+  "properties": {
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "privacy_mode": {
+      "enum": [
+        "normal",
+        "private",
+        "restricted",
+        "sealed"
+      ]
+    },
+    "ingested_at": {
+      "type": "string"
+    },
+    "interpretation_status": {
+      "enum": [
+        "raw_only",
+        "proposed",
+        "processed"
+      ]
+    },
+    "occurred_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "$id": "https://lifeos.local/schemas/journal_entry.schema.json"
+}

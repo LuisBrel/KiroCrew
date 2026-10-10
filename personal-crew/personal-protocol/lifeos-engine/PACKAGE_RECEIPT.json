@@ -1,0 +1,63 @@
+{
+  "package_type": "engineering_complete_beta",
+  "engineering_version": "0.13.0.dev1",
+  "created_at": "2026-08-16T10:03:55.765486+00:00",
+  "explicit_user_acceptance": true,
+  "production_certification_claimed": false,
+  "automated_gates": {
+    "repository_validation": true,
+    "deterministic_tests": {
+      "status": "PASS",
+      "passed": 834,
+      "failed": 0,
+      "seconds": 77.64
+    },
+    "adversarial": {
+      "status": "PASS",
+      "passed": 170,
+      "failed": 0,
+      "total": 170
+    },
+    "internal_release_audit": {
+      "status": "PASS"
+    },
+    "secret_scan": {
+      "status": "PASS",
+      "findings": 0
+    },
+    "wheel_installation": {
+      "status": "PASS",
+      "checks": {
+        "sqlite_integrity": true,
+        "agent_count": true,
+        "skill_count": true,
+        "schema_count": true,
+        "installed_validation": true,
+        "temporary_non_persistence": true,
+        "installed_adversarial": true
+      },
+      "wheel_sha256": "12fca2604f74473e846464e6b3f8bb09c7233673c41579755cd36f52ba3b0fd8"
+    },
+    "python_compilation": "PASS",
+    "javascript_syntax": "PASS"
+  },
+  "external_gates": {
+    "controlled_encrypted_real_user_pilot": "PENDING",
+    "independent_human_review": "PENDING"
+  },
+  "security_defaults": {
+    "credentials_included": false,
+    "live_providers_enabled_by_default": false,
+    "runtime_personal_data_included": false,
+    "production_final_claim": false
+  },
+  "stage_qualification": {
+    "repository_validation": "PASS",
+    "adversarial": "170/170 PASS",
+    "internal_release_audit": "PASS",
+    "secret_scan": "PASS \u2014 0 findings",
+    "wheel_installation": "PASS",
+    "executable_asset_identity": "406 files byte-identical",
+    "receipt": "reports/DELIVERY_FINAL_QUALIFICATION.json"
+  }
+}

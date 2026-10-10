@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schema/model/autobiographical_candidates.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "summary", "source_ids", "candidates", "questions",
+    "raw_content_persisted", "canonical_write_performed"
+  ],
+  "properties": {
+    "summary": {"type": "string", "maxLength": 4000},
+    "source_ids": {
+      "type": "array", "minItems": 1, "uniqueItems": true, "maxItems": 100,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "candidates": {
+      "type": "array", "maxItems": 24,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "candidate_type", "label", "statement", "time_hint",
+          "temporal_precision", "confidence", "epistemic_type",
+          "source_ids", "related_object_ids", "requires_user_confirmation"
+        ],
+        "properties": {
+          "candidate_type": {
+            "enum": [
+              "life_epoch", "autobiographical_event", "person",
+              "relationship", "relationship_event", "place", "context",
+              "interpretation_record"
+            ]
+          },
+          "label": {"type": "string", "minLength": 1, "maxLength": 240},
+          "statement": {"type": "string", "minLength": 1, "maxLength": 4000},
+          "time_hint": {"type": ["string", "null"], "maxLength": 240},
+          "temporal_precision": {
+            "enum": ["exact", "day", "month", "year", "range", "approximate", "unknown"]
+          },
+          "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+          "epistemic_type": {"enum": ["observed", "inferred"]},
+          "source_ids": {
+            "type": "array", "minItems": 1, "uniqueItems": true, "maxItems": 100,
+            "items": {"type": "string", "minLength": 1}
+          },
+          "related_object_ids": {
+            "type": "array", "uniqueItems": true, "maxItems": 100,
+            "items": {"type": "string", "minLength": 1}
+          },
+          "requires_user_confirmation": {"const": true}
+        }
+      }
+    },
+    "questions": {
+      "type": "array", "maxItems": 12,
+      "items": {"type": "string", "minLength": 1, "maxLength": 1000}
+    },
+    "raw_content_persisted": {"const": false},
+    "canonical_write_performed": {"const": false}
+  }
+}

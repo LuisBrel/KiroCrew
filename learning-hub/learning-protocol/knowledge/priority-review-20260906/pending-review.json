@@ -1,0 +1,28 @@
+{
+  "status": "targeted_pass_complete_full_curriculum_review_pending",
+  "next_candidates": [
+    {
+      "course": "german_a1_b2_researched",
+      "pointer": "/units/20/sections/0/recall_questions/1/answer",
+      "reason": "Review the scope of the reported-speech tense simplification against fuller primary grammar treatment; this pass did not certify all B2 mood/time relationships.",
+      "decision": "not adjudicated; do not treat as independently verified"
+    },
+    {
+      "course": "python_zero_to_ml_ai",
+      "pointer": "/reference_sections/0",
+      "reason": "Execute and independently inspect the larger phase projects. Small deterministic behavior tests do not establish production deployment or model-quality performance.",
+      "decision": "larger-project verification remains separate"
+    },
+    {
+      "course": "introduction_to_computer_vision",
+      "pointer": "/units",
+      "reason": "Continue prose, image interpretation and source-edition review beyond the 24 numeric worked answers and two checked formula identities.",
+      "decision": "unreviewed claims remain explicit in the evidence inventory"
+    }
+  ],
+  "limits": [
+    "Original missing-source limitations in other university courses remain.",
+    "Only affected pages are being visually inspected in this pass; no complete manual proofreading receipt is issued.",
+    "The CI account restriction is not solved by changing workflow code or passing local tests."
+  ]
+}

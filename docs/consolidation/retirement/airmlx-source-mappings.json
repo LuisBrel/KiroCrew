@@ -1,0 +1,6 @@
+[
+  {"source_prefix":"parallel_research/exact_compute_lab/mac_studio/eclab","destination_prefix":"venture-research/research_improvement/libraries/exact_compute/eclab"},
+  {"source_prefix":"parallel_research/exact_compute_lab/tests","destination_prefix":"venture-research/research_improvement/libraries/exact_compute/tests"},
+  {"source_prefix":"parallel_research/exact_compute_lab/docs","destination_prefix":"venture-research/research_improvement/libraries/exact_compute/docs"},
+  {"source_prefix":"LICENSE","destination_prefix":"venture-research/research_improvement/libraries/exact_compute/LICENSE"}
+]

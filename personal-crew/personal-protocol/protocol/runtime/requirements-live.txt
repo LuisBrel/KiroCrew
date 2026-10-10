@@ -1,0 +1,4 @@
+# Optional dependency for the bounded live relay observer/broker.
+# The broker remains disabled unless its explicit runtime latches are set.
+websockets==15.0.1
+PyYAML>=6.0,<7

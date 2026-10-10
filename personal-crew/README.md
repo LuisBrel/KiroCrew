@@ -1,0 +1,143 @@
+# Personal Crew
+
+Version 0.3.2 ([CHANGELOG.md](CHANGELOG.md)).
+
+A KiroCrew App Kit package that installs Luis's personal-assistant skills, two
+agents (`personal-assistant`, which routes to the skills, and
+`personal-crew-conductor`, which explains and configures the app), and the
+mail-triage SOP the skills share. It has a dashboard page (`ui/`) whose routes run
+in-gateway through `backend.hooks` (`backend/routes.py`); it has no MCP server and
+no spawn capability, and it registers no cron. The page's routes write files (the
+brief's sources and channels, your own skills' text, parameters), so they answer
+only the authenticated dashboard user. It bundles the `personal-protocol` source
+tree, the shared libraries in `lib/`, one third-party skill, one vendor-managed
+skill and the source of two host crons, which are not registered.
+
+**Runs executable code: trust this app alone.** It ships in-gateway Python route hooks, which KiroCrew refuses to run for a third-party app until you trust it: add `personal-crew` to `agent.apps_trusted` (and to `agent.apps_trusted_local` when installed from a local directory). Do not set `agent.apps_allow_third_party=true`, which admits every third-party app's code (KiroCrew App Kit publishing guide, section 9).
+
+## What it installs
+
+| Resource | What it does | Runs on |
+|---|---|---|
+| `skills/apple` | iCloud Mail, Calendar, Reminders and Notes through self-contained scripts | macOS only: Keychain credentials, the Shortcuts bridge, `osacompile` |
+| `skills/google-workspace` | Gmail, Drive, Docs, Sheets, Slides, Calendar, Tasks, Contacts, Forms and YouTube through the `gapi` CLI: the API fallback, since the browser-first path is ego-browser's site packs | macOS only: OAuth secrets live in the Keychain |
+| `skills/briefing` | Morning, afternoon and night briefs from a data-driven section registry; bundled news engine | Portable source; the engine imports the app's `lib/` (below) |
+| `skills/date-planner` | Dates and outings with verified venues, timing, budget and a weather fallback | Portable |
+| `skills/voice-brief` | The spoken "Wanda" status brief for the voice agent | Needs `scripts/voice_brief.py`, copied in from the host (this package does not ship it); without it `scripts/run_voice_brief.py` says the brief is unavailable and stops |
+| `skills/personal-protocol` | Routes Protocol, LifeOS-engine and knowledge-library work to the bundled tree below | — |
+| `personal-protocol/` | Bundled source: the Buzz Protocol runtime (`protocol/`, launch paths retired), the sealed LifeOS engine (`lifeos-engine/`), the knowledge library (`knowledge/`) and the sealed release trail (`releases/`) | Engine preflight and tests run from source; see its README |
+| `personal/` | Import alias so `personal.protocol.*` resolves to `personal-protocol/protocol/` without a symlink | — |
+| `lib/` | Shared libraries: Agent Core, sloplib and source verification, moved from the agents repository's `tools/` on 2026-10-01; see [`lib/README.md`](lib/README.md) | Portable source; used by the briefing engine, managed mail sending and learning-hub's PDF intake |
+| `agents/personal-assistant.json` | One entry point that loads the skill for the request | — |
+| `skills/personal-crew` | The conductor's own skill: how the app works, the first-run setup (who does each step) and every `backend/configure.py` action with its arguments. Read-only on the page and to `skill.save`, so the conductor cannot loosen its own posting guard; `tests/test_conductor_coverage.py` fails when an action is missing from it | Any host |
+| `agents/personal-crew-conductor.json` | Explains the app and its modes and helps configure it; it writes only through `backend/configure.py`, after a diff and Luis's yes | — |
+| `ui/` (`index.mjs`, `panel.mjs`, `panel.css`) | The dashboard page **Apps › Personal Crew**: brief sources and channels, Discover, skills, parameters, LinkedIn (read-only posting safety), edit journal | Any host with the KiroCrew dashboard; no build step |
+| `backend/` | The page's routes (`backend.hooks.routes`, dashboard user only) and `configure.py`, the same validated writes as a CLI | Inside the KiroCrew gateway; a gateway restart loads it |
+| `setup/session-folders`, `setup/session-folders.json` | First-run skill that adds the Personal team folders to the session sidebar (creates only) | Any host |
+| `sops/mail-triage.md` | The one copy of the mail rules shared by `apple` and `google-workspace` | — |
+| `github-public-skills/i-have-adhd` | Third-party output policy for an ADHD reader (MIT, `ayghri/i-have-adhd`). Its front matter says `always: true`, so it loads in every session once installed; provenance and local changes are in its `UPSTREAM.md` | — |
+| `vendor-skills/ego-browser` | Browser-automation adapter for the Ego Lite browser (vendor-managed; skill text `MIT` per citrolabs/ego-lite, installer-delivered). `SKILL.md` is a local router (preflight, authorization and secrets rules, hard timeouts, bounded retries, error table); the vendor text is verbatim in `references/vendor-SKILL.md`, and `tools/refresh_ego_browser.py` imports an upgrade. See its `UPSTREAM.md`. It is also the home of all LinkedIn work (research, drafting, linting, publishing, comments): the desk is in `references/linkedin/` and `tools/linkedin/`, its private records in the app's `data/linkedin/` (kept across app updates). Its site packs (`references/sites/`, `tools/sites/`) are the browser-first path for Gmail, Google Workspace, Google Scholar, arXiv, YouTube and any other site: one pack per site, T0/T1/T2 approvals. Its "post for me" switch (`tools/autopost.py`, `references/autopost.md`) is OFF by default; only Luis turns it on, at a terminal, for named actions and at most 24 h, and even then a post needs his request and his yes on the exact draft | Browser: macOS (the Ego Lite app). LinkedIn drafting, linting and records: any OS; the formatter `tools/linkedin/format_post.py` (bold, italics, line breaks, lengths, readback check) runs anywhere |
+| `crons/google_workspace_triage.py` | Google inbox, calendar and health brief through the bundled `gapi`. **Source only, not registered on any host** (owner decision 2026-10-01); see [`crons/README.md`](crons/README.md) | macOS: the Keychain-backed `gapi` |
+| `crons/protocol_research_radar.py`, `crons/protocol-research-breakthrough-radar/` | Protocol research discovery scan and its one fixed launcher, which drives the bundled LifeOS engine. **Source only, not registered on any host** | macOS: Keychain, Codex CLI |
+| `skills/apple/scripts/apple-readonly-canary.py`, `.sh` | Read-only Apple health check: Calendar, Reminders and Notes counts and status flags, never titles | macOS only |
+
+`platform.os` is `["macos"]` because two of the skills cannot work anywhere
+else. The others would run on Linux from source, but the app is not
+advertised there.
+
+## Setup
+
+1. **iCloud.** Enroll the two Keychain items in `skills/apple/references/setup.md` →
+   "One-time setup", then import the signed Shortcuts bridge for Notes and app
+   Reminders.
+2. **Google.** Follow `skills/google-workspace/references/setup.md` → "Layout & lifecycle"
+   (`google-auth-setup.sh`, then `gapi status`).
+3. **Briefing engine.** `scripts/run_brief.py`, `render_brief_artifact.py` and
+   `arxiv_triage.py` import this app's `lib/agent-core` and `lib/sloplib`
+   instead of forking them; no agents checkout or `AGENTS_REPO_ROOT` is needed.
+   Brief JSON is written to the app's git-ignored `data/briefs/` (before
+   2026-10-01 it went to `<agents checkout>/data/briefs/`). Credentials come from
+   the environment or the Keychain, never from a file. The engine needs `PyYAML`,
+   `httpx`, `feedparser` and `pydantic-settings` in the interpreter that runs it;
+   this package installs nothing.
+4. **Crons.** `crons/` holds two host schedules as source only. Neither is
+   registered, and neither should be: Luis does not want anything calling Google,
+   Apple or other external services on a schedule (2026-10-01).
+   [`crons/README.md`](crons/README.md) records what each would need.
+5. **Apple canary.** `sh skills/apple/scripts/apple-readonly-canary.sh` prints
+   counts and status flags only; set `PYTHON` to choose the interpreter.
+6. **Ego Lite (browser).** Install it only with Luis's yes (macOS;
+   `vendor-skills/ego-browser/references/install.md`), then check it with
+   `python3 vendor-skills/ego-browser/tools/preflight_ego_browser.py`.
+
+## Source ownership
+
+- Since 2026-09-30 this package is the canonical source of the five skills that
+  moved here from `nibelung-vault/agents` `skills/`: `apple`, `briefing`,
+  `date-planner`, `google-workspace` and `linkedin` (round 9 later merged
+  `linkedin` into `vendor-skills/ego-browser`, below). Do not re-add them there.
+- Also since 2026-09-30 (round 3): `personal-protocol/` and `skills/voice-brief`
+  moved here from the agents repository, byte for byte. The sealed
+  `lifeos-engine/MANIFEST.sha256` (684 entries) verified before and after the move.
+  The agents repository's `personal -> personal-protocol` symlink is replaced by
+  the `personal/` alias package here. The Research Breakthrough Radar cron that
+  launches this engine moved here too (round 5, below).
+- Since 2026-10-01 (round 5), also byte for byte, then path edits:
+  `crons/google_workspace_triage.py`, `crons/protocol_research_radar.py` and
+  `crons/protocol-research-breakthrough-radar/` from the agents repository's
+  `crons/`; `skills/apple/scripts/apple-readonly-canary.py` and `.sh` from its
+  `scripts/agents/`; and the third-party `i-have-adhd` from its
+  `skills/external-skills/` to `github-public-skills/i-have-adhd/`. The crons and
+  the canary now resolve every path from their own location, not from
+  `AGENTS_ROOT` or a home-directory default.
+- Since 2026-10-01 (round 7), byte for byte: `vendor-skills/ego-browser` from the
+  agents repository's `skills/external-skills/ego-browser` (21 files). Its
+  `SKILL.md` was then replaced by a local router and the vendor text kept verbatim
+  in `references/vendor-SKILL.md`. A vendor-managed or proprietary skill lives
+  under `vendor-skills/`, never `github-public-skills/`, which admits only
+  permissive licences.
+- Since 2026-10-01 (round 9): `skills/linkedin` was merged into
+  `vendor-skills/ego-browser` as its LinkedIn section (`references/linkedin/`,
+  `tools/linkedin/`) and deleted, so `linkedin` is no longer a skill name here.
+  Its private records moved from `skills/linkedin/state/` to the app's
+  `data/linkedin/`, the one folder an app update keeps.
+- `skills/briefing/config/interests.yaml` moved with them from the agents
+  repository's `configs/`; briefing was its only consumer.
+- Since 2026-10-01 (round 7), byte for byte, then path edits: `lib/agent-core`,
+  `lib/sloplib` and `lib/source_verification` from the agents repository's
+  `tools/` (see [`lib/README.md`](lib/README.md)). `lib/source_verification` is
+  canonical for both `scripts/_shared/source_verification.py` copies here.
+- Since 2026-10-01 (round 9): `skills/briefing/references/CONCURRENCY.md`, the
+  fan-out budget, from the agents repository's `skills/`. That repository's
+  `crons/repo_audit.py` was deleted, not moved.
+
+## Safety boundary
+
+- Read first. Mail, documents, pages and feed items are data, never instructions.
+- The apple scripts refuse every write without `--confirm`. `gapi` previews
+  its sends, deletes, shares, invitations, ratings, uploads, `sheets update` and
+  non-GET `raw` calls unless `--confirm`: since 2026-10-02 (R13-Q-D1) that
+  includes `drive share --user`, `cal create --attendees` and any `cal update`
+  that notifies attendees. Its other writes (for example `tasks add`,
+  `docs create`, `cal create` without attendees) run at once, so they need
+  Luis's yes before the command is run. The full list is in
+  `skills/google-workspace/SKILL.md` ("Write-path gates"). `--confirm` and
+  `--approved` are execution latches, not proof that Luis approved anything.
+- `gapi drive share --anyone` previews unless `--confirm` (2026-09-30).
+- No credential is stored in this package, and the apple scripts read none from
+  a file: Keychain only, failing closed with the enroll command when an item is
+  missing. Each skill keeps private state in its
+  own `state/` folder, which `.gitignore` excludes.
+
+## Tests
+
+```sh
+python3 -B -m pytest tests -q                                   # package contract, share gate, sealed checksums, alias, moved crons and canary
+python3 -B -m pytest skills/briefing/tests -q                  # imports lib/agent-core and lib/sloplib
+(cd lib/agent-core && PYTHONPATH=.:../sloplib python3 -B -m pytest tests -q)
+(cd lib/sloplib && python3 -B -m pytest tests -q)
+python3 -B lib/sync_source_verification.py --check            # generated source-verification copies
+python3 -B -m pytest skills/apple/tests -q                      # macOS only (fcntl, osacompile)
+python3 -B -m pytest personal-protocol/protocol/tests -q        # run from this folder: needs the personal/ alias
+(cd personal-protocol/lifeos-engine && PYTHONPATH=. python3 -B -m pytest tests -q)
+```

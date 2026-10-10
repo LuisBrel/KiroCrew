@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schema/connector_request_record.json",
+  "title": "Redacted connector request record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "grant_id",
+    "service",
+    "provider",
+    "agent_id",
+    "operation",
+    "outcome",
+    "item_count",
+    "response_bytes",
+    "external_untrusted",
+    "prompt_injection_taint",
+    "error_class",
+    "raw_content_persisted",
+    "credentials_persisted",
+    "provider_identifiers_persisted",
+    "at"
+  ],
+  "properties": {
+    "grant_id": {
+      "type": "string"
+    },
+    "service": {
+      "enum": [
+        "email",
+        "contacts",
+        "notifications"
+      ]
+    },
+    "provider": {
+      "type": "string"
+    },
+    "agent_id": {
+      "type": "string"
+    },
+    "operation": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "success",
+        "error",
+        "denied"
+      ]
+    },
+    "item_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "response_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "external_untrusted": {
+      "type": "boolean"
+    },
+    "prompt_injection_taint": {
+      "type": "boolean"
+    },
+    "error_class": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 80
+    },
+    "raw_content_persisted": {
+      "const": false
+    },
+    "credentials_persisted": {
+      "const": false
+    },
+    "provider_identifiers_persisted": {
+      "const": false
+    },
+    "at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+# IU Core Course Topic Maps
+
+> Handbook-level maps. Convert and reconcile each current course book before finalizing sub-concepts or exam plans.
+
+- [Artificial Intelligence — Official Handbook Topic Map](artificial-intelligence/topic-map.md)
+- [Cloud Computing — Official Handbook Topic Map](cloud-computing/topic-map.md)
+- [Cloud Programming — Official Handbook Project Map](cloud-programming/topic-map.md)
+- [Collaborative Work — Official Handbook Topic Map](collaborative-work/topic-map.md)
+- [Introduction to Computer Vision — Official Handbook Topic Map](computer-vision/topic-map.md)
+- [Introduction to Data Protection and Cyber Security — Official Handbook Topic Map](cybersecurity-data-protection/topic-map.md)
+- [Data Science Software Engineering — Official Handbook Topic Map](data-science-software-engineering/topic-map.md)
+- [Seminar: Ethical Considerations in Data Science — Official Handbook Topic Map](ethical-data-science-seminar/topic-map.md)
+- [Intercultural and Ethical Decision-Making — Official Handbook Topic Map](intercultural-ethical-decision-making/topic-map.md)
+- [Introduction to Academic Work — Official Handbook Topic Map](introduction-academic-work/topic-map.md)
+- [Mathematics: Linear Algebra — Official Handbook Topic Map](linear-algebra/topic-map.md)
+- [Machine Learning — Supervised Learning — Official Handbook Topic Map](machine-learning-supervised/topic-map.md)
+- [Mathematics: Analysis — Official Handbook Topic Map](mathematics-analysis/topic-map.md)
+- [Project: From Model to Production — Official Handbook Project Map](model-to-production/topic-map.md)
+- [Neural Nets and Deep Learning — Official Handbook Topic Map](neural-nets-deep-learning/topic-map.md)
+- [Introduction to NLP — Official Handbook Topic Map](nlp/topic-map.md)
+- [Object-Oriented and Functional Programming in Python — Official Handbook Topic Map](oop-functional-python/topic-map.md)
+- [Project: Computer Vision — Official Handbook Project Map](project-computer-vision/topic-map.md)
+- [Project: NLP — Official Handbook Project Map](project-nlp/topic-map.md)
+- [Introduction to Programming with Python — Official Handbook Topic Map](python/topic-map.md)
+- [Introduction to Reinforcement Learning — Official Handbook Topic Map](reinforcement-learning/topic-map.md)
+- [Statistics — Inferential Statistics — Official Handbook Topic Map](statistics-inference/topic-map.md)
+- [Statistics: Probability and Descriptive Statistics — Official Handbook Topic Map](statistics-probability/topic-map.md)
+- [Unsupervised Learning and Feature Engineering — Official Handbook Topic Map](unsupervised-feature-engineering/topic-map.md)
+
+- [German A1→B2 roadmap](german-a1-b2/roadmap.md)

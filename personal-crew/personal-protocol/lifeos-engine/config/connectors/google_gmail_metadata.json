@@ -1,0 +1,16 @@
+{
+  "id": "google_gmail_metadata",
+  "service": "email",
+  "live": true,
+  "enabled_by_default": false,
+  "operations": [
+    "list_metadata",
+    "get_metadata"
+  ],
+  "write_operations": [],
+  "credential_reference_required": true,
+  "description": "Reviewed metadata-only Gmail provider descriptor; transport activation is deployment-owned.",
+  "required_oauth_scopes": [
+    "https://www.googleapis.com/auth/gmail.metadata"
+  ]
+}

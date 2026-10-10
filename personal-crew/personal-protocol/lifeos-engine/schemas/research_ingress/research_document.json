@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/research_ingress/research_document.json",
+  "title": "research_document",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "source_id", "retrieved_at", "content", "source_type", "trust_class", "tainted",
+    "requested_url", "canonical_url", "content_sha256", "media_type", "provider_id",
+    "grant_id", "taint_reasons", "cache_hit", "stale"
+  ],
+  "properties": {
+    "source_id": {"type": "string", "minLength": 1},
+    "retrieved_at": {"type": "string", "minLength": 1},
+    "content": {"type": "string", "minLength": 1},
+    "source_type": {"type": "string", "minLength": 1},
+    "trust_class": {"enum": ["primary", "authoritative", "secondary", "untrusted"]},
+    "tainted": {"const": true},
+    "requested_url": {"type": "string", "minLength": 1, "maxLength": 4096},
+    "canonical_url": {"type": "string", "minLength": 1, "maxLength": 4096},
+    "content_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "media_type": {"type": "string", "minLength": 1, "maxLength": 200},
+    "provider_id": {"type": "string", "minLength": 1, "maxLength": 100},
+    "grant_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "taint_reasons": {"type": "array", "minItems": 1, "maxItems": 20, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 200}},
+    "cache_hit": {"type": "boolean"},
+    "stale": {"type": "boolean"},
+    "title": {"type": ["string", "null"], "maxLength": 1000},
+    "publisher": {"type": ["string", "null"], "maxLength": 1000}
+  }
+}

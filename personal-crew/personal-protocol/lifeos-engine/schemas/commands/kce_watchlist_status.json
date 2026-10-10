@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/commands/kce_watchlist_status.json",
+  "title": "kce_watchlist_status",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["watchlist_id", "status"],
+  "properties": {
+    "watchlist_id": {"type": "string", "minLength": 1},
+    "status": {"enum": ["active", "paused", "retired"]}
+  }
+}

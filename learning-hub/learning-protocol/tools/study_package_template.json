@@ -1,0 +1,460 @@
+{
+  "schema_version": "1.0",
+  "meta": {
+    "course_name": "Course Name",
+    "course_code": "COURSECODE",
+    "course_type": "conceptual",
+    "math_format": "latex-omml",
+    "assessment_type": "exam",
+    "language": "en",
+    "source_policy": "coursebook-first",
+    "generated_from": [
+      "001_Course_Book.pdf"
+    ],
+    "excluded_sources": [
+      "output/**",
+      "study_outputs/**",
+      "Prior generated guides, caches and answer drafts"
+    ],
+    "unresolved_sources": [
+      "Media or unread source - explain why it was not synthesized"
+    ],
+    "document_layout": "comprehensive-unified",
+    "document_theme": "learning-protocol-terracotta",
+    "reading_design": "annotated-reading-v1",
+    "teaching_design": "concept-specific-v2",
+    "visual_design": "illustrated-learning-v2",
+    "grounding_required": true,
+    "lexical_policy": "require-complete",
+    "coverage_policy": "declared-scope-v1",
+    "answer_support_required": true
+  },
+  "how_to_use": "Use this single guide: start with the glossary grouped by unit, read the complete unit route, study one explained concept and its visual, follow a full worked example, try an independent task, then compare the explanatory answer and its example. Revisit earlier skills in later sessions.",
+  "units": [
+    {
+      "number": "1",
+      "title": "Official Unit Title",
+      "exam_priority": "HIGH",
+      "priority_rationale": "AUTHORING PLACEHOLDER: retain an exam priority only when official evidence supports it.",
+      "tutor_prompt": "Copy-ready source-grounded unit tutor prompt. It must support teach, practise, Socratic, test, revise, or role-play; wait for the learner, hint before full answers, and distinguish assisted from independent work.",
+      "objectives": [
+        "Official or faithfully paraphrased learning objective"
+      ],
+      "sections": [
+        {
+          "number": "1.1",
+          "title": "Official Section Title",
+          "priority": "HIGH",
+          "priority_rationale": "Prep questions and stated learning objectives emphasize this.",
+          "summary": "Short teaching overview in 2-4 sentences that frames the concept.",
+          "intuition": "The plain-language mental model or picture a student should hold in mind.",
+          "why_it_matters": "Use this when ...; its limitation is ... (pairs use-case with limitation so scenario questions are answerable).",
+          "explanation": "Fuller teaching prose used when the summary is not enough to actually teach the idea. Compress; do not transcribe.",
+          "connections": "How this links to earlier and later sections and to related methods.",
+          "misconceptions": [
+            {
+              "misconception": "A common conceptual mistake students make.",
+              "correction": "The accurate statement."
+            }
+          ],
+          "recognition": "State the clue that tells a learner this concept or method applies.",
+          "method_selection": [
+            "Use this method when ...; choose the alternative when ..."
+          ],
+          "considerations": [
+            "Check the domain, units, sign, assumptions, and what the question actually asks before calculating."
+          ],
+          "definitions": [
+            {
+              "term": "Term",
+              "definition": "Memorisable definition"
+            }
+          ],
+          "key_points": [
+            "Mechanism, implication, limitation, or application"
+          ],
+          "comparisons": [
+            {
+              "title": "A versus B",
+              "headers": [
+                "Aspect",
+                "A",
+                "B"
+              ],
+              "rows": [
+                [
+                  "Core idea",
+                  "...",
+                  "..."
+                ]
+              ]
+            }
+          ],
+          "formulas": [
+            {
+              "name": "Formula name",
+              "expression": "a_n = a_1 + (n-1)d",
+              "meaning": "Explain what the formula calculates and when to use it.",
+              "symbols": [
+                {
+                  "symbol": "a_n",
+                  "meaning": "Term at position n"
+                }
+              ],
+              "verified_with": "Verified with Python or SymPy; state the exact check."
+            }
+          ],
+          "procedure": [
+            {
+              "step": "1",
+              "action": "Identify the known values.",
+              "write": "a_1 = ..., d = ..., n = ..."
+            }
+          ],
+          "worked_examples": [
+            {
+              "id": "ex_1_1_1",
+              "title": "Direct substitution",
+              "difficulty": "Easy",
+              "result_summary": "$a_n=…$",
+              "question": "Restate the question.",
+              "exam_plan": "Identify the target, list knowns, state the formula, substitute, simplify, and interpret.",
+              "knowns": [
+                "$a_1=…$ from the first term"
+              ],
+              "steps": [
+                {
+                  "work": "a_n = a_1 + (n - 1)d",
+                  "format": "math",
+                  "reason": "State the governing formula.",
+                  "source": "Official coursebook section 1.1"
+                }
+              ],
+              "answer": "Final result $a_n=…$ with units and interpretation.",
+              "verification": "Python/SymPy check and result.",
+              "exam_tip": "Keep one transformation per line and box only the final interpreted answer."
+            },
+            {
+              "title": "Rearrange for a missing input",
+              "difficulty": "Medium",
+              "question": "Use the same concept with one value hidden.",
+              "exam_plan": "Choose the formula, substitute known values, then rearrange visibly.",
+              "knowns": [
+                "List every given value and the unknown"
+              ],
+              "steps": [
+                {
+                  "work": "\\text{state the governing relation}",
+                  "format": "math",
+                  "reason": "Declare the method before substitution.",
+                  "source": "Official section"
+                },
+                {
+                  "work": "\\text{substitute and solve}",
+                  "format": "math",
+                  "reason": "Isolate the requested quantity without skipping algebra.",
+                  "source": "Given data"
+                }
+              ],
+              "answer": "Interpreted final result.",
+              "verification": "Independent Python/SymPy check.",
+              "exam_tip": "Show the rearrangement, not only a calculator result."
+            },
+            {
+              "title": "Select between methods",
+              "difficulty": "Medium",
+              "question": "Solve a differently phrased application and justify the efficient method.",
+              "exam_plan": "Identify the clue, state why the method fits, and carry out every line.",
+              "knowns": [
+                "Extract values and constraints from the wording"
+              ],
+              "steps": [
+                {
+                  "work": "\\text{translate the wording}",
+                  "format": "math",
+                  "reason": "Turn prose into the correct mathematical objects.",
+                  "source": "Question wording"
+                },
+                {
+                  "work": "\\text{apply and simplify}",
+                  "format": "math",
+                  "reason": "Use the method under its stated conditions.",
+                  "source": "Official method"
+                }
+              ],
+              "answer": "Interpreted final result.",
+              "verification": "Independent Python/SymPy check.",
+              "exam_tip": "Name the method-selection clue."
+            },
+            {
+              "title": "Hidden wording and domain trap",
+              "difficulty": "Hard",
+              "question": "Solve a multi-step problem whose method is not named directly.",
+              "revealing_phrases": [
+                "phrase revealing the method",
+                "domain or sign restriction"
+              ],
+              "exam_plan": "Translate, test conditions, solve, reject invalid candidates, and conclude.",
+              "knowns": [
+                "Extract explicit and implied constraints"
+              ],
+              "steps": [
+                {
+                  "work": "\\text{translate}",
+                  "format": "math",
+                  "reason": "Expose the hidden structure.",
+                  "source": "Question wording"
+                },
+                {
+                  "work": "\\text{solve}",
+                  "format": "math",
+                  "reason": "Apply the governing rule line by line.",
+                  "source": "Official method"
+                },
+                {
+                  "work": "\\text{check conditions}",
+                  "format": "math",
+                  "reason": "Reject answers outside the assumptions.",
+                  "source": "Domain and constraints"
+                }
+              ],
+              "answer": "Interpreted result with rejected candidates explained.",
+              "verification": "Independent Python/SymPy check.",
+              "exam_tip": "Write restrictions before algebra and revisit them before boxing the answer."
+            },
+            {
+              "title": "Parameter and case split",
+              "difficulty": "Hard",
+              "question": "Solve a parameter-dependent variant and state all cases.",
+              "revealing_phrases": [
+                "for which values",
+                "depending on the parameter"
+              ],
+              "exam_plan": "Find critical values, split cases, solve each case, and compare conclusions.",
+              "knowns": [
+                "Parameter range",
+                "Critical conditions"
+              ],
+              "steps": [
+                {
+                  "work": "\\text{find critical values}",
+                  "format": "math",
+                  "reason": "These values change validity or form.",
+                  "source": "Conditions"
+                },
+                {
+                  "work": "\\text{solve each case}",
+                  "format": "math",
+                  "reason": "One formula may not cover every range.",
+                  "source": "Official method"
+                },
+                {
+                  "work": "\\text{state the piecewise conclusion}",
+                  "format": "math",
+                  "reason": "Match each result to its valid condition.",
+                  "source": "Case analysis"
+                }
+              ],
+              "answer": "Complete case-by-case conclusion.",
+              "verification": "Check representative values and boundaries.",
+              "exam_tip": "Label cases explicitly."
+            },
+            {
+              "title": "Mixed-method assessment problem",
+              "difficulty": "Hard",
+              "question": "Combine this method with an earlier concept in a full assessment-style problem.",
+              "revealing_phrases": [
+                "combine",
+                "justify",
+                "hence",
+                "show that"
+              ],
+              "exam_plan": "Map subgoals, order the methods, solve line by line, and verify globally.",
+              "knowns": [
+                "All givens",
+                "Intermediate targets",
+                "Final target"
+              ],
+              "steps": [
+                {
+                  "work": "\\text{map the subgoals}",
+                  "format": "math",
+                  "reason": "Prevents using a result before it is established.",
+                  "source": "Question structure"
+                },
+                {
+                  "work": "\\text{execute the linked methods}",
+                  "format": "math",
+                  "reason": "Each result feeds the next justified step.",
+                  "source": "Official methods"
+                },
+                {
+                  "work": "\\text{verify and interpret}",
+                  "format": "math",
+                  "reason": "Check against every condition and requested form.",
+                  "source": "Original question"
+                }
+              ],
+              "answer": "Complete interpreted conclusion.",
+              "verification": "Independent check of every substantive result.",
+              "exam_tip": "Label intermediate results and cite them when reused."
+            }
+          ],
+          "practice_problems": [
+            {
+              "problem": "An unsolved drill the student attempts before checking.",
+              "hint": "Optional nudge toward the method.",
+              "answer": "AUTHORING PLACEHOLDER: answer the exact question directly, with conditions and units where applicable.",
+              "difficulty": "medium",
+              "answer_explanation": "AUTHORING PLACEHOLDER: explain why this answer follows, introducing unfamiliar terms before using them.",
+              "answer_example": "AUTHORING PLACEHOLDER: give a small concrete scenario, calculation, translation or code trace that makes the answer understandable.",
+              "common_mistake": "AUTHORING PLACEHOLDER: explain one plausible confusion and its correction, or omit if unhelpful."
+            }
+          ],
+          "traps": [
+            {
+              "mistake": "Typical lose-marks error",
+              "avoid": "Concrete prevention rule"
+            }
+          ],
+          "exam_notes": [
+            "Write Step 0 for hidden wording, state restrictions before calculating, keep one transformation per line, and interpret the boxed result."
+          ],
+          "recall_questions": [
+            {
+              "question": "Exam-relevant retrieval question",
+              "answer": "AUTHORING PLACEHOLDER: answer the exact question directly, with conditions and units where applicable.",
+              "type": "explain",
+              "answer_explanation": "AUTHORING PLACEHOLDER: explain why this answer follows, introducing unfamiliar terms before using them.",
+              "answer_example": "AUTHORING PLACEHOLDER: give a small concrete scenario, calculation, translation or code trace that makes the answer understandable.",
+              "common_mistake": "AUTHORING PLACEHOLDER: explain one plausible confusion and its correction, or omit if unhelpful."
+            }
+          ],
+          "source_refs": [
+            {
+              "file": "001_Course_Book.pdf",
+              "pages": "12-16",
+              "role": "primary"
+            }
+          ],
+          "visuals": [
+            {
+              "id": "replace_me_visual",
+              "kind": "flow",
+              "title": "Replace with the actual source-grounded mechanism",
+              "purpose": "AUTHORING PLACEHOLDER: choose a visual that explains this lesson, not decoration.",
+              "caption": "AUTHORING PLACEHOLDER: explain the visual and distinguish measured evidence from synthetic examples.",
+              "alt_text": "AUTHORING PLACEHOLDER: describe the meaningful relationships for a reader or voice tutor.",
+              "nodes": [
+                "Input or observations",
+                "Mechanism or transformation",
+                "Output and interpretation"
+              ],
+              "question": "AUTHORING PLACEHOLDER: ask the learner to interpret or reconstruct the visual.",
+              "answer": "AUTHORING PLACEHOLDER: answer the exact question directly, with conditions and units where applicable.",
+              "source_refs": [
+                {
+                  "file": "001_Course_Book.pdf",
+                  "location": "Replace with verified page or section"
+                }
+              ],
+              "answer_explanation": "AUTHORING PLACEHOLDER: explain why this answer follows, introducing unfamiliar terms before using them.",
+              "answer_example": "AUTHORING PLACEHOLDER: give a small concrete scenario, calculation, translation or code trace that makes the answer understandable.",
+              "common_mistake": "AUTHORING PLACEHOLDER: explain one plausible confusion and its correction, or omit if unhelpful."
+            }
+          ],
+          "reading_views": {
+            "explanation": [
+              {
+                "title": "AUTHORING PLACEHOLDER: name this idea",
+                "text": "Fuller teaching prose used when the summary is not enough to actually teach the idea. Compress; do not transcribe.",
+                "emphasis": [
+                  {
+                    "text": "Fuller teaching prose",
+                    "role": "key"
+                  }
+                ],
+                "note": {
+                  "label": "Teaching note",
+                  "text": "AUTHORING PLACEHOLDER: add one useful instruction or limitation, not another summary of the same sentence."
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "unit_self_test": [
+        {
+          "question": "Mixed or applied unit question",
+          "answer": "AUTHORING PLACEHOLDER: answer the exact question directly, with conditions and units where applicable.",
+          "type": "application",
+          "answer_explanation": "AUTHORING PLACEHOLDER: explain why this answer follows, introducing unfamiliar terms before using them.",
+          "answer_example": "AUTHORING PLACEHOLDER: give a small concrete scenario, calculation, translation or code trace that makes the answer understandable.",
+          "common_mistake": "AUTHORING PLACEHOLDER: explain one plausible confusion and its correction, or omit if unhelpful."
+        }
+      ]
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Term",
+      "definition": "Definition",
+      "unit": "1"
+    }
+  ],
+  "assessment": {
+    "overview": "Describe the actual assessment format.",
+    "signals": [
+      "Official evidence about the assessment"
+    ],
+    "task_types": [
+      "Task format to practise"
+    ],
+    "where_marks_are": [
+      "Evidence-backed priority"
+    ],
+    "question_styles": [
+      "Representative practice format"
+    ],
+    "confused_pairs": [
+      {
+        "a": "A",
+        "b": "B",
+        "difference": "Decision rule"
+      }
+    ],
+    "rapid_recall": [
+      "Fact or rule worth retrieving quickly"
+    ],
+    "rubric": [
+      {
+        "criterion": "Criterion",
+        "weight": "Only if officially stated",
+        "excellent": "What high-quality performance looks like",
+        "check": "Self-review question"
+      }
+    ],
+    "checklist": [
+      "Final check"
+    ]
+  },
+  "content_profile": "unified-visual-v1",
+  "coverage_requirements": {
+    "version": "course-coverage-v1",
+    "scope": "AUTHORING PLACEHOLDER: define the exact supplied and supplemental scope.",
+    "target": "AUTHORING PLACEHOLDER: specify observable capability, not page count or mastery adjectives.",
+    "limitations": [
+      "AUTHORING PLACEHOLDER: retain known exclusions and missing prerequisites."
+    ],
+    "capabilities": [
+      {
+        "id": "REPLACE-CAPABILITY",
+        "outcome": "AUTHORING PLACEHOLDER: observable learning outcome.",
+        "status": "planned",
+        "sections": [],
+        "prerequisites": [],
+        "assessment": "AUTHORING PLACEHOLDER: independent task, expected behavior and review conditions."
+      }
+    ]
+  }
+}

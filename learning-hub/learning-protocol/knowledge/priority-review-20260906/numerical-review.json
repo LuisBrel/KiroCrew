@@ -1,0 +1,660 @@
+{
+  "reviewed_on": "2026-09-06",
+  "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+  "cases": [
+    {
+      "id": "CV-OPTICAL-POWER",
+      "course": "introduction_to_computer_vision",
+      "expected": 20,
+      "context": [
+        {
+          "pointer": "/units/0/sections/0/worked_examples/0",
+          "sha256": "174afd7cfb3d6d57b6e7c7f94499badc1ee53f1cca7ae81394c9ddc0fc78a727"
+        }
+      ],
+      "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+      "reviewed_on": "2026-09-06",
+      "scope": "Exact current question, answer and conditions inspected; fixed numerical/behavior oracle recomputed. Not arbitrary code execution or whole-course certification."
+    },
+    {
+      "id": "CV-PROJECTION",
+      "course": "introduction_to_computer_vision",
+      "expected": -5,
+      "context": [
+        {
+          "pointer": "/units/0/sections/1/worked_examples/0",
+          "sha256": "0d6905e27480c9d6fcf108c67036afdc5d6c80e7e4830355694a03c87673ca4e"
+        }
+      ],
+      "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+      "reviewed_on": "2026-09-06",
+      "scope": "Exact current question, answer and conditions inspected; fixed numerical/behavior oracle recomputed. Not arbitrary code execution or whole-course certification."
+    },
+    {
+      "id": "CV-APERTURE",
+      "course": "introduction_to_computer_vision",
+      "expected": [
+        12.5,
+        0.25
+      ],
+      "context": [
+        {
+          "pointer": "/units/0/sections/1/worked_examples/1",
+          "sha256": "09757c5e9d284826a54acca069870aaa420d097e5d68fef51e2ffec6683c3b04"
+        }
+      ],
+      "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+      "reviewed_on": "2026-09-06",
+      "scope": "Exact current question, answer and conditions inspected; fixed numerical/behavior oracle recomputed. Not arbitrary code execution or whole-course certification."
+    },
+    {
+      "id": "CV-IMAGE-STORAGE",
+      "course": "introduction_to_computer_vision",
+      "expected": [
+        307200,
+        921600,
+        921600
+      ],
+      "context": [
+        {
+          "pointer": "/units/0/sections/2/worked_examples/0",
+          "sha256": "b493fa1911cef024c1f61c77d6562852671d085343a69bf25354177e0552e2e1"
+        }
+      ],
+      "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+      "reviewed_on": "2026-09-06",
+      "scope": "Exact current question, answer and conditions inspected; fixed numerical/behavior oracle recomputed. Not arbitrary code execution or whole-course certification."
+    },
+    {
+      "id": "CV-FILTER-PATCH",
+      "course": "introduction_to_computer_vision",
+      "expected": [
+        2.4444444444444446,
+        3,
+        22
+      ],
+      "context": [
+        {
+          "pointer": "/units/1/sections/0/worked_examples/0",
+          "sha256": "c1d0ea42a1c088eed730a0427374eaba9a647dea08459921a491b91af28f5007"
+        }
+      ],
+      "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+      "reviewed_on": "2026-09-06",
+      "scope": "Exact current question, answer and conditions inspected; fixed numerical/behavior oracle recomputed. Not arbitrary code execution or whole-course certification."
+    },
+    {
+      "id": "CV-DFT-DC",
+      "course": "introduction_to_computer_vision",
+      "expected": [
+        8,
+        2
+      ],
+      "context": [
+        {
+          "pointer": "/units/1/sections/1/worked_examples/0",
+          "sha256": "0047d5a31a4e51ee3af426cd32ab597cee62e59ce78990aaf635af43296e61f9"
+        }
+      ],
+      "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+      "reviewed_on": "2026-09-06",
+      "scope": "Exact current question, answer and conditions inspected; fixed numerical/behavior oracle recomputed. Not arbitrary code execution or whole-course certification."
+    },
+    {
+      "id": "CV-MEDIAN-MODE",
+      "course": "introduction_to_computer_vision",
+      "expected": [
+        36.111111111111114,
+        10,
+        10
+      ],
+      "context": [
+        {
+          "pointer": "/units/1/sections/2/worked_examples/0",
+          "sha256": "ced07e7ec3e310a7ba970452cae150f66b90675b118a3ce5ceb9e67f6086b781"
+        }
+      ],
+      "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+      "reviewed_on": "2026-09-06",
+      "scope": "Exact current question, answer and conditions inspected; fixed numerical/behavior oracle recomputed. Not arbitrary code execution or whole-course certification."
+    },
+    {
+      "id": "CV-HESSIAN",
+      "course": "introduction_to_computer_vision",
+      "expected": [
+        5,
+        5
+      ],
+      "context": [
+        {
+          "pointer": "/units/2/sections/0/worked_examples/0",
+          "sha256": "472a1f229a9cdd2f0610e9d75c8068aca1d5635aff5d295ca78e60ed35a64243"
+        }
+      ],
+      "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+      "reviewed_on": "2026-09-06",
+      "scope": "Exact current question, answer and conditions inspected; fixed numerical/behavior oracle recomputed. Not arbitrary code execution or whole-course certification."
+    },
+    {
+      "id": "CV-DERIVATIVES",
+      "course": "introduction_to_computer_vision",
+      "expected": [
+        3,
+        0
+      ],
+      "context": [
+        {
+          "pointer": "/units/2/sections/1/worked_examples/0",
+          "sha256": "0fc122715cb0e881075e652f57210f1375cd09f9756bb686341c52f1354a3d7a"
+        }
+      ],
+      "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+      "reviewed_on": "2026-09-06",
+      "scope": "Exact current question, answer and conditions inspected; fixed numerical/behavior oracle recomputed. Not arbitrary code execution or whole-course certification."
+    },
+    {
+      "id": "CV-GRADIENT",
+      "course": "introduction_to_computer_vision",
+      "expected": 5,
+      "context": [
+        {
+          "pointer": "/units/2/sections/1/worked_examples/1",
+          "sha256": "ab58c063f1544dcc7ddccbabe8cb347acb2df6fbc73403c62cb66ca4d02a43a2"
+        }
+      ],
+      "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+      "reviewed_on": "2026-09-06",
+      "scope": "Exact current question, answer and conditions inspected; fixed numerical/behavior oracle recomputed. Not arbitrary code execution or whole-course certification."
+    },
+    {
+      "id": "CV-HOUGH",
+      "course": "introduction_to_computer_vision",
+      "expected": [
+        3,
+        3,
+        3
+      ],
+      "context": [
+        {
+          "pointer": "/units/2/sections/1/worked_examples/2",
+          "sha256": "5ef4cd401caebef1362bb3ac54886d9eaabfeb026789571be2967196cb85a638"
+        }
+      ],
+      "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+      "reviewed_on": "2026-09-06",
+      "scope": "Exact current question, answer and conditions inspected; fixed numerical/behavior oracle recomputed. Not arbitrary code execution or whole-course certification."
+    },
+    {
+      "id": "CV-HARRIS",
+      "course": "introduction_to_computer_vision",
+      "expected": [
+        10.04,
+        3
+      ],
+      "context": [
+        {
+          "pointer": "/units/2/sections/2/worked_examples/0",
+          "sha256": "032a6718eb37474dabdc49f065d660132a2218e9131f412bf4750d3534dee732"
+        }
+      ],
+      "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+      "reviewed_on": "2026-09-06",
+      "scope": "Exact current question, answer and conditions inspected; fixed numerical/behavior oracle recomputed. Not arbitrary code execution or whole-course certification."
+    },
+    {
+      "id": "CV-MORPHOLOGY",
+      "course": "introduction_to_computer_vision",
+      "expected": [
+        9,
+        0
+      ],
+      "context": [
+        {
+          "pointer": "/units/2/sections/2/worked_examples/1",
+          "sha256": "c0dff6ff9d4d4c0666f227726e8c538127047518f59e60b0c3f3b3a2d877141b"
+        }
+      ],
+      "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+      "reviewed_on": "2026-09-06",
+      "scope": "Exact current question, answer and conditions inspected; fixed numerical/behavior oracle recomputed. Not arbitrary code execution or whole-course certification."
+    },
+    {
+      "id": "CV-NEURON",
+      "course": "introduction_to_computer_vision",
+      "expected": [
+        1,
+        1,
+        4
+      ],
+      "context": [
+        {
+          "pointer": "/units/3/sections/0/worked_examples/0",
+          "sha256": "2c5c447b4325ad2337dd85380d14d72ebe66eba5097095a0a5f1a62f78cdf05e"
+        }
+      ],
+      "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+      "reviewed_on": "2026-09-06",
+      "scope": "Exact current question, answer and conditions inspected; fixed numerical/behavior oracle recomputed. Not arbitrary code execution or whole-course certification."
+    },
+    {
+      "id": "CV-POOLING",
+      "course": "introduction_to_computer_vision",
+      "expected": [
+        6,
+        0,
+        2.75,
+        11
+      ],
+      "context": [
+        {
+          "pointer": "/units/3/sections/0/worked_examples/1",
+          "sha256": "a240e742bf0578b111b19bd51d0f66b29463f6b6a8bf23506dab665888659561"
+        }
+      ],
+      "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+      "reviewed_on": "2026-09-06",
+      "scope": "Exact current question, answer and conditions inspected; fixed numerical/behavior oracle recomputed. Not arbitrary code execution or whole-course certification."
+    },
+    {
+      "id": "CV-CLASS-METRICS",
+      "course": "introduction_to_computer_vision",
+      "expected": [
+        0.8,
+        0.6666666666666666
+      ],
+      "context": [
+        {
+          "pointer": "/units/3/sections/1/worked_examples/0",
+          "sha256": "ebf7e7f53af65ede46c6f30366d160dcfa7a6a5d1cd69240d903e2d117d4350a"
+        }
+      ],
+      "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+      "reviewed_on": "2026-09-06",
+      "scope": "Exact current question, answer and conditions inspected; fixed numerical/behavior oracle recomputed. Not arbitrary code execution or whole-course certification."
+    },
+    {
+      "id": "CV-SEGMENT-IOU",
+      "course": "introduction_to_computer_vision",
+      "expected": 0.5555555555555556,
+      "context": [
+        {
+          "pointer": "/units/3/sections/2/worked_examples/0",
+          "sha256": "f215fb5560f7c859075460d7930f5df9fa9036e1053e8d1b295b19932c6ab0dd"
+        }
+      ],
+      "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+      "reviewed_on": "2026-09-06",
+      "scope": "Exact current question, answer and conditions inspected; fixed numerical/behavior oracle recomputed. Not arbitrary code execution or whole-course certification."
+    },
+    {
+      "id": "CV-DILATION",
+      "course": "introduction_to_computer_vision",
+      "expected": 5,
+      "context": [
+        {
+          "pointer": "/units/3/sections/2/worked_examples/1",
+          "sha256": "53f5d3745722a65fa8587a6a0f4f883cad2df5ebee3da8dff65d8d1c5eba3253"
+        }
+      ],
+      "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+      "reviewed_on": "2026-09-06",
+      "scope": "Exact current question, answer and conditions inspected; fixed numerical/behavior oracle recomputed. Not arbitrary code execution or whole-course certification."
+    },
+    {
+      "id": "CV-BOX-IOU",
+      "course": "introduction_to_computer_vision",
+      "expected": 0.2,
+      "context": [
+        {
+          "pointer": "/units/3/sections/3/worked_examples/0",
+          "sha256": "f6d4395c95c73798c2e435492929e1f570985ead980589f74ffce7e42eb9f1a5"
+        }
+      ],
+      "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+      "reviewed_on": "2026-09-06",
+      "scope": "Exact current question, answer and conditions inspected; fixed numerical/behavior oracle recomputed. Not arbitrary code execution or whole-course certification."
+    },
+    {
+      "id": "CV-VIDEO-RATE",
+      "course": "introduction_to_computer_vision",
+      "expected": [
+        6220800,
+        186624000
+      ],
+      "context": [
+        {
+          "pointer": "/units/4/sections/0/worked_examples/0",
+          "sha256": "2a9a5fca342196ba0a20fe38116224e53e1de9d79ef85d38735fc79e38335764"
+        }
+      ],
+      "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+      "reviewed_on": "2026-09-06",
+      "scope": "Exact current question, answer and conditions inspected; fixed numerical/behavior oracle recomputed. Not arbitrary code execution or whole-course certification."
+    },
+    {
+      "id": "CV-FLOW",
+      "course": "introduction_to_computer_vision",
+      "expected": [
+        3,
+        2
+      ],
+      "context": [
+        {
+          "pointer": "/units/4/sections/0/worked_examples/1",
+          "sha256": "3c1cf2bf36f4872c8b03fde036f809acdf88ed4d6538a2676d354de3337af09f"
+        }
+      ],
+      "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+      "reviewed_on": "2026-09-06",
+      "scope": "Exact current question, answer and conditions inspected; fixed numerical/behavior oracle recomputed. Not arbitrary code execution or whole-course certification."
+    },
+    {
+      "id": "CV-TRACK-PREDICT",
+      "course": "introduction_to_computer_vision",
+      "expected": 18,
+      "context": [
+        {
+          "pointer": "/units/4/sections/1/worked_examples/0",
+          "sha256": "93a742a1c4b30c5da8199273a4acbe5d00a5a8618002d5836797598dbaf2aa64"
+        }
+      ],
+      "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+      "reviewed_on": "2026-09-06",
+      "scope": "Exact current question, answer and conditions inspected; fixed numerical/behavior oracle recomputed. Not arbitrary code execution or whole-course certification."
+    },
+    {
+      "id": "CV-ASSOCIATION",
+      "course": "introduction_to_computer_vision",
+      "expected": [
+        3,
+        7
+      ],
+      "context": [
+        {
+          "pointer": "/units/4/sections/1/worked_examples/1",
+          "sha256": "bf4563b677dbbf070754d4a510db23b781ddc2ec497a8942d860c277a357c471"
+        }
+      ],
+      "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+      "reviewed_on": "2026-09-06",
+      "scope": "Exact current question, answer and conditions inspected; fixed numerical/behavior oracle recomputed. Not arbitrary code execution or whole-course certification."
+    },
+    {
+      "id": "CV-TEMPORAL-IOU",
+      "course": "introduction_to_computer_vision",
+      "expected": 0.3333333333333333,
+      "context": [
+        {
+          "pointer": "/units/4/sections/2/worked_examples/1",
+          "sha256": "942cbcb6bb6d67c4be665b0d8ee6f4cc8f7c42a35b1c455cfabeb0d84c481617"
+        }
+      ],
+      "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+      "reviewed_on": "2026-09-06",
+      "scope": "Exact current question, answer and conditions inspected; fixed numerical/behavior oracle recomputed. Not arbitrary code execution or whole-course certification."
+    },
+    {
+      "id": "CV-THIN-LENS-IDENTITY",
+      "course": "introduction_to_computer_vision",
+      "expected": true,
+      "context": [
+        {
+          "pointer": "/units/0/sections/1/formulas/1",
+          "sha256": "e38487a573a42ab6b956e87b2fb57d45492742b371b0a92cd40fa3a9ca391a66"
+        }
+      ],
+      "reviewer": "Codex workflow_skills subagent: bounded independent formula, assumptions and support rereview; not expert certification",
+      "reviewed_on": "2026-09-13",
+      "scope": "Existing expression, assumptions and symbols unchanged; four additive explanatory-support fields inspected and numerical/symbolic cases recomputed. Exact contexts only, not whole-course acceptance.",
+      "review_journal": "knowledge/computer-vision/priority-context-rereview-20260913.json"
+    },
+    {
+      "id": "CV-GAUSSIAN-NORMALIZATION",
+      "course": "introduction_to_computer_vision",
+      "expected": [
+        true,
+        true,
+        true
+      ],
+      "context": [
+        {
+          "pointer": "/units/1/sections/2/formulas/0",
+          "sha256": "3a81afe4b7fa75ab27b729673a40d33ad86b36e7fc703cb4a90a3ddc591dbb7a"
+        },
+        {
+          "pointer": "/units/1/sections/2/formulas/1",
+          "sha256": "b11a3289fa14af3fbb73a494f329d8d125a061cd9832beaad93cbf37bf704d94"
+        }
+      ],
+      "reviewer": "Codex workflow_skills subagent: bounded independent formula, assumptions and support rereview; not expert certification",
+      "reviewed_on": "2026-09-13",
+      "scope": "Existing expression, assumptions and symbols unchanged; four additive explanatory-support fields inspected and numerical/symbolic cases recomputed. Exact contexts only, not whole-course acceptance.",
+      "review_journal": "knowledge/computer-vision/priority-context-rereview-20260913.json"
+    },
+    {
+      "id": "PY-NESTED-COPY",
+      "course": "python_zero_to_ml_ai",
+      "expected": [
+        [
+          [
+            1,
+            9
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ]
+        ],
+        [
+          [
+            1,
+            9
+          ],
+          [
+            2
+          ]
+        ],
+        true,
+        false,
+        true
+      ],
+      "context": [
+        {
+          "pointer": "/units/3/sections/0/practice_problems/1",
+          "sha256": "c5ce0f8cb64ed4798c55b32ff27def859c32fec9c1c0545a7317ecbed356d60e"
+        }
+      ],
+      "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+      "reviewed_on": "2026-09-06",
+      "scope": "Exact current question, answer and conditions inspected; fixed numerical/behavior oracle recomputed. Not arbitrary code execution or whole-course certification."
+    },
+    {
+      "id": "PY-NUMPY-VIEW",
+      "course": "python_zero_to_ml_ai",
+      "expected": [
+        [
+          0,
+          99,
+          2,
+          3
+        ],
+        [
+          99,
+          2
+        ],
+        [
+          1,
+          88
+        ]
+      ],
+      "context": [
+        {
+          "pointer": "/units/10/sections/0/practice_problems/0",
+          "sha256": "c1e7ffb9185941029b8ca53f69bb373f694fbdcb7130683d4893500c808c6436"
+        }
+      ],
+      "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+      "reviewed_on": "2026-09-06",
+      "scope": "Exact current question, answer and conditions inspected; fixed numerical/behavior oracle recomputed. Not arbitrary code execution or whole-course certification."
+    },
+    {
+      "id": "PY-NUMPY-BROADCAST",
+      "course": "python_zero_to_ml_ai",
+      "expected": [
+        [
+          2,
+          3
+        ],
+        [
+          [
+            11,
+            21,
+            31
+          ],
+          [
+            12,
+            22,
+            32
+          ]
+        ],
+        true,
+        [
+          0,
+          3
+        ]
+      ],
+      "context": [
+        {
+          "pointer": "/units/10/sections/0/practice_problems/1",
+          "sha256": "bd2bb4c59ea1bcfc417fb967c97cc40de3dc5ec0d00d264a9df2c714ed599899"
+        }
+      ],
+      "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+      "reviewed_on": "2026-09-06",
+      "scope": "Exact current question, answer and conditions inspected; fixed numerical/behavior oracle recomputed. Not arbitrary code execution or whole-course certification."
+    },
+    {
+      "id": "PY-TRAIN-MEAN",
+      "course": "python_zero_to_ml_ai",
+      "expected": [
+        10,
+        90,
+        32.5
+      ],
+      "context": [
+        {
+          "pointer": "/units/13/sections/0/practice_problems/0",
+          "sha256": "c1991c6d9d2eb10330eea9904b07c3e8c0a1100036404682552cfe1c20c538d6"
+        }
+      ],
+      "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+      "reviewed_on": "2026-09-06",
+      "scope": "Exact current question, answer and conditions inspected; fixed numerical/behavior oracle recomputed. Not arbitrary code execution or whole-course certification."
+    },
+    {
+      "id": "PY-DEFAULT-TIME",
+      "course": "python_zero_to_ml_ai",
+      "expected": [
+        2,
+        4
+      ],
+      "context": [
+        {
+          "pointer": "/units/4/sections/0/key_points/1",
+          "sha256": "1f44c2c79205c3e6d2f26d5913d4dadea8d9686df9b41609f38df99d9204f9c1"
+        }
+      ],
+      "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+      "reviewed_on": "2026-09-06",
+      "scope": "Exact current question, answer and conditions inspected; fixed numerical/behavior oracle recomputed. Not arbitrary code execution or whole-course certification."
+    },
+    {
+      "id": "PY-ANNOTATIONS",
+      "course": "python_zero_to_ml_ai",
+      "expected": "33",
+      "context": [
+        {
+          "pointer": "/units/8/sections/1/summary",
+          "sha256": "6449251d141a3ff14f9d67e80884442985d09a6bb9f16e6c9055153b733ebb79"
+        }
+      ],
+      "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+      "reviewed_on": "2026-09-06",
+      "scope": "Exact current question, answer and conditions inspected; fixed numerical/behavior oracle recomputed. Not arbitrary code execution or whole-course certification."
+    },
+    {
+      "id": "PY-ITERATOR",
+      "course": "python_zero_to_ml_ai",
+      "expected": [
+        1,
+        [
+          4,
+          9
+        ],
+        [],
+        "exhausted"
+      ],
+      "context": [
+        {
+          "pointer": "/units/7/sections/1/key_points/0",
+          "sha256": "a0a5e3bc81a2d1a291aff047b6881bc955c64cb6582969985291a026d9dcaa3f"
+        }
+      ],
+      "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+      "reviewed_on": "2026-09-06",
+      "scope": "Exact current question, answer and conditions inspected; fixed numerical/behavior oracle recomputed. Not arbitrary code execution or whole-course certification."
+    },
+    {
+      "id": "PY-GRADIENT",
+      "course": "python_zero_to_ml_ai",
+      "expected": [
+        [
+          -6,
+          -18,
+          -6
+        ],
+        [
+          2.6,
+          0.8,
+          2.6
+        ]
+      ],
+      "context": [
+        {
+          "pointer": "/units/19/sections/1/practice_problems/0",
+          "sha256": "4dca0c73e2afffb47d646e78cb862cb6d205b60bec08a3d237740e0311d426a4"
+        }
+      ],
+      "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+      "reviewed_on": "2026-09-06",
+      "scope": "Exact current question, answer and conditions inspected; fixed numerical/behavior oracle recomputed. Not arbitrary code execution or whole-course certification."
+    },
+    {
+      "id": "PY-CONV-SHAPE",
+      "course": "python_zero_to_ml_ai",
+      "expected": [
+        4,
+        [
+          3,
+          4
+        ]
+      ],
+      "context": [
+        {
+          "pointer": "/units/20/sections/0/recall_questions/0",
+          "sha256": "bdb9d63674ccd43f415b6965bb5ca203db513d213b4236f93453af9fab72b0ce"
+        },
+        {
+          "pointer": "/units/20/sections/0/practice_problems/0",
+          "sha256": "7a9b0526d1cba17685f31c94da886ae280e9133ead81ae5d0c30b5fa2d25284b"
+        }
+      ],
+      "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+      "reviewed_on": "2026-09-06",
+      "scope": "Exact current question, answer and conditions inspected; fixed numerical/behavior oracle recomputed. Not arbitrary code execution or whole-course certification."
+    }
+  ],
+  "scope": "Exact reviewed targets; no arbitrary course code executed and no whole-curriculum certification."
+}

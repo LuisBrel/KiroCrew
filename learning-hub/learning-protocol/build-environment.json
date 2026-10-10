@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "python": "3.12.14",
+  "uv": "0.12.9",
+  "dependencies": "uv.lock",
+  "pip_export": "requirements.lock",
+  "tested_render_environment": {
+    "platform": "macOS aarch64",
+    "libreoffice": "26.8.0.3",
+    "installer_name": "LibreOffice_26.8.0_MacOS_aarch64.dmg",
+    "installer_sha256": "8858d8058da4f862f47559486814e65efc27294da67c5e4bb56b006b1ee59f89"
+  },
+  "source_date_epoch_default": 946684800,
+  "font_distribution": "No font files are bundled; installed fonts are fingerprinted in place.",
+  "guarantee": "Byte-identical DOCX with the same source and qualified toolchain; cross-renderer PDF identity is not guaranteed."
+}

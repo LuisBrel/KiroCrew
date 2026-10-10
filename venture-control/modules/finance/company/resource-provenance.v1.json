@@ -1,0 +1,589 @@
+{
+  "admission": {
+    "accepted": false,
+    "runtimeActivation": "denied",
+    "schedules": "not-created",
+    "status": "captured-dirty-snapshot",
+    "toolBindings": "unbound"
+  },
+  "app": "venture-finance",
+  "schema": "kirocrew.venture-suite.resource-capture.v1",
+  "source": {
+    "files": [
+      {
+        "bytes": 1160,
+        "path": "org/agents/apple-ecosystem/apple-backend-engineer.yaml",
+        "sha256": "ec582c227d7b8f9243073e220a25accf39580dfad86f7aa16b0fa1ffaee5a816"
+      },
+      {
+        "bytes": 1177,
+        "path": "org/agents/apple-ecosystem/apple-financial-planner.yaml",
+        "sha256": "f4725baed4d09f01c339f89a5a048d5f7aa6b6e0c126712f299b5e71a14ce4ed"
+      },
+      {
+        "bytes": 1119,
+        "path": "org/agents/apple-ecosystem/apple-frontend-engineer.yaml",
+        "sha256": "5cd7d31e67c9e286b24095bad5192da2951f43449d6ddad2f85e3f6a14a7fee4"
+      },
+      {
+        "bytes": 1140,
+        "path": "org/agents/apple-ecosystem/apple-market-researcher.yaml",
+        "sha256": "6c8cdf91c47a0b1a8fb4fa9caddb4478aded1b168aed7935c7f38bf374ee390e"
+      },
+      {
+        "bytes": 1205,
+        "path": "org/agents/apple-ecosystem/apple-planner.yaml",
+        "sha256": "f52ce678cc0f5a4a6a6202ae89bcf1307efc205d00ad7034051d6a0af2718654"
+      },
+      {
+        "bytes": 1166,
+        "path": "org/agents/apple-ecosystem/apple-qa-release-engineer.yaml",
+        "sha256": "94656baf844fa09d863ce4a29e138e71b17baff67746b2cc15492c22511e223f"
+      },
+      {
+        "bytes": 1183,
+        "path": "org/agents/apple-ecosystem/apple-security-compliance.yaml",
+        "sha256": "0f8fc5161cd4540ac193dff1c6b67ed7b3942c6db6564490d52c860b6ccb6257"
+      },
+      {
+        "bytes": 1125,
+        "path": "org/agents/apple-ecosystem/apple-ui-ux-designer.yaml",
+        "sha256": "e23eb33e3b24828dc48e0e9ef60b260b8ac7d7a6e9b0701ad6df9eced2bc6fa9"
+      },
+      {
+        "bytes": 1535,
+        "path": "org/agents/apple-platform/accessibility-specialist.yaml",
+        "sha256": "622f50ae44991f78c122ae5477e1c6f3d6b812f18e2587e19b2e943199bd6269"
+      },
+      {
+        "bytes": 1542,
+        "path": "org/agents/apple-platform/analytics-specialist.yaml",
+        "sha256": "bc8d70e98372938d80ae393ba8f1c32799df4f80cefcc8ac6486816dc814bafb"
+      },
+      {
+        "bytes": 1546,
+        "path": "org/agents/apple-platform/apple-design-system-engineer.yaml",
+        "sha256": "1f58d3a0f86f192dd01fe9262d49866eb11d85263ada0736559b29d270755e04"
+      },
+      {
+        "bytes": 1557,
+        "path": "org/agents/apple-platform/backend-api-engineer.yaml",
+        "sha256": "55f33a5a21feedbea2037b57a0027042c4f69b624ef17dd22efddaf7a31a6327"
+      },
+      {
+        "bytes": 1533,
+        "path": "org/agents/apple-platform/build-test-engineer.yaml",
+        "sha256": "b35e31119c04e69cf87825ee306956ed941265796e54f12527c139b252b17d3a"
+      },
+      {
+        "bytes": 1489,
+        "path": "org/agents/apple-platform/content-designer.yaml",
+        "sha256": "588321fd9a30c8e921623be7ff9f0fafdb921686485266a18dbc804c76920ea4"
+      },
+      {
+        "bytes": 1564,
+        "path": "org/agents/apple-platform/database-migration-engineer.yaml",
+        "sha256": "43757080f2e91beb354f42cb0b80c891e9c1541f3473108d169296092eff622a"
+      },
+      {
+        "bytes": 1554,
+        "path": "org/agents/apple-platform/evaluation-engineer.yaml",
+        "sha256": "6a4af1f3279c8457703610c5559b71b5d216fe583115734783758926c25a7e2d"
+      },
+      {
+        "bytes": 1578,
+        "path": "org/agents/apple-platform/final-verification-agent.yaml",
+        "sha256": "4b0e00c83b65214e73e5a3b564a1b3be59355bec93bd876adeccbfe1c7cc8f5d"
+      },
+      {
+        "bytes": 1551,
+        "path": "org/agents/apple-platform/incident-commander.yaml",
+        "sha256": "583f125016c2f703536419c027e577e8cfbd9e4ce4510a55ca1aa10a58c9e107"
+      },
+      {
+        "bytes": 1525,
+        "path": "org/agents/apple-platform/integration-engineer.yaml",
+        "sha256": "0858d5217691cc685bc0900ce4fa479752327a15a67ff302d30e1509eb0cab18"
+      },
+      {
+        "bytes": 1531,
+        "path": "org/agents/apple-platform/interaction-designer.yaml",
+        "sha256": "3b243f017e636592148f39490275f94ff171cd0c08dede5162fe6f32333ad61d"
+      },
+      {
+        "bytes": 1530,
+        "path": "org/agents/apple-platform/ios-engineer.yaml",
+        "sha256": "0c314f1f9bd80568738e615f3a3a0d070b8440147f1ee3caacb01742673de5ec"
+      },
+      {
+        "bytes": 1514,
+        "path": "org/agents/apple-platform/ipados-engineer.yaml",
+        "sha256": "7cc972fa2ba435baf6f8fc3c39e84481f709bc30151d619435a7d91151323432"
+      },
+      {
+        "bytes": 1551,
+        "path": "org/agents/apple-platform/knowledge-curator.yaml",
+        "sha256": "61f9c780f8edcae7ce6cc85449bfb4b2d58fa55669240f2f42a68c88a5131d93"
+      },
+      {
+        "bytes": 1515,
+        "path": "org/agents/apple-platform/macos-engineer.yaml",
+        "sha256": "3b7371bbbb51c8d0c75e91416bd56cb7c598df798b99dc6c4d5e11993ba40535"
+      },
+      {
+        "bytes": 1551,
+        "path": "org/agents/apple-platform/mcp-security-engineer.yaml",
+        "sha256": "cfe2529b8fc17d96a665188a81bb25e674e3dbb2111db5a086ebe79524d4ec2f"
+      },
+      {
+        "bytes": 1572,
+        "path": "org/agents/apple-platform/performance-reliability-engineer.yaml",
+        "sha256": "1016a594dd013798be241af54aa55572985573b3535e4db707dfd3b27f4ade8f"
+      },
+      {
+        "bytes": 1599,
+        "path": "org/agents/apple-platform/principal-apple-architect.yaml",
+        "sha256": "11fae8b81d97762551089e95da0fc84581da666856323dec5a27f74df50c0090"
+      },
+      {
+        "bytes": 1556,
+        "path": "org/agents/apple-platform/product-manager.yaml",
+        "sha256": "d2f811f8130feffd65984e9aceb9f0ae0886219d8cb1bb2f925f27d97362ea82"
+      },
+      {
+        "bytes": 1569,
+        "path": "org/agents/apple-platform/project-generator-maintainer.yaml",
+        "sha256": "9d613f5a4ded10549106172006a712ffddd25a4e52ed0de414f5a7fd90f9b1e9"
+      },
+      {
+        "bytes": 1539,
+        "path": "org/agents/apple-platform/release-coordinator.yaml",
+        "sha256": "de7181e51daf96bb2b10f5c16b292af5abaa074cc9ca611a53c65f9002ee3f1f"
+      },
+      {
+        "bytes": 1564,
+        "path": "org/agents/apple-platform/security-privacy-reviewer.yaml",
+        "sha256": "d79c62a118926e3b5872c1312f432a7876bdda861b5aa82d1b4b4cd2d881f91e"
+      },
+      {
+        "bytes": 1549,
+        "path": "org/agents/apple-platform/specification-agent.yaml",
+        "sha256": "00de999a4e77264715fd2fb3cb077160000da18c8714f7b6c835e1076dea6674"
+      },
+      {
+        "bytes": 1539,
+        "path": "org/agents/apple-platform/swift-concurrency-reviewer.yaml",
+        "sha256": "d308544a58c7bf1a3a03790f75a945036b3328937a74c3fe69463234cb7daa15"
+      },
+      {
+        "bytes": 1535,
+        "path": "org/agents/apple-platform/task-graph-planner.yaml",
+        "sha256": "32cc5dce88fc9d3d29c987cdb6048d1f7406e6aa6024d84abea167348284be77"
+      },
+      {
+        "bytes": 1557,
+        "path": "org/agents/apple-platform/technical-product-manager.yaml",
+        "sha256": "d1f99cd18d982acfe0aec9dd4ff051073651ebcec3cb33b72bc0d9b7dcf5719a"
+      },
+      {
+        "bytes": 1543,
+        "path": "org/agents/apple-platform/ui-accessibility-reviewer.yaml",
+        "sha256": "f9bd30e896321e3e19fb2cc5de37c359aaec81f14be7bc2e0a7f92691dda65a8"
+      },
+      {
+        "bytes": 1530,
+        "path": "org/agents/apple-platform/ux-researcher.yaml",
+        "sha256": "4c033ba9a98f02c111eb7191668ad134fd5759389e02652c73500992fd182f6b"
+      },
+      {
+        "bytes": 1521,
+        "path": "org/agents/apple-platform/visionos-engineer.yaml",
+        "sha256": "3fe8319b14702ee31892ee389308daafc908c71f76da382ce96081a7be6c4595"
+      },
+      {
+        "bytes": 1514,
+        "path": "org/agents/apple-platform/watchos-engineer.yaml",
+        "sha256": "9ca3a513b839c14ce145e46f4e3921547210aa7808ac54091aa9f5fd3ef1c891"
+      },
+      {
+        "bytes": 1564,
+        "path": "org/agents/apple-platform/widget-app-intents-engineer.yaml",
+        "sha256": "2527c7729f7b8700f0eb2cbb361364882dc0c5ba58fef4df32e74d5ce904cfe7"
+      },
+      {
+        "bytes": 1629,
+        "path": "org/agents/chief-of-staff.yaml",
+        "sha256": "fe2b05fcf9e778f411a2f29dce6e294f523013d337b9dd9ab550a5fc15aae86e"
+      },
+      {
+        "bytes": 1589,
+        "path": "org/agents/content-production-lead.yaml",
+        "sha256": "b1e9440fb76b626a0ed0011c987c53b9b7e97a99ed87bf86b8742e53d9fd7289"
+      },
+      {
+        "bytes": 1578,
+        "path": "org/agents/engineering-platform-lead.yaml",
+        "sha256": "0a70d43401e72c9b93d87026992726151e000e202ebffa849ece10d666de56b3"
+      },
+      {
+        "bytes": 1596,
+        "path": "org/agents/finance-lead.yaml",
+        "sha256": "3f10b819cad4b58403ec7c9dd7eb1a96404169893e8b7fa60e5f1fa92f234c5b"
+      },
+      {
+        "bytes": 1652,
+        "path": "org/agents/growth-marketing-lead.yaml",
+        "sha256": "ecce6a8e2e0e50493859ed8bb0b5f67565508873188997cce14f9bb78dd19781"
+      },
+      {
+        "bytes": 1605,
+        "path": "org/agents/research-opportunity-lead.yaml",
+        "sha256": "4186c9944334fbe958df25c98e960d35ffe4f9da00d2854777fd058ba8687609"
+      },
+      {
+        "bytes": 635,
+        "path": "org/board/board_rituals.yaml",
+        "sha256": "21c98ea3c93401df33c7cfd8de78929d2dfb8ca4e8302434d7c251d7d1621f55"
+      },
+      {
+        "bytes": 871,
+        "path": "org/company_brain/ontology_seed.yaml",
+        "sha256": "3cd1d66ba8d7e1456893d8f0a866d462b444361e2ee5c2ef7ae69db84dcb01fe"
+      },
+      {
+        "bytes": 290,
+        "path": "org/company_brain/wiki_seed.yaml",
+        "sha256": "782fd5b748bac8fb6957b9d1a7138cd6cb6c85a2179cb0e24df3674764b5fdc0"
+      },
+      {
+        "bytes": 5389,
+        "path": "org/departments.yaml",
+        "sha256": "a39c86c66bf7c39b32cc988993a672229995c600e3ba8f4f59317ca346c84d19"
+      },
+      {
+        "bytes": 3828,
+        "path": "org/future_organization.yaml",
+        "sha256": "4dcede7b99507de1ac5ee0a29a6814de6b94ba1d071594855a428672a1389059"
+      },
+      {
+        "bytes": 14970,
+        "path": "org/roster.yaml",
+        "sha256": "c66989ce753fbcaecfb5426afb70490a30733fc6ba7addfc73bd4205046416f0"
+      },
+      {
+        "bytes": 342,
+        "path": "org/trust/trust_policy.yaml",
+        "sha256": "811dca1127f11684c369b11bf8c4740fe8aaf4d52e4c6e1b2e0cfc0a4f0dc46c"
+      },
+      {
+        "bytes": 2195,
+        "path": "prompts/index.yaml",
+        "sha256": "02a78996411b562716ecc1aa08e0353c662852a688b528b36f4cddcf3327da12"
+      },
+      {
+        "bytes": 188,
+        "path": "prompts/rituals/incident-escalation.md",
+        "sha256": "260cad8f5634b1eef884f140515c41aca151b78dca91ed110c5ee76fdce73ae2"
+      },
+      {
+        "bytes": 186,
+        "path": "prompts/rituals/morning-brief.md",
+        "sha256": "00bcb2185342b09eed125415149e23b47f47c07a1f9dfc0d8eb70150459aef07"
+      },
+      {
+        "bytes": 210,
+        "path": "prompts/rituals/weekly-board.md",
+        "sha256": "79da6d8128d788e1b444b03fb98cd9679f4dc97e34de045f30e523068b942da4"
+      },
+      {
+        "bytes": 1016,
+        "path": "prompts/system/chief-of-staff.md",
+        "sha256": "859d239fa555c750089d5b86d0c7c5b12ab59cedf61d8181f95916c0e4702935"
+      },
+      {
+        "bytes": 970,
+        "path": "prompts/system/content-production-lead.md",
+        "sha256": "920896c208f25c670940b441849678dca1f7e655f29d6c1c90756cdde225f862"
+      },
+      {
+        "bytes": 991,
+        "path": "prompts/system/engineering-platform-lead.md",
+        "sha256": "87897d27f0e9576c4a1d8b46f3dccc83aea6cca5992b87131ef077dd2e472719"
+      },
+      {
+        "bytes": 963,
+        "path": "prompts/system/finance-lead.md",
+        "sha256": "1deea1a2e0f43feab4e0c7f0b1373759beaeb4ce08182788916337406cac85ef"
+      },
+      {
+        "bytes": 973,
+        "path": "prompts/system/growth-marketing-lead.md",
+        "sha256": "b3a9b674fb59fdf107d234472c7ef0447ef70988a1a3f99410199a015240e92f"
+      },
+      {
+        "bytes": 973,
+        "path": "prompts/system/research-opportunity-lead.md",
+        "sha256": "2ff5682a1cf33af25d39700b84c84ac807384de23c3b79faaf69943bf28a8375"
+      },
+      {
+        "bytes": 414,
+        "path": "prompts/workflows/daily-operations.md",
+        "sha256": "4266ada0cc3b4f7a3235b643bb95ad97ce3435c337312d40ffba00fbdb125858"
+      },
+      {
+        "bytes": 410,
+        "path": "prompts/workflows/dream-mode-dry-run.md",
+        "sha256": "e873ea816910cd79aa544f19097dbb87db8f1e3e90af8dc6e91ee97732edf46e"
+      },
+      {
+        "bytes": 411,
+        "path": "prompts/workflows/linkedin-publishing.md",
+        "sha256": "634d9391c561a293ab1ba2dcfd99c0ab129dc4eb2bbe3070670daecc1e0ff243"
+      },
+      {
+        "bytes": 413,
+        "path": "prompts/workflows/opportunity-discovery.md",
+        "sha256": "75a45e434c897ba197e57ed1a221c10ed32a3441f7ec4ea056d9989eb2c7f695"
+      },
+      {
+        "bytes": 406,
+        "path": "prompts/workflows/research-brief.md",
+        "sha256": "d9995b4f0dd2dddf8d19bc26fc8d151d50696013c25a0308828d5a92cc3c1738"
+      },
+      {
+        "bytes": 406,
+        "path": "prompts/workflows/sales-pipeline.md",
+        "sha256": "43946665ebe53b392df6907665eeb608d055418a9b817fb7fdea03fa861d6acc"
+      },
+      {
+        "bytes": 410,
+        "path": "prompts/workflows/venture-experiment.md",
+        "sha256": "e42de7685629aed1c06bf15eedb51559b1e9c04dd476098b24d67bc793f8641d"
+      },
+      {
+        "bytes": 412,
+        "path": "prompts/workflows/weekly-board.md",
+        "sha256": "0dd073f735bb5d71ee5d336e84a837cc5f87ee53efdb51da0efcaee703ffec7e"
+      },
+      {
+        "bytes": 410,
+        "path": "prompts/workflows/youtube-production.md",
+        "sha256": "22bdcbb4254f3d784a05e45dc5e6ec7d3d29d53be766cdebfcf9e328074ac017"
+      },
+      {
+        "bytes": 6101,
+        "path": "settings/venture-studio/decisions.yaml",
+        "sha256": "ad4b1954056c4f95c85a35de164e0b4594b967a280e75fa7ac7cfd18ab2e5e14"
+      },
+      {
+        "bytes": 1720,
+        "path": "settings/venture-studio/feature-gates.yaml",
+        "sha256": "a41b66cad549eb8599ee7a6038e6da77c440a98eb25a03c5521d938e348e08e2"
+      },
+      {
+        "bytes": 5609,
+        "path": "settings/venture-studio/role-attachment-contract.yaml",
+        "sha256": "1b0d8c6350e135977fa809679a6d917405c43c27e23652da22eb28a1925528fe"
+      },
+      {
+        "bytes": 1423,
+        "path": "settings/venture-studio/vertical-operating-contract.yaml",
+        "sha256": "17e1f2f867c10ea13d0ba349fd9ec9cb01013b540313ce2e3d527c0f20269c24"
+      },
+      {
+        "bytes": 2069,
+        "path": "skills/apple-platform/SKILL.md",
+        "sha256": "f1b0fbc5f27c8e1805f427e358bbbad5b92122672c9ebb2754541400570834e3"
+      },
+      {
+        "bytes": 962,
+        "path": "skills/board-preparation/SKILL.md",
+        "sha256": "1785cb86cf94f4a4f65db6d06713459f657bc41ce254d17e71ec1234de50b297"
+      },
+      {
+        "bytes": 967,
+        "path": "skills/content-production/SKILL.md",
+        "sha256": "773fdb75b4d3c0667fc00fd8a96116233a4dce35995e64650784e23feae98775"
+      },
+      {
+        "bytes": 984,
+        "path": "skills/distribution-planning/SKILL.md",
+        "sha256": "4fee6dbf583abd6b76fd594a198ff56f247dc229152efb4b38da7427a0183869"
+      },
+      {
+        "bytes": 945,
+        "path": "skills/financial-analysis/SKILL.md",
+        "sha256": "24586358c6a826ad613a83b555a042b584b7247b6d87e6e01aa0ab933c3fb042"
+      },
+      {
+        "bytes": 979,
+        "path": "skills/founder-briefing/SKILL.md",
+        "sha256": "5f19eca7c85b6512e23694192333fd4476faf85ee3a1ead2d9319b62f50f06ce"
+      },
+      {
+        "bytes": 983,
+        "path": "skills/goal-decomposition/SKILL.md",
+        "sha256": "84ca9407cdc46da1e7794f4ad3e348ea9772d35c2ae85bdfc1c8df7d74ff59f7"
+      },
+      {
+        "bytes": 40842,
+        "dropped": "R21 2026-10-08: graphify removed from Venture; it needs a command runner and a PyPI install at run time, which no Venture role has. Source baseline record only; nothing ships at this path.",
+        "path": "skills/graphify/SKILL.md",
+        "sha256": "69a55004a73db19e8188f1699e5d03b646d46651624bc135f93a5484603911a5"
+      },
+      {
+        "bytes": 3293,
+        "path": "skills/index.yaml",
+        "sha256": "860fab98b0b6cc56fcc0b65737866c4a5076d7fad19ae5e56f1d8e59183398dc"
+      },
+      {
+        "bytes": 992,
+        "path": "skills/opportunity-research/SKILL.md",
+        "sha256": "d51663df3c305934ac866c959fc6e2c0a6449be8ee3cfe3369f8068cc26aab9d"
+      },
+      {
+        "bytes": 923,
+        "path": "skills/opportunity-scoring/SKILL.md",
+        "sha256": "42753eafa8433b11d06bb278150682b4d22e96957af85ca57b2e534d3b7bd97a"
+      },
+      {
+        "bytes": 967,
+        "path": "skills/security-review/SKILL.md",
+        "sha256": "981588d10292473cef607bf3686b76a6fb2cf64f5615ae90c5617ffc1c0d448e"
+      },
+      {
+        "bytes": 905,
+        "path": "skills/software-delivery/SKILL.md",
+        "sha256": "37337158ab7cb42d4bb0c8b071168c7e3cbcb5ef5e98f06632e367c8425b9df7"
+      },
+      {
+        "bytes": 3059,
+        "path": "tools/bindings.yaml",
+        "sha256": "9e621d407b5e1c65d5218af952ca8b5f6a1a5d1d1514eaa161af613b681317b6"
+      },
+      {
+        "bytes": 4728,
+        "path": "tools/registry.yaml",
+        "sha256": "31ba96b349a8104a517ee0f0a9fe71797d3a119bf11b3aca7e9e9a0bb640db12"
+      },
+      {
+        "bytes": 318,
+        "path": "ventures/assets/asset_policy.yaml",
+        "sha256": "e1914ed36599af50287e8918bd1e6acb8a445e24481ef48b59c8183b9fbd8a1e"
+      },
+      {
+        "bytes": 5705,
+        "path": "ventures/experiments/golden_tasks.yaml",
+        "sha256": "fd7a7a2621c6facfc30f6ca7c741c66001312e09b048b69a3bfb1bad168d2dbd"
+      },
+      {
+        "bytes": 3086,
+        "path": "ventures/first-venture-pilot/proposed-eu-sme-ai-literacy-safe-use-evidence-pack.yaml",
+        "sha256": "c2359a121c31a55e8e119819c3f132ca81fae60d6c513f62dad5389cb17e83a8"
+      },
+      {
+        "bytes": 272,
+        "path": "ventures/lifecycle/failure_management.yaml",
+        "sha256": "a1be9bbb4618e65e787adb0fbd0a40cbad29f845f51f373b1c1bbcd300ec85dc"
+      },
+      {
+        "bytes": 518,
+        "path": "ventures/lifecycle/stages.yaml",
+        "sha256": "5442c67bf1b580a02d6c078830d0a8b56bd434ead621842a25cc59b69ca42cd1"
+      },
+      {
+        "bytes": 805,
+        "path": "ventures/registry.yaml",
+        "sha256": "f2c58d1b9a1dfdd1cab781b4ee878916c103194d43f4d0df175e18612b1a7b66"
+      },
+      {
+        "bytes": 586,
+        "path": "ventures/scoring/opportunity_model.yaml",
+        "sha256": "634ab7629ea86ab695189554d6aac7a2b0bb414d4ee7f4f390514cbb82d3d6c5"
+      },
+      {
+        "bytes": 453,
+        "path": "ventures/templates/content-channel.yaml",
+        "sha256": "914a531723ffb4ba2ee9855a89d65430981f3f29ac40f7a263a50994936a025e"
+      },
+      {
+        "bytes": 447,
+        "path": "ventures/templates/data-product.yaml",
+        "sha256": "199c08b68a1ea88436cb3f6d97bd5ac57352356701ee274d3b08ac3780be05ae"
+      },
+      {
+        "bytes": 451,
+        "path": "ventures/templates/digital-product.yaml",
+        "sha256": "a95f9812540c913209270bc7c4783f2c6e9749f776dac8ad58db0db45b5f8066"
+      },
+      {
+        "bytes": 441,
+        "path": "ventures/templates/micro-saas.yaml",
+        "sha256": "8af6170e2b0a734cd87e686cb8cf59cffbd6017b3cd44c864a99d1adc82f61c0"
+      },
+      {
+        "bytes": 444,
+        "path": "ventures/templates/newsletter.yaml",
+        "sha256": "55e1b6beaa8108a5ea74fdd7284a9552e3d895da32d96a5fdcf24b9b1048cdf6"
+      },
+      {
+        "bytes": 459,
+        "path": "ventures/templates/service.yaml",
+        "sha256": "c51936277b18f3e21cb32240f48c126835ab79854ffa34dc63db9e175b67623d"
+      },
+      {
+        "bytes": 1567,
+        "path": "workflows/daily-operations/workflow.yaml",
+        "sha256": "95c2ae2dfe4f0031c1e625eb015e0629a3125f5be848224071ff80c3b81890c7"
+      },
+      {
+        "bytes": 2032,
+        "path": "workflows/dream-mode-dry-run/workflow.yaml",
+        "sha256": "47f5fb5e54eb6c252decec204c55472032f870d1f99e4b2f91f64c0e791d0c62"
+      },
+      {
+        "bytes": 1025,
+        "path": "workflows/index.yaml",
+        "sha256": "77971c456359f91a47aeb8aee6bfc0eb19ba08653b976618b9e12d863fb8480b"
+      },
+      {
+        "bytes": 2161,
+        "path": "workflows/linkedin-publishing/workflow.yaml",
+        "sha256": "e1d8de2e3ff1f2f5a455b9eb6fd056d4866d936c355c22c90c83cbd22e08a88b"
+      },
+      {
+        "bytes": 3051,
+        "path": "workflows/opportunity-discovery/workflow.yaml",
+        "sha256": "96b0f8629f39ea23090da384e65ab15e8acc52e58a9c1d2ac088400177d0a6d6"
+      },
+      {
+        "bytes": 2517,
+        "path": "workflows/research-brief/workflow.yaml",
+        "sha256": "61b6ac2c9640f3de20ffb87fce7705daf3198c07b2154f93c2267c9d1464c51c"
+      },
+      {
+        "bytes": 3124,
+        "path": "workflows/sales-pipeline/workflow.yaml",
+        "sha256": "8419c3b00010c0280cc6288f2352c59afd22dee436cf237c0306984590b131a1"
+      },
+      {
+        "bytes": 2511,
+        "path": "workflows/venture-experiment/workflow.yaml",
+        "sha256": "5d4c4eea11a6b60803e1d0a56425f8a6be95755a105b195304e8570c1c266a74"
+      },
+      {
+        "bytes": 2909,
+        "path": "workflows/weekly-board/workflow.yaml",
+        "sha256": "73c1d60f33c0620ac173c57bc0c607c41a3ec13cfcbe6df95965c3062b1e0030"
+      },
+      {
+        "bytes": 3105,
+        "path": "workflows/youtube-production/workflow.yaml",
+        "sha256": "37055a7d9a3ed8e5f3c7c00c4dfd364ce3555c2bdcf177a51167bc1aaeb42dcc"
+      }
+    ],
+    "label": "retired legacy company layer (captured 2026-09-08)",
+    "resourceDigestSha256": "ef9ef7f7091a6ce625f406b1d517cabf973307c3bb150ea6352f3d1beed7f0a5",
+    "runtimeMayReadSource": false
+  }
+}

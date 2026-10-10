@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/calendar_request_record.schema.json",
+  "title": "calendar_request_record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "grant_id", "grantee", "provider_id", "operation", "request_nonce",
+    "detail_level", "max_results", "window_days", "status", "result_count",
+    "response_bytes", "estimated_cost_usd", "actual_cost_usd", "started_at",
+    "completed_at", "error_class", "raw_request_persisted",
+    "raw_response_persisted", "credentials_persisted",
+    "calendar_identifiers_persisted", "event_content_persisted"
+  ],
+  "properties": {
+    "grant_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "grantee": {"type": "string", "minLength": 1, "maxLength": 200},
+    "provider_id": {"type": "string", "minLength": 1, "maxLength": 100},
+    "operation": {"enum": ["list_calendars", "list_events"]},
+    "request_nonce": {"type": "string", "pattern": "^[0-9a-f-]{36}$"},
+    "detail_level": {"enum": ["availability", "basic"]},
+    "max_results": {"type": "integer", "minimum": 1, "maximum": 250},
+    "window_days": {"type": ["number", "null"], "minimum": 0, "maximum": 366},
+    "status": {"enum": ["initiated", "success", "offline_fallback", "unavailable", "rejected"]},
+    "result_count": {"type": "integer", "minimum": 0, "maximum": 250},
+    "response_bytes": {"type": "integer", "minimum": 0, "maximum": 1048576},
+    "estimated_cost_usd": {"type": "number", "minimum": 0, "maximum": 10000},
+    "actual_cost_usd": {"type": "number", "minimum": 0, "maximum": 10000},
+    "started_at": {"type": "string", "format": "date-time"},
+    "completed_at": {"type": ["string", "null"], "format": "date-time"},
+    "error_class": {"type": ["string", "null"], "maxLength": 200},
+    "raw_request_persisted": {"const": false},
+    "raw_response_persisted": {"const": false},
+    "credentials_persisted": {"const": false},
+    "calendar_identifiers_persisted": {"const": false},
+    "event_content_persisted": {"const": false}
+  }
+}

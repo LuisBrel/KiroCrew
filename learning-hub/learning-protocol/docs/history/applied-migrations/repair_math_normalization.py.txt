@@ -1,0 +1,30 @@
+"""Repair legacy slash normalization without changing mathematical meaning.
+
+Decimal atoms must not be truncated. A slash expression followed by a scripted
+denominator is left in linear notation unless the author supplies explicit
+LaTeX grouping; moving the script onto a whole newly stacked fraction is wrong.
+"""
+from __future__ import annotations
+import argparse
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+
+
+def repaired(text):
+    text=text.replace('    atom = r"(?:\\d*\\\\[A-Za-z]+|[A-Za-z]|\\d+)"',
+        '    atom = r"(?:\\d*\\\\[A-Za-z]+|[A-Za-z]|[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+))"')
+    text=text.replace('rf"(?<![A-Za-z0-9}}^_])({atom})\\s*/\\s*({atom})(?![A-Za-z0-9{{])"',
+        'rf"(?<![A-Za-z0-9.}}^_])({atom})\\s*/\\s*({atom})(?![A-Za-z0-9.{{^_⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺])"')
+    text=text.replace('r"\\(([^()]+)\\)\\s*/\\s*\\(([^()]+)\\)"',
+        'r"\\(([^()]+)\\)\\s*/\\s*\\(([^()]+)\\)(?!\\s*[\\^_⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺])"')
+    return text
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--apply',action='store_true');args=parser.parse_args()
+    path=ROOT/'tools/math_omml.py';old=path.read_text();new=repaired(old)
+    if args.apply and new!=old:path.write_text(new,encoding='utf-8')
+    print('changed:',new!=old,'applied:',args.apply)
+
+
+if __name__=='__main__':main()

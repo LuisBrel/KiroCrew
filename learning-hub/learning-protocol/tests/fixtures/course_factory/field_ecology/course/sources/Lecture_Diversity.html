@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lecture 4: Diversity (synthetic test source)</title>
+<style>body { font-family: sans-serif; } .hidden-style-text { color: red; }</style>
+<script>var trackingNote = "SCRIPT TEXT MUST NOT BE INGESTED";</script>
+</head>
+<body>
+<h1>Lecture 4 recap: diversity</h1>
+<p>Richness counts species; evenness describes how equally individuals are spread across them.
+Simpson's index D combines both.</p>
+<h2>Two samples with the same richness</h2>
+<table>
+<tr><th>Species</th><th>Sample A</th><th>Sample B</th></tr>
+<tr><td>Species 1</td><td>25</td><td>85</td></tr>
+<tr><td>Species 2</td><td>25</td><td>5</td></tr>
+<tr><td>Species 3</td><td>25</td><td>5</td></tr>
+<tr><td>Species 4</td><td>25</td><td>5</td></tr>
+</table>
+<h2>Reporting Simpson's D</h2>
+<ul>
+<li>Simpson's D is a probability, so it has no unit.</li>
+<li>Report D to two decimal places.</li>
+<li>A higher D means a more diverse sample: sample A (D = 0.76) is more diverse than sample B (D = 0.27).</li>
+</ul>
+<p>Compute in this order: count each species, compute n(n - 1) for each species, add them up,
+divide by N(N - 1), then subtract the result from 1.</p>
+<!-- An HTML comment that must not be ingested. -->
+</body>
+</html>

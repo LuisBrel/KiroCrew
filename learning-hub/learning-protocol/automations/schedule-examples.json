@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "note": "Create these manually in your host's scheduled tasks and select the learning assistant/workspace.",
+  "tasks": [
+    {
+      "name": "Daily due review",
+      "cron": "0 19 * * *",
+      "prompt_file": "automations/daily-review-prompt.md",
+      "conversation": "existing learning workspace conversation"
+    },
+    {
+      "name": "Weekly learning review",
+      "cron": "0 18 * * 0",
+      "prompt_file": "automations/weekly-review-prompt.md",
+      "conversation": "new or existing"
+    },
+    {
+      "name": "Monthly quality audit",
+      "cron": "0 10 1 * *",
+      "prompt_file": "automations/monthly-quality-audit-prompt.md",
+      "conversation": "new audit conversation"
+    },
+    {
+      "name": "Monthly source update check",
+      "cron": "0 11 1 * *",
+      "prompt_file": "automations/source-update-check-prompt.md",
+      "conversation": "new research conversation"
+    }
+  ]
+}

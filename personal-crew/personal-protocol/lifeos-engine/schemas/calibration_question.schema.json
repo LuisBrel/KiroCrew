@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/calibration_question.schema.json",
+  "title": "calibration_question",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "question",
+    "target_domain",
+    "reason",
+    "uncertainty",
+    "relevance",
+    "interruption_cost",
+    "priority_score",
+    "status",
+    "sensitivity",
+    "created_at"
+  ],
+  "properties": {
+    "question": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target_domain": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "uncertainty": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "relevance": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "interruption_cost": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "priority_score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "status": {
+      "enum": [
+        "queued",
+        "asked",
+        "answered",
+        "deferred",
+        "skipped",
+        "blocked",
+        "expired"
+      ]
+    },
+    "sensitivity": {
+      "enum": [
+        "public",
+        "ordinary",
+        "private",
+        "sensitive",
+        "restricted"
+      ]
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "deferred_until": {
+      "type": "string"
+    }
+  }
+}

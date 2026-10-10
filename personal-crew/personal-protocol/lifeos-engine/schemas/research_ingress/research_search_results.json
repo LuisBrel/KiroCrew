@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/research_ingress/research_search_results.json",
+  "title": "research_search_results",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "query_sha256", "provider_id", "grant_id", "searched_at", "tainted",
+    "taint_reasons", "offline_fallback", "results"
+  ],
+  "properties": {
+    "query_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "provider_id": {"type": "string", "minLength": 1, "maxLength": 100},
+    "grant_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "searched_at": {"type": "string", "format": "date-time"},
+    "tainted": {"const": true},
+    "taint_reasons": {
+      "type": "array", "minItems": 1, "maxItems": 20, "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1, "maxLength": 200}
+    },
+    "offline_fallback": {"type": "boolean"},
+    "results": {
+      "type": "array", "maxItems": 25,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": [
+          "source_id", "canonical_url", "title", "publisher", "snippet",
+          "trust_class", "source_type", "tainted", "taint_reasons"
+        ],
+        "properties": {
+          "source_id": {"type": "string", "minLength": 1, "maxLength": 200},
+          "canonical_url": {"type": "string", "minLength": 1, "maxLength": 4096},
+          "title": {"type": ["string", "null"], "maxLength": 1000},
+          "publisher": {"type": ["string", "null"], "maxLength": 1000},
+          "snippet": {"type": "string", "maxLength": 1200},
+          "trust_class": {"enum": ["primary", "authoritative", "secondary", "untrusted"]},
+          "source_type": {"type": "string", "minLength": 1, "maxLength": 200},
+          "tainted": {"const": true},
+          "taint_reasons": {
+            "type": "array", "minItems": 1, "maxItems": 20, "uniqueItems": true,
+            "items": {"type": "string", "minLength": 1, "maxLength": 200}
+          }
+        }
+      }
+    }
+  }
+}

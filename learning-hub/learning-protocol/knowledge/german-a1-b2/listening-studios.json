@@ -1,0 +1,408 @@
+{
+  "version": "german-listening-v1",
+  "provenance": "Original fictional scripts and tasks; level placement is instructional, not official CEFR calibration.",
+  "boundary": "Synthesized audio provides controlled listening practice, not a substitute for natural speakers, dialect variation or independent pronunciation assessment.",
+  "rubric_source": "https://www.coe.int/en/web/common-european-framework-reference-languages/phonological-competence",
+  "studios": [
+    {
+      "id": "DE-LISTEN-A1-PLAN",
+      "level": "A1",
+      "title": "A changed meeting time",
+      "voice": "Anna",
+      "rate": 135,
+      "transcript": "Hallo, hier ist Anna. Wir treffen uns heute nicht um drei Uhr. Ich arbeite bis halb vier. Komm bitte um vier Uhr zum Café am Bahnhof. Das Café ist neben der Apotheke. Bring bitte dein Buch mit. Bis später!",
+      "gist": "Identify the new plan rather than retaining the first mentioned time.",
+      "questions": [
+        {
+          "question": "When is the meeting now?",
+          "options": [
+            "At three",
+            "At half past three",
+            "At four"
+          ],
+          "correct": 2,
+          "evidence": "Komm bitte um vier Uhr",
+          "reason": "Three is explicitly cancelled; half past three is the end of work, not the meeting."
+        },
+        {
+          "question": "Where is the café?",
+          "options": [
+            "Next to the pharmacy",
+            "Inside the station",
+            "Opposite the school"
+          ],
+          "correct": 0,
+          "evidence": "neben der Apotheke",
+          "reason": "Am Bahnhof names the area; neben der Apotheke specifies the relation."
+        },
+        {
+          "question": "What should the listener bring?",
+          "options": [
+            "A ticket",
+            "A book",
+            "An umbrella"
+          ],
+          "correct": 1,
+          "evidence": "dein Buch",
+          "reason": "No other item is requested."
+        }
+      ],
+      "pronunciation": {
+        "focus": "Make the corrected time intelligible and stress the changed information.",
+        "prompt": "Retell the new time and place in two sentences without reading the script.",
+        "repair": "Ask a partner to repeat the time they understood. If it differs, repeat the time clearly rather than copying an accent."
+      },
+      "external_practice": "https://www.goethe.de/de/spr/prf/ueb/pa1.html"
+    },
+    {
+      "id": "DE-LISTEN-A1-SHOP",
+      "level": "A1",
+      "title": "A small purchase",
+      "voice": "Anna",
+      "rate": 140,
+      "transcript": "Guten Morgen. Ich möchte zwei Brötchen und eine Flasche Wasser. Die Brötchen kosten zusammen einen Euro zwanzig. Das Wasser kostet einen Euro. Das macht zwei Euro zwanzig. Einen Kaffee möchte ich heute nicht. Danke und auf Wiedersehen!",
+      "gist": "Separate the things bought from an item explicitly refused.",
+      "questions": [
+        {
+          "question": "How many bread rolls are requested?",
+          "options": [
+            "One",
+            "Two",
+            "Three"
+          ],
+          "correct": 1,
+          "evidence": "zwei Brötchen",
+          "reason": "The number is stated directly."
+        },
+        {
+          "question": "What is the total?",
+          "options": [
+            "€1.20",
+            "€2.00",
+            "€2.20"
+          ],
+          "correct": 2,
+          "evidence": "zwei Euro zwanzig",
+          "reason": "The total also equals 1.20 plus 1.00 in this fictional purchase."
+        },
+        {
+          "question": "What is not bought?",
+          "options": [
+            "Coffee",
+            "Water",
+            "Bread rolls"
+          ],
+          "correct": 0,
+          "evidence": "Einen Kaffee möchte ich heute nicht",
+          "reason": "Nicht negates the coffee request."
+        }
+      ],
+      "pronunciation": {
+        "focus": "Articulate numbers and phrase boundaries so the listener can reconstruct the order.",
+        "prompt": "Order one different item and state a new fictional total. Keep the number and unit audible.",
+        "repair": "Have a partner write the quantities heard, then repair only the mismatched part."
+      },
+      "external_practice": "https://www.goethe.de/de/spr/prf/ueb/pa1.html"
+    },
+    {
+      "id": "DE-LISTEN-A2-TRAVEL",
+      "level": "A2",
+      "title": "Cancelled train, new route",
+      "voice": "Anna",
+      "rate": 155,
+      "transcript": "Gestern wollte ich meine Schwester besuchen. Ich bin früh zum Bahnhof gefahren, aber mein Zug ist ausgefallen. Zuerst habe ich am Schalter gefragt. Die Mitarbeiterin hat mir eine andere Verbindung gezeigt. Ich musste einmal umsteigen und bin eine Stunde später angekommen. Meine Schwester hat am Bahnhof gewartet. Wir sind dann zu Fuß zu ihr gegangen. Das Ticket hat nicht mehr gekostet.",
+      "gist": "Reconstruct the cause, replacement journey and actual consequence.",
+      "questions": [
+        {
+          "question": "Why was the original journey changed?",
+          "options": [
+            "The speaker arrived late",
+            "The train was cancelled",
+            "The ticket was lost"
+          ],
+          "correct": 1,
+          "evidence": "mein Zug ist ausgefallen",
+          "reason": "The speaker says they left early; lateness was not the cause."
+        },
+        {
+          "question": "How many changes of train were needed?",
+          "options": [
+            "None",
+            "One",
+            "Two"
+          ],
+          "correct": 1,
+          "evidence": "einmal umsteigen",
+          "reason": "Einmal refers to the change, not the delay."
+        },
+        {
+          "question": "Which consequence is stated?",
+          "options": [
+            "An extra fare",
+            "Arrival one hour later",
+            "No visit took place"
+          ],
+          "correct": 1,
+          "evidence": "eine Stunde später angekommen",
+          "reason": "The fare did not increase and the visit continued."
+        }
+      ],
+      "pronunciation": {
+        "focus": "Keep the finite auxiliary and participle recognizable across a past-event sentence.",
+        "prompt": "Retell three events using zuerst, dann and schließlich. Change the destination.",
+        "repair": "Ask a listener to order the three events. Rephrase where your sequence was misunderstood."
+      },
+      "external_practice": "https://www.goethe.de/de/spr/prf/ueb/pa2.html"
+    },
+    {
+      "id": "DE-LISTEN-A2-APPOINTMENT",
+      "level": "A2",
+      "title": "Changing an appointment",
+      "voice": "Anna",
+      "rate": 155,
+      "transcript": "Guten Tag, hier ist die Praxis am Markt. Ihr Termin am Donnerstag um zehn Uhr muss leider verschoben werden. Wir können Ihnen Freitag um neun Uhr oder Montag um halb elf anbieten. Bitte rufen Sie uns heute bis sechzehn Uhr zurück. Wenn Sie am Freitag kommen, bringen Sie die Ergebnisse der letzten Untersuchung mit. Ohne Ihren Rückruf ist noch kein neuer Termin reserviert.",
+      "gist": "Distinguish an offered choice from an already confirmed appointment.",
+      "questions": [
+        {
+          "question": "Which original appointment is being moved?",
+          "options": [
+            "Thursday at ten",
+            "Friday at nine",
+            "Monday at half past ten"
+          ],
+          "correct": 0,
+          "evidence": "Donnerstag um zehn Uhr",
+          "reason": "The other two times are alternatives, not the original appointment."
+        },
+        {
+          "question": "By when should the listener call back?",
+          "options": [
+            "At nine tomorrow",
+            "Today by four p.m.",
+            "On Monday"
+          ],
+          "correct": 1,
+          "evidence": "heute bis sechzehn Uhr",
+          "reason": "The deadline belongs to the callback, not the appointment."
+        },
+        {
+          "question": "Is a replacement already reserved?",
+          "options": [
+            "Yes, Friday",
+            "Yes, Monday",
+            "No, not without a callback"
+          ],
+          "correct": 2,
+          "evidence": "noch kein neuer Termin reserviert",
+          "reason": "An offer is not a confirmation."
+        }
+      ],
+      "pronunciation": {
+        "focus": "Communicate dates and half-hour times without merging appointment and callback details.",
+        "prompt": "Leave a reply choosing one option and ask for confirmation.",
+        "repair": "Have a listener state both the appointment and the callback deadline; clarify any confusion."
+      },
+      "external_practice": "https://www.goethe.de/de/spr/prf/ueb/pa2.html"
+    },
+    {
+      "id": "DE-LISTEN-B1-WORK",
+      "level": "B1",
+      "title": "A compromise in the team",
+      "voice": "Anna",
+      "rate": 165,
+      "transcript": "Unser Team wollte ursprünglich jeden Freitag von zu Hause arbeiten. Einige Kolleginnen fanden das praktisch, weil sie lange Arbeitswege haben. Andere hatten Sorge, dass spontane Absprachen schwieriger werden. Wir haben deshalb einen Kompromiss vorgeschlagen: Vier Wochen lang testen wir einen gemeinsamen Bürotag am Donnerstag und freiwilliges mobiles Arbeiten am Freitag. Danach sammeln wir Rückmeldungen. Entscheidend ist nicht nur, wie viele Aufgaben erledigt wurden, sondern auch, ob neue Mitarbeitende Unterstützung bekommen haben. Eine dauerhafte Regel wurde noch nicht beschlossen.",
+      "gist": "Separate the original wish, the concern, the trial and a final decision.",
+      "questions": [
+        {
+          "question": "What concerned some colleagues?",
+          "options": [
+            "Long journeys on Thursday",
+            "Difficulty with spontaneous coordination",
+            "Too few completed surveys"
+          ],
+          "correct": 1,
+          "evidence": "spontane Absprachen schwieriger werden",
+          "reason": "The concern is coordination, not a measured survey result."
+        },
+        {
+          "question": "How long is the trial?",
+          "options": [
+            "One Friday",
+            "Four weeks",
+            "Until next year"
+          ],
+          "correct": 1,
+          "evidence": "Vier Wochen lang testen wir",
+          "reason": "The proposed trial duration is explicit."
+        },
+        {
+          "question": "Which statement is supported?",
+          "options": [
+            "The rule is permanent",
+            "Only task counts matter",
+            "Support for new staff will also be considered"
+          ],
+          "correct": 2,
+          "evidence": "ob neue Mitarbeitende Unterstützung bekommen haben",
+          "reason": "The speaker names another criterion and denies a permanent decision."
+        }
+      ],
+      "pronunciation": {
+        "focus": "Use contrastive stress and pauses to distinguish proposals from decisions.",
+        "prompt": "Summarize the practical benefit and the coordination concern, then state the compromise and what remains undecided.",
+        "repair": "Ask a listener what they think is permanent. If they infer a final rule, make the qualification audible."
+      },
+      "external_practice": "https://www.goethe.de/de/spr/prf/ueb/pb1.html"
+    },
+    {
+      "id": "DE-LISTEN-B1-REPAIR",
+      "level": "B1",
+      "title": "Repairing a misunderstanding",
+      "voice": "Anna",
+      "rate": 165,
+      "transcript": "Am Montag habe ich geschrieben, dass die Unterlagen bis Freitag vorliegen sollten. Damit meinte ich einen Entwurf, nicht die endgültige Fassung. Offenbar war das nicht deutlich genug. Für die endgültige Version brauchen wir noch die Rückmeldung der Projektleitung. Bitte schicken Sie mir deshalb zunächst die fehlenden Zahlen und markieren Sie Stellen, bei denen Sie unsicher sind. Ich werde die offenen Fragen am Donnerstag besprechen. Falls eine Zahl noch nicht bestätigt ist, soll sie nicht als gesicherte Tatsache im Bericht stehen.",
+      "gist": "Recognize a clarification and the handling of unresolved evidence.",
+      "questions": [
+        {
+          "question": "What was expected by Friday?",
+          "options": [
+            "A draft",
+            "The final approved report",
+            "A new project decision"
+          ],
+          "correct": 0,
+          "evidence": "einen Entwurf, nicht die endgültige Fassung",
+          "reason": "The correction explicitly contrasts the two versions."
+        },
+        {
+          "question": "When will the open questions be discussed?",
+          "options": [
+            "Monday",
+            "Thursday",
+            "Friday evening"
+          ],
+          "correct": 1,
+          "evidence": "am Donnerstag besprechen",
+          "reason": "Do not confuse the discussion with the submission deadline."
+        },
+        {
+          "question": "How should an unconfirmed number be treated?",
+          "options": [
+            "As a verified fact",
+            "Removed without explanation",
+            "Marked as uncertain rather than certified"
+          ],
+          "correct": 2,
+          "evidence": "nicht als gesicherte Tatsache",
+          "reason": "The speaker requests uncertainty to be marked, not silently hidden."
+        }
+      ],
+      "pronunciation": {
+        "focus": "Keep negation and the contrast between Entwurf and endgültige Fassung perceptible.",
+        "prompt": "Give a short spoken correction to a colleague, retaining the deadline and uncertainty condition.",
+        "repair": "Have the listener paraphrase what is still uncertain. Repair the scope of nicht if necessary."
+      },
+      "external_practice": "https://www.goethe.de/de/spr/prf/ueb/pb1.html"
+    },
+    {
+      "id": "DE-LISTEN-B2-EVIDENCE",
+      "level": "B2",
+      "title": "Interpreting a pilot result cautiously",
+      "voice": "Anna",
+      "rate": 175,
+      "transcript": "Die Projektgruppe meldet, dass die Bearbeitungszeit während des Pilotversuchs gesunken sei. Auf den ersten Blick spricht das für die neue Software. Allerdings wurden in den beiden Monaten nicht dieselben Aufgabentypen bearbeitet, und besonders schwierige Fälle wurden teilweise an ein anderes Team weitergegeben. Aus dem Durchschnitt allein lässt sich daher noch keine verlässliche Aussage über den Nutzen ableiten. Ich würde zunächst vergleichbare Fälle gegenüberstellen und zusätzlich prüfen, ob die Zahl späterer Korrekturen gestiegen ist. Das bedeutet nicht, dass die Software ungeeignet wäre. Es bedeutet lediglich, dass unsere bisherige Auswertung alternative Erklärungen noch nicht ausreichend ausschließt. Über eine Ausweitung sollten wir nach dieser zusätzlichen Prüfung entscheiden.",
+      "gist": "Follow the distinction between a favorable observation and a justified conclusion.",
+      "questions": [
+        {
+          "question": "What did the project group report?",
+          "options": [
+            "A shorter processing time",
+            "Proof of causal benefit",
+            "A complete quality audit"
+          ],
+          "correct": 0,
+          "evidence": "Bearbeitungszeit während des Pilotversuchs gesunken sei",
+          "reason": "Reported change is not the same as a causal conclusion."
+        },
+        {
+          "question": "What alternative explanation is mentioned?",
+          "options": [
+            "The sample became exactly identical",
+            "Some difficult cases went to another team",
+            "The software was never used"
+          ],
+          "correct": 1,
+          "evidence": "schwierige Fälle wurden teilweise an ein anderes Team weitergegeben",
+          "reason": "Case composition could affect the average."
+        },
+        {
+          "question": "What is the speaker recommending?",
+          "options": [
+            "Immediate rejection",
+            "Unconditional rollout",
+            "Additional comparable-case and correction checks"
+          ],
+          "correct": 2,
+          "evidence": "vergleichbare Fälle gegenüberstellen",
+          "reason": "The speaker explicitly distinguishes further evaluation from declaring the software unsuitable."
+        }
+      ],
+      "pronunciation": {
+        "focus": "Phrase concessive and limiting clauses so a listener hears the scope of the conclusion.",
+        "prompt": "Give a one-minute recommendation separating the report, a limitation and the next test. Do not read the script.",
+        "repair": "Ask a listener whether you claimed causality. Rephrase if your prosody hid the uncertainty or alternative explanation."
+      },
+      "external_practice": "https://www.goethe.de/de/spr/prf/ueb/pb2.html"
+    },
+    {
+      "id": "DE-LISTEN-B2-POSITIONS",
+      "level": "B2",
+      "title": "Representing competing positions fairly",
+      "voice": "Anna",
+      "rate": 175,
+      "transcript": "In der Diskussion über längere Öffnungszeiten wurde häufig so getan, als gäbe es nur zwei Möglichkeiten: entweder jederzeit Zugang oder gar keine Verbesserung. Die Befürworter längerer Zeiten verwiesen vor allem auf Menschen, die im Schichtdienst arbeiten. Die skeptische Seite bestritt diesen Bedarf nicht, sondern fragte nach Personal, Kosten und Sicherheit. Ein begrenzter Versuch an zwei Abenden könnte helfen, diese Fragen mit tatsächlichen Nutzungsdaten zu beantworten. Dabei müsste vorher festgelegt werden, welche Kosten erfasst werden und wann ein Versuch als erfolgreich gilt. Wer erst nachträglich passende Kriterien auswählt, kann fast jedes Ergebnis günstig darstellen. Mein Vorschlag ist deshalb keine endgültige Lösung, sondern ein überprüfbarer Zwischenschritt, bei dem beide Anliegen sichtbar bleiben.",
+      "gist": "Identify the false dilemma, both positions and the conditional proposal.",
+      "questions": [
+        {
+          "question": "Whose needs did supporters emphasize?",
+          "options": [
+            "Only management",
+            "People working shifts",
+            "Only current day visitors"
+          ],
+          "correct": 1,
+          "evidence": "Menschen, die im Schichtdienst arbeiten",
+          "reason": "The named group has schedules that may conflict with existing hours."
+        },
+        {
+          "question": "Did the skeptical side deny that need?",
+          "options": [
+            "Yes, entirely",
+            "No; it asked about resources and safety",
+            "The recording does not address this"
+          ],
+          "correct": 1,
+          "evidence": "bestritt diesen Bedarf nicht",
+          "reason": "The negation matters: questioning implementation is not denying the need."
+        },
+        {
+          "question": "When should success criteria be set?",
+          "options": [
+            "After seeing which result is favorable",
+            "Before the trial",
+            "Only after permanent adoption"
+          ],
+          "correct": 1,
+          "evidence": "vorher festgelegt werden",
+          "reason": "Post-hoc selection is explicitly criticized."
+        }
+      ],
+      "pronunciation": {
+        "focus": "Use balanced intonation to distinguish another party's argument from your own recommendation.",
+        "prompt": "Summarize both positions without caricature, then propose a conditional next step.",
+        "repair": "Ask each listener to identify both concerns. A retained accent is not a failure if meaning, contrast and qualifications remain intelligible."
+      },
+      "external_practice": "https://www.goethe.de/de/spr/prf/ueb/pb2.html"
+    }
+  ]
+}

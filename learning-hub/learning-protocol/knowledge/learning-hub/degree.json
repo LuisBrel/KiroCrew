@@ -1,0 +1,187 @@
+{
+  "schema_version": "1.0",
+  "title": "Applied Artificial Intelligence (B.Sc.)",
+  "verification": "Planning inventory from supplied module list; assessment details require current official verification. No completion inferred.",
+  "semesters": [
+    {
+      "semester": 1,
+      "modules": [
+        {
+          "id": "s1-m1",
+          "title": "Introduction to Academic Work",
+          "assessment": "Basic Workbook (Pass/Fail)"
+        },
+        {
+          "id": "s1-m2",
+          "title": "Introduction to Programming with Python",
+          "assessment": "90 min Exam"
+        },
+        {
+          "id": "s1-m3",
+          "title": "Mathematics: Analysis",
+          "assessment": "Exam"
+        },
+        {
+          "id": "s1-m4",
+          "title": "Collaborative Work",
+          "assessment": "Case Study"
+        },
+        {
+          "id": "s1-m5",
+          "title": "Statistics: Probability & Descriptive Statistics",
+          "assessment": "Exam"
+        },
+        {
+          "id": "s1-m6",
+          "title": "Artificial Intelligence",
+          "assessment": "Exam"
+        }
+      ]
+    },
+    {
+      "semester": 2,
+      "modules": [
+        {
+          "id": "s2-m1",
+          "title": "Object-Oriented & Functional Programming (Python)",
+          "assessment": "Exam"
+        },
+        {
+          "id": "s2-m2",
+          "title": "Mathematics: Linear Algebra",
+          "assessment": "Exam"
+        },
+        {
+          "id": "s2-m3",
+          "title": "Intercultural & Ethical Decision-Making",
+          "assessment": "Case Study"
+        },
+        {
+          "id": "s2-m4",
+          "title": "Inferential Statistics",
+          "assessment": "Exam"
+        },
+        {
+          "id": "s2-m5",
+          "title": "Cloud Computing",
+          "assessment": "Exam"
+        },
+        {
+          "id": "s2-m6",
+          "title": "Cloud Programming",
+          "assessment": "Programming Project"
+        }
+      ]
+    },
+    {
+      "semester": 3,
+      "modules": [
+        {
+          "id": "s3-m1",
+          "title": "Machine Learning: Supervised Learning",
+          "assessment": "Exam"
+        },
+        {
+          "id": "s3-m2",
+          "title": "Machine Learning: Unsupervised Learning & Feature Engineering",
+          "assessment": "Exam"
+        },
+        {
+          "id": "s3-m3",
+          "title": "Neural Networks & Deep Learning",
+          "assessment": "Exam"
+        },
+        {
+          "id": "s3-m4",
+          "title": "Introduction to Computer Vision",
+          "assessment": "Exam"
+        },
+        {
+          "id": "s3-m5",
+          "title": "Project: Computer Vision",
+          "assessment": "Project"
+        },
+        {
+          "id": "s3-m6",
+          "title": "Introduction to Reinforcement Learning",
+          "assessment": "Exam"
+        }
+      ]
+    },
+    {
+      "semester": 4,
+      "modules": [
+        {
+          "id": "s4-m1",
+          "title": "Introduction to NLP",
+          "assessment": "Exam"
+        },
+        {
+          "id": "s4-m2",
+          "title": "Project: NLP",
+          "assessment": "Project"
+        },
+        {
+          "id": "s4-m3",
+          "title": "Data Protection & Cyber Security",
+          "assessment": "Exam"
+        },
+        {
+          "id": "s4-m4",
+          "title": "Data Science Software Engineering",
+          "assessment": "Exam"
+        },
+        {
+          "id": "s4-m5",
+          "title": "Project: From Model to Production",
+          "assessment": "Project"
+        },
+        {
+          "id": "s4-m6",
+          "title": "Seminar: Ethical Considerations in Data Science",
+          "assessment": "Seminar Paper"
+        }
+      ]
+    },
+    {
+      "semester": 5,
+      "modules": [
+        {
+          "id": "s5-m1",
+          "title": "Specialization",
+          "assessment": "Projects, Exams or Seminar Papers; verify selection"
+        }
+      ]
+    },
+    {
+      "semester": 6,
+      "modules": [
+        {
+          "id": "s6-m1",
+          "title": "Additional specialization/electives",
+          "assessment": "Verify selection"
+        },
+        {
+          "id": "s6-m2",
+          "title": "Internship",
+          "assessment": "Verify requirements"
+        },
+        {
+          "id": "s6-m3",
+          "title": "Career Development",
+          "assessment": "Verify requirements"
+        },
+        {
+          "id": "s6-m4",
+          "title": "Bachelor Thesis",
+          "assessment": "Thesis"
+        },
+        {
+          "id": "s6-m5",
+          "title": "Colloquium",
+          "assessment": "Colloquium"
+        }
+      ]
+    }
+  ]
+}

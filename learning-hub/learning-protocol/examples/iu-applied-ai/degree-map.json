@@ -1,0 +1,304 @@
+{
+  "schema_version": "1.0",
+  "program": "Bachelor of Science Applied Artificial Intelligence",
+  "program_code": "FS-OI-BAAI",
+  "credits": 180,
+  "handbook_date": "2024-04-23",
+  "source_locator": "IU module handbook table of contents, pp. 3–9",
+  "semesters": {
+    "semester_1": [
+      {
+        "course_code": "DLBCSIAW01",
+        "title": "Introduction to Academic Work",
+        "classification": "core as listed in handbook TOC"
+      },
+      {
+        "course_code": "DLBDSIPWP01",
+        "title": "Introduction to Programming with Python",
+        "classification": "core as listed in handbook TOC"
+      },
+      {
+        "course_code": "DLBDSMFC01",
+        "title": "Mathematics: Analysis",
+        "classification": "core as listed in handbook TOC"
+      },
+      {
+        "course_code": "DLBCSCW01",
+        "title": "Collaborative Work",
+        "classification": "core as listed in handbook TOC"
+      },
+      {
+        "course_code": "DLBDSSPDS01-01",
+        "title": "Statistics: Probability and Descriptive Statistics",
+        "classification": "core as listed in handbook TOC"
+      },
+      {
+        "course_code": "DLBDSEAIS01",
+        "title": "Artificial Intelligence",
+        "classification": "core as listed in handbook TOC"
+      }
+    ],
+    "semester_2": [
+      {
+        "course_code": "DLBDSOOFPP01",
+        "title": "Object Oriented and Functional Programming in Python",
+        "classification": "core as listed in handbook TOC"
+      },
+      {
+        "course_code": "DLBDSMFLA01",
+        "title": "Mathematics: Linear Algebra",
+        "classification": "core as listed in handbook TOC"
+      },
+      {
+        "course_code": "DLBCSIDM01",
+        "title": "Intercultural and Ethical Decision-Making",
+        "classification": "core as listed in handbook TOC"
+      },
+      {
+        "course_code": "DLBDSSIS01",
+        "title": "Statistics - Inferential Statistics",
+        "classification": "core as listed in handbook TOC"
+      },
+      {
+        "course_code": "DLBDSCC01",
+        "title": "Cloud Computing",
+        "classification": "core as listed in handbook TOC"
+      },
+      {
+        "course_code": "DLBSEPCP01_E",
+        "title": "Cloud Programming",
+        "classification": "core as listed in handbook TOC"
+      }
+    ],
+    "semester_3": [
+      {
+        "course_code": "DLBDSMLSL01",
+        "title": "Machine Learning - Supervised Learning",
+        "classification": "core as listed in handbook TOC"
+      },
+      {
+        "course_code": "DLBDSMLUSL01",
+        "title": "Machine Learning - Unsupervised Learning and Feature Engineering",
+        "classification": "core as listed in handbook TOC"
+      },
+      {
+        "course_code": "DLBDSNNDL01",
+        "title": "Neural Nets and Deep Learning",
+        "classification": "core as listed in handbook TOC"
+      },
+      {
+        "course_code": "DLBAIICV01",
+        "title": "Introduction to Computer Vision",
+        "classification": "core as listed in handbook TOC"
+      },
+      {
+        "course_code": "DLBAIPCV01",
+        "title": "Project: Computer Vision",
+        "classification": "core as listed in handbook TOC"
+      },
+      {
+        "course_code": "DLBAIIRL01",
+        "title": "Introduction to Reinforcement Learning",
+        "classification": "core as listed in handbook TOC"
+      }
+    ],
+    "semester_4": [
+      {
+        "course_code": "DLBAIINLP01",
+        "title": "Introduction to NLP",
+        "classification": "core as listed in handbook TOC"
+      },
+      {
+        "course_code": "DLBAIPNLP01",
+        "title": "Project: NLP",
+        "classification": "core as listed in handbook TOC"
+      },
+      {
+        "course_code": "DLBCSIDPITS01",
+        "title": "Introduction to Data Protection and Cyber Security",
+        "classification": "core as listed in handbook TOC"
+      },
+      {
+        "course_code": "DLBDSDSSE01",
+        "title": "Data Science Software Engineering",
+        "classification": "core as listed in handbook TOC"
+      },
+      {
+        "course_code": "DLBDSMTP01",
+        "title": "Project: From Model to Production",
+        "classification": "core as listed in handbook TOC"
+      },
+      {
+        "course_code": "DLBDSSECDS01",
+        "title": "Seminar: Ethical Considerations in Data Science",
+        "classification": "core as listed in handbook TOC"
+      }
+    ]
+  },
+  "later_semester_catalog_note": "The handbook lists a broad catalog in semesters 5 and 6. Actual required choices depend on the enrolled curriculum/elective selection; do not assume every catalog item is taken.",
+  "semester_5_catalog": [
+    {
+      "course_code": "DLBMIUEX01_E",
+      "title": "User Experience"
+    },
+    {
+      "course_code": "DLBMIUEX02_E",
+      "title": "UX-Project"
+    },
+    {
+      "course_code": "DLBAIPEAI01",
+      "title": "Project: Edge AI"
+    },
+    {
+      "course_code": "DLBROIR01_E",
+      "title": "Introduction to Robotics"
+    },
+    {
+      "course_code": "DLBCSAPM01",
+      "title": "Agile Project Management"
+    },
+    {
+      "course_code": "DLBDSEAD01",
+      "title": "Self-Driving Vehicles"
+    },
+    {
+      "course_code": "DLBDSEAD02",
+      "title": "Seminar: Current Topics and Trends in Self-Driving Technology"
+    },
+    {
+      "course_code": "DLBDSEAR01",
+      "title": "Production Engineering Industry 4.0"
+    },
+    {
+      "course_code": "DLBDSEAR02",
+      "title": "Automation and Robotics"
+    },
+    {
+      "course_code": "DLBDSEDE01",
+      "title": "Data Engineering"
+    },
+    {
+      "course_code": "DLBDSEDE02",
+      "title": "Project: Data Engineering"
+    },
+    {
+      "course_code": "DLBROEICR01_E",
+      "title": "Digital Signal Processing"
+    },
+    {
+      "course_code": "DLBROST01_E",
+      "title": "Sensor Technology"
+    },
+    {
+      "course_code": "DLBCSDMDS01",
+      "title": "Database Modeling and Database Systems"
+    },
+    {
+      "course_code": "DLBDSPBDM01",
+      "title": "Project: Build a Data Mart in SQL"
+    },
+    {
+      "course_code": "DLBCSEBI01",
+      "title": "Business Intelligence"
+    },
+    {
+      "course_code": "DLBCSEBI02",
+      "title": "Project: Business Intelligence"
+    },
+    {
+      "course_code": "DLBDSEDA01",
+      "title": "Advanced Data Analysis"
+    },
+    {
+      "course_code": "DLBDSEDA02",
+      "title": "Project: Data Analysis"
+    },
+    {
+      "course_code": "DLBMIAMVR01_E",
+      "title": "Augmented, Mixed and Virtual Reality"
+    },
+    {
+      "course_code": "DLBMIAMVR02_E",
+      "title": "X-Reality Project"
+    }
+  ],
+  "semester_6_and_general_catalog": [
+    {
+      "course_code": "DLBDSEIMB01",
+      "title": "International Marketing"
+    },
+    {
+      "course_code": "DLBDSEIMB02",
+      "title": "International Brand Management"
+    },
+    {
+      "course_code": "DLBDSEAS01",
+      "title": "Applied Sales I"
+    },
+    {
+      "course_code": "DLBDSEAS02",
+      "title": "Applied Sales II"
+    },
+    {
+      "course_code": "DLBDSESCM01",
+      "title": "Supply Chain Management I"
+    },
+    {
+      "course_code": "DLBDSESCM02",
+      "title": "Supply Chain Management II"
+    },
+    {
+      "course_code": "DLBCSEITPAM01",
+      "title": "IT Project Management"
+    },
+    {
+      "course_code": "DLBCSEITPAM02",
+      "title": "IT Architecture Management"
+    },
+    {
+      "course_code": "DLBUXEP01_E",
+      "title": "Experience Psychology"
+    },
+    {
+      "course_code": "DLBUXHCI01_E",
+      "title": "Human Computer Interaction"
+    },
+    {
+      "course_code": "DLFSG01",
+      "title": "Foreign Language German"
+    },
+    {
+      "course_code": "DLFSWG01",
+      "title": "Certificate Course German"
+    },
+    {
+      "course_code": "DLBSG01_E",
+      "title": "Studium Generale I"
+    },
+    {
+      "course_code": "DLBSG02_E",
+      "title": "Studium Generale II"
+    },
+    {
+      "course_code": "FSINTER01",
+      "title": "Internship"
+    },
+    {
+      "course_code": "DLBKAENT01_E",
+      "title": "Personal Career Plan"
+    },
+    {
+      "course_code": "DLBKAENT02_E",
+      "title": "Personal Elevator Pitch"
+    },
+    {
+      "course_code": "DLBBT01",
+      "title": "Bachelor Thesis"
+    },
+    {
+      "course_code": "DLBBT02",
+      "title": "Colloquium"
+    }
+  ],
+  "source_confidence": "handbook-level; reconcile with current individual curriculum and course books"
+}

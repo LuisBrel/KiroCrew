@@ -1,0 +1,62 @@
+{
+  "status": "PASS",
+  "generated_at": "2026-08-16T10:06:57.431055+00:00",
+  "package_type": "engineering_complete_beta",
+  "production_certification_claimed": false,
+  "source_full_suite": {
+    "status": "PASS",
+    "passed": 834,
+    "failed": 0,
+    "seconds": 77.64
+  },
+  "stage_executable_identity": {
+    "status": "PASS",
+    "files_compared": 406,
+    "missing": [],
+    "changed": [],
+    "source_full_suite": {
+      "passed": 834,
+      "failed": 0,
+      "seconds": 77.64
+    },
+    "inheritance_basis": "all executable, configuration, schema, policy, agent, test, tool, script, web, integration, and evaluation assets are byte-identical"
+  },
+  "stage_repository_validation": {
+    "status": "PASS"
+  },
+  "stage_adversarial": {
+    "status": "PASS",
+    "passed": 170,
+    "failed": 0,
+    "total": 170
+  },
+  "stage_internal_audit": {
+    "status": "PASS"
+  },
+  "stage_secret_scan": {
+    "status": "PASS",
+    "findings": 0
+  },
+  "stage_wheel_validation": {
+    "status": "PASS",
+    "phase": "complete",
+    "checks": {
+      "sqlite_integrity": true,
+      "agent_count": true,
+      "skill_count": true,
+      "schema_count": true,
+      "installed_validation": true,
+      "temporary_non_persistence": true,
+      "installed_adversarial": true
+    },
+    "wheel_name": "lifeos_luis_b-0.13.0.dev1-py3-none-any.whl",
+    "wheel_sha256": "ef6f7e296aa4ac19965933e41dfe7acee5eca7958d60b7d6865313d97c9e3e45",
+    "wheel_size_bytes": 449758,
+    "logs": []
+  },
+  "stage_full_suite_note": "A staging-tree umbrella rerun was interrupted by the execution environment. It is not counted. All 406 executable/configuration/schema/policy/test assets are byte-identical to the source tree that passed 834/834, and the exact staging tree independently passed repository validation, 170/170 adversarial evaluation, internal audit, secret scan, syntax checks, and wheel install/runtime smoke.",
+  "external_gates": {
+    "controlled_encrypted_real_user_pilot": "PENDING",
+    "independent_human_review": "PENDING"
+  }
+}

@@ -1,0 +1,94 @@
+"""The app version lives in app.json; every other place that carries it must say the same (R16 H6).
+
+Carriers: the study ledger's ``APP_VERSION`` (written into every ledger entry), the conductor MCP server's
+``serverInfo.version`` and each course MCP server's ``serverInfo.version`` (both read through a real stdio
+``initialize``), and the head entry of the app's CHANGELOG.md. Offline: no network, no app data written.
+"""
+from __future__ import annotations
+
+import importlib.util
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
+# This release (round 2 G8). A version bump changes RELEASE, app.json, every carrier below and the CHANGELOG head.
+RELEASE = "0.3.2"
+# The work the 0.3.2 entry must report, one bullet each: the R24 engine work and the round-2 fixes.
+R2_ITEMS = ("B2S", "G1", "G2", "G4", "G5", "G6", "G7", "G8", "G9", "G11", "R24")
+# The R22 work items the 0.3.1 entry (kept below) reports, one bullet each.
+R22_ITEMS = ("F1", "F3", "F4", "F5a", "F6")
+# The R17 work items the 0.3.0 entry (kept below) reports, one bullet each.
+R17_ITEMS = ("K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8", "K9", "K10", "K11", "K12", "K13")
+
+
+def manifest_version() -> str:
+    version = json.loads((ROOT / "app.json").read_text(encoding="utf-8"))["version"]
+    assert SEMVER.match(version), version
+    return version
+
+
+def initialize(*args: str) -> dict:
+    run = subprocess.run([sys.executable, *args], cwd=str(ROOT),
+                         input=json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize"}) + "\n",
+                         capture_output=True, text=True, timeout=60,
+                         env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
+    return json.loads(run.stdout.splitlines()[0])["result"]["serverInfo"]
+
+
+def test_study_ledger_records_the_manifest_version(monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT / "backend"))
+    spec = importlib.util.spec_from_file_location("study_timer_version_under_test", ROOT / "backend/study_timer.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert module.APP_VERSION == manifest_version()
+
+
+def test_conductor_mcp_server_reports_the_manifest_version():
+    info = initialize("mcp/conductor.py")
+    assert info["name"] == "learning-hub-conductor"
+    assert info["version"] == manifest_version()
+
+
+@pytest.mark.parametrize("course", ["math-analysis", "german"])
+def test_course_mcp_server_reports_the_manifest_version(course):
+    info = initialize("mcp/course.py", "--course", course)
+    assert info["name"] == "learning-hub-" + course
+    assert info["version"] == manifest_version()
+
+
+def test_changelog_heads_with_the_manifest_version():
+    text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    assert text.startswith("# Change log\n")
+    heads = re.findall(r"^## (\S+)", text, re.M)
+    assert heads and heads[0] == manifest_version(), heads[:2]
+
+
+def test_the_manifest_is_this_release():
+    assert manifest_version() == RELEASE
+
+
+def _entry_tags(entry: str, pattern: str) -> list:
+    bullets = [line for line in entry.splitlines() if line.startswith("- ")]
+    tags = [re.findall(pattern, line) for line in bullets]
+    assert all(len(t) == 1 for t in tags), [b[:60] for b, t in zip(bullets, tags) if len(t) != 1]
+    return sorted(t[0] for t in tags)
+
+
+def test_the_release_entry_has_one_line_per_round_two_item():
+    text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    entries = re.split(r"^## ", text, flags=re.M)
+    assert len(entries) > 4 and entries[1].startswith(RELEASE + " "), entries[1][:40]
+    assert _entry_tags(entries[1], r"\((R24|R2 (?:G\d+|B2S))\)") == sorted(
+        "R24" if item == "R24" else "R2 " + item for item in R2_ITEMS)
+    assert entries[2].startswith("0.3.1 "), "the 0.3.1 entry follows directly"
+    assert _entry_tags(entries[2], r"\(R22 (F\d+a?)\)") == sorted(R22_ITEMS)
+    assert entries[3].startswith("0.3.0 "), "then the 0.3.0 entry"
+    assert _entry_tags(entries[3], r"\(R17 (K\d+)\)") == sorted(R17_ITEMS)
+    assert "0.2.0" in [e.split()[0] for e in entries[4:]], "the 0.2.0 entry is kept below"

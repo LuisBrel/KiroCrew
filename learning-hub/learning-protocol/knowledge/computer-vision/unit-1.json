@@ -1,0 +1,1145 @@
+{
+  "number": "1",
+  "title": "Vision Fundamentals",
+  "objectives": [
+    "Explain how optical acquisition differs from interpretation.",
+    "Use a consistent camera geometry and exposure convention.",
+    "Read image dimensions, channels, bit depth and sensor limitations correctly."
+  ],
+  "sections": [
+    {
+      "number": "1.1",
+      "title": "The Human Visual System",
+      "book_pages": "12–14",
+      "support": [
+        "101.pdf",
+        "Unit1-Slides.pdf",
+        "en-The Human Visual System.txt",
+        "en-Vision Fundamentals.txt"
+      ],
+      "summary": "Human vision combines optical image formation, sensory transduction and interpretation. The cornea and lens refract light; the iris controls the pupil opening; the retina contains light-sensitive cells and neural circuitry; signals travel through the optic nerve to further processing in the brain. A camera–computer system has a useful functional analogy, but a digital sensor and an artificial neural network are not literal replicas of the eye and brain.",
+      "explanation": "Start by separating three questions. How does light reach an image plane? How is the light converted into a signal? How is the signal interpreted? The cornea and crystalline lens contribute optical power. Accommodation changes the lens shape to adjust focus for distance. The pupil is an aperture, not the part that recognizes an object. The retina is not a uniform grid of identical detectors: rods and cones have different roles and distributions. Cones support colour discrimination and detailed daylight vision; rods are especially important at low light levels. The foveal region supports high acuity, while the optic-disc region has no photoreceptors where nerve fibres leave the eye.\n\nIn a simplified camera analogy, optics form an image, the sensor converts incident light into electrical measurements, and software infers properties of the scene. This separation helps diagnose failure. An out-of-focus image is an acquisition problem; a sharp card assigned the wrong rank may be an interpretation problem. More computation cannot automatically recover information that was never measured. Conversely, a sensor faithfully measuring a shadow does not mean the shadow is a physical object boundary.\n\nOptical power is the reciprocal of focal length expressed in metres. The resulting unit is the dioptre. This is a lens relation, not a rule that determines the entire human eye's behaviour from one isolated number. When using the formula, convert millimetres or centimetres to metres before taking the reciprocal. Do not confuse focal length, object distance and image distance.\n\nFor the playing-card project, write an acquisition requirement before choosing a classifier: the rank symbol must be in focus, sufficiently sampled and not saturated. Then ask what variation the recognition stage must tolerate. This distinction will return in filtering, feature extraction and learning.",
+      "definitions": [
+        [
+          "Accommodation",
+          "Adjustment of optical focus through changes in the crystalline lens."
+        ],
+        [
+          "Retina",
+          "Light-sensitive neural tissue where optical input is converted and initially processed."
+        ],
+        [
+          "Transduction",
+          "Conversion of one physical signal form into another; here, light into electrical activity."
+        ],
+        [
+          "Optical power",
+          "Reciprocal focal length in metres, measured in dioptres."
+        ],
+        {
+          "term": "Rods",
+          "definition": "Photoreceptors especially useful in low light and peripheral detection; they do not provide colour discrimination. Example: noticing an outline in a dim room."
+        },
+        {
+          "term": "Cones",
+          "definition": "Photoreceptors supporting colour and fine detail in good light. Example: reading small coloured lettering in daylight."
+        },
+        {
+          "term": "Pupil and iris",
+          "definition": "The pupil is the opening that admits light; the iris regulates its size. Example: the opening changes when lighting changes."
+        },
+        {
+          "term": "Fovea",
+          "definition": "A central retinal region associated with high visual acuity. Example: looking directly at a small printed word helps resolve its letters."
+        },
+        {
+          "term": "Visual perception",
+          "definition": "Processing that turns visual signals into a perceived scene. Example: interpreting a pattern of light as a mug, rather than merely recording brightness."
+        }
+      ],
+      "key_points": [
+        "Acquisition and interpretation are different stages.",
+        "The pupil is the opening; the iris regulates the light entering through it. The lens and cornea provide refraction.",
+        "Rods, cones and retinal location matter; the eye is not a uniform camera sensor.",
+        "Biological inspiration does not establish biological equivalence."
+      ],
+      "formulas": [
+        {
+          "name": "Optical power",
+          "expression": "P = \\frac{1}{f}",
+          "meaning": "For a lens with focal length f in metres, optical power P is expressed in inverse metres (dioptres).",
+          "symbols": [
+            {
+              "symbol": "P",
+              "meaning": "Optical power in dioptres"
+            },
+            {
+              "symbol": "f",
+              "meaning": "Focal length in metres"
+            }
+          ],
+          "verified_with": "Algebraic reciprocal and unit conversion; numerical check CV-OPTICAL-POWER.",
+          "answer_explanation": "A shorter focal length bends light more strongly in this ideal lens description. The reciprocal must use metres to obtain dioptres.",
+          "answer_example": "Hypothetical lens: 50 mm is 0.050 m, so its optical power is 1/0.050 = 20 dioptres.",
+          "common_mistake": "Taking 1/50 without converting millimetres gives the wrong numerical value in dioptres.",
+          "explanation_required": true
+        }
+      ],
+      "worked_examples": [
+        {
+          "id": "CV-OPTICAL-POWER",
+          "title": "Convert units before finding optical power",
+          "difficulty": "easy",
+          "question": "A simple converging lens has focal length 50 mm. Find its optical power.",
+          "knowns": [
+            "Focal length: 50 mm",
+            "1 m = 1000 mm"
+          ],
+          "steps": [
+            {
+              "work": "f = 50/1000 = 0.05 m",
+              "reason": "Convert to metres because dioptres use inverse metres.",
+              "format": "text"
+            },
+            {
+              "work": "P = 1/0.05 = 20",
+              "reason": "Substitute into the reciprocal relation.",
+              "format": "text"
+            },
+            {
+              "work": "P = 20 dioptres",
+              "reason": "Attach the correct unit and interpret a positive converging power.",
+              "format": "text"
+            }
+          ],
+          "answer": "20 dioptres. This is a calculation for the stated lens, not a measurement of a particular human eye.",
+          "verification": "CV-OPTICAL-POWER: exact reciprocal checked numerically."
+        }
+      ],
+      "practice_problems": [
+        {
+          "problem": "Find the optical power of a simple lens with focal length 0.10 m.",
+          "hint": "The focal length is already in metres.",
+          "answer": "P = 1/0.10 = 10 dioptres.",
+          "difficulty": "easy",
+          "answer_explanation": "Use P = 1/f with f in metres. The given 0.10 m already has the required unit; its reciprocal is 10 per metre, called 10 dioptres.",
+          "answer_example": "Hypothetical example: A 0.05 m lens would have 20 dioptres: halving focal length doubles optical power.",
+          "explanation_required": true
+        },
+        {
+          "problem": "A rank symbol is completely saturated white in the photograph. Explain why a more complex classifier is not the first repair.",
+          "answer": "Saturation has removed distinctions in the measured input. Improve exposure or lighting so the symbol is captured; a classifier cannot be assumed to reconstruct lost evidence.",
+          "difficulty": "medium",
+          "answer_explanation": "Saturation clips different bright inputs to the same output value. Recognition sees the damaged recorded input, not the missing original detail.",
+          "answer_example": "Hypothetical example: A rank stroke and its surroundings become identical white values. Change exposure or lighting, then recapture to restore a visible distinction.",
+          "explanation_required": true
+        }
+      ],
+      "recall_questions": [
+        {
+          "question": "Which three stages should be distinguished in a human–camera comparison?",
+          "answer": "Optical image formation, conversion into signals and interpretation of those signals.",
+          "type": "explain",
+          "answer_explanation": "The words name different jobs: optics forms an image; retinal responses convert it into electrical activity; later processing interprets the pattern.",
+          "answer_example": "Hypothetical example: A red mug reflects light into the eye, produces retinal responses and is perceived as an object.",
+          "explanation_required": true
+        },
+        {
+          "question": "How do the pupil and lens differ in function?",
+          "answer": "The pupil is the aperture through which light enters; the lens contributes refraction and changes shape during accommodation.",
+          "type": "comparison",
+          "answer_explanation": "An aperture controls the opening; a lens bends light. Changing focus and changing the opening are different adjustments.",
+          "answer_example": "Hypothetical example: Compare changing the hole through which light enters with adjusting focus to read a nearby page.",
+          "explanation_required": true
+        },
+        {
+          "id": "CV-CLEAR-EYE-CAMERA",
+          "question": "Why is the eye not equivalent to a simple camera?",
+          "answer": "The eye includes a biologically active, nonuniform retina, and vision depends on neural processing and interpretation.",
+          "type": "explain",
+          "answer_explanation": "A camera analogy separates optics, sensing and processing, but rods and cones differ in function and distribution. Forming a focused image is only one part of vision.",
+          "answer_example": "A sharp optical image alone does not explain why you recognize a familiar face; recognition involves interpreting the signals.",
+          "common_mistake": "Do not equate an artificial neural network with the complete human brain.",
+          "explanation_required": true
+        },
+        {
+          "id": "CV-CLEAR-RODS",
+          "question": "In a dim room, why might you notice an object to the side but struggle to read its coloured label?",
+          "answer": "Rod-supported low-light and peripheral detection can remain useful while colour discrimination and fine detail are poor.",
+          "type": "explain",
+          "answer_explanation": "Rods are sensitive in low light and do not provide colour discrimination. Cones support colour and fine detail in brighter conditions; looking directly at small print uses high-acuity central vision.",
+          "answer_example": "Compare finding the outline of a chair at dusk with reading tiny red lettering on it in daylight.",
+          "common_mistake": "Do not say that peripheral vision contains only rods or that rods detect colour.",
+          "explanation_required": true
+        },
+        {
+          "id": "CV-CLEAR-DEFINITIONS-1",
+          "question": "Explain accommodation, transduction and retina in everyday terms.",
+          "answer": "Accommodation adjusts focus; transduction converts light into electrical activity; the retina is the light-sensitive neural tissue at the back of the eye.",
+          "type": "explain",
+          "answer_explanation": "The terms refer to different jobs: optical adjustment, conversion of signal type, and the tissue where conversion and early processing occur.",
+          "answer_example": "Looking from a nearby book to a distant sign needs a focus adjustment; the retinal cells still convert the arriving light into neural signals.",
+          "explanation_required": true
+        }
+      ],
+      "misconceptions": [
+        {
+          "misconception": "A neural network works exactly like a human brain.",
+          "correction": "Artificial networks are mathematical models. Biological inspiration is not evidence of identical mechanisms."
+        }
+      ],
+      "visuals": [
+        {
+          "kind": "flow",
+          "title": "From light to an interpretation",
+          "nodes": [
+            {
+              "label": "Optics",
+              "detail": "Cornea and lens / camera lens"
+            },
+            {
+              "label": "Aperture",
+              "detail": "Pupil opening, regulated by iris / camera aperture opening"
+            },
+            {
+              "label": "Transduction",
+              "detail": "Retina / electronic sensor"
+            },
+            {
+              "label": "Processing",
+              "detail": "Neural pathways / software"
+            },
+            {
+              "label": "Interpretation",
+              "detail": "A task-dependent inference about the scene"
+            }
+          ],
+          "caption": "Functional analogy only. The two systems do not have identical structures or processing.",
+          "question": "Where would a focus failure occur, and where would an incorrect class decision occur?",
+          "answer": "Focus is primarily an optical-acquisition issue. A class decision belongs to interpretation, though poor acquisition can cause it."
+        }
+      ],
+      "learning_studios": [
+        {
+          "id": "CV-CLARITY-1-1",
+          "title": "How seeing happens: acquire, convert, interpret",
+          "provenance": "Teaching supplement for Unit 1. Scenarios and numerical exercises are hypothetical.",
+          "explanation": "**1. Acquire light.** Light reflected from an object enters through the cornea and pupil. The iris changes the pupil opening. The cornea and lens bend the light to form an image on the retina; accommodation means changing lens shape to bring objects at different distances into focus.\n\n**2. Convert light into signals.** Photoreceptors in the retina respond to light. This conversion is called transduction. The retina also performs early neural processing; it is not merely a passive screen.\n\n**3. Interpret the signals.** Signals travel through the optic nerve and visual pathways to further processing in the brain. The visual system uses the pattern of signals to perceive features and objects. Seeing a red mug therefore involves both receiving light and interpreting a scene.\n\n**Rods and cones solve different problems.** Cones support colour discrimination and fine detail in good light; cone-rich central vision helps when looking directly at small print. Rods are more useful in low light and contribute strongly outside the centre of gaze. Rods do not supply colour discrimination. In a dim room, you may detect an object near the edge of your view while struggling to read its label or judge its colour. This does not mean peripheral vision has no cones or never sees colour.\n\n**Why the eye is more than a simple camera.** The optics/sensor/processing comparison is useful, but the retina contains neural circuits and nonuniform receptor types. The visual system adapts and interprets; producing an optical image alone is not the whole experience of seeing. A camera lens and sensor are only the acquisition part of a camera-plus-software analogy.",
+          "source_refs": [
+            {
+              "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+              "pages": "14–16",
+              "location": "Printed pages 12–14",
+              "role": "primary"
+            },
+            {
+              "file": "sources/Introduction to Computer Vision/101.pdf",
+              "location": "Slides 1–43; unit-level supporting lecture",
+              "role": "supporting"
+            },
+            {
+              "file": "sources/Introduction to Computer Vision/Slide Sets - Folder-20260819_archive/Unit1-Slides.pdf",
+              "location": "Slides 1–45; unit-level supporting lecture",
+              "role": "supporting"
+            },
+            {
+              "file": "sources/Introduction to Computer Vision/en-The Human Visual System.txt",
+              "location": "Complete transcript; unit-level supporting explanation",
+              "role": "supporting"
+            },
+            {
+              "file": "sources/Introduction to Computer Vision/en-The Pinhole Camera.txt",
+              "location": "Complete transcript; unit-level supporting explanation",
+              "role": "supporting"
+            },
+            {
+              "file": "sources/Introduction to Computer Vision/en-Image Sensors.txt",
+              "location": "Complete transcript; unit-level supporting explanation",
+              "role": "supporting"
+            },
+            {
+              "file": "sources/Introduction to Computer Vision/en-Vision Fundamentals.txt",
+              "location": "Complete transcript; unit-level supporting explanation",
+              "role": "supporting"
+            },
+            {
+              "file": "Source_Reconciliation.md",
+              "location": "1.1; technical correction and primary-reference ledger",
+              "role": "technical reconciliation"
+            }
+          ],
+          "practice": [
+            {
+              "id": "CV-CLEAR-PERCEPTION",
+              "question": "What are the main stages of visual perception? Explain what each stage does.",
+              "answer": "Distinguish optical acquisition, conversion to neural signals, and interpretation.",
+              "type": "explain",
+              "answer_explanation": "Acquisition forms an image on the retina. Transduction converts incoming light into electrical activity, with early retinal processing. Visual pathways and the brain further process the signals to perceive the scene. These are functional stages, not a claim that the biology is only three isolated steps.",
+              "answer_example": "For a red mug: reflected light enters the eye; retinal cells respond; later processing helps you perceive the mug and its colour.",
+              "explanation_required": true
+            }
+          ],
+          "delayed_review": "On your next study day, explain the stages or calculation without the answer. Then change one condition and predict its effect."
+        }
+      ]
+    },
+    {
+      "number": "1.2",
+      "title": "Pinhole and Lens Cameras",
+      "book_pages": "15–19",
+      "support": [
+        "101.pdf",
+        "Unit1-Slides.pdf",
+        "en-The Pinhole Camera.txt",
+        "en-Vision Fundamentals.txt"
+      ],
+      "summary": "A pinhole selects rays passing through a small opening and forms an inverted image on the opposite side. A lens collects more light and brings rays into focus, but introduces a focus condition and possible aberrations. Camera geometry, aperture, shutter duration and gain settings affect what the sensor records. Learn their distinct roles before treating an image as an arbitrary array.",
+      "explanation": "Use one stated coordinate convention throughout a calculation. In the physical-image-plane convention used in the worked example, an upright object of height H at positive distance D forms signed image height h = -dH/D on an image plane d behind the pinhole. The minus sign describes inversion. A virtual image plane placed in front of the camera can instead use positive projected coordinates. Both conventions are legitimate; mixing them within a derivation is not.\n\nA pinhole has a practical tradeoff. A large opening admits more light but produces geometric blur because a scene point contributes a larger patch. Making the opening indefinitely small is not a perfect solution because diffraction and reduced light become important. Lens systems collect more light and focus rays. In a paraxial thin-lens approximation, reciprocal focal length equals reciprocal object distance plus reciprocal image distance. The optical focal length is not generally equal to the sensor distance for every focused object distance. At a very distant object, the image distance approaches the focal length.\n\nField of view depends jointly on focal length and sensor size. For a centred rectilinear approximation with sensor width a, the horizontal angle is twice arctan(a/(2f)). Keep a and f in the same units. A longer focal length narrows this angle for the same sensor; it does not change the sensor's pixel count. Lens distortion, spherical aberration and chromatic aberration are separate departures from the idealized model. Spherical aberration concerns rays at different distances from the optical axis; chromatic aberration concerns wavelength-dependent refraction. The lensmaker relation appearing in the supplementary slides connects optical power to refractive index, surface curvature and thickness; it is a more detailed optical-design model, not required to solve the elementary projection example.\n\nThe f-number N is focal length divided by entrance-pupil diameter A. At fixed focal length, a larger f-number means a smaller opening. Under idealized equal-transmission conditions, collected light varies approximately as the inverse square of N. Longer shutter duration admits light for longer but can increase motion blur. ISO/gain settings affect signal amplification and the recording pipeline; increasing them does not create additional photons. Depth of field depends on aperture as well as focus distance, focal length and the acceptable blur criterion. Avoid treating any one setting as a universal quality control.",
+      "definitions": [
+        [
+          "Pinhole projection",
+          "Mapping of scene points through a common projection centre onto an image plane."
+        ],
+        [
+          "Focal length",
+          "An optical parameter governing focus and, together with sensor size, angle of view."
+        ],
+        [
+          "f-number",
+          "Ratio of focal length to entrance-pupil diameter."
+        ],
+        [
+          "Depth of field",
+          "Range of object distances judged acceptably sharp under stated conditions."
+        ],
+        [
+          "Aberration",
+          "Departure from idealized optical image formation."
+        ],
+        {
+          "term": "Object distance",
+          "definition": "Distance from the lens to the object in the stated optical model; written u here. Example: u = 1000 mm means the object is one metre away."
+        },
+        {
+          "term": "Image distance",
+          "definition": "Distance from the lens to the focused image plane; written v here. It varies with object distance and need not equal focal length."
+        },
+        {
+          "term": "Field of view",
+          "definition": "The angular extent of the scene recorded by a camera. Example: a wider horizontal field of view fits more of a room across the image."
+        },
+        {
+          "term": "Exposure duration",
+          "definition": "Time over which light is collected. Example: a longer duration can brighten a capture while increasing motion blur."
+        },
+        {
+          "term": "Gain / ISO setting",
+          "definition": "A recording control affecting signal amplification and processing. Increasing it does not create additional incoming photons."
+        }
+      ],
+      "key_points": [
+        "State the projection convention before using signs.",
+        "Do not conflate optical focal length and image-plane distance.",
+        "Sensor size and focal length jointly determine field of view.",
+        "Aperture, exposure time and gain solve different problems."
+      ],
+      "formulas": [
+        {
+          "name": "Physical pinhole image height",
+          "expression": "h = -\\frac{dH}{D}",
+          "meaning": "Similar triangles; positive object and image distances, with a signed height showing inversion.",
+          "symbols": [
+            {
+              "symbol": "h",
+              "meaning": "Signed image height"
+            },
+            {
+              "symbol": "H",
+              "meaning": "Object height"
+            },
+            {
+              "symbol": "d",
+              "meaning": "Pinhole-to-image-plane distance"
+            },
+            {
+              "symbol": "D",
+              "meaning": "Object distance from the pinhole"
+            }
+          ],
+          "verified_with": "CV-PROJECTION: similar-triangle relation and dimensional cancellation.",
+          "answer_explanation": "The object and image form similar triangles. The ratio d/D sets the image scale; the minus sign records that the image is inverted under this height convention.",
+          "answer_example": "Hypothetical setup: H = 2 m, D = 10 m and d = 0.05 m gives h = -0.01 m, an inverted image 1 cm tall.",
+          "common_mistake": "Use the distance from pinhole to image plane for d. A negative height describes orientation, not a negative physical size.",
+          "explanation_required": true
+        },
+        {
+          "name": "Thin lens approximation",
+          "expression": "\\frac{1}{f} = \\frac{1}{u} + \\frac{1}{v}",
+          "meaning": "Paraxial thin lens with a real object and real image under the positive-distance convention used here.",
+          "symbols": [
+            {
+              "symbol": "f",
+              "meaning": "Focal length"
+            },
+            {
+              "symbol": "u",
+              "meaning": "Object distance"
+            },
+            {
+              "symbol": "v",
+              "meaning": "Image distance"
+            }
+          ],
+          "verified_with": "CV-THIN-LENS: substitute v = fu/(u-f) back into the reciprocal equation.",
+          "answer_explanation": "Object distance and image distance work together to bring rays to focus. Rearranging gives v = fu/(u-f), which is useful when the sensor position is unknown. This model assumes a thin lens and rays near its axis.",
+          "answer_example": "Hypothetical lens: f = 50 mm and u = 1000 mm give v = 50000/950 = 52.63 mm. The image plane is just beyond one focal length, as expected for a distant real object.",
+          "common_mistake": "Use the same distance units throughout. Substituting v = f is only a distant-object approximation, not an exact result for a finite u.",
+          "explanation_required": true
+        },
+        {
+          "name": "Aperture and field of view",
+          "expression": "N = \\frac{f}{A}",
+          "meaning": "The f-number compares focal length with entrance-pupil diameter. The separate horizontal field-of-view relation is 2 arctan(a/(2f)).",
+          "symbols": [
+            {
+              "symbol": "N",
+              "meaning": "Dimensionless f-number"
+            },
+            {
+              "symbol": "f",
+              "meaning": "Focal length"
+            },
+            {
+              "symbol": "A",
+              "meaning": "Entrance-pupil diameter"
+            }
+          ],
+          "verified_with": "CV-APERTURE: 50 mm / 4 = 12.5 mm diameter.",
+          "answer_explanation": "F-number is a ratio of focal length to opening diameter. Increasing N at fixed focal length makes the opening smaller. Field of view asks a different question: how much of the scene fits on a sensor of given width.",
+          "answer_example": "For a hypothetical 50 mm lens, f/4 means A = 12.5 mm, while f/8 means A = 6.25 mm. Halving diameter quarters opening area under the ideal comparison.",
+          "common_mistake": "F-number has no unit because it divides two lengths. Do not confuse entrance-pupil diameter with sensor width in the field-of-view formula.",
+          "explanation_required": true
+        }
+      ],
+      "worked_examples": [
+        {
+          "id": "CV-PROJECTION",
+          "title": "Find the size and orientation of a projected symbol",
+          "difficulty": "medium",
+          "question": "An upright symbol is 100 mm high at distance 1000 mm from a pinhole. The image plane is 50 mm behind it. Find the signed image height.",
+          "knowns": [
+            "H = 100 mm",
+            "D = 1000 mm",
+            "d = 50 mm",
+            "Physical image-plane convention"
+          ],
+          "steps": [
+            {
+              "work": "h = -dH/D",
+              "reason": "Use similar triangles with inversion encoded by the sign.",
+              "format": "text"
+            },
+            {
+              "work": "h = -(50 × 100)/1000 mm",
+              "reason": "Substitute lengths expressed in the same unit.",
+              "format": "text"
+            },
+            {
+              "work": "h = -5 mm",
+              "reason": "Divide 5000 by 1000 and retain the sign.",
+              "format": "text"
+            }
+          ],
+          "answer": "The image is 5 mm high and inverted under this convention.",
+          "verification": "CV-PROJECTION: the height ratio has magnitude 0.05, equal to d/D."
+        },
+        {
+          "id": "CV-APERTURE",
+          "title": "Distinguish aperture diameter from f-number",
+          "difficulty": "easy",
+          "question": "For a 50 mm lens, find the entrance-pupil diameter at f/4. What happens to idealized light collection when changing to f/8 at the same exposure time?",
+          "steps": [
+            {
+              "work": "A = f/N = 50/4 = 12.5 mm",
+              "reason": "Rearrange the f-number relation.",
+              "format": "text"
+            },
+            {
+              "work": "At f/8, A = 50/8 = 6.25 mm",
+              "reason": "Doubling the f-number halves the diameter.",
+              "format": "text"
+            },
+            {
+              "work": "Relative opening area = (6.25/12.5)² = 1/4",
+              "reason": "Area scales with diameter squared.",
+              "format": "text"
+            }
+          ],
+          "answer": "12.5 mm at f/4; approximately one quarter of the light at f/8 under the stated idealized conditions.",
+          "verification": "CV-APERTURE: diameter and squared-ratio calculations checked."
+        },
+        {
+          "id": "CV-CLEAR-THIN-LENS-WORKED",
+          "title": "Thin lens: solve for the focused sensor distance",
+          "difficulty": "medium",
+          "question": "Hypothetical exam practice: A converging thin lens has f = 50 mm. An object is u = 1000 mm in front of it. Find image distance v using positive real-object and real-image distances.",
+          "knowns": [
+            "f = 50 mm",
+            "u = 1000 mm",
+            "Unknown: v in mm; paraxial thin-lens model"
+          ],
+          "exam_plan": "State the target and assumptions; put lengths in compatible units; write the governing equation; rearrange; substitute; calculate; interpret and check.",
+          "steps": [
+            {
+              "work": "1/f = 1/u + 1/v",
+              "reason": "Select the thin-lens equation because both object and focused image distances matter.",
+              "format": "text"
+            },
+            {
+              "work": "1/v = 1/f - 1/u = (u-f)/(fu)",
+              "reason": "Subtract 1/u, then combine the fractions.",
+              "format": "text"
+            },
+            {
+              "work": "v = fu/(u-f)",
+              "reason": "Take the reciprocal of the whole fraction to isolate v.",
+              "format": "text"
+            },
+            {
+              "work": "v = (50 × 1000)/(1000 - 50) mm = 50000/950 mm",
+              "reason": "Substitute compatible millimetre values; the remaining unit is mm.",
+              "format": "text"
+            },
+            {
+              "work": "v ≈ 52.63 mm",
+              "reason": "The focused image plane is slightly beyond one focal length.",
+              "format": "text"
+            },
+            {
+              "work": "1/50 = 1/1000 + 1/(1000/19) = 0.020 per mm",
+              "reason": "Use the exact value 1000/19 mm to substitute back. The positive result fits a real image with u > f.",
+              "format": "text"
+            }
+          ],
+          "answer": "The model places the focused image plane about 52.63 mm behind the lens. It is close to, but not equal to, 50 mm.",
+          "verification": "Arithmetic independently checked with Python: 50*1000/(1000-50) = 52.6315789474; reciprocal residual below 1e-12.",
+          "exam_tip": "Show each algebraic change. Name the unit and explain what the result means physically."
+        },
+        {
+          "id": "CV-CLEAR-FOV-WORKED",
+          "title": "Field of view: compare two focal lengths",
+          "difficulty": "medium",
+          "question": "Hypothetical exam practice: For a 36 mm-wide sensor, calculate horizontal field of view at f = 50 mm and f = 100 mm using the centred rectilinear distant-scene model.",
+          "knowns": [
+            "Sensor width a = 36 mm",
+            "Focal lengths 50 mm and 100 mm",
+            "Report angle in degrees"
+          ],
+          "exam_plan": "State the target and assumptions; put lengths in compatible units; write the governing equation; rearrange; substitute; calculate; interpret and check.",
+          "steps": [
+            {
+              "work": "theta = 2 arctan(a/(2f))",
+              "reason": "Choose the horizontal field-of-view relation; a is sensor width, not diagonal size.",
+              "format": "text"
+            },
+            {
+              "work": "At 50 mm: a/(2f) = 36/100 = 0.36",
+              "reason": "The ratio is dimensionless because both lengths use millimetres.",
+              "format": "text"
+            },
+            {
+              "work": "theta = 2 arctan(0.36) ≈ 39.60 degrees",
+              "reason": "Use degree mode or convert radians to degrees.",
+              "format": "text"
+            },
+            {
+              "work": "At 100 mm: theta = 2 arctan(36/200) = 2 arctan(0.18) ≈ 20.41 degrees",
+              "reason": "Repeat the same procedure while holding sensor width fixed.",
+              "format": "text"
+            },
+            {
+              "work": "20.41 degrees is smaller than 39.60 degrees",
+              "reason": "Check the direction: increasing focal length narrows the scene angle. The relation is not exactly linear.",
+              "format": "text"
+            }
+          ],
+          "answer": "The horizontal field of view narrows from about 39.60 degrees to 20.41 degrees.",
+          "verification": "Python degrees(2*atan(36/(2*f))) gives 39.5977527090 and 20.4079474435 degrees.",
+          "exam_tip": "Show each algebraic change. Name the unit and explain what the result means physically."
+        }
+      ],
+      "practice_problems": [
+        {
+          "problem": "Double the object distance in CV-PROJECTION while holding the other quantities fixed. Find the new signed height.",
+          "answer": "h = -(50 × 100)/2000 = -2.5 mm. The magnitude halves.",
+          "difficulty": "easy",
+          "answer_explanation": "In h = -dH/D only D changes, from 1000 to 2000 mm. Doubling the denominator halves the magnitude; the sign still means inversion.",
+          "answer_example": "Hypothetical example: The height changes from -5 mm to -2.5 mm. Both images are inverted under the same coordinate convention.",
+          "explanation_required": true
+        },
+        {
+          "problem": "For f = 50 mm and u = 1000 mm, find the thin-lens image distance.",
+          "hint": "Rearrange to v = fu/(u-f).",
+          "answer": "v = 50 × 1000/(1000 - 50) = 50000/950 ≈ 52.63 mm. It is not exactly the focal length.",
+          "difficulty": "medium",
+          "answer_explanation": "From 1/f = 1/u + 1/v, subtract 1/u and invert the whole fraction to get v = fu/(u-f). The new worked thin-lens example shows each line.",
+          "answer_example": "Hypothetical example: 50×1000/(1000-50)=52.63 mm. Using the exact result, substitution gives 0.020 = 0.001+0.019 per mm.",
+          "explanation_required": true
+        },
+        {
+          "problem": "A moving card is blurred. Explain one benefit and one cost of reducing shutter duration.",
+          "answer": "A shorter exposure can reduce motion smear, but captures fewer photons at unchanged aperture and scene illumination. A change in lighting or aperture may be needed.",
+          "difficulty": "medium",
+          "answer_explanation": "Less exposure time reduces how far the subject moves during capture, but also reduces light-collection time.",
+          "answer_example": "Hypothetical example: Changing from 1/50 s to 1/100 s halves exposure duration; stronger illumination can compensate while retaining the shorter capture interval.",
+          "explanation_required": true
+        }
+      ],
+      "recall_questions": [
+        {
+          "question": "Why can two camera-coordinate conventions produce different signs without a contradiction?",
+          "answer": "They may locate the image plane or orient the axes differently. The projection must be interpreted consistently with its stated convention.",
+          "type": "explain",
+          "answer_explanation": "A signed coordinate depends on where the axes and image plane are placed. The physical prediction can agree even when the coordinate sign changes.",
+          "answer_example": "Hypothetical example: An inverted image can have negative height with a real plane behind the pinhole, while a virtual plane convention may use positive projected coordinates.",
+          "explanation_required": true
+        },
+        {
+          "question": "Does a higher f-number mean a wider opening?",
+          "answer": "No. At fixed focal length, diameter is f divided by the f-number, so the opening is smaller.",
+          "type": "recall",
+          "answer_explanation": "From N = f/A, diameter A = f/N. Holding f fixed makes diameter decrease when N increases.",
+          "answer_example": "Hypothetical example: A 50 mm lens has A = 12.5 mm at f/4 and A = 6.25 mm at f/8.",
+          "explanation_required": true
+        },
+        {
+          "id": "CV-CLEAR-FNUMBER",
+          "question": "What does the f-number express, and why does f/8 have a smaller opening than f/4 on the same lens?",
+          "answer": "The f-number is focal length divided by entrance-pupil diameter: N = f/A.",
+          "type": "explain",
+          "answer_explanation": "Rearranging gives A = f/N. At fixed f, increasing the denominator N decreases diameter A. The number is a ratio, not the opening diameter in millimetres.",
+          "answer_example": "For a 50 mm lens, f/4 gives 12.5 mm; f/8 gives 6.25 mm.",
+          "common_mistake": "Do not read a larger f-number as a physically larger opening.",
+          "explanation_required": true
+        },
+        {
+          "id": "CV-CLEAR-FOV",
+          "question": "How does increasing focal length affect field of view when sensor size is unchanged?",
+          "answer": "It narrows the field of view, so less of the scene fits across the image.",
+          "type": "explain",
+          "answer_explanation": "In the stated rectilinear distant-scene model, the ratio sensor width/(2f) decreases as f increases, so the angle also decreases.",
+          "answer_example": "A 36 mm-wide sensor sees about 39.6 degrees horizontally at 50 mm, but about 20.4 degrees at 100 mm.",
+          "common_mistake": "State fixed sensor size; focal length alone does not specify the field of view.",
+          "explanation_required": true
+        },
+        {
+          "id": "CV-CLEAR-CONTROLS",
+          "question": "Name three acquisition controls and explain one side effect of changing each.",
+          "answer": "Aperture affects light and depth of field; shutter duration affects light and motion blur; gain/ISO affects signal amplification and noise appearance.",
+          "type": "explain",
+          "answer_explanation": "Opening the aperture or extending exposure changes collected light. Increasing gain changes how the signal is recorded rather than adding photons. The right choice depends on the scene.",
+          "answer_example": "For a moving subject, a longer exposure may brighten the picture but smear its outline. A shorter exposure plus stronger lighting may preserve detail.",
+          "common_mistake": "Do not treat ISO as extra light entering the camera.",
+          "explanation_required": true
+        },
+        {
+          "id": "CV-CLEAR-LENS-PLAN",
+          "question": "What is the solution procedure when a thin-lens question asks for image distance?",
+          "answer": "List f and u in the same units; write 1/f = 1/u + 1/v; rearrange to v = fu/(u-f); substitute; interpret and check.",
+          "type": "explain",
+          "answer_explanation": "The unknown is image distance v, not focal length. Under the positive real-object/real-image convention, u greater than f gives a positive v. A distant object gives v close to f.",
+          "answer_example": "With f = 50 mm and u = 1000 mm, v is about 52.63 mm.",
+          "common_mistake": "Do not add distances directly or set v = f for every finite object distance.",
+          "explanation_required": true
+        }
+      ],
+      "visuals": [
+        {
+          "kind": "camera",
+          "title": "Why the physical pinhole image is inverted",
+          "caption": "Schematic ray geometry, not to scale. The label d denotes the pinhole-to-image-plane distance, as in the lesson; it is not automatically a lens focal length.",
+          "alt_text": "A ray from the top of an upright object passes through the pinhole and reaches below the optical axis on the image plane. The signed image height is therefore negative in this physical-plane convention.",
+          "question": "What changes in the diagram if the object moves farther away while the image plane stays fixed?",
+          "answer": "The object's angular size and the magnitude of the projected image height decrease."
+        }
+      ],
+      "learning_studios": [
+        {
+          "id": "CV-CLARITY-1-2",
+          "title": "Camera questions: choose the relationship before calculating",
+          "provenance": "Teaching supplement for Unit 1. Scenarios and numerical exercises are hypothetical.",
+          "explanation": "**Pinhole or lens?** A pinhole camera uses a tiny opening to select rays. Its simple geometry is useful for teaching perspective and for an idealized camera model. A physical pinhole admits little light; a very small hole also introduces diffraction. A lens camera bends and gathers more light, making it useful for ordinary photographs and moving scenes, but the image must be focused and lens imperfections can matter.\n\n**Three distances with different jobs.** Focal length f describes the lens. Object distance u is the distance from the lens to the object. Image distance v is the distance from the lens to the focused image plane in the thin-lens model. Use $\\frac{1}{f}=\\frac{1}{u}+\\frac{1}{v}$ for the stated positive real-object/real-image convention. Do not substitute f for v unless the distant-object approximation is appropriate.\n\n**What does f-number express?** $N=\\frac{f}{A}$ compares focal length f with entrance-pupil diameter A. It describes the opening relative to focal length. For the same lens, f/8 means a smaller opening than f/4. Under equal-transmission idealization and the same exposure time, doubling N gives approximately one quarter of the light, because opening area scales with diameter squared.\n\n**What happens when focal length changes?** Keep sensor size fixed. A longer focal length gives a narrower field of view: less of the scene fits across the image. A shorter focal length fits a wider scene. Focal length is not the sensor pixel count. For the centred rectilinear distant-scene model, $\\theta=2\\arctan(a/(2f))$, where a is sensor width.\n\n**Three acquisition controls and their tradeoffs.** Opening the aperture admits more light but can reduce depth of field under otherwise comparable conditions. Increasing shutter duration collects light for longer but can blur moving objects. Increasing gain/ISO changes the recording pipeline and can make noise more visible; it does not collect additional photons. Choose the control according to the problem: a moving card may call for a shorter exposure plus more illumination, rather than a longer exposure.",
+          "source_refs": [
+            {
+              "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+              "pages": "17–21",
+              "location": "Printed pages 15–19",
+              "role": "primary"
+            },
+            {
+              "file": "sources/Introduction to Computer Vision/101.pdf",
+              "location": "Slides 1–43; unit-level supporting lecture",
+              "role": "supporting"
+            },
+            {
+              "file": "sources/Introduction to Computer Vision/Slide Sets - Folder-20260819_archive/Unit1-Slides.pdf",
+              "location": "Slides 1–45; unit-level supporting lecture",
+              "role": "supporting"
+            },
+            {
+              "file": "sources/Introduction to Computer Vision/en-The Human Visual System.txt",
+              "location": "Complete transcript; unit-level supporting explanation",
+              "role": "supporting"
+            },
+            {
+              "file": "sources/Introduction to Computer Vision/en-The Pinhole Camera.txt",
+              "location": "Complete transcript; unit-level supporting explanation",
+              "role": "supporting"
+            },
+            {
+              "file": "sources/Introduction to Computer Vision/en-Image Sensors.txt",
+              "location": "Complete transcript; unit-level supporting explanation",
+              "role": "supporting"
+            },
+            {
+              "file": "sources/Introduction to Computer Vision/en-Vision Fundamentals.txt",
+              "location": "Complete transcript; unit-level supporting explanation",
+              "role": "supporting"
+            },
+            {
+              "file": "Source_Reconciliation.md",
+              "location": "1.2; technical correction and primary-reference ledger",
+              "role": "technical reconciliation"
+            }
+          ],
+          "practice": [
+            {
+              "id": "CV-CLEAR-CAMERA-CHOICE",
+              "question": "Compare a physical pinhole camera with a lens camera and give a use case for each.",
+              "answer": "A pinhole forms an image through a small opening; a lens gathers and focuses light by refraction.",
+              "type": "explain",
+              "answer_explanation": "A pinhole is useful for perspective demonstrations and simple geometric reasoning but gathers little light. A lens is practical for ordinary photography and moving subjects, but focus and aberrations matter.",
+              "answer_example": "Use a dark-box pinhole demonstration to see an inverted image; use a focused lens camera to photograph a moving playing card.",
+              "common_mistake": "Making a pinhole indefinitely smaller does not make its image indefinitely better: diffraction and low light matter.",
+              "explanation_required": true
+            }
+          ],
+          "delayed_review": "On your next study day, explain the stages or calculation without the answer. Then change one condition and predict its effect."
+        }
+      ]
+    },
+    {
+      "number": "1.3",
+      "title": "Image Sensors",
+      "book_pages": "19–27",
+      "support": [
+        "101.pdf",
+        "Unit1-Slides.pdf",
+        "en-Image Sensors.txt",
+        "en-Vision Fundamentals.txt"
+      ],
+      "summary": "An image sensor measures incident light and a recording pipeline converts the measurement into numerical samples. CCD and CMOS describe sensor/readout technologies, not the semantic content of a picture. A typical grayscale image is a two-dimensional spatial array; a typical colour image adds a channel axis. Shape, channel order, data type and numerical range are part of the image's meaning.",
+      "explanation": "A photosensitive element accumulates a signal related to illumination during exposure. Readout, amplification and analogue-to-digital conversion produce digital values. Real sensors are affected by noise, saturation and readout choices. A CMOS design commonly integrates readout circuitry close to the sensing array; CCD designs move charge through a readout structure. Actual capabilities depend on the particular sensor, so avoid universal claims that one label alone establishes every speed or quality property. Rolling readout can sample different rows at different instants; this can distort moving subjects even when the nominal image is one frame.\n\nA Bayer colour filter array assigns a colour-sensitive filter at each spatial sampling site, often with two green sites for each red and blue site in a 2-by-2 pattern. A site does not directly measure a complete RGB triplet. Demosaicing estimates missing colour components from neighbouring measurements. The exact pattern may be RGGB, BGGR or another arrangement. Demosaicing is not the same operation as merely converting a completed RGB image to grayscale.\n\nA conventional grayscale array has shape (height, width). A channel-last colour array has shape (height, width, channels), often with three channels. Channel-first representations also exist. The three dimensions of an H-by-W-by-3 array do not each stand for a colour: two dimensions locate a pixel and the third indexes its components. This corrects ambiguous dimensional wording in the supplied book. A flattened one-dimensional vector is a different representation of the same samples and needs its original shape to reconstruct spatial layout.\n\nFor unsigned b-bit samples there are 2 to the power b representable levels, conventionally 0 through 2 to the power b minus 1. Eight-bit channels therefore use 0–255, but this is not a universal image range: raw sensors and floating-point processing use other formats. RGB order must not be assumed from every library. Check whether the input is RGB, BGR or another format before interpreting a triplet. Multiplying samples in an integer type can overflow or clip; choose an appropriate working type before filtering.\n\nCalculate storage only after stating the representation. An uncompressed 640-by-480 image with three 8-bit channels requires height times width times three bytes, ignoring padding and metadata. A compressed file is a different quantity and depends on the codec and content.",
+      "definitions": [
+        [
+          "Pixel",
+          "A spatial image sample; its stored value may have one or several components."
+        ],
+        [
+          "Channel",
+          "One component plane, such as a red component in an RGB representation."
+        ],
+        [
+          "Bit depth",
+          "Number of bits used for a sample or component under a stated representation."
+        ],
+        [
+          "Demosaicing",
+          "Estimation of missing colour components from a colour-filter-array measurement."
+        ],
+        [
+          "Saturation",
+          "Clipping at a recording limit that removes distinctions between larger signals."
+        ],
+        {
+          "term": "Photosite",
+          "definition": "A physical light-sensitive sampling site on a sensor. In a Bayer array, one site is covered by one colour filter; it does not directly measure a complete RGB triplet."
+        },
+        {
+          "term": "Bayer pattern",
+          "definition": "A repeating colour-filter arrangement commonly using two green, one red and one blue site per 2-by-2 tile."
+        },
+        {
+          "term": "Signal chain",
+          "definition": "The sequence of light sensing, electrical readout and numerical conversion used to produce image data."
+        },
+        {
+          "term": "Analogue-to-digital conversion",
+          "definition": "Representing an analogue electrical signal using discrete numerical levels. Example: an 8-bit unsigned output has 256 possible code values."
+        },
+        {
+          "term": "CCD",
+          "definition": "Charge-coupled device: a sensor architecture that typically transfers accumulated charge toward output readout circuitry."
+        },
+        {
+          "term": "CMOS active-pixel sensor",
+          "definition": "A sensor architecture with pixel-associated electronics and row/column readout access. The name alone does not specify speed, noise or shutter type."
+        },
+        {
+          "term": "RGB",
+          "definition": "Red, green and blue component representation. Example: a channel-last H-by-W-by-3 image stores one triplet at each spatial position."
+        }
+      ],
+      "key_points": [
+        "State shape, channel order, dtype and range together.",
+        "Grayscale is normally H-by-W; colour often H-by-W-by-C.",
+        "A Bayer site measures a filtered sample, not all three colour components.",
+        "Uncompressed sample storage and compressed file size are different."
+      ],
+      "formulas": [
+        {
+          "name": "Uncompressed image storage",
+          "expression": "B = \\frac{HWCb}{8}",
+          "meaning": "Ideal tightly bit-packed sample storage for H rows, W columns, C channels and b stored bits per sample, ignoring padding and metadata. Byte-aligned containers can use more: a 10-bit measurement stored in uint16 occupies two bytes per sample, not 10/8 bytes. The quotient is byte-equivalent payload size. For a byte-addressed buffer, round up to a whole byte when the quotient is not an integer, assuming a contiguous packed bitstream with no row padding.",
+          "symbols": [
+            {
+              "symbol": "B",
+              "meaning": "Bytes"
+            },
+            {
+              "symbol": "H",
+              "meaning": "Image height in pixels"
+            },
+            {
+              "symbol": "W",
+              "meaning": "Image width in pixels"
+            },
+            {
+              "symbol": "C",
+              "meaning": "Number of channels"
+            },
+            {
+              "symbol": "b",
+              "meaning": "Bits per channel"
+            }
+          ],
+          "verified_with": "CV-IMAGE-STORAGE: integer multiplication and bits-to-bytes conversion.",
+          "answer_explanation": "Multiply rows by columns to count pixels, then by channels to count component values. Multiply by stored bits per component and divide by eight because one byte holds eight bits. State the storage representation first.",
+          "answer_example": "A hypothetical 20 by 30 RGB buffer has 600 pixels and 1800 component values. At 8 stored bits per component it needs 1800 bytes; at 16 stored bits it needs 3600 bytes, with no padding or metadata.",
+          "common_mistake": "A pixel is not one byte in every representation. A 10-bit measurement stored in a 16-bit container occupies two bytes per component.",
+          "explanation_required": true
+        }
+      ],
+      "worked_examples": [
+        {
+          "id": "CV-IMAGE-STORAGE",
+          "title": "Count pixels, samples and bytes separately",
+          "difficulty": "medium",
+          "question": "How many pixels, channel samples and bytes are in an uncompressed 640-by-480 RGB image with 8-bit channels?",
+          "steps": [
+            {
+              "work": "Pixels = 640 × 480 = 307200",
+              "reason": "Count spatial positions first.",
+              "format": "text"
+            },
+            {
+              "work": "Channel samples = 307200 × 3 = 921600",
+              "reason": "Each pixel has three stored components.",
+              "format": "text"
+            },
+            {
+              "work": "Bytes = 921600 × 8/8 = 921600",
+              "reason": "Each component occupies one byte.",
+              "format": "text"
+            }
+          ],
+          "answer": "307,200 pixels, 921,600 channel samples and 921,600 bytes, before metadata or compression.",
+          "verification": "CV-IMAGE-STORAGE: independently recomputed integer products."
+        },
+        {
+          "id": "CV-CLEAR-STORAGE-16BIT",
+          "title": "Storage: why 16-bit channels require two bytes each",
+          "difficulty": "medium",
+          "question": "Hypothetical exam practice: Find the pixels, component values and buffer size of a 320-by-240 RGB image stored with 16-bit components, without padding, metadata or compression.",
+          "knowns": [
+            "Width = 320; height = 240",
+            "Channels = 3",
+            "Bits per component = 16"
+          ],
+          "exam_plan": "State the target and assumptions; put lengths in compatible units; write the governing equation; rearrange; substitute; calculate; interpret and check.",
+          "steps": [
+            {
+              "work": "Pixels = 320 × 240 = 76800",
+              "reason": "Count positions before colour components.",
+              "format": "text"
+            },
+            {
+              "work": "Component values = 76800 × 3 = 230400",
+              "reason": "RGB stores three values at each position.",
+              "format": "text"
+            },
+            {
+              "work": "Bits = 230400 × 16 = 3686400",
+              "reason": "Apply bits per component, not bits per pixel.",
+              "format": "text"
+            },
+            {
+              "work": "Bytes = 3686400/8 = 460800",
+              "reason": "Eight bits make one byte. Each 16-bit component uses two bytes.",
+              "format": "text"
+            },
+            {
+              "work": "Cross-check: 76800 × 3 × 2 = 460800 bytes",
+              "reason": "An independent equivalent route confirms the conversion.",
+              "format": "text"
+            }
+          ],
+          "answer": "76800 spatial pixels, 230400 component values and 460800 bytes of pixel data. The compressed file size is not determined by this calculation.",
+          "verification": "Python integer check: 320*240*3*16//8 = 460800.",
+          "exam_tip": "Show each algebraic change. Name the unit and explain what the result means physically."
+        }
+      ],
+      "practice_problems": [
+        {
+          "problem": "How many values and bytes does the same-size 8-bit grayscale image require?",
+          "answer": "640 × 480 = 307,200 values and 307,200 bytes, ignoring metadata/padding.",
+          "difficulty": "easy",
+          "answer_explanation": "The same size means 640 by 480. Grayscale uses one component per position, and each 8-bit component occupies one byte.",
+          "answer_example": "Hypothetical example: 640×480×1×8/8=307200 bytes. RGB uses three times as many components at the same spatial dimensions.",
+          "explanation_required": true
+        },
+        {
+          "problem": "What are the number of levels and maximum unsigned value for a 10-bit channel?",
+          "answer": "2 to the power 10 = 1024 levels; the maximum value is 1023 when counting from zero.",
+          "difficulty": "easy",
+          "answer_explanation": "Ten bits allow 2^10 distinct codes. The final code is one less than the count because the sequence starts at zero.",
+          "answer_example": "Hypothetical example: Two bits give four codes: 0,1,2,3. Count and maximum differ by one for 10 bits too.",
+          "explanation_required": true
+        },
+        {
+          "problem": "An array has shape (480, 640, 3). Explain why calling it 'three images of 480 pixels' is incorrect.",
+          "answer": "It has 480 rows and 640 columns, with three components at every spatial position. There are 307,200 spatial pixels, not 480.",
+          "difficulty": "medium",
+          "answer_explanation": "Rows and columns locate positions; the last axis selects components stored at each position.",
+          "answer_example": "Hypothetical example: Position (0,0) has one RGB triplet; position (0,1) has another. There are 480×640=307200 positions, each with three values.",
+          "explanation_required": true
+        }
+      ],
+      "recall_questions": [
+        {
+          "question": "Does every Bayer photosite directly measure red, green and blue?",
+          "answer": "No. Each site records a filtered measurement; demosaicing estimates the missing colour components.",
+          "type": "explain",
+          "answer_explanation": "The colour filter selects a spectral response at each site, so two RGB components must be estimated rather than directly measured there.",
+          "answer_example": "Hypothetical example: In an RGGB tile, the red site does not simultaneously supply independent green and blue measurements.",
+          "explanation_required": true
+        },
+        {
+          "question": "Name four checks before processing an image array.",
+          "answer": "Shape, channel order, data type and numerical range; also consider origin/coordinate convention and whether loading succeeded.",
+          "type": "recall",
+          "answer_explanation": "Shape tells you spatial size and axes; channel order tells you colour meaning; data type and range tell you how numbers are stored and interpreted.",
+          "answer_example": "Hypothetical example: For shape (480,640,3) and uint8 RGB, there are 480 rows, 640 columns and three values from 0 to 255 per position.",
+          "explanation_required": true
+        },
+        {
+          "id": "CV-CLEAR-CCD-CMOS",
+          "question": "Compare CCD and CMOS sensor architecture and readout.",
+          "answer": "A typical CCD transfers charge to output readout circuitry; a typical CMOS active-pixel sensor uses pixel-associated electronics and row/column addressing.",
+          "type": "explain",
+          "answer_explanation": "The difference concerns how the collected signal is accessed and converted. Device design determines actual speed, noise and shutter behavior.",
+          "answer_example": "Imagine two hypothetical 4-by-4 sensors recording the same card. In a typical CCD illustration, the collected charge packets are shifted through the readout structure toward an output amplifier. In a typical CMOS active-pixel illustration, row/column addressing accesses signals using pixel-associated electronics. Both produce measurements of the card; this architecture sketch alone does not establish which device is faster or whether it uses rolling shutter.",
+          "common_mistake": "Do not claim that all CMOS sensors use rolling shutter or that the label alone guarantees better quality.",
+          "explanation_required": true
+        },
+        {
+          "id": "CV-CLEAR-BAYER-GREEN",
+          "question": "Why does a common Bayer pattern contain twice as many green-filtered sites as red or blue sites?",
+          "answer": "The extra green sampling helps retain brightness and spatial detail important to human daytime vision.",
+          "type": "explain",
+          "answer_explanation": "A 2-by-2 tile uses two green, one red and one blue site. This allocates more measurements to green-related detail while still sampling red and blue.",
+          "answer_example": "In a hypothetical 4-by-4 Bayer array, there are 8 green-filtered sites, 4 red and 4 blue.",
+          "common_mistake": "It does not mean that the scene is twice as green or that an output RGB pixel has four channels.",
+          "explanation_required": true
+        },
+        {
+          "id": "CV-CLEAR-DEMOSAIC",
+          "question": "What does demosaicing do? Explain what is measured and what is estimated.",
+          "answer": "It estimates missing colour components so each output position can have an RGB triplet.",
+          "type": "explain",
+          "answer_explanation": "A raw red-filtered site directly supplies one filtered measurement, not a full red-green-blue triplet. Neighbouring sites help estimate missing components.",
+          "answer_example": "A red site may supply its red-related measurement while nearby green and blue sites help reconstruct the other two components.",
+          "common_mistake": "Demosaicing is not simply converting a complete RGB image into grayscale.",
+          "explanation_required": true
+        },
+        {
+          "id": "CV-CLEAR-RGB",
+          "question": "How is a channel-last RGB image represented numerically?",
+          "answer": "As an array of shape (height, width, 3); each spatial position stores three component values.",
+          "type": "explain",
+          "answer_explanation": "The first two axes locate the pixel. The final axis selects red, green or blue. Unsigned 8-bit components range from 0 to 255, but other data types and ranges exist.",
+          "answer_example": "A 2-by-3 RGB image contains 6 pixels and 18 component values. In an 8-bit RGB encoding, (255, 0, 0) is a red pixel.",
+          "common_mistake": "Three array axes do not mean that each entire axis is one colour plane.",
+          "explanation_required": true
+        },
+        {
+          "id": "CV-CLEAR-STORAGE",
+          "question": "How many pixels, component values and bytes does a 20-row by 30-column RGB image with 8-bit channels contain?",
+          "answer": "600 pixels, 1800 component values and 1800 bytes for the uncompressed pixel buffer.",
+          "type": "explain",
+          "answer_explanation": "20 × 30 counts spatial positions. Multiplying by 3 counts RGB values. Each 8-bit component uses one byte, so the value count and byte count happen to match here.",
+          "answer_example": "The grayscale version has the same 600 positions but only 600 values and 600 bytes under the same 8-bit assumption.",
+          "common_mistake": "Do not multiply the pixel count itself by three; channel count changes stored components, not spatial positions.",
+          "explanation_required": true
+        },
+        {
+          "id": "CV-CLEAR-DEFINITIONS-3",
+          "question": "Explain pixel, channel, bit depth and saturation without using them as synonyms.",
+          "answer": "A pixel is a spatial sample; a channel is a component; bit depth specifies bits per stored sample/component; saturation is clipping at a recording limit.",
+          "type": "explain",
+          "answer_explanation": "The four concepts describe position, representation, capacity and loss of distinctions. State whether bit depth refers to a component or a whole pixel.",
+          "answer_example": "One RGB pixel with three 8-bit channels uses 24 bits. If two different bright inputs both clip to the maximum, their original difference is no longer recorded.",
+          "explanation_required": true
+        }
+      ],
+      "visuals": [
+        {
+          "kind": "matrix",
+          "title": "An image is a spatial arrangement of samples",
+          "panels": [
+            {
+              "label": "Grayscale: 3 rows × 3 columns",
+              "values": [
+                [
+                  0,
+                  64,
+                  128
+                ],
+                [
+                  32,
+                  128,
+                  224
+                ],
+                [
+                  64,
+                  192,
+                  255
+                ]
+              ]
+            },
+            {
+              "label": "One RGB pixel: 3 components",
+              "values": [
+                [
+                  255,
+                  128,
+                  0
+                ]
+              ]
+            }
+          ],
+          "caption": "Illustrative sample values. The right panel is one pixel's RGB components, not a three-pixel spatial row.",
+          "question": "How many spatial pixels are shown in the left image, and what does 255 mean here?",
+          "answer": "Nine spatial pixels. Under the stated unsigned 8-bit grayscale convention, 255 is the largest sample value."
+        }
+      ],
+      "learning_studios": [
+        {
+          "id": "CV-CLARITY-1-3",
+          "title": "From photons to an RGB array",
+          "provenance": "Teaching supplement for Unit 1. Scenarios and numerical exercises are hypothetical.",
+          "explanation": "**Sensor signal chain means a sequence of conversions.** Incident light reaches photosensitive sites during exposure. The sites generate and accumulate electrical signal. Readout transfers or accesses those signals; amplification and analogue-to-digital conversion produce numbers. Later processing may reconstruct colour and form an image array. Actual sensors can arrange some electronics differently, so this is a functional chain, not one universal circuit diagram.\n\n**CCD versus CMOS.** In a typical CCD, accumulated charge is transferred through the array toward output readout circuitry. In a typical CMOS active-pixel design, pixel-associated electronics and row/column addressing support readout closer to the sensing sites. The comparison is about architecture and readout. It does not mean all CMOS sensors are faster, or that every CMOS sensor must use rolling shutter. Judge a particular device from its specifications.\n\n**Why two green sites in Bayer?** A common 2-by-2 Bayer tile contains one red-filtered site, two green-filtered sites and one blue-filtered site. The extra green sampling helps preserve brightness/detail information that matters strongly to human daytime vision. It is a sampling design choice, not proof that scenes contain twice as much green or that two identical green values are stored in every finished RGB pixel.\n\n**What demosaicing does.** Each raw Bayer site measures light through one filter. It therefore lacks two of the three colour components needed for an RGB triplet at that position. Demosaicing estimates the missing components using neighbouring measurements. Estimation can create artifacts; it is not three direct colour measurements per site.\n\n**How to read an RGB array.** In a channel-last array with shape (height, width, 3), height and width locate a spatial pixel and the final axis chooses red, green or blue. A hypothetical 8-bit RGB pixel (255, 0, 0) represents maximum stored red with zero stored green and blue. (0, 0, 0) is black and (255, 255, 255) is white in this encoding. These numbers depend on the stated encoding; they are not universal physical light measurements.\n\n**The storage procedure.** First count spatial pixels: height times width. Multiply by channel count to count stored component values. Multiply by stored bits per component (the storage container width, which may exceed sensor bit depth) to get bits, then divide by eight to get bytes. For example, a 10-bit measurement stored in a 16-bit container uses two bytes per component; tightly packed 10-bit storage needs a separate packing calculation. This estimates an unpacked uncompressed pixel buffer under the stated representation; file headers, row padding and compression require separate information.",
+          "source_refs": [
+            {
+              "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+              "pages": "21–29",
+              "location": "Printed pages 19–27",
+              "role": "primary"
+            },
+            {
+              "file": "sources/Introduction to Computer Vision/101.pdf",
+              "location": "Slides 1–43; unit-level supporting lecture",
+              "role": "supporting"
+            },
+            {
+              "file": "sources/Introduction to Computer Vision/Slide Sets - Folder-20260819_archive/Unit1-Slides.pdf",
+              "location": "Slides 1–45; unit-level supporting lecture",
+              "role": "supporting"
+            },
+            {
+              "file": "sources/Introduction to Computer Vision/en-The Human Visual System.txt",
+              "location": "Complete transcript; unit-level supporting explanation",
+              "role": "supporting"
+            },
+            {
+              "file": "sources/Introduction to Computer Vision/en-The Pinhole Camera.txt",
+              "location": "Complete transcript; unit-level supporting explanation",
+              "role": "supporting"
+            },
+            {
+              "file": "sources/Introduction to Computer Vision/en-Image Sensors.txt",
+              "location": "Complete transcript; unit-level supporting explanation",
+              "role": "supporting"
+            },
+            {
+              "file": "sources/Introduction to Computer Vision/en-Vision Fundamentals.txt",
+              "location": "Complete transcript; unit-level supporting explanation",
+              "role": "supporting"
+            },
+            {
+              "file": "Source_Reconciliation.md",
+              "location": "1.3; technical correction and primary-reference ledger",
+              "role": "technical reconciliation"
+            }
+          ],
+          "practice": [
+            {
+              "id": "CV-CLEAR-SIGNAL-CHAIN",
+              "question": "What is a sensor signal chain? Explain the purpose of each main stage.",
+              "answer": "It is the sequence from incident light to electrical signal, readout, amplification, digital values and image representation.",
+              "type": "explain",
+              "answer_explanation": "Photosensitive sites respond to light during exposure. Readout accesses the signals; amplification changes their scale; analogue-to-digital conversion represents them numerically. Colour reconstruction may follow for a colour-filter-array sensor.",
+              "answer_example": "A brighter patch produces a different recorded signal from a darker patch until a recording limit clips the distinction.",
+              "common_mistake": "The chain records measurements; it does not itself identify which object is present.",
+              "explanation_required": true
+            }
+          ],
+          "delayed_review": "On your next study day, explain the stages or calculation without the answer. Then change one condition and predict its effect."
+        }
+      ]
+    }
+  ],
+  "visuals": [
+    {
+      "id": "unit-1-map",
+      "kind": "concept_map",
+      "title": "Unit 1 concept map",
+      "root": "Vision Fundamentals",
+      "nodes": [
+        {
+          "label": "1.1 The Human Visual System"
+        },
+        {
+          "label": "1.2 Pinhole and Lens Cameras"
+        },
+        {
+          "label": "1.3 Image Sensors"
+        }
+      ],
+      "purpose": "Orient the learner within this unit and support reconstruction of its section structure.",
+      "caption": "Branches mean \"contains\". They do not assert causation or prove prerequisite relationships.",
+      "alt_text": "The unit contains: 1.1 The Human Visual System; 1.2 Pinhole and Lens Cameras; 1.3 Image Sensors.",
+      "question": "Explain the main topics in this unit in plain language, then use the card example to show one connection.",
+      "answer": "The branches are 1.1 The Human Visual System; 1.2 Pinhole and Lens Cameras; 1.3 Image Sensors. A valid connection must be justified using the relevant lessons.",
+      "source_refs": [
+        {
+          "file": "authored course hierarchy",
+          "role": "curriculum structure"
+        }
+      ],
+      "answer_explanation": "Section 1.1 separates optical acquisition, signal conversion and interpretation. Section 1.2 explains how geometry and camera controls shape an image. Section 1.3 explains how sensor measurements become arrays of numbers.",
+      "answer_example": "Follow a card from reflected light through a focused image into RGB values. A blurred or clipped rank may already be lost before recognition.",
+      "explanation_required": true
+    }
+  ]
+}

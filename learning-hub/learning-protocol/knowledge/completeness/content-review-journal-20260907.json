@@ -1,0 +1,374 @@
+[
+  {
+    "course": "german_a1",
+    "changes": [
+      {
+        "rule": "DE-DIRECTION-SCOPE",
+        "pointer": "/units/4/sections/1/summary",
+        "before": "Here you learn to find your way around a town and to say where things are. You get the direction words (links, rechts, geradeaus), the names of places in a city (der Bahnhof, die Post, die Apotheke, das Museum) and basic means of transport (der Bus, die U-Bahn, das Auto), plus the polite Sie-imperative used to give directions (Gehen Sie ..., Biegen Sie ... ab). The grammar focus is the basic prepositions of place - in, an, auf, neben, unter - and the key A1 contrast between wo? (location, which takes the dative) and wohin? (direction, which takes the accusative).",
+        "after": "Here you learn to find your way around a town and to say where things are. You get the direction words (links, rechts, geradeaus), the names of places in a city (der Bahnhof, die Post, die Apotheke, das Museum) and basic means of transport (der Bus, die U-Bahn, das Auto), plus the polite Sie-imperative used to give directions (Gehen Sie ..., Biegen Sie ... ab). The grammar focus is the basic prepositions of place - in, an, auf, neben, unter - and the spatial contrast for the two-way prepositions taught here: wo? identifies location, including movement within that location (dative), while a directed change of spatial relation uses accusative. Other prepositions select their own case: zu takes dative even for a destination.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6858",
+        "rationale": "The question word is not a universal case-selection rule."
+      }
+    ],
+    "retired_reviews": []
+  },
+  {
+    "course": "german_a1_b2_researched",
+    "changes": [
+      {
+        "rule": "DE-DIRECTION-SCOPE",
+        "pointer": "/units/5/sections/1/summary",
+        "before": "Here you learn to find your way around a town and to say where things are. You get the direction words (links, rechts, geradeaus), the names of places in a city (der Bahnhof, die Post, die Apotheke, das Museum) and basic means of transport (der Bus, die U-Bahn, das Auto), plus the polite Sie-imperative used to give directions (Gehen Sie ..., Biegen Sie ... ab). The grammar focus is the basic prepositions of place - in, an, auf, neben, unter - and the key A1 contrast between wo? (location, which takes the dative) and wohin? (direction, which takes the accusative).",
+        "after": "Here you learn to find your way around a town and to say where things are. You get the direction words (links, rechts, geradeaus), the names of places in a city (der Bahnhof, die Post, die Apotheke, das Museum) and basic means of transport (der Bus, die U-Bahn, das Auto), plus the polite Sie-imperative used to give directions (Gehen Sie ..., Biegen Sie ... ab). The grammar focus is the basic prepositions of place - in, an, auf, neben, unter - and the spatial contrast for the two-way prepositions taught here: wo? identifies location, including movement within that location (dative), while a directed change of spatial relation uses accusative. Other prepositions select their own case: zu takes dative even for a destination.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6858",
+        "rationale": "The question word is not a universal case-selection rule."
+      },
+      {
+        "rule": "DE-PAST-PROMPT",
+        "pointer": "/units/7/sections/1/practice_problems/5/problem",
+        "before": "Rewrite in the past, mixing Perfekt for the action verb and Praeteritum for sein/modal: 'Ich bin krank. Ich kann nicht arbeiten und muss zum Arzt gehen.'",
+        "after": "Rewrite using Präteritum for the finite sein and modal verbs, retaining the dependent infinitives: 'Ich bin krank. Ich kann nicht arbeiten und muss zum Arzt gehen.'",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/1699",
+        "rationale": "The original sentence contains finite sein/modal verbs; its answer does not use Perfekt."
+      },
+      {
+        "rule": "DE-DATIVE-GATE",
+        "pointer": "/units/8/objectives/3",
+        "before": "Form the dative case of the definite, indefinite and possessive articles (dem/der/dem/den, +n on plural nouns) and use the dative personal pronouns (mir, dir, ihm, ihr, uns, euch, ihnen, Ihnen).",
+        "after": "Form the dative case of the definite, indefinite and possessive articles (dem/der/dem/den, with plural -n only where the inflection permits it) and use the dative personal pronouns (mir, dir, ihm, ihr, uns, euch, ihnen, Ihnen).",
+        "source": "https://grammis.ids-mannheim.de/systematische-grammatik/273",
+        "rationale": "Learning objective must match the qualified rule."
+      },
+      {
+        "rule": "DE-DATIVE-N",
+        "pointer": "/units/8/sections/1/summary",
+        "before": "This section introduces the dative case, the case German uses for the indirect object — the person to or for whom something is done. You will learn how the definite, indefinite and possessive articles change in the dative (der/die/das → dem/der/dem, plural die → den with an extra -n on the noun) and the full set of dative personal pronouns (mir, dir, ihm, ihr, uns, euch, ihnen, Ihnen). You then meet the high-frequency verbs that take a dative object even where English uses a direct object: helfen, danken, gefallen, gehören, and the verbs of giving/telling that take dative + accusative (schenken, zeigen, empfehlen). A short set of common reflexive verbs (sich freuen, sich ärgern, sich erinnern) rounds off the section and shows where reflexive pronouns are accusative and where they are dative.",
+        "after": "This section introduces the dative case, the case German uses for the indirect object — the person to or for whom something is done. You will learn how the definite, indefinite and possessive articles change in the dative (der/die/das → dem/der/dem, plural die → den, with -n added to many noun plurals but not when the plural already ends in -n or -s; other special plural types need their own check) and the full set of dative personal pronouns (mir, dir, ihm, ihr, uns, euch, ihnen, Ihnen). You then meet the high-frequency verbs that take a dative object even where English uses a direct object: helfen, danken, gefallen, gehören, and the verbs of giving/telling that take dative + accusative (schenken, zeigen, empfehlen). A short set of common reflexive verbs (sich freuen, sich ärgern, sich erinnern) rounds off the section and shows where reflexive pronouns are accusative and where they are dative.",
+        "source": "https://grammis.ids-mannheim.de/systematische-grammatik/273",
+        "rationale": "Preserve exceptions instead of teaching an unconditional ending."
+      },
+      {
+        "rule": "DE-DATIVE-GATE",
+        "pointer": "/units/8/sections/1/cando/0",
+        "before": "Can form the dative of definite, indefinite and possessive articles (dem/der/dem/den, +n on plural nouns).",
+        "after": "Can form the dative of definite, indefinite and possessive articles (dem/der/dem/den, with plural -n only where the inflection permits it).",
+        "source": "https://grammis.ids-mannheim.de/systematische-grammatik/273",
+        "rationale": "Learning objective must match the qualified rule."
+      },
+      {
+        "rule": "DE-DATIVE-GATE",
+        "pointer": "/units/8/sections/1/key_points/1",
+        "before": "Can form the dative of definite, indefinite and possessive articles (dem/der/dem/den, +n on plural nouns).",
+        "after": "Can form the dative of definite, indefinite and possessive articles (dem/der/dem/den, with plural -n only where the inflection permits it).",
+        "source": "https://grammis.ids-mannheim.de/systematische-grammatik/273",
+        "rationale": "Learning objective must match the qualified rule."
+      },
+      {
+        "rule": "DE-K2-POLITENESS",
+        "pointer": "/units/14/sections/0/summary",
+        "before": "This section introduces Konjunktiv II, the German subjunctive you use to talk about things that are not real: wishes, dreams, hypotheses and 'what if' situations. You will master the three workhorses hätte (from haben), wäre (from sein) and würde (from werden) and learn 'würde + infinitive' as a useful alternative while recognizing synthetic forms such as ginge and käme. You will also meet the polite modal subjunctives könnte, müsste, sollte, dürfte and the wish-form möchte. Finally you will build irreal conditional sentences with wenn (Wenn ich Zeit hätte, würde ich mehr lesen) and express wishes with 'Ich wünschte ...' and 'Wenn ... nur ...'. The vocabulary theme is dreams, wishes and hypothetical futures, so you have real content to be hypothetical about.",
+        "after": "This section introduces Konjunktiv II, a German subjunctive used for wishes, hypothetical or counterfactual situations and politeness. A polite request can concern a real, feasible action; this mood is not simply a marker of falsehood. You will master the three workhorses hätte (from haben), wäre (from sein) and würde (from werden) and learn 'würde + infinitive' as a useful alternative while recognizing synthetic forms such as ginge and käme. You will also meet the polite modal subjunctives könnte, müsste, sollte, dürfte and the wish-form möchte. Finally you will build irreal conditional sentences with wenn (Wenn ich Zeit hätte, würde ich mehr lesen) and express wishes with 'Ich wünschte ...' and 'Wenn ... nur ...'. The vocabulary theme is dreams, wishes and hypothetical futures, so you have real content to be hypothetical about.",
+        "source": "https://grammis.ids-mannheim.de/systematische-grammatik/4563",
+        "rationale": "Politeness does not establish that a request is impossible or false."
+      },
+      {
+        "rule": "DE-K2-POLITENESS",
+        "pointer": "/units/14/sections/0/key_points/0",
+        "before": "This section introduces Konjunktiv II, the German subjunctive you use to talk about things that are not real: wishes, dreams, hypotheses and 'what if' situations. ",
+        "after": "This section introduces Konjunktiv II, a German subjunctive used for wishes, hypothetical or counterfactual situations and politeness. A polite request can concern a real, feasible action; this mood is not simply a marker of falsehood. ",
+        "source": "https://grammis.ids-mannheim.de/systematische-grammatik/4563",
+        "rationale": "Politeness does not establish that a request is impossible or false."
+      },
+      {
+        "rule": "DE-MODAL-WORD-ORDER",
+        "pointer": "/units/15/sections/1/practice_problems/4/hint",
+        "before": "Modal + Partizip II + werden, all at the end; the modal is conjugated in position 2.",
+        "after": "In this declarative main clause, conjugate the modal in position two; Partizip II + werden closes the verbal bracket.",
+        "source": "https://grammis.ids-mannheim.de/sgt/2237",
+        "rationale": "The old hint contradicted itself about the finite modal position."
+      },
+      {
+        "rule": "DE-K1-REGISTER",
+        "pointer": "/units/20/sections/0/summary",
+        "before": "In German the neutral way to report what someone else said is the Konjunktiv I (subjunctive I), the mood of the press, of academic writing and of any careful second-hand report. Using it, a writer signals “these are their words, not necessarily my view” without committing to the truth of the claim. This section builds the Konjunktiv I of regular verbs, of sein/haben/werden and the modals, shows when speakers switch to Konjunktiv II as an unambiguous Ersatzform, and drills the shift from direct to indirect speech (pronouns, tense, no comma-quote).",
+        "after": "Konjunktiv I is an important way to mark reported speech in formal German, including news and academic reporting. Indirect speech can also use indicative forms depending on the construction, register and context. Using it, a writer signals “these are their words, not necessarily my view” without committing to the truth of the claim. This section builds the Konjunktiv I of regular verbs, of sein/haben/werden and the modals, shows when speakers switch to Konjunktiv II as an unambiguous Ersatzform, and drills the shift from direct to indirect speech (pronouns, tense, no comma-quote).",
+        "source": "https://grammis.ids-mannheim.de/fragen/3548",
+        "rationale": "Do not make formal subjunctive the only valid indirect-report construction."
+      },
+      {
+        "rule": "DE-K1-REFERENCE-HINT",
+        "pointer": "/units/20/sections/0/practice_problems/5/hint",
+        "before": "Future = werde + Infinitiv; 'wir' → sie; plural 'werden' clashes → Ersatzform.",
+        "after": "In the model answer, sie refers to the singular institution die Behörde, so use werde. Referring instead to its plural representatives would require sie würden here.",
+        "source": "https://grammis.ids-mannheim.de/systematische-grammatik/643",
+        "rationale": "Disambiguate the referent instead of switching between plural and singular without explanation."
+      },
+      {
+        "rule": "DE-K1-REGISTER",
+        "pointer": "/units/20/sections/0/key_points/0",
+        "before": "In German the neutral way to report what someone else said is the Konjunktiv I (subjunctive I), the mood of the press, of academic writing and of any careful second-hand report. ",
+        "after": "Konjunktiv I is an important way to mark reported speech in formal German, including news and academic reporting. Indirect speech can also use indicative forms depending on the construction, register and context. ",
+        "source": "https://grammis.ids-mannheim.de/fragen/3548",
+        "rationale": "Do not make formal subjunctive the only valid indirect-report construction."
+      },
+      {
+        "rule": "DE-PASSIVE-MODAL-PROMPT",
+        "pointer": "/units/22/sections/1/practice_problems/2/problem",
+        "before": "Drücke den Satz „Der Antrag kann online gestellt werden.\" mit (a) sich lassen + Infinitiv und (b) sein + zu + Infinitiv aus.",
+        "after": "Paraphrase „Der Antrag kann online gestellt werden.\" with sich lassen + Infinitiv. Then explain whether „Der Antrag ist online zu stellen.\" necessarily preserves the same possibility meaning.",
+        "source": "https://grammis.ids-mannheim.de/kontrastive-grammatik/3363",
+        "rationale": "The two constructions are not unconditionally equivalent in modality."
+      },
+      {
+        "rule": "DE-PASSIVE-MODAL-HINT",
+        "pointer": "/units/22/sections/1/practice_problems/2/hint",
+        "before": "sich lassen = können; sein + zu + Infinitiv (hier möglichkeits-/pflichtnah).",
+        "after": "Compare possibility with necessity. The context of sein + zu determines whether it is a suitable paraphrase.",
+        "source": "https://grammis.ids-mannheim.de/kontrastive-grammatik/3363",
+        "rationale": "Make the reasoning task explicit."
+      },
+      {
+        "rule": "DE-PASSIVE-MODAL-ANSWER",
+        "pointer": "/units/22/sections/1/practice_problems/2/answer",
+        "before": "(a) Der Antrag lässt sich online stellen. (b) Der Antrag ist online zu stellen.",
+        "after": "Der Antrag lässt sich online stellen preserves the possibility reading here. Der Antrag ist online zu stellen can be understood as a requirement to submit online; sein + zu can express possibility or necessity according to context. Do not treat it as an unconditional synonym for kann.",
+        "source": "https://grammis.ids-mannheim.de/kontrastive-grammatik/3363",
+        "rationale": "Answer now evaluates the change of meaning, not just grammatical surface form."
+      }
+    ],
+    "retired_reviews": [
+      {
+        "reason": "Exact reviewed target/context changed; do not transfer approval.",
+        "claim": {
+          "id": "DE-KONJ2-SUMMARY-12",
+          "kind": "inference",
+          "origin": "model",
+          "status": "inferred",
+          "target": {
+            "pointer": "/units/14/sections/0/summary",
+            "text": "learn 'würde + infinitive' as a useful alternative while recognizing synthetic forms such as ginge and käme",
+            "field_sha256": "b538e4aabfa533e935f8075dc40bbc752f4577f9375c05db528e9acb61933e02"
+          },
+          "support": [
+            {
+              "source_id": "IDS-KONJ2",
+              "start_line": 1,
+              "end_line": 3,
+              "excerpt": "Der Konjunktiv II wird mithilfe des Präteritalstamms\nAnstelle der Konjunktivformen werden funktionsgleich als Alternativkonstruktion würde-Formen\nWenn es nach mir ginge"
+            }
+          ],
+          "time_scope": "stable",
+          "challenge": "Apply a contrasting construction and inspect the cited rule and its qualifiers; the previous wording is retained in the correction journal.",
+          "limitations": "Review covers only this stated claim under its explicit conditions, not the entire lesson or curriculum.",
+          "reasoning": "A usable beginner strategy is not an exclusive formation rule.",
+          "assumptions": [
+            "Use the stated construction, numerical inputs and conventions; do not generalize beyond them."
+          ],
+          "review": {
+            "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+            "reviewed_on": "2026-09-06",
+            "rationale": "A usable beginner strategy is not an exclusive formation rule.",
+            "binding_sha256": "c6a5d6a75256f1dc928ac3294c773979cac9f21aafe2c958d6f5f2321af9b132"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "course": "german_a2",
+    "changes": [
+      {
+        "rule": "DE-PAST-PROMPT",
+        "pointer": "/units/0/sections/1/practice_problems/5/problem",
+        "before": "Rewrite in the past, mixing Perfekt for the action verb and Praeteritum for sein/modal: 'Ich bin krank. Ich kann nicht arbeiten und muss zum Arzt gehen.'",
+        "after": "Rewrite using Präteritum for the finite sein and modal verbs, retaining the dependent infinitives: 'Ich bin krank. Ich kann nicht arbeiten und muss zum Arzt gehen.'",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/1699",
+        "rationale": "The original sentence contains finite sein/modal verbs; its answer does not use Perfekt."
+      },
+      {
+        "rule": "DE-DATIVE-GATE",
+        "pointer": "/units/1/objectives/3",
+        "before": "Form the dative case of the definite, indefinite and possessive articles (dem/der/dem/den, +n on plural nouns) and use the dative personal pronouns (mir, dir, ihm, ihr, uns, euch, ihnen, Ihnen).",
+        "after": "Form the dative case of the definite, indefinite and possessive articles (dem/der/dem/den, with plural -n only where the inflection permits it) and use the dative personal pronouns (mir, dir, ihm, ihr, uns, euch, ihnen, Ihnen).",
+        "source": "https://grammis.ids-mannheim.de/systematische-grammatik/273",
+        "rationale": "Learning objective must match the qualified rule."
+      },
+      {
+        "rule": "DE-DATIVE-N",
+        "pointer": "/units/1/sections/1/summary",
+        "before": "This section introduces the dative case, the case German uses for the indirect object — the person to or for whom something is done. You will learn how the definite, indefinite and possessive articles change in the dative (der/die/das → dem/der/dem, plural die → den with an extra -n on the noun) and the full set of dative personal pronouns (mir, dir, ihm, ihr, uns, euch, ihnen, Ihnen). You then meet the high-frequency verbs that take a dative object even where English uses a direct object: helfen, danken, gefallen, gehören, and the verbs of giving/telling that take dative + accusative (schenken, zeigen, empfehlen). A short set of common reflexive verbs (sich freuen, sich ärgern, sich erinnern) rounds off the section and shows where reflexive pronouns are accusative and where they are dative.",
+        "after": "This section introduces the dative case, the case German uses for the indirect object — the person to or for whom something is done. You will learn how the definite, indefinite and possessive articles change in the dative (der/die/das → dem/der/dem, plural die → den, with -n added to many noun plurals but not when the plural already ends in -n or -s; other special plural types need their own check) and the full set of dative personal pronouns (mir, dir, ihm, ihr, uns, euch, ihnen, Ihnen). You then meet the high-frequency verbs that take a dative object even where English uses a direct object: helfen, danken, gefallen, gehören, and the verbs of giving/telling that take dative + accusative (schenken, zeigen, empfehlen). A short set of common reflexive verbs (sich freuen, sich ärgern, sich erinnern) rounds off the section and shows where reflexive pronouns are accusative and where they are dative.",
+        "source": "https://grammis.ids-mannheim.de/systematische-grammatik/273",
+        "rationale": "Preserve exceptions instead of teaching an unconditional ending."
+      },
+      {
+        "rule": "DE-DATIVE-GATE",
+        "pointer": "/units/1/sections/1/cando/0",
+        "before": "Can form the dative of definite, indefinite and possessive articles (dem/der/dem/den, +n on plural nouns).",
+        "after": "Can form the dative of definite, indefinite and possessive articles (dem/der/dem/den, with plural -n only where the inflection permits it).",
+        "source": "https://grammis.ids-mannheim.de/systematische-grammatik/273",
+        "rationale": "Learning objective must match the qualified rule."
+      },
+      {
+        "rule": "DE-DATIVE-GATE",
+        "pointer": "/units/1/sections/1/key_points/1",
+        "before": "Can form the dative of definite, indefinite and possessive articles (dem/der/dem/den, +n on plural nouns).",
+        "after": "Can form the dative of definite, indefinite and possessive articles (dem/der/dem/den, with plural -n only where the inflection permits it).",
+        "source": "https://grammis.ids-mannheim.de/systematische-grammatik/273",
+        "rationale": "Learning objective must match the qualified rule."
+      }
+    ],
+    "retired_reviews": []
+  },
+  {
+    "course": "german_b1",
+    "changes": [
+      {
+        "rule": "DE-K2-POLITENESS",
+        "pointer": "/units/1/sections/0/summary",
+        "before": "This section introduces Konjunktiv II, the German subjunctive you use to talk about things that are not real: wishes, dreams, hypotheses and 'what if' situations. You will master the three workhorses hätte (from haben), wäre (from sein) and würde (from werden) and learn 'würde + infinitive' as a useful alternative while recognizing synthetic forms such as ginge and käme. You will also meet the polite modal subjunctives könnte, müsste, sollte, dürfte and the wish-form möchte. Finally you will build irreal conditional sentences with wenn (Wenn ich Zeit hätte, würde ich mehr lesen) and express wishes with 'Ich wünschte ...' and 'Wenn ... nur ...'. The vocabulary theme is dreams, wishes and hypothetical futures, so you have real content to be hypothetical about.",
+        "after": "This section introduces Konjunktiv II, a German subjunctive used for wishes, hypothetical or counterfactual situations and politeness. A polite request can concern a real, feasible action; this mood is not simply a marker of falsehood. You will master the three workhorses hätte (from haben), wäre (from sein) and würde (from werden) and learn 'würde + infinitive' as a useful alternative while recognizing synthetic forms such as ginge and käme. You will also meet the polite modal subjunctives könnte, müsste, sollte, dürfte and the wish-form möchte. Finally you will build irreal conditional sentences with wenn (Wenn ich Zeit hätte, würde ich mehr lesen) and express wishes with 'Ich wünschte ...' and 'Wenn ... nur ...'. The vocabulary theme is dreams, wishes and hypothetical futures, so you have real content to be hypothetical about.",
+        "source": "https://grammis.ids-mannheim.de/systematische-grammatik/4563",
+        "rationale": "Politeness does not establish that a request is impossible or false."
+      },
+      {
+        "rule": "DE-K2-POLITENESS",
+        "pointer": "/units/1/sections/0/key_points/0",
+        "before": "This section introduces Konjunktiv II, the German subjunctive you use to talk about things that are not real: wishes, dreams, hypotheses and 'what if' situations. ",
+        "after": "This section introduces Konjunktiv II, a German subjunctive used for wishes, hypothetical or counterfactual situations and politeness. A polite request can concern a real, feasible action; this mood is not simply a marker of falsehood. ",
+        "source": "https://grammis.ids-mannheim.de/systematische-grammatik/4563",
+        "rationale": "Politeness does not establish that a request is impossible or false."
+      },
+      {
+        "rule": "DE-MODAL-WORD-ORDER",
+        "pointer": "/units/2/sections/1/practice_problems/4/hint",
+        "before": "Modal + Partizip II + werden, all at the end; the modal is conjugated in position 2.",
+        "after": "In this declarative main clause, conjugate the modal in position two; Partizip II + werden closes the verbal bracket.",
+        "source": "https://grammis.ids-mannheim.de/sgt/2237",
+        "rationale": "The old hint contradicted itself about the finite modal position."
+      }
+    ],
+    "retired_reviews": [
+      {
+        "reason": "Exact reviewed target/context changed; do not transfer approval.",
+        "claim": {
+          "id": "DE-KONJ2-SUMMARY-1",
+          "kind": "inference",
+          "origin": "model",
+          "status": "inferred",
+          "target": {
+            "pointer": "/units/1/sections/0/summary",
+            "text": "learn 'würde + infinitive' as a useful alternative while recognizing synthetic forms such as ginge and käme",
+            "field_sha256": "b538e4aabfa533e935f8075dc40bbc752f4577f9375c05db528e9acb61933e02"
+          },
+          "support": [
+            {
+              "source_id": "IDS-KONJ2",
+              "start_line": 1,
+              "end_line": 3,
+              "excerpt": "Der Konjunktiv II wird mithilfe des Präteritalstamms\nAnstelle der Konjunktivformen werden funktionsgleich als Alternativkonstruktion würde-Formen\nWenn es nach mir ginge"
+            }
+          ],
+          "time_scope": "stable",
+          "challenge": "Apply a contrasting construction and inspect the cited rule and its qualifiers; the previous wording is retained in the correction journal.",
+          "limitations": "Review covers only this stated claim under its explicit conditions, not the entire lesson or curriculum.",
+          "reasoning": "A usable beginner strategy is not an exclusive formation rule.",
+          "assumptions": [
+            "Use the stated construction, numerical inputs and conventions; do not generalize beyond them."
+          ],
+          "review": {
+            "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+            "reviewed_on": "2026-09-06",
+            "rationale": "A usable beginner strategy is not an exclusive formation rule.",
+            "binding_sha256": "28d696fcd6c7bc2738606891a6c3b6989688aed5cfb45860a05eef3233b5ac2c"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "course": "german_b2",
+    "changes": [
+      {
+        "rule": "DE-K1-REGISTER",
+        "pointer": "/units/1/sections/0/summary",
+        "before": "In German the neutral way to report what someone else said is the Konjunktiv I (subjunctive I), the mood of the press, of academic writing and of any careful second-hand report. Using it, a writer signals “these are their words, not necessarily my view” without committing to the truth of the claim. This section builds the Konjunktiv I of regular verbs, of sein/haben/werden and the modals, shows when speakers switch to Konjunktiv II as an unambiguous Ersatzform, and drills the shift from direct to indirect speech (pronouns, tense, no comma-quote).",
+        "after": "Konjunktiv I is an important way to mark reported speech in formal German, including news and academic reporting. Indirect speech can also use indicative forms depending on the construction, register and context. Using it, a writer signals “these are their words, not necessarily my view” without committing to the truth of the claim. This section builds the Konjunktiv I of regular verbs, of sein/haben/werden and the modals, shows when speakers switch to Konjunktiv II as an unambiguous Ersatzform, and drills the shift from direct to indirect speech (pronouns, tense, no comma-quote).",
+        "source": "https://grammis.ids-mannheim.de/fragen/3548",
+        "rationale": "Do not make formal subjunctive the only valid indirect-report construction."
+      },
+      {
+        "rule": "DE-K1-REFERENCE-HINT",
+        "pointer": "/units/1/sections/0/practice_problems/5/hint",
+        "before": "Future = werde + Infinitiv; 'wir' → sie; plural 'werden' clashes → Ersatzform.",
+        "after": "In the model answer, sie refers to the singular institution die Behörde, so use werde. Referring instead to its plural representatives would require sie würden here.",
+        "source": "https://grammis.ids-mannheim.de/systematische-grammatik/643",
+        "rationale": "Disambiguate the referent instead of switching between plural and singular without explanation."
+      },
+      {
+        "rule": "DE-K1-REGISTER",
+        "pointer": "/units/1/sections/0/key_points/0",
+        "before": "In German the neutral way to report what someone else said is the Konjunktiv I (subjunctive I), the mood of the press, of academic writing and of any careful second-hand report. ",
+        "after": "Konjunktiv I is an important way to mark reported speech in formal German, including news and academic reporting. Indirect speech can also use indicative forms depending on the construction, register and context. ",
+        "source": "https://grammis.ids-mannheim.de/fragen/3548",
+        "rationale": "Do not make formal subjunctive the only valid indirect-report construction."
+      },
+      {
+        "rule": "DE-PASSIVE-MODAL-PROMPT",
+        "pointer": "/units/3/sections/1/practice_problems/2/problem",
+        "before": "Drücke den Satz „Der Antrag kann online gestellt werden.\" mit (a) sich lassen + Infinitiv und (b) sein + zu + Infinitiv aus.",
+        "after": "Paraphrase „Der Antrag kann online gestellt werden.\" with sich lassen + Infinitiv. Then explain whether „Der Antrag ist online zu stellen.\" necessarily preserves the same possibility meaning.",
+        "source": "https://grammis.ids-mannheim.de/kontrastive-grammatik/3363",
+        "rationale": "The two constructions are not unconditionally equivalent in modality."
+      },
+      {
+        "rule": "DE-PASSIVE-MODAL-HINT",
+        "pointer": "/units/3/sections/1/practice_problems/2/hint",
+        "before": "sich lassen = können; sein + zu + Infinitiv (hier möglichkeits-/pflichtnah).",
+        "after": "Compare possibility with necessity. The context of sein + zu determines whether it is a suitable paraphrase.",
+        "source": "https://grammis.ids-mannheim.de/kontrastive-grammatik/3363",
+        "rationale": "Make the reasoning task explicit."
+      },
+      {
+        "rule": "DE-PASSIVE-MODAL-ANSWER",
+        "pointer": "/units/3/sections/1/practice_problems/2/answer",
+        "before": "(a) Der Antrag lässt sich online stellen. (b) Der Antrag ist online zu stellen.",
+        "after": "Der Antrag lässt sich online stellen preserves the possibility reading here. Der Antrag ist online zu stellen can be understood as a requirement to submit online; sein + zu can express possibility or necessity according to context. Do not treat it as an unconditional synonym for kann.",
+        "source": "https://grammis.ids-mannheim.de/kontrastive-grammatik/3363",
+        "rationale": "Answer now evaluates the change of meaning, not just grammatical surface form."
+      }
+    ],
+    "retired_reviews": []
+  },
+  {
+    "course": "introduction_to_computer_vision",
+    "changes": [
+      {
+        "rule": "CV-FOV-FOCUS",
+        "pointer": "/units/0/sections/1/explanation",
+        "before": "Use one stated coordinate convention throughout a calculation. In the physical-image-plane convention used in the worked example, an upright object of height H at positive distance D forms signed image height h = -dH/D on an image plane d behind the pinhole. The minus sign describes inversion. A virtual image plane placed in front of the camera can instead use positive projected coordinates. Both conventions are legitimate; mixing them within a derivation is not.\n\nA pinhole has a practical tradeoff. A large opening admits more light but produces geometric blur because a scene point contributes a larger patch. Making the opening indefinitely small is not a perfect solution because diffraction and reduced light become important. Lens systems collect more light and focus rays. In a paraxial thin-lens approximation, reciprocal focal length equals reciprocal object distance plus reciprocal image distance. The optical focal length is not generally equal to the sensor distance for every focused object distance. At a very distant object, the image distance approaches the focal length.\n\nField of view depends jointly on focal length and sensor size. For a centred rectilinear approximation with sensor width a, the horizontal angle is twice arctan(a/(2f)). Keep a and f in the same units. A longer focal length narrows this angle for the same sensor; it does not change the sensor's pixel count. Lens distortion, spherical aberration and chromatic aberration are separate departures from the idealized model. Spherical aberration concerns rays at different distances from the optical axis; chromatic aberration concerns wavelength-dependent refraction. The lensmaker relation appearing in the supplementary slides connects optical power to refractive index, surface curvature and thickness; it is a more detailed optical-design model, not required to solve the elementary projection example.\n\nThe f-number N is focal length divided by entrance-pupil diameter A. At fixed focal length, a larger f-number means a smaller opening. Under idealized equal-transmission conditions, collected light varies approximately as the inverse square of N. Longer shutter duration admits light for longer but can increase motion blur. ISO/gain settings affect signal amplification and the recording pipeline; increasing them does not create additional photons. Depth of field depends on aperture as well as focus distance, focal length and the acceptable blur criterion. Avoid treating any one setting as a universal quality control.",
+        "after": "Use one stated coordinate convention throughout a calculation. In the physical-image-plane convention used in the worked example, an upright object of height H at positive distance D forms signed image height h = -dH/D on an image plane d behind the pinhole. The minus sign describes inversion. A virtual image plane placed in front of the camera can instead use positive projected coordinates. Both conventions are legitimate; mixing them within a derivation is not.\n\nA pinhole has a practical tradeoff. A large opening admits more light but produces geometric blur because a scene point contributes a larger patch. Making the opening indefinitely small is not a perfect solution because diffraction and reduced light become important. Lens systems collect more light and focus rays. In a paraxial thin-lens approximation, reciprocal focal length equals reciprocal object distance plus reciprocal image distance. The optical focal length is not generally equal to the sensor distance for every focused object distance. At a very distant object, the image distance approaches the focal length.\n\nField of view depends jointly on focal length and sensor size. For a centred rectilinear camera focused sufficiently far away that image distance is approximately focal length, sensor width a gives horizontal angle 2 arctan(a/(2f)). At close focus, use the appropriate image-side geometry or calibrated camera intrinsics rather than assuming the focal-length approximation stays exact. Keep a and f in the same units. A longer focal length narrows this angle for the same sensor; it does not change the sensor's pixel count. Lens distortion, spherical aberration and chromatic aberration are separate departures from the idealized model. Spherical aberration concerns rays at different distances from the optical axis; chromatic aberration concerns wavelength-dependent refraction. The lensmaker relation appearing in the supplementary slides connects optical power to refractive index, surface curvature and thickness; it is a more detailed optical-design model, not required to solve the elementary projection example.\n\nThe f-number N is focal length divided by entrance-pupil diameter A. At fixed focal length, a larger f-number means a smaller opening. Under idealized equal-transmission conditions, collected light varies approximately as the inverse square of N. Longer shutter duration admits light for longer but can increase motion blur. ISO/gain settings affect signal amplification and the recording pipeline; increasing them does not create additional photons. Depth of field depends on aperture as well as focus distance, focal length and the acceptable blur criterion. Avoid treating any one setting as a universal quality control.",
+        "source": "https://www.edmundoptics.com/knowledge-center/application-notes/imaging/understanding-focal-length-and-field-of-view/",
+        "rationale": "Specify the distant-focus approximation that is otherwise easy to confuse with image distance."
+      },
+      {
+        "rule": "CV-FOV-FOCUS",
+        "pointer": "/units/0/sections/1/reading_views/explanation/4/text",
+        "before": "Field of view depends jointly on focal length and sensor size. For a centred rectilinear approximation with sensor width a, the horizontal angle is twice arctan(a/(2f)). Keep a and f in the same units. A longer focal length narrows this angle for the same sensor; it does not change the sensor's pixel count.",
+        "after": "Field of view depends jointly on focal length and sensor size. For a centred rectilinear camera focused sufficiently far away that image distance is approximately focal length, sensor width a gives horizontal angle 2 arctan(a/(2f)). At close focus, use the appropriate image-side geometry or calibrated camera intrinsics rather than assuming the focal-length approximation stays exact. Keep a and f in the same units. A longer focal length narrows this angle for the same sensor; it does not change the sensor's pixel count.",
+        "source": "https://www.edmundoptics.com/knowledge-center/application-notes/imaging/understanding-focal-length-and-field-of-view/",
+        "rationale": "Specify the distant-focus approximation that is otherwise easy to confuse with image distance."
+      },
+      {
+        "rule": "CV-PACKED-STORAGE",
+        "pointer": "/units/0/sections/2/formulas/0/meaning",
+        "before": "Storage in bytes for H rows, W columns, C equally sized channels and b bits per channel, ignoring padding and metadata.",
+        "after": "Ideal tightly bit-packed sample storage for H rows, W columns, C channels and b stored bits per sample, ignoring padding and metadata. Byte-aligned containers can use more: a 10-bit measurement stored in uint16 occupies two bytes per sample, not 10/8 bytes.",
+        "source": "https://numpy.org/doc/stable/reference/generated/numpy.ndarray.nbytes.html",
+        "rationale": "Measurement bit depth and allocated dtype width are different."
+      }
+    ],
+    "retired_reviews": []
+  }
+]

@@ -1,0 +1,21 @@
+{
+  "schema": "protocol-lima-disposable-policy-receipt.v1",
+  "captured_on": "2026-08-22",
+  "policy": "personal/protocol/runtime/protocol_lima_disposable_policy.yaml",
+  "policy_guard": "personal/protocol/runtime/protocol_lima_policy_guard.py",
+  "snapshot_inventory_status": "unavailable",
+  "disposable_only_lifecycle_proven": true,
+  "persistent_activation_allowed": false,
+  "safe_agent_base_status": "Stopped",
+  "disposable_vm_present": false,
+  "suffix_duplicates": [],
+  "detached_disk_entries": [],
+  "forbidden_snapshot_mutations": [],
+  "no_snapshot_mutations_issued": true,
+  "post_delete_inventory_required": true,
+  "managed_bytes": 5362716672,
+  "managed_bytes_cap": 15032385536,
+  "host_free_bytes": 441082208256,
+  "host_free_reserve": 10737418240,
+  "raw_values_exposed": false
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/commands/kce_watchlist_refresh.json",
+  "title": "kce_watchlist_refresh",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["watchlist_id", "force", "max_sources"],
+  "properties": {
+    "watchlist_id": {"type": "string", "minLength": 1},
+    "force": {"type": "boolean"},
+    "max_sources": {"type": ["integer", "null"], "minimum": 1, "maximum": 100},
+    "from_index_date": {"type": ["string", "null"], "maxLength": 32},
+    "until_index_date": {"type": ["string", "null"], "maxLength": 32}
+    ,"from_submitted_at": {"type": ["string", "null"], "maxLength": 32}
+    ,"until_submitted_at": {"type": ["string", "null"], "maxLength": 32}
+  }
+}

@@ -1,0 +1,47 @@
+........................................................................ [ 21%]
+........................................................................ [ 43%]
+........................................................................ [ 65%]
+........................................................................ [ 87%]
+..........................................                               [100%]
+================================ tests coverage ================================
+______________ coverage: platform darwin, python 3.13.14-final-0 _______________
+
+Name                       Stmts   Miss  Cover   Missing
+--------------------------------------------------------
+backend/__init__.py            1      0   100%
+backend/admission.py          17      0   100%
+backend/api.py               158     39    75%   45-47, 63-64, 89-96, 119-121, 123-124, 133-140, 143-144, 146-147, 152-157, 174-177
+backend/backup_crypto.py      36      2    94%   23-24
+backend/campaign.py           53      3    94%   41-43
+backend/common.py             63      1    98%   55
+backend/context.py            28      2    93%   31-32
+backend/documents.py          21      1    95%   25
+backend/engine.py            225     14    94%   60, 88-89, 118-124, 209-210, 258-259
+backend/evaluation.py         26      0   100%
+backend/evidence.py           90      5    94%   30-33, 101
+backend/execution.py          80      7    91%   28, 34, 37-39, 50, 88
+backend/exports.py           142      4    97%   36-39
+backend/hooks.py              19      0   100%
+backend/importing.py          42      4    90%   35-36, 46-47
+backend/improvement.py        95      0   100%
+backend/jobs.py              232     28    88%   43, 65, 79, 94, 136-137, 139-141, 175-182, 221, 233-234, 238-245
+backend/learning.py          140      5    96%   158-159, 174-176
+backend/lifecycle.py         120     21    82%   30-36, 100-103, 107, 127-130, 135-141
+backend/lock.py               26      5    81%   12-13, 15, 19-20
+backend/native.py             44      0   100%
+backend/planning.py          108      6    94%   52-53, 70-73
+backend/providers.py         142     20    86%   47, 57-58, 68-69, 85, 98-102, 104-105, 112, 125-126, 140, 153-154, 156
+backend/server.py             50     11    78%   42-52
+backend/store.py             230      6    97%   108-109, 116-117, 135-136
+backend/transport.py          30     14    53%   11, 13, 15-18, 20-25, 27, 29
+--------------------------------------------------------
+TOTAL                       2218    198    91%
+Coverage JSON written to file coverage.json
+330 passed in 41.54s
+
+/opt/homebrew/Cellar/python@3.13/3.13.14_1/Frameworks/Python.framework/Versions/3.13/lib/python3.13/ast.py:50: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10704d5d0>
+  return compile(source, filename, mode, flags,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/homebrew/Cellar/python@3.13/3.13.14_1/Frameworks/Python.framework/Versions/3.13/lib/python3.13/ast.py:50: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x108594b80>
+  return compile(source, filename, mode, flags,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback

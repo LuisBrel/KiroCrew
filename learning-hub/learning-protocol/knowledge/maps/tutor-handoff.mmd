@@ -1,0 +1,8 @@
+flowchart LR
+  STATE[Repo learner state] --> PROMPT[Generated tutor start prompt]
+  PROMPT --> TUTOR[External AI tutoring session]
+  TUTOR --> REPORT[Strict close-session JSON report]
+  REPORT --> REVIEW[Repo-connected Codex review and learner confirmation]
+  REVIEW --> UPDATE[Idempotent state update]
+  UPDATE --> DASH[Living roadmap and status DOCX]
+  DASH --> STATE

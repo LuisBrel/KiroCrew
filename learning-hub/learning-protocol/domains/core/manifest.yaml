@@ -1,0 +1,68 @@
+id: core
+display_name: Learning Protocol Core
+kind: core
+description: Shared learner state, pedagogy, source grounding, assessment, and quality controls.
+skills:
+  - accessibility-adapter
+  - curriculum-architect
+  - diagnostic-assessment
+  - exam-preparation
+  - first-principles-explainer
+  - high-stakes-learning-guardrails
+  - learner-profile
+  - learning-orchestrator
+  - learning-resource-evaluator
+  - mastery-assessment
+  - note-and-cheatsheet-builder
+  - practice-generator
+  - progress-memory
+  - project-based-learning
+  - quality-auditor
+  - research-librarian
+  - session-continuity
+  - skill-builder
+  - socratic-remediation
+  - source-grounding
+  - source-to-mastery
+  - spaced-repetition-planner
+  - study-consistency-planner
+  - teach-back-coach
+  - universal-mastery-tutor
+  - verification-engine
+  - visual-explainer
+agents:
+  - kopfsprung-all-in-one
+  - dean-orchestrator
+  - curriculum-architect
+  - mastery-tutor
+  - research-librarian
+  - assessment-engineer
+  - progress-steward
+  - skill-engineer
+  - quality-auditor
+  - learning-operations-coach
+  - verification-engineer
+workflows:
+  - W00-install-and-health-check
+  - W01-learner-onboarding
+  - W05-roadmap-generation-and-recalibration
+  - W06-diagnostic-placement
+  - W07-session-kickoff-and-resume
+  - W08-learn-a-topic
+  - W09-deep-first-principles
+  - W14-practice-and-interleaving
+  - W15-socratic-remediation
+  - W16-mastery-gate
+  - W17-spaced-review-session
+  - W18-weekly-review-and-replan
+  - W19-exam-preparation
+  - W20-project-and-capstone
+  - W21-deep-research-mission
+  - W22-skill-build-or-update
+  - W23-teach-back-and-oral-defense
+  - W24-quality-audit-and-release
+  - W25-sustainable-study-operations
+  - W26-high-stakes-learning
+  - W32-source-update-and-evidence-migration
+mcps:
+  - reproducibility

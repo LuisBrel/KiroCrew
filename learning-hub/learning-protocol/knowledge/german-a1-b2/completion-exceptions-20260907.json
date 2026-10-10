@@ -1,0 +1,1455 @@
+{
+  "version": 1,
+  "entries": {
+    "die Unterlagen": {
+      "plural": {
+        "value": "die Unterlagen",
+        "basis_type": "dictionary-transcription",
+        "basis": "Selected grammar entry transcribed and use scoped for the course.",
+        "source": "https://www.duden.de/rechtschreibung/Unterlage",
+        "source_sha256": "e2a1e5c5254944d1ec09ff123673bdd9d28bf5c2bd648adae510338c9e2bcd3b"
+      },
+      "number_scope": {
+        "value": "Plural form of die Unterlage; singular feminine. Usually plural for the documents sense.",
+        "basis_type": "dictionary-transcription",
+        "basis": "Selected grammar entry transcribed and use scoped for the course.",
+        "source": "https://www.duden.de/rechtschreibung/Unterlage",
+        "source_sha256": "e2a1e5c5254944d1ec09ff123673bdd9d28bf5c2bd648adae510338c9e2bcd3b"
+      }
+    },
+    "die Studiengebühren": {
+      "plural": {
+        "value": "die Studiengebühren",
+        "basis_type": "dictionary-transcription",
+        "basis": "Selected grammar entry transcribed and use scoped for the course.",
+        "source": "https://www.duden.de/rechtschreibung/Studiengebuehr",
+        "source_sha256": "7065122684df0f5d50b4f07b559e1ffb36d87c09f068096ea3d85a6223920028"
+      },
+      "number_scope": {
+        "value": "Plural form of die Studiengebühr; singular feminine.",
+        "basis_type": "dictionary-transcription",
+        "basis": "Selected grammar entry transcribed and use scoped for the course.",
+        "source": "https://www.duden.de/rechtschreibung/Studiengebuehr",
+        "source_sha256": "7065122684df0f5d50b4f07b559e1ffb36d87c09f068096ea3d85a6223920028"
+      }
+    },
+    "das Teamwork": {
+      "plural": {
+        "value": "die Teamworks",
+        "basis_type": "dictionary-transcription",
+        "basis": "Selected grammar entry transcribed and use scoped for the course.",
+        "source": "https://www.duden.de/rechtschreibung/Teamwork",
+        "source_sha256": "1ff9e6b10da74d52b1d74412450b770e28bf8f925ffefcd470bde9cc192871d3"
+      },
+      "number_scope": {
+        "value": "Source lists a plural for distinct instances; ordinary teamwork as collaboration is often singular.",
+        "basis_type": "dictionary-transcription",
+        "basis": "Selected grammar entry transcribed and use scoped for the course.",
+        "source": "https://www.duden.de/rechtschreibung/Teamwork",
+        "source_sha256": "1ff9e6b10da74d52b1d74412450b770e28bf8f925ffefcd470bde9cc192871d3"
+      }
+    },
+    "die Fachkräftesicherung": {
+      "plural": {
+        "value": "No plural in this dictionary entry",
+        "basis_type": "dictionary-transcription",
+        "basis": "Selected grammar entry transcribed and use scoped for the course.",
+        "source": "https://www.duden.de/rechtschreibung/Fachkraeftesicherung",
+        "source_sha256": "0aa3e111cc0db56737ede4d8d310752b858beac67acc528b4578fcecdfb49692"
+      },
+      "number_scope": {
+        "value": "Abstract workforce-securing process, explicitly ohne Plural in the source.",
+        "basis_type": "dictionary-transcription",
+        "basis": "Selected grammar entry transcribed and use scoped for the course.",
+        "source": "https://www.duden.de/rechtschreibung/Fachkraeftesicherung",
+        "source_sha256": "0aa3e111cc0db56737ede4d8d310752b858beac67acc528b4578fcecdfb49692"
+      }
+    },
+    "die Wertschöpfung": {
+      "plural": {
+        "value": "die Wertschöpfungen",
+        "basis_type": "dictionary-transcription",
+        "basis": "Selected grammar entry transcribed and use scoped for the course.",
+        "source": "https://www.duden.de/rechtschreibung/Wertschoepfung",
+        "source_sha256": "7c373f8e416b81910f494b67197d88a30f8c4020252b16ff64ec1b9ed9a55bd9"
+      },
+      "number_scope": {
+        "value": "Source lists the plural; do not infer no plural merely from the abstract economic meaning.",
+        "basis_type": "dictionary-transcription",
+        "basis": "Selected grammar entry transcribed and use scoped for the course.",
+        "source": "https://www.duden.de/rechtschreibung/Wertschoepfung",
+        "source_sha256": "7c373f8e416b81910f494b67197d88a30f8c4020252b16ff64ec1b9ed9a55bd9"
+      }
+    },
+    "die Lohnnebenkosten": {
+      "plural": {
+        "value": "die Lohnnebenkosten",
+        "basis_type": "dictionary-transcription",
+        "basis": "Selected grammar entry transcribed and use scoped for the course.",
+        "source": "https://www.duden.de/rechtschreibung/Lohnnebenkosten",
+        "source_sha256": "31768f92cfdcf3a4d3150d76dd269e64ddf44363428574e6a3805a1fe6e19d04"
+      },
+      "number_scope": {
+        "value": "Plural-only entry in the source; die is not evidence of feminine singular gender.",
+        "basis_type": "dictionary-transcription",
+        "basis": "Selected grammar entry transcribed and use scoped for the course.",
+        "source": "https://www.duden.de/rechtschreibung/Lohnnebenkosten",
+        "source_sha256": "31768f92cfdcf3a4d3150d76dd269e64ddf44363428574e6a3805a1fe6e19d04"
+      }
+    },
+    "die Vermögensverteilung": {
+      "plural": {
+        "value": "die Vermögensverteilungen",
+        "basis_type": "dictionary-transcription",
+        "basis": "Selected grammar entry transcribed and use scoped for the course.",
+        "source": "https://www.duden.de/rechtschreibung/Vermoegensverteilung",
+        "source_sha256": "dee12aa81fc40ada6f77982f5e65d3db9d4b5f80631f9f9ed5b529579de5d45e"
+      },
+      "number_scope": {
+        "value": "Distinct distributions of wealth may be compared.",
+        "basis_type": "dictionary-transcription",
+        "basis": "Selected grammar entry transcribed and use scoped for the course.",
+        "source": "https://www.duden.de/rechtschreibung/Vermoegensverteilung",
+        "source_sha256": "dee12aa81fc40ada6f77982f5e65d3db9d4b5f80631f9f9ed5b529579de5d45e"
+      }
+    },
+    "die Wirtschaftsförderung": {
+      "plural": {
+        "value": "die Wirtschaftsförderungen",
+        "basis_type": "dictionary-transcription",
+        "basis": "Selected grammar entry transcribed and use scoped for the course.",
+        "source": "https://www.duden.de/rechtschreibung/Wirtschaftsfoerderung",
+        "source_sha256": "3f7b2dd3adfa448d4cf4ea363da8617a107c2b463f22e13e1d6b6df35603689b"
+      },
+      "number_scope": {
+        "value": "Source-listed plural; the general activity can be singular.",
+        "basis_type": "dictionary-transcription",
+        "basis": "Selected grammar entry transcribed and use scoped for the course.",
+        "source": "https://www.duden.de/rechtschreibung/Wirtschaftsfoerderung",
+        "source_sha256": "3f7b2dd3adfa448d4cf4ea363da8617a107c2b463f22e13e1d6b6df35603689b"
+      }
+    },
+    "der Wettbewerbsdruck": {
+      "plural": {
+        "value": "No plural in this dictionary entry",
+        "basis_type": "dictionary-transcription",
+        "basis": "Selected grammar entry transcribed and use scoped for the course.",
+        "source": "https://www.duden.de/rechtschreibung/Wettbewerbsdruck",
+        "source_sha256": "f217248ace8121e187167a1325bf200ee111f2eb508bc04b430c427d7dafb6e8"
+      },
+      "number_scope": {
+        "value": "Competitive pressure: source explicitly marks ohne Plural.",
+        "basis_type": "dictionary-transcription",
+        "basis": "Selected grammar entry transcribed and use scoped for the course.",
+        "source": "https://www.duden.de/rechtschreibung/Wettbewerbsdruck",
+        "source_sha256": "f217248ace8121e187167a1325bf200ee111f2eb508bc04b430c427d7dafb6e8"
+      }
+    },
+    "die Genforschung": {
+      "plural": {
+        "value": "die Genforschungen",
+        "basis_type": "dictionary-transcription",
+        "basis": "Selected grammar entry transcribed and use scoped for the course.",
+        "source": "https://www.duden.de/rechtschreibung/Genforschung",
+        "source_sha256": "476c48ad9fec626252e2151d6bcca450329edc3fa20ddb02059000b80f9b786f"
+      },
+      "number_scope": {
+        "value": "Source-listed plural for research activities; the general field can be singular.",
+        "basis_type": "dictionary-transcription",
+        "basis": "Selected grammar entry transcribed and use scoped for the course.",
+        "source": "https://www.duden.de/rechtschreibung/Genforschung",
+        "source_sha256": "476c48ad9fec626252e2151d6bcca450329edc3fa20ddb02059000b80f9b786f"
+      }
+    },
+    "die Untersagung": {
+      "plural": {
+        "value": "die Untersagungen",
+        "basis_type": "dictionary-transcription",
+        "basis": "Selected grammar entry transcribed and use scoped for the course.",
+        "source": "https://www.duden.de/rechtschreibung/Untersagung",
+        "source_sha256": "0dcb892a01159e776f2e47f740de3b5c02ae019081672c61f09d43b97bdb87fa"
+      },
+      "number_scope": {
+        "value": "Countable individual prohibitions/orders.",
+        "basis_type": "dictionary-transcription",
+        "basis": "Selected grammar entry transcribed and use scoped for the course.",
+        "source": "https://www.duden.de/rechtschreibung/Untersagung",
+        "source_sha256": "0dcb892a01159e776f2e47f740de3b5c02ae019081672c61f09d43b97bdb87fa"
+      }
+    },
+    "die Phrasendrescherei": {
+      "plural": {
+        "value": "die Phrasendreschereien",
+        "basis_type": "dictionary-transcription",
+        "basis": "Selected grammar entry transcribed and use scoped for the course.",
+        "source": "https://www.duden.de/rechtschreibung/Phrasendrescherei",
+        "source_sha256": "3bc96d3aa331eb1a2e059bc069f07b43b570c945be811f80a90c1e583e80c781"
+      },
+      "number_scope": {
+        "value": "Source-listed plural for instances of empty phrase-mongering.",
+        "basis_type": "dictionary-transcription",
+        "basis": "Selected grammar entry transcribed and use scoped for the course.",
+        "source": "https://www.duden.de/rechtschreibung/Phrasendrescherei",
+        "source_sha256": "3bc96d3aa331eb1a2e059bc069f07b43b570c945be811f80a90c1e583e80c781"
+      }
+    },
+    "die Zukunftsplanung": {
+      "plural": {
+        "value": "die Zukunftsplanungen",
+        "basis_type": "grammar-inference",
+        "basis": "Author-scoped compound/inflection analysis. Not a claim that every plural use has independent dictionary review.",
+        "source": "https://grammis.ids-mannheim.de/terminologie/254"
+      },
+      "number_scope": {
+        "value": "Distinct future plans or planning processes.",
+        "basis_type": "grammar-inference",
+        "basis": "Author-scoped compound/inflection analysis. Not a claim that every plural use has independent dictionary review.",
+        "source": "https://grammis.ids-mannheim.de/terminologie/254"
+      }
+    },
+    "die indirekte Rede": {
+      "plural": {
+        "value": "Usually singular as a grammatical mode; die indirekten Reden only for separately counted utterances",
+        "basis_type": "grammar-inference",
+        "basis": "Author-scoped compound/inflection analysis. Not a claim that every plural use has independent dictionary review.",
+        "source": "https://grammis.ids-mannheim.de/terminologie/254"
+      },
+      "number_scope": {
+        "value": "The grammar-category use is uncounted; Rede itself has plural Reden.",
+        "basis_type": "grammar-inference",
+        "basis": "Author-scoped compound/inflection analysis. Not a claim that every plural use has independent dictionary review.",
+        "source": "https://grammis.ids-mannheim.de/terminologie/254"
+      }
+    },
+    "die direkte Rede": {
+      "plural": {
+        "value": "Usually singular as a grammatical mode; die direkten Reden only for separately counted utterances",
+        "basis_type": "grammar-inference",
+        "basis": "Author-scoped compound/inflection analysis. Not a claim that every plural use has independent dictionary review.",
+        "source": "https://grammis.ids-mannheim.de/terminologie/254"
+      },
+      "number_scope": {
+        "value": "The grammar-category use is uncounted; Rede itself has plural Reden.",
+        "basis_type": "grammar-inference",
+        "basis": "Author-scoped compound/inflection analysis. Not a claim that every plural use has independent dictionary review.",
+        "source": "https://grammis.ids-mannheim.de/terminologie/254"
+      }
+    },
+    "der Konjunktiv I": {
+      "plural": {
+        "value": "die Konjunktive I; clearer for forms: die Konjunktiv-I-Formen",
+        "basis_type": "grammar-inference",
+        "basis": "Author-scoped compound/inflection analysis. Not a claim that every plural use has independent dictionary review.",
+        "source": "https://grammis.ids-mannheim.de/terminologie/254"
+      },
+      "number_scope": {
+        "value": "The mood category is singular; multiple forms/occurrences can be named explicitly.",
+        "basis_type": "grammar-inference",
+        "basis": "Author-scoped compound/inflection analysis. Not a claim that every plural use has independent dictionary review.",
+        "source": "https://grammis.ids-mannheim.de/terminologie/254"
+      }
+    },
+    "der Konjunktiv II": {
+      "plural": {
+        "value": "die Konjunktive II; clearer for forms: die Konjunktiv-II-Formen",
+        "basis_type": "grammar-inference",
+        "basis": "Author-scoped compound/inflection analysis. Not a claim that every plural use has independent dictionary review.",
+        "source": "https://grammis.ids-mannheim.de/terminologie/254"
+      },
+      "number_scope": {
+        "value": "The mood category is singular; multiple forms/occurrences can be named explicitly.",
+        "basis_type": "grammar-inference",
+        "basis": "Author-scoped compound/inflection analysis. Not a claim that every plural use has independent dictionary review.",
+        "source": "https://grammis.ids-mannheim.de/terminologie/254"
+      }
+    },
+    "das Partizip I": {
+      "plural": {
+        "value": "die Partizipien I",
+        "basis_type": "grammar-inference",
+        "basis": "Author-scoped compound/inflection analysis. Not a claim that every plural use has independent dictionary review.",
+        "source": "https://grammis.ids-mannheim.de/terminologie/254"
+      },
+      "number_scope": {
+        "value": "Partizip has source-listed plural Partizipien; I labels the participle type.",
+        "basis_type": "grammar-inference",
+        "basis": "Author-scoped compound/inflection analysis. Not a claim that every plural use has independent dictionary review.",
+        "source": "https://grammis.ids-mannheim.de/terminologie/254"
+      }
+    },
+    "das Partizip II": {
+      "plural": {
+        "value": "die Partizipien II",
+        "basis_type": "grammar-inference",
+        "basis": "Author-scoped compound/inflection analysis. Not a claim that every plural use has independent dictionary review.",
+        "source": "https://grammis.ids-mannheim.de/terminologie/254"
+      },
+      "number_scope": {
+        "value": "Partizip has source-listed plural Partizipien; II labels the participle type.",
+        "basis_type": "grammar-inference",
+        "basis": "Author-scoped compound/inflection analysis. Not a claim that every plural use has independent dictionary review.",
+        "source": "https://grammis.ids-mannheim.de/terminologie/254"
+      }
+    },
+    "die Kundenbindung": {
+      "plural": {
+        "value": "die Kundenbindungen",
+        "basis_type": "grammar-inference",
+        "basis": "Author-scoped compound/inflection analysis. Not a claim that every plural use has independent dictionary review.",
+        "source": "https://grammis.ids-mannheim.de/terminologie/254"
+      },
+      "number_scope": {
+        "value": "Separate customer relationships/binding arrangements; general customer retention is often singular.",
+        "basis_type": "grammar-inference",
+        "basis": "Author-scoped compound/inflection analysis. Not a claim that every plural use has independent dictionary review.",
+        "source": "https://grammis.ids-mannheim.de/terminologie/254"
+      }
+    },
+    "die Mustererkennung": {
+      "plural": {
+        "value": "die Mustererkennungen",
+        "basis_type": "grammar-inference",
+        "basis": "Author-scoped compound/inflection analysis. Not a claim that every plural use has independent dictionary review.",
+        "source": "https://grammis.ids-mannheim.de/terminologie/254"
+      },
+      "number_scope": {
+        "value": "Separate recognition events/results; the general discipline is normally singular.",
+        "basis_type": "grammar-inference",
+        "basis": "Author-scoped compound/inflection analysis. Not a claim that every plural use has independent dictionary review.",
+        "source": "https://grammis.ids-mannheim.de/terminologie/254"
+      }
+    },
+    "die Skalierbarkeit": {
+      "plural": {
+        "value": "die Skalierbarkeiten (specialist comparison of properties)",
+        "basis_type": "grammar-inference",
+        "basis": "Author-scoped compound/inflection analysis. Not a claim that every plural use has independent dictionary review.",
+        "source": "https://grammis.ids-mannheim.de/terminologie/254"
+      },
+      "number_scope": {
+        "value": "Normally singular for the capability; plural only when genuinely contrasting distinct scaling properties.",
+        "basis_type": "grammar-inference",
+        "basis": "Author-scoped compound/inflection analysis. Not a claim that every plural use has independent dictionary review.",
+        "source": "https://grammis.ids-mannheim.de/terminologie/254"
+      }
+    },
+    "die Fehleranfälligkeit": {
+      "plural": {
+        "value": "die Fehleranfälligkeiten (specialist comparison)",
+        "basis_type": "grammar-inference",
+        "basis": "Author-scoped compound/inflection analysis. Not a claim that every plural use has independent dictionary review.",
+        "source": "https://grammis.ids-mannheim.de/terminologie/254"
+      },
+      "number_scope": {
+        "value": "Normally singular for a susceptibility; use plural only for distinct susceptibilities being contrasted.",
+        "basis_type": "grammar-inference",
+        "basis": "Author-scoped compound/inflection analysis. Not a claim that every plural use has independent dictionary review.",
+        "source": "https://grammis.ids-mannheim.de/terminologie/254"
+      }
+    },
+    "die künstliche Intelligenz": {
+      "plural": {
+        "value": "die künstlichen Intelligenzen (individual systems/entities)",
+        "basis_type": "grammar-inference",
+        "basis": "Author-scoped compound/inflection analysis. Not a claim that every plural use has independent dictionary review.",
+        "source": "https://grammis.ids-mannheim.de/terminologie/254"
+      },
+      "number_scope": {
+        "value": "The discipline or general capability is singular; plural shifts to separate systems/entities, not multiple academic disciplines.",
+        "basis_type": "grammar-inference",
+        "basis": "Author-scoped compound/inflection analysis. Not a claim that every plural use has independent dictionary review.",
+        "source": "https://grammis.ids-mannheim.de/terminologie/254"
+      }
+    },
+    "das Ganze": {
+      "plural": {
+        "value": "No ordinary plural in the taught abstract use",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope decision for the whole as an abstract entirety; counting distinct wholes changes the use; not a universal claim that no specialist or changed-sense plural can exist."
+      },
+      "number_scope": {
+        "value": "Here: the whole as an abstract entirety; counting distinct wholes changes the use. Use a named count noun for instances; changing the sense needs a new lexical record.",
+        "basis_type": "author-construction-analysis",
+        "basis": "The retained course meaning and example use this abstract sense.",
+        "source": "https://grammis.ids-mannheim.de/terminologie/254"
+      }
+    },
+    "das Beste": {
+      "plural": {
+        "value": "No ordinary plural in the taught abstract use",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope decision for the best thing/quality, not die Besten meaning the best people; not a universal claim that no specialist or changed-sense plural can exist."
+      },
+      "number_scope": {
+        "value": "Here: the best thing/quality, not die Besten meaning the best people. Use a named count noun for instances; changing the sense needs a new lexical record.",
+        "basis_type": "author-construction-analysis",
+        "basis": "The retained course meaning and example use this abstract sense.",
+        "source": "https://grammis.ids-mannheim.de/terminologie/254"
+      }
+    },
+    "das Wichtige": {
+      "plural": {
+        "value": "No ordinary plural in the taught abstract use",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope decision for what is important, not plural people or explicitly named important things; not a universal claim that no specialist or changed-sense plural can exist."
+      },
+      "number_scope": {
+        "value": "Here: what is important, not plural people or explicitly named important things. Use a named count noun for instances; changing the sense needs a new lexical record.",
+        "basis_type": "author-construction-analysis",
+        "basis": "The retained course meaning and example use this abstract sense.",
+        "source": "https://grammis.ids-mannheim.de/terminologie/254"
+      }
+    },
+    "das Wesentliche": {
+      "plural": {
+        "value": "No ordinary plural in the taught abstract use",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope decision for the essential as an abstract whole; not a universal claim that no specialist or changed-sense plural can exist."
+      },
+      "number_scope": {
+        "value": "Here: the essential as an abstract whole. Use a named count noun for instances; changing the sense needs a new lexical record.",
+        "basis_type": "author-construction-analysis",
+        "basis": "The retained course meaning and example use this abstract sense.",
+        "source": "https://grammis.ids-mannheim.de/terminologie/254"
+      }
+    },
+    "das Sprichwörtliche": {
+      "plural": {
+        "value": "No ordinary plural in the taught abstract use",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope decision for what is proverbial as an abstract nominalized adjective; not a universal claim that no specialist or changed-sense plural can exist."
+      },
+      "number_scope": {
+        "value": "Here: what is proverbial as an abstract nominalized adjective. Use a named count noun for instances; changing the sense needs a new lexical record.",
+        "basis_type": "author-construction-analysis",
+        "basis": "The retained course meaning and example use this abstract sense.",
+        "source": "https://grammis.ids-mannheim.de/terminologie/254"
+      }
+    },
+    "das maschinelle Lernen": {
+      "plural": {
+        "value": "No ordinary plural in the taught abstract use",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope decision for the process/field of machine learning, a nominalized infinitive; not a universal claim that no specialist or changed-sense plural can exist."
+      },
+      "number_scope": {
+        "value": "Here: the process/field of machine learning, a nominalized infinitive. Use a named count noun for instances; changing the sense needs a new lexical record.",
+        "basis_type": "author-construction-analysis",
+        "basis": "The retained course meaning and example use this abstract sense.",
+        "source": "https://grammis.ids-mannheim.de/terminologie/254"
+      }
+    },
+    "die Prägnanz": {
+      "plural": {
+        "value": "No ordinary plural in the taught abstract use",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope decision for conciseness as a quality; not a universal claim that no specialist or changed-sense plural can exist."
+      },
+      "number_scope": {
+        "value": "Here: conciseness as a quality. Use a named count noun for instances; changing the sense needs a new lexical record.",
+        "basis_type": "author-construction-analysis",
+        "basis": "The retained course meaning and example use this abstract sense.",
+        "source": "https://grammis.ids-mannheim.de/terminologie/254"
+      }
+    },
+    "die Preisstabilität": {
+      "plural": {
+        "value": "No ordinary plural in the taught abstract use",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope decision for stability of prices as a condition; not a universal claim that no specialist or changed-sense plural can exist."
+      },
+      "number_scope": {
+        "value": "Here: stability of prices as a condition. Use a named count noun for instances; changing the sense needs a new lexical record.",
+        "basis_type": "author-construction-analysis",
+        "basis": "The retained course meaning and example use this abstract sense.",
+        "source": "https://grammis.ids-mannheim.de/terminologie/254"
+      }
+    },
+    "die Nachvollziehbarkeit": {
+      "plural": {
+        "value": "No ordinary plural in the taught abstract use",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope decision for traceability/comprehensibility as a quality; not a universal claim that no specialist or changed-sense plural can exist."
+      },
+      "number_scope": {
+        "value": "Here: traceability/comprehensibility as a quality. Use a named count noun for instances; changing the sense needs a new lexical record.",
+        "basis_type": "author-construction-analysis",
+        "basis": "The retained course meaning and example use this abstract sense.",
+        "source": "https://grammis.ids-mannheim.de/terminologie/254"
+      }
+    },
+    "die Marktreife": {
+      "plural": {
+        "value": "No ordinary plural in the taught abstract use",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope decision for readiness for market as a state; not a universal claim that no specialist or changed-sense plural can exist."
+      },
+      "number_scope": {
+        "value": "Here: readiness for market as a state. Use a named count noun for instances; changing the sense needs a new lexical record.",
+        "basis_type": "author-construction-analysis",
+        "basis": "The retained course meaning and example use this abstract sense.",
+        "source": "https://grammis.ids-mannheim.de/terminologie/254"
+      }
+    },
+    "die Datenhoheit": {
+      "plural": {
+        "value": "No ordinary plural in the taught abstract use",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope decision for control/sovereignty over data as an abstract competence; not a universal claim that no specialist or changed-sense plural can exist."
+      },
+      "number_scope": {
+        "value": "Here: control/sovereignty over data as an abstract competence. Use a named count noun for instances; changing the sense needs a new lexical record.",
+        "basis_type": "author-construction-analysis",
+        "basis": "The retained course meaning and example use this abstract sense.",
+        "source": "https://grammis.ids-mannheim.de/terminologie/254"
+      }
+    },
+    "die Meinungsmache": {
+      "plural": {
+        "value": "No ordinary plural in the taught abstract use",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope decision for opinion-mongering as an activity; not a universal claim that no specialist or changed-sense plural can exist."
+      },
+      "number_scope": {
+        "value": "Here: opinion-mongering as an activity. Use a named count noun for instances; changing the sense needs a new lexical record.",
+        "basis_type": "author-construction-analysis",
+        "basis": "The retained course meaning and example use this abstract sense.",
+        "source": "https://grammis.ids-mannheim.de/terminologie/254"
+      }
+    },
+    "die Pointiertheit": {
+      "plural": {
+        "value": "No ordinary plural in the taught abstract use",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope decision for incisiveness as a stylistic quality; not a universal claim that no specialist or changed-sense plural can exist."
+      },
+      "number_scope": {
+        "value": "Here: incisiveness as a stylistic quality. Use a named count noun for instances; changing the sense needs a new lexical record.",
+        "basis_type": "author-construction-analysis",
+        "basis": "The retained course meaning and example use this abstract sense.",
+        "source": "https://grammis.ids-mannheim.de/terminologie/254"
+      }
+    },
+    "entspannt": {
+      "comparative": {
+        "value": "entspannter",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "am entspanntesten",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "More relaxed, not a completed event compared as if it were a quantity.",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "gestresst": {
+      "comparative": {
+        "value": "gestresster",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "am gestresstesten",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Degree of stress in the adjectival state use.",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "blödsinnig": {
+      "comparative": {
+        "value": "blödsinniger",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "am blödsinnigsten",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Degree of absurdity/silliness in the evaluative use.",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "träumerisch": {
+      "comparative": {
+        "value": "träumerischer",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "am träumerischsten",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Degree of dreaminess in the adjectival characterization.",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "ungebunden": {
+      "comparative": {
+        "value": "ungebundener",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "am ungebundensten",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Relative freedom/independence; literal unbound state needs a distinct interpretation.",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "distanziert": {
+      "comparative": {
+        "value": "distanzierter",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "am distanziertesten",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Degree of interpersonal distance or reserve.",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "einleuchtend": {
+      "comparative": {
+        "value": "einleuchtender",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "am einleuchtendsten",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Relative clarity/plausibility in the explanatory sense.",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "differenziert": {
+      "comparative": {
+        "value": "differenzierter",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "am differenziertesten",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Degree of nuance in the adjectival evaluation.",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "nuanciert": {
+      "comparative": {
+        "value": "nuancierter",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "am nuanciertesten",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Relative nuance; not automatically a ranking of completed actions.",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "wohlformuliert": {
+      "comparative": {
+        "value": "wohlformulierter",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "am wohlformuliertesten",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Evaluation of how well a statement is formulated.",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "zwingend": {
+      "comparative": {
+        "value": "zwingender",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "am zwingendsten",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Degree of cogency/compelling force; strictly obligatory conditions need not be scalar.",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "sachgemäß": {
+      "comparative": {
+        "value": "sachgemäßer",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "am sachgemäßesten",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Comparative suitability to the matter when a scale is meaningful.",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "gedrängt": {
+      "comparative": {
+        "value": "gedrängter",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "am gedrängtesten",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Degree of compression/concision in the stylistic use.",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "verschachtelt": {
+      "comparative": {
+        "value": "verschachtelter",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "am verschachteltsten",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Degree of structural nesting/complexity.",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "überparteilich": {
+      "comparative": {
+        "value": "überparteilicher",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "am überparteilichsten",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Contextual comparison of non-partisanship, not a Boolean label turned into a number.",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "einschneidend": {
+      "comparative": {
+        "value": "einschneidender",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "am einschneidendsten",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Relative severity or impact of a change.",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "beschönigend": {
+      "comparative": {
+        "value": "beschönigender",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "am beschönigendsten",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Comparative degree of euphemistic/glossing-over effect.",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "geschwollen": {
+      "comparative": {
+        "value": "geschwollener",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "am geschwollensten",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Bombastic/pompous language; not the literal medical state.",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "geschraubt": {
+      "comparative": {
+        "value": "geschraubter",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "am geschraubtesten",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Degree of stilted/contrived language.",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "gespreizt": {
+      "comparative": {
+        "value": "gespreizter",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "am gespreiztesten",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Relative affectation in the stylistic meaning.",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "abgedroschen": {
+      "comparative": {
+        "value": "abgedroschener",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "am abgedroschensten",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Relative triteness of an expression; adjectival, not literal threshing.",
+        "basis_type": "grammar-inference",
+        "basis": "Explicit author application of German comparison patterns to the stated adjectival meaning; not independent review of every context.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "bedroht": {
+      "comparative": {
+        "value": "Comparison phrase: stärker bedroht",
+        "basis_type": "author-construction-analysis",
+        "basis": "Selected transparent comparison phrase; not asserted to be a synthetic comparative paradigm.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "Comparison phrase: am stärksten bedroht",
+        "basis_type": "author-construction-analysis",
+        "basis": "Selected transparent comparison phrase; not asserted to be a synthetic comparative paradigm.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Comparison phrase grades the threat, not the occurrence of the threatening event.",
+        "basis_type": "author-construction-analysis",
+        "basis": "Selected transparent comparison phrase; not asserted to be a synthetic comparative paradigm.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "verdeutlichend": {
+      "comparative": {
+        "value": "Comparison phrase: stärker verdeutlichend",
+        "basis_type": "author-construction-analysis",
+        "basis": "Selected transparent comparison phrase; not asserted to be a synthetic comparative paradigm.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "Comparison phrase: am stärksten verdeutlichend",
+        "basis_type": "author-construction-analysis",
+        "basis": "Selected transparent comparison phrase; not asserted to be a synthetic comparative paradigm.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Comparison phrase grades the clarifying effect of the wording.",
+        "basis_type": "author-construction-analysis",
+        "basis": "Selected transparent comparison phrase; not asserted to be a synthetic comparative paradigm.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "verbürgt": {
+      "comparative": {
+        "value": "Comparison phrase: besser verbürgt",
+        "basis_type": "author-construction-analysis",
+        "basis": "Selected transparent comparison phrase; not asserted to be a synthetic comparative paradigm.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "Comparison phrase: am besten verbürgt",
+        "basis_type": "author-construction-analysis",
+        "basis": "Selected transparent comparison phrase; not asserted to be a synthetic comparative paradigm.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Comparison phrase evaluates quality of attestation; it does not prove a fact.",
+        "basis_type": "author-construction-analysis",
+        "basis": "Selected transparent comparison phrase; not asserted to be a synthetic comparative paradigm.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "überprüfbar": {
+      "comparative": {
+        "value": "Comparison phrase: leichter überprüfbar",
+        "basis_type": "author-construction-analysis",
+        "basis": "Selected transparent comparison phrase; not asserted to be a synthetic comparative paradigm.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "Comparison phrase: am leichtesten überprüfbar",
+        "basis_type": "author-construction-analysis",
+        "basis": "Selected transparent comparison phrase; not asserted to be a synthetic comparative paradigm.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Ease of checking is the selected scale; avoid a vague more-true interpretation.",
+        "basis_type": "author-construction-analysis",
+        "basis": "Selected transparent comparison phrase; not asserted to be a synthetic comparative paradigm.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "erweitert": {
+      "comparative": {
+        "value": "Comparison phrase: stärker erweitert",
+        "basis_type": "author-construction-analysis",
+        "basis": "Selected transparent comparison phrase; not asserted to be a synthetic comparative paradigm.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "Comparison phrase: am stärksten erweitert",
+        "basis_type": "author-construction-analysis",
+        "basis": "Selected transparent comparison phrase; not asserted to be a synthetic comparative paradigm.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Degree of expansion is compared analytically; identify the dimension.",
+        "basis_type": "author-construction-analysis",
+        "basis": "Selected transparent comparison phrase; not asserted to be a synthetic comparative paradigm.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "gekennzeichnet": {
+      "comparative": {
+        "value": "Comparison phrase: deutlicher gekennzeichnet",
+        "basis_type": "author-construction-analysis",
+        "basis": "Selected transparent comparison phrase; not asserted to be a synthetic comparative paradigm.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "Comparison phrase: am deutlichsten gekennzeichnet",
+        "basis_type": "author-construction-analysis",
+        "basis": "Selected transparent comparison phrase; not asserted to be a synthetic comparative paradigm.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Clarity of marking, not the mere presence of a label, supplies the scale.",
+        "basis_type": "author-construction-analysis",
+        "basis": "Selected transparent comparison phrase; not asserted to be a synthetic comparative paradigm.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "wachsend": {
+      "comparative": {
+        "value": "Comparison phrase: schneller wachsend",
+        "basis_type": "author-construction-analysis",
+        "basis": "Selected transparent comparison phrase; not asserted to be a synthetic comparative paradigm.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "Comparison phrase: am schnellsten wachsend",
+        "basis_type": "author-construction-analysis",
+        "basis": "Selected transparent comparison phrase; not asserted to be a synthetic comparative paradigm.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "This grades growth rate; it is not an inflection meaning more growing.",
+        "basis_type": "author-construction-analysis",
+        "basis": "Selected transparent comparison phrase; not asserted to be a synthetic comparative paradigm.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "automatisiert": {
+      "comparative": {
+        "value": "Comparison phrase: stärker automatisiert",
+        "basis_type": "author-construction-analysis",
+        "basis": "Selected transparent comparison phrase; not asserted to be a synthetic comparative paradigm.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "Comparison phrase: am stärksten automatisiert",
+        "basis_type": "author-construction-analysis",
+        "basis": "Selected transparent comparison phrase; not asserted to be a synthetic comparative paradigm.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Degree of automation under a stated criterion.",
+        "basis_type": "author-construction-analysis",
+        "basis": "Selected transparent comparison phrase; not asserted to be a synthetic comparative paradigm.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "datenbasiert": {
+      "comparative": {
+        "value": "Comparison phrase: stärker datenbasiert",
+        "basis_type": "author-construction-analysis",
+        "basis": "Selected transparent comparison phrase; not asserted to be a synthetic comparative paradigm.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "Comparison phrase: am stärksten datenbasiert",
+        "basis_type": "author-construction-analysis",
+        "basis": "Selected transparent comparison phrase; not asserted to be a synthetic comparative paradigm.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Extent of reliance on data is the comparison; data-based does not mean verified.",
+        "basis_type": "author-construction-analysis",
+        "basis": "Selected transparent comparison phrase; not asserted to be a synthetic comparative paradigm.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "faktenbasiert": {
+      "comparative": {
+        "value": "Comparison phrase: stärker faktenbasiert",
+        "basis_type": "author-construction-analysis",
+        "basis": "Selected transparent comparison phrase; not asserted to be a synthetic comparative paradigm.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "Comparison phrase: am stärksten faktenbasiert",
+        "basis_type": "author-construction-analysis",
+        "basis": "Selected transparent comparison phrase; not asserted to be a synthetic comparative paradigm.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Extent of substantiation is compared; verify the alleged facts separately.",
+        "basis_type": "author-construction-analysis",
+        "basis": "Selected transparent comparison phrase; not asserted to be a synthetic comparative paradigm.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "bindend": {
+      "comparative": {
+        "value": "Comparison phrase: stärker bindend",
+        "basis_type": "author-construction-analysis",
+        "basis": "Selected transparent comparison phrase; not asserted to be a synthetic comparative paradigm.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "Comparison phrase: am stärksten bindend",
+        "basis_type": "author-construction-analysis",
+        "basis": "Selected transparent comparison phrase; not asserted to be a synthetic comparative paradigm.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Contextual degree of commitment; a formal validity classification can instead be binary.",
+        "basis_type": "author-construction-analysis",
+        "basis": "Selected transparent comparison phrase; not asserted to be a synthetic comparative paradigm.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "erlaubt": {
+      "comparative": {
+        "value": "No ordinary comparative for this literal relational use",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for permission status; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "No ordinary superlative for this literal relational use",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for permission status; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Here: permission status. Compare an explicitly named degree, time, extent or evidence quality instead of mechanically adding an ending.",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for permission status; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "vorausgehend": {
+      "comparative": {
+        "value": "No ordinary comparative for this literal relational use",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for being earlier in the sequence; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "No ordinary superlative for this literal relational use",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for being earlier in the sequence; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Here: being earlier in the sequence. Compare an explicitly named degree, time, extent or evidence quality instead of mechanically adding an ending.",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for being earlier in the sequence; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "vorangestellt": {
+      "comparative": {
+        "value": "No ordinary comparative for this literal relational use",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for preposed position; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "No ordinary superlative for this literal relational use",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for preposed position; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Here: preposed position. Compare an explicitly named degree, time, extent or evidence quality instead of mechanically adding an ending.",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for preposed position; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "nachgestellt": {
+      "comparative": {
+        "value": "No ordinary comparative for this literal relational use",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for postposed position; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "No ordinary superlative for this literal relational use",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for postposed position; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Here: postposed position. Compare an explicitly named degree, time, extent or evidence quality instead of mechanically adding an ending.",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for postposed position; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "bevorstehend": {
+      "comparative": {
+        "value": "No ordinary comparative for this literal relational use",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for a forthcoming event; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "No ordinary superlative for this literal relational use",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for a forthcoming event; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Here: a forthcoming event. Compare an explicitly named degree, time, extent or evidence quality instead of mechanically adding an ending.",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for a forthcoming event; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "besagt": {
+      "comparative": {
+        "value": "No ordinary comparative for this literal relational use",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for the aforementioned reference; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "No ordinary superlative for this literal relational use",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for the aforementioned reference; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Here: the aforementioned reference. Compare an explicitly named degree, time, extent or evidence quality instead of mechanically adding an ending.",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for the aforementioned reference; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "genannt": {
+      "comparative": {
+        "value": "No ordinary comparative for this literal relational use",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for a named/mentioned referent; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "No ordinary superlative for this literal relational use",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for a named/mentioned referent; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Here: a named/mentioned referent. Compare an explicitly named degree, time, extent or evidence quality instead of mechanically adding an ending.",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for a named/mentioned referent; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "bestehend": {
+      "comparative": {
+        "value": "No ordinary comparative for this literal relational use",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for an existing relation/entity; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "No ordinary superlative for this literal relational use",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for an existing relation/entity; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Here: an existing relation/entity. Compare an explicitly named degree, time, extent or evidence quality instead of mechanically adding an ending.",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for an existing relation/entity; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "eingereicht": {
+      "comparative": {
+        "value": "No ordinary comparative for this literal relational use",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for the submitted state; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "No ordinary superlative for this literal relational use",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for the submitted state; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Here: the submitted state. Compare an explicitly named degree, time, extent or evidence quality instead of mechanically adding an ending.",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for the submitted state; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "erwähnt": {
+      "comparative": {
+        "value": "No ordinary comparative for this literal relational use",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for a previously mentioned referent; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "No ordinary superlative for this literal relational use",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for a previously mentioned referent; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Here: a previously mentioned referent. Compare an explicitly named degree, time, extent or evidence quality instead of mechanically adding an ending.",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for a previously mentioned referent; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "vorgesehen": {
+      "comparative": {
+        "value": "No ordinary comparative for this literal relational use",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for an envisaged arrangement; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "No ordinary superlative for this literal relational use",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for an envisaged arrangement; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Here: an envisaged arrangement. Compare an explicitly named degree, time, extent or evidence quality instead of mechanically adding an ending.",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for an envisaged arrangement; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "angestrebt": {
+      "comparative": {
+        "value": "No ordinary comparative for this literal relational use",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for an intended target; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "No ordinary superlative for this literal relational use",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for an intended target; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Here: an intended target. Compare an explicitly named degree, time, extent or evidence quality instead of mechanically adding an ending.",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for an intended target; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "gebeugt": {
+      "comparative": {
+        "value": "No ordinary comparative for this literal relational use",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for the grammatical inflected-form classification; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "No ordinary superlative for this literal relational use",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for the grammatical inflected-form classification; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Here: the grammatical inflected-form classification. Compare an explicitly named degree, time, extent or evidence quality instead of mechanically adding an ending.",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for the grammatical inflected-form classification; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    },
+    "hieb- und stichfest": {
+      "comparative": {
+        "value": "No ordinary comparative for this literal relational use",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for the idiomatic watertight/foolproof conclusion; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "superlative": {
+        "value": "No ordinary superlative for this literal relational use",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for the idiomatic watertight/foolproof conclusion; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      },
+      "comparison_scope": {
+        "value": "Here: the idiomatic watertight/foolproof conclusion. Compare an explicitly named degree, time, extent or evidence quality instead of mechanically adding an ending.",
+        "basis_type": "author-construction-analysis",
+        "basis": "Scope-limited teaching decision for the idiomatic watertight/foolproof conclusion; contextual or figurative gradation is not ruled out.",
+        "source": "https://grammis.ids-mannheim.de/progr%40mm/6759"
+      }
+    }
+  },
+  "boundary": "Primary form transcription and authored scope/grammar inferences are labelled separately; not an independent review of every lexical sense."
+}

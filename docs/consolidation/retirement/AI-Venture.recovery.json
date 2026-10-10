@@ -1,0 +1,11 @@
+{
+  "schema": "venture.placeholder-recovery.v1",
+  "repository": "nibelung-vault/AI-Venture",
+  "ref": "refs/heads/main",
+  "commit_sha": "894a92367d789250128f746e8a004bedf584332e",
+  "tree_sha": "6f9509c88bed7080d496fc5e1d87a9315e30549d",
+  "blob_sha": "dfe0770424b2a19faf507a501ebfc23be8f54e7b",
+  "path": ".gitattributes",
+  "blob_text": "# Auto detect text files and perform LF normalization\n* text=auto\n",
+  "commit_text": "tree 6f9509c88bed7080d496fc5e1d87a9315e30549d\nauthor nibelung-vault <nibelung.vault@proton.me> 1786471371 +0200\ncommitter nibelung-vault <nibelung.vault@proton.me> 1786471371 +0200\n\nInitial commit\n"
+}

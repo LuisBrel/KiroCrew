@@ -1,0 +1,32 @@
+id: course-factory
+display_name: Course Factory
+kind: subsystem
+description: Deterministic source intake, study-pack compilation, publishing, and document QA.
+skills:
+  - book-to-skill-bridge
+  - content-contract-authoring
+  - course-ingestion-pipeline
+  - course-runtime-publisher
+  - coursepack-intake
+  - document-visual-qa
+  - learning-package-governor
+  - study-pack-compiler
+agents:
+  - source-intake-engineer
+  - content-contract-architect
+  - study-pack-publisher
+  - document-qa-engineer
+  - learning-package-governor
+workflows:
+  - W02-source-intake-and-grounding
+  - W03-book-to-skill-conversion
+  - W04-source-to-mastery-build
+  - W27-course-intake-and-authority
+  - W28-content-contract-synthesis
+  - W29-study-artifact-build-and-visual-qa
+  - W30-publish-course-to-runtime
+  - W31-full-course-factory
+  - W33-dual-compile-book-to-skill-and-study-pack
+mcps:
+  - course-manager
+  - forge

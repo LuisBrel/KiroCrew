@@ -1,0 +1,99 @@
+{
+  "version": 2,
+  "default_provider": "disabled_live",
+  "fallback_provider": "fixture_offline",
+  "cache_policy": {
+    "mode": "memory_only",
+    "max_entries": 256,
+    "persistent": false,
+    "raw_content_persisted": false
+  },
+  "default_budget": {
+    "max_requests_total": 100,
+    "max_requests_per_minute": 10,
+    "max_response_bytes": 524288,
+    "max_cost_usd": 0.0,
+    "cache_ttl_seconds": 86400,
+    "max_stale_seconds": 604800,
+    "allow_offline_fallback": false
+  },
+  "providers": [
+    {
+      "provider_id": "disabled_live",
+      "status": "disabled",
+      "offline": false,
+      "read_only": true,
+      "redirects": false,
+      "network_access": false,
+      "supports_search": false,
+      "request_cost_usd": 0.0,
+      "max_response_bytes": 524288,
+      "allowed_media_types": [
+        "text/plain",
+        "text/html",
+        "application/json"
+      ],
+      "description": "No live network implementation or credential is configured."
+    },
+    {
+      "provider_id": "fixture_offline",
+      "status": "sandbox",
+      "offline": true,
+      "read_only": true,
+      "redirects": false,
+      "network_access": false,
+      "supports_search": true,
+      "request_cost_usd": 0.0,
+      "max_response_bytes": 524288,
+      "allowed_media_types": [
+        "text/plain",
+        "text/html",
+        "application/json"
+      ],
+      "description": "Deterministic fixture provider for tests, demos, and offline fallback."
+    },
+    {
+      "provider_id": "fixture_pdf",
+      "status": "sandbox",
+      "offline": true,
+      "read_only": true,
+      "redirects": false,
+      "network_access": false,
+      "supports_search": false,
+      "request_cost_usd": 0.0,
+      "max_response_bytes": 26214400,
+      "allowed_media_types": ["application/pdf"],
+      "description": "Deterministic offline PDF fixture provider for approved paper-archive tests and demonstrations."
+    },
+    {
+      "provider_id": "https_readonly",
+      "status": "disabled",
+      "offline": false,
+      "read_only": true,
+      "redirects": false,
+      "network_access": false,
+      "supports_search": false,
+      "request_cost_usd": 0.0,
+      "max_response_bytes": 524288,
+      "allowed_media_types": [
+        "text/plain",
+        "text/html",
+        "application/json"
+      ],
+      "description": "Reviewed public-address-pinned HTTPS GET backend; disabled unless explicitly activated by deployment."
+    },
+    {
+      "provider_id": "https_pdf_readonly",
+      "status": "disabled",
+      "offline": false,
+      "read_only": true,
+      "redirects": false,
+      "network_access": false,
+      "supports_search": false,
+      "request_cost_usd": 0.0,
+      "max_response_bytes": 26214400,
+      "allowed_media_types": ["application/pdf"],
+      "description": "Reviewed public-address-pinned HTTPS GET backend for approved PDF artifacts; disabled unless explicitly activated by deployment."
+    }
+  ]
+}

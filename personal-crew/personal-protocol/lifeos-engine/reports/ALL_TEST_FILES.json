@@ -1,0 +1,843 @@
+{
+  "generated_at": 1786871109.9722238,
+  "python": "/opt/pyvenv/bin/python",
+  "root": "/mnt/data/luisb_lifeos_resume_20260816/life_os_0.13.0.dev1",
+  "repository_test_files": 51,
+  "range": {
+    "start_index": 1,
+    "end_index": 51
+  },
+  "test_files": 51,
+  "files_completed": 51,
+  "files_passed": 51,
+  "files_failed": 0,
+  "failed_files": [],
+  "counts": {
+    "tests": 834,
+    "passed": 834,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "seconds": 191.161,
+  "complete": true,
+  "pass": true,
+  "records": [
+    {
+      "file": "tests/test_actions_sessions_wellbeing.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 2.897,
+      "counts": {
+        "tests": 16,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 16
+      },
+      "stdout_tail": "................                                                         [100%]\n16 passed in 1.05s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_adversarial_cases.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 16.742,
+      "counts": {
+        "tests": 171,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 171
+      },
+      "stdout_tail": "........................................................................ [ 42%]\n........................................................................ [ 84%]\n...........................                                              [100%]\n171 passed in 14.61s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_aionui_compatibility.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 2.725,
+      "counts": {
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 8
+      },
+      "stdout_tail": "........                                                                 [100%]\n8 passed in 0.75s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_autobiographical_graph.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 3.365,
+      "counts": {
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 13
+      },
+      "stdout_tail": ".............                                                            [100%]\n13 passed in 1.43s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_autobiographical_model_candidates.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 2.465,
+      "counts": {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 2
+      },
+      "stdout_tail": "..                                                                       [100%]\n2 passed in 0.47s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_calendar_connector.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 3.743,
+      "counts": {
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 12
+      },
+      "stdout_tail": "............                                                             [100%]\n12 passed in 1.72s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_calendar_control_center.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 2.715,
+      "counts": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 3
+      },
+      "stdout_tail": "...                                                                      [100%]\n3 passed in 0.77s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_catalog_integrity.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 3.61,
+      "counts": {
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 13
+      },
+      "stdout_tail": ".............                                                            [100%]\n13 passed in 0.97s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_control_center.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 3.432,
+      "counts": {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 9
+      },
+      "stdout_tail": ".........                                                                [100%]\n9 passed in 1.54s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_control_center_commands.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 5.994,
+      "counts": {
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 12
+      },
+      "stdout_tail": "............                                                             [100%]\n12 passed in 3.81s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_control_center_dispatcher.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 6.451,
+      "counts": {
+        "tests": 37,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 37
+      },
+      "stdout_tail": ".....................................                                    [100%]\n37 passed in 4.44s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_control_center_learning.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 3.306,
+      "counts": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 3
+      },
+      "stdout_tail": "...                                                                      [100%]\n3 passed in 1.40s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_control_center_life_graph.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 2.817,
+      "counts": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 3
+      },
+      "stdout_tail": "...                                                                      [100%]\n3 passed in 0.78s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_control_center_life_graph_commands.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 3.062,
+      "counts": {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 2
+      },
+      "stdout_tail": "..                                                                       [100%]\n2 passed in 1.14s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_core_lifeos.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 4.456,
+      "counts": {
+        "tests": 26,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 26
+      },
+      "stdout_tail": "..........................                                               [100%]\n26 passed in 2.47s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_encrypted_artifacts.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 3.405,
+      "counts": {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 6
+      },
+      "stdout_tail": "......                                                                   [100%]\n6 passed in 1.39s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_encrypted_model_lifecycle.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 2.881,
+      "counts": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 1
+      },
+      "stdout_tail": ".                                                                        [100%]\n1 passed in 0.89s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_encrypted_store_at_rest.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 3.495,
+      "counts": {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 9
+      },
+      "stdout_tail": ".........                                                                [100%]\n9 passed in 1.46s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_google_calendar_readonly.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 2.163,
+      "counts": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 3
+      },
+      "stdout_tail": "...                                                                      [100%]\n3 passed in 0.05s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_google_personal_services.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 2.123,
+      "counts": {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 5
+      },
+      "stdout_tail": ".....                                                                    [100%]\n5 passed in 0.02s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_https_research_backend.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 2.57,
+      "counts": {
+        "tests": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 11
+      },
+      "stdout_tail": "...........                                                              [100%]\n11 passed in 0.57s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_iics_journal_knowledge.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 4.876,
+      "counts": {
+        "tests": 33,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 33
+      },
+      "stdout_tail": ".................................                                        [100%]\n33 passed in 3.00s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_kce_curriculum_dashboard.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 3.313,
+      "counts": {
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 8
+      },
+      "stdout_tail": "........                                                                 [100%]\n8 passed in 1.37s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_kce_governed_pipeline.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 4.667,
+      "counts": {
+        "tests": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 17
+      },
+      "stdout_tail": ".................                                                        [100%]\n17 passed in 2.67s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_kce_learning_sessions.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 3.465,
+      "counts": {
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 8
+      },
+      "stdout_tail": "........                                                                 [100%]\n8 passed in 1.49s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_kce_model_claim_extraction.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 2.738,
+      "counts": {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 5
+      },
+      "stdout_tail": ".....                                                                    [100%]\n5 passed in 0.77s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_lifegraph_advanced.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 2.268,
+      "counts": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 3
+      },
+      "stdout_tail": "...                                                                      [100%]\n3 passed in 0.33s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_live_model_adapter.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 5.595,
+      "counts": {
+        "tests": 33,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 33
+      },
+      "stdout_tail": ".................................                                        [100%]\n33 passed in 3.58s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_migration_adversarial.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 2.556,
+      "counts": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 3
+      },
+      "stdout_tail": "...                                                                      [100%]\n3 passed in 0.53s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_migration_recovery_extended.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 3.068,
+      "counts": {
+        "tests": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 11
+      },
+      "stdout_tail": "...........                                                              [100%]\n11 passed in 1.09s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_migrations_crash_safety.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 2.288,
+      "counts": {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 5
+      },
+      "stdout_tail": ".....                                                                    [100%]\n5 passed in 0.39s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_model_provider_runtime.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 3.652,
+      "counts": {
+        "tests": 18,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 18
+      },
+      "stdout_tail": "..................                                                       [100%]\n18 passed in 1.71s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_onboarding_consumer_ui.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 3.767,
+      "counts": {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 6
+      },
+      "stdout_tail": "......                                                                   [100%]\n6 passed in 1.80s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_personal_services_adversarial.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 2.351,
+      "counts": {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 7
+      },
+      "stdout_tail": ".......                                                                  [100%]\n7 passed in 0.38s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_personal_services_connectors.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 2.327,
+      "counts": {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 6
+      },
+      "stdout_tail": "......                                                                   [100%]\n6 passed in 0.38s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_personal_services_control.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 2.446,
+      "counts": {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 2
+      },
+      "stdout_tail": "..                                                                       [100%]\n2 passed in 0.32s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_personal_services_primary_integration.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 3.305,
+      "counts": {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 6
+      },
+      "stdout_tail": "......                                                                   [100%]\n6 passed in 1.32s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_pilot_protocol.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 2.588,
+      "counts": {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 2
+      },
+      "stdout_tail": "..                                                                       [100%]\n2 passed in 0.38s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_reflection_companion.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 3.455,
+      "counts": {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 6
+      },
+      "stdout_tail": "......                                                                   [100%]\n6 passed in 1.22s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_release_audit_internal.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 2.801,
+      "counts": {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 4
+      },
+      "stdout_tail": "....                                                                     [100%]\n4 passed in 0.89s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_release_preflight.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 13.291,
+      "counts": {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 7
+      },
+      "stdout_tail": ".......                                                                  [100%]\n7 passed in 11.30s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_release_scope_reconciliation.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 1.994,
+      "counts": {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 4
+      },
+      "stdout_tail": "....                                                                     [100%]\n4 passed in 0.02s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_research_gateway.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 3.788,
+      "counts": {
+        "tests": 25,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 25
+      },
+      "stdout_tail": ".........................                                                [100%]\n25 passed in 1.76s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_research_gateway_hardening.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 3.582,
+      "counts": {
+        "tests": 22,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 22
+      },
+      "stdout_tail": "......................                                                   [100%]\n22 passed in 1.59s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_research_search.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 3.146,
+      "counts": {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 7
+      },
+      "stdout_tail": ".......                                                                  [100%]\n7 passed in 1.12s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_runtime_core.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 4.044,
+      "counts": {
+        "tests": 24,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 24
+      },
+      "stdout_tail": "........................                                                 [100%]\n24 passed in 2.12s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_schema_catalog.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 2.39,
+      "counts": {
+        "tests": 154,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 154
+      },
+      "stdout_tail": "........................................................................ [ 46%]\n........................................................................ [ 93%]\n..........                                                               [100%]\n154 passed in 0.44s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_scholarly_status_refresh.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 3.555,
+      "counts": {
+        "tests": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 17
+      },
+      "stdout_tail": ".................                                                        [100%]\n17 passed in 1.41s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_scholarly_watchlist.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 3.544,
+      "counts": {
+        "tests": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 11
+      },
+      "stdout_tail": "...........                                                              [100%]\n11 passed in 1.47s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_services_core.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 3.359,
+      "counts": {
+        "tests": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 11
+      },
+      "stdout_tail": "...........                                                              [100%]\n11 passed in 1.33s\n",
+      "stderr_tail": ""
+    },
+    {
+      "file": "tests/test_skill_portfolio.py",
+      "status": "PASS",
+      "returncode": 0,
+      "timed_out": false,
+      "seconds": 2.49,
+      "counts": {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 4
+      },
+      "stdout_tail": "....                                                                     [100%]\n4 passed in 0.54s\n",
+      "stderr_tail": ""
+    }
+  ]
+}

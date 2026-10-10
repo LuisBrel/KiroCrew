@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/command_receipt.schema.json",
+  "title": "command_receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "command_type", "command_digest", "idempotency_key_sha256", "principal",
+    "action_level", "status", "confirmation_verified", "connector_execution",
+    "argument_keys", "result_refs", "created_at"
+  ],
+  "properties": {
+    "command_type": {"type": "string", "minLength": 1},
+    "command_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "idempotency_key_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "principal": {"const": "user"},
+    "action_level": {"enum": ["A0", "A1", "A2", "A3", "A4", "A5", "A6"]},
+    "status": {"enum": ["executing", "succeeded", "failed", "reconciliation_required"]},
+    "confirmation_verified": {"const": true},
+    "connector_execution": {"const": false},
+    "argument_keys": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "result_refs": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "result_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "operation_status": {"type": "string"},
+        "persisted": {"type": "boolean"},
+        "primary_id": {"type": ["string", "null"]},
+        "related_count": {"type": "integer", "minimum": 0},
+        "object_type": {"type": "string"}
+      }
+    },
+    "error_class": {"type": "string"},
+    "created_at": {"type": "string"},
+    "completed_at": {"type": "string"}
+  }
+}

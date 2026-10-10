@@ -1,0 +1,918 @@
+{
+ "schema_version": "1.0",
+ "meta": {
+  "course_name": "Physics: Kinematics (synthetic test course)",
+  "course_code": "TEST-PHYS-01",
+  "course_type": "procedural",
+  "assessment_type": "exam",
+  "language": "en",
+  "institution": "none (synthetic course-factory test fixture)",
+  "source_policy": "Synthetic test fixture. Every statement restates the three fixture sources (Kinematics_Coursebook.md, Lecture_Motion_Graphs.html, Practice_Exam.md). It stands in for the model step of the course factory and is not real course content.",
+  "generated_from": [
+   "sources/Kinematics_Coursebook.md",
+   "sources/Lecture_Motion_Graphs.html",
+   "sources/Practice_Exam.md"
+  ],
+  "excluded_sources": [
+   "study_outputs/**"
+  ],
+  "unresolved_sources": [],
+  "answer_support_required": true
+ },
+ "how_to_use": "Work through Unit 1 and then Unit 2. In each section read the summary and the key points, learn the method card, then do the worked examples from easy to hard before the practice problem.",
+ "units": [
+  {
+   "number": "1",
+   "title": "Motion at Constant Velocity",
+   "exam_priority": "MEDIUM",
+   "priority_rationale": "Practice_Exam.md: multiple-choice questions on speed and velocity and Q1; the stopping-distance task belongs to Unit 2.",
+   "objectives": [
+    "Tell displacement from distance and velocity from speed.",
+    "Compute an average velocity and an average speed with signs and units."
+   ],
+   "sections": [
+    {
+     "number": "1.1",
+     "title": "Displacement, Velocity and Speed",
+     "priority": "MEDIUM",
+     "priority_rationale": "Practice_Exam.md: the multiple-choice part asks you to tell speed from velocity, and Q1 is a speed-and-velocity calculation; the three calculation tasks lean on Unit 2.",
+     "summary": "Displacement is the change of position and has a sign; distance is the length of the path and is never negative. Average velocity is displacement over time, $v_{avg} = \\frac{\\Delta x}{\\Delta t}$; average speed is distance over time.",
+     "intuition": "Velocity asks where you ended up compared with where you started; speed asks how much ground you covered. A round trip back to the start covers ground, so it has a speed, but it ends where it began, so its average velocity is zero.",
+     "why_it_matters": "Every later equation uses signed quantities. Choosing a positive direction and keeping the sign of the displacement is what makes the Unit 2 equations give the right answer.",
+     "explanation": "Choose a positive direction first. The displacement is $\\Delta x = x_2 - x_1$, positive when the object ends on the positive side of where it started and negative otherwise. The distance $d$ adds up every stretch of the path, whatever its direction.\n\nThe average velocity divides the displacement by the time interval $\\Delta t = t_2 - t_1$; the average speed divides the distance by the same time interval. Both are in $\\text{m/s}$, but only the velocity has a sign.",
+     "recognition": "The task gives positions or stretches of a path and a time, and asks how fast or in which direction something moved on average.",
+     "method_selection": [
+      "Asked for a velocity: use the displacement and keep its sign.",
+      "Asked for a speed: use the total distance; the answer is never negative."
+     ],
+     "considerations": [
+      "Write the positive direction before any number.",
+      "Convert kilometres to metres and minutes to seconds first."
+     ],
+     "key_points": [
+      "Average velocity: $v_{avg} = \\frac{\\Delta x}{\\Delta t}$, with a sign.",
+      "Average speed: $s_{avg} = \\frac{d}{\\Delta t}$, never negative.",
+      "A round trip has zero displacement, so its average velocity is zero."
+     ],
+     "definitions": [
+      {
+       "term": "Displacement",
+       "definition": "The change of position, $x_2 - x_1$; it has a sign."
+      },
+      {
+       "term": "Distance",
+       "definition": "The total length of the path; never negative."
+      }
+     ],
+     "formulas": [
+      {
+       "name": "Average velocity",
+       "expression": "v_{avg} = \\frac{\\Delta x}{\\Delta t}",
+       "meaning": "Displacement divided by the time interval; the sign gives the direction.",
+       "symbols": [
+        {
+         "symbol": "v_{avg}",
+         "meaning": "Average velocity",
+         "unit": "m/s"
+        },
+        {
+         "symbol": "\\Delta x",
+         "meaning": "Displacement, $x_2 - x_1$",
+         "unit": "m"
+        },
+        {
+         "symbol": "\\Delta t",
+         "meaning": "Time interval, $t_2 - t_1$",
+         "unit": "s"
+        }
+       ],
+       "verified_with": "Python: (120 - 20) / 20 == 5.0 for the coursebook runner example.",
+       "answer_explanation": "Velocity compares the end position with the start position, so only the change of position counts, divided by how long it took.",
+       "answer_example": "Coursebook runner: from $20\\ \\text{m}$ to $120\\ \\text{m}$ in $20\\ \\text{s}$ gives $v_{avg} = 5\\ \\text{m/s}$."
+      },
+      {
+       "name": "Average speed",
+       "expression": "s_{avg} = \\frac{d}{\\Delta t}",
+       "meaning": "Total distance divided by the time interval; never negative.",
+       "symbols": [
+        {
+         "symbol": "s_{avg}",
+         "meaning": "Average speed",
+         "unit": "m/s"
+        },
+        {
+         "symbol": "d",
+         "meaning": "Total distance travelled",
+         "unit": "m"
+        },
+        {
+         "symbol": "\\Delta t",
+         "meaning": "Time interval",
+         "unit": "s"
+        }
+       ],
+       "verified_with": "Python: 4000 / 400 == 10.0 for Practice_Exam.md Q1.",
+       "answer_explanation": "Speed counts every metre of the path, whatever its direction, so it uses the distance rather than the displacement.",
+       "answer_example": "Practice Q1: $4000\\ \\text{m}$ of path in $400\\ \\text{s}$ gives $s_{avg} = 10\\ \\text{m/s}$."
+      }
+     ],
+     "procedure": [
+      {
+       "step": "1",
+       "action": "Choose and write the positive direction.",
+       "write": "$+x$ = east"
+      },
+      {
+       "step": "2",
+       "action": "List the knowns with units, in SI.",
+       "write": "$x_1, x_2, \\Delta t$ or the stretches of path"
+      },
+      {
+       "step": "3",
+       "action": "Compute the displacement or the distance the task asks for.",
+       "write": "$\\Delta x = x_2 - x_1$ or $d = d_1 + d_2$"
+      },
+      {
+       "step": "4",
+       "action": "Divide by the time interval.",
+       "write": "$v_{avg} = \\frac{\\Delta x}{\\Delta t}$"
+      },
+      {
+       "step": "5",
+       "action": "Give the answer with its unit, and with its sign for a velocity.",
+       "write": "$v_{avg} = \\dots\\ \\text{m/s}$, direction"
+      }
+     ],
+     "worked_examples": [
+      {
+       "id": "PK-1.1-E1",
+       "title": "Runner on a straight track",
+       "difficulty": "easy",
+       "question": "A runner moves from $x = 20\\ \\text{m}$ to $x = 120\\ \\text{m}$ in $20\\ \\text{s}$. Find the average velocity.",
+       "knowns": [
+        "$x_1 = 20\\ \\text{m}$",
+        "$x_2 = 120\\ \\text{m}$",
+        "$\\Delta t = 20\\ \\text{s}$"
+       ],
+       "steps": [
+        {
+         "work": "\\Delta x = 120 - 20 = 100",
+         "format": "math",
+         "reason": "Displacement is the end position minus the start position."
+        },
+        {
+         "work": "v_{avg} = 100 / 20 = 5",
+         "format": "math",
+         "reason": "Divide the displacement by the time interval."
+        }
+       ],
+       "answer": "$v_{avg} = 5\\ \\text{m/s}$ in the positive direction.",
+       "verification": "Python check PK-CHK-1",
+       "exam_plan": "Write the knowns, then $\\Delta x$, then divide.",
+       "exam_tip": "Give the direction with the number."
+      },
+      {
+       "id": "PK-1.1-E2",
+       "title": "Cyclist east then west",
+       "difficulty": "medium",
+       "question": "A cyclist rides $3\\ \\text{km}$ east and then $1\\ \\text{km}$ west in $400\\ \\text{s}$. Find the average speed and the average velocity.",
+       "knowns": [
+        "$d_1 = 3000\\ \\text{m}$ east",
+        "$d_2 = 1000\\ \\text{m}$ west",
+        "$\\Delta t = 400\\ \\text{s}$"
+       ],
+       "steps": [
+        {
+         "work": "d = 3000 + 1000 = 4000",
+         "format": "math",
+         "reason": "Distance adds both stretches."
+        },
+        {
+         "work": "s_{avg} = 4000 / 400 = 10",
+         "format": "math",
+         "reason": "Speed uses the distance."
+        },
+        {
+         "work": "\\Delta x = 3000 - 1000 = 2000",
+         "format": "math",
+         "reason": "Displacement keeps the direction: east is positive."
+        },
+        {
+         "work": "v_{avg} = 2000 / 400 = 5",
+         "format": "math",
+         "reason": "Velocity uses the displacement."
+        }
+       ],
+       "answer": "Average speed $10\\ \\text{m/s}$; average velocity $5\\ \\text{m/s}$ east.",
+       "verification": "Python check PK-CHK-2",
+       "exam_plan": "Two answers: compute the distance and the displacement separately.",
+       "exam_tip": "Practice_Exam.md Q1 asks for both; give both with units."
+      },
+      {
+       "id": "PK-1.1-E3",
+       "title": "Walk to the shop and back",
+       "difficulty": "medium",
+       "question": "You walk $600\\ \\text{m}$ to a shop and back in $800\\ \\text{s}$. Find the average speed and the average velocity.",
+       "knowns": [
+        "$d = 1200\\ \\text{m}$",
+        "$\\Delta x = 0\\ \\text{m}$",
+        "$\\Delta t = 800\\ \\text{s}$"
+       ],
+       "steps": [
+        {
+         "work": "s_{avg} = 1200 / 800 = 1.5",
+         "format": "math",
+         "reason": "Speed counts both legs of the walk."
+        },
+        {
+         "work": "v_{avg} = 0 / 800 = 0",
+         "format": "math",
+         "reason": "You end where you started, so the displacement is zero."
+        }
+       ],
+       "answer": "Average speed $1.5\\ \\text{m/s}$; average velocity $0\\ \\text{m/s}$.",
+       "verification": "Python check PK-CHK-3",
+       "exam_plan": "Spot the round trip first: the velocity is zero.",
+       "exam_tip": "A zero velocity with a non-zero speed is a favourite multiple-choice trap."
+      },
+      {
+       "id": "PK-1.1-E4",
+       "title": "Train with a change of units",
+       "difficulty": "hard",
+       "question": "A train moves from the $2\\ \\text{km}$ marker to the $14\\ \\text{km}$ marker in $10$ minutes. Find its average velocity in $\\text{m/s}$.",
+       "knowns": [
+        "$x_1 = 2000\\ \\text{m}$",
+        "$x_2 = 14000\\ \\text{m}$",
+        "$\\Delta t = 600\\ \\text{s}$"
+       ],
+       "hidden_cues": [
+        "The positions are given in kilometres and the time in minutes: convert both to SI first."
+       ],
+       "steps": [
+        {
+         "work": "\\Delta t = 10 \\times 60 = 600",
+         "format": "math",
+         "reason": "Convert minutes to seconds."
+        },
+        {
+         "work": "\\Delta x = 14000 - 2000 = 12000",
+         "format": "math",
+         "reason": "Convert kilometres to metres, then subtract."
+        },
+        {
+         "work": "v_{avg} = 12000 / 600 = 20",
+         "format": "math",
+         "reason": "Divide in SI units."
+        }
+       ],
+       "answer": "$v_{avg} = 20\\ \\text{m/s}$ towards the higher markers.",
+       "verification": "Python check PK-CHK-4",
+       "exam_plan": "Convert, then subtract, then divide.",
+       "exam_tip": "An answer of $1.2$ means you divided kilometres by minutes."
+      },
+      {
+       "id": "PK-1.1-E5",
+       "title": "Moving backwards",
+       "difficulty": "hard",
+       "question": "A lift starts at $x = 30\\ \\text{m}$ (up is positive) and is at $x = 6\\ \\text{m}$ after $12\\ \\text{s}$. Find its average velocity.",
+       "knowns": [
+        "$x_1 = 30\\ \\text{m}$",
+        "$x_2 = 6\\ \\text{m}$",
+        "$\\Delta t = 12\\ \\text{s}$"
+       ],
+       "hidden_cues": [
+        "The end position is smaller than the start: the displacement, and so the velocity, is negative."
+       ],
+       "steps": [
+        {
+         "work": "\\Delta x = 6 - 30 = -24",
+         "format": "math",
+         "reason": "End minus start, keeping the sign."
+        },
+        {
+         "work": "v_{avg} = -24 / 12 = -2",
+         "format": "math",
+         "reason": "Divide; the minus sign means downwards."
+        },
+        {
+         "work": "|v_{avg}| = 2",
+         "format": "math",
+         "reason": "The speed of the lift is the size of the velocity here, because it moved one way only."
+        }
+       ],
+       "answer": "$v_{avg} = -2\\ \\text{m/s}$, that is $2\\ \\text{m/s}$ downwards.",
+       "verification": "Python check PK-CHK-5",
+       "exam_plan": "Subtract end minus start and keep the sign.",
+       "exam_tip": "State the direction in words as well as the sign."
+      },
+      {
+       "id": "PK-1.1-E6",
+       "title": "Two stages of a journey",
+       "difficulty": "hard",
+       "question": "A car drives $4\\ \\text{km}$ in $200\\ \\text{s}$ and then $2\\ \\text{km}$ further in the same direction in $300\\ \\text{s}$. Find the average velocity of the whole journey.",
+       "knowns": [
+        "$\\Delta x_1 = 4000\\ \\text{m}$, $\\Delta t_1 = 200\\ \\text{s}$",
+        "$\\Delta x_2 = 2000\\ \\text{m}$, $\\Delta t_2 = 300\\ \\text{s}$"
+       ],
+       "hidden_cues": [
+        "Average the whole journey: total displacement over total time, never the mean of the two stage velocities."
+       ],
+       "steps": [
+        {
+         "work": "\\Delta x = 4000 + 2000 = 6000",
+         "format": "math",
+         "reason": "Both stages are in the positive direction."
+        },
+        {
+         "work": "\\Delta t = 200 + 300 = 500",
+         "format": "math",
+         "reason": "Add the times."
+        },
+        {
+         "work": "v_{avg} = 6000 / 500 = 12",
+         "format": "math",
+         "reason": "Total displacement over total time."
+        }
+       ],
+       "answer": "$v_{avg} = 12\\ \\text{m/s}$ in the direction of travel.",
+       "verification": "Python check PK-CHK-6",
+       "exam_plan": "Totals first, one division at the end.",
+       "exam_tip": "The mean of $20$ and $6.67$ is not the answer."
+      }
+     ],
+     "practice_problems": [
+      {
+       "problem": "A swimmer swims $50\\ \\text{m}$ out and $50\\ \\text{m}$ back in $100\\ \\text{s}$. Find the average speed.",
+       "answer": "$1\\ \\text{m/s}$.",
+       "difficulty": "easy",
+       "answer_explanation": "Speed uses the whole distance: $100\\ \\text{m}$ in $100\\ \\text{s}$.",
+       "answer_example": "The same swim has an average velocity of $0\\ \\text{m/s}$, because the swimmer ends at the start."
+      }
+     ],
+     "recall_questions": [
+      {
+       "question": "Why can an average velocity be zero while the average speed is not?",
+       "answer": "On a round trip the displacement is zero, while the distance is not.",
+       "answer_explanation": "Velocity divides the displacement by the time; speed divides the distance by the time.",
+       "answer_example": "Walking to a shop and back: speed $1.5\\ \\text{m/s}$, velocity $0\\ \\text{m/s}$."
+      },
+      {
+       "question": "What does the sign of a velocity tell you?",
+       "answer": "The direction of the motion relative to the chosen positive direction.",
+       "answer_explanation": "The displacement carries the sign, and the time interval is always positive.",
+       "answer_example": "A lift going down with up positive has a negative velocity."
+      }
+     ],
+     "misconceptions": [
+      "Dividing the distance by the time and calling the result a velocity (Kinematics_Coursebook.md)."
+     ],
+     "exam_notes": [
+      "The multiple-choice part asks you to tell speed from velocity (Practice_Exam.md).",
+      "Marks are given for the knowns and the equation before substituting, and for the unit."
+     ],
+     "source_refs": [
+      {
+       "file": "sources/Kinematics_Coursebook.md",
+       "location": "Unit 1, section 1.1"
+      },
+      {
+       "file": "sources/Practice_Exam.md",
+       "location": "format notes; Q1"
+      },
+      {
+       "file": "sources/Lecture_Motion_Graphs.html",
+       "location": "Position-time graphs"
+      }
+     ],
+     "visuals": [
+      {
+       "id": "PK-1.1-XT",
+       "kind": "plot",
+       "title": "Position-time graph of the runner",
+       "purpose": "Show that the slope of a position-time graph is the velocity.",
+       "caption": "A straight line from $20\\ \\text{m}$ to $120\\ \\text{m}$ over $20\\ \\text{s}$: the slope is the average velocity.",
+       "alt_text": "Position in metres against time in seconds: a straight line rising from 20 m at 0 s to 120 m at 20 s.",
+       "x_label": "Time t (s)",
+       "y_label": "Position x (m)",
+       "series": [
+        {
+         "label": "Runner",
+         "x": [
+          0,
+          5,
+          10,
+          15,
+          20
+         ],
+         "y": [
+          20,
+          45,
+          70,
+          95,
+          120
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "unit_self_test": [
+    {
+     "question": "A cyclist rides $3\\ \\text{km}$ east and $1\\ \\text{km}$ west in $400\\ \\text{s}$. What is the average velocity?",
+     "answer": "$5\\ \\text{m/s}$ east.",
+     "answer_explanation": "The displacement is $2000\\ \\text{m}$ east; divide it by $400\\ \\text{s}$.",
+     "answer_example": "The average speed of the same ride is $10\\ \\text{m/s}$."
+    }
+   ]
+  },
+  {
+   "number": "2",
+   "title": "Uniformly Accelerated Motion",
+   "exam_priority": "HIGH",
+   "priority_rationale": "Practice_Exam.md: the stopping-distance task appears in every exam, and Q2 combines a reaction distance with a braking distance.",
+   "objectives": [
+    "Choose the right equation of uniformly accelerated motion.",
+    "Solve one- and two-stage problems, including stopping distances."
+   ],
+   "sections": [
+    {
+     "number": "2.1",
+     "title": "The Equations of Uniformly Accelerated Motion",
+     "priority": "HIGH",
+     "priority_rationale": "Practice_Exam.md: one of the three calculation tasks always asks for a stopping distance with $v^2 = u^2 + 2as$, and Q2 combines a reaction distance with a braking distance.",
+     "summary": "Under a constant acceleration five quantities describe the motion: $s$, $u$, $v$, $a$ and $t$. Each of the three equations leaves one of them out, so the quantity you neither know nor want chooses the equation.",
+     "intuition": "Uniform acceleration adds the same velocity every second, so the velocity-time graph is a straight sloped line. Its slope is the acceleration and the area under it is the displacement; the three equations are those two facts written in symbols.",
+     "why_it_matters": "These equations answer every calculation task in the exam, including the stopping-distance task that always appears. Choosing the wrong equation is the most common way to lose the marks.",
+     "explanation": "List the five quantities and mark the three you know and the one you want. The fifth, the one you neither know nor want, is the one the equation must leave out: $v = u + at$ has no $s$, $s = ut + \\frac{1}{2}at^2$ has no $v$, and $v^2 = u^2 + 2as$ has no $t$.\n\nKeep one direction positive throughout. A deceleration is a negative $a$, and a ball thrown upwards has $a = -9.8\\ \\text{m/s}^2$ when up is positive. The equations hold only while the acceleration is constant.",
+     "recognition": "The task names a constant acceleration (or a start from rest, or braking to a stop) and gives three of the five quantities.",
+     "method_selection": [
+      "No displacement given or wanted: $v = u + at$.",
+      "No final velocity given or wanted: $s = ut + \\frac{1}{2}at^2$.",
+      "No time given or wanted: $v^2 = u^2 + 2as$ (the stopping-distance equation)."
+     ],
+     "considerations": [
+      "The acceleration must be constant over the stage you calculate.",
+      "A start from rest gives $u = 0$; a stop gives $v = 0$.",
+      "Split a journey into stages when the acceleration changes."
+     ],
+     "key_points": [
+      "Five quantities: $s$, $u$, $v$, $a$, $t$; each equation leaves one out.",
+      "Pick the equation without the quantity you neither know nor want.",
+      "Braking is a negative $a$; stopping is $v = 0$.",
+      "Sketch the velocity-time graph before choosing an equation (lecture tip)."
+     ],
+     "definitions": [
+      {
+       "term": "Uniform acceleration",
+       "definition": "A velocity change of the same size every second."
+      }
+     ],
+     "formulas": [
+      {
+       "name": "Velocity-time equation",
+       "expression": "v = u + at",
+       "meaning": "Final velocity after accelerating at $a$ for a time $t$; it has no displacement.",
+       "symbols": [
+        {
+         "symbol": "v",
+         "meaning": "Final velocity",
+         "unit": "m/s"
+        },
+        {
+         "symbol": "u",
+         "meaning": "Initial velocity",
+         "unit": "m/s"
+        },
+        {
+         "symbol": "a",
+         "meaning": "Acceleration",
+         "unit": "m/s^2"
+        },
+        {
+         "symbol": "t",
+         "meaning": "Time",
+         "unit": "s"
+        }
+       ],
+       "verified_with": "Python: 0 + 2 * 5 == 10 for the coursebook car example.",
+       "answer_explanation": "The acceleration adds $a$ to the velocity every second, so after $t$ seconds it has added $at$ to the start value $u$.",
+       "answer_example": "Coursebook car: from rest at $2\\ \\text{m/s}^2$ for $5\\ \\text{s}$ reaches $10\\ \\text{m/s}$."
+      },
+      {
+       "name": "Displacement equation",
+       "expression": "s = ut + \\frac{1}{2}at^2",
+       "meaning": "Displacement after a time $t$; it has no final velocity.",
+       "symbols": [
+        {
+         "symbol": "s",
+         "meaning": "Displacement",
+         "unit": "m"
+        },
+        {
+         "symbol": "u",
+         "meaning": "Initial velocity",
+         "unit": "m/s"
+        },
+        {
+         "symbol": "a",
+         "meaning": "Acceleration",
+         "unit": "m/s^2"
+        },
+        {
+         "symbol": "t",
+         "meaning": "Time",
+         "unit": "s"
+        }
+       ],
+       "verified_with": "Python: 4 * 6 + 0.5 * 3 * 6 ** 2 == 78.0 for worked example PK-2.1-E2.",
+       "answer_explanation": "It is the area under the straight velocity-time line: a rectangle $ut$ plus a triangle $\\frac{1}{2}at^2$.",
+       "answer_example": "$u = 4\\ \\text{m/s}$, $a = 3\\ \\text{m/s}^2$, $t = 6\\ \\text{s}$ give $s = 24 + 54 = 78\\ \\text{m}$."
+      },
+      {
+       "name": "Velocity-displacement equation",
+       "expression": "v^2 = u^2 + 2as",
+       "meaning": "Links the velocities and the displacement; it has no time, so it gives stopping distances.",
+       "symbols": [
+        {
+         "symbol": "v",
+         "meaning": "Final velocity",
+         "unit": "m/s"
+        },
+        {
+         "symbol": "u",
+         "meaning": "Initial velocity",
+         "unit": "m/s"
+        },
+        {
+         "symbol": "a",
+         "meaning": "Acceleration",
+         "unit": "m/s^2"
+        },
+        {
+         "symbol": "s",
+         "meaning": "Displacement",
+         "unit": "m"
+        }
+       ],
+       "verified_with": "Python: (0 - 20 ** 2) / (2 * -5) == 40.0 for the coursebook braking example.",
+       "answer_explanation": "Eliminating $t$ between the first two equations leaves a relation between the velocities and the displacement only.",
+       "answer_example": "Coursebook braking: from $20\\ \\text{m/s}$ at $-5\\ \\text{m/s}^2$ to a stop takes $s = 40\\ \\text{m}$."
+      }
+     ],
+     "procedure": [
+      {
+       "step": "1",
+       "action": "Sketch the velocity-time graph and choose the positive direction.",
+       "write": "$+$ = direction of motion"
+      },
+      {
+       "step": "2",
+       "action": "List the five quantities; mark the three knowns and the unknown.",
+       "write": "$s = ?,\\ u = \\dots,\\ v = \\dots,\\ a = \\dots,\\ t = \\dots$"
+      },
+      {
+       "step": "3",
+       "action": "Pick the equation without the fifth quantity.",
+       "write": "the equation, before any numbers"
+      },
+      {
+       "step": "4",
+       "action": "Substitute with signs and SI units, then solve.",
+       "write": "$s = \\frac{v^2 - u^2}{2a}$"
+      },
+      {
+       "step": "5",
+       "action": "Check the sign and the size, and give the unit.",
+       "write": "$s = \\dots\\ \\text{m}$"
+      }
+     ],
+     "worked_examples": [
+      {
+       "id": "PK-2.1-E1",
+       "title": "Car from rest",
+       "difficulty": "easy",
+       "question": "A car starts from rest and accelerates at $2\\ \\text{m/s}^2$ for $5\\ \\text{s}$. Find its final velocity.",
+       "knowns": [
+        "$u = 0$",
+        "$a = 2\\ \\text{m/s}^2$",
+        "$t = 5\\ \\text{s}$"
+       ],
+       "steps": [
+        {
+         "work": "v = u + at",
+         "format": "math",
+         "reason": "No displacement is given or wanted."
+        },
+        {
+         "work": "v = 0 + 2 \\times 5 = 10",
+         "format": "math",
+         "reason": "Substitute and solve."
+        }
+       ],
+       "answer": "$v = 10\\ \\text{m/s}$.",
+       "verification": "Python check PK-CHK-7",
+       "exam_plan": "Knowns, equation, substitution, unit.",
+       "exam_tip": "\"From rest\" means $u = 0$."
+      },
+      {
+       "id": "PK-2.1-E2",
+       "title": "Distance while speeding up",
+       "difficulty": "medium",
+       "question": "A cyclist at $4\\ \\text{m/s}$ accelerates at $3\\ \\text{m/s}^2$ for $6\\ \\text{s}$. How far does the cyclist travel?",
+       "knowns": [
+        "$u = 4\\ \\text{m/s}$",
+        "$a = 3\\ \\text{m/s}^2$",
+        "$t = 6\\ \\text{s}$"
+       ],
+       "steps": [
+        {
+         "work": "s = ut + \\frac{1}{2}at^2",
+         "format": "math",
+         "reason": "No final velocity is given or wanted."
+        },
+        {
+         "work": "s = 4 \\times 6 + \\frac{1}{2} \\times 3 \\times 6^2 = 24 + 54 = 78",
+         "format": "math",
+         "reason": "Substitute and add the two parts."
+        }
+       ],
+       "answer": "$s = 78\\ \\text{m}$.",
+       "verification": "Python check PK-CHK-8",
+       "exam_plan": "Write the equation first; the marks are for the knowns and the equation.",
+       "exam_tip": "Square $t$ before multiplying by $\\frac{1}{2}a$."
+      },
+      {
+       "id": "PK-2.1-E3",
+       "title": "Braking to a stop",
+       "difficulty": "medium",
+       "question": "A car moving at $20\\ \\text{m/s}$ brakes at $5\\ \\text{m/s}^2$ to a stop. Find the stopping distance.",
+       "knowns": [
+        "$u = 20\\ \\text{m/s}$",
+        "$v = 0$",
+        "$a = -5\\ \\text{m/s}^2$"
+       ],
+       "steps": [
+        {
+         "work": "v^2 = u^2 + 2as",
+         "format": "math",
+         "reason": "No time is given or wanted: the stopping-distance equation."
+        },
+        {
+         "work": "s = \\frac{0 - 20^2}{2 \\times (-5)} = 40",
+         "format": "math",
+         "reason": "Braking is a negative $a$."
+        }
+       ],
+       "answer": "$s = 40\\ \\text{m}$.",
+       "verification": "Python check PK-CHK-9",
+       "exam_plan": "Stopping distance: $v = 0$ and the $v^2$ equation.",
+       "exam_tip": "A negative distance means the sign of $a$ was lost."
+      },
+      {
+       "id": "PK-2.1-E4",
+       "title": "Ball thrown upwards",
+       "difficulty": "hard",
+       "question": "A ball is thrown straight up at $15\\ \\text{m/s}$. How high does it rise? (Up is positive; $a = -9.8\\ \\text{m/s}^2$.)",
+       "knowns": [
+        "$u = 15\\ \\text{m/s}$",
+        "$a = -9.8\\ \\text{m/s}^2$",
+        "$v = 0$ at the top"
+       ],
+       "hidden_cues": [
+        "\"How high\" means the top of the flight, where the velocity is momentarily zero."
+       ],
+       "steps": [
+        {
+         "work": "v = 0",
+         "format": "math",
+         "reason": "At the highest point the ball stops for an instant."
+        },
+        {
+         "work": "v^2 = u^2 + 2as",
+         "format": "math",
+         "reason": "No time is given or wanted."
+        },
+        {
+         "work": "s = \\frac{0 - 15^2}{2 \\times (-9.8)} = 11.5",
+         "format": "math",
+         "reason": "Substitute with the negative acceleration."
+        }
+       ],
+       "answer": "The ball rises $11.5\\ \\text{m}$.",
+       "verification": "Python check PK-CHK-10",
+       "exam_plan": "Find the hidden known $v = 0$ first.",
+       "exam_tip": "Round at the end, to one decimal."
+      },
+      {
+       "id": "PK-2.1-E5",
+       "title": "Speeding up over a known distance",
+       "difficulty": "hard",
+       "question": "A runner speeds up uniformly from $5\\ \\text{m/s}$ to $15\\ \\text{m/s}$ over $50\\ \\text{m}$. Find the acceleration and the time taken.",
+       "knowns": [
+        "$u = 5\\ \\text{m/s}$",
+        "$v = 15\\ \\text{m/s}$",
+        "$s = 50\\ \\text{m}$"
+       ],
+       "hidden_cues": [
+        "Two unknowns: find $a$ first with the equation that has no $t$, then use it to find $t$."
+       ],
+       "steps": [
+        {
+         "work": "a = \\frac{v^2 - u^2}{2s} = \\frac{225 - 25}{100} = 2",
+         "format": "math",
+         "reason": "No time yet: use $v^2 = u^2 + 2as$."
+        },
+        {
+         "work": "t = \\frac{v - u}{a} = \\frac{15 - 5}{2} = 5",
+         "format": "math",
+         "reason": "Now use $v = u + at$ with the new $a$."
+        },
+        {
+         "work": "s = 5 \\times 5 + \\frac{1}{2} \\times 2 \\times 5^2 = 50",
+         "format": "math",
+         "reason": "Check with the third equation."
+        }
+       ],
+       "answer": "$a = 2\\ \\text{m/s}^2$ and $t = 5\\ \\text{s}$.",
+       "verification": "Python check PK-CHK-11",
+       "exam_plan": "One unknown at a time; check with the unused equation.",
+       "exam_tip": "The check with the third equation costs one line and catches slips."
+      },
+      {
+       "id": "PK-2.1-E6",
+       "title": "Reaction and braking distance",
+       "difficulty": "hard",
+       "question": "Practice_Exam.md Q2: a car moving at $25\\ \\text{m/s}$ brakes at $6.25\\ \\text{m/s}^2$ after a reaction time of $0.8\\ \\text{s}$. How far does it travel before it stops?",
+       "knowns": [
+        "$u = 25\\ \\text{m/s}$",
+        "reaction time $0.8\\ \\text{s}$",
+        "$a = -6.25\\ \\text{m/s}^2$",
+        "$v = 0$"
+       ],
+       "hidden_cues": [
+        "Two stages: during the reaction time the car does not slow down yet; the equations apply to the braking stage only."
+       ],
+       "steps": [
+        {
+         "work": "s_1 = 25 \\times 0.8 = 20",
+         "format": "math",
+         "reason": "Reaction stage: constant velocity, so distance is speed times time."
+        },
+        {
+         "work": "s_2 = \\frac{0 - 25^2}{2 \\times (-6.25)} = 50",
+         "format": "math",
+         "reason": "Braking stage: the stopping-distance equation."
+        },
+        {
+         "work": "s = s_1 + s_2 = 20 + 50 = 70",
+         "format": "math",
+         "reason": "Add the two stages."
+        }
+       ],
+       "answer": "The car travels $70\\ \\text{m}$ before it stops.",
+       "verification": "Python check PK-CHK-12",
+       "exam_plan": "Split into stages; one equation per stage.",
+       "exam_tip": "Forgetting the reaction stage gives $50\\ \\text{m}$ and loses the mark."
+      }
+     ],
+     "practice_problems": [
+      {
+       "problem": "A train slows from $30\\ \\text{m/s}$ to $10\\ \\text{m/s}$ in $40\\ \\text{s}$. Find its acceleration.",
+       "answer": "$-0.5\\ \\text{m/s}^2$.",
+       "difficulty": "medium",
+       "answer_explanation": "With no displacement involved, $v = u + at$ gives $a = \\frac{10 - 30}{40}$.",
+       "answer_example": "The minus sign says the train is slowing down in its direction of motion."
+      }
+     ],
+     "recall_questions": [
+      {
+       "question": "How do you choose which equation of uniformly accelerated motion to use?",
+       "answer": "Use the equation that leaves out the quantity you neither know nor want.",
+       "answer_explanation": "Each equation contains four of the five quantities, so the missing one decides.",
+       "answer_example": "A stopping distance has no time, so it uses $v^2 = u^2 + 2as$."
+      },
+      {
+       "question": "What does the area under a velocity-time graph give?",
+       "answer": "The displacement.",
+       "answer_explanation": "Area is velocity times time, which is a displacement in metres (Lecture_Motion_Graphs.html).",
+       "answer_example": "A line from $4$ to $22\\ \\text{m/s}$ over $6\\ \\text{s}$ encloses $78\\ \\text{m}$."
+      }
+     ],
+     "misconceptions": [
+      "Using a positive acceleration for braking, which gives a negative stopping distance (Kinematics_Coursebook.md)."
+     ],
+     "exam_notes": [
+      "One calculation task always asks for a stopping distance with $v^2 = u^2 + 2as$ (Practice_Exam.md).",
+      "Write the knowns and the equation before substituting: those lines carry marks."
+     ],
+     "source_refs": [
+      {
+       "file": "sources/Kinematics_Coursebook.md",
+       "location": "Unit 2, section 2.1"
+      },
+      {
+       "file": "sources/Practice_Exam.md",
+       "location": "format notes; Q2"
+      },
+      {
+       "file": "sources/Lecture_Motion_Graphs.html",
+       "location": "Velocity-time graphs; exam tip"
+      }
+     ],
+     "visuals": [
+      {
+       "id": "PK-2.1-VT",
+       "kind": "plot",
+       "title": "Velocity-time graph of the cyclist",
+       "purpose": "Show that uniform acceleration is a straight sloped line whose area is the displacement.",
+       "caption": "From $4$ to $22\\ \\text{m/s}$ in $6\\ \\text{s}$: the slope is $a = 3\\ \\text{m/s}^2$ and the area is $78\\ \\text{m}$.",
+       "alt_text": "Velocity in metres per second against time in seconds: a straight line rising from 4 at 0 s to 22 at 6 s.",
+       "x_label": "Time t (s)",
+       "y_label": "Velocity v (m/s)",
+       "series": [
+        {
+         "label": "Cyclist",
+         "x": [
+          0,
+          2,
+          4,
+          6
+         ],
+         "y": [
+          4,
+          10,
+          16,
+          22
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "unit_self_test": [
+    {
+     "question": "Which equation gives a stopping distance when the time is not given?",
+     "answer": "$v^2 = u^2 + 2as$ with $v = 0$.",
+     "answer_explanation": "It is the only one of the three equations without $t$.",
+     "answer_example": "From $20\\ \\text{m/s}$ at $-5\\ \\text{m/s}^2$ the car stops in $40\\ \\text{m}$."
+    }
+   ]
+  }
+ ],
+ "glossary": [
+  {
+   "term": "Displacement",
+   "definition": "The change of position, with a sign (Kinematics_Coursebook.md).",
+   "unit": "1"
+  },
+  {
+   "term": "Distance",
+   "definition": "The total length of the path; never negative.",
+   "unit": "1"
+  },
+  {
+   "term": "Average velocity",
+   "definition": "Displacement divided by the time interval.",
+   "unit": "1"
+  },
+  {
+   "term": "Average speed",
+   "definition": "Distance divided by the time interval.",
+   "unit": "1"
+  },
+  {
+   "term": "Acceleration",
+   "definition": "The change of velocity per second, in metres per second squared.",
+   "unit": "2"
+  },
+  {
+   "term": "Uniform acceleration",
+   "definition": "A velocity change of the same size every second.",
+   "unit": "2"
+  },
+  {
+   "term": "Stopping distance",
+   "definition": "The reaction distance plus the braking distance.",
+   "unit": "2"
+  }
+ ],
+ "assessment": {
+  "overview": "A written exam with 20 multiple-choice questions and 3 calculation tasks (Practice_Exam.md).",
+  "signals": [
+   "One calculation task always asks for a stopping distance with $v^2 = u^2 + 2as$.",
+   "Marks are given for writing the knowns and the equation before substituting, and for the unit.",
+   "Multiple-choice questions ask you to tell speed from velocity and to read motion graphs."
+  ],
+  "task_types": [
+   "Compute an average speed and an average velocity.",
+   "Choose and apply an equation of uniformly accelerated motion.",
+   "Compute a stopping distance from a reaction time and a braking acceleration."
+  ],
+  "where_marks_are": [
+   "The knowns and the equation, written before substituting.",
+   "The unit of the answer."
+  ]
+ }
+}

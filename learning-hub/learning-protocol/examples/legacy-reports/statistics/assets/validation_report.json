@@ -1,0 +1,18 @@
+{
+  "valid": true,
+  "errors": [],
+  "warnings": [],
+  "stats": {
+    "units": 5,
+    "sections": 22,
+    "questions": 122,
+    "source_refs": 60,
+    "worked_examples": 132,
+    "easy_examples": 22,
+    "medium_examples": 44,
+    "hard_examples": 66,
+    "manifest_sources": 33,
+    "sources_accounted": 32,
+    "figures": 0
+  }
+}

@@ -1,0 +1,148 @@
+# Content generation
+
+**The tutor writes a script; the Content studio turns it into narration, a two-voice
+podcast, an image or narrated slides on this machine only, and every output stays a
+"candidate" until you review it. Nothing is downloaded and no remote service is
+called.** Code: `backend/content/` (B2), routes `backend/content_routes.py` and course
+tools `mcp/course.py` (C1), the Content studio and Library views (C2).
+
+## Backends and states
+
+Models are chosen on the target machine at install, not in this package: every model id,
+runtime and folder below starts unset, and the video model behind Make narrated video
+belongs to the owner-configured Learning Protocol worker on that machine.
+
+| Backend | Script kind (tutor writes) | Engine | Outputs |
+|---|---|---|---|
+| `narration` | `narration` `{title?, language, scenes:[{id, narration}]}` | `macos-say` (default), `qwen3-tts-local`, `kokoro-mlx-local` | audio, subtitles, cues |
+| `podcast` | `podcast` `{title, language, concept?, names?:{A,B}, turns:[{speaker A\|B, text}]}` (2-80 turns) | narration engine, two configured voices | audio, subtitles, transcript, cues |
+| `image` | `image-brief` `{prompt, alt, negative_prompt?, caption?, size?, seed?}` | Pruna-optimised Qwen-Image in a local venv | image, prompt |
+| `narrated-slides` | `slides` `{title, language, slides:[{id, narration, image?}]}` (1-30) | narration + ffmpeg still-image mux | video, subtitles, audio, manifest |
+| `variant` | none (links an existing item) | — | a link with one of 7 styles |
+
+Every job also writes a `receipt`. The 7 "Explain it differently" styles are analogy,
+simpler, step-by-step, visual, story, socratic and exam-style.
+
+Each backend reports one state, shown as a pill in the Content studio:
+`ready` (Ready), `not-installed` (Not installed), `not-configured` (Needs setup),
+`unsupported-platform` (Not on this computer), `error` (Problem). Every state other
+than `ready` carries a `detail` and a copyable `fix`; Generate stays disabled unless the
+row is ready and a script of its kind exists.
+
+Rules the code enforces:
+
+- Outputs only under `<app data>/content/`:
+  `<course>/<job>/{spec.json, job.json, receipt.json, outputs}` plus the append-only
+  `jobs.jsonl`; variant links in `variants.json`.
+- Probing a backend (`status()`) only checks paths and `PATH`; it never downloads,
+  loads a model or writes a file.
+- Every engine subprocess runs with `HF_HUB_OFFLINE=1` and `TRANSFORMERS_OFFLINE=1` and
+  a hard timeout; the image worker sets both before any import and loads local files
+  only.
+- Narrated slides are their own kind and are never registered as generated video.
+- An image model id is never assumed: unset means `not-configured`, and receipts record
+  `model_id_verified: false`.
+- One active job at a time by default. A completed job is labelled "Candidate - check it
+  against your sources before relying on it." Review (accept or reject) is in the
+  Content studio and Owner tools; rejected items are kept out of the Library.
+
+## How a job runs
+
+1. The tutor calls `save_content_script` (course MCP tool) → `content.api.save_script`.
+2. The Content studio (or the tutor's `request_content`) posts
+   `POST /courses/<id>/content/jobs {script_id, backend}`.
+3. A detached worker (`python -B -m content run <job>`) renders; the studio polls
+   `GET /content/jobs/<jid>` and shows the job without a reload.
+4. Files are served by `GET /content/jobs/<jid>/files/<role>` (SRT as `text/vtt`);
+   `POST /content/jobs/<jid>/review {decision: accept|reject}` records your review.
+
+Course MCP tools (`mcp/course.py`): `get_weak_areas`, `save_practice_set`,
+`save_content_script`, `request_content`, `content_job_status`, `link_variant`.
+Conductor (`mcp/conductor.py`): `list_content_backends`, `request_content`,
+`content_job_status`, `list_content`, plus the study tools.
+
+## Configuration
+
+File: `<learning-hub app>/data/content/config.json` (app storage; absent = defaults;
+never shipped, never created by reading). Unknown keys are refused, so a typo shows as
+an `error` row instead of a silent default. Every key, with its default:
+
+- `narration.engine` = `macos-say` (aliases `say`; or `windows-sapi` (alias `sapi`), `qwen3-tts`, `kokoro`).
+  On Windows set `windows-sapi`: it uses the built-in System.Speech voices, downloads nothing
+  and needs no ffmpeg (narrated slides still need ffmpeg and ffprobe on PATH). List the voices
+  with `powershell -NoProfile -Command "Add-Type -AssemblyName System.Speech; (New-Object System.Speech.Synthesis.SpeechSynthesizer).GetInstalledVoices().VoiceInfo.Name"`
+  and set `voice_en` (and `podcast.voice_a`/`voice_b`) to two of them, e.g. `Microsoft Zira Desktop`
+  and `Microsoft David Desktop`. Image generation stays unsupported on Windows.
+- `narration.voice_en` = `Samantha`, `narration.voice_de` = `Anna`
+- `narration.rate` = 165 (80-250), `narration.tail_silence` = 0.6 (0-3 s)
+- `podcast.voice_a`, `podcast.voice_b`, `podcast.voice_a_de`, `podcast.voice_b_de` =
+  unset (both voices of a language must be set and different)
+- `image.model_id` = unset, `image.python` = unset, `image.model_dir` = unset
+- `image.loader` = `pruna` (or `diffusers`), `image.steps` = 30 (1-200),
+  `image.size` = 1024 (512, 768, 1024 or 1328)
+- `tools.ffmpeg`, `tools.ffprobe` = unset (found on `PATH`)
+- `jobs.max_concurrent` = 1 (1-4), `jobs.timeout` = 1800 s per engine call,
+  `jobs.deadline` = 7200 s per job
+
+Environment overrides: `LEARNING_IMAGE_PYTHON` (`image.python`), `LEARNING_IMAGE_MODEL`
+(`image.model_dir`), `LEARNING_IMAGE_MODEL_ID` (`image.model_id`); the Learning
+Protocol's own `LEARNING_QWEN_TTS_PYTHON`, `LEARNING_QWEN_TTS_MODEL`,
+`LEARNING_KOKORO_PYTHON` and `LEARNING_KOKORO_MODEL` for the two model narration engines.
+
+Example:
+
+```json
+{
+  "narration": {"engine": "macos-say", "voice_en": "Samantha", "voice_de": "Anna", "rate": 165, "tail_silence": 0.6},
+  "podcast":   {"voice_a": "Samantha", "voice_b": "Daniel", "voice_a_de": "Anna", "voice_b_de": "Markus"},
+  "image":     {"model_id": "<the Pruna Qwen-Image id you installed>", "python": "~/Models/runtimes/<image-venv>/bin/python",
+                "model_dir": "~/Models/image/<checkpoint folder>", "loader": "pruna", "steps": 30, "size": 1024},
+  "tools":     {"ffmpeg": null, "ffprobe": null},
+  "jobs":      {"max_concurrent": 1, "timeout": 1800, "deadline": 7200}
+}
+```
+
+## Tests (from `learning-hub/`)
+
+```bash
+python -m pytest tests/test_content_core.py tests/test_content_narration.py tests/test_content_podcast.py tests/test_content_image.py tests/test_content_slides.py tests/test_content_variants.py -q -p no:cacheprovider
+python -m pytest tests/test_content_routes.py -q -p no:cacheprovider
+python -m pytest tests/ui/test_ui_practice.py tests/ui/test_e2e_journey.py -q -p no:cacheprovider
+```
+
+Every test uses B2's fakes (`content.registry.use(content.fakes.fake_backends(...),
+launcher=content.runner.execute)`); the real say/ffmpeg cases skip with a reason when
+those tools are absent.
+
+## NOT CHECKED (Mac setup, all to run on the Mac)
+
+1. `which ffmpeg ffprobe` (else `brew install ffmpeg`): unblocks narration, podcast,
+   narrated slides.
+2. `ffmpeg -hide_banner -encoders | grep 264` shows `libx264` (slides use `libx264` and
+   `aac`).
+3. `say -v '?'` lists `Samantha` (en_US) and `Anna` (de_DE), plus a second English and a
+   second German voice for the podcast pairs.
+4. Qwen3-TTS runtime (`~/Models/runtimes/agentic-voice-qwen3-tts/bin/python`,
+   `~/Models/speech/Qwen3-TTS-12Hz-1.7B-CustomVoice/config.json`) and Kokoro
+   (`~/Models/runtimes/learning-kokoro-mlx/bin/python`, `~/Models/tts/kokoro-82m`)
+   exist, and whether `qwen_tts` / `mlx_audio` reach the network when given a local
+   folder.
+5. The exact model id of the Pruna-optimised Qwen-Image build (base `Qwen/Qwen-Image`
+   or a `PrunaAI/…` repackage; both unverified), set in `image.model_id`.
+6. The image venv holds `torch`, a `diffusers` with the Qwen-Image pipeline and, for
+   `loader: pruna`, `pruna`; that `pruna` supports Apple `mps`.
+7. `image.model_dir` contains `model_index.json`, and loading with `HF_HUB_OFFLINE=1`
+   stays offline.
+8. Peak unified memory at 1024² and seconds per image at 30 steps; the weights' licence.
+9. Dry worker check, no model load:
+   `<image.python> -B backend/content/workers/qwen_image_worker.py --model-dir <dir> --model-id <id> --request <request.json> --out /tmp/check.png --validate-only`
+   prints `{"engine": "qwen-image", "validated": true, ...}`.
+10. `python -m pytest tests/test_content_narration.py tests/test_content_podcast.py tests/test_content_slides.py -q -p no:cacheprovider -rs`
+    runs the 3 real say/ffmpeg cases instead of skipping them.
+11. The conductor's `list_content_backends`: every row reads `ready` or names its fix.
+
+Also not checked: any real engine run (`say`, ffmpeg/ffprobe, the TTS workers, the image
+worker beyond `--validate-only`); `runner.spawn` starting a real detached worker on
+macOS; two processes writing `jobs.jsonl` at once (appends are locked per process only);
+real playback of audio, video or subtitles in the GUI. The D1 journey generated one
+narration through the real routes with the fake backend only.

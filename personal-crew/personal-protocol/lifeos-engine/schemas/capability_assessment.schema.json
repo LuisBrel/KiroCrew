@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/capability_assessment.schema.json",
+  "title": "capability_assessment",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "topic",
+    "level",
+    "evidence",
+    "evidence_type",
+    "score",
+    "passed",
+    "assessed_at",
+    "assessor",
+    "objective_id",
+    "exercise_id",
+    "transfer_challenge_id",
+    "notes"
+  ],
+  "properties": {
+    "topic": {
+      "type": "string",
+      "minLength": 1
+    },
+    "level": {
+      "enum": [
+        "unseen",
+        "exposed",
+        "recognizes",
+        "recalls",
+        "explains",
+        "applies_guided",
+        "applies_independently",
+        "transfers",
+        "teaches_derives_builds"
+      ]
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "evidence_type": {
+      "enum": [
+        "none",
+        "recognition",
+        "retrieval",
+        "explanation",
+        "guided_application",
+        "independent_application",
+        "transfer",
+        "teaching_building"
+      ]
+    },
+    "score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "passed": {
+      "type": "boolean"
+    },
+    "assessed_at": {
+      "type": "string"
+    },
+    "assessor": {
+      "type": "string",
+      "minLength": 1
+    },
+    "objective_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "exercise_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "transfer_challenge_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 2000
+      }
+    }
+  }
+}

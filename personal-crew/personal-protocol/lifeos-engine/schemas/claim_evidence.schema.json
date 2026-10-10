@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/claim_evidence.schema.json",
+  "title": "claim_evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "claim_id",
+    "source_id",
+    "verification_id",
+    "stance",
+    "support_strength",
+    "directness",
+    "independence_group",
+    "rationale",
+    "locator",
+    "created_at",
+    "assessed_by"
+  ],
+  "properties": {
+    "claim_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "verification_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stance": {
+      "enum": [
+        "support",
+        "oppose",
+        "qualify",
+        "unclear"
+      ]
+    },
+    "support_strength": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "directness": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "independence_group": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "locator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "value",
+        "raw_excerpt_persisted"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "document",
+            "section",
+            "page",
+            "paragraph",
+            "table",
+            "figure",
+            "dataset",
+            "other"
+          ]
+        },
+        "value": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "content_hash": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "raw_excerpt_persisted": {
+          "const": false
+        }
+      }
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "assessed_by": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

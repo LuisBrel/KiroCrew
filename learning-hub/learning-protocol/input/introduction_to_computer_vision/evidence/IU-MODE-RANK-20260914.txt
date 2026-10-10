@@ -1,0 +1,2 @@
+The mode is the most frequent point of all the scalar values.
+The rank value is usually the median, but can also be the minimum or maximum value, or a value in between.

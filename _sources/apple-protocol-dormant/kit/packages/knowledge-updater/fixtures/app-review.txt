@@ -1,0 +1,4 @@
+source_id: app-review
+title: App Review Guidelines
+accessed: 2026-07-30
+status: metadata fixture only; downloaded content is not executed

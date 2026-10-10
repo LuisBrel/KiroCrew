@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schema/commands/life_graph_event_create.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "title",
+    "summary",
+    "event_time",
+    "end_time",
+    "temporal_precision",
+    "event_type",
+    "significance",
+    "epoch_ids",
+    "person_ids",
+    "place_ids",
+    "context_ids",
+    "relationship_ids",
+    "privacy_mode",
+    "confidence"
+  ],
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    },
+    "event_time": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "end_time": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "temporal_precision": {
+      "enum": [
+        "exact",
+        "day",
+        "month",
+        "year",
+        "range",
+        "approximate",
+        "unknown"
+      ]
+    },
+    "event_type": {
+      "enum": [
+        "milestone",
+        "education",
+        "work",
+        "relationship",
+        "health",
+        "travel",
+        "loss",
+        "achievement",
+        "decision",
+        "transition",
+        "everyday",
+        "other"
+      ]
+    },
+    "significance": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "epoch_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 100,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "person_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 100,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "place_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 100,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "context_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 100,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "relationship_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 100,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "source_statement": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 12000
+    },
+    "privacy_mode": {
+      "enum": [
+        "private",
+        "restricted"
+      ]
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    }
+  }
+}

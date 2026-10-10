@@ -1,0 +1,260 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/scholarly_status_observation.schema.json",
+  "title": "scholarly_status_observation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "source_id",
+    "doi",
+    "provider_id",
+    "research_provider_id",
+    "grant_id",
+    "fetch_record_id",
+    "request_record_id",
+    "observed_at",
+    "previous_integrity_status",
+    "proposed_integrity_status",
+    "status_basis",
+    "update_records",
+    "status",
+    "confidence",
+    "crossmark",
+    "metadata_sha256",
+    "raw_content_persisted",
+    "notes",
+    "reviewed_at",
+    "reviewed_by",
+    "applied_verification_id",
+    "propagation"
+  ],
+  "properties": {
+    "source_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "doi": {
+      "type": "string",
+      "minLength": 6,
+      "maxLength": 300
+    },
+    "provider_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "research_provider_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "grant_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "fetch_record_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "request_record_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "observed_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "previous_integrity_status": {
+      "enum": [
+        "current",
+        "corrected",
+        "expression_of_concern",
+        "retracted",
+        "withdrawn",
+        "unknown"
+      ]
+    },
+    "proposed_integrity_status": {
+      "enum": [
+        "current",
+        "corrected",
+        "expression_of_concern",
+        "retracted",
+        "withdrawn",
+        "unknown"
+      ]
+    },
+    "update_records": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "doi",
+          "type",
+          "source",
+          "updated_at",
+          "label",
+          "direction"
+        ],
+        "properties": {
+          "doi": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "updated_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "direction": {
+            "enum": [
+              "updates_queried_work",
+              "queried_work_updates_other",
+              "unknown"
+            ]
+          }
+        }
+      }
+    },
+    "status": {
+      "enum": [
+        "pending_review",
+        "applied",
+        "dismissed",
+        "deferred",
+        "superseded"
+      ]
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "crossmark": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "update_policy_present",
+        "reported_update_count",
+        "direct_status_signal_count",
+        "ambiguous_update_count",
+        "absence_is_not_proof_of_current_status"
+      ],
+      "properties": {
+        "update_policy_present": {
+          "type": "boolean"
+        },
+        "reported_update_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "absence_is_not_proof_of_current_status": {
+          "const": true
+        },
+        "direct_status_signal_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "ambiguous_update_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50
+        }
+      }
+    },
+    "metadata_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "raw_content_persisted": {
+      "const": false
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 2000
+      }
+    },
+    "reviewed_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reviewed_by": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "applied_verification_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "propagation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "claims",
+        "units",
+        "digests"
+      ],
+      "properties": {
+        "claims": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "units": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "digests": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "status_basis": {
+      "enum": [
+        "direct_update",
+        "title_marker",
+        "ambiguous_update",
+        "absence_only"
+      ]
+    }
+  }
+}

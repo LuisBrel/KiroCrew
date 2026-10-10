@@ -1,0 +1,55 @@
+{
+ "schema": "method-cards/1",
+ "label": "authored-R15",
+ "applies_to": ["TEST-FEM-01"],
+ "note": "Synthetic course-factory test fixture; stands in for the model step's method-card overlay.",
+ "cards": [
+  {
+   "id": "FEM-CARD-DENSITY",
+   "section": "1.1",
+   "title": "Quadrat density",
+   "covers": ["Quadrat Sampling#formula:Quadrat density"],
+   "when": ["Organisms stay in place and you can count them inside a frame of known area."],
+   "steps": ["Place k quadrats at random coordinates.", "Add the counts: n.", "Divide n by the total area k a.",
+             "Multiply the density by the habitat area for the population size."],
+   "checks": ["The unit is individuals per m2.", "You divided by the area, not only by the number of quadrats."],
+   "pitfalls": ["Choosing quadrat spots where plants look dense biases the estimate upward."],
+   "example": {"section": "Quadrat Sampling", "title": "Meadow plants from five quadrats"},
+   "sheet": ["Write n, k and a.", "D = n / (k a) with its unit.", "State that placement was random."]
+  },
+  {
+   "id": "FEM-CARD-LP",
+   "section": "1.2",
+   "title": "Lincoln-Petersen estimate",
+   "covers": ["Mark and Recapture#formula:Lincoln-Petersen estimate"],
+   "when": ["The animals move, so they cannot be counted in quadrats."],
+   "steps": ["Mark M animals and release them.", "After mixing, capture C animals.", "Count the R marked ones.",
+             "N = M C / R."],
+   "checks": ["R is the marked count in the second sample, not C.", "N is at least M + C - R."],
+   "pitfalls": ["Forgetting to state the three assumptions costs marks."],
+   "example": {"section": "Mark and Recapture", "title": "Beetles in a field"},
+   "sheet": ["Write M, C and R.", "N = M C / R.", "Closed population; marks not lost; equal catchability after mixing."]
+  },
+  {
+   "id": "FEM-CARD-SIMPSON",
+   "section": "2.2",
+   "title": "Simpson's diversity index",
+   "covers": ["Simpson's Diversity Index#formula:Simpson's diversity index"],
+   "when": ["You must compare how diverse two samples are."],
+   "steps": ["Count each species.", "Compute n(n - 1) for each.", "Add them up.", "Divide by N(N - 1).",
+             "Subtract from 1."],
+   "checks": ["D lies between 0 and 1.", "No unit; two decimal places."],
+   "pitfalls": ["Using n squared instead of n(n - 1)."],
+   "example": {"section": "Simpson's Diversity Index", "title": "Compare samples A and B"},
+   "sheet": ["List the counts and N.", "Show the sum and N(N - 1).", "D to two decimals; higher D is more diverse."]
+  }
+ ],
+ "checks": [
+  {"id": "FEM-CHK-DENSITY", "section": "Quadrat Sampling", "example": "Meadow plants from five quadrats",
+   "code": "n = 3 + 5 + 2 + 4 + 6\nD = n / (5 * 0.25)\nP = D * 400\nprint(n, D, P)\n",
+   "claims": [{"var": "D", "text": "16"}, {"var": "P", "text": "6400"}]},
+  {"id": "FEM-CHK-LP", "section": "Mark and Recapture", "example": "Beetles in a field",
+   "code": "M, C, R = 40, 50, 10\nN = M * C / R\nprint(N)\n",
+   "claims": [{"var": "N", "text": "200"}]}
+ ]
+}

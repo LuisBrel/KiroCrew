@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "title": "Create local notification",
+  "required": [
+    "title"
+  ],
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240
+    },
+    "body": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 2000
+    },
+    "due_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "priority": {
+      "enum": [
+        "low",
+        "normal",
+        "high"
+      ],
+      "default": "normal"
+    },
+    "source_type": {
+      "type": "string",
+      "maxLength": 80,
+      "default": "user"
+    },
+    "source_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 200
+    },
+    "sensitivity": {
+      "enum": [
+        "public",
+        "ordinary",
+        "private",
+        "sensitive"
+      ],
+      "default": "private"
+    },
+    "external_untrusted": {
+      "const": false
+    }
+  },
+  "$id": "https://lifeos.local/schema/command/local_notification_create.json"
+}

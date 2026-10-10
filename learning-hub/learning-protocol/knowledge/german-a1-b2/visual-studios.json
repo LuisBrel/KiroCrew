@@ -1,0 +1,321 @@
+{
+  "version": "2026-09-06",
+  "studios": [
+    {
+      "id": "DE-VISUAL-A1-MENU",
+      "title": "Order from a menu and confirm the total",
+      "provenance": "Original supplemental practice, authored 2026-09-06. Examples, names and numerical data are fictional; not official examination items or measured model results.",
+      "explanation": "Die Speisekarte ist fiktiv. Kaffee kostet drei Euro, Tee kostet zwei Euro fünfzig und Kuchen kostet vier Euro. Mira möchte einen Kaffee und ein Stück Kuchen. Sie fragt: „Was kostet das zusammen?“\n\nAn order combines a polite request, an item and often a quantity. You do not need to translate every word before acting. Locate the two relevant prices, combine them and confirm the order. Keep a single item price separate from the combined total.\n\nModel the exchange one turn at a time. The tutor may tell you that one item is unavailable only after your first request. Respond to the changed situation instead of restarting a memorized dialogue. This is reading and production practice; it becomes listening practice only when an actual spoken input is supplied.",
+      "visuals": [
+        {
+          "id": "DE-VISUAL-A1-MENU-FIG",
+          "kind": "cafe_menu",
+          "scene_revision": "v1",
+          "title": "Read a practical menu",
+          "purpose": "Inspect a concrete representation and distinguish what the model does and does not establish.",
+          "caption": "Original fictional café menu; prices are exercise data, not current retail prices.",
+          "alt_text": "A fictional menu lists Kaffee 3,00 €, Tee 2,50 € and Kuchen 4,00 €.",
+          "question": "How much is one coffee and one cake?",
+          "answer": "7,00 €: 3,00 + 4,00.",
+          "source_refs": [
+            {
+              "file": "Visual_Teaching_20260906.md",
+              "role": "supplement"
+            }
+          ]
+        }
+      ],
+      "source_refs": [
+        {
+          "file": "Visual_Teaching_20260906.md",
+          "location": "Original language practice; canonical grammar inventory and IDS Grammis spatial-case reference",
+          "role": "supplement"
+        }
+      ],
+      "practice": [
+        {
+          "question": "Order one tea politely in German.",
+          "answer": "For example: Ich hätte gern einen Tee, bitte. Ich möchte einen Tee, bitte is also suitable.",
+          "type": "changed-context application"
+        },
+        {
+          "question": "Order one coffee and one piece of cake and ask the total.",
+          "answer": "For example: Einen Kaffee und ein Stück Kuchen, bitte. Was kostet das zusammen?",
+          "type": "changed-context application"
+        },
+        {
+          "question": "The coffee is unavailable. Request tea instead and calculate the new total with cake.",
+          "answer": "Dann nehme ich einen Tee, bitte. The new total is 2,50 + 4,00 = 6,50 €.",
+          "type": "changed-context application"
+        }
+      ],
+      "worked_examples": [
+        {
+          "id": "DE-VISUAL-A1-MENU-MODEL",
+          "title": "A complete short exchange",
+          "difficulty": "medium",
+          "question": "Mira orders coffee and cake. Give a model exchange.",
+          "steps": [
+            {
+              "work": "Mira: Einen Kaffee und ein Stück Kuchen, bitte.",
+              "reason": "She identifies the two requested items.",
+              "format": "text"
+            },
+            {
+              "work": "Bedienung: Das macht sieben Euro.",
+              "reason": "The response supplies the combined price.",
+              "format": "text"
+            },
+            {
+              "work": "Mira: Danke.",
+              "reason": "The exchange closes naturally.",
+              "format": "text"
+            }
+          ],
+          "answer": "The request and total are clear. Other polite formulations are acceptable.",
+          "verification": "Authored model reasoning. Numerical/program behavior is checked separately; alternative language responses can be valid."
+        }
+      ],
+      "voice_activity": "Explain the visual without reading its labels, attempt the task, and revise one specific error. Change one condition before repeating. Record whether a hint was used.",
+      "delayed_review": "In a later session, reconstruct the reasoning and complete a different example before seeing the earlier answer.",
+      "level": "A1"
+    },
+    {
+      "id": "DE-VISUAL-A2-ROOM",
+      "title": "Describe a location and then a destination",
+      "provenance": "Original supplemental practice, authored 2026-09-06. Examples, names and numerical data are fictional; not official examination items or measured model results.",
+      "explanation": "Das Buch liegt auf dem Tisch. Lea nimmt es und legt es auf den Stuhl. Jetzt liegt das Buch auf dem Stuhl.\n\nThe first and last sentences describe a location. The middle sentence describes putting the book at a destination. The movement matters because it changes the relevant spatial relation, not merely because a person or object is moving. Compare running within a park with entering the park.\n\nFor this spatial two-way-preposition exercise, choose location versus destination before inflecting the noun phrase. Learn the lexical gender separately: der Tisch and der Stuhl remain masculine even when dem or den appears. Fixed nonspatial constructions need their own patterns rather than this diagram.",
+      "visuals": [
+        {
+          "id": "DE-VISUAL-A2-ROOM-FIG",
+          "kind": "room_prepositions",
+          "scene_revision": "v1",
+          "title": "Wo? versus Wohin?",
+          "purpose": "Inspect a concrete representation and distinguish what the model does and does not establish.",
+          "caption": "Original synthetic schematic, not to scale and not measured model performance.",
+          "alt_text": "One panel shows a book on a table: auf dem Tisch. The other shows placing it onto that table: auf den Tisch.",
+          "question": "Which sentence describes the result rather than the placement action?",
+          "answer": "Das Buch liegt auf dem Tisch describes the location.",
+          "source_refs": [
+            {
+              "file": "Visual_Teaching_20260906.md",
+              "role": "supplement"
+            }
+          ]
+        }
+      ],
+      "source_refs": [
+        {
+          "file": "Visual_Teaching_20260906.md",
+          "location": "Original language practice; canonical grammar inventory and IDS Grammis spatial-case reference",
+          "role": "supplement"
+        }
+      ],
+      "practice": [
+        {
+          "question": "Complete: Das Buch liegt auf ___ Tisch.",
+          "answer": "dem: Das Buch liegt auf dem Tisch.",
+          "type": "changed-context application"
+        },
+        {
+          "question": "Complete: Ich lege das Buch auf ___ Tisch.",
+          "answer": "den: Ich lege das Buch auf den Tisch.",
+          "type": "changed-context application"
+        },
+        {
+          "question": "Why can Ich laufe im Park use dative even though running involves motion?",
+          "answer": "It locates the activity within the park rather than describing entering the park as a destination.",
+          "type": "changed-context application"
+        }
+      ],
+      "worked_examples": [
+        {
+          "id": "DE-VISUAL-A2-ROOM-MODEL",
+          "title": "Explain the changed article",
+          "difficulty": "medium",
+          "question": "Compare liegt auf dem Tisch with lege auf den Tisch.",
+          "steps": [
+            {
+              "work": "Locate the intended spatial meaning: state or placement destination.",
+              "reason": "Case selection follows the relevant construction.",
+              "format": "text"
+            },
+            {
+              "work": "Use dative dem for the stated location, accusative den for the destination.",
+              "reason": "The masculine noun is inflected within its noun phrase.",
+              "format": "text"
+            },
+            {
+              "work": "Keep the noun Tisch unchanged.",
+              "reason": "Its lexical gender has not changed.",
+              "format": "text"
+            }
+          ],
+          "answer": "Location: auf dem Tisch. Placement destination: auf den Tisch.",
+          "verification": "Authored model reasoning. Numerical/program behavior is checked separately; alternative language responses can be valid."
+        }
+      ],
+      "voice_activity": "Explain the visual without reading its labels, attempt the task, and revise one specific error. Change one condition before repeating. Record whether a hint was used.",
+      "delayed_review": "In a later session, reconstruct the reasoning and complete a different example before seeing the earlier answer.",
+      "level": "A2"
+    },
+    {
+      "id": "DE-VISUAL-B1-ROLES",
+      "title": "Keep grammatical roles when changing the sentence opening",
+      "provenance": "Original supplemental practice, authored 2026-09-06. Examples, names and numerical data are fictional; not official examination items or measured model results.",
+      "explanation": "Lea gibt dem Kind das Buch. Dem Kind gibt Lea das Buch. Das Buch gibt Lea dem Kind.\n\nThe three sentences foreground different information while preserving who gives, who receives and what is given in the intended reading. The finite verb gives an anchor for the main-clause structure. Case marking helps retain the roles even when the first constituent changes.\n\nUse the geben pattern here, not an invented rule that every recipient-like noun always has dative after every verb. To replace dem Kind with a pronoun, choose the pronoun required by the dative role: ihm for the child in this grammatical example. A text task checks the form and meaning, not real-time pronunciation.",
+      "visuals": [
+        {
+          "id": "DE-VISUAL-B1-ROLES-FIG",
+          "kind": "case_roles",
+          "scene_revision": "v1",
+          "title": "One giving event, three roles",
+          "purpose": "Inspect a concrete representation and distinguish what the model does and does not establish.",
+          "caption": "Original synthetic schematic, not to scale and not measured model performance.",
+          "alt_text": "Lea is the giver and subject, dem Kind the dative recipient, and das Buch the accusative thing given in this geben construction.",
+          "question": "Does putting Das Buch first make it the giver?",
+          "answer": "No. Fronting changes information structure; the noun-phrase roles remain those licensed by the verb and case in this example.",
+          "source_refs": [
+            {
+              "file": "Visual_Teaching_20260906.md",
+              "role": "supplement"
+            }
+          ]
+        }
+      ],
+      "source_refs": [
+        {
+          "file": "Visual_Teaching_20260906.md",
+          "location": "Original language practice; canonical grammar inventory and IDS Grammis spatial-case reference",
+          "role": "supplement"
+        }
+      ],
+      "practice": [
+        {
+          "question": "Start Lea gibt dem Kind das Buch with Dem Kind.",
+          "answer": "Dem Kind gibt Lea das Buch.",
+          "type": "changed-context application"
+        },
+        {
+          "question": "Replace dem Kind with an appropriate pronoun.",
+          "answer": "Lea gibt ihm das Buch.",
+          "type": "changed-context application"
+        },
+        {
+          "question": "Explain why a sentence-opening noun phrase is not automatically the subject.",
+          "answer": "German main clauses allow other constituents in the first position. Verb agreement and grammatical roles must be considered, not just position.",
+          "type": "changed-context application"
+        }
+      ],
+      "worked_examples": [
+        {
+          "id": "DE-VISUAL-B1-ROLES-MODEL",
+          "title": "Front an object without changing the event",
+          "difficulty": "medium",
+          "question": "Start the model sentence with Das Buch.",
+          "steps": [
+            {
+              "work": "Move Das Buch to the first constituent position.",
+              "reason": "The item becomes the topic of this wording.",
+              "format": "text"
+            },
+            {
+              "work": "Place the finite verb gibt next.",
+              "reason": "The declarative main clause keeps verb-second structure.",
+              "format": "text"
+            },
+            {
+              "work": "Continue with Lea dem Kind.",
+              "reason": "The original giver and recipient are retained.",
+              "format": "text"
+            }
+          ],
+          "answer": "Das Buch gibt Lea dem Kind.",
+          "verification": "Authored model reasoning. Numerical/program behavior is checked separately; alternative language responses can be valid."
+        }
+      ],
+      "voice_activity": "Explain the visual without reading its labels, attempt the task, and revise one specific error. Change one condition before repeating. Record whether a hint was used.",
+      "delayed_review": "In a later session, reconstruct the reasoning and complete a different example before seeing the earlier answer.",
+      "level": "B1"
+    },
+    {
+      "id": "DE-VISUAL-B2-EVIDENCE",
+      "title": "Compare proportions and qualify a conclusion",
+      "provenance": "Original supplemental practice, authored 2026-09-06. Examples, names and numerical data are fictional; not official examination items or measured model results.",
+      "explanation": "In einem fiktiven Kurs A bewerten 12 von 20 Teilnehmenden ein neues Lernangebot positiv. In Kurs B sind es 24 von 40. Eine Teilnehmerin sagt: „Kurs B ist doppelt so erfolgreich, weil es doppelt so viele positive Rückmeldungen gibt.“\n\nDistinguish absolute counts from proportions. Both groups have a positive share of 60 percent. A larger number of positive responses can reflect a larger group rather than a better proportion. The data also do not establish the cause of the feedback, the quality of independent learning or transfer to other learners.\n\nWrite a balanced response in German. Preserve the favorable observation while rejecting the unsupported comparison. Offer a further question that would help evaluate the learning offer. Do not treat the fictional counts as an empirical study or an official examination stimulus.",
+      "visuals": [
+        {
+          "id": "DE-VISUAL-B2-EVIDENCE-FIG",
+          "kind": "sample_comparison",
+          "scene_revision": "v1",
+          "title": "Same proportion, different group size",
+          "purpose": "Inspect a concrete representation and distinguish what the model does and does not establish.",
+          "caption": "Original fictional exercise data. Counts and proportions are shown; no statistical or causal conclusion is asserted.",
+          "alt_text": "Course A has 12 positive responses among 20; course B has 24 among 40. Both proportions are 60 percent.",
+          "question": "What does the raw positive count fail to control for?",
+          "answer": "The total group size; compare the positive share before concluding that the proportion differs.",
+          "source_refs": [
+            {
+              "file": "Visual_Teaching_20260906.md",
+              "role": "supplement"
+            }
+          ]
+        }
+      ],
+      "source_refs": [
+        {
+          "file": "Visual_Teaching_20260906.md",
+          "location": "Original language practice; canonical grammar inventory and IDS Grammis spatial-case reference",
+          "role": "supplement"
+        }
+      ],
+      "practice": [
+        {
+          "question": "Explain the comparison in one or two German sentences.",
+          "answer": "For example: Kurs B hat zwar mehr positive Rückmeldungen, aber beide Kurse erreichen einen Anteil von 60 Prozent. Daraus lässt sich keine höhere Erfolgsquote von Kurs B ableiten.",
+          "type": "changed-context application"
+        },
+        {
+          "question": "Add one limitation in German.",
+          "answer": "For example: Die Rückmeldungen zeigen außerdem nicht, ob die Teilnehmenden das Gelernte später selbstständig anwenden können.",
+          "type": "changed-context application"
+        },
+        {
+          "question": "Ask for one additional piece of evidence.",
+          "answer": "For example: Gibt es einen späteren Test, bei dem die Teilnehmenden neue Aufgaben ohne Hilfe lösen? Other relevant, specific questions are acceptable.",
+          "type": "changed-context application"
+        }
+      ],
+      "worked_examples": [
+        {
+          "id": "DE-VISUAL-B2-EVIDENCE-MODEL",
+          "title": "Repair an overstated claim",
+          "difficulty": "medium",
+          "question": "Is Kurs B doppelt so erfolgreich supported by these counts?",
+          "steps": [
+            {
+              "work": "Kurs A: 12/20 = 0.60; Kurs B: 24/40 = 0.60.",
+              "reason": "Compare each count with its own denominator.",
+              "format": "text"
+            },
+            {
+              "work": "Both positive shares are equal.",
+              "reason": "Different group sizes explain the different absolute counts.",
+              "format": "text"
+            },
+            {
+              "work": "Separate feedback from independent learning evidence.",
+              "reason": "Neither figure establishes all meanings of success.",
+              "format": "text"
+            }
+          ],
+          "answer": "A suitable correction distinguishes count, proportion and the unresolved meaning of success.",
+          "verification": "Authored model reasoning. Numerical/program behavior is checked separately; alternative language responses can be valid."
+        }
+      ],
+      "voice_activity": "Explain the visual without reading its labels, attempt the task, and revise one specific error. Change one condition before repeating. Record whether a hint was used.",
+      "delayed_review": "In a later session, reconstruct the reasoning and complete a different example before seeing the earlier answer.",
+      "level": "B2"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+we will freeze the weights for all of the network except that of the final fully connected layer.

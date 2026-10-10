@@ -1,0 +1,2 @@
+# Optional parser: this pinned version is tested, not claimed current or vulnerability-free.
+pypdf==5.9.0

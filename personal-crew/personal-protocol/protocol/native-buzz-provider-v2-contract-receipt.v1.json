@@ -1,0 +1,40 @@
+{
+  "schema": "protocol.native-buzz-provider-v2-contract-receipt.v1",
+  "captured_on": "2026-08-23",
+  "scope": "source_and_fixture_contract_only",
+  "provider": "protocol-qemu",
+  "provider_path": "personal/protocol/runtime/protocol_qemu_provider.py",
+  "info_probe": {
+    "performed": true,
+    "protocol_version": 2,
+    "operations": [
+      "deploy",
+      "status",
+      "rotate",
+      "revoke",
+      "recover",
+      "undeploy"
+    ],
+    "isolation_receipt_capability": true,
+    "credential_lifecycle_capability": true,
+    "dispatch_relay_capability": true,
+    "request_contained_credentials": false
+  },
+  "source_wiring": {
+    "buzz_v2_contract": true,
+    "durable_assignment_receipt": true,
+    "typed_provider_vault": true,
+    "provider_environment_clear": true,
+    "acp_closed_world_child_environment": true,
+    "qemu_guest_pid_lifecycle_cleanup": true
+  },
+  "fixture_limits": {
+    "real_protocol_relay": false,
+    "managed_buzz_assignment": false,
+    "independent_effective_isolation_verification": false,
+    "production_provider_credentials": false,
+    "dispatch_receipt_scope": "synthetic_loopback_fixture"
+  },
+  "activation_allowed": false,
+  "raw_values_exposed": false
+}

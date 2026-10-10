@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "updated_at": {
+      "type": "string"
+    },
+    "data": {}
+  },
+  "required": [],
+  "additionalProperties": true,
+  "$id": "https://lifeos.local/schemas/selected_conversation_excerpt.schema.json",
+  "title": "selected_conversation_excerpt"
+}

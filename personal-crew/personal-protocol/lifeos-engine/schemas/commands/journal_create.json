@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "text",
+    "privacy"
+  ],
+  "properties": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100000
+    },
+    "privacy": {
+      "enum": [
+        "temporary",
+        "normal",
+        "private",
+        "restricted"
+      ]
+    }
+  },
+  "$id": "https://lifeos.local/schemas/commands/journal_create.json",
+  "title": "journal_create"
+}

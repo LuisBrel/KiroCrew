@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/retrieval_prompt.schema.json",
+  "title": "retrieval_prompt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "title",
+    "prompt",
+    "answer_outline",
+    "objective_id",
+    "difficulty",
+    "status",
+    "created_at"
+  ],
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "prompt": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "answer_outline": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 1000
+      }
+    },
+    "objective_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "difficulty": {
+      "enum": [
+        "introductory",
+        "intermediate",
+        "advanced"
+      ]
+    },
+    "status": {
+      "enum": [
+        "active",
+        "retired"
+      ]
+    },
+    "created_at": {
+      "type": "string"
+    }
+  }
+}

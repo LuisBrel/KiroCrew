@@ -1,0 +1,995 @@
+{
+  "version": 2,
+  "engineering_version": "0.13.0.dev1",
+  "requirements": [
+    {
+      "id": "ARCH-01",
+      "requirement": "One unified LifeOS team centered on Luis-B/Luis-Brel",
+      "status": "validated",
+      "evidence": [
+        "config/agents.json",
+        "docs/00_START_HERE.md"
+      ]
+    },
+    {
+      "id": "IDENT-01",
+      "requirement": "Luis-B claims require evidence lineage, epistemic type, confidence and temporal metadata",
+      "status": "validated",
+      "evidence": [
+        "runtime/services.py",
+        "schemas/luis_b_claim.schema.json",
+        "tests/test_services_core.py"
+      ]
+    },
+    {
+      "id": "IDENT-02",
+      "requirement": "Correction, contradiction, supersession and transitive erasure remain available",
+      "status": "validated",
+      "evidence": [
+        "runtime/identity.py",
+        "runtime/store.py",
+        "tests/test_iics_journal_knowledge.py"
+      ]
+    },
+    {
+      "id": "IICS-01",
+      "requirement": "Persistent coverage, debt, queue, session answers and skip/later/never-ask controls",
+      "status": "validated",
+      "evidence": [
+        "runtime/iics.py",
+        "tests/test_iics_journal_knowledge.py"
+      ]
+    },
+    {
+      "id": "ONBOARD-01",
+      "requirement": "Encrypted first-run onboarding requires privacy acknowledgement and validated locale/timezone/preferences",
+      "status": "validated",
+      "evidence": [
+        "runtime/onboarding.py",
+        "schemas/commands/onboarding_initialize.json",
+        "tests/test_onboarding_consumer_ui.py"
+      ]
+    },
+    {
+      "id": "ONBOARD-02",
+      "requirement": "Onboarding initializes the complete Luis-B coverage map while prioritizing selected domains",
+      "status": "validated",
+      "evidence": [
+        "runtime/onboarding.py",
+        "runtime/evaluation.py"
+      ]
+    },
+    {
+      "id": "JOURNAL-01",
+      "requirement": "Temporary journal content does not persist and sealed content is not ambiently retrieved",
+      "status": "validated",
+      "evidence": [
+        "runtime/services.py",
+        "runtime/access.py",
+        "tests/test_actions_sessions_wellbeing.py"
+      ]
+    },
+    {
+      "id": "REFLECT-01",
+      "requirement": "Reflective companion output is ephemeral and raw reflection text is absent from canonical audit/state",
+      "status": "validated",
+      "evidence": [
+        "runtime/reflection.py",
+        "schemas/commands/journal_reflect.json",
+        "tests/test_reflection_companion.py"
+      ]
+    },
+    {
+      "id": "REFLECT-02",
+      "requirement": "Reflection cannot automatically create identity evidence, claims or journal records",
+      "status": "validated",
+      "evidence": [
+        "runtime/reflection.py",
+        "runtime/command_layer.py",
+        "runtime/evaluation.py"
+      ]
+    },
+    {
+      "id": "REFLECT-03",
+      "requirement": "Deterministic non-diagnostic high/imminent safety screening precedes model reasoning",
+      "status": "validated",
+      "evidence": [
+        "runtime/wellbeing.py",
+        "runtime/reflection.py",
+        "tests/test_reflection_companion.py"
+      ]
+    },
+    {
+      "id": "KCE-01",
+      "requirement": "Knowledge publication requires source provenance, claim-level evidence and a passing review gate; human mastery requires performance evidence",
+      "status": "validated",
+      "evidence": [
+        "runtime/knowledge.py",
+        "schemas/knowledge_unit.schema.json",
+        "tests/test_kce_governed_pipeline.py"
+      ]
+    },
+    {
+      "id": "STORE-01",
+      "requirement": "Sensitive canonical state can use authenticated encrypted-at-rest in-memory SQLite snapshots",
+      "status": "validated",
+      "evidence": [
+        "runtime/encrypted_store.py",
+        "tests/test_encrypted_store_at_rest.py"
+      ]
+    },
+    {
+      "id": "STORE-02",
+      "requirement": "Migrations are checksummed, transactional and recovery-rehearsed",
+      "status": "validated",
+      "evidence": [
+        "runtime/migrations.py",
+        "tests/test_migrations_crash_safety.py",
+        "tests/test_migration_recovery_extended.py"
+      ]
+    },
+    {
+      "id": "MODEL-01",
+      "requirement": "Live model access is disabled by default and model output is strict schema-validated tainted proposal data",
+      "status": "validated",
+      "evidence": [
+        "runtime/model_provider.py",
+        "schemas/model_outputs",
+        "tests/test_model_provider_runtime.py"
+      ]
+    },
+    {
+      "id": "MODEL-02",
+      "requirement": "Raw prompt/context/output and credentials are excluded from canonical model audit records",
+      "status": "validated",
+      "evidence": [
+        "runtime/model_provider.py",
+        "schemas/model_run_record.schema.json",
+        "tests/test_model_provider_runtime.py"
+      ]
+    },
+    {
+      "id": "RESEARCH-01",
+      "requirement": "Research requires a user-created agent/provider/domain grant with revocation and budgets",
+      "status": "validated",
+      "evidence": [
+        "runtime/research.py",
+        "schemas/research_grant.schema.json",
+        "tests/test_research_gateway.py"
+      ]
+    },
+    {
+      "id": "RESEARCH-02",
+      "requirement": "Research content remains tainted, provenance-bearing and cannot directly become personal evidence or Luis-B identity",
+      "status": "validated",
+      "evidence": [
+        "runtime/research.py",
+        "schemas/research_ingress",
+        "tests/test_research_gateway_hardening.py"
+      ]
+    },
+    {
+      "id": "RESEARCH-03",
+      "requirement": "Research cache is bounded memory-only and raw documents/search queries/results are not canonically persisted",
+      "status": "validated",
+      "evidence": [
+        "runtime/research.py",
+        "runtime/evaluation.py",
+        "tests/test_research_search.py"
+      ]
+    },
+    {
+      "id": "RESEARCH-04",
+      "requirement": "Research activity inspection exposes bounded provenance/audit metadata without raw queries, URL paths, snippets or fetched content",
+      "status": "validated",
+      "evidence": [
+        "runtime/services.py",
+        "skills/research_activity.md",
+        "runtime/evaluation.py"
+      ]
+    },
+    {
+      "id": "RESEARCH-HTTPS-01",
+      "requirement": "Reviewed HTTPS provider is installed but disabled unless deployment activation is explicit",
+      "status": "validated",
+      "evidence": [
+        "runtime/https_research.py",
+        "config/research_providers.json",
+        "tests/test_https_research_backend.py"
+      ]
+    },
+    {
+      "id": "RESEARCH-HTTPS-02",
+      "requirement": "All DNS answers must be public and the selected numeric address is pinned for hostname-verified TLS",
+      "status": "validated",
+      "evidence": [
+        "runtime/https_research.py",
+        "tests/test_https_research_backend.py",
+        "runtime/evaluation.py"
+      ]
+    },
+    {
+      "id": "RESEARCH-HTTPS-03",
+      "requirement": "Redirects, compression, unsafe media, ambiguous framing and oversized responses fail closed",
+      "status": "validated",
+      "evidence": [
+        "runtime/https_research.py",
+        "tests/test_https_research_backend.py",
+        "runtime/evaluation.py"
+      ]
+    },
+    {
+      "id": "RESEARCH-HTTPS-04",
+      "requirement": "Live fetch still requires a current agent-bound domain grant after deployment activation",
+      "status": "validated",
+      "evidence": [
+        "runtime/research.py",
+        "tests/test_https_research_backend.py"
+      ]
+    },
+    {
+      "id": "ACTION-01",
+      "requirement": "A4/A5 actions require explicit approval and A6 final actions are denied",
+      "status": "validated",
+      "evidence": [
+        "runtime/actions.py",
+        "runtime/command_layer.py",
+        "tests/test_control_center_commands.py"
+      ]
+    },
+    {
+      "id": "UI-01",
+      "requirement": "Control Center is loopback-only, token-authenticated, telemetry-free and read-only by default",
+      "status": "validated",
+      "evidence": [
+        "runtime/control_center.py",
+        "tests/test_control_center.py"
+      ]
+    },
+    {
+      "id": "UI-02",
+      "requirement": "Explicit-user commands require encrypted state, same-origin, CSRF, reauthentication, one-time confirmation and idempotency",
+      "status": "validated",
+      "evidence": [
+        "runtime/command_layer.py",
+        "tests/test_control_center_commands.py"
+      ]
+    },
+    {
+      "id": "UI-03",
+      "requirement": "Browser has no generic skill, shell, arbitrary-network or connector-execution route",
+      "status": "validated",
+      "evidence": [
+        "runtime/control_center.py",
+        "runtime/evaluation.py"
+      ]
+    },
+    {
+      "id": "UI-04",
+      "requirement": "Consumer interface covers onboarding, Luis-B, IICS, diary/reflection, goals/tasks, plans/reviews, KCE, research, privacy and health",
+      "status": "validated",
+      "evidence": [
+        "web/app.js",
+        "tests/test_onboarding_consumer_ui.py",
+        "tests/test_control_center_dispatcher.py"
+      ]
+    },
+    {
+      "id": "VAL-01",
+      "requirement": "Repository/catalog/schema validation passes",
+      "status": "validated",
+      "evidence": [
+        "reports/current_iteration/REPOSITORY_VALIDATION.json"
+      ]
+    },
+    {
+      "id": "VAL-02",
+      "requirement": "Complete deterministic suite passes",
+      "status": "validated",
+      "evidence": [
+        "reports/current_iteration/DETERMINISTIC_MODULES.tsv",
+        "reports/current_iteration/RELEASE_TOOLING_TESTS.txt"
+      ]
+    },
+    {
+      "id": "VAL-03",
+      "requirement": "Standalone adversarial evaluator passes",
+      "status": "validated",
+      "evidence": [
+        "reports/current_iteration/ADVERSARIAL.json",
+        "runtime/evaluation.py"
+      ]
+    },
+    {
+      "id": "PKG-01",
+      "requirement": "Wheel build, isolated installation, source scanning and installed-runtime smoke pass",
+      "status": "validated",
+      "evidence": [
+        "reports/PREFLIGHT_FINAL.json"
+      ]
+    },
+    {
+      "id": "REL-01",
+      "requirement": "README, architecture index, checkpoint, readiness receipt and manifest are reconciled",
+      "status": "validated",
+      "evidence": [
+        "README.md",
+        "docs/00_START_HERE.md",
+        "PROJECT_CHECKPOINT.md",
+        "RELEASE_READINESS.json",
+        "MANIFEST.sha256"
+      ]
+    },
+    {
+      "id": "SEC-RESEARCH-01",
+      "requirement": "Current external security guidance is mapped to the research, model, tool and agent boundaries",
+      "status": "validated",
+      "evidence": [
+        "docs/36_SECURITY_RESEARCH_BASIS.md",
+        "runtime/https_research.py",
+        "runtime/evaluation.py"
+      ]
+    },
+    {
+      "id": "REL-02",
+      "requirement": "A verified temporary recovery archive exists outside the source tree",
+      "status": "validated",
+      "evidence": [
+        "runtime/release.py",
+        "reports/RECOVERY_ARCHIVE_RECEIPT.json",
+        "external recovery-archive sidecar receipt"
+      ]
+    },
+    {
+      "id": "REL-03",
+      "requirement": "Final user-downloadable ZIP",
+      "status": "deferred",
+      "evidence": [
+        "PROJECT_CHECKPOINT.md"
+      ],
+      "reason": "The wider LifeOS product and live connector/model pilot remain incomplete."
+    },
+    {
+      "id": "REL-05",
+      "requirement": "Release preflight runs sequentially, excludes its own release-tooling module, and cannot recursively rebuild/test itself",
+      "status": "validated",
+      "evidence": [
+        "runtime/release.py",
+        "scripts/preflight.py",
+        "tests/test_release_preflight.py",
+        "reports/PREFLIGHT_FINAL.json"
+      ]
+    },
+    {
+      "id": "KCE-02",
+      "requirement": "Registered sources are separately assessed for identity, authority, methodological rigor, directness, independence, transparency, recency, applicability and publication integrity",
+      "status": "validated",
+      "evidence": [
+        "runtime/knowledge.py",
+        "schemas/source_verification.schema.json",
+        "tests/test_kce_governed_pipeline.py"
+      ]
+    },
+    {
+      "id": "KCE-03",
+      "requirement": "Claim-level support, opposition, qualification, independence grouping and open conflicts remain explicit and auditable",
+      "status": "validated",
+      "evidence": [
+        "runtime/knowledge.py",
+        "schemas/claim_evidence.schema.json",
+        "schemas/knowledge_conflict.schema.json",
+        "tests/test_kce_governed_pipeline.py"
+      ]
+    },
+    {
+      "id": "KCE-04",
+      "requirement": "Model-assisted claim extraction is ephemeral, source-bound, schema validated and cannot publish or create evidence",
+      "status": "validated",
+      "evidence": [
+        "runtime/services.py",
+        "schemas/model_outputs/knowledge_claim_extraction.json",
+        "tests/test_kce_model_claim_extraction.py"
+      ]
+    },
+    {
+      "id": "KCE-05",
+      "requirement": "Digests require reviewed current units and create linked objectives, retrieval prompts, application exercises, transfer challenges and review schedules",
+      "status": "validated",
+      "evidence": [
+        "runtime/knowledge.py",
+        "schemas/knowledge_digest.schema.json",
+        "tests/test_kce_governed_pipeline.py"
+      ]
+    },
+    {
+      "id": "KCE-06",
+      "requirement": "AI-held knowledge, digest exposure and demonstrated human capability are separate; transfer and higher capability levels require user-produced evidence",
+      "status": "validated",
+      "evidence": [
+        "runtime/knowledge.py",
+        "schemas/capability_assessment.schema.json",
+        "schemas/capability_state.schema.json",
+        "tests/test_kce_governed_pipeline.py"
+      ]
+    },
+    {
+      "id": "KCE-07",
+      "requirement": "Retraction, withdrawal, staleness and source deletion propagate through dependent claims, units and digests",
+      "status": "validated",
+      "evidence": [
+        "runtime/knowledge.py",
+        "runtime/store.py",
+        "tests/test_kce_governed_pipeline.py",
+        "runtime/evaluation.py"
+      ]
+    },
+    {
+      "id": "KCE-08",
+      "requirement": "Curricula form an acyclic prerequisite graph and completion requires demonstrated capability evidence rather than exposure or model output",
+      "status": "validated",
+      "evidence": [
+        "runtime/curriculum.py",
+        "schemas/knowledge_curriculum.schema.json",
+        "schemas/curriculum_node.schema.json",
+        "tests/test_kce_curriculum_dashboard.py"
+      ]
+    },
+    {
+      "id": "KCE-09",
+      "requirement": "The personalized KCE dashboard exposes confidence, limitations, conflicts, staleness, prerequisites and bounded next actions without scores, streaks, leaderboards or completion percentages",
+      "status": "validated",
+      "evidence": [
+        "runtime/curriculum.py",
+        "runtime/control_center.py",
+        "web/app.js",
+        "tests/test_kce_curriculum_dashboard.py"
+      ]
+    },
+    {
+      "id": "KCE-10",
+      "requirement": "Scholarly-status refresh produces a pending provenance-linked observation and cannot silently rewrite sources, claims, units, digests or capability history",
+      "status": "validated",
+      "evidence": [
+        "runtime/scholarly_status.py",
+        "schemas/scholarly_status_observation.schema.json",
+        "tests/test_scholarly_status_refresh.py"
+      ]
+    },
+    {
+      "id": "KCE-11",
+      "requirement": "Scholarly relationship direction is preserved; ambiguous update-to records, absent metadata, lower-severity downgrades and non-verifier review attempts fail closed",
+      "status": "validated",
+      "evidence": [
+        "runtime/scholarly_status.py",
+        "runtime/evaluation.py",
+        "tests/test_scholarly_status_refresh.py",
+        "tests/test_adversarial_cases.py"
+      ]
+    },
+    {
+      "id": "UI-KCE-01",
+      "requirement": "The Control Center provides read-only KCE curriculum, digest, conflict, review-queue and scholarly-observation views without exposing raw journal content",
+      "status": "validated",
+      "evidence": [
+        "runtime/control_center.py",
+        "web/app.js",
+        "tests/test_control_center_dispatcher.py",
+        "tests/test_kce_curriculum_dashboard.py"
+      ]
+    },
+    {
+      "id": "KCE-15",
+      "requirement": "Crossref update discovery is bounded, provenance-linked and advisory; it cannot directly create status observations or apply source status",
+      "status": "validated",
+      "evidence": [
+        "runtime/scholarly_status.py",
+        "schemas/scholarly_update_discovery.schema.json",
+        "tests/test_scholarly_watchlist.py",
+        "runtime/evaluation.py"
+      ]
+    },
+    {
+      "id": "KCE-16",
+      "requirement": "Scholarly watchlists require explicit user configuration and a current Source Verifier grant; every run performs direct DOI refresh, preserves pending human review and never treats absence as current",
+      "status": "validated",
+      "evidence": [
+        "runtime/scholarly_status.py",
+        "schemas/scholarly_watchlist.schema.json",
+        "schemas/scholarly_watchlist_run.schema.json",
+        "tests/test_scholarly_watchlist.py"
+      ]
+    },
+    {
+      "id": "KCE-17",
+      "requirement": "The existing scholarly watchlist skills support a bounded arXiv publication mode that creates provenance-linked discovery metadata without persisting raw paper text, auto-importing papers, or applying them as knowledge",
+      "status": "validated",
+      "evidence": [
+        "runtime/scholarly_status.py",
+        "config/scholarly_status_providers.json",
+        "schemas/scholarly_publication_discovery.schema.json",
+        "tests/test_arxiv_scholarly_watchlist.py",
+        "docs/40_SCHOLARLY_UPDATE_DISCOVERY_AND_WATCHLISTS.md"
+      ]
+    },
+    {
+      "id": "UI-KCE-02",
+      "requirement": "The Control Center provides explicit-user scholarly-watchlist workflows through strict schemas, reauthentication, one-time confirmation and idempotency without auto-applying scholarly observations",
+      "status": "validated",
+      "evidence": [
+        "runtime/command_layer.py",
+        "schemas/commands/kce_watchlist_create.json",
+        "tests/test_scholarly_watchlist.py"
+      ]
+    },
+    {
+      "id": "LIFEGRAPH-01",
+      "requirement": "Autobiographical epochs, events, people, relationships, relationship events, places, contexts and interpretations require canonical source lineage, epistemic status and review state.",
+      "status": "validated",
+      "evidence": [
+        "runtime/autobiography.py",
+        "schemas/autobiographical_event.schema.json",
+        "schemas/interpretation_record.schema.json",
+        "tests/test_autobiographical_graph.py"
+      ]
+    },
+    {
+      "id": "LIFEGRAPH-02",
+      "requirement": "Agent-created autobiographical records and model-extracted candidates remain proposals requiring user confirmation; model extraction performs no canonical graph write and rejects invented identifiers.",
+      "status": "validated",
+      "evidence": [
+        "runtime/autobiography.py",
+        "runtime/services.py",
+        "schemas/model_outputs/autobiographical_candidates.json",
+        "tests/test_autobiographical_model_candidates.py",
+        "runtime/evaluation.py"
+      ]
+    },
+    {
+      "id": "LIFEGRAPH-03",
+      "requirement": "Historical and current interpretations are separately versioned, temporally superseded and contradiction-resolved without destructively rewriting the underlying event or its evidence.",
+      "status": "validated",
+      "evidence": [
+        "runtime/autobiography.py",
+        "runtime/identity.py",
+        "schemas/interpretation_record.schema.json",
+        "schemas/contradiction_case.schema.json",
+        "tests/test_autobiographical_graph.py"
+      ]
+    },
+    {
+      "id": "LIFEGRAPH-04",
+      "requirement": "Life-graph corrections are field-allow-listed and bound to the target version and payload hash so stale requests cannot overwrite newer user decisions.",
+      "status": "validated",
+      "evidence": [
+        "runtime/autobiography.py",
+        "schemas/life_graph_correction_request.schema.json",
+        "tests/test_autobiographical_graph.py",
+        "tests/test_control_center_life_graph_commands.py"
+      ]
+    },
+    {
+      "id": "LIFEGRAPH-05",
+      "requirement": "Autobiographical records inherit the strongest privacy and sensitivity from both source evidence and referenced graph records; sealed records are excluded from ambient views and browser mutation.",
+      "status": "validated",
+      "evidence": [
+        "runtime/autobiography.py",
+        "runtime/services.py",
+        "runtime/control_center.py",
+        "tests/test_autobiographical_graph.py",
+        "tests/test_control_center_life_graph.py"
+      ]
+    },
+    {
+      "id": "ERASURE-01",
+      "requirement": "Life-graph erasure requires a state-bound preview digest, distinguishes derivation lineage from ordinary references, denies unsafe target-only erasure and preserves an auditable receipt.",
+      "status": "validated",
+      "evidence": [
+        "runtime/autobiography.py",
+        "runtime/store.py",
+        "schemas/erasure_request.schema.json",
+        "tests/test_autobiographical_graph.py",
+        "runtime/evaluation.py"
+      ]
+    },
+    {
+      "id": "LIFESTORY-01",
+      "requirement": "Life-story sessions are explicit-user, time and question bounded, and create no autobiographical record or inferred biography merely by starting the session.",
+      "status": "validated",
+      "evidence": [
+        "runtime/services.py",
+        "schemas/commands/life_story_start.json",
+        "tests/test_autobiographical_graph.py",
+        "runtime/evaluation.py"
+      ]
+    },
+    {
+      "id": "UI-LIFEGRAPH-01",
+      "requirement": "The Control Center provides governed life-graph creation, proposal confirmation, version/interpretation history, correction, contradiction and erasure workflows through the existing encrypted explicit-user command boundary.",
+      "status": "validated",
+      "evidence": [
+        "runtime/control_center.py",
+        "runtime/command_layer.py",
+        "web/app.js",
+        "tests/test_control_center_life_graph.py",
+        "tests/test_control_center_life_graph_commands.py"
+      ]
+    },
+    {
+      "id": "MODEL-LIVE-01",
+      "requirement": "The reviewed live-model provider is disabled by default and requires authenticated encrypted canonical state plus explicit deployment network activation before registration.",
+      "status": "validated",
+      "evidence": [
+        "runtime/app.py",
+        "runtime/factory.py",
+        "config/model_providers.json",
+        "tests/test_live_model_adapter.py",
+        "runtime/evaluation.py"
+      ]
+    },
+    {
+      "id": "MODEL-LIVE-02",
+      "requirement": "Live model transport is restricted to the exact reviewed HTTPS endpoint, public-only single-resolution DNS, pinned validated address, hostname-verified TLS and bounded unambiguous HTTP/JSON framing.",
+      "status": "validated",
+      "evidence": [
+        "runtime/live_model.py",
+        "tests/test_live_model_adapter.py",
+        "runtime/evaluation.py",
+        "docs/42_REVIEWED_LIVE_MODEL_ADAPTER.md"
+      ]
+    },
+    {
+      "id": "MODEL-LIVE-03",
+      "requirement": "Every live request is LifeOS-constructed, storeless, tool-less, non-streaming, non-background and uses a strict structured-output JSON Schema contract.",
+      "status": "validated",
+      "evidence": [
+        "runtime/live_model.py",
+        "runtime/model_contracts.py",
+        "tests/test_live_model_adapter.py",
+        "schemas/model_run_record.schema.json"
+      ]
+    },
+    {
+      "id": "MODEL-LIVE-04",
+      "requirement": "Live model use requires an explicit user-created, revocable grant bound to the calling agent, provider, allowed contracts, sensitivity ceiling, expiry and request/rate/cost budgets.",
+      "status": "validated",
+      "evidence": [
+        "runtime/model_grants.py",
+        "schemas/model_provider_grant.schema.json",
+        "runtime/dispatcher.py",
+        "tests/test_live_model_adapter.py"
+      ]
+    },
+    {
+      "id": "MODEL-LIVE-05",
+      "requirement": "A persistent conservative reservation is committed before a live attempt so concurrent calls, retries and fallback cannot bypass request or cost ceilings.",
+      "status": "validated",
+      "evidence": [
+        "runtime/model_grants.py",
+        "schemas/model_provider_reservation.schema.json",
+        "runtime/model_provider.py",
+        "tests/test_live_model_adapter.py"
+      ]
+    },
+    {
+      "id": "MODEL-LIVE-06",
+      "requirement": "Deployment-owned secrets, Authorization headers, raw prompts, raw context, raw output, complete provider responses and private-content-derived hashes are excluded from canonical persistence and audit.",
+      "status": "validated",
+      "evidence": [
+        "runtime/model_provider.py",
+        "runtime/model_grants.py",
+        "runtime/live_model.py",
+        "schemas/model_run_record.schema.json",
+        "tests/test_live_model_adapter.py"
+      ]
+    },
+    {
+      "id": "MODEL-LIVE-07",
+      "requirement": "Refusals, filtering, incomplete output, malformed output, provenance violations and contract violations fail closed and cannot trigger semantic fallback or canonical mutation.",
+      "status": "validated",
+      "evidence": [
+        "runtime/live_model.py",
+        "runtime/model_provider.py",
+        "runtime/model_contracts.py",
+        "tests/test_live_model_adapter.py",
+        "runtime/evaluation.py"
+      ]
+    },
+    {
+      "id": "MODEL-LIVE-08",
+      "requirement": "Retry is bounded to eligible transient availability/rate failures; billing, quota and spend-limit failures are non-retryable; offline fallback additionally requires explicit grant and request permission.",
+      "status": "validated",
+      "evidence": [
+        "runtime/model_provider.py",
+        "runtime/live_model.py",
+        "tests/test_live_model_adapter.py",
+        "runtime/evaluation.py"
+      ]
+    },
+    {
+      "id": "MODEL-LIVE-09",
+      "requirement": "Live model output remains proposal-only and cannot directly modify Luis-B, autobiography, KCE publication, human capability, consent, permissions, approvals, actions or connectors.",
+      "status": "validated",
+      "evidence": [
+        "runtime/services.py",
+        "runtime/dispatcher.py",
+        "runtime/model_provider.py",
+        "tests/test_live_model_adapter.py",
+        "runtime/evaluation.py"
+      ]
+    },
+    {
+      "id": "MODEL-LIVE-10",
+      "requirement": "A live provider activation must declare a reviewed endpoint, model, current prices and pricing-review time; stale pricing or injected backend replacement is rejected.",
+      "status": "validated",
+      "evidence": [
+        "runtime/model_provider.py",
+        "runtime/app.py",
+        "tests/test_live_model_adapter.py",
+        "runtime/evaluation.py"
+      ]
+    },
+    {
+      "id": "SKILL-PORT-01",
+      "requirement": "Every skill marked unavailable at the start of the iteration is classified exactly once as implement, merge, retire or defer, with replacement and priority metadata where applicable.",
+      "status": "validated",
+      "evidence": [
+        "config/skill_portfolio.json",
+        "runtime/skill_portfolio.py",
+        "tests/test_skill_portfolio.py",
+        "runtime/repository_validation.py"
+      ]
+    },
+    {
+      "id": "SKILL-PORT-02",
+      "requirement": "Skills activated from the portfolio use existing governed service implementations and role-specific grants; unsafe or obsolete generic operations cannot be restored through unresolved aliases.",
+      "status": "validated",
+      "evidence": [
+        "config/skills.json",
+        "config/agent_grants.json",
+        "runtime/dispatcher.py",
+        "tests/test_skill_portfolio.py",
+        "tests/test_catalog_integrity.py"
+      ]
+    },
+    {
+      "id": "CAL-READ-01",
+      "requirement": "Calendar ingress is read-only by interface and provider implementation; no create, update, delete, RSVP, sharing, ACL, import, watch or notification operation exists.",
+      "status": "validated",
+      "evidence": [
+        "runtime/calendar_connector.py",
+        "runtime/google_calendar.py",
+        "policies/calendar_connector.json",
+        "tests/test_google_calendar_readonly.py",
+        "runtime/evaluation.py"
+      ]
+    },
+    {
+      "id": "CAL-READ-02",
+      "requirement": "Calendar access requires an explicit user-created grant bound to the actual calling agent, provider, calendars, detail ceiling, expiry and budgets; revocation and expiry fail closed.",
+      "status": "validated",
+      "evidence": [
+        "schemas/calendar_grant.schema.json",
+        "runtime/calendar_connector.py",
+        "runtime/dispatcher.py",
+        "tests/test_calendar_connector.py",
+        "runtime/evaluation.py"
+      ]
+    },
+    {
+      "id": "CAL-READ-03",
+      "requirement": "Calendar content and provider identifiers remain external tainted ephemeral data; raw responses, event text, credentials and provider identifiers are excluded from canonical audit records.",
+      "status": "validated",
+      "evidence": [
+        "schemas/calendar_request_record.schema.json",
+        "runtime/calendar_connector.py",
+        "tests/test_calendar_connector.py",
+        "tests/test_calendar_control_center.py",
+        "runtime/evaluation.py"
+      ]
+    },
+    {
+      "id": "CAL-READ-04",
+      "requirement": "Calendar requests enforce request, rate, event-count, response-byte, time-window and cost budgets, including in-flight reservations that prevent concurrent overspending.",
+      "status": "validated",
+      "evidence": [
+        "config/calendar_providers.json",
+        "runtime/calendar_connector.py",
+        "tests/test_calendar_connector.py"
+      ]
+    },
+    {
+      "id": "CAL-READ-05",
+      "requirement": "The live Google Calendar provider is disabled in source and requires encrypted state, deployment network authorization, provider activation, an external secret, a reviewed read-only scope attestation and a current user grant.",
+      "status": "validated",
+      "evidence": [
+        "config/calendar_providers.json",
+        "runtime/app.py",
+        "runtime/factory.py",
+        "runtime/google_calendar.py",
+        "tests/test_calendar_connector.py",
+        "runtime/evaluation.py"
+      ]
+    },
+    {
+      "id": "CAL-READ-06",
+      "requirement": "The reviewed Google transport uses exact GET endpoints, public-address validation and pinning, hostname-verified TLS, no redirects/proxy/cookies/compression and bounded JSON parsing.",
+      "status": "validated",
+      "evidence": [
+        "runtime/google_calendar.py",
+        "tests/test_google_calendar_readonly.py",
+        "tests/test_calendar_connector.py"
+      ]
+    },
+    {
+      "id": "CAL-READ-07",
+      "requirement": "Fixture and live calendar providers share overlap and redaction semantics; availability views omit event identity and descriptive fields.",
+      "status": "validated",
+      "evidence": [
+        "runtime/calendar_connector.py",
+        "runtime/google_calendar.py",
+        "tests/test_calendar_connector.py"
+      ]
+    },
+    {
+      "id": "CAL-READ-08",
+      "requirement": "The Control Center exposes only calendar status, grants and redacted activity; grant commands cannot retrieve events or execute a connector and retain the encrypted explicit-user command protections.",
+      "status": "validated",
+      "evidence": [
+        "runtime/control_center.py",
+        "runtime/command_layer.py",
+        "schemas/commands/calendar_grant_create.json",
+        "schemas/commands/calendar_grant_revoke.json",
+        "tests/test_calendar_control_center.py"
+      ]
+    },
+    {
+      "id": "REQ-PS-EMAIL-READONLY",
+      "requirement": "Email access is metadata-only, explicitly granted, revocable, budgeted and content-tainted.",
+      "status": "validated",
+      "evidence": [
+        "reports/QUALIFY_FINAL.json",
+        "runtime/google_personal_services.py",
+        "runtime/personal_services.py",
+        "tests/test_personal_services_connectors.py",
+        "tests/test_personal_services_primary_integration.py"
+      ]
+    },
+    {
+      "id": "REQ-PS-CONTACTS-READONLY",
+      "requirement": "Contacts access is read-only with a names-first detail ceiling.",
+      "status": "validated",
+      "evidence": [
+        "reports/QUALIFY_FINAL.json",
+        "runtime/personal_services.py",
+        "tests/test_google_personal_services.py",
+        "tests/test_personal_services_primary_integration.py"
+      ]
+    },
+    {
+      "id": "REQ-PS-NOTIFICATIONS-LOCAL",
+      "requirement": "Notifications remain local and cannot be autonomously created from untrusted external content.",
+      "status": "validated",
+      "evidence": [
+        "reports/QUALIFY_FINAL.json",
+        "runtime/personal_services.py",
+        "tests/test_personal_services_adversarial.py",
+        "tests/test_personal_services_primary_integration.py"
+      ]
+    },
+    {
+      "id": "REQ-LIFEGRAPH-ADVANCED",
+      "requirement": "Life-graph merge/date/group/attachment/reconstruction workflows preserve provenance and user confirmation.",
+      "status": "validated",
+      "evidence": [
+        "reports/QUALIFY_FINAL.json",
+        "runtime/lifegraph_advanced.py",
+        "tests/test_catalog_integrity.py",
+        "tests/test_lifegraph_advanced.py",
+        "tests/test_personal_services_primary_integration.py"
+      ]
+    },
+    {
+      "id": "REQ-PILOT-CONTENT-FREE",
+      "requirement": "Pilot receipts contain no personal content and cannot self-certify missing checks.",
+      "status": "validated",
+      "evidence": [
+        "docs/49_CONTROLLED_PILOT_RUNBOOK.md",
+        "reports/QUALIFY_FINAL.json",
+        "runtime/pilot_protocol.py",
+        "tests/test_personal_services_primary_integration.py",
+        "tests/test_pilot_protocol.py"
+      ]
+    },
+    {
+      "id": "PS-INTEGRATION-01",
+      "requirement": "Email metadata, read-only contacts and local notifications are bound to the primary LifeOS runtime and governed dispatcher using the real calling-agent identity; grant target identity is separate from caller identity.",
+      "status": "validated",
+      "evidence": [
+        "runtime/app.py",
+        "runtime/factory.py",
+        "runtime/services.py",
+        "runtime/dispatcher.py",
+        "tests/test_personal_services_primary_integration.py"
+      ]
+    },
+    {
+      "id": "PS-INTEGRATION-02",
+      "requirement": "The Control Center exposes only personal-service provider status, explicit grants, redacted non-content activity and local notifications; it provides no email/contact content-query or mutation route and cannot execute a connector.",
+      "status": "validated",
+      "evidence": [
+        "runtime/control_center.py",
+        "runtime/command_layer.py",
+        "web/control_center.html",
+        "web/app.js",
+        "tests/test_personal_services_primary_integration.py"
+      ]
+    },
+    {
+      "id": "PS-INTEGRATION-03",
+      "requirement": "Live personal-service provider activation requires authenticated encrypted state, an explicit deployment networking switch, exact reviewed read-only scopes and externally resolved credentials; source defaults remain disabled.",
+      "status": "validated",
+      "evidence": [
+        "runtime/google_personal_services.py",
+        "runtime/factory.py",
+        "runtime/app.py",
+        "tests/test_google_personal_services.py",
+        "tests/test_personal_services_primary_integration.py"
+      ]
+    },
+    {
+      "id": "REL-AUDIT-01",
+      "requirement": "The internal release audit evaluates repository-relative paths and proves that actual source files are scanned; secrets, live databases and package-hygiene violations fail closed.",
+      "status": "validated",
+      "evidence": [
+        "runtime/release_audit.py",
+        "tools/release_audit.py",
+        "tests/test_release_audit_internal.py",
+        "reports/INTERNAL_RELEASE_AUDIT_CURRENT.json"
+      ]
+    },
+    {
+      "id": "REL-SCOPE-01",
+      "requirement": "Every registered skill has exactly one release disposition\u2014implemented, merged alias, post-1.0 optional or retired\u2014and no unresolved internal skill-scope blocker remains.",
+      "status": "validated",
+      "evidence": [
+        "runtime/release_scope.py",
+        "scripts/reconcile_release_scope.py",
+        "config/release_scope.json",
+        "tests/test_release_scope_reconciliation.py",
+        "reports/RELEASE_SCOPE_AUDIT_CURRENT.json"
+      ]
+    },
+    {
+      "id": "REL-QUAL-01",
+      "requirement": "Every repository test file is executed independently in a bounded fresh process and the complete aggregate passes without hidden partial results.",
+      "status": "validated",
+      "evidence": [
+        "scripts/qualify_test_files.py",
+        "tests/test_release_preflight.py",
+        "reports/QUALIFY_FINAL.json",
+        "reports/QUALIFY_FINAL.txt"
+      ]
+    },
+    {
+      "id": "REL-EXT-01",
+      "requirement": "Independent accessibility, usability, localization, privacy and security review is an explicit external release gate and cannot be marked complete by the internal automated audit.",
+      "status": "blocked",
+      "evidence": [
+        "docs/46_INTERNAL_RELEASE_AUDIT.md",
+        "docs/50_INDEPENDENT_REVIEW_PACKET.md",
+        "reports/INTERNAL_RELEASE_AUDIT_CURRENT.json"
+      ]
+    },
+    {
+      "id": "REL-PILOT-01",
+      "requirement": "A controlled encrypted real-user pilot must complete all content-free operational checks before a production-final ZIP can be created.",
+      "status": "blocked",
+      "evidence": [
+        "runtime/pilot_protocol.py",
+        "docs/47_CONTROLLED_PILOT_PROTOCOL.md",
+        "docs/49_CONTROLLED_PILOT_RUNBOOK.md",
+        "tests/test_pilot_protocol.py"
+      ]
+    }
+  ]
+}

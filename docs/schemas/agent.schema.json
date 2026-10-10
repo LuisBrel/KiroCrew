@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "kirocrew_apps/docs/schemas/agent.schema.json",
+  "title": "KiroCrew app agent JSON",
+  "description": "Documentation schema for the agent files an app lists in app.json 'agents'. The format is kiro-cli's agent config; this schema describes the keys the agents in this repo actually use. KiroCrew copies each file to <kiro agents dir>/<app>--<agent>.json at registration and always refreshes name, mcpServers, tools, allowedTools and prompt from the manifest and policy; every other key on disk is preserved (docs/kirocrew-specs/app-kit-platform.md, section 3). 'required' lists the keys every shipped agent has: a repo convention, not a kiro-cli rule. A top-level key not described here is refused so a typo is caught; when an agent adopts a new kiro-cli key, add it here. Rules a schema cannot state: in every shipped agent, name equals the file name without .json, and an app's own conductor is named '<app id>-conductor' (see session-folders.schema.json).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "description", "model", "prompt", "resources", "tools"],
+  "properties": {
+    "name": {
+      "description": "Agent name, unique across installed agents. Equals the file name without .json in every shipped agent.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "description": {"description": "One-line role description shown in agent pickers.", "type": "string", "minLength": 1},
+    "model": {"description": "Model id, or auto to use the session default. Every shipped agent uses auto.", "type": "string", "minLength": 1},
+    "prompt": {"description": "System prompt for the agent.", "type": "string", "minLength": 1},
+    "resources": {
+      "description": "Context files loaded into the agent, as URIs. Every shipped agent uses skill://~/.kiro/crew/skills/<app>/<skill>/SKILL.md.",
+      "type": "array",
+      "items": {"type": "string", "pattern": "^[a-z][a-z0-9+.-]*://"}
+    },
+    "tools": {
+      "description": "Tools the agent may use: built-ins (fs_read, grep, glob, read, write, shell, code, ...) or MCP tools as @server/tool or @server.",
+      "type": "array",
+      "items": {"type": "string", "minLength": 1}
+    },
+    "allowedTools": {
+      "description": "Subset of tools auto-approved without a permission prompt. Intersected with the governance ceiling at registration.",
+      "type": "array",
+      "items": {"type": "string", "minLength": 1}
+    },
+    "includeMcpJson": {"description": "Whether kiro-cli also loads the shared mcp.json. KiroCrew pins it false for its own sessions.", "type": "boolean"},
+    "includePowers": {"description": "Whether kiro-cli loads installed powers (research-studio agents set it).", "type": "boolean"},
+    "mcpServers": {
+      "description": "Agent-level MCP servers. Framework-owned: rewritten at registration from the manifest and per-app policy. Every shipped agent that has it ships {}.",
+      "type": "object"
+    },
+    "skills": {"description": "Skill names the agent expects (aws-operations and personal-crew agents).", "type": "array", "items": {"type": "string"}},
+    "toolsSettings": {
+      "description": "Per-tool settings, keyed by tool name. Shapes used here: shell.deniedCommands (regexes), write.deniedPaths (globs), web_fetch.blocked (regexes).",
+      "type": "object",
+      "properties": {
+        "shell": {
+          "type": "object",
+          "properties": {"deniedCommands": {"description": "Regexes of shell commands the agent may not run.", "type": "array", "items": {"type": "string"}}}
+        },
+        "write": {
+          "type": "object",
+          "properties": {"deniedPaths": {"description": "Globs the agent may not write to.", "type": "array", "items": {"type": "string"}}}
+        },
+        "web_fetch": {
+          "type": "object",
+          "properties": {"blocked": {"description": "Regexes of URLs the agent may not fetch.", "type": "array", "items": {"type": "string"}}}
+        }
+      }
+    },
+    "hooks": {"description": "kiro-cli agent hooks. Every shipped agent that has it ships {}.", "type": "object"},
+    "permissions": {
+      "description": "Permission rules (research-studio agents ship one deny-all rule).",
+      "type": "object",
+      "properties": {
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "capability": {"description": "Capability the rule covers, e.g. all.", "type": "string"},
+              "match": {"description": "Patterns the rule matches.", "type": "array", "items": {"type": "string"}},
+              "effect": {"description": "Rule effect, e.g. deny.", "type": "string"}
+            }
+          }
+        }
+      }
+    }
+  }
+}

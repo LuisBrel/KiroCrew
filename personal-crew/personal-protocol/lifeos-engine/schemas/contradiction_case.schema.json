@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/contradiction_case.schema.json",
+  "title": "contradiction_case",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "claim_a_id",
+    "claim_b_id",
+    "reason",
+    "relationship",
+    "confidence",
+    "status",
+    "created_at"
+  ],
+  "properties": {
+    "claim_a_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "claim_b_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8000
+    },
+    "relationship": {
+      "enum": [
+        "uncertain",
+        "direct_conflict",
+        "temporal_change",
+        "context_dependent",
+        "scope_difference",
+        "both_may_be_true",
+        "other"
+      ]
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "status": {
+      "enum": [
+        "open",
+        "resolved",
+        "archived"
+      ]
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "resolved_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "resolution": {
+      "enum": [
+        "temporal_change",
+        "context_dependent",
+        "claim_a_preferred",
+        "claim_b_preferred",
+        "both_uncertain",
+        "both_valid",
+        "other"
+      ]
+    },
+    "resolution_notes": {
+      "type": "string",
+      "maxLength": 8000
+    },
+    "chosen_claim_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

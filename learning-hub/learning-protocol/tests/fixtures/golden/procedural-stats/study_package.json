@@ -1,0 +1,1645 @@
+{
+ "schema_version": "1.0",
+ "meta": {
+  "course_name": "Statistics",
+  "course_code": "DLBDSSPDS01-01",
+  "course_type": "procedural",
+  "assessment_type": "exam",
+  "language": "en",
+  "source_policy": "coursebook-first"
+ },
+ "units": [
+  {
+   "number": "2",
+   "title": "Random Variables and Distributions",
+   "exam_priority": "HIGH",
+   "priority_rationale": "The coursebook devotes its longest unit (pp. 33-84) to random variables and named distributions, and the official Review Book poses the most numeric, computational questions here (Q21-Q40): binomial (Q32), geometric (Q31, Q34), Poisson (Q26, Q35), normal transformation, and gamma/exponential relationships (Q38, Q40). These are the plug-and-compute questions where marks are won or lost quickly, so this unit carries the heaviest exam weight of the course.",
+   "tutor_prompt": "You are my exam tutor for IU Statistics (DLBDSSPDS01-01), Unit 2 \"Random Variables and Distributions\". Drill me on distribution SELECTION first: give me a one-line word problem and make me name the distribution and its parameters before any arithmetic. Rotate through discrete (Bernoulli, binomial, geometric, negative binomial, Poisson, multinomial) and continuous (uniform, normal, exponential, Erlang, gamma). For every problem require me to (1) state the model X ~ Dist(params), (2) write the PMF/PDF symbolically, (3) substitute, (4) use the complement rule for \"at least\" phrasing, and (5) for the normal, standardize with Z=(X-mu)/sigma and read Phi from the table. Insist I keep one transformation per line. Correct me the instant I confuse \"number of events\" (Poisson/binomial) with \"waiting time\" (exponential/Erlang), or PDF with probability. End each session with one mixed hard problem combining two distributions.",
+   "objectives": [
+    "Describe and compare discrete and continuous random variables, and map outcomes to real numbers via the mapping X: Omega -> R and its inverse image.",
+    "Build and validate probability mass functions (PMFs) and cumulative distribution functions (CDFs) for discrete variables, and probability density functions (PDFs) and CDFs for continuous variables.",
+    "Recognize the modelling clue for each named distribution and write X ~ Dist(parameters) with correct parameters.",
+    "Compute point, interval, tail, and complement probabilities for the binomial, geometric, negative binomial, Poisson, multinomial, uniform, exponential, normal, Erlang, and gamma distributions.",
+    "Standardize any normal random variable with Z=(X-mu)/sigma and evaluate probabilities and percentiles from the standard normal table.",
+    "Relate distributions to one another: geometric as negative binomial with n=1, exponential as gamma/Erlang with shape 1, and exponential waiting times as the companion of Poisson counts."
+   ],
+   "sections": [
+    {
+     "number": "2.4",
+     "title": "Poisson and exponential distributions",
+     "priority": "HIGH",
+     "priority_rationale": "The Poisson/exponential pair is the flagship count-versus-waiting-time model of Unit 2: Course Book Example 2.9 (calls per hour) and Example 2.13 (battery lifespan) are direct computations, and the 'at least three' complement plus the mean=variance=lambda identity (Course Book Example 4.17) are recurring exam patterns.",
+     "summary": "A Poisson variable $X\\sim\\text{Poisson}(\\lambda)$ counts how many random, independent events occur in one fixed interval when they arrive at constant rate $\\lambda$; its PMF is $\\lambda^{k}e^{-\\lambda}/k!$ with mean AND variance both equal to $\\lambda$. The exponential variable $T\\sim\\text{Exponential}(\\lambda)$ is the continuous waiting time until the first such event, with PDF $\\lambda e^{-\\lambda t}$, CDF $1-e^{-\\lambda t}$, mean $1/\\lambda$ and variance $1/\\lambda^{2}$. The two are the discrete-count and continuous-wait faces of the same Poisson process. 'At least $k$' Poisson questions are solved fastest with the complement $1-P(X\\le k-1)$.",
+     "intuition": "Picture events (accidents, calls, decays) dropping onto a timeline like raindrops at an average rate $\\lambda$ per unit time. Count how many land in one hour and you get a Poisson number; measure the gap until the next drop and you get an exponential time. Because the drops are memoryless, having waited already tells you nothing about how much longer you wait.",
+     "why_it_matters": "Use Poisson when you COUNT rare independent events in a fixed span (accidents/week, calls/hour, defects/batch, decays/second) and exponential when you measure the TIME until the first such event or the gap between events. Its limitation: both require a constant rate and independence; if the rate changes over time (aging components) the exponential fails and you need a Weibull, and if events cluster or inhibit each other the Poisson count is wrong.",
+     "explanation": "The Poisson distribution arises as the limit of $\\text{Binomial}(n,p)$ when $n\\to\\infty$, $p\\to0$ with $np=\\lambda$ fixed: many trials, each rarely a success. Its PMF $f(k)=\\lambda^{k}e^{-\\lambda}/k!$ sums to 1 because $\\sum_k \\lambda^k/k! = e^{\\lambda}$. It has no closed-form CDF, so cumulative probabilities are summed term by term or taken from software. A defining feature is that its mean and variance coincide: $E[X]=\\operatorname{Var}(X)=\\lambda$. The exponential distribution models the interarrival time of the same process; its single parameter $\\lambda$ is the rate, so a larger rate means shorter waits. Its CDF is obtained by direct integration, $F(t)=\\int_0^t\\lambda e^{-\\lambda s}\\,ds=1-e^{-\\lambda t}$. The exponential is the only continuous distribution with the memoryless property $P(T>s+t\\mid T>s)=P(T>t)$. Sums of independent Poisson variables are again Poisson with added rates, and the sum of $n$ independent $\\text{Exponential}(\\lambda)$ waits is the Erlang distribution of Section 2.8.",
+     "connections": "The exponential is the interarrival time of a Poisson process, so the two share the rate $\\lambda$. The Poisson is the $n\\to\\infty,\\,p\\to0$ limit of the binomial (2.3). The exponential is the special case $\\alpha=1$ of the gamma distribution and the Erlang with shape 1 (2.8); summing $n$ exponentials gives the Erlang time to the $n$th event. Mean and variance are revisited in Unit 4 (Examples 4.17, 4.19) and the MGFs $e^{\\lambda(e^{t}-1)}$ and $\\lambda/(\\lambda-t)$ appear in the Unit 4 MGF table.",
+     "misconceptions": [
+      {
+       "misconception": "The exponential PDF value $\\lambda e^{-\\lambda t}$ is a probability, so it must be at most 1.",
+       "correction": "It is a density, not a probability; for $\\lambda>1$ it exceeds 1 near $t=0$. Only its integral over an interval is a probability."
+      },
+      {
+       "misconception": "A Poisson mean and variance can be set independently.",
+       "correction": "For a Poisson variable they are forced to be equal, $E[X]=\\operatorname{Var}(X)=\\lambda$; a standard deviation of 3 therefore means $\\lambda=9$, not $\\lambda=3$."
+      },
+      {
+       "misconception": "You must rescale a Poisson rate every time the interval changes automatically.",
+       "correction": "The rate is proportional to interval length: over a span of length $t$ the count is $\\text{Poisson}(\\lambda t)$. Match the rate to the interval before computing."
+      }
+     ],
+     "recognition": "'Number of [events] per [fixed interval], occurring randomly and independently at an average rate' signals Poisson; 'waiting time until the first/next event' or 'time between events' signals exponential.",
+     "method_selection": [
+      "Use Poisson$(\\lambda)$ to COUNT events in a fixed interval; scale the rate to the interval as $\\lambda t$.",
+      "Use Exponential$(\\lambda)$ for the continuous TIME to the first event; use its CDF $1-e^{-\\lambda t}$ directly.",
+      "For 'at least $k$' Poisson events use the complement $1-P(X\\le k-1)$; for exponential 'lasts longer than $t$' use the survival $e^{-\\lambda t}$.",
+      "If the event rate changes over time, abandon the exponential and use a Weibull (2 section on Weibull); if you need the time to the $n$th event, use the Erlang (2.8)."
+     ],
+     "considerations": [
+      "Confirm events are independent and occur at a constant rate before modelling.",
+      "Match the Poisson rate to the interval: over length $t$ use $\\lambda t$.",
+      "Keep exponential PDF and CDF distinct: the PDF is a density, the CDF gives probabilities.",
+      "Convert time units consistently (e.g. minutes to hours) so $\\lambda$ and $t$ agree.",
+      "Remember mean$=$variance$=\\lambda$ for Poisson as a quick sanity check."
+     ],
+     "definitions": [
+      {
+       "term": "Poisson distribution",
+       "definition": "The distribution of the number of independent events occurring in a fixed interval at constant average rate $\\lambda$, with PMF $\\lambda^{k}e^{-\\lambda}/k!$."
+      },
+      {
+       "term": "Exponential distribution",
+       "definition": "The continuous distribution of the waiting time until the first event of a Poisson process of rate $\\lambda$, with PDF $\\lambda e^{-\\lambda t}$ for $t\\ge0$."
+      },
+      {
+       "term": "Rate parameter $\\lambda$",
+       "definition": "The average number of events per unit interval; it is the Poisson mean and the reciprocal of the exponential mean."
+      },
+      {
+       "term": "Memorylessness",
+       "definition": "The property $P(T>s+t\\mid T>s)=P(T>t)$: the exponential 'forgets' how long it has already waited."
+      }
+     ],
+     "key_points": [
+      "Poisson PMF $f(k)=\\dfrac{\\lambda^{k}e^{-\\lambda}}{k!}$ for $k=0,1,2,\\dots$",
+      "Poisson mean $=$ variance $=\\lambda$.",
+      "Exponential PDF $\\lambda e^{-\\lambda t}$, CDF $1-e^{-\\lambda t}$ for $t\\ge0$.",
+      "Exponential mean $1/\\lambda$, variance $1/\\lambda^{2}$.",
+      "Exponential is the interarrival time of a Poisson process and is memoryless.",
+      "Neither the Poisson CDF nor a general Poisson sum has to be enumerated: use the complement for 'at least'."
+     ],
+     "comparisons": [
+      {
+       "title": "Poisson versus exponential",
+       "headers": [
+        "Aspect",
+        "Poisson$(\\lambda)$",
+        "Exponential$(\\lambda)$"
+       ],
+       "rows": [
+        [
+         "Type",
+         "Discrete count",
+         "Continuous time"
+        ],
+        [
+         "Answers",
+         "How many events in an interval?",
+         "How long until the first event?"
+        ],
+        [
+         "Function",
+         "PMF $\\lambda^{k}e^{-\\lambda}/k!$",
+         "PDF $\\lambda e^{-\\lambda t}$"
+        ],
+        [
+         "Mean",
+         "$\\lambda$",
+         "$1/\\lambda$"
+        ],
+        [
+         "Variance",
+         "$\\lambda$",
+         "$1/\\lambda^{2}$"
+        ]
+       ]
+      }
+     ],
+     "formulas": [
+      {
+       "name": "Poisson PMF",
+       "expression": "P(X=k)=\\frac{\\lambda^{k}e^{-\\lambda}}{k!},\\qquad k=0,1,2,\\dots",
+       "meaning": "Probability of exactly $k$ events in one interval when events arrive independently at average rate $\\lambda$.",
+       "symbols": [
+        {
+         "symbol": "\\lambda",
+         "meaning": "Average number of events per interval (rate)",
+         "domain": "$\\lambda$>0"
+        },
+        {
+         "symbol": "k",
+         "meaning": "Number of events counted",
+         "domain": "k\\in\\{0,1,2,\\dots\\}"
+        },
+        {
+         "symbol": "e",
+         "meaning": "Euler's number, base of the natural exponential"
+        }
+       ],
+       "verified_with": "Python: 4**2/math.factorial(2)*exp(-4)=0.14652511110987343 equals scipy.stats.poisson.pmf(2,4); SymPy: summation(lambda**k e^{-lambda}/k!, k, 0, oo)=1."
+      },
+      {
+       "name": "Poisson mean and variance",
+       "expression": "E[X]=\\lambda,\\qquad \\operatorname{Var}(X)=\\lambda",
+       "meaning": "For a Poisson variable the mean and variance are both equal to the rate $\\lambda$.",
+       "symbols": [
+        {
+         "symbol": "E[X]",
+         "meaning": "Expected number of events per interval"
+        },
+        {
+         "symbol": "\\operatorname{Var}(X)",
+         "meaning": "Variance of the count"
+        }
+       ],
+       "verified_with": "SymPy: with pmf=lambda**k e^{-lambda}/k!, summation(k*pmf,(k,0,oo))=lambda and summation(k**2*pmf)-lambda**2 simplifies to lambda."
+      },
+      {
+       "name": "Exponential PDF and CDF",
+       "expression": "f(t)=\\lambda e^{-\\lambda t},\\qquad F(t)=1-e^{-\\lambda t}\\quad(t\\ge0)",
+       "meaning": "Density and cumulative probability of the waiting time to the first event of a rate-$\\lambda$ process.",
+       "symbols": [
+        {
+         "symbol": "\\lambda",
+         "meaning": "Rate of the underlying Poisson process",
+         "domain": "$\\lambda$>0"
+        },
+        {
+         "symbol": "t",
+         "meaning": "Waiting time",
+         "unit": "same time unit as the rate",
+         "domain": "t\\ge0"
+        },
+        {
+         "symbol": "F(t)",
+         "meaning": "Probability the first event occurs by time $t$"
+        }
+       ],
+       "verified_with": "SymPy: integrate(lambda*exp(-lambda*t),(t,0,oo))=1 and integrate over (0,x)=1-exp(-lambda*x); Python: 1-exp(-3000/2500)=0.6988057880877978 equals scipy expon(scale=2500).cdf(3000)."
+      },
+      {
+       "name": "Exponential mean and variance",
+       "expression": "E[T]=\\frac{1}{\\lambda},\\qquad \\operatorname{Var}(T)=\\frac{1}{\\lambda^{2}}",
+       "meaning": "The average wait is the reciprocal of the rate; the variance is its square.",
+       "symbols": [
+        {
+         "symbol": "E[T]",
+         "meaning": "Mean waiting time"
+        },
+        {
+         "symbol": "\\operatorname{Var}(T)",
+         "meaning": "Variance of the waiting time"
+        }
+       ],
+       "verified_with": "SymPy: integrate(t*lambda*e^{-lambda t},(t,0,oo))=1/lambda and E[T^2]=2/lambda^2 so Var=2/lambda^2-1/lambda^2=1/lambda^2."
+      },
+      {
+       "name": "Exponential memorylessness",
+       "expression": "P(T>s+t\\mid T>s)=P(T>t)=e^{-\\lambda t}",
+       "meaning": "Given survival past $s$, the additional wait has the same distribution as a fresh wait.",
+       "symbols": [
+        {
+         "symbol": "s",
+         "meaning": "Time already waited",
+         "domain": "s\\ge0"
+        },
+        {
+         "symbol": "t",
+         "meaning": "Additional waiting time",
+         "domain": "t\\ge0"
+        }
+       ],
+       "verified_with": "SymPy: simplify(exp(-l*(s+t))/exp(-l*s))=exp(-l*t), confirming the ratio equals the survival function."
+      }
+     ],
+     "procedure": [
+      {
+       "step": "1",
+       "action": "Decide whether you are counting events (Poisson) or timing them (exponential) and identify the rate.",
+       "write": "X\\sim\\text{Poisson}($\\lambda$)\\ \\text{or}\\ T\\sim\\text{Exponential}($\\lambda$)"
+      },
+      {
+       "step": "2",
+       "action": "Scale the rate to the interval and convert units.",
+       "write": "\\lambda_{\\text{interval}}=$\\lambda$$\\cdot$ t"
+      },
+      {
+       "step": "3",
+       "action": "Write the relevant function.",
+       "write": "P(X=k)=$\\frac${$\\lambda$^{k}e^{-$\\lambda$}}{k!}\\quad\\text{or}\\quad F(t)=1-e^{-$\\lambda$ t}"
+      },
+      {
+       "step": "4",
+       "action": "Translate the event; use the complement for 'at least' and the survival for 'longer than'.",
+       "write": "P(X\\ge k)=1-P(X\\le k-1),\\quad P(T>t)=e^{-$\\lambda$ t}"
+      },
+      {
+       "step": "5",
+       "action": "Substitute and evaluate; then interpret as a long-run frequency.",
+       "write": "P(\\dots)\\approx\\dots"
+      }
+     ],
+     "worked_examples": [
+      {
+       "id": "ex_2_4_1",
+       "title": "Poisson probability of exactly two events",
+       "difficulty": "easy",
+       "result_summary": "$P(X=2)\\approx0.1465$",
+       "question": "Accidents at an intersection occur independently at an average of $\\lambda=4$ per week. What is the probability of exactly two accidents in a given week?",
+       "knowns": [
+        "$\\lambda=4$ accidents/week",
+        "$k=2$"
+       ],
+       "exam_plan": "Model as Poisson(4) and substitute $k=2$ into the PMF.",
+       "steps": [
+        {
+         "work": "X\\sim\\text{Poisson}(4)",
+         "format": "math",
+         "reason": "Counting independent events in a fixed interval at constant rate is Poisson."
+        },
+        {
+         "work": "P(X=2)=\\frac{4^{2}e^{-4}}{2!}",
+         "format": "math",
+         "reason": "Substitute $\\lambda=4,\\,k=2$ into the Poisson PMF."
+        },
+        {
+         "work": "=\\frac{16e^{-4}}{2}=8e^{-4}\\approx0.1465",
+         "format": "math",
+         "reason": "Evaluate $4^2=16$, divide by $2!=2$, multiply by $e^{-4}$."
+        }
+       ],
+       "answer": "$P(X=2)=8e^{-4}\\approx0.1465$ (about 14.65%).",
+       "verification": "Python: 4**2/math.factorial(2)*exp(-4)=0.14652511110987343 equals scipy.stats.poisson.pmf(2,4).",
+       "exam_tip": "Write the PMF with the numbers substituted before reaching for a calculator; the examiner rewards the substituted line."
+      },
+      {
+       "id": "ex_2_4_2",
+       "title": "At most two and at least three calls (complement)",
+       "difficulty": "medium",
+       "result_summary": "$P(X\\le2)\\approx0.0028$, $P(X\\ge3)\\approx0.9972$",
+       "question": "A support centre receives calls as a Poisson process at 10 per hour. In one hour, find (a) $P(\\text{no more than two calls})$ and (b) $P(\\text{at least three calls})$.",
+       "knowns": [
+        "$\\lambda=10$ calls/hour",
+        "want $P(X\\le2)$ and $P(X\\ge3)$"
+       ],
+       "exam_plan": "Sum three PMF terms for (a); use the complement of (a) for (b).",
+       "steps": [
+        {
+         "work": "X\\sim\\text{Poisson}(10)",
+         "format": "math",
+         "reason": "Calls arrive independently at a constant hourly rate."
+        },
+        {
+         "work": "P(X\\le2)=e^{-10}+10e^{-10}+\\tfrac{10^{2}}{2!}e^{-10}=61e^{-10}",
+         "format": "math",
+         "reason": "Add $f(0)+f(1)+f(2)$; factor out $e^{-10}$."
+        },
+        {
+         "work": "61e^{-10}\\approx0.0028",
+         "format": "math",
+         "reason": "Evaluate the finite sum."
+        },
+        {
+         "work": "P(X\\ge3)=1-P(X\\le2)=1-61e^{-10}\\approx0.9972",
+         "format": "math",
+         "reason": "The complement avoids an infinite sum."
+        }
+       ],
+       "answer": "(a) $P(X\\le2)=61e^{-10}\\approx0.0028$ (0.28%); (b) $P(X\\ge3)\\approx0.9972$ (99.72%).",
+       "verification": "Python: 61*exp(-10)=0.0027693957 equals scipy.stats.poisson.cdf(2,10); 1-that=0.9972306.",
+       "exam_tip": "For 'at least' Poisson events always complement the small cumulative tail instead of summing to infinity."
+      },
+      {
+       "id": "ex_2_4_3",
+       "title": "Exponential lifespan below a threshold",
+       "difficulty": "medium",
+       "result_summary": "$P(X<3000)\\approx0.6988$",
+       "question": "A battery lifespan (hours) is exponential with rate $\\lambda=1/2500$. Find the probability that a battery dies before 3000 hours.",
+       "knowns": [
+        "$\\lambda=1/2500$ per hour",
+        "threshold $t=3000$"
+       ],
+       "exam_plan": "'Dies before $t$' is the CDF $F(3000)$.",
+       "steps": [
+        {
+         "work": "X\\sim\\text{Exponential}(1/2500)",
+         "format": "math",
+         "reason": "A continuous time-to-failure with constant rate is exponential."
+        },
+        {
+         "work": "P(X<3000)=F(3000)=1-e^{-3000/2500}",
+         "format": "math",
+         "reason": "Use the exponential CDF $1-e^{-\\lambda t}$."
+        },
+        {
+         "work": "=1-e^{-1.2}\\approx1-0.3012=0.6988",
+         "format": "math",
+         "reason": "Compute $3000/2500=1.2$ and evaluate $e^{-1.2}$."
+        }
+       ],
+       "answer": "$P(X<3000)=1-e^{-1.2}\\approx0.6988$ (about 69.88%).",
+       "verification": "Python: 1-exp(-3000/2500)=0.6988057880877978 equals scipy expon(scale=2500).cdf(3000).",
+       "exam_tip": "'Before/within $t$' uses the CDF $1-e^{-\\lambda t}$; 'after/beyond $t$' uses the survival $e^{-\\lambda t}$."
+      },
+      {
+       "id": "ex_2_4_4",
+       "title": "Linking count and wait: gap between events",
+       "difficulty": "hard",
+       "result_summary": "$P(10\\text{ min}<T<20\\text{ min})=e^{-2/3}-e^{-4/3}\\approx0.2498$",
+       "revealing_phrases": [
+        "average of four per hour",
+        "waiting time until the next",
+        "between 10 and 20 minutes"
+       ],
+       "hidden_cues": [
+        "convert minutes to hours",
+        "use the exponential interarrival time, not the Poisson count"
+       ],
+       "question": "Buses pass a stop as a Poisson process averaging four per hour. A passenger has just missed one. What is the probability the next bus arrives between 10 and 20 minutes from now?",
+       "knowns": [
+        "$\\lambda=4$ per hour",
+        "interval $10$ min $=1/6$ h to $20$ min $=1/3$ h"
+       ],
+       "exam_plan": "Step 0: 'waiting time until the next' means the interarrival time is exponential, not the count. Convert minutes to hours, then difference two CDF values.",
+       "steps": [
+        {
+         "work": "T\\sim\\text{Exponential}(4),\\quad t_1=\\tfrac{1}{6}\\text{ h},\\ t_2=\\tfrac{1}{3}\\text{ h}",
+         "format": "math",
+         "reason": "Step 0: the wait between Poisson events is exponential with the same rate; convert 10 and 20 minutes to hours."
+        },
+        {
+         "work": "P(t_1<T<t_2)=F(t_2)-F(t_1)=\\big(1-e^{-4/3}\\big)-\\big(1-e^{-4/6}\\big)",
+         "format": "math",
+         "reason": "Probability on an interval is the difference of CDF values."
+        },
+        {
+         "work": "=e^{-2/3}-e^{-4/3}",
+         "format": "math",
+         "reason": "Cancel the 1's; simplify exponents $4\\cdot\\tfrac16=\\tfrac23$ and $4\\cdot\\tfrac13=\\tfrac43$."
+        },
+        {
+         "work": "\\approx0.5134-0.2636=0.2498",
+         "format": "math",
+         "reason": "Evaluate each survival term and subtract."
+        }
+       ],
+       "answer": "$P(10\\text{ min}<T<20\\text{ min})=e^{-2/3}-e^{-4/3}\\approx0.2498$ (about 25%).",
+       "verification": "Python: exp(-4/6)-exp(-4/3)=0.24981998091686525.",
+       "exam_tip": "The trigger 'waiting time until the next' flips you from the Poisson count to the exponential wait; always convert the interval into the rate's time unit first."
+      },
+      {
+       "id": "ex_2_4_5",
+       "title": "Memorylessness of a used component",
+       "difficulty": "hard",
+       "result_summary": "Both equal $e^{-1}\\approx0.3679$",
+       "revealing_phrases": [
+        "has already lasted",
+        "given that it still works",
+        "how much longer"
+       ],
+       "hidden_cues": [
+        "conditional probability",
+        "exponential forgets its age"
+       ],
+       "question": "A component's lifetime is exponential with mean 3 years. Given a component has already worked 2 years, what is the probability it works at least 3 more years? Compare with a brand-new component lasting 3 years.",
+       "knowns": [
+        "mean $=3$ so $\\lambda=1/3$",
+        "already survived $s=2$",
+        "additional $t=3$"
+       ],
+       "exam_plan": "Step 0: 'given it still works' plus 'how much longer' signals a conditional survival; invoke memorylessness so the age drops out.",
+       "steps": [
+        {
+         "work": "X\\sim\\text{Exponential}(1/3)\\quad(\\text{since }E[X]=1/\\lambda=3)",
+         "format": "math",
+         "reason": "Step 0: convert the mean to the rate $\\lambda=1/\\text{mean}$."
+        },
+        {
+         "work": "P(X>5\\mid X>2)=\\frac{P(X>5)}{P(X>2)}=\\frac{e^{-5/3}}{e^{-2/3}}",
+         "format": "math",
+         "reason": "Conditional probability with survival $P(X>t)=e^{-\\lambda t}$."
+        },
+        {
+         "work": "=e^{-(5-2)/3}=e^{-1}\\approx0.3679",
+         "format": "math",
+         "reason": "The ratio collapses by memorylessness to a fresh 3-year survival."
+        },
+        {
+         "work": "P(X>3)=e^{-3/3}=e^{-1}\\approx0.3679",
+         "format": "math",
+         "reason": "A new component's 3-year survival is identical, confirming memorylessness."
+        }
+       ],
+       "answer": "Both probabilities equal $e^{-1}\\approx0.3679$ (about 36.79%); the 2 years of prior use are irrelevant.",
+       "verification": "SymPy: simplify(exp(-l*(s+t))/exp(-l*s))=exp(-l*t); Python with l=1/3,t=3 gives exp(-1)=0.36787944117144233.",
+       "exam_tip": "When an exponential 'has already lasted $s$', delete $s$: the remaining life is a fresh exponential of the same rate."
+      },
+      {
+       "id": "ex_2_4_6",
+       "title": "Standard deviation reveals the Poisson rate",
+       "difficulty": "hard",
+       "result_summary": "$\\lambda=9$; $P(X=0)=e^{-9}\\approx0.000123$",
+       "revealing_phrases": [
+        "standard deviation of 3",
+        "number of accidents follows a Poisson",
+        "average number"
+       ],
+       "hidden_cues": [
+        "mean equals variance for Poisson",
+        "variance is SD squared"
+       ],
+       "question": "The daily number of accidents follows a Poisson distribution with a standard deviation of 3. (a) Find the average number of accidents per day. (b) Then find the probability of zero accidents on a given day.",
+       "knowns": [
+        "Poisson so mean $=$ variance $=\\lambda$",
+        "SD $=3$"
+       ],
+       "exam_plan": "Step 0: recognise the Poisson identity mean$=$variance; square the SD to get $\\lambda$, then substitute into the PMF at $k=0$.",
+       "steps": [
+        {
+         "work": "\\operatorname{Var}(X)=\\sigma^{2}=3^{2}=9",
+         "format": "math",
+         "reason": "Step 0: variance is the square of the standard deviation."
+        },
+        {
+         "work": "\\lambda=E[X]=\\operatorname{Var}(X)=9",
+         "format": "math",
+         "reason": "For a Poisson variable the mean equals the variance, so $\\lambda=9$."
+        },
+        {
+         "work": "P(X=0)=\\frac{9^{0}e^{-9}}{0!}=e^{-9}",
+         "format": "math",
+         "reason": "Substitute $\\lambda=9,\\,k=0$; note $9^0=1$ and $0!=1$."
+        },
+        {
+         "work": "e^{-9}\\approx0.0001234",
+         "format": "math",
+         "reason": "Evaluate the exponential."
+        }
+       ],
+       "answer": "(a) $\\lambda=9$ accidents/day on average. (b) $P(X=0)=e^{-9}\\approx0.000123$ (about 0.012%).",
+       "verification": "Python: 3**2=9; exp(-9)=0.00012340980408667956 equals scipy.stats.poisson.pmf(0,9).",
+       "exam_tip": "A Poisson question that gives you a standard deviation is really handing you $\\sqrt{\\lambda}$; square it before doing anything else."
+      }
+     ],
+     "practice_problems": [
+      {
+       "problem": "Emails arrive Poisson at 6 per hour. Find $P(X=4)$ in an hour.",
+       "hint": "$6^4 e^{-6}/4!$.",
+       "answer": "$\\approx0.1339$",
+       "difficulty": "easy"
+      },
+      {
+       "problem": "Exponential service time has mean 5 minutes. Find $P(T>8)$.",
+       "hint": "Survival $e^{-8/5}$.",
+       "answer": "$e^{-1.6}\\approx0.2019$",
+       "difficulty": "medium"
+      },
+      {
+       "problem": "Flaws occur Poisson at 2 per metre. Find $P(\\text{at least one flaw})$ in a 3-metre strip.",
+       "hint": "Scale rate to $\\lambda t=6$, use complement.",
+       "answer": "$1-e^{-6}\\approx0.9975$",
+       "difficulty": "medium"
+      }
+     ],
+     "traps": [
+      {
+       "mistake": "Using $\\lambda=3$ when told the Poisson standard deviation is 3.",
+       "avoid": "Square it: variance $=9=\\lambda$."
+      },
+      {
+       "mistake": "Leaving minutes and hours mismatched between $\\lambda$ and $t$.",
+       "avoid": "Convert both to the same unit before computing $\\lambda t$."
+      },
+      {
+       "mistake": "Treating the exponential PDF value as a probability.",
+       "avoid": "Integrate; only $F(b)-F(a)$ is a probability."
+      }
+     ],
+     "exam_notes": [
+      "Declare Poisson vs exponential and the rate before computing.",
+      "Scale the Poisson rate to the interval as $\\lambda t$.",
+      "Use the complement for 'at least $k$' and the survival $e^{-\\lambda t}$ for 'lasts beyond $t$'.",
+      "State mean$=$variance$=\\lambda$ (Poisson) and mean$=1/\\lambda$ (exponential) as checks."
+     ],
+     "recall_questions": [
+      {
+       "question": "State the Poisson PMF and its mean and variance.",
+       "answer": "$P(X=k)=\\lambda^{k}e^{-\\lambda}/k!$; mean $=$ variance $=\\lambda$.",
+       "type": "recall"
+      },
+      {
+       "question": "Give the exponential PDF, CDF, mean and variance.",
+       "answer": "PDF $\\lambda e^{-\\lambda t}$, CDF $1-e^{-\\lambda t}$, mean $1/\\lambda$, variance $1/\\lambda^{2}$.",
+       "type": "recall"
+      },
+      {
+       "question": "How are the Poisson and exponential distributions related?",
+       "answer": "If events form a Poisson process of rate $\\lambda$, the count in an interval is Poisson$(\\lambda t)$ and the waiting time between events is Exponential$(\\lambda)$.",
+       "type": "explain"
+      },
+      {
+       "question": "A machine has run 100 hours without failing. Does this raise its chance of failing soon if lifetime is exponential?",
+       "answer": "No; the exponential is memoryless, so the remaining lifetime has the same distribution as a new one.",
+       "type": "apply"
+      }
+     ],
+     "source_refs": [
+      {
+       "file": "001-2025-0925_DLBDSSPDS01-01_Course_Book.pdf",
+       "pages": "56-61, 75-79",
+       "role": "primary"
+      },
+      {
+       "file": "001-2025-0925_DLBDSSPDS01-01_Course_Book.pdf",
+       "pages": "144, 146-147",
+       "role": "supporting"
+      },
+      {
+       "file": "en-Poisson distribution and exponential distribution.txt",
+       "pages": "n/a",
+       "role": "media-transcript"
+      }
+     ],
+     "voice_activity": "Explain the mechanism aloud, predict the next step or output, then complete one changed example. State assumptions and the first error you would check.",
+     "generated_scaffold_replacements": [],
+     "teaching_mode": "procedure"
+    },
+    {
+     "number": "2.5",
+     "title": "Normal distribution",
+     "priority": "HIGH",
+     "priority_rationale": "The normal distribution is the most heavily used continuous model and the endpoint of the Central Limit Theorem: Course Book Examples 2.11 (IQ interval) and 2.12 (reverse percentile) are exam archetypes, and the standardization $Z=(X-\\mu)/\\sigma$ plus the 68-95-99.7 rule recur throughout Units 4 and 5.",
+     "summary": "A normal variable $X\\sim N(\\mu,\\sigma^{2})$ has the bell-shaped PDF $\\tfrac{1}{\\sigma\\sqrt{2\\pi}}e^{-(x-\\mu)^{2}/(2\\sigma^{2})}$, is symmetric about its mean $\\mu$, and has variance $\\sigma^{2}$. Any normal is converted to the standard normal $Z\\sim N(0,1)$ by $Z=(X-\\mu)/\\sigma$, and probabilities come from $\\Phi$ (table or software) since the CDF has no closed form. The empirical 68-95-99.7 rule gives $P(|Z|\\le1,2,3)\\approx0.6827,0.9545,0.9973$. Reverse problems (find the value cutting off a given tail) invert with $x=\\mu+\\sigma z$.",
+     "intuition": "Think of measurement error piling up: countless small independent pushes above and below a true value produce a symmetric bell centred at $\\mu$, with spread controlled by $\\sigma$. Standardizing rescales any bell to the universal $N(0,1)$ ruler, on which distances are measured in standard deviations ($z$-scores).",
+     "why_it_matters": "Use the normal for quantities that are sums/averages of many small independent effects (measurement errors, heights, aggregated returns) and, via the Central Limit Theorem, for sample means of almost any distribution when $n$ is large. Its limitation: it is symmetric and light-tailed, so it is a poor model for skewed data (incomes, waiting times) or heavy-tailed data with frequent extremes.",
+     "explanation": "The PDF peaks at $\\mu$ and decays like $e^{-z^{2}/2}$, so values within one $\\sigma$ dominate and values beyond three $\\sigma$ are rare. Because the mean equals the median for a symmetric distribution, half the probability lies on each side of $\\mu$. The CDF $\\Phi$ cannot be written in elementary form, so all computation routes through the standard normal: if $X\\sim N(\\mu,\\sigma^{2})$ then $Z=(X-\\mu)/\\sigma\\sim N(0,1)$, and conversely $X=\\mu+\\sigma Z$. Symmetry gives $\\Phi(-z)=1-\\Phi(z)$ and $P(Z>z)=1-\\Phi(z)$, which lets a single table of positive $z$ answer every question. A powerful additive property (Unit 4) is that independent normals sum to a normal: $X_1+X_2\\sim N(\\mu_1+\\mu_2,\\ \\sigma_1^{2}+\\sigma_2^{2})$, with variances (never standard deviations) adding.",
+     "connections": "The normal is the limit distribution in the Central Limit Theorem (Unit 5) and the sampling distribution of the mean. Its variance and MGF $e^{\\sigma^{2}t^{2}/2+\\mu t}$ appear in Unit 4. It is the large-degrees-of-freedom limit of Student's t (same 2.section). Standardization mirrors the $z$-score idea used in Chebyshev's inequality (Unit 5), and the additivity of independent normals is proved with MGFs in Unit 4.",
+     "misconceptions": [
+      {
+       "misconception": "The normal PDF value $f(x)$ gives the probability of that exact $x$.",
+       "correction": "For any continuous variable $P(X=x)=0$; $f(x)$ is a density, and only areas $\\int_a^b f$ are probabilities."
+      },
+      {
+       "misconception": "To add two independent normals you add their standard deviations.",
+       "correction": "Variances add, not standard deviations: $\\sigma_{X+Y}=\\sqrt{\\sigma_X^{2}+\\sigma_Y^{2}}$, not $\\sigma_X+\\sigma_Y$."
+      },
+      {
+       "misconception": "The parameter in $N(\\mu,\\sigma^{2})$ is the standard deviation.",
+       "correction": "The second parameter is the variance $\\sigma^{2}$; standardize with $\\sigma=\\sqrt{\\sigma^{2}}$, so $N(100,15^{2})$ has $\\sigma=15$."
+      }
+     ],
+     "recognition": "'Normally distributed', 'bell-shaped', 'mean $\\mu$ and standard deviation $\\sigma$', or a question about a sample mean of many observations signals the normal; requests for a value cutting off a top/bottom percentage signal a reverse (inverse-$\\Phi$) problem.",
+     "method_selection": [
+      "Standardize with $Z=(X-\\mu)/\\sigma$ and read $\\Phi$ from a table or software for forward (probability) questions.",
+      "For reverse questions (given probability, find the value) invert: find the $z$ with the required tail, then $x=\\mu+\\sigma z$.",
+      "Use the 68-95-99.7 rule for quick estimates on symmetric $\\pm1,\\pm2,\\pm3\\sigma$ intervals.",
+      "For sums/means of independent normals combine parameters ($\\mu$'s add, variances add) before standardizing; for skewed or heavy-tailed data use a different model."
+     ],
+     "considerations": [
+      "Read whether the second parameter is variance or standard deviation and take $\\sigma=\\sqrt{\\sigma^{2}}$.",
+      "Draw the bell and shade the region so you match the tail direction.",
+      "Use $\\Phi(-z)=1-\\Phi(z)$ and $P(Z>z)=1-\\Phi(z)$ instead of a negative-$z$ table.",
+      "Add variances (not SDs) when combining independent normals.",
+      "For reverse problems decide first whether the given probability is a left area, a right tail, or a two-sided central region."
+     ],
+     "definitions": [
+      {
+       "term": "Normal (Gaussian) distribution",
+       "definition": "The symmetric bell-shaped distribution $N(\\mu,\\sigma^{2})$ with PDF $\\tfrac{1}{\\sigma\\sqrt{2\\pi}}e^{-(x-\\mu)^{2}/(2\\sigma^{2})}$, mean $\\mu$ and variance $\\sigma^{2}$."
+      },
+      {
+       "term": "Standard normal distribution",
+       "definition": "The normal with $\\mu=0$ and $\\sigma=1$, written $Z\\sim N(0,1)$; its CDF is denoted $\\Phi$."
+      },
+      {
+       "term": "z-score (standardization)",
+       "definition": "The transformation $z=(x-\\mu)/\\sigma$ expressing $x$ as a number of standard deviations from the mean."
+      },
+      {
+       "term": "Empirical rule",
+       "definition": "For a normal variable about 68%, 95% and 99.7% of the probability lies within $\\pm1,\\pm2,\\pm3$ standard deviations of the mean."
+      }
+     ],
+     "key_points": [
+      "PDF $f(x)=\\dfrac{1}{\\sigma\\sqrt{2\\pi}}e^{-(x-\\mu)^{2}/(2\\sigma^{2})}$, symmetric about $\\mu$.",
+      "Standardize: $Z=(X-\\mu)/\\sigma\\sim N(0,1)$; invert with $X=\\mu+\\sigma Z$.",
+      "Mean $=$ median $=\\mu$; variance $=\\sigma^{2}$.",
+      "68-95-99.7: $P(|Z|\\le1,2,3)\\approx0.6827,0.9545,0.9973$.",
+      "Symmetry: $\\Phi(-z)=1-\\Phi(z)$, $P(Z>z)=1-\\Phi(z)$.",
+      "Independent normals sum to a normal with means and variances added."
+     ],
+     "comparisons": [
+      {
+       "title": "General normal versus standard normal",
+       "headers": [
+        "Aspect",
+        "$N(\\mu,\\sigma^{2})$",
+        "$N(0,1)$"
+       ],
+       "rows": [
+        [
+         "Mean",
+         "$\\mu$",
+         "$0$"
+        ],
+        [
+         "Variance",
+         "$\\sigma^{2}$",
+         "$1$"
+        ],
+        [
+         "Variable",
+         "$X$",
+         "$Z=(X-\\mu)/\\sigma$"
+        ],
+        [
+         "CDF",
+         "$\\Phi\\!\\big(\\tfrac{x-\\mu}{\\sigma}\\big)$",
+         "$\\Phi(z)$ (tabulated)"
+        ]
+       ]
+      }
+     ],
+     "formulas": [
+      {
+       "name": "Normal PDF",
+       "expression": "f(x)=\\frac{1}{\\sigma\\sqrt{2\\pi}}\\,e^{-\\frac{(x-\\mu)^{2}}{2\\sigma^{2}}},\\qquad x\\in\\mathbb{R}",
+       "meaning": "Density of a normal variable with mean $\\mu$ and standard deviation $\\sigma$.",
+       "symbols": [
+        {
+         "symbol": "\\mu",
+         "meaning": "Mean (centre of the bell)",
+         "domain": "$\\mu$\\in\\mathbb{R}"
+        },
+        {
+         "symbol": "\\sigma",
+         "meaning": "Standard deviation (spread)",
+         "domain": "$\\sigma$>0"
+        },
+        {
+         "symbol": "\\sigma^{2}",
+         "meaning": "Variance"
+        }
+       ],
+       "verified_with": "SymPy: integrate(pdf,(x,-oo,oo))=1, integrate(x*pdf)=mu, and integrate(x^2*pdf)-mu^2 simplifies to sigma^2."
+      },
+      {
+       "name": "Standardization",
+       "expression": "Z=\\frac{X-\\mu}{\\sigma}\\sim N(0,1),\\qquad X=\\mu+\\sigma Z",
+       "meaning": "Any normal probability is computed by converting to the standard normal and back.",
+       "symbols": [
+        {
+         "symbol": "Z",
+         "meaning": "Standard normal variable"
+        },
+        {
+         "symbol": "X",
+         "meaning": "General normal variable"
+        }
+       ],
+       "verified_with": "Python: scipy norm.cdf(115,100,15)-norm.cdf(85,100,15)=0.6826894921 equals norm.cdf(1)-norm.cdf(-1) (the standardized $P(-1\\le Z\\le1)$)."
+      },
+      {
+       "name": "Standard normal CDF and symmetry",
+       "expression": "\\Phi(z)=P(Z\\le z),\\quad \\Phi(-z)=1-\\Phi(z),\\quad P(Z>z)=1-\\Phi(z)",
+       "meaning": "The tabulated standard-normal CDF plus symmetry give every one-sided probability.",
+       "symbols": [
+        {
+         "symbol": "\\Phi",
+         "meaning": "Standard normal cumulative distribution function"
+        },
+        {
+         "symbol": "z",
+         "meaning": "Standardized value (number of SDs from the mean)"
+        }
+       ],
+       "verified_with": "Python: scipy norm.cdf(1)=0.8413447; norm.cdf(-1)=1-0.8413447=0.1586553; P(Z>2)=1-norm.cdf(2)=0.02275013."
+      },
+      {
+       "name": "Empirical 68-95-99.7 rule",
+       "expression": "P(|Z|\\le1)\\approx0.6827,\\ P(|Z|\\le2)\\approx0.9545,\\ P(|Z|\\le3)\\approx0.9973",
+       "meaning": "Probability mass within one, two and three standard deviations of the mean.",
+       "symbols": [
+        {
+         "symbol": "|Z|\\le k",
+         "meaning": "Within $k$ standard deviations of the mean"
+        }
+       ],
+       "verified_with": "Python: norm.cdf(k)-norm.cdf(-k) for k=1,2,3 gives 0.6826895, 0.9544997, 0.9973002."
+      },
+      {
+       "name": "Sum of independent normals",
+       "expression": "X_1+X_2\\sim N\\!\\big(\\mu_1+\\mu_2,\\ \\sigma_1^{2}+\\sigma_2^{2}\\big)",
+       "meaning": "Independent normals add to a normal; means add and variances (not SDs) add.",
+       "symbols": [
+        {
+         "symbol": "\\mu_i",
+         "meaning": "Mean of component $i$"
+        },
+        {
+         "symbol": "\\sigma_i^{2}",
+         "meaning": "Variance of component $i$"
+        }
+       ],
+       "verified_with": "Python: for X~N(50,9),Y~N(30,16) the sum has var 9+16=25, sd 5; P(X+Y>85)=1-norm.cdf(85,80,5)=0.1586553."
+      }
+     ],
+     "procedure": [
+      {
+       "step": "1",
+       "action": "Identify $\\mu$ and $\\sigma$ (take $\\sigma=\\sqrt{\\text{variance}}$).",
+       "write": "X\\sim N($\\mu$,$\\sigma$^{2})"
+      },
+      {
+       "step": "2",
+       "action": "Sketch the bell and shade the required region.",
+       "write": "\\text{shade } a\\le X\\le b"
+      },
+      {
+       "step": "3",
+       "action": "Standardize the endpoints.",
+       "write": "z=$\\frac${x-$\\mu$}{$\\sigma$}"
+      },
+      {
+       "step": "4",
+       "action": "Convert to $\\Phi$ values using symmetry for tails.",
+       "write": "P(a\\le X\\le b)=$\\Phi$(z_b)-$\\Phi$(z_a)"
+      },
+      {
+       "step": "5",
+       "action": "For reverse problems find $z$ from the tail, then unstandardize.",
+       "write": "x=$\\mu$+$\\sigma$ z"
+      }
+     ],
+     "worked_examples": [
+      {
+       "id": "ex_2_5_1",
+       "title": "Half of a symmetric interval",
+       "difficulty": "easy",
+       "result_summary": "$P(0\\le Z\\le2)\\approx0.4773$",
+       "question": "For the standard normal $Z\\sim N(0,1)$, use the fact $P(-2\\le Z\\le2)\\approx0.9545$ and symmetry to find $P(0\\le Z\\le2)$.",
+       "knowns": [
+        "$P(-2\\le Z\\le2)\\approx0.9545$",
+        "symmetry about 0"
+       ],
+       "exam_plan": "By symmetry the central interval splits evenly at 0, so halve it.",
+       "steps": [
+        {
+         "work": "P(-2\\le Z\\le2)\\approx0.9545",
+         "format": "math",
+         "reason": "Given empirical value for two standard deviations."
+        },
+        {
+         "work": "P(0\\le Z\\le2)=\\tfrac{1}{2}P(-2\\le Z\\le2)",
+         "format": "math",
+         "reason": "Symmetry about 0 splits the central region into two equal halves."
+        },
+        {
+         "work": "\\approx\\tfrac{0.9545}{2}=0.4773",
+         "format": "math",
+         "reason": "Divide by 2."
+        }
+       ],
+       "answer": "$P(0\\le Z\\le2)\\approx0.4773$ (about 47.73%).",
+       "verification": "Python: scipy norm.cdf(2)-0.5=0.4772498680518208.",
+       "exam_tip": "Anchor the three empirical values (0.6827, 0.9545, 0.9973) and exploit symmetry to avoid a table lookup."
+      },
+      {
+       "id": "ex_2_5_2",
+       "title": "IQ within one standard deviation",
+       "difficulty": "medium",
+       "result_summary": "$P(85\\le X\\le115)\\approx0.6827$",
+       "question": "IQ is normal with mean 100 and standard deviation 15. Find the probability a person's IQ lies between 85 and 115.",
+       "knowns": [
+        "$\\mu=100$",
+        "$\\sigma=15$",
+        "interval $[85,115]$"
+       ],
+       "exam_plan": "Standardize both endpoints; recognise a $\\pm1\\sigma$ interval.",
+       "steps": [
+        {
+         "work": "X\\sim N(100,15^{2})",
+         "format": "math",
+         "reason": "State the model with the standard deviation."
+        },
+        {
+         "work": "z_{85}=\\frac{85-100}{15}=-1,\\quad z_{115}=\\frac{115-100}{15}=1",
+         "format": "math",
+         "reason": "Standardize each endpoint with $z=(x-\\mu)/\\sigma$."
+        },
+        {
+         "work": "P(85\\le X\\le115)=P(-1\\le Z\\le1)\\approx0.6827",
+         "format": "math",
+         "reason": "Both endpoints are one SD away; use the empirical rule."
+        }
+       ],
+       "answer": "$P(85\\le X\\le115)\\approx0.6827$ (about 68.27%).",
+       "verification": "Python: norm.cdf(115,100,15)-norm.cdf(85,100,15)=0.6826894921370859.",
+       "exam_tip": "Endpoints exactly $\\mu\\pm\\sigma$, $\\mu\\pm2\\sigma$ or $\\mu\\pm3\\sigma$ let you quote 0.6827/0.9545/0.9973 without a table."
+      },
+      {
+       "id": "ex_2_5_3",
+       "title": "Asymmetric interval with a tail",
+       "difficulty": "medium",
+       "result_summary": "$P(-1\\le Z\\le1.5)\\approx0.7745$",
+       "question": "For $Z\\sim N(0,1)$, given $\\Phi(1)\\approx0.8413$ and $\\Phi(1.5)\\approx0.9332$, find $P(-1\\le Z\\le1.5)$.",
+       "knowns": [
+        "$\\Phi(1)\\approx0.8413$",
+        "$\\Phi(1.5)\\approx0.9332$"
+       ],
+       "exam_plan": "Difference of CDF values, using symmetry for the negative endpoint.",
+       "steps": [
+        {
+         "work": "P(-1\\le Z\\le1.5)=\\Phi(1.5)-\\Phi(-1)",
+         "format": "math",
+         "reason": "Interval probability is the difference of CDF values."
+        },
+        {
+         "work": "\\Phi(-1)=1-\\Phi(1)\\approx1-0.8413=0.1587",
+         "format": "math",
+         "reason": "Symmetry converts a negative-$z$ CDF to a positive one."
+        },
+        {
+         "work": "=0.9332-0.1587=0.7745",
+         "format": "math",
+         "reason": "Subtract."
+        }
+       ],
+       "answer": "$P(-1\\le Z\\le1.5)\\approx0.7745$ (about 77.45%).",
+       "verification": "Python: norm.cdf(1.5)-norm.cdf(-1)=0.7745375447996848.",
+       "exam_tip": "Never look up a negative $z$; rewrite $\\Phi(-a)=1-\\Phi(a)$."
+      },
+      {
+       "id": "ex_2_5_4",
+       "title": "Reverse problem: the 95th percentile",
+       "difficulty": "hard",
+       "result_summary": "$x_{95}\\approx124.67$",
+       "revealing_phrases": [
+        "separates the top 5%",
+        "score higher than 95%",
+        "find the value such that"
+       ],
+       "hidden_cues": [
+        "work backwards from a probability to a value",
+        "use the inverse CDF then unstandardize"
+       ],
+       "question": "IQ is normal with mean 100 and standard deviation 15. Find the IQ score that separates the top 5% from the rest, given $P(Z>1.64485)\\approx0.05$.",
+       "knowns": [
+        "$\\mu=100$",
+        "$\\sigma=15$",
+        "top 5% cutoff $z=1.64485$"
+       ],
+       "exam_plan": "Step 0: 'separates the top 5%' means find $x_{95}$ with $P(X\\le x_{95})=0.95$; get the $z$, then unstandardize $x=\\mu+\\sigma z$.",
+       "steps": [
+        {
+         "work": "P(X\\le x_{95})=0.95\\ \\Rightarrow\\ P(Z\\le z)=0.95",
+         "format": "math",
+         "reason": "Step 0: translate the 5% upper tail into a 95% left area on the standard scale."
+        },
+        {
+         "work": "z=1.64485\\quad(\\text{since }P(Z>1.64485)\\approx0.05)",
+         "format": "math",
+         "reason": "Read the critical $z$ from the given tail probability."
+        },
+        {
+         "work": "x_{95}=\\mu+\\sigma z=100+15(1.64485)",
+         "format": "math",
+         "reason": "Unstandardize with $x=\\mu+\\sigma z$."
+        },
+        {
+         "work": "=100+24.673=124.673",
+         "format": "math",
+         "reason": "Compute the product and add."
+        }
+       ],
+       "answer": "$x_{95}\\approx124.67$ (an IQ of about 125 beats 95% of the population).",
+       "verification": "Python: 100+15*1.64485=124.67275, and 100+15*norm.ppf(0.95)=124.6728.",
+       "exam_tip": "Reverse problems go value$\\leftarrow z\\leftarrow$probability: find the $z$ for the required area first, then $x=\\mu+\\sigma z$."
+      },
+      {
+       "id": "ex_2_5_5",
+       "title": "Sum of two independent normal scores",
+       "difficulty": "hard",
+       "result_summary": "$P(A+B>85)\\approx0.1587$",
+       "revealing_phrases": [
+        "combined score",
+        "total of the two independent",
+        "add the two sections"
+       ],
+       "hidden_cues": [
+        "variances add, not standard deviations",
+        "form the new normal before standardizing"
+       ],
+       "question": "Section A scores are $N(50,3^{2})$ and section B scores are $N(30,4^{2})$, independent. Find the probability a student's combined score exceeds 85.",
+       "knowns": [
+        "$A\\sim N(50,9)$",
+        "$B\\sim N(30,16)$",
+        "independent",
+        "want $P(A+B>85)$"
+       ],
+       "exam_plan": "Step 0: 'combined/total of independent normals' means build $A+B$ with means and variances added, then standardize.",
+       "steps": [
+        {
+         "work": "A+B\\sim N(50+30,\\ 9+16)=N(80,25)",
+         "format": "math",
+         "reason": "Step 0: independent normals add; means add and variances add."
+        },
+        {
+         "work": "\\sigma_{A+B}=\\sqrt{25}=5",
+         "format": "math",
+         "reason": "Standard deviation is the square root of the summed variance, not the sum of SDs."
+        },
+        {
+         "work": "z=\\frac{85-80}{5}=1",
+         "format": "math",
+         "reason": "Standardize the threshold."
+        },
+        {
+         "work": "P(A+B>85)=P(Z>1)=1-\\Phi(1)\\approx0.1587",
+         "format": "math",
+         "reason": "Right-tail probability via symmetry."
+        }
+       ],
+       "answer": "$P(A+B>85)\\approx0.1587$ (about 15.87%).",
+       "verification": "Python: var 9+16=25, sd 5; 1-norm.cdf(85,80,5)=0.15865525393145707.",
+       "exam_tip": "The classic trap is $\\sigma_A+\\sigma_B=7$; the correct spread is $\\sqrt{\\sigma_A^{2}+\\sigma_B^{2}}=5$."
+      },
+      {
+       "id": "ex_2_5_6",
+       "title": "Two-sided specification and reject rate",
+       "difficulty": "hard",
+       "result_summary": "$P(\\text{reject})\\approx0.0455$",
+       "revealing_phrases": [
+        "within tolerance",
+        "outside the specification limits",
+        "proportion rejected"
+       ],
+       "hidden_cues": [
+        "two-sided symmetric interval",
+        "reject probability is the complement of 'within'"
+       ],
+       "question": "A machine makes bolts with length $N(10,0.05^{2})$ mm. The specification is $10\\pm0.10$ mm. What proportion of bolts are rejected (fall outside the limits)?",
+       "knowns": [
+        "$\\mu=10$",
+        "$\\sigma=0.05$",
+        "spec $[9.90,10.10]$"
+       ],
+       "exam_plan": "Step 0: 'outside the limits' is the complement of the within-spec interval, which is exactly $\\pm2\\sigma$.",
+       "steps": [
+        {
+         "work": "z_{9.90}=\\frac{9.90-10}{0.05}=-2,\\quad z_{10.10}=\\frac{10.10-10}{0.05}=2",
+         "format": "math",
+         "reason": "Step 0: standardize; the limits are $\\mu\\pm2\\sigma$."
+        },
+        {
+         "work": "P(\\text{in spec})=P(-2\\le Z\\le2)\\approx0.9545",
+         "format": "math",
+         "reason": "Empirical rule for two standard deviations."
+        },
+        {
+         "work": "P(\\text{reject})=1-0.9545=0.0455",
+         "format": "math",
+         "reason": "Rejected is the complement of within-spec."
+        }
+       ],
+       "answer": "About $0.0455$, i.e. $4.55\\%$ of bolts are rejected.",
+       "verification": "Python: 1-(norm.cdf(2)-norm.cdf(-2))=0.04550026389635842.",
+       "exam_tip": "When tolerance limits land on $\\mu\\pm k\\sigma$, subtract the empirical central probability from 1 to get the reject rate."
+      }
+     ],
+     "practice_problems": [
+      {
+       "problem": "$X\\sim N(50,10^{2})$. Find $P(X>65)$.",
+       "hint": "$z=1.5$, use $1-\\Phi(1.5)$.",
+       "answer": "$\\approx0.0668$",
+       "difficulty": "easy"
+      },
+      {
+       "problem": "Heights are $N(170,8^{2})$ cm. Find the cutoff for the tallest 10% ($z_{0.9}\\approx1.2816$).",
+       "hint": "$x=\\mu+\\sigma z$.",
+       "answer": "$\\approx180.25$ cm",
+       "difficulty": "medium"
+      },
+      {
+       "problem": "$X\\sim N(0,1)$ and $Y\\sim N(0,1)$ independent. Distribution of $X+Y$?",
+       "hint": "Variances add.",
+       "answer": "$N(0,2)$",
+       "difficulty": "medium"
+      }
+     ],
+     "traps": [
+      {
+       "mistake": "Adding standard deviations for a sum of independent normals.",
+       "avoid": "Add variances, then take the square root."
+      },
+      {
+       "mistake": "Looking up a negative $z$ directly.",
+       "avoid": "Use $\\Phi(-z)=1-\\Phi(z)$."
+      },
+      {
+       "mistake": "Treating $\\sigma^{2}$ in $N(\\mu,\\sigma^{2})$ as the standard deviation.",
+       "avoid": "Standardize with $\\sigma=\\sqrt{\\sigma^{2}}$."
+      }
+     ],
+     "exam_notes": [
+      "State $\\mu$ and $\\sigma$ and sketch the shaded region first.",
+      "Standardize every endpoint with $z=(x-\\mu)/\\sigma$.",
+      "For reverse problems go probability$\\to z\\to x=\\mu+\\sigma z$.",
+      "Combine independent normals by adding means and variances before standardizing."
+     ],
+     "recall_questions": [
+      {
+       "question": "How do you standardize a normal variable?",
+       "answer": "$Z=(X-\\mu)/\\sigma\\sim N(0,1)$.",
+       "type": "recall"
+      },
+      {
+       "question": "State the 68-95-99.7 rule.",
+       "answer": "About 68%, 95%, 99.7% of a normal lie within $\\pm1,\\pm2,\\pm3$ standard deviations of the mean.",
+       "type": "recall"
+      },
+      {
+       "question": "Independent $X\\sim N(\\mu_1,\\sigma_1^{2})$ and $Y\\sim N(\\mu_2,\\sigma_2^{2})$: distribution of $X+Y$?",
+       "answer": "$N(\\mu_1+\\mu_2,\\ \\sigma_1^{2}+\\sigma_2^{2})$ - variances add.",
+       "type": "apply"
+      },
+      {
+       "question": "Why must the normal CDF be found from tables or software?",
+       "answer": "The integral of $e^{-t^{2}/2}$ has no closed-form elementary antiderivative.",
+       "type": "explain"
+      }
+     ],
+     "source_refs": [
+      {
+       "file": "001-2025-0925_DLBDSSPDS01-01_Course_Book.pdf",
+       "pages": "65-75",
+       "role": "primary"
+      },
+      {
+       "file": "001-2025-0925_DLBDSSPDS01-01_Course_Book.pdf",
+       "pages": "147-148, 162-164",
+       "role": "supporting"
+      },
+      {
+       "file": "en-Normal distribution.txt",
+       "pages": "n/a",
+       "role": "media-transcript"
+      }
+     ],
+     "voice_activity": "Explain the mechanism aloud, predict the next step or output, then complete one changed example. State assumptions and the first error you would check.",
+     "generated_scaffold_replacements": [],
+     "teaching_mode": "procedure"
+    },
+    {
+     "number": "2.6",
+     "title": "Negative binomial distribution",
+     "priority": "MEDIUM",
+     "priority_rationale": "The negative binomial generalizes the geometric distribution and is developed in detail in Course Book pages 54-55 with an explicit outcome-counting derivation; exam questions test recognising 'failures until the $n$th success', the combinatorial coefficient $\\binom{x+n-1}{n-1}$, and the geometric special case $n=1$.",
+     "summary": "A negative binomial variable $X\\sim\\text{Negative-Binomial}(n,p)$ counts the number of FAILURES before the $n$th success in independent Bernoulli trials with success probability $p$. Its PMF is $\\binom{x+n-1}{n-1}(1-p)^{x}p^{n}$, its mean is $n(1-p)/p$ and its variance is $n(1-p)/p^{2}$. Setting $n=1$ recovers the geometric distribution. The coefficient counts the arrangements of the first $n-1$ successes among the earlier trials, since the last trial is always the $n$th success.",
+     "intuition": "You keep running the same yes/no trial and stop the instant the $n$th success lands. The last trial is fixed as a success; the freedom is only in where the earlier $n-1$ successes fall among the failures, which is what $\\binom{x+n-1}{n-1}$ counts. Every valid sequence has the same probability $(1-p)^{x}p^{n}$.",
+     "why_it_matters": "Use it when the NUMBER OF SUCCESSES is fixed and you wait to see how many failures (or trials) it takes - e.g. failures before the third six, tails before the second head, black balls before the fifth red draw WITH replacement. Its limitation: it needs independent trials with constant $p$; without replacement from a small population $p$ changes and you need the (multivariate) hypergeometric, and it counts failures, so trials $=$ failures $+\\,n$.",
+     "explanation": "The negative binomial reverses the roles of the binomial: instead of fixing the number of trials and counting successes, you fix the number of successes $n$ and count the failures $X$ that occur first. Because the trial that produces the $n$th success must be the last one, only the first $n-1$ successes can be arranged among the preceding $x+n-1$ trials, giving the coefficient $\\binom{x+n-1}{n-1}$. Each such sequence contains exactly $x$ failures and $n$ successes, contributing $(1-p)^{x}p^{n}$. The distribution has no simple closed-form CDF; cumulative probabilities are summed or taken from software. Its mean $n(1-p)/p$ and variance $n(1-p)/p^{2}$ are $n$ times the geometric values, reflecting that it is the sum of $n$ independent geometric variables. A common alternative convention counts the total number of TRIALS $Y=X+n$; the coursebook counts failures, so state your convention.",
+     "connections": "Built from the Bernoulli trial and the geometric distribution (the case $n=1$). It is the 'stopping-rule' mirror of the binomial (2.3): binomial fixes trials and counts successes, negative binomial fixes successes and counts failures. Sampling without replacement instead gives the hypergeometric (Unit 3). Its mean and variance are $n$ times the geometric values from Unit 4 (Example 4.16).",
+     "misconceptions": [
+      {
+       "misconception": "$X$ counts the total number of trials.",
+       "correction": "In the coursebook convention $X$ counts FAILURES before the $n$th success; the number of trials is $X+n$."
+      },
+      {
+       "misconception": "The binomial coefficient is $\\binom{x+n}{n}$.",
+       "correction": "It is $\\binom{x+n-1}{n-1}$, because the final trial is forced to be the $n$th success and only the earlier $n-1$ successes are arranged."
+      },
+      {
+       "misconception": "It applies to sampling without replacement.",
+       "correction": "Without replacement $p$ changes each draw; use the hypergeometric. The negative binomial needs constant $p$."
+      }
+     ],
+     "recognition": "'Number of failures/trials until the $n$th success', a fixed target count of successes with an open-ended number of trials, and constant success probability signal the negative binomial; a single success target ($n=1$) is the geometric special case.",
+     "method_selection": [
+      "Use Negative-Binomial$(n,p)$ when the number of successes $n$ is fixed and you count failures (or trials) until reaching it.",
+      "Use the geometric ($n=1$) when you wait for the FIRST success.",
+      "Switch to the binomial when the number of trials is fixed and you count successes instead.",
+      "Switch to the hypergeometric when sampling without replacement from a small population (changing $p$)."
+     ],
+     "considerations": [
+      "State clearly whether $X$ counts failures or total trials, and convert with trials $=$ failures $+\\,n$.",
+      "Use the coefficient $\\binom{x+n-1}{n-1}$, not $\\binom{x+n}{n}$.",
+      "Confirm trials are independent with constant $p$.",
+      "For cumulative 'at most' events sum the few relevant PMF terms.",
+      "Check with the geometric special case $n=1$ when unsure."
+     ],
+     "definitions": [
+      {
+       "term": "Negative binomial distribution",
+       "definition": "The distribution of the number of failures $X$ before the $n$th success in independent Bernoulli$(p)$ trials, PMF $\\binom{x+n-1}{n-1}(1-p)^{x}p^{n}$."
+      },
+      {
+       "term": "Geometric distribution",
+       "definition": "The special case $n=1$: the number of failures before the first success, PMF $(1-p)^{x}p$."
+      },
+      {
+       "term": "Success/failure",
+       "definition": "The two outcomes of each Bernoulli trial, with constant probabilities $p$ and $1-p$."
+      }
+     ],
+     "key_points": [
+      "PMF $f(x)=\\dbinom{x+n-1}{n-1}(1-p)^{x}p^{n}$ for $x=0,1,2,\\dots$",
+      "Counts FAILURES before the $n$th success; trials $=x+n$.",
+      "Mean $n(1-p)/p$, variance $n(1-p)/p^{2}$.",
+      "The final trial is always the $n$th success, so only $n-1$ successes are arranged.",
+      "$n=1$ gives the geometric distribution."
+     ],
+     "comparisons": [
+      {
+       "title": "Binomial versus geometric versus negative binomial",
+       "headers": [
+        "Aspect",
+        "Binomial$(n,p)$",
+        "Geometric$(p)$",
+        "Neg-Binomial$(n,p)$"
+       ],
+       "rows": [
+        [
+         "Fixed",
+         "trials $n$",
+         "successes $=1$",
+         "successes $n$"
+        ],
+        [
+         "Counts",
+         "successes",
+         "failures before 1st success",
+         "failures before $n$th success"
+        ],
+        [
+         "Mean",
+         "$np$",
+         "$(1-p)/p$",
+         "$n(1-p)/p$"
+        ],
+        [
+         "Variance",
+         "$np(1-p)$",
+         "$(1-p)/p^{2}$",
+         "$n(1-p)/p^{2}$"
+        ]
+       ]
+      }
+     ],
+     "formulas": [
+      {
+       "name": "Negative binomial PMF",
+       "expression": "P(X=x)=\\binom{x+n-1}{n-1}(1-p)^{x}p^{n},\\qquad x=0,1,2,\\dots",
+       "meaning": "Probability of exactly $x$ failures before the $n$th success with per-trial success probability $p$.",
+       "symbols": [
+        {
+         "symbol": "n",
+         "meaning": "Target number of successes",
+         "domain": "n\\in\\mathbb{N}"
+        },
+        {
+         "symbol": "p",
+         "meaning": "Success probability per trial",
+         "domain": "0<p\\le1"
+        },
+        {
+         "symbol": "x",
+         "meaning": "Number of failures before the $n$th success",
+         "domain": "x\\in\\{0,1,2,\\dots\\}"
+        },
+        {
+         "symbol": "\\binom{x+n-1}{n-1}",
+         "meaning": "Ways to place the first $n-1$ successes among the earlier trials"
+        }
+       ],
+       "verified_with": "Python: comb(4,2)*(5/6)**2*(1/6)**3=0.019290123 equals scipy.stats.nbinom.pmf(2,3,1/6); coin case comb(4,2)*(0.5)**5=0.1875 equals nbinom.pmf(2,3,0.5)."
+      },
+      {
+       "name": "Negative binomial mean and variance",
+       "expression": "E[X]=\\frac{n(1-p)}{p},\\qquad \\operatorname{Var}(X)=\\frac{n(1-p)}{p^{2}}",
+       "meaning": "Expected failures and their variance; both are $n$ times the geometric values.",
+       "symbols": [
+        {
+         "symbol": "E[X]",
+         "meaning": "Expected number of failures before the $n$th success"
+        },
+        {
+         "symbol": "\\operatorname{Var}(X)",
+         "meaning": "Variance of the failure count"
+        }
+       ],
+       "verified_with": "SymPy: with q=1-p, summation(x*pmf,(x,0,oo))=n*q/(1-q)=n(1-p)/p and Var=n*q/(1-q)^2=n(1-p)/p^2 (checked n=2,3); scipy nbinom(3,0.4) mean 4.5, var 11.25."
+      },
+      {
+       "name": "Geometric special case",
+       "expression": "n=1:\\quad P(X=x)=(1-p)^{x}p",
+       "meaning": "With a single success target the negative binomial reduces to the geometric distribution.",
+       "symbols": [
+        {
+         "symbol": "x",
+         "meaning": "Number of failures before the first success"
+        }
+       ],
+       "verified_with": "Python: (5/6)**2*(1/6)=0.115740 equals scipy.stats.nbinom.pmf(2,1,1/6)."
+      }
+     ],
+     "procedure": [
+      {
+       "step": "1",
+       "action": "Identify the fixed number of successes $n$, the per-trial $p$, and that $X$ counts failures.",
+       "write": "X\\sim\\text{Negative-Binomial}(n,p)"
+      },
+      {
+       "step": "2",
+       "action": "Translate the wording into $x$ failures (trials $-\\,n$).",
+       "write": "x=\\text{trials}-n"
+      },
+      {
+       "step": "3",
+       "action": "Write the PMF.",
+       "write": "f(x)=\\binom{x+n-1}{n-1}(1-p)^{x}p^{n}"
+      },
+      {
+       "step": "4",
+       "action": "Evaluate the coefficient and powers, or use mean $n(1-p)/p$ for expectations.",
+       "write": "f(x)=\\binom{x+n-1}{n-1}(1-p)^{x}p^{n}=\\dots"
+      },
+      {
+       "step": "5",
+       "action": "Interpret and convert failures back to trials if asked.",
+       "write": "\\text{trials}=x+n"
+      }
+     ],
+     "worked_examples": [
+      {
+       "id": "ex_2_6_1",
+       "title": "Two tails before the third head",
+       "difficulty": "easy",
+       "result_summary": "$P(X=2)=0.1875$",
+       "question": "A fair coin is tossed until the third head appears. What is the probability of exactly two tails before the third head?",
+       "knowns": [
+        "$n=3$ successes (heads)",
+        "$p=0.5$",
+        "$x=2$ failures (tails)"
+       ],
+       "exam_plan": "Model as Negative-Binomial(3,0.5) and substitute $x=2$.",
+       "steps": [
+        {
+         "work": "X\\sim\\text{Negative-Binomial}(3,0.5)",
+         "format": "math",
+         "reason": "Fixed target of 3 successes, counting failures before it."
+        },
+        {
+         "work": "P(X=2)=\\binom{2+3-1}{3-1}(0.5)^{2}(0.5)^{3}=\\binom{4}{2}(0.5)^{5}",
+         "format": "math",
+         "reason": "Substitute into the PMF; $(1-p)=p=0.5$."
+        },
+        {
+         "work": "=6\\cdot\\tfrac{1}{32}=\\tfrac{6}{32}=0.1875",
+         "format": "math",
+         "reason": "$\\binom{4}{2}=6$ and $(0.5)^5=1/32$."
+        }
+       ],
+       "answer": "$P(X=2)=6/32=0.1875$ (18.75%).",
+       "verification": "Python: comb(4,2)*(0.5)**5=0.1875 equals scipy.stats.nbinom.pmf(2,3,0.5).",
+       "exam_tip": "The coefficient is $\\binom{x+n-1}{n-1}$; here $\\binom{4}{2}$, not $\\binom{5}{3}$."
+      },
+      {
+       "id": "ex_2_6_2",
+       "title": "Two non-sixes before the third six",
+       "difficulty": "medium",
+       "result_summary": "$P(X=2)\\approx0.0193$",
+       "question": "A fair die is rolled until the third six appears. Find the probability of exactly two non-sixes before the third six.",
+       "knowns": [
+        "$n=3$",
+        "$p=1/6$",
+        "$x=2$"
+       ],
+       "exam_plan": "Substitute $n=3,\\,p=1/6,\\,x=2$ into the PMF.",
+       "steps": [
+        {
+         "work": "X\\sim\\text{Negative-Binomial}(3,\\tfrac16)",
+         "format": "math",
+         "reason": "Third success target; failures are non-sixes."
+        },
+        {
+         "work": "P(X=2)=\\binom{4}{2}\\left(\\tfrac56\\right)^{2}\\left(\\tfrac16\\right)^{3}",
+         "format": "math",
+         "reason": "Coefficient $\\binom{x+n-1}{n-1}=\\binom{4}{2}=6$."
+        },
+        {
+         "work": "=6\\cdot\\tfrac{25}{36}\\cdot\\tfrac{1}{216}=\\tfrac{150}{7776}\\approx0.0193",
+         "format": "math",
+         "reason": "Multiply the coefficient, failure and success factors."
+        }
+       ],
+       "answer": "$P(X=2)=150/7776\\approx0.0193$ (about 1.93%).",
+       "verification": "Python: comb(4,2)*(5/6)**2*(1/6)**3=0.019290123456790122 equals scipy.stats.nbinom.pmf(2,3,1/6).",
+       "exam_tip": "Keep the fractions exact until the final step so the small answer is not lost to rounding."
+      },
+      {
+       "id": "ex_2_6_3",
+       "title": "At most one failure before the second success",
+       "difficulty": "medium",
+       "result_summary": "$P(X\\le1)=0.352$",
+       "question": "A quality inspector tests sensors that each pass with probability $p=0.4$, independently, and stops at the second passing sensor. Find the probability of at most one failure before the second pass.",
+       "knowns": [
+        "$n=2$",
+        "$p=0.4$",
+        "want $P(X\\le1)$"
+       ],
+       "exam_plan": "Sum the two PMF terms $P(X=0)+P(X=1)$.",
+       "steps": [
+        {
+         "work": "P(X=0)=\\binom{1}{1}(0.6)^{0}(0.4)^{2}=0.16",
+         "format": "math",
+         "reason": "Zero failures: both trials succeed, one arrangement."
+        },
+        {
+         "work": "P(X=1)=\\binom{2}{1}(0.6)^{1}(0.4)^{2}=2(0.6)(0.16)=0.192",
+         "format": "math",
+         "reason": "One failure among the first two trials; $\\binom{2}{1}=2$."
+        },
+        {
+         "work": "P(X\\le1)=0.16+0.192=0.352",
+         "format": "math",
+         "reason": "Add the disjoint outcomes."
+        }
+       ],
+       "answer": "$P(X\\le1)=0.352$ (35.2%).",
+       "verification": "Python: 0.4**2 + 2*0.6*0.4**2 = 0.352 equals scipy.stats.nbinom.cdf(1,2,0.4).",
+       "exam_tip": "For 'at most $k$ failures' just add the few PMF terms; there is no closed-form CDF."
+      },
+      {
+       "id": "ex_2_6_4",
+       "title": "Reverse wording: exactly ten trials for the third success",
+       "difficulty": "hard",
+       "result_summary": "$P\\approx0.0800$",
+       "revealing_phrases": [
+        "exactly the tenth trial",
+        "the third success occurs on",
+        "how many failures"
+       ],
+       "hidden_cues": [
+        "convert trials to failures: x = trials - n",
+        "the last trial is fixed as a success"
+       ],
+       "question": "A basketball player sinks each free throw independently with probability $p=0.3$. Find the probability that the third made shot occurs on exactly the tenth attempt.",
+       "knowns": [
+        "$n=3$ successes",
+        "$p=0.3$",
+        "third success on trial 10"
+       ],
+       "exam_plan": "Step 0: 'third success on the tenth trial' means $x=10-3=7$ failures precede it, and trial 10 is fixed as the success.",
+       "steps": [
+        {
+         "work": "x=\\text{trials}-n=10-3=7\\ \\text{failures}",
+         "format": "math",
+         "reason": "Step 0: convert the trial count to the failure count the PMF uses."
+        },
+        {
+         "work": "P(X=7)=\\binom{7+3-1}{3-1}(0.7)^{7}(0.3)^{3}=\\binom{9}{2}(0.7)^{7}(0.3)^{3}",
+         "format": "math",
+         "reason": "Coefficient $\\binom{x+n-1}{n-1}=\\binom{9}{2}=36$; the tenth trial is the forced success."
+        },
+        {
+         "work": "=36(0.0823543)(0.027)",
+         "format": "math",
+         "reason": "Evaluate $(0.7)^7$ and $(0.3)^3$."
+        },
+        {
+         "work": "\\approx0.0800",
+         "format": "math",
+         "reason": "Multiply the three factors."
+        }
+       ],
+       "answer": "$P(\\text{3rd success on trial }10)\\approx0.0800$ (about 8%).",
+       "verification": "Python: comb(9,2)*(0.7)**7*(0.3)**3=0.08004837959999996 equals scipy.stats.nbinom.pmf(7,3,0.3).",
+       "exam_tip": "'On the $k$th trial' fixes the last trial as a success and gives $x=k-n$ failures; use $\\binom{k-1}{n-1}$ arrangements."
+      },
+      {
+       "id": "ex_2_6_5",
+       "title": "Expected trials, variance and interpretation",
+       "difficulty": "hard",
+       "result_summary": "20 failures, 25 trials, SD $=10$",
+       "revealing_phrases": [
+        "how many attempts on average",
+        "expected number of trials",
+        "standard deviation of the failures"
+       ],
+       "hidden_cues": [
+        "mean of failures then add n for trials",
+        "variance uses n(1-p)/p^2"
+       ],
+       "question": "An engineer keeps sampling components, each defective with probability $0.2$ (a 'success' = finding a defective), until finding the fifth defective. Find (a) the expected number of good components inspected, (b) the expected total number inspected, and (c) the standard deviation of the number of good components.",
+       "knowns": [
+        "$n=5$ successes",
+        "$p=0.2$",
+        "$X=$ failures (good components)"
+       ],
+       "exam_plan": "Step 0: 'success' = defective, so failures = good components. Use mean $n(1-p)/p$, add $n$ for total trials, and variance $n(1-p)/p^{2}$.",
+       "steps": [
+        {
+         "work": "E[X]=\\frac{n(1-p)}{p}=\\frac{5(0.8)}{0.2}=20",
+         "format": "math",
+         "reason": "Step 0: expected failures (good components) before the 5th defective."
+        },
+        {
+         "work": "E[\\text{trials}]=E[X]+n=20+5=25",
+         "format": "math",
+         "reason": "Total inspected is failures plus the 5 successes."
+        },
+        {
+         "work": "\\operatorname{Var}(X)=\\frac{n(1-p)}{p^{2}}=\\frac{5(0.8)}{0.04}=100",
+         "format": "math",
+         "reason": "Negative binomial variance formula."
+        },
+        {
+         "work": "\\text{SD}(X)=\\sqrt{100}=10",
+         "format": "math",
+         "reason": "Standard deviation is the square root of the variance."
+        }
+       ],
+       "answer": "(a) 20 good components on average; (b) 25 inspected in total; (c) standard deviation $=10$.",
+       "verification": "Python: 5*0.8/0.2=20; 5*0.8/0.2**2=100; $\\sqrt{100}$=10; scipy nbinom(5,0.2) mean 20, var 100.",
+       "exam_tip": "Read which outcome is the 'success': the failure count is what the mean $n(1-p)/p$ gives; add $n$ only for total trials."
+      },
+      {
+       "id": "ex_2_6_6",
+       "title": "Geometric special case recovered",
+       "difficulty": "hard",
+       "result_summary": "$P(X=2)=(0.85)^{2}(0.15)\\approx0.1084$",
+       "revealing_phrases": [
+        "until the first",
+        "how many before we find one",
+        "single success"
+       ],
+       "hidden_cues": [
+        "n=1 collapses the coefficient to 1",
+        "compare with the geometric PMF"
+       ],
+       "question": "In Germany 15% of men are daily smokers. Approaching men at random until the first smoker is found, show the model is a negative binomial with $n=1$ and find the probability of speaking to exactly three people.",
+       "knowns": [
+        "$p=0.15$ (smoker)",
+        "$n=1$",
+        "three people $\\Rightarrow$ 2 failures then success"
+       ],
+       "exam_plan": "Step 0: 'until the first' means $n=1$; the coefficient $\\binom{x}{0}=1$, recovering the geometric PMF. Three people means $x=2$ failures.",
+       "steps": [
+        {
+         "work": "X\\sim\\text{Negative-Binomial}(1,0.15)\\ \\Rightarrow\\ P(X=x)=\\binom{x}{0}(0.85)^{x}(0.15)=(0.85)^{x}(0.15)",
+         "format": "math",
+         "reason": "Step 0: $n=1$ makes $\\binom{x+n-1}{n-1}=\\binom{x}{0}=1$, the geometric form."
+        },
+        {
+         "work": "Three people means $x=2$ non-smokers followed by the first smoker.",
+         "format": "text",
+         "reason": "Speaking to three people means two failures before the success."
+        },
+        {
+         "work": "P(X=2)=(0.85)^{2}(0.15)",
+         "format": "math",
+         "reason": "Substitute $x=2$ into the geometric PMF."
+        },
+        {
+         "work": "=0.7225\\times0.15\\approx0.1084",
+         "format": "math",
+         "reason": "Evaluate."
+        }
+       ],
+       "answer": "$P(X=2)=(0.85)^{2}(0.15)\\approx0.1084$ (about 10.84%), matching the geometric result.",
+       "verification": "Python: 0.85**2*0.15=0.108375 equals scipy.stats.nbinom.pmf(2,1,0.15).",
+       "exam_tip": "If only ONE success is awaited, drop straight to the geometric PMF $(1-p)^{x}p$; it is the $n=1$ negative binomial."
+      }
+     ],
+     "practice_problems": [
+      {
+       "problem": "Neg-Binomial(2, 0.5): find $P(X=3)$ failures.",
+       "hint": "$\\binom{4}{1}(0.5)^{3}(0.5)^{2}$.",
+       "answer": "$4/32=0.125$",
+       "difficulty": "easy"
+      },
+      {
+       "problem": "Rolling a die until the second six, find $P(\\text{exactly 3 non-sixes first})$.",
+       "hint": "$\\binom{4}{1}(5/6)^{3}(1/6)^{2}$.",
+       "answer": "$\\approx0.0643$",
+       "difficulty": "medium"
+      },
+      {
+       "problem": "With $p=0.25$ and $n=4$, find the expected number of failures and total trials.",
+       "hint": "$n(1-p)/p$ then add $n$.",
+       "answer": "12 failures, 16 trials",
+       "difficulty": "medium"
+      }
+     ],
+     "traps": [
+      {
+       "mistake": "Counting trials instead of failures in the PMF.",
+       "avoid": "State the convention; trials $=$ failures $+\\,n$."
+      },
+      {
+       "mistake": "Using $\\binom{x+n}{n}$ for the coefficient.",
+       "avoid": "It is $\\binom{x+n-1}{n-1}$; the last trial is fixed as a success."
+      },
+      {
+       "mistake": "Applying it to sampling without replacement.",
+       "avoid": "Constant $p$ is required; otherwise use the hypergeometric."
+      }
+     ],
+     "exam_notes": [
+      "Declare $X\\sim$ Neg-Binomial$(n,p)$ counting failures, and define 'success'.",
+      "Convert 'on the $k$th trial' to $x=k-n$ failures.",
+      "Coefficient is $\\binom{x+n-1}{n-1}$.",
+      "State mean $n(1-p)/p$ and variance $n(1-p)/p^{2}$; check the $n=1$ geometric case."
+     ],
+     "recall_questions": [
+      {
+       "question": "State the negative binomial PMF and what $X$ counts.",
+       "answer": "$P(X=x)=\\binom{x+n-1}{n-1}(1-p)^{x}p^{n}$; $X$ is the number of failures before the $n$th success.",
+       "type": "recall"
+      },
+      {
+       "question": "What are the mean and variance of Negative-Binomial$(n,p)$?",
+       "answer": "Mean $n(1-p)/p$, variance $n(1-p)/p^{2}$.",
+       "type": "recall"
+      },
+      {
+       "question": "How is the geometric distribution a special case?",
+       "answer": "It is $n=1$: the number of failures before the first success.",
+       "type": "explain"
+      },
+      {
+       "question": "If the third success occurs on the seventh trial, how many failures occurred?",
+       "answer": "$7-3=4$ failures, with the seventh trial being the third success.",
+       "type": "apply"
+      }
+     ],
+     "source_refs": [
+      {
+       "file": "001-2025-0925_DLBDSSPDS01-01_Course_Book.pdf",
+       "pages": "54-55",
+       "role": "primary"
+      },
+      {
+       "file": "001-2025-0925_DLBDSSPDS01-01_Course_Book.pdf",
+       "pages": "51-53, 143",
+       "role": "supporting"
+      },
+      {
+       "file": "en-Negative binomial distribution.txt",
+       "pages": "n/a",
+       "role": "media-transcript"
+      }
+     ],
+     "voice_activity": "Explain the mechanism aloud, predict the next step or output, then complete one changed example. State assumptions and the first error you would check.",
+     "generated_scaffold_replacements": [],
+     "teaching_mode": "procedure"
+    }
+   ],
+   "unit_self_test": [
+    {
+     "question": "A call centre receives on average 3 calls per minute. Using the Poisson distribution, find the probability of exactly 5 calls in a given minute, and state the mean and variance of the count.",
+     "answer": "$P(X=5)=\\frac{3^5 e^{-3}}{5!}=\\frac{243 e^{-3}}{120}\\approx 0.1008$. For a Poisson distribution the mean equals the variance equals $\\lambda=3$.",
+     "type": "application"
+    },
+    {
+     "question": "IQ scores are normal with mean 100 and standard deviation 15. What proportion of people score above 130, and which distribution and standardization did you use?",
+     "answer": "Standardize with $z=\\frac{130-100}{15}=2$, so $P(X>130)=P(Z>2)\\approx 0.0228$ (about 2.3%), using the normal distribution and the z-table / 68-95-99.7 rule.",
+     "type": "application"
+    }
+   ]
+  }
+ ],
+ "glossary": [
+  {
+   "term": "Bernoulli trial",
+   "definition": "An experiment with exactly two outcomes, success (prob p) and failure (prob 1-p).",
+   "unit": "2"
+  },
+  {
+   "term": "Binomial distribution",
+   "definition": "The distribution of the number of successes in n independent Bernoulli(p) trials, X ~ Binomial(n,p).",
+   "unit": "2"
+  },
+  {
+   "term": "Continuous random variable",
+   "definition": "A random variable with a continuous CDF whose derivative (the PDF) exists except possibly at countably many points; P(X=x)=0 for every x.",
+   "unit": "2"
+  },
+  {
+   "term": "Discrete random variable",
+   "definition": "A random variable whose set of possible values is finite or countably infinite.",
+   "unit": "2"
+  }
+ ]
+}

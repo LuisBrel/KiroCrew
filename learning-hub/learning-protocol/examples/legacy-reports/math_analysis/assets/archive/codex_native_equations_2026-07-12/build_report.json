@@ -1,0 +1,38 @@
+{
+  "generated_at": "2026-07-12T21:36:16.204608+00:00",
+  "course_slug": "math_analysis",
+  "content": "/private/tmp/math-analysis-new/study_package.json",
+  "manifest": "/private/tmp/math-analysis-new/intake-v2/manifest.json",
+  "validation": {
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "One or more media sources still need transcription"
+    ],
+    "stats": {
+      "units": 5,
+      "sections": 18,
+      "questions": 46,
+      "source_refs": 51,
+      "manifest_sources": 21,
+      "sources_accounted": 21
+    }
+  },
+  "files": [
+    {
+      "type": "study_guide",
+      "path": "/private/tmp/math-analysis-native/output/Study_Guide.docx",
+      "bytes": 98820
+    },
+    {
+      "type": "revision",
+      "path": "/private/tmp/math-analysis-native/output/Revision_Companion.docx",
+      "bytes": 49960
+    },
+    {
+      "type": "assessment",
+      "path": "/private/tmp/math-analysis-native/output/Assessment_Companion.docx",
+      "bytes": 41362
+    }
+  ]
+}

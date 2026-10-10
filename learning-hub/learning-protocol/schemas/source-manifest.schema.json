@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kopfsprung.local/schemas/source-manifest.schema.json",
+  "title": "Source Manifest",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "sources",
+    "conflicts",
+    "updated_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "authority",
+          "version",
+          "path_or_url",
+          "sha256",
+          "ingestion_status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "author_or_owner": {
+            "type": "string"
+          },
+          "authority": {
+            "enum": [
+              "official-course",
+              "official-documentation",
+              "primary-research",
+              "standard",
+              "reviewed-secondary",
+              "educational",
+              "community",
+              "learner-memory"
+            ]
+          },
+          "version": {
+            "type": "string"
+          },
+          "published_or_updated": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "path_or_url": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "format": {
+            "type": "string"
+          },
+          "rights_note": {
+            "type": "string"
+          },
+          "ingestion_status": {
+            "enum": [
+              "pending",
+              "accepted",
+              "rejected",
+              "needs-review"
+            ]
+          },
+          "security_findings": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "additionalProperties": true
+}

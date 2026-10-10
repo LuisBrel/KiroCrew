@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "protected": [
+    "sleep",
+    "health",
+    "relationships",
+    "leisure",
+    "autonomy",
+    "privacy"
+  ],
+  "metric_gaming": "prohibited"
+}

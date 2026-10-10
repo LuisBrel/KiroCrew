@@ -1,0 +1,48 @@
+{
+  "format": "documentary-authority-contract",
+  "version": 1,
+  "runtime_source_of_truth": [
+    "backend/engine.py",
+    "backend/jobs.py",
+    "backend/api.py",
+    "backend/providers.py",
+    "backend/execution.py"
+  ],
+  "notice": "This JSON documents code-enforced contracts; editing it is NOT a supported runtime policy change.",
+  "operator_only": [
+    "approve_run",
+    "advance_learning",
+    "adopt_manuscript",
+    "promote_prompt",
+    "resolve_interrupted_run"
+  ],
+  "improvement_targets": [
+    "evidence-triage prompt"
+  ],
+  "forbidden_improvement_targets": [
+    "model weights",
+    "security policy",
+    "evaluation answers",
+    "learning records",
+    "core source"
+  ],
+  "model_tools_in_shipped_profiles": [],
+  "external_network": {
+    "default": "off",
+    "services": [
+      "https://api.crossref.org/works"
+    ],
+    "opt_in_environment_variable": "RESEARCH_STUDIO_ALLOW_CROSSREF",
+    "opt_in_value": "1",
+    "who_can_opt_in": "operator only, in the KiroCrew or standalone controller process environment before start; no model, agent, project record or HTTP request can set it",
+    "enforced_in": [
+      "backend/providers.py crossref_search (refuses before any connection)",
+      "backend/planning.py (a metadata plan is refused; a research plan names Crossref only while opted in)",
+      "backend/jobs.py (a research run calls Crossref only if its plan included it and the opt-in is still on)"
+    ],
+    "still_approval_gated": "With the opt-in on, every Crossref call still runs only inside an exact plan the operator approved.",
+    "manifest_network_permission": "app.json permissions.network stays true for the loopback KiroCrew gateway bridge (127.0.0.1/localhost only); it does not enable Crossref."
+  },
+  "publication": "not implemented",
+  "software_installation": "manual operator action outside research jobs"
+}

@@ -1,0 +1,363 @@
+"""R16 H2: the tutor chat's Create button, backend side (create_resources + content_routes).
+
+Offline. Every content backend is a fake from ``content.fakes`` or the real one probed
+on this host with every subprocess forbidden; the app data root is a temp dir; the
+study guide is the bundled math-analysis package, read only.
+"""
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "backend"))
+import content_routes  # noqa: E402
+import create_resources as cr  # noqa: E402
+import practice  # noqa: E402
+import server  # noqa: E402
+import study_timer  # noqa: E402
+from content import api, config, fakes, jobs, registry, runner, scripts  # noqa: E402
+
+COURSE = "math-analysis"
+SLOT = "learning-math-analysis-tutor-1"
+OTHER_SLOT = "learning-math-analysis-tutor-2"
+MODEL_ID = "PrunaAI/Qwen-Image-fake-test-id"
+TURNS = [{"speaker": "A", "text": "What is a limit?"}, {"speaker": "B", "text": "Where a sequence settles."}]
+VISUAL = {"kind": "flow", "title": "From sequence to limit", "alt_text": "Three steps from terms to a limit.",
+          "nodes": [{"label": "Terms", "detail": "a_n"}, {"label": "Tail", "detail": "n large"},
+                    {"label": "Limit", "detail": "L"}]}
+
+
+@pytest.fixture
+def data(tmp_path, monkeypatch):
+    root = tmp_path / "data"
+    monkeypatch.setattr(config, "app_data", lambda: root)
+    monkeypatch.setattr(study_timer, "_app_data", lambda: root)
+    for name in config.ENV.values():
+        monkeypatch.delenv(name, raising=False)
+    folder = root / "content"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "config.json").write_text(json.dumps({
+        "podcast": {"voice_a": "Samantha", "voice_b": "Daniel"},
+        "image": {"model_id": MODEL_ID}}), encoding="utf-8")
+    previous = registry.use(fakes.fake_backends("ready"), launcher=runner.execute)
+    yield root
+    registry.restore(previous)
+
+
+def route(method, parts, payload=None, query=""):
+    return content_routes.dispatch_content(None, method, parts, payload, query)
+
+
+def make(kind, topic="Limits of sequences", prompt=None, slot=SLOT, **extra):
+    body = {"slot": slot, "kind": kind, "topic": topic, **extra}
+    if prompt is not None:
+        body["prompt"] = prompt
+    return route("POST", ["courses", COURSE, "content", "create"], body)
+
+
+def listed(slot=SLOT):
+    return route("GET", ["courses", COURSE, "content", "creations", slot])["items"]
+
+
+def tutor_saves(kind):
+    """What the tutor's save_content_script tool stores (mcp/course.py -> content.api.save_script)."""
+    payload = {"narration": {"title": "Limits", "language": "en",
+                             "scenes": [{"id": "s1", "narration": "A limit is where a sequence settles."}]},
+               "podcast": {"title": "Limits", "language": "en", "names": {"A": "Ada", "B": "Ben"}, "turns": TURNS},
+               "slides": {"title": "Limits", "language": "en",
+                          "slides": [{"id": "s1", "narration": "Terms come closer.", "image": {"color": "#1f2937"}}]}}
+    return api.save_script(COURSE, kind, payload[kind])
+
+
+# ------------------------------------------------------------------ image
+
+def test_image_runs_through_b2_with_the_configured_model_id_and_reads_done(data):
+    view = make("image", prompt="show the epsilon band")
+    assert view["state"] == "done" and view["kind"] == "image" and view["backend"] == "image"
+    assert view["roles"] == ["image", "prompt", "receipt"]
+    assert view["alt"] == "Explainer picture about Limits of sequences" and view["caption"] == "show the epsilon band"
+    job = jobs.load(view["job_id"])
+    spec = jobs.read_spec(job)
+    assert spec["model_id"] == MODEL_ID and spec["model_id_verified"] is False and spec["engine"] == "qwen-image"
+    assert "Limits of sequences" in spec["prompt"] and "epsilon band" in spec["prompt"]
+    saved = scripts.list_scripts(COURSE)
+    assert [s["kind"] for s in saved] == ["image-brief"] and view["request_text"] is None
+
+
+def test_image_failure_is_recorded_with_the_reason(data):
+    registry.use(dict(fakes.fake_backends("ready"), image=fakes.FakeStatus("image", fail="The worker ran out of memory")))
+    view = make("image")
+    assert view["state"] == "failed" and "ran out of memory" in view["error"]
+
+
+@pytest.mark.parametrize("state", ["not-installed", "not-configured", "unsupported-platform", "error"])
+@pytest.mark.parametrize("kind", ["image", "narration", "podcast", "video"])
+def test_a_backend_that_is_not_ready_reads_unavailable_and_starts_nothing(data, kind, state):
+    registry.use(fakes.fake_backends(state))
+    view = make(kind)
+    assert view["state"] == "unavailable" and view["backend_state"] == state
+    assert view["detail"] and view["request_text"] is None and view["job_id"] is None
+    assert scripts.list_scripts(COURSE) == [] and jobs.list_jobs(COURSE) == []
+
+
+def test_on_this_host_the_real_backends_are_probed_and_nothing_is_spawned(data, monkeypatch):
+    """The real B2 backends, as on Luis's Windows PC: no model, TTS or ffmpeg is ever run."""
+    registry.reset()
+    registry.use(launcher=lambda job_id: pytest.fail("no job may start"))
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError(f"subprocess called: {args[:1]}")
+    monkeypatch.setattr(subprocess, "run", forbidden)
+    monkeypatch.setattr(subprocess, "Popen", forbidden)
+    for kind in ("image", "narration", "podcast", "video"):
+        view = make(kind)
+        if view["state"] != "unavailable":  # only a fully set-up Mac gets past the probe
+            pytest.skip(f"{kind} is ready on this host ({sys.platform})")
+        assert view["backend_state"] in ("not-installed", "not-configured", "unsupported-platform", "error")
+    assert jobs.list_jobs(COURSE) == []
+
+
+# ------------------------------------------------------------------ narration, podcast, video
+
+@pytest.mark.parametrize("kind,script_kind,roles", [
+    ("narration", "narration", ["audio", "cues", "receipt", "subtitles"]),
+    ("podcast", "podcast", ["audio", "cues", "receipt", "subtitles", "transcript"]),
+    ("video", "slides", ["manifest", "receipt", "subtitles", "video"])])
+def test_words_come_from_the_tutor_then_b2_renders_them(data, kind, script_kind, roles):
+    view = make(kind, prompt="the epsilon definition")
+    assert view["state"] == "waiting" and view["waiting_for"] == "script"
+    text = view["request_text"]
+    assert "save_content_script" in text and f'kind "{script_kind}"' in text and "Limits of sequences" in text
+    assert "the epsilon definition" in text and "request_content" in text
+    assert listed()[0]["state"] == "waiting"  # nothing saved yet
+    tutor_saves(script_kind)
+    shown = listed()[0]
+    assert shown["state"] == "done" and shown["roles"] == roles and shown["job_id"]
+    if kind == "podcast":
+        assert shown["speakers"] == ["Ada", "Ben"]
+        assert shown["transcript"] == "# Fake podcast\n"  # the fake renders its own transcript.md, which wins
+    if kind == "narration":
+        assert "where a sequence settles" in shown["transcript"]
+
+
+def test_a_script_saved_before_the_request_is_not_claimed(data):
+    tutor_saves("podcast")
+    time.sleep(1.1)  # created_at has one-second resolution
+    view = make("podcast")
+    assert listed()[0]["state"] == "waiting" and listed()[0]["job_id"] is None and view["job_id"] is None
+
+
+def test_one_script_is_claimed_by_one_creation_only(data):
+    first, second = make("podcast"), make("podcast")
+    tutor_saves("podcast")
+    rows = {r["creation_id"]: r for r in listed()}
+    assert rows[first["creation_id"]]["state"] == "done"
+    assert rows[second["creation_id"]]["state"] == "waiting"
+
+
+def test_a_job_the_tutor_already_started_is_adopted_not_doubled(data):
+    registry.use(launcher=lambda job_id: None)  # the worker never starts on its own
+    view = make("narration")
+    saved = tutor_saves("narration")
+    started = api.request(COURSE, saved["script_id"], "narration")  # the tutor's request_content
+    shown = listed()[0]
+    assert shown["job_id"] == started["job_id"] and len(jobs.list_jobs(COURSE)) == 1
+    assert view["creation_id"] == shown["creation_id"]
+
+
+def test_job_states_move_queued_running_done(data):
+    registry.use(launcher=lambda job_id: None)
+    make("podcast")
+    tutor_saves("podcast")
+    first = listed()[0]
+    assert first["state"] == "queued"
+    job = jobs.load(first["job_id"])
+    job["status"] = "running"
+    jobs.save(job, "running")
+    assert listed()[0]["state"] == "running"
+    job["status"] = "queued"
+    jobs.save(job, "queued")
+    runner.execute(first["job_id"])
+    assert listed()[0]["state"] == "done"
+
+
+def test_a_render_failure_after_the_script_reads_failed(data):
+    registry.use(dict(fakes.fake_backends("ready"), podcast=fakes.FakeStatus("podcast", fail="say crashed")))
+    make("podcast")
+    tutor_saves("podcast")
+    shown = listed()[0]
+    assert shown["state"] == "failed" and "say crashed" in shown["error"]
+
+
+def test_a_waiting_creation_fails_plainly_after_the_deadline(data):
+    view = make("narration")
+    later = time.time() + cr.WAIT_SECONDS + 5
+    shown = cr.list_for_slot(COURSE, SLOT, now=later)["items"][0]
+    assert shown["creation_id"] == view["creation_id"] and shown["state"] == "failed"
+    assert "did not save a script" in shown["error"]
+
+
+# ------------------------------------------------------------------ diagram
+
+def reply(spec):
+    return "Here it is.\n\n```visual\n" + json.dumps(spec) + "\n```\n\nAsk me about any step."
+
+
+def test_diagram_waits_for_the_tutor_then_a4_draws_its_spec(data):
+    view = make("diagram")
+    assert view["state"] == "waiting" and view["waiting_for"] == "visual" and "```visual" in view["request_text"]
+    done = route("POST", ["courses", COURSE, "content", "creations", view["creation_id"], "visual"],
+                 {"slot": SLOT, "text": reply(VISUAL)})
+    assert done["state"] == "done" and '<figure class="lh-visual"' in done["html"] and "<svg" in done["html"]
+    assert done["title"] == "From sequence to limit" and done["alt"].startswith("Three steps")
+    again = listed()[0]
+    assert again["state"] == "done" and again["html"] == done["html"]  # persisted, redrawn the same
+    with pytest.raises(ValueError):
+        route("POST", ["courses", COURSE, "content", "creations", view["creation_id"], "visual"],
+              {"slot": SLOT, "text": reply(VISUAL)})
+
+
+@pytest.mark.parametrize("text,why", [
+    ("No diagram here, sorry.", "had no diagram"),
+    ("```visual\n{not json}\n```", "had no diagram"),
+    ("```visual\n" + json.dumps({"kind": "no-such-kind", "title": "x"}) + "\n```", "could not be drawn")])
+def test_a_reply_without_a_drawable_diagram_reads_failed(data, text, why):
+    view = make("diagram")
+    done = route("POST", ["courses", COURSE, "content", "creations", view["creation_id"], "visual"],
+                 {"slot": SLOT, "text": text})
+    assert done["state"] == "failed" and why in done["error"]
+
+
+def test_hostile_text_in_a_diagram_spec_is_escaped_by_a4(data):
+    hostile = dict(VISUAL, title='<script>window.__pwned=1</script>',
+                   nodes=[{"label": '<img src=x onerror="alert(1)">', "detail": "javascript:alert(1)"}])
+    view = make("diagram")
+    done = route("POST", ["courses", COURSE, "content", "creations", view["creation_id"], "visual"],
+                 {"slot": SLOT, "text": reply(hostile)})
+    html = done["html"]
+    assert done["state"] == "done" and "<script" not in html.lower() and "<img" not in html.lower()
+    assert not re.search(r"<[^>]*\son[a-z]+\s*=", html, re.I)  # escaped text is fine; no handler attribute
+    assert "&lt;img src=x onerror=" in html  # shown as the label's text
+
+
+# ------------------------------------------------------------------ flashcards and quiz
+
+@pytest.mark.parametrize("kind", ["flashcards", "quiz"])
+def test_a_deck_is_built_from_the_study_guide_for_the_section(data, kind):
+    view = make(kind, topic="1.1 Sequences", section_id="s-1-1")
+    assert view["state"] == "done" and view["scope"] == "section:s-1-1" and view["set_id"].startswith("ps-")
+    assert view["count"] >= 2 and view["source"] == "guide"
+    sets = practice.list_sets(COURSE)["sets"]
+    assert [s["set_id"] for s in sets] == [view["set_id"]]
+
+
+def test_a_deck_with_a_focus_is_written_by_the_tutor(data):
+    view = make("quiz", topic="1.1 Sequences", prompt="monotone sequences", section_id="s-1-1")
+    assert view["state"] == "waiting" and view["waiting_for"] == "deck"
+    assert "save_practice_set" in view["request_text"] and "monotone sequences" in view["request_text"]
+    assert 'scope "section:s-1-1"' in view["request_text"]
+    saved = practice.save_set(COURSE, "section:s-1-1", "quiz",
+                              items=[{"prompt": "Is 1/n monotone?", "answer": "Yes, decreasing."}], source="tutor")
+    shown = listed()[0]
+    assert shown["state"] == "done" and shown["set_id"] == saved["set"]["set_id"] and shown["count"] == 1
+
+
+# ------------------------------------------------------------------ persistence
+
+def test_creations_are_kept_per_conversation_and_reread(data):
+    a = make("image", slot=SLOT)
+    b = make("quiz", topic="1.1 Sequences", section_id="s-1-1", slot=OTHER_SLOT)
+    assert [r["creation_id"] for r in listed(SLOT)] == [a["creation_id"]]
+    assert [r["creation_id"] for r in listed(OTHER_SLOT)] == [b["creation_id"]]
+    stored = cr.store_path(COURSE, SLOT)
+    assert stored.parent == data / "content" / COURSE / "creations" and stored.is_file()
+    record = json.loads(stored.read_text(encoding="utf-8"))
+    assert record["slot"] == SLOT and record["schema"] == cr.SCHEMA and len(record["items"]) == 1
+    assert stored.read_bytes().count(b"\r\n") == 0 and not stored.read_bytes().startswith(b"\xef\xbb\xbf")
+
+
+def test_the_per_conversation_cap_refuses_rather_than_drops(data, monkeypatch):
+    monkeypatch.setattr(cr, "MAX_PER_SLOT", 2)
+    make("diagram")
+    make("diagram")
+    with pytest.raises(ValueError, match="already holds 2"):
+        make("diagram")
+    assert len(listed()) == 2
+
+
+def test_a_tampered_creations_file_is_refused(data):
+    make("diagram")
+    path = cr.store_path(COURSE, SLOT)
+    record = json.loads(path.read_text(encoding="utf-8"))
+    record["slot"] = OTHER_SLOT
+    path.write_text(json.dumps(record), encoding="utf-8")
+    with pytest.raises(ValueError):
+        listed()
+
+
+# ------------------------------------------------------------------ validation and bounds
+
+@pytest.mark.parametrize("body,why", [
+    ({"slot": SLOT, "kind": "image"}, "Missing field: topic"),
+    ({"slot": SLOT, "kind": "gif", "topic": "x"}, "kind must be"),
+    ({"slot": SLOT, "kind": "image", "topic": "x", "path": "/etc"}, "Unsupported field"),
+    ({"slot": SLOT, "kind": "image", "topic": "x" * 201}, "at most 200"),
+    ({"slot": SLOT, "kind": "image", "topic": "x", "prompt": "y" * 501}, "at most 500"),
+    ({"slot": SLOT, "kind": "image", "topic": "   "}, "topic is required"),
+    ({"slot": SLOT, "kind": "image", "topic": 5}, "topic must be text"),
+    ({"slot": SLOT, "kind": "narration", "topic": "[[slnc 500]] x"}, "speech-control"),
+    ({"slot": "learning-german-tutor-1", "kind": "image", "topic": "x"}, "cannot hold creations"),
+    ({"slot": "../../etc", "kind": "image", "topic": "x"}, "cannot hold creations"),
+    ({"slot": SLOT, "kind": "image", "topic": "x", "section_id": "../x"}, "Invalid section id"),
+    ([1, 2], "Expected a JSON object")])
+def test_bad_create_bodies_are_400(data, body, why):
+    with pytest.raises(ValueError, match=why.replace("[", r"\[")):
+        route("POST", ["courses", COURSE, "content", "create"], body)
+    assert jobs.list_jobs(COURSE) == [] and scripts.list_scripts(COURSE) == []
+
+
+def test_text_at_the_bounds_is_accepted_and_control_characters_are_flattened(data):
+    view = make("diagram", topic="t" * 200, prompt="a\tb\x07c\n" + "p" * 490)
+    assert len(view["topic"]) == 200 and view["prompt"].startswith("a b c ")
+
+
+def test_route_shapes_are_strict(data):
+    with pytest.raises(ValueError):
+        route("GET", ["courses", COURSE, "content", "creations", SLOT], {"extra": 1})
+    with pytest.raises(ValueError):
+        route("GET", ["courses", COURSE, "content", "creations", SLOT], None, "slot=x")
+    with pytest.raises(ValueError):
+        route("GET", ["courses", "no-such-course", "content", "creations", SLOT])
+    with pytest.raises(ValueError):
+        route("POST", ["courses", COURSE, "content", "creations", "cc-zz", "visual"], {"slot": SLOT, "text": "x"})
+    with pytest.raises(KeyError):
+        route("POST", ["courses", COURSE, "content", "creations", "cc-" + "0" * 24, "visual"],
+              {"slot": SLOT, "text": "x"})
+    with pytest.raises(ValueError):
+        route("POST", ["courses", COURSE, "content", "creations", "cc-" + "0" * 24, "visual"],
+              {"slot": SLOT, "text": "x" * (cr.MAX_REPLY + 1)})
+    with pytest.raises(KeyError):
+        route("DELETE", ["courses", COURSE, "content", "create"], {})
+    assert listed() == []
+
+
+def test_server_dispatch_reaches_the_creation_routes(data):
+    view = server.dispatch(None, "POST", "/api/courses/math-analysis/content/create",
+                           {"slot": SLOT, "kind": "diagram", "topic": "Limits"})
+    target = "/api/courses/math-analysis/content/creations/" + SLOT.replace(":", "%3A")
+    assert server.dispatch(None, "GET", target, None)["items"][0]["creation_id"] == view["creation_id"]
+    assert server.needs_hub(["courses", COURSE, "content", "create"]) is False
+
+
+def test_hostile_topic_and_prompt_stay_plain_text_in_the_view(data):
+    topic, prompt = '<img src=x onerror="window.__pwned=1">', "</textarea><script>alert(1)</script>"
+    view = make("narration", topic=topic, prompt=prompt)
+    assert view["topic"] == topic and view["prompt"] == prompt  # the card writes them with textContent
+    assert topic in view["request_text"]  # sent as the learner's own chat text, which is shown as text

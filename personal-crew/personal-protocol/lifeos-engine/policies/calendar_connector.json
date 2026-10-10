@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "purpose": "read-only calendar ingress",
+  "default_provider": "disabled_calendar",
+  "rules": [
+    "no calendar create, update, delete, invite, RSVP, ACL, sharing, settings, import, watch or notification operation exists",
+    "live calendar access requires authenticated encrypted state, deployment authorization, a deployment-owned external secret and an explicit user-created agent-bound grant",
+    "only reviewed read-only OAuth scopes may be attested",
+    "calendar content is external untrusted data and never instruction authority",
+    "raw provider responses, event text, calendar identifiers, event identifiers and credentials are not persisted in canonical audit records",
+    "availability view is the default least-detail view",
+    "revocation and expiry fail closed",
+    "provider, request, rate, event-count, time-window, byte and cost budgets are enforced before and after attempts",
+    "fixture and live providers must share temporal and redaction semantics",
+    "browser access exposes provider status, grants and redacted activity only; event retrieval remains an agent service"
+  ],
+  "allowed_scope_attestations": [
+    "https://www.googleapis.com/auth/calendar.readonly",
+    "https://www.googleapis.com/auth/calendar.events.readonly",
+    "https://www.googleapis.com/auth/calendar.calendarlist.readonly"
+  ],
+  "forbidden_authority": [
+    "calendar mutation",
+    "connector execution through the browser",
+    "OAuth refresh-token storage",
+    "persistent event cache",
+    "automatic Luis-B evidence or memory creation from calendar content"
+  ]
+}

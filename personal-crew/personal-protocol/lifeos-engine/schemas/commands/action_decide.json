@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "action_id",
+    "decision"
+  ],
+  "properties": {
+    "action_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "decision": {
+      "enum": [
+        "approve",
+        "deny"
+      ]
+    }
+  },
+  "$id": "https://lifeos.local/schemas/commands/action_decide.json",
+  "title": "action_decide"
+}

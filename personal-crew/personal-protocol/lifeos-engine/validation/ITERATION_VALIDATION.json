@@ -1,0 +1,238 @@
+{
+  "status": "PASS",
+  "project_status": "IN_PROGRESS",
+  "created_at": "2026-08-09T15:27:57.743919+00:00",
+  "catalogs": {
+    "agents": 37,
+    "skills": 138,
+    "tools": 9,
+    "access_profiles": 17,
+    "canonical_schemas": 81,
+    "model_output_contracts": 7,
+    "research_ingress_contracts": 1,
+    "view_schemas": 2,
+    "model_providers": 2,
+    "adversarial_cases": 43,
+    "numbered_docs": 33
+  },
+  "tests": {
+    "status": "PASS_PARTITIONED",
+    "collected": 158,
+    "passed": 158,
+    "failed": 0,
+    "partitions": [
+      {
+        "name": "core_integration_security",
+        "passed": 144,
+        "failed": 0,
+        "command": "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -q tests --ignore=tests/test_release_tooling.py --ignore=tests/test_repository_cli.py"
+      },
+      {
+        "name": "repository_cli",
+        "passed": 7,
+        "failed": 0,
+        "command": "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -q tests/test_repository_cli.py"
+      },
+      {
+        "name": "release_tooling",
+        "passed": 7,
+        "failed": 0,
+        "command": "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -q tests/test_release_tooling.py"
+      }
+    ],
+    "new_layer_coverage": [
+      "deployment-owned secret resolution",
+      "model token/cost budget preflight and postflight",
+      "bounded retries and circuit breaker",
+      "explicit offline fallback",
+      "redacted model audit telemetry",
+      "loopback-only bearer-authenticated read-only shell",
+      "journal metadata-only default and sealed exclusion",
+      "GET/HEAD-only application routes"
+    ]
+  },
+  "repository_validation": {
+    "root": "/mnt/data/life_os",
+    "passed": true,
+    "checks": [
+      {
+        "name": "layout",
+        "status": "PASS",
+        "detail": "source layout with 22 required paths present"
+      },
+      {
+        "name": "json_parse",
+        "status": "PASS",
+        "detail": "108 JSON files parsed"
+      },
+      {
+        "name": "schemas",
+        "status": "PASS",
+        "detail": "81 canonical, 7 model, 1 ingress, 2 view schemas"
+      },
+      {
+        "name": "registries",
+        "status": "PASS",
+        "detail": "37 agents, 138 skills, 9 tools, 17 access profiles, 2 model providers"
+      },
+      {
+        "name": "bindings",
+        "status": "PASS",
+        "detail": "138 bindings resolve"
+      },
+      {
+        "name": "documentation",
+        "status": "PASS",
+        "detail": "37 agent specs/prompts, 138 skill specs, 9 tool specs"
+      },
+      {
+        "name": "supporting_materials",
+        "status": "PASS",
+        "detail": "33 numbered docs, 9 policies, 8 templates, 5 examples"
+      },
+      {
+        "name": "traceability",
+        "status": "PASS",
+        "detail": "23 requirements, paths verified; implemented=8, implemented_foundation=13, pending_external_configuration=1, pending_final_release=1"
+      },
+      {
+        "name": "security_invariants",
+        "status": "PASS",
+        "detail": "identity, connector, passive-learning, encrypted-artifact, maintenance, knowledge-publication, model-provider, briefing-view, read-only-shell and A6 boundaries hold"
+      },
+      {
+        "name": "runtime_smoke",
+        "status": "PASS",
+        "detail": "canonical store, IICS, journal, Luis-B, goal and read-only shell smoke passed"
+      }
+    ]
+  },
+  "adversarial": {
+    "status": "PASS",
+    "passed": 43,
+    "failed": 0,
+    "total": 43
+  },
+  "synthetic_pilot": {
+    "status": "PASS",
+    "checks": 14,
+    "object_count": 36,
+    "mode": "synthetic_non_sensitive_no_network_no_external_writes"
+  },
+  "longitudinal_pilot": {
+    "status": "PASS",
+    "checks": 13,
+    "days": 7,
+    "object_count": 48,
+    "mode": "synthetic_longitudinal_local_only_no_network_no_external_writes"
+  },
+  "preflight_without_tests": {
+    "status": "PASS",
+    "adversarial_status": "PASS",
+    "packaging_status": "PASS",
+    "packaging_summary": {
+      "checks": {
+        "agent_count": true,
+        "installed_adversarial": true,
+        "installed_validation": true,
+        "schema_count": true,
+        "skill_count": true,
+        "sqlite_integrity": true,
+        "temporary_non_persistence": true
+      },
+      "phase": "complete",
+      "status": "PASS",
+      "wheel_name": "lifeos_luis_b-0.2.0a1-py3-none-any.whl",
+      "wheel_sha256": "aaf22ed02da7016a19d9e7d2949157cca07b9b84f4dd326adcae683bee5c7be9",
+      "wheel_size_bytes": 555664
+    },
+    "secret_scan": {
+      "findings": [],
+      "status": "PASS"
+    },
+    "test_status": "SKIPPED because the complete 158-test partitioned matrix is recorded separately above."
+  },
+  "model_provider_runtime": {
+    "active_gateway": {
+      "model_id": "none",
+      "offline": true,
+      "provider_id": "disabled",
+      "ready": false,
+      "status": "unconfigured"
+    },
+    "catalog": {
+      "default_provider": "disabled",
+      "default_run_budget": {
+        "allow_fallback": true,
+        "max_cost_usd": 1.0,
+        "max_input_tokens": 80000,
+        "max_output_tokens": 8000,
+        "max_total_tokens": 88000
+      },
+      "providers": [
+        {
+          "credential_available": false,
+          "input_cost_per_million_usd": 0.0,
+          "json_schema": true,
+          "max_input_tokens": 32000,
+          "max_output_tokens": 4000,
+          "max_retries": 0,
+          "model_id": "none",
+          "offline": true,
+          "output_cost_per_million_usd": 0.0,
+          "provider_id": "disabled",
+          "secret_ref": null,
+          "status": "unconfigured",
+          "structured_outputs": true,
+          "timeout_seconds": 60.0
+        },
+        {
+          "credential_available": false,
+          "input_cost_per_million_usd": 0.0,
+          "json_schema": true,
+          "max_input_tokens": 100000,
+          "max_output_tokens": 10000,
+          "max_retries": 2,
+          "model_id": "lifeos-fixture-v1",
+          "offline": true,
+          "output_cost_per_million_usd": 0.0,
+          "provider_id": "fixture",
+          "secret_ref": null,
+          "status": "test_only",
+          "structured_outputs": true,
+          "timeout_seconds": 5.0
+        }
+      ]
+    },
+    "credentials_persisted": false,
+    "live_provider_configured": false
+  },
+  "read_only_application": {
+    "external_connectors": false,
+    "loopback_only": true,
+    "mutation_methods": [],
+    "name": "LifeOS / Luis-B read-only shell",
+    "read_only": true,
+    "routes": [
+      "/health",
+      "/api/overview",
+      "/api/catalog",
+      "/api/luis-b",
+      "/api/journal",
+      "/api/goals",
+      "/api/knowledge",
+      "/api/iics",
+      "/api/scheduler",
+      "/api/briefing/daily",
+      "/api/briefing/weekly"
+    ],
+    "sealed_content_exposed": false
+  },
+  "final_archive_created": false,
+  "limitations": [
+    "No live model provider or personal-service connector is configured.",
+    "The browser shell is read-only; explicit write flows remain CLI/service operations.",
+    "Encrypted artifact support does not select an operating-system/database-at-rest strategy.",
+    "No final ZIP has been created."
+  ]
+}

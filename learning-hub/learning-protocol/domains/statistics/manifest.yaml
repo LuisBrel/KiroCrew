@@ -1,0 +1,13 @@
+id: statistics
+display_name: Statistics and Data
+kind: domain
+inherits: ../core/manifest.yaml
+skills:
+  - professor-statistics
+agents:
+  - statistics-professor
+workflows:
+  - W11-statistical-investigation
+mcps:
+  - math-sympy
+  - reproducibility

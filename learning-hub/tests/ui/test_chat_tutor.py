@@ -1,0 +1,449 @@
+"""R15 G4 tutor chat in Chromium: model picker, rich safe rendering, streaming, history, actions.
+
+The page is built per test in a temp folder. It mounts the real app (ui/app/main.mjs) with an
+in-page transport that answers from the shell, reader and practice harness fixtures (imported
+read-only) plus this file's tutor fixture. POST /render goes to the REAL backend/render_bridge.py
+through Playwright's expose_function, so replies show exactly what the app's renderer emits.
+The transport records every call's method, path, body and any extra argument, so tests can
+prove the app attaches no header, token or credential and calls only the routes it should.
+"""
+import json
+import pathlib
+import re
+import sys
+
+import pytest
+
+LH = pathlib.Path(__file__).resolve().parents[2]
+FIX = LH / 'tests' / 'ui' / 'harness' / 'fixtures'
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(LH / 'backend'))
+import render_bridge as rb  # noqa: E402
+
+SLOT1 = 'learning-math-analysis-session-1'
+HASH = '#/math-analysis/unit-1/sec-1-3/tutor'
+FLOW = {'kind': 'flow', 'title': 'The ratio test', 'alt_text': 'Form the ratio, take the limit, compare with one.',
+        'nodes': ['Form |a(n+1) / a(n)|', 'Take the limit L', 'Compare L with 1']}
+REPLY = ('Here is the method as a picture:\n\n```visual\n' + json.dumps(FLOW) + '\n```\n\n'
+         'The quantity to compute is\n\n\\[L = \\lim_{n\\to\\infty} \\left|\\frac{a_{n+1}}{a_n}\\right|\\]\n\n'
+         '| L | Verdict |\n|---|---|\n| below 1 | converges |\n| above 1 | diverges |\n| equal to 1 | no verdict |\n\n'
+         'In Python:\n\n```python\ndef ratio(a, n):\n    return abs(a(n + 1) / a(n))\n```\n\nSo for $a_n = \\frac{1}{2^n}$ the ratio is $\\frac{1}{2}$.')
+CODE = 'def ratio(a, n):\n    return abs(a(n + 1) / a(n))'
+CREDENTIAL = re.compile(r'Bearer\s|[?&](?:token|access_token)=|mc_token|[Aa]uthorization|eyJ[A-Za-z0-9_-]{8,}\.|SENTINEL-CRED')
+
+CHAT_FIXTURE = r"""
+const API = '/apps/learning-hub/api', GW = '/api/apps/learning-hub';
+function fail(status, text) { const e = new Error(`HTTP ${status}: ${text}`); e.status = status; throw e; }
+const dec = s => decodeURIComponent(s);
+const AGENT = 'learning-hub--math-analysis';
+export function makeChat(practice) {
+  const cfg = window.__chatCfg || {};
+  const S = {
+    noModel: !!cfg.noModel, defaultModel: 'model-default', hostFail: cfg.hostFail || 0, gwFail: cfg.gwFail || 0,
+    models: [{model_name: 'auto', display_name: 'Auto'}, {model_name: 'auto:jev', display_name: 'Auto (Jev)'},
+      {model_name: 'model-default', display_name: 'Default model', description: 'Configured default'},
+      {model_name: 'model-fast', display_name: 'Fast model'}, {model_name: 'model-deep', display_name: 'Deep model'},
+      {model_name: 'provider::other', display_name: 'Qualified'}, {model_name: '<b>x</b>', display_name: 'Bad'}],
+    sessions: [
+      {id: 'session-1', topic_id: 'sec-1-3', title: 'Continue learning', started_at: '2026-10-01T17:00:00Z', slot_key: 'learning-math-analysis-session-1', agent: AGENT},
+      {id: 'session-0', topic_id: 'sec-1-1', title: 'Continue learning', started_at: '2026-09-28T17:00:00Z', slot_key: 'learning-math-analysis-session-0', agent: AGENT},
+      {id: 'session-x', topic_id: 'sec-1-2', title: 'Never opened', started_at: '2026-09-20T17:00:00Z'}],
+    slots: {
+      'learning-math-analysis-session-1': {messages: [{role: 'user', content: 'What is the ratio test?', seq: 1},
+        {role: 'assistant', content: cfg.firstReply || 'The **ratio test** compares $|a_{n+1}/a_n|$ with 1.', seq: 2}], running: false, turn: null},
+      'learning-math-analysis-session-0': {messages: [{role: 'user', content: 'Older question about sequences', seq: 1},
+        {role: 'assistant', content: 'An older answer about $a_n \\to 0$.', seq: 2}], running: false, turn: null}},
+    slotModels: {}, picks: {}, reply: cfg.reply || 'Plain answer.', hostileRender: cfg.hostileRender || null,
+  };
+  const slot = k => S.slots[k] || (S.slots[k] = {messages: [], running: false, turn: null});
+  function advance(st) {
+    if (!st.turn) return;
+    st.turn.reads += 1;
+    const r = st.turn.reply;
+    if (st.turn.reads === 1) { st.running = true; return; }
+    const last = st.messages[st.messages.length - 1];
+    if (st.turn.reads <= 3) {
+      const part = r.slice(0, Math.max(10, Math.floor(r.length * (st.turn.reads - 1) / 4)));
+      if (last.role === 'streaming') last.content = part; else st.messages.push({role: 'streaming', content: part, seq: st.messages.length + 1});
+      return;
+    }
+    last.role = 'assistant'; last.content = r; st.running = false; st.turn = null;
+  }
+  const detail = () => ({...practice.mathDetail(), sessions: S.sessions, artifacts: [],
+    progress: {...practice.mathDetail().progress, current_topic: 'Convergence tests'}});
+  const routes = [
+    {method: 'GET', pattern: new RegExp(`^${API}/courses/math-analysis$`), handle: detail},
+    {method: 'POST', pattern: new RegExp(`^${API}/courses/math-analysis/resume$`), handle: (m, b) => {
+      if (b.session_id && !S.sessions.some(x => x.id === b.session_id)) fail(400, 'Session does not belong to this course');
+      return {session_id: b.session_id || 'session-1', checkpoint: {}}; }},
+    {method: 'POST', pattern: new RegExp(`^${API}/courses/math-analysis/sessions$`), handle: (m, b) => {
+      const session = {id: 'session-new', topic_id: b.topic_id, title: b.title, started_at: '2026-10-02T09:00:00Z'};
+      S.sessions.unshift(session); return {session}; }},
+    {method: 'POST', pattern: new RegExp(`^${GW}/tutor/math-analysis/resume$`), handle: (m, b) => {
+      const s = S.sessions.find(x => x.id === b.session_id); if (!s) fail(409, 'Session does not belong to this course');
+      s.slot_key = `learning-math-analysis-${s.id}`; s.agent = AGENT; slot(s.slot_key);
+      const out = {slot_key: s.slot_key, session_id: s.id, agent: AGENT, status: 'ready'};
+      if (!S.noModel) Object.assign(out, {model: S.slotModels[s.slot_key] || S.defaultModel, default_model: S.defaultModel});
+      return out; }},
+    {method: 'POST', pattern: new RegExp(`^${GW}/tutor/math-analysis/send$`), handle: (m, b) => {
+      const st = slot(b.slot_key); if (st.turn || st.running) fail(409, 'Tutor is responding');
+      st.messages.push({role: 'user', content: b.message, seq: st.messages.length + 1});
+      st.turn = {reads: 0, reply: S.reply}; return {status: 'started', slot_key: b.slot_key}; }},
+    {method: 'GET', pattern: /^\/api\/chat\/slots\/([^/?]+)\?limit=200$/, handle: m => {
+      const st = slot(dec(m[1])); advance(st); return {messages: st.messages.map(x => ({...x})), running: st.running}; }},
+    {method: 'GET', pattern: /^\/api\/models$/, handle: () => S.models},
+    {method: 'POST', pattern: /^\/api\/chat\/slots\/([^/?]+)\/model$/, handle: (m, b) => {
+      if (S.hostFail) { const s = S.hostFail; S.hostFail = 0; fail(s, 'Host refused'); }
+      if (!S.models.some(x => x.model_name === b.model)) fail(400, 'not a listed model');
+      S.slotModels[dec(m[1])] = b.model; return {model: b.model}; }},
+    {method: 'POST', pattern: new RegExp(`^${GW}/tutor/math-analysis/model$`), handle: (m, b) => {
+      if (S.gwFail) fail(S.gwFail, 'blocked');
+      const target = b.model || S.defaultModel;
+      if ((S.slotModels[b.slot_key] || S.defaultModel) !== target) fail(409, 'switch first');
+      S.picks[b.slot_key] = b.model; return {status: 'ready', model: target, default_model: S.defaultModel}; }},
+    {method: 'POST', pattern: new RegExp(`^${API}/render$`), handle: async (m, b) => (S.hostileRender
+      ? {items: b.items.map(i => ({id: i.id, html: S.hostileRender, engine: 'markdown', truncated: false}))} : window.lhRender(b))},
+  ];
+  return {S, routes};
+}
+"""
+
+PAGE = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">
+<title>G4 tutor chat</title><link rel="stylesheet" href="{css}"></head>
+<body style="margin:0"><div id="app"></div>
+<script type="module">
+import * as shell from '{fix}/shell.mjs';
+import * as reader from '{fix}/reader.mjs';
+import * as practice from '{fix}/practice.mjs';
+import {{makeChat}} from './chat-fixture.mjs';
+const chat = makeChat(practice);
+const table = [...chat.routes, ...practice.routes, ...reader.routes, ...shell.routes];
+const calls = [];
+async function answer(method, path, body, extra) {{
+  calls.push({{method, path, body: body === undefined ? null : JSON.parse(JSON.stringify(body)), extra: extra.length}});
+  for (const r of table) {{
+    if (r.method !== method) continue;
+    const m = path.match(r.pattern);
+    if (m) return JSON.parse(JSON.stringify(await r.handle(m, body === undefined ? undefined : JSON.parse(JSON.stringify(body)), {{}}) ?? null));
+  }}
+  const e = new Error('HTTP 404: Unknown route'); e.status = 404; throw e;
+}}
+const transport = {{get: (path, ...extra) => answer('GET', path, undefined, extra), post: (path, body, ...extra) => answer('POST', path, body, extra)}};
+window.__g4 = {{calls, S: chat.S}};
+const {{mountLearningHub}} = await import('{main}');
+window.__lhHandle = mountLearningHub(document.getElementById('app'), {{api: transport, host: false}});
+window.__lhReady = true;
+</script></body></html>
+"""
+
+
+def boot(harness, tmp_path, cfg=None, hash_=HASH, viewport=(1440, 1000), color_scheme='light', init=''):
+    (tmp_path / 'chat-fixture.mjs').write_text(CHAT_FIXTURE, encoding='utf-8')
+    page_file = tmp_path / 'chat.html'
+    page_file.write_text(PAGE.format(css=(LH / 'ui' / 'app' / 'lh.css').as_uri(), fix=FIX.as_uri(),
+                                     main=(LH / 'ui' / 'app' / 'main.mjs').as_uri()), encoding='utf-8')
+    h = harness(viewport=viewport, color_scheme=color_scheme)
+    page = h.page
+    h.console = []
+    page.on('console', lambda msg: h.console.append(msg.text))
+    page.expose_function('lhRender', lambda body: rb.render_request(body))
+    # A host-held credential the app must never forward (it only ever uses the host transport).
+    page.add_init_script("window.__hostCredential = 'SENTINEL-CRED-41c2'; window.__chatCfg = " + json.dumps(cfg or {}) + ';' + init)
+    page.goto(page_file.as_uri() + hash_, timeout=20000)
+    page.wait_for_function('window.__lhReady === true', timeout=15000)
+    page.wait_for_selector('#lh-panel-tutor .lh-msg.tutor .lh-bubble[data-render]', timeout=15000)
+    return h, page
+
+
+def calls(page, method=None, path_re=None):
+    rows = page.evaluate('window.__g4.calls')
+    return [c for c in rows if (method is None or c['method'] == method) and (path_re is None or re.search(path_re, c['path']))]
+
+
+def assert_clean(h):
+    assert h.non_file_requests() == []
+    assert h.app_errors() == []
+
+
+def assert_no_credential(h, page):
+    """No call carries an extra argument (headers, options) or a credential; nothing stored."""
+    state = page.evaluate("({calls: window.__g4.calls, local: Object.entries(localStorage), session: Object.entries(sessionStorage), cookie: document.cookie})")
+    assert all(c['extra'] == 0 for c in state['calls']), 'the app passed options/headers to the host transport'
+    blob = json.dumps(state) + '\n'.join(h.console)
+    assert CREDENTIAL.search(blob) is None, CREDENTIAL.search(blob)
+    assert state['cookie'] == ''
+
+
+def send(page, text):
+    page.locator('#lh-panel-tutor textarea').fill(text)
+    page.locator('#lh-panel-tutor button[type="submit"]').click()
+
+
+# R16 H1: the picker moved into the composer bar as a listbox button (button[data-part=model] opening
+# [data-part=model-list] [role=option]); these helpers keep G4's assertions on the new control.
+MODEL = '#lh-panel-tutor button[data-part="model"]'
+OPTS = "#lh-panel-tutor [data-part=model-list] [role=option]"
+
+
+def model_select(page):
+    sel = page.locator(MODEL)
+    sel.wait_for()
+    return sel
+
+
+def options(page):
+    return page.evaluate(f"Array.from(document.querySelectorAll('{OPTS}')).map(o => [o.dataset.value, o.textContent])")
+
+
+def choose(page, value):
+    """Open the picker and pick one model (G4's select_option on the old native select)."""
+    page.locator(MODEL).click()
+    page.locator(f'#lh-panel-tutor [data-part="model-list"] [role="option"][data-value="{value}"]').click()
+
+
+def chosen(page):
+    return page.locator(MODEL).get_attribute('data-value')
+
+
+# ---------- model picker (host GET /api/models + POST /api/chat/slots/{slot}/model) ----------
+
+def test_model_picker_lists_only_host_models_and_switches_this_conversation_only(harness, tmp_path):
+    h, page = boot(harness, tmp_path)
+    sel = model_select(page)
+    page.wait_for_function("!document.querySelector('#lh-panel-tutor button[data-part=model]').disabled")
+    assert calls(page, 'GET', r'^/api/models$') == [], 'the list is read only when the picker is opened'
+    sel.focus()
+    page.wait_for_function(f"document.querySelectorAll('{OPTS}').length > 1")
+    assert options(page) == [['__course_default__', 'Course default (Default model)'], ['model-fast', 'Fast model'], ['model-deep', 'Deep model']]
+    assert len(calls(page, 'GET', r'^/api/models$')) == 1
+    choose(page, 'model-fast')
+    page.wait_for_selector('#lh-panel-tutor [data-part="composer-status"]:has-text("now answers with Fast model")')
+    posts = [(c['path'], c['body']) for c in calls(page, 'POST', r'/model$')]
+    assert posts == [(f'/api/chat/slots/{SLOT1}/model', {'model': 'model-fast'}),
+                     ('/api/apps/learning-hub/tutor/math-analysis/model', {'slot_key': SLOT1, 'model': 'model-fast'})]
+    assert page.evaluate('window.__g4.S.slotModels') == {SLOT1: 'model-fast'}, 'only this conversation changed'
+    assert calls(page, None, r'^/api/(agents|config|chat/slots/model)') == [], 'no agent, global or bulk change'
+    choose(page, '__course_default__')
+    page.wait_for_selector('#lh-panel-tutor [data-part="composer-status"]:has-text("now answers with Default model")')
+    posts = [(c['path'], c['body']) for c in calls(page, 'POST', r'/model$')][2:]
+    assert posts == [(f'/api/chat/slots/{SLOT1}/model', {'model': 'model-default'}),
+                     ('/api/apps/learning-hub/tutor/math-analysis/model', {'slot_key': SLOT1, 'model': None})]
+    chat = (LH / 'ui' / 'app' / 'chat.mjs').as_uri()
+    refused = page.evaluate(f"""import({json.dumps(chat)}).then(async m => {{
+      const s = m.chatSession(window.__lhHandle.ctx.api, 'math-analysis');
+      return [await s.setModel('provider::other'), await s.setModel('model-unlisted'), await s.setModel('auto')];
+    }})""")
+    assert refused == [False, False, False]
+    assert len(calls(page, 'POST', r'/model$')) == 4, 'an unlisted model never reaches the host'
+    assert 'SENTINEL-CRED-41c2' not in json.dumps(calls(page))
+    assert_no_credential(h, page)
+    assert_clean(h)
+
+
+def test_model_picker_is_disabled_with_its_reason_when_the_gateway_reports_no_model(harness, tmp_path):
+    h, page = boot(harness, tmp_path, {'noModel': True})
+    sel = model_select(page)
+    assert sel.is_disabled()
+    assert 'does not report which model' in sel.get_attribute('title')
+    assert options(page) == [['__course_default__', 'Course default']]
+    page.evaluate("document.querySelector('#lh-panel-tutor button[data-part=model]').dispatchEvent(new Event('focus'))")
+    page.evaluate("document.querySelector('#lh-panel-tutor button[data-part=model]').dispatchEvent(new Event('pointerdown'))")
+    page.wait_for_timeout(300)
+    assert calls(page, 'GET', r'^/api/models$') == [] and calls(page, 'POST', r'/model$') == []
+    send(page, 'Still works?')
+    page.wait_for_function("document.querySelectorAll('#lh-panel-tutor .lh-msg.tutor').length === 2", timeout=15000)
+    assert_clean(h)
+
+
+def test_a_refused_switch_keeps_the_model_and_a_failed_save_switches_back(harness, tmp_path):
+    h, page = boot(harness, tmp_path, {'hostFail': 400})
+    sel = model_select(page)
+    page.wait_for_function("!document.querySelector('#lh-panel-tutor button[data-part=model]').disabled")
+    sel.focus()
+    page.wait_for_function(f"document.querySelectorAll('{OPTS}').length > 1")
+    choose(page, 'model-deep')
+    page.wait_for_selector('#lh-panel-tutor [data-part="composer-status"]:has-text("does not accept that model")')
+    assert [c['path'] for c in calls(page, 'POST', r'/model$')] == [f'/api/chat/slots/{SLOT1}/model'], 'nothing recorded after a refusal'
+    assert chosen(page) == '__course_default__'
+    page.evaluate("window.__g4.S.gwFail = 409")
+    choose(page, 'model-fast')
+    page.wait_for_selector('#lh-panel-tutor [data-part="composer-status"]:has-text("could not be saved")')
+    posts = [(c['path'], c['body']) for c in calls(page, 'POST', r'/model$')][1:]
+    assert posts == [(f'/api/chat/slots/{SLOT1}/model', {'model': 'model-fast'}),
+                     ('/api/apps/learning-hub/tutor/math-analysis/model', {'slot_key': SLOT1, 'model': 'model-fast'}),
+                     (f'/api/chat/slots/{SLOT1}/model', {'model': 'model-default'})], 'the host switch is undone'
+    assert chosen(page) == '__course_default__'
+    assert_no_credential(h, page)
+    assert_clean(h)
+
+
+# ---------- rendering, streaming ----------
+
+def test_a_reply_shows_math_a_table_highlighted_code_with_copy_and_a_diagram(harness, tmp_path):
+    h, page = boot(harness, tmp_path, {'reply': REPLY}, init="Object.defineProperty(navigator, 'clipboard', {value: {writeText: async t => { window.__copied = t; }}});")
+    send(page, 'Show me the ratio test')
+    page.wait_for_selector('#lh-panel-tutor .lh-msg.tutor .lh-bubble:not([data-streaming]) figure.lh-visual svg[role="img"]', timeout=20000)
+    reply = page.locator('#lh-panel-tutor .lh-msg.tutor .lh-bubble').last
+    assert reply.get_attribute('data-render') == 'engine'
+    assert reply.locator('math').count() >= 3 and reply.locator('math mfrac').count() >= 2
+    assert reply.locator('table th').all_inner_texts() == ['L', 'Verdict'] and reply.locator('table tbody tr').count() == 3
+    assert reply.locator('pre[data-lang="python"] .tok-kw').count() >= 2
+    assert reply.locator('figure.lh-visual figcaption').inner_text() == 'The ratio test'
+    text = reply.inner_text()
+    assert '```' not in text and '\\frac' not in text and '|---|' not in text and '"kind"' not in text
+    copy = reply.locator('.lh-code button.lh-copy')
+    assert copy.count() == 1 and copy.get_attribute('type') == 'button'
+    copy.click()
+    page.wait_for_function("window.__copied !== undefined")
+    assert page.evaluate('window.__copied') == CODE
+    assert copy.inner_text() == 'Copied'
+    assert_clean(h)
+
+
+def test_the_reply_streams_in_place_after_a_clear_thinking_state(harness, tmp_path):
+    h, page = boot(harness, tmp_path, {'reply': 'Step one. ' * 30 + 'Done: $x^2$.'})
+    send(page, 'Stream please')
+    page.wait_for_selector('#lh-panel-tutor [data-part="typing"]:visible', timeout=10000)
+    assert 'thinking' in page.locator('#lh-panel-tutor [data-part="typing"]').inner_text()
+    first = page.wait_for_selector('#lh-panel-tutor .lh-bubble[data-streaming="true"]', timeout=10000).inner_text()
+    assert page.locator('#lh-panel-tutor [data-part="typing"]').is_hidden(), 'no thinking line once text streams'
+    page.wait_for_function(f"(() => {{ const b = document.querySelector('#lh-panel-tutor .lh-bubble[data-streaming=\"true\"]'); return b && b.innerText.length > {len(first)}; }})()", timeout=10000)
+    page.wait_for_function("(() => { const t = document.querySelectorAll('#lh-panel-tutor .lh-msg.tutor .lh-bubble'); const b = t[t.length - 1];"
+                           " return !document.querySelector('#lh-panel-tutor .lh-bubble[data-streaming]') && b && b.querySelector('math') && b.innerText.includes('Done'); })()",
+                           timeout=10000)
+    assert page.locator('#lh-panel-tutor .lh-msg.tutor').count() == 2, 'the streamed row became the reply; no duplicate'
+    page.wait_for_function("!document.querySelector('#lh-panel-tutor button[type=\"submit\"]').disabled", timeout=10000)
+    assert_clean(h)
+
+
+# ---------- history ----------
+
+def test_history_lists_past_conversations_reopens_one_and_starts_a_new_one(harness, tmp_path):
+    h, page = boot(harness, tmp_path)
+    hist = page.locator('#lh-panel-tutor [data-part="history"]')
+    page.wait_for_function("document.querySelectorAll('#lh-panel-tutor [data-part=history] button').length === 2")
+    labels = hist.locator('button').all_inner_texts()
+    assert labels[0].startswith('Convergence tests') and 'Open now' in labels[0]
+    assert labels[1].startswith('Sequences and limits')
+    assert 'session' not in hist.inner_text().lower() and 'learning-' not in hist.inner_text()
+    hist.locator('button').nth(1).click()
+    page.wait_for_selector('#lh-panel-tutor .lh-msg.me:has-text("Older question about sequences")', timeout=10000)
+    assert page.locator('#lh-panel-tutor .lh-msg.me', has_text='What is the ratio test?').count() == 0
+    app = [c['body'] for c in calls(page, 'POST', r'/courses/math-analysis/resume$')]
+    gw = [c['body'] for c in calls(page, 'POST', r'/tutor/math-analysis/resume$')]
+    assert app[-1] == {'mode': 'learn', 'session_id': 'session-0'} and gw[-1] == {'session_id': 'session-0'}
+    page.locator('#lh-panel-tutor [data-part="new-conversation"]').click()
+    page.wait_for_selector('#lh-panel-tutor [data-part="empty"]', timeout=10000)
+    assert [c['body'] for c in calls(page, 'POST', r'/courses/math-analysis/sessions$')] == [{'topic_id': 'sec-1-3', 'title': 'Tutor conversation'}]
+    assert calls(page, 'POST', r'/tutor/math-analysis/resume$')[-1]['body'] == {'session_id': 'session-new'}
+    page.wait_for_function("document.querySelectorAll('#lh-panel-tutor [data-part=history] button').length === 3")
+    assert 'Open now' in hist.locator('button').first.inner_text()
+    send(page, 'Fresh start')
+    page.wait_for_function("document.querySelectorAll('#lh-panel-tutor .lh-msg.tutor').length === 1", timeout=15000)
+    assert calls(page, 'POST', r'/tutor/math-analysis/send$')[-1]['body']['slot_key'] == 'learning-math-analysis-session-new'
+    assert_clean(h)
+
+
+# ---------- quick actions ----------
+
+def test_quick_actions_open_the_shared_dialogs_and_fill_requests_without_sending(harness, tmp_path):
+    h, page = boot(harness, tmp_path)
+    actions = page.locator('#lh-panel-tutor [data-part="actions"]')
+    box = page.locator('#lh-panel-tutor textarea')
+    actions.get_by_role('button', name='Quiz me').click()
+    page.wait_for_selector('dialog[open].lh-quiz-dialog', timeout=10000)
+    page.keyboard.press('Escape')
+    page.wait_for_selector('dialog[open]', state='detached')
+    actions.get_by_role('button', name='Flashcards').click()
+    page.wait_for_selector('dialog[open].lh-cards-dialog', timeout=10000)
+    page.keyboard.press('Escape')
+    page.wait_for_selector('dialog[open]', state='detached')
+    actions.get_by_role('button', name='Worked solution').click()
+    assert 'method card' in box.input_value() and '“Convergence tests”' in box.input_value()
+    actions.get_by_role('button', name='Explain it differently').click()
+    assert 'in a different way' in box.input_value()
+    actions.get_by_role('button', name='My weak areas').click()
+    dlg = page.wait_for_selector('dialog[open].lh-weak-dialog', timeout=10000)
+    text = dlg.inner_text()
+    assert 'Series: Definition and Convergence' in text and 'Convergence tests' in text and 'Sequences and limits' not in text
+    page.locator('dialog[open] [data-part="weak-areas"] li').first.get_by_role('button', name='Work on this with the tutor').click()
+    page.wait_for_selector('dialog[open]', state='detached')
+    assert box.input_value().startswith('I keep struggling with “Series: Definition and Convergence”')
+    assert calls(page, 'POST', r'/tutor/math-analysis/send$') == [], 'actions never send for the learner'
+    posted = [c['body'] for c in calls(page, 'POST', r'/courses/math-analysis/practice$')]
+    assert {b['kind'] for b in posted} == {'quiz', 'flashcards'} and all(b['scope'] == 'section:s-1-3' for b in posted)
+    assert_clean(h)
+
+
+# ---------- safety: nothing executable reaches the DOM ----------
+
+HOSTILE_MD = '\n\n'.join([
+    '<script>window.__pwned = 1</script>', '<img src=x onerror="window.__pwned = 2">', '<svg onload="window.__pwned = 3"><circle r="4"/></svg>',
+    '<svg><foreignObject><div onclick="window.__pwned = 4">x</div></foreignObject></svg>', '<iframe src="https://example.com"></iframe>',
+    '<div style="position:fixed;inset:0;background:red">cover</div>', '<style>body{display:none}</style>',
+    '[js](javascript:window.__pwned=5)', '[data](data:text/html,<script>window.__pwned=6</script>)', '<a href="java&#115;cript:alert(1)">y</a>',
+    '![pixel](https://example.com/track.png)', '$\\href{javascript:alert(1)}{x}$', '\\[\\style{background:url(https://e.com)}{x}\\]',
+    '```visual\n' + json.dumps({'kind': 'flow', 'title': '</title><script>window.__pwned=7</script>', 'alt_text': '<img src=x onerror=1>',
+                                 'nodes': ['<script>window.__pwned=8</script>', '</text><foreignObject>z</foreignObject>']}) + '\n```',
+])
+HOSTILE_HTML = ('<img src="https://example.com/x.png" onerror="window.__pwned=11"><script>window.__pwned=12</script>'
+                '<a href="javascript:window.__pwned=13">x</a><a href="data:text/html,x">d</a>'
+                '<svg><foreignObject><iframe src="https://example.com"></iframe></foreignObject><a xlink:href="javascript:alert(1)"><text>t</text></a>'
+                '<animate attributeName="href" to="javascript:alert(1)"/><set attributeName="onmouseover" to="alert(1)"/></svg>'
+                '<div onclick="window.__pwned=14" style="position:fixed;inset:0">cover</div><form action="https://example.com"><input type="text"><button>Go</button></form>'
+                '<style>body{display:none}</style><base href="https://example.com/"><meta http-equiv="refresh" content="0;url=https://example.com">'
+                '<details open ontoggle="window.__pwned=15"><summary>s</summary></details><math><maction actiontype="statusline" href="javascript:alert(1)">m</maction></math>')
+
+DOM_AUDIT = """(() => {
+  const log = document.querySelector('#lh-panel-tutor .lh-log');
+  const all = Array.from(log.querySelectorAll('*'));
+  const bad = new Set(['script','iframe','frame','object','embed','img','image','foreignobject','link','meta','base','form','animate','set','use','video','audio']);
+  return {
+    banned: all.filter(e => bad.has(e.localName.toLowerCase())).map(e => e.localName),
+    on: all.filter(e => Array.from(e.attributes).some(a => a.name.toLowerCase().startsWith('on'))).map(e => e.localName),
+    urls: all.flatMap(e => ['href','xlink:href','src','action','formaction'].map(n => e.getAttribute(n)).filter(v => v && !/^(#|https?:)/i.test(v.trim()))),
+    styles: Array.from(log.querySelectorAll('style')).filter(s => !s.closest('svg')).length,
+    inlineStyles: all.filter(e => e.hasAttribute('style') && !e.closest('svg')).map(e => e.getAttribute('style')),
+    inputs: all.filter(e => e.localName === 'input' && e.type !== 'checkbox').length,
+    submit: all.filter(e => e.localName === 'button' && e.type !== 'button').length,
+    pwned: window.__pwned || 0,
+  };
+})()"""
+
+
+@pytest.mark.parametrize('mode', ['real-renderer', 'compromised-renderer'])
+def test_hostile_replies_never_put_anything_executable_in_the_dom(harness, tmp_path, mode):
+    cfg = {'reply': HOSTILE_MD} if mode == 'real-renderer' else {'reply': 'anything', 'hostileRender': HOSTILE_HTML}
+    h, page = boot(harness, tmp_path, cfg, init="window.alert = () => { window.__pwned = 99; };")
+    send(page, HOSTILE_MD)
+    page.wait_for_function("document.querySelectorAll('#lh-panel-tutor .lh-msg.tutor .lh-bubble:not([data-streaming])[data-render]').length === 2", timeout=20000)
+    page.wait_for_timeout(400)
+    audit = page.evaluate(DOM_AUDIT)
+    assert audit == {'banned': [], 'on': [], 'urls': [], 'styles': 0, 'inlineStyles': [], 'inputs': 0, 'submit': 0, 'pwned': 0}, audit
+    mine = page.locator('#lh-panel-tutor .lh-msg.me .lh-bubble').last
+    assert '<script>' in mine.inner_text(), 'the learner sees their own text as text'
+    assert page.evaluate("getComputedStyle(document.body).display") != 'none'
+    assert h.non_file_requests() == [], 'nothing was fetched from outside (img, iframe, css)'
+    assert_clean(h)
+
+
+# ---------- screenshots ----------
+
+@pytest.mark.parametrize('theme', ['light', 'dark'])
+def test_g4_chat_screenshots(harness, tmp_path, shots_dir, theme):
+    h, page = boot(harness, tmp_path, {'reply': REPLY}, viewport=(1440, 1500), color_scheme=theme)
+    page.locator('.lh-seg label', has_text=theme.capitalize()).click()
+    send(page, 'Show me the ratio test with a picture, a table and code')
+    page.wait_for_selector('#lh-panel-tutor .lh-msg.tutor .lh-bubble:not([data-streaming]) figure.lh-visual svg', timeout=20000)
+    page.evaluate("(() => { const l = document.querySelector('#lh-panel-tutor .lh-log'); l.scrollTop = l.scrollHeight; })()")
+    page.mouse.move(0, 0)
+    reply = page.locator('#lh-panel-tutor .lh-msg.tutor .lh-bubble').last
+    for sel in ('math', 'pre code', 'table', 'figure.lh-visual svg'):
+        node = reply.locator(sel).first
+        assert node.is_visible(), sel
+    shot = shots_dir / f'g4-chat-{theme}.png'
+    page.locator('#lh-panel-tutor .lh-tutor').screenshot(path=str(shot))
+    assert shot.stat().st_size > 20000
+    assert page.evaluate("document.querySelector('.lh-app').dataset.theme") == theme
+    assert_clean(h)

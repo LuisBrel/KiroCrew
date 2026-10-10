@@ -1,0 +1,2 @@
+# Generated dependencies are pinned in requirements.lock. Prefer uv sync --locked.
+-r requirements.lock

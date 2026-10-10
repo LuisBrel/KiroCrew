@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "app": "learning-hub",
+  "folders": [
+    {
+      "path": "Learning",
+      "default_agent": null
+    },
+    {
+      "path": "Learning/Conductor",
+      "default_agent": "learning-hub-conductor"
+    },
+    {
+      "path": "Learning/Mathematics: Analysis",
+      "default_agent": "learning-hub--math-analysis"
+    },
+    {
+      "path": "Learning/Computer Vision",
+      "default_agent": "learning-hub--computer-vision"
+    },
+    {
+      "path": "Learning/Statistics",
+      "default_agent": "learning-hub--statistics"
+    },
+    {
+      "path": "Learning/Artificial Intelligence",
+      "default_agent": "learning-hub--artificial-intelligence"
+    },
+    {
+      "path": "Learning/German",
+      "default_agent": "learning-hub--german"
+    },
+    {
+      "path": "Learning/Python",
+      "default_agent": "learning-hub--python"
+    },
+    {
+      "path": "Learning/Cloud Computing",
+      "default_agent": "learning-hub--cloud-computing"
+    },
+    {
+      "path": "Learning/Broad Interdisciplinary Knowledge",
+      "default_agent": "learning-hub--interdisciplinary-knowledge"
+    },
+    {
+      "path": "Learning/Communication & Business Practice",
+      "default_agent": "learning-hub--communication-business"
+    },
+    {
+      "path": "Learning/Study Coach",
+      "default_agent": "learning-hub-study-coach"
+    }
+  ]
+}

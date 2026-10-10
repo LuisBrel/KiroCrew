@@ -1,0 +1,287 @@
+{
+  "date": "2026-09-05",
+  "profile": "comprehensive-unified / learning-protocol-terracotta",
+  "source_revision_before_this_commit": "412d9e00054d31833704d9f4ff9e0fff46888806",
+  "tests": {
+    "learning_core_passed": 168,
+    "portable_path_first_passed": 2,
+    "root_skill_catalog_passed": 4,
+    "python_execution_labs_passed": 22,
+    "computer_vision_numerical_checks_passed": 25
+  },
+  "standard": {
+    "learner_files_per_course": 1,
+    "glossary_first": true,
+    "unit_tutor_instructions_required": true,
+    "unit_learning_objectives_required": true,
+    "unit_learning_route_required": true,
+    "section_teaching_fields_required": [
+      "intuition",
+      "why_it_matters",
+      "connections",
+      "recognition",
+      "method_selection",
+      "considerations",
+      "key_points",
+      "voice_activity"
+    ],
+    "visual_policy": "authored visual preferred; otherwise bounded source-derived diagram/map only",
+    "theme": "warm terracotta/orange + pearl + ink, with restrained ochre/sage/plum/red semantic accents"
+  },
+  "guides": [
+    {
+      "course": "introduction_to_computer_vision",
+      "title": "Computer Vision",
+      "file": "Computer Vision/Study_Guide.docx",
+      "docx_sha256": "1ae54717b4d405b46815c6725519b49ffd531f2281eaeffc5d74a8a75af28069",
+      "pdf_sha256": "4ef0c7ede0abc11a5bc07d43ae9b056a24153fcd405332d91b9ee9c1b2343846",
+      "pages_in_review_renderer": 113,
+      "counts": {
+        "questions": 140,
+        "visuals": 27,
+        "embedded_images": 27,
+        "worked_examples": 25,
+        "internal_links": 363
+      },
+      "units": 5,
+      "sections": 16,
+      "source_basis": "27 original teaching files supplied locally: nine PDFs, including the book and eight slide resources, plus eighteen transcripts. Source hashes and explicit correction notes retained; copyrighted originals are not redistributed.",
+      "structural_status": "pass",
+      "render_status": "pass",
+      "visual_review_status": "pending"
+    },
+    {
+      "course": "python_zero_to_ml_ai",
+      "title": "Python - From Foundations to Production AI",
+      "file": "Python - From Foundations to Production AI/Study_Guide.docx",
+      "docx_sha256": "388acc28eb4f52cef10b55fcd5c632e07e876db5b03e6288a3e43e4743f8e617",
+      "pdf_sha256": "9f4d22d502112bc693a5ae527f06edb42840744b9293b78473bf988dec391c29",
+      "pages_in_review_renderer": 342,
+      "counts": {
+        "questions": 418,
+        "visuals": 84,
+        "embedded_images": 84,
+        "worked_examples": 34,
+        "internal_links": 1232
+      },
+      "units": 27,
+      "sections": 55,
+      "source_basis": "Retained official-reference curriculum plus original supplemental lessons. New bounded execution labs are separately tested; not every legacy project or external dependency has been executed in this build.",
+      "structural_status": "pass",
+      "render_status": "pass",
+      "visual_review_status": "pending"
+    },
+    {
+      "course": "german_a1_b2_researched",
+      "title": "German A1-B2",
+      "file": "German A1-B2/Study_Guide.docx",
+      "docx_sha256": "610292ffc929fd43aa3e42034b3111015f2590c3d10c42ef60e29ae4f5f3b99d",
+      "pdf_sha256": "6fd44ae69085ada53bdfe3aaae7963ad04f76880da5d1be71361150a914131e6",
+      "pages_in_review_renderer": 818,
+      "counts": {
+        "questions": 839,
+        "visuals": 86,
+        "embedded_images": 86,
+        "worked_examples": 0,
+        "internal_links": 2374
+      },
+      "units": 25,
+      "sections": 48,
+      "source_basis": "Retained research-backed curriculum and locally available canonical grammar/vocabulary; original supplemental teaching authored 2026-09-05. Not an official CEFR certification.",
+      "structural_status": "pass",
+      "render_status": "pass",
+      "visual_review_status": "pending"
+    },
+    {
+      "course": "math_analysis",
+      "title": "Mathematics - Analysis",
+      "file": "Mathematics - Analysis/Study_Guide.docx",
+      "docx_sha256": "a5305d387022c2365cf07e761f062f4c54e090ccf02b2d13671ee217cfe8f04c",
+      "pdf_sha256": "86ffbd70e6d15d71592e5ce234fe4af2ed0eabf30db8d44dab5cfa322420339e",
+      "pages_in_review_renderer": 168,
+      "counts": {
+        "questions": 115,
+        "visuals": 24,
+        "embedded_images": 24,
+        "worked_examples": 108,
+        "internal_links": 314
+      },
+      "units": 5,
+      "sections": 18,
+      "source_basis": "Contract-only visual-format migration. The named original university sources are not present in this worktree; no fresh source-edition verification is claimed.",
+      "structural_status": "pass",
+      "render_status": "pass",
+      "visual_review_status": "pending"
+    },
+    {
+      "course": "statistics",
+      "title": "Statistics",
+      "file": "Statistics/Study_Guide.docx",
+      "docx_sha256": "6112835d8edf4c170eff95e00104a4ae482a7cbd5227da1ac7c2542d0ca40cf8",
+      "pdf_sha256": "024ae8a37b941997936a27d985e0e92c00e9858d7ef67a08d313852018681cf2",
+      "pages_in_review_renderer": 313,
+      "counts": {
+        "questions": 324,
+        "visuals": 28,
+        "embedded_images": 28,
+        "worked_examples": 132,
+        "internal_links": 815
+      },
+      "units": 5,
+      "sections": 22,
+      "source_basis": "Contract-only visual-format migration. The named original university sources are not present in this worktree; no fresh source-edition verification is claimed.",
+      "structural_status": "pass",
+      "render_status": "pass",
+      "visual_review_status": "pending"
+    },
+    {
+      "course": "cloud_computing",
+      "title": "Cloud Computing",
+      "file": "Cloud Computing/Study_Guide.docx",
+      "docx_sha256": "72d2c2853f11fada6b1d749d829c40b44ff665475c805d7ade61278826de3eeb",
+      "pdf_sha256": "1b8571ed94b62502ffb0f214dccdb1f52c06e34c3f272e273c8a1b389a1b4fa8",
+      "pages_in_review_renderer": 135,
+      "counts": {
+        "questions": 128,
+        "visuals": 26,
+        "embedded_images": 26,
+        "worked_examples": 21,
+        "internal_links": 350
+      },
+      "units": 6,
+      "sections": 19,
+      "source_basis": "Contract-only visual-format migration. The named original university sources are not present in this worktree; no fresh source-edition verification is claimed.",
+      "structural_status": "pass",
+      "render_status": "pass",
+      "visual_review_status": "pending"
+    },
+    {
+      "course": "intercultural_ethics",
+      "title": "Intercultural Ethics",
+      "file": "Intercultural Ethics/Study_Guide.docx",
+      "docx_sha256": "ad4f85be70bd7d8dd1f37c97508ddfdd815b797a506352d388497e137a616e30",
+      "pdf_sha256": "acc5779f5b3a7df2593abad50bf0445977f03844cd4cb9994b89a4b587b5341f",
+      "pages_in_review_renderer": 106,
+      "counts": {
+        "questions": 113,
+        "visuals": 25,
+        "embedded_images": 25,
+        "worked_examples": 0,
+        "internal_links": 318
+      },
+      "units": 6,
+      "sections": 18,
+      "source_basis": "Contract-only visual-format migration. The named original university sources are not present in this worktree; no fresh source-edition verification is claimed.",
+      "structural_status": "pass",
+      "render_status": "pass",
+      "visual_review_status": "pending"
+    },
+    {
+      "course": "german_a1",
+      "title": "German A1",
+      "file": "Optional German Levels/German A1/Study_Guide.docx",
+      "docx_sha256": "beefe23e6324aad8e060d1a9c84a455efc8ec6e5e05030c1e1323bbe85946c6a",
+      "pdf_sha256": "c46fd4df263b62698aa99c14db1bfd94e43184aa0bf77893a1c04fb2e45fc0ac",
+      "pages_in_review_renderer": 185,
+      "counts": {
+        "questions": 205,
+        "visuals": 21,
+        "embedded_images": 21,
+        "worked_examples": 0,
+        "internal_links": 578
+      },
+      "units": 5,
+      "sections": 11,
+      "source_basis": "Retained research-backed curriculum and locally available canonical grammar/vocabulary; original supplemental teaching authored 2026-09-05. Not an official CEFR certification.",
+      "structural_status": "pass",
+      "render_status": "pass",
+      "visual_review_status": "pending"
+    },
+    {
+      "course": "german_a2",
+      "title": "German A2",
+      "file": "Optional German Levels/German A2/Study_Guide.docx",
+      "docx_sha256": "6e91797ac26ed5f5abadec1d2fb59de3513c24a2a2b131326d412a4b7d2be547",
+      "pdf_sha256": "fd9dca07af5338b161fd3998e79f2ec02bc8dc7e4387ecc9e5b816f2a134a54a",
+      "pages_in_review_renderer": 195,
+      "counts": {
+        "questions": 208,
+        "visuals": 20,
+        "embedded_images": 20,
+        "worked_examples": 0,
+        "internal_links": 586
+      },
+      "units": 5,
+      "sections": 10,
+      "source_basis": "Retained research-backed curriculum and locally available canonical grammar/vocabulary; original supplemental teaching authored 2026-09-05. Not an official CEFR certification.",
+      "structural_status": "pass",
+      "render_status": "pass",
+      "visual_review_status": "pending"
+    },
+    {
+      "course": "german_b1",
+      "title": "German B1",
+      "file": "Optional German Levels/German B1/Study_Guide.docx",
+      "docx_sha256": "23b44fd7cf9df41623a185be19820454e1d5c8153723ae55e75dd3c7edbfd455",
+      "pdf_sha256": "a83847a147c60e5937289249dc0f8b54aff6cd68537c26f9a979bc4d96ab574a",
+      "pages_in_review_renderer": 269,
+      "counts": {
+        "questions": 199,
+        "visuals": 18,
+        "embedded_images": 18,
+        "worked_examples": 0,
+        "internal_links": 569
+      },
+      "units": 5,
+      "sections": 10,
+      "source_basis": "Retained research-backed curriculum and locally available canonical grammar/vocabulary; original supplemental teaching authored 2026-09-05. Not an official CEFR certification.",
+      "structural_status": "pass",
+      "render_status": "pass",
+      "visual_review_status": "pending"
+    },
+    {
+      "course": "german_b2",
+      "title": "German B2",
+      "file": "Optional German Levels/German B2/Study_Guide.docx",
+      "docx_sha256": "d464b95c3e742b9dbb04b201cdd5514b325d0e71163de55b519a46a42394a825",
+      "pdf_sha256": "d34114b888dd1ad2b7ded57ba0d521d662a3d32b48ef963e45c08228eb18d7e8",
+      "pages_in_review_renderer": 319,
+      "counts": {
+        "questions": 195,
+        "visuals": 18,
+        "embedded_images": 18,
+        "worked_examples": 0,
+        "internal_links": 559
+      },
+      "units": 5,
+      "sections": 10,
+      "source_basis": "Retained research-backed curriculum and locally available canonical grammar/vocabulary; original supplemental teaching authored 2026-09-05. Not an official CEFR certification.",
+      "structural_status": "pass",
+      "render_status": "pass",
+      "visual_review_status": "pending"
+    }
+  ],
+  "review_zip_sha256": "ac775154637a309a10aadeb484d039c169a935d1ba57a03f5209d0c45257557e",
+  "selected_visual_review": {
+    "computer_vision": [
+      "overview pages 1-12 inspected"
+    ],
+    "python": [
+      "overview pages 1-24 inspected"
+    ],
+    "german_a1_b2": [
+      "page 14 unit tutor/objectives/route inspected"
+    ]
+  },
+  "full_visual_review_status": "pending — automated render/geometry checks passed for all pages; selected pages inspected only",
+  "publication_status": "generated review edition only; learner-runtime publication remains gated",
+  "learner_state_changed": false,
+  "pending_courses": [
+    "artificial_intelligence: no authored course contract in the available source set"
+  ],
+  "source_limits": [
+    "Mathematics, Statistics, Cloud Computing, and Intercultural Ethics retain contract-only provenance where original university sources are absent.",
+    "German is curriculum/CEFR-aligned and not an official CEFR certification.",
+    "Python supplemental execution labs are verified separately; not every advanced project or external dependency is executed by document generation."
+  ]
+}

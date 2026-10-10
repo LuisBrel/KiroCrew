@@ -1,0 +1,27 @@
+{
+  "document": "REL-EXT-01 handoff record",
+  "created_at": "2026-08-24T04:18:36.481469+00:00",
+  "packet": {
+    "file": "independent-review-packet-2026-08-23.zip",
+    "sha256": "44ad85cb724c316bb0a8155f046363d3b9cae1c8b4be2085807081255461cedb",
+    "integrity_sidecar": "independent-review-packet-2026-08-23.zip.sha256",
+    "contents": [
+      "REVIEWER_README.md",
+      "BETA_DELIVERY_NOTICE.md",
+      "PROJECT_CHECKPOINT.md",
+      "CURRENT_STATUS.md",
+      "49_CONTROLLED_PILOT_RUNBOOK.md",
+      "50_INDEPENDENT_REVIEW_PACKET.md",
+      "52_PILOT_LAUNCH_GUIDE.md",
+      "reports/EXTERNAL_GATE_READINESS.json",
+      "pilot-receipts.json"
+    ]
+  },
+  "dispatched_by": "Luis-B",
+  "authorization_channel": "explicit instruction in assisted engineering session (2026-08-24)",
+  "status": "DISPATCHED_AWAITING_REVIEWER_ACCEPTANCE",
+  "delivery": "manual transfer by repository owner (no external channel configured in this environment)",
+  "next_action": "Reviewer opens the packet per REVIEWER_README.md; REL-EXT-01 closes on their findings report.",
+  "note": "Resealed after folder rename Desktop/Prime -> Desktop/LifeOS (2026-08-24).",
+  "resealed": "2026-08-24 post-sign-off doc sync"
+}

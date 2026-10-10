@@ -1,0 +1,122 @@
+{
+  "fixture": {
+    "label": "Sample built offline from the briefing skill's test fixtures and the worked items in references/formatting.md. It is not a live brief: no source was fetched, and the links are illustrative.",
+    "now": "2026-10-04T07:10:00+02:00",
+    "generated": "Sunday, October 04, 2026 · 07:10 CEST",
+    "curated": false,
+    "youtube": [
+      {
+        "title": "Mobile reading demo",
+        "channel": "Example channel",
+        "published": "2026-10-03",
+        "url": "https://www.youtube.com/watch?v=example",
+        "takeaways": [
+          "A compact row avoids page-width pressure on a phone.",
+          "The open-weights checkpoint was released under an Apache-2.0 license on Hugging Face.",
+          "The new eval scores 71% on SWE-bench Verified, up from 64% on the previous release."
+        ],
+        "links": [
+          {"label": "Source", "url": "https://example.com/source"},
+          {"label": "Model card", "url": "https://huggingface.co/acme/New-LLM"}
+        ]
+      },
+      {
+        "title": "Robotics policy learns bimanual folding",
+        "channel": "Two Minute Papers",
+        "published": "2026-10-01",
+        "url": "https://www.youtube.com/watch?v=example2",
+        "takeaways": [],
+        "links": []
+      }
+    ],
+    "extras": {}
+  },
+  "generated_at": "2026-10-04T07:00:00+02:00",
+  "slot": "morning",
+  "errors": [],
+  "news_count": 9,
+  "brief": {
+    "weather": null,
+    "weather_comparison": [
+      {"city": "Barcelona", "location": "Barcelona, ES", "current_weather": "Partly cloudy", "current_temp_c": 18.4,
+       "high_c": 22.6, "low_c": 15.1,
+       "rain_windows": [{"start": "2026-10-04T14:00", "end": "2026-10-04T16:00", "max_mm": 1.2}]},
+      {"city": "Madrid", "location": "Madrid, ES", "current_weather": "Clear sky", "current_temp_c": 14.2,
+       "high_c": 24.9, "low_c": 11.0, "rain_windows": []},
+      {"city": "London", "location": "London, GB", "current_weather": "Light drizzle", "current_temp_c": 11.6,
+       "high_c": 15.3, "low_c": 9.8,
+       "rain_windows": [{"start": "2026-10-04T09:00", "end": "2026-10-04T12:00", "max_mm": 0.6}]},
+      {"city": "Lisbon", "location": "Lisbon, PT", "current_weather": "Mainly clear", "current_temp_c": 17.0,
+       "high_c": 23.4, "low_c": 15.8, "rain_windows": []}
+    ],
+    "source_counts": {"rss": 7, "arxiv": 1, "github_releases": 2},
+    "warnings": ["source_failed: rss:example (timeout)"],
+    "verification": {"checked": 9},
+    "news": [
+      {"card_id": "c1", "source_type": "rss", "source_ref": "https://example.com/kernel",
+       "title": "Kernel patch", "summary": "A concise summary remains readable in the compact reader. The fix closes an actively exploited privilege escalation.",
+       "score": 0.91, "verification": "verified_primary_source", "category": "security", "change_status": "new",
+       "why": "Operators can prioritize a verified active-exploitation alert.", "why_source": "model"},
+      {"card_id": "c2", "source_type": "github_releases", "source_ref": "https://github.com/vllm-project/vllm/releases",
+       "title": "vLLM 0.9.4 moves the default KV block size from 16 to 32",
+       "summary": "The release changes the default KV-cache block size from 16 to 32, which raises memory use about 8% on short-context workloads unless you set it back.",
+       "score": 0.88, "verification": "verified_provider_feed", "category": "engineering", "change_status": "new",
+       "why": "Memory use rises about 8% on short contexts unless you pin the old value.", "why_source": "summary"},
+      {"card_id": "c3", "source_type": "arxiv", "source_ref": "https://arxiv.org/abs/2607.11111",
+       "title": "Speculative decoding with a 1B drafter reports 2.1x throughput on 70B serving",
+       "summary": "The gain holds only above batch 8; below that it loses to plain batching.",
+       "score": 0.84, "verification": "verified_curated_feed", "category": "ai", "change_status": "new",
+       "why": "It does not help an interactive path that runs below batch 8.", "why_source": "model"},
+      {"card_id": "c4", "source_type": "rss", "source_ref": "https://openreview.net/forum?id=abc123",
+       "title": "Eval-contamination audit finds 14% of GSM8K test items in two pretraining mixes",
+       "summary": "The audit now covers <span style=\"color:red\">three</span> mixes and the overlap rose to 14%.",
+       "previous_summary": "The audit found 11% overlap across two pretraining mixes.",
+       "score": 0.8, "verification": "cross_checked", "category": "ai", "change_status": "updated",
+       "why": "A published GSM8K baseline is not comparable across these mixes.", "why_source": "model"},
+      {"card_id": "c5", "source_type": "github_releases", "source_ref": "https://github.com/pytorch/pytorch/releases",
+       "title": "PyTorch 2.9.1 drops CUDA 11.8 wheels",
+       "summary": "Builds that pin CUDA 11.8 fail at the next rebuild.",
+       "score": 0.77, "verification": "verified_provider_feed", "category": "engineering", "change_status": "new",
+       "why": "", "why_source": "none"},
+      {"card_id": "c6", "source_type": "rss", "source_ref": "https://ajuntament.barcelona.cat/en/news/low-emission-zone",
+       "title": "Barcelona extends the low-emission zone hours from Monday",
+       "summary": "The zone now applies 07:00-21:00 on weekdays, two hours longer than before.",
+       "score": 0.72, "verification": "verified_curated_feed", "category": "local", "change_status": "new",
+       "why": "Older cars entering the city after 20:00 now need a label.", "why_source": "summary"},
+      {"card_id": "c7", "source_type": "rss", "source_ref": "https://www.ecb.europa.eu/press/pr/date/2026/html/index.en.html",
+       "title": "ECB holds the deposit rate at 2.00%",
+       "summary": "The governing council kept rates unchanged and signalled no cut before December.",
+       "score": 0.7, "verification": "verified_primary_source", "category": "economy", "change_status": "new",
+       "why": "", "why_source": "none"},
+      {"card_id": "c8", "source_type": "rss", "source_ref": "https://news.harvard.edu/gazette/story/2026/10/vaccine-trial/",
+       "title": "Clinical trial reports a 62% drop in RSV hospitalisations",
+       "summary": "A phase 3 trial of 9,000 adults over 60 reports a 62% drop in hospitalisations.",
+       "score": 0.66, "verification": "verified_curated_feed", "category": "health", "change_status": "new",
+       "why": "Adults over 60 may be offered the shot this winter.", "why_source": "model"},
+      {"card_id": "c9", "source_type": "rss", "source_ref": "https://example.com/pricing",
+       "title": "Long-context input price falls from $3.00 to $1.80 per 1M tokens",
+       "summary": "Throughput is capped at 20 requests a minute on the new tier.",
+       "score": 0.61, "verification": "unverified", "category": "ai", "change_status": "new",
+       "why": "", "why_source": "none"}
+    ],
+    "recommendations": [],
+    "saved_papers": [],
+    "leads": [
+      {"source_ref": "https://www.reddit.com/r/x/1", "title": "Thread: model X is faster", "seen_on": "r/x", "use": "lead only"},
+      {"source_ref": "https://news.ycombinator.com/item?id=1", "title": "Ask HN: who runs 70B locally?", "seen_on": "Hacker News", "use": "lead only"}
+    ],
+    "planner_source": "none",
+    "errors": [],
+    "change_tracking": {
+      "basis": "3 run(s) since 2026-10-03T07:00:00+02:00",
+      "window_days": 7,
+      "new": 8,
+      "updated": 1,
+      "unchanged": 2,
+      "unchanged_titles": ["Story A", "Story B"],
+      "not_returned": ["Old release notes for vLLM 0.9.3"]
+    },
+    "freshness": {"policy": "only new or changed items", "stale_warnings": []},
+    "curation": {"model_state": "unreachable", "model": 0, "summary": 2, "none": 3}
+  }
+}

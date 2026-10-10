@@ -1,0 +1,204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/source_verification.schema.json",
+  "title": "source_verification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "source_id",
+    "status",
+    "source_kind",
+    "dimensions",
+    "quality_score",
+    "certainty_ceiling",
+    "integrity_status",
+    "freshness",
+    "limitations",
+    "verified_at",
+    "verified_by",
+    "method"
+  ],
+  "properties": {
+    "source_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "verified",
+        "provisional",
+        "rejected",
+        "superseded"
+      ]
+    },
+    "source_kind": {
+      "enum": [
+        "primary_research",
+        "systematic_review",
+        "meta_analysis",
+        "official_standard",
+        "official_guidance",
+        "official_data",
+        "textbook",
+        "scholarly_review",
+        "preprint",
+        "news",
+        "opinion",
+        "user_material",
+        "other"
+      ]
+    },
+    "dimensions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "identity",
+        "authority",
+        "methodological_rigor",
+        "directness",
+        "independence",
+        "transparency",
+        "recency",
+        "applicability"
+      ],
+      "properties": {
+        "identity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "authority": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "methodological_rigor": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "directness": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "independence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "transparency": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "recency": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "applicability": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "quality_score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "certainty_ceiling": {
+      "enum": [
+        "high",
+        "moderate",
+        "low",
+        "very_low"
+      ]
+    },
+    "integrity_status": {
+      "enum": [
+        "current",
+        "corrected",
+        "expression_of_concern",
+        "retracted",
+        "withdrawn",
+        "unknown"
+      ]
+    },
+    "freshness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "class",
+        "as_of",
+        "stale_after_days",
+        "review_due_at",
+        "status"
+      ],
+      "properties": {
+        "class": {
+          "enum": [
+            "foundational",
+            "slow",
+            "fast",
+            "frontier"
+          ]
+        },
+        "as_of": {
+          "type": "string"
+        },
+        "stale_after_days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 36500
+        },
+        "review_due_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "enum": [
+            "current",
+            "due",
+            "stale",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 2000
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 2000
+      }
+    },
+    "verified_at": {
+      "type": "string"
+    },
+    "verified_by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "method": {
+      "enum": [
+        "manual",
+        "metadata",
+        "fixture",
+        "model_assisted",
+        "derived_defaults"
+      ]
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schema/pilot_plan.schema.json",
+  "title": "Pilot Plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "instance_hash",
+    "duration_days",
+    "required_checks",
+    "state",
+    "started_at",
+    "completed_at",
+    "external_telemetry",
+    "personal_content_persisted_in_receipts"
+  ],
+  "properties": {
+    "instance_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "duration_days": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 30
+    },
+    "required_checks": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "state": {
+      "enum": [
+        "active",
+        "complete",
+        "cancelled"
+      ]
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "completed_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "external_telemetry": {
+      "const": false
+    },
+    "personal_content_persisted_in_receipts": {
+      "const": false
+    }
+  }
+}

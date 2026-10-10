@@ -1,0 +1,148 @@
+{
+  "release": "0.5.1",
+  "source": "Actual shipped ESM UI + actual isolated HTTP controller + executed Iris teaching data",
+  "captures": [
+    {
+      "file": "guided.png",
+      "sha256": "441af14f5c416476e173f3db7dad961c09d0e9f75bd508ad52515b41ba81c882",
+      "viewport": {
+        "width": 1440,
+        "height": 1060
+      },
+      "horizontal_overflow": false
+    },
+    {
+      "file": "overview.png",
+      "sha256": "613b3b9c1907b9e3831d07977840d01420704e7d8f005c17c7a11972e0d19db0",
+      "viewport": {
+        "width": 1440,
+        "height": 1060
+      },
+      "horizontal_overflow": false
+    },
+    {
+      "file": "dark.png",
+      "sha256": "b76c0d04d0379ef67292a52e23b2af9dfcd35eb989a1fd1df7fd7583b6bac536",
+      "viewport": {
+        "width": 1440,
+        "height": 1060
+      },
+      "horizontal_overflow": false
+    },
+    {
+      "file": "foundations.png",
+      "sha256": "dad330862c72c0134a424a86c126c5db3781fb35b86947b8e43a53ad03eafbc4",
+      "viewport": {
+        "width": 1440,
+        "height": 1060
+      },
+      "horizontal_overflow": false
+    },
+    {
+      "file": "experiments.png",
+      "sha256": "9297f9e09be0926450f21c637edd130acf8ecbcd34415f7e143bd9c9a72d42dc",
+      "viewport": {
+        "width": 1440,
+        "height": 1060
+      },
+      "horizontal_overflow": false
+    },
+    {
+      "file": "approval.png",
+      "sha256": "34e5a292126839e8b47c8e5b232726b5926661d2bf07433fc8915096e49c90f8",
+      "viewport": {
+        "width": 1440,
+        "height": 1060
+      },
+      "horizontal_overflow": false
+    },
+    {
+      "file": "manuscript.png",
+      "sha256": "437a266ee835b81232060e0dabad9571afabdd991b0a8a8eef8943cbfcd9ebb8",
+      "viewport": {
+        "width": 1440,
+        "height": 1060
+      },
+      "horizontal_overflow": false
+    },
+    {
+      "file": "evidence.png",
+      "sha256": "dfa017e2e889ee1806b7c6c7736f7b3a82239fee06b5cc1506e758f0f5d6ee90",
+      "viewport": {
+        "width": 1440,
+        "height": 1060
+      },
+      "horizontal_overflow": false
+    },
+    {
+      "file": "documents.png",
+      "sha256": "757fce2968975083b072a14f984b7e3b08bcf5076c9f3b27fee2254fee065c7e",
+      "viewport": {
+        "width": 1440,
+        "height": 1060
+      },
+      "horizontal_overflow": false
+    },
+    {
+      "file": "runs.png",
+      "sha256": "4606510ec1b46fa42e8dabf726b22a1831189e8b426827d79ef27b17a9e8aa4a",
+      "viewport": {
+        "width": 1440,
+        "height": 1060
+      },
+      "horizontal_overflow": false
+    },
+    {
+      "file": "improve.png",
+      "sha256": "8392e8be82c840109dc72a48e91b0fac5cf5d11545e0b30c6df51e81ae54ab89",
+      "viewport": {
+        "width": 1440,
+        "height": 1060
+      },
+      "horizontal_overflow": false
+    },
+    {
+      "file": "recovery.png",
+      "sha256": "1f8c81f1a4a0851a646b71578015b31f56b7337f3986a7c5152900f92a0ab07f",
+      "viewport": {
+        "width": 1440,
+        "height": 1060
+      },
+      "horizontal_overflow": false
+    },
+    {
+      "file": "mobile.png",
+      "sha256": "6b540b6d9036d6236c538a0fb2cd4b6bdf56b28f01fc4b75d81cc33660e55987",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "horizontal_overflow": false
+    },
+    {
+      "file": "mobile-navigation.png",
+      "sha256": "248242dc9bdd006ab2850c664765ae8a00f041ad5e5d69cd56c6882dc1814a93",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "horizontal_overflow": false
+    }
+  ],
+  "browser_errors": [],
+  "ui_source_sha256": {
+    "ui/app.mjs": "4933b8949f6324c6e5bdf30c13e91a53ac453425d6073f75a6e68b16a4693efe",
+    "ui/extensions.mjs": "fc591b04d4a063062e8cdf4af5dca522254c2844d7f3ec6bd67b3cbf2741fd58",
+    "ui/icon.svg": "2f7c34a7fc93855dd85d7c8282f3ae9f0d7c7fbbcef6b7dd82ab2c146a398f37",
+    "ui/index.html": "09fbed2de78bf82ef31023d1cf524e3598ede477acc51f4e359d3a0a0e078eaa",
+    "ui/index.mjs": "9914edf439155acf3ee259e213f51ef6287b2d153d60968a58520e0abcd9b15d",
+    "ui/presentation.mjs": "f436845bb80a94102573756aec47a894512444bc4c181b62d67061ee11ea5eaa",
+    "ui/standalone.mjs": "d686271bbc3daf7a434722e6b2c0dcb7677bba0c9834cae42d44f088790f807e",
+    "ui/studio.css": "3cd757e92e92f5402710dfa19e47ab26eb18244d03f240c72bc22e619132222a"
+  },
+  "limitations": [
+    "Explicit HTTP test bridge; normal navigation, native SDK and token persistence not established.",
+    "Test browser used --no-sandbox; this is not an application execution setting.",
+    "No live model calls, external search or user project data."
+  ]
+}

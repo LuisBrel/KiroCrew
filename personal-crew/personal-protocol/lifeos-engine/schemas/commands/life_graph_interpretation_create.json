@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schema/commands/life_graph_interpretation_create.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "target_id",
+    "interpretation",
+    "perspective",
+    "confidence",
+    "replaces_id",
+    "valid_from",
+    "valid_to",
+    "privacy_mode"
+  ],
+  "properties": {
+    "target_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "interpretation": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    },
+    "perspective": {
+      "enum": [
+        "user_then",
+        "user_now",
+        "historical_record",
+        "current_reflection",
+        "other"
+      ]
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "replaces_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "valid_from": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "valid_to": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "privacy_mode": {
+      "enum": [
+        "private",
+        "restricted"
+      ]
+    }
+  }
+}

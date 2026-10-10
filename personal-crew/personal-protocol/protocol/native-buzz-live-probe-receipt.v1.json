@@ -1,0 +1,48 @@
+{
+  "agent_id": "protocol-qemu-smoke-4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+  "attestation": {
+    "issuer": "buzz-host-observer",
+    "provenance": "os-observed",
+    "provider_self_attested": false
+  },
+  "buzz_backend_deploy_verified": true,
+  "cleanup": {
+    "protocol_roster_started": false,
+    "undeploy_verified": true,
+    "vm_restored_to_clean_snapshot": true
+  },
+  "credentials": {
+    "raw_values_exposed": false,
+    "recovery_proven": true,
+    "revocation_proven": true,
+    "rotation_proven": true,
+    "scope": "synthetic-provider-only",
+    "storage_encrypted": true
+  },
+  "deployment_id": "8089c5b5a05e410d8e2ca42892a75529",
+  "dispatch": {
+    "identity_bound_to_agent": true,
+    "provider_managed": true,
+    "relay_delivery_verified": true,
+    "worker_identity_verified": true
+  },
+  "independent_host_observer_verified": true,
+  "installed_buzz_runtime_proven": false,
+  "isolation": {
+    "effective_tools": [],
+    "global_computer_use": false,
+    "global_node_repl": false,
+    "host_mounts": false,
+    "inherited_host_environment": false,
+    "mcp_servers": [],
+    "outbound_network": false
+  },
+  "persistent_managed_assignment_proven": false,
+  "probe_scope": "disposable-qemu-provider-and-independent-host-observer",
+  "provider": "protocol-qemu",
+  "provider_binary_sha256": "9d99048329a2f32b88b9b8eb57ebe6bddd9fd4794947ddc761cbc151a843c473",
+  "provider_protocol_version": 2,
+  "raw_values_exposed": false,
+  "recorded_on": "2026-08-23",
+  "schema": "protocol-native-buzz-live-probe-receipt.v1"
+}

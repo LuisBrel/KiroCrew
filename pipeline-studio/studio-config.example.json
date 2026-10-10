@@ -1,0 +1,16 @@
+{
+  "schema_version": 2,
+  "pipeline_root": "/absolute/path/to/registered/video-pipeline",
+  "python": "/absolute/path/to/supported/python",
+  "session_id": "studio-owned-session-id",
+  "runtimes": {
+    "comfyui": {
+      "host": "127.0.0.1",
+      "port": 8000,
+      "input_root": "/absolute/path/to/ComfyUI/input"
+    },
+    "blender": {
+      "executable": "/absolute/path/to/Blender"
+    }
+  }
+}

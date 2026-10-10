@@ -1,0 +1,7 @@
+interface:
+  display_name: "Learning Protocol"
+  short_description: "Build and operate complete evidence-based learning systems"
+  brand_color: "#0F766E"
+  default_prompt: "Use $learning-protocol to plan, generate, track, or resume this learning program with source and evidence continuity."
+policy:
+  allow_implicit_invocation: true

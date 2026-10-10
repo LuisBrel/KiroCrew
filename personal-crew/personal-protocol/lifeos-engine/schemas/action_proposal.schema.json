@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/action_proposal.schema.json",
+  "title": "action_proposal",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "skill_id",
+    "agent_id",
+    "action_level",
+    "payload",
+    "status",
+    "created_at",
+    "expires_at",
+    "explicit_approval_required"
+  ],
+  "properties": {
+    "skill_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "agent_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "action_level": {
+      "enum": [
+        "A0",
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "A6"
+      ]
+    },
+    "payload": {
+      "type": "object"
+    },
+    "status": {
+      "enum": [
+        "staged",
+        "approved",
+        "executed",
+        "denied",
+        "expired"
+      ]
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "expires_at": {
+      "type": "string"
+    },
+    "explicit_approval_required": {
+      "type": "boolean"
+    },
+    "approved_at": {
+      "type": "string"
+    },
+    "approved_by": {
+      "type": "string"
+    },
+    "denied_at": {
+      "type": "string"
+    }
+  }
+}

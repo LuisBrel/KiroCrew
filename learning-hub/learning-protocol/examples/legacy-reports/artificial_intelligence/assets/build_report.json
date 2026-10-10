@@ -1,0 +1,46 @@
+{
+  "generated_at": "2026-07-14T10:12:34.956803+00:00",
+  "course_slug": "artificial_intelligence",
+  "content": "output\\artificial_intelligence\\assets\\study_package.json",
+  "manifest": null,
+  "validation": {
+    "valid": true,
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "units": 5,
+      "sections": 16,
+      "questions": 38,
+      "source_refs": 29,
+      "worked_examples": 3,
+      "easy_examples": 0,
+      "medium_examples": 0,
+      "hard_examples": 0,
+      "manifest_sources": 0,
+      "sources_accounted": 0,
+      "figures": 0
+    }
+  },
+  "files": [
+    {
+      "type": "study_guide",
+      "path": "<university-root>\\output\\artificial_intelligence\\Study_Guide.docx",
+      "bytes": 70201
+    },
+    {
+      "type": "workbook",
+      "path": "<university-root>\\output\\artificial_intelligence\\Worked_Examples.docx",
+      "bytes": 40546
+    },
+    {
+      "type": "revision",
+      "path": "<university-root>\\output\\artificial_intelligence\\Revision_Companion.docx",
+      "bytes": 45705
+    },
+    {
+      "type": "assessment",
+      "path": "<university-root>\\output\\artificial_intelligence\\Assessment_Companion.docx",
+      "bytes": 40091
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "schema": "venture.placeholder-backup-delivery.v1",
+  "repository": "nibelung-vault/AI-Venture",
+  "observed_main": "894a92367d789250128f746e8a004bedf584332e",
+  "date": "2026-09-19",
+  "archive_name": "AI-Venture-verified-backup.zip",
+  "archive_bytes": 2363,
+  "archive_sha256": "dff7ebea24a5cf918b5448cf7abe9d5e06cbad266ff7ea867f787c56b6a5af20",
+  "history_bundle_bytes": 400,
+  "history_bundle_sha256": "53264649086b9cdefa3819187d408fc2669250679937703e43475eafa9553263",
+  "files": ["history.bundle", "preservation.json", "repository-observations.json", "RESTORE.md", "AI-Venture.recovery.json"],
+  "exact_git_history_restored": true,
+  "independent_restore_without_source_repository": true,
+  "archive_crc_checked": true,
+  "recovery_recipe_committed_separately": "docs/consolidation/retirement/AI-Venture.recovery.json",
+  "owner_backup_custody_verified": false,
+  "local_unpushed_work_reviewed": false,
+  "external_repository_settings_and_integrations_reviewed": false,
+  "repository_deleted": false,
+  "scope": "Complete observed Git source/history only, not unknown account administration or local work."
+}

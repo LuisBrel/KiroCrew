@@ -1,0 +1,46 @@
+........................................................................ [ 26%]
+........................................................................ [ 52%]
+........................................................................ [ 78%]
+..........................................................               [100%]
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.5-final-0 ________________
+
+Name                       Stmts   Miss  Cover   Missing
+--------------------------------------------------------
+backend/__init__.py            1      0   100%
+backend/admission.py          17      0   100%
+backend/api.py               158     39    75%   45-47, 63-64, 89-96, 119-121, 123-124, 133-140, 143-144, 146-147, 152-157, 174-177
+backend/backup_crypto.py      36      2    94%   23-24
+backend/campaign.py           53      3    94%   41-43
+backend/common.py             63      1    98%   55
+backend/context.py            28      2    93%   31-32
+backend/documents.py          21      1    95%   25
+backend/engine.py            225     14    94%   60, 88-89, 118-124, 209-210, 258-259
+backend/evaluation.py         26      0   100%
+backend/evidence.py           90      5    94%   30-33, 101
+backend/execution.py          80      7    91%   28, 34, 37-39, 50, 88
+backend/exports.py           142      4    97%   36-39
+backend/hooks.py              19      0   100%
+backend/importing.py          42      4    90%   35-36, 46-47
+backend/improvement.py        95      0   100%
+backend/jobs.py              232     28    88%   43, 65, 79, 94, 136-137, 139-141, 175-182, 221, 233-234, 238-245
+backend/learning.py          140      5    96%   158-159, 174-176
+backend/lifecycle.py         120     21    82%   30-36, 100-103, 107, 127-130, 135-141
+backend/lock.py               26      5    81%   12-13, 15, 19-20
+backend/native.py             44      0   100%
+backend/planning.py          108      6    94%   52-53, 70-73
+backend/providers.py         136     23    83%   49-50, 60-61, 71-74, 77, 90-94, 96-97, 104, 117-118, 132, 145-146, 148
+backend/server.py             50     14    72%   34-36, 42-52
+backend/store.py             230      6    97%   108-109, 116-117, 135-136
+backend/transport.py          30     14    53%   11, 13, 15-18, 20-25, 27, 29
+--------------------------------------------------------
+TOTAL                       2212    204    91%
+Coverage JSON written to file /mnt/data/rs_v3_release_validation/coverage.json
+274 passed in 46.53s
+
+/usr/lib/python3.13/ast.py:50: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f3730b23e20>
+  return compile(source, filename, mode, flags,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.13/ast.py:50: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f3731fd0b80>
+  return compile(source, filename, mode, flags,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback

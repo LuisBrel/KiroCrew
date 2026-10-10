@@ -1,0 +1,429 @@
+{
+ "schema": "method-cards/1",
+ "label": "authored-R15",
+ "applies_to": [
+  "TEST-PHYS-01"
+ ],
+ "note": "Synthetic course-factory test fixture (K3, R17); stands in for the model step's method-card overlay.",
+ "cards": [
+  {
+   "id": "PK-1.1",
+   "section": "1.1",
+   "title": "Average velocity and average speed",
+   "covers": [
+    "Displacement, Velocity and Speed#formula:Average velocity",
+    "Displacement, Velocity and Speed#formula:Average speed",
+    "Displacement, Velocity and Speed#procedure"
+   ],
+   "when": [
+    "The task gives positions or stretches of a path and a time, and asks how fast or which way on average."
+   ],
+   "steps": [
+    "Write the positive direction.",
+    "List the knowns in SI units.",
+    "Velocity: $\\Delta x = x_2 - x_1$; speed: $d$ = every stretch added.",
+    "Divide by $\\Delta t$.",
+    "Give the unit, and the sign or direction for a velocity."
+   ],
+   "checks": [
+    "A speed is never negative.",
+    "A round trip has $v_{avg} = 0$.",
+    "The units are $\\text{m/s}$ after converting to SI."
+   ],
+   "pitfalls": [
+    "Dividing the distance by the time and calling it a velocity.",
+    "Averaging two stage velocities instead of dividing total displacement by total time."
+   ],
+   "example": {
+    "title": "Cyclist east then west"
+   },
+   "sheet": [
+    "$+$ = east",
+    "Knowns in SI",
+    "$v_{avg} = \\frac{\\Delta x}{\\Delta t}$ and $s_{avg} = \\frac{d}{\\Delta t}$",
+    "Both answers with units and the direction"
+   ]
+  },
+  {
+   "id": "PK-2.1",
+   "section": "2.1",
+   "title": "Choosing a SUVAT equation",
+   "covers": [
+    "The Equations of Uniformly Accelerated Motion#formula:Velocity-time equation",
+    "The Equations of Uniformly Accelerated Motion#formula:Displacement equation",
+    "The Equations of Uniformly Accelerated Motion#formula:Velocity-displacement equation",
+    "The Equations of Uniformly Accelerated Motion#procedure"
+   ],
+   "when": [
+    "The acceleration is constant and three of $s$, $u$, $v$, $a$, $t$ are known."
+   ],
+   "steps": [
+    "Sketch the velocity-time graph and choose the positive direction.",
+    "List $s$, $u$, $v$, $a$, $t$; mark the three knowns and the unknown.",
+    "Pick the equation without the fifth quantity.",
+    "Substitute with signs and SI units; solve.",
+    "Check the sign and the size; give the unit."
+   ],
+   "checks": [
+    "Braking means $a < 0$ when the motion is positive.",
+    "A distance from $v^2 = u^2 + 2as$ is positive.",
+    "Two-stage problems: one equation per stage."
+   ],
+   "pitfalls": [
+    "A positive $a$ for braking gives a negative stopping distance.",
+    "Forgetting the reaction stage in a stopping-distance task."
+   ],
+   "example": {
+    "title": "Reaction and braking distance"
+   },
+   "sheet": [
+    "$s = ?,\\ u,\\ v,\\ a,\\ t$ listed",
+    "The chosen equation written before the numbers",
+    "Substitution with units",
+    "Answer in $\\text{m}$, checked for sign"
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "id": "PK-CHK-1",
+   "section": "Displacement, Velocity and Speed",
+   "example": "Runner on a straight track",
+   "code": "x1, x2, dt = 20, 120, 20\nv = (x2 - x1) / dt\nprint(v)\n",
+   "claims": [
+    {
+     "var": "v",
+     "text": "5"
+    }
+   ],
+   "output": "5.0\n",
+   "code_sha256": "bf7b625018a7900e53dcbc04be71bb50e7a1313a46b5b2d06da65448098cdaa4",
+   "status": "ok",
+   "result": [
+    {
+     "var": "v",
+     "text": "5",
+     "ok": true,
+     "computed": "5.0"
+    }
+   ]
+  },
+  {
+   "id": "PK-CHK-2",
+   "section": "Displacement, Velocity and Speed",
+   "example": "Cyclist east then west",
+   "code": "d = 3000 + 1000\ns_avg = d / 400\ndx = 3000 - 1000\nv = dx / 400\nprint(s_avg, v)\n",
+   "claims": [
+    {
+     "var": "s_avg",
+     "text": "10"
+    },
+    {
+     "var": "v",
+     "text": "5"
+    }
+   ],
+   "output": "10.0 5.0\n",
+   "code_sha256": "ebae4618a8532bb0c7b2cef2a28cf82bc425a52cb95201e4e287fcf524875eca",
+   "status": "ok",
+   "result": [
+    {
+     "var": "s_avg",
+     "text": "10",
+     "ok": true,
+     "computed": "10.0"
+    },
+    {
+     "var": "v",
+     "text": "5",
+     "ok": true,
+     "computed": "5.0"
+    }
+   ]
+  },
+  {
+   "id": "PK-CHK-3",
+   "section": "Displacement, Velocity and Speed",
+   "example": "Walk to the shop and back",
+   "code": "s_avg = 1200 / 800\nv = 0 / 800\nprint(s_avg, v)\n",
+   "claims": [
+    {
+     "var": "s_avg",
+     "text": "1.5"
+    },
+    {
+     "var": "v",
+     "text": "0"
+    }
+   ],
+   "output": "1.5 0.0\n",
+   "code_sha256": "daa1d74272dd7ad0f4c3b75a354cd6966340a489125e67b17f164dfbeba9f635",
+   "status": "ok",
+   "result": [
+    {
+     "var": "s_avg",
+     "text": "1.5",
+     "ok": true,
+     "computed": "1.5"
+    },
+    {
+     "var": "v",
+     "text": "0",
+     "ok": true,
+     "computed": "0.0"
+    }
+   ]
+  },
+  {
+   "id": "PK-CHK-4",
+   "section": "Displacement, Velocity and Speed",
+   "example": "Train with a change of units",
+   "code": "dt = 10 * 60\ndx = 14000 - 2000\nv = dx / dt\nprint(v)\n",
+   "claims": [
+    {
+     "var": "v",
+     "text": "20"
+    }
+   ],
+   "output": "20.0\n",
+   "code_sha256": "a9656dcc59eca14dafe40233e57b598770dc8b3419c82308f25f96fbe4876c5e",
+   "status": "ok",
+   "result": [
+    {
+     "var": "v",
+     "text": "20",
+     "ok": true,
+     "computed": "20.0"
+    }
+   ]
+  },
+  {
+   "id": "PK-CHK-5",
+   "section": "Displacement, Velocity and Speed",
+   "example": "Moving backwards",
+   "code": "dx = 6 - 30\nv = dx / 12\nprint(v)\n",
+   "claims": [
+    {
+     "var": "v",
+     "text": "-2"
+    }
+   ],
+   "output": "-2.0\n",
+   "code_sha256": "79509a82ebce1ce55d5179e84bebea823c73eb50205bd929bc77bce281d5d584",
+   "status": "ok",
+   "result": [
+    {
+     "var": "v",
+     "text": "-2",
+     "ok": true,
+     "computed": "-2.0"
+    }
+   ]
+  },
+  {
+   "id": "PK-CHK-6",
+   "section": "Displacement, Velocity and Speed",
+   "example": "Two stages of a journey",
+   "code": "dx = 4000 + 2000\ndt = 200 + 300\nv = dx / dt\nprint(v)\n",
+   "claims": [
+    {
+     "var": "v",
+     "text": "12"
+    }
+   ],
+   "output": "12.0\n",
+   "code_sha256": "9a42ed5472ada6f4e63d89af9fb81562a384285093cede4bfefec95e702ade3d",
+   "status": "ok",
+   "result": [
+    {
+     "var": "v",
+     "text": "12",
+     "ok": true,
+     "computed": "12.0"
+    }
+   ]
+  },
+  {
+   "id": "PK-CHK-7",
+   "section": "The Equations of Uniformly Accelerated Motion",
+   "example": "Car from rest",
+   "code": "u, a, t = 0, 2, 5\nv = u + a * t\nprint(v)\n",
+   "claims": [
+    {
+     "var": "v",
+     "text": "10"
+    }
+   ],
+   "output": "10\n",
+   "code_sha256": "c7d8906e691a7f94b8edb4ab446cb6544a66c328a5f4694792230a596a6458b7",
+   "status": "ok",
+   "result": [
+    {
+     "var": "v",
+     "text": "10",
+     "ok": true,
+     "computed": "10"
+    }
+   ]
+  },
+  {
+   "id": "PK-CHK-8",
+   "section": "The Equations of Uniformly Accelerated Motion",
+   "example": "Distance while speeding up",
+   "code": "u, a, t = 4, 3, 6\ns = u * t + 0.5 * a * t ** 2\nprint(s)\n",
+   "claims": [
+    {
+     "var": "s",
+     "text": "78"
+    }
+   ],
+   "output": "78.0\n",
+   "code_sha256": "659ede401fada43979e904db9d5e2d08b2ff754f02e257c929e488de650bd36d",
+   "status": "ok",
+   "result": [
+    {
+     "var": "s",
+     "text": "78",
+     "ok": true,
+     "computed": "78.0"
+    }
+   ]
+  },
+  {
+   "id": "PK-CHK-9",
+   "section": "The Equations of Uniformly Accelerated Motion",
+   "example": "Braking to a stop",
+   "code": "u, v, a = 20, 0, -5\ns = (v ** 2 - u ** 2) / (2 * a)\nprint(s)\n",
+   "claims": [
+    {
+     "var": "s",
+     "text": "40"
+    }
+   ],
+   "output": "40.0\n",
+   "code_sha256": "a216f5684feeecd0b6c380ce6b6d08dcd7cb56861cec430bcafa62a0f8217a32",
+   "status": "ok",
+   "result": [
+    {
+     "var": "s",
+     "text": "40",
+     "ok": true,
+     "computed": "40.0"
+    }
+   ]
+  },
+  {
+   "id": "PK-CHK-10",
+   "section": "The Equations of Uniformly Accelerated Motion",
+   "example": "Ball thrown upwards",
+   "code": "u, v, a = 15, 0, -9.8\ns = round((v ** 2 - u ** 2) / (2 * a), 1)\nprint(s)\n",
+   "claims": [
+    {
+     "var": "s",
+     "text": "11.5"
+    }
+   ],
+   "output": "11.5\n",
+   "code_sha256": "66c77296806efa6dfb6cca750bb2d04aa922328c1fd886623fecdec3bf947425",
+   "status": "ok",
+   "result": [
+    {
+     "var": "s",
+     "text": "11.5",
+     "ok": true,
+     "computed": "11.5"
+    }
+   ]
+  },
+  {
+   "id": "PK-CHK-11",
+   "section": "The Equations of Uniformly Accelerated Motion",
+   "example": "Speeding up over a known distance",
+   "code": "u, v, s = 5, 15, 50\na = (v ** 2 - u ** 2) / (2 * s)\nt = (v - u) / a\ncheck = u * t + 0.5 * a * t ** 2\nprint(a, t, check)\n",
+   "claims": [
+    {
+     "var": "a",
+     "text": "2"
+    },
+    {
+     "var": "t",
+     "text": "5"
+    },
+    {
+     "var": "check",
+     "text": "50"
+    }
+   ],
+   "output": "2.0 5.0 50.0\n",
+   "code_sha256": "3e602faa0bfd429b188157328d9f5c772809f4061fd2c0f410b9ef974430c43c",
+   "status": "ok",
+   "result": [
+    {
+     "var": "a",
+     "text": "2",
+     "ok": true,
+     "computed": "2.0"
+    },
+    {
+     "var": "t",
+     "text": "5",
+     "ok": true,
+     "computed": "5.0"
+    },
+    {
+     "var": "check",
+     "text": "50",
+     "ok": true,
+     "computed": "50.0"
+    }
+   ]
+  },
+  {
+   "id": "PK-CHK-12",
+   "section": "The Equations of Uniformly Accelerated Motion",
+   "example": "Reaction and braking distance",
+   "code": "s1 = 25 * 0.8\ns2 = (0 - 25 ** 2) / (2 * -6.25)\ns = s1 + s2\nprint(s1, s2, s)\n",
+   "claims": [
+    {
+     "var": "s1",
+     "text": "20"
+    },
+    {
+     "var": "s2",
+     "text": "50"
+    },
+    {
+     "var": "s",
+     "text": "70"
+    }
+   ],
+   "output": "20.0 50.0 70.0\n",
+   "code_sha256": "b02f45639375b99d26a83ccd03e11f0fcacfbcf63448c2029a483bf530e6313a",
+   "status": "ok",
+   "result": [
+    {
+     "var": "s1",
+     "text": "20",
+     "ok": true,
+     "computed": "20.0"
+    },
+    {
+     "var": "s2",
+     "text": "50",
+     "ok": true,
+     "computed": "50.0"
+    },
+    {
+     "var": "s",
+     "text": "70",
+     "ok": true,
+     "computed": "70.0"
+    }
+   ]
+  }
+ ],
+ "built_with": {
+  "python": "3.13.2",
+  "sympy": "1.14.0"
+ }
+}

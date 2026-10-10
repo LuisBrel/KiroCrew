@@ -1,0 +1,3 @@
+the trailing (i.e. rightmost) dimension
+they are equal, or
+one of them is 1.

@@ -1,0 +1,290 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "kirocrew_apps/docs/schemas/app-manifest.schema.json",
+  "title": "KiroCrew app manifest (app.json)",
+  "description": "Documentation schema for <app>/app.json, written from docs/kirocrew-app-kit/manifest-reference.md and the keys the apps in this repo actually use. Stricter than Core on one point: Core preserves unknown top-level keys (manifest-reference.md, Forward Compatibility), while this schema refuses a top-level key it does not describe, so a typo is caught; when an app adopts a new key, add it here. Nested objects stay open. Rules a schema cannot state (path containment against the app root, UTF-16 length counting, argument interpolation in a command prompt, overlay origin) are enforced by Core, not here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "version", "displayName", "description"],
+  "properties": {
+    "name": {
+      "description": "Unique app id, kebab-case. Also the install folder name, so reserved names are refused.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "not": {"enum": ["system", "library", "con", "prn", "aux", "nul", "com1", "com2", "com3", "com4", "com5", "com6", "com7", "com8", "com9", "lpt1", "lpt2", "lpt3", "lpt4", "lpt5", "lpt6", "lpt7", "lpt8", "lpt9"]}
+    },
+    "version": {
+      "description": "App version, semver X.Y.Z.",
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "displayName": {"description": "Human-readable name shown in the App Store and sidebar.", "type": "string", "minLength": 1},
+    "description": {"description": "Short description of what the app does.", "type": "string", "minLength": 1},
+    "author": {"description": "Author name or team.", "type": "string"},
+    "license": {"description": "License identifier, e.g. MIT or Apache-2.0.", "type": "string"},
+    "minKiroCrewVersion": {
+      "description": "Minimum Gateway version the app needs, X.Y.Z. Signed apps that declare contributes must set it.",
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "tags": {"description": "Discovery tags.", "$ref": "#/$defs/stringList"},
+    "jobFamilies": {"description": "Job families the app is relevant to.", "$ref": "#/$defs/stringList"},
+    "highlights": {"description": "Concise feature bullets for the detail page.", "$ref": "#/$defs/stringList"},
+    "useCases": {"description": "Short, operator-oriented situations where the app is useful.", "$ref": "#/$defs/stringList"},
+    "configuration": {"description": "Concise setup or configuration steps shown on the detail page.", "$ref": "#/$defs/stringList"},
+    "screenshots": {"description": "Real product screenshots; same path rules as hero art.", "$ref": "#/$defs/stringList"},
+    "screenshotsDark": {"description": "Dark-appearance screenshot variants.", "$ref": "#/$defs/stringList"},
+    "iconPath": {"description": "App Store card and row icon (top-level, not under ui). Square 512x512, opaque; see publishing-guide.md.", "type": "string"},
+    "iconPathDark": {"description": "Optional dark-appearance variant of iconPath.", "type": "string"},
+    "heroImage": {"description": "Hero image on the App Store card, light theme. Builtin apps use /apps/<name>/ui/...; registry apps use a repo-relative path.", "type": "string"},
+    "heroImageDark": {"description": "Hero image, dark theme.", "type": "string"},
+    "heroImageDetail": {"description": "Wide banner for the detail page, light theme.", "type": "string"},
+    "heroImageDetailDark": {"description": "Wide detail banner, dark theme.", "type": "string"},
+    "agents": {
+      "description": "Paths to agent JSON files, relative to the app root. Each file is described by agent.schema.json.",
+      "type": "array",
+      "items": {"allOf": [{"$ref": "#/$defs/relPath"}, {"pattern": "\\.json$"}]}
+    },
+    "skills": {"description": "Paths to skill directories, relative to the app root.", "type": "array", "items": {"$ref": "#/$defs/relPath"}},
+    "sops": {"description": "Paths to SOP (Standard Operating Procedure) files, relative to the app root.", "type": "array", "items": {"$ref": "#/$defs/relPath"}},
+    "mcpServers": {
+      "description": "MCP server definitions, same format as mcp.json, keyed by server name. A stdio entry's bare python command resolves to the app's venv interpreter at registration.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "command": {"description": "Executable for a stdio server.", "type": "string"},
+          "args": {"description": "Arguments for command.", "$ref": "#/$defs/stringList"},
+          "url": {"description": "Endpoint for a remote (HTTP) server.", "type": "string"},
+          "env": {"description": "Environment variables for the server process.", "type": "object", "additionalProperties": {"type": "string"}}
+        }
+      }
+    },
+    "crons": {
+      "description": "Cron jobs registered when the app is enabled. Each entry has exactly one of every or cron_expr.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "message"],
+        "oneOf": [{"required": ["every"]}, {"required": ["cron_expr"]}],
+        "properties": {
+          "name": {"description": "Job identifier.", "type": "string"},
+          "every": {"description": "Interval in seconds.", "type": "number"},
+          "cron_expr": {"description": "5-field cron expression.", "type": "string"},
+          "message": {"description": "Prompt sent to the agent on each run.", "type": "string"},
+          "agent": {"description": "Agent to run; the default agent when omitted.", "type": "string"},
+          "timezone": {"description": "IANA zone for the schedule and skip_dates; empty falls back to gateway config, then UTC.", "type": "string"},
+          "skip_dates": {"description": "Dates the job must not fire on, zero-padded YYYY-MM-DD.", "type": "array", "items": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}},
+          "enabled": {"description": "Default true. false registers the job paused.", "type": "boolean"}
+        }
+      }
+    },
+    "ui": {
+      "description": "Dashboard integration: ESM bundle, pages, sidebar placement and (builtin only) overlays.",
+      "type": "object",
+      "properties": {
+        "entry": {"description": "ESM bundle path, relative to the app's ui/ directory.", "$ref": "#/$defs/relPath"},
+        "pages": {
+          "description": "Dashboard pages. Each needs route and label.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["route", "label"],
+            "properties": {
+              "route": {"description": "URL path for the page.", "type": "string"},
+              "label": {"description": "Sidebar label.", "type": "string"},
+              "icon": {"description": "Lucide icon name, e.g. Shield.", "type": "string"},
+              "iconUrl": {"description": "Custom icon image path, relative to ui/.", "type": "string"},
+              "entryPoint": {"description": "Per-page ESM bundle path; overrides ui.entry.", "$ref": "#/$defs/relPath"},
+              "mountFunction": {"description": "Exported mount function name; default mount.", "type": "string"}
+            }
+          }
+        },
+        "sidebar": {
+          "description": "Sidebar placement.",
+          "type": "object",
+          "properties": {
+            "section": {"description": "Sidebar section name; default Apps.", "type": "string"},
+            "order": {"description": "Sort order within the section; default 10.", "type": "number"}
+          }
+        },
+        "overlays": {
+          "description": "Host overlay slots a builtin app takes over. Refused for installed apps.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "replaces"],
+            "properties": {
+              "id": {"description": "Overlay id; must name a bundled overlay component.", "$ref": "#/$defs/kebab"},
+              "replaces": {"description": "Host overlay slot, e.g. quick-search.", "$ref": "#/$defs/kebab"}
+            }
+          }
+        }
+      }
+    },
+    "contributes": {
+      "description": "Rows and controls the app adds to host-owned surfaces. Data only, never code.",
+      "type": "object",
+      "properties": {
+        "commands": {
+          "description": "Command Bar rows. Lengths are UTF-16 units in Core; maxLength here counts code points, so text outside the BMP can pass here and still be refused.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "title", "prompt"],
+            "properties": {
+              "id": {"description": "Lowercase alphanumeric and dashes; unique within the app.", "type": "string", "pattern": "^[a-z0-9-]+$"},
+              "title": {"description": "Row label.", "type": "string", "minLength": 1, "maxLength": 120},
+              "prompt": {"description": "Text a new session is seeded with; {argument} is replaced by the collected value.", "type": "string", "minLength": 1, "maxLength": 4000},
+              "subtitle": {"description": "Defaults to the app's display name.", "type": "string"},
+              "icon": {"description": "Glyph name from the host's set; an unknown name falls back.", "type": "string"},
+              "keywords": {"description": "Hidden match aliases.", "$ref": "#/$defs/stringList"},
+              "argument": {
+                "description": "The one value the command collects before it runs. argument.pattern is refused.",
+                "type": "object",
+                "not": {"required": ["pattern"]},
+                "properties": {
+                  "kind": {"description": "url or text; default text.", "enum": ["url", "text"]},
+                  "hosts": {"description": "url only: allowed hostnames; a leading dot admits subdomains.", "type": "array", "maxItems": 20, "items": {"type": "string"}},
+                  "placeholder": {"description": "Field placeholder.", "type": "string"},
+                  "hint": {"description": "One line under the field.", "type": "string"},
+                  "patternError": {"description": "Shown when the value is not accepted.", "type": "string"}
+                }
+              },
+              "autoSend": {"description": "Send the seeded prompt instead of leaving it in the composer. Only JSON true is honoured, and it requires argument.", "type": "boolean"}
+            },
+            "if": {"required": ["autoSend"], "properties": {"autoSend": {"const": true}}},
+            "then": {"required": ["argument"]}
+          }
+        },
+        "sessionControls": {
+          "description": "Per-chat session controls (used by agentic-voice-crew-bridge). Not described in manifest-reference.md; fields below are the ones the app uses.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "entryPoint"],
+            "properties": {
+              "id": {"description": "Control id.", "type": "string"},
+              "entryPoint": {"description": "ESM bundle for the control, relative to ui/.", "$ref": "#/$defs/relPath"},
+              "label": {"description": "Label shown on the control.", "type": "string"},
+              "icon": {"description": "Lucide icon name.", "type": "string"},
+              "statusPath": {"description": "Backend path, under the app's API, the control polls for status.", "type": "string"}
+            }
+          }
+        }
+      }
+    },
+    "backend": {
+      "description": "App backend process and/or in-Gateway Python hooks.",
+      "type": "object",
+      "properties": {
+        "entryPoint": {"description": "Script relative to the app root, or a dotted Python module run with python -m.", "$ref": "#/$defs/relPath"},
+        "port": {
+          "description": "Port number or auto (default auto). Core documents a string; pipeline-studio uses the integer 9171.",
+          "oneOf": [
+            {"const": "auto"},
+            {"type": "integer", "minimum": 1, "maximum": 65535},
+            {"type": "string", "pattern": "^[0-9]{1,5}$"}
+          ]
+        },
+        "healthCheck": {"description": "Absolute health-check path; default /health. Polled for the life of the backend.", "type": "string", "pattern": "^/"},
+        "routes": {"description": "Base route path for the backend.", "type": "string"},
+        "type": {"description": "Backend runtime; empty means auto-detect from entryPoint. exec is POSIX-only.", "enum": ["python", "asgi", "node", "exec", ""]},
+        "gatewayClient": {"description": "Opt-in to Core's app gateway client. venture-control uses app-token-v1, checked by tools/verify_single_venture.py. Not in manifest-reference.md.", "type": "string"},
+        "hooks": {
+          "description": "Python entry points run inside the Gateway, each module.path:callable relative to the app root.",
+          "type": "object",
+          "properties": {
+            "routes": {"description": "Registers handlers into the Gateway's RouteRegistry.", "$ref": "#/$defs/hookPath"},
+            "on_startup": {"description": "Called when the app's hooks are wired up.", "$ref": "#/$defs/hookPath"},
+            "on_shutdown": {"description": "Called when the app is disabled or torn down.", "$ref": "#/$defs/hookPath"}
+          }
+        }
+      }
+    },
+    "permissions": {
+      "description": "Declared capabilities. Advisory except spawn (gates ctx.spawn) and the api allowlist (app-token scope).",
+      "type": "object",
+      "properties": {
+        "api": {"description": "Allowed API path prefixes for the app token.", "$ref": "#/$defs/stringList"},
+        "events": {"description": "Allowed WebSocket event types.", "$ref": "#/$defs/stringList"},
+        "mcpTools": {"description": "MCP tool names, bare (fs_read) or server-qualified (@kirocrew-dashboard/chat_folder_tree).", "$ref": "#/$defs/stringList"},
+        "storage": {"description": "May use app-scoped storage.", "type": "boolean"},
+        "cron": {"description": "May create cron jobs.", "type": "boolean"},
+        "memory": {"description": "Memory access: none, app-scoped or shared.", "enum": ["", "app-scoped", "shared"]},
+        "network": {"description": "May make external network requests.", "type": "boolean"},
+        "spawn": {"description": "May start background agents through the host's subagent manager.", "type": "boolean"}
+      }
+    },
+    "setup": {
+      "description": "Lifecycle shell commands and the app configuration schema.",
+      "type": "object",
+      "properties": {
+        "onInstall": {"description": "Run after install.", "type": "string"},
+        "onUninstall": {"description": "Run before uninstall.", "type": "string"},
+        "onUpdate": {"description": "Run after update.", "type": "string"},
+        "onEnable": {"description": "Run on enable; failure rolls the enable back (advisory for client apps).", "type": "string"},
+        "onDisable": {"description": "Run on disable; failure is logged only.", "type": "string"},
+        "onEnableTimeout": {"description": "Seconds; default 30.", "type": "number"},
+        "onDisableTimeout": {"description": "Seconds; default 30.", "type": "number"},
+        "configSchema": {"description": "JSON Schema for app configuration.", "type": "object"}
+      }
+    },
+    "dependencies": {
+      "description": "External dependencies tracked in the gateway's reference-counted ledger.",
+      "type": "object",
+      "properties": {
+        "managedBy": {"description": "Who manages the dependency lifecycle; default gateway.", "enum": ["gateway", "app"]},
+        "capabilities": {
+          "description": "Capability-package dependencies; unresolved in the open-source edition.",
+          "type": "object",
+          "properties": {
+            "mcp": {"type": "array", "items": {"type": "object"}},
+            "skills": {"type": "array", "items": {"type": "object"}},
+            "agents": {"description": "Deprecated for managedBy gateway.", "type": "array", "items": {"type": "object"}}
+          }
+        },
+        "aim": {"description": "Deprecated alias of capabilities.", "type": "object"},
+        "commands": {"description": "System commands that must be on PATH.", "$ref": "#/$defs/stringList"}
+      }
+    },
+    "lifecycle": {"description": "gateway (managed), app (self-managed) or locked (cannot uninstall); default gateway.", "enum": ["gateway", "app", "locked"]},
+    "resources": {"description": "gateway (KiroCrew registers agents, skills, MCP) or app; default gateway.", "enum": ["gateway", "app"]},
+    "platform": {
+      "description": "Compatibility and install mode.",
+      "type": "object",
+      "properties": {
+        "os": {"description": "Supported platforms; default macos and linux. Values used here: macos, linux, windows.", "$ref": "#/$defs/stringList"},
+        "arch": {"description": "Supported architectures; empty means any.", "$ref": "#/$defs/stringList"},
+        "requiresDesktopApp": {"description": "The app's own UI needs the Electron shell. A UX gate, not a security boundary.", "type": "boolean"},
+        "installMode": {"description": "server or client; default server.", "enum": ["server", "client"]},
+        "clientInstall": {
+          "description": "Copy-paste install shown for client apps.",
+          "type": "object",
+          "properties": {
+            "shell": {"description": "One-liner for local install.", "type": "string"},
+            "postInstall": {"description": "Command to run after install.", "type": "string"}
+          }
+        }
+      }
+    },
+    "openCommand": {"description": "Shell command launched by POST /api/apps/{name}/open.", "type": "string"},
+    "curriculumRevision": {"description": "learning-hub's own curriculum revision stamp. App-specific; Core round-trips it as an unknown key.", "type": "string"},
+    "workspaceRevision": {"description": "venture-control's own workspace revision stamp. App-specific; Core round-trips it as an unknown key.", "type": "string"}
+  },
+  "$defs": {
+    "stringList": {"type": "array", "items": {"type": "string"}},
+    "kebab": {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"},
+    "relPath": {
+      "description": "Relative path: not absolute, no drive letter, no '..' segment.",
+      "type": "string",
+      "pattern": "^(?![/\\\\])(?![A-Za-z]:).+$",
+      "not": {"pattern": "(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)"}
+    },
+    "hookPath": {
+      "description": "module.path:callable.",
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*:[A-Za-z_][A-Za-z0-9_]*$"
+    }
+  }
+}

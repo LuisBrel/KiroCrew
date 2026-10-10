@@ -1,0 +1,12 @@
+{
+  "id": "fixture_email",
+  "service": "email",
+  "live": false,
+  "default": false,
+  "operations": [
+    "list_metadata",
+    "get_metadata"
+  ],
+  "credentials": false,
+  "description": "Deterministic metadata-only fixture provider."
+}

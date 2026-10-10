@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/model_outputs/calibration_question.json",
+  "title": "calibration_question",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "question",
+    "target_domain",
+    "reason",
+    "uncertainty",
+    "relevance",
+    "sensitivity"
+  ],
+  "properties": {
+    "question": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target_domain": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "uncertainty": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "relevance": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "sensitivity": {
+      "enum": [
+        "public",
+        "ordinary",
+        "private",
+        "sensitive",
+        "restricted"
+      ]
+    }
+  }
+}

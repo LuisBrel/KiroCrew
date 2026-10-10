@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/commands/capability_assess.json",
+  "title": "capability_assess",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["topic", "level", "evidence"],
+  "properties": {
+    "topic": {"type": "string", "minLength": 1, "maxLength": 500},
+    "level": {"enum": ["unseen", "exposed", "recognizes", "recalls", "explains", "applies_guided", "applies_independently", "transfers", "teaches_derives_builds"]},
+    "evidence": {"type": "array", "maxItems": 50, "items": {"type": "string", "maxLength": 10000}}
+  }
+}

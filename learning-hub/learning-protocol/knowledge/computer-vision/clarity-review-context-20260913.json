@@ -1,0 +1,94 @@
+{
+  "date": "2026-09-13",
+  "reason": "Adding explanatory fields invalidated the old whole-formula context binding; retained the old review before an explicit bounded recheck.",
+  "prior_claim": {
+    "id": "CV-REVIEW-THIN-LENS",
+    "kind": "inference",
+    "origin": "model",
+    "status": "inferred",
+    "target": {
+      "pointer": "/units/0/sections/1/formulas/1/expression",
+      "text": "\\frac{1}{f} = \\frac{1}{u} + \\frac{1}{v}",
+      "field_sha256": "7a21c05a43985d0c2bfb4873aff7eb5ec724647514eadf01bb3849fe19fd199e",
+      "context": [
+        {
+          "pointer": "/units/0/sections/1/formulas/1",
+          "sha256": "691c093e8c5f4e07dde0667c59b17a5a614e04492f2fef79b1a411975d686e65"
+        }
+      ]
+    },
+    "support": [
+      {
+        "source_id": "OPENSTAX-LENS",
+        "start_line": 1,
+        "end_line": 1,
+        "excerpt": "\\frac{1}{{d}_{\\text{o}}}+\\frac{1}{{d}_{\\text{i}}}=\\frac{1}{f}"
+      }
+    ],
+    "time_scope": "stable",
+    "challenge": "Check the stated sign convention and thin-lens approximation; u=f makes the rearranged finite-image-distance denominator zero.",
+    "limitations": "Review covers only this stated claim under its explicit conditions, not the entire lesson or curriculum.",
+    "reasoning": "OpenStax equation 2.19 uses object and image distance; this lesson renames them u and v under its real-object/real-image positive-distance convention. Symbolic substitution verifies v=fu/(u-f), requiring u != f for that finite rearrangement.",
+    "assumptions": [
+      "Use the stated construction, numerical inputs and conventions; do not generalize beyond them."
+    ],
+    "review": {
+      "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+      "reviewed_on": "2026-09-06",
+      "rationale": "OpenStax equation 2.19 uses object and image distance; this lesson renames them u and v under its real-object/real-image positive-distance convention. Symbolic substitution verifies v=fu/(u-f), requiring u != f for that finite rearrangement. Review explicitly includes the related question/table/formula context, not the answer label alone.",
+      "binding_sha256": "ee2734245474234713b2c3f900ad8b9957813ae038db8b983aea6761e4c7f962"
+    }
+  },
+  "prior_field_review": {
+    "pointer": "/units/0/sections/1/formulas/1/expression",
+    "text_sha256": "7a21c05a43985d0c2bfb4873aff7eb5ec724647514eadf01bb3849fe19fd199e",
+    "claim_ids": [
+      "CV-REVIEW-THIN-LENS"
+    ],
+    "claims_sha256": "e84243fb91386ba65a3297ad327deaac032b4dff8dd3e37b5635681805b78a1b",
+    "classification": "claims_mapped",
+    "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+    "reviewed_on": "2026-09-06",
+    "rationale": "OpenStax equation 2.19 uses object and image distance; this lesson renames them u and v under its real-object/real-image positive-distance convention. Symbolic substitution verifies v=fu/(u-f), requiring u != f for that finite rearrangement."
+  },
+  "current_claim": {
+    "id": "CV-REVIEW-THIN-LENS",
+    "kind": "inference",
+    "origin": "model",
+    "status": "inferred",
+    "target": {
+      "pointer": "/units/0/sections/1/formulas/1/expression",
+      "text": "\\frac{1}{f} = \\frac{1}{u} + \\frac{1}{v}",
+      "field_sha256": "7a21c05a43985d0c2bfb4873aff7eb5ec724647514eadf01bb3849fe19fd199e",
+      "context": [
+        {
+          "pointer": "/units/0/sections/1/formulas/1",
+          "sha256": "e38487a573a42ab6b956e87b2fb57d45492742b371b0a92cd40fa3a9ca391a66"
+        }
+      ]
+    },
+    "support": [
+      {
+        "source_id": "OPENSTAX-LENS",
+        "start_line": 1,
+        "end_line": 1,
+        "excerpt": "\\frac{1}{{d}_{\\text{o}}}+\\frac{1}{{d}_{\\text{i}}}=\\frac{1}{f}"
+      }
+    ],
+    "time_scope": "stable",
+    "challenge": "Check the stated sign convention and thin-lens approximation; u=f makes the rearranged finite-image-distance denominator zero.",
+    "limitations": "Review covers only this stated claim under its explicit conditions, not the entire lesson or curriculum.",
+    "reasoning": "OpenStax equation 2.19 uses object and image distance; this lesson renames them u and v under its real-object/real-image positive-distance convention. Symbolic substitution verifies v=fu/(u-f), requiring u != f for that finite rearrangement.",
+    "assumptions": [
+      "Use the stated construction, numerical inputs and conventions; do not generalize beyond them."
+    ],
+    "review": {
+      "reviewer": "Codex targeted retained-source and arithmetic recheck; independent subagent formula review, not expert certification",
+      "reviewed_on": "2026-09-13",
+      "rationale": "Retained OpenStax equation 2.19 and the supplied positive real-object/real-image convention remain unchanged. Reviewed added explanatory context: v=fu/(u-f), f=50 mm and u=1000 mm give v=1000/19 mm; reciprocal substitution agrees exactly. u=f has no finite rearranged v. This refresh covers the unchanged equation in its expanded context, not all new course prose.",
+      "binding_sha256": "27a479f15f0a12cea3efc0ae11b15dd52d3de5f59f453e5ea34367940a854a8c"
+    }
+  },
+  "numerical_check": "Fraction(1,50) = Fraction(1,1000) + 1/Fraction(1000,19)",
+  "full_course_verified": false
+}

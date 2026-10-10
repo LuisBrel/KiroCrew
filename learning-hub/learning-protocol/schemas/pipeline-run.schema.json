@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kopfsprung.local/schemas/pipeline-run.schema.json",
+  "title": "Course Factory Pipeline Run",
+  "type": "object",
+  "required": ["schema_version", "course_slug", "started_at", "requested_stages", "phase_results", "status"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "course_slug": {"type": "string"},
+    "started_at": {"type": "string", "format": "date-time"},
+    "ended_at": {"type": "string", "format": "date-time"},
+    "requested_stages": {"type": "array", "items": {"type": "string"}},
+    "workspace": {"type": ["string", "null"]},
+    "content": {"type": "string"},
+    "content_sha256": {"type": ["string", "null"]},
+    "phase_results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["stage", "command", "started_at", "ended_at", "returncode", "status"],
+        "properties": {
+          "stage": {"type": "string"},
+          "command": {"type": "array", "items": {"type": "string"}},
+          "started_at": {"type": "string"},
+          "ended_at": {"type": "string"},
+          "returncode": {"type": "integer"},
+          "status": {"enum": ["pass", "fail"]}
+        }
+      }
+    },
+    "status": {"enum": ["running", "waiting-for-model-synthesis", "blocked", "failed", "complete"]},
+    "next_action": {"type": "string"}
+  },
+  "additionalProperties": true
+}

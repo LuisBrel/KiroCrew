@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "profile": "reference-blue-teal-v2",
+  "scope": "Design and pedagogical-structure restoration of the Computer Vision unified guide; no fresh line-by-line technical-source audit or other-course release.",
+  "pages": 98,
+  "units": 5,
+  "sections": 16,
+  "glossary_terms": 74,
+  "worked_examples": 25,
+  "questions": 119,
+  "visuals": 23,
+  "tables": 70,
+  "native_equations": 149,
+  "internal_links": 378,
+  "broken_internal_links": [],
+  "all_figures_have_alt_text": true,
+  "all_embedded_visual_hashes_match": true,
+  "glossary_before_units": true,
+  "docx_sha256": "a11908bf8734c20022e21e50aa58f32305fab761a05c8302dc2579aedca1bb2d",
+  "review_pdf_sha256": "b4c5dd05eb7ee868e5c6f1b8a8edaf804e145b71dcbaab374d3c1d6d24613d25",
+  "contract_sha256": "7df734087a2f25d714a65d262dd2cf033eca25b123b134c166ad09c82152fba8",
+  "old_design_reference_sha256": "fb056d232daa3734c9daa5c06c46191835deebd1d8114eb92fec94c147b39482",
+  "prior_plain_guide_sha256": "a5f4f8c1160e521be3b077db5548caaf9f12cfc30401b4dbeaaf2d428fa5152c",
+  "render_review": "passed",
+  "local_tests": {
+    "passed": 84,
+    "failed": 0,
+    "source_fidelity_tests_included": true
+  },
+  "code_sha256": {
+    "local_course_build.py": "116e72c95f2f5f2332734cac4ec179496fa223a5a54db39e0b1cb7cff6fe4d1b",
+    "test_design_restoration.py": "f02975a0211994b80dfc963391a73a59853edc17d0d7d044daf3e2c3ceb83057",
+    "test_local_course_build.py": "7e388f8aa0789e118041ca88182c47442635236125cab55b30ac9710b7517a1d",
+    "local_visuals.py": "f65e35bf6d0703d55df38ee53179f82531f6531f6635e15753f08da87ff37e55"
+  },
+  "publication": "not performed",
+  "learner_state": "unchanged",
+  "visual_review": {
+    "reviewer": "ChatGPT",
+    "pages_reviewed": "1–98 inclusive",
+    "method": "Every rendered page inspected at full page-image resolution. Pages 1–20 were checked before the final caption update; byte comparisons established unchanged pages and final pages 8 and 15 were reinspected. Pages 21–98 were inspected in the final render.",
+    "unresolved_layout_issues": []
+  },
+  "automated_geometry_issues": [],
+  "release_limitations": [
+    "The previous current main lesson and question/answer content are retained; restored teaching cues are attributed to the earlier guide.",
+    "No fresh line-by-line technical source audit or current examination-rule verification.",
+    "Computer Vision only; not an all-course or live-app release.",
+    "A new build requires fresh rendering and visual inspection."
+  ]
+}

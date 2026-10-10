@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/scholarly_publication_discovery.schema.json",
+  "title": "scholarly_publication_discovery",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "provider_id", "research_provider_id", "grant_id", "request_record_id",
+    "fetch_record_id", "query", "records", "metadata_sha256", "status",
+    "observed_at", "raw_content_persisted", "automatic_application"
+  ],
+  "properties": {
+    "provider_id": {"type": "string", "minLength": 1, "maxLength": 100},
+    "research_provider_id": {"type": "string", "minLength": 1, "maxLength": 100},
+    "grant_id": {"type": "string", "minLength": 1},
+    "request_record_id": {"type": "string", "minLength": 1},
+    "fetch_record_id": {"type": "string", "minLength": 1},
+    "query": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["search_query", "from_submitted_at", "until_submitted_at", "max_results", "sort_by", "sort_order"],
+      "properties": {
+        "search_query": {"type": "string", "minLength": 1, "maxLength": 1000},
+        "from_submitted_at": {"type": ["string", "null"], "maxLength": 32},
+        "until_submitted_at": {"type": ["string", "null"], "maxLength": 32},
+        "max_results": {"type": "integer", "minimum": 1, "maximum": 100},
+        "sort_by": {"const": "submittedDate"},
+        "sort_order": {"const": "descending"}
+      }
+    },
+    "records": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "arxiv_id", "version", "title", "authors", "categories",
+          "primary_category", "published_at", "updated_at", "abs_url",
+          "pdf_url", "abstract_sha256", "abstract_length"
+        ],
+        "properties": {
+          "arxiv_id": {"type": "string", "minLength": 5, "maxLength": 100},
+          "version": {"type": ["string", "null"], "pattern": "^v[0-9]+$"},
+          "title": {"type": "string", "minLength": 1, "maxLength": 1000},
+          "authors": {"type": "array", "maxItems": 50, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 200}},
+          "categories": {"type": "array", "maxItems": 50, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 100}},
+          "primary_category": {"type": ["string", "null"], "maxLength": 100},
+          "published_at": {"type": "string", "minLength": 1, "maxLength": 40},
+          "updated_at": {"type": "string", "minLength": 1, "maxLength": 40},
+          "abs_url": {"type": "string", "pattern": "^https://arxiv\\.org/abs/"},
+          "pdf_url": {"type": "string", "pattern": "^https://(arxiv\\.org|export\\.arxiv\\.org)/pdf/"},
+          "abstract_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+          "abstract_length": {"type": "integer", "minimum": 1, "maximum": 100000}
+        }
+      }
+    },
+    "metadata_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "status": {"enum": ["observed", "matched", "retired"]},
+    "observed_at": {"type": "string", "minLength": 1},
+    "raw_content_persisted": {"const": false},
+    "automatic_application": {"const": false}
+  }
+}

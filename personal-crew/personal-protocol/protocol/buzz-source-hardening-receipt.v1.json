@@ -1,0 +1,32 @@
+{
+  "schema": "protocol-buzz-source-hardening-receipt.v1",
+  "captured_on": "2026-08-23",
+  "source": {
+    "path": "vendor/buzz",
+    "baseline_commit": "040b203",
+    "change": "provider deployment, credential lifecycle, receipt persistence, remote deletion, and managed-child environment paths were hardened with closed-world validation and per-agent coordination",
+    "working_tree_change_uncommitted": true
+  },
+  "checks": {
+    "cargo_fmt_check": true,
+    "cargo_check_lib": true,
+    "reserved_harness_config_keys_test": "43 passed",
+    "managed_agent_runtime_tests": "60 passed",
+    "provider_filtered_tests": "130 passed, 2 ignored, 0 failed",
+    "full_buzz_rust_tests": "2775 passed, 20 ignored, 0 failed",
+    "full_buzz_frontend_tests": "5397 passed, 0 failed",
+    "live_keyring_lifecycle_test": "blocked_by_macos_secure_storage; no raw value persisted",
+    "release_artifact_completed": false,
+    "installed_buzz_replaced": false
+  },
+  "scope": {
+    "ambient_codex_home_config_mcp_leakage_mitigated_in_source": true,
+    "effective_managed_buzz_isolation_proven": false,
+    "provider_issued_isolation_receipt": false,
+    "protocol_agents_started": false,
+    "other_communities_changed": false,
+    "global_buzz_defaults_changed": false
+  },
+  "raw_values_exposed": false,
+  "note": "Source hardening was validated without replacing the installed Buzz app. It is not an effective-isolation receipt, managed assignment receipt, or provider credential custody receipt and does not authorize native Protocol activation."
+}

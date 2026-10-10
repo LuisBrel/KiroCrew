@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schema/local_notification.json",
+  "title": "Local notification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "body",
+    "due_at",
+    "priority",
+    "state",
+    "source_type",
+    "source_id",
+    "sensitivity",
+    "external_untrusted",
+    "created_at",
+    "updated_at"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240
+    },
+    "body": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 2000
+    },
+    "due_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "priority": {
+      "enum": [
+        "low",
+        "normal",
+        "high"
+      ]
+    },
+    "state": {
+      "enum": [
+        "pending",
+        "snoozed",
+        "dismissed"
+      ]
+    },
+    "source_type": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "source_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 200
+    },
+    "sensitivity": {
+      "enum": [
+        "public",
+        "ordinary",
+        "private",
+        "sensitive"
+      ]
+    },
+    "external_untrusted": {
+      "type": "boolean"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

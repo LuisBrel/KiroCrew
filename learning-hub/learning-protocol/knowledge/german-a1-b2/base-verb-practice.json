@@ -1,0 +1,69 @@
+{
+  "provenance": "Original controlled practice based on the scoped dictionary records; not an official CEFR task or listening assessment.",
+  "lessons": [
+    {
+      "id": "DE-BASE-VERBS-A1-PRACTICE",
+      "title": "A1 · learn the infinitive, present form and a complete sentence",
+      "level": "A1",
+      "explanation": "Start with meaning, the subject and one useful present-tense construction. The full reference also shows past forms so they are not missing when you need them; seeing those columns does not mean every form must be mastered in the first session. Separate a verb spelling from its role in a sentence, and revisit earlier verbs inside later tasks.",
+      "patterns": [
+        "A declarative main clause places the finite verb in its second constituent position. In a separable verb, the separated prefix normally closes the simple clause.",
+        "Record the needed object or prepositional phrase with the verb, not only an English translation."
+      ],
+      "examples": [
+        {
+          "de": "Ich rufe dich morgen an.",
+          "en": "I will call you tomorrow. The finite part is rufe; an closes this simple main clause."
+        },
+        {
+          "de": "Sie gibt dem Kind den Stift.",
+          "en": "She gives the child the pen. The recipient is dative and the thing given is accusative."
+        }
+      ],
+      "common_error": "Do not use the English infinitive as a recipe for German word order or assume every object has the same case.",
+      "practice": [
+        {
+          "question": "Complete the present-tense forms: Er ___ (sehen) den Bus. Sie ___ (geben) ihm den Stift. Er ___ (verstehen) die Frage.",
+          "answer": "Er sieht den Bus. Sie gibt ihm den Stift. Er versteht die Frage. The highlighted verb form must agree with its subject."
+        },
+        {
+          "question": "Build one declarative sentence from: morgen / ich / dich / anrufen.",
+          "answer": "Morgen rufe ich dich an. Also acceptable: Ich rufe dich morgen an. The finite verb is in position two and the separated prefix an closes the clause."
+        }
+      ],
+      "transfer": "Choose a different person, time and object. Produce the sentence without the model, then inspect subject agreement, finite-verb position and required complements."
+    },
+    {
+      "id": "DE-BASE-VERBS-A2-PRACTICE",
+      "title": "A2 · connect each participle to its verb and auxiliary",
+      "level": "A2",
+      "explanation": "A Partizip II is a verb form, not a complete finite tense on its own. In these simple active perfect sentences, combine the subject-agreeing auxiliary with the participle. Look up the stated meaning: a verb can use a different auxiliary in a different construction. The course keeps a single base record and links the learned form back to it.",
+      "patterns": [
+        "For ordinary shopping: einkaufen → kauft ein → kaufte ein → eingekauft; active Perfekt with haben.",
+        "For remaining at a place: bleiben → bleibt → blieb → geblieben; Perfekt with sein."
+      ],
+      "examples": [
+        {
+          "de": "Gestern habe ich eingekauft.",
+          "en": "I went shopping yesterday. Habe is finite; eingekauft is Partizip II."
+        },
+        {
+          "de": "Danach habe ich einen Freund angerufen. Er ist zu Hause geblieben.",
+          "en": "Afterward I called a friend. He stayed at home. These two stated senses use different auxiliaries."
+        }
+      ],
+      "common_error": "Do not count gemacht as an unrelated new infinitive or apply one auxiliary to every meaning of a verb.",
+      "practice": [
+        {
+          "question": "Supply the auxiliary and participle: Ich ___ gestern ___ (einkaufen). Sie ___ zu Hause ___ (bleiben).",
+          "answer": "Ich habe gestern eingekauft. Sie ist zu Hause geblieben."
+        },
+        {
+          "question": "The form erzählt appears twice in the principal-parts table. Explain the difference between Er erzählt eine Geschichte and Er hat eine Geschichte erzählt.",
+          "answer": "In the first sentence erzählt is a finite present-tense form agreeing with er. In the second, hat is finite and erzählt is the past participle. Identical spelling does not make the grammatical roles identical."
+        }
+      ],
+      "transfer": "Tell a short new account with three events. Name each infinitive, justify the auxiliary for the intended sense and reconstruct the account after a delay."
+    }
+  ]
+}

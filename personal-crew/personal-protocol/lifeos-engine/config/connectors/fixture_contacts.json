@@ -1,0 +1,12 @@
+{
+  "id": "fixture_contacts",
+  "service": "contacts",
+  "live": false,
+  "default": false,
+  "operations": [
+    "list_contacts",
+    "get_contact"
+  ],
+  "credentials": false,
+  "description": "Deterministic read-only contacts fixture provider."
+}

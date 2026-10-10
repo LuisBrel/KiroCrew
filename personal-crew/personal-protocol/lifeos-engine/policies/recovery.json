@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "backup_requires_integrity_check": true,
+  "encrypted_artifacts_recommended": true,
+  "restore_requires_explicit_user": true,
+  "deletion_propagates_to_derivatives": true
+}

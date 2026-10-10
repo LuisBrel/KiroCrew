@@ -1,0 +1,169 @@
+{
+  "schema_version": "1.0",
+  "meta": {
+    "course_name": "Path-First Course",
+    "course_code": "PFC101",
+    "course_type": "procedural",
+    "assessment_type": "closed-book exam",
+    "language": "en",
+    "source_policy": "coursebook-first; every section cites an inventoried source",
+    "generated_from": ["Course_Book.md"],
+    "excluded_sources": ["study_pack/**", "output/**"]
+  },
+  "how_to_use": "Study the method, cover the worked solutions, retrieve the steps, then complete the assessment companion.",
+  "units": [
+    {
+      "number": "1",
+      "title": "Foundations",
+      "objectives": ["Recognize and calculate a term in an arithmetic sequence."],
+      "tutor_prompt": "Teach the method from recognition through an exam-ready worked solution.",
+      "sections": [
+        {
+          "number": "1.1",
+          "title": "Core concept",
+          "summary": "An arithmetic sequence changes by a constant difference between consecutive terms. The arithmetic-term formula makes the index explicit and supports a reliable substitution process. Always identify the first term, index, and difference before calculating.",
+          "intuition": "Think of the sequence as walking equal steps along a number line: the first term is the starting point and the common difference is the step size.",
+          "why_it_matters": "The method is useful when a problem asks for a distant term or asks you to compare two positions. It is not appropriate until the constant-difference condition has been checked.",
+          "explanation": "A strong exam response separates recognition from calculation. First compare consecutive terms and name the constant difference. Next write the general formula, substitute the known values, simplify one transformation at a time, and state the answer with its index. Finally extend the sequence once as a sanity check; this catches an index shift without replacing the algebraic derivation.",
+          "connections": "The same recognition habit supports later work with linear models: a constant step in the input produces a constant step in the output.",
+          "recognition": "Use this method when consecutive sequence terms have the same difference.",
+          "method_selection": ["Check consecutive differences before using the arithmetic-term formula."],
+          "considerations": ["Keep the first-term convention and index convention consistent."],
+          "definitions": [{"term": "Common difference", "definition": "The constant change from one sequence term to the next."}],
+          "key_points": ["Identify a_1, n, and d before substitution.", "Check the result against one nearby term."],
+          "formulas": [
+            {
+              "name": "Arithmetic term",
+              "expression": "a_n = a_1 + (n - 1)d",
+              "meaning": "The nth term equals the first term plus n minus one repeated differences.",
+              "symbols": [
+                {"symbol": "a_1", "meaning": "First term"},
+                {"symbol": "n", "meaning": "Requested term index"},
+                {"symbol": "d", "meaning": "Common difference"}
+              ],
+              "verified_with": "Python arithmetic check: 1 + (5 - 1) * 2 = 9."
+            }
+          ],
+          "procedure": [
+            {"step": "1", "action": "List the first term, target index, and common difference.", "write": "a_1, n, d"},
+            {"step": "2", "action": "Write the arithmetic-term formula.", "write": "a_n = a_1 + (n - 1)d"},
+            {"step": "3", "action": "Substitute and simplify one line at a time.", "write": "a_n = ..."},
+            {"step": "4", "action": "State the indexed result and perform a nearby-term check.", "write": "Therefore, a_n = ..."}
+          ],
+          "worked_examples": [
+            {
+              "id": "pfc_1_1_easy_1",
+              "title": "Direct substitution",
+              "difficulty": "easy",
+              "question": "Find a_5 when a_1 = 1 and d = 2.",
+              "knowns": ["a_1 = 1", "n = 5", "d = 2"],
+              "exam_plan": "Identify the values, write the formula, substitute, and simplify.",
+              "steps": [
+                {"work": "a_5 = 1 + (5 - 1)2", "reason": "Substitute the known values into the formula."},
+                {"work": "a_5 = 9", "reason": "Simplify the arithmetic."}
+              ],
+              "answer": "a_5 = 9",
+              "verification": "Python arithmetic check returned 9.",
+              "exam_tip": "Write the index on the answer so the target term is unambiguous."
+            },
+            {
+              "id": "pfc_1_1_medium_1",
+              "title": "Negative difference",
+              "difficulty": "medium",
+              "question": "Find a_6 when a_1 = 14 and d = -3.",
+              "knowns": ["a_1 = 14", "n = 6", "d = -3"],
+              "exam_plan": "Preserve the negative sign while substituting and simplify in two lines.",
+              "steps": [
+                {"work": "a_6 = 14 + (6 - 1)(-3)", "reason": "The common difference is negative, so the sequence decreases."},
+                {"work": "a_6 = 14 - 15 = -1", "reason": "There are five equal steps from the first to the sixth term."}
+              ],
+              "answer": "a_6 = -1",
+              "verification": "Python arithmetic check returned -1.",
+              "exam_tip": "Keep parentheses around a negative difference."
+            },
+            {
+              "id": "pfc_1_1_medium_2",
+              "title": "Recovering a missing term",
+              "difficulty": "medium",
+              "question": "For a_1 = 7 and d = 4, find a_8.",
+              "knowns": ["a_1 = 7", "n = 8", "d = 4"],
+              "exam_plan": "Count seven differences from the first term and verify the final value.",
+              "steps": [
+                {"work": "a_8 = 7 + (8 - 1)4", "reason": "The eighth term is seven steps after the first."},
+                {"work": "a_8 = 7 + 28 = 35", "reason": "Multiply the step count by the common difference."}
+              ],
+              "answer": "a_8 = 35",
+              "verification": "Python arithmetic check returned 35.",
+              "exam_tip": "The number of differences is n - 1, not n."
+            },
+            {
+              "id": "pfc_1_1_hard_1",
+              "title": "Hidden indexing cue",
+              "difficulty": "hard",
+              "question": "A sequence starts at 3 and increases by 5. What is its 10th term?",
+              "knowns": ["a_1 = 3", "n = 10", "d = 5"],
+              "exam_plan": "Translate the wording into sequence variables before calculating.",
+              "revealing_phrases": ["starts at", "10th term"],
+              "steps": [
+                {"work": "a_1 = 3, n = 10, d = 5", "reason": "Translate the verbal conditions into notation."},
+                {"work": "a_{10} = 3 + (10 - 1)5", "reason": "Apply the arithmetic-term formula."},
+                {"work": "a_{10} = 48", "reason": "Simplify after counting nine differences."}
+              ],
+              "answer": "a_{10} = 48",
+              "verification": "Python arithmetic check returned 48.",
+              "exam_tip": "Underline the requested index before writing the formula."
+            },
+            {
+              "id": "pfc_1_1_hard_2",
+              "title": "Reverse difference",
+              "difficulty": "hard",
+              "question": "The first term is 20 and the ninth term is 4. Find d.",
+              "knowns": ["a_1 = 20", "n = 9", "a_9 = 4"],
+              "exam_plan": "Use the formula, isolate d, and check the direction of change.",
+              "revealing_phrases": ["ninth term", "find d"],
+              "steps": [
+                {"work": "4 = 20 + (9 - 1)d", "reason": "Place the known ninth term into the formula."},
+                {"work": "-16 = 8d", "reason": "Subtract 20 from both sides."},
+                {"work": "d = -2", "reason": "Divide by eight and confirm the sequence decreases."}
+              ],
+              "answer": "d = -2",
+              "verification": "Python arithmetic check returned -2.",
+              "exam_tip": "A decreasing sequence should produce a negative difference."
+            },
+            {
+              "id": "pfc_1_1_hard_3",
+              "title": "Method selection",
+              "difficulty": "hard",
+              "question": "The terms 11, 8, 5, 2 are shown. Find the 12th term and justify the method.",
+              "knowns": ["a_1 = 11", "n = 12", "d = -3"],
+              "exam_plan": "Check the differences, justify arithmetic structure, then calculate the target term.",
+              "revealing_phrases": ["justify the method", "12th term"],
+              "steps": [
+                {"work": "8 - 11 = 5 - 8 = 2 - 5 = -3", "reason": "Equal consecutive differences establish arithmetic structure."},
+                {"work": "a_{12} = 11 + (12 - 1)(-3)", "reason": "Use the arithmetic-term formula after recognition."},
+                {"work": "a_{12} = -22", "reason": "There are eleven differences from the first to the twelfth term."}
+              ],
+              "answer": "The sequence is arithmetic with d = -3, and a_{12} = -22.",
+              "verification": "Python arithmetic check returned 11 + 11 * (-3) = -22.",
+              "exam_tip": "Explain why the method applies before showing the final number."
+            }
+          ],
+          "exam_notes": ["A method mark can depend on checking constant differences before substitution."],
+          "recall_questions": [
+            {"question": "How many common differences separate a_1 from a_n?", "answer": "There are n - 1 differences.", "type": "recall"}
+          ],
+          "source_refs": [{"file": "Course_Book.md", "location": "Section 1.1", "role": "coursebook"}]
+        }
+      ],
+      "unit_self_test": [
+        {"question": "What must be checked before using the arithmetic-term formula?", "answer": "Consecutive terms must have a constant difference.", "type": "method-selection"}
+      ]
+    }
+  ],
+  "glossary": [{"term": "Arithmetic sequence", "definition": "A sequence with a constant difference between consecutive terms.", "unit": "1"}],
+  "assessment": {
+    "overview": "The exam tests recognition, substitution, reverse calculation, and method justification.",
+    "task_types": ["Find a term", "Find a common difference", "Justify the method"],
+    "checklist": ["Write the formula", "Count n - 1 differences", "Check the sign"]
+  }
+}

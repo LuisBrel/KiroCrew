@@ -1,0 +1,40 @@
+{
+  "schema": "protocol-remote-provider-audit.v1",
+  "captured_on": "2026-08-22",
+  "provider": "buzz",
+  "desktop_version": "0.5.18",
+  "scope": "protocol-only",
+  "remote_provider_protocol_discovery_supported": true,
+  "discovered_installed_provider_ids": [
+    "kubernetes"
+  ],
+  "installed_provider_info_protocol_v1_proven": true,
+  "protocol_assignment_rows": 0,
+  "remote_assignment_proven": false,
+  "qemu_persistent_worker_target_present": false,
+  "qemu_snapshot_fixture_proven": true,
+  "native_wire_worker_integration_proven": true,
+  "managed_buzz_worker_integration_proven": false,
+  "native_acp_relay_chain_receipt": "native-buzz-agent-smoke-receipt.v1.json",
+  "native_acp_relay_chain_proven": true,
+  "official_buzz_agent_child_smoke_proven": true,
+  "native_buzz_provider_wire_smoke_receipt": "native-buzz-provider-smoke-receipt.v1.json",
+  "native_buzz_provider_wire_smoke_proven": true,
+  "provider_v2_contract_receipt": "native-buzz-provider-v2-contract-receipt.v1.json",
+  "provider_v2_info_probe_proven": true,
+  "provider_credential_lifecycle_proven": false,
+  "synthetic_provider_credential_lifecycle_receipt": "provider-credential-lifecycle-receipt.v1.json",
+  "synthetic_provider_credential_lifecycle_proven": true,
+  "managed_buzz_provider_credential_lifecycle_proven": false,
+  "native_remote_provider_admissible": false,
+  "native_remote_provider_blockers": [
+    "no_protocol_remote_backend_assignment",
+    "qemu_fixture_has_no_persistent_managed_worker_target",
+    "native_acp_smoke_is_credentialless_and_not_a_buzz_managed_dispatch",
+    "managed_buzz_provider_credential_encryption_rotation_revocation_recovery_unproven"
+  ],
+  "no_provider_deploy_attempted": false,
+  "provider_wire_smoke_attempted": true,
+  "no_protocol_agent_started": true,
+  "raw_values_exposed": false
+}

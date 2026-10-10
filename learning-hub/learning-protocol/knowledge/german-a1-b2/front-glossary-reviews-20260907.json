@@ -1,0 +1,155 @@
+{
+  "reviewed_entries": [
+    {
+      "term": "heißen",
+      "before": null,
+      "after": {
+        "term": "heißen",
+        "pos": "verb",
+        "scope": "Be called/named; not the different weak verb meaning hoist.",
+        "fields": {
+          "present_3sg": "heißt",
+          "preterite_3sg": "hieß",
+          "partizip_ii": "geheißen",
+          "auxiliary": "haben",
+          "inflection_class": "strong",
+          "verb_role": "lexical/full verb in the specified sense",
+          "separability": "no",
+          "reflexivity": "not required in this stated construction; other uses are separate",
+          "government": "Naming use: heißen + name or designation; no accusative object in this sense."
+        },
+        "source_url": "https://www.duden.de/rechtschreibung/heiszen_mit_Namen",
+        "source_title": "Duden: heißen",
+        "accessed_on": "2026-09-07",
+        "transcribed_forms": "heißt / hieß / geheißen / haben",
+        "review_basis": "Inspected dictionary grammar and usage. Scope/case labels are original instructional paraphrases, not a universal claim about every sense."
+      }
+    },
+    {
+      "term": "kommen",
+      "before": null,
+      "after": {
+        "term": "kommen",
+        "pos": "verb",
+        "scope": "Come/arrive; the reference separates other idiomatic constructions.",
+        "fields": {
+          "present_3sg": "kommt",
+          "preterite_3sg": "kam",
+          "partizip_ii": "gekommen",
+          "auxiliary": "sein",
+          "inflection_class": "strong",
+          "verb_role": "lexical/full verb in the specified sense",
+          "separability": "no",
+          "reflexivity": "not required in this stated construction; other uses are separate",
+          "government": "Intransitive movement/arrival; a source or destination phrase selects its own preposition and case."
+        },
+        "source_url": "https://www.duden.de/rechtschreibung/kommen",
+        "source_title": "Duden: kommen",
+        "accessed_on": "2026-09-07",
+        "transcribed_forms": "kommt / kam / gekommen / sein",
+        "review_basis": "Inspected dictionary grammar and usage. Scope/case labels are original instructional paraphrases, not a universal claim about every sense."
+      }
+    },
+    {
+      "term": "machen",
+      "before": null,
+      "after": {
+        "term": "machen",
+        "pos": "verb",
+        "scope": "Do/make in the ordinary activity sense; other reflexive and idiomatic uses are separate.",
+        "fields": {
+          "present_3sg": "macht",
+          "preterite_3sg": "machte",
+          "partizip_ii": "gemacht",
+          "auxiliary": "haben",
+          "inflection_class": "weak",
+          "verb_role": "lexical/full verb in the specified sense",
+          "separability": "no",
+          "reflexivity": "not required in this stated construction; other uses are separate",
+          "government": "etwas machen (accusative); the intended activity must be specified."
+        },
+        "source_url": "https://www.duden.de/rechtschreibung/machen",
+        "source_title": "Duden: machen",
+        "accessed_on": "2026-09-07",
+        "transcribed_forms": "macht / machte / gemacht / haben",
+        "review_basis": "Inspected dictionary grammar and usage. Scope/case labels are original instructional paraphrases, not a universal claim about every sense."
+      }
+    },
+    {
+      "term": "spielen",
+      "before": null,
+      "after": {
+        "term": "spielen",
+        "pos": "verb",
+        "scope": "Play a game or instrument in the stated everyday uses.",
+        "fields": {
+          "present_3sg": "spielt",
+          "preterite_3sg": "spielte",
+          "partizip_ii": "gespielt",
+          "auxiliary": "haben",
+          "inflection_class": "weak",
+          "verb_role": "lexical/full verb in the specified sense",
+          "separability": "no",
+          "reflexivity": "not required in this stated construction; other uses are separate",
+          "government": "spielen; a named game/instrument can be a direct object; mit + dative names a partner/object."
+        },
+        "source_url": "https://www.duden.de/rechtschreibung/spielen",
+        "source_title": "Duden: spielen",
+        "accessed_on": "2026-09-07",
+        "transcribed_forms": "spielt / spielte / gespielt / haben",
+        "review_basis": "Inspected dictionary grammar and usage. Scope/case labels are original instructional paraphrases, not a universal claim about every sense."
+      }
+    },
+    {
+      "term": "kaufen",
+      "before": null,
+      "after": {
+        "term": "kaufen",
+        "pos": "verb",
+        "scope": "Buy something; a dative beneficiary is optional, not a mandatory reflexive pronoun.",
+        "fields": {
+          "present_3sg": "kauft",
+          "preterite_3sg": "kaufte",
+          "partizip_ii": "gekauft",
+          "auxiliary": "haben",
+          "inflection_class": "weak",
+          "verb_role": "lexical/full verb in the specified sense",
+          "separability": "no",
+          "reflexivity": "not required in this stated construction; other uses are separate",
+          "government": "etwas kaufen (accusative); optionally jemandem/sich (dative) etwas kaufen."
+        },
+        "source_url": "https://www.duden.de/rechtschreibung/kaufen",
+        "source_title": "Duden: kaufen",
+        "accessed_on": "2026-09-07",
+        "transcribed_forms": "kauft / kaufte / gekauft / haben",
+        "review_basis": "Inspected dictionary grammar and usage. Scope/case labels are original instructional paraphrases, not a universal claim about every sense."
+      }
+    },
+    {
+      "term": "kochen",
+      "before": null,
+      "after": {
+        "term": "kochen",
+        "pos": "verb",
+        "scope": "Cook/boil in the everyday senses; auxiliary haben.",
+        "fields": {
+          "present_3sg": "kocht",
+          "preterite_3sg": "kochte",
+          "partizip_ii": "gekocht",
+          "auxiliary": "haben",
+          "inflection_class": "weak",
+          "verb_role": "lexical/full verb in the specified sense",
+          "separability": "no",
+          "reflexivity": "not required in this stated construction; other uses are separate",
+          "government": "kochen or etwas kochen (accusative); boiling-liquid use is intransitive."
+        },
+        "source_url": "https://www.duden.de/rechtschreibung/kochen",
+        "source_title": "Duden: kochen",
+        "accessed_on": "2026-09-07",
+        "transcribed_forms": "kocht / kochte / gekocht / haben",
+        "review_basis": "Inspected dictionary grammar and usage. Scope/case labels are original instructional paraphrases, not a universal claim about every sense."
+      }
+    }
+  ],
+  "scope": "Six selected first-glossary/common verbs, not full curriculum verification."
+}

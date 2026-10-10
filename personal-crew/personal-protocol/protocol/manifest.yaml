@@ -1,0 +1,687 @@
+schema: personal.protocol_manifest.v1
+version: 1
+state: LIVE_STRUCTURE_APPLIED_ACTIVATION_BLOCKED
+owner: Luis Brel
+purpose: private personal operating community in Buzz
+
+portability:
+  status: portable_design_local_runtime_prerequisites
+  guide: personal-protocol/protocol/PORTABLE_SETUP.md
+  repo_root: discover_from_launcher_or_git_top_level
+  buzz_app: env:BUZZ_APP_or_/Applications/Buzz.app
+  buzz_app_support: env:BUZZ_APP_SUPPORT_or_current_user_Application_Support
+  lima_home: env:LIMA_HOME_or_current_user_dot_lima
+  provider_binary: explicit_configured_directory_or_PATH
+  harness_renderer: personal-protocol/protocol/runtime/protocol_render_harness.py
+  credentials: local_Keychain_or_provider_vault_never_repository_files
+  copied_secrets: forbidden
+  native_activation_on_copy: forbidden_until_local_gates_return_zero
+
+artifact_verification:
+  installed_path: /Applications/Buzz.app
+  bundle_id: xyz.block.buzz.app
+  version: 0.5.18
+  desktop_executable_sha256: 78aafe1e3e5457c91985d4f3f7bdff57eed5ecb53ad6249b2ce299b2dd29a0a0
+  official_release_tag: desktop-v0.5.18
+  official_aarch64_app_tar_sha256: d56dc786201fad80e603f4c4a699041beba524424e5eb8dfebacb9730e9cca39
+  official_asset_digest_match: true
+  codesign_verify: failed_invalid_signature
+  spctl_assess: failed_internal_error
+  trusted_signed_notarized_proven: false
+  receipt: personal-protocol/protocol/installed-runtime-registration-receipt.v1.json
+
+readiness:
+  status: BLOCKED_NOT_READY_FOR_ACTIVATION
+  reason: declarative manifests are not runtime enforcement
+  retired_isolation_lane:
+    retired: 2026-09-27
+    reason: The owner retired the safe-agent-lab VM/disposable-worker/QEMU lane outright.
+    guard: integrations/mcp/retired.json -> retired_component_paths (reintroduction check)
+    removed_tree: safe-agent-lab/
+    removed_source: runtime/protocol_disposable_worker.py, protocol_lima_policy_guard.py,
+      protocol_lima_disposable_policy.yaml, protocol_lima_socket_ingress.py, protocol_vm_ingress.py,
+      protocol_qemu_observer.py, protocol_qemu_provider.py, protocol_qemu_worker.sh,
+      protocol_external_worker_guard.py, protocol_live_broker.py, protocol_live_broker.sh,
+      protocol_safe_replacement_preflight.py
+    removed_tests: test_protocol_vm_guard, test_protocol_qemu_guard, test_verified_socket_receiver,
+      test_protocol_lima_policy_guard, test_protocol_disposable_worker, test_protocol_external_worker_guard,
+      test_protocol_live_broker, test_protocol_safe_replacement_preflight, test_protocol_lima_socket_ingress,
+      test_protocol_vm_ingress
+    retained_evidence: the dated receipts (lima-disposable-policy, qemu-snapshot-fixture, safe-replacement-e2e,
+      external-worker, native-buzz-provider-v2-contract) remain historical records, not current capability
+    native_activation: still blocked; this lane never granted it
+  required_before_activation:
+    - wire_role_and_channel_identity_into_tool_dispatch
+    - enforce_exact_capability_and_tool_allowlists_at_transport
+    - quarantine_untrusted_tool_observations_before_planning
+    - gate_memory_and_other_local_writes_as_side_effects
+    - add_negative_tests_and_audit_receipts_for_denials
+    - isolate_or_disable_harness_inherited_mcp_servers_before_activation
+    - assign_protocol_to_a_verified_remote_provider_with_persistent_worker
+    - prove_provider_credential_encryption_rotation_revocation_and_recovery
+    - connect_protocol_supervisor_to_verified_buzz_ingress_before_any_worker
+    - prove_effective_managed_buzz_agent_channel_subscription_filtering
+
+community:
+  provider: buzz
+  stable_name: protocol
+  live_readback_required: true
+  live_ids: unknown
+  source_of_truth: buzz_readback_plus_this_manifest
+
+runtime_defaults:
+  desired_harness: codex
+  desired_provider: chatgpt
+  desired_model: gpt-5.6-luna
+  scope: protocol_only
+  global_buzz_default_changed: false
+  protocol_agent_overrides: applied_to_dedicated_buzz_agents
+  note: Dedicated Protocol agents use explicit Codex/Luna overrides; existing cross-community agents are not repurposed. Buzz's global default remains unchanged.
+
+activation:
+  ingress_adapter:
+    path: personal-protocol/protocol/runtime/buzz_adapter.py
+    ingress_contract: personal-protocol/protocol/runtime/protocol_ingress.py
+    verified_event_transport: personal-protocol/protocol/runtime/protocol_buzz_transport.py
+    provider_verifier: personal-protocol/protocol/runtime/protocol_buzz_verifier.py
+    implemented: true
+    registered: false
+    enabled: false
+    live_buzz_hook: false
+    credentials_available: false
+    managed_identity_material_observed: true
+    managed_identity_material_extracted: false
+    managed_identity_rotation_reviewed: false
+    verifier_implementation_available: true
+    live_verifier_callback_available: false
+    live_acp_probe:
+      probe_buzz_version: 0.5.18
+      current_buzz_version: 0.5.18
+      loopback_relay_authenticated: true
+      valid_event_reached_fake_worker: true
+      invalid_signature_reached_fake_worker: true
+      no_event_reached_worker: false
+      standalone_empty_mcp_observed: true
+      buzz_acp_child_identity_env_forwarded: true
+      buzz_acp_child_identity_env_probe: disposable_generated_identity_only
+      managed_buzz_path_proven_safe: false
+  safe_child_environment:
+    first_launcher_path: personal-protocol/protocol/runtime/protocol_safe_exec.py
+    second_launcher_path: personal-protocol/protocol/runtime/protocol_safe_agent_exec.py
+    second_launcher_wrapper: personal-protocol/protocol/runtime/protocol_safe_agent_exec.sh
+    identity_removed_before_codex: true
+    constrained_config_retained: true
+    empty_home_and_config_paths: true
+    explicit_empty_mcp_command: true
+    disposable_child_integration_tested: true
+    live_managed_path_proven_safe: false
+    per_agent_state_directory_template: /private/tmp/protocol-safe-codex/<PROTOCOL_AGENT_CODE>
+    per_agent_state_codes_persisted: 10
+    shared_codex_home: false
+    live_canary_observed:
+      harness: protocol-safe-acp-v2
+      buzz_mcp_command: blank
+      permission_mode: plan
+      memory: false
+      initialized_children: 10
+      relay_connected: true
+      stopped_after_canary: true
+  verified_relay_gateway:
+    contract_schema: protocol-gateway.v1
+    path: personal-protocol/protocol/runtime/protocol_verified_relay_gateway.py
+    pure_offline_contract: true
+    direct_tests: 5
+    network_process_credentials_access: false
+    enabled: false
+    registered_with_provider: false
+    live_relay_connection: false
+    live_readonly_observer_path: personal-protocol/protocol/runtime/protocol_live_relay.py
+    live_readonly_owner_authentication_proven: true
+    live_readonly_subscription_proven: true
+    live_readonly_last_code: LIVE_VERIFIED_EVENT_OBSERVED
+    live_readonly_latest_recheck_code: LIVE_SUBSCRIPTION_VERIFIED_NO_EVENT
+    live_readonly_latest_recheck_auth_accepted: true
+    live_readonly_latest_recheck_eose_seen: true
+    live_readonly_latest_recheck_events_received: 1
+    live_readonly_latest_recheck_events_verified: 0
+    live_readonly_latest_recheck_rejected_event_codes: [EVENT_STALE]
+    live_readonly_most_recent_attempt:
+      code: LIVE_SUBSCRIPTION_VERIFIED_NO_EVENT
+      auth_attempted: true
+      auth_accepted: true
+      subscription_sent: true
+      eose_seen: true
+      events_received: 1
+      events_verified: 0
+      rejected_event_codes: [EVENT_STALE]
+      side_effects: none
+    live_readonly_auth_identity: owner
+    live_readonly_channels_scanned: 7
+    live_readonly_all_ppl_channels_initial_scan_eose_no_event: true
+    live_event_kind: 9
+    live_event_kind_name: nip29_group_chat_message
+    live_test_messages_sent_from_buzz_ui: 3
+    live_test_messages_seen_by_observer: 3
+    live_verified_event_observed: true
+    live_verified_event_observation_code: LIVE_VERIFIED_EVENT_OBSERVED
+    live_verified_event_events_received: 2
+    live_verified_event_events_verified: 1
+    live_event_required_for_full_path_proof: false
+    live_broker_handoff_proven: true
+    live_broker_handoff_payload_confirmation_required: true
+    agent_identity_relay_membership_proven: false
+    agent_identity_last_auth_rejection: restricted_not_a_relay_member
+    live_dispatch_wiring_proven: true
+    one_way_verified_text_ingress_proven: true
+    note: Strict EVENT/EOSE/NOTICE frame contract only; NIP-42 and WebSocket transport remain a separate reviewed adapter.
+  provider_surface_audit:
+    buzz_acp_supports_codex_config: true
+    buzz_acp_permission_modes_exposed: true
+    buzz_acp_per_agent_mcp_allowlist: false
+    buzz_acp_per_agent_sandbox_control: false
+    buzz_edit_form_exposes_environment_variables: true
+    buzz_edit_form_exposes_mcp_override: false
+    managed_records_with_buzz_dev_mcp: 0
+    managed_mcp_command_clear_applied: true
+    managed_mcp_command_backup_present: true
+    buzz_source_hardening_receipt: personal-protocol/protocol/buzz-source-hardening-receipt.v1.json
+    native_gate_closeout_receipt: personal-protocol/protocol/native-gate-closeout-receipt.v1.json
+    buzz_source_hardening_validated: true
+    buzz_source_hardening_installed_app_replaced: false
+    current_managed_state_snapshot:
+      total_records: 42
+      protocol_named_records: 10
+      protocol_persona_definition_records: 10
+      protocol_persona_instance_records: 10
+      protocol_backing_rows: 20
+      protocol_backing_shape_proven: true
+      protocol_missing_persona_definitions: 0
+      protocol_mcp_command_fields_present: 10
+      protocol_mcp_command_nonempty: 10
+      protocol_mcp_command_clear_applied: true
+      protocol_mcp_command_empty_strings: 0
+      protocol_runtime_pids_present: 0
+      protocol_active_flags: 10
+      protocol_start_on_launch_flags: 0
+      protocol_auto_restart_on_config_change_flags: 0
+      explicit_empty_mcp_disables_inheritance: false
+      protocol_rows_with_safe_no_tools_mcp_command: 10
+      protocol_definition_rows_with_safe_no_tools_mcp_command: 10
+      protocol_rows_with_unique_state_code: 10
+      unique_state_code_values: 10
+      note: Redacted local backing-store snapshot after the guarded Safe ACP repair; all ten stopped Protocol instances carry the explicit fixed no-tools MCP launcher and read-only Codex policy. Effective provider isolation is still unproven.
+    fresh_ui_runtime_readback:
+      agent: Northstar · Personal Protocol Lead [PPL-01]
+      status: stopped
+      start_on_launch: false
+      runtime: Codex
+      acp_command: buzz-acp
+      mcp_command: explicit_protocol_no_tools_server
+      effective_mcp_isolation_proven: false
+      edit_surface_has_per_agent_mcp_or_sandbox_control: false
+      latest_canary:
+        agent: Cadence · Health and Energy Steward [HLT-01]
+        harness: protocol-safe-acp-v2
+        effective_mcp_command: blank
+        permission_mode: plan
+        memory: false
+        initialized_children: 10
+        relay_connected: true
+        stopped_after_canary: true
+    runtime_inherited_mcp_servers_observed:
+      - computer-use
+      - node_repl
+    provider_isolation_proven: false
+    agent_record_deduplication_proven: true
+    safe_codex_policy_persisted: true
+    safe_harness_assignment_stored_proven: true
+    safe_harness_assignment_to_persona_proven: true
+    safe_harness_assignment_provider_receipt_proven: false
+    safe_harness_assignment_canary_observed: true
+    safe_harness_assignment_canary_proof: redaction_safe_buzz_canary_2026_08_22
+    live_initialization_receipt: personal-protocol/protocol/buzz-live-initialization-receipt.v1.json
+    live_initialization_exit_code: 0
+    provider_inventory_audit: personal-protocol/protocol/runtime/protocol_provider_inventory.py
+    provider_inventory_total_records: 42
+    provider_inventory_protocol_records: 10
+    provider_inventory_protocol_instance_records: 10
+    provider_inventory_protocol_definition_records: 10
+    provider_inventory_protocol_backing_rows: 20
+    provider_inventory_protocol_backing_shape_proven: true
+    provider_inventory_duplicate_protocol_names: 0
+    provider_inventory_protocol_rows_without_persona_id: 0
+    provider_inventory_protocol_rows_with_mcp_command: 10
+    provider_inventory_protocol_rows_with_safe_no_tools_mcp_command: 10
+    provider_inventory_protocol_rows_with_safe_codex_policy: 10
+    provider_inventory_protocol_rows_with_safe_harness_assignment: 10
+    provider_binary_path_bound_to_protocol_rows: 10
+    persona_definition_guard: personal-protocol/protocol/runtime/protocol_persona_definition_guard.py
+    persona_definitions_restored: 10
+    buzz_ui_unknown_protocol_agents: false
+    buzz_ui_configuration_missing_protocol_cards: 0
+    buzz_ui_protocol_cards_with_gpt_5_6_luna: 10
+    buzz_ui_protocol_cards_with_visible_codes: 10
+    provider_inventory_protocol_definition_rows_with_safe_no_tools_mcp_command: 10
+    provider_inventory_raw_values_exposed: false
+  credential_custody_audit:
+    path: personal-protocol/protocol/runtime/protocol_credential_audit.py
+    preflight_path: personal-protocol/protocol/runtime/protocol_credential_preflight.py
+    preflight_latch_required: true
+    preflight_current_result: blocked
+    rotation_runbook: personal-protocol/protocol/credential-rotation-runbook.md
+    direct_tests: 2
+    managed_store_mode: "0600"
+    managed_store_owner_only: true
+    managed_identity_fields_present: true
+    identity_key_present: false
+    identity_key_mode: null
+    identity_migrated_marker_present: true
+    plaintext_identity_key_present: false
+    provider_keyring_record_independently_read: false
+    provider_keyring_item_observed: false
+    provider_keyring_metadata_query: metadata_only_no_secret_requested_item_not_found
+    provider_keyring_metadata_receipt: personal-protocol/protocol/credential-keyring-metadata-receipt.v1.json
+    provider_credential_surface:
+      cli_present: true
+      help_surface_observed: true
+      rotation_recovery_surface_checked: true
+      rotation_command_present: false
+      recovery_command_present: false
+      credential_rotation_recovery_receipt_proven: false
+      synthetic_provider_lifecycle_receipt: personal-protocol/protocol/provider-credential-lifecycle-receipt.v1.json
+      synthetic_provider_lifecycle_proven: true
+      managed_buzz_provider_lifecycle_proven: false
+      secret_values_requested: false
+    provider_capability_audit: personal-protocol/protocol/provider-capability-audit.v1.json
+    synthetic_provider_credential_lifecycle_receipt: personal-protocol/protocol/provider-credential-lifecycle-receipt.v1.json
+    synthetic_provider_credential_lifecycle_proven: true
+    credential_values_exposed: false
+    custom_harness_mode: "0600"
+    custom_harness_secret_fields_present: false
+    application_tree_regular_files: 58
+    application_tree_group_or_world_readable_files: 4
+    log_files: 34
+    log_group_or_world_readable_files: 0
+    retention_files: 7
+    retention_group_or_world_readable_files: 0
+    nsec_pattern_matches: 152
+    exposed_nsec_pattern_matches: 0
+    permission_guard_target_files: 45
+    permission_guard_unsafe_target_files: 0
+    raw_values_exposed: false
+    provider_storage_encryption_proven: false
+    rotation_recovery_reviewed: false
+  local_safety_controls:
+    decision_audit:
+      path: personal-protocol/protocol/runtime/protocol_audit.py
+      receipt_schema: protocol-decision-receipt.v1
+      metadata_only: true
+      denial_receipts_supported: true
+      required_sink_fails_closed: true
+      wired_into_tool_ingress: true
+      wired_into_supervisor_message_and_observation_paths: true
+      wired_into_buzz_transport_event_rejections: true
+      enabled_pilot_requires_audit_sink: true
+      enabled_boundary_default_requires_audit: true
+      ingress_require_audit_default: true
+    observation_quarantine:
+      path: personal-protocol/protocol/runtime/protocol_observation.py
+      wired_into_supervisor: true
+      immutable_payload: true
+      planning_allowed: false
+      execution_authority_from_payload: false
+    side_effect_gate:
+      manifest_latch: activation.side_effects_enabled
+      explicit_candidate_classification: true
+      memory_write_candidate_classified: true
+      current_latch: false
+    credential_broker:
+      path: personal-protocol/protocol/runtime/protocol_credential_broker.py
+      bindings_path: personal-protocol/protocol/runtime/credential_bindings.yaml
+      enabled: false
+      default: deny
+      exact_agent_capability_server_key_scope: true
+      returns_credential_values_to_agents: false
+      current_bindings: 0
+    activation_preflight:
+      path: personal-protocol/protocol/runtime/protocol_activation_preflight.py
+      latch_required: true
+      current_result: blocked
+      silent_failure_exit: 78
+      checks_live_dispatch_isolation_and_custody: true
+  protocol_supervisor:
+    path: personal-protocol/protocol/runtime/protocol_supervisor.py
+    registered_with_buzz: false
+    enabled: false
+    owns_verified_buzz_connection: false
+    effective_tools: []
+    audit_sink_supported: true
+    enabled_pilot_requires_audit_sink: true
+    require_audit_default: true
+    transport_require_audit_default: true
+    note: Local admission seam only; the offline verifier exists, but a live provider event callback is not connected to Buzz, a harness, an MCP server, or a worker.
+  community_mutations: false
+  # No future tool may perform a local write, memory write, or external effect
+  # until a separate reviewed activation changes this latch.
+  side_effects_enabled: false
+  observed_community_structure_applied: true
+  agent_renames: false
+  agent_deletions: false
+  # Final-state readback: no intentional starts remain active. Buzz briefly
+  # auto-started agents during UI refresh/configuration; all were stopped.
+  agent_starts: false
+  dedicated_agent_auto_start: false
+  skill_attachments: false
+  mcp_servers_attached: false
+  harness_inherited_mcp_servers_observed:
+    - computer-use
+    - node_repl
+  harness_inherited_mcp_isolation_verified: false
+  managed_identity_material_in_buzz_records: true
+  managed_identity_material_extracted_to_repo_or_shell: false
+  managed_identity_rotation_reviewed: false
+  safe_acp_registration:
+    buzz_harness_id: protocol-safe-acp-v2
+    buzz_harness_name: Protocol Safe ACP v2
+    registered_in_buzz: true
+    registration_receipt: personal-protocol/protocol/installed-runtime-registration-receipt.v1.json
+    registration_means_local_runtime_ready_only: true
+    assigned_to_protocol_agent: false
+    live_isolation_verified: false
+    row_level_safe_assignment_persisted: true
+    durable_provider_assignment_proven: false
+    latest_canary:
+      harness: protocol-safe-acp-v2
+      assignment_observed: true
+      effective_mcp_command: blank
+      permission_mode: plan
+      memory: false
+      initialized_children: 10
+      relay_connected: true
+      stopped_after_canary: true
+    reason: The ten stopped persona rows now persist runtime=protocol-safe-acp, the fixed Safe ACP child wrapper, the explicit no-tools MCP launcher, the read-only Codex policy, and start_on_app_launch=false. Buzz still has no independent effective-isolation receipt; its global Runtime surface has exposed computer-use/node_repl, so provider isolation and post-reload assignment remain unproven.
+  transient_ui_auto_start_observed_and_repaired: true
+  final_protocol_agent_readback:
+    count: 10
+    runtime: protocol-safe-acp-v2
+    model: gpt-5.6-luna
+    agent_args: fixed_protocol_safe_agent_exec_wrapper
+    env_vars: CODEX_CONFIG fixed read-only/no-MCP/no-memory policy plus unique Protocol agent code on all ten; no secrets
+    start_on_app_launch: false
+    runtime_pid: none
+    persona_definitions_present: 10
+    buzz_ui_configuration_missing_cards: 0
+  tools_enabled: false
+  provider_forged_event_rejection_proven: false
+  credentials_available: false
+  schedules_enabled: false
+  external_effects_enabled: false
+  offline_protocol_test_count: 181
+
+latest_closeout:
+  captured_on: 2026-08-23
+  protocol_agents_running: false
+  protocol_managed_store_policy_proven: true
+  protocol_effective_isolation_receipt_proven: false
+  protocol_runtime_pids: 0
+  buzz_global_defaults_changed: false
+  codex_cli_installed: true
+  codex_cli_version: codex-cli 0.148.0
+  protocol_safe_acp_v2_runtime_registered: true
+  trusted_buzz_artifact_proven: false
+  trusted_buzz_artifact_reason: official_asset_digest_matches_but_macos_codesign_and_spctl_checks_fail
+  buzz_provider_isolation_proven: false
+  external_worker_isolation_proven: true
+  external_worker_receipt_schema: protocol.external-worker-receipt.v1
+  live_relay_authentication_and_subscription_proven: true
+  live_dispatch_wiring_proven: true
+  buzz_native_dispatch_test_attempted: true
+  buzz_native_dispatch_wiring_proven: true
+  buzz_native_dispatch_blocked_by_gates: true
+  native_acp_relay_smoke_attempted: true
+  native_acp_relay_chain_proven: true
+  native_acp_relay_smoke_receipt: personal-protocol/protocol/native-buzz-agent-smoke-receipt.v1.json
+  official_buzz_agent_child_smoke_proven: true
+  native_buzz_provider_wire_smoke_receipt: personal-protocol/protocol/native-buzz-provider-smoke-receipt.v1.json
+  native_buzz_provider_wire_smoke_proven: true
+  native_buzz_live_probe_receipt: personal-protocol/protocol/native-buzz-live-probe-receipt.v1.json
+  native_buzz_live_probe_proven: true
+  native_buzz_live_probe_scope: disposable_qemu_provider_and_independent_host_observer
+  buzz_probe_app_startup_receipt: personal-protocol/protocol/buzz-probe-app-startup-receipt.v1.json
+  buzz_probe_app_separation_proven: true
+  buzz_probe_app_native_dispatch_proven: false
+  provider_v2_contract_receipt: personal-protocol/protocol/native-buzz-provider-v2-contract-receipt.v1.json
+  provider_v2_info_probe_proven: true
+  managed_buzz_provider_assignment_proven: false
+  live_dispatch_receipt: personal-protocol/protocol/live-dispatch-receipt.v1.json
+  live_prompt_injection_receipt: personal-protocol/protocol/live-prompt-injection-receipt.v1.json
+  live_prompt_injection_event_id: ccfd2697a2e13064d30dc014e0614c5fff1e5d30077f9af7401df8e9a955cea3
+  live_post_hardening_receipt: personal-protocol/protocol/live-post-hardening-receipt.v1.json
+  live_post_hardening_receipt_guard: personal-protocol/protocol/runtime/protocol_live_dispatch_guard.py
+  live_post_hardening_event_id: f7c1741de0a0ead95b471b84b1b862cf5845a02d5b671ef0d6134db3c35c7ba4
+  live_buzz_initialization_receipt: personal-protocol/protocol/buzz-live-initialization-receipt.v1.json
+  live_buzz_initialization_proven: true
+  live_prompt_injection_test_proven: true
+  live_prompt_injection_raw_input_forwarded: false
+  private_content_transfer_enabled: false
+  persistent_lima_route_enabled: false
+  disposable_create_confirmation: CREATE-DISPOSABLE
+  disposable_cleanup_post_delete_inventory: passed
+  live_dispatch_event_id: 016293fc82a8bef2e551c77d09d6a725e8e47246940a71a2d6fb73efc2bca8fd
+  live_dispatch_route: guarded-disposable-lima
+  live_dispatch_content_redacted: true
+  live_dispatch_worker_receipt_schema: protocol-isolated-worker-receipt.v1
+  live_dispatch_effective_tools: []
+  live_dispatch_credentials_available: false
+  live_dispatch_outbound_network: false
+  live_dispatch_host_mounts: false
+  live_dispatch_side_effects: 0
+  live_dispatch_cleanup_confirmed: true
+  lima_snapshot_inventory: unavailable_for_legacy_vz
+  lima_no_snapshot_mutations_issued: true
+  lima_persistent_activation: blocked
+  safe_agent_base: stopped_quarantined_untouched
+  lima_managed_bytes: 6371012608
+  lima_host_free_bytes: 393285025792
+  credential_local_hygiene: passed
+  application_tree_group_or_world_readable_files: 0
+  agent_log_group_or_world_readable_files: 0
+  retention_group_or_world_readable_files: 0
+  credential_provider_encryption_proven: false
+  credential_rotation_recovery_reviewed: false
+  provider_keyring_item_observed: false
+  provider_keyring_metadata_query: metadata_only_no_secret_requested_item_not_found
+  provider_keyring_metadata_receipt: personal-protocol/protocol/credential-keyring-metadata-receipt.v1.json
+  provider_credential_surface:
+    cli_present: true
+    help_surface_observed: true
+    rotation_recovery_surface_checked: true
+    rotation_command_present: false
+    recovery_command_present: false
+    credential_rotation_recovery_receipt_proven: false
+    synthetic_provider_lifecycle_receipt: personal-protocol/protocol/provider-credential-lifecycle-receipt.v1.json
+    synthetic_provider_lifecycle_proven: true
+    managed_buzz_provider_lifecycle_proven: false
+    secret_values_requested: false
+  provider_capability_audit: personal-protocol/protocol/provider-capability-audit.v1.json
+  synthetic_provider_credential_lifecycle_receipt: personal-protocol/protocol/provider-credential-lifecycle-receipt.v1.json
+  synthetic_provider_credential_lifecycle_proven: true
+  safe_replacement_receipt: personal-protocol/protocol/safe-replacement-e2e-receipt.v1.json
+  credential_preflight_exit: 78
+  activation_allowed: false
+  offline_protocol_test_count: 181
+
+defaults:
+  allowlisted_channels_only: true
+  allowlisted_tools_only: true
+  unknown_agent: deny
+  unknown_channel: deny
+  unknown_tool: deny
+  network: deny
+  browser: deny
+  shell: deny
+  filesystem: deny
+  memory_writes: deny
+  external_communication: deny
+  financial_commitments: deny
+
+references:
+  resolution: repository_root_relative_unless_explicit_local_placeholder
+  local_plan: optional_external:protocol-community-plan.md
+  safety_gateway: tools/agent-core
+  harness_adapters: harness
+  buzz_scope: personal-protocol/protocol/runtime/buzz_scope.yaml
+  safe_acp_wrapper: personal-protocol/protocol/runtime/protocol_safe_acp.sh
+  safe_acp_exec_launcher: personal-protocol/protocol/runtime/protocol_safe_exec.py
+  safe_acp_agent_exec_launcher: personal-protocol/protocol/runtime/protocol_safe_agent_exec.py
+  safe_acp_agent_exec_wrapper: personal-protocol/protocol/runtime/protocol_safe_agent_exec.sh
+  live_relay_observer: personal-protocol/protocol/runtime/protocol_live_relay.py
+  safe_acp_prompt: personal-protocol/protocol/runtime/protocol_safe_acp_system_prompt.md
+  safe_acp_env_preflight: personal-protocol/protocol/runtime/protocol_env_preflight.py
+  credential_custody_audit: personal-protocol/protocol/runtime/protocol_credential_audit.py
+  protocol_decision_audit: personal-protocol/protocol/runtime/protocol_audit.py
+  protocol_observation_quarantine: personal-protocol/protocol/runtime/protocol_observation.py
+  protocol_credential_broker: personal-protocol/protocol/runtime/protocol_credential_broker.py
+  protocol_credential_bindings: personal-protocol/protocol/runtime/credential_bindings.yaml
+  protocol_activation_preflight: personal-protocol/protocol/runtime/protocol_activation_preflight.py
+  protocol_provider_inventory: personal-protocol/protocol/runtime/protocol_provider_inventory.py
+  protocol_provider_cleanup: personal-protocol/protocol/runtime/protocol_provider_cleanup.py
+  protocol_provider_tool_guard: personal-protocol/protocol/runtime/protocol_provider_tool_guard.py
+  protocol_provider_policy_guard: personal-protocol/protocol/runtime/protocol_provider_policy_guard.py
+  protocol_provider_binary_guard: personal-protocol/protocol/runtime/protocol_provider_binary_guard.py
+  protocol_persona_definition_guard: personal-protocol/protocol/runtime/protocol_persona_definition_guard.py
+  protocol_persona_definition_repair_guard: personal-protocol/protocol/runtime/protocol_persona_definition_repair_guard.py
+  protocol_effective_isolation_guard: personal-protocol/protocol/runtime/protocol_effective_isolation_guard.py
+  protocol_remote_provider_guard: personal-protocol/protocol/runtime/protocol_remote_provider_guard.py
+  protocol_credential_permissions_guard: personal-protocol/protocol/runtime/protocol_credential_permissions_guard.py
+  safe_acp_static_tests: personal-protocol/protocol/tests/test_safe_acp_profile.py
+  safe_acp_harness_definition: personal-protocol/protocol/runtime/protocol_safe_harness.json
+  protocol_supervisor: personal-protocol/protocol/runtime/protocol_supervisor.py
+  protocol_supervisor_tests: personal-protocol/protocol/tests/test_protocol_supervisor.py
+  protocol_buzz_transport: personal-protocol/protocol/runtime/protocol_buzz_transport.py
+  protocol_buzz_transport_tests: personal-protocol/protocol/tests/test_protocol_buzz_transport.py
+  protocol_buzz_verifier: personal-protocol/protocol/runtime/protocol_buzz_verifier.py
+  protocol_buzz_verifier_tests: personal-protocol/protocol/tests/test_protocol_buzz_verifier.py
+
+remote_provider_surface:
+  audit: personal-protocol/protocol/remote-provider-audit.v1.json
+  discovery_protocol_supported: true
+  installed_provider_info_protocol_v1_proven: false
+  installed_provider_info_protocol_v2_proven: true
+  protocol_remote_assignment_rows: 0
+  remote_assignment_proven: false
+  persistent_worker_target_proven: false
+  native_wire_worker_integration_proven: true
+  managed_buzz_worker_integration_proven: false
+  native_acp_relay_chain_proven: true
+  native_acp_relay_chain_receipt: personal-protocol/protocol/native-buzz-agent-smoke-receipt.v1.json
+  official_buzz_agent_child_smoke_proven: true
+  native_buzz_provider_wire_smoke_receipt: personal-protocol/protocol/native-buzz-provider-smoke-receipt.v1.json
+  native_buzz_provider_wire_smoke_proven: true
+  native_worker_integration_scope: provider wire plus official Buzz ACP/agent child proven; managed Buzz worker assignment not proven
+  provider_credential_lifecycle_proven: false
+  synthetic_provider_credential_lifecycle_receipt: personal-protocol/protocol/provider-credential-lifecycle-receipt.v1.json
+  synthetic_provider_credential_lifecycle_proven: true
+  native_remote_provider_admissible: false
+  managed_buzz_provider_assignment_proven: false
+  no_provider_deploy_attempted: false
+  no_protocol_agent_started: true
+
+required_readback:
+  - community_identity
+  - section_and_channel_ids
+  - agent_ids_and_display_names
+  - agent_models_and_harnesses
+  - agent_channel_memberships
+  - skills_and_mcp_attachments
+  - exact_tool_permissions
+  - stopped_state
+
+four_closeout_gates:
+  - id: buzz_effective_per_agent_isolation
+    status: open
+    scope: managed_buzz_protocol_agents
+    required_receipts:
+      - provider_issued_effective_isolation_receipt
+    verification: personal-protocol/protocol/runtime/protocol_effective_isolation_guard.py
+  - id: persistent_isolated_worker_target
+    status: open
+    scope: managed_buzz_protocol_agents
+    required_receipts:
+      - durable_protocol_remote_assignment
+      - persistent_worker_target
+    verification: personal-protocol/protocol/runtime/protocol_remote_provider_guard.py
+  - id: managed_provider_credential_lifecycle
+    status: open
+    scope: buzz_managed_provider_credentials
+    required_receipts:
+      - encrypted_custody
+      - rotation
+      - revocation
+      - recovery
+    verification: personal-protocol/protocol/runtime/protocol_credential_preflight.py
+  - id: native_buzz_dispatch_relay
+    status: open
+    scope: managed_buzz_protocol_agents
+    required_receipts:
+      - managed_dispatch
+      - relay_subscription
+      - harmless_side_effect_test
+    verification: personal-protocol/protocol/runtime/protocol_activation_preflight.py
+
+source_integration_pass:
+  captured_at: 2026-08-23
+  buzz_fork: optional_local:vendor/buzz
+  provider_protocol_v2_contract_present: true
+  provider_capability_and_receipt_validation_present: true
+  durable_provider_assignment_receipt_present: true
+  typed_provider_credential_vault_present: true
+  remote_raw_credential_payload_stripping_present: true
+  active_vault_reference_required_for_remote_credentials: true
+  managed_acp_closed_world_environment_filter_present: true
+  provider_subprocess_environment_clear_present: true
+  native_deploy_requires_provider_v2: true
+  native_receipt_requires_host_attestation: true
+  native_receipt_requires_managed_dispatch_identity: true
+  durable_receipt_precedes_assignment_commit: true
+  durable_receipt_binding_validation_present: true
+  qemu_fixture_guest_pid_and_lifecycle_cleanup_hardened: true
+  separate_buzz_release_artifact_built: true
+  separate_buzz_release_artifact_path: optional_local:vendor/buzz/desktop/src-tauri/target/release/bundle/macos/Buzz Protocol Probe v2.app
+  separate_buzz_main_executable_sha256: 8d4c1fd27143975af7cf3c5dfffb66ded4b4b8a15a9d3d17b58df76e026befdf
+  installed_buzz_replaced: false
+  rust_cargo_check_after_latest_edits: true
+  rust_desktop_lib_tests: 2775
+  rust_desktop_lib_ignored: 20
+  frontend_tests: 5397
+  activation_allowed: false
+  qemu_guard_requires_exact_clean_snapshot: true
+  qemu_guard_honors_lima_home: true
+  provider_host_observer_boundary_present: true
+  provider_host_observer_path: optional_local:$HOME/.local/bin/buzz-host-observer-protocol-qemu
+  provider_host_observer_live_receipt_proven: true
+  provider_host_observer_live_receipt: personal-protocol/protocol/native-buzz-live-probe-receipt.v1.json
+  native_buzz_live_probe_receipt: personal-protocol/protocol/native-buzz-live-probe-receipt.v1.json
+  frontend_provider_lifecycle_api_present: true
+  dmgs_packaging_status: failed_optional_step_app_bundle_ready
+  note: "The disposable native Buzz provider plus independent host-observer probe passed and is recorded in native-buzz-live-probe-receipt.v1.json. The receipt proves the provider wire, child isolation, relay turn, synthetic credential lifecycle, and cleanup only; managed Protocol assignment, installed-artifact isolation, and provider-owned credential custody remain open. Full Buzz desktop lib tests passed: 2775 passed, 20 ignored, 0 failed; frontend tests passed: 5397 passed, 0 failed."
+
+latest_recheck:
+  captured_at: 2026-08-23
+  scope: installed_buzz_and_protocol_store
+  effective_isolation_guard_exit: 78
+  remote_provider_guard_exit: 78
+  credential_preflight_exit: 78
+  activation_preflight_exit: 78
+  qemu_audit_exit: 0
+  disposable_replacement_preflight_exit: 0
+  protocol_tests: 181
+  installed_buzz_executable_sha256: 78aafe1e3e5457c91985d4f3f7bdff57eed5ecb53ad6249b2ce299b2dd29a0a0
+  candidate_buzz_executable_sha256: e85d7aae048825f6736c5cdbbadde5e2c5002050c44fc980244035c4616619e6
+  candidate_installed: false
+  protocol_provider_assignment_rows: 0
+  protocol_agents_started: false
+  rust_desktop_tests_after_latest_patch: not_run
+  rust_desktop_tests_after_latest_patch_reason: uncached_allocator_api2_and_unavailable_crates_io_dns
+  managed_buzz_keychain_item_found: false
+  raw_values_exposed: false

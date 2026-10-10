@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "channels": [
+    {
+      "handle": "@intheworldofai",
+      "channel_id": "UC2WmuBuFq6gL08QYG-JjXKw",
+      "url": "https://www.youtube.com/@intheworldofai",
+      "name": "WorldofAI (@intheworldofai)",
+      "enabled": true,
+      "added_at": "2026-10-01T23:30:00+02:00",
+      "source": "default"
+    },
+    {
+      "handle": "@aiexplained-official",
+      "channel_id": null,
+      "url": "https://www.youtube.com/@aiexplained-official",
+      "name": "AI Explained",
+      "enabled": true,
+      "added_at": "2026-10-01T23:30:00+02:00",
+      "source": "default"
+    },
+    {
+      "handle": "@YannicKilcher",
+      "channel_id": null,
+      "url": "https://www.youtube.com/@YannicKilcher",
+      "name": "Yannic Kilcher",
+      "enabled": false,
+      "added_at": "2026-10-01T23:30:00+02:00",
+      "source": "default"
+    },
+    {
+      "handle": null,
+      "channel_id": "UCAbCdEfGhIjKlMnOpQrStUv",
+      "url": "https://www.youtube.com/channel/UCAbCdEfGhIjKlMnOpQrStUv",
+      "name": "A channel added by id (fixture value, not a real channel)",
+      "enabled": true,
+      "added_at": "2026-10-02T08:00:00Z",
+      "source": "luis"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "cards": [
+    {
+      "abs_url": "https://arxiv.org/abs/2608.09999v1",
+      "arxiv_id": "2608.09999",
+      "card_id": "9d96a02f-9881-4936-b530-d96b7647ae75",
+      "review_state": "human_reviewed",
+      "title": "Composable Tool Use and Formal Agent Planning"
+    }
+  ],
+  "generated_at": "2026-08-22T11:51:04.055969+00:00",
+  "portfolio_id": "scholarly-breakthrough-radar-v1",
+  "publication_id": "ce0ce62d-c417-4033-b59c-8b2c9b474f4e",
+  "title": "Scholarly Breakthrough Digest"
+}

@@ -1,0 +1,17 @@
+{
+  "files": [
+    {
+      "classification": "source",
+      "content_type": "text/markdown",
+      "executable": false,
+      "packages": [
+        "example-pack"
+      ],
+      "path": "README.md",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "size": 10
+    }
+  ],
+  "name": "example-pack",
+  "version": "1.0.0"
+}

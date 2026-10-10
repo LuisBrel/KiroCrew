@@ -1,0 +1,5 @@
+# Fixture output for behavior-independent-review
+objective: Use independent reviewer
+evidence: reviewer
+evidence: implementer
+evidence: different

@@ -1,0 +1,2983 @@
+{
+  "version": 1,
+  "basis": "Author analysis of each retained example and selected meaning; not independent dictionary certification of all senses.",
+  "grammar_sources": [
+    "https://grammis.ids-mannheim.de/terminologie/223",
+    "https://grammis.ids-mannheim.de/terms/view/1186"
+  ],
+  "frames": {
+    "buchstabieren": {
+      "government": "jemanden/etwas (Akkusativ) buchstabieren, with the object appropriate to the stated meaning; some activities also permit an omitted object.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "lesen": {
+      "government": "jemanden/etwas (Akkusativ) lesen, with the object appropriate to the stated meaning; some activities also permit an omitted object.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "malen": {
+      "government": "jemanden/etwas (Akkusativ) malen, with the object appropriate to the stated meaning; some activities also permit an omitted object.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "sammeln": {
+      "government": "jemanden/etwas (Akkusativ) sammeln, with the object appropriate to the stated meaning; some activities also permit an omitted object.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "besuchen": {
+      "government": "jemanden/einen Ort (Akkusativ) besuchen.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "üben": {
+      "government": "jemanden/etwas (Akkusativ) üben, with the object appropriate to the stated meaning; some activities also permit an omitted object.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "essen": {
+      "government": "etwas (Akkusativ) essen; the object here is food, not a person.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "trinken": {
+      "government": "jemanden/etwas (Akkusativ) trinken, with the object appropriate to the stated meaning; some activities also permit an omitted object.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "bestellen": {
+      "government": "jemanden/etwas (Akkusativ) bestellen, with the object appropriate to the stated meaning; some activities also permit an omitted object.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "probieren": {
+      "government": "jemanden/etwas (Akkusativ) probieren, with the object appropriate to the stated meaning; some activities also permit an omitted object.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verkaufen": {
+      "government": "etwas (Akkusativ) verkaufen; optional jemandem (Dativ) for the buyer.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "bekommen": {
+      "government": "jemanden/etwas (Akkusativ) bekommen, with the object appropriate to the stated meaning; some activities also permit an omitted object.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "suchen": {
+      "government": "jemanden/etwas (Akkusativ) suchen, with the object appropriate to the stated meaning; some activities also permit an omitted object.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "finden": {
+      "government": "jemanden/etwas (Akkusativ) finden, with the object appropriate to the stated meaning; some activities also permit an omitted object.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "nehmen": {
+      "government": "jemanden/etwas (Akkusativ) nehmen, with the object appropriate to the stated meaning; some activities also permit an omitted object.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "mieten": {
+      "government": "jemanden/etwas (Akkusativ) mieten, with the object appropriate to the stated meaning; some activities also permit an omitted object.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "putzen": {
+      "government": "jemanden/etwas (Akkusativ) putzen, with the object appropriate to the stated meaning; some activities also permit an omitted object.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "schreiben": {
+      "government": "etwas (Akkusativ) schreiben; jemandem (Dativ) schreiben; a written message can combine both.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "zählen": {
+      "government": "etwas (Akkusativ) zählen, or bis + number when counting aloud; auf jemanden zählen is a separate sense.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "aufwachen": {
+      "government": "aufwachen without a required object in the presented activity; add an appropriate time/place phrase. Other transitive or reflexive uses need their own frame.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "schlafen": {
+      "government": "schlafen without a required object in the presented activity; add an appropriate time/place phrase. Other transitive or reflexive uses need their own frame.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "frühstücken": {
+      "government": "frühstücken without a required object in the presented activity; add an appropriate time/place phrase. Other transitive or reflexive uses need their own frame.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "fernsehen": {
+      "government": "fernsehen without a required object in the presented activity; add an appropriate time/place phrase. Other transitive or reflexive uses need their own frame.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "schwimmen": {
+      "government": "schwimmen without a required object in the presented activity; add an appropriate time/place phrase. Other transitive or reflexive uses need their own frame.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "tanzen": {
+      "government": "tanzen without a required object in the presented activity; add an appropriate time/place phrase. Other transitive or reflexive uses need their own frame.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "reisen": {
+      "government": "reisen without a required object in the presented activity; add an appropriate time/place phrase. Other transitive or reflexive uses need their own frame.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "wandern": {
+      "government": "wandern without a required object in the presented activity; add an appropriate time/place phrase. Other transitive or reflexive uses need their own frame.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "singen": {
+      "government": "singen without a required object in the presented activity; add an appropriate time/place phrase. Other transitive or reflexive uses need their own frame.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "joggen": {
+      "government": "joggen without a required object in the presented activity; add an appropriate time/place phrase. Other transitive or reflexive uses need their own frame.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "duschen": {
+      "government": "duschen without a required object in the presented activity; add an appropriate time/place phrase. Other transitive or reflexive uses need their own frame.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "fotografieren": {
+      "government": "fotografieren without a required object in the presented activity; add an appropriate time/place phrase. Other transitive or reflexive uses need their own frame.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "anfangen": {
+      "government": "anfangen; mit + Dativ or zu-infinitive can name the activity; an event can be the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "beginnen": {
+      "government": "beginnen; mit + Dativ or zu-infinitive can name the activity; an event can be the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "aufräumen": {
+      "government": "aufräumen, or etwas (Akkusativ) aufräumen; prefix auf separates in a simple finite main clause.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "telefonieren": {
+      "government": "mit jemandem (Dativ) telefonieren; no direct-object person in this conversation sense.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "schmecken": {
+      "government": "etwas (subject) schmeckt jemandem (Dativ); an adjective/adverb can describe the taste.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "brauchen": {
+      "government": "etwas (Akkusativ) brauchen in the need sense; negated/restricted brauchen + zu-infinitive is a separate modal-like construction.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "bezahlen": {
+      "government": "eine Rechnung/einen Betrag (Akkusativ) bezahlen; an object may be omitted in the restaurant payment request.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "zahlen": {
+      "government": "eine Rechnung/einen Betrag (Akkusativ) zahlen; an object may be omitted in the restaurant payment request.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "zeigen": {
+      "government": "jemandem (Dativ) etwas (Akkusativ) zeigen.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "abbiegen": {
+      "government": "abbiegen; use a direction and/or place expression, not an obligatory direct object.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "stehen": {
+      "government": "stehen + location in the stated intransitive position sense; a two-way preposition normally takes Dativ for the location. A transitive placing/hanging sense is separate.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "liegen": {
+      "government": "liegen + location in the stated intransitive position sense; a two-way preposition normally takes Dativ for the location. A transitive placing/hanging sense is separate.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "hängen": {
+      "government": "hängen + location in the stated intransitive position sense; a two-way preposition normally takes Dativ for the location. A transitive placing/hanging sense is separate.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "erleben": {
+      "government": "etwas/jemanden (Akkusativ) erleben in the named sense; choose an object that fits the meaning.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "schaffen": {
+      "government": "etwas/jemanden (Akkusativ) schaffen in the named sense; choose an object that fits the meaning.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "untersuchen": {
+      "government": "etwas/jemanden (Akkusativ) untersuchen in the named sense; choose an object that fits the meaning.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "behandeln": {
+      "government": "etwas/jemanden (Akkusativ) behandeln in the named sense; choose an object that fits the meaning.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "einnehmen": {
+      "government": "etwas/jemanden (Akkusativ) einnehmen in the named sense; choose an object that fits the meaning.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "vermeiden": {
+      "government": "etwas/jemanden (Akkusativ) vermeiden in the named sense; choose an object that fits the meaning.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "buchen": {
+      "government": "etwas/jemanden (Akkusativ) buchen in the named sense; choose an object that fits the meaning.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "reservieren": {
+      "government": "etwas/jemanden (Akkusativ) reservieren in the named sense; choose an object that fits the meaning.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verpassen": {
+      "government": "etwas/jemanden (Akkusativ) verpassen in the named sense; choose an object that fits the meaning.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "packen": {
+      "government": "etwas/jemanden (Akkusativ) packen in the named sense; choose an object that fits the meaning.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "besichtigen": {
+      "government": "etwas/jemanden (Akkusativ) besichtigen in the named sense; choose an object that fits the meaning.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "erreichen": {
+      "government": "etwas/jemanden (Akkusativ) erreichen in the named sense; choose an object that fits the meaning.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "holen": {
+      "government": "etwas/jemanden (Akkusativ) holen in the named sense; choose an object that fits the meaning.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "tragen": {
+      "government": "etwas/jemanden (Akkusativ) tragen in the named sense; choose an object that fits the meaning.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verdienen": {
+      "government": "etwas/jemanden (Akkusativ) verdienen in the named sense; choose an object that fits the meaning.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "leiten": {
+      "government": "etwas/jemanden (Akkusativ) leiten in the named sense; choose an object that fits the meaning.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "einstellen": {
+      "government": "etwas/jemanden (Akkusativ) einstellen in the named sense; choose an object that fits the meaning.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "entlassen": {
+      "government": "etwas/jemanden (Akkusativ) entlassen in the named sense; choose an object that fits the meaning.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "unterschreiben": {
+      "government": "etwas/jemanden (Akkusativ) unterschreiben in the named sense; choose an object that fits the meaning.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "kündigen": {
+      "government": "etwas/jemanden (Akkusativ) kündigen in the named sense; choose an object that fits the meaning.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "planen": {
+      "government": "etwas/jemanden (Akkusativ) planen in the named sense; choose an object that fits the meaning.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "ablehnen": {
+      "government": "etwas/jemanden (Akkusativ) ablehnen in the named sense; choose an object that fits the meaning.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "begründen": {
+      "government": "etwas/jemanden (Akkusativ) begründen in the named sense; choose an object that fits the meaning.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "helfen": {
+      "government": "jemandem/etwas (Dativ) helfen in the stated relation; additional topic/reason phrases are separate.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "danken": {
+      "government": "jemandem/etwas (Dativ) danken in the stated relation; additional topic/reason phrases are separate.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "gefallen": {
+      "government": "jemandem/etwas (Dativ) gefallen in the stated relation; additional topic/reason phrases are separate.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "gehören": {
+      "government": "jemandem/etwas (Dativ) gehören in the stated relation; additional topic/reason phrases are separate.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "antworten": {
+      "government": "jemandem/etwas (Dativ) antworten in the stated relation; additional topic/reason phrases are separate.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "gratulieren": {
+      "government": "jemandem/etwas (Dativ) gratulieren in the stated relation; additional topic/reason phrases are separate.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "glauben": {
+      "government": "jemandem/etwas (Dativ) glauben in the stated relation; additional topic/reason phrases are separate.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "passen": {
+      "government": "jemandem/etwas (Dativ) passen in the stated relation; additional topic/reason phrases are separate.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "fehlen": {
+      "government": "jemandem/etwas (Dativ) fehlen in the stated relation; additional topic/reason phrases are separate.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "folgen": {
+      "government": "jemandem/etwas (Dativ) folgen in the stated relation; additional topic/reason phrases are separate.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "begegnen": {
+      "government": "jemandem/etwas (Dativ) begegnen in the stated relation; additional topic/reason phrases are separate.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "zuhören": {
+      "government": "jemandem/etwas (Dativ) zuhören in the stated relation; additional topic/reason phrases are separate.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "vertrauen": {
+      "government": "jemandem/etwas (Dativ) vertrauen in the stated relation; additional topic/reason phrases are separate.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "widersprechen": {
+      "government": "jemandem/etwas (Dativ) widersprechen in the stated relation; additional topic/reason phrases are separate.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "beipflichten": {
+      "government": "jemandem/etwas (Dativ) beipflichten in the stated relation; additional topic/reason phrases are separate.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "leidtun": {
+      "government": "etwas tut jemandem (Dativ) leid; the common impersonal apology is es tut mir leid.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "wehtun": {
+      "government": "ein Körperteil (subject) tut jemandem (Dativ) weh.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "schenken": {
+      "government": "jemandem (Dativ) etwas (Akkusativ) schenken; the person can be omitted when understood, but its case does not become accusative.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "erklären": {
+      "government": "jemandem (Dativ) etwas (Akkusativ) erklären; the person can be omitted when understood, but its case does not become accusative.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "empfehlen": {
+      "government": "jemandem (Dativ) etwas (Akkusativ) empfehlen; the person can be omitted when understood, but its case does not become accusative.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "schicken": {
+      "government": "jemandem (Dativ) etwas (Akkusativ) schicken; the person can be omitted when understood, but its case does not become accusative.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "leihen": {
+      "government": "jemandem (Dativ) etwas (Akkusativ) leihen; the person can be omitted when understood, but its case does not become accusative.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "wünschen": {
+      "government": "jemandem (Dativ) etwas (Akkusativ) wünschen; the person can be omitted when understood, but its case does not become accusative.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verbieten": {
+      "government": "jemandem (Dativ) etwas (Akkusativ) verbieten; the person can be omitted when understood, but its case does not become accusative.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "erlauben": {
+      "government": "jemandem (Dativ) etwas (Akkusativ) erlauben; the person can be omitted when understood, but its case does not become accusative.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "anbieten": {
+      "government": "jemandem (Dativ) etwas (Akkusativ) anbieten; the person can be omitted when understood, but its case does not become accusative.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verschreiben": {
+      "government": "jemandem (Dativ) etwas (Akkusativ) verschreiben; the person can be omitted when understood, but its case does not become accusative.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "genehmigen": {
+      "government": "jemandem (Dativ) etwas (Akkusativ) genehmigen; the person can be omitted when understood, but its case does not become accusative.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "gestatten": {
+      "government": "jemandem (Dativ) etwas (Akkusativ) gestatten; the person can be omitted when understood, but its case does not become accusative.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verzeihen": {
+      "government": "jemandem (Dativ) etwas (Akkusativ) verzeihen; the person can be omitted when understood, but its case does not become accusative.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "zumuten": {
+      "government": "jemandem (Dativ) etwas (Akkusativ) zumuten; the person can be omitted when understood, but its case does not become accusative.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "gewähren": {
+      "government": "jemandem (Dativ) etwas (Akkusativ) gewähren; the person can be omitted when understood, but its case does not become accusative.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "überlassen": {
+      "government": "jemandem (Dativ) etwas (Akkusativ) überlassen; the person can be omitted when understood, but its case does not become accusative.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "ermöglichen": {
+      "government": "jemandem (Dativ) etwas (Akkusativ) ermöglichen; the person can be omitted when understood, but its case does not become accusative.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "hinzufügen": {
+      "government": "jemandem (Dativ) etwas (Akkusativ) hinzufügen; the person can be omitted when understood, but its case does not become accusative.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "entziehen": {
+      "government": "jemandem (Dativ) etwas (Akkusativ) entziehen; the person can be omitted when understood, but its case does not become accusative.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "entnehmen": {
+      "government": "jemandem (Dativ) etwas (Akkusativ) entnehmen; the person can be omitted when understood, but its case does not become accusative.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "zuschreiben": {
+      "government": "jemandem (Dativ) etwas (Akkusativ) zuschreiben; the person can be omitted when understood, but its case does not become accusative.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "vorwerfen": {
+      "government": "jemandem (Dativ) etwas (Akkusativ) vorwerfen; the person can be omitted when understood, but its case does not become accusative.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "entgegenhalten": {
+      "government": "jemandem (Dativ) etwas (Akkusativ) entgegenhalten; the person can be omitted when understood, but its case does not become accusative.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "zuerkennen": {
+      "government": "jemandem (Dativ) etwas (Akkusativ) zuerkennen; the person can be omitted when understood, but its case does not become accusative.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "aberkennen": {
+      "government": "jemandem (Dativ) etwas (Akkusativ) aberkennen; the person can be omitted when understood, but its case does not become accusative.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "erteilen": {
+      "government": "jemandem (Dativ) etwas (Akkusativ) erteilen; the person can be omitted when understood, but its case does not become accusative.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "auferlegen": {
+      "government": "jemandem (Dativ) etwas (Akkusativ) auferlegen; the person can be omitted when understood, but its case does not become accusative.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verwehren": {
+      "government": "jemandem (Dativ) etwas (Akkusativ) verwehren; the person can be omitted when understood, but its case does not become accusative.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "heiraten": {
+      "government": "heiraten without an object, or jemanden (Akkusativ) heiraten; not a reflexive requirement.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "sich verlieben": {
+      "government": "sich (Akkusativ) in jemanden (Akkusativ) verlieben.",
+      "reflexivity": "required accusative reflexive in the fall-in-love construction",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "sich vertragen": {
+      "government": "sich/einander vertragen; with two or more participants, or mit + Dativ for the other participant.",
+      "reflexivity": "accusative reciprocal/reflexive in the stated getting-along, chatting or meeting use",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "sich unterhalten": {
+      "government": "sich/einander unterhalten; with two or more participants, or mit + Dativ for the other participant.",
+      "reflexivity": "accusative reciprocal/reflexive in the stated getting-along, chatting or meeting use",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "sich treffen": {
+      "government": "sich/einander treffen; with two or more participants, or mit + Dativ for the other participant.",
+      "reflexivity": "accusative reciprocal/reflexive in the stated getting-along, chatting or meeting use",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "sich ärgern": {
+      "government": "sich (Akkusativ) über + Akkusativ ärgern.",
+      "reflexivity": "required reflexive in the be-annoyed construction; etwas ärgert jemanden is a different frame",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "sich entschuldigen": {
+      "government": "sich (Akkusativ) bei jemandem (Dativ) für etwas (Akkusativ) entschuldigen.",
+      "reflexivity": "required accusative reflexive in this apology frame",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "sich beeilen": {
+      "government": "beeilen with an accusative reflexive pronoun; optional time, cause or place phrases depend on meaning.",
+      "reflexivity": "accusative reflexive in the taught construction",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "sich ausruhen": {
+      "government": "ausruhen with an accusative reflexive pronoun; optional time, cause or place phrases depend on meaning.",
+      "reflexivity": "accusative reflexive in the taught construction",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "sich entspannen": {
+      "government": "entspannen with an accusative reflexive pronoun; optional time, cause or place phrases depend on meaning.",
+      "reflexivity": "accusative reflexive in the taught construction",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "sich erholen": {
+      "government": "erholen with an accusative reflexive pronoun; optional time, cause or place phrases depend on meaning.",
+      "reflexivity": "accusative reflexive in the taught construction",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "sich erkälten": {
+      "government": "erkälten with an accusative reflexive pronoun; optional time, cause or place phrases depend on meaning.",
+      "reflexivity": "accusative reflexive in the taught construction",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "sich entscheiden": {
+      "government": "sich (Akkusativ) für/gegen + Akkusativ entscheiden; a separate non-reflexive frame decides a matter.",
+      "reflexivity": "reflexive for making up one’s mind as shown; non-reflexive uses also exist",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "entscheiden": {
+      "government": "sich (Akkusativ) für/gegen + Akkusativ entscheiden; a separate non-reflexive frame decides a matter.",
+      "reflexivity": "reflexive for making up one’s mind as shown; non-reflexive uses also exist",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "sich fühlen": {
+      "government": "sich (Akkusativ) + adjective/adverb fühlen: sich gut/schlecht fühlen.",
+      "reflexivity": "accusative reflexive in this state-of-feeling construction",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "sich verletzen": {
+      "government": "sich (Akkusativ) verletzen; sich (Dativ) ein Körperteil (Akkusativ) verletzen is a distinct body-part frame.",
+      "reflexivity": "accusative here; dative when a separate body-part object is supplied",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "niesen": {
+      "government": "niesen without a required object in the stated activity; optional extent/time phrases do not become direct objects.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "rauchen": {
+      "government": "rauchen without a required object in the stated activity; optional extent/time phrases do not become direct objects.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "trainieren": {
+      "government": "trainieren without a required object in the stated activity; optional extent/time phrases do not become direct objects.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "atmen": {
+      "government": "atmen without a required object in the stated activity; optional extent/time phrases do not become direct objects.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "sich ernähren": {
+      "government": "sich (Akkusativ) + manner ernähren; von + Dativ can name the food source.",
+      "reflexivity": "accusative reflexive in the feed-oneself/diet use",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "spazieren gehen": {
+      "government": "spazieren gehen; gehen is the finite component, spazieren remains infinitive; optional route/location.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "abnehmen": {
+      "government": "abnehmen in the body-weight change use; optional quantity/measure expression. Taking something away is a different transitive sense.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "zunehmen": {
+      "government": "zunehmen in the body-weight change use; optional quantity/measure expression. Taking something away is a different transitive sense.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "fliegen": {
+      "government": "fliegen in the shown intransitive travel/location sense; route, vehicle or destination is expressed separately.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "abfahren": {
+      "government": "abfahren in the shown intransitive travel/location sense; route, vehicle or destination is expressed separately.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "ankommen": {
+      "government": "ankommen in the shown intransitive travel/location sense; route, vehicle or destination is expressed separately.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "einsteigen": {
+      "government": "einsteigen in the shown intransitive travel/location sense; route, vehicle or destination is expressed separately.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "aussteigen": {
+      "government": "aussteigen in the shown intransitive travel/location sense; route, vehicle or destination is expressed separately.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "umsteigen": {
+      "government": "umsteigen in the shown intransitive travel/location sense; route, vehicle or destination is expressed separately.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "übernachten": {
+      "government": "übernachten in the shown intransitive travel/location sense; route, vehicle or destination is expressed separately.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "landen": {
+      "government": "landen in the shown intransitive travel/location sense; route, vehicle or destination is expressed separately.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "sitzen": {
+      "government": "sitzen in the shown intransitive travel/location sense; route, vehicle or destination is expressed separately.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "fallen": {
+      "government": "fallen in the shown intransitive travel/location sense; route, vehicle or destination is expressed separately.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "mitnehmen": {
+      "government": "etwas/jemanden (Akkusativ) mitnehmen; add destination/companionship only as the selected sense requires.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "werfen": {
+      "government": "etwas/jemanden (Akkusativ) werfen; add destination/companionship only as the selected sense requires.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "stellen": {
+      "government": "etwas/jemanden (Akkusativ) stellen + destination; a two-way preposition uses Akkusativ for this intended destination, not merely because movement occurs.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "legen": {
+      "government": "etwas/jemanden (Akkusativ) legen + destination; a two-way preposition uses Akkusativ for this intended destination, not merely because movement occurs.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "setzen": {
+      "government": "etwas/jemanden (Akkusativ) setzen + destination; a two-way preposition uses Akkusativ for this intended destination, not merely because movement occurs.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verstecken": {
+      "government": "etwas (Akkusativ) verstecken, or sich (Akkusativ) verstecken; the course example uses the self-hiding frame.",
+      "reflexivity": "optional construction-dependent; accusative reflexive in the shown example",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "sich bewerben": {
+      "government": "sich (Akkusativ) bei + Dativ um + Akkusativ bewerben.",
+      "reflexivity": "required accusative reflexive in applying for a position",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "vorhaben": {
+      "government": "etwas (Akkusativ) vorhaben or vorhaben, etwas zu tun.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "überzeugen": {
+      "government": "jemanden (Akkusativ) von + Dativ überzeugen, or convince with a content clause.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "meinen": {
+      "government": "etwas meinen; eine Meinung äußern or a content clause; what meinst du dazu asks for the opinion.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "denken": {
+      "government": "an + Akkusativ denken in the shown remember/think-of use; other thought constructions are distinct.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "hoffen": {
+      "government": "auf + Akkusativ hoffen, or hoffen, dass ... .",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "vermuten": {
+      "government": "etwas (Akkusativ) vermuten, or a content clause reporting the proposition; indirect speech is a separate tense/mood choice.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "behaupten": {
+      "government": "etwas (Akkusativ) behaupten, or a content clause reporting the proposition; indirect speech is a separate tense/mood choice.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "betonen": {
+      "government": "etwas (Akkusativ) betonen, or a content clause reporting the proposition; indirect speech is a separate tense/mood choice.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "einräumen": {
+      "government": "etwas (Akkusativ) einräumen, or a content clause reporting the proposition; indirect speech is a separate tense/mood choice.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "zugeben": {
+      "government": "etwas (Akkusativ) zugeben, or a content clause reporting the proposition; indirect speech is a separate tense/mood choice.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "feststellen": {
+      "government": "etwas (Akkusativ) feststellen, or a content clause reporting the proposition; indirect speech is a separate tense/mood choice.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "konzedieren": {
+      "government": "etwas (Akkusativ) konzedieren, or a content clause reporting the proposition; indirect speech is a separate tense/mood choice.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "zugestehen": {
+      "government": "etwas (Akkusativ) zugestehen, or a content clause reporting the proposition; indirect speech is a separate tense/mood choice.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "andeuten": {
+      "government": "etwas (Akkusativ) andeuten, or a content clause reporting the proposition; indirect speech is a separate tense/mood choice.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "eingestehen": {
+      "government": "etwas (Akkusativ) eingestehen, or a content clause reporting the proposition; indirect speech is a separate tense/mood choice.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "gestehen": {
+      "government": "etwas (Akkusativ) gestehen, or a content clause reporting the proposition; indirect speech is a separate tense/mood choice.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "beteuern": {
+      "government": "etwas (Akkusativ) beteuern, or a content clause reporting the proposition; indirect speech is a separate tense/mood choice.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "bekunden": {
+      "government": "etwas (Akkusativ) bekunden, or a content clause reporting the proposition; indirect speech is a separate tense/mood choice.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "konstatieren": {
+      "government": "etwas (Akkusativ) konstatieren, or a content clause reporting the proposition; indirect speech is a separate tense/mood choice.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "anmerken": {
+      "government": "etwas (Akkusativ) anmerken, or a content clause reporting the proposition; indirect speech is a separate tense/mood choice.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "bemerken": {
+      "government": "etwas (Akkusativ) bemerken, or a content clause reporting the proposition; indirect speech is a separate tense/mood choice.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "vorbringen": {
+      "government": "etwas (Akkusativ) vorbringen, or a content clause reporting the proposition; indirect speech is a separate tense/mood choice.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "vortragen": {
+      "government": "etwas (Akkusativ) vortragen, or a content clause reporting the proposition; indirect speech is a separate tense/mood choice.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "monieren": {
+      "government": "etwas (Akkusativ) monieren, or a content clause reporting the proposition; indirect speech is a separate tense/mood choice.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "rügen": {
+      "government": "etwas (Akkusativ) rügen, or a content clause reporting the proposition; indirect speech is a separate tense/mood choice.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "anprangern": {
+      "government": "etwas (Akkusativ) anprangern, or a content clause reporting the proposition; indirect speech is a separate tense/mood choice.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "vorschlagen": {
+      "government": "jemandem (Dativ) etwas (Akkusativ) vorschlagen, or vorschlagen, dass ... .",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "zweifeln": {
+      "government": "an + Dativ zweifeln; a reported question/content clause can state the doubt.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "zustimmen": {
+      "government": "jemandem/einem Vorschlag (Dativ) zustimmen.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "diskutieren": {
+      "government": "über + Akkusativ diskutieren, optionally mit + Dativ for participants; direct-object topic use also exists.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "geschehen": {
+      "government": "geschehen as an intransitive event/activity in the given sense; the event or participant is the subject, not a direct object.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "stattfinden": {
+      "government": "stattfinden as an intransitive event/activity in the given sense; the event or participant is the subject, not a direct object.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verlaufen": {
+      "government": "verlaufen as an intransitive event/activity in the given sense; the event or participant is the subject, not a direct object.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "vergehen": {
+      "government": "vergehen as an intransitive event/activity in the given sense; the event or participant is the subject, not a direct object.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verschwinden": {
+      "government": "verschwinden as an intransitive event/activity in the given sense; the event or participant is the subject, not a direct object.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "sterben": {
+      "government": "sterben as an intransitive event/activity in the given sense; the event or participant is the subject, not a direct object.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verblassen": {
+      "government": "verblassen as an intransitive event/activity in the given sense; the event or participant is the subject, not a direct object.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "zögern": {
+      "government": "zögern as an intransitive event/activity in the given sense; the event or participant is the subject, not a direct object.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "scheitern": {
+      "government": "scheitern as an intransitive event/activity in the given sense; the event or participant is the subject, not a direct object.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "auswandern": {
+      "government": "auswandern as an intransitive event/activity in the given sense; the event or participant is the subject, not a direct object.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "durchfallen": {
+      "government": "durchfallen as an intransitive event/activity in the given sense; the event or participant is the subject, not a direct object.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "misslingen": {
+      "government": "misslingen as an intransitive event/activity in the given sense; the event or participant is the subject, not a direct object.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "missglücken": {
+      "government": "missglücken as an intransitive event/activity in the given sense; the event or participant is the subject, not a direct object.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "expandieren": {
+      "government": "expandieren as an intransitive event/activity in the given sense; the event or participant is the subject, not a direct object.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "florieren": {
+      "government": "florieren as an intransitive event/activity in the given sense; the event or participant is the subject, not a direct object.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "vorliegen": {
+      "government": "vorliegen as an intransitive event/activity in the given sense; the event or participant is the subject, not a direct object.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "durchsickern": {
+      "government": "durchsickern as an intransitive event/activity in the given sense; the event or participant is the subject, not a direct object.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "sich ereignen": {
+      "government": "sich (Akkusativ) ereignen, with the event/entity as subject; optional time/place or result expression.",
+      "reflexivity": "required reflexive in the taught occurrence/change construction",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "sich abspielen": {
+      "government": "sich (Akkusativ) abspielen, with the event/entity as subject; optional time/place or result expression.",
+      "reflexivity": "required reflexive in the taught occurrence/change construction",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "sich zutragen": {
+      "government": "sich (Akkusativ) zutragen, with the event/entity as subject; optional time/place or result expression.",
+      "reflexivity": "required reflexive in the taught occurrence/change construction",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "sich wandeln": {
+      "government": "sich (Akkusativ) wandeln, with the event/entity as subject; optional time/place or result expression.",
+      "reflexivity": "required reflexive in the taught occurrence/change construction",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "sich weiterentwickeln": {
+      "government": "sich (Akkusativ) weiterentwickeln, with the event/entity as subject; optional time/place or result expression.",
+      "reflexivity": "required reflexive in the taught occurrence/change construction",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "berichten": {
+      "government": "jemandem (Dativ) von + Dativ / über + Akkusativ berichten; a content clause can report the event.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "schildern": {
+      "government": "etwas/jemanden (Akkusativ) schildern in the specified sense; see the example for the intended object type.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verbringen": {
+      "government": "etwas/jemanden (Akkusativ) verbringen in the specified sense; see the example for the intended object type.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "fortsetzen": {
+      "government": "etwas/jemanden (Akkusativ) fortsetzen in the specified sense; see the example for the intended object type.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "unterbrechen": {
+      "government": "etwas/jemanden (Akkusativ) unterbrechen in the specified sense; see the example for the intended object type.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "beenden": {
+      "government": "etwas/jemanden (Akkusativ) beenden in the specified sense; see the example for the intended object type.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "entdecken": {
+      "government": "etwas/jemanden (Akkusativ) entdecken in the specified sense; see the example for the intended object type.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "retten": {
+      "government": "etwas/jemanden (Akkusativ) retten in the specified sense; see the example for the intended object type.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "überleben": {
+      "government": "etwas/jemanden (Akkusativ) überleben in the specified sense; see the example for the intended object type.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "gründen": {
+      "government": "etwas/jemanden (Akkusativ) gründen in the specified sense; see the example for the intended object type.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "erobern": {
+      "government": "etwas/jemanden (Akkusativ) erobern in the specified sense; see the example for the intended object type.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "bewahren": {
+      "government": "etwas/jemanden (Akkusativ) bewahren in the specified sense; see the example for the intended object type.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "gewinnen": {
+      "government": "etwas/jemanden (Akkusativ) gewinnen in the specified sense; see the example for the intended object type.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verändern": {
+      "government": "etwas/jemanden (Akkusativ) verändern in the specified sense; see the example for the intended object type.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "tauschen": {
+      "government": "etwas/jemanden (Akkusativ) tauschen in the specified sense; see the example for the intended object type.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "wechseln": {
+      "government": "etwas/jemanden (Akkusativ) wechseln in the specified sense; see the example for the intended object type.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "riskieren": {
+      "government": "etwas/jemanden (Akkusativ) riskieren in the specified sense; see the example for the intended object type.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "bewundern": {
+      "government": "etwas/jemanden (Akkusativ) bewundern in the specified sense; see the example for the intended object type.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "bereuen": {
+      "government": "etwas/jemanden (Akkusativ) bereuen in the specified sense; see the example for the intended object type.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "wagen": {
+      "government": "etwas/jemanden (Akkusativ) wagen in the specified sense; see the example for the intended object type.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verwirklichen": {
+      "government": "etwas/jemanden (Akkusativ) verwirklichen in the specified sense; see the example for the intended object type.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "umsetzen": {
+      "government": "etwas/jemanden (Akkusativ) umsetzen in the specified sense; see the example for the intended object type.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "beraten": {
+      "government": "etwas/jemanden (Akkusativ) beraten in the specified sense; see the example for the intended object type.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "reklamieren": {
+      "government": "etwas/jemanden (Akkusativ) reklamieren in the specified sense; see the example for the intended object type.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "kritisieren": {
+      "government": "etwas/jemanden (Akkusativ) kritisieren in the specified sense; see the example for the intended object type.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "stören": {
+      "government": "etwas/jemanden (Akkusativ) stören in the specified sense; see the example for the intended object type.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "belästigen": {
+      "government": "etwas/jemanden (Akkusativ) belästigen in the specified sense; see the example for the intended object type.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "bedienen": {
+      "government": "etwas/jemanden (Akkusativ) bedienen in the specified sense; see the example for the intended object type.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "loben": {
+      "government": "etwas/jemanden (Akkusativ) loben in the specified sense; see the example for the intended object type.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "würdigen": {
+      "government": "etwas/jemanden (Akkusativ) würdigen in the specified sense; see the example for the intended object type.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "erwähnen": {
+      "government": "etwas (Akkusativ) erwähnen, or erwähnen, dass ... .",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "bedauern": {
+      "government": "etwas (Akkusativ) bedauern, or bedauern, dass ... .",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "bezweifeln": {
+      "government": "etwas (Akkusativ) bezweifeln, or bezweifeln, dass ... .",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "sich erinnern": {
+      "government": "sich (Akkusativ) an + Akkusativ erinnern.",
+      "reflexivity": "required accusative reflexive in this remember construction",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "nacherzählen": {
+      "government": "jemandem (Dativ) etwas (Akkusativ) nacherzählen; the story/event is the direct object.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "zurückblicken": {
+      "government": "auf + Akkusativ zurückblicken in the retrospective sense.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "zurückkehren": {
+      "government": "zurückkehren + destination; the preposition determines the complement case.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "vorkommen": {
+      "government": "etwas kommt jemandem (Dativ) vor, or an event occurs; the event/entity is subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "auftauchen": {
+      "government": "auftauchen as appear/turn up; an optional location is not a direct object.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "fliehen": {
+      "government": "fliehen; vor + Dativ names the danger, über + Akkusativ can express a crossed boundary.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "kämpfen": {
+      "government": "gegen/für/um + Akkusativ kämpfen, or mit + Dativ for opponent or means; choose the intended relation.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "erschrecken": {
+      "government": "erschrecken in the intransitive become-startled sense; the experiencer is subject. Jemanden erschrecken is the transitive frighten sense.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "sich zutrauen": {
+      "government": "sich/jemandem (Dativ) etwas (Akkusativ) zutrauen, or a zu-infinitive for the activity.",
+      "reflexivity": "dative reflexive when evaluating one’s own capability; dative person for someone else",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "zutrauen": {
+      "government": "sich/jemandem (Dativ) etwas (Akkusativ) zutrauen, or a zu-infinitive for the activity.",
+      "reflexivity": "dative reflexive when evaluating one’s own capability; dative person for someone else",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "erwachsen": {
+      "government": "aus + Dativ erwachsen; an outcome arises from a cause.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "träumen": {
+      "government": "von + Dativ träumen; davon, ... zu ... can introduce the dreamed-of activity.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "annehmen": {
+      "government": "etwas (Akkusativ) annehmen, or annehmen, dass ... ; the assume sense differs from accepting an object.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "sich sehnen": {
+      "government": "sich (Akkusativ) nach + Dativ sehnen.",
+      "reflexivity": "required accusative reflexive in longing",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "erträumen": {
+      "government": "sich (Dativ) etwas (Akkusativ) erträumen in the shown dream-up construction.",
+      "reflexivity": "optional dative beneficiary/reflexive as shown; not an accusative self-object",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "sich ausmalen": {
+      "government": "sich (Dativ) etwas (Akkusativ) ausmalen, or a content clause.",
+      "reflexivity": "dative reflexive in picturing something to oneself",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "schwärmen": {
+      "government": "von + Dativ / für + Akkusativ schwärmen in the enthusiastic-praise sense.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "sich trauen": {
+      "government": "sich (Akkusativ) trauen, etwas zu tun.",
+      "reflexivity": "required reflexive for dare; jemanden trauen (marry) and jemandem trauen (trust) are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "erfüllen": {
+      "government": "jemandem/sich (Dativ) einen Wunsch (Akkusativ) erfüllen.",
+      "reflexivity": "optional dative reflexive beneficiary in the shown fulfilled-dream example",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "sich leisten": {
+      "government": "sich (Dativ) etwas (Akkusativ) leisten.",
+      "reflexivity": "dative reflexive in the afford construction",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "bitten": {
+      "government": "jemanden (Akkusativ) um + Akkusativ bitten, or bitten, etwas zu tun.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "hinweisen": {
+      "government": "jemanden (Akkusativ) auf + Akkusativ hinweisen; darauf, dass ... introduces a clause.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "warnen": {
+      "government": "jemanden (Akkusativ) vor + Dativ warnen; davor, ... zu ... names the warned-against action.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "raten": {
+      "government": "jemandem (Dativ) zu + Dativ raten, or raten, etwas zu tun; guessing is another sense.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "zureden": {
+      "government": "jemandem (Dativ) gut zureden in the encourage/persuade construction.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "abraten": {
+      "government": "jemandem (Dativ) von + Dativ abraten.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "ermutigen": {
+      "government": "jemanden (Akkusativ) zu + Dativ ermutigen, or ermutigen, etwas zu tun.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "überreden": {
+      "government": "jemanden (Akkusativ) zu + Dativ überreden, or zu-infinitive for the action.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "untersagen": {
+      "government": "jemandem (Dativ) etwas (Akkusativ) untersagen; a passive example has the forbidden action as subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "zusagen": {
+      "government": "jemandem (Dativ) zusagen, or etwas (Akkusativ) zusagen; appeal-to is another dative construction.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "sich beschweren": {
+      "government": "sich (Akkusativ) bei + Dativ über + Akkusativ beschweren.",
+      "reflexivity": "required accusative reflexive in the complaint frame",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "vergeben": {
+      "government": "etwas (Akkusativ) vergeben; assigning available places differs from jemandem (Dativ) etwas vergeben, forgive.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "nachfragen": {
+      "government": "bei + Dativ nachfragen; nach + Dativ or a question clause names the requested information.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verzichten": {
+      "government": "auf + Akkusativ verzichten.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "nachgeben": {
+      "government": "jemandem/einem Druck (Dativ) nachgeben, or yield without an explicit complement.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "entgegenkommen": {
+      "government": "jemandem (Dativ) entgegenkommen; bei + Dativ can state the negotiation matter.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verschmutzen": {
+      "government": "etwas/jemanden (Akkusativ) verschmutzen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "schützen": {
+      "government": "etwas/jemanden (Akkusativ) schützen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "recyceln": {
+      "government": "etwas/jemanden (Akkusativ) recyceln in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "wiederverwenden": {
+      "government": "etwas/jemanden (Akkusativ) wiederverwenden in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "wegwerfen": {
+      "government": "etwas/jemanden (Akkusativ) wegwerfen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "trennen": {
+      "government": "etwas/jemanden (Akkusativ) trennen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verbrauchen": {
+      "government": "etwas/jemanden (Akkusativ) verbrauchen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "sparen": {
+      "government": "etwas/jemanden (Akkusativ) sparen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "bedrohen": {
+      "government": "etwas/jemanden (Akkusativ) bedrohen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "gefährden": {
+      "government": "etwas/jemanden (Akkusativ) gefährden in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "konsumieren": {
+      "government": "etwas/jemanden (Akkusativ) konsumieren in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "anbauen": {
+      "government": "etwas/jemanden (Akkusativ) anbauen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "ausstoßen": {
+      "government": "etwas/jemanden (Akkusativ) ausstoßen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "reduzieren": {
+      "government": "etwas/jemanden (Akkusativ) reduzieren in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "vermindern": {
+      "government": "etwas/jemanden (Akkusativ) vermindern in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "fördern": {
+      "government": "etwas/jemanden (Akkusativ) fördern in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "lösen": {
+      "government": "etwas/jemanden (Akkusativ) lösen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "herstellen": {
+      "government": "etwas/jemanden (Akkusativ) herstellen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "produzieren": {
+      "government": "etwas/jemanden (Akkusativ) produzieren in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "bauen": {
+      "government": "etwas/jemanden (Akkusativ) bauen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "errichten": {
+      "government": "etwas/jemanden (Akkusativ) errichten in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "erfinden": {
+      "government": "etwas/jemanden (Akkusativ) erfinden in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "entwickeln": {
+      "government": "etwas/jemanden (Akkusativ) entwickeln in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verarbeiten": {
+      "government": "etwas/jemanden (Akkusativ) verarbeiten in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "liefern": {
+      "government": "etwas/jemanden (Akkusativ) liefern in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verteilen": {
+      "government": "etwas/jemanden (Akkusativ) verteilen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "reparieren": {
+      "government": "etwas/jemanden (Akkusativ) reparieren in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "renovieren": {
+      "government": "etwas/jemanden (Akkusativ) renovieren in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "zerstören": {
+      "government": "etwas/jemanden (Akkusativ) zerstören in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verbessern": {
+      "government": "etwas/jemanden (Akkusativ) verbessern in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "benutzen": {
+      "government": "etwas (Akkusativ) benutzen in the use-an-object sense.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verwandeln": {
+      "government": "etwas/jemanden (Akkusativ) verwandeln in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "umwandeln": {
+      "government": "etwas/jemanden (Akkusativ) umwandeln in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "veröffentlichen": {
+      "government": "etwas/jemanden (Akkusativ) veröffentlichen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "drucken": {
+      "government": "etwas/jemanden (Akkusativ) drucken in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "senden": {
+      "government": "etwas/jemanden (Akkusativ) senden in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "übertragen": {
+      "government": "etwas/jemanden (Akkusativ) übertragen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verbreiten": {
+      "government": "etwas/jemanden (Akkusativ) verbreiten in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "beeinflussen": {
+      "government": "etwas/jemanden (Akkusativ) beeinflussen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "informieren": {
+      "government": "etwas/jemanden (Akkusativ) informieren in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "speichern": {
+      "government": "etwas/jemanden (Akkusativ) speichern in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "hochladen": {
+      "government": "etwas/jemanden (Akkusativ) hochladen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "herunterladen": {
+      "government": "etwas/jemanden (Akkusativ) herunterladen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "teilen": {
+      "government": "etwas/jemanden (Akkusativ) teilen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "kommentieren": {
+      "government": "etwas/jemanden (Akkusativ) kommentieren in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "abonnieren": {
+      "government": "etwas/jemanden (Akkusativ) abonnieren in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "beschließen": {
+      "government": "etwas/jemanden (Akkusativ) beschließen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "einführen": {
+      "government": "etwas/jemanden (Akkusativ) einführen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "durchführen": {
+      "government": "etwas/jemanden (Akkusativ) durchführen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "organisieren": {
+      "government": "etwas/jemanden (Akkusativ) organisieren in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "veranstalten": {
+      "government": "etwas/jemanden (Akkusativ) veranstalten in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "eröffnen": {
+      "government": "etwas/jemanden (Akkusativ) eröffnen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verhaften": {
+      "government": "etwas/jemanden (Akkusativ) verhaften in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "überprüfen": {
+      "government": "etwas/jemanden (Akkusativ) überprüfen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "fordern": {
+      "government": "etwas/jemanden (Akkusativ) fordern in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "backen": {
+      "government": "etwas/jemanden (Akkusativ) backen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "mischen": {
+      "government": "etwas/jemanden (Akkusativ) mischen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "schneiden": {
+      "government": "etwas/jemanden (Akkusativ) schneiden in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "braten": {
+      "government": "etwas/jemanden (Akkusativ) braten in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "servieren": {
+      "government": "etwas/jemanden (Akkusativ) servieren in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "gewährleisten": {
+      "government": "etwas/jemanden (Akkusativ) gewährleisten in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verabschieden": {
+      "government": "etwas/jemanden (Akkusativ) verabschieden in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "erlassen": {
+      "government": "etwas/jemanden (Akkusativ) erlassen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "durchsetzen": {
+      "government": "etwas/jemanden (Akkusativ) durchsetzen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verhängen": {
+      "government": "etwas/jemanden (Akkusativ) verhängen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "einhalten": {
+      "government": "etwas/jemanden (Akkusativ) einhalten in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "bewilligen": {
+      "government": "etwas/jemanden (Akkusativ) bewilligen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "beantragen": {
+      "government": "etwas/jemanden (Akkusativ) beantragen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "subventionieren": {
+      "government": "etwas/jemanden (Akkusativ) subventionieren in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "finanzieren": {
+      "government": "etwas/jemanden (Akkusativ) finanzieren in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "regulieren": {
+      "government": "etwas/jemanden (Akkusativ) regulieren in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "überwachen": {
+      "government": "etwas/jemanden (Akkusativ) überwachen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "modernisieren": {
+      "government": "etwas/jemanden (Akkusativ) modernisieren in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verankern": {
+      "government": "etwas/jemanden (Akkusativ) verankern in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "festlegen": {
+      "government": "etwas/jemanden (Akkusativ) festlegen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "anordnen": {
+      "government": "etwas/jemanden (Akkusativ) anordnen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "sicherstellen": {
+      "government": "etwas/jemanden (Akkusativ) sicherstellen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "bereitstellen": {
+      "government": "etwas/jemanden (Akkusativ) bereitstellen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "entsorgen": {
+      "government": "etwas/jemanden (Akkusativ) entsorgen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "eindämmen": {
+      "government": "etwas/jemanden (Akkusativ) eindämmen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verschärfen": {
+      "government": "etwas/jemanden (Akkusativ) verschärfen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "lockern": {
+      "government": "etwas/jemanden (Akkusativ) lockern in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "bestehen": {
+      "government": "eine Prüfung (Akkusativ) bestehen in passing; bestehen aus/auf are different senses.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "befördern": {
+      "government": "etwas/jemanden (Akkusativ) befördern in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "erwarten": {
+      "government": "etwas/jemanden (Akkusativ) erwarten in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "anstreben": {
+      "government": "etwas/jemanden (Akkusativ) anstreben in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "ergänzen": {
+      "government": "etwas/jemanden (Akkusativ) ergänzen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "vergleichen": {
+      "government": "etwas/jemanden (Akkusativ) vergleichen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "abwägen": {
+      "government": "etwas/jemanden (Akkusativ) abwägen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "einschätzen": {
+      "government": "etwas/jemanden (Akkusativ) einschätzen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "beurteilen": {
+      "government": "etwas/jemanden (Akkusativ) beurteilen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "befürworten": {
+      "government": "etwas/jemanden (Akkusativ) befürworten in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "widerlegen": {
+      "government": "etwas/jemanden (Akkusativ) widerlegen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verallgemeinern": {
+      "government": "etwas/jemanden (Akkusativ) verallgemeinern in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "einschränken": {
+      "government": "etwas/jemanden (Akkusativ) einschränken in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "zusammenfassen": {
+      "government": "etwas/jemanden (Akkusativ) zusammenfassen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "hervorheben": {
+      "government": "etwas/jemanden (Akkusativ) hervorheben in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verdeutlichen": {
+      "government": "etwas/jemanden (Akkusativ) verdeutlichen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "erläutern": {
+      "government": "etwas/jemanden (Akkusativ) erläutern in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "darlegen": {
+      "government": "etwas/jemanden (Akkusativ) darlegen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "nachweisen": {
+      "government": "etwas/jemanden (Akkusativ) nachweisen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "relativieren": {
+      "government": "etwas/jemanden (Akkusativ) relativieren in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verknüpfen": {
+      "government": "etwas/jemanden (Akkusativ) verknüpfen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verbinden": {
+      "government": "etwas/jemanden (Akkusativ) verbinden in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "gliedern": {
+      "government": "etwas/jemanden (Akkusativ) gliedern in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "einleiten": {
+      "government": "etwas/jemanden (Akkusativ) einleiten in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "abschwächen": {
+      "government": "etwas/jemanden (Akkusativ) abschwächen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verstärken": {
+      "government": "etwas/jemanden (Akkusativ) verstärken in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "voraussetzen": {
+      "government": "etwas/jemanden (Akkusativ) voraussetzen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "bedingen": {
+      "government": "etwas (Akkusativ) bedingen in cause/determine; sich bedingen has another relational meaning.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "bewirken": {
+      "government": "etwas/jemanden (Akkusativ) bewirken in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "hervorrufen": {
+      "government": "etwas/jemanden (Akkusativ) hervorrufen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "auslösen": {
+      "government": "etwas/jemanden (Akkusativ) auslösen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verfolgen": {
+      "government": "etwas/jemanden (Akkusativ) verfolgen in the stated sense; in a passive sentence the corresponding object is the subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "schmelzen": {
+      "government": "schmelzen in the intransitive become-liquid sense; etwas schmelzen is a separate transitive frame.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "steigen": {
+      "government": "steigen in the intransitive rise sense; a measure/path is separate from a required direct object.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "sich engagieren": {
+      "government": "sich (Akkusativ) für + Akkusativ engagieren; bei/in + Dativ can specify an organization.",
+      "reflexivity": "required accusative reflexive for get-involved; jemanden engagieren is hire",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "demonstrieren": {
+      "government": "für/gegen + Akkusativ demonstrieren in the protest sense; etwas demonstrieren is the transitive demonstrate sense.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "protestieren": {
+      "government": "gegen + Akkusativ protestieren.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "melden": {
+      "government": "jemandem/einer Stelle (Dativ) etwas (Akkusativ) melden; sich melden is a separate frame.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "werben": {
+      "government": "für + Akkusativ werben in the advertise sense; um + Akkusativ can mark an attempt to win support.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "sich informieren": {
+      "government": "sich (Akkusativ) über + Akkusativ informieren; bei + Dativ can name a source.",
+      "reflexivity": "required accusative reflexive in finding information oneself",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "vorschreiben": {
+      "government": "jemandem (Dativ) etwas (Akkusativ) vorschreiben, or a required action as an infinitive/clause.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "beauftragen": {
+      "government": "jemanden (Akkusativ) mit + Dativ beauftragen, or with a zu-infinitive for the assignment.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "sich einschreiben": {
+      "government": "sich (Akkusativ) für + Akkusativ / an + Dativ einschreiben.",
+      "reflexivity": "required accusative reflexive in enrolment",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "sich orientieren": {
+      "government": "sich (Akkusativ) orientieren; an + Dativ can name a reference point.",
+      "reflexivity": "required reflexive for finding one’s bearings; jemanden orientieren is different",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "einwenden": {
+      "government": "etwas (Akkusativ) gegen + Akkusativ einwenden, or a content clause stating the objection.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "übertreiben": {
+      "government": "übertreiben, or etwas (Akkusativ) übertreiben; no object is required in the quoted you-are-exaggerating use.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "folgern": {
+      "government": "etwas (Akkusativ) aus + Dativ folgern, or daraus folgern, dass ... .",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "entgegnen": {
+      "government": "jemandem (Dativ) etwas (Akkusativ) entgegnen; a clause can supply the reply.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "anknüpfen": {
+      "government": "an + Akkusativ anknüpfen in building on a prior idea.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "gegenüberstellen": {
+      "government": "etwas (Akkusativ) einer anderen Sache (Dativ) gegenüberstellen; plural alternatives can be contrasted together.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "beabsichtigen": {
+      "government": "etwas (Akkusativ) beabsichtigen or beabsichtigen, etwas zu tun.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "veranschaulichen": {
+      "government": "etwas/jemanden (Akkusativ) veranschaulichen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "untermauern": {
+      "government": "etwas/jemanden (Akkusativ) untermauern in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "bekräftigen": {
+      "government": "etwas/jemanden (Akkusativ) bekräftigen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "unterstreichen": {
+      "government": "etwas/jemanden (Akkusativ) unterstreichen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "akzentuieren": {
+      "government": "etwas/jemanden (Akkusativ) akzentuieren in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "konkretisieren": {
+      "government": "etwas/jemanden (Akkusativ) konkretisieren in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "präzisieren": {
+      "government": "etwas/jemanden (Akkusativ) präzisieren in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "entkräften": {
+      "government": "etwas/jemanden (Akkusativ) entkräften in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "aufzeigen": {
+      "government": "etwas/jemanden (Akkusativ) aufzeigen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "strukturieren": {
+      "government": "etwas/jemanden (Akkusativ) strukturieren in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "implizieren": {
+      "government": "etwas/jemanden (Akkusativ) implizieren in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "suggerieren": {
+      "government": "etwas/jemanden (Akkusativ) suggerieren in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "gewichten": {
+      "government": "etwas/jemanden (Akkusativ) gewichten in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "untergliedern": {
+      "government": "etwas/jemanden (Akkusativ) untergliedern in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "hervorbringen": {
+      "government": "etwas/jemanden (Akkusativ) hervorbringen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verdichten": {
+      "government": "etwas/jemanden (Akkusativ) verdichten in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "abrunden": {
+      "government": "etwas/jemanden (Akkusativ) abrunden in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "untergraben": {
+      "government": "etwas/jemanden (Akkusativ) untergraben in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "entfalten": {
+      "government": "etwas/jemanden (Akkusativ) entfalten in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "entlasten": {
+      "government": "etwas/jemanden (Akkusativ) entlasten in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "entrichten": {
+      "government": "etwas/jemanden (Akkusativ) entrichten in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "zergliedern": {
+      "government": "etwas/jemanden (Akkusativ) zergliedern in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "zerlegen": {
+      "government": "etwas/jemanden (Akkusativ) zerlegen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "zersetzen": {
+      "government": "etwas/jemanden (Akkusativ) zersetzen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "zerstreuen": {
+      "government": "etwas/jemanden (Akkusativ) zerstreuen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "missachten": {
+      "government": "etwas/jemanden (Akkusativ) missachten in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "missbilligen": {
+      "government": "etwas/jemanden (Akkusativ) missbilligen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "missdeuten": {
+      "government": "etwas/jemanden (Akkusativ) missdeuten in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "vernachlässigen": {
+      "government": "etwas/jemanden (Akkusativ) vernachlässigen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verdrängen": {
+      "government": "etwas/jemanden (Akkusativ) verdrängen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verzeichnen": {
+      "government": "etwas/jemanden (Akkusativ) verzeichnen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verwerfen": {
+      "government": "etwas/jemanden (Akkusativ) verwerfen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verorten": {
+      "government": "etwas/jemanden (Akkusativ) verorten in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "bemängeln": {
+      "government": "etwas/jemanden (Akkusativ) bemängeln in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "beanstanden": {
+      "government": "etwas/jemanden (Akkusativ) beanstanden in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "begünstigen": {
+      "government": "etwas/jemanden (Akkusativ) begünstigen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "beziffern": {
+      "government": "etwas/jemanden (Akkusativ) beziffern in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "bewerkstelligen": {
+      "government": "etwas/jemanden (Akkusativ) bewerkstelligen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "erschließen": {
+      "government": "etwas/jemanden (Akkusativ) erschließen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "ausschöpfen": {
+      "government": "etwas/jemanden (Akkusativ) ausschöpfen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "abwickeln": {
+      "government": "etwas/jemanden (Akkusativ) abwickeln in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "äußern": {
+      "government": "etwas/jemanden (Akkusativ) äußern in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "zitieren": {
+      "government": "etwas/jemanden (Akkusativ) zitieren in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "wiedergeben": {
+      "government": "etwas/jemanden (Akkusativ) wiedergeben in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "darstellen": {
+      "government": "etwas/jemanden (Akkusativ) darstellen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "paraphrasieren": {
+      "government": "etwas/jemanden (Akkusativ) paraphrasieren in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "resümieren": {
+      "government": "etwas/jemanden (Akkusativ) resümieren in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "dementieren": {
+      "government": "etwas/jemanden (Akkusativ) dementieren in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "bestätigen": {
+      "government": "etwas/jemanden (Akkusativ) bestätigen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "widerrufen": {
+      "government": "etwas/jemanden (Akkusativ) widerrufen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "richtigstellen": {
+      "government": "etwas/jemanden (Akkusativ) richtigstellen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "skizzieren": {
+      "government": "etwas/jemanden (Akkusativ) skizzieren in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "ausführen": {
+      "government": "etwas/jemanden (Akkusativ) ausführen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "hinterfragen": {
+      "government": "etwas/jemanden (Akkusativ) hinterfragen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "enthüllen": {
+      "government": "etwas/jemanden (Akkusativ) enthüllen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verharmlosen": {
+      "government": "etwas/jemanden (Akkusativ) verharmlosen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "aufbauschen": {
+      "government": "etwas/jemanden (Akkusativ) aufbauschen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "kolportieren": {
+      "government": "etwas/jemanden (Akkusativ) kolportieren in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "klarstellen": {
+      "government": "etwas/jemanden (Akkusativ) klarstellen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verzerren": {
+      "government": "etwas/jemanden (Akkusativ) verzerren in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "auslassen": {
+      "government": "etwas/jemanden (Akkusativ) auslassen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "belegen": {
+      "government": "etwas/jemanden (Akkusativ) belegen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verlautbaren": {
+      "government": "etwas/jemanden (Akkusativ) verlautbaren in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "kundtun": {
+      "government": "etwas/jemanden (Akkusativ) kundtun in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "brandmarken": {
+      "government": "etwas/jemanden (Akkusativ) brandmarken in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "lancieren": {
+      "government": "etwas/jemanden (Akkusativ) lancieren in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "auflösen": {
+      "government": "etwas/jemanden (Akkusativ) auflösen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "umformen": {
+      "government": "etwas/jemanden (Akkusativ) umformen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verkünden": {
+      "government": "etwas/jemanden (Akkusativ) verkünden in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "regeln": {
+      "government": "etwas/jemanden (Akkusativ) regeln in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "kennzeichnen": {
+      "government": "etwas/jemanden (Akkusativ) kennzeichnen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "prägen": {
+      "government": "etwas/jemanden (Akkusativ) prägen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "bezeichnen": {
+      "government": "etwas/jemanden (Akkusativ) bezeichnen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "einreichen": {
+      "government": "etwas/jemanden (Akkusativ) einreichen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "anführen": {
+      "government": "etwas/jemanden (Akkusativ) anführen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "fassen": {
+      "government": "etwas/jemanden (Akkusativ) fassen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "vorsehen": {
+      "government": "etwas/jemanden (Akkusativ) vorsehen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "nachvollziehen": {
+      "government": "etwas/jemanden (Akkusativ) nachvollziehen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "deklinieren": {
+      "government": "etwas/jemanden (Akkusativ) deklinieren in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "beugen": {
+      "government": "etwas/jemanden (Akkusativ) beugen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "ankurbeln": {
+      "government": "etwas/jemanden (Akkusativ) ankurbeln in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "erwirtschaften": {
+      "government": "etwas/jemanden (Akkusativ) erwirtschaften in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "übernehmen": {
+      "government": "etwas/jemanden (Akkusativ) übernehmen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "ermitteln": {
+      "government": "etwas/jemanden (Akkusativ) ermitteln in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "erforschen": {
+      "government": "etwas/jemanden (Akkusativ) erforschen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "konzipieren": {
+      "government": "etwas/jemanden (Akkusativ) konzipieren in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "erproben": {
+      "government": "etwas/jemanden (Akkusativ) erproben in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "auswerten": {
+      "government": "etwas/jemanden (Akkusativ) auswerten in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "validieren": {
+      "government": "etwas/jemanden (Akkusativ) validieren in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verklagen": {
+      "government": "etwas/jemanden (Akkusativ) verklagen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "regieren": {
+      "government": "etwas/jemanden (Akkusativ) regieren in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "festnehmen": {
+      "government": "etwas/jemanden (Akkusativ) festnehmen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "prüfen": {
+      "government": "etwas/jemanden (Akkusativ) prüfen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "aufheben": {
+      "government": "etwas/jemanden (Akkusativ) aufheben in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "beeinträchtigen": {
+      "government": "etwas/jemanden (Akkusativ) beeinträchtigen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "erörtern": {
+      "government": "etwas/jemanden (Akkusativ) erörtern in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "bewältigen": {
+      "government": "etwas/jemanden (Akkusativ) bewältigen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "ausüben": {
+      "government": "etwas/jemanden (Akkusativ) ausüben in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "vorlegen": {
+      "government": "etwas/jemanden (Akkusativ) vorlegen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "bearbeiten": {
+      "government": "etwas/jemanden (Akkusativ) bearbeiten in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "anfechten": {
+      "government": "etwas/jemanden (Akkusativ) anfechten in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "beaufsichtigen": {
+      "government": "etwas/jemanden (Akkusativ) beaufsichtigen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "kontrollieren": {
+      "government": "etwas/jemanden (Akkusativ) kontrollieren in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "festsetzen": {
+      "government": "etwas/jemanden (Akkusativ) festsetzen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "befolgen": {
+      "government": "etwas/jemanden (Akkusativ) befolgen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "beachten": {
+      "government": "etwas/jemanden (Akkusativ) beachten in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "übertreten": {
+      "government": "etwas/jemanden (Akkusativ) übertreten in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "ahnden": {
+      "government": "etwas/jemanden (Akkusativ) ahnden in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "sanktionieren": {
+      "government": "etwas/jemanden (Akkusativ) sanktionieren in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "bestrafen": {
+      "government": "etwas/jemanden (Akkusativ) bestrafen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "freisprechen": {
+      "government": "etwas/jemanden (Akkusativ) freisprechen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "begnadigen": {
+      "government": "etwas/jemanden (Akkusativ) begnadigen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "zulassen": {
+      "government": "etwas/jemanden (Akkusativ) zulassen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "schlichten": {
+      "government": "etwas/jemanden (Akkusativ) schlichten in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "blockieren": {
+      "government": "etwas/jemanden (Akkusativ) blockieren in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "ratifizieren": {
+      "government": "etwas/jemanden (Akkusativ) ratifizieren in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "vollstrecken": {
+      "government": "etwas/jemanden (Akkusativ) vollstrecken in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "gebieten": {
+      "government": "etwas/jemanden (Akkusativ) gebieten in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "deuten": {
+      "government": "etwas/jemanden (Akkusativ) deuten in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "rezensieren": {
+      "government": "etwas/jemanden (Akkusativ) rezensieren in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "manipulieren": {
+      "government": "etwas/jemanden (Akkusativ) manipulieren in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "überspitzen": {
+      "government": "etwas/jemanden (Akkusativ) überspitzen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verreißen": {
+      "government": "etwas/jemanden (Akkusativ) verreißen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "zeichnen": {
+      "government": "etwas/jemanden (Akkusativ) zeichnen in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "umformulieren": {
+      "government": "etwas/jemanden (Akkusativ) umformulieren in the specified sense; the example supplies the intended object. Passive examples promote that object to subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "zuspitzen": {
+      "government": "etwas (Akkusativ) zuspitzen, or etwas spitzt sich (Akkusativ) zu; zu + Dativ can state the resulting issue.",
+      "reflexivity": "reflexive in the shown develop-to-a-crisis frame; causative non-reflexive frame also exists",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "herleiten": {
+      "government": "etwas (Akkusativ) aus + Dativ herleiten; sich lassen + infinitive is a separate passive-like construction.",
+      "reflexivity": "not reflexive in active derivation; example’s sich belongs to lassen",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "ableiten": {
+      "government": "etwas (Akkusativ) aus + Dativ ableiten; sich lassen + infinitive is a separate passive-like construction.",
+      "reflexivity": "not reflexive in active derivation; example’s sich belongs to lassen",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "schlussfolgern": {
+      "government": "aus + Dativ schlussfolgern, dass ... ; daraus can point back to the evidence.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "erwidern": {
+      "government": "jemandem (Dativ) etwas (Akkusativ) erwidern; auf + Akkusativ can name the objection answered.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "kontern": {
+      "government": "eine Kritik (Akkusativ) mit + Dativ kontern, or auf + Akkusativ kontern.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "replizieren": {
+      "government": "auf + Akkusativ replizieren in the formal reply sense; replicating an experiment is a separate transitive use.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "nahelegen": {
+      "government": "jemandem (Dativ) etwas (Akkusativ) nahelegen; findings may suggest a conclusion without a named recipient.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "abgrenzen": {
+      "government": "etwas (Akkusativ) von + Dativ abgrenzen; sich abgrenzen is a related reflexive construction.",
+      "reflexivity": "not reflexive for delimiting a concept; reflexive for dissociating oneself",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "einwilligen": {
+      "government": "in + Akkusativ einwilligen.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "insistieren": {
+      "government": "auf + Dativ insistieren in the persist/insist-on-a-position frame.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "beharren": {
+      "government": "auf + Dativ beharren in the persist/insist-on-a-position frame.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "gegenüberstehen": {
+      "government": "jemandem/etwas (Dativ) gegenüberstehen.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "einwerfen": {
+      "government": "etwas (Akkusativ) einwerfen, or a content clause stating the interjection.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "dagegenhalten": {
+      "government": "dagegenhalten, dass ... ; gegen + Akkusativ can identify the opposed claim.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "veranlassen": {
+      "government": "jemanden (Akkusativ) zu + Dativ veranlassen; also etwas veranlassen, arrange an action.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verlauten": {
+      "government": "es verlautet, dass ... ; the reported statement is content, not a person direct object.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "sich distanzieren": {
+      "government": "sich (Akkusativ) von + Dativ distanzieren.",
+      "reflexivity": "required reflexive in distancing oneself",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "versichern": {
+      "government": "jemandem (Dativ) etwas (Akkusativ) versichern, or a content clause; insurance is another sense.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "spekulieren": {
+      "government": "über + Akkusativ spekulieren in conjecturing; auf + Akkusativ can indicate a speculative expectation.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "sich verwahren": {
+      "government": "sich (Akkusativ) gegen + Akkusativ verwahren.",
+      "reflexivity": "required reflexive in protesting strongly against a claim",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "ermächtigen": {
+      "government": "jemanden (Akkusativ) zu + Dativ ermächtigen, or ermächtigen, etwas zu tun.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "investieren": {
+      "government": "in + Akkusativ investieren; a sum of money may additionally be a direct object.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "klagen": {
+      "government": "gegen + Akkusativ klagen in the lawsuit sense; über + Akkusativ is a complaint frame.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "anklagen": {
+      "government": "jemanden (Akkusativ) wegen + Genitiv anklagen; an offense may also be a genitive complement.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verstoßen": {
+      "government": "gegen + Akkusativ verstoßen in the violate-a-rule sense.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "streiken": {
+      "government": "streiken; für/gegen + Akkusativ can name the demand or opposed condition.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "abstimmen": {
+      "government": "über + Akkusativ abstimmen in voting; coordinate something with someone is a different transitive/reflexive use.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "herrschen": {
+      "government": "herrschen with a subject denoting a condition, or über + Akkusativ for rule over someone/something.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "hindeuten": {
+      "government": "auf + Akkusativ hindeuten.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "vollziehen": {
+      "government": "etwas (Akkusativ) vollziehen, or etwas vollzieht sich (Akkusativ) when a change unfolds.",
+      "reflexivity": "reflexive in the shown change-unfolding sentence; active execution is non-reflexive",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verpflichten": {
+      "government": "jemanden (Akkusativ) zu + Dativ verpflichten, or to an infinitive action; sich verpflichten is separate.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verfügen": {
+      "government": "etwas (Akkusativ) verfügen in ordering a measure; über + Akkusativ verfügen means have at one’s disposal.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "verurteilen": {
+      "government": "jemanden (Akkusativ) zu + Dativ verurteilen; wegen + Genitiv can identify the offense.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "versagen": {
+      "government": "jemandem (Dativ) etwas (Akkusativ) versagen in denying; failure of a device/person is intransitive.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "mutmaßen": {
+      "government": "über + Akkusativ mutmaßen, or mutmaßen, dass ... .",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "abschätzen": {
+      "government": "etwas (Akkusativ) abschätzen; sich lassen in the supplied example is passive-like, not inherent reflexivity.",
+      "reflexivity": "non-reflexive active estimate; sich belongs to lassen in the example",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "obliegen": {
+      "government": "etwas (subject) obliegt jemandem (Dativ); the task/responsibility is subject.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "haften": {
+      "government": "für + Akkusativ haften in liability; mit + Dativ can state assets used to answer for it.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "absehen von": {
+      "government": "von + Dativ absehen; ab separates from sehen in a simple finite main clause.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "recherchieren": {
+      "government": "recherchieren, optionally zu + Dativ / über + Akkusativ for a topic; an information object is possible in another frame.",
+      "reflexivity": "non-reflexive in this taught construction; other senses are separate",
+      "verb_role": "lexical/full verb in this taught construction"
+    },
+    "war": {
+      "government": "Inflected Präteritum learning form of sein; use the base construction, not a new infinitive.",
+      "reflexivity": "Inherited from the base verb’s selected construction, not a separate reflexive lexeme.",
+      "verb_role": "Finite Präteritum form of sein; not an infinitive or new headword"
+    },
+    "waren": {
+      "government": "Inflected Präteritum learning form of sein; use the base construction, not a new infinitive.",
+      "reflexivity": "Inherited from the base verb’s selected construction, not a separate reflexive lexeme.",
+      "verb_role": "Finite Präteritum form of sein; not an infinitive or new headword"
+    },
+    "hatte": {
+      "government": "Inflected Präteritum learning form of haben; use the base construction, not a new infinitive.",
+      "reflexivity": "Inherited from the base verb’s selected construction, not a separate reflexive lexeme.",
+      "verb_role": "Finite Präteritum form of haben; not an infinitive or new headword"
+    },
+    "hatten": {
+      "government": "Inflected Präteritum learning form of haben; use the base construction, not a new infinitive.",
+      "reflexivity": "Inherited from the base verb’s selected construction, not a separate reflexive lexeme.",
+      "verb_role": "Finite Präteritum form of haben; not an infinitive or new headword"
+    },
+    "konnte": {
+      "government": "Inflected Präteritum learning form of können; use the base construction, not a new infinitive.",
+      "reflexivity": "Inherited from the base verb’s selected construction, not a separate reflexive lexeme.",
+      "verb_role": "Finite Präteritum form of können; not an infinitive or new headword"
+    },
+    "musste": {
+      "government": "Inflected Präteritum learning form of müssen; use the base construction, not a new infinitive.",
+      "reflexivity": "Inherited from the base verb’s selected construction, not a separate reflexive lexeme.",
+      "verb_role": "Finite Präteritum form of müssen; not an infinitive or new headword"
+    },
+    "wollte": {
+      "government": "Inflected Präteritum learning form of wollen; use the base construction, not a new infinitive.",
+      "reflexivity": "Inherited from the base verb’s selected construction, not a separate reflexive lexeme.",
+      "verb_role": "Finite Präteritum form of wollen; not an infinitive or new headword"
+    },
+    "durfte": {
+      "government": "Inflected Präteritum learning form of dürfen; use the base construction, not a new infinitive.",
+      "reflexivity": "Inherited from the base verb’s selected construction, not a separate reflexive lexeme.",
+      "verb_role": "Finite Präteritum form of dürfen; not an infinitive or new headword"
+    },
+    "sollte": {
+      "government": "Inflected Präteritum learning form of sollen; use the base construction, not a new infinitive.",
+      "reflexivity": "Inherited from the base verb’s selected construction, not a separate reflexive lexeme.",
+      "verb_role": "Finite Präteritum form of sollen; not an infinitive or new headword"
+    },
+    "mochte": {
+      "government": "Inflected Präteritum learning form of mögen; use the base construction, not a new infinitive.",
+      "reflexivity": "Inherited from the base verb’s selected construction, not a separate reflexive lexeme.",
+      "verb_role": "Finite Präteritum form of mögen; not an infinitive or new headword"
+    },
+    "wurde": {
+      "government": "Inflected Präteritum learning form of werden; use the base construction, not a new infinitive.",
+      "reflexivity": "Inherited from the base verb’s selected construction, not a separate reflexive lexeme.",
+      "verb_role": "Finite Präteritum form of werden; not an infinitive or new headword"
+    },
+    "koennen": {
+      "government": "Finite modal + another infinitive without zu in this basic use; object case belongs to that second verb.",
+      "reflexivity": "No lexical reflexive requirement for the modal; reflexivity may belong to the following verb.",
+      "verb_role": "Modal verb; full-verb meanings and perfect replacement-infinitive rules are separate"
+    },
+    "muessen": {
+      "government": "Finite modal + another infinitive without zu in this basic use; object case belongs to that second verb.",
+      "reflexivity": "No lexical reflexive requirement for the modal; reflexivity may belong to the following verb.",
+      "verb_role": "Modal verb; full-verb meanings and perfect replacement-infinitive rules are separate"
+    },
+    "wollen": {
+      "government": "Finite modal + another infinitive without zu in this basic use; object case belongs to that second verb.",
+      "reflexivity": "No lexical reflexive requirement for the modal; reflexivity may belong to the following verb.",
+      "verb_role": "Modal verb; full-verb meanings and perfect replacement-infinitive rules are separate"
+    },
+    "duerfen": {
+      "government": "Finite modal + another infinitive without zu in this basic use; object case belongs to that second verb.",
+      "reflexivity": "No lexical reflexive requirement for the modal; reflexivity may belong to the following verb.",
+      "verb_role": "Modal verb; full-verb meanings and perfect replacement-infinitive rules are separate"
+    },
+    "sollen": {
+      "government": "Finite modal + another infinitive without zu in this basic use; object case belongs to that second verb.",
+      "reflexivity": "No lexical reflexive requirement for the modal; reflexivity may belong to the following verb.",
+      "verb_role": "Modal verb; full-verb meanings and perfect replacement-infinitive rules are separate"
+    },
+    "müssen": {
+      "government": "Finite modal + another infinitive without zu in this basic use; object case belongs to that second verb.",
+      "reflexivity": "No lexical reflexive requirement for the modal; reflexivity may belong to the following verb.",
+      "verb_role": "Modal verb; full-verb meanings and perfect replacement-infinitive rules are separate"
+    },
+    "dürfen": {
+      "government": "Finite modal + another infinitive without zu in this basic use; object case belongs to that second verb.",
+      "reflexivity": "No lexical reflexive requirement for the modal; reflexivity may belong to the following verb.",
+      "verb_role": "Modal verb; full-verb meanings and perfect replacement-infinitive rules are separate"
+    }
+  },
+  "finite_forms": {
+    "war": "sein",
+    "waren": "sein",
+    "hatte": "haben",
+    "hatten": "haben",
+    "konnte": "können",
+    "musste": "müssen",
+    "wollte": "wollen",
+    "durfte": "dürfen",
+    "sollte": "sollen",
+    "mochte": "mögen",
+    "wurde": "werden"
+  }
+}

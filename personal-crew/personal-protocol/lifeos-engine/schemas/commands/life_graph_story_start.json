@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schema/commands/life_graph_story_start.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "focus_domains",
+    "time_budget_minutes"
+  ],
+  "properties": {
+    "focus_domains": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 12,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "time_budget_minutes": {
+      "type": "integer",
+      "minimum": 5,
+      "maximum": 120
+    }
+  }
+}

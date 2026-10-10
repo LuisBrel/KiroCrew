@@ -1,0 +1,9 @@
+/data/
+__pycache__/
+.pytest_cache/
+ui/node_modules/
+ui/coverage/
+
+.playwright-cli/
+
+/output/

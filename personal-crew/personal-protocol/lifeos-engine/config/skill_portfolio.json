@@ -1,0 +1,1652 @@
+{
+  "version": 1,
+  "audited_on": "2026-08-15",
+  "source_engineering_version": "0.11.0.dev1",
+  "policy": {
+    "decisions": [
+      "implement",
+      "merge",
+      "retire",
+      "defer"
+    ],
+    "priority_order": [
+      "P0",
+      "P1",
+      "P2",
+      "P3",
+      "none"
+    ],
+    "merged_and_retired_are_not_release_backlog": true,
+    "deferred_skills_remain_fail_closed": true
+  },
+  "summary": {
+    "audited": 112,
+    "by_decision": {
+      "implement": 11,
+      "merge": 23,
+      "retire": 2,
+      "defer": 76
+    },
+    "deferred_by_priority": {
+      "P0": 44,
+      "P1": 19,
+      "P2": 13
+    },
+    "activated_this_iteration": [
+      "build_daily_plan",
+      "build_weekly_plan",
+      "confirm_luis_b_update",
+      "consult_luis_b",
+      "correct_luis_b",
+      "create_memory",
+      "create_project",
+      "create_task",
+      "record_outcome",
+      "retrieve_memory",
+      "update_task"
+    ]
+  },
+  "entries": [
+    {
+      "skill_id": "analyze_errors",
+      "category": "learning",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "learning_session_pipeline"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "answer_calibration_question",
+      "category": "iics",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "iics_state_machine"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "approve_action",
+      "category": "actions",
+      "action_level": "A3",
+      "risk": "high",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "action_policy",
+        "connector_specific_executor"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "archive_goal",
+      "category": "goals",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "goals_projects_tasks_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "assess_learning",
+      "category": "learning",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "merge",
+      "priority": "none",
+      "replacement_skills": [
+        "evaluate_learning_attempt"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "skill_id": "backup_state",
+      "category": "core",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "merge",
+      "priority": "none",
+      "replacement_skills": [
+        "backup_state_encrypted"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "skill_id": "block_calibration_topic",
+      "category": "iics",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "iics_state_machine"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "build_daily_plan",
+      "category": "goals",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "implement",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [],
+      "rationale": "A governed service handler already existed; this iteration activated it with dispatcher and grant controls."
+    },
+    {
+      "skill_id": "build_mental_model",
+      "category": "knowledge",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P1",
+      "replacement_skills": [],
+      "dependencies": [
+        "kce_pipeline"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "build_monthly_review",
+      "category": "goals",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "goals_projects_tasks_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "build_weekly_plan",
+      "category": "goals",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "implement",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [],
+      "rationale": "A governed service handler already existed; this iteration activated it with dispatcher and grant controls."
+    },
+    {
+      "skill_id": "clarify_goal",
+      "category": "goals",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "goals_projects_tasks_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "compare_methods",
+      "category": "learning",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "learning_session_pipeline"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "compare_sources",
+      "category": "research",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "merge",
+      "priority": "none",
+      "replacement_skills": [
+        "verify_claim_support",
+        "detect_source_conflict"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "skill_id": "confirm_luis_b_update",
+      "category": "core",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "implement",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [],
+      "rationale": "A governed service handler already existed; this iteration activated it with dispatcher and grant controls."
+    },
+    {
+      "skill_id": "consult_luis_b",
+      "category": "core",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "implement",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [],
+      "rationale": "A governed service handler already existed; this iteration activated it with dispatcher and grant controls."
+    },
+    {
+      "skill_id": "correct_luis_b",
+      "category": "core",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "implement",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [],
+      "rationale": "A governed service handler already existed; this iteration activated it with dispatcher and grant controls."
+    },
+    {
+      "skill_id": "create_activity_plan",
+      "category": "health",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P1",
+      "replacement_skills": [],
+      "dependencies": [
+        "health_scope_policy",
+        "user_preferences"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "create_admin_item",
+      "category": "life_domains",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P2",
+      "replacement_skills": [],
+      "dependencies": [
+        "life_domain_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "create_budget",
+      "category": "life_domains",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P2",
+      "replacement_skills": [],
+      "dependencies": [
+        "life_domain_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "create_build_project",
+      "category": "knowledge",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P1",
+      "replacement_skills": [],
+      "dependencies": [
+        "kce_pipeline"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "create_career_plan",
+      "category": "life_domains",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P2",
+      "replacement_skills": [],
+      "dependencies": [
+        "life_domain_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "create_exam_plan",
+      "category": "learning",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "learning_session_pipeline"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "create_experience_plan",
+      "category": "life_domains",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P2",
+      "replacement_skills": [],
+      "dependencies": [
+        "life_domain_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "create_grocery_plan",
+      "category": "health",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P1",
+      "replacement_skills": [],
+      "dependencies": [
+        "health_scope_policy",
+        "user_preferences"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "create_habit",
+      "category": "life_domains",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P2",
+      "replacement_skills": [],
+      "dependencies": [
+        "life_domain_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "create_meal_plan",
+      "category": "health",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P1",
+      "replacement_skills": [],
+      "dependencies": [
+        "health_scope_policy",
+        "user_preferences"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "create_memory",
+      "category": "core",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "implement",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [],
+      "rationale": "A governed service handler already existed; this iteration activated it with dispatcher and grant controls."
+    },
+    {
+      "skill_id": "create_project",
+      "category": "goals",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "implement",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [],
+      "rationale": "A governed service handler already existed; this iteration activated it with dispatcher and grant controls."
+    },
+    {
+      "skill_id": "create_research_report",
+      "category": "research",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P1",
+      "replacement_skills": [],
+      "dependencies": [
+        "research_gateway",
+        "kce_pipeline"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "create_sleep_plan",
+      "category": "health",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P1",
+      "replacement_skills": [],
+      "dependencies": [
+        "health_scope_policy",
+        "user_preferences"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "create_social_plan",
+      "category": "life_domains",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P2",
+      "replacement_skills": [],
+      "dependencies": [
+        "life_domain_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "create_study_plan",
+      "category": "learning",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "learning_session_pipeline"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "create_task",
+      "category": "goals",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "implement",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [],
+      "rationale": "A governed service handler already existed; this iteration activated it with dispatcher and grant controls."
+    },
+    {
+      "skill_id": "create_travel_plan",
+      "category": "life_domains",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P2",
+      "replacement_skills": [],
+      "dependencies": [
+        "life_domain_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "create_worked_example",
+      "category": "learning",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "learning_session_pipeline"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "decision_journal_create",
+      "category": "journal",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "journal_proposal_pipeline"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "decision_journal_review",
+      "category": "journal",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "journal_proposal_pipeline"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "decompose_goal",
+      "category": "goals",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "goals_projects_tasks_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "defer_calibration_question",
+      "category": "iics",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "iics_state_machine"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "deny_action",
+      "category": "actions",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "action_policy",
+        "connector_specific_executor"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "detect_health_scope_boundary",
+      "category": "health",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P1",
+      "replacement_skills": [],
+      "dependencies": [
+        "health_scope_policy",
+        "user_preferences"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "detect_overload",
+      "category": "goals",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "goals_projects_tasks_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "discover_knowledge",
+      "category": "knowledge",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "merge",
+      "priority": "none",
+      "replacement_skills": [
+        "research_fetch",
+        "search_sources",
+        "research_register_source"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "skill_id": "estimate_capacity",
+      "category": "goals",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "goals_projects_tasks_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "estimate_energy",
+      "category": "health",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P1",
+      "replacement_skills": [],
+      "dependencies": [
+        "health_scope_policy",
+        "user_preferences"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "evaluate_action_policy",
+      "category": "actions",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "action_policy",
+        "connector_specific_executor"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "execute_staged_action",
+      "category": "actions",
+      "action_level": "A5",
+      "risk": "high",
+      "audited_from_status": "unavailable",
+      "decision": "retire",
+      "priority": "none",
+      "replacement_skills": [],
+      "dependencies": [],
+      "rationale": "Generic connector execution is intentionally forbidden; each connector must expose a reviewed operation-specific executor."
+    },
+    {
+      "skill_id": "explain_concept",
+      "category": "learning",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "learning_session_pipeline"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "export_state",
+      "category": "core",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "merge",
+      "priority": "none",
+      "replacement_skills": [
+        "export_state_encrypted"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "skill_id": "generate_practice",
+      "category": "learning",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "learning_session_pipeline"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "initialize_calibration_domains",
+      "category": "iics",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "merge",
+      "priority": "none",
+      "replacement_skills": [
+        "initialize_onboarding"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "skill_id": "inspect_audit",
+      "category": "core",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "merge",
+      "priority": "none",
+      "replacement_skills": [
+        "inspect_traces"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "skill_id": "inspect_provenance",
+      "category": "core",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P1",
+      "replacement_skills": [],
+      "dependencies": [
+        "canonical_store",
+        "privacy_policy"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "inspect_trace",
+      "category": "core",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "merge",
+      "priority": "none",
+      "replacement_skills": [
+        "inspect_traces"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "skill_id": "invalidate_memory_lineage",
+      "category": "core",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "merge",
+      "priority": "none",
+      "replacement_skills": [
+        "preview_life_graph_erasure",
+        "execute_life_graph_erasure"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "skill_id": "journal_accept_proposal",
+      "category": "journal",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "journal_proposal_pipeline"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "journal_follow_up",
+      "category": "journal",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "journal_proposal_pipeline"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "journal_ingest",
+      "category": "journal",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "merge",
+      "priority": "none",
+      "replacement_skills": [
+        "journal_add"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "skill_id": "journal_pattern_check",
+      "category": "journal",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "merge",
+      "priority": "none",
+      "replacement_skills": [
+        "reflect_on_journal"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "skill_id": "journal_problem_solve",
+      "category": "journal",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "merge",
+      "priority": "none",
+      "replacement_skills": [
+        "reflect_on_journal"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "skill_id": "journal_reject_proposal",
+      "category": "journal",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "journal_proposal_pipeline"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "journal_select_excerpt",
+      "category": "journal",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "retire",
+      "priority": "none",
+      "replacement_skills": [],
+      "dependencies": [],
+      "rationale": "Conversation retention is governed by the session-bound selected-excerpt workflow, not a general agent skill."
+    },
+    {
+      "skill_id": "journal_semantic_proposal",
+      "category": "journal",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "journal_proposal_pipeline"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "link_cross_domain_model",
+      "category": "knowledge",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P1",
+      "replacement_skills": [],
+      "dependencies": [
+        "kce_pipeline"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "link_dependency",
+      "category": "goals",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "goals_projects_tasks_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "link_memory",
+      "category": "core",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P1",
+      "replacement_skills": [],
+      "dependencies": [
+        "canonical_store",
+        "privacy_policy"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "next_calibration_question",
+      "category": "iics",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "iics_state_machine"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "protect_basic_needs",
+      "category": "health",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P1",
+      "replacement_skills": [],
+      "dependencies": [
+        "health_scope_policy",
+        "user_preferences"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "rank_calibration_questions",
+      "category": "iics",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "iics_state_machine"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "rank_priorities",
+      "category": "goals",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "goals_projects_tasks_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "reconcile_plan",
+      "category": "goals",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "goals_projects_tasks_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "record_application",
+      "category": "knowledge",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "merge",
+      "priority": "none",
+      "replacement_skills": [
+        "record_transfer"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "skill_id": "record_error",
+      "category": "learning",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "learning_session_pipeline"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "record_food_preference",
+      "category": "health",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P1",
+      "replacement_skills": [],
+      "dependencies": [
+        "health_scope_policy",
+        "user_preferences"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "record_habit",
+      "category": "life_domains",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P2",
+      "replacement_skills": [],
+      "dependencies": [
+        "life_domain_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "record_health_observation",
+      "category": "health",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P1",
+      "replacement_skills": [],
+      "dependencies": [
+        "health_scope_policy",
+        "user_preferences"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "record_outcome",
+      "category": "goals",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "implement",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [],
+      "rationale": "A governed service handler already existed; this iteration activated it with dispatcher and grant controls."
+    },
+    {
+      "skill_id": "record_relationship_context",
+      "category": "life_domains",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P2",
+      "replacement_skills": [],
+      "dependencies": [
+        "life_domain_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "record_sleep",
+      "category": "health",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P1",
+      "replacement_skills": [],
+      "dependencies": [
+        "health_scope_policy",
+        "user_preferences"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "record_transaction_summary",
+      "category": "life_domains",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P2",
+      "replacement_skills": [],
+      "dependencies": [
+        "life_domain_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "record_uncertainty",
+      "category": "research",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P1",
+      "replacement_skills": [],
+      "dependencies": [
+        "research_gateway",
+        "kce_pipeline"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "red_team_research",
+      "category": "research",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P1",
+      "replacement_skills": [],
+      "dependencies": [
+        "research_gateway",
+        "kce_pipeline"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "refresh_research",
+      "category": "research",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "merge",
+      "priority": "none",
+      "replacement_skills": [
+        "research_fetch",
+        "refresh_stale_knowledge"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "skill_id": "register_course",
+      "category": "learning",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "learning_session_pipeline"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "register_document",
+      "category": "life_domains",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P2",
+      "replacement_skills": [],
+      "dependencies": [
+        "life_domain_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "register_learning_objective",
+      "category": "learning",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "learning_session_pipeline"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "register_opportunity",
+      "category": "life_domains",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P2",
+      "replacement_skills": [],
+      "dependencies": [
+        "life_domain_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "request_action_approval",
+      "category": "actions",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "action_policy",
+        "connector_specific_executor"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "request_calibration",
+      "category": "iics",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "merge",
+      "priority": "none",
+      "replacement_skills": [
+        "queue_calibration_question"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "skill_id": "restore_state",
+      "category": "core",
+      "action_level": "A3",
+      "risk": "high",
+      "audited_from_status": "unavailable",
+      "decision": "merge",
+      "priority": "none",
+      "replacement_skills": [
+        "restore_state_encrypted"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "skill_id": "retrieve_memory",
+      "category": "core",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "implement",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [],
+      "rationale": "A governed service handler already existed; this iteration activated it with dispatcher and grant controls."
+    },
+    {
+      "skill_id": "review_calibration_debt",
+      "category": "iics",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "merge",
+      "priority": "none",
+      "replacement_skills": [
+        "calibration_debt"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "skill_id": "review_goal",
+      "category": "goals",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "goals_projects_tasks_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "review_habit",
+      "category": "life_domains",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P2",
+      "replacement_skills": [],
+      "dependencies": [
+        "life_domain_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "run_cumulative_review",
+      "category": "learning",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "learning_session_pipeline"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "run_goal_discovery",
+      "category": "iics",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "iics_state_machine"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "run_preference_calibration",
+      "category": "iics",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "iics_state_machine"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "run_values_session",
+      "category": "iics",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "iics_state_machine"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "schedule_focus_block",
+      "category": "goals",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "goals_projects_tasks_ontology"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "schedule_retrieval",
+      "category": "learning",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "merge",
+      "priority": "none",
+      "replacement_skills": [
+        "schedule_capability_review"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "skill_id": "schedule_spaced_review",
+      "category": "learning",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "merge",
+      "priority": "none",
+      "replacement_skills": [
+        "schedule_capability_review"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "skill_id": "scope_research",
+      "category": "research",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P1",
+      "replacement_skills": [],
+      "dependencies": [
+        "research_gateway",
+        "kce_pipeline"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "skip_calibration_question",
+      "category": "iics",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "iics_state_machine"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "stage_action",
+      "category": "actions",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "action_policy",
+        "connector_specific_executor"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "start_calibration_session",
+      "category": "iics",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "iics_state_machine"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "synthesize_evidence",
+      "category": "research",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "merge",
+      "priority": "none",
+      "replacement_skills": [
+        "extract_supported_claims",
+        "create_knowledge_unit",
+        "create_digest"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "skill_id": "teach_back_assessment",
+      "category": "knowledge",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "merge",
+      "priority": "none",
+      "replacement_skills": [
+        "assess_capability"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "skill_id": "track_confidence",
+      "category": "learning",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "defer",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [
+        "learning_session_pipeline"
+      ],
+      "rationale": "Valid future capability, but it requires a dedicated governed implementation and evaluation rather than a generic alias."
+    },
+    {
+      "skill_id": "update_identity_coverage",
+      "category": "iics",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "merge",
+      "priority": "none",
+      "replacement_skills": [
+        "set_calibration_coverage"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    },
+    {
+      "skill_id": "update_task",
+      "category": "goals",
+      "action_level": "A2",
+      "risk": "medium",
+      "audited_from_status": "unavailable",
+      "decision": "implement",
+      "priority": "P0",
+      "replacement_skills": [],
+      "dependencies": [],
+      "rationale": "A governed service handler already existed; this iteration activated it with dispatcher and grant controls."
+    },
+    {
+      "skill_id": "verify_source_identity",
+      "category": "research",
+      "action_level": "A1",
+      "risk": "low",
+      "audited_from_status": "unavailable",
+      "decision": "merge",
+      "priority": "none",
+      "replacement_skills": [
+        "verify_sources"
+      ],
+      "dependencies": [],
+      "rationale": "The capability is already covered by a narrower or safer canonical skill/workflow; the legacy identifier remains fail-closed for compatibility planning."
+    }
+  ],
+  "externalized": {
+    "system": "agents/learning-protocol (KopfSprung)",
+    "date": "2026-08-23",
+    "note": "Learner-side capability externalized to agents/learning-protocol (KopfSprung); engine no longer owns these contracts. skill_ids = original-audit rows kept for historical accounting; contracts = implemented lifecycle contracts retired in Phase 2.",
+    "skill_ids": [
+      "analyze_errors",
+      "assess_learning",
+      "compare_methods",
+      "create_exam_plan",
+      "create_study_plan",
+      "create_worked_example",
+      "explain_concept",
+      "generate_practice",
+      "record_error",
+      "register_course",
+      "register_learning_objective",
+      "run_cumulative_review",
+      "schedule_retrieval",
+      "schedule_spaced_review",
+      "track_confidence"
+    ],
+    "contracts": [
+      "abandon_learning_session",
+      "complete_learning_session",
+      "confirm_learning_evaluation",
+      "evaluate_learning_attempt",
+      "learning_sessions",
+      "start_learning_session",
+      "submit_learning_attempt"
+    ]
+  }
+}

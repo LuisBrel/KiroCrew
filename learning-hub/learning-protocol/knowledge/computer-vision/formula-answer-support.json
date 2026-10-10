@@ -1,0 +1,166 @@
+{
+  "version": 1,
+  "basis": "Explanations of retained formulas; numerical examples are hypothetical and independently recomputed in tests.",
+  "entries": [
+    {
+      "pointer": "/units/0/sections/0/formulas/0",
+      "basis_sha256": "3dcc814c35e8b0cb6ff12db25351e54ee049eed5ce74034692f054242d41ce20",
+      "support": {
+        "answer_explanation": "A shorter focal length bends light more strongly in this ideal lens description. The reciprocal must use metres to obtain dioptres.",
+        "answer_example": "Hypothetical lens: 50 mm is 0.050 m, so its optical power is 1/0.050 = 20 dioptres.",
+        "common_mistake": "Taking 1/50 without converting millimetres gives the wrong numerical value in dioptres.",
+        "explanation_required": true
+      }
+    },
+    {
+      "pointer": "/units/0/sections/1/formulas/0",
+      "basis_sha256": "bd83b8dcfd80327c5cd4fe0d53da7129b6529f5503f8c27e0d889d1b210b9b50",
+      "support": {
+        "answer_explanation": "The object and image form similar triangles. The ratio d/D sets the image scale; the minus sign records that the image is inverted under this height convention.",
+        "answer_example": "Hypothetical setup: H = 2 m, D = 10 m and d = 0.05 m gives h = -0.01 m, an inverted image 1 cm tall.",
+        "common_mistake": "Use the distance from pinhole to image plane for d. A negative height describes orientation, not a negative physical size.",
+        "explanation_required": true
+      }
+    },
+    {
+      "pointer": "/units/0/sections/1/formulas/1",
+      "basis_sha256": "209832273afc8162ff6858b5cce8b26978bbf7881e82c9f01be27d33b1b6f241",
+      "support": {
+        "answer_explanation": "Object distance and image distance work together to bring rays to focus. Rearranging gives v = fu/(u-f), which is useful when the sensor position is unknown. This model assumes a thin lens and rays near its axis.",
+        "answer_example": "Hypothetical lens: f = 50 mm and u = 1000 mm give v = 50000/950 = 52.63 mm. The image plane is just beyond one focal length, as expected for a distant real object.",
+        "common_mistake": "Use the same distance units throughout. Substituting v = f is only a distant-object approximation, not an exact result for a finite u.",
+        "explanation_required": true
+      }
+    },
+    {
+      "pointer": "/units/0/sections/1/formulas/2",
+      "basis_sha256": "47a32281fc625303161137c926339d15109315e285d63e092c515f65473c9188",
+      "support": {
+        "answer_explanation": "F-number is a ratio of focal length to opening diameter. Increasing N at fixed focal length makes the opening smaller. Field of view asks a different question: how much of the scene fits on a sensor of given width.",
+        "answer_example": "For a hypothetical 50 mm lens, f/4 means A = 12.5 mm, while f/8 means A = 6.25 mm. Halving diameter quarters opening area under the ideal comparison.",
+        "common_mistake": "F-number has no unit because it divides two lengths. Do not confuse entrance-pupil diameter with sensor width in the field-of-view formula.",
+        "explanation_required": true
+      }
+    },
+    {
+      "pointer": "/units/0/sections/2/formulas/0",
+      "basis_sha256": "aaae1767b5410bc85e7c98eb6868a7353808d914726074b24fc351f271e15eb2",
+      "support": {
+        "answer_explanation": "Multiply rows by columns to count pixels, then by channels to count component values. Multiply by stored bits per component and divide by eight because one byte holds eight bits. State the storage representation first.",
+        "answer_example": "A hypothetical 20 by 30 RGB buffer has 600 pixels and 1800 component values. At 8 stored bits per component it needs 1800 bytes; at 16 stored bits it needs 3600 bytes, with no padding or metadata.",
+        "common_mistake": "A pixel is not one byte in every representation. A 10-bit measurement stored in a 16-bit container occupies two bytes per component.",
+        "explanation_required": true
+      }
+    },
+    {
+      "pointer": "/units/1/sections/0/formulas/0",
+      "basis_sha256": "95f3b962ce2001a9745f03bf975847f154a6e1b62fc4395aea597a1c95ee856a",
+      "support": {
+        "answer_explanation": "Linearity means that mixing inputs before applying T gives the same result as transforming them separately and mixing the results with the same weights. Both scaling and addition must hold.",
+        "answer_example": "For the hypothetical transform T(x) = 2x, let I = 3, J = 5, a = 1 and b = 2. Both sides give 26. If a later step clips values, the full pipeline need not remain linear.",
+        "common_mistake": "A straight-looking output or a visually smooth filter result does not establish linearity; test the input-output relation.",
+        "explanation_required": true
+      }
+    },
+    {
+      "pointer": "/units/1/sections/0/formulas/1",
+      "basis_sha256": "b8e3830e61cc7573a64319898beab72cf0c1ee575158e9b86a8918448fc1b5cf",
+      "support": {
+        "answer_explanation": "At each output position, combine neighbouring samples with kernel weights. The minus offsets encode mathematical convolution; the kernel origin and the treatment of image borders determine which samples participate.",
+        "answer_example": "For a hypothetical 1D symmetric kernel [1/4, 1/2, 1/4] and samples [4, 8, 12], the centre output is 1 + 4 + 3 = 8. The 2D operation extends the weighted sum across rows and columns.",
+        "common_mistake": "Correlation uses a different kernel orientation. A symmetric kernel can hide the distinction; do not assume every library operation flips the kernel.",
+        "explanation_required": true
+      }
+    },
+    {
+      "pointer": "/units/1/sections/1/formulas/0",
+      "basis_sha256": "0f40e94376fbd13fbcb175ed78a6f27d59572c6869727f45be0c5954cf6f6d5b",
+      "support": {
+        "answer_explanation": "Each frequency bin measures how the samples combine against a particular oscillation. At k = 0 the exponential is one everywhere, so this unnormalised convention gives the sum of samples.",
+        "answer_example": "For hypothetical samples [1, 2, 3, 4], the DC value F(0) is 10. The mean is 10/4 = 2.5; the raw DC coefficient is not itself the mean under this convention.",
+        "common_mistake": "Check the transform normalisation and remember that general coefficients are complex. Magnitude alone omits phase.",
+        "explanation_required": true
+      }
+    },
+    {
+      "pointer": "/units/1/sections/2/formulas/0",
+      "basis_sha256": "70c9541dc7c0bbaa67b0b83067f4e5f0a213ccf5eea317d78715c1aa4f5d31d3",
+      "support": {
+        "answer_explanation": "The Gaussian assigns more weight near the centre and less farther away. A larger positive sigma spreads the weights over a wider region. A finite sampled kernel needs its own normalisation so its weights sum to one.",
+        "answer_example": "For a hypothetical sigma of 1, the continuous value at the centre is about 0.399; at offset 1 it is about 0.242. These show the falloff, not a finished discrete image kernel.",
+        "common_mistake": "Do not copy a few continuous values into a filter and assume their finite sum is already one.",
+        "explanation_required": true
+      }
+    },
+    {
+      "pointer": "/units/1/sections/2/formulas/1",
+      "basis_sha256": "495841274744dcfb88018a30ade55b99cb5819b90ee72909cf4c4ce052aff6c2",
+      "support": {
+        "answer_explanation": "Equal spread in both image directions makes the smoothing isotropic. The two-dimensional function is the product of the horizontal and vertical one-dimensional Gaussian factors.",
+        "answer_example": "At the centre with hypothetical sigma = 1, G(0,0) is 1/(2 pi), about 0.159. Positions (1,0) and (0,1) have equal weight because they are equally far from the centre.",
+        "common_mistake": "The 2D normalising factor differs from the 1D factor. Keep the dimension and spatial units consistent.",
+        "explanation_required": true
+      }
+    },
+    {
+      "pointer": "/units/2/sections/0/formulas/0",
+      "basis_sha256": "693784c6577a0971b4ccad9f7aad8d5c1a702b974b866c5442030c356689739b",
+      "support": {
+        "answer_explanation": "The Hessian summarises second derivatives, which describe local curvature rather than first-derivative slope. Its determinant combines curvature along the two axes and subtracts the mixed-derivative contribution.",
+        "answer_example": "For hypothetical derivatives Lxx = 3, Lyy = 4 and Lxy = 1, the determinant is 3 times 4 minus 1 squared = 11.",
+        "common_mistake": "This determinant is not the Laplacian Lxx + Lyy. If scale normalisation is applied, state it before comparing values across scales.",
+        "explanation_required": true
+      }
+    },
+    {
+      "pointer": "/units/2/sections/1/formulas/0",
+      "basis_sha256": "463a81688f314e8347be1f336173376b588c93202cd545fdc031779bda4d2e03",
+      "support": {
+        "answer_explanation": "Subtracting twice the centre from its two neighbours measures a change of slope. A constant sequence and a straight ramp have zero response in their interior under unit spacing.",
+        "answer_example": "For hypothetical samples [2, 5, 8], the response is 8 - 2 times 5 + 2 = 0. For [2, 7, 2], it is 2 - 14 + 2 = -10, showing a local peak.",
+        "common_mistake": "Keep the sign convention and sample spacing explicit. A different physical spacing requires division by its square.",
+        "explanation_required": true
+      }
+    },
+    {
+      "pointer": "/units/2/sections/1/formulas/1",
+      "basis_sha256": "ae5754b4c5d4fe0a640139223340df6e34bc46baea9a5910c1ab24f6b6bc8d36",
+      "support": {
+        "answer_explanation": "The angle describes the direction perpendicular to the line. Projecting a point onto that normal gives rho; all points on the same line have the same projection for that angle.",
+        "answer_example": "For a hypothetical vertical line x = 3, take theta = 0: cos(theta) = 1 and sin(theta) = 0, so rho = 3 for every point on that line.",
+        "common_mistake": "Theta is the normal direction, not the direction along the line. Coordinate origins and angle conventions matter.",
+        "explanation_required": true
+      }
+    },
+    {
+      "pointer": "/units/2/sections/2/formulas/0",
+      "basis_sha256": "dd057b5b86360d8a7eae44cf8a429e19460db62c9d8354642a9dcdf8f084b6a4",
+      "support": {
+        "answer_explanation": "The structure tensor combines local first-derivative products. Harris compares its determinant with a penalty based on its trace to score locations whose intensity varies in more than one direction.",
+        "answer_example": "For a hypothetical diagonal M with entries 4 and 4, and k = 0.04, det(M) = 16 and trace(M) = 8, giving R = 16 - 0.04 times 64 = 13.44.",
+        "common_mistake": "The score is not a probability. A detector still needs a chosen threshold and local selection rules; M is not the second-derivative Hessian.",
+        "explanation_required": true
+      }
+    },
+    {
+      "pointer": "/units/3/sections/0/formulas/0",
+      "basis_sha256": "9293d4cbb418bb87a4b58578cd0cb7a747cfbf41db3a4c598e350403227cb024",
+      "support": {
+        "answer_explanation": "First multiply each input by its corresponding weight and add the bias. Then apply the specified activation. The two stages separate the weighted combination from its nonlinear response.",
+        "answer_example": "With hypothetical inputs [2, -1], weights [0.5, 1] and bias 1, z = 1 - 1 + 1 = 1. With ReLU, the output is max(0,1) = 1.",
+        "common_mistake": "Do not omit the bias or assume an activation that the question did not specify.",
+        "explanation_required": true
+      }
+    },
+    {
+      "pointer": "/units/4/sections/0/formulas/0",
+      "basis_sha256": "dd081d2a92d4956d6034b68e59eef2209aa6931c8cc7ef343fd37336c3a59ef8",
+      "support": {
+        "answer_explanation": "This local equation expresses the assumption that a moving image point keeps approximately the same brightness over a small motion. It links spatial brightness changes with the change over time. One equation generally cannot determine both velocity components.",
+        "answer_example": "If hypothetical derivatives are Ix = 2, Iy = 0 and It = -6, then u = 3 satisfies the equation, but v remains undetermined by this equation alone.",
+        "common_mistake": "Optical flow is apparent image motion. Brightness changes, large motion or insufficient texture can undermine these assumptions.",
+        "explanation_required": true
+      }
+    }
+  ]
+}

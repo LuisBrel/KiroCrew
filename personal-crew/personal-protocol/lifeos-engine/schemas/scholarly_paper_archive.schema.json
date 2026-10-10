@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/scholarly_paper_archive.schema.json",
+  "title": "scholarly_paper_archive",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["archive_id", "card_id", "portfolio_id", "arxiv_id", "version", "title", "source_url", "provider_id", "paper_sha256", "byte_size", "archive_dir", "pdf_path", "metadata_path", "notes_path", "why_archived", "approval_principal", "approved_review_state", "status", "raw_content_in_canonical_state", "created_at"],
+  "properties": {
+    "archive_id": {"type": "string", "minLength": 1, "maxLength": 100},
+    "card_id": {"type": "string", "minLength": 1, "maxLength": 100},
+    "portfolio_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "arxiv_id": {"type": "string", "minLength": 5, "maxLength": 100},
+    "version": {"type": ["string", "null"], "pattern": "^v[0-9]+$"},
+    "title": {"type": "string", "minLength": 1, "maxLength": 1000},
+    "source_url": {"type": "string", "pattern": "^https://(arxiv\\.org|export\\.arxiv\\.org)/pdf/"},
+    "provider_id": {"type": "string", "minLength": 1, "maxLength": 100},
+    "paper_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "byte_size": {"type": "integer", "minimum": 1, "maximum": 26214400},
+    "archive_dir": {"type": "string", "minLength": 1, "maxLength": 1000},
+    "pdf_path": {"type": "string", "minLength": 1, "maxLength": 1000},
+    "metadata_path": {"type": "string", "minLength": 1, "maxLength": 1000},
+    "notes_path": {"type": "string", "minLength": 1, "maxLength": 1000},
+    "why_archived": {"type": "string", "minLength": 1, "maxLength": 4000},
+    "approval_principal": {"const": "user"},
+    "approved_review_state": {"enum": ["human_reviewed", "published"]},
+    "status": {"enum": ["archived"]},
+    "raw_content_in_canonical_state": {"const": false},
+    "created_at": {"type": "string", "minLength": 1, "maxLength": 40}
+  }
+}

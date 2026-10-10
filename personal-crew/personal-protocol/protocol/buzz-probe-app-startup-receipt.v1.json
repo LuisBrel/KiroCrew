@@ -1,0 +1,21 @@
+{
+  "schema": "protocol.buzz-probe-app-startup-receipt.v1",
+  "captured_on": "2026-08-23",
+  "scope": "separate-development-buzz-app-startup",
+  "probe_bundle_identifier": "xyz.block.buzz.protocolprobe.v2",
+  "probe_process_path": "/Users/luisbrel/Desktop/agents/vendor/buzz/desktop/src-tauri/target/release/bundle/macos/Buzz Protocol Probe v2.app/Contents/MacOS/buzz-desktop",
+  "probe_executable_sha256": "8d4c1fd27143975af7cf3c5dfffb66ded4b4b8a15a9d3d17b58df76e026befdf",
+  "installed_bundle_identifier": "xyz.block.buzz.app",
+  "installed_app_path": "/Applications/Buzz.app/Contents/MacOS/buzz-desktop",
+  "separate_process_observed": true,
+  "probe_ui_started": true,
+  "probe_store_isolated": true,
+  "installed_app_modified": false,
+  "protocol_store_modified": false,
+  "disposable_identity_store_created": true,
+  "disposable_identity_store_removed_after_test": true,
+  "identity_or_credentials_retained": false,
+  "native_relay_dispatch_proven": false,
+  "managed_activation_allowed": false,
+  "raw_values_exposed": false
+}

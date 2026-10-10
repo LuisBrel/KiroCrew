@@ -1,0 +1,56 @@
+{
+  "root": "/mnt/data/life_os",
+  "passed": true,
+  "checks": [
+    {
+      "name": "layout",
+      "status": "PASS",
+      "detail": "source layout with 22 required paths present"
+    },
+    {
+      "name": "json_parse",
+      "status": "PASS",
+      "detail": "108 JSON files parsed"
+    },
+    {
+      "name": "schemas",
+      "status": "PASS",
+      "detail": "81 canonical, 7 model, 1 ingress, 2 view schemas"
+    },
+    {
+      "name": "registries",
+      "status": "PASS",
+      "detail": "37 agents, 138 skills, 9 tools, 17 access profiles, 2 model providers"
+    },
+    {
+      "name": "bindings",
+      "status": "PASS",
+      "detail": "138 bindings resolve"
+    },
+    {
+      "name": "documentation",
+      "status": "PASS",
+      "detail": "37 agent specs/prompts, 138 skill specs, 9 tool specs"
+    },
+    {
+      "name": "supporting_materials",
+      "status": "PASS",
+      "detail": "33 numbered docs, 9 policies, 8 templates, 5 examples"
+    },
+    {
+      "name": "traceability",
+      "status": "PASS",
+      "detail": "23 requirements, paths verified; implemented=8, implemented_foundation=13, pending_external_configuration=1, pending_final_release=1"
+    },
+    {
+      "name": "security_invariants",
+      "status": "PASS",
+      "detail": "identity, connector, passive-learning, encrypted-artifact, maintenance, knowledge-publication, model-provider, briefing-view, read-only-shell and A6 boundaries hold"
+    },
+    {
+      "name": "runtime_smoke",
+      "status": "PASS",
+      "detail": "canonical store, IICS, journal, Luis-B, goal and read-only shell smoke passed"
+    }
+  ]
+}

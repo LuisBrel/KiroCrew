@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<title>Learning Hub · UI test harness</title>
+<!-- Host mode resolves the adapter's bare imports to the in-page stand-ins. -->
+<script type="importmap">{"imports": {"react": "./fixture-api.mjs", "@kirocrew/app-sdk": "./fixture-api.mjs"}}</script>
+<link rel="stylesheet" href="../../../ui/app/lh.css" id="lh-harness-css">
+</head>
+<body style="margin:0">
+<div id="app"></div>
+<script type="module">
+// Configure with window.__lhHarness = {mode, fixtures, scenario, timeoutMs, hostTheme}
+// before load (Playwright add_init_script). Nothing here touches the network.
+import * as harness from './fixture-api.mjs';
+const cfg = window.__lhHarness || {};
+const api = await harness.createFixtureApi(cfg);
+window.__lhApi = api;
+const app = document.getElementById('app');
+if (cfg.mode === 'host') {
+  document.getElementById('lh-harness-css').remove(); // the adapter injects its own
+  const {default: LearningHub} = await import('../../../ui/index.mjs');
+  window.__lhHost = harness.renderHost(LearningHub, app, {api, theme: cfg.hostTheme || 'light'});
+} else {
+  const {mountLearningHub} = await import('../../../ui/app/main.mjs');
+  window.__lhHandle = mountLearningHub(app, {api, host: false, timeoutMs: cfg.timeoutMs || 30000});
+}
+window.__lhReady = true;
+</script>
+</body>
+</html>

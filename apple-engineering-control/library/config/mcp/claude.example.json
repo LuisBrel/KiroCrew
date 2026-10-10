@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "xcodebuildmcp": {
+      "command": "/bin/bash",
+      "args": [
+        "/ABS/KIT/scripts/mcp_server.sh",
+        "/ABS/REPO"
+      ]
+    }
+  }
+}

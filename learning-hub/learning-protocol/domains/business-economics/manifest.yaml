@@ -1,0 +1,13 @@
+id: business-economics
+display_name: Business and Economics
+kind: domain
+inherits: ../core/manifest.yaml
+skills:
+  - professor-business-economics
+agents:
+  - business-economics-professor
+workflows:
+  - W21-deep-research-mission
+  - W20-project-and-capstone
+mcps:
+  - reproducibility

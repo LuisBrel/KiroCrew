@@ -1,0 +1,63 @@
+name: Learning Protocol checks
+on:
+  push:
+    branches: [main]
+    paths: ['learning-hub/learning-protocol/**', 'learning-hub/skills/study-pack/**', 'learning-hub/skills/learning-protocol/**', '.github/workflows/learning-protocol.yml']
+  pull_request:
+    paths: ['learning-hub/learning-protocol/**', 'learning-hub/skills/study-pack/**', 'learning-hub/skills/learning-protocol/**', '.github/workflows/learning-protocol.yml']
+  workflow_dispatch:
+    inputs:
+      render_documents:
+        description: Run the slower repeatability and document-render checks
+        type: boolean
+        default: false
+      full_render:
+        description: Render all authored courses (implies render_documents)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: learning-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  compiler:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: astral-sh/setup-uv@d0d8abe699bfb85fec6de9f7adb5ae17292296ff
+        with:
+          version: '0.12.9'
+      - name: Install locked Python environment
+        working-directory: learning-hub/learning-protocol
+        run: uv sync --locked
+      - name: Check lockfile
+        working-directory: learning-hub/learning-protocol
+        run: uv lock --check
+      - name: Install headless review renderer
+        if: github.event_name == 'workflow_dispatch' && (inputs.render_documents || inputs.full_render)
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y libreoffice-writer fonts-crosextra-carlito fonts-liberation
+      - name: Test; opt in to repeatability and rendering
+        working-directory: learning-hub/learning-protocol
+        env:
+          RENDER_DOCUMENTS: ${{ github.event_name == 'workflow_dispatch' && (inputs.render_documents || inputs.full_render) }}
+          FULL_RENDER: ${{ github.event_name == 'workflow_dispatch' && inputs.full_render }}
+        run: |
+          args=()
+          if [ "$RENDER_DOCUMENTS" = "true" ]; then args+=(--reproduce --office /usr/bin/soffice); fi
+          if [ "$FULL_RENDER" = "true" ]; then args+=(--all-courses); fi
+          uv run --locked python scripts/check_build.py "${args[@]}"
+      - name: Retain check evidence (not learner publication)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: learning-check-evidence
+          path: |
+            learning-hub/learning-protocol/output/_checks/**
+            learning-hub/learning-protocol/output/_batch/assets/rebuild_report.json
+            learning-hub/learning-protocol/output/*/assets/build_environment.json
+            learning-hub/learning-protocol/output/*/assets/render/render_report.json
+          retention-days: 7

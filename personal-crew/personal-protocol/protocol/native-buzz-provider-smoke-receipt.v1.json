@@ -1,0 +1,56 @@
+{
+  "schema": "protocol-native-buzz-provider-smoke-receipt.v1",
+  "captured_on": "2026-08-22",
+  "community": "protocol",
+  "scope": "credentialless synthetic provider wire smoke",
+  "provider": {
+    "id": "protocol-qemu",
+    "protocol_version": 1,
+    "info_proven": true,
+    "deploy_acknowledged": true,
+    "synthetic_backend_agent_id_returned": true
+  },
+  "fixture": {
+    "vm_name": "protocol-qemu-base",
+    "vm_type": "qemu",
+    "arch": "aarch64",
+    "snapshot_tag": "protocol-clean",
+    "snapshot_inventory_proven": true,
+    "snapshot_restored_after_test": true,
+    "fixture_stopped_after_test": true,
+    "duplicate_snapshots": false,
+    "detached_disks": false,
+    "storage_bounded": true
+  },
+  "worker": {
+    "official_buzz_acp_source": true,
+    "official_buzz_agent_child": true,
+    "guest_binary_elf_aarch64": true,
+    "synthetic_generated_identity": true,
+    "real_provider_credentials_used": false,
+    "local_deterministic_model_gateway": true,
+    "model": "gpt-5.6-luna",
+    "host_mounts": false,
+    "direct_external_network": false,
+    "loopback_reverse_tunnel_only": true,
+    "mcp_servers": [],
+    "memory_enabled": false,
+    "permission_mode": "plan",
+    "side_effects": 0,
+    "payload_removed_after_exit": true
+  },
+  "native_chain": {
+    "relay_websocket_connected": true,
+    "synthetic_kind9_event_delivered": true,
+    "channel_discovered_and_subscribed": true,
+    "acp_session_created": true,
+    "llm_call_completed": true,
+    "bounded_inactivity_shutdown": true
+  },
+  "managed_buzz_assignment_proven": false,
+  "effective_buzz_isolation_proven": false,
+  "provider_credential_lifecycle_proven": false,
+  "activation_allowed": false,
+  "raw_values_exposed": false,
+  "note": "This proves the provider wire and official worker chain only. It is not a managed Buzz assignment or effective-isolation receipt."
+}

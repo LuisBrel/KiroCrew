@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "display_name": "Protocol · Luis-B",
+  "short_name": "Protocol",
+  "legacy_name": "LifeOS",
+  "internal_namespace": "lifeos",
+  "compatibility_policy": "Keep legacy package, database, header, and object identifiers stable while using Protocol for new user-facing surfaces."
+}

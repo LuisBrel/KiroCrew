@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "personal-crew/briefing/youtube-channels.schema.json",
+  "title": "Briefing YouTube channel list",
+  "description": "The user's channel list at <app>/data/briefing/youtube-channels.json. Shared contract between the briefing skill (scripts/engine/brief/youtube_channels.py, which reads it and may write back a resolved channel_id) and the dashboard page that edits it. Seeded once from config/source-registry.yaml; after that the file is the list. Writes are atomic (temp file in the same folder, then rename), UTF-8, LF. Duplicates are refused: no two entries share a handle (case-insensitive) or a channel_id; JSON Schema cannot express that, so x-unique-fields names the rule and both sides must check it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "channels"],
+  "x-unique-fields": ["handle", "channel_id"],
+  "properties": {
+    "schema": {"const": 1},
+    "channels": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {"$ref": "#/$defs/channel"}
+    }
+  },
+  "$defs": {
+    "channel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["handle", "channel_id", "url", "name", "enabled", "added_at", "source"],
+      "anyOf": [
+        {"properties": {"handle": {"type": "string"}}},
+        {"properties": {"channel_id": {"type": "string"}}}
+      ],
+      "properties": {
+        "handle": {
+          "description": "The @handle, or null when only the channel id is known.",
+          "type": ["string", "null"],
+          "pattern": "^@[A-Za-z0-9._-]{3,30}$"
+        },
+        "channel_id": {
+          "description": "The UC... id, or null until the fetcher resolves the handle on the Mac and caches it here.",
+          "type": ["string", "null"],
+          "pattern": "^UC[A-Za-z0-9_-]{22}$"
+        },
+        "url": {
+          "description": "The channel page.",
+          "type": "string",
+          "pattern": "^https://www\\.youtube\\.com/"
+        },
+        "name": {"type": "string", "minLength": 1},
+        "enabled": {
+          "description": "false keeps the channel listed but unread.",
+          "type": "boolean"
+        },
+        "added_at": {"type": "string", "format": "date-time"},
+        "source": {
+          "description": "default = seeded from the registry; luis = added by the user.",
+          "enum": ["default", "luis"]
+        }
+      }
+    }
+  }
+}

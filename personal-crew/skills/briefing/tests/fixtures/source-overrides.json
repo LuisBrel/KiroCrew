@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "toggles": {
+    "bbc-world": false,
+    "deepmind-blog": true,
+    "gh-ray": false,
+    "reddit-machinelearning": false,
+    "hackernews": false
+  },
+  "added": [
+    {
+      "id": "luis-example-feed",
+      "name": "Example Feed",
+      "category": "tech",
+      "kind": "rss",
+      "url": "https://example.org/feed.xml",
+      "enabled": true,
+      "added_at": "2026-10-02T00:40:00+02:00"
+    },
+    {
+      "id": "luis-example-atom",
+      "name": "Example Atom",
+      "category": "ai_news",
+      "kind": "atom",
+      "url": "https://example.com/atom.xml",
+      "enabled": true,
+      "added_at": "2026-10-02T00:41:00+02:00"
+    },
+    {
+      "id": "luis-example-repo",
+      "name": "example-org/example-repo releases",
+      "category": "github_releases",
+      "kind": "github_releases",
+      "url": "https://github.com/example-org/example-repo",
+      "enabled": true,
+      "added_at": "2026-10-02T00:42:00+02:00"
+    },
+    {
+      "id": "luis-example-news",
+      "name": "Example Lab News",
+      "category": "ai_labs",
+      "kind": "web",
+      "url": "https://example.net/news",
+      "enabled": true,
+      "added_at": "2026-10-02T00:43:00+02:00"
+    },
+    {
+      "id": "luis-example-forum",
+      "name": "Example Forum",
+      "category": "community",
+      "kind": "rss",
+      "url": "https://forum.example.org/latest.rss",
+      "enabled": false,
+      "added_at": "2026-10-02T00:44:00+02:00"
+    }
+  ]
+}

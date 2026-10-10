@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/review_item.schema.json",
+  "title": "Review Item",
+  "type": "object",
+  "required": [
+    "subject_id",
+    "review_type",
+    "due_at",
+    "status"
+  ],
+  "properties": {
+    "subject_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "review_type": {
+      "enum": [
+        "retrieval",
+        "application",
+        "transfer",
+        "reconfirmation",
+        "goal",
+        "memory"
+      ]
+    },
+    "due_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "enum": [
+        "scheduled",
+        "due",
+        "completed",
+        "skipped"
+      ]
+    },
+    "completed_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "result": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": false
+}

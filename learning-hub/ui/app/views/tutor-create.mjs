@@ -1,0 +1,423 @@
+/** Create, in the tutor chat (R16 H2): a button in the composer that opens an accessible
+ * menu (Image, Diagram, Narration, Podcast (2 voices), Video explainer, Step-by-step
+ * explainer, Flashcards, Quiz)
+ * about the open section, with an optional field to narrow it down. Each choice becomes a
+ * card in the transcript (media-cards.mjs) that shows its job state until it is ready.
+ *
+ * Contract (fixed by the R16 sub-conductor; tutor.mjs builds one ctx per conversation):
+ *   mountCreate(ctx) -> {destroy()}
+ *   createResource(ctx, kind, {topic, prompt}) -> Promise<HTMLElement card>
+ * createResource appends its card itself with ctx.appendCard and returns it; callers
+ * (H3's offers) must not append it again.
+ *
+ * Server side: backend/create_resources.py through content_routes.py
+ *   POST courses/<id>/content/create {slot, kind, topic, prompt?, section_id?}
+ *   GET  courses/<id>/content/creations/<slot>          (re-read when the conversation reopens)
+ *   POST courses/<id>/content/creations/<cid>/visual {slot, text}
+ * When the words come from the tutor (narration, podcast, video, diagram, a focused deck)
+ * the server answers `waiting` with the request to send; it goes to the tutor with
+ * ctx.session.send when the tutor is free, else into the message box for the learner to
+ * send. Flashcards and quizzes open the shared practice dialogs (quiz.mjs, flashcards.mjs).
+ * The step-by-step explainer (R17 K8) needs no maker and no tutor turn: the server answers
+ * `done` at once with one rendered frame per step of the section's worked example.
+ * Paths are built here (api.mjs is not this module's). */
+import {h, button, uid, createDialogs} from '../dom.mjs';
+import {icon} from '../icons.mjs';
+import {API_BASE, friendlyError} from '../api.mjs';
+import {CREATE_KINDS, KIND_WORDS, creationCard, normalizeCreation, ensureCardStyles} from '../media-cards.mjs';
+import {sanitize} from '../render-client.mjs';
+import {ensureC2Styles, normalizeSets, openQuiz} from '../quiz.mjs';
+import {openFlashcards} from '../flashcards.mjs';
+
+export {CREATE_KINDS};
+export const POLL_MS = 3000;
+export const MAX_PROMPT = 500;
+export const MAX_TOPIC = 200;
+const COURSE_ID = /^[A-Za-z0-9][A-Za-z0-9._~-]{0,127}$/;
+const SAFE_SLOT = /^[A-Za-z0-9][A-Za-z0-9._:~@-]{0,199}$/;
+const CREATION_ID = /^cc-[0-9a-f]{24}$/;
+const SECTION_ID = /^[A-Za-z0-9][A-Za-z0-9._~-]{0,127}$/;
+const VISUAL_FENCE = /^ {0,3}(`{3,}|~{3,})[ \t]*(?:lh-)?visual[ \t]*$/im;
+const MAX_REPLY = 60000;
+const BACKEND_OF = Object.freeze({image: 'image', narration: 'narration', podcast: 'podcast', video: 'narrated-slides'});
+const LIVE = new Set(['queued', 'running']);
+
+function seg(value, re, what) {
+  if (typeof value !== 'string' || !re.test(value)) throw new Error(`Invalid ${what}`);
+  return encodeURIComponent(value);
+}
+const course = id => `${API_BASE}/courses/${seg(id, COURSE_ID, 'course')}`;
+export const createPaths = Object.freeze({
+  create: id => `${course(id)}/content/create`,
+  list: (id, slot) => `${course(id)}/content/creations/${seg(slot, SAFE_SLOT, 'conversation')}`,
+  visual: (id, cid) => `${course(id)}/content/creations/${seg(cid, CREATION_ID, 'creation')}/visual`,
+  backends: () => `${API_BASE}/content/backends`,
+  practice: id => `${course(id)}/practice`,
+  cardReview: cardId => `${API_BASE}/practice/cards/${encodeURIComponent(String(cardId))}/review`,
+  render: () => `${API_BASE}/render`,
+});
+
+const clip = (v, n) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, n) : '');
+
+/** The conversation's slot: a value or a getter on the session, else its state's slot. */
+export function slotOf(ctx) {
+  const s = ctx && ctx.session;
+  if (!s) return null;
+  let v = null;
+  try { v = typeof s.slot === 'function' ? s.slot() : s.slot; } catch { v = null; }
+  if (!v && typeof s.state === 'function') { try { v = s.state()?.slot; } catch { v = null; } }
+  return typeof v === 'string' && SAFE_SLOT.test(v) ? v : null;
+}
+
+/** A card-shaped object for a creation the server has not answered yet (never a success). */
+let localSeq = 0;
+function localView(kind, topic, prompt, state, error = '') {
+  localSeq += 1;
+  return {id: `local-${localSeq}`, kind: CREATE_KINDS.includes(kind) ? kind : 'image', state, topic: topic || 'this topic', prompt,
+    createdAt: '', waitingFor: '', backendState: '', detail: '', fix: '', error, requestText: '', jobId: null, setId: null, scope: '',
+    roles: [], alt: '', caption: '', transcript: '', title: '', speakers: [], language: 'en', html: '', count: 0, missing: false, label: ''};
+}
+
+/* ------------------------------------------------------------------ per-conversation controller */
+const CONTROLLERS = new WeakMap();
+
+function controller(ctx) {
+  let c = CONTROLLERS.get(ctx);
+  if (!c) { c = makeController(ctx); CONTROLLERS.set(ctx, c); }
+  return c;
+}
+
+function makeController(ctx) {
+  const win = ctx.win || window;
+  const root = ctx.root || ctx.composerSlot || document.body;
+  const cards = new Map();          // creation id -> card element
+  const notes = new Map();          // creation id -> 'asking' | 'asked' | 'filled'
+  const pendingVisuals = [];        // [{id, sent}] diagrams waiting for a tutor reply, oldest first
+  const inflight = {n: 0};          // creates waiting for their POST answer
+  let timer = 0, disposed = false, restoring = null, slotTries = 0, slotTimer = 0, backends = null, dialogs = null;
+  const pollMs = () => (Number.isFinite(ctx.pollMs) && ctx.pollMs > 0 ? ctx.pollMs : POLL_MS);
+  const api = ctx.api;
+
+  const hooks = {
+    retry: c => createResource(ctx, c.kind, {topic: c.topic, prompt: c.prompt}),
+    openImage: (c, opener) => openImage(c, opener),
+    openDeck: (c, opener) => openDeck(c, opener),
+    waitNote: c => (notes.get(c.id) === 'filled' ? 'Your request is in the message box. Press Send so your tutor writes it.'
+      : notes.get(c.id) === 'asking' ? 'Asking your tutor…' : ''),
+  };
+
+  function dialog() {
+    if (typeof ctx.dialog === 'function') return ctx.dialog;
+    // Outside the tutor panel: a quiz dialog's fields must never sit inside #lh-panel-tutor (H1's tests).
+    if (!dialogs) dialogs = createDialogs((root.closest && root.closest('.lh-app')) || root);
+    return dialogs;
+  }
+
+  function append(card) {
+    if (card.isConnected && card.dataset.appended === 'true') return;
+    card.dataset.appended = 'true';
+    if (typeof ctx.appendCard === 'function') ctx.appendCard(card);
+  }
+
+  /** Show one server view: update its card, or make and append a new one. */
+  function show(view, existing = null) {
+    let card = cards.get(view.id) || existing;
+    if (card) card.update(view);
+    else { card = creationCard(view, hooks); append(card); }
+    cards.set(view.id, card);
+    if (view.kind === 'diagram' && view.state === 'waiting' && !pendingVisuals.some(p => p.id === view.id)) {
+      pendingVisuals.push({id: view.id, sent: notes.get(view.id) === 'asked'});
+    }
+    return card;
+  }
+
+  async function deliver(view, card) {
+    const s = ctx.session;
+    let sent = false;
+    notes.set(view.id, 'asking');
+    card.update(view);
+    try { if (s && typeof s.canSend === 'function' && s.canSend() && typeof s.send === 'function') sent = (await s.send(view.requestText)) !== false; }
+    catch { sent = false; }
+    if (!sent && s && typeof s.fill === 'function') s.fill(view.requestText);
+    notes.set(view.id, sent ? 'asked' : 'filled');
+    const p = pendingVisuals.find(x => x.id === view.id);
+    if (p) p.sent = sent;
+    if (!disposed) card.update(view);
+  }
+
+  async function submitVisual(id, text) {
+    const slot = slotOf(ctx);
+    const card = cards.get(id);
+    if (!slot || !card) return;
+    try {
+      const view = normalizeCreation(await api.post(createPaths.visual(ctx.courseId, id), {slot, text: text.slice(0, MAX_REPLY)}));
+      if (view && !disposed) show(view);
+    } catch (err) {
+      if (!disposed) card.update({...card.creation, state: 'failed', error: `The diagram could not be handed to Learning Hub. ${friendlyError(err)}`});
+    }
+  }
+
+  function onReply(reply) {
+    if (disposed || !pendingVisuals.length) return;
+    const t = typeof reply?.text === 'string' ? reply.text : '';
+    const idx = VISUAL_FENCE.test(t) ? 0 : pendingVisuals.findIndex(p => p.sent);
+    if (idx < 0) return;
+    const [p] = pendingVisuals.splice(idx, 1);
+    submitVisual(p.id, t);
+  }
+  const offReply = typeof ctx.onReply === 'function' ? ctx.onReply(onReply) : null;
+
+  function live() {
+    for (const card of cards.values()) {
+      const c = card.creation;
+      if (c && (LIVE.has(c.state) || (c.state === 'waiting' && c.waitingFor !== 'visual'))) return true;
+    }
+    return false;
+  }
+
+  async function refresh() {
+    const slot = slotOf(ctx);
+    if (!slot) return;
+    const data = await api.get(createPaths.list(ctx.courseId, slot));
+    if (disposed) return;
+    for (const raw of Array.isArray(data?.items) ? data.items : []) {
+      const view = normalizeCreation(raw);
+      if (view && (cards.has(view.id) || !inflight.n)) show(view);
+    }
+  }
+
+  function schedule() {
+    win.clearTimeout(timer);
+    if (disposed || !live()) return;
+    timer = win.setTimeout(async () => {
+      try { await refresh(); } catch { /* the next tick retries */ }
+      schedule();
+    }, pollMs());
+  }
+
+  /** Re-render this conversation's creations (oldest first); waits for the slot to bind. */
+  function restore() {
+    if (restoring || disposed) return restoring;
+    if (!slotOf(ctx)) {
+      if (slotTries++ < 240) slotTimer = win.setTimeout(restore, 500);
+      return null;
+    }
+    restoring = refresh().catch(() => {}).then(() => { schedule(); });
+    return restoring;
+  }
+
+  async function backendStates() {
+    if (backends) return backends;
+    try {
+      const rows = (await api.get(createPaths.backends()))?.backends;
+      backends = new Map((Array.isArray(rows) ? rows : []).filter(r => r && typeof r.backend === 'string').map(r => [r.backend, r.state]));
+    } catch { backends = new Map(); }
+    return backends;
+  }
+
+  function openImage(c, opener) {
+    const img = h('img', {attrs: {src: `${API_BASE}/content/jobs/${encodeURIComponent(c.jobId)}/files/image`, alt: c.alt || `Picture about ${c.topic}`}});
+    const handle = dialog()({title: `Picture: ${c.topic}`, description: c.caption || '', className: 'lh-mc-zoom',
+      body: h('div', {class: 'lh-mc-zoom', dataset: {part: 'zoom-view'}}, img), actions: [{label: 'Close', value: null, primary: true}]});
+    if (opener && handle?.done) handle.done.then(() => { if (opener.isConnected) opener.focus({preventScroll: true}); });
+    return handle;
+  }
+
+  function practiceCtx() {
+    const paths = {...(api && api.paths ? api.paths : {}), cardReview: createPaths.cardReview, practice: createPaths.practice};
+    return {
+      api: {paths, get: p => api.get(p), post: (p, b) => api.post(p, b)},
+      dialog: dialog(),
+      toast: typeof ctx.toast === 'function' ? ctx.toast : () => {},
+      navigate: () => {},
+      render: async text => {
+        const out = await api.post(createPaths.render(), {text: String(text || '')});
+        return out && typeof out.html === 'string' ? sanitize(out.html, root.ownerDocument || document) : null;
+      },
+    };
+  }
+
+  async function openDeck(c, opener) {
+    const card = cards.get(c.id);
+    try {
+      const sets = normalizeSets(await api.get(createPaths.practice(ctx.courseId))).sets;
+      const set = sets.find(s => s.id === c.setId);
+      if (!set) { if (card) card.update({...c, missing: true}); return null; }
+      ensureC2Styles(root);
+      const run = c.kind === 'flashcards' ? openFlashcards : openQuiz;
+      const words = c.scope === 'course' ? 'the whole course' : (ctx.sectionTitle || c.topic);
+      const handle = run(practiceCtx(), set, {scopeWords: words});
+      if (opener && handle?.done) handle.done.then(() => { if (opener.isConnected) opener.focus({preventScroll: true}); });
+      return handle;
+    } catch (err) {
+      if (card) card.update({...c, state: 'failed', error: `The deck could not open. ${friendlyError(err)}`});
+      return null;
+    }
+  }
+
+  function dispose() {
+    disposed = true;
+    win.clearTimeout(timer);
+    win.clearTimeout(slotTimer);
+    if (typeof offReply === 'function') offReply();
+  }
+
+  return {cards, notes, hooks, inflight, show, deliver, schedule, restore, refresh, backendStates, append, dispose, disposed: () => disposed};
+}
+
+/* ------------------------------------------------------------------ the contract */
+
+/** Create one resource for this conversation; resolves to its card (already appended). */
+export async function createResource(ctx, kind, {topic = '', prompt = ''} = {}) {
+  if (!ctx) throw new TypeError('createResource needs the tutor ctx');
+  ensureCardStyles(ctx.root || ctx.composerSlot || document.body);
+  const ctl = controller(ctx);
+  const subject = clip(topic, MAX_TOPIC) || clip(ctx.sectionTitle, MAX_TOPIC) || 'this topic';
+  const focus = clip(prompt, MAX_PROMPT);
+  const card = creationCard(localView(kind, subject, focus, 'queued'), ctl.hooks);
+  ctl.append(card);
+  const fail = why => { card.update(localView(kind, subject, focus, 'failed', why)); return card; };
+  if (!CREATE_KINDS.includes(kind)) return fail('That cannot be created here.');
+  const slot = slotOf(ctx);
+  if (!slot || !COURSE_ID.test(String(ctx.courseId || ''))) return fail('Open a conversation with your tutor first, then try again.');
+  const body = {slot, kind, topic: subject};
+  if (focus) body.prompt = focus;
+  if (typeof ctx.sectionId === 'string' && SECTION_ID.test(ctx.sectionId)) body.section_id = ctx.sectionId;
+  let view;
+  ctl.inflight.n += 1;
+  try { view = normalizeCreation(await ctx.api.post(createPaths.create(ctx.courseId), body)); }
+  catch (err) { return fail(`It could not start. ${friendlyError(err)}`); }
+  finally { ctl.inflight.n -= 1; }
+  if (!view) return fail('Learning Hub gave an answer this card cannot read.');
+  if (ctl.disposed()) return card;
+  ctl.show(view, card);
+  if (view.state === 'waiting' && view.requestText) await ctl.deliver(view, card);
+  ctl.schedule();
+  return card;
+}
+
+const MENU_CSS = `
+.lh-app .lh-create { position: relative; display: inline-flex; }
+.lh-app .lh-create-pop { position: absolute; bottom: calc(100% + 8px); left: 0; z-index: 30; width: min(360px, 86vw);
+  background: var(--lh-card); color: var(--lh-text); border: 1px solid var(--lh-border); border-radius: var(--lh-r-md);
+  box-shadow: var(--lh-shadow); padding: 12px; display: grid; gap: 8px; max-height: min(70vh, 540px); overflow-y: auto; overscroll-behavior: contain; }
+.lh-app .lh-create-pop[hidden] { display: none; }
+.lh-app .lh-create-pop h3 { margin: 0; font-size: .95rem; }
+.lh-app .lh-create-about { font-size: .86rem; color: var(--lh-muted); margin: 0; overflow-wrap: anywhere; }
+.lh-app .lh-create-pop label { font-size: .84rem; font-weight: 600; }
+.lh-app .lh-create-pop input { width: 100%; padding: 6px 8px; border: 1px solid var(--lh-border); border-radius: var(--lh-r);
+  background: var(--lh-bg); color: var(--lh-text); }
+.lh-app .lh-create-menu { display: grid; gap: 2px; margin: 0; padding: 0; }
+.lh-app .lh-create-item { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; text-align: left; width: 100%;
+  padding: 7px 9px; border: 0; border-radius: var(--lh-r); background: transparent; color: var(--lh-text); }
+.lh-app .lh-create-item:hover, .lh-app .lh-create-item:focus-visible { background: var(--lh-hover); }
+.lh-app .lh-create-item:focus-visible { outline: 2px solid var(--lh-focus); outline-offset: -2px; }
+.lh-app .lh-create-item .what { grid-column: 1 / -1; font-size: .8rem; color: var(--lh-muted); }
+.lh-app .lh-create-item .tag { font-size: .74rem; color: var(--lh-warning); align-self: center; }
+`;
+const MENU_STYLED = new WeakSet();
+function ensureMenuStyles(root) {
+  const doc = root.ownerDocument || document;
+  if (MENU_STYLED.has(doc)) return;
+  MENU_STYLED.add(doc);
+  try {
+    const sheet = new doc.defaultView.CSSStyleSheet();
+    sheet.replaceSync(MENU_CSS);
+    doc.adoptedStyleSheets = [...doc.adoptedStyleSheets, sheet];
+  } catch {
+    doc.head.appendChild(h('style', {dataset: {lhH2Menu: 'learning-hub'}, text: MENU_CSS}));
+  }
+}
+
+/** The Create button and its menu in ctx.composerSlot; re-renders this conversation's creations. */
+export function mountCreate(ctx) {
+  if (!ctx || !ctx.composerSlot) return {destroy() {}};
+  const slotEl = ctx.composerSlot;
+  const doc = slotEl.ownerDocument || document;
+  ensureCardStyles(ctx.root || slotEl);
+  ensureMenuStyles(ctx.root || slotEl);
+  const ctl = controller(ctx);
+  const ids = {pop: uid('lh-create-pop'), head: uid('lh-create-h'), about: uid('lh-create-about'), input: uid('lh-create-in'), menu: uid('lh-create-menu')};
+  const trigger = button('Create', {icon: 'sparkle', attrs: {'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-controls': ids.pop}});
+  trigger.dataset.part = 'create';
+  const input = h('input', {id: ids.input, type: 'text', maxLength: MAX_PROMPT, autocomplete: 'off',
+    attrs: {placeholder: 'For example: just the definition', 'aria-describedby': ids.about}, dataset: {part: 'create-prompt'}});
+  const about = h('p', {id: ids.about, class: 'lh-create-about', dataset: {part: 'create-about'}});
+  const items = CREATE_KINDS.map((kind, i) => {
+    const tag = h('span', {class: 'tag', dataset: {part: 'tag'}});
+    const b = h('button', {type: 'button', class: 'lh-create-item', attrs: {role: 'menuitem', tabindex: i === 0 ? '0' : '-1'}, dataset: {kind}},
+      h('span', {class: 'name', text: KIND_WORDS[kind].label}), tag, h('span', {class: 'what', text: KIND_WORDS[kind].what}));
+    b.addEventListener('click', () => choose(kind));
+    return b;
+  });
+  const menu = h('div', {id: ids.menu, class: 'lh-create-menu', attrs: {role: 'menu', 'aria-label': 'What to create'}}, items);
+  const pop = h('div', {id: ids.pop, class: 'lh-create-pop', hidden: true, attrs: {role: 'dialog', 'aria-labelledby': ids.head}, dataset: {part: 'create-menu'}},
+    h('h3', {id: ids.head, text: 'Create something to study with'}), about,
+    h('label', {attrs: {for: ids.input}, text: 'Narrow it down (optional)'}), input, menu);
+  const wrap = h('div', {class: 'lh-create'}, trigger, pop);
+  slotEl.appendChild(wrap);
+
+  const subject = () => clip(ctx.sectionTitle, MAX_TOPIC) || 'this topic';
+  function focusItem(i) {
+    const n = items.length, j = ((i % n) + n) % n;
+    items.forEach((b, k) => b.setAttribute('tabindex', k === j ? '0' : '-1'));
+    items[j].focus();
+  }
+  function isOpen() { return !pop.hidden; }
+  function open(at = 0) {
+    about.textContent = `About: ${subject()}`;
+    pop.hidden = false;
+    trigger.setAttribute('aria-expanded', 'true');
+    focusItem(at);
+    ctl.backendStates().then(states => {
+      for (const b of items) {
+        const backend = BACKEND_OF[b.dataset.kind];
+        const state = backend ? states.get(backend) : null;
+        b.querySelector('.tag').textContent = state && state !== 'ready' ? 'Not on this computer' : '';
+      }
+    });
+  }
+  function close({focus = true} = {}) {
+    if (!isOpen()) return;
+    pop.hidden = true;
+    trigger.setAttribute('aria-expanded', 'false');
+    if (focus) trigger.focus();
+  }
+  function choose(kind) {
+    const focusText = input.value;
+    input.value = '';
+    close();
+    createResource(ctx, kind, {topic: subject(), prompt: focusText});
+  }
+
+  trigger.addEventListener('click', () => (isOpen() ? close() : open(0)));
+  trigger.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(e.key === 'ArrowUp' ? items.length - 1 : 0); }
+  });
+  menu.addEventListener('keydown', e => {
+    const i = items.indexOf(doc.activeElement);
+    if (i < 0) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); focusItem(i + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); focusItem(i - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); focusItem(0); }
+    else if (e.key === 'End') { e.preventDefault(); focusItem(items.length - 1); }
+  });
+  input.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); focusItem(Math.max(0, items.findIndex(b => b.getAttribute('tabindex') === '0'))); }
+    else if (e.key === 'Enter') { e.preventDefault(); focusItem(0); }
+  });
+  pop.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } });
+  pop.addEventListener('focusout', e => { if (isOpen() && e.relatedTarget && !wrap.contains(e.relatedTarget)) close({focus: false}); });
+  const outside = e => { if (isOpen() && !wrap.contains(e.target)) close({focus: false}); };
+  doc.addEventListener('pointerdown', outside, true);
+
+  ctl.restore();
+  return {
+    destroy() {
+      doc.removeEventListener('pointerdown', outside, true);
+      wrap.remove();
+      ctl.dispose();
+      CONTROLLERS.delete(ctx);
+    },
+  };
+}

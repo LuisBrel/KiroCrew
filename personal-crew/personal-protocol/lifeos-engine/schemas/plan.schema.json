@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "title",
+    "horizon",
+    "items",
+    "status",
+    "created_at"
+  ],
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "horizon": {
+      "type": "string"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "active",
+        "completed",
+        "superseded"
+      ]
+    },
+    "created_at": {
+      "type": "string"
+    }
+  },
+  "$id": "https://lifeos.local/schemas/plan.schema.json"
+}

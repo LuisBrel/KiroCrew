@@ -1,0 +1,91 @@
+{
+  "agents": [
+    "agents/software-engineering-lead-swe.json",
+    "agents/code-reviewer-swe.json",
+    "agents/database-specialist-swe.json",
+    "agents/debugging-engineer-swe.json",
+    "agents/documentation-engineer-swe.json",
+    "agents/implementation-engineer-swe.json",
+    "agents/refactoring-engineer-swe.json",
+    "agents/repo-maintainer-swe.json",
+    "agents/security-reviewer-swe.json",
+    "agents/software-architect-swe.json",
+    "agents/test-engineer-swe.json",
+    "agents/ui-engineer-swe.json"
+  ],
+  "author": "luisbrel",
+  "configuration": [
+    "Install locally after KiroCrew maintenance is complete",
+    "Open a chat with software-engineering-lead-swe (Software Engineering Control), or start from the Software Engineering session folders (ask the conductor to set them up after install)",
+    "Agents get local file and shell tools; only the conductor adds chat_folder_tree (auto-approved) and chat_folder_create (approval-gated). fs_write and execute_bash are approval-gated, read-only tools are auto-approved",
+    "Run one bounded no-tool canary, then one scoped repository canary before accepting execution"
+  ],
+  "description": "Chat-first, vendor-neutral software engineering team: a conductor and eleven skill-backed specialists, a routing contract, and independent review boundaries.",
+  "displayName": "Software Engineering Control",
+  "highlights": [
+    "Conduct general software engineering with software-engineering-lead-swe as the conductor",
+    "Eleven skill-backed specialists: architect, implementation, test, refactoring, debugging, code review, security review, UI, database, documentation and repository maintenance",
+    "Route Apple, venture, AWS, research and learning work to the owning team's conductor instead of duplicating it",
+    "Every file write, shell command and folder create waits for approval; no network or AWS tools, and the conductor alone gets two sidebar-folder tools"
+  ],
+  "jobFamilies": [
+    "software-engineering",
+    "product-development",
+    "quality-assurance"
+  ],
+  "license": "Apache-2.0",
+  "minKiroCrewVersion": "0.6.0",
+  "name": "software-engineering-control",
+  "permissions": {
+    "cron": false,
+    "mcpTools": [
+      "@kirocrew-dashboard/chat_folder_create",
+      "@kirocrew-dashboard/chat_folder_tree"
+    ],
+    "network": false,
+    "spawn": false,
+    "storage": false
+  },
+  "skills": [
+    "skills/software-engineering-control",
+    "skills/coding-discipline",
+    "skills/database",
+    "skills/documentation",
+    "skills/grilling",
+    "skills/handoff",
+    "skills/implement",
+    "skills/repo-audit",
+    "skills/repo-hygiene",
+    "skills/resolving-merge-conflicts",
+    "skills/security-review",
+    "skills/ui-designer",
+    "skills/wait-what",
+    "skills/wizard",
+    "github-public-skills/code-review",
+    "github-public-skills/codebase-design",
+    "github-public-skills/diagnosing-bugs",
+    "github-public-skills/prototype",
+    "github-public-skills/skill-inspector",
+    "github-public-skills/tdd",
+    "github-public-skills/wayfinder",
+    "github-public-skills/writing-for-agents",
+    "setup/session-folders"
+  ],
+  "sops": [],
+  "tags": [
+    "software-engineering",
+    "chat-first",
+    "engineering",
+    "projects",
+    "agents",
+    "quality",
+    "routing"
+  ],
+  "useCases": [
+    "Plan a bounded engineering task with the conductor and hand each node to one specialist",
+    "Build, test, refactor or debug a change inside owned paths, test-first",
+    "Obtain an independent code or security review before acceptance",
+    "Assign neighbour-owned work to the owning team's conductor with a recorded handoff"
+  ],
+  "version": "0.3.0"
+}

@@ -1,0 +1,38 @@
+{
+  "generated_at": "2026-07-12T15:34:13.572384+00:00",
+  "course_slug": "artificial_intelligence",
+  "content": "comparison-study_package.json",
+  "manifest": "comparison-source_manifest.json",
+  "validation": {
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "One or more media sources still need transcription"
+    ],
+    "stats": {
+      "units": 5,
+      "sections": 16,
+      "questions": 38,
+      "source_refs": 29,
+      "manifest_sources": 21,
+      "sources_accounted": 21
+    }
+  },
+  "files": [
+    {
+      "type": "study_guide",
+      "path": "/private/tmp/university-ai-final-v5/output/Study_Guide.docx",
+      "bytes": 64181
+    },
+    {
+      "type": "revision",
+      "path": "/private/tmp/university-ai-final-v5/output/Revision_Companion.docx",
+      "bytes": 45514
+    },
+    {
+      "type": "assessment",
+      "path": "/private/tmp/university-ai-final-v5/output/Assessment_Companion.docx",
+      "bytes": 40778
+    }
+  ]
+}

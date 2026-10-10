@@ -1,0 +1,2 @@
+Total bytes consumed by the elements of the array.
+Does not include memory consumed by non-element attributes of the array object.

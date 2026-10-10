@@ -1,0 +1,84 @@
+{
+  "schema": "protocol-buzz-native-gate-closeout-receipt.v1",
+  "captured_on": "2026-08-23",
+  "scope": "protocol-only",
+  "protocol_agents_running": false,
+  "protocol_managed_store": {
+    "total_records": 42,
+    "protocol_instance_rows": 10,
+    "protocol_definition_rows": 10,
+    "protocol_backing_rows": 20,
+    "running_protocol_rows": 0,
+    "auto_start_enabled": false,
+    "other_communities_changed": false
+  },
+  "verification": {
+    "buzz_rust": "2775 passed, 20 ignored, 0 failed",
+    "buzz_frontend": "5397 passed, 0 failed",
+    "protocol_python": "178 passed, 0 failed",
+    "git_diff_check": "passed",
+    "cargo_fmt_check": "passed",
+    "cargo_check_lib": "passed"
+  },
+  "persistent_worker_safety": {
+    "approved_mechanism": "qemu-backed Lima fixture",
+    "fixture": "protocol-qemu-base",
+    "fixture_type": "qemu",
+    "fixture_status": "Stopped",
+    "snapshot_inventory_status": "available",
+    "snapshot_tags": ["protocol-clean"],
+    "snapshot_count": 1,
+    "detached_disks": [],
+    "persistent_activation_allowed_for_fixture": true,
+    "legacy_vz_safe_agent_base": "stopped_quarantined_untouched",
+    "duplicate_snapshot_pollution": false
+  },
+  "effective_isolation": {
+    "guard_exit": 78,
+    "effective_isolation_proven": false,
+    "provider_issued_receipt_present": false,
+    "global_computer_use_independently_disabled": false,
+    "global_node_repl_independently_disabled": false,
+    "stored_no_tools_policy_proven": true,
+    "activation_allowed": false
+  },
+  "managed_dispatch": {
+    "guard_exit": 78,
+    "discovered_provider": "protocol-qemu",
+    "provider_v2_info_proven": true,
+    "native_wire_worker_integration_proven": true,
+    "managed_buzz_worker_integration_proven": false,
+    "durable_protocol_assignment_rows": 0,
+    "persistent_worker_target_proven": false,
+    "native_managed_relay_proven": false,
+    "disposable_native_wire_and_host_observer_probe_proven": true
+  },
+  "credential_custody": {
+    "local_hygiene": "passed",
+    "synthetic_provider_rotation_revocation_recovery": "passed",
+    "managed_buzz_provider_lifecycle_proven": false,
+    "credential_preflight_exit": 78,
+    "raw_values_exposed": false,
+    "live_keyring_test": "blocked_by_macos_secure_storage",
+    "live_keyring_failure_category": "Platform secure storage failure; no synthetic secret was persisted",
+    "provider_encryption_rotation_revocation_recovery_receipt": false
+  },
+  "cleanup": {
+    "disposable_probe_processes": 0,
+    "protocol_acp_workers": 0,
+    "disposable_probe_store_removed": true,
+    "qemu_fixture_stopped": true,
+    "installed_buzz_replaced": false,
+    "global_buzz_defaults_changed": false
+  },
+  "source_hardening": [
+    "per-agent provider lifecycle/delete lock",
+    "provider-first undeploy before remote deletion",
+    "receipt and assignment matching checks",
+    "best-effort undeploy compensation after local persistence failure",
+    "monotonic credential generations and revoke rollback",
+    "in-memory credential lifecycle coverage"
+  ],
+  "decision": "FAIL_CLOSED_NOT_READY_FOR_NATIVE_PROTOCOL_ACTIVATION",
+  "note": "Source hardening and disposable/QEMU safety are complete. Do not start Protocol agents until an installed-Buzz provider-issued effective-isolation receipt, durable managed assignment/relay receipt, and live Buzz credential lifecycle receipt exist."
+}

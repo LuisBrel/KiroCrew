@@ -1,0 +1,5 @@
+# Fixture output for accessibility-focus-review
+objective: Detect missing labels and focus order
+evidence: label
+evidence: focus order
+evidence: keyboard

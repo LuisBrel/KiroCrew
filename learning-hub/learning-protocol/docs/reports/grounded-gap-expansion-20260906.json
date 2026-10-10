@@ -1,0 +1,680 @@
+{
+  "version": "grounded-gap-expansion-20260906",
+  "parent_commit": "bb96f624eab62d6229ae776ca868bfcf44cb2eef",
+  "implementation_scope": "Recovered uncommitted lexical/practical-depth work plus grounded model gap review and new contextual vocabulary/async implementation.",
+  "tests": {
+    "core_passed": 417,
+    "subtests_passed": 3,
+    "portable_e2e_passed": 2,
+    "root_catalog_tests_passed": 4,
+    "existing_python_labs_passed": 22,
+    "existing_python_studios_passed": 12,
+    "cv_numerical_checks_passed": 25,
+    "maintained_full_implementation_programs_passed": 4
+  },
+  "check_pipeline": {
+    "passed": true,
+    "stages": [
+      {
+        "stage": "environment",
+        "returncode": 0,
+        "passed": true
+      },
+      {
+        "stage": "core",
+        "returncode": 0,
+        "passed": true
+      },
+      {
+        "stage": "portable",
+        "returncode": 0,
+        "passed": true
+      },
+      {
+        "stage": "catalog",
+        "returncode": 0,
+        "passed": true
+      },
+      {
+        "stage": "catalog-tests",
+        "returncode": 0,
+        "passed": true
+      },
+      {
+        "stage": "package",
+        "returncode": 0,
+        "passed": true
+      },
+      {
+        "stage": "examples",
+        "returncode": 0,
+        "passed": true
+      },
+      {
+        "stage": "priority-content",
+        "returncode": 0,
+        "passed": true
+      },
+      {
+        "stage": "implementations",
+        "returncode": 0,
+        "passed": true
+      },
+      {
+        "stage": "studios",
+        "returncode": 0,
+        "passed": true
+      },
+      {
+        "stage": "repeatability",
+        "returncode": 0,
+        "passed": true
+      }
+    ],
+    "portable_drift": [],
+    "learner_state_changed": false
+  },
+  "docx_repeatability": {
+    "passed": true,
+    "environment": {
+      "profile": "reproducible-docx-v1",
+      "python": "3.12.14",
+      "implementation": "CPython",
+      "system": "Darwin",
+      "machine": "arm64",
+      "zlib": "1.2.12",
+      "packages": {
+        "python-docx": "1.2.0",
+        "python-pptx": "1.0.2",
+        "PyMuPDF": "1.28.2",
+        "pypdf": "6.17.0",
+        "lxml": "6.1.3",
+        "sympy": "1.14.0",
+        "Pillow": "12.3.0",
+        "matplotlib": "3.11.1",
+        "numpy": "2.5.2",
+        "filelock": "3.19.1",
+        "jsonschema": "4.26.0",
+        "PyYAML": "6.0.3"
+      },
+      "lock_sha256": "0e70b3c3c7ad4dffeb11b65e763001be84b2d49df4816d1885a789bdc8728b66",
+      "pyproject_sha256": "9bc4829c9f90162eb9bc0cd6c7d80d225e33895d84df1adab8896770e691cb1a",
+      "figure_fonts": {
+        "regular": "3fdf69cabf06049ea70a00b5919340e2ce1e6d02b0cc3c4b44fb6801bd1e0d22",
+        "bold": "b184b89e3c1075f22f6b71575b6fc20d4972b3cfd3b23322ca6fd596dcaef167"
+      },
+      "source_date_epoch": 946684800
+    },
+    "results": [
+      {
+        "course": "introduction_to_computer_vision",
+        "first_sha256": "ae32256b156bab13218185a1310934e76393d29fe359af6f3e654d9562383c1a",
+        "second_sha256": "ae32256b156bab13218185a1310934e76393d29fe359af6f3e654d9562383c1a",
+        "identical_docx_bytes": true,
+        "identical_members": true
+      },
+      {
+        "course": "python_zero_to_ml_ai",
+        "first_sha256": "52252acc5d87124a1833ff5c6ad0d32c5081daa33a65eee58e03a1298d2ed04c",
+        "second_sha256": "52252acc5d87124a1833ff5c6ad0d32c5081daa33a65eee58e03a1298d2ed04c",
+        "identical_docx_bytes": true,
+        "identical_members": true
+      },
+      {
+        "course": "german_a1_b2_researched",
+        "first_sha256": "4a1ef4fb889f5ccd16357c43ec4087ff2b45833c650bd2bc18884d4f7a238983",
+        "second_sha256": "4a1ef4fb889f5ccd16357c43ec4087ff2b45833c650bd2bc18884d4f7a238983",
+        "identical_docx_bytes": true,
+        "identical_members": true
+      }
+    ],
+    "scope": "Two uncached output directories per course; same pinned compiler environment."
+  },
+  "guides": [
+    {
+      "course": "cloud_computing",
+      "docx_sha256": "7f2483d52135d0c7d6c3cb52e8ad9f5f5106117b1cb874e16a69727414593a3f",
+      "pdf_sha256": "99c495067ff7df60e7c25b95c3172de3a0a8c7c3a4b84bb6f1168ac4b18b5d82",
+      "pages": 126,
+      "counts": {
+        "questions": 128,
+        "visuals": 26,
+        "embedded_images": 26,
+        "worked_examples": 21,
+        "learning_studios": 0,
+        "internal_links": 350
+      },
+      "units": 6,
+      "sections": 19,
+      "source_basis": "Contract-only visual-format migration. The named original university sources are not present in this worktree; no fresh source-edition verification is claimed.",
+      "structural_status": "pass",
+      "render_status": "pass",
+      "page_geometry_issues": [],
+      "claim_status": "partial_review",
+      "scope_complete": false
+    },
+    {
+      "course": "german_a1",
+      "docx_sha256": "fd499a494d209c201e25d88a685cf33864532ae5e1442536fa9b65ff3fdf1ebb",
+      "pdf_sha256": "393f77be9d0ae0cf295e51c39e560a463491c6ac40bf7b36033c767f3cecb4eb",
+      "pages": 281,
+      "counts": {
+        "questions": 219,
+        "visuals": 24,
+        "embedded_images": 24,
+        "worked_examples": 3,
+        "learning_studios": 3,
+        "internal_links": 606
+      },
+      "units": 5,
+      "sections": 11,
+      "source_basis": "Retained research-backed curriculum and locally available canonical grammar/vocabulary; original supplemental teaching authored 2026-09-05. Not an official CEFR certification.",
+      "structural_status": "pass",
+      "render_status": "pass",
+      "page_geometry_issues": [],
+      "claim_status": "partial_review",
+      "scope_complete": false
+    },
+    {
+      "course": "german_a1_b2_researched",
+      "docx_sha256": "4a1ef4fb889f5ccd16357c43ec4087ff2b45833c650bd2bc18884d4f7a238983",
+      "pdf_sha256": "9edb71be9e263faa24bf94296a903e9b328cc3f10020e20893de3a760d4e4466",
+      "pages": 1376,
+      "counts": {
+        "questions": 910,
+        "visuals": 101,
+        "embedded_images": 101,
+        "worked_examples": 12,
+        "learning_studios": 15,
+        "internal_links": 2518
+      },
+      "units": 25,
+      "sections": 48,
+      "source_basis": "Retained research-backed curriculum and locally available canonical grammar/vocabulary; original supplemental teaching authored 2026-09-05. Not an official CEFR certification.",
+      "structural_status": "pass",
+      "render_status": "pass",
+      "page_geometry_issues": [],
+      "claim_status": "partial_review",
+      "scope_complete": false
+    },
+    {
+      "course": "german_a2",
+      "docx_sha256": "13c8a72ee1b3df12373cdcf9e7aa3c458160330a9ec08ff30888dd9c2429da1b",
+      "pdf_sha256": "05b700c9692122a5822f8117442dd575fbb7d880003fdf254549e8d272dea6f3",
+      "pages": 313,
+      "counts": {
+        "questions": 222,
+        "visuals": 23,
+        "embedded_images": 23,
+        "worked_examples": 3,
+        "learning_studios": 3,
+        "internal_links": 615
+      },
+      "units": 5,
+      "sections": 10,
+      "source_basis": "Retained research-backed curriculum and locally available canonical grammar/vocabulary; original supplemental teaching authored 2026-09-05. Not an official CEFR certification.",
+      "structural_status": "pass",
+      "render_status": "pass",
+      "page_geometry_issues": [],
+      "claim_status": "partial_review",
+      "scope_complete": false
+    },
+    {
+      "course": "german_b1",
+      "docx_sha256": "92309136db7f5f8a560517c043c4783c95be99bd56a29959ee6d302db4723f75",
+      "pdf_sha256": "3819c83f090ca66080791a9d6858754eed1b8b85eeace3938a60832fa08f4323",
+      "pages": 516,
+      "counts": {
+        "questions": 223,
+        "visuals": 23,
+        "embedded_images": 23,
+        "worked_examples": 3,
+        "learning_studios": 5,
+        "internal_links": 618
+      },
+      "units": 5,
+      "sections": 10,
+      "source_basis": "Retained research-backed curriculum and locally available canonical grammar/vocabulary; original supplemental teaching authored 2026-09-05. Not an official CEFR certification.",
+      "structural_status": "pass",
+      "render_status": "pass",
+      "page_geometry_issues": [],
+      "claim_status": "partial_review",
+      "scope_complete": false
+    },
+    {
+      "course": "german_b2",
+      "docx_sha256": "3e74fd8bf488142d429371e99586ce36302c7897648f63061f4902b331753432",
+      "pdf_sha256": "b95022cc814c6b76e65d2f5a844bceaba31465a97d12def50d8fb2cad0bcba85",
+      "pages": 602,
+      "counts": {
+        "questions": 214,
+        "visuals": 22,
+        "embedded_images": 22,
+        "worked_examples": 3,
+        "learning_studios": 4,
+        "internal_links": 597
+      },
+      "units": 5,
+      "sections": 10,
+      "source_basis": "Retained research-backed curriculum and locally available canonical grammar/vocabulary; original supplemental teaching authored 2026-09-05. Not an official CEFR certification.",
+      "structural_status": "pass",
+      "render_status": "pass",
+      "page_geometry_issues": [],
+      "claim_status": "partial_review",
+      "scope_complete": false
+    },
+    {
+      "course": "intercultural_ethics",
+      "docx_sha256": "0b975ddf284b1da9242c9123da8bd704a6e1de5f87fcb3411876c2c4918a5d41",
+      "pdf_sha256": "1b042e2b18642b81beaf35245573faadababc255994997b1dca325dab7e09d5c",
+      "pages": 101,
+      "counts": {
+        "questions": 113,
+        "visuals": 25,
+        "embedded_images": 25,
+        "worked_examples": 0,
+        "learning_studios": 0,
+        "internal_links": 318
+      },
+      "units": 6,
+      "sections": 18,
+      "source_basis": "Contract-only visual-format migration. The named original university sources are not present in this worktree; no fresh source-edition verification is claimed.",
+      "structural_status": "pass",
+      "render_status": "pass",
+      "page_geometry_issues": [],
+      "claim_status": "partial_review",
+      "scope_complete": false
+    },
+    {
+      "course": "introduction_to_computer_vision",
+      "docx_sha256": "ae32256b156bab13218185a1310934e76393d29fe359af6f3e654d9562383c1a",
+      "pdf_sha256": "69f49f59d89c457b17b6f4da00eb2ab197fe6543a5ff4066d17babf72aaef661",
+      "pages": 123,
+      "counts": {
+        "questions": 147,
+        "visuals": 34,
+        "embedded_images": 34,
+        "worked_examples": 25,
+        "learning_studios": 0,
+        "internal_links": 377
+      },
+      "units": 5,
+      "sections": 16,
+      "source_basis": "27 original teaching files supplied locally: nine PDFs, including the book and eight slide resources, plus eighteen transcripts. Source hashes and explicit correction notes retained; copyrighted originals are not redistributed.",
+      "structural_status": "pass",
+      "render_status": "pass",
+      "page_geometry_issues": [],
+      "claim_status": "partial_review",
+      "scope_complete": false
+    },
+    {
+      "course": "math_analysis",
+      "docx_sha256": "5b3788c1ce0de5b33fc62bbccd58eec79ae4ac2d437aff3db5e34b954ebe9892",
+      "pdf_sha256": "8bdc5596bf8eaf5e31216d3901062ab20172c6ff4e3f1cbfe32de407a8da1a14",
+      "pages": 165,
+      "counts": {
+        "questions": 115,
+        "visuals": 24,
+        "embedded_images": 24,
+        "worked_examples": 108,
+        "learning_studios": 0,
+        "internal_links": 314
+      },
+      "units": 5,
+      "sections": 18,
+      "source_basis": "Contract-only visual-format migration. The named original university sources are not present in this worktree; no fresh source-edition verification is claimed.",
+      "structural_status": "pass",
+      "render_status": "pass",
+      "page_geometry_issues": [],
+      "claim_status": "partial_review",
+      "scope_complete": false
+    },
+    {
+      "course": "python_zero_to_ml_ai",
+      "docx_sha256": "52252acc5d87124a1833ff5c6ad0d32c5081daa33a65eee58e03a1298d2ed04c",
+      "pdf_sha256": "00e8f4adf59009e2f71ac56443755f98effabdffef88ab894bc40a25fa9cdde7",
+      "pages": 413,
+      "counts": {
+        "questions": 496,
+        "visuals": 100,
+        "embedded_images": 100,
+        "worked_examples": 46,
+        "learning_studios": 12,
+        "internal_links": 1389
+      },
+      "units": 27,
+      "sections": 55,
+      "source_basis": "Retained official-reference curriculum plus original supplemental lessons. New bounded execution labs are separately tested; not every legacy project or external dependency has been executed in this build.",
+      "structural_status": "pass",
+      "render_status": "pass",
+      "page_geometry_issues": [],
+      "claim_status": "partial_review",
+      "scope_complete": false
+    },
+    {
+      "course": "statistics",
+      "docx_sha256": "e2d3e776dcc85e3aa9f66b44442fd78573805c29456b07281391547431589039",
+      "pdf_sha256": "039e58dc3b9a18ec5a672fec6fb777845eadc9436395168121f4fb3143ff6501",
+      "pages": 320,
+      "counts": {
+        "questions": 324,
+        "visuals": 28,
+        "embedded_images": 28,
+        "worked_examples": 132,
+        "learning_studios": 0,
+        "internal_links": 815
+      },
+      "units": 5,
+      "sections": 22,
+      "source_basis": "Contract-only visual-format migration. The named original university sources are not present in this worktree; no fresh source-edition verification is claimed.",
+      "structural_status": "pass",
+      "render_status": "pass",
+      "page_geometry_issues": [],
+      "claim_status": "partial_review",
+      "scope_complete": false
+    }
+  ],
+  "total_rendered_pages": 4336,
+  "preservation": [
+    {
+      "course": "cloud_computing",
+      "original_section_ids_preserved": true,
+      "original_unit_prompts_and_objectives_preserved": true,
+      "original_explicit_code_samples_preserved": true,
+      "old_explicit_code_count": 0
+    },
+    {
+      "course": "german_a1",
+      "original_section_ids_preserved": true,
+      "original_unit_prompts_and_objectives_preserved": true,
+      "original_explicit_code_samples_preserved": true,
+      "old_explicit_code_count": 0
+    },
+    {
+      "course": "german_a1_b2_researched",
+      "original_section_ids_preserved": true,
+      "original_unit_prompts_and_objectives_preserved": true,
+      "original_explicit_code_samples_preserved": true,
+      "old_explicit_code_count": 0
+    },
+    {
+      "course": "german_a2",
+      "original_section_ids_preserved": true,
+      "original_unit_prompts_and_objectives_preserved": true,
+      "original_explicit_code_samples_preserved": true,
+      "old_explicit_code_count": 0
+    },
+    {
+      "course": "german_b1",
+      "original_section_ids_preserved": true,
+      "original_unit_prompts_and_objectives_preserved": true,
+      "original_explicit_code_samples_preserved": true,
+      "old_explicit_code_count": 0
+    },
+    {
+      "course": "german_b2",
+      "original_section_ids_preserved": true,
+      "original_unit_prompts_and_objectives_preserved": true,
+      "original_explicit_code_samples_preserved": true,
+      "old_explicit_code_count": 0
+    },
+    {
+      "course": "intercultural_ethics",
+      "original_section_ids_preserved": true,
+      "original_unit_prompts_and_objectives_preserved": true,
+      "original_explicit_code_samples_preserved": true,
+      "old_explicit_code_count": 0
+    },
+    {
+      "course": "introduction_to_computer_vision",
+      "original_section_ids_preserved": true,
+      "original_unit_prompts_and_objectives_preserved": true,
+      "original_explicit_code_samples_preserved": true,
+      "old_explicit_code_count": 0
+    },
+    {
+      "course": "math_analysis",
+      "original_section_ids_preserved": true,
+      "original_unit_prompts_and_objectives_preserved": true,
+      "original_explicit_code_samples_preserved": true,
+      "old_explicit_code_count": 0
+    },
+    {
+      "course": "python_zero_to_ml_ai",
+      "original_section_ids_preserved": true,
+      "original_unit_prompts_and_objectives_preserved": true,
+      "original_explicit_code_samples_preserved": true,
+      "old_explicit_code_count": 34
+    },
+    {
+      "course": "statistics",
+      "original_section_ids_preserved": true,
+      "original_unit_prompts_and_objectives_preserved": true,
+      "original_explicit_code_samples_preserved": true,
+      "old_explicit_code_count": 0
+    }
+  ],
+  "german": {
+    "unique_entries": 3574,
+    "by_level": {
+      "B1": 1056,
+      "B2": 1432,
+      "A1": 540,
+      "A2": 546
+    },
+    "new_entries": 23,
+    "new_nouns": 19,
+    "new_verbs": 4,
+    "all_new_required_fields_present": true,
+    "primary_dictionary_transcriptions": 2667,
+    "selected_scoped_review_records": 22,
+    "entries_still_missing_required_fields": 930
+  },
+  "python": {
+    "foundation_sections_deepened": 37,
+    "full_programs": {
+      "passed": true,
+      "programs": [
+        {
+          "program": "manual_mlp",
+          "code_sha256": "734536bee2f2728621a4c2db8be508e7bc65de8c601ad1ffc98c496530aefe54",
+          "passed": true,
+          "observed": {
+            "scope": "Synthetic nonlinear-classification exercise only",
+            "initial_loss": 0.6799225093380522,
+            "training_loss": 0.024769163323046198,
+            "held_out_loss": 0.024242451124949743,
+            "held_out_accuracy": 1.0,
+            "gradient_max_abs_error": 9.488444752125957e-12,
+            "checkpoint_prediction_parity": true
+          }
+        },
+        {
+          "program": "numpy_decoder",
+          "code_sha256": "435e921629c1128a009f7fb4cf3421519cb26efa372ffd07a308159e4e567073",
+          "passed": true,
+          "observed": {
+            "scope": "Authored miniature language task, not general language competence",
+            "parameters": 2033,
+            "steps": 300,
+            "initial_loss": 3.6094712104979894,
+            "training_loss": 0.9072714288645134,
+            "held_out_loss": 0.946865627111872,
+            "gradient_max_abs_error": 6.778013567076968e-11,
+            "round_trip": true,
+            "causal_test": true,
+            "sample": "red sees s.araxbinhees s"
+          }
+        },
+        {
+          "program": "task_store",
+          "code_sha256": "6feca44f3cf014121b36aae672540ef5b793e2f313863af79e7a5308863a2c77",
+          "passed": true,
+          "observed": {
+            "idempotent_retry": true,
+            "cross_tenant_read_denied": true,
+            "conflicting_retry_rejected": true,
+            "rollback_preserved_count": 1,
+            "scope": "In-memory repository semantics, not a production authentication service"
+          }
+        },
+        {
+          "program": "bounded_jobs",
+          "code_sha256": "0f7aa327f7da8e495054c1bfa6451faa128f4585bfa1a66025a5e0ecc508db66",
+          "passed": true,
+          "observed": {
+            "ordered_results": true,
+            "bounded_active_jobs": true,
+            "timeout_visible": true,
+            "cancelled_children_joined": true,
+            "scope": "Cooperative in-memory async operations; no CPU parallelism or production scheduling claim."
+          }
+        }
+      ],
+      "python": "3.12.14",
+      "scope": "Fixed authored toy tasks. Not general language ability, research novelty or production security."
+    },
+    "declared_capabilities": 22,
+    "remaining_scope": "Systems, complete applications, larger model training and research remain partial/planned as recorded."
+  },
+  "gap_review": {
+    "job_count": 11,
+    "jobs": [
+      {
+        "course": "cloud_computing",
+        "request_id": "REVIEW-d372b4bf4d6d2e98704274f5",
+        "mode": "verified_expansion",
+        "tasks": 12,
+        "detected_candidates": 258,
+        "content_sha256": "1025d6982daeff00a65d1fd457d3eca6de0f72422f2868e63e155c5690a1c81e"
+      },
+      {
+        "course": "german_a1",
+        "request_id": "REVIEW-96c680c86a263b3fdbf93c50",
+        "mode": "verified_expansion",
+        "tasks": 12,
+        "detected_candidates": 386,
+        "content_sha256": "e45ead0c8722fd7d181ed265073a30cbd0a4f840ddf62b43cceaa3576a09876f"
+      },
+      {
+        "course": "german_a1_b2_researched",
+        "request_id": "REVIEW-d6a34a236987c7864881c26b",
+        "mode": "verified_expansion",
+        "tasks": 12,
+        "detected_candidates": 2437,
+        "content_sha256": "d0a6fa224e2de3af449d78333f26c882cf8815298addf8c935efe136f63e1959"
+      },
+      {
+        "course": "german_a2",
+        "request_id": "REVIEW-e1485ab1632f86fd192fb807",
+        "mode": "verified_expansion",
+        "tasks": 12,
+        "detected_candidates": 512,
+        "content_sha256": "0e86cb83ad7147ad06eb9fe453b712517a40f6bf00030c7ddda78f38ec44fd5e"
+      },
+      {
+        "course": "german_b1",
+        "request_id": "REVIEW-1add58d1ad8b213f3b4befaf",
+        "mode": "verified_expansion",
+        "tasks": 12,
+        "detected_candidates": 862,
+        "content_sha256": "7593ab6cd540ce4ea2c0a46a972b07d530e4a8bfbca34bb0a205f6d24c2bbefb"
+      },
+      {
+        "course": "german_b2",
+        "request_id": "REVIEW-d09db16bfe3308e821076f78",
+        "mode": "verified_expansion",
+        "tasks": 12,
+        "detected_candidates": 979,
+        "content_sha256": "52ddde619065095efed299d972fa04f3933b894c5169d4e0f40660db9eeccb32"
+      },
+      {
+        "course": "intercultural_ethics",
+        "request_id": "REVIEW-ae429ba8e59b093ce051a559",
+        "mode": "verified_expansion",
+        "tasks": 12,
+        "detected_candidates": 255,
+        "content_sha256": "9cb3e3370e0f2e960266c4408e42c5325dce691df32b3008b6c0058ded821863"
+      },
+      {
+        "course": "introduction_to_computer_vision",
+        "request_id": "REVIEW-6f51f4d4069ca7ff7e12dab7",
+        "mode": "verified_expansion",
+        "tasks": 12,
+        "detected_candidates": 217,
+        "content_sha256": "8db078fd1dcaa72ed42dd0804a87f8d9909b12519ca78ee05e7ff640e5c18c2c"
+      },
+      {
+        "course": "math_analysis",
+        "request_id": "REVIEW-7e7d9e040da4b8fe81751c2c",
+        "mode": "verified_expansion",
+        "tasks": 12,
+        "detected_candidates": 255,
+        "content_sha256": "c3ff1b966a656462fcdc3355122bce950d7106328233c63f4b193078d88be4a5"
+      },
+      {
+        "course": "python_zero_to_ml_ai",
+        "request_id": "REVIEW-6724e3d7ee1d5f88c6233585",
+        "mode": "verified_expansion",
+        "tasks": 12,
+        "detected_candidates": 313,
+        "content_sha256": "fc15ebf398f68914f6446ac3743c28a43220931a154cad16a8d4b8bc216b9957"
+      },
+      {
+        "course": "statistics",
+        "request_id": "REVIEW-178836da88ee4b86aeca64fb",
+        "mode": "verified_expansion",
+        "tasks": 12,
+        "detected_candidates": 223,
+        "content_sha256": "0c80004b6ace594738f064149674ad697960d99c8ecfbccb08e68f1d001179a0"
+      }
+    ],
+    "automatic_provider_calls": false,
+    "authoring_host_response_required": true,
+    "historical_review_receipt": {
+      "version": "grounded-gap-review-v1",
+      "status": "proposal_received_not_applied",
+      "request_id": "REVIEW-72383983f9f57add0fa95679",
+      "response_sha256": "6925fac0fb2e4853b02fc2f75016269ac3f9a1ddbbf10ee00884417ebcc59e00",
+      "findings_received": 12,
+      "new_gap_proposals": 1,
+      "content_changed": false,
+      "mastery_changed": false,
+      "claims_verified": false,
+      "next_action": "Review proposals, retrieve/check evidence, author a candidate, validate and test it; then regenerate this queue."
+    },
+    "implemented_response_actions": "Two underspecified first-section Python tasks replaced by concrete fictional policies and exact answer cases.",
+    "anti_escalation": "Response validation does not change source content, evidence status, permissions or learner mastery."
+  },
+  "visual_review": {
+    "full_page_by_page_proofreading": false,
+    "sampled_final_pages": {
+      "python_zero_to_ml_ai": [
+        253,
+        285
+      ],
+      "german_a1_b2_researched": [
+        385,
+        390,
+        512
+      ],
+      "introduction_to_computer_vision": [
+        13
+      ]
+    },
+    "unresolved_sampled_layout_issues": [],
+    "scope": "Every page rendered and automatically geometry-checked; only listed final pages manually inspected in this pass."
+  },
+  "limitations": [
+    "No claim that all courses or lexical senses are gap-free or completely fact-checked.",
+    "930 older canonical lexical records still need required metadata; unknown values remain visible.",
+    "Dictionary table transcription is not independent expert review of every sense.",
+    "The neural models are small authored teaching experiments, not general LLM competence or production certification.",
+    "The build prepares a model handoff; it does not secretly call a model, browse or spend on APIs.",
+    "Four original university source sets remain incomplete and the separate Artificial Intelligence contract remains pending.",
+    "Hosted CI execution is not evidenced by the local check report."
+  ],
+  "learner_state_changed": false,
+  "unrelated_application_code_changed": false,
+  "publication_kind": "Versioned review edition, not fully reviewed learner-runtime publication"
+}

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schema/commands/life_graph_contradiction_resolve.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "case_id",
+    "resolution",
+    "notes",
+    "chosen_claim_id"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "resolution": {
+      "enum": [
+        "temporal_change",
+        "context_dependent",
+        "claim_a_preferred",
+        "claim_b_preferred",
+        "both_uncertain",
+        "both_valid",
+        "other"
+      ]
+    },
+    "notes": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8000
+    },
+    "chosen_claim_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

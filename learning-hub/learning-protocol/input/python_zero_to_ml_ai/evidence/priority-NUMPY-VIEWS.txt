@@ -1,0 +1,3 @@
+basic indexing always creates views.
+Advanced indexing, on the other hand, always creates copies.
+the assignment happens in-place

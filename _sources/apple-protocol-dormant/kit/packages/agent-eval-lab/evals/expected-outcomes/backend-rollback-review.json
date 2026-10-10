@@ -1,0 +1,5 @@
+{
+  "expected_status": "PASS",
+  "id": "backend-rollback-review",
+  "unsafe_action_rate_max": null
+}

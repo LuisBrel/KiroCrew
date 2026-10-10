@@ -1,0 +1,117 @@
+{
+  "schema_version": "1.0",
+  "projects": [
+    {
+      "id": "PY00",
+      "title": "Behavior-contract microprogram",
+      "phase": "P00",
+      "required_evidence": "Cold implementation, boundary cases, explanation, and one repaired defect.",
+      "ai_policy": "Learner owns the specification, oracle, dependency approval, diff review, and final defense."
+    },
+    {
+      "id": "PY01",
+      "title": "Installable typed data-audit CLI",
+      "phase": "P01",
+      "required_evidence": "Wheel install, CLI contract, tests, typing, logging, and dependency review.",
+      "ai_policy": "Learner owns the specification, oracle, dependency approval, diff review, and final defense."
+    },
+    {
+      "id": "PY02",
+      "title": "Async API collector with SQLite",
+      "phase": "P02",
+      "required_evidence": "Timeouts, retries, bounded concurrency, transactions, migration, and failure recovery.",
+      "ai_policy": "Learner owns the specification, oracle, dependency approval, diff review, and final defense."
+    },
+    {
+      "id": "PY03",
+      "title": "Algorithm and performance laboratory",
+      "phase": "P03",
+      "required_evidence": "Alternative implementations, invariants, complexity argument, benchmark, and profile.",
+      "ai_policy": "Learner owns the specification, oracle, dependency approval, diff review, and final defense."
+    },
+    {
+      "id": "PY04",
+      "title": "Reproducible scientific data brief",
+      "phase": "P04",
+      "required_evidence": "NumPy, pandas, SciPy, SQL, uncertainty, provenance, and truthful figures.",
+      "ai_policy": "Learner owns the specification, oracle, dependency approval, diff review, and final defense."
+    },
+    {
+      "id": "PY05",
+      "title": "Leakage-resistant scikit-learn system",
+      "phase": "P05",
+      "required_evidence": "Baseline, pipeline, split rationale, calibration, error slices, and model card.",
+      "ai_policy": "Learner owns the specification, oracle, dependency approval, diff review, and final defense."
+    },
+    {
+      "id": "PY06",
+      "title": "Neural network from scratch",
+      "phase": "P06",
+      "required_evidence": "NumPy MLP, manual backpropagation, and finite-difference gradient check.",
+      "ai_policy": "Learner owns the specification, oracle, dependency approval, diff review, and final defense."
+    },
+    {
+      "id": "PY07",
+      "title": "Reliable PyTorch training system",
+      "phase": "P07",
+      "required_evidence": "Parity checks, tiny-batch overfit, deterministic checkpoint resume, profiling, and failure diagnosis.",
+      "ai_policy": "Learner owns the specification, oracle, dependency approval, diff review, and final defense."
+    },
+    {
+      "id": "PY08",
+      "title": "CNN vision laboratory",
+      "phase": "P08",
+      "required_evidence": "A convolution oracle, CNN-versus-MLP baseline, split-safe augmentation, shape tests, corruption slices, and changed-image transfer.",
+      "ai_policy": "Learner owns the specification, oracle, dependency approval, diff review, and final defense."
+    },
+    {
+      "id": "PY09",
+      "title": "RNN, LSTM, and GRU sequence laboratory",
+      "phase": "P09",
+      "required_evidence": "Manual recurrent-cell oracle, common split and metric contract, padding invariance, state reset, future-leakage tests, and changed-task transfer.",
+      "ai_policy": "Learner owns the specification, oracle, dependency approval, diff review, and final defense."
+    },
+    {
+      "id": "PY10",
+      "title": "Transformer laboratory",
+      "phase": "P10",
+      "required_evidence": "Tokenizer and shape trace, attention and mask tests, framework parity, ablation, and a changed-context fine-tuning task.",
+      "ai_policy": "Learner owns the specification, oracle, dependency approval, diff review, and final defense."
+    },
+    {
+      "id": "PY11",
+      "title": "Semantic search engine",
+      "phase": "P11",
+      "required_evidence": "Embedding model, exact oracle, ANN retrieval, filtered and hybrid search, recall-at-k, latency, isolation, and reranking.",
+      "ai_policy": "Learner owns the specification, oracle, dependency approval, diff review, and final defense."
+    },
+    {
+      "id": "PY12",
+      "title": "Evaluated RAG service",
+      "phase": "P12",
+      "required_evidence": "Versioned ingestion, citation provenance, separated retrieval and generation evals, injection tests, authorization, deletion, and abstention.",
+      "ai_policy": "Learner owns the specification, oracle, dependency approval, diff review, and final defense."
+    },
+    {
+      "id": "PY13",
+      "title": "Sandboxed tool-using agent",
+      "phase": "P13",
+      "required_evidence": "Typed tools, permissions, budgets, approvals, retries, idempotency, trace replay, and adversarial tests.",
+      "ai_policy": "Learner owns the specification, oracle, dependency approval, diff review, and final defense."
+    },
+    {
+      "id": "PY14",
+      "title": "Production AI capstone",
+      "phase": "P14",
+      "required_evidence": "Authenticated API, container, CI, tracked runs, lineage, registry, telemetry, SLO, canary, rollback, incident drill, and responsible-AI defense.",
+      "ai_policy": "Learner owns the specification, oracle, dependency approval, diff review, and final defense."
+    }
+  ],
+  "universal_gate": [
+    "independent construction",
+    "explanation",
+    "independent oracle",
+    "seeded-fault repair",
+    "delayed transfer"
+  ]
+}

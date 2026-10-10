@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "phase": "complete",
+  "checks": {
+    "sqlite_integrity": true,
+    "agent_count": true,
+    "skill_count": true,
+    "schema_count": true,
+    "installed_validation": true,
+    "temporary_non_persistence": true,
+    "installed_adversarial": true
+  },
+  "wheel_name": "lifeos_luis_b-0.13.0.dev1-py3-none-any.whl",
+  "wheel_sha256": "ef6f7e296aa4ac19965933e41dfe7acee5eca7958d60b7d6865313d97c9e3e45",
+  "wheel_size_bytes": 449758,
+  "logs": []
+}

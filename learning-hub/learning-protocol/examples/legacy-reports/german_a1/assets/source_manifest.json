@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0",
+  "course_slug": "german_a1",
+  "course_path": "<university-root>\\input\\german_a1",
+  "generated_at": "2026-07-13T21:24:54.338903+00:00",
+  "exclusion_rules": [
+    ".DS_Store",
+    ".git",
+    ".study_cache",
+    ".venv",
+    "__pycache__",
+    "generated",
+    "node_modules",
+    "study_content.py",
+    "study_outputs",
+    "study_package.json",
+    "venv"
+  ],
+  "sources": [
+    {
+      "source_id": "CEFR_A1_German_Reference.md",
+      "path": "CEFR_A1_German_Reference.md",
+      "role": "reading",
+      "type": "md",
+      "bytes": 5327,
+      "sha256": "10fb0b2174001ad91a4544b5c7c477dfbf459c2471f2a55d81161f4591f44032",
+      "status": "extracted",
+      "extracted_chars": 5278
+    },
+    {
+      "source_id": "COURSE_PROJECT.md",
+      "path": "COURSE_PROJECT.md",
+      "role": "course_config",
+      "type": "md",
+      "bytes": 2510,
+      "sha256": "74462cf339db1bbd0d5c2f5e8e5d3c271430e49d0f3b0030a4f39470fc8bdfa3",
+      "status": "extracted",
+      "extracted_chars": 2485
+    }
+  ],
+  "summary": {
+    "total_sources": 2,
+    "extracted": 2,
+    "needs_transcription": 0,
+    "skipped_unsupported": 0,
+    "errors": 0,
+    "characters": 7763
+  }
+}

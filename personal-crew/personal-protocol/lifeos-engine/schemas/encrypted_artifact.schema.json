@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "path",
+    "artifact_kind",
+    "sha256",
+    "encrypted_size_bytes",
+    "original_sha256",
+    "original_size_bytes",
+    "algorithm",
+    "kdf",
+    "encrypted_at",
+    "status",
+    "storage_version"
+  ],
+  "properties": {
+    "path": {
+      "type": "string"
+    },
+    "artifact_kind": {
+      "enum": [
+        "database_backup",
+        "portable_export"
+      ]
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "encrypted_size_bytes": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "original_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "original_size_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "algorithm": {
+      "const": "AES-256-GCM"
+    },
+    "kdf": {
+      "const": "scrypt"
+    },
+    "encrypted_at": {
+      "type": "string"
+    },
+    "status": {
+      "const": "created"
+    },
+    "storage_version": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "$id": "https://lifeos.local/schemas/encrypted_artifact.schema.json"
+}

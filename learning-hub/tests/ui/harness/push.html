@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<title>Learning Hub · push harness (R15 G7)</title>
+<!-- Host mode only. The SDK stand-in here HAS useAppEvents (push-sdk.mjs); index.html's does not. -->
+<script type="importmap">{"imports": {"react": "./fixture-api.mjs", "@kirocrew/app-sdk": "./push-sdk.mjs"}}</script>
+</head>
+<body style="margin:0">
+<div id="app"></div>
+<script type="module">
+// Configure with window.__lhHarness = {fixtures, scenario} before load. Nothing here touches the network.
+import * as harness from './fixture-api.mjs';
+import {push} from './push-sdk.mjs';
+const cfg = window.__lhHarness || {};
+const api = await harness.createFixtureApi(cfg);
+window.__lhApi = api;
+window.__lhPush = push;
+window.__slotReads = [];
+window.__activity = [];
+window.addEventListener('learning-hub:slot-activity', e => window.__activity.push(Object.keys(e.detail || {})));
+const timed = {
+  ...api,
+  get: (path, opts) => { if (path.startsWith('/api/chat/slots/')) window.__slotReads.push(performance.now()); return api.get(path, opts); },
+};
+const {default: LearningHub} = await import('../../../ui/index.mjs');
+window.__lhHost = harness.renderHost(LearningHub, document.getElementById('app'), {api: timed, theme: cfg.hostTheme || 'light'});
+window.__lhReady = true;
+</script>
+</body>
+</html>

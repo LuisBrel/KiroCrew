@@ -1,0 +1,1103 @@
+{
+  "version": "2026-09-06",
+  "studios": [
+    {
+      "id": "PY-STUDIO-COPY",
+      "section": "4.1",
+      "title": "Trace a nested copy, not just a name",
+      "provenance": "Original worked practice authored 2026-09-06. Official references support the mechanism; the example and tasks are not production performance claims.",
+      "explanation": "Assignment, a shallow copy and a nested copy create different relationships. An alias is another name for the same outer list. A shallow copy creates a new outer list but retains references to its inner lists. A nested copy in this particular two-level example also copies each inner list. It is not a universal replacement for recursive copying of arbitrary object graphs.\n\nAppending to an inner list changes that shared inner object. Assigning a new list to snapshot[1] instead changes only the second reference in the snapshot outer list. Draw the references before predicting the printed values. The important question is which object changes, not which variable name appears on the left.",
+      "reading_views": {
+        "explanation": [
+          {
+            "title": "Three different relationships",
+            "text": "Assignment, a shallow copy and a nested copy create different relationships. An alias is another name for the same outer list. A shallow copy creates a new outer list but retains references to its inner lists. A nested copy in this particular two-level example also copies each inner list. It is not a universal replacement for recursive copying of arbitrary object graphs.",
+            "emphasis": [
+              {
+                "text": "same outer list",
+                "role": "key"
+              },
+              {
+                "text": "new outer list",
+                "role": "contrast"
+              }
+            ]
+          },
+          {
+            "title": "Rebinding differs from mutation",
+            "text": "Appending to an inner list changes that shared inner object. Assigning a new list to snapshot[1] instead changes only the second reference in the snapshot outer list. Draw the references before predicting the printed values. The important question is which object changes, not which variable name appears on the left.",
+            "emphasis": [
+              {
+                "text": "which object changes",
+                "role": "key"
+              }
+            ]
+          }
+        ]
+      },
+      "prediction": "Predict every printed line before running the program. Explain which operation changes the state.",
+      "code": "original = [[1], [2]]\nalias = original\nsnapshot = original.copy()\nindependent = [row.copy() for row in original]\nalias[0].append(9)\nsnapshot[1] = [7]\nprint(original)\nprint(snapshot)\nprint(independent)\n",
+      "expected_stdout": "[[1, 9], [2]]\n[[1, 9], [7]]\n[[1], [2]]\n",
+      "execution_reason": "The first inner list is shared with the shallow snapshot, while its second outer reference is independently rebound. The copied inner lists retain their earlier values.",
+      "practice": [
+        {
+          "question": "Replace snapshot[1] = [7] with snapshot[1].append(7). What changes?",
+          "answer": "Both original and snapshot then contain [2, 7] as their second inner list; independent remains [[1], [2]].",
+          "type": "transfer"
+        },
+        {
+          "question": "A test checks only original == snapshot immediately after copying. Does this prove independence?",
+          "answer": "No. Equality tests values, not whether later mutation is shared. Mutate one inner list and inspect both containers.",
+          "type": "debug"
+        },
+        {
+          "question": "When is this two-level copying strategy insufficient?",
+          "answer": "When deeper nested mutable objects remain shared, or object identity and cycles matter. State the actual structure before choosing a copying policy.",
+          "type": "explain"
+        }
+      ],
+      "source_refs": [
+        {
+          "file": "https://docs.python.org/3/tutorial/classes.html#python-scopes-and-namespaces",
+          "location": "Mechanism reference; checked 2026-09-06",
+          "role": "supplement"
+        },
+        {
+          "file": "https://docs.python.org/3/tutorial/datastructures.html",
+          "location": "Mechanism reference; checked 2026-09-06",
+          "role": "supplement"
+        }
+      ],
+      "voice_activity": "Explain the state transitions in short turns. The tutor waits for your prediction, asks for the first incorrect assumption, and then requests a changed implementation. A spoken answer does not prove code execution.",
+      "delayed_review": "After a later session, solve a changed example without reopening this program. Retain the failing test, repair and result as separate evidence.",
+      "visuals": [
+        {
+          "kind": "reference_graph",
+          "names": [
+            {
+              "id": "a",
+              "label": "original"
+            },
+            {
+              "id": "b",
+              "label": "alias"
+            },
+            {
+              "id": "c",
+              "label": "snapshot"
+            }
+          ],
+          "objects": [
+            {
+              "id": "outer",
+              "label": "One original outer list"
+            },
+            {
+              "id": "copy",
+              "label": "New outer list; shared inner lists"
+            }
+          ],
+          "links": [
+            {
+              "from": "a",
+              "to": "outer"
+            },
+            {
+              "from": "b",
+              "to": "outer"
+            },
+            {
+              "from": "c",
+              "to": "copy"
+            }
+          ],
+          "alt_text": "original and alias point to the same outer list. snapshot points to a different outer list whose inner lists are initially shared.",
+          "question": "Which relationship does a shallow copy change, and which can remain shared?",
+          "answer": "It creates a new outer container while retaining references to inner objects.",
+          "id": "PY-STUDIO-COPY-VIS",
+          "title": "Trace a nested copy, not just a name — visual model",
+          "purpose": "Make the mechanism inspectable before an independent prediction.",
+          "caption": "Original synthetic teaching diagram, not measured system behaviour.",
+          "source_refs": [
+            {
+              "file": "https://docs.python.org/3/tutorial/classes.html#python-scopes-and-namespaces",
+              "location": "Mechanism reference; checked 2026-09-06",
+              "role": "supplement"
+            },
+            {
+              "file": "https://docs.python.org/3/tutorial/datastructures.html",
+              "location": "Mechanism reference; checked 2026-09-06",
+              "role": "supplement"
+            }
+          ]
+        }
+      ],
+      "worked_examples": [
+        {
+          "id": "PY-STUDIO-COPY-TRACE",
+          "title": "Explain the result without skipping the mechanism",
+          "difficulty": "medium",
+          "question": "Trace the program and justify its output.",
+          "steps": [
+            {
+              "work": "Identify the objects, state and input boundary.",
+              "format": "text",
+              "reason": "Assignment, a shallow copy and a nested copy create different relationships."
+            },
+            {
+              "work": "Follow the operation that changes state or produces a new value.",
+              "format": "text",
+              "reason": "The first inner list is shared with the shallow snapshot, while its second outer reference is independently rebound. The copied inner lists retain their earlier values."
+            },
+            {
+              "work": "Check the stated result against a fresh, changed case.",
+              "format": "text",
+              "reason": "Use the independent tasks below. Matching this one output is not sufficient evidence of transfer."
+            }
+          ],
+          "answer": "The first inner list is shared with the shallow snapshot, while its second outer reference is independently rebound. The copied inner lists retain their earlier values.",
+          "verification": "The maintained studio runner checks the exact printed output; see the code-verification report for the tested interpreter and corpus hash."
+        }
+      ]
+    },
+    {
+      "id": "PY-STUDIO-DEFAULT",
+      "section": "5.1",
+      "title": "Design independent function calls",
+      "provenance": "Original worked practice authored 2026-09-06. Official references support the mechanism; the example and tasks are not production performance claims.",
+      "explanation": "A default argument is evaluated when the function is defined. A mutable default can therefore survive several calls. That behaviour is sometimes intentional, but it conflicts with a contract promising a fresh collection for each omitted argument. Decide the contract before treating the result as a language defect.\n\nA None default lets the function construct a fresh list at call time when none was supplied. A caller that explicitly passes a list still chooses shared mutation under this example contract. Copying every supplied list would be a different API decision. Test the default case and the explicitly supplied-container case separately.",
+      "reading_views": {
+        "explanation": [
+          {
+            "title": "A default value has a lifetime",
+            "text": "A default argument is evaluated when the function is defined. A mutable default can therefore survive several calls. That behaviour is sometimes intentional, but it conflicts with a contract promising a fresh collection for each omitted argument. Decide the contract before treating the result as a language defect.",
+            "emphasis": [
+              {
+                "text": "when the function is defined",
+                "role": "key"
+              },
+              {
+                "text": "fresh collection",
+                "role": "contrast"
+              }
+            ]
+          },
+          {
+            "title": "Use an explicit creation boundary",
+            "text": "A None default lets the function construct a fresh list at call time when none was supplied. A caller that explicitly passes a list still chooses shared mutation under this example contract. Copying every supplied list would be a different API decision. Test the default case and the explicitly supplied-container case separately.",
+            "emphasis": [
+              {
+                "text": "at call time",
+                "role": "key"
+              }
+            ]
+          }
+        ]
+      },
+      "prediction": "Predict every printed line before running the program. Explain which operation changes the state.",
+      "code": "def add_item(item, items=None):\n    if items is None:\n        items = []\n    items.append(item)\n    return items\n\nfirst = add_item('read')\nsecond = add_item('test')\nprint(first)\nprint(second)\nprint(first is second)\n",
+      "expected_stdout": "['read']\n['test']\nFalse\n",
+      "execution_reason": "Each call with the omitted items argument creates its own list; neither result acquires the other call's item.",
+      "practice": [
+        {
+          "question": "Change the default to items=[] and remove the initialization block. Predict the three printed lines.",
+          "answer": "Both printed lists become ['read', 'test'] and the identity comparison becomes True because both results refer to the same default list.",
+          "type": "debug"
+        },
+        {
+          "question": "What happens when the caller passes the same list to two calls?",
+          "answer": "Both calls append to that supplied list. The None pattern fixes default creation; it does not prohibit intentional shared mutation.",
+          "type": "transfer"
+        },
+        {
+          "question": "Write one assertion that detects accidental default sharing.",
+          "answer": "After a = add_item('a') and b = add_item('b'), assert a == ['a'] and b == ['b'] and a is not b.",
+          "type": "application"
+        }
+      ],
+      "source_refs": [
+        {
+          "file": "https://docs.python.org/3/tutorial/controlflow.html#default-argument-values",
+          "location": "Mechanism reference; checked 2026-09-06",
+          "role": "supplement"
+        }
+      ],
+      "voice_activity": "Explain the state transitions in short turns. The tutor waits for your prediction, asks for the first incorrect assumption, and then requests a changed implementation. A spoken answer does not prove code execution.",
+      "delayed_review": "After a later session, solve a changed example without reopening this program. Retain the failing test, repair and result as separate evidence.",
+      "visuals": [
+        {
+          "kind": "flow",
+          "nodes": [
+            {
+              "label": "Function definition",
+              "detail": "Store the default None"
+            },
+            {
+              "label": "Call without a list",
+              "detail": "Create a new list in this call"
+            },
+            {
+              "label": "Append and return",
+              "detail": "Caller receives this call's list"
+            }
+          ],
+          "alt_text": "The default None is stored at function definition. A fresh list is constructed inside each call that omits the list.",
+          "question": "When is the new list created in this version?",
+          "answer": "Inside each call for which items is None.",
+          "id": "PY-STUDIO-DEFAULT-VIS",
+          "title": "Design independent function calls — visual model",
+          "purpose": "Make the mechanism inspectable before an independent prediction.",
+          "caption": "Original synthetic teaching diagram, not measured system behaviour.",
+          "source_refs": [
+            {
+              "file": "https://docs.python.org/3/tutorial/controlflow.html#default-argument-values",
+              "location": "Mechanism reference; checked 2026-09-06",
+              "role": "supplement"
+            }
+          ]
+        }
+      ],
+      "worked_examples": [
+        {
+          "id": "PY-STUDIO-DEFAULT-TRACE",
+          "title": "Explain the result without skipping the mechanism",
+          "difficulty": "medium",
+          "question": "Trace the program and justify its output.",
+          "steps": [
+            {
+              "work": "Identify the objects, state and input boundary.",
+              "format": "text",
+              "reason": "A default argument is evaluated when the function is defined."
+            },
+            {
+              "work": "Follow the operation that changes state or produces a new value.",
+              "format": "text",
+              "reason": "Each call with the omitted items argument creates its own list; neither result acquires the other call's item."
+            },
+            {
+              "work": "Check the stated result against a fresh, changed case.",
+              "format": "text",
+              "reason": "Use the independent tasks below. Matching this one output is not sufficient evidence of transfer."
+            }
+          ],
+          "answer": "Each call with the omitted items argument creates its own list; neither result acquires the other call's item.",
+          "verification": "The maintained studio runner checks the exact printed output; see the code-verification report for the tested interpreter and corpus hash."
+        }
+      ]
+    },
+    {
+      "id": "PY-STUDIO-ITERATOR",
+      "section": "8.2",
+      "title": "Locate the iterator cursor",
+      "provenance": "Original worked practice authored 2026-09-06. Official references support the mechanism; the example and tasks are not production performance claims.",
+      "explanation": "A generator expression does not provide a reusable snapshot of its future results. It produces values as they are requested and remembers its progress. Consuming the first value changes what a later consumer can see. A list, by contrast, can normally supply a fresh iterator when a new traversal begins.\n\nA pipeline that counts an iterator and then sums it has already consumed the input during the first pass. Choose a single-pass accumulator, retain a bounded list when memory allows, or use a factory that can construct a new iterator. A factory is only reproducible if its underlying data also stays consistent.",
+      "reading_views": {
+        "explanation": [
+          {
+            "title": "An iterator is a consumable state",
+            "text": "A generator expression does not provide a reusable snapshot of its future results. It produces values as they are requested and remembers its progress. Consuming the first value changes what a later consumer can see. A list, by contrast, can normally supply a fresh iterator when a new traversal begins.",
+            "emphasis": [
+              {
+                "text": "remembers its progress",
+                "role": "key"
+              },
+              {
+                "text": "fresh iterator",
+                "role": "contrast"
+              }
+            ]
+          },
+          {
+            "title": "Two passes need a deliberate design",
+            "text": "A pipeline that counts an iterator and then sums it has already consumed the input during the first pass. Choose a single-pass accumulator, retain a bounded list when memory allows, or use a factory that can construct a new iterator. A factory is only reproducible if its underlying data also stays consistent.",
+            "emphasis": [
+              {
+                "text": "already consumed",
+                "role": "caution"
+              },
+              {
+                "text": "single-pass accumulator",
+                "role": "key"
+              }
+            ]
+          }
+        ]
+      },
+      "prediction": "Predict every printed line before running the program. Explain which operation changes the state.",
+      "code": "values = (n * n for n in range(2, 5))\nprint(next(values))\nprint(list(values))\nprint(list(values))\n",
+      "expected_stdout": "4\n[9, 16]\n[]\n",
+      "execution_reason": "next consumes 4, the first list call consumes 9 and 16, and the final list call sees an exhausted iterator.",
+      "practice": [
+        {
+          "question": "Why can sum(it) / len(list(it)) fail for a nonempty original input?",
+          "answer": "sum consumes the iterator first. The later list is empty, so its length is zero. Accumulate the total and count in one pass.",
+          "type": "debug"
+        },
+        {
+          "question": "Give a one-pass plan for the mean and its empty-input policy.",
+          "answer": "Start total=0 and count=0, update both for every value, then reject count==0 or use an explicitly declared empty-result convention. Otherwise return total/count.",
+          "type": "application"
+        },
+        {
+          "question": "When would materializing the entire input be inappropriate?",
+          "answer": "When it is unbounded or too large for the available memory. Prefer streaming state or a bounded buffer.",
+          "type": "transfer"
+        }
+      ],
+      "source_refs": [
+        {
+          "file": "https://docs.python.org/3/tutorial/classes.html#iterators",
+          "location": "Mechanism reference; checked 2026-09-06",
+          "role": "supplement"
+        }
+      ],
+      "voice_activity": "Explain the state transitions in short turns. The tutor waits for your prediction, asks for the first incorrect assumption, and then requests a changed implementation. A spoken answer does not prove code execution.",
+      "delayed_review": "After a later session, solve a changed example without reopening this program. Retain the failing test, repair and result as separate evidence.",
+      "visuals": [
+        {
+          "kind": "timeline",
+          "events": [
+            {
+              "label": "Before use",
+              "detail": "Cursor before 4"
+            },
+            {
+              "label": "next",
+              "detail": "4 consumed"
+            },
+            {
+              "label": "list",
+              "detail": "9 and 16 consumed"
+            },
+            {
+              "label": "again",
+              "detail": "No values left"
+            }
+          ],
+          "alt_text": "The cursor advances from before the first result through 4, then 9 and 16, and finally exhaustion.",
+          "question": "Can calling list again rewind this generator?",
+          "answer": "No. Construct a new iterator or retain the earlier results deliberately.",
+          "id": "PY-STUDIO-ITERATOR-VIS",
+          "title": "Locate the iterator cursor — visual model",
+          "purpose": "Make the mechanism inspectable before an independent prediction.",
+          "caption": "Original synthetic teaching diagram, not measured system behaviour.",
+          "source_refs": [
+            {
+              "file": "https://docs.python.org/3/tutorial/classes.html#iterators",
+              "location": "Mechanism reference; checked 2026-09-06",
+              "role": "supplement"
+            }
+          ]
+        }
+      ],
+      "worked_examples": [
+        {
+          "id": "PY-STUDIO-ITERATOR-TRACE",
+          "title": "Explain the result without skipping the mechanism",
+          "difficulty": "medium",
+          "question": "Trace the program and justify its output.",
+          "steps": [
+            {
+              "work": "Identify the objects, state and input boundary.",
+              "format": "text",
+              "reason": "A generator expression does not provide a reusable snapshot of its future results."
+            },
+            {
+              "work": "Follow the operation that changes state or produces a new value.",
+              "format": "text",
+              "reason": "next consumes 4, the first list call consumes 9 and 16, and the final list call sees an exhausted iterator."
+            },
+            {
+              "work": "Check the stated result against a fresh, changed case.",
+              "format": "text",
+              "reason": "Use the independent tasks below. Matching this one output is not sufficient evidence of transfer."
+            }
+          ],
+          "answer": "next consumes 4, the first list call consumes 9 and 16, and the final list call sees an exhausted iterator.",
+          "verification": "The maintained studio runner checks the exact printed output; see the code-verification report for the tested interpreter and corpus hash."
+        }
+      ]
+    },
+    {
+      "id": "PY-STUDIO-VIEW",
+      "section": "11.1",
+      "title": "Test NumPy ownership before mutation",
+      "provenance": "Original worked practice authored 2026-09-06. Official references support the mechanism; the example and tasks are not production performance claims.",
+      "explanation": "Basic slicing of an array can produce a view: a new array object that addresses the original data buffer. Advanced integer-array indexing returns a copy. The code below contrasts these two indexing forms on one small array. Neither a different variable name nor a different array object alone proves independent storage.\n\nMutate one selected value and inspect the original and the copied selection. np.shares_memory supplies an additional explicit check for these particular arrays. Shape and dtype remain part of the boundary: a numerically plausible result can still be wrong if you changed the wrong axis or allowed unintended conversion.",
+      "reading_views": {
+        "explanation": [
+          {
+            "title": "A view shares a data buffer",
+            "text": "Basic slicing of an array can produce a view: a new array object that addresses the original data buffer. Advanced integer-array indexing returns a copy. The code below contrasts these two indexing forms on one small array. Neither a different variable name nor a different array object alone proves independent storage.",
+            "emphasis": [
+              {
+                "text": "data buffer",
+                "role": "key"
+              },
+              {
+                "text": "returns a copy",
+                "role": "contrast"
+              }
+            ]
+          },
+          {
+            "title": "Check the mutation you actually care about",
+            "text": "Mutate one selected value and inspect the original and the copied selection. np.shares_memory supplies an additional explicit check for these particular arrays. Shape and dtype remain part of the boundary: a numerically plausible result can still be wrong if you changed the wrong axis or allowed unintended conversion.",
+            "emphasis": [
+              {
+                "text": "inspect the original",
+                "role": "key"
+              }
+            ]
+          }
+        ]
+      },
+      "prediction": "Predict every printed line before running the program. Explain which operation changes the state.",
+      "code": "import numpy as np\noriginal = np.array([1, 2, 3, 4])\nview = original[1:3]\ncopied = original[[1, 2]]\nview[0] = 20\nprint(original.tolist())\nprint(copied.tolist())\nprint(np.shares_memory(original, view))\n",
+      "expected_stdout": "[1, 20, 3, 4]\n[2, 3]\nTrue\n",
+      "execution_reason": "The slice shares storage, so assigning view[0] changes original[1]. The advanced-indexed selection retains its copied values.",
+      "practice": [
+        {
+          "question": "Make the slice independent with one explicit operation.",
+          "answer": "Use view = original[1:3].copy() before mutating it. The copy creates independent selected data.",
+          "type": "application"
+        },
+        {
+          "question": "Does reshape always create independent storage?",
+          "answer": "No. It can return a view where possible or a copy when necessary. Do not use reshape as an ownership guarantee.",
+          "type": "debug"
+        },
+        {
+          "question": "What should a function document when it may mutate an input array?",
+          "answer": "State that it mutates shared input storage, the accepted shape/dtype and which region is changed. Add a regression test for the mutation boundary.",
+          "type": "transfer"
+        }
+      ],
+      "source_refs": [
+        {
+          "file": "https://numpy.org/doc/stable/user/basics.copies.html",
+          "location": "Mechanism reference; checked 2026-09-06",
+          "role": "supplement"
+        }
+      ],
+      "voice_activity": "Explain the state transitions in short turns. The tutor waits for your prediction, asks for the first incorrect assumption, and then requests a changed implementation. A spoken answer does not prove code execution.",
+      "delayed_review": "After a later session, solve a changed example without reopening this program. Retain the failing test, repair and result as separate evidence.",
+      "visuals": [
+        {
+          "kind": "reference_graph",
+          "names": [
+            {
+              "id": "a",
+              "label": "original"
+            },
+            {
+              "id": "v",
+              "label": "basic slice"
+            },
+            {
+              "id": "c",
+              "label": "advanced selection"
+            }
+          ],
+          "objects": [
+            {
+              "id": "buffer",
+              "label": "Original numeric buffer"
+            },
+            {
+              "id": "copy",
+              "label": "Copied selected values"
+            }
+          ],
+          "links": [
+            {
+              "from": "a",
+              "to": "buffer"
+            },
+            {
+              "from": "v",
+              "to": "buffer"
+            },
+            {
+              "from": "c",
+              "to": "copy"
+            }
+          ],
+          "alt_text": "The original and the basic slice share a buffer. The advanced-indexed selection has copied numeric data.",
+          "question": "Why can a mutation through one array appear in another?",
+          "answer": "The arrays may share the same underlying data buffer.",
+          "id": "PY-STUDIO-VIEW-VIS",
+          "title": "Test NumPy ownership before mutation — visual model",
+          "purpose": "Make the mechanism inspectable before an independent prediction.",
+          "caption": "Original synthetic teaching diagram, not measured system behaviour.",
+          "source_refs": [
+            {
+              "file": "https://numpy.org/doc/stable/user/basics.copies.html",
+              "location": "Mechanism reference; checked 2026-09-06",
+              "role": "supplement"
+            }
+          ]
+        }
+      ],
+      "worked_examples": [
+        {
+          "id": "PY-STUDIO-VIEW-TRACE",
+          "title": "Explain the result without skipping the mechanism",
+          "difficulty": "medium",
+          "question": "Trace the program and justify its output.",
+          "steps": [
+            {
+              "work": "Identify the objects, state and input boundary.",
+              "format": "text",
+              "reason": "Basic slicing of an array can produce a view: a new array object that addresses the original data buffer."
+            },
+            {
+              "work": "Follow the operation that changes state or produces a new value.",
+              "format": "text",
+              "reason": "The slice shares storage, so assigning view[0] changes original[1]. The advanced-indexed selection retains its copied values."
+            },
+            {
+              "work": "Check the stated result against a fresh, changed case.",
+              "format": "text",
+              "reason": "Use the independent tasks below. Matching this one output is not sufficient evidence of transfer."
+            }
+          ],
+          "answer": "The slice shares storage, so assigning view[0] changes original[1]. The advanced-indexed selection retains its copied values.",
+          "verification": "The maintained studio runner checks the exact printed output; see the code-verification report for the tested interpreter and corpus hash."
+        }
+      ]
+    },
+    {
+      "id": "PY-STUDIO-SPLIT",
+      "section": "14.1",
+      "title": "Fit a transformation without reading the test set",
+      "provenance": "Original worked practice authored 2026-09-06. Official references support the mechanism; the example and tasks are not production performance claims.",
+      "explanation": "A fitted mean is learned information, even when no classifier is involved. Fit it using the training partition and retain the result. Transform the held-out values using that retained statistic. Refitting on each test batch changes the evaluated procedure and allows evaluation data to influence the transformation.\n\nThe training values below have mean 4. The held-out value 20 is centered relative to 4, not to a mean computed from all four values. This small calculation is an oracle for a later pipeline implementation. It does not determine which split is appropriate: subject, scene, group and time boundaries still depend on the deployment question.",
+      "reading_views": {
+        "explanation": [
+          {
+            "title": "Preprocessing can learn from data",
+            "text": "A fitted mean is learned information, even when no classifier is involved. Fit it using the training partition and retain the result. Transform the held-out values using that retained statistic. Refitting on each test batch changes the evaluated procedure and allows evaluation data to influence the transformation.",
+            "emphasis": [
+              {
+                "text": "learned information",
+                "role": "key"
+              },
+              {
+                "text": "training partition",
+                "role": "contrast"
+              }
+            ]
+          },
+          {
+            "title": "Make the leakage visible in a tiny example",
+            "text": "The training values below have mean 4. The held-out value 20 is centered relative to 4, not to a mean computed from all four values. This small calculation is an oracle for a later pipeline implementation. It does not determine which split is appropriate: subject, scene, group and time boundaries still depend on the deployment question.",
+            "emphasis": [
+              {
+                "text": "mean 4",
+                "role": "key"
+              },
+              {
+                "text": "not to a mean computed from all four values",
+                "role": "caution"
+              }
+            ]
+          }
+        ]
+      },
+      "prediction": "Predict every printed line before running the program. Explain which operation changes the state.",
+      "code": "train = [2, 4, 6]\nheld_out = [20]\nmean = sum(train) / len(train)\ncentered = [value - mean for value in held_out]\nprint(mean)\nprint(centered)\n",
+      "expected_stdout": "4.0\n[16.0]\n",
+      "execution_reason": "The fitted mean is 4.0 and the held-out centered value is 16.0; the held-out value never enters the mean calculation.",
+      "practice": [
+        {
+          "question": "A developer fits on train + held_out. Find the mean and the changed centered value.",
+          "answer": "The combined mean is (2+4+6+20)/4 = 8. The centered held-out value becomes 12 instead of 16, and the held-out observation leaked into fitting.",
+          "type": "debug"
+        },
+        {
+          "question": "Where should fitting occur during cross-validation?",
+          "answer": "Inside each training fold. The validation fold is transformed using statistics fitted without that fold.",
+          "type": "application"
+        },
+        {
+          "question": "Why may a random image split be unsuitable for a new-patient prediction claim?",
+          "answer": "Related images from one patient can cross the split. Group by patient when the intended evaluation is transfer to unseen patients.",
+          "type": "transfer"
+        }
+      ],
+      "source_refs": [
+        {
+          "file": "https://scikit-learn.org/stable/common_pitfalls.html#data-leakage",
+          "location": "Mechanism reference; checked 2026-09-06",
+          "role": "supplement"
+        }
+      ],
+      "voice_activity": "Explain the state transitions in short turns. The tutor waits for your prediction, asks for the first incorrect assumption, and then requests a changed implementation. A spoken answer does not prove code execution.",
+      "delayed_review": "After a later session, solve a changed example without reopening this program. Retain the failing test, repair and result as separate evidence.",
+      "visuals": [
+        {
+          "kind": "flow",
+          "nodes": [
+            {
+              "label": "Declare the split",
+              "detail": "Match the deployment question"
+            },
+            {
+              "label": "Fit training only",
+              "detail": "Retain mean = 4"
+            },
+            {
+              "label": "Transform held-out input",
+              "detail": "20 minus 4 gives 16"
+            },
+            {
+              "label": "Evaluate once under the contract",
+              "detail": "Do not refit on the test batch"
+            }
+          ],
+          "alt_text": "Split before learning statistics. Fit on training only, transform the held-out value with that fitted statistic, then evaluate.",
+          "question": "Which step would a combined-data mean violate?",
+          "answer": "It violates fitting only on the training partition.",
+          "id": "PY-STUDIO-SPLIT-VIS",
+          "title": "Fit a transformation without reading the test set — visual model",
+          "purpose": "Make the mechanism inspectable before an independent prediction.",
+          "caption": "Original synthetic teaching diagram, not measured system behaviour.",
+          "source_refs": [
+            {
+              "file": "https://scikit-learn.org/stable/common_pitfalls.html#data-leakage",
+              "location": "Mechanism reference; checked 2026-09-06",
+              "role": "supplement"
+            }
+          ]
+        }
+      ],
+      "worked_examples": [
+        {
+          "id": "PY-STUDIO-SPLIT-TRACE",
+          "title": "Explain the result without skipping the mechanism",
+          "difficulty": "medium",
+          "question": "Trace the program and justify its output.",
+          "steps": [
+            {
+              "work": "Identify the objects, state and input boundary.",
+              "format": "text",
+              "reason": "A fitted mean is learned information, even when no classifier is involved."
+            },
+            {
+              "work": "Follow the operation that changes state or produces a new value.",
+              "format": "text",
+              "reason": "The fitted mean is 4.0 and the held-out centered value is 16.0; the held-out value never enters the mean calculation."
+            },
+            {
+              "work": "Check the stated result against a fresh, changed case.",
+              "format": "text",
+              "reason": "Use the independent tasks below. Matching this one output is not sufficient evidence of transfer."
+            }
+          ],
+          "answer": "The fitted mean is 4.0 and the held-out centered value is 16.0; the held-out value never enters the mean calculation.",
+          "verification": "The maintained studio runner checks the exact printed output; see the code-verification report for the tested interpreter and corpus hash."
+        }
+      ]
+    },
+    {
+      "id": "PY-STUDIO-GRADIENT",
+      "section": "20.2",
+      "title": "Check a shared parameter with two paths",
+      "provenance": "Original worked practice authored 2026-09-06. Official references support the mechanism; the example and tasks are not production performance claims.",
+      "explanation": "The prediction w squared plus w uses the same parameter along two paths. Its derivative is 2w plus 1. The loss squares the residual against a target, so the chain rule also contributes twice that residual. Ignoring either path yields the wrong gradient even though the forward prediction can be correct.\n\nAt w=2 and target=1, the prediction is 6 and the residual is 5. The gradient is 2 times 5 times (4+1), which equals 50. A central finite difference provides a separate approximate check. Its step must not be arbitrarily tiny because floating-point cancellation can spoil the comparison.",
+      "reading_views": {
+        "explanation": [
+          {
+            "title": "Contributions add at a shared parameter",
+            "text": "The prediction w squared plus w uses the same parameter along two paths. Its derivative is 2w plus 1. The loss squares the residual against a target, so the chain rule also contributes twice that residual. Ignoring either path yields the wrong gradient even though the forward prediction can be correct.",
+            "emphasis": [
+              {
+                "text": "two paths",
+                "role": "key"
+              },
+              {
+                "text": "Ignoring either path",
+                "role": "caution"
+              }
+            ]
+          },
+          {
+            "title": "Use a small independent numerical check",
+            "text": "At w=2 and target=1, the prediction is 6 and the residual is 5. The gradient is 2 times 5 times (4+1), which equals 50. A central finite difference provides a separate approximate check. Its step must not be arbitrarily tiny because floating-point cancellation can spoil the comparison.",
+            "emphasis": [
+              {
+                "text": "equals 50",
+                "role": "key"
+              },
+              {
+                "text": "arbitrarily tiny",
+                "role": "caution"
+              }
+            ]
+          }
+        ]
+      },
+      "prediction": "Predict every printed line before running the program. Explain which operation changes the state.",
+      "code": "def loss(w):\n    return (w * w + w - 1) ** 2\n\nw = 2.0\nepsilon = 1e-5\nanalytic = 2 * (w * w + w - 1) * (2 * w + 1)\nnumeric = (loss(w + epsilon) - loss(w - epsilon)) / (2 * epsilon)\nprint(analytic)\nprint(round(numeric, 4))\n",
+      "expected_stdout": "50.0\n50.0\n",
+      "execution_reason": "Both paths contribute to the derivative of the prediction. The analytic gradient and rounded central-difference check agree at 50.0.",
+      "practice": [
+        {
+          "question": "What incorrect gradient results if the derivative of the +w path is omitted?",
+          "answer": "The mistaken calculation is 2 × 5 × 4 = 40 instead of 50.",
+          "type": "debug"
+        },
+        {
+          "question": "Why does one matching gradient check not validate a whole network?",
+          "answer": "It checks this function at this point. Additional parameters, branches, shapes and numerical settings need their own checks.",
+          "type": "explain"
+        },
+        {
+          "question": "Compute a descent step from w=2 with learning rate 0.01.",
+          "answer": "w_new = 2 - 0.01 × 50 = 1.5. Check the new loss rather than assuming every learning rate improves it.",
+          "type": "application"
+        }
+      ],
+      "source_refs": [
+        {
+          "file": "https://docs.pytorch.org/docs/stable/notes/autograd.html",
+          "location": "Mechanism reference; checked 2026-09-06",
+          "role": "supplement"
+        }
+      ],
+      "voice_activity": "Explain the state transitions in short turns. The tutor waits for your prediction, asks for the first incorrect assumption, and then requests a changed implementation. A spoken answer does not prove code execution.",
+      "delayed_review": "After a later session, solve a changed example without reopening this program. Retain the failing test, repair and result as separate evidence.",
+      "visuals": [
+        {
+          "kind": "flow",
+          "nodes": [
+            {
+              "label": "w = 2",
+              "detail": "Used twice in the prediction"
+            },
+            {
+              "label": "w² + w = 6",
+              "detail": "Derivative: 2w + 1 = 5"
+            },
+            {
+              "label": "Residual = 5",
+              "detail": "Target is 1"
+            },
+            {
+              "label": "Loss derivative",
+              "detail": "2 × 5 × 5 = 50"
+            }
+          ],
+          "alt_text": "The same weight affects the squared and linear terms. Their derivative contributions add before multiplying by the loss derivative.",
+          "question": "What gets lost in the incorrect result 40?",
+          "answer": "The derivative contribution of the linear +w path.",
+          "id": "PY-STUDIO-GRADIENT-VIS",
+          "title": "Check a shared parameter with two paths — visual model",
+          "purpose": "Make the mechanism inspectable before an independent prediction.",
+          "caption": "Original synthetic teaching diagram, not measured system behaviour.",
+          "source_refs": [
+            {
+              "file": "https://docs.pytorch.org/docs/stable/notes/autograd.html",
+              "location": "Mechanism reference; checked 2026-09-06",
+              "role": "supplement"
+            }
+          ]
+        }
+      ],
+      "worked_examples": [
+        {
+          "id": "PY-STUDIO-GRADIENT-TRACE",
+          "title": "Explain the result without skipping the mechanism",
+          "difficulty": "medium",
+          "question": "Trace the program and justify its output.",
+          "steps": [
+            {
+              "work": "Identify the objects, state and input boundary.",
+              "format": "text",
+              "reason": "The prediction w squared plus w uses the same parameter along two paths."
+            },
+            {
+              "work": "Follow the operation that changes state or produces a new value.",
+              "format": "text",
+              "reason": "Both paths contribute to the derivative of the prediction. The analytic gradient and rounded central-difference check agree at 50.0."
+            },
+            {
+              "work": "Check the stated result against a fresh, changed case.",
+              "format": "text",
+              "reason": "Use the independent tasks below. Matching this one output is not sufficient evidence of transfer."
+            }
+          ],
+          "answer": "Both paths contribute to the derivative of the prediction. The analytic gradient and rounded central-difference check agree at 50.0.",
+          "verification": "The maintained studio runner checks the exact printed output; see the code-verification report for the tested interpreter and corpus hash."
+        }
+      ]
+    },
+    {
+      "id": "PY-STUDIO-RETRIEVAL",
+      "section": "24.2",
+      "title": "Filter before ranking the eligible evidence",
+      "provenance": "Original worked practice authored 2026-09-06. Official references support the mechanism; the example and tasks are not production performance claims.",
+      "explanation": "A high similarity score does not make a document eligible for the current query. Establish the permitted scope before supplying candidates to any later processing stage. This toy retrieval example deliberately excludes a restricted record even though its vector would match the query perfectly.\n\nThe example computes a cosine score for every eligible candidate and sorts those results. That is a small exact-search oracle, not a scalable index or a complete access-control service. In a real system, authorization belongs to a trusted boundary, and missing evidence should not be filled by invented citations or claims.",
+      "reading_views": {
+        "explanation": [
+          {
+            "title": "Eligibility is not similarity",
+            "text": "A high similarity score does not make a document eligible for the current query. Establish the permitted scope before supplying candidates to any later processing stage. This toy retrieval example deliberately excludes a restricted record even though its vector would match the query perfectly.",
+            "emphasis": [
+              {
+                "text": "high similarity score",
+                "role": "key"
+              },
+              {
+                "text": "before supplying candidates",
+                "role": "caution"
+              }
+            ]
+          },
+          {
+            "title": "Keep an exact oracle before approximation",
+            "text": "The example computes a cosine score for every eligible candidate and sorts those results. That is a small exact-search oracle, not a scalable index or a complete access-control service. In a real system, authorization belongs to a trusted boundary, and missing evidence should not be filled by invented citations or claims.",
+            "emphasis": [
+              {
+                "text": "exact-search oracle",
+                "role": "key"
+              },
+              {
+                "text": "not a scalable index",
+                "role": "caution"
+              }
+            ]
+          }
+        ]
+      },
+      "prediction": "Predict every printed line before running the program. Explain which operation changes the state.",
+      "code": "from math import sqrt\n\ndef cosine(a, b):\n    denominator = sqrt(sum(x*x for x in a) * sum(x*x for x in b))\n    if denominator == 0:\n        raise ValueError('zero vector')\n    return sum(x*y for x, y in zip(a, b)) / denominator\n\nquery = (1.0, 0.0)\nrecords = [('public-a', (0.8, 0.6), True),\n           ('restricted', (1.0, 0.0), False),\n           ('public-b', (0.0, 1.0), True)]\neligible = ((cosine(query, v), name)\n            for name, v, allowed in records if allowed)\nranked = sorted(eligible, reverse=True)\nprint([(name, round(score, 2)) for score, name in ranked])\n",
+      "expected_stdout": "[('public-a', 0.8), ('public-b', 0.0)]\n",
+      "execution_reason": "Only the two eligible records are scored for this toy query. The restricted exact match is excluded instead of being hidden only at final display.",
+      "practice": [
+        {
+          "question": "Why is a permitted Boolean in a client-provided record not sufficient production authorization?",
+          "answer": "An untrusted caller could change it. The example isolates ordering; real authorization must be verified by a trusted service boundary.",
+          "type": "debug"
+        },
+        {
+          "question": "What is missing from cosine() if arbitrary-dimensional inputs are accepted?",
+          "answer": "Check that dimensions match and values are finite. zip alone silently truncates mismatched lengths, so add a failing test and validation.",
+          "type": "application"
+        },
+        {
+          "question": "What should the system do when no eligible evidence supports an answer?",
+          "answer": "Return an empty result or a bounded abstention under the task contract, rather than inventing a supporting source.",
+          "type": "transfer"
+        }
+      ],
+      "source_refs": [
+        {
+          "file": "https://scikit-learn.org/stable/modules/metrics.html#cosine-similarity",
+          "location": "Mechanism reference; checked 2026-09-06",
+          "role": "supplement"
+        }
+      ],
+      "voice_activity": "Explain the state transitions in short turns. The tutor waits for your prediction, asks for the first incorrect assumption, and then requests a changed implementation. A spoken answer does not prove code execution.",
+      "delayed_review": "After a later session, solve a changed example without reopening this program. Retain the failing test, repair and result as separate evidence.",
+      "visuals": [
+        {
+          "kind": "flow",
+          "nodes": [
+            {
+              "label": "Trusted eligibility decision",
+              "detail": "Define the allowed scope"
+            },
+            {
+              "label": "Eligible candidates only",
+              "detail": "Restricted record excluded"
+            },
+            {
+              "label": "Exact similarity ranking",
+              "detail": "0.8 before 0.0"
+            },
+            {
+              "label": "Evidence or empty result",
+              "detail": "No invented supporting source"
+            }
+          ],
+          "alt_text": "Permission eligibility is established before candidate evidence is ranked and returned. Similarity does not grant access.",
+          "question": "Does the best score override an access denial?",
+          "answer": "No. Eligibility and relevance are separate requirements.",
+          "id": "PY-STUDIO-RETRIEVAL-VIS",
+          "title": "Filter before ranking the eligible evidence — visual model",
+          "purpose": "Make the mechanism inspectable before an independent prediction.",
+          "caption": "Original synthetic teaching diagram, not measured system behaviour.",
+          "source_refs": [
+            {
+              "file": "https://scikit-learn.org/stable/modules/metrics.html#cosine-similarity",
+              "location": "Mechanism reference; checked 2026-09-06",
+              "role": "supplement"
+            }
+          ]
+        }
+      ],
+      "worked_examples": [
+        {
+          "id": "PY-STUDIO-RETRIEVAL-TRACE",
+          "title": "Explain the result without skipping the mechanism",
+          "difficulty": "medium",
+          "question": "Trace the program and justify its output.",
+          "steps": [
+            {
+              "work": "Identify the objects, state and input boundary.",
+              "format": "text",
+              "reason": "A high similarity score does not make a document eligible for the current query."
+            },
+            {
+              "work": "Follow the operation that changes state or produces a new value.",
+              "format": "text",
+              "reason": "Only the two eligible records are scored for this toy query. The restricted exact match is excluded instead of being hidden only at final display."
+            },
+            {
+              "work": "Check the stated result against a fresh, changed case.",
+              "format": "text",
+              "reason": "Use the independent tasks below. Matching this one output is not sufficient evidence of transfer."
+            }
+          ],
+          "answer": "Only the two eligible records are scored for this toy query. The restricted exact match is excluded instead of being hidden only at final display.",
+          "verification": "The maintained studio runner checks the exact printed output; see the code-verification report for the tested interpreter and corpus hash."
+        }
+      ]
+    },
+    {
+      "id": "PY-STUDIO-RETRY",
+      "section": "26.2",
+      "title": "Retry one logical operation, not a second effect",
+      "provenance": "Original worked practice authored 2026-09-06. Official references support the mechanism; the example and tasks are not production performance claims.",
+      "explanation": "An operation key identifies one logical request. Reusing the key with the same payload returns its retained result, while using the key with a conflicting payload is rejected. This toy example subtracts an amount once and then replays the recorded outcome. A timeout in a real transport would not by itself prove the original effect failed.\n\nThe dictionary and balance below are in memory and single-threaded. They do not provide durable transactions, cross-process coordination or recovery after a crash. Those omissions are part of the lesson: preserving identity is necessary, but production atomicity and persistence require additional design and tests.",
+      "reading_views": {
+        "explanation": [
+          {
+            "title": "A repeated request needs a stable identity",
+            "text": "An operation key identifies one logical request. Reusing the key with the same payload returns its retained result, while using the key with a conflicting payload is rejected. This toy example subtracts an amount once and then replays the recorded outcome. A timeout in a real transport would not by itself prove the original effect failed.",
+            "emphasis": [
+              {
+                "text": "same payload",
+                "role": "key"
+              },
+              {
+                "text": "conflicting payload",
+                "role": "caution"
+              }
+            ]
+          },
+          {
+            "title": "Know what the toy model leaves out",
+            "text": "The dictionary and balance below are in memory and single-threaded. They do not provide durable transactions, cross-process coordination or recovery after a crash. Those omissions are part of the lesson: preserving identity is necessary, but production atomicity and persistence require additional design and tests.",
+            "emphasis": [
+              {
+                "text": "in memory and single-threaded",
+                "role": "caution"
+              },
+              {
+                "text": "additional design and tests",
+                "role": "key"
+              }
+            ]
+          }
+        ]
+      },
+      "prediction": "Predict every printed line before running the program. Explain which operation changes the state.",
+      "code": "balance = 100\nledger = {}\n\ndef withdraw_once(key, amount):\n    global balance\n    if key in ledger:\n        previous_amount, result = ledger[key]\n        if previous_amount != amount:\n            raise ValueError('conflicting payload')\n        return result\n    if amount < 0 or amount > balance:\n        raise ValueError('invalid amount')\n    balance -= amount\n    ledger[key] = (amount, balance)\n    return balance\n\nprint(withdraw_once('operation-1', 7))\nprint(withdraw_once('operation-1', 7))\nprint(balance, len(ledger))\ntry:\n    withdraw_once('operation-1', 9)\nexcept ValueError:\n    print('conflict rejected')\n",
+      "expected_stdout": "93\n93\n93 1\nconflict rejected\n",
+      "execution_reason": "The repeated key and payload return 93 without another subtraction. A changed payload for that key is rejected.",
+      "practice": [
+        {
+          "question": "What happens if a retry generates a new key?",
+          "answer": "It is treated as another logical operation and can apply the effect again. Preserve the same identity for the retry.",
+          "type": "debug"
+        },
+        {
+          "question": "Name two failures this in-memory example cannot survive.",
+          "answer": "A process crash can erase the ledger, and concurrent requests can race between the lookup and update. Persistence and an atomic transaction/coordination policy are needed.",
+          "type": "transfer"
+        },
+        {
+          "question": "Why should outcome-unknown differ from failed?",
+          "answer": "The effect may have committed before the acknowledgement was lost. Reconcile its identity and recorded outcome before retrying.",
+          "type": "explain"
+        }
+      ],
+      "source_refs": [
+        {
+          "file": "Unified_Program_Notes.md",
+          "location": "Mechanism reference; checked 2026-09-06",
+          "role": "supplement"
+        }
+      ],
+      "voice_activity": "Explain the state transitions in short turns. The tutor waits for your prediction, asks for the first incorrect assumption, and then requests a changed implementation. A spoken answer does not prove code execution.",
+      "delayed_review": "After a later session, solve a changed example without reopening this program. Retain the failing test, repair and result as separate evidence.",
+      "visuals": [
+        {
+          "kind": "timeline",
+          "events": [
+            {
+              "label": "First request",
+              "detail": "Apply once; retain result"
+            },
+            {
+              "label": "Same key",
+              "detail": "Return prior result"
+            },
+            {
+              "label": "Conflict",
+              "detail": "Reject changed payload"
+            },
+            {
+              "label": "Crash?",
+              "detail": "This toy store is not durable"
+            }
+          ],
+          "alt_text": "A first request applies the effect. A repeated matching key reuses its outcome. A changed payload is rejected; the toy in-memory ledger does not survive crashes.",
+          "question": "What must a retry retain to represent the same logical operation?",
+          "answer": "The operation identity and its consistent payload.",
+          "id": "PY-STUDIO-RETRY-VIS",
+          "title": "Retry one logical operation, not a second effect — visual model",
+          "purpose": "Make the mechanism inspectable before an independent prediction.",
+          "caption": "Original synthetic teaching diagram, not measured system behaviour.",
+          "source_refs": [
+            {
+              "file": "Unified_Program_Notes.md",
+              "location": "Mechanism reference; checked 2026-09-06",
+              "role": "supplement"
+            }
+          ]
+        }
+      ],
+      "worked_examples": [
+        {
+          "id": "PY-STUDIO-RETRY-TRACE",
+          "title": "Explain the result without skipping the mechanism",
+          "difficulty": "medium",
+          "question": "Trace the program and justify its output.",
+          "steps": [
+            {
+              "work": "Identify the objects, state and input boundary.",
+              "format": "text",
+              "reason": "An operation key identifies one logical request."
+            },
+            {
+              "work": "Follow the operation that changes state or produces a new value.",
+              "format": "text",
+              "reason": "The repeated key and payload return 93 without another subtraction. A changed payload for that key is rejected."
+            },
+            {
+              "work": "Check the stated result against a fresh, changed case.",
+              "format": "text",
+              "reason": "Use the independent tasks below. Matching this one output is not sufficient evidence of transfer."
+            }
+          ],
+          "answer": "The repeated key and payload return 93 without another subtraction. A changed payload for that key is rejected.",
+          "verification": "The maintained studio runner checks the exact printed output; see the code-verification report for the tested interpreter and corpus hash."
+        }
+      ]
+    }
+  ]
+}

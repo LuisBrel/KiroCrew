@@ -1,0 +1,41 @@
+{
+  "date": "2026-09-07",
+  "source_base": "97164ae6ed40d74db28c310dee366f01cc59f605",
+  "desktop_cleanup": {
+    "moved_desktop_items": 12,
+    "files_preserved": 44,
+    "bytes_preserved": 97169276,
+    "remaining_matching_desktop_items": [],
+    "all_file_contents_hash_verified": true,
+    "unique_files_deleted": 0,
+    "unrelated_desktop_items_changed": false
+  },
+  "destinations": {
+    "last_confirmed_exports": "learning-protocol/output/exports/releases/",
+    "older_editions": "learning-protocol/output/exports/archive/desktop-20260907/",
+    "private_checksums_and_relocation_records": "learning-protocol/output/_cleanup/"
+  },
+  "standing_preference": "Assistant-created artifacts stay inside their respective repository and owning component unless the user expressly requests a different destination.",
+  "enforcement": {
+    "default_export": "Timestamped folder under output/exports/",
+    "external_export_opt_in": "--allow-external-output, only when user requested",
+    "symlink_escape_rejected": true,
+    "overwrite_rejected": true,
+    "changed_source_rejected": true,
+    "personal_file_bytes_preserved": true
+  },
+  "validation": {
+    "artifact_policy_tests_passed": 11,
+    "core_tests_passed": 457,
+    "subtests_passed": 3,
+    "portable_end_to_end_passed": 2,
+    "root_catalog_tests_passed": 4,
+    "complete_local_check_passed": true,
+    "portable_drift": [],
+    "real_desktop_export_negative_test": "Rejected before any output was written"
+  },
+  "new_release_published_by_cleanup": false,
+  "source_originals_uploaded": false,
+  "learner_mastery_changed": false,
+  "local_receipt_sha256": "2e1f5bce5bebe078212c78ac200f713c4b59eec2a58af742bd13afe71ea50506"
+}

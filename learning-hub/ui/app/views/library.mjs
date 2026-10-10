@@ -1,0 +1,133 @@
+/** Library: everything made for this course, playable in the app. Content-studio items
+ * (narration, two-voice podcasts, image explainers, narrated slides) come with captions
+ * (<track>) and a transcript; older generated videos come from the media catalogue.
+ * Media elements use preload="none", so nothing downloads until the learner presses play.
+ * Routes: GET /courses/<id>/content (F7), GET /courses/<id>/media, GET .../media/<vid>/video. */
+import {h, replace, button, uid} from '../dom.mjs';
+import {friendlyError, plainTitle} from '../api.mjs';
+import {ensureC2Styles, keepFocus} from '../quiz.mjs';
+import {normalizeContent, contentFileUrl, jobTitle, CANDIDATE_TEXT} from '../content-studio.mjs';
+
+export const FILTERS = Object.freeze([['all', 'Everything'], ['video', 'Videos'], ['audio', 'Listening'], ['image', 'Images']]);
+const KIND = Object.freeze({narration: 'audio', podcast: 'audio', image: 'image', 'narrated-slides': 'video', video: 'video'});
+const MEDIA_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+export function normalizeMedia(raw, courseId) {
+  const rows = Array.isArray(raw?.items) ? raw.items : [];
+  return rows.filter(r => r && MEDIA_ID.test(String(r.id || '')) && (!r.course_id || r.course_id === courseId))
+    .map((r, i) => ({id: r.id, title: plainTitle(r.title, `Video ${i + 1}`), reviewed: r.status === 'reviewed' || r.review?.decision === 'reviewed'}));
+}
+
+/** One library entry from a completed content job. */
+export function itemFromJob(job, scripts) {
+  const script = scripts.find(s => s.id === job.script_id);
+  return {key: job.job_id, source: 'content', backend: job.backend, kind: KIND[job.backend] || 'audio', title: jobTitle(job, scripts),
+    reviewed: job.reviewed, language: script?.language || job.language || 'en', job,
+    transcript: typeof job.transcript === 'string' ? job.transcript.trim() : '', alt: typeof job.alt === 'string' ? job.alt : ''};
+}
+
+function reviewPill(reviewed) {
+  return h('span', {class: `lh-badge lh-pill ${reviewed ? 'lh-tone-success' : 'lh-tone-warning'}`, dataset: {part: 'review'}, text: reviewed ? 'Reviewed' : 'Not reviewed yet'});
+}
+
+function track(item) {
+  if (!item.job?.outputs?.subtitles) return null;
+  return h('track', {attrs: {kind: 'captions', src: contentFileUrl(item.job, 'subtitles'), srclang: item.language === 'de' ? 'de' : 'en', label: item.language === 'de' ? 'Deutsch' : 'English'}});
+}
+
+/** The transcript is part of the job view (C1), so it is fetched when first opened. */
+function transcript(api, item) {
+  const body = h('div', {class: 'lh-transcript', dataset: {part: 'transcript'}, attrs: {'aria-live': 'polite'}});
+  const show = t => { body.textContent = t; };
+  if (item.kind === 'image') show(item.alt || 'No description was written for this picture.');
+  else if (item.transcript) show(item.transcript);
+  else show('Loading the transcript…');
+  let asked = !!item.transcript || item.kind === 'image';
+  const details = h('details', {onToggle: async e => {
+    if (!e.target.open || asked) return;
+    asked = true;
+    try {
+      const view = await api.get(api.paths.contentJob(item.job.job_id));
+      item.transcript = typeof view?.transcript === 'string' ? view.transcript.trim() : '';
+      show(item.transcript || 'There is no transcript for this item.');
+    } catch { asked = false; show('The transcript could not load just now. Close and open this again to retry.'); }
+  }}, h('summary', {text: item.kind === 'image' ? 'Read the description' : 'Read the transcript'}), body);
+  return details;
+}
+
+const FORMAT = Object.freeze({narration: 'Audio', podcast: 'Two voices', image: 'Picture', 'narrated-slides': 'Narrated slides'});
+
+export function entry(api, courseId, item) {
+  const head = h('div', {class: 'lh-row'}, h('strong', {text: item.title}),
+    h('span', {class: 'lh-badge', text: item.source === 'media' ? 'Video' : (FORMAT[item.backend] || 'Audio')}), reviewPill(item.reviewed));
+  let player = null;
+  if (item.source === 'media') {
+    player = [h('video', {attrs: {controls: '', preload: 'none', 'aria-label': item.title, src: api.paths.mediaVideo(courseId, item.id)}}),
+      h('p', {class: 'lh-small', text: 'This older video has no captions or transcript.'})];
+  } else if (item.kind === 'image') {
+    player = [h('img', {attrs: {src: contentFileUrl(item.job, 'image'), alt: item.alt || item.title, loading: 'lazy'}}), transcript(api, item)];
+  } else {
+    const tag = item.kind === 'video' ? 'video' : 'audio';
+    player = [h(tag, {attrs: {controls: '', preload: 'none', 'aria-label': item.title, src: contentFileUrl(item.job, item.kind === 'video' ? 'video' : 'audio')}}, track(item)), transcript(api, item)];
+  }
+  return h('li', {dataset: {item: item.key, kind: item.kind}}, head,
+    item.reviewed ? null : h('p', {class: 'lh-small', style: {margin: '6px 0 0'}, text: CANDIDATE_TEXT}), player);
+}
+
+export function mount(el, ctx) {
+  ensureC2Styles(el);
+  const {api, store, navigate} = ctx;
+  const head = uid('lh-lib');
+  const cache = new Map();
+  let filter = 'all';
+  const card = h('section', {class: 'lh-card', attrs: {'aria-labelledby': head}, dataset: {part: 'library'}});
+  el.appendChild(card);
+
+  async function load(id) {
+    cache.set(id, {state: 'loading', items: cache.get(id)?.items || []});
+    render();
+    const [content, media] = await Promise.allSettled([api.get(api.paths.content(id)), api.get(api.paths.media(id))]);
+    const c = content.status === 'fulfilled' ? normalizeContent(content.value) : {jobs: [], scripts: []};
+    const items = c.jobs.filter(j => j.status === 'completed' && !j.rejected).map(j => itemFromJob(j, c.scripts))
+      .concat(media.status === 'fulfilled' ? normalizeMedia(media.value, id).map(m => ({key: `m-${m.id}`, source: 'media', kind: 'video', ...m})) : []);
+    const failed = content.status === 'rejected' && media.status === 'rejected';
+    cache.set(id, {state: failed ? 'error' : 'ready', items, error: failed ? friendlyError(content.reason) : '',
+      partial: content.status === 'rejected' || media.status === 'rejected'});
+    render();
+  }
+
+  function render() { keepFocus(el, draw); }
+  function draw() {
+    const s = store.get();
+    if (s.course.state !== 'ready' || s.course.id !== s.route.course) return;
+    const c = cache.get(s.course.id);
+    if (!c) { load(s.course.id); return; }
+    const top = [h('h2', {id: head, text: 'Library'}),
+      h('p', {class: 'lh-small', text: 'Everything made for this course. Audio and video play here, with captions and a transcript.'})];
+    if (c.state === 'loading' && !c.items.length) { replace(card, top, h('div', {class: 'lh-skeleton', attrs: {role: 'status', 'aria-label': 'Loading the library'}}, h('span'), h('span'))); return; }
+    if (c.state === 'error') {
+      replace(card, top, h('section', {class: 'lh-banner error', attrs: {role: 'alert'}, dataset: {state: 'library-error'}},
+        h('div', null, h('p', {text: `The library could not load. ${c.error}`}), button('Try again', {icon: 'retry', onClick: () => load(s.course.id)}))));
+      return;
+    }
+    const shown = c.items.filter(i => filter === 'all' || i.kind === filter);
+    replace(card, top,
+      h('div', {class: 'lh-row', attrs: {role: 'group', 'aria-label': 'Show'}, dataset: {part: 'filters'}}, FILTERS.map(([key, label]) =>
+        button(label, {attrs: {'aria-pressed': String(filter === key)}, onClick: () => { filter = key; render(); }}))),
+      c.partial ? h('p', {class: 'lh-small', text: 'Part of the library could not load just now. What did load is shown below.'}) : null,
+      shown.length ? h('ul', {class: 'lh-lib', style: {'margin-top': '14px'}, dataset: {part: 'items'}}, shown.map(i => entry(api, s.course.id, i)))
+        : h('div', {class: 'lh-empty', style: {'margin-top': '14px'}, dataset: {state: 'empty'}},
+          h('h3', {text: c.items.length ? 'Nothing of this kind yet' : 'Nothing here yet'}),
+          h('p', {text: 'Make narration, a podcast, a picture or narrated slides in the Content studio.'}),
+          button('Open the Content studio', {icon: 'sparkle', onClick: () => navigate({view: 'studio'})})));
+  }
+
+  const off = store.subscribe((s, prev) => {
+    if (s.course !== prev.course || s.route !== prev.route) {
+      if (s.route.view === 'library' && prev.route.view !== 'library' && s.course.state === 'ready' && cache.has(s.course.id)) load(s.course.id);
+      render();
+    }
+  });
+  render();
+  return () => off();
+}

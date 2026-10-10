@@ -1,0 +1,1921 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "University Study Package",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "meta",
+    "how_to_use",
+    "units",
+    "glossary",
+    "assessment"
+  ],
+  "$defs": {
+    "qa": {
+      "type": "object",
+      "required": [
+        "question",
+        "answer"
+      ],
+      "properties": {
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Use $...$ for inline LaTeX mathematics."
+        },
+        "answer": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Use $...$ for inline LaTeX mathematics."
+        },
+        "type": {
+          "type": "string"
+        },
+        "answer_explanation": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Explain why the direct answer follows, introducing unfamiliar terms."
+        },
+        "answer_example": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Concrete worked or hypothetical example; state assumptions and preserve code."
+        },
+        "common_mistake": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Specific confusion or check with the correction explained."
+        },
+        "explanation_required": {
+          "type": "boolean",
+          "description": "Require authored reasoning and a concrete example for this task."
+        }
+      }
+    },
+    "sourceRef": {
+      "type": "object",
+      "required": [
+        "file"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pages": {
+          "type": "string"
+        },
+        "location": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        }
+      }
+    },
+    "symbol": {
+      "type": "object",
+      "required": [
+        "symbol",
+        "meaning"
+      ],
+      "properties": {
+        "symbol": {
+          "type": "string",
+          "minLength": 1,
+          "description": "LaTeX symbol, e.g. a_n."
+        },
+        "meaning": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit": {
+          "type": "string",
+          "description": "Unit or domain, when applicable."
+        },
+        "domain": {
+          "type": "string"
+        }
+      }
+    },
+    "formula": {
+      "type": "object",
+      "required": [
+        "expression",
+        "meaning"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "expression": {
+          "type": "string",
+          "minLength": 1,
+          "description": "LaTeX math source rendered as a native Word equation; delimiters optional. Symbolic only - no English prose."
+        },
+        "meaning": {
+          "type": "string",
+          "minLength": 1
+        },
+        "symbols": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/symbol"
+          }
+        },
+        "verified_with": {
+          "type": "string",
+          "description": "Exact Python/SymPy check performed."
+        },
+        "answer_explanation": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Explain why the direct answer follows, introducing unfamiliar terms."
+        },
+        "answer_example": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Concrete worked or hypothetical example; state assumptions and preserve code."
+        },
+        "common_mistake": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Specific confusion or check with the correction explained."
+        },
+        "explanation_required": {
+          "type": "boolean",
+          "description": "Require authored reasoning and a concrete example for this task."
+        }
+      }
+    },
+    "procedureStep": {
+      "type": "object",
+      "required": [
+        "action",
+        "write"
+      ],
+      "properties": {
+        "step": {
+          "type": [
+            "string",
+            "integer"
+          ]
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What you do."
+        },
+        "write": {
+          "type": "string",
+          "description": "What you physically write on the exam sheet; may use $...$."
+        }
+      }
+    },
+    "workedStep": {
+      "type": "object",
+      "required": [
+        "work"
+      ],
+      "properties": {
+        "work": {
+          "type": "string",
+          "minLength": 1
+        },
+        "format": {
+          "enum": [
+            "math",
+            "code",
+            "text"
+          ],
+          "description": "math uses LaTeX and native Word equations; code uses a monospaced code block; text is prose with inline $...$."
+        },
+        "reason": {
+          "type": "string",
+          "description": "The method mark: why this line is valid. Renders in the 'Why' column."
+        },
+        "source": {
+          "type": "string"
+        }
+      }
+    },
+    "workedExample": {
+      "type": "object",
+      "required": [
+        "question",
+        "steps",
+        "answer"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Stable per-example id used for internal links inside the single Study Guide."
+        },
+        "title": {
+          "type": "string"
+        },
+        "difficulty": {
+          "type": "string",
+          "description": "easy | medium | hard (case-insensitive; 'intermediate' accepted as medium)."
+        },
+        "result_summary": {
+          "type": "string",
+          "description": "Optional one-line result summary for navigation and tutor indexing; the full solution renders in the same Study Guide."
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revealing_phrases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "hidden_cues": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Alias for revealing_phrases; hard examples need one of them."
+        },
+        "exam_plan": {
+          "type": "string"
+        },
+        "calculator": {
+          "type": "string",
+          "description": "Optional calculator keystrokes or program invocation."
+        },
+        "knowns": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Use $...$ for inline LaTeX mathematics."
+          }
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/workedStep"
+              }
+            ]
+          }
+        },
+        "answer": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Use $...$ for inline LaTeX mathematics."
+        },
+        "verification": {
+          "type": "string",
+          "description": "Tool + result, e.g. 'SymPy: limit((2n+1)/(n+3), n, oo) = 2'."
+        },
+        "exam_tip": {
+          "type": "string"
+        },
+        "figures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/figure"
+          },
+          "description": "Diagram(s) needed to read/solve this example."
+        },
+        "figure": {
+          "$ref": "#/$defs/figure",
+          "description": "Single-figure convenience alias for figures[0]."
+        },
+        "answer_explanation": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Explain why the direct answer follows, introducing unfamiliar terms."
+        },
+        "answer_example": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Concrete worked or hypothetical example; state assumptions and preserve code."
+        },
+        "common_mistake": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Specific confusion or check with the correction explained."
+        },
+        "explanation_required": {
+          "type": "boolean",
+          "description": "Require authored reasoning and a concrete example for this task."
+        }
+      }
+    },
+    "practiceProblem": {
+      "type": "object",
+      "required": [
+        "problem",
+        "answer"
+      ],
+      "properties": {
+        "problem": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Unsolved drill; $...$ for inline math."
+        },
+        "hint": {
+          "type": "string"
+        },
+        "answer": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Answer shown at the end of the section in the workbook."
+        },
+        "difficulty": {
+          "type": "string"
+        },
+        "answer_explanation": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Explain why the direct answer follows, introducing unfamiliar terms."
+        },
+        "answer_example": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Concrete worked or hypothetical example; state assumptions and preserve code."
+        },
+        "common_mistake": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Specific confusion or check with the correction explained."
+        },
+        "explanation_required": {
+          "type": "boolean",
+          "description": "Require authored reasoning and a concrete example for this task."
+        }
+      }
+    },
+    "figure": {
+      "type": "object",
+      "required": [
+        "src"
+      ],
+      "properties": {
+        "src": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Image file path relative to the course input folder or output assets/ folder (or absolute). PNG/JPG/GIF/BMP."
+        },
+        "file": {
+          "type": "string",
+          "description": "Alias for src."
+        },
+        "caption": {
+          "type": "string",
+          "description": "Reader-facing caption shown under the figure."
+        },
+        "alt": {
+          "type": "string",
+          "description": "Alt text / description for accessibility and audit."
+        }
+      }
+    },
+    "vocabItem": {
+      "type": "object",
+      "required": [
+        "term",
+        "meaning",
+        "pos"
+      ],
+      "description": "A vocabulary entry. Beyond term/meaning/pos, supply the properties the WORD TYPE needs so the learner can use it correctly: nouns need gender+plural; verbs need principal_parts+auxiliary (and separable/reflexive when true); adjectives/adverbs that inflect irregularly need comparative+superlative; prepositions need the case they govern. See the language-synthesis agent and quality gates.",
+      "properties": {
+        "term": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Target-language word or phrase (the citation/dictionary form: verb infinitive, noun singular, adjective base)."
+        },
+        "meaning": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Meaning in the learner's language."
+        },
+        "pos": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Part of speech: noun | verb | adjective | adverb | preposition | conjunction | pronoun | article | numeral | interjection | phrase."
+        },
+        "gender": {
+          "type": "string",
+          "description": "NOUNS: the definite article marking gender (der/die/das). Required for nouns."
+        },
+        "plural": {
+          "type": "string",
+          "description": "NOUNS: the plural form (e.g. 'die Häuser' or '-e', '-en', '-¨er'). Required for nouns unless plural-only/uncountable."
+        },
+        "principal_parts": {
+          "type": "string",
+          "description": "VERBS: Stammformen 'Präsens(3sg) – Präteritum – Partizip II', e.g. 'beschließt – beschloss – beschlossen'. Required for irregular/strong/mixed/separable verbs (predictable weak verbs may omit)."
+        },
+        "auxiliary": {
+          "type": "string",
+          "description": "VERBS: perfect-tense auxiliary, 'haben' or 'sein'. Recommended for all verbs."
+        },
+        "separable": {
+          "type": "boolean",
+          "description": "VERBS: true for separable-prefix verbs (aufstehen, einkaufen)."
+        },
+        "reflexive": {
+          "type": "boolean",
+          "description": "VERBS: true for reflexive verbs (sich freuen)."
+        },
+        "comparative": {
+          "type": "string",
+          "description": "ADJECTIVES/ADVERBS: comparative form when irregular (gut→besser). Optional for regular ones."
+        },
+        "superlative": {
+          "type": "string",
+          "description": "ADJECTIVES/ADVERBS: superlative form when irregular (gut→am besten)."
+        },
+        "case": {
+          "type": "string",
+          "description": "PREPOSITIONS: the case governed (accusative | dative | genitive | two-way)."
+        },
+        "forms": {
+          "type": "string",
+          "description": "Any other principal/inflected forms not covered above (pronoun declensions, numeral notes, etc.)."
+        },
+        "example": {
+          "type": "string",
+          "description": "Example sentence using the term."
+        },
+        "notes": {
+          "type": "string"
+        },
+        "lexical_details": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "lexical_review": {
+          "type": "object"
+        },
+        "dictionary_forms": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "dictionary_evidence": {
+          "type": "object"
+        },
+        "lexical_completion": {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      }
+    },
+    "dialogue": {
+      "type": "object",
+      "required": [
+        "turns"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "context": {
+          "type": "string",
+          "description": "Scene/setting of the dialogue."
+        },
+        "turns": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "line"
+            ],
+            "properties": {
+              "speaker": {
+                "type": "string"
+              },
+              "line": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Target-language line."
+              },
+              "translation": {
+                "type": "string",
+                "description": "Learner-language gloss."
+              }
+            }
+          }
+        }
+      }
+    },
+    "paradigm": {
+      "type": "object",
+      "required": [
+        "headers",
+        "rows"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "e.g. 'sein - present tense'."
+        },
+        "note": {
+          "type": "string"
+        },
+        "headers": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "array"
+          }
+        }
+      }
+    },
+    "teachingVisual": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "title",
+        "purpose",
+        "caption",
+        "alt_text"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "concept_map",
+            "mind_map",
+            "flow",
+            "sequence",
+            "contrast",
+            "matrix",
+            "plot",
+            "camera",
+            "image_comparison",
+            "neural_network",
+            "segmentation",
+            "unet",
+            "detection",
+            "tracking",
+            "sentence_lanes",
+            "reference_graph",
+            "timeline",
+            "eye_optics",
+            "sampling_grid",
+            "acquisition_comparison",
+            "frequency_pair",
+            "room_prepositions",
+            "case_roles",
+            "stack_frames",
+            "data_split",
+            "metric_grid",
+            "cafe_menu",
+            "sample_comparison",
+            "image_asset"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "purpose": {
+          "type": "string"
+        },
+        "caption": {
+          "type": "string"
+        },
+        "alt_text": {
+          "type": "string"
+        },
+        "question": {
+          "type": "string"
+        },
+        "answer": {
+          "type": "string"
+        },
+        "source_refs": {
+          "type": "array"
+        },
+        "placement": {
+          "type": "object",
+          "required": [
+            "field",
+            "after_block"
+          ],
+          "properties": {
+            "field": {
+              "enum": [
+                "summary",
+                "explanation",
+                "deep_dive"
+              ]
+            },
+            "after_block": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "answer_explanation": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Explain why the direct answer follows, introducing unfamiliar terms."
+        },
+        "answer_example": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Concrete worked or hypothetical example; state assumptions and preserve code."
+        },
+        "common_mistake": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Specific confusion or check with the correction explained."
+        },
+        "explanation_required": {
+          "type": "boolean",
+          "description": "Require authored reasoning and a concrete example for this task."
+        }
+      }
+    },
+    "annotation": {
+      "type": "object",
+      "required": [
+        "text",
+        "role"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "role": {
+          "enum": [
+            "term",
+            "key",
+            "contrast",
+            "caution"
+          ]
+        },
+        "occurrence": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "readingBlock": {
+      "type": "object",
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 110
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "emphasis": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/annotation"
+          }
+        },
+        "note": {
+          "type": "object",
+          "required": [
+            "label",
+            "text"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 65
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 450
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "readingViews": {
+      "type": "object",
+      "properties": {
+        "summary": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/readingBlock"
+          }
+        },
+        "explanation": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/readingBlock"
+          }
+        },
+        "deep_dive": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/readingBlock"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "description": "Source-preserving presentation: block text must reconstruct the full original field. Highlights are literal substrings, never replacement facts."
+    },
+    "learningStudio": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "provenance",
+        "explanation",
+        "source_refs",
+        "practice"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provenance": {
+          "type": "string",
+          "minLength": 1
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reading_views": {
+          "$ref": "#/$defs/readingViews"
+        },
+        "source_refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/sourceRef"
+          }
+        },
+        "practice": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/qa"
+          }
+        },
+        "visuals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/teachingVisual"
+          }
+        },
+        "worked_examples": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/workedExample"
+          }
+        },
+        "code": {
+          "type": "string"
+        },
+        "expected_stdout": {
+          "type": "string"
+        },
+        "prediction": {
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "required": [
+              "prediction",
+              "expected_stdout"
+            ]
+          }
+        }
+      ]
+    },
+    "implementationLab": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "provenance",
+        "explanation",
+        "code",
+        "code_sha256",
+        "source_filename",
+        "run_command",
+        "assumptions",
+        "test_contract",
+        "limitations",
+        "practice",
+        "source_refs"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string",
+          "maxLength": 200000
+        },
+        "code_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "source_filename": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+\\.py$"
+        },
+        "practice": {
+          "type": "array",
+          "minItems": 1
+        },
+        "visuals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/teachingVisual"
+          }
+        }
+      }
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "meta": {
+      "type": "object",
+      "required": [
+        "course_name",
+        "course_code",
+        "course_type",
+        "assessment_type",
+        "language",
+        "source_policy",
+        "generated_from",
+        "excluded_sources"
+      ],
+      "properties": {
+        "course_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "course_code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "course_type": {
+          "enum": [
+            "conceptual",
+            "procedural",
+            "hybrid",
+            "language"
+          ]
+        },
+        "math_format": {
+          "enum": [
+            "latex-omml"
+          ]
+        },
+        "assessment_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "language": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Document language tag (e.g. 'en', 'de', 'de-DE'); localizes fixed UI labels."
+        },
+        "institution": {
+          "type": "string",
+          "description": "Institution shown on the cover; defaults to IU when omitted."
+        },
+        "labels": {
+          "type": "object",
+          "description": "Optional per-course overrides for fixed UI label keys (see tools/labels.py)."
+        },
+        "source_policy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "generated_from": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "excluded_sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "unresolved_sources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "document_layout": {
+          "type": "string",
+          "enum": [
+            "comprehensive-unified"
+          ],
+          "description": "Learner-facing delivery is one comprehensive Study_Guide.docx."
+        },
+        "document_theme": {
+          "type": "string",
+          "enum": [
+            "learning-protocol-terracotta"
+          ],
+          "description": "Warm terracotta/orange Learning Protocol visual system on pearl."
+        },
+        "answer_support_required": {
+          "type": "boolean",
+          "description": "New authoring gate: every answer-bearing task needs reasoning and an example. Existing courses migrate explicitly."
+        }
+      }
+    },
+    "how_to_use": {
+      "type": "string",
+      "minLength": 1
+    },
+    "units": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "number",
+          "title",
+          "objectives",
+          "sections",
+          "unit_self_test"
+        ],
+        "properties": {
+          "number": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "exam_priority": {
+            "type": "string"
+          },
+          "priority_rationale": {
+            "type": "string"
+          },
+          "tutor_prompt": {
+            "type": "string",
+            "description": "Optional custom copy-ready AI tutoring prompt; the builder supplies a robust fallback."
+          },
+          "objectives": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "sections": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "number",
+                "title",
+                "summary",
+                "recall_questions",
+                "source_refs"
+              ],
+              "properties": {
+                "number": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "priority": {
+                  "type": "string"
+                },
+                "priority_rationale": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Short teaching overview (2-4 sentences). Deeper teaching goes in the fields below."
+                },
+                "intuition": {
+                  "type": "string",
+                  "description": "The plain-language mental model, analogy, or geometric picture."
+                },
+                "why_it_matters": {
+                  "type": "string",
+                  "description": "Why/when this concept is used, paired with its limitation (answers scenario questions)."
+                },
+                "explanation": {
+                  "type": "string",
+                  "description": "Fuller teaching prose when the concept needs more than the summary."
+                },
+                "deep_dive": {
+                  "type": "string",
+                  "description": "Alias for explanation."
+                },
+                "connections": {
+                  "type": "string",
+                  "description": "How this links to earlier/later sections and other methods."
+                },
+                "misconceptions": {
+                  "type": "array",
+                  "description": "Conceptual mistakes {misconception, correction}, distinct from lose-marks traps."
+                },
+                "recognition": {
+                  "type": "string"
+                },
+                "method_selection": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "considerations": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "definitions": {
+                  "type": "array"
+                },
+                "key_points": {
+                  "type": "array"
+                },
+                "comparisons": {
+                  "type": "array"
+                },
+                "formulas": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/formula"
+                  }
+                },
+                "procedure": {
+                  "type": "array",
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "$ref": "#/$defs/procedureStep"
+                      }
+                    ]
+                  }
+                },
+                "worked_examples": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/workedExample"
+                  },
+                  "description": "Full worked examples rendered beside the relevant lesson in the single Study Guide. Procedural courses may require a difficulty ladder."
+                },
+                "practice_problems": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/practiceProblem"
+                  },
+                  "description": "Independent retrieval/transfer tasks. Prompts stay in the lesson; hints and answers are linked to separate parts of the same Study Guide."
+                },
+                "figures": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/figure"
+                  },
+                  "description": "Diagrams/images embedded in the Study Guide for this section. Essential for visual subjects."
+                },
+                "cando": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Language courses: CEFR can-do goals for the section."
+                },
+                "vocabulary": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/vocabItem"
+                  },
+                  "description": "Language courses: vocabulary table."
+                },
+                "dialogues": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/dialogue"
+                  },
+                  "description": "Language courses: model dialogues with translations."
+                },
+                "paradigms": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/paradigm"
+                  },
+                  "description": "Language courses: conjugation/declension tables."
+                },
+                "pronunciation": {
+                  "type": [
+                    "string",
+                    "array"
+                  ],
+                  "description": "Language courses: pronunciation notes."
+                },
+                "traps": {
+                  "type": "array"
+                },
+                "exam_notes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "recall_questions": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/qa"
+                  }
+                },
+                "source_refs": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/sourceRef"
+                  }
+                },
+                "reading_views": {
+                  "$ref": "#/$defs/readingViews"
+                },
+                "emphasis_terms": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "learning_studios": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/learningStudio"
+                  }
+                },
+                "implementation_labs": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/implementationLab"
+                  }
+                }
+              }
+            }
+          },
+          "unit_self_test": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/qa"
+            }
+          }
+        }
+      }
+    },
+    "glossary": {
+      "type": "array",
+      "minItems": 1
+    },
+    "assessment": {
+      "type": "object",
+      "required": [
+        "overview",
+        "task_types"
+      ],
+      "properties": {
+        "overview": {
+          "type": "string",
+          "minLength": 1
+        },
+        "signals": {
+          "type": "array"
+        },
+        "task_types": {
+          "type": "array",
+          "minItems": 1
+        },
+        "where_marks_are": {
+          "type": "array"
+        },
+        "question_styles": {
+          "type": "array"
+        },
+        "confused_pairs": {
+          "type": "array"
+        },
+        "rapid_recall": {
+          "type": "array"
+        },
+        "rubric": {
+          "type": "array"
+        },
+        "checklist": {
+          "type": "array"
+        }
+      }
+    },
+    "content_profile": {
+      "type": "string",
+      "enum": [
+        "unified-visual-v1"
+      ],
+      "description": "Unified learner delivery with glossary first, unit tutor guidance, rich section teaching, visuals, examples, practice, answers, revision and tutor grounding."
+    },
+    "orientation_visual": {
+      "$ref": "#/$defs/teachingVisual"
+    },
+    "reference_sections": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "grounding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "claim-evidence-v1"
+        },
+        "content_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "source_only",
+                "verified_expansion"
+              ]
+            },
+            "authorization": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "mode",
+            "authorization"
+          ]
+        },
+        "coverage_claim": {
+          "type": "string",
+          "enum": [
+            "partial",
+            "complete"
+          ]
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "owner": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "origin": {
+                "type": "string",
+                "enum": [
+                  "supplied",
+                  "web"
+                ]
+              },
+              "authority": {
+                "type": "string",
+                "enum": [
+                  "official-documentation",
+                  "official-assessment",
+                  "standard",
+                  "government",
+                  "primary-research",
+                  "reviewed-secondary",
+                  "supplied-course",
+                  "learner-note"
+                ]
+              },
+              "url": {
+                "type": "string"
+              },
+              "edition": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "accessed_on": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "capture_method": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "rights_note": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "snapshot": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "required": [
+                  "path",
+                  "sha256"
+                ]
+              },
+              "capture_kind": {
+                "enum": [
+                  "source_passage",
+                  "supplied_document",
+                  "search_result"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "owner",
+              "origin",
+              "authority",
+              "url",
+              "edition",
+              "accessed_on",
+              "capture_method",
+              "rights_note",
+              "snapshot",
+              "capture_kind"
+            ]
+          },
+          "maxItems": 500
+        },
+        "claims": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "fact",
+                  "inference",
+                  "example"
+                ]
+              },
+              "origin": {
+                "type": "string",
+                "enum": [
+                  "source",
+                  "web",
+                  "model"
+                ]
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "supported",
+                  "inferred",
+                  "illustrative",
+                  "unverified",
+                  "disputed"
+                ]
+              },
+              "target": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "pointer": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "field_sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "context": {
+                    "type": "array",
+                    "maxItems": 16,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "pointer",
+                        "sha256"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "pointer": {
+                          "type": "string",
+                          "pattern": "^/"
+                        },
+                        "sha256": {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{64}$"
+                        }
+                      }
+                    },
+                    "description": "Optional reviewed question, table, formula or example context. A changed context invalidates the review even if the answer text is unchanged."
+                  }
+                },
+                "required": [
+                  "pointer",
+                  "text",
+                  "field_sha256"
+                ]
+              },
+              "support": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "source_id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$"
+                    },
+                    "start_line": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "end_line": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "excerpt": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "\\S"
+                    }
+                  },
+                  "required": [
+                    "source_id",
+                    "start_line",
+                    "end_line",
+                    "excerpt"
+                  ]
+                }
+              },
+              "time_scope": {
+                "type": "string",
+                "enum": [
+                  "stable",
+                  "versioned",
+                  "current"
+                ]
+              },
+              "version_scope": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "valid_through": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "challenge": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "limitations": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "reasoning": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "assumptions": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                }
+              },
+              "review": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "reviewer": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "reviewed_on": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "rationale": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "binding_sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "required": [
+                  "reviewer",
+                  "reviewed_on",
+                  "rationale",
+                  "binding_sha256"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "origin",
+              "status",
+              "target",
+              "support",
+              "time_scope",
+              "challenge"
+            ]
+          },
+          "maxItems": 10000
+        },
+        "field_reviews": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "pointer": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "text_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "claim_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$"
+                }
+              },
+              "claims_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "classification": {
+                "type": "string",
+                "enum": [
+                  "claims_mapped",
+                  "instruction_or_example"
+                ]
+              },
+              "reviewer": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "reviewed_on": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "rationale": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "pointer",
+              "text_sha256",
+              "claim_ids",
+              "claims_sha256",
+              "classification",
+              "reviewer",
+              "reviewed_on",
+              "rationale"
+            ]
+          },
+          "maxItems": 50000
+        },
+        "conflicts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$"
+              },
+              "claim_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$"
+                },
+                "minItems": 1
+              },
+              "source_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$"
+                },
+                "minItems": 2
+              },
+              "source_statement": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "alternative_statement": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "disposition": {
+                "type": "string",
+                "enum": [
+                  "unresolved",
+                  "present_both",
+                  "correction_proposed"
+                ]
+              },
+              "reviewer": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "rationale": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "id",
+              "claim_ids",
+              "source_ids",
+              "source_statement",
+              "alternative_statement",
+              "disposition",
+              "reviewer",
+              "rationale"
+            ]
+          },
+          "maxItems": 1000
+        }
+      },
+      "required": [
+        "version",
+        "content_sha256",
+        "policy",
+        "coverage_claim",
+        "sources",
+        "claims",
+        "field_reviews",
+        "conflicts"
+      ],
+      "title": "Claim evidence ledger — integrity and reviewer records, not proof of truth"
+    },
+    "coverage_requirements": {
+      "type": "object",
+      "required": [
+        "version",
+        "scope",
+        "target",
+        "limitations",
+        "capabilities"
+      ],
+      "properties": {
+        "version": {
+          "const": "course-coverage-v1"
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 1
+        },
+        "capabilities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "outcome",
+              "status",
+              "assessment",
+              "sections"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "status": {
+                "enum": [
+                  "planned",
+                  "partial",
+                  "implemented",
+                  "reviewed"
+                ]
+              },
+              "sections": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "outcome": {
+                "type": "string"
+              },
+              "assessment": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "lexical_inventory": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "A1",
+          "A2",
+          "B1",
+          "B2"
+        ]
+      },
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "uniqueItems": true
+      }
+    },
+    "lexical_prerequisites": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "term",
+          "pos",
+          "meaning",
+          "level"
+        ]
+      }
+    },
+    "listening_studios": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "level",
+          "title",
+          "transcript",
+          "questions",
+          "pronunciation",
+          "external_practice"
+        ],
+        "properties": {
+          "level": {
+            "enum": [
+              "A1",
+              "A2",
+              "B1",
+              "B2"
+            ]
+          },
+          "transcript": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 12000
+          },
+          "questions": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 12
+          }
+        }
+      }
+    },
+    "listening_policy": {
+      "type": "object"
+    }
+  }
+}

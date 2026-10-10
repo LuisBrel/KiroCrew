@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "title": "Dismiss local notification",
+  "required": [
+    "notification_id"
+  ],
+  "properties": {
+    "notification_id": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "$id": "https://lifeos.local/schema/command/local_notification_dismiss.json"
+}

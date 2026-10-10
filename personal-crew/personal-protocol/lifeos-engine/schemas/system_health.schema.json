@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/system_health.schema.json",
+  "title": "system_health",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "integrity",
+    "storage_version",
+    "checked_at",
+    "components"
+  ],
+  "properties": {
+    "integrity": {
+      "type": "string",
+      "minLength": 1
+    },
+    "storage_version": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "checked_at": {
+      "type": "string"
+    },
+    "components": {
+      "type": "object"
+    }
+  }
+}

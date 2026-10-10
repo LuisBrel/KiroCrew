@@ -1,0 +1,153 @@
+{
+  "root": "/mnt/data/luisb_lifeos_resume_20260816/life_os_0.13.0.dev1",
+  "passed": true,
+  "checks": [
+    {
+      "name": "json:config/agents.json",
+      "status": "PASS",
+      "detail": "valid JSON"
+    },
+    {
+      "name": "json:config/skills.json",
+      "status": "PASS",
+      "detail": "valid JSON"
+    },
+    {
+      "name": "json:config/tools.json",
+      "status": "PASS",
+      "detail": "valid JSON"
+    },
+    {
+      "name": "json:config/agent_grants.json",
+      "status": "PASS",
+      "detail": "valid JSON"
+    },
+    {
+      "name": "json:config/agent_access.json",
+      "status": "PASS",
+      "detail": "valid JSON"
+    },
+    {
+      "name": "json:config/model_providers.json",
+      "status": "PASS",
+      "detail": "valid JSON"
+    },
+    {
+      "name": "json:config/research_providers.json",
+      "status": "PASS",
+      "detail": "valid JSON"
+    },
+    {
+      "name": "json:config/scholarly_status_providers.json",
+      "status": "PASS",
+      "detail": "valid JSON"
+    },
+    {
+      "name": "json:config/calendar_providers.json",
+      "status": "PASS",
+      "detail": "valid JSON"
+    },
+    {
+      "name": "json:config/skill_portfolio.json",
+      "status": "PASS",
+      "detail": "valid JSON"
+    },
+    {
+      "name": "research_ingress_contracts",
+      "status": "PASS",
+      "detail": "2 contracts; errors=[]"
+    },
+    {
+      "name": "schema_catalog",
+      "status": "PASS",
+      "detail": "142 schemas; errors=[]"
+    },
+    {
+      "name": "model_output_contracts",
+      "status": "PASS",
+      "detail": "9 contracts; errors=[]"
+    },
+    {
+      "name": "user_command_contracts",
+      "status": "PASS",
+      "detail": "51 contracts; errors=[]"
+    },
+    {
+      "name": "model_provider_configuration",
+      "status": "PASS",
+      "detail": "providers=['disabled', 'fixture', 'openai_responses']; default=disabled; fallback=fixture"
+    },
+    {
+      "name": "research_provider_configuration",
+      "status": "PASS",
+      "detail": "providers=['disabled_live', 'fixture_offline', 'https_readonly']; default=disabled_live"
+    },
+    {
+      "name": "scholarly_status_provider_configuration",
+      "status": "PASS",
+      "detail": "providers=['disabled', 'fixture_crossref', 'crossref_rest']; default=disabled"
+    },
+    {
+      "name": "calendar_provider_configuration",
+      "status": "PASS",
+      "detail": "providers=['disabled_calendar', 'fixture_calendar', 'google_calendar_v3']; default=disabled_calendar; all_source_network_disabled=True"
+    },
+    {
+      "name": "skill_portfolio",
+      "status": "PASS",
+      "detail": "{'audited': 112, 'implement': 11, 'merge': 23, 'retire': 2, 'defer': 76, 'actionable_backlog': 76}"
+    },
+    {
+      "name": "catalog_cross_references",
+      "status": "PASS",
+      "detail": "{'agents': 45, 'skills': 226, 'implemented_skills': 125, 'unavailable_skills': 101, 'tools': 12, 'access_profiles': 21, 'schemas': 142, 'model_output_contracts': 9, 'user_command_contracts': 51, 'model_providers': 3, 'research_providers': 3, 'scholarly_status_providers': 3, 'calendar_providers': 3, 'skill_portfolio_entries': 112, 'research_ingress_contracts': 2}; malformed_states=[]; missing_handlers=[]"
+    },
+    {
+      "name": "required_files",
+      "status": "PASS",
+      "detail": "missing=[]"
+    },
+    {
+      "name": "python_compile",
+      "status": "PASS",
+      "detail": "compiled"
+    },
+    {
+      "name": "requirements_matrix",
+      "status": "PASS",
+      "detail": "97 requirements"
+    },
+    {
+      "name": "no_live_state_in_source",
+      "status": "PASS",
+      "detail": "live artifacts=[]"
+    },
+    {
+      "name": "agent_skill_documents",
+      "status": "PASS",
+      "detail": "agent_docs=45, skill_docs=226"
+    },
+    {
+      "name": "policies_json",
+      "status": "PASS",
+      "detail": "7 files; failures=[]"
+    }
+  ],
+  "catalogs": {
+    "agents": 45,
+    "skills": 226,
+    "implemented_skills": 125,
+    "unavailable_skills": 101,
+    "tools": 12,
+    "access_profiles": 21,
+    "schemas": 142,
+    "model_output_contracts": 9,
+    "user_command_contracts": 51,
+    "model_providers": 3,
+    "research_providers": 3,
+    "scholarly_status_providers": 3,
+    "calendar_providers": 3,
+    "skill_portfolio_entries": 112,
+    "research_ingress_contracts": 2
+  }
+}

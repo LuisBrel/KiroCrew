@@ -1,0 +1,27 @@
+[
+  {
+    "id": "NEI-EYE-REVIEW-20260907",
+    "title": "How the eyes work",
+    "owner": "National Eye Institute",
+    "url": "https://www.nei.nih.gov/learn-about-eye-health/healthy-vision/how-eyes-work",
+    "accessed_on": "2026-09-07",
+    "excerpts": [
+      "an opening called the pupil",
+      "The iris (the colored part of the eye) controls how much light the pupil lets in."
+    ],
+    "retrieved_html_sha256": "50b5770add758c3e2693ff203b2ff1503125fa0688bca2d0947cd25a2d86f694",
+    "scope": "Short source passages inspected with their surrounding primary text; a content hash is not a publisher-authentication certificate."
+  },
+  {
+    "id": "NUMPY-PACKBITS-REVIEW-20260907",
+    "title": "numpy.packbits",
+    "owner": "NumPy developers",
+    "url": "https://numpy.org/doc/stable/reference/generated/numpy.packbits.html",
+    "accessed_on": "2026-09-07",
+    "excerpts": [
+      "The result is padded to full bytes by inserting zero bits at the end."
+    ],
+    "retrieved_html_sha256": "b7af40014276942f3510f335178f9cefd757b3135ec7e8094c841066e244f8ab",
+    "scope": "Short source passages inspected with their surrounding primary text; a content hash is not a publisher-authentication certificate."
+  }
+]

@@ -1,0 +1,46 @@
+{
+  "generated_at": "2026-07-14T10:12:50.662606+00:00",
+  "course_slug": "math_analysis",
+  "content": "input\\math_analysis\\study_package.json",
+  "manifest": "<university-root>\\output\\math_analysis\\assets\\intake\\manifest.json",
+  "validation": {
+    "valid": true,
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "units": 5,
+      "sections": 18,
+      "questions": 46,
+      "source_refs": 51,
+      "worked_examples": 108,
+      "easy_examples": 18,
+      "medium_examples": 36,
+      "hard_examples": 54,
+      "manifest_sources": 4,
+      "sources_accounted": 3,
+      "figures": 0
+    }
+  },
+  "files": [
+    {
+      "type": "study_guide",
+      "path": "<university-root>\\output\\math_analysis\\Study_Guide.docx",
+      "bytes": 104373
+    },
+    {
+      "type": "workbook",
+      "path": "<university-root>\\output\\math_analysis\\Worked_Examples.docx",
+      "bytes": 102024
+    },
+    {
+      "type": "revision",
+      "path": "<university-root>\\output\\math_analysis\\Revision_Companion.docx",
+      "bytes": 49242
+    },
+    {
+      "type": "assessment",
+      "path": "<university-root>\\output\\math_analysis\\Assessment_Companion.docx",
+      "bytes": 40328
+    }
+  ]
+}

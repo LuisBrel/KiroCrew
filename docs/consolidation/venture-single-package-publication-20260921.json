@@ -1,0 +1,25 @@
+{
+  "scope": "publication verification, not full repository or live installation",
+  "original_kit_files": 39,
+  "original_kit_bytes": 242051,
+  "kit_git_tree_sha": "211eda2fc479bb0ee334477ab008a9cd1ffc4ff5",
+  "code_and_tests_identical_to_delivered_zip": true,
+  "python": {
+    "passed": 174,
+    "failed": 0,
+    "skipped": 0,
+    "warnings": 60
+  },
+  "javascript": {
+    "passed": 28,
+    "failed": 0,
+    "skipped": 0
+  },
+  "discovery_isolation": {
+    "synthetic_repository_existing_test_passed": 1,
+    "standalone_kit_python_passed": 174
+  },
+  "full_app_build": false,
+  "full_repository_tests": false,
+  "mac_installation": false
+}

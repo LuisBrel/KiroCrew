@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "statement",
+    "epistemic_type",
+    "source_role",
+    "learned_at",
+    "event_time",
+    "tags",
+    "status"
+  ],
+  "properties": {
+    "statement": {
+      "type": "string",
+      "minLength": 1
+    },
+    "epistemic_type": {
+      "enum": [
+        "explicit",
+        "observed",
+        "inferred",
+        "predicted",
+        "simulated"
+      ]
+    },
+    "source_role": {
+      "enum": [
+        "user",
+        "journal",
+        "behavior",
+        "document",
+        "agent",
+        "research",
+        "user_correction",
+        "iics_answer",
+        "selected_conversation_excerpt"
+      ]
+    },
+    "learned_at": {
+      "type": "string"
+    },
+    "event_time": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "status": {
+      "const": "evidence"
+    }
+  },
+  "$id": "https://lifeos.local/schemas/personal_evidence.schema.json"
+}

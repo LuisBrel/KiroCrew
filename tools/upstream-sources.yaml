@@ -1,0 +1,134 @@
+# Upstream sources we vendor third-party code from.
+#
+# Consumed by tools/upstream_skill_check.py, run on demand (this file sits
+# beside it). No scheduled job ships with this repository.
+#
+# `local_paths` are relative to the kirocrew_apps root. `local_abs_paths` are
+# copies outside kirocrew_apps and may start with `~`.
+#
+# Add an entry here whenever third-party code is imported into an app, and
+# remove it when that code is retired. `check` resolves the latest upstream
+# version for every entry and reports which are behind; an entry pinned by
+# commit shows as `commit-pin`, never as behind. `report <id>` fetches the new
+# version, compares it with the vendored copy, and vets it with the NVIDIA
+# SkillSpector scanner before anyone downloads anything.
+#
+# `kind`:
+#   github-tag    - versioned by a git tag on `repo` (compare against `pinned`)
+#   npm           - versioned by an npm package (`package` field)
+#   pypi          - versioned by a PyPI package (`package` field)
+#   vendor-managed- installed by another app's own updater; we only track the pin
+#   license-only  - third-party text with a license but no tracked upstream repo
+#
+# This file is read-only to the checker. Nothing here downloads or installs.
+
+version: 1
+
+sources:
+  - id: mattpocock-skills
+    title: mattpocock/skills (7 engineering-practices packages)
+    kind: github-tag
+    repo: mattpocock/skills
+    pinned: v1.3.1
+    pinned_commit: 24fe0ef7737efae15c87225755e9f6f5965e4888
+    license: MIT
+    license_holder: Matt Pocock
+    local_paths:
+      - software-engineering-control/github-public-skills/code-review
+      - software-engineering-control/github-public-skills/codebase-design
+      - software-engineering-control/github-public-skills/diagnosing-bugs
+      - software-engineering-control/github-public-skills/prototype
+      - software-engineering-control/github-public-skills/tdd
+      - software-engineering-control/github-public-skills/wayfinder
+      - software-engineering-control/github-public-skills/writing-for-agents
+    report_subpaths:
+      software-engineering-control/github-public-skills/code-review: skills/engineering/code-review
+      software-engineering-control/github-public-skills/codebase-design: skills/engineering/codebase-design
+      software-engineering-control/github-public-skills/diagnosing-bugs: skills/engineering/diagnosing-bugs
+      software-engineering-control/github-public-skills/prototype: skills/engineering/prototype
+      software-engineering-control/github-public-skills/tdd: skills/engineering/tdd
+      software-engineering-control/github-public-skills/wayfinder: skills/engineering/wayfinder
+      software-engineering-control/github-public-skills/writing-for-agents: skills/productivity/writing-for-agents
+    provenance: kirocrew_apps software-engineering-control/github-public-skills/<skill>/UPSTREAM.md
+    notes: >-
+      Hand-ported to v1.3.1 (24fe0ef) on 2026-10-08. The previous pin was
+      recorded as v1.2.3 with commit 3cca18b, but 3cca18b is the merge of PR
+      #1025 and v1.2.3 peels to 6acc160e. The same day, grilling, handoff,
+      implement, wait-what, wizard and resolving-merge-conflicts (deleted
+      upstream in v1.3.0) became native skills of the app (skills/<name>/ with an
+      MIT NOTICE.md) and left this entry. These are locally maintained
+      derivatives, not verbatim copies; `report` diffs each local path against
+      its report_subpaths entry. A refresh must re-check that the licence travels
+      with each copy.
+
+  - id: ego-browser
+    title: ego-browser (Ego Lite driver)
+    kind: vendor-managed
+    pinned: "2.0.0"
+    license: MIT
+    license_holder: CitroLabs
+    local_paths:
+      - personal-crew/vendor-skills/ego-browser
+    provenance: kirocrew_apps personal-crew/vendor-skills/ego-browser/UPSTREAM.md
+    notes: >-
+      Owner is the Ego Lite installer (recorded here as ~/.local/share/ego).
+      Moved out of the agents repository 2026-10-01 to kirocrew_apps personal-crew
+      vendor-skills/ego-browser: its SKILL.md is a local router and the vendor
+      text is verbatim in references/vendor-SKILL.md. Import an upgrade with that
+      folder's tools/refresh_ego_browser.py; never copy a vendor SKILL.md over it.
+
+  - id: i-have-adhd
+    title: i-have-adhd (output-discipline skill)
+    kind: github-tag
+    repo: ayghri/i-have-adhd
+    pinned: 839872f9d1cd634fed642b4589ce7226199cc15f
+    pinned_commit: 839872f9d1cd634fed642b4589ce7226199cc15f
+    license: MIT
+    license_holder: Ayoub Ghriss
+    report_subpath: skills/i-have-adhd
+    local_paths:
+      - personal-crew/github-public-skills/i-have-adhd
+    provenance: kirocrew_apps personal-crew/github-public-skills/i-have-adhd/UPSTREAM.md
+    notes: >-
+      Upstream recorded 2026-09-28: ayghri/i-have-adhd (MIT, © Ayoub Ghriss).
+      The repository publishes no semver tags, so it is pinned by commit; the
+      checker therefore reports no upstream delta. Always-on (always: true).
+      Moved out of the agents repository 2026-10-01 to kirocrew_apps personal-crew. Its
+      SKILL.md does not match this pin (always: true, hermes metadata, a
+      different rule 9); that folder's UPSTREAM.md lists the differences.
+
+  - id: last30days
+    title: last30days (research skill, mvanhorn/last30days-skill)
+    kind: github-tag
+    repo: mvanhorn/last30days-skill
+    pinned: v3.25.0
+    pinned_commit: beb7ed1868f034f198842174bfe2694e44b78363
+    report_subpath: skills/last30days
+    license: MIT
+    local_abs_paths:
+      - ~/.codex/skills/last30days
+    notes: >-
+      Third-party import living outside kirocrew_apps: the vendored copy sits at
+      the Codex-root path above (its SKILL.md homepage field names
+      this repo). No app package exists. Vet refresh candidates with
+      `upstream_skill_check.py report last30days` before touching that copy.
+      Refreshed v3.24.0 -> v3.25.0 on 2026-09-27: the vendored copy was first
+      verified pristine against the old pin (zero local modifications), the
+      resulting 27-file diff was reviewed, and the static SkillSpector scan
+      returned no HIGH/CRITICAL findings. The previous copy is recoverable from
+      a local tar backup taken before replacement.
+
+  - id: nvidia-skillspector
+    title: skill-inspector (NVIDIA/SkillSpector companion skill)
+    kind: github-tag
+    repo: NVIDIA/SkillSpector
+    pinned: 64c6299931148ef4a07042da023a893f5075f49c
+    pinned_commit: 64c6299931148ef4a07042da023a893f5075f49c
+    report_subpath: skills/skill-inspector
+    license: Apache-2.0
+    license_holder: NVIDIA CORPORATION & AFFILIATES
+    local_paths:
+      - software-engineering-control/github-public-skills/skill-inspector
+    notes: >-
+      Moved out of the agents repository 2026-09-30. Local changes (an appended local-environment
+      section) are listed in that folder's UPSTREAM.md.

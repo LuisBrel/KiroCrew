@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="{{LANG}}" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="{{CSP}}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{{TITLE}}</title>
+<style>{{CSS}}</style>
+</head>
+<body data-course="{{COURSE}}">
+<a class="skip" href="#main">Skip to the lessons</a>
+<header class="bar">
+<button type="button" id="toc-toggle" aria-controls="toc" aria-expanded="true">Contents</button>
+<span class="brand">{{TITLE}}</span>
+<span class="progress" id="progress" aria-live="polite"></span>
+<div class="widths" id="widths" role="group" aria-label="Reading width"><button type="button" data-w="comfortable" aria-pressed="false">Comfortable</button><button type="button" data-w="wide" aria-pressed="true">Wide</button><button type="button" data-w="full" aria-pressed="false">Full</button></div>
+<button type="button" id="theme" aria-label="Colour theme">Theme: auto</button>
+<button type="button" id="print">Print</button>
+</header>
+<div class="layout">
+{{NAV}}
+<main id="main" tabindex="-1">{{MAIN}}</main>
+</div>
+<div class="pop" id="pop" role="tooltip" hidden></div>
+<script>{{JS}}</script>
+</body>
+</html>

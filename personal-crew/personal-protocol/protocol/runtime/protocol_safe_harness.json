@@ -1,0 +1,16 @@
+{
+  "id": "protocol-safe-acp",
+  "label": "Protocol Safe ACP",
+  "command": "/bin/sh",
+  "args": [
+    "/Users/luisbrel/Desktop/agents/personal-protocol/protocol/runtime/protocol_safe_agent_exec.sh"
+  ],
+  "mcp_command": "/Users/luisbrel/Desktop/agents/personal-protocol/protocol/runtime/protocol_no_mcp_server.sh",
+  "env": {
+    "CODEX_CONFIG": "{\"approval_policy\":\"never\",\"sandbox_mode\":\"read-only\",\"mcp_servers\":{},\"features\":{\"memories\":false}}",
+    "BUZZ_ACP_PERMISSION_MODE": "plan",
+    "BUZZ_ACP_NO_MEMORY": "true"
+  },
+  "installInstructionsUrl": "",
+  "installHint": ""
+}

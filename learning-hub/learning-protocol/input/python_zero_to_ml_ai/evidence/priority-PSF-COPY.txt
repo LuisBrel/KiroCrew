@@ -1,0 +1,2 @@
+Assignment statements in Python do not copy objects
+inserts references into it to the objects found in the original.

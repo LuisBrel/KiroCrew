@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "claim_id",
+    "correction"
+  ],
+  "properties": {
+    "claim_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "correction": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100000
+    },
+    "domain": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 200
+    }
+  },
+  "$id": "https://lifeos.local/schemas/commands/luis_b_correct.json",
+  "title": "luis_b_correct"
+}

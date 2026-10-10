@@ -1,0 +1,15 @@
+{
+  "valid": true,
+  "errors": [],
+  "warnings": [
+    "One or more media sources still need transcription"
+  ],
+  "stats": {
+    "units": 5,
+    "sections": 16,
+    "questions": 38,
+    "source_refs": 29,
+    "manifest_sources": 21,
+    "sources_accounted": 21
+  }
+}

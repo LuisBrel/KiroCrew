@@ -1,0 +1,382 @@
+{
+  "source": "Inspected Duden grammar and usage pages",
+  "changes": [
+    {
+      "term": "hören",
+      "before": null,
+      "after": {
+        "term": "hören",
+        "pos": "verb",
+        "scope": "Hear/listen. With another infinitive, the perfect may also use replacement infinitive hören.",
+        "fields": {
+          "present_3sg": "hört",
+          "preterite_3sg": "hörte",
+          "partizip_ii": "gehört",
+          "auxiliary": "haben",
+          "inflection_class": "weak",
+          "verb_role": "lexical/full verb in the specified sense",
+          "separability": "no, in this sense",
+          "reflexivity": "Not required in the hear/listen use; other constructions separately.",
+          "government": "jemanden/etwas hören (accusative)"
+        },
+        "source_url": "https://www.duden.de/rechtschreibung/hoeren",
+        "source_title": "Duden: hoeren",
+        "accessed_on": "2026-09-06",
+        "transcribed_forms": "hört / hörte / gehört",
+        "review_basis": "Dictionary form/usage page inspected. The sense, case and pedagogical labels are scoped author synthesis, not a claim to have reviewed every construction."
+      }
+    },
+    {
+      "term": "waehlen",
+      "before": null,
+      "after": {
+        "term": "waehlen",
+        "pos": "verb",
+        "scope": "Standard spelling wählen; choose or elect. Preserve this legacy record ID without teaching ASCII spelling as standard German.",
+        "fields": {
+          "present_3sg": "wählt",
+          "preterite_3sg": "wählte",
+          "partizip_ii": "gewählt",
+          "auxiliary": "haben",
+          "inflection_class": "weak",
+          "verb_role": "lexical/full verb in the specified sense",
+          "separability": "no, in this sense",
+          "reflexivity": "Not required in the choose use.",
+          "government": "jemanden/etwas wählen (accusative)",
+          "standard_spelling": "wählen"
+        },
+        "source_url": "https://www.duden.de/rechtschreibung/waehlen",
+        "source_title": "Duden: waehlen",
+        "accessed_on": "2026-09-06",
+        "transcribed_forms": "wählt / wählte / gewählt",
+        "review_basis": "Dictionary form/usage page inspected. The sense, case and pedagogical labels are scoped author synthesis, not a claim to have reviewed every construction."
+      }
+    },
+    {
+      "term": "fragen",
+      "before": null,
+      "after": {
+        "term": "fragen",
+        "pos": "verb",
+        "scope": "Use fragt/fragte as the default standard forms; regional forms are labelled, not conflated.",
+        "fields": {
+          "present_3sg": "fragt",
+          "preterite_3sg": "fragte; regional frug",
+          "partizip_ii": "gefragt",
+          "auxiliary": "haben",
+          "inflection_class": "weak; regional variants exist",
+          "verb_role": "lexical/full verb in the specified sense",
+          "separability": "no, in this sense",
+          "reflexivity": "Not required in ask-someone use; sich fragen is a separate construction.",
+          "government": "jemanden etwas fragen; nach + dative when enquiring"
+        },
+        "source_url": "https://www.duden.de/rechtschreibung/fragen",
+        "source_title": "Duden: fragen",
+        "accessed_on": "2026-09-06",
+        "transcribed_forms": "fragt / fragte; regional frug / gefragt",
+        "review_basis": "Dictionary form/usage page inspected. The sense, case and pedagogical labels are scoped author synthesis, not a claim to have reviewed every construction."
+      }
+    },
+    {
+      "term": "sich freuen auf",
+      "before": null,
+      "after": {
+        "term": "sich freuen auf",
+        "pos": "verb",
+        "scope": "Look forward to a future event; the preposition auf belongs to this construction.",
+        "fields": {
+          "present_3sg": "freut sich auf",
+          "preterite_3sg": "freute sich auf",
+          "partizip_ii": "gefreut",
+          "auxiliary": "haben",
+          "inflection_class": "weak",
+          "verb_role": "lexical/full verb in the specified sense",
+          "separability": "no, in this sense",
+          "reflexivity": "Required accusative reflexive in this construction.",
+          "government": "sich (accusative) auf + accusative freuen"
+        },
+        "source_url": "https://www.duden.de/rechtschreibung/freuen",
+        "source_title": "Duden: freuen",
+        "accessed_on": "2026-09-06",
+        "transcribed_forms": "freut sich auf / freute sich auf / gefreut",
+        "review_basis": "Dictionary form/usage page inspected. The sense, case and pedagogical labels are scoped author synthesis, not a claim to have reviewed every construction."
+      }
+    },
+    {
+      "term": "sich interessieren für",
+      "before": null,
+      "after": {
+        "term": "sich interessieren für",
+        "pos": "verb",
+        "scope": "Take an interest in; unlike etwas interessiert jemanden, this entry is reflexive.",
+        "fields": {
+          "present_3sg": "interessiert sich für",
+          "preterite_3sg": "interessierte sich für",
+          "partizip_ii": "interessiert",
+          "auxiliary": "haben",
+          "inflection_class": "weak",
+          "verb_role": "lexical/full verb in the specified sense",
+          "separability": "no, in this sense",
+          "reflexivity": "Required accusative reflexive in this construction.",
+          "government": "sich (accusative) für + accusative interessieren"
+        },
+        "source_url": "https://www.duden.de/rechtschreibung/interessieren",
+        "source_title": "Duden: interessieren",
+        "accessed_on": "2026-09-06",
+        "transcribed_forms": "interessiert sich für / interessierte sich für / interessiert",
+        "review_basis": "Dictionary form/usage page inspected. The sense, case and pedagogical labels are scoped author synthesis, not a claim to have reviewed every construction."
+      }
+    },
+    {
+      "term": "sich erinnern an",
+      "before": null,
+      "after": {
+        "term": "sich erinnern an",
+        "pos": "verb",
+        "scope": "Remember with the usual an construction; other regional and elevated constructions are separate.",
+        "fields": {
+          "present_3sg": "erinnert sich an",
+          "preterite_3sg": "erinnerte sich an",
+          "partizip_ii": "erinnert",
+          "auxiliary": "haben",
+          "inflection_class": "weak",
+          "verb_role": "lexical/full verb in the specified sense",
+          "separability": "no, in this sense",
+          "reflexivity": "Required in this standard reflexive construction.",
+          "government": "sich (accusative) an + accusative erinnern"
+        },
+        "source_url": "https://www.duden.de/rechtschreibung/erinnern",
+        "source_title": "Duden: erinnern",
+        "accessed_on": "2026-09-06",
+        "transcribed_forms": "erinnert sich an / erinnerte sich an / erinnert",
+        "review_basis": "Dictionary form/usage page inspected. The sense, case and pedagogical labels are scoped author synthesis, not a claim to have reviewed every construction."
+      }
+    },
+    {
+      "term": "sich bewegen",
+      "before": null,
+      "after": {
+        "term": "sich bewegen",
+        "pos": "verb",
+        "scope": "Move or exercise. Do not substitute bewog/bewogen from the different sense persuade or induce.",
+        "fields": {
+          "present_3sg": "bewegt sich",
+          "preterite_3sg": "bewegte sich",
+          "partizip_ii": "bewegt",
+          "auxiliary": "haben",
+          "inflection_class": "weak",
+          "verb_role": "lexical/full verb in the specified sense",
+          "separability": "no, in this sense",
+          "reflexivity": "Required reflexive for the presented self-motion use.",
+          "government": "sich (accusative) bewegen; optional path/location expression"
+        },
+        "source_url": "https://www.duden.de/rechtschreibung/bewegen_bewegt",
+        "source_title": "Duden: bewegen_bewegt",
+        "accessed_on": "2026-09-06",
+        "transcribed_forms": "bewegt sich / bewegte sich / bewegt",
+        "review_basis": "Dictionary form/usage page inspected. The sense, case and pedagogical labels are scoped author synthesis, not a claim to have reviewed every construction."
+      }
+    },
+    {
+      "term": "stecken",
+      "before": null,
+      "after": {
+        "term": "stecken",
+        "pos": "verb",
+        "scope": "Distinguish putting something somewhere from being located or stuck somewhere.",
+        "fields": {
+          "present_3sg": "steckt",
+          "preterite_3sg": "steckte; literary intransitive stak",
+          "partizip_ii": "gesteckt",
+          "auxiliary": "haben; regional sein in intransitive location use",
+          "inflection_class": "weak; literary irregular past in intransitive use",
+          "verb_role": "lexical/full verb in the specified sense",
+          "separability": "no, in this sense",
+          "reflexivity": "Not required in the stated ordinary uses; idioms separately.",
+          "government": "etwas irgendwohin stecken (transitive); irgendwo stecken (intransitive)"
+        },
+        "source_url": "https://www.duden.de/rechtschreibung/stecken",
+        "source_title": "Duden: stecken",
+        "accessed_on": "2026-09-06",
+        "transcribed_forms": "steckt / steckte; literary intransitive stak / gesteckt",
+        "review_basis": "Dictionary form/usage page inspected. The sense, case and pedagogical labels are scoped author synthesis, not a claim to have reviewed every construction."
+      }
+    },
+    {
+      "term": "überlegen",
+      "before": null,
+      "after": {
+        "term": "überlegen",
+        "pos": "verb",
+        "scope": "Think over/consider: inseparable, not über|legen meaning put over.",
+        "fields": {
+          "present_3sg": "überlegt",
+          "preterite_3sg": "überlegte",
+          "partizip_ii": "überlegt",
+          "auxiliary": "haben",
+          "inflection_class": "weak",
+          "verb_role": "lexical/full verb in the specified sense",
+          "separability": "no, in this sense",
+          "reflexivity": "Optional dative reflexive in the consider construction.",
+          "government": "etwas überlegen; sich (dative) etwas überlegen"
+        },
+        "source_url": "https://www.duden.de/rechtschreibung/ueberlegen_ueberlegt",
+        "source_title": "Duden: ueberlegen_ueberlegt",
+        "accessed_on": "2026-09-06",
+        "transcribed_forms": "überlegt / überlegte / überlegt",
+        "review_basis": "Dictionary form/usage page inspected. The sense, case and pedagogical labels are scoped author synthesis, not a claim to have reviewed every construction."
+      }
+    },
+    {
+      "term": "beneiden",
+      "before": null,
+      "after": {
+        "term": "beneiden",
+        "pos": "verb",
+        "scope": "Envy a person; the thing envied can be added with um.",
+        "fields": {
+          "present_3sg": "beneidet",
+          "preterite_3sg": "beneidete",
+          "partizip_ii": "beneidet",
+          "auxiliary": "haben",
+          "inflection_class": "weak",
+          "verb_role": "lexical/full verb in the specified sense",
+          "separability": "no, in this sense",
+          "reflexivity": "Not required in the stated use.",
+          "government": "jemanden (accusative) um + accusative beneiden"
+        },
+        "source_url": "https://www.duden.de/rechtschreibung/beneiden",
+        "source_title": "Duden: beneiden",
+        "accessed_on": "2026-09-06",
+        "transcribed_forms": "beneidet / beneidete / beneidet",
+        "review_basis": "Dictionary form/usage page inspected. The sense, case and pedagogical labels are scoped author synthesis, not a claim to have reviewed every construction."
+      }
+    },
+    {
+      "term": "verwenden",
+      "before": null,
+      "after": {
+        "term": "verwenden",
+        "pos": "verb",
+        "scope": "Use/apply: verwendete/verwendet are the usual forms; variants and reflexive advocacy uses must remain distinguished.",
+        "fields": {
+          "present_3sg": "verwendet",
+          "preterite_3sg": "verwendete; also verwandte",
+          "partizip_ii": "verwendet; also verwandt",
+          "auxiliary": "haben",
+          "inflection_class": "regular and irregular alternatives",
+          "verb_role": "lexical/full verb in the specified sense",
+          "separability": "no, in this sense",
+          "reflexivity": "Not required in use/apply; sich verwenden is a different elevated use.",
+          "government": "etwas (accusative) verwenden; optional purpose expression"
+        },
+        "source_url": "https://www.duden.de/rechtschreibung/verwenden",
+        "source_title": "Duden: verwenden",
+        "accessed_on": "2026-09-06",
+        "transcribed_forms": "verwendet / verwendete; also verwandte / verwendet; also verwandt",
+        "review_basis": "Dictionary form/usage page inspected. The sense, case and pedagogical labels are scoped author synthesis, not a claim to have reviewed every construction."
+      }
+    },
+    {
+      "term": "löschen",
+      "before": null,
+      "after": {
+        "term": "löschen",
+        "pos": "verb",
+        "scope": "Delete/erase, not the obsolete strong intransitive extinguish sense.",
+        "fields": {
+          "present_3sg": "löscht",
+          "preterite_3sg": "löschte",
+          "partizip_ii": "gelöscht",
+          "auxiliary": "haben",
+          "inflection_class": "weak",
+          "verb_role": "lexical/full verb in the specified sense",
+          "separability": "no, in this sense",
+          "reflexivity": "Not required in the delete use.",
+          "government": "etwas löschen (accusative)"
+        },
+        "source_url": "https://www.duden.de/rechtschreibung/loeschen_tilgen",
+        "source_title": "Duden: loeschen_tilgen",
+        "accessed_on": "2026-09-06",
+        "transcribed_forms": "löscht / löschte / gelöscht",
+        "review_basis": "Dictionary form/usage page inspected. The sense, case and pedagogical labels are scoped author synthesis, not a claim to have reviewed every construction."
+      }
+    },
+    {
+      "term": "übersetzen",
+      "before": null,
+      "after": {
+        "term": "übersetzen",
+        "pos": "verb",
+        "scope": "Translate: inseparable. Crossing water uses a different separable verb with übergesetzt.",
+        "fields": {
+          "present_3sg": "übersetzt",
+          "preterite_3sg": "übersetzte",
+          "partizip_ii": "übersetzt",
+          "auxiliary": "haben",
+          "inflection_class": "weak",
+          "verb_role": "lexical/full verb in the specified sense",
+          "separability": "no, in this sense",
+          "reflexivity": "Not required in the translate use.",
+          "government": "etwas (accusative) aus/von einer Sprache in eine andere übersetzen"
+        },
+        "source_url": "https://www.duden.de/rechtschreibung/uebersetzen_uebersetzt",
+        "source_title": "Duden: uebersetzen_uebersetzt",
+        "accessed_on": "2026-09-06",
+        "transcribed_forms": "übersetzt / übersetzte / übersetzt",
+        "review_basis": "Dictionary form/usage page inspected. The sense, case and pedagogical labels are scoped author synthesis, not a claim to have reviewed every construction."
+      }
+    },
+    {
+      "term": "unterstützen",
+      "before": null,
+      "after": {
+        "term": "unterstützen",
+        "pos": "verb",
+        "scope": "Support/assist: inseparable, not the spatial separable under-propping sense.",
+        "fields": {
+          "present_3sg": "unterstützt",
+          "preterite_3sg": "unterstützte",
+          "partizip_ii": "unterstützt",
+          "auxiliary": "haben",
+          "inflection_class": "weak",
+          "verb_role": "lexical/full verb in the specified sense",
+          "separability": "no, in this sense",
+          "reflexivity": "Not required in the support use.",
+          "government": "jemanden/etwas unterstützen (accusative)"
+        },
+        "source_url": "https://www.duden.de/rechtschreibung/unterstuetzen_unterstuetzt",
+        "source_title": "Duden: unterstuetzen_unterstuetzt",
+        "accessed_on": "2026-09-06",
+        "transcribed_forms": "unterstützt / unterstützte / unterstützt",
+        "review_basis": "Dictionary form/usage page inspected. The sense, case and pedagogical labels are scoped author synthesis, not a claim to have reviewed every construction."
+      }
+    },
+    {
+      "term": "unterstellen",
+      "before": null,
+      "after": {
+        "term": "unterstellen",
+        "pos": "verb",
+        "scope": "Insinuate/impute: inseparable. Storage/shelter uses a different separable verb and untergestellt.",
+        "fields": {
+          "present_3sg": "unterstellt",
+          "preterite_3sg": "unterstellte",
+          "partizip_ii": "unterstellt",
+          "auxiliary": "haben",
+          "inflection_class": "weak",
+          "verb_role": "lexical/full verb in the specified sense",
+          "separability": "no, in this sense",
+          "reflexivity": "Not required in the impute use.",
+          "government": "jemandem (dative) etwas (accusative) unterstellen"
+        },
+        "source_url": "https://www.duden.de/rechtschreibung/unterstellen_unterstellt",
+        "source_title": "Duden: unterstellen_unterstellt",
+        "accessed_on": "2026-09-06",
+        "transcribed_forms": "unterstellt / unterstellte / unterstellt",
+        "review_basis": "Dictionary form/usage page inspected. The sense, case and pedagogical labels are scoped author synthesis, not a claim to have reviewed every construction."
+      }
+    }
+  ],
+  "scope": "15 selected entries, not a universal dictionary audit."
+}

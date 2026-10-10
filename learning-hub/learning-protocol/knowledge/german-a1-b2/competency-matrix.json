@@ -1,0 +1,284 @@
+{
+  "schema_version": "1.0.0",
+  "track_id": "german-a1-b2",
+  "framework": {
+    "source_id": "coe-cefr-cv-2020",
+    "edition": "2020",
+    "policy": "Outcomes are concise framework paraphrases. German linguistic sequencing is not asserted by this file.",
+    "authority_type": "framework_paraphrase"
+  },
+  "dimensions": [
+    {
+      "id": "listening",
+      "label": "Listening reception",
+      "levels": {
+        "A1": {
+          "outcome": "Understands carefully delivered, highly familiar words, numbers, questions, and short instructions when repetition or support is available.",
+          "tasks": ["Identify personal details and times", "Follow a short classroom or public instruction", "Select key information from a slow everyday exchange"],
+          "evidence_gate": "On two unseen slow recordings, recover essential details with at least 80 percent task accuracy and request clarification appropriately in a live follow-up."
+        },
+        "A2": {
+          "outcome": "Understands clear, relatively slow speech about immediate needs, routines, services, travel, work, and simple announcements.",
+          "tasks": ["Extract route, price, date, and action information", "Follow the main point of a routine conversation", "Distinguish past event, present state, and plan"],
+          "evidence_gate": "On two unseen routine recordings with different speakers, identify main point and required details with at least 80 percent accuracy without a transcript."
+        },
+        "B1": {
+          "outcome": "Follows the main points and important details of clear standard speech on familiar factual, educational, work, leisure, and travel topics.",
+          "tasks": ["Summarize a short report or interview", "Follow a multi-step explanation", "Infer speaker attitude from explicit cues"],
+          "evidence_gate": "Produce an accurate structured summary of two unseen recordings and distinguish fact, reason, opinion, and next action with no consequential misunderstanding."
+        },
+        "B2": {
+          "outcome": "Follows extended standard speech and complex concrete or abstract argument, including familiar technical discussion, with selective clarification.",
+          "tasks": ["Map claims and supporting reasons", "Synthesize information from a lecture and discussion", "Track stance, qualification, and disagreement"],
+          "evidence_gate": "From two unseen extended recordings, reconstruct the argument, supporting evidence, qualifications, and speaker positions at a declared B2 rubric threshold."
+        }
+      }
+    },
+    {
+      "id": "reading",
+      "label": "Reading reception",
+      "levels": {
+        "A1": {
+          "outcome": "Understands very short simple texts, signs, forms, messages, and familiar labels one phrase at a time.",
+          "tasks": ["Locate personal and practical details", "Match signs to required actions", "Understand a short message or menu"],
+          "evidence_gate": "Complete two unseen practical reading tasks with at least 85 percent accuracy and explain which words or layout cues supplied each answer."
+        },
+        "A2": {
+          "outcome": "Understands short straightforward texts built mainly from frequent everyday or work-related language.",
+          "tasks": ["Read advertisements and notices", "Follow a short personal message", "Extract sequence and conditions from simple instructions"],
+          "evidence_gate": "Recover main purpose, audience, essential details, and required action from two unseen short texts with at least 80 percent accuracy."
+        },
+        "B1": {
+          "outcome": "Understands straightforward factual texts and personal correspondence about familiar or personally relevant subjects.",
+          "tasks": ["Summarize an article", "Compare two practical sources", "Identify writer position and explicit justification"],
+          "evidence_gate": "For two unseen texts of different genres, produce accurate summaries and evidence-linked answers while separating stated content from inference."
+        },
+        "B2": {
+          "outcome": "Reads independently across varied genres, adapting strategy and understanding complex argument, while rare idiom or specialist detail may require reference support.",
+          "tasks": ["Analyze argument structure", "Synthesize conflicting sources", "Interpret register, implication, and qualification"],
+          "evidence_gate": "Synthesize two unseen complex texts, attribute claims correctly, evaluate their relationship, and justify interpretations with textual evidence."
+        }
+      }
+    },
+    {
+      "id": "oral_production",
+      "label": "Spoken production",
+      "levels": {
+        "A1": {
+          "outcome": "Produces short rehearsed phrases and simple sentences about self, people, places, possessions, routines, and immediate needs.",
+          "tasks": ["Introduce self and another person", "Describe home and routine", "Give a short prepared practical message"],
+          "evidence_gate": "Deliver two one-minute samples that communicate all required facts intelligibly despite pauses and limited linking."
+        },
+        "A2": {
+          "outcome": "Gives a simple series of linked descriptions about everyday life, past events, plans, preferences, and familiar experiences.",
+          "tasks": ["Describe an event", "Explain a plan and preference", "Give simple directions or instructions"],
+          "evidence_gate": "Deliver two unrehearsed two-minute accounts with intelligible sequencing, basic reasons, and successful listener comprehension."
+        },
+        "B1": {
+          "outcome": "Produces reasonably fluent connected accounts, explanations, and descriptions on familiar topics and can state reasons for views and plans.",
+          "tasks": ["Narrate and reflect on an experience", "Explain a process or problem", "Present and support an opinion"],
+          "evidence_gate": "Give a four-minute structured response to an unseen prompt, answer follow-up questions, and maintain a clear timeline or argument."
+        },
+        "B2": {
+          "outcome": "Gives clear, systematically developed descriptions, presentations, and arguments with relevant detail and explicit relationships between ideas.",
+          "tasks": ["Present a balanced argument", "Explain a complex process", "Synthesize and evaluate alternatives"],
+          "evidence_gate": "Give a six-minute presentation from brief preparation, sustain a qualified position, integrate examples, and respond coherently to challenge."
+        }
+      }
+    },
+    {
+      "id": "oral_interaction",
+      "label": "Spoken interaction",
+      "levels": {
+        "A1": {
+          "outcome": "Participates in basic exchanges when the partner speaks slowly, repeats or reformulates, and helps maintain the interaction.",
+          "tasks": ["Exchange personal information", "Buy or order something", "Ask for repetition and clarification"],
+          "evidence_gate": "Complete two live role-plays, obtain the intended outcome, and use at least one repair strategy rather than abandoning the exchange."
+        },
+        "A2": {
+          "outcome": "Handles simple routine exchanges and short social conversations, though normally cannot sustain interaction without support.",
+          "tasks": ["Arrange a meeting", "Handle a routine service problem", "Invite, accept, refuse, and suggest an alternative"],
+          "evidence_gate": "Complete two unscripted transactions with turn-taking, clarification, and an agreed result; critical details must be correct."
+        },
+        "B1": {
+          "outcome": "Participates without preparation in familiar conversation and manages many travel, service, educational, and workplace problems.",
+          "tasks": ["Negotiate a practical solution", "Explain and respond to a complaint", "Agree and disagree with reasons"],
+          "evidence_gate": "Sustain an eight-minute unseen interaction, repair one misunderstanding, and reach or clearly document a practical decision."
+        },
+        "B2": {
+          "outcome": "Interacts with sufficient spontaneity and fluency to sustain normal discussion, defend views, negotiate disagreement, and adapt formality.",
+          "tasks": ["Chair or contribute to a discussion", "Negotiate competing priorities", "Challenge and qualify claims tactfully"],
+          "evidence_gate": "Sustain a ten-minute discussion with spontaneous follow-up, balanced participation, explicit stance management, and appropriate register."
+        }
+      }
+    },
+    {
+      "id": "writing",
+      "label": "Written production and interaction",
+      "levels": {
+        "A1": {
+          "outcome": "Writes personal details, isolated phrases, simple linked sentences, and very short messages for immediate needs.",
+          "tasks": ["Complete a form", "Write a short message", "Describe self or routine in simple sentences"],
+          "evidence_gate": "Produce a form and two short unseen messages whose purpose, recipient, essential facts, and requested action are all clear."
+        },
+        "A2": {
+          "outcome": "Writes a simple series of sentences and short routine correspondence about everyday activities, events, needs, and arrangements.",
+          "tasks": ["Write an invitation or cancellation", "Describe a past event", "Request information or assistance"],
+          "evidence_gate": "Produce two unseen 80-120 word texts of different purposes with adequate organization, address conventions, and all task points covered."
+        },
+        "B1": {
+          "outcome": "Writes connected linear texts and correspondence about familiar subjects, experiences, opinions, goals, and practical problems.",
+          "tasks": ["Write a complaint or application", "Narrate and reflect", "Explain a position with reasons"],
+          "evidence_gate": "Produce two unseen 150-200 word genres; meet purpose and audience, organize paragraphs, support points, and self-correct major ambiguity."
+        },
+        "B2": {
+          "outcome": "Writes clear detailed texts that synthesize and evaluate information, sustain argument, and adapt tone and genre to purpose and addressee.",
+          "tasks": ["Write a formal argument", "Synthesize multiple sources", "Respond to a complex professional or public issue"],
+          "evidence_gate": "Produce two unseen 250-350 word genres, including one source-based task, with coherent argument, accurate attribution, controlled register, and effective revision."
+        }
+      }
+    },
+    {
+      "id": "mediation",
+      "label": "Mediation",
+      "levels": {
+        "A1": {
+          "outcome": "Relays predictable, immediately relevant names, numbers, places, times, and simple instructions when expression and source are highly accessible.",
+          "tasks": ["Relay appointment details", "Point out a simple rule", "Use a visual to help another person understand"],
+          "evidence_gate": "Relay all critical details from an unseen short source without inventing information and check that the recipient understood."
+        },
+        "A2": {
+          "outcome": "Relays the main point and essential details of short simple sources and contributes to straightforward collaborative meaning-making.",
+          "tasks": ["Explain a notice to another person", "Summarize simple instructions", "Help a pair agree on a routine plan"],
+          "evidence_gate": "Transform one unseen source for a new audience, preserve essential meaning, and document one successful clarification."
+        },
+        "B1": {
+          "outcome": "Conveys main points from longer uncomplicated sources and supports collaborative work by linking contributions and explaining problems.",
+          "tasks": ["Summarize an article for a peer", "Explain data or a process", "Facilitate a small-group decision"],
+          "evidence_gate": "Produce an audience-appropriate mediation from two source modes and facilitate a group outcome without distorting positions."
+        },
+        "B2": {
+          "outcome": "Relays detailed complex information, synthesizes sources, and facilitates shared understanding between perspectives in sensitive or specialized contexts.",
+          "tasks": ["Synthesize conflicting accounts", "Explain technical information to a non-specialist", "Facilitate disagreement"],
+          "evidence_gate": "Mediate two complex sources for a specified audience, preserve qualifications, attribute viewpoints, and resolve or accurately frame disagreement."
+        }
+      }
+    },
+    {
+      "id": "online_interaction",
+      "label": "Online interaction",
+      "levels": {
+        "A1": {
+          "outcome": "Posts very simple messages and personal information using templates, translation support, or other tools where needed.",
+          "tasks": ["Post a greeting or status", "Confirm a simple arrangement", "Complete an online profile safely"],
+          "evidence_gate": "Complete an unseen low-risk online exchange with correct identity, time, and action details and appropriate privacy choices."
+        },
+        "A2": {
+          "outcome": "Exchanges basic social messages, brief comments, and simple transaction details in a supported digital environment.",
+          "tasks": ["Participate in a short chat", "Comment and ask a follow-up", "Arrange a service or meeting online"],
+          "evidence_gate": "Complete a multi-turn asynchronous exchange, respond to all actionable points, and repair one ambiguous message."
+        },
+        "B1": {
+          "outcome": "Participates in online accounts and discussions on familiar topics, manages routine transactions, and clarifies misunderstandings with preparation or tools.",
+          "tasks": ["Contribute to a forum thread", "Coordinate a group task", "Resolve a routine online service issue"],
+          "evidence_gate": "Sustain an unseen threaded exchange with coherent references, appropriate tone, privacy awareness, and a documented outcome."
+        },
+        "B2": {
+          "outcome": "Participates actively in threaded or live digital discussion, links contributions, handles multimodal context, and repairs misunderstandings diplomatically.",
+          "tasks": ["Moderate a threaded discussion", "Collaborate on a decision", "Challenge misinformation with sources and tact"],
+          "evidence_gate": "Complete an extended multi-party simulation that demonstrates turn linkage, source attribution, register control, repair, and safe digital conduct."
+        }
+      }
+    },
+    {
+      "id": "pronunciation",
+      "label": "Phonological control",
+      "levels": {
+        "A1": {
+          "outcome": "Produces a limited repertoire of familiar words and phrases intelligibly with listener effort and support.",
+          "tasks": ["Contrast selected German vowels and consonants", "Place basic word stress", "Use question versus statement intonation"],
+          "evidence_gate": "In controlled words, connected sentences, and spontaneous speech, the intended message is recoverable; critical numbers and names are intelligible."
+        },
+        "A2": {
+          "outcome": "Is generally understandable in familiar phrases and short utterances, though accent and prosody may still trigger requests for repetition.",
+          "tasks": ["Use vowel length and final devoicing", "Maintain stress in separable verbs and compounds", "Chunk short utterances"],
+          "evidence_gate": "Three recorded samples are understood by an unfamiliar listener with no more than occasional repetition and no critical-detail error."
+        },
+        "B1": {
+          "outcome": "Is generally intelligible in connected speech despite noticeable accent and occasional sound or stress errors.",
+          "tasks": ["Control sentence focus", "Use reductions without losing clarity", "Maintain rhythm across connected clauses"],
+          "evidence_gate": "Connected and spontaneous samples remain intelligible throughout; stress and intonation support rather than obscure intended meaning."
+        },
+        "B2": {
+          "outcome": "Uses clear articulation and prosody flexibly enough that accent rarely interferes with intelligibility or discourse meaning.",
+          "tasks": ["Signal contrast and stance prosodically", "Manage long information groups", "Adapt delivery for presentation and discussion"],
+          "evidence_gate": "An unfamiliar listener accurately follows a presentation and discussion; articulation, stress, rhythm, and intonation consistently support structure and stance."
+        }
+      }
+    },
+    {
+      "id": "orthography",
+      "label": "Orthographic control",
+      "levels": {
+        "A1": {
+          "outcome": "Copies familiar words and writes basic personal information with elementary capitalization and punctuation.",
+          "tasks": ["Write names, addresses, dates, and common compounds", "Capitalize sentence starts and nouns", "Use basic terminal punctuation"],
+          "evidence_gate": "Produce an intelligible short text with accurate personal details, noun capitalization, and sentence boundaries."
+        },
+        "A2": {
+          "outcome": "Spells familiar oral vocabulary with reasonable accuracy and uses conventional layout for short messages.",
+          "tasks": ["Apply common sound-letter patterns", "Use comma conventions in basic clause combinations", "Write separable and compound forms"],
+          "evidence_gate": "Edit a short unseen text and produce a new message with no spelling or punctuation error that changes essential meaning."
+        },
+        "B1": {
+          "outcome": "Produces continuous intelligible text with generally conventional spelling, paragraphing, capitalization, and punctuation.",
+          "tasks": ["Punctuate subordinate and relative clauses", "Control compound and infinitive spelling", "Apply paragraph and quotation conventions"],
+          "evidence_gate": "Revise a 180-word unseen draft against cited 2024 rule categories and produce a clean independent text with only non-disruptive errors."
+        },
+        "B2": {
+          "outcome": "Uses conventional paragraphing, layout, spelling, and punctuation with a high degree of control across formal and digital genres.",
+          "tasks": ["Control complex comma patterns", "Apply separate/combined and capitalization rules in abstract prose", "Edit for typographic consistency"],
+          "evidence_gate": "Edit and produce a 300-word formal text, justify difficult choices with official rule sections, and leave no systematic orthographic error."
+        }
+      }
+    },
+    {
+      "id": "sociolinguistic_pragmatic",
+      "label": "Sociolinguistic and pragmatic competence",
+      "levels": {
+        "A1": {
+          "outcome": "Uses basic greetings, forms of address, thanks, apologies, and turn signals in predictable situations.",
+          "tasks": ["Choose du or Sie in a guided context", "Open and close a short exchange", "Make a polite basic request"],
+          "evidence_gate": "Complete two role-plays without a consequential address or politeness mismatch and recognize when clarification is needed."
+        },
+        "A2": {
+          "outcome": "Handles routine invitations, refusals, apologies, requests, and social conventions with simple politeness and sequencing.",
+          "tasks": ["Decline and offer an alternative", "Soften a request", "Take and yield a turn"],
+          "evidence_gate": "Select appropriate opening, address, request strength, and closing in three contrasting routine contexts."
+        },
+        "B1": {
+          "outcome": "Maintains neutral register, manages turns, expresses stance and emotion, and recognizes common politeness expectations in familiar settings.",
+          "tasks": ["Complain constructively", "Disagree and preserve rapport", "Adapt a message to friend, colleague, or institution"],
+          "evidence_gate": "Transform the same content for three audiences and explain the pragmatic choices; no version may create unintended offense or ambiguity."
+        },
+        "B2": {
+          "outcome": "Controls formal and informal register, discourse organization, stance, politeness, and relevant sociocultural cues in sustained interaction.",
+          "tasks": ["Negotiate delicate disagreement", "Qualify certainty and attribution", "Shift register across professional, public, and personal genres"],
+          "evidence_gate": "Sustain a sensitive role-play and produce two register-shifted texts while preserving content, relationships, and communicative purpose."
+        }
+      }
+    }
+  ],
+  "level_completion_gates": {
+    "A1": "Pass every dimension at A1 in distinct unseen tasks, then repeat a mixed transfer sample after at least seven days.",
+    "A2": "Retain A1 gates and pass every A2 dimension, including one multi-step service scenario combining listening, interaction, writing, and mediation.",
+    "B1": "Retain A1-A2 capabilities and pass every B1 dimension, including one non-routine problem-solving capstone across at least four modes.",
+    "B2": "Pass every B2 dimension and a multi-source capstone combining complex reception, synthesis, sustained argument, interaction, mediation, register control, and delayed transfer."
+  },
+  "governance": {
+    "aggregate_score_is_sufficient": false,
+    "ai_evaluation_status": "provisional",
+    "human_review_recommended_for": ["oral_production", "oral_interaction", "writing", "mediation", "sociolinguistic_pragmatic"],
+    "required_evidence_states": ["guided", "independent", "unseen_transfer", "delayed_retention"]
+  }
+}

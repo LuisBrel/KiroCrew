@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "app": "research-studio",
+  "folders": [
+    {"path": "Research Studio", "default_agent": null},
+    {"path": "Research Studio/Conductor", "default_agent": "research-studio-conductor"},
+    {"path": "Research Studio/rs-evidence-triage", "default_agent": "rs-evidence-triage"},
+    {"path": "Research Studio/rs-examiner", "default_agent": "rs-examiner"},
+    {"path": "Research Studio/rs-investigator", "default_agent": "rs-investigator"},
+    {"path": "Research Studio/rs-mentor", "default_agent": "rs-mentor"},
+    {"path": "Research Studio/rs-methodologist", "default_agent": "rs-methodologist"},
+    {"path": "Research Studio/rs-supervisor", "default_agent": "rs-supervisor"},
+    {"path": "Research Studio/rs-writer", "default_agent": "rs-writer"}
+  ]
+}

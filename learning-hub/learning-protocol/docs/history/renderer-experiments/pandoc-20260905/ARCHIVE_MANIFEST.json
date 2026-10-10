@@ -1,0 +1,42 @@
+{
+  "source_branch": "fix/study-guide-design-restoration-20260905",
+  "source_commit": "789eb8df98920c2b1906f4fc731b1b88f7faeab0",
+  "status": "Historical document-only experiment; superseded by the canonical terracotta compiler. Not an active generator or current verification receipt.",
+  "files": [
+    {
+      "original": "learning-protocol/tools/local-pandoc/README.md",
+      "archived": "learning-protocol/docs/history/renderer-experiments/pandoc-20260905/README.md",
+      "sha256": "44523f535c49e583547f23d85d7772c9295757f5413341f26bb2e810c0e12900"
+    },
+    {
+      "original": "learning-protocol/tools/local-pandoc/cv-local-verification-20260905.json",
+      "archived": "learning-protocol/docs/history/renderer-experiments/pandoc-20260905/cv-local-verification-20260905.json",
+      "sha256": "02f390e5fb91e623821949f92b35db28eedb006f92b2ca1485458699586d81b5"
+    },
+    {
+      "original": "learning-protocol/tools/local-pandoc/cv-restored-verification-20260905.json",
+      "archived": "learning-protocol/docs/history/renderer-experiments/pandoc-20260905/cv-restored-verification-20260905.json",
+      "sha256": "8a5a2157805261345bdca599c5a9dd4dc0f420981c35fe58d5e860156229d481"
+    },
+    {
+      "original": "learning-protocol/tools/local-pandoc/local_course_build.py",
+      "archived": "learning-protocol/docs/history/renderer-experiments/pandoc-20260905/local_course_build.py.txt",
+      "sha256": "116e72c95f2f5f2332734cac4ec179496fa223a5a54db39e0b1cb7cff6fe4d1b"
+    },
+    {
+      "original": "learning-protocol/tools/local-pandoc/local_visuals.py",
+      "archived": "learning-protocol/docs/history/renderer-experiments/pandoc-20260905/local_visuals.py.txt",
+      "sha256": "f65e35bf6d0703d55df38ee53179f82531f6531f6635e15753f08da87ff37e55"
+    },
+    {
+      "original": "learning-protocol/tools/local-pandoc/test_design_restoration.py",
+      "archived": "learning-protocol/docs/history/renderer-experiments/pandoc-20260905/test_design_restoration.py.txt",
+      "sha256": "f02975a0211994b80dfc963391a73a59853edc17d0d7d044daf3e2c3ceb83057"
+    },
+    {
+      "original": "learning-protocol/tools/local-pandoc/test_local_course_build.py",
+      "archived": "learning-protocol/docs/history/renderer-experiments/pandoc-20260905/test_local_course_build.py.txt",
+      "sha256": "7e388f8aa0789e118041ca88182c47442635236125cab55b30ac9710b7517a1d"
+    }
+  ]
+}

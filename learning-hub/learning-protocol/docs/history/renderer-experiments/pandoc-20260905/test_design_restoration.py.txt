@@ -1,0 +1,148 @@
+"""Design/source fidelity regressions for the restored CV guide.
+
+Set RESTORATION_FIXTURE_DIR to the local design_restore folder for the full
+source comparison. Small renderer tests run without private source fixtures.
+"""
+from __future__ import annotations
+import copy
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import zipfile
+import pytest
+from docx import Document
+from lxml import etree
+from local_course_build import Guide, REQUIRED_CUES, PANELS, reference_docx, finish_docx, anchor
+
+ROOT=Path(os.environ.get('RESTORATION_FIXTURE_DIR', Path(__file__).resolve().parents[1]))
+CORE=('summary','explanation','definitions','key_points','formulas','worked_examples','practice_problems','recall_questions','misconceptions','source_refs','voice_activity')
+
+def load(name):
+    path=ROOT/name
+    if not path.is_file():pytest.skip('Full source fixture not supplied: '+str(path))
+    return json.loads(path.read_text())
+
+def sections(package):
+    return {s['number']:s for u in package['units'] for s in u['sections']}
+
+@pytest.mark.parametrize('number',['1.1','1.2','1.3','2.1','2.2','2.3','3.1','3.2','3.3','4.1','4.2','4.3','4.4','5.1','5.2','5.3'])
+def test_main_lesson_content_is_not_rewritten(number):
+    current=sections(load('computer-vision-local-build/study_package.json'))[number]
+    restored=sections(load('restored_study_package.json'))[number]
+    for key in CORE:assert restored.get(key)==current.get(key),(number,key)
+
+@pytest.mark.parametrize('number',['1.1','1.2','1.3','2.1','2.2','2.3','3.1','3.2','3.3','4.1','4.2','4.3','4.4','5.1','5.2','5.3'])
+def test_earlier_pedagogical_fields_are_retained(number):
+    old=sections(load('old_study_package.json'))[number]
+    restored=sections(load('restored_study_package.json'))[number]
+    for key in REQUIRED_CUES+('comparisons','procedure'):
+        assert restored.get(key)==old.get(key,[] if key not in REQUIRED_CUES[:4] else ''),(number,key)
+    assert restored['reference_misconceptions']==old['misconceptions']
+
+
+def test_complete_source_hierarchy_and_reference_tables():
+    p=load('restored_study_package.json');old=load('old_study_package.json')
+    assert [(u['number'],u['title']) for u in p['units']]==[(u['number'],u['title']) for u in old['units']]
+    assert set(sections(p))==set(sections(old))
+    ss=sections(p).values()
+    assert sum(len(s['comparisons']) for s in ss)==9
+    assert sum(bool(s['procedure']) for s in ss)==6
+    assert sum(len(s['reference_formulas']) for s in ss)==8
+    assert sum(len(s['worked_examples']) for s in ss)==25
+
+
+def test_current_figures_are_preserved_byte_for_byte():
+    p=load('restored_study_package.json')
+    visuals=[p['orientation_visual']]+[v for s in sections(p).values() for v in s['visuals']]
+    assert len(visuals)==22
+    for v in visuals:
+        file=ROOT/'preserved_visuals'/v['preserved_file']
+        assert hashlib.sha256(file.read_bytes()).hexdigest()==v['preserved_sha256']
+
+
+def test_generation_does_not_mutate_authored_content(tmp_path):
+    p=load('restored_study_package.json');before=copy.deepcopy(p)
+    g=Guide(p,tmp_path,ROOT/'preserved_visuals');markdown=g.render()
+    assert p==before
+    assert markdown.index('{#glossary}')<markdown.index('{#unit-1}')
+    assert len(g.questions)==119
+    assert len(g.visuals)==23
+    assert len({q['id'] for q in g.questions})==119
+    for heading in ['Method selection','Before you calculate','Core definitions','What you need to know','Exam-sheet checklist','Common misconceptions']:
+        assert markdown.count(heading)>=16,heading
+
+
+def test_duplicate_question_ids_are_rejected(tmp_path):
+    g=Guide({'units':[]},tmp_path)
+    g.q('Question','Answer','Q1')
+    with pytest.raises(ValueError,match='Duplicate'):g.q('Other','Answer','Q1')
+
+
+def test_empty_answer_is_not_silently_accepted(tmp_path):
+    g=Guide({'units':[]},tmp_path)
+    with pytest.raises(ValueError,match='missing'):g.q('Question','','Q1')
+
+
+def test_preserved_visual_path_cannot_escape_root(tmp_path):
+    inner=tmp_path/'images';inner.mkdir()
+    external=tmp_path/'outside.png';external.write_bytes(b'not read')
+    g=Guide({'units':[]},tmp_path/'assets',inner)
+    with pytest.raises(ValueError):g.fig({'id':'unsafe','preserved_file':'../outside.png','preserved_sha256':'ignored'})
+
+
+def test_template_keeps_hierarchical_headings_and_semantic_styles(tmp_path):
+    path=tmp_path/'reference.docx';reference_docx(path,{'course_code':'TEST'})
+    d=Document(path)
+    ns={'w':'http://schemas.openxmlformats.org/wordprocessingml/2006/main'}
+    for name in ('Heading 1','Heading 2'):
+        xml=d.styles[name].element
+        assert xml.find('.//w:shd',ns) is not None
+        assert xml.find('.//w:pBdr',ns) is not None
+    assert d.styles['Heading 1'].font.size>d.styles['Heading 2'].font.size>d.styles['Heading 3'].font.size
+    for name in PANELS:assert d.styles[name].element.find('.//w:shd',ns) is not None
+
+
+def test_rendered_document_navigation_tables_and_images():
+    report=load('output/assets/build_report.json')
+    assert report['units']==5 and report['sections']==16
+    assert report['tables']==70
+    assert report['glossary_terms']==74
+    assert report['questions']==119
+    assert report['visuals']==23
+    assert report['native_equations']>=114
+    assert report['broken_internal_links']==[]
+    assert report['all_embedded_visual_hashes_match']
+    assert report['semantic_style_counts']['Purpose']>=16
+    assert report['semantic_style_counts']['Connections']==16
+    assert report['semantic_style_counts']['Recognition']==16
+    assert report['semantic_style_counts']['Misconception']>=16
+    for rec in report['cue_coverage']:assert set(rec['fields'])==set(REQUIRED_CUES)
+
+
+def test_question_and_answer_content_unchanged():
+    current=load('computer-vision-local-build/study_package.json')
+    actual={q['id']:q for q in load('output/assets/tutor_index.json')['questions']}
+    for u in current['units']:
+        for s in u['sections']:
+            for i,q in enumerate(s['practice_problems'],1):
+                item=actual[f'P-{s["number"]}-{i}']
+                assert item['question']==q.get('problem',q.get('question','')).strip()
+                assert item['answer']==q['answer'].strip()
+            for i,q in enumerate(s['recall_questions'],1):
+                item=actual[f'R-{s["number"]}-{i}']
+                assert item['question']==q['question'].strip()
+                assert item['answer']==q['answer'].strip()
+
+
+def test_final_docx_is_style_rich_and_has_real_section_headings():
+    path=ROOT/'output/Introduction_to_Computer_Vision_Restored_Study_Guide.docx'
+    if not path.is_file():pytest.skip('Full rendered fixture absent')
+    d=Document(path);p=load('restored_study_package.json')
+    actual=[x.text for x in d.paragraphs if x.style.name.lower()=='heading 2']
+    for s in sections(p).values():assert actual.count(s['number']+' '+s['title'])==1
+    names=[x.text for x in d.paragraphs if x.style.name.lower()=='heading 1']
+    for u in p['units']:assert 'Unit '+str(u['number'])+' — '+u['title'] in names
+    assert names.index('Glossary and notation')<names.index('Unit 1 — Vision Fundamentals')
+    assert all(shape._inline.docPr.get('descr') for shape in d.inline_shapes)

@@ -1,0 +1,62 @@
+{
+  "computational": {
+    "label": "Computational investigation",
+    "requirements": [
+      "Baseline and primary metric",
+      "Train/development/test separation where applicable",
+      "Seed and environment capture",
+      "Ablations, resource use, leakage checks"
+    ],
+    "not_claimed": "Performance on one benchmark is not universal capability."
+  },
+  "literature": {
+    "label": "Literature investigation",
+    "requirements": [
+      "Search queries and dates",
+      "Inclusion/exclusion criteria",
+      "Access levels and claim passages",
+      "Contradictions, corrections, coverage limits"
+    ],
+    "not_claimed": "A narrative synthesis is not automatically a systematic review."
+  },
+  "systematic-review": {
+    "label": "Systematic-review planning",
+    "requirements": [
+      "Prospective protocol",
+      "Screening decisions with reasons",
+      "Duplicate resolution and independent screening where appropriate",
+      "Risk-of-bias and reporting checklist selected for the discipline"
+    ],
+    "not_claimed": "The application cannot certify that a search is exhaustive."
+  },
+  "mathematical": {
+    "label": "Mathematical investigation",
+    "requirements": [
+      "Definitions and assumptions",
+      "Explicit intermediate derivations",
+      "Counterexamples and boundary cases",
+      "Proof checking or independent expert review"
+    ],
+    "not_claimed": "Language-model agreement does not prove a theorem."
+  },
+  "qualitative": {
+    "label": "Qualitative-study planning",
+    "requirements": [
+      "Appropriate ethics and consent review before recruitment",
+      "Sampling rationale",
+      "Interpretive method and reflexivity",
+      "Anonymization and data handling plan"
+    ],
+    "not_claimed": "Quantitative grading does not establish interpretive validity."
+  },
+  "replication": {
+    "label": "Reproduction and replication",
+    "requirements": [
+      "Identify exact original claim",
+      "Recover permitted inputs and code version",
+      "Document deviations",
+      "Compare discrepancies without hiding failures"
+    ],
+    "not_claimed": "Exact reproduction and independent replication are not interchangeable."
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "active_gateway": {
+    "model_id": "none",
+    "offline": true,
+    "provider_id": "disabled",
+    "ready": false,
+    "status": "unconfigured"
+  },
+  "catalog": {
+    "default_provider": "disabled",
+    "default_run_budget": {
+      "allow_fallback": true,
+      "max_cost_usd": 1.0,
+      "max_input_tokens": 80000,
+      "max_output_tokens": 8000,
+      "max_total_tokens": 88000
+    },
+    "providers": [
+      {
+        "credential_available": false,
+        "input_cost_per_million_usd": 0.0,
+        "json_schema": true,
+        "max_input_tokens": 32000,
+        "max_output_tokens": 4000,
+        "max_retries": 0,
+        "model_id": "none",
+        "offline": true,
+        "output_cost_per_million_usd": 0.0,
+        "provider_id": "disabled",
+        "secret_ref": null,
+        "status": "unconfigured",
+        "structured_outputs": true,
+        "timeout_seconds": 60.0
+      },
+      {
+        "credential_available": false,
+        "input_cost_per_million_usd": 0.0,
+        "json_schema": true,
+        "max_input_tokens": 100000,
+        "max_output_tokens": 10000,
+        "max_retries": 2,
+        "model_id": "lifeos-fixture-v1",
+        "offline": true,
+        "output_cost_per_million_usd": 0.0,
+        "provider_id": "fixture",
+        "secret_ref": null,
+        "status": "test_only",
+        "structured_outputs": true,
+        "timeout_seconds": 5.0
+      }
+    ]
+  },
+  "credentials_persisted": false,
+  "live_provider_configured": false
+}

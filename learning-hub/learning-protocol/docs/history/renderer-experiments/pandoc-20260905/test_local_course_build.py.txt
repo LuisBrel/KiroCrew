@@ -1,0 +1,67 @@
+"""Small deterministic regressions. These do not certify open-ended ML projects."""
+import copy
+from fractions import Fraction
+import math
+from pathlib import Path
+import itertools
+import statistics
+import pytest
+from local_visuals import render_visual
+from local_course_build import anchor
+
+CASES = [
+ ('optical-power',1/.05,20),('projection',-50*100/1000,-5),
+ ('aperture-diameter',50/4,12.5),('aperture-area-ratio',(4/8)**2,.25),
+ ('thin-lens',float(1/(Fraction(1,50)-Fraction(1,1000))),1000/19),
+ ('pixel-count',640*480,307200),('rgb-storage',640*480*3,921600),
+ ('box-filter',(8*2+6)/9,22/9),('gaussian-filter',(4*1*2+4*2*2+4*6)/16,3),
+ ('sharpening',5*6-4*2,22),('dc',sum([2]*4),8),
+ ('median',statistics.median([0]+[10]*7+[255]),10),
+ ('mode',statistics.mode([0]+[10]*7+[255]),10),
+ ('hessian',3*2-1**2,5),('laplacian',3+2,5),
+ ('first-difference',8-5,3),('second-difference',8-2*5+2,0),
+ ('gradient',math.hypot(3,4),5),('hough',3*math.cos(0)+9*math.sin(0),3),
+ ('harris',4*3-.04*(4+3)**2,10.04),('shi-tomasi',min(4,3),3),
+ ('neuron',.5*2-1+1,1),('squared-error',(max(0,.5*2-1+1)-3)**2,4),
+ ('max-pooling',max([1,0,4,6]),6),('average-pooling',sum([1,0,4,6])/4,2.75),
+ ('precision',8/(8+2),.8),('recall',8/(8+4),2/3),
+ ('segmentation-iou',5/(6+8-5),5/9),('dilation-span',2*(3-1)+1,5),
+ ('box-iou',(2*2)/(12+12-4),.2),('video-frame',1920*1080*3,6220800),
+ ('video-rate',1920*1080*3*30,186624000),('flow-u',6/2,3),('flow-v',4/2,2),
+ ('track-prediction',14+(14-10)/.2*.2,18),('association',min(1+2,4+3),3),
+ ('temporal-iou',2/(4+4-2),1/3),
+]
+
+@pytest.mark.parametrize('name,actual,expected',CASES)
+def test_reference_calculations(name,actual,expected):
+    assert actual==pytest.approx(expected,rel=1e-10),name
+
+
+def test_binary_morphology():
+    foreground={(2,2)};offsets=set(itertools.product((-1,0,1),repeat=2))
+    dilated={(r+dr,c+dc) for r,c in foreground for dr,dc in offsets}
+    eroded={(r,c) for r,c in itertools.product(range(5),repeat=2) if all((r+dr,c+dc) in foreground for dr,dc in offsets)}
+    assert (len(dilated),len(eroded))==(9,0)
+
+
+def test_stable_anchors():
+    assert anchor('P-1.1-1')==anchor('P-1.1-1')
+    assert anchor('P-1.1-1')!=anchor('P-1.1-2')
+
+
+def test_nonfinite_graph_is_rejected(tmp_path):
+    with pytest.raises(ValueError,match='finite'):
+        render_visual({'kind':'plot','x_label':'x','y_label':'y','series':[{'x':[0,1],'y':[0,float('nan')]}]},tmp_path/'bad')
+
+
+def test_no_contract_mutation_and_editable_visuals(tmp_path):
+    s={'kind':'matrix','panels':[{'label':'Array','values':[[1,2],[3,4]]}]};old=copy.deepcopy(s)
+    render_visual(s,tmp_path/'array')
+    assert s==old
+    assert all((tmp_path/f'array.{ext}').is_file() for ext in ['png','svg','json'])
+
+
+def test_dotted_visual_stems_cannot_collide(tmp_path):
+    with pytest.raises(ValueError,match='suffix-free'):
+        render_visual({'kind':'matrix','panels':[{'values':[[1]]}]},tmp_path/'CV-1.1-1')
+    assert anchor('visual:CV-1.1-1')!=anchor('visual:CV-1.2-1')

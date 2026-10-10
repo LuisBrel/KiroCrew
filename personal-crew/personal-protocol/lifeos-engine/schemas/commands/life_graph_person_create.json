@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schema/commands/life_graph_person_create.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "display_name",
+    "aliases",
+    "relationship_context",
+    "status",
+    "privacy_mode",
+    "confidence"
+  ],
+  "properties": {
+    "display_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240
+    },
+    "aliases": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 20,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      }
+    },
+    "relationship_context": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 2000
+    },
+    "status": {
+      "enum": [
+        "active",
+        "historical",
+        "unknown",
+        "archived"
+      ]
+    },
+    "source_statement": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 12000
+    },
+    "privacy_mode": {
+      "enum": [
+        "private",
+        "restricted"
+      ]
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    }
+  }
+}

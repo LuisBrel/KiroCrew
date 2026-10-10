@@ -1,0 +1,143 @@
+{
+  "schema": "venture.neural-migration-verification.v2",
+  "date": "2026-09-20",
+  "apps_base_commit": "18f3855034b8aec96921d234c0d8eec375b670b1",
+  "source_repository": "nibelung-vault/neural-rule-packing-lab",
+  "source_repository_id": 1346771072,
+  "upstream_source_commit": "85aaba9879afffae008251109da46a173e01722e",
+  "tested_source_scope": "reconstructed selected app/library/capture files; not a full repository checkout",
+  "environment": {
+    "python": "3.13.5",
+    "torch": "2.10.0+cpu",
+    "safetensors": "0.7.0",
+    "pytest": "9.0.2"
+  },
+  "tests": {
+    "passed": 100,
+    "skipped": 0,
+    "duration_seconds": 2.98,
+    "model_library_cases": 81,
+    "capture_cases": 19,
+    "real_cpu_tensor_math": true,
+    "real_pretrained_model_or_peft_adapter": false,
+    "actual_neural_repository_capture": false,
+    "capture_remote_and_preservation_ports": "explicit test doubles"
+  },
+  "python_sources": [
+    {
+      "path": "tools/repository_retirement/capture_neural.py",
+      "bytes": 16542,
+      "sha256": "c75525bd3f44ff5c85c3ab558ea4bfe236cb7992ac9cc954bd6ad41b567bbe5b",
+      "git_blob": "a0eeebebf633c8f951a3d7555a90e9e5d9a17410"
+    },
+    {
+      "path": "tools/repository_retirement/tests/test_capture_neural.py",
+      "bytes": 8243,
+      "sha256": "027403fe313c06d1ae33a5b46031a548b7d3aea3bf74d513f4dcb9dc23ed7b21",
+      "git_blob": "647881e1149191ec6a7d8d0be3c0bd7c793f0287"
+    },
+    {
+      "path": "venture-research/research_improvement/model_research/__init__.py",
+      "bytes": 159,
+      "sha256": "c5d7efd5f2ba38fde4a17af13d8f71edda629f01bfb90fe08adaf06f222773ca",
+      "git_blob": "ef44446c70649f16815a1ca0f197ea4fc9e01381"
+    },
+    {
+      "path": "venture-research/research_improvement/model_research/_validation.py",
+      "bytes": 1972,
+      "sha256": "bb1779f140ca95f2cc711e8b294a06c0e78134dfbe230e5d7dcb58fa79ce504d",
+      "git_blob": "f798a9f85d93e547dc96f2bf1bbd64afbc8a2b81"
+    },
+    {
+      "path": "venture-research/research_improvement/model_research/controlled_evolution.py",
+      "bytes": 8493,
+      "sha256": "2e40fdec234a5492e106bca77a8e71037ad3b5b978bc72d32d24313faf4ef928",
+      "git_blob": "1bfcf032bc6fa122a95df9529b0c153f00fc250e"
+    },
+    {
+      "path": "venture-research/research_improvement/model_research/governance.py",
+      "bytes": 12246,
+      "sha256": "96d8b0391bf24d880dfd91fae82eb9fae85ee677f89976178e62da42fe71ce86",
+      "git_blob": "2a1b1186df6752bcb2ac267a44617bcd35002fcf"
+    },
+    {
+      "path": "venture-research/research_improvement/model_research/hybrid_model.py",
+      "bytes": 10669,
+      "sha256": "81a8f6067f668a837337a5996af2cda63b9b124dc59cc852bb19f3e01a655f39",
+      "git_blob": "a752cb139a9478dda0440fd1f3ea26c5fe1d9e7c"
+    },
+    {
+      "path": "venture-research/research_improvement/model_research/normalization.py",
+      "bytes": 680,
+      "sha256": "0753c777522be4b3f3c7b3e19e7314082601d028ba520ecf833d4403dfb9cf9c",
+      "git_blob": "95d280a93a7b62c8e1a33b710f6d06b9e9df71f2"
+    },
+    {
+      "path": "venture-research/research_improvement/model_research/pretrained/__init__.py",
+      "bytes": 82,
+      "sha256": "60cfc414ef7ca080587b44058126018a90f1a52522ca0e5d9007802e65fe064f",
+      "git_blob": "af103917c77e98f2474b2ba29dcdfdadc7d8e6e7"
+    },
+    {
+      "path": "venture-research/research_improvement/model_research/pretrained/_paths.py",
+      "bytes": 723,
+      "sha256": "26cbd74fb08d60374bd58886b3b9eb5753dbc78ca111221b107cc9f892bc1de5",
+      "git_blob": "8e805e92ef531a5b8e965f16d0d61c05da8dba9e"
+    },
+    {
+      "path": "venture-research/research_improvement/model_research/pretrained/donor.py",
+      "bytes": 6570,
+      "sha256": "9f3ee2007f776521744179d5878ef28c93704b36ca5008af66962de6fabb1ca8",
+      "git_blob": "044d638d470ef6a3376e482b125930c26724501e"
+    },
+    {
+      "path": "venture-research/research_improvement/model_research/pretrained/embedding_warm_start.py",
+      "bytes": 4309,
+      "sha256": "545cb74716814341b60ec3893d9a68473f5ebad478704dd6fe8c36a5ffff1705",
+      "git_blob": "395f1013bd836ea1e6190c430b271abda2a11122"
+    },
+    {
+      "path": "venture-research/research_improvement/model_research/pretrained/integration.py",
+      "bytes": 10199,
+      "sha256": "a6bc4d3c5d1ca4dc8fe90046eddb26f4b585ffd8f13172a19eaf6f860187137a",
+      "git_blob": "afdc1734f97b595c348bbe2a840daab7a56b3aff"
+    },
+    {
+      "path": "venture-research/research_improvement/model_research/pretrained/pipeline.py",
+      "bytes": 9909,
+      "sha256": "bfd8f71c80730ffc47a2cd1ef187a9d7d0954df85eba9423e5a5db7e660f3554",
+      "git_blob": "c9becccbafa41c64b1a4447a8fde8e38a3ffcfbc"
+    },
+    {
+      "path": "venture-research/research_improvement/model_research/pretrained/transplant.py",
+      "bytes": 6564,
+      "sha256": "80a3d5c0ace0ee8e8a19ee26f28a2e53e07a242a8a9c43746953f6d3b49ec5bf",
+      "git_blob": "5d121da927ce5f660739ff87c38313b7fc88ecdb"
+    },
+    {
+      "path": "venture-research/research_improvement/tests/test_model_research_migration.py",
+      "bytes": 2317,
+      "sha256": "4e199ec76bdb8c749034203f256b8c641ddc9ab1a0e86b606e6c8cfe973961b3",
+      "git_blob": "17cdebf97f9f7c6a0b13925dfb0ef95176889b36"
+    },
+    {
+      "path": "venture-research/research_improvement/tests/test_neural_library_closure.py",
+      "bytes": 19265,
+      "sha256": "60ae6ed0b122769227e1a838b77f20e9f64828e05f402be88d91783f5d748dc0",
+      "git_blob": "7658390de92dcf489265108ae5fec63d92d77f3a"
+    }
+  ],
+  "no_old_package_imports": true,
+  "native_tasks_verified": false,
+  "full_history_backup_completed": false,
+  "local_only_work_reviewed": false,
+  "github_deletion_cleared": false,
+  "local_deletion_cleared": false,
+  "limits": [
+    "Bootstrap fractions are numerical diagnostics, not promotion authorization or calibrated p-values.",
+    "Native approval and durable cross-run exposure accounting are external.",
+    "Model pipeline optional provider semantics are test doubles; the matrix/gradient/safetensors operations are real.",
+    "Capture tooling is implemented; this environment did not obtain a complete upstream Git mirror.",
+    "No full apps or upstream repository tests, private data, actual GPU or live KiroCrew integration were exercised."
+  ]
+}

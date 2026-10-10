@@ -1,0 +1,9 @@
+{
+  "id": "disabled_contacts",
+  "service": "contacts",
+  "live": false,
+  "default": true,
+  "operations": [],
+  "credentials": false,
+  "description": "Fail-closed contacts provider."
+}

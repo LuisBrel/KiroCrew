@@ -1,0 +1,29 @@
+{
+  "created_at": "2026-09-17T13:40:49.184997+00:00",
+  "files": {
+    "README.md": "c26d70e5d7202337a942711265f070dc4d16efed31b8bed1fce596997afd3fb5",
+    "experiments/abcd30bc501e49d9ab67a4aa54fc4bef/expected.json": "0d7cc422eecd8cc03b0944ece363ae560a09183b2aa2c413244716ca521cf24d",
+    "experiments/abcd30bc501e49d9ab67a4aa54fc4bef/input.json": "e179b5ec66b235d8f3f36cefce29b138be849dcc23f3e9ec84a791d81fc157b4",
+    "experiments/abcd30bc501e49d9ab67a4aa54fc4bef/sampling_worker.py": "2d9ed01b56ea06195c979b07ada120ba6a4ba8479d380d0b1d6d489a6ee8fb54",
+    "manuscript/_quarto.yml": "9754ba0e1b83cb246bf16be77b8c34210731ebd28a96ac7d6116129c7e7d9681",
+    "manuscript/index.qmd": "7658458d040295d978807d37ebd10101fc727cfb2dfe76e37ad2dbe242e626eb",
+    "manuscript/manuscript.md": "03773dff3d940609a21a9b5e9bc047d98e8d0b68fe43b4c00e15596a414f1104",
+    "manuscript/references.bib": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "records/claim/b23460c915f54c93a240845893b714cf.json": "a8e9cf8efcdd6fa9db9c57edb557747b05310f54b4a93ce0a1d73b2fd6b039cb",
+    "records/manuscript/0115fb12890c4e388b4ee57cb357ac78.json": "a8d623bdc1e6847c1f51c3aa4b21ea447d7c7a2a272ee6e09fc5abf0d25df0ce",
+    "records/manuscript/1afcef20b14b4359a125e4dae9ca5b31.json": "11e969a29763102eba30b0e18da5ade4167a49a1cd79a4bb1e56763661e77d26",
+    "records/manuscript/ab2bc79e20df47f4b4360e33b35f7323.json": "65f0df57bd82ef730a10fae8db7222ec38d47594ed5bd26d0cc2d9a1689d8a59",
+    "records/manuscript/b1f804807efa4e83af87f5269a9d4d64.json": "95d38e2ac7d22eff1ce48b8b81156c6d2b4ce7ba4c58d0b7301eaf033f9c0640",
+    "records/manuscript/b4840cc604274b54b09c8f83012c9592.json": "c24a71c72871d72ea7f7ca4a1c6028afe627b5fb513383044890211b970deeb5",
+    "records/manuscript/fb8a1fd019a646c296cc4cca18fcb478.json": "6b41738ce962dbc0edcd1bfbc673eef28dd6815e1daa1f6c8bfcc7116a95f94e",
+    "records/protocol/4be092a1e079430ea92638c4304738ba.json": "280bbdad710e38eb5f8d554bd778c1f51758b22d92b93717d8e4dceb113cf055",
+    "records/run/abcd30bc501e49d9ab67a4aa54fc4bef.json": "41976c34c2213757eab285c8125cc08597fe13f15bcb9a639715ce04cae01485",
+    "ro-crate-metadata.json": "4149b33b7637c2f4747ed96d7823be3a3c4b219f888413fd496fe0cf94d4aa14",
+    "tools/reproduce.py": "f3c8e8cd525c5b5be333778e283aacb54e8e4315947ec06aced9ddefc0c7a1a3",
+    "validation.json": "54917284d546bd23839c287ae587cdc393a5149ed88c2260120ef2bf4cd0d0b7",
+    "LEARNING_GUIDE.md": "2674faec320325ca4100ee47237d5cc7dc7304fc25ccdc10ba7af778dffc54c0"
+  },
+  "format_version": 1,
+  "private": false,
+  "project_id": "ae8f6838635f4ae3a58d73fba2c9519f"
+}

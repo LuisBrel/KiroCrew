@@ -1,0 +1,55 @@
+{
+  "default_provider": "disabled",
+  "providers": [
+    {
+      "id": "disabled",
+      "mode": "doi_status",
+      "status": "disabled",
+      "network_access": false,
+      "research_provider_id": "disabled_live",
+      "base_url": "https://api.crossref.org/v1/works/",
+      "authority": "none",
+      "description": "Fail-closed default; no metadata request is permitted."
+    },
+    {
+      "id": "fixture_crossref",
+      "mode": "doi_status",
+      "status": "available",
+      "network_access": false,
+      "research_provider_id": "fixture_offline",
+      "base_url": "https://api.crossref.org/v1/works/",
+      "authority": "crossref_metadata_fixture",
+      "description": "Deterministic offline Crossref/Crossmark metadata fixture for tests and demonstrations."
+    },
+    {
+      "id": "crossref_rest",
+      "mode": "doi_status",
+      "status": "disabled",
+      "network_access": true,
+      "research_provider_id": "https_readonly",
+      "base_url": "https://api.crossref.org/v1/works/",
+      "authority": "crossref_rest_metadata",
+      "description": "Reviewed read-only Crossref REST metadata adapter; disabled unless deployment explicitly enables it and a scoped research grant exists."
+    },
+    {
+      "id": "fixture_arxiv",
+      "mode": "arxiv_publications",
+      "status": "available",
+      "network_access": false,
+      "research_provider_id": "fixture_offline",
+      "base_url": "https://export.arxiv.org/api/query",
+      "authority": "arxiv_publication_fixture",
+      "description": "Deterministic offline arXiv Atom publication fixture for tests and demonstrations."
+    },
+    {
+      "id": "arxiv_api",
+      "mode": "arxiv_publications",
+      "status": "disabled",
+      "network_access": true,
+      "research_provider_id": "https_readonly",
+      "base_url": "https://export.arxiv.org/api/query",
+      "authority": "arxiv_public_api",
+      "description": "Reviewed read-only arXiv Atom API adapter; disabled unless deployment explicitly enables it and a scoped research grant exists."
+    }
+  ]
+}

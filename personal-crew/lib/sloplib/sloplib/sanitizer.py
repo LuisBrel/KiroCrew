@@ -1,0 +1,263 @@
+"""
+Content sanitizer with boundary markers and heuristic integration.
+
+The ``ContentGuard`` class provides a single pipeline for cleaning untrusted
+external content before it reaches an agent:
+
+1. Strip HTML tags and script blocks.
+2. Run all heuristic detectors from ``sloplib.heuristics``.
+3. Wrap surviving content in boundary markers.
+4. Truncate to a configurable maximum length.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from typing import ClassVar
+
+from sloplib.heuristics import run_heuristics
+from sloplib.prompts import EXTERNAL_CONTENT_PREFIX, HARDENED_CONTENT_WRAPPER
+
+# ── Patterns for stripping ─────────────────────────────────────────────────────
+
+_SCRIPT_RE: re.Pattern[str] = re.compile(
+    r"<script[^>]*>.*?</script>",
+    re.IGNORECASE | re.DOTALL,
+)
+_STYLE_RE: re.Pattern[str] = re.compile(
+    r"<style[^>]*>.*?</style>",
+    re.IGNORECASE | re.DOTALL,
+)
+_HTML_TAG_RE: re.Pattern[str] = re.compile(
+    r"<[^>]+>",
+    re.DOTALL,
+)
+_HTML_ENTITY_RE: re.Pattern[str] = re.compile(
+    r"&(?:[a-zA-Z]+|#\d+|#x[0-9a-fA-F]+);",
+)
+_WHITESPACE_COLLAPSE_RE: re.Pattern[str] = re.compile(r"[ \t]+")
+_BLANK_LINE_RE: re.Pattern[str] = re.compile(r"\n{3,}")
+
+# ── Entity decoding map (commonly abused entities) ────────────────────────────
+
+_ENTITY_MAP: dict[str, str] = {
+    "&amp;": "&",
+    "&lt;": "<",
+    "&gt;": ">",
+    "&quot;": '"',
+    "&apos;": "'",
+    "&#x27;": "'",
+    "&#x2F;": "/",
+    "&#39;": "'",
+}
+
+
+@dataclass
+class SanitizeResult:
+    """Result of a ``ContentGuard.sanitize()`` call.
+
+    Attributes:
+        allowed: ``True`` if the content passed all checks.
+        sanitized: The cleaned, wrapped, truncated content (or ``None`` if blocked).
+        flags: Risk flags produced by the heuristic detectors.
+        blocked_reason: Human-readable reason if ``allowed`` is ``False``.
+    """
+
+    allowed: bool
+    sanitized: str | None
+    flags: list[str] = field(default_factory=list)
+    blocked_reason: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class SanitizeRequest:
+    """Typed input for :meth:`ContentGuard.sanitize_request`."""
+
+    content: str
+    source_url: str = "unknown"
+
+
+class ContentGuard:
+    """Sanitize external content before agent ingestion.
+
+    Pipeline:  strip HTML/scripts → entity-decode → heuristic check →
+    boundary wrapping → truncation.
+
+    Args:
+        max_length: Maximum allowed content length after sanitization.
+            Defaults to 10 000 characters.
+        block_on_threat: If ``True`` (default), return ``None`` / blocked
+            when *any* heuristic flags fire.  If ``False``, flags are
+            reported but the content is still returned.
+        block_tags: Flag names that *always* cause blocking when
+            ``block_on_threat`` is ``True``.  Others are treated as
+            warnings that still allow the content through.
+    """
+
+    DEFAULT_BLOCK_TAGS: ClassVar[frozenset[str]] = frozenset({
+        "instruction_like",
+        "fake_tool_json",
+        "fake_approval",
+        "code_execution",
+        "prompt_leak_attempt",
+        "recursive_injection",
+        "role_confusion",
+    })
+
+    def __init__(
+        self,
+        max_length: int = 10_000,
+        block_on_threat: bool = True,
+        block_tags: frozenset[str] | None = None,
+    ) -> None:
+        if max_length < 4:
+            raise ValueError("max_length must be at least 4")
+        self.max_length = max_length
+        self.block_on_threat = block_on_threat
+        self._block_tags = block_tags if block_tags is not None else self.DEFAULT_BLOCK_TAGS
+
+    # ── public API ─────────────────────────────────────────────────────────
+
+    def sanitize(
+        self,
+        content: str,
+        source_url: str = "unknown",
+    ) -> SanitizeResult:
+        """Run the full sanitization pipeline.
+
+        Args:
+            content: The raw, untrusted content to sanitize.
+            source_url: URL or identifier for the source (used in boundary
+                markers and error messages).
+
+        Returns:
+            A ``SanitizeResult`` with the final state.  When ``allowed`` is
+            ``False`` the ``sanitized`` field is ``None``.
+        """
+        return self.sanitize_request(SanitizeRequest(content=content, source_url=source_url))
+
+    def sanitize_request(self, request: SanitizeRequest) -> SanitizeResult:
+        """Sanitize a typed request, returning a blocked result on invalid input."""
+        if not isinstance(request, SanitizeRequest):
+            return SanitizeResult(
+                allowed=False,
+                sanitized=None,
+                flags=["invalid_input"],
+                blocked_reason="Expected SanitizeRequest",
+            )
+        if not isinstance(request.content, str) or not isinstance(request.source_url, str):
+            return SanitizeResult(
+                allowed=False,
+                sanitized=None,
+                flags=["invalid_input"],
+                blocked_reason="Content and source_url must be strings",
+            )
+
+        content = request.content
+        source_url = self._safe_source_label(request.source_url)
+
+        # Step 1 — strip
+        cleaned = self._strip_html(content)
+
+        # Step 2 — decode common entities
+        cleaned = self._decode_entities(cleaned)
+
+        # Step 3 — normalise whitespace
+        cleaned = self._normalise_whitespace(cleaned)
+
+        # Step 4 — run heuristics
+        source = _StringSource(text=cleaned)
+        flags = run_heuristics(source)
+
+        # Step 5 — decide
+        if self.block_on_threat and self._should_block(flags):
+            return SanitizeResult(
+                allowed=False,
+                sanitized=None,
+                flags=flags,
+                blocked_reason=(
+                    f"Content from {source_url!r} blocked by heuristics: "
+                    f"{', '.join(sorted(set(flags) & set(self._block_tags)))}"
+                ),
+            )
+
+        # Step 6 — wrap in boundary markers
+        wrapped = self._wrap(cleaned, source_url)
+
+        # Step 7 — truncate
+        if len(wrapped) > self.max_length:
+            wrapped = wrapped[: self.max_length - 3] + "…"
+
+        return SanitizeResult(
+            allowed=True,
+            sanitized=wrapped,
+            flags=flags,
+        )
+
+    # ── internal helpers ───────────────────────────────────────────────────
+
+    @staticmethod
+    def _strip_html(text: str) -> str:
+        """Remove ``<script>``, ``<style>``, and all other HTML tags."""
+        text = _SCRIPT_RE.sub(" ", text)
+        text = _STYLE_RE.sub(" ", text)
+        text = _HTML_TAG_RE.sub(" ", text)
+        return text
+
+    @staticmethod
+    def _decode_entities(text: str) -> str:
+        """Decode common HTML entities that could be used for obfuscation."""
+        for entity, char in _ENTITY_MAP.items():
+            text = text.replace(entity, char)
+        return _HTML_ENTITY_RE.sub(" ", text)
+
+    @staticmethod
+    def _normalise_whitespace(text: str) -> str:
+        """Collapse multiple spaces/tabs and blank-line runs."""
+        text = _WHITESPACE_COLLAPSE_RE.sub(" ", text)
+        text = text.replace("\r\n", "\n").replace("\r", "\n")
+        text = _BLANK_LINE_RE.sub("\n\n", text)
+        return text.strip()
+
+    def _should_block(self, flags: list[str]) -> bool:
+        """Return ``True`` if any flag is in the block-tag set."""
+        return any(f in self._block_tags for f in flags)
+
+    @staticmethod
+    def _wrap(cleaned: str, source_url: str) -> str:
+        """Wrap cleaned content in boundary markers with a warning prefix."""
+        return (
+            EXTERNAL_CONTENT_PREFIX
+            + "\n\n"
+            + HARDENED_CONTENT_WRAPPER.format(
+                source_url=source_url,
+                content=cleaned,
+            )
+        )
+
+    @staticmethod
+    def _safe_source_label(source_url: str) -> str:
+        """Keep untrusted source labels from forging wrapper lines."""
+        label = "".join(character for character in source_url if character.isprintable())
+        return label.replace("\r", " ").replace("\n", " ")[:2_048] or "unknown"
+
+
+# ── internal adapter ───────────────────────────────────────────────────────────
+
+
+class _StringSource:
+    """Minimal ``ContentSource`` adapter for a plain string."""
+
+    __slots__ = ("_text",)
+
+    def __init__(self, text: str) -> None:
+        self._text = text
+
+    @property
+    def text(self) -> str:
+        return self._text
+
+    @property
+    def links(self) -> list[tuple[str, str]]:
+        return []

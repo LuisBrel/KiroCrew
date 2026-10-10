@@ -1,0 +1,390 @@
+{
+  "date": "2026-09-07",
+  "content_base_commit": "fd8b1639faba3b49c2af461f26eaa7e6c4feae08",
+  "release_tag": "learning-catalogue-progress-20260907",
+  "qualification": "local pre-publication verification; final source revision is in RELEASE_MANIFEST.json",
+  "core_tests_passed": 502,
+  "subtests_passed": 3,
+  "standard_checks": {
+    "passed": true,
+    "stages": [
+      {
+        "stage": "environment",
+        "returncode": 0,
+        "passed": true
+      },
+      {
+        "stage": "source-budget",
+        "returncode": 0,
+        "passed": true
+      },
+      {
+        "stage": "core",
+        "returncode": 0,
+        "passed": true
+      },
+      {
+        "stage": "portable",
+        "returncode": 0,
+        "passed": true
+      },
+      {
+        "stage": "catalog",
+        "returncode": 0,
+        "passed": true
+      },
+      {
+        "stage": "catalog-tests",
+        "returncode": 0,
+        "passed": true
+      },
+      {
+        "stage": "package",
+        "returncode": 0,
+        "passed": true
+      },
+      {
+        "stage": "examples",
+        "returncode": 0,
+        "passed": true
+      },
+      {
+        "stage": "priority-content",
+        "returncode": 0,
+        "passed": true
+      },
+      {
+        "stage": "implementations",
+        "returncode": 0,
+        "passed": true
+      },
+      {
+        "stage": "studios",
+        "returncode": 0,
+        "passed": true
+      }
+    ],
+    "portable_drift": [],
+    "learner_state_changed": false
+  },
+  "courses": [
+    {
+      "course": "cloud_computing",
+      "pages": 128,
+      "counts": {
+        "questions": 128,
+        "visuals": 26,
+        "embedded_images": 26,
+        "worked_examples": 21,
+        "learning_studios": 0,
+        "internal_links": 351
+      },
+      "docx_sha256": "94afaf59b6bab46a7a529969ba280a31506a5e0ba88bd732af8e95d9a7054fa7",
+      "pdf_sha256": "2f624330cd594d3d027ca9edc2b5cf411d5ff898985af6cad94e3510c9b501c2",
+      "structure_pass": true,
+      "render_pass": true,
+      "factual_review": "partial_review",
+      "scope_complete": false
+    },
+    {
+      "course": "german_a1",
+      "pages": 318,
+      "counts": {
+        "questions": 221,
+        "visuals": 24,
+        "embedded_images": 24,
+        "worked_examples": 3,
+        "learning_studios": 3,
+        "internal_links": 1215
+      },
+      "docx_sha256": "ec8615fa5b3fe45570390aafc25b7c3090aa7f6740e09a0a92da2ff9ed6f3d4a",
+      "pdf_sha256": "ca616f75a4baf4052c6cbb2213c841d5797aaf3f12966609a4b922a9012af184",
+      "structure_pass": true,
+      "render_pass": true,
+      "factual_review": "partial_review",
+      "scope_complete": false
+    },
+    {
+      "course": "german_a1_b2_researched",
+      "pages": 1511,
+      "counts": {
+        "questions": 914,
+        "visuals": 101,
+        "embedded_images": 101,
+        "worked_examples": 12,
+        "learning_studios": 15,
+        "internal_links": 4235
+      },
+      "docx_sha256": "6f01e11f28e2801c18185cb2d2d8962fb844523097ed2315c162931a5ffa4916",
+      "pdf_sha256": "562908a00bf4841d13165f49ec9e49c88f0c714ca4645c0b1cab15b15ca8f9ae",
+      "structure_pass": true,
+      "render_pass": true,
+      "factual_review": "partial_review",
+      "scope_complete": false
+    },
+    {
+      "course": "german_a2",
+      "pages": 413,
+      "counts": {
+        "questions": 224,
+        "visuals": 23,
+        "embedded_images": 23,
+        "worked_examples": 3,
+        "learning_studios": 3,
+        "internal_links": 1278
+      },
+      "docx_sha256": "b8c4322083994e676f73e7133afc9587bb76be4e40245a92d7c13252861e4563",
+      "pdf_sha256": "25226f9729c4fa966a1f4467f5b1031626241c1a96069f991763f2987a009856",
+      "structure_pass": true,
+      "render_pass": true,
+      "factual_review": "partial_review",
+      "scope_complete": false
+    },
+    {
+      "course": "german_b1",
+      "pages": 546,
+      "counts": {
+        "questions": 223,
+        "visuals": 23,
+        "embedded_images": 23,
+        "worked_examples": 3,
+        "learning_studios": 5,
+        "internal_links": 1722
+      },
+      "docx_sha256": "e725428b00e18fff44760f5b871ab0295c925de903a747568e0ccbd7b913ef44",
+      "pdf_sha256": "46adff6cdcdfbc3312e6af84fe1f0e98e2c3a595c483cfba1377445fcf49edae",
+      "structure_pass": true,
+      "render_pass": true,
+      "factual_review": "partial_review",
+      "scope_complete": false
+    },
+    {
+      "course": "german_b2",
+      "pages": 644,
+      "counts": {
+        "questions": 214,
+        "visuals": 22,
+        "embedded_images": 22,
+        "worked_examples": 3,
+        "learning_studios": 4,
+        "internal_links": 2079
+      },
+      "docx_sha256": "daaadbd2ad8d263e497ce3b89df307e5a761530655a922fa1aa509a0b43294a7",
+      "pdf_sha256": "6423835bc72a17d95bc1354f6fede91b935bf32bd0458d43b617fadabdf53f67",
+      "structure_pass": true,
+      "render_pass": true,
+      "factual_review": "partial_review",
+      "scope_complete": false
+    },
+    {
+      "course": "intercultural_ethics",
+      "pages": 102,
+      "counts": {
+        "questions": 113,
+        "visuals": 25,
+        "embedded_images": 25,
+        "worked_examples": 0,
+        "learning_studios": 0,
+        "internal_links": 319
+      },
+      "docx_sha256": "e31a3734192822d983ce212260d5ea3461085f863530178b2f81246f428e787b",
+      "pdf_sha256": "9606114d8717bc8ee8d150a9567e5988e3f475015e53e7ffd87bbbaaabcdb6d6",
+      "structure_pass": true,
+      "render_pass": true,
+      "factual_review": "partial_review",
+      "scope_complete": false
+    },
+    {
+      "course": "introduction_to_computer_vision",
+      "pages": 125,
+      "counts": {
+        "questions": 147,
+        "visuals": 34,
+        "embedded_images": 34,
+        "worked_examples": 25,
+        "learning_studios": 0,
+        "internal_links": 378
+      },
+      "docx_sha256": "af6608214587326dda7e2d08199af518671967dcb6d90dd549cfa65a45a197a6",
+      "pdf_sha256": "0c17fcc3caa212c9c185394973bec63d1844339dc288d645809925032bf448f5",
+      "structure_pass": true,
+      "render_pass": true,
+      "factual_review": "partial_review",
+      "scope_complete": false
+    },
+    {
+      "course": "math_analysis",
+      "pages": 166,
+      "counts": {
+        "questions": 115,
+        "visuals": 24,
+        "embedded_images": 24,
+        "worked_examples": 108,
+        "learning_studios": 0,
+        "internal_links": 315
+      },
+      "docx_sha256": "4e5c518a961c60f58cf48f8e569d0d19a978048a9869ef00155b4bb1105ab655",
+      "pdf_sha256": "8d929897353ccadee8e8c27e88a7cba226f7cf506bc7a64c946d8c366bc31ce1",
+      "structure_pass": true,
+      "render_pass": true,
+      "factual_review": "partial_review",
+      "scope_complete": false
+    },
+    {
+      "course": "python_zero_to_ml_ai",
+      "pages": 416,
+      "counts": {
+        "questions": 496,
+        "visuals": 100,
+        "embedded_images": 100,
+        "worked_examples": 46,
+        "learning_studios": 12,
+        "internal_links": 1390
+      },
+      "docx_sha256": "c02e817459b982d9970b5b94dae297610b494f8e94dfaf3c59132e36a8cc9eb9",
+      "pdf_sha256": "72f94155eb5613a773748574b7f80baf7ad6fd53cf7738fc6d424ea24d3c0f6e",
+      "structure_pass": true,
+      "render_pass": true,
+      "factual_review": "partial_review",
+      "scope_complete": false
+    },
+    {
+      "course": "statistics",
+      "pages": 323,
+      "counts": {
+        "questions": 324,
+        "visuals": 28,
+        "embedded_images": 28,
+        "worked_examples": 132,
+        "learning_studios": 0,
+        "internal_links": 816
+      },
+      "docx_sha256": "7ae65c5c4242b0dfa1a642773f713b97a6b780d85bcb16c3dca869ebd6d034a2",
+      "pdf_sha256": "7705d2f54a505996f3a2bd8de0228d5a63b22e1d47c2b483bf390a01015eadf9",
+      "structure_pass": true,
+      "render_pass": true,
+      "factual_review": "partial_review",
+      "scope_complete": false
+    }
+  ],
+  "total_pages": 4692,
+  "repeatability": [
+    {
+      "course": "introduction_to_computer_vision",
+      "first_sha256": "af6608214587326dda7e2d08199af518671967dcb6d90dd549cfa65a45a197a6",
+      "second_sha256": "af6608214587326dda7e2d08199af518671967dcb6d90dd549cfa65a45a197a6",
+      "identical_docx_bytes": true,
+      "identical_members": true
+    },
+    {
+      "course": "python_zero_to_ml_ai",
+      "first_sha256": "c02e817459b982d9970b5b94dae297610b494f8e94dfaf3c59132e36a8cc9eb9",
+      "second_sha256": "c02e817459b982d9970b5b94dae297610b494f8e94dfaf3c59132e36a8cc9eb9",
+      "identical_docx_bytes": true,
+      "identical_members": true
+    },
+    {
+      "course": "german_a1_b2_researched",
+      "first_sha256": "6f01e11f28e2801c18185cb2d2d8962fb844523097ed2315c162931a5ffa4916",
+      "second_sha256": "6f01e11f28e2801c18185cb2d2d8962fb844523097ed2315c162931a5ffa4916",
+      "identical_docx_bytes": true,
+      "identical_members": true
+    }
+  ],
+  "browser_checks": {
+    "cv": {
+      "passed": true,
+      "sections": 16,
+      "rendered_pages": 125,
+      "source_sha256": "d374957298366782edb7636147d7b68b455f8a2b3216c8e5c558b857a66fa6a9",
+      "actual_download_reopened": true,
+      "checked_state_persisted": true,
+      "live_unit_and_overall_percent": true,
+      "all_pages_and_text_preserved": true,
+      "json_export_import": true,
+      "wrong_course_rejected": true,
+      "no_external_requests": true,
+      "runtime_errors": [],
+      "browser_version": "152.0.7977.82",
+      "mastery_changed": false,
+      "word_application_ui_tested": false
+    },
+    "python": {
+      "passed": true,
+      "sections": 55,
+      "rendered_pages": 416,
+      "source_sha256": "846c79c6c2b60e1fdf9e9a41b9e37de037120783827dfef63895fbdfae2bf3e6",
+      "actual_download_reopened": true,
+      "checked_state_persisted": true,
+      "live_unit_and_overall_percent": true,
+      "all_pages_and_text_preserved": true,
+      "json_export_import": true,
+      "wrong_course_rejected": true,
+      "no_external_requests": true,
+      "runtime_errors": [],
+      "browser_version": "152.0.7977.82",
+      "mastery_changed": false,
+      "word_application_ui_tested": false
+    },
+    "german": {
+      "passed": true,
+      "sections": 48,
+      "rendered_pages": 1511,
+      "source_sha256": "8d5507de5b50ac59b5ee502cd92ff20d0f10912b28c4cbdd2c66e45456986370",
+      "actual_download_reopened": true,
+      "checked_state_persisted": true,
+      "live_unit_and_overall_percent": true,
+      "all_pages_and_text_preserved": true,
+      "json_export_import": true,
+      "wrong_course_rejected": true,
+      "no_external_requests": true,
+      "runtime_errors": [],
+      "browser_version": "152.0.7977.82",
+      "mastery_changed": false,
+      "word_application_ui_tested": false
+    }
+  },
+  "german_metadata": {
+    "canonical_entries": 3590,
+    "missing_required_fields_entries": 0,
+    "invalid_records": 0,
+    "meaning": "Field availability for scoped entries; dictionary transcription, grammar inference and author construction analysis remain distinct."
+  },
+  "cleanup": {
+    "obsolete_contact_sheets_removed": 3622,
+    "contact_sheet_bytes_reclaimed": 3490424024,
+    "original_task_output_allocated_bytes": 11735252992,
+    "preserved_archive_bytes": 432653468,
+    "source_or_personal_documents_deleted": false
+  },
+  "visual_review": {
+    "german_a1_b2_researched": [
+      7,
+      17,
+      40,
+      222
+    ],
+    "python_zero_to_ml_ai": [
+      10,
+      330
+    ],
+    "introduction_to_computer_vision": [
+      14
+    ],
+    "scope": "Selected final pages only; all other pages have automated rendering/geometry checks, not complete manual proofreading."
+  },
+  "fixes": [
+    "Complete DOCX/HTML bundle staged before final destination creation; all formats included in the ZIP.",
+    "Browser receipts and Word/PDF hashes must match; release source must be clean and committed.",
+    "Input/output acronym I/O remains prose unless explicitly authored as mathematics.",
+    "Coverage-status column widened so implemented is not split mid-word.",
+    "Legacy overview cleanup separately authorized, with current evidence and sources preserved."
+  ],
+  "limits": [
+    "Independent whole-course factual and pedagogical review remains partial.",
+    "German metadata completion is not an exhaustive universal CEFR lexicon or listening certification.",
+    "Remaining software/AI capability depth is explicitly planned/partial, not magically completed by page counts.",
+    "Native Word UI not tested; saved checkbox data and HTML browser behavior are tested.",
+    "No learner state change, credentials change, history rewrite or unrelated-worktree cleanup."
+  ]
+}

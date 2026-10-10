@@ -1,0 +1,44 @@
+{
+  "schema": "venture.neural-rule-packing-migration.v1",
+  "source_repository": "nibelung-vault/neural-rule-packing-lab",
+  "source_main": "85aaba9879afffae008251109da46a173e01722e",
+  "reviewed_integration": "b5092b978c66ab209409a730bb5c3e2bd77a4ca7",
+  "observed_branch_count": 162,
+  "destination": "venture-research/research_improvement/model_research",
+  "copied_from_main": [
+    "src/neural_rule_lab/governance.py",
+    "src/neural_rule_lab/controlled_evolution.py",
+    "src/neural_rule_lab/pretrained/donor.py",
+    "src/neural_rule_lab/pretrained/integration.py",
+    "src/neural_rule_lab/pretrained/pipeline.py",
+    "src/neural_rule_lab/pretrained/transplant.py",
+    "src/neural_rule_lab/main_model.py",
+    "src/neural_rule_lab/hybrid_model.py",
+    "src/neural_rule_lab/pretrained/embedding_warm_start.py"
+  ],
+  "already_adapted_or_migrated": [
+    "src/neural_rule_lab/alternative_architectures/venture_cycle_worker.py",
+    "src/neural_rule_lab/sequential_governance.py",
+    "src/neural_rule_lab/evaluation_robustness.py"
+  ],
+  "historical_portfolio_policy": "preserve in backup plus research index; do not activate every branch/prototype",
+  "source_license": null,
+  "redistribution_license_asserted": false,
+  "protected_runtime_promoted": false,
+  "native_task_admitted": false,
+  "continuation_date": "2026-09-20",
+  "dependency_completion": [
+    "hybrid_model.py (adapted)",
+    "normalization.py (RMSNorm extracted, no old default model import)",
+    "pretrained/embedding_warm_start.py (adapted)"
+  ],
+  "changes": "See VERIFICATION_20260920.md for safety/API corrections, exact test scope and preservation blockers.",
+  "full_history_backup_completed": false,
+  "github_deletion_authorized": false,
+  "local_deletion_authorized": false,
+  "review_notes": [
+    "Transplant dependency chain completed after migration review.",
+    "Promotion policy now fails closed when metric policy is empty/invalid.",
+    "Private evaluation recording is bound to the selected finalist and single-use."
+  ]
+}

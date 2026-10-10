@@ -1,0 +1,1025 @@
+{
+ "schema_version": "1.0",
+ "meta": {
+  "course_name": "Python Foundations to Machine Learning and AI",
+  "course_code": "PY-ZERO-MLAI",
+  "course_type": "hybrid",
+  "assessment_type": "portfolio_and_independent_defense",
+  "language": "en",
+  "institution": "Learning Protocol · independent Python and AI curriculum",
+  "source_policy": "Current official documentation and standards control technical claims; curriculum sequence, hour estimates, projects, and gates are labeled Learning Protocol synthesis."
+ },
+ "how_to_use": "Begin with diagnostic tasks. Skip a section only after passing its independent production, explanation, and debugging gate. Use 60- to 90-minute sessions: closed-book retrieval, one focused concept, deliberate implementation, tests, explanation, and scheduled review. Keep one repository per project with an environment lock, issue log, decision log, tests, and clean reproduction command. Do not let an assistant mark mastery. Require a cold no-AI task, live explanation, and seeded-fault repair at each unit gate. Progress through foundations before ML. Numerical libraries amplify Python knowledge; they do not replace it.",
+ "program_roadmap": [
+  {
+   "phase": "0 - Learning contract",
+   "units": "1",
+   "duration": "10-15 hours",
+   "focus": "Safe practice system, diagnostic, and AI permission policy.",
+   "evidence": "Written learning contract, diagnostic baseline, and learner-owned AI permission matrix."
+  },
+  {
+   "phase": "1 - Core programming",
+   "units": "2-5",
+   "duration": "120-150 hours",
+   "focus": "Independent command-line programs using control flow, collections, and functions.",
+   "evidence": "Cold-build command-line project, live explanation, and seeded-fault repair."
+  },
+  {
+   "phase": "2 - Software engineering",
+   "units": "6-10",
+   "duration": "180-220 hours",
+   "focus": "Tested, typed, packaged, secure, maintainable applications.",
+   "evidence": "Tested, typed, packaged application reproduced from a clean environment."
+  },
+  {
+   "phase": "3 - Scientific and data Python",
+   "units": "11-13",
+   "duration": "100-130 hours",
+   "focus": "Reproducible numerical, table, SQL, visualization, and statistical analysis.",
+   "evidence": "Auditable data analysis with numerical checks, SQL boundaries, and uncertainty report."
+  },
+  {
+   "phase": "4 - Classical ML",
+   "units": "14-15",
+   "duration": "70-90 hours",
+   "focus": "Leakage-resistant baselines, pipelines, tuning, calibration, and model cards.",
+   "evidence": "Leakage-resistant baseline and pipeline report defended against unseen evaluation."
+  },
+  {
+   "phase": "5 - Deep learning",
+   "units": "16",
+   "duration": "45-60 hours",
+   "focus": "Transparent PyTorch experiments that match simple baselines before complexity.",
+   "evidence": "PyTorch parity experiment with reproducible training and failure diagnosis."
+  },
+  {
+   "phase": "6 - Production and responsibility",
+   "units": "17",
+   "duration": "45-60 hours",
+   "focus": "Bounded model service with operational tests, monitoring, risk review, and rollback.",
+   "evidence": "Versioned model service with operational tests, risk review, and rollback rehearsal."
+  },
+  {
+   "phase": "7 - Capstone defense",
+   "units": "18",
+   "duration": "60-100 hours",
+   "focus": "Reproducible portfolio and independent live defense.",
+   "evidence": "Five-project portfolio, cold modification, seeded-fault diagnosis, and live defense."
+  }
+ ],
+ "units": [
+  {
+   "number": "1",
+   "title": "Learning to Program With and Without AI",
+   "tutor_prompt": "Teach Learning to Program With and Without AI through prediction, small implementations, independent tests, debugging, and delayed transfer. Do not provide a full solution before the learner attempts the task.",
+   "objectives": [
+    "Own specifications and expected behavior",
+    "Use AI progressively without surrendering understanding",
+    "Verify code, dependencies, permissions, and tests independently"
+   ],
+   "sections": [
+    {
+     "number": "1.1",
+     "title": "Computational ownership and specifications",
+     "priority": "FOUNDATIONAL",
+     "priority_rationale": "Later Python, data, machine-learning, and AI work depends on independent control of this material.",
+     "summary": "Programming begins by defining behavior precisely: inputs, outputs, invalid cases, state changes, invariants, and resource or security constraints. Code is one implementation of that contract. Before generating or writing code, create normal, boundary, and invalid examples plus an expected result that does not depend on the implementation.",
+     "intuition": "An implementation is only one answer to a specification. Write an observable requirement before deciding what a passing test should see.",
+     "why_it_matters": "A generated implementation and its generated tests may share the same mistaken assumption.",
+     "connections": "Use this section in the next project, revisit it through delayed retrieval, and require one modification that was not present in the worked model.",
+     "recognition": "Use these ideas when a task depends on computational ownership and specifications, especially when behavior changes at boundaries or across modules.",
+     "method_selection": [
+      "Describe one boundary case independently, then compare the implementation against it."
+     ],
+     "considerations": [
+      "What input is trusted?",
+      "What state can change?",
+      "What can fail?",
+      "How will correctness be checked independently?"
+     ],
+     "definitions": [
+      {
+       "term": "Specification",
+       "definition": "A precise statement of externally observable behavior and constraints."
+      },
+      {
+       "term": "Invariant",
+       "definition": "A condition that must remain true across valid state changes."
+      },
+      {
+       "term": "Test oracle",
+       "definition": "An independent basis for deciding the expected result."
+      }
+     ],
+     "key_points": [
+      "The learner owns the specification and test oracle",
+      "Observable behavior comes before syntax",
+      "Invariants describe what must remain true",
+      "A small reviewable task is safer than a giant generated patch",
+      "Changed-context performance reveals whether understanding transfers"
+     ],
+     "worked_examples": [],
+     "practice_problems": [
+      {
+       "problem": "Specify this fictional username checker without writing code: accept only strings of 3–12 characters, using lowercase ASCII letters, digits and underscore, and beginning with a lowercase letter. Return accepted or rejected. Classify amy, a_2, 2amy, ab, AMY, the empty string and the integer 123.",
+       "hint": "Apply the input-type rule before length and character rules. This is an exercise policy, not a production identity or password-security standard.",
+       "answer": "accepted: amy, a_2. rejected: 2amy (first character), ab (too short), AMY (uppercase), the empty string (too short), integer 123 (not a string). A specification must state all four checks and the two possible outputs.",
+       "difficulty": "medium"
+      },
+      {
+       "problem": "Create independent expected results for a fictional fare function. Input stops must be an integer from 0 through 50, excluding booleans; other input returns invalid. Valid fares are 200 cents plus 50 cents for each stop beyond the first two. Evaluate 0, 2, 3, 5, 50, -1, 1.5, the string \"3\" and True.",
+       "hint": "The first two stops do not add to the 200-cent base fare. Keep the result in integer cents.",
+       "answer": "0 -> 200; 2 -> 200; 3 -> 250; 5 -> 350; 50 -> 2600. -1, 1.5, string \"3\" and True -> invalid. For a valid integer s the oracle is 200 + 50 * max(s - 2, 0). Rejecting True explicitly prevents the language type hierarchy from accidentally admitting it.",
+       "difficulty": "medium"
+      }
+     ],
+     "projects": [],
+     "misconceptions": [
+      {
+       "misconception": "If code runs, the problem is solved",
+       "correction": "A single run samples one path and says little about boundaries or failures."
+      },
+      {
+       "misconception": "The model can infer the real requirement",
+       "correction": "Ambiguity must be resolved by the accountable learner or stakeholder."
+      }
+     ],
+     "traps": [
+      {
+       "mistake": "Accepting output because it runs once",
+       "avoid": "Check boundaries, failures, invariants, and changed input."
+      },
+      {
+       "mistake": "Letting AI rewrite the whole solution after one defect",
+       "avoid": "Reproduce, minimize, form a hypothesis, and make the smallest repair."
+      }
+     ],
+     "exam_notes": [
+      "Predict before running",
+      "Explain every block",
+      "Use independent expected results",
+      "Record assumptions and limitations"
+     ],
+     "recall_questions": [
+      {
+       "question": "What is the central mental model for computational ownership and specifications?",
+       "answer": "The learner owns the specification and test oracle",
+       "type": "explain"
+      },
+      {
+       "question": "Name two failure modes or misconceptions in computational ownership and specifications.",
+       "answer": "If code runs, the problem is solved; The model can infer the real requirement",
+       "type": "recall"
+      },
+      {
+       "question": "What evidence would convince you that the behavior is correct?",
+       "answer": "Independent expected results, meaningful automated or manual checks, failure-path evidence, and a changed-context retry.",
+       "type": "application"
+      }
+     ],
+     "knowledge_gate": {
+      "pass_rule": "Advance only when the learner completes the Computational ownership and specifications evidence without a generated solution and can explain the result.",
+      "independent_tasks": [
+       "Write a complete behavior contract for an unfamiliar 20-line program",
+       "Create normal, boundary, invalid, and invariant checks before implementation"
+      ],
+      "explain": [
+       "Explain why implementation-aware tests can become circular evidence"
+      ],
+      "debug": [],
+      "retention": [
+       "Repeat a changed-context version after at least seven days without reviewing the original solution."
+      ]
+     },
+     "source_refs": [
+      {
+       "file": "AUTHORITATIVE_RESEARCH.md",
+       "location": "PY-AI-NOVICES; PY-AI-LEARNING; PY-NIST-SSDF",
+       "role": "primary"
+      }
+     ],
+     "voice_activity": "Explain the mechanism aloud, predict the next step or output, then complete one changed example. State assumptions and the first error you would check.",
+     "generated_scaffold_replacements": [],
+     "teaching_note_provenance": {
+      "kind": "authored pedagogical synthesis",
+      "basis": "retained lesson and linked course concepts",
+      "source_fields_sha256": "3f5648ed654cd8d170750cd6baf1fdda383eef7793a076f5d1019ed06315c216",
+      "record": "knowledge/document-design/concept-teaching-notes.json"
+     },
+     "teaching_mode": "programming",
+     "explanation": "Start by turning a request into an observable rule. For a program that totals purchases, state whether inputs are integer cents, whether negative values are allowed, what an empty basket means, and what is returned. Write two ordinary examples and one boundary example before implementation. These examples are a small specification, not a proof that every input has been covered.\n\nBreak the task into data, transformation and presentation. A pure subtotal function can return an integer; a command-line interface can decide how to print it. If the function instead reads input, computes and prints in one place, testing a calculation also requires simulating the interface. Separating those responsibilities creates smaller things to reason about.\n\nProgrammer ownership means you can explain each state change, locate a failure and modify behavior while preserving the contract. A generated solution is a candidate. Demonstrate ownership by predicting an unseen example and repairing a deliberately inserted error without asking the generator to replace the entire program.",
+     "explanation_provenance": "Original supplemental explanation informed by the retained Python 3.12 and library references. This does not replace source text or claim a completed line-by-line review.",
+     "reading_views": {
+      "explanation": [
+       {
+        "title": "Turn a request into an observable contract",
+        "text": "Start by turning a request into an observable rule. For a program that totals purchases, state whether inputs are integer cents, whether negative values are allowed, what an empty basket means, and what is returned. Write two ordinary examples and one boundary example before implementation. These examples are a small specification, not a proof that every input has been covered."
+       },
+       {
+        "title": "Separate data, calculation and presentation",
+        "text": "Break the task into data, transformation and presentation. A pure subtotal function can return an integer; a command-line interface can decide how to print it. If the function instead reads input, computes and prints in one place, testing a calculation also requires simulating the interface. Separating those responsibilities creates smaller things to reason about."
+       },
+       {
+        "title": "Show ownership through a changed task",
+        "text": "Programmer ownership means you can explain each state change, locate a failure and modify behavior while preserving the contract. A generated solution is a candidate. Demonstrate ownership by predicting an unseen example and repairing a deliberately inserted error without asking the generator to replace the entire program."
+       }
+      ]
+     }
+    },
+    {
+     "number": "1.2",
+     "title": "Progressive AI permissions and verification",
+     "priority": "FOUNDATIONAL",
+     "priority_rationale": "Later Python, data, machine-learning, and AI work depends on independent control of this material.",
+     "summary": "AI permissions expand only after the learner can predict, implement, test, debug, and review at the preceding level. Begin with definitions and Socratic hints, then read-only review, then one small generated unit after an independent specification and oracle. File edits, shell access, dependencies, network access, merging, deployment, and security approval require progressively stronger evidence and enforced sandbox boundaries.",
+     "intuition": "Permission is enforced at the execution boundary, not by asking a model to behave.",
+     "why_it_matters": "A valid-looking tool request may still target an unauthorized resource.",
+     "connections": "Use this section in the next project, revisit it through delayed retrieval, and require one modification that was not present in the worked model.",
+     "recognition": "Use these ideas when a task depends on progressive ai permissions and verification, especially when behavior changes at boundaries or across modules.",
+     "method_selection": [
+      "Keep read, edit and external-effect permissions distinct; test a denial as well as an allowed action."
+     ],
+     "considerations": [
+      "What input is trusted?",
+      "What state can change?",
+      "What can fail?",
+      "How will correctness be checked independently?"
+     ],
+     "definitions": [
+      {
+       "term": "Least privilege",
+       "definition": "Grant only the access required for the current task."
+      },
+      {
+       "term": "Comprehension debt",
+       "definition": "Accumulated code the learner cannot explain, debug, or safely change."
+      },
+      {
+       "term": "Dependency provenance",
+       "definition": "Evidence about the origin, version, maintainer, and build of a component."
+      }
+     ],
+     "key_points": [
+      "Instructions to a model are not enforced permissions",
+      "Tests should be derived independently from generated implementation",
+      "Every dependency requires authenticity and necessity review",
+      "Read generated code before running it",
+      "Human review and independent tools remain accountable gates"
+     ],
+     "worked_examples": [],
+     "practice_problems": [],
+     "projects": [
+      {
+       "title": "AI-assisted micro-feature",
+       "brief": "Specify, test, generate, review, and repair one small function without allowing AI to modify the oracle.",
+       "deliverables": [
+        "Written specification",
+        "Independent tests",
+        "Small implementation diff",
+        "Review note and limitation"
+       ],
+       "acceptance_criteria": [
+        "Boundary and invalid tests pass",
+        "A seeded defect is detected",
+        "No unapproved dependency or permission change"
+       ],
+       "knowledge_checks": [
+        "Reimplement or modify the feature without regeneration",
+        "Explain every block and failure path"
+       ],
+       "anti_shortcut_checks": [
+        "Tests are derived from the specification in a separate context",
+        "At least one seeded defect is detected",
+        "The learner can explain and modify the code without wholesale regeneration"
+       ],
+       "ai_policy": "AI permission level: micro-generation. The learner writes the specification and expected results first, reviews every diff, approves dependencies separately, and completes a cold reconstruction or modification.",
+       "stretch_goals": []
+      }
+     ],
+     "misconceptions": [
+      {
+       "misconception": "Approval dialogs are a security boundary",
+       "correction": "Real controls are filesystem, network, credential, repository, and branch permissions."
+      },
+      {
+       "misconception": "AI review replaces human review",
+       "correction": "AI is a second reviewer whose findings must be verified."
+      }
+     ],
+     "traps": [
+      {
+       "mistake": "Accepting output because it runs once",
+       "avoid": "Check boundaries, failures, invariants, and changed input."
+      },
+      {
+       "mistake": "Letting AI rewrite the whole solution after one defect",
+       "avoid": "Reproduce, minimize, form a hypothesis, and make the smallest repair."
+      }
+     ],
+     "exam_notes": [
+      "Predict before running",
+      "Explain every block",
+      "Use independent expected results",
+      "Record assumptions and limitations"
+     ],
+     "recall_questions": [
+      {
+       "question": "What is the central mental model for progressive ai permissions and verification?",
+       "answer": "Instructions to a model are not enforced permissions",
+       "type": "explain"
+      },
+      {
+       "question": "Name two failure modes or misconceptions in progressive ai permissions and verification.",
+       "answer": "Approval dialogs are a security boundary; AI review replaces human review",
+       "type": "recall"
+      },
+      {
+       "question": "What evidence would convince you that the behavior is correct?",
+       "answer": "Independent expected results, meaningful automated or manual checks, failure-path evidence, and a changed-context retry.",
+       "type": "application"
+      }
+     ],
+     "knowledge_gate": {
+      "pass_rule": "Advance only when the learner completes the Progressive AI permissions and verification evidence without a generated solution and can explain the result.",
+      "independent_tasks": [
+       "Classify five assistant actions by the permission level they require",
+       "Detect a test suite that encodes the implementation's bug"
+      ],
+      "explain": [
+       "Distinguish model instructions from enforced controls",
+       "Explain why an installed package can still be untrustworthy"
+      ],
+      "debug": [],
+      "retention": [
+       "Repeat a changed-context version after at least seven days without reviewing the original solution."
+      ]
+     },
+     "source_refs": [
+      {
+       "file": "AUTHORITATIVE_RESEARCH.md",
+       "location": "PY-NIST-SSDF; PY-OWASP; PY-OPENSSF; PY-AI-NOVICES",
+       "role": "primary"
+      }
+     ],
+     "voice_activity": "Explain the mechanism aloud, predict the next step or output, then complete one changed example. State assumptions and the first error you would check.",
+     "generated_scaffold_replacements": [],
+     "teaching_note_provenance": {
+      "kind": "authored pedagogical synthesis",
+      "basis": "retained lesson and linked course concepts",
+      "source_fields_sha256": "10b07286de26d8a24389a79b2e2debd074c113a4db2748f8938883fe75a85132",
+      "record": "knowledge/document-design/concept-teaching-notes.json"
+     },
+     "teaching_mode": "programming",
+     "explanation": "Use AI assistance in a way that leaves a record of your own decisions. First write the expected behavior and a tiny attempted solution. A useful request can then ask for a counterexample, an explanation of a traceback or a hint about a specific invariant. Asking for a complete replacement before understanding the defect hides whether the underlying concept was learned.\n\nReview a suggested change as a patch: what files and behavior change, what new assumptions appear, what dependencies or external effects are introduced, and which tests would fail if the change were wrong? Execute only code whose scope you have inspected, in an appropriate isolated environment. A test that repeats the implementation's own mistaken formula is not an independent oracle.\n\nDuring a closed-assistance gate, implement a changed task and explain why it works. Assisted work remains useful practice, but it must not be relabelled as independent performance. Keep uncertainty visible when you cannot explain a line or validate a claimed API behavior.",
+     "explanation_provenance": "Original supplemental explanation informed by the retained Python 3.12 and library references. This does not replace source text or claim a completed line-by-line review.",
+     "reading_views": {
+      "explanation": [
+       {
+        "title": "Use assistance after your own attempt",
+        "text": "Use AI assistance in a way that leaves a record of your own decisions. First write the expected behavior and a tiny attempted solution. A useful request can then ask for a counterexample, an explanation of a traceback or a hint about a specific invariant. Asking for a complete replacement before understanding the defect hides whether the underlying concept was learned."
+       },
+       {
+        "title": "Review a suggestion as a patch",
+        "text": "Review a suggested change as a patch: what files and behavior change, what new assumptions appear, what dependencies or external effects are introduced, and which tests would fail if the change were wrong? Execute only code whose scope you have inspected, in an appropriate isolated environment. A test that repeats the implementation's own mistaken formula is not an independent oracle."
+       },
+       {
+        "title": "Keep independent evidence separate",
+        "text": "During a closed-assistance gate, implement a changed task and explain why it works. Assisted work remains useful practice, but it must not be relabelled as independent performance. Keep uncertainty visible when you cannot explain a line or validate a claimed API behavior."
+       }
+      ]
+     }
+    }
+   ],
+   "unit_self_test": [
+    {
+     "question": "Build a small changed-context artifact using Learning to Program With and Without AI without copying the worked model.",
+     "answer": "The artifact must satisfy its written acceptance criteria and the learner must explain its design and failure behavior.",
+     "type": "application"
+    },
+    {
+     "question": "Review a subtly faulty implementation and identify the root cause, not only the changed line.",
+     "answer": "A correct response connects the symptom to a violated invariant and adds a regression check.",
+     "type": "debug"
+    },
+    {
+     "question": "What assistance was used, and what evidence remains independent?",
+     "answer": "The learner records AI/tool support and completes a cold prediction, reconstruction, or modification task.",
+     "type": "explain"
+    }
+   ]
+  },
+  {
+   "number": "2",
+   "title": "Tools, Execution, Git, and Reproducible Workspaces",
+   "tutor_prompt": "Teach Tools, Execution, Git, and Reproducible Workspaces through prediction, small implementations, independent tests, debugging, and delayed transfer. Do not provide a full solution before the learner attempts the task.",
+   "objectives": [
+    "Run Python predictably from the terminal",
+    "Create disposable environments",
+    "Use Git as a reviewable history",
+    "Keep notebooks reproducible"
+   ],
+   "sections": [
+    {
+     "number": "2.1",
+     "title": "Terminal, interpreter, scripts, and virtual environments",
+     "priority": "FOUNDATIONAL",
+     "priority_rationale": "Later Python, data, machine-learning, and AI work depends on independent control of this material.",
+     "summary": "Learn how the shell starts processes, how the Python REPL differs from a script, how arguments and exit status cross process boundaries, and why each project needs an isolated disposable environment. Invoke package management through the selected interpreter and document one command that recreates and runs the project.",
+     "intuition": "A script starts with arguments, an environment and a working directory; an interactive session can carry hidden state.",
+     "why_it_matters": "A relative path can work in one terminal directory and fail in another.",
+     "connections": "Use this section in the next project, revisit it through delayed retrieval, and require one modification that was not present in the worked model.",
+     "recognition": "Use these ideas when a task depends on terminal, interpreter, scripts, and virtual environments, especially when behavior changes at boundaries or across modules.",
+     "method_selection": [
+      "Record the interpreter and working directory; run the script from a fresh process."
+     ],
+     "considerations": [
+      "What input is trusted?",
+      "What state can change?",
+      "What can fail?",
+      "How will correctness be checked independently?"
+     ],
+     "definitions": [
+      {
+       "term": "Process",
+       "definition": "A running program with inputs, environment, resources, and an exit status."
+      },
+      {
+       "term": "Virtual environment",
+       "definition": "An isolated Python installation context for one project."
+      },
+      {
+       "term": "Working directory",
+       "definition": "The directory from which relative filesystem paths are resolved."
+      }
+     ],
+     "key_points": [
+      "A process has a working directory, arguments, environment, stdout, stderr, and exit status",
+      "The REPL preserves interactive state; a script starts from its source and inputs",
+      "A virtual environment isolates an interpreter and installed packages",
+      "Use python -m to select a module through the active interpreter",
+      "Recreate environments instead of copying them"
+     ],
+     "worked_examples": [
+      {
+       "title": "Illustrative code fragment · terminal, interpreter, scripts, and virtual environments example",
+       "difficulty": "medium",
+       "question": "Build a small, testable example that demonstrates terminal, interpreter, scripts, and virtual environments and explain each design choice.",
+       "steps": [
+        {
+         "work": "Write expected behavior and edge cases before implementation.",
+         "format": "text",
+         "reason": "The specification, not generated code, must define correctness.",
+         "source": "PY-TUTORIAL; PY-PACKAGING"
+        },
+        {
+         "work": "from pathlib import Path\nimport sys\n\ndef main(args: list[str]) -> int:\n    target = Path(args[0]) if args else Path.cwd()\n    print(target.resolve())\n    return 0\n\nif __name__ == \"__main__\":\n    raise SystemExit(main(sys.argv[1:]))",
+         "format": "code",
+         "reason": "Keep the implementation small enough to trace completely.",
+         "source": "PY-TUTORIAL; PY-PACKAGING"
+        },
+        {
+         "work": "Run normal, boundary, invalid-input, and changed-context checks.",
+         "format": "text",
+         "reason": "One happy-path run does not establish correctness.",
+         "source": "Course knowledge gate"
+        }
+       ],
+       "answer": "The script has an explicit argument boundary, deterministic return status, and no hidden dependence on the source-file directory.",
+       "verification": "Use independent expected results, automated tests where appropriate, and a changed-context retry.",
+       "exam_tip": "Reject any code you cannot trace, test, and modify safely.",
+       "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution."
+      }
+     ],
+     "practice_problems": [
+      {
+       "problem": "Run the same script from two unrelated directories.",
+       "hint": "Write the behavior and edge cases first.",
+       "answer": "Explicit paths or documented cwd behavior produce predictable results.",
+       "difficulty": "medium"
+      },
+      {
+       "problem": "Demonstrate that python and python -m pip belong to the same environment.",
+       "hint": "Write the behavior and edge cases first.",
+       "answer": "Inspect executable paths and package locations.",
+       "difficulty": "medium"
+      }
+     ],
+     "projects": [],
+     "misconceptions": [
+      {
+       "misconception": "Relative paths are relative to the source file",
+       "correction": "Ordinary relative paths are resolved from the process working directory."
+      },
+      {
+       "misconception": "A virtual environment is a distributable application",
+       "correction": "It isolates installed software; a package creates installable distributions."
+      }
+     ],
+     "traps": [
+      {
+       "mistake": "Accepting output because it runs once",
+       "avoid": "Check boundaries, failures, invariants, and changed input."
+      },
+      {
+       "mistake": "Letting AI rewrite the whole solution after one defect",
+       "avoid": "Reproduce, minimize, form a hypothesis, and make the smallest repair."
+      }
+     ],
+     "exam_notes": [
+      "Predict before running",
+      "Explain every block",
+      "Use independent expected results",
+      "Record assumptions and limitations"
+     ],
+     "recall_questions": [
+      {
+       "question": "What is the central mental model for terminal, interpreter, scripts, and virtual environments?",
+       "answer": "A process has a working directory, arguments, environment, stdout, stderr, and exit status",
+       "type": "explain"
+      },
+      {
+       "question": "Name two failure modes or misconceptions in terminal, interpreter, scripts, and virtual environments.",
+       "answer": "Relative paths are relative to the source file; A virtual environment is a distributable application",
+       "type": "recall"
+      },
+      {
+       "question": "What evidence would convince you that the behavior is correct?",
+       "answer": "Independent expected results, meaningful automated or manual checks, failure-path evidence, and a changed-context retry.",
+       "type": "application"
+      }
+     ],
+     "knowledge_gate": {
+      "pass_rule": "Advance only when the learner completes the Terminal, interpreter, scripts, and virtual environments evidence without a generated solution and can explain the result.",
+      "independent_tasks": [
+       "Implement a changed terminal, interpreter, scripts, and virtual environments task from a written specification"
+      ],
+      "explain": [
+       "Explain the mental model and tradeoffs behind terminal, interpreter, scripts, and virtual environments"
+      ],
+      "debug": [],
+      "retention": [
+       "Repeat a changed-context version after at least seven days without reviewing the original solution."
+      ]
+     },
+     "source_refs": [
+      {
+       "file": "AUTHORITATIVE_RESEARCH.md",
+       "location": "PY-TUTORIAL; PY-PACKAGING",
+       "role": "primary"
+      }
+     ],
+     "execution_labs": [
+      {
+       "id": "PY-FIRST-RUN",
+       "title": "Your first complete program",
+       "explanation": "A program is a sequence of instructions. This one stores a name, constructs a greeting and sends it to standard output. The quotation marks delimit text; they are not part of the stored name. Run the three lines as a script, then change one value. There is no need to install a machine-learning library to begin.",
+       "prediction": "What exact line will appear?",
+       "code": "name = 'Ada'\ngreeting = 'Hello, ' + name + '!'\nprint(greeting)\n",
+       "expected_stdout": "Hello, Ada!\n",
+       "reason": "The plus operator joins the three strings before print writes the result.",
+       "modify": "Change the name to Luis and predict the new output.",
+       "modify_answer": "Hello, Luis!"
+      }
+     ],
+     "voice_activity": "Explain the mechanism aloud, predict the next step or output, then complete one changed example. State assumptions and the first error you would check.",
+     "procedure": [
+      {
+       "step": "1",
+       "action": "Predict before running.",
+       "write": "Expected output or behavior + one reason."
+      },
+      {
+       "step": "2",
+       "action": "Run the reviewed example exactly.",
+       "write": "Actual stdout, result, or error."
+      },
+      {
+       "step": "3",
+       "action": "Explain the mechanism.",
+       "write": "State what each important name, state change, shape, branch, or boundary does."
+      },
+      {
+       "step": "4",
+       "action": "Modify one condition.",
+       "write": "New prediction, changed code/input, and observed result."
+      },
+      {
+       "step": "5",
+       "action": "Debug or test a boundary.",
+       "write": "Minimal failing case → cause → fix → regression check."
+      }
+     ],
+     "generated_scaffold_replacements": [],
+     "teaching_note_provenance": {
+      "kind": "authored pedagogical synthesis",
+      "basis": "retained lesson and linked course concepts",
+      "source_fields_sha256": "10706a9d37354a4ae124c6c0516bc3f79de1e650f07d9b4bad51933b9d2faaec",
+      "record": "knowledge/document-design/concept-teaching-notes.json"
+     },
+     "teaching_mode": "programming",
+     "explanation": "A terminal starts processes. The current working directory affects relative file paths; it is not necessarily the directory containing the script. The Python executable determines which interpreter and installed packages are used. Before diagnosing an import problem, print the interpreter path and inspect the active environment rather than installing the same package repeatedly into unrelated interpreters.\n\nCreate a project directory, a virtual environment and one small script that prints a result. Run it from the terminal, then from a different working directory. That experiment separates module location from working-directory assumptions. A virtual environment isolates Python packages; it is not an operating-system security sandbox and does not make unknown code safe.\n\nRecord the Python version and dependency set needed to reproduce a result. Separate commands to install tools from commands that execute your application. A notebook, editor and terminal can each point at a different interpreter, so confirm the interpreter actually used by the failing operation.",
+     "explanation_provenance": "Original supplemental explanation informed by the retained Python 3.12 and library references. This does not replace source text or claim a completed line-by-line review.",
+     "reading_views": {
+      "explanation": [
+       {
+        "title": "Identify the actual interpreter and working directory",
+        "text": "A terminal starts processes. The current working directory affects relative file paths; it is not necessarily the directory containing the script. The Python executable determines which interpreter and installed packages are used. Before diagnosing an import problem, print the interpreter path and inspect the active environment rather than installing the same package repeatedly into unrelated interpreters."
+       },
+       {
+        "title": "Test a minimal script in a clean project",
+        "text": "Create a project directory, a virtual environment and one small script that prints a result. Run it from the terminal, then from a different working directory. That experiment separates module location from working-directory assumptions. A virtual environment isolates Python packages; it is not an operating-system security sandbox and does not make unknown code safe."
+       },
+       {
+        "title": "Record the environment that produced the result",
+        "text": "Record the Python version and dependency set needed to reproduce a result. Separate commands to install tools from commands that execute your application. A notebook, editor and terminal can each point at a different interpreter, so confirm the interpreter actually used by the failing operation."
+       }
+      ]
+     }
+    }
+   ],
+   "unit_self_test": [
+    {
+     "question": "Build a small changed-context artifact using Tools, Execution, Git, and Reproducible Workspaces without copying the worked model.",
+     "answer": "The artifact must satisfy its written acceptance criteria and the learner must explain its design and failure behavior.",
+     "type": "application"
+    },
+    {
+     "question": "Review a subtly faulty implementation and identify the root cause, not only the changed line.",
+     "answer": "A correct response connects the symptom to a violated invariant and adds a regression check.",
+     "type": "debug"
+    },
+    {
+     "question": "What assistance was used, and what evidence remains independent?",
+     "answer": "The learner records AI/tool support and completes a cold prediction, reconstruction, or modification task.",
+     "type": "explain"
+    }
+   ]
+  },
+  {
+   "number": "12",
+   "title": "Data Systems: pandas, SQL, Quality, and Reproducibility",
+   "tutor_prompt": "Teach Data Systems: pandas, SQL, Quality, and Reproducibility through prediction, small implementations, independent tests, debugging, and delayed transfer. Do not provide a full solution before the learner attempts the task.",
+   "objectives": [
+    "Build auditable table pipelines",
+    "Assert joins and schemas",
+    "Use SQL and Python at deliberate boundaries"
+   ],
+   "sections": [
+    {
+     "number": "12.2",
+     "title": "SQL boundaries, data contracts, provenance, and reproducible pipelines",
+     "priority": "SPECIALIZATION",
+     "priority_rationale": "Later Python, data, machine-learning, and AI work depends on independent control of this material.",
+     "summary": "Use SQL for relational filtering, joining, aggregation, and integrity close to the data; use Python for orchestration, specialized analysis, tests, and presentation. Parameterize values, make transaction boundaries explicit, preserve immutable raw inputs, version schemas and transformation code, and write outputs with provenance. A data contract names fields, types, constraints, units, time semantics, ownership, and allowed evolution.",
+     "intuition": "A database query and a Python transformation have different execution and data-movement costs.",
+     "why_it_matters": "Loading every row can be unnecessary when one database aggregate answers the question.",
+     "connections": "Use this section in the next project, revisit it through delayed retrieval, and require one modification that was not present in the worked model.",
+     "recognition": "Use these ideas when a task depends on sql boundaries, data contracts, provenance, and reproducible pipelines, especially when behavior changes at boundaries or across modules.",
+     "method_selection": [
+      "Parameterize values, bound the query and retain the data/version contract."
+     ],
+     "considerations": [
+      "What input is trusted?",
+      "What state can change?",
+      "What can fail?",
+      "How will correctness be checked independently?"
+     ],
+     "definitions": [
+      {
+       "term": "Data contract",
+       "definition": "An explicit agreement about schema, semantics, constraints, ownership, and evolution."
+      },
+      {
+       "term": "Transaction",
+       "definition": "A group of database operations that succeeds or fails atomically."
+      },
+      {
+       "term": "Lineage",
+       "definition": "The trace from an output through transformations to its source inputs."
+      }
+     ],
+     "key_points": [
+      "SQL and Python have complementary strengths",
+      "Values must be parameterized",
+      "Transactions define atomic change",
+      "Raw, intermediate, and published layers have different guarantees",
+      "A data contract includes semantics, not only column names",
+      "Lineage connects outputs to inputs and code versions"
+     ],
+     "worked_examples": [
+      {
+       "title": "Illustrative code fragment · sql boundaries, data contracts, provenance, and reproducible pipelines example",
+       "difficulty": "medium",
+       "question": "Build a small, testable example that demonstrates sql boundaries, data contracts, provenance, and reproducible pipelines and explain each design choice.",
+       "steps": [
+        {
+         "work": "Write expected behavior and edge cases before implementation.",
+         "format": "text",
+         "reason": "The specification, not generated code, must define correctness.",
+         "source": "PY-SQLITE; PY-PANDAS; PY-NIST-SSDF"
+        },
+        {
+         "work": "query = \"SELECT segment, COUNT(*) AS n, AVG(amount) AS mean_amount FROM orders WHERE ordered_at >= ? AND ordered_at < ? GROUP BY segment\"\nsummary = pandas.read_sql_query(query, connection, params=(start, end))",
+         "format": "code",
+         "reason": "Keep the implementation small enough to trace completely.",
+         "source": "PY-SQLITE; PY-PANDAS; PY-NIST-SSDF"
+        },
+        {
+         "work": "Run normal, boundary, invalid-input, and changed-context checks.",
+         "format": "text",
+         "reason": "One happy-path run does not establish correctness.",
+         "source": "Course knowledge gate"
+        }
+       ],
+       "answer": "The database performs a bounded aggregation while date values remain separate from query structure.",
+       "verification": "Use independent expected results, automated tests where appropriate, and a changed-context retry.",
+       "exam_tip": "Reject any code you cannot trace, test, and modify safely.",
+       "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution."
+      }
+     ],
+     "practice_problems": [
+      {
+       "problem": "Implement a minimal version and state every invariant.",
+       "hint": "Write the behavior and edge cases first.",
+       "answer": "Use explicit inputs, outputs, boundaries, and evidence.",
+       "difficulty": "medium"
+      },
+      {
+       "problem": "Diagnose a deliberately faulty version.",
+       "hint": "Write the behavior and edge cases first.",
+       "answer": "Name the wrong mental model, root cause, repair, and regression check.",
+       "difficulty": "medium"
+      }
+     ],
+     "projects": [],
+     "misconceptions": [
+      {
+       "misconception": "A CSV is self-describing",
+       "correction": "It does not reliably encode types, units, keys, missingness, or time semantics."
+      },
+      {
+       "misconception": "SQL injection matters only on public websites",
+       "correction": "Any untrusted or assistant-generated value can corrupt query structure when interpolated."
+      }
+     ],
+     "traps": [
+      {
+       "mistake": "Accepting output because it runs once",
+       "avoid": "Check boundaries, failures, invariants, and changed input."
+      },
+      {
+       "mistake": "Letting AI rewrite the whole solution after one defect",
+       "avoid": "Reproduce, minimize, form a hypothesis, and make the smallest repair."
+      }
+     ],
+     "exam_notes": [
+      "Predict before running",
+      "Explain every block",
+      "Use independent expected results",
+      "Record assumptions and limitations"
+     ],
+     "recall_questions": [
+      {
+       "question": "What is the central mental model for sql boundaries, data contracts, provenance, and reproducible pipelines?",
+       "answer": "SQL and Python have complementary strengths",
+       "type": "explain"
+      },
+      {
+       "question": "Name two failure modes or misconceptions in sql boundaries, data contracts, provenance, and reproducible pipelines.",
+       "answer": "A CSV is self-describing; SQL injection matters only on public websites",
+       "type": "recall"
+      },
+      {
+       "question": "What evidence would convince you that the behavior is correct?",
+       "answer": "Independent expected results, meaningful automated or manual checks, failure-path evidence, and a changed-context retry.",
+       "type": "application"
+      }
+     ],
+     "knowledge_gate": {
+      "pass_rule": "Advance only when the learner completes the SQL boundaries, data contracts, provenance, and reproducible pipelines evidence without a generated solution and can explain the result.",
+      "independent_tasks": [
+       "Produce the core artifact without AI",
+       "Explain decisions and repair one seeded fault"
+      ],
+      "explain": [
+       "Explain the mechanisms, assumptions, failure modes, and evidence limits in this section"
+      ],
+      "debug": [],
+      "retention": [
+       "Repeat a changed-context version after at least seven days without reviewing the original solution."
+      ]
+     },
+     "source_refs": [
+      {
+       "file": "AUTHORITATIVE_RESEARCH.md",
+       "location": "PY-SQLITE; PY-PANDAS; PY-NIST-SSDF",
+       "role": "primary"
+      }
+     ],
+     "execution_labs": [
+      {
+       "id": "PY-SQL-AGGREGATE",
+       "title": "Ask the database a bounded question",
+       "explanation": "The database in this example exists only in memory. Parameter binding sends values separately from SQL syntax. The query asks for one aggregate rather than loading every row into Python. Explicit transaction and connection lifetimes matter in persistent applications.",
+       "prediction": "Predict the sum.",
+       "code": "import sqlite3\nwith sqlite3.connect(':memory:') as db:\n    db.execute('CREATE TABLE sales (cents INTEGER NOT NULL)')\n    db.executemany('INSERT INTO sales VALUES (?)', [(100,), (250,), (50,)])\n    total = db.execute('SELECT SUM(cents) FROM sales').fetchone()[0]\nprint(total)\n",
+       "expected_stdout": "400\n",
+       "reason": "The database sums the three integer amounts.",
+       "modify": "What should happen when an empty table is summed?",
+       "modify_answer": "SQLite SUM returns NULL, exposed as None. Handle that case explicitly or use COALESCE when the domain defines an empty total as zero."
+      }
+     ],
+     "voice_activity": "Explain the mechanism aloud, predict the next step or output, then complete one changed example. State assumptions and the first error you would check.",
+     "procedure": [
+      {
+       "step": "1",
+       "action": "Predict before running.",
+       "write": "Expected output or behavior + one reason."
+      },
+      {
+       "step": "2",
+       "action": "Run the reviewed example exactly.",
+       "write": "Actual stdout, result, or error."
+      },
+      {
+       "step": "3",
+       "action": "Explain the mechanism.",
+       "write": "State what each important name, state change, shape, branch, or boundary does."
+      },
+      {
+       "step": "4",
+       "action": "Modify one condition.",
+       "write": "New prediction, changed code/input, and observed result."
+      },
+      {
+       "step": "5",
+       "action": "Debug or test a boundary.",
+       "write": "Minimal failing case → cause → fix → regression check."
+      }
+     ],
+     "generated_scaffold_replacements": [],
+     "teaching_note_provenance": {
+      "kind": "authored pedagogical synthesis",
+      "basis": "retained lesson and linked course concepts",
+      "source_fields_sha256": "47641ce7981849b982e2d503bce31593d8d28db2b584a797805cadee8cdb92ce",
+      "record": "knowledge/document-design/concept-teaching-notes.json"
+     },
+     "teaching_mode": "programming",
+     "explanation": "A relational table is governed by keys and constraints, not by the visual order of returned rows. State primary keys, nullability and uniqueness in the schema. Use a query's ORDER BY when order matters. A foreign key expresses a relationship whose enforcement must be enabled and tested in the selected database environment.\n\nA transaction groups operations under an atomicity contract. Inserting an object and its idempotency record separately can leave inconsistent state after a crash. The task-store implementation later in this guide places both writes in one explicit transaction and deliberately raises an error before commit to check rollback. This local transaction does not create a distributed transaction across unrelated services.\n\nParameter binding prevents values from being interpreted as SQL syntax, but access control still belongs in the query and authorization boundary. Query by tenant and identifier together. Record data provenance and schema versions so a reproduced model input means the same thing after a migration.",
+     "explanation_provenance": "Original supplemental explanation informed by the retained Python 3.12 and library references. This does not replace source text or claim a completed line-by-line review.",
+     "implementation_labs": [
+      {
+       "id": "PY-IMPLEMENT-TRANSACTION",
+       "title": "Build a transactional task repository with safe retries",
+       "prerequisites": [
+        "Functions and exceptions",
+        "SQL keys and constraints",
+        "Explicit transactions",
+        "Parameterized queries"
+       ],
+       "explanation": "A repository encapsulates how records are stored and retrieved. The goal here is not merely to insert a row: retrying the same logical request must return the same task, a conflicting retry must fail, and another tenant must not retrieve the task. These are observable contracts that can be tested without a web framework.\n\nThe tasks table stores an identifier, owner scope, title and completion state. The requests table binds the pair (tenant, request_key) to the original payload and task ID. A unique key prevents two records from representing the same logical request. The foreign key ties a retained request receipt to an actual task.\n\nThe create operation begins a transaction before checking the request identity. If the identity already exists, it compares the payload and returns the prior result. Otherwise it inserts both the task and its receipt. A deliberately injected error before commit must roll both writes back. Retrying a database write without such a design can duplicate an effect.\n\nThe get operation includes both tenant and identifier in its query. Parameter binding protects the query syntax, while the tenant predicate supplies part of the access boundary. The tenant argument itself still needs an authenticated source in a real service. This program does not provide authentication merely because a query contains the word tenant.\n\nRun the script, inspect the four checks, then remove one invariant at a time and predict which check fails. Extend it with a completion operation and test state after a rejected update. Only after this local behavior is clear should an HTTP layer be added; transport, authorization and durable concurrency each need their own tests.",
+       "assumptions": [
+        "Python 3.12 sqlite3 transaction API; one owned connection in this exercise.",
+        "The demo database is in memory; no real account or user data is read.",
+        "Caller authentication and multi-process races require a separate integration design."
+       ],
+       "test_contract": [
+        "Same tenant/key/payload returns the same task.",
+        "A different payload with the same logical key is rejected.",
+        "Cross-tenant lookup returns no row.",
+        "Injected failure leaves exactly the original committed row."
+       ],
+       "limitations": "This proves bounded repository semantics, not distributed exactly-once execution, a secure multi-user web application or production durability.",
+       "practice": [
+        {
+         "question": "Why does the requests table use (tenant, request_key) instead of request_key alone?",
+         "answer": "It scopes the logical operation identity to an owner. Different tenants may legitimately use the same key. The authenticated caller must still determine the tenant."
+        },
+        {
+         "question": "What defect appears if the task is committed before its idempotency record?",
+         "answer": "A crash between those writes can leave a task without a receipt. Retrying the request may create another task. The two dependent writes need one appropriate transaction."
+        },
+        {
+         "question": "Add a completion operation that accepts tenant and task ID. What negative tests are required?",
+         "answer": "Test an unknown ID, a different tenant, repeated completion, invalid input and an injected failure. A valid repeated completion should retain the intended state; an unauthorized lookup/update must not reveal or mutate another tenant's task."
+        }
+       ],
+       "source_refs": [
+        {
+         "file": "https://docs.python.org/3.12/library/sqlite3.html",
+         "role": "official library contract"
+        }
+       ],
+       "visuals": [
+        {
+         "id": "PY-IMPLEMENT-TRANSACTION-FLOW",
+         "kind": "flow",
+         "title": "Build a transactional task repository with safe retries · data and verification flow",
+         "purpose": "Connect the actual authored implementation to its intermediate representations and tests.",
+         "caption": "Original schematic of this bounded program. Arrows describe execution/dependency order, not measured performance.",
+         "alt_text": "Validate tenant, key and payload → Begin one explicit transaction → Return matching receipt or reject conflict → Insert task and receipt atomically → Commit, or roll back the entire change",
+         "nodes": [
+          "Validate tenant, key and payload",
+          "Begin one explicit transaction",
+          "Return matching receipt or reject conflict",
+          "Insert task and receipt atomically",
+          "Commit, or roll back the entire change"
+         ],
+         "question": "Choose one boundary in this program and explain a failure that its test should detect.",
+         "answer": "Same tenant/key/payload returns the same task. Explain the specific changed input or invariant, not simply that the test should pass.",
+         "source_refs": [
+          {
+           "file": "https://docs.python.org/3.12/library/sqlite3.html",
+           "role": "official library contract"
+          }
+         ]
+        }
+       ],
+       "reading_views": {
+        "explanation": [
+         {
+          "title": "Specify retry, ownership and failure behavior",
+          "text": "A repository encapsulates how records are stored and retrieved. The goal here is not merely to insert a row: retrying the same logical request must return the same task, a conflicting retry must fail, and another tenant must not retrieve the task. These are observable contracts that can be tested without a web framework."
+         },
+         {
+          "title": "Use keys and constraints to encode the relationship",
+          "text": "The tasks table stores an identifier, owner scope, title and completion state. The requests table binds the pair (tenant, request_key) to the original payload and task ID. A unique key prevents two records from representing the same logical request. The foreign key ties a retained request receipt to an actual task."
+         },
+         {
+          "title": "Make the two writes one transaction",
+          "text": "The create operation begins a transaction before checking the request identity. If the identity already exists, it compares the payload and returns the prior result. Otherwise it inserts both the task and its receipt. A deliberately injected error before commit must roll both writes back. Retrying a database write without such a design can duplicate an effect."
+         },
+         {
+          "title": "Do not confuse query parameters with authorization",
+          "text": "The get operation includes both tenant and identifier in its query. Parameter binding protects the query syntax, while the tenant predicate supplies part of the access boundary. The tenant argument itself still needs an authenticated source in a real service. This program does not provide authentication merely because a query contains the word tenant."
+         },
+         {
+          "title": "Break an invariant, then extend the repository",
+          "text": "Run the script, inspect the four checks, then remove one invariant at a time and predict which check fails. Extend it with a completion operation and test state after a rejected update. Only after this local behavior is clear should an HTTP layer be added; transport, authorization and durable concurrency each need their own tests."
+         }
+        ]
+       },
+       "code": "\"\"\"A complete transactional task-store exercise using the Python standard library.\n\nParameterized SQL, per-tenant reads, idempotency keys, conflict rejection, atomic\nwrites and a deliberate rollback test. The demo is in memory, not a live service.\nAuthentication, HTTP, concurrent workers and distributed retries are out of scope.\n\"\"\"\n\nfrom __future__ import annotations\nimport json\nimport sqlite3\nimport uuid\n\n\nclass TaskStore:\n    def __init__(self, path=\":memory:\"):\n        self.db = sqlite3.connect(path, autocommit=True)\n        self.db.row_factory = sqlite3.Row\n        self.db.execute(\"PRAGMA foreign_keys = ON\")\n        self.db.executescript(\"\"\"\n        CREATE TABLE IF NOT EXISTS tasks (\n          id TEXT PRIMARY KEY, tenant TEXT NOT NULL, title TEXT NOT NULL,\n          completed INTEGER NOT NULL CHECK(completed IN (0,1)));\n        CREATE TABLE IF NOT EXISTS requests (\n          tenant TEXT NOT NULL, request_key TEXT NOT NULL, payload TEXT NOT NULL,\n          task_id TEXT NOT NULL REFERENCES tasks(id), PRIMARY KEY(tenant,request_key));\n        \"\"\")\n\n    @staticmethod\n    def _text(value, field, limit=200):\n        if (\n            not isinstance(value, str)\n            or not value.strip()\n            or len(value) > limit\n        ):\n            raise ValueError(\"Invalid \" + field)\n        return value.strip()\n\n    def create(\n        self, tenant, request_key, title, *, fail_before_commit=False\n    ):\n        tenant = self._text(tenant, \"tenant\")\n        request_key = self._text(request_key, \"request key\")\n        title = self._text(title, \"title\")\n        payload = json.dumps({\"title\": title}, sort_keys=True)\n        self.db.execute(\"BEGIN IMMEDIATE\")\n        try:\n            old = self.db.execute(\n                \"SELECT payload,task_id FROM requests WHERE tenant=? AND request_key=?\",\n                (tenant, request_key),\n            ).fetchone()\n            if old:\n                if old[\"payload\"] != payload:\n                    raise ValueError(\n                        \"Idempotency key reused for different data\"\n                    )\n                result = self.get(tenant, old[\"task_id\"])\n            else:\n                identifier = str(uuid.uuid4())\n                self.db.execute(\n                    \"INSERT INTO tasks VALUES (?,?,?,0)\",\n                    (identifier, tenant, title),\n                )\n                self.db.execute(\n                    \"INSERT INTO requests VALUES (?,?,?,?)\",\n                    (tenant, request_key, payload, identifier),\n                )\n                result = self.get(tenant, identifier)\n            if fail_before_commit:\n                raise RuntimeError(\"Injected failure\")\n            self.db.execute(\"COMMIT\")\n            return result\n        except BaseException:\n            if self.db.in_transaction:\n                self.db.execute(\"ROLLBACK\")\n            raise\n\n    def get(self, tenant, identifier):\n        row = self.db.execute(\n            \"SELECT id,title,completed FROM tasks WHERE tenant=? AND id=?\",\n            (tenant, identifier),\n        ).fetchone()\n        return dict(row) if row else None\n\n    def close(self):\n        self.db.close()\n\n\ndef demo():\n    store = TaskStore()\n    try:\n        first = store.create(\"A\", \"request-1\", \"Practise one gradient\")\n        again = store.create(\"A\", \"request-1\", \"Practise one gradient\")\n        assert first == again\n        assert store.get(\"B\", first[\"id\"]) is None\n        try:\n            store.create(\"A\", \"request-1\", \"A conflicting title\")\n        except ValueError:\n            pass\n        else:\n            raise AssertionError(\"Conflicting retry was not rejected\")\n        try:\n            store.create(\n                \"A\",\n                \"request-2\",\n                \"Rollback example\",\n                fail_before_commit=True,\n            )\n        except RuntimeError:\n            pass\n        else:\n            raise AssertionError(\"Injected failure was not propagated\")\n        count = store.db.execute(\"SELECT COUNT(*) FROM tasks\").fetchone()[0]\n        assert count == 1\n        return {\n            \"idempotent_retry\": True,\n            \"cross_tenant_read_denied\": True,\n            \"conflicting_retry_rejected\": True,\n            \"rollback_preserved_count\": count,\n            \"scope\": \"In-memory repository semantics, not a production authentication service\",\n        }\n    finally:\n        store.close()\n\n\nif __name__ == \"__main__\":\n    print(json.dumps(demo(), indent=2))\n",
+       "code_sha256": "6feca44f3cf014121b36aae672540ef5b793e2f313863af79e7a5308863a2c77",
+       "run_command": "python task_store.py",
+       "source_filename": "task_store.py",
+       "provenance": "Original bounded implementation by the Learning Protocol author; execute the maintained tests. Not copied upstream code or production certification."
+      }
+     ],
+     "reading_views": {
+      "explanation": [
+       {
+        "title": "Declare keys and constraints",
+        "text": "A relational table is governed by keys and constraints, not by the visual order of returned rows. State primary keys, nullability and uniqueness in the schema. Use a query's ORDER BY when order matters. A foreign key expresses a relationship whose enforcement must be enabled and tested in the selected database environment."
+       },
+       {
+        "title": "Commit dependent writes together",
+        "text": "A transaction groups operations under an atomicity contract. Inserting an object and its idempotency record separately can leave inconsistent state after a crash. The task-store implementation later in this guide places both writes in one explicit transaction and deliberately raises an error before commit to check rollback. This local transaction does not create a distributed transaction across unrelated services."
+       },
+       {
+        "title": "Scope access and preserve provenance",
+        "text": "Parameter binding prevents values from being interpreted as SQL syntax, but access control still belongs in the query and authorization boundary. Query by tenant and identifier together. Record data provenance and schema versions so a reproduced model input means the same thing after a migration."
+       }
+      ]
+     }
+    }
+   ],
+   "unit_self_test": [
+    {
+     "question": "Build a small changed-context artifact using Data Systems: pandas, SQL, Quality, and Reproducibility without copying the worked model.",
+     "answer": "The artifact must satisfy its written acceptance criteria and the learner must explain its design and failure behavior.",
+     "type": "application"
+    },
+    {
+     "question": "Review a subtly faulty implementation and identify the root cause, not only the changed line.",
+     "answer": "A correct response connects the symptom to a violated invariant and adds a regression check.",
+     "type": "debug"
+    },
+    {
+     "question": "What assistance was used, and what evidence remains independent?",
+     "answer": "The learner records AI/tool support and completes a cold prediction, reconstruction, or modification task.",
+     "type": "explain"
+    }
+   ]
+  }
+ ],
+ "glossary": [
+  {
+   "term": "Activation",
+   "definition": "A transformed intermediate value in a neural network; the activation function may be nonlinear."
+  },
+  {
+   "term": "Agent",
+   "definition": "A system that selects actions within a defined tool, permission, state and budget boundary."
+  },
+  {
+   "term": "Aliasing",
+   "definition": "Two or more references reaching the same object, so shared mutation can be visible through each."
+  },
+  {
+   "term": "Approximate retrieval",
+   "definition": "Searching with an index or algorithm that trades some exactness for resource or speed benefits."
+  }
+ ]
+}

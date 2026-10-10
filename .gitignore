@@ -1,0 +1,29 @@
+.DS_Store
+node_modules/
+__pycache__/
+*.log
+.env
+
+# Python virtualenvs used for local test runs (the app suites import aiohttp,
+# pytest-asyncio and playwright, which the system interpreter does not have).
+.venv/
+.venv-*/
+
+# Built app bundles: the dashboard loads ui/dist/index.mjs, so the built
+# artifact is committed. Exception scoped to app UIs, not a global dist/ rule.
+!*/ui/dist/
+
+# Repository-local, reviewed deployment candidates are never source artifacts.
+.team-candidates/
+
+# Generated at runtime, never source: the Learning Protocol's learner state tree
+# (course progress, tutor workspaces) and any app-provisioned dependency tree.
+learning-hub/learning-protocol/output/
+.kirocrew-deps/
+.kirocrew-deps-staging-*/
+.pytest_cache/
+
+# Vendored video-engine checkout: it carries its OWN git history (it is the
+# video-pipeline repository, bundled for Pipeline Studio). A nested checkout is
+# never committed here — a gitlink without a remote would be unresolvable.
+pipeline-studio/engine/

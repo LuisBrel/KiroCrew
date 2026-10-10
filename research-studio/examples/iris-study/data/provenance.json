@@ -1,0 +1,18 @@
+{
+  "name": "Iris",
+  "origin": "UCI Machine Learning Repository / Fisher iris dataset",
+  "doi": "10.24432/C56C76",
+  "source_url": "https://archive.ics.uci.edu/dataset/53/iris",
+  "license": "CC BY 4.0",
+  "attribution": "Fisher, R. A. (1936). Iris. UCI Machine Learning Repository. DOI: 10.24432/C56C76.",
+  "transport": "Converted from the already-installed scikit-learn package dataset; not downloaded from UCI during this build.",
+  "transport_version": "1.8.0",
+  "transport_sha256": "f13ffa8fdd56fd8e6c8d16d4081a3fbd3114bcd0aae4256c43205169cd9d1449",
+  "sha256": "b6b8efc86732bc48c9fbddba53e2c191fd4f263c0ee98e2b1b7d3543e8d2121d",
+  "transformation": "Header renamed to explicit cm units; integer labels mapped to class names. Row order and four numerical columns preserved from the installed copy.",
+  "caveat": "Dataset variants contain historical corrections; compare exact bytes/hashes, not only the dataset name. The UCI page documents two original-data errors.",
+  "samples": 150,
+  "features": 4,
+  "classes": 3,
+  "purpose": "Educational reproducibility study. No new scientific discovery or broad model-superiority claim."
+}

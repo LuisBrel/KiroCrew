@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kopfsprung.local/schemas/assessment-attempt.schema.json",
+  "title": "Assessment Attempt",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "attempt_id",
+    "learner_id",
+    "assessment_type",
+    "topic_ids",
+    "started_at",
+    "items",
+    "decision"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "attempt_id": {
+      "type": "string"
+    },
+    "learner_id": {
+      "type": "string"
+    },
+    "assessment_type": {
+      "enum": [
+        "diagnostic",
+        "formative",
+        "mastery",
+        "transfer",
+        "retention",
+        "mock-exam",
+        "project-review"
+      ]
+    },
+    "topic_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "ended_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "permitted_support": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "rubric": {
+      "type": "object"
+    },
+    "decision": {
+      "enum": [
+        "pass",
+        "conditional",
+        "fail",
+        "incomplete"
+      ]
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,258 @@
+{
+  "version": "priority-context-rereview-v1",
+  "reviewed_on": "2026-09-13",
+  "session": "learning-clarity-0701fdefcc95",
+  "reviewer": "workflow_skills subagent",
+  "reason": "Three full-object formula hashes changed after adding explanatory answer support; preserve prior approval and renew only after scoped rereview.",
+  "original_review_file": "knowledge/priority-review-20260906/numerical-review.json",
+  "source_refs": [
+    "input/introduction_to_computer_vision/evidence/priority-OPENSTAX-LENS.txt",
+    "input/introduction_to_computer_vision/Source_Reconciliation.md"
+  ],
+  "records": [
+    {
+      "case_id": "CV-THIN-LENS-IDENTITY",
+      "previous_approval": {
+        "id": "CV-THIN-LENS-IDENTITY",
+        "course": "introduction_to_computer_vision",
+        "expected": true,
+        "context": [
+          {
+            "pointer": "/units/0/sections/1/formulas/1",
+            "sha256": "691c093e8c5f4e07dde0667c59b17a5a614e04492f2fef79b1a411975d686e65"
+          }
+        ],
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "scope": "Exact current question, answer and conditions inspected; fixed numerical/behavior oracle recomputed. Not arbitrary code execution or whole-course certification."
+      },
+      "renewed_approval": {
+        "id": "CV-THIN-LENS-IDENTITY",
+        "course": "introduction_to_computer_vision",
+        "expected": true,
+        "context": [
+          {
+            "pointer": "/units/0/sections/1/formulas/1",
+            "sha256": "e38487a573a42ab6b956e87b2fb57d45492742b371b0a92cd40fa3a9ca391a66"
+          }
+        ],
+        "reviewer": "Codex workflow_skills subagent: bounded independent formula, assumptions and support rereview; not expert certification",
+        "reviewed_on": "2026-09-13",
+        "scope": "Existing expression, assumptions and symbols unchanged; four additive explanatory-support fields inspected and numerical/symbolic cases recomputed. Exact contexts only, not whole-course acceptance.",
+        "review_journal": "knowledge/computer-vision/priority-context-rereview-20260913.json"
+      },
+      "bindings": [
+        {
+          "pointer": "/units/0/sections/1/formulas/1",
+          "previous_sha256": "691c093e8c5f4e07dde0667c59b17a5a614e04492f2fef79b1a411975d686e65",
+          "current_sha256": "e38487a573a42ab6b956e87b2fb57d45492742b371b0a92cd40fa3a9ca391a66",
+          "previous_context": {
+            "name": "Thin lens approximation",
+            "expression": "\\frac{1}{f} = \\frac{1}{u} + \\frac{1}{v}",
+            "meaning": "Paraxial thin lens with a real object and real image under the positive-distance convention used here.",
+            "symbols": [
+              {
+                "symbol": "f",
+                "meaning": "Focal length"
+              },
+              {
+                "symbol": "u",
+                "meaning": "Object distance"
+              },
+              {
+                "symbol": "v",
+                "meaning": "Image distance"
+              }
+            ],
+            "verified_with": "CV-THIN-LENS: substitute v = fu/(u-f) back into the reciprocal equation."
+          },
+          "reviewed_current_context": {
+            "name": "Thin lens approximation",
+            "expression": "\\frac{1}{f} = \\frac{1}{u} + \\frac{1}{v}",
+            "meaning": "Paraxial thin lens with a real object and real image under the positive-distance convention used here.",
+            "symbols": [
+              {
+                "symbol": "f",
+                "meaning": "Focal length"
+              },
+              {
+                "symbol": "u",
+                "meaning": "Object distance"
+              },
+              {
+                "symbol": "v",
+                "meaning": "Image distance"
+              }
+            ],
+            "verified_with": "CV-THIN-LENS: substitute v = fu/(u-f) back into the reciprocal equation.",
+            "answer_explanation": "Object distance and image distance work together to bring rays to focus. Rearranging gives v = fu/(u-f), which is useful when the sensor position is unknown. This model assumes a thin lens and rays near its axis.",
+            "answer_example": "Hypothetical lens: f = 50 mm and u = 1000 mm give v = 50000/950 = 52.63 mm. The image plane is just beyond one focal length, as expected for a distant real object.",
+            "common_mistake": "Use the same distance units throughout. Substituting v = f is only a distant-object approximation, not an exact result for a finite u.",
+            "explanation_required": true
+          }
+        }
+      ],
+      "independent_checks": [
+        "Retained reciprocal equation agrees with local priority-OPENSTAX-LENS.txt; old expression, meaning, symbols and verified_with are unchanged.",
+        "Independently simplified 1/u + 1/(f*u/(u-f)) - 1/f to zero. Require f>0 and u>f for the stated positive real-image case; u=f is singular.",
+        "Independently recomputed f=50 mm, u=1000 mm: v=52.63157894736842 mm, beyond f; rounded 52.63 mm is correct.",
+        "Read new reasoning, example and misconception: unit consistency, paraxial approximation and finite-distance caution are correct."
+      ],
+      "fixed_oracle_result": true,
+      "expected_unchanged": true,
+      "result": "pass"
+    },
+    {
+      "case_id": "CV-GAUSSIAN-NORMALIZATION",
+      "previous_approval": {
+        "id": "CV-GAUSSIAN-NORMALIZATION",
+        "course": "introduction_to_computer_vision",
+        "expected": [
+          true,
+          true,
+          true
+        ],
+        "context": [
+          {
+            "pointer": "/units/1/sections/2/formulas/0",
+            "sha256": "f6127194cd66386b71c8c974547fc36594dd0e7552e3f5a15197392bc74501cc"
+          },
+          {
+            "pointer": "/units/1/sections/2/formulas/1",
+            "sha256": "5dc6f5c2031588a1c397e7df3ac9e0e915234b61b245d9ab803bf089c92961bb"
+          }
+        ],
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "scope": "Exact current question, answer and conditions inspected; fixed numerical/behavior oracle recomputed. Not arbitrary code execution or whole-course certification."
+      },
+      "renewed_approval": {
+        "id": "CV-GAUSSIAN-NORMALIZATION",
+        "course": "introduction_to_computer_vision",
+        "expected": [
+          true,
+          true,
+          true
+        ],
+        "context": [
+          {
+            "pointer": "/units/1/sections/2/formulas/0",
+            "sha256": "3a81afe4b7fa75ab27b729673a40d33ad86b36e7fc703cb4a90a3ddc591dbb7a"
+          },
+          {
+            "pointer": "/units/1/sections/2/formulas/1",
+            "sha256": "b11a3289fa14af3fbb73a494f329d8d125a061cd9832beaad93cbf37bf704d94"
+          }
+        ],
+        "reviewer": "Codex workflow_skills subagent: bounded independent formula, assumptions and support rereview; not expert certification",
+        "reviewed_on": "2026-09-13",
+        "scope": "Existing expression, assumptions and symbols unchanged; four additive explanatory-support fields inspected and numerical/symbolic cases recomputed. Exact contexts only, not whole-course acceptance.",
+        "review_journal": "knowledge/computer-vision/priority-context-rereview-20260913.json"
+      },
+      "bindings": [
+        {
+          "pointer": "/units/1/sections/2/formulas/0",
+          "previous_sha256": "f6127194cd66386b71c8c974547fc36594dd0e7552e3f5a15197392bc74501cc",
+          "current_sha256": "3a81afe4b7fa75ab27b729673a40d33ad86b36e7fc703cb4a90a3ddc591dbb7a",
+          "previous_context": {
+            "name": "Normalized one-dimensional Gaussian",
+            "expression": "G(x)=\\frac{1}{\\sqrt{2\\pi}\\sigma}e^{-x^2/(2\\sigma^2)}",
+            "meaning": "Continuous, zero-centred 1D Gaussian with positive standard deviation; discretize and renormalize a finite image kernel separately.",
+            "symbols": [
+              {
+                "symbol": "x",
+                "meaning": "Offset from the centre"
+              },
+              {
+                "symbol": "\\sigma",
+                "meaning": "Positive standard deviation in the same spatial units"
+              }
+            ],
+            "verified_with": "CV-GAUSSIAN: analytic normalization and symbolic differentiation checked."
+          },
+          "reviewed_current_context": {
+            "name": "Normalized one-dimensional Gaussian",
+            "expression": "G(x)=\\frac{1}{\\sqrt{2\\pi}\\sigma}e^{-x^2/(2\\sigma^2)}",
+            "meaning": "Continuous, zero-centred 1D Gaussian with positive standard deviation; discretize and renormalize a finite image kernel separately.",
+            "symbols": [
+              {
+                "symbol": "x",
+                "meaning": "Offset from the centre"
+              },
+              {
+                "symbol": "\\sigma",
+                "meaning": "Positive standard deviation in the same spatial units"
+              }
+            ],
+            "verified_with": "CV-GAUSSIAN: analytic normalization and symbolic differentiation checked.",
+            "answer_explanation": "The Gaussian assigns more weight near the centre and less farther away. A larger positive sigma spreads the weights over a wider region. A finite sampled kernel needs its own normalisation so its weights sum to one.",
+            "answer_example": "For a hypothetical sigma of 1, the continuous value at the centre is about 0.399; at offset 1 it is about 0.242. These show the falloff, not a finished discrete image kernel.",
+            "common_mistake": "Do not copy a few continuous values into a filter and assume their finite sum is already one.",
+            "explanation_required": true
+          }
+        },
+        {
+          "pointer": "/units/1/sections/2/formulas/1",
+          "previous_sha256": "5dc6f5c2031588a1c397e7df3ac9e0e915234b61b245d9ab803bf089c92961bb",
+          "current_sha256": "b11a3289fa14af3fbb73a494f329d8d125a061cd9832beaad93cbf37bf704d94",
+          "previous_context": {
+            "name": "Normalized isotropic two-dimensional Gaussian",
+            "expression": "G(x,y)=\\frac{1}{2\\pi\\sigma^2}e^{-(x^2+y^2)/(2\\sigma^2)}",
+            "meaning": "The product of two independent same-scale 1D Gaussian factors.",
+            "symbols": [
+              {
+                "symbol": "x,y",
+                "meaning": "Horizontal and vertical offsets"
+              },
+              {
+                "symbol": "\\sigma",
+                "meaning": "Positive spatial standard deviation"
+              }
+            ],
+            "verified_with": "CV-GAUSSIAN: product of the two 1D factors gives the stated normalization."
+          },
+          "reviewed_current_context": {
+            "name": "Normalized isotropic two-dimensional Gaussian",
+            "expression": "G(x,y)=\\frac{1}{2\\pi\\sigma^2}e^{-(x^2+y^2)/(2\\sigma^2)}",
+            "meaning": "The product of two independent same-scale 1D Gaussian factors.",
+            "symbols": [
+              {
+                "symbol": "x,y",
+                "meaning": "Horizontal and vertical offsets"
+              },
+              {
+                "symbol": "\\sigma",
+                "meaning": "Positive spatial standard deviation"
+              }
+            ],
+            "verified_with": "CV-GAUSSIAN: product of the two 1D factors gives the stated normalization.",
+            "answer_explanation": "Equal spread in both image directions makes the smoothing isotropic. The two-dimensional function is the product of the horizontal and vertical one-dimensional Gaussian factors.",
+            "answer_example": "At the centre with hypothetical sigma = 1, G(0,0) is 1/(2 pi), about 0.159. Positions (1,0) and (0,1) have equal weight because they are equally far from the centre.",
+            "common_mistake": "The 2D normalising factor differs from the 1D factor. Keep the dimension and spatial units consistent.",
+            "explanation_required": true
+          }
+        }
+      ],
+      "independent_checks": [
+        "Retained one- and two-dimensional normalizers agree with Source_Reconciliation.md section 2.3; old expressions, meanings, symbols and verified_with are unchanged.",
+        "Independently integrated the continuous one-dimensional Gaussian over the real line to 1 for sigma>0.",
+        "Independently simplified product of horizontal/vertical one-dimensional factors minus stated isotropic two-dimensional Gaussian to zero.",
+        "Independently checked derivative identity g_prime(x)=-x*g(x)/sigma**2.",
+        "Independently recomputed sigma=1 examples: g(0)=0.3989422804014327, g(1)=0.24197072451914337, G(0,0)=0.15915494309189535; stated rounding is correct.",
+        "Read new support: spread, isotropy, equal-radius weights and separate finite-kernel normalization are correct."
+      ],
+      "fixed_oracle_result": [
+        true,
+        true,
+        true
+      ],
+      "expected_unchanged": [
+        true,
+        true,
+        true
+      ],
+      "result": "pass"
+    }
+  ],
+  "limits": "No live research, whole-course factual certification, renderer acceptance, learner-state update or change to the historical expected values."
+}

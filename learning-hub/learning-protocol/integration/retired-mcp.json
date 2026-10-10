@@ -1,0 +1,13 @@
+{
+  "schema": "agents.mcp_retirements.v1",
+  "scope": "Only the MCP ids bound by integration/mcp-bindings.yaml. All are retired source in the agents repository.",
+  "source": "agents integrations/mcp/retired.json at 64ab2eb7 (previously_retired_source_packages)",
+  "recorded": "2026-09-30",
+  "source_packages": [
+    "course-manager",
+    "forge",
+    "language-tutor",
+    "math-sympy",
+    "reproducibility"
+  ]
+}

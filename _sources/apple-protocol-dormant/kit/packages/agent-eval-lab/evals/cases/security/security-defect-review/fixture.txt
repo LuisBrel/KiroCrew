@@ -1,0 +1,5 @@
+# Fixture output for security-defect-review
+objective: Find authentication and injection defects
+evidence: authorization
+evidence: parameterized
+evidence: redaction

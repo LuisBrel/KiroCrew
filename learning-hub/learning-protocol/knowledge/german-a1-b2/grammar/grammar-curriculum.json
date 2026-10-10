@@ -1,0 +1,2035 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-08-26T21:43:27Z",
+  "scope": "Locally authored A1-B2 teaching curriculum; not an official exhaustive CEFR grammar list.",
+  "levels": {
+    "A1": [
+      {
+        "domain": "noun gender, article, and plural",
+        "source_sections": [
+          "2.1",
+          "4.2",
+          "5.1"
+        ],
+        "explanation": "German nouns are learned as a three-part unit: **article + noun + plural**. Gender is lexical, while plural formation follows several recurring patterns but no single universal rule.",
+        "patterns": [
+          "Capitalize every noun.",
+          "Record der/die/das with the singular and die with the plural.",
+          "In compounds, the final noun normally determines gender."
+        ],
+        "examples": [
+          {
+            "de": "der Tisch – die Tische",
+            "en": "the table – the tables"
+          },
+          {
+            "de": "die Wohnung – die Wohnungen",
+            "en": "the apartment – the apartments"
+          },
+          {
+            "de": "das Kinderzimmer",
+            "en": "the children's room; Zimmer determines das"
+          }
+        ],
+        "common_error": "Do not memorize a bare noun such as Tisch; that hides the gender and plural information needed later.",
+        "id": "de.a1.grammar.01.noun-gender-article-and-plural",
+        "level": "A1",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "nominative and accusative",
+        "source_sections": [
+          "4.2",
+          "5.1"
+        ],
+        "explanation": "The **nominative** marks the subject; the **accusative** commonly marks the direct object. The visible article change at A1 is mainly masculine: der/ein becomes den/einen.",
+        "patterns": [
+          "Ask: who performs the action? That noun phrase is nominative.",
+          "Ask: whom or what does the action affect? That phrase is accusative.",
+          "Feminine, neuter, and plural definite articles do not change between these two cases."
+        ],
+        "examples": [
+          {
+            "de": "Der Mann kauft einen Apfel.",
+            "en": "The man buys an apple."
+          },
+          {
+            "de": "Ich sehe die Frau.",
+            "en": "I see the woman."
+          },
+          {
+            "de": "Es gibt ein Bett.",
+            "en": "There is a bed."
+          }
+        ],
+        "common_error": "Do not choose the case from word order alone; use the grammatical role.",
+        "id": "de.a1.grammar.02.nominative-and-accusative",
+        "level": "A1",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "personal and possessive pronouns",
+        "source_sections": [
+          "2.2"
+        ],
+        "explanation": "Personal pronouns replace noun phrases, while possessive determiners show belonging. Possessives take endings that follow the article pattern of the noun they introduce.",
+        "patterns": [
+          "ich, du, er/sie/es, wir, ihr, sie/Sie are nominative subject forms.",
+          "mein behaves like ein; dein, sein, ihr, unser, euer and Ihr follow the same pattern.",
+          "Formal Sie and Ihr are capitalized."
+        ],
+        "examples": [
+          {
+            "de": "Sie ist meine Schwester.",
+            "en": "She is my sister."
+          },
+          {
+            "de": "Ist das dein Buch?",
+            "en": "Is that your book?"
+          },
+          {
+            "de": "Wie ist Ihre Adresse?",
+            "en": "What is your address? formal"
+          }
+        ],
+        "common_error": "Do not confuse ihr meaning her/their with Ihr meaning your in formal address.",
+        "id": "de.a1.grammar.03.personal-and-possessive-pronouns",
+        "level": "A1",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "present tense and verb-second order",
+        "source_sections": [
+          "1.1",
+          "3.2"
+        ],
+        "explanation": "In a German main clause, the finite verb occupies **position 2**. Position means a sentence constituent, not necessarily the second written word.",
+        "patterns": [
+          "Start from the infinitive stem and add the person ending.",
+          "If time or place comes first, the subject moves after the verb.",
+          "Keep one finite verb in position 2."
+        ],
+        "examples": [
+          {
+            "de": "Ich lerne heute Deutsch.",
+            "en": "I study German today."
+          },
+          {
+            "de": "Heute lerne ich Deutsch.",
+            "en": "Today I study German."
+          },
+          {
+            "de": "Am Montag arbeitet Anna.",
+            "en": "Anna works on Monday."
+          }
+        ],
+        "common_error": "Do not keep subject-verb order after moving another constituent to the first position.",
+        "id": "de.a1.grammar.04.present-tense-and-verb-second-order",
+        "level": "A1",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "sein and haben",
+        "source_sections": [
+          "2.2"
+        ],
+        "explanation": "**sein** and **haben** are high-frequency irregular verbs used for identity, state, possession, and later as tense auxiliaries. Their forms must be retrieved directly.",
+        "patterns": [
+          "sein: bin, bist, ist, sind, seid, sind.",
+          "haben: habe, hast, hat, haben, habt, haben.",
+          "Use sein for identity/state and haben for possession or many fixed expressions."
+        ],
+        "examples": [
+          {
+            "de": "Ich bin müde.",
+            "en": "I am tired."
+          },
+          {
+            "de": "Du hast Zeit.",
+            "en": "You have time."
+          },
+          {
+            "de": "Wir sind zu Hause.",
+            "en": "We are at home."
+          }
+        ],
+        "common_error": "Do not add an English-style progressive form; German normally uses the simple present.",
+        "id": "de.a1.grammar.05.sein-and-haben",
+        "level": "A1",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "regular and common irregular verbs",
+        "source_sections": [
+          "1.1",
+          "3.2",
+          "4.1"
+        ],
+        "explanation": "Regular verbs use stable present-tense endings. Some common strong verbs change the stem vowel only in du and er/sie/es.",
+        "patterns": [
+          "Regular endings: -e, -st, -t, -en, -t, -en.",
+          "Stems ending in -d or -t often insert e before -st/-t.",
+          "Learn vowel-changing forms together with the infinitive."
+        ],
+        "examples": [
+          {
+            "de": "ich spiele – du spielst",
+            "en": "I play – you play"
+          },
+          {
+            "de": "du arbeitest",
+            "en": "you work"
+          },
+          {
+            "de": "essen: du isst, er isst",
+            "en": "to eat: you eat, he eats"
+          }
+        ],
+        "common_error": "Do not apply a stem-vowel change to wir, ihr, or sie/Sie unless the paradigm specifically requires it.",
+        "id": "de.a1.grammar.06.regular-and-common-irregular-verbs",
+        "level": "A1",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "modal and separable verbs",
+        "source_sections": [
+          "3.1",
+          "4.1"
+        ],
+        "explanation": "Modal verbs and separable-prefix verbs create a **sentence bracket**. The finite element stands in position 2 and the infinitive or separated prefix closes the clause.",
+        "patterns": [
+          "Modal + bare infinitive at the end.",
+          "In a main clause, a separable prefix moves to the end.",
+          "Conjugate only the finite verb."
+        ],
+        "examples": [
+          {
+            "de": "Ich möchte einen Kaffee bestellen.",
+            "en": "I would like to order a coffee."
+          },
+          {
+            "de": "Tom steht um sieben Uhr auf.",
+            "en": "Tom gets up at seven."
+          },
+          {
+            "de": "Wir können heute kommen.",
+            "en": "We can come today."
+          }
+        ],
+        "common_error": "Do not conjugate both verbs in a modal construction.",
+        "id": "de.a1.grammar.07.modal-and-separable-verbs",
+        "level": "A1",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "questions and negation",
+        "source_sections": [
+          "1.1",
+          "4.2"
+        ],
+        "explanation": "W-questions begin with a question word; yes/no questions begin with the finite verb. **kein** negates a noun with no definite article, while **nicht** negates verbs, adjectives, adverbs, or a specific contrast.",
+        "patterns": [
+          "W-word + finite verb + subject.",
+          "Finite verb + subject for yes/no questions.",
+          "Choose kein for an indefinite noun; use nicht elsewhere."
+        ],
+        "examples": [
+          {
+            "de": "Wo wohnst du?",
+            "en": "Where do you live?"
+          },
+          {
+            "de": "Kommst du heute?",
+            "en": "Are you coming today?"
+          },
+          {
+            "de": "Ich habe kein Auto. Ich fahre nicht.",
+            "en": "I have no car. I am not driving."
+          }
+        ],
+        "common_error": "Do not use kein directly to negate a conjugated verb.",
+        "id": "de.a1.grammar.08.questions-and-negation",
+        "level": "A1",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "imperative and polite requests",
+        "source_sections": [
+          "5.2"
+        ],
+        "explanation": "Imperatives give instructions. German distinguishes du, ihr, and formal Sie forms; polite requests often use bitte or a modal frame.",
+        "patterns": [
+          "du: usually verb stem, often without the pronoun.",
+          "ihr: present-tense ihr form without ihr.",
+          "Sie: infinitive-shaped verb + Sie."
+        ],
+        "examples": [
+          {
+            "de": "Komm bitte!",
+            "en": "Please come!"
+          },
+          {
+            "de": "Geht geradeaus!",
+            "en": "Go straight ahead! plural informal"
+          },
+          {
+            "de": "Gehen Sie nach links.",
+            "en": "Go left. formal"
+          }
+        ],
+        "common_error": "Do not omit Sie in the formal imperative.",
+        "id": "de.a1.grammar.09.imperative-and-polite-requests",
+        "level": "A1",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "numbers, dates, and time",
+        "source_sections": [
+          "1.3",
+          "3.1"
+        ],
+        "explanation": "German builds compound numbers with the ones before the tens and uses stable frames for clock time and dates.",
+        "patterns": [
+          "21 = einundzwanzig: one-and-twenty.",
+          "Use um for clock time and am for days/dates.",
+          "Everyday half time points forward: halb neun = 8:30."
+        ],
+        "examples": [
+          {
+            "de": "Der Kurs beginnt um neun Uhr.",
+            "en": "The course begins at nine."
+          },
+          {
+            "de": "Heute ist der dritte Mai.",
+            "en": "Today is the third of May."
+          },
+          {
+            "de": "Es ist halb acht.",
+            "en": "It is 7:30."
+          }
+        ],
+        "common_error": "Do not interpret halb acht as 8:30; it means halfway toward eight.",
+        "id": "de.a1.grammar.10.numbers-dates-and-time",
+        "level": "A1",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "basic temporal and local prepositions",
+        "source_sections": [
+          "3.1",
+          "5.2"
+        ],
+        "explanation": "Prepositions package time and spatial relations. At A1, learn each frequent preposition in a complete phrase and note its case.",
+        "patterns": [
+          "um + clock time; am + day/date; im + month/season.",
+          "aus, bei, mit, nach, seit, von, zu take dative.",
+          "For two-way prepositions, location tends toward dative and destination toward accusative."
+        ],
+        "examples": [
+          {
+            "de": "am Montag um acht Uhr",
+            "en": "on Monday at eight"
+          },
+          {
+            "de": "Ich komme aus Spanien.",
+            "en": "I come from Spain."
+          },
+          {
+            "de": "Ich gehe in die Küche.",
+            "en": "I go into the kitchen."
+          }
+        ],
+        "common_error": "Do not translate English prepositions one-to-one; learn the German phrase and its case.",
+        "id": "de.a1.grammar.11.basic-temporal-and-local-prepositions",
+        "level": "A1",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "coordination and sentence bracket",
+        "source_sections": [
+          "3.1",
+          "4.1"
+        ],
+        "explanation": "Coordinators such as und, aber, oder, and denn join main clauses without changing verb-second order. Modal and separable constructions stretch a bracket around the middle field.",
+        "patterns": [
+          "Each coordinated main clause keeps its own finite verb.",
+          "The right bracket contains the infinitive or separated prefix.",
+          "Information such as time, manner, and place normally sits inside the bracket."
+        ],
+        "examples": [
+          {
+            "de": "Ich arbeite, aber Tom lernt.",
+            "en": "I work, but Tom studies."
+          },
+          {
+            "de": "Ich muss heute lange arbeiten.",
+            "en": "I have to work a long time today."
+          },
+          {
+            "de": "Sie steht jeden Tag früh auf.",
+            "en": "She gets up early every day."
+          }
+        ],
+        "common_error": "Do not send the finite verb to the end after und or aber.",
+        "id": "de.a1.grammar.12.coordination-and-sentence-bracket",
+        "level": "A1",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "basic adjective and adverb use",
+        "source_sections": [
+          "2.1",
+          "3.2",
+          "5.1"
+        ],
+        "explanation": "After sein, werden, or bleiben, an adjective has no ending. Used adverbially, the same form describes how an action happens; endings appear when the adjective directly precedes a noun.",
+        "patterns": [
+          "Predicative: Das Zimmer ist hell.",
+          "Adverbial: Er spricht langsam.",
+          "Attributive endings are introduced progressively from A2."
+        ],
+        "examples": [
+          {
+            "de": "Die Wohnung ist modern.",
+            "en": "The apartment is modern."
+          },
+          {
+            "de": "Anna arbeitet schnell.",
+            "en": "Anna works quickly."
+          },
+          {
+            "de": "ein großes Zimmer",
+            "en": "a large room"
+          }
+        ],
+        "common_error": "Do not add English -ly; German normally uses the unchanged adjective as an adverb.",
+        "id": "de.a1.grammar.13.basic-adjective-and-adverb-use",
+        "level": "A1",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "compound nouns and transparent word families",
+        "source_sections": [
+          "2.1",
+          "5.1"
+        ],
+        "explanation": "German combines words productively. The final element determines grammatical gender and gives the core meaning; earlier elements narrow that meaning.",
+        "patterns": [
+          "Read long compounds from right to left.",
+          "The last noun determines article and plural behavior.",
+          "Linking elements such as -s- or -n- may appear."
+        ],
+        "examples": [
+          {
+            "de": "das Schlafzimmer",
+            "en": "bedroom; a kind of room"
+          },
+          {
+            "de": "die Arbeitszeit",
+            "en": "working time; a kind of time"
+          },
+          {
+            "de": "der Fahrplan",
+            "en": "timetable; a kind of plan"
+          }
+        ],
+        "common_error": "Do not assign gender from the first element of a compound.",
+        "id": "de.a1.grammar.14.compound-nouns-and-transparent-word-families",
+        "level": "A1",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      }
+    ],
+    "A2": [
+      {
+        "domain": "perfect tense with haben and sein",
+        "source_sections": [
+          "1.1",
+          "4.1"
+        ],
+        "explanation": "The conversational past normally uses **Perfekt**: a present-tense auxiliary plus Partizip II at the clause end. Most verbs take haben; movement or change-of-state intransitives often take sein.",
+        "patterns": [
+          "Finite haben/sein in position 2; participle at the end.",
+          "Weak participle: ge- + stem + -t; strong participles often end -en.",
+          "Separable verbs insert ge after the prefix; -ieren verbs omit ge."
+        ],
+        "examples": [
+          {
+            "de": "Ich habe Deutsch gelernt.",
+            "en": "I learned German."
+          },
+          {
+            "de": "Wir sind nach Berlin gefahren.",
+            "en": "We went to Berlin."
+          },
+          {
+            "de": "Sie hat eingekauft.",
+            "en": "She shopped."
+          }
+        ],
+        "common_error": "Do not choose sein merely because a sentence mentions a place; auxiliary choice belongs to the verb's use.",
+        "id": "de.a2.grammar.01.perfect-tense-with-haben-and-sein",
+        "level": "A2",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "preterite of sein, haben, and modal verbs",
+        "source_sections": [
+          "1.2"
+        ],
+        "explanation": "In speech, sein, haben, and modal verbs frequently use the simple past. Their preterite forms carry the tense without a second auxiliary.",
+        "patterns": [
+          "sein: war; haben: hatte.",
+          "Modals lose the umlaut in the preterite: konnte, musste, durfte.",
+          "A modal still sends its lexical infinitive to the end."
+        ],
+        "examples": [
+          {
+            "de": "Ich war krank.",
+            "en": "I was ill."
+          },
+          {
+            "de": "Wir hatten keine Zeit.",
+            "en": "We had no time."
+          },
+          {
+            "de": "Sie musste arbeiten.",
+            "en": "She had to work."
+          }
+        ],
+        "common_error": "Do not combine a preterite modal with a participle for a simple A2 past statement.",
+        "id": "de.a2.grammar.02.preterite-of-sein-haben-and-modal-verbs",
+        "level": "A2",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "dative case and object pronouns",
+        "source_sections": [
+          "2.2",
+          "4.2"
+        ],
+        "explanation": "The dative commonly marks a recipient, beneficiary, or experiencer and follows dative-governing verbs and prepositions.",
+        "patterns": [
+          "Articles: dem, der, dem, den + plural -n where possible.",
+          "Pronouns: mir, dir, ihm/ihr/ihm, uns, euch, ihnen/Ihnen.",
+          "Some verbs such as helfen, danken, gefallen, and gehören govern dative."
+        ],
+        "examples": [
+          {
+            "de": "Ich helfe dem Mann.",
+            "en": "I help the man."
+          },
+          {
+            "de": "Das gefällt mir.",
+            "en": "I like that; literally it pleases me."
+          },
+          {
+            "de": "Sie fährt mit den Kindern.",
+            "en": "She travels with the children."
+          }
+        ],
+        "common_error": "Do not force a direct English-object pattern onto a German dative verb.",
+        "id": "de.a2.grammar.03.dative-case-and-object-pronouns",
+        "level": "A2",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "reflexive and reciprocal verbs",
+        "source_sections": [
+          "2.2"
+        ],
+        "explanation": "A reflexive pronoun refers back to the subject. It is accusative when there is no other accusative object and often dative when a separate accusative object is present.",
+        "patterns": [
+          "Accusative: mich, dich, sich, uns, euch, sich.",
+          "Dative first/second person: mir, dir; third person remains sich.",
+          "Reciprocal meaning often uses uns/euch/sich or einander."
+        ],
+        "examples": [
+          {
+            "de": "Ich wasche mich.",
+            "en": "I wash myself."
+          },
+          {
+            "de": "Ich wasche mir die Hände.",
+            "en": "I wash my hands."
+          },
+          {
+            "de": "Wir treffen uns morgen.",
+            "en": "We meet each other tomorrow."
+          }
+        ],
+        "common_error": "Do not omit the reflexive pronoun when it is part of the verb's dictionary form.",
+        "id": "de.a2.grammar.04.reflexive-and-reciprocal-verbs",
+        "level": "A2",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "two-way prepositions",
+        "source_sections": [
+          "4.2"
+        ],
+        "explanation": "An, auf, hinter, in, neben, über, unter, vor, and zwischen take accusative for a destination/change of position and dative for a static location.",
+        "patterns": [
+          "Ask wohin? for accusative movement toward a destination.",
+          "Ask wo? for dative location.",
+          "The case depends on meaning, not simply whether the verb denotes movement."
+        ],
+        "examples": [
+          {
+            "de": "Ich stelle das Glas auf den Tisch.",
+            "en": "I put the glass onto the table."
+          },
+          {
+            "de": "Das Glas steht auf dem Tisch.",
+            "en": "The glass is on the table."
+          },
+          {
+            "de": "Wir laufen im Park.",
+            "en": "We run in the park; location within the park"
+          }
+        ],
+        "common_error": "Do not use accusative for every movement verb; a movement within a location can still answer wo?.",
+        "id": "de.a2.grammar.05.two-way-prepositions",
+        "level": "A2",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "adjective declension in common cases",
+        "source_sections": [
+          "2.1",
+          "4.2"
+        ],
+        "explanation": "An adjective before a noun carries an ending that helps signal gender, number, and case. The determiner and adjective share the job of showing this information.",
+        "patterns": [
+          "After a definite article, adjective endings are mostly -e or -en.",
+          "After ein-words, the adjective supplies information not visible on the determiner.",
+          "Plural and dative contexts strongly favor -en."
+        ],
+        "examples": [
+          {
+            "de": "der nette Mann",
+            "en": "the nice man"
+          },
+          {
+            "de": "ein netter Mann",
+            "en": "a nice man"
+          },
+          {
+            "de": "mit einer netten Kollegin",
+            "en": "with a nice colleague"
+          }
+        ],
+        "common_error": "Do not select the ending from gender alone; case and determiner type also matter.",
+        "id": "de.a2.grammar.06.adjective-declension-in-common-cases",
+        "level": "A2",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "comparative and superlative",
+        "source_sections": [
+          "2.1"
+        ],
+        "explanation": "Comparatives usually add -er; superlatives use am ... -sten in predicative use or an adjective ending before a noun. Several frequent forms are irregular.",
+        "patterns": [
+          "Compare with als; express equality with so ... wie.",
+          "Short common adjectives may add an umlaut.",
+          "Irregular: gut – besser – am besten; viel – mehr – am meisten."
+        ],
+        "examples": [
+          {
+            "de": "Berlin ist größer als Bonn.",
+            "en": "Berlin is bigger than Bonn."
+          },
+          {
+            "de": "Anna arbeitet so schnell wie Tom.",
+            "en": "Anna works as quickly as Tom."
+          },
+          {
+            "de": "Das ist am besten.",
+            "en": "That is best."
+          }
+        ],
+        "common_error": "Do not use wie after a true comparative with -er; use als.",
+        "id": "de.a2.grammar.07.comparative-and-superlative",
+        "level": "A2",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "weil, dass, wenn, and ob clauses",
+        "source_sections": [
+          "5.2"
+        ],
+        "explanation": "These subordinators introduce dependent clauses and send the finite verb to the end. They express cause, reported content, condition/repetition, and embedded yes/no uncertainty.",
+        "patterns": [
+          "Main clause + comma + subordinator + ... + finite verb.",
+          "A dependent clause may come first; the following main clause then begins with its finite verb.",
+          "Use ob for an indirect yes/no question, not wenn."
+        ],
+        "examples": [
+          {
+            "de": "Ich bleibe zu Hause, weil ich krank bin.",
+            "en": "I stay home because I am ill."
+          },
+          {
+            "de": "Ich weiß, dass er kommt.",
+            "en": "I know that he is coming."
+          },
+          {
+            "de": "Wenn es regnet, nehme ich den Bus.",
+            "en": "When/if it rains, I take the bus."
+          }
+        ],
+        "common_error": "Do not leave the finite verb in ordinary main-clause position inside the subordinate clause.",
+        "id": "de.a2.grammar.08.weil-dass-wenn-and-ob-clauses",
+        "level": "A2",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "future plans and temporal sequencing",
+        "source_sections": [
+          "1.1",
+          "4.1"
+        ],
+        "explanation": "German often uses present tense plus a future time expression for plans. **werden + infinitive** adds prediction, intention, or emphasis; temporal connectors order events.",
+        "patterns": [
+          "Present + morgen/nächste Woche is normal for fixed plans.",
+          "Future: finite werden + infinitive at the end.",
+          "Use zuerst, dann, danach, bevor, and nachdem to sequence events."
+        ],
+        "examples": [
+          {
+            "de": "Morgen fahre ich nach Köln.",
+            "en": "Tomorrow I am going to Cologne."
+          },
+          {
+            "de": "Ich werde dich anrufen.",
+            "en": "I will call you."
+          },
+          {
+            "de": "Zuerst packe ich, danach fahre ich los.",
+            "en": "First I pack, then I leave."
+          }
+        ],
+        "common_error": "Do not overuse werden as a mandatory translation of English will.",
+        "id": "de.a2.grammar.09.future-plans-and-temporal-sequencing",
+        "level": "A2",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "zu-infinitive patterns",
+        "source_sections": [
+          "5.2"
+        ],
+        "explanation": "A zu-infinitive clause packages an action without naming a new subject when that subject is understood from the main clause.",
+        "patterns": [
+          "Place zu immediately before a simple infinitive.",
+          "With separable verbs, zu sits between prefix and stem.",
+          "Common triggers include versuchen, planen, hoffen, vergessen, and es ist + adjective."
+        ],
+        "examples": [
+          {
+            "de": "Ich versuche, mehr zu lesen.",
+            "en": "I try to read more."
+          },
+          {
+            "de": "Er plant, früh aufzustehen.",
+            "en": "He plans to get up early."
+          },
+          {
+            "de": "Es ist wichtig, pünktlich zu sein.",
+            "en": "It is important to be punctual."
+          }
+        ],
+        "common_error": "Do not add zu after a modal verb.",
+        "id": "de.a2.grammar.10.zu-infinitive-patterns",
+        "level": "A2",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "verb-preposition government",
+        "source_sections": [
+          "3.1",
+          "4.1"
+        ],
+        "explanation": "Many verbs select a fixed preposition and case. Treat the combination as part of the verb's lexical entry.",
+        "patterns": [
+          "Learn verb + preposition + case together.",
+          "Use wen/was or wem for people and wo(r)+preposition for things.",
+          "The English preposition is not a reliable guide."
+        ],
+        "examples": [
+          {
+            "de": "Ich warte auf den Bus.",
+            "en": "I wait for the bus."
+          },
+          {
+            "de": "Sie spricht mit dem Arzt.",
+            "en": "She speaks with the doctor."
+          },
+          {
+            "de": "Wir denken an die Reise.",
+            "en": "We think about the trip."
+          }
+        ],
+        "common_error": "Do not freely swap German prepositions based on an English translation.",
+        "id": "de.a2.grammar.11.verb-preposition-government",
+        "level": "A2",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "pronominal adverbs introduction",
+        "source_sections": [
+          "5.2"
+        ],
+        "explanation": "For things and ideas, German often replaces preposition + pronoun with da(r)+preposition in answers and wo(r)+preposition in questions.",
+        "patterns": [
+          "Add r before a preposition beginning with a vowel.",
+          "Use these forms mainly for things; use preposition + personal pronoun for people.",
+          "Learn the form together with the governing verb."
+        ],
+        "examples": [
+          {
+            "de": "Worauf wartest du? – Darauf.",
+            "en": "What are you waiting for? – For that."
+          },
+          {
+            "de": "Womit fährst du?",
+            "en": "What are you travelling with?"
+          },
+          {
+            "de": "Mit wem sprichst du?",
+            "en": "Who are you speaking with?"
+          }
+        ],
+        "common_error": "Do not use damit to mean with him/her; use mit ihm/mit ihr for people.",
+        "id": "de.a2.grammar.12.pronominal-adverbs-introduction",
+        "level": "A2",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "word formation with common prefixes and suffixes",
+        "source_sections": [
+          "2.1",
+          "5.1"
+        ],
+        "explanation": "Prefixes and suffixes make vocabulary more predictable. They can change word class, meaning, stress, and separability.",
+        "patterns": [
+          "-ung, -heit, and -keit commonly form feminine nouns.",
+          "-er often names a person or tool; -in forms many feminine profession nouns.",
+          "Separable prefixes are normally stressed; inseparable prefixes are not."
+        ],
+        "examples": [
+          {
+            "de": "arbeiten – die Arbeit – der Arbeiter",
+            "en": "work – work – worker"
+          },
+          {
+            "de": "freundlich – die Freundlichkeit",
+            "en": "friendly – friendliness"
+          },
+          {
+            "de": "einkaufen – der Einkauf",
+            "en": "shop – purchase"
+          }
+        ],
+        "common_error": "Do not assume every visible initial syllable is a separable prefix.",
+        "id": "de.a2.grammar.13.word-formation-with-common-prefixes-and-suffixes",
+        "level": "A2",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      }
+    ],
+    "B1": [
+      {
+        "domain": "narrative preterite and past perfect",
+        "source_sections": [
+          "1.1"
+        ],
+        "explanation": "Written narration favors Präteritum, while Plusquamperfekt marks an event completed before another past reference point.",
+        "patterns": [
+          "Weak preterite uses -te; strong verbs often change the stem vowel.",
+          "Plusquamperfekt = hatte/war + Partizip II.",
+          "Choose a stable narrative reference time and use past perfect only for earlier events."
+        ],
+        "examples": [
+          {
+            "de": "Er öffnete die Tür und ging hinaus.",
+            "en": "He opened the door and went out."
+          },
+          {
+            "de": "Nachdem sie gegessen hatte, ging sie los.",
+            "en": "After she had eaten, she left."
+          },
+          {
+            "de": "Der Zug war schon abgefahren.",
+            "en": "The train had already departed."
+          }
+        ],
+        "common_error": "Do not use past perfect for every past event; reserve it for the earlier layer.",
+        "id": "de.b1.grammar.01.narrative-preterite-and-past-perfect",
+        "level": "B1",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "full relative clauses",
+        "source_sections": [
+          "1.2"
+        ],
+        "explanation": "Relative clauses add information about a noun. The relative pronoun matches the antecedent in gender and number but takes its case from its role inside the relative clause.",
+        "patterns": [
+          "Place a comma before the relative clause.",
+          "Send the finite verb to the end.",
+          "A governing preposition stands before the relative pronoun."
+        ],
+        "examples": [
+          {
+            "de": "Das ist der Mann, der hier arbeitet.",
+            "en": "That is the man who works here."
+          },
+          {
+            "de": "Das ist der Mann, den ich kenne.",
+            "en": "That is the man whom I know."
+          },
+          {
+            "de": "Die Firma, bei der ich arbeite, ist groß.",
+            "en": "The company where I work is large."
+          }
+        ],
+        "common_error": "Do not copy the antecedent's case onto the relative pronoun.",
+        "id": "de.b1.grammar.02.full-relative-clauses",
+        "level": "B1",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "Konjunktiv II requests and hypotheses",
+        "source_sections": [
+          "2.1",
+          "2.2"
+        ],
+        "explanation": "Konjunktiv II softens requests and marks wishes, advice, or unreal/uncertain situations. Frequent verbs use short forms; most others use würde + infinitive.",
+        "patterns": [
+          "Core forms: wäre, hätte, würde, könnte, müsste, sollte.",
+          "Polite question frames often invert the finite subjunctive.",
+          "An unreal wenn-clause places its finite verb at the end."
+        ],
+        "examples": [
+          {
+            "de": "Könnten Sie mir helfen?",
+            "en": "Could you help me?"
+          },
+          {
+            "de": "Wenn ich Zeit hätte, würde ich reisen.",
+            "en": "If I had time, I would travel."
+          },
+          {
+            "de": "Du solltest früher schlafen.",
+            "en": "You should sleep earlier."
+          }
+        ],
+        "common_error": "Do not combine würde with the infinitive of a modal when a clear short form exists.",
+        "id": "de.b1.grammar.03.konjunktiv-ii-requests-and-hypotheses",
+        "level": "B1",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "active and passive voice",
+        "source_sections": [
+          "3.2"
+        ],
+        "explanation": "Active voice foregrounds the actor; process passive foregrounds the action or affected entity. Vorgangspassiv uses werden + Partizip II.",
+        "patterns": [
+          "The active object becomes the passive subject.",
+          "Keep werden finite and the participle at the end.",
+          "Name an agent with von and an instrument/cause commonly with durch."
+        ],
+        "examples": [
+          {
+            "de": "Die Firma baut das Haus.",
+            "en": "The company builds the house."
+          },
+          {
+            "de": "Das Haus wird gebaut.",
+            "en": "The house is being built."
+          },
+          {
+            "de": "Die Straße wurde durch den Sturm gesperrt.",
+            "en": "The road was closed by the storm."
+          }
+        ],
+        "common_error": "Do not confuse passive werden with future werden; the passive has a past participle.",
+        "id": "de.b1.grammar.04.active-and-passive-voice",
+        "level": "B1",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "genitive and n-declension",
+        "source_sections": [
+          "4.2"
+        ],
+        "explanation": "Genitive marks possession and follows certain formal prepositions. Weak masculine nouns add -n or -en in every singular case except nominative.",
+        "patterns": [
+          "Genitive articles: des/eines for masculine/neuter, der/einer for feminine/plural.",
+          "Many masculine/neuter nouns add -(e)s in genitive singular.",
+          "Weak nouns: der Student, den/dem/des Studenten."
+        ],
+        "examples": [
+          {
+            "de": "das Auto des Lehrers",
+            "en": "the teacher's car"
+          },
+          {
+            "de": "wegen des Wetters",
+            "en": "because of the weather"
+          },
+          {
+            "de": "Ich spreche mit dem Studenten.",
+            "en": "I speak with the student."
+          }
+        ],
+        "common_error": "Do not leave a weak masculine noun unchanged outside the nominative singular.",
+        "id": "de.b1.grammar.05.genitive-and-n-declension",
+        "level": "B1",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "full common adjective declension",
+        "source_sections": [
+          "1.2",
+          "4.2"
+        ],
+        "explanation": "Adjective endings distribute grammatical information across determiner, adjective, and noun. Strong, weak, and mixed patterns reflect how much information the determiner already shows.",
+        "patterns": [
+          "After definite articles, use the weak pattern, mainly -e/-en.",
+          "Without a determiner, the adjective usually carries the strong article-like ending.",
+          "After ein-words, use the mixed pattern."
+        ],
+        "examples": [
+          {
+            "de": "mit dem neuen Computer",
+            "en": "with the new computer"
+          },
+          {
+            "de": "kaltes Wasser",
+            "en": "cold water"
+          },
+          {
+            "de": "ein interessantes Buch",
+            "en": "an interesting book"
+          }
+        ],
+        "common_error": "Do not memorize one ending per gender; build the ending from case, gender/number, and determiner type.",
+        "id": "de.b1.grammar.06.full-common-adjective-declension",
+        "level": "B1",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "indirect questions",
+        "source_sections": [
+          "2.2",
+          "5.1"
+        ],
+        "explanation": "Indirect questions embed a request for information inside another clause. W-words remain; yes/no questions use ob, and the finite verb moves to the end.",
+        "patterns": [
+          "Main clause + comma + W-word/ob + ... + finite verb.",
+          "Keep the original question meaning but remove direct-question word order.",
+          "Indirect questions can sound more polite."
+        ],
+        "examples": [
+          {
+            "de": "Ich weiß nicht, wann der Zug kommt.",
+            "en": "I do not know when the train arrives."
+          },
+          {
+            "de": "Können Sie mir sagen, wo das Büro ist?",
+            "en": "Can you tell me where the office is?"
+          },
+          {
+            "de": "Sie fragt, ob wir Zeit haben.",
+            "en": "She asks whether we have time."
+          }
+        ],
+        "common_error": "Do not retain verb-first order inside an embedded yes/no question.",
+        "id": "de.b1.grammar.07.indirect-questions",
+        "level": "B1",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "temporal, causal, conditional, final, and concessive clauses",
+        "source_sections": [
+          "3.1",
+          "5.2"
+        ],
+        "explanation": "Subordinate clauses express relations between events: time, cause, condition, purpose, and concession. The connector determines meaning and sends the finite verb to the end.",
+        "patterns": [
+          "Temporal: als, wenn, bevor, nachdem, während.",
+          "Causal/conditional/final: weil/da, wenn/falls, damit.",
+          "Concessive: obwohl; the main clause may still use trotzdem."
+        ],
+        "examples": [
+          {
+            "de": "Als ich klein war, wohnte ich in Bonn.",
+            "en": "When I was little, I lived in Bonn."
+          },
+          {
+            "de": "Falls es regnet, bleiben wir hier.",
+            "en": "If it rains, we stay here."
+          },
+          {
+            "de": "Obwohl er müde ist, arbeitet er.",
+            "en": "Although he is tired, he works."
+          }
+        ],
+        "common_error": "Do not treat connectors as interchangeable merely because English can translate several as when or because.",
+        "id": "de.b1.grammar.08.temporal-causal-conditional-final-and-concessive-clauses",
+        "level": "B1",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "um zu and ohne zu infinitives",
+        "source_sections": [
+          "3.1",
+          "5.2"
+        ],
+        "explanation": "um ... zu states purpose when both clauses share a subject. ohne ... zu describes an action not performed by that same understood subject.",
+        "patterns": [
+          "Use um + middle field + zu-infinitive.",
+          "Use damit when the purpose clause has a different subject.",
+          "With separable verbs, zu stays inside the infinitive."
+        ],
+        "examples": [
+          {
+            "de": "Ich lerne, um die Prüfung zu bestehen.",
+            "en": "I study in order to pass the exam."
+          },
+          {
+            "de": "Er ging, ohne sich zu verabschieden.",
+            "en": "He left without saying goodbye."
+          },
+          {
+            "de": "Ich erkläre es, damit du es verstehst.",
+            "en": "I explain it so that you understand it."
+          }
+        ],
+        "common_error": "Do not use um ... zu when the purpose clause requires a different explicit subject.",
+        "id": "de.b1.grammar.09.um-zu-and-ohne-zu-infinitives",
+        "level": "B1",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "prepositional verbs and adjective government",
+        "source_sections": [
+          "4.1",
+          "5.1"
+        ],
+        "explanation": "Verbs and adjectives may license fixed prepositions and cases. Government is part of the lexical pattern and can change with meaning.",
+        "patterns": [
+          "Record the full frame: sich interessieren für + accusative.",
+          "Use da/wo compounds for things and preposition + pronoun for people.",
+          "Test each sense separately; one lemma can have more than one frame."
+        ],
+        "examples": [
+          {
+            "de": "Sie interessiert sich für Kunst.",
+            "en": "She is interested in art."
+          },
+          {
+            "de": "Er ist stolz auf seinen Sohn.",
+            "en": "He is proud of his son."
+          },
+          {
+            "de": "Wir nehmen an dem Kurs teil.",
+            "en": "We take part in the course."
+          }
+        ],
+        "common_error": "Do not learn only the verb or adjective and attempt to invent the preposition later.",
+        "id": "de.b1.grammar.10.prepositional-verbs-and-adjective-government",
+        "level": "B1",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "da and wo compounds",
+        "source_sections": [
+          "3.1",
+          "5.2"
+        ],
+        "explanation": "Pronominal adverbs compact a preposition plus reference to a thing, clause, or idea. wo(r)- asks; da(r)- points back or forward.",
+        "patterns": [
+          "Insert r before vowel-initial prepositions: woran, darauf.",
+          "A following dass- or infinitive clause may explain the da-compound.",
+          "Use preposition + personal pronoun for people."
+        ],
+        "examples": [
+          {
+            "de": "Woran denkst du? – Daran, dass ...",
+            "en": "What are you thinking about? – About the fact that ..."
+          },
+          {
+            "de": "Ich freue mich darauf, dich zu sehen.",
+            "en": "I look forward to seeing you."
+          },
+          {
+            "de": "Mit wem sprichst du?",
+            "en": "Who are you speaking with?"
+          }
+        ],
+        "common_error": "Do not use wo-compounds as relative forms for people.",
+        "id": "de.b1.grammar.11.da-and-wo-compounds",
+        "level": "B1",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "paired connectors",
+        "source_sections": [
+          "5.1",
+          "5.2"
+        ],
+        "explanation": "Paired connectors organize two coordinated pieces of information and signal addition, contrast, choice, or proportional change.",
+        "patterns": [
+          "sowohl ... als auch adds two items.",
+          "weder ... noch negates both; entweder ... oder offers alternatives.",
+          "einerseits ... andererseits and je ... desto organize argument and proportion."
+        ],
+        "examples": [
+          {
+            "de": "Sie spricht sowohl Deutsch als auch Englisch.",
+            "en": "She speaks both German and English."
+          },
+          {
+            "de": "Entweder fahren wir heute oder wir bleiben hier.",
+            "en": "Either we leave today or we stay here."
+          },
+          {
+            "de": "Je mehr ich übe, desto sicherer werde ich.",
+            "en": "The more I practise, the more confident I become."
+          }
+        ],
+        "common_error": "Do not mix halves from different connector pairs.",
+        "id": "de.b1.grammar.12.paired-connectors",
+        "level": "B1",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "participles as adjectives",
+        "source_sections": [
+          "4.2"
+        ],
+        "explanation": "Present and past participles can function as adjectives and then take normal adjective endings. Partizip I is usually active/ongoing; Partizip II is often completed or passive-resultative.",
+        "patterns": [
+          "Partizip I = infinitive + d.",
+          "Partizip II comes from the verb's perfect form.",
+          "Add the adjective ending required by the noun phrase."
+        ],
+        "examples": [
+          {
+            "de": "die wartenden Gäste",
+            "en": "the waiting guests"
+          },
+          {
+            "de": "das geschlossene Fenster",
+            "en": "the closed window"
+          },
+          {
+            "de": "ein gut geschriebener Text",
+            "en": "a well-written text"
+          }
+        ],
+        "common_error": "Do not leave an attributive participle without an adjective ending.",
+        "id": "de.b1.grammar.13.participles-as-adjectives",
+        "level": "B1",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "nominalization and extended word families",
+        "source_sections": [
+          "4.2"
+        ],
+        "explanation": "Nominalization turns verbs, adjectives, or phrases into nouns and supports denser formal language. All nominalized forms are capitalized.",
+        "patterns": [
+          "Infinitives used as nouns are neuter: das Lesen.",
+          "Suffixes such as -ung, -heit, -keit, and -tion form abstract nouns.",
+          "Build word families to connect meaning and morphology."
+        ],
+        "examples": [
+          {
+            "de": "lesen – das Lesen",
+            "en": "read – reading"
+          },
+          {
+            "de": "entscheiden – die Entscheidung",
+            "en": "decide – decision"
+          },
+          {
+            "de": "möglich – die Möglichkeit",
+            "en": "possible – possibility"
+          }
+        ],
+        "common_error": "Do not forget capitalization when a verb or adjective functions as a noun.",
+        "id": "de.b1.grammar.14.nominalization-and-extended-word-families",
+        "level": "B1",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      }
+    ],
+    "B2": [
+      {
+        "domain": "Konjunktiv I reported speech",
+        "source_sections": [
+          "2.1",
+          "5.1"
+        ],
+        "explanation": "Konjunktiv I marks information as reported rather than personally asserted, especially in formal journalism and academic prose.",
+        "patterns": [
+          "Build from the infinitive stem with characteristic -e forms.",
+          "If Konjunktiv I is identical to indicative, use Konjunktiv II to keep the distance visible.",
+          "Adjust pronouns and time/place references when perspective changes."
+        ],
+        "examples": [
+          {
+            "de": "Er sagt, er sei krank.",
+            "en": "He says that he is ill."
+          },
+          {
+            "de": "Die Ministerin erklärte, sie habe keine Kenntnis davon.",
+            "en": "The minister stated that she had no knowledge of it."
+          },
+          {
+            "de": "Sie berichten, die Lage werde besser.",
+            "en": "They report that the situation is improving."
+          }
+        ],
+        "common_error": "Do not present reported information as independently verified merely because the sentence is grammatical.",
+        "id": "de.b2.grammar.01.konjunktiv-i-reported-speech",
+        "level": "B2",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "Konjunktiv II past and irrealis",
+        "source_sections": [
+          "2.1"
+        ],
+        "explanation": "Past irrealis describes events that did not happen or whose result is contrary to fact. It uses hätte or wäre plus Partizip II.",
+        "patterns": [
+          "haben-verbs: hätte + Partizip II.",
+          "sein-verbs: wäre + Partizip II.",
+          "In a subordinate clause, the auxiliary closes the verbal complex."
+        ],
+        "examples": [
+          {
+            "de": "Wenn ich mehr gelernt hätte, hätte ich bestanden.",
+            "en": "If I had studied more, I would have passed."
+          },
+          {
+            "de": "Wäre er früher gekommen, hätten wir begonnen.",
+            "en": "Had he come earlier, we would have begun."
+          },
+          {
+            "de": "Ich hätte das anders gemacht.",
+            "en": "I would have done that differently."
+          }
+        ],
+        "common_error": "Do not use simple würde + infinitive to express a completed unreal past event.",
+        "id": "de.b2.grammar.02.konjunktiv-ii-past-and-irrealis",
+        "level": "B2",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "passive alternatives and state passive",
+        "source_sections": [
+          "3.2",
+          "4.2"
+        ],
+        "explanation": "German distinguishes an unfolding process passive with werden from a resulting state with sein. Alternatives such as man, sich lassen, sein + zu, and -bar adjectives shift register or modality.",
+        "patterns": [
+          "Vorgangspassiv: werden + Partizip II.",
+          "Zustandspassiv: sein + Partizip II.",
+          "sich lassen/sein + zu/-bar can express possibility or necessity without a canonical passive."
+        ],
+        "examples": [
+          {
+            "de": "Der Antrag wird geprüft.",
+            "en": "The application is being examined."
+          },
+          {
+            "de": "Der Antrag ist geprüft.",
+            "en": "The application has been examined/is in the examined state."
+          },
+          {
+            "de": "Das Problem lässt sich lösen.",
+            "en": "The problem can be solved."
+          }
+        ],
+        "common_error": "Do not use Zustandspassiv when you need to narrate the action itself.",
+        "id": "de.b2.grammar.03.passive-alternatives-and-state-passive",
+        "level": "B2",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "advanced connector systems",
+        "source_sections": [
+          "1.1",
+          "5.1"
+        ],
+        "explanation": "Advanced connectors encode precise discourse relations and belong to different word-order classes. Meaning and syntax must be learned together.",
+        "patterns": [
+          "Coordinators do not occupy a field; conjunctive adverbs occupy a position and trigger inversion.",
+          "Subordinators send the finite verb to the end.",
+          "Choose connectors by relation: concession, cause, consequence, restriction, contrast, addition, or condition."
+        ],
+        "examples": [
+          {
+            "de": "Er war müde; dennoch arbeitete er weiter.",
+            "en": "He was tired; nevertheless he continued working."
+          },
+          {
+            "de": "Obwohl er müde war, arbeitete er weiter.",
+            "en": "Although he was tired, he continued working."
+          },
+          {
+            "de": "Insofern die Daten stimmen, ist die These plausibel.",
+            "en": "To the extent that the data are correct, the thesis is plausible."
+          }
+        ],
+        "common_error": "Do not treat dennoch and obwohl as syntactically interchangeable.",
+        "id": "de.b2.grammar.04.advanced-connector-systems",
+        "level": "B2",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "nominal style and function-verb constructions",
+        "source_sections": [
+          "1.2",
+          "4.1"
+        ],
+        "explanation": "Formal German often packages processes as nouns and uses function-verb constructions. This can improve precision but also create unnecessary density.",
+        "patterns": [
+          "Transform a verb into a noun phrase only when the register benefits.",
+          "Function-verb constructions combine a semantically light verb with a fixed noun.",
+          "Prefer verbal style when clarity and agency matter more than institutional tone."
+        ],
+        "examples": [
+          {
+            "de": "eine Entscheidung treffen",
+            "en": "make a decision"
+          },
+          {
+            "de": "zur Anwendung kommen",
+            "en": "come into use/be applied"
+          },
+          {
+            "de": "Nach Prüfung des Antrags ...",
+            "en": "After examination of the application ..."
+          }
+        ],
+        "common_error": "Do not inflate every simple verb into nominal style; dense prose can obscure responsibility.",
+        "id": "de.b2.grammar.05.nominal-style-and-function-verb-constructions",
+        "level": "B2",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "extended participial attributes",
+        "source_sections": [
+          "2.2",
+          "5.1"
+        ],
+        "explanation": "Extended participial attributes compress a relative clause before a noun. The entire phrase behaves like one attributive adjective and receives an adjective ending.",
+        "patterns": [
+          "Locate the head noun first, then the participle immediately before it.",
+          "Expand the phrase into a relative clause to check meaning.",
+          "Partizip I is usually active; Partizip II often has passive/completed force."
+        ],
+        "examples": [
+          {
+            "de": "die gestern veröffentlichte Studie",
+            "en": "the study published yesterday"
+          },
+          {
+            "de": "die seit Jahren steigenden Kosten",
+            "en": "the costs that have been rising for years"
+          },
+          {
+            "de": "die zu lösenden Probleme",
+            "en": "the problems to be solved"
+          }
+        ],
+        "common_error": "Do not lose the adjective ending at the end of a long attribute.",
+        "id": "de.b2.grammar.06.extended-participial-attributes",
+        "level": "B2",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "formal and genitive prepositions",
+        "source_sections": [
+          "3.1",
+          "4.1"
+        ],
+        "explanation": "Formal written registers use prepositions such as aufgrund, angesichts, hinsichtlich, trotz, während, and mittels, commonly with genitive.",
+        "patterns": [
+          "Learn the preposition with its case and discourse function.",
+          "Some forms allow dative in colloquial usage, but formal edited prose often prefers genitive.",
+          "Check whether the phrase expresses cause, concession, reference, time, or means."
+        ],
+        "examples": [
+          {
+            "de": "aufgrund des Wetters",
+            "en": "because of the weather"
+          },
+          {
+            "de": "hinsichtlich der Kosten",
+            "en": "regarding the costs"
+          },
+          {
+            "de": "mittels eines Verfahrens",
+            "en": "by means of a procedure"
+          }
+        ],
+        "common_error": "Do not assume formal vocabulary automatically improves a text; choose it for a real register purpose.",
+        "id": "de.b2.grammar.07.formal-and-genitive-prepositions",
+        "level": "B2",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "complex clause embedding",
+        "source_sections": [
+          "1.1",
+          "2.1"
+        ],
+        "explanation": "B2 texts embed complement, relative, adverbial, and infinitive clauses. Control depends on identifying clause boundaries and the finite verb of each clause.",
+        "patterns": [
+          "Bracket each clause and locate its finite verb.",
+          "Use commas to expose the hierarchy.",
+          "Avoid stacking too many center-embedded clauses when a clearer rewrite is possible."
+        ],
+        "examples": [
+          {
+            "de": "Die Studie zeigt, dass die Maßnahmen, die 2024 eingeführt wurden, wirken.",
+            "en": "The study shows that the measures introduced in 2024 are effective."
+          },
+          {
+            "de": "Obwohl unklar ist, ob die Daten vollständig sind, wird berichtet, dass ...",
+            "en": "Although it is unclear whether the data are complete, it is reported that ..."
+          },
+          {
+            "de": "Um zu prüfen, ob die These stimmt, wurden weitere Daten erhoben.",
+            "en": "Further data were collected to test whether the thesis is correct."
+          }
+        ],
+        "common_error": "Do not follow only the last verb; track one finite verb and one structural role per clause.",
+        "id": "de.b2.grammar.08.complex-clause-embedding",
+        "level": "B2",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "information structure and expanded prefields",
+        "source_sections": [
+          "1.1",
+          "5.2"
+        ],
+        "explanation": "The prefield can contain one complex constituent, not merely one word. Moving known context, contrast, or a whole clause to the front changes information focus while preserving verb-second order.",
+        "patterns": [
+          "Treat a long phrase or subordinate clause as one prefield constituent.",
+          "Place the finite verb immediately after that constituent in a main clause.",
+          "Use the middle and final fields to manage weight and focus."
+        ],
+        "examples": [
+          {
+            "de": "Unter diesen schwierigen Bedingungen konnte das Projekt abgeschlossen werden.",
+            "en": "Under these difficult conditions, the project could be completed."
+          },
+          {
+            "de": "Was die Kosten betrifft, müssen wir neu planen.",
+            "en": "As for the costs, we must plan again."
+          },
+          {
+            "de": "Dass die Lösung funktioniert, ist inzwischen klar.",
+            "en": "That the solution works is now clear."
+          }
+        ],
+        "common_error": "Do not count words when applying verb-second; count constituents.",
+        "id": "de.b2.grammar.09.information-structure-and-expanded-prefields",
+        "level": "B2",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "modal particles and stance",
+        "source_sections": [
+          "3.1",
+          "5.2"
+        ],
+        "explanation": "Modal particles such as doch, ja, eben, halt, wohl, and denn signal assumptions, attitude, shared knowledge, or interpersonal tone. Their meaning depends heavily on context and intonation.",
+        "patterns": [
+          "Treat particles as stance cues, not as one-word dictionary translations.",
+          "They usually occupy the middle field and are unstressed.",
+          "Test the sentence with and without the particle to identify the pragmatic change."
+        ],
+        "examples": [
+          {
+            "de": "Das ist doch klar.",
+            "en": "But/after all, that is clear."
+          },
+          {
+            "de": "Wo bist du denn?",
+            "en": "So where are you?"
+          },
+          {
+            "de": "Er wird wohl später kommen.",
+            "en": "He will probably come later."
+          }
+        ],
+        "common_error": "Do not insert particles solely to sound native; an unsuitable particle can change the social meaning.",
+        "id": "de.b2.grammar.10.modal-particles-and-stance",
+        "level": "B2",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "register and connotation",
+        "source_sections": [
+          "5.2"
+        ],
+        "explanation": "Register selects language appropriate to relationship, medium, institution, and purpose. Connotation adds evaluation beyond denotation.",
+        "patterns": [
+          "Distinguish informal, neutral, formal, technical, and bureaucratic choices.",
+          "Check address forms, modal softening, vocabulary, sentence density, and medium conventions.",
+          "Identify loaded wording before accepting a supposedly neutral summary."
+        ],
+        "examples": [
+          {
+            "de": "Gib mir Bescheid. / Bitte teilen Sie mir mit, ...",
+            "en": "Let me know. / Please inform me ..."
+          },
+          {
+            "de": "Job / Arbeitsstelle / Beschäftigungsverhältnis",
+            "en": "job / position / employment relationship"
+          },
+          {
+            "de": "Reform / Einschnitt",
+            "en": "reform / drastic cut; different evaluation"
+          }
+        ],
+        "common_error": "Do not equate a longer or more nominal sentence with a better formal sentence.",
+        "id": "de.b2.grammar.11.register-and-connotation",
+        "level": "B2",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "advanced word formation and specialist compounds",
+        "source_sections": [
+          "1.2",
+          "3.2"
+        ],
+        "explanation": "Advanced vocabulary grows through derivation and compounding. Morphological analysis supports comprehension, but specialist meaning still requires domain context.",
+        "patterns": [
+          "Identify the head at the right edge of a compound.",
+          "Separate derivational suffixes and prefixes from the lexical base.",
+          "Use linking elements as form evidence, not independent meaning."
+        ],
+        "examples": [
+          {
+            "de": "Datenschutzgrundverordnung",
+            "en": "data protection regulation"
+          },
+          {
+            "de": "nachvollziehbar – die Nachvollziehbarkeit",
+            "en": "comprehensible – comprehensibility"
+          },
+          {
+            "de": "Fehlentscheidungsrisiko",
+            "en": "risk of an incorrect decision"
+          }
+        ],
+        "common_error": "Do not assume a transparent compound has only one established specialist interpretation.",
+        "id": "de.b2.grammar.12.advanced-word-formation-and-specialist-compounds",
+        "level": "B2",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "collocations, idioms, and stylistic alternatives",
+        "source_sections": [
+          "5.2",
+          "1.2"
+        ],
+        "explanation": "Fluent B2 production depends on conventional word partnerships and fixed expressions, not isolated synonyms. Alternatives differ in register, valency, and connotation.",
+        "patterns": [
+          "Store collocations as retrievable chunks.",
+          "Keep the fixed verb, preposition, and case of an idiom.",
+          "Compare alternatives in a complete sentence and register."
+        ],
+        "examples": [
+          {
+            "de": "eine Maßnahme ergreifen",
+            "en": "take a measure/action"
+          },
+          {
+            "de": "etwas in Betracht ziehen",
+            "en": "take something into consideration"
+          },
+          {
+            "de": "den Nagel auf den Kopf treffen",
+            "en": "hit the nail on the head"
+          }
+        ],
+        "common_error": "Do not replace one word inside an idiom with a dictionary synonym.",
+        "id": "de.b2.grammar.13.collocations-idioms-and-stylistic-alternatives",
+        "level": "B2",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      },
+      {
+        "domain": "formal punctuation and dense noun phrases",
+        "source_sections": [
+          "1.2",
+          "2.2"
+        ],
+        "explanation": "Punctuation makes complex syntax readable. Dense noun phrases require agreement, clear attachment, and deliberate limits on information packing.",
+        "patterns": [
+          "Use commas to separate subordinate, relative, and many infinitive clauses.",
+          "Keep adjective/participle endings aligned with the head noun.",
+          "Use hyphens or a verbal rewrite when compounding becomes hard to parse."
+        ],
+        "examples": [
+          {
+            "de": "Die gestern veröffentlichte, mehrfach geprüfte Studie ...",
+            "en": "The study published yesterday and checked several times ..."
+          },
+          {
+            "de": "Er behauptet, die Daten geprüft zu haben.",
+            "en": "He claims to have checked the data."
+          },
+          {
+            "de": "Kosten-Nutzen-Analyse",
+            "en": "cost-benefit analysis"
+          }
+        ],
+        "common_error": "Do not remove structurally required commas merely to make a sentence look less complex.",
+        "id": "de.b2.grammar.14.formal-punctuation-and-dense-noun-phrases",
+        "level": "B2",
+        "evidence_gate": [
+          "recognition",
+          "controlled production",
+          "free production",
+          "changed-context transfer",
+          "delayed retention"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "release": "0.4.0",
+  "source_fingerprint": "5ba4e41d18b4289ef914cbca520d35e1cd53ad433fa7db985ba775a99873fedd",
+  "validated_source_run": "2026-09-17T19:30:28.028938+00:00",
+  "gui": "implemented; finite local interaction/HTTP tests and actual screenshots",
+  "host_acceptance": "not_run",
+  "database_schema": 2,
+  "research_scope": "inherited bounded 0.3.0 harness; broader original ambitions remain under known limitations",
+  "changes_on_user_machine": false,
+  "final_archive_hash": "recorded externally; cannot include its own enclosing ZIP hash without self-reference"
+}

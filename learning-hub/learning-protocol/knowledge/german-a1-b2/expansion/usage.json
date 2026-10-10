@@ -1,0 +1,29 @@
+{
+  "provenance":"Original sense glosses, examples and English translations. Morphological forms come from retained dictionary revisions; examples are authored and are not source quotations or CEFR certification.",
+  "entries":[
+    ["Datenbank","B2","database","Wir speichern die Messwerte in einer Datenbank.","We store the measurements in a database.","Computing: organized data store."],
+    ["Laufzeit","B2","execution time / runtime","Die Laufzeit steigt mit der Anzahl der Datensätze.","The execution time increases with the number of records.","Computing execution-time sense; contract duration is a different use."],
+    ["Arbeitsspeicher","B2","working memory / RAM","Dieses Programm braucht mehr Arbeitsspeicher.","This program needs more RAM.","Computer memory, not human working memory."],
+    ["Abhängigkeit","B2","dependency","Nach dem Update fehlt eine Abhängigkeit.","A dependency is missing after the update.","Software dependency; personal dependence is a different sense."],
+    ["Fehlermeldung","B1","error message","Bitte kopiere die vollständige Fehlermeldung.","Please copy the complete error message.","A displayed message about a fault; do not include secrets when sharing logs."],
+    ["Zugriffsrecht","B2","access permission","Für diese Datei habe ich kein Zugriffsrecht.","I do not have access permission for this file.","Technical permission; not a statement of a legal entitlement."],
+    ["Warteschlange","B1","queue","In der Warteschlange stehen noch drei Aufträge.","Three jobs remain in the queue.","Digital waiting queue here; also used for a queue of people."],
+    ["Rückgabewert","B2","return value","Der Rückgabewert ist eine Liste, kein Text.","The return value is a list, not text.","Value returned by a function."],
+    ["Ausnahme","B1","exception","Für diese Regel gibt es eine Ausnahme.","There is an exception to this rule.","An exception to a rule; a programming exception is a related technical usage."],
+    ["Schleife","B2","loop","Die Schleife endet nach zehn Durchläufen.","The loop ends after ten iterations.","Computing sense; bow/ribbon is a different sense."],
+    ["Vererbung","B2","inheritance","Die Klasse verwendet Vererbung, obwohl Zusammensetzung einfacher wäre.","The class uses inheritance, although composition would be simpler.","Programming concept here; biology is a distinct use. Singular is usual for the general concept."],
+    ["Messfehler","B2","measurement error","Ein Messfehler könnte die Abweichung erklären.","A measurement error could explain the deviation.","A possible measurement problem, not proof of its cause."],
+    ["Fehlerquelle","B2","source of error","Wir prüfen zuerst die wahrscheinlichste Fehlerquelle.","We check the most likely source of error first.","A possible origin of a fault or error."],
+    ["Abweichung","B2","deviation","Die Abweichung allein beweist keinen Fehler.","The deviation alone does not prove an error.","Difference from a reference; significance needs context."],
+    ["Schwellenwert","B2","threshold value","Oberhalb dieses Schwellenwerts wird eine Warnung angezeigt.","A warning is displayed above this threshold.","A configured decision boundary, not an inherent truth boundary."],
+    ["Nachweis","B1","supporting document / proof","Bitte reichen Sie einen Nachweis über die Zahlung ein.","Please submit evidence of the payment.","Administrative evidence in this example; exact required documents depend on the procedure."],
+    ["Rückerstattung","B1","refund / reimbursement","Ich bitte um eine Rückerstattung des gezahlten Betrags.","I request a refund of the amount paid.","A request, not a claim that a refund is automatically owed."],
+    ["Bearbeitungszeit","B1","processing time","Können Sie mir die voraussichtliche Bearbeitungszeit nennen?","Could you tell me the expected processing time?","An estimate is distinct from a guaranteed deadline."],
+    ["Rückmeldung","B1","reply / feedback","Vielen Dank für Ihre schnelle Rückmeldung.","Thank you for your prompt reply.","Reply or feedback here; re-enrolment has a separate context."],
+    ["abspeichern","B1","save / store","Ich habe die Datei unter einem neuen Namen abgespeichert.","I saved the file under a new name.","Transitive computer-storage use."],
+    ["verschlüsseln","B2","encrypt","Wir haben die Sicherung vor der Übertragung verschlüsselt.","We encrypted the backup before transferring it.","Transitive technical use; the word alone does not specify an encryption method."],
+    ["aktualisieren","B1","update","Bitte aktualisieren Sie die Angaben im Formular.","Please update the information in the form.","Bring information up to date, transitive use."],
+    ["weiterleiten","B1","forward","Ich leite Ihre Nachricht an die zuständige Person weiter.","I am forwarding your message to the responsible person.","Forward a message to a recipient, transitive use."]
+  ],
+  "deferred_candidates":[{"term":"Dateipfad","reason":"No unambiguous retained table in this bounded source pass; do not guess to meet a count."},{"term":"Versionskontrolle","reason":"Number/sense and morphology need additional source review."},{"term":"Versuchsaufbau","reason":"No unambiguous retained morphology table in this pass."},{"term":"Vergleichsgruppe","reason":"Needs an additional authoritative lexical entry."},{"term":"Antragsfrist","reason":"Needs a retained morphology source and context-specific usage review."}]
+}

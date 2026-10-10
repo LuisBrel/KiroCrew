@@ -1,0 +1,27 @@
+version: 1
+description: Domain-to-MCP bindings for Learning Protocol. MCP servers remain owned by the shared agents repository.
+servers_root: ../../mcps
+bindings:
+  core:
+    - reproducibility
+  german:
+    - language-tutor
+  math:
+    - math-sympy
+    - reproducibility
+  statistics:
+    - math-sympy
+    - reproducibility
+  programming-ai:
+    - forge
+    - math-sympy
+    - reproducibility
+  humanities-writing:
+  business-economics:
+    - reproducibility
+  science-engineering:
+    - math-sympy
+    - reproducibility
+  course-factory:
+    - course-manager
+    - forge

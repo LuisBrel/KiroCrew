@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "default_provider": "disabled_calendar",
+  "fallback_provider": "fixture_calendar",
+  "default_budget": {
+    "max_requests_total": 100,
+    "max_requests_per_minute": 20,
+    "max_events_per_request": 100,
+    "max_window_days": 90,
+    "max_response_bytes": 524288,
+    "allow_offline_fallback": false,
+    "max_cost_usd": 1.0
+  },
+  "providers": [
+    {
+      "provider_id": "disabled_calendar",
+      "status": "disabled",
+      "offline": true,
+      "read_only": true,
+      "network_access": false,
+      "supports_calendar_list": false,
+      "supports_event_list": false,
+      "request_cost_usd": 0.0,
+      "max_response_bytes": 524288,
+      "secret_ref": null,
+      "description": "Default fail-closed calendar provider."
+    },
+    {
+      "provider_id": "fixture_calendar",
+      "status": "sandbox",
+      "offline": true,
+      "read_only": true,
+      "network_access": false,
+      "supports_calendar_list": true,
+      "supports_event_list": true,
+      "request_cost_usd": 0.0,
+      "max_response_bytes": 524288,
+      "secret_ref": null,
+      "description": "Deterministic offline calendar fixtures for tests and demos."
+    },
+    {
+      "provider_id": "google_calendar_v3",
+      "status": "disabled",
+      "offline": false,
+      "read_only": true,
+      "network_access": false,
+      "supports_calendar_list": true,
+      "supports_event_list": true,
+      "request_cost_usd": 0.0,
+      "max_response_bytes": 524288,
+      "secret_ref": "google_calendar_access_token",
+      "description": "Reviewed Google Calendar v3 GET-only adapter; installed but disabled by default."
+    }
+  ]
+}

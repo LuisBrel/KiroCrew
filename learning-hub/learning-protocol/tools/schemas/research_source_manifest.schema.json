@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kopfsprung.local/schemas/research-source-manifest.schema.json",
+  "title": "Authoritative Research Source Manifest",
+  "type": "object",
+  "required": ["schema_version", "course_slug", "research_policy", "sources", "conflicts", "updated_at"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "course_slug": {"type": "string", "minLength": 1},
+    "research_policy": {
+      "type": "object",
+      "required": ["authority_order", "inference_rule", "refresh_rule"],
+      "properties": {
+        "authority_order": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+        "inference_rule": {"type": "string", "minLength": 1},
+        "refresh_rule": {"type": "string", "minLength": 1}
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "owner", "url", "authority", "accessed_at", "claims"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "title": {"type": "string", "minLength": 1},
+          "owner": {"type": "string", "minLength": 1},
+          "url": {"type": "string", "format": "uri", "pattern": "^https://"},
+          "authority": {
+            "enum": ["standard", "official-documentation", "official-assessment", "government", "primary-research", "reviewed-secondary"]
+          },
+          "published_or_updated": {"type": ["string", "null"]},
+          "accessed_at": {"type": "string", "format": "date-time"},
+          "rights_note": {"type": "string"},
+          "claims": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["summary", "evidence", "used_in"],
+              "properties": {
+                "summary": {"type": "string", "minLength": 1},
+                "evidence": {"enum": ["direct", "inference"]},
+                "locator": {"type": "string"},
+                "used_in": {"type": "array", "items": {"type": "string"}, "minItems": 1}
+              }
+            }
+          }
+        }
+      }
+    },
+    "conflicts": {"type": "array", "items": {"type": "object"}},
+    "updated_at": {"type": "string", "format": "date-time"}
+  }
+}

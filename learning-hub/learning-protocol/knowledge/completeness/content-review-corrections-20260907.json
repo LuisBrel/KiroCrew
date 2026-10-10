@@ -1,0 +1,96 @@
+{
+  "reviewer": "AI-assisted source comparison; not independent expert certification",
+  "rules": [
+    {
+      "id": "DE-DIRECTION-SCOPE",
+      "before": "the key A1 contrast between wo? (location, which takes the dative) and wohin? (direction, which takes the accusative).",
+      "after": "the spatial contrast for the two-way prepositions taught here: wo? identifies location, including movement within that location (dative), while a directed change of spatial relation uses accusative. Other prepositions select their own case: zu takes dative even for a destination.",
+      "source": "https://grammis.ids-mannheim.de/progr%40mm/6858",
+      "rationale": "The question word is not a universal case-selection rule."
+    },
+    {
+      "id": "DE-DATIVE-N",
+      "before": "plural die → den with an extra -n on the noun",
+      "after": "plural die → den, with -n added to many noun plurals but not when the plural already ends in -n or -s; other special plural types need their own check",
+      "source": "https://grammis.ids-mannheim.de/systematische-grammatik/273",
+      "rationale": "Preserve exceptions instead of teaching an unconditional ending."
+    },
+    {
+      "id": "DE-DATIVE-GATE",
+      "before": "(dem/der/dem/den, +n on plural nouns)",
+      "after": "(dem/der/dem/den, with plural -n only where the inflection permits it)",
+      "source": "https://grammis.ids-mannheim.de/systematische-grammatik/273",
+      "rationale": "Learning objective must match the qualified rule."
+    },
+    {
+      "id": "DE-PAST-PROMPT",
+      "before": "Rewrite in the past, mixing Perfekt for the action verb and Praeteritum for sein/modal:",
+      "after": "Rewrite using Präteritum for the finite sein and modal verbs, retaining the dependent infinitives:",
+      "source": "https://grammis.ids-mannheim.de/progr%40mm/1699",
+      "rationale": "The original sentence contains finite sein/modal verbs; its answer does not use Perfekt."
+    },
+    {
+      "id": "DE-MODAL-WORD-ORDER",
+      "before": "Modal + Partizip II + werden, all at the end; the modal is conjugated in position 2.",
+      "after": "In this declarative main clause, conjugate the modal in position two; Partizip II + werden closes the verbal bracket.",
+      "source": "https://grammis.ids-mannheim.de/sgt/2237",
+      "rationale": "The old hint contradicted itself about the finite modal position."
+    },
+    {
+      "id": "DE-K2-POLITENESS",
+      "before": "the German subjunctive you use to talk about things that are not real: wishes, dreams, hypotheses and 'what if' situations.",
+      "after": "a German subjunctive used for wishes, hypothetical or counterfactual situations and politeness. A polite request can concern a real, feasible action; this mood is not simply a marker of falsehood.",
+      "source": "https://grammis.ids-mannheim.de/systematische-grammatik/4563",
+      "rationale": "Politeness does not establish that a request is impossible or false."
+    },
+    {
+      "id": "DE-K1-REGISTER",
+      "before": "In German the neutral way to report what someone else said is the Konjunktiv I (subjunctive I), the mood of the press, of academic writing and of any careful second-hand report.",
+      "after": "Konjunktiv I is an important way to mark reported speech in formal German, including news and academic reporting. Indirect speech can also use indicative forms depending on the construction, register and context.",
+      "source": "https://grammis.ids-mannheim.de/fragen/3548",
+      "rationale": "Do not make formal subjunctive the only valid indirect-report construction."
+    },
+    {
+      "id": "DE-K1-REFERENCE-HINT",
+      "before": "Future = werde + Infinitiv; 'wir' → sie; plural 'werden' clashes → Ersatzform.",
+      "after": "In the model answer, sie refers to the singular institution die Behörde, so use werde. Referring instead to its plural representatives would require sie würden here.",
+      "source": "https://grammis.ids-mannheim.de/systematische-grammatik/643",
+      "rationale": "Disambiguate the referent instead of switching between plural and singular without explanation."
+    },
+    {
+      "id": "DE-PASSIVE-MODAL-PROMPT",
+      "before": "Drücke den Satz „Der Antrag kann online gestellt werden.\" mit (a) sich lassen + Infinitiv und (b) sein + zu + Infinitiv aus.",
+      "after": "Paraphrase „Der Antrag kann online gestellt werden.\" with sich lassen + Infinitiv. Then explain whether „Der Antrag ist online zu stellen.\" necessarily preserves the same possibility meaning.",
+      "source": "https://grammis.ids-mannheim.de/kontrastive-grammatik/3363",
+      "rationale": "The two constructions are not unconditionally equivalent in modality."
+    },
+    {
+      "id": "DE-PASSIVE-MODAL-ANSWER",
+      "before": "(a) Der Antrag lässt sich online stellen. (b) Der Antrag ist online zu stellen.",
+      "after": "Der Antrag lässt sich online stellen preserves the possibility reading here. Der Antrag ist online zu stellen can be understood as a requirement to submit online; sein + zu can express possibility or necessity according to context. Do not treat it as an unconditional synonym for kann.",
+      "source": "https://grammis.ids-mannheim.de/kontrastive-grammatik/3363",
+      "rationale": "Answer now evaluates the change of meaning, not just grammatical surface form."
+    },
+    {
+      "id": "DE-PASSIVE-MODAL-HINT",
+      "before": "sich lassen = können; sein + zu + Infinitiv (hier möglichkeits-/pflichtnah).",
+      "after": "Compare possibility with necessity. The context of sein + zu determines whether it is a suitable paraphrase.",
+      "source": "https://grammis.ids-mannheim.de/kontrastive-grammatik/3363",
+      "rationale": "Make the reasoning task explicit."
+    },
+    {
+      "id": "CV-FOV-FOCUS",
+      "before": "For a centred rectilinear approximation with sensor width a, the horizontal angle is twice arctan(a/(2f)).",
+      "after": "For a centred rectilinear camera focused sufficiently far away that image distance is approximately focal length, sensor width a gives horizontal angle 2 arctan(a/(2f)). At close focus, use the appropriate image-side geometry or calibrated camera intrinsics rather than assuming the focal-length approximation stays exact.",
+      "source": "https://www.edmundoptics.com/knowledge-center/application-notes/imaging/understanding-focal-length-and-field-of-view/",
+      "rationale": "Specify the distant-focus approximation that is otherwise easy to confuse with image distance."
+    },
+    {
+      "id": "CV-PACKED-STORAGE",
+      "before": "Storage in bytes for H rows, W columns, C equally sized channels and b bits per channel, ignoring padding and metadata.",
+      "after": "Ideal tightly bit-packed sample storage for H rows, W columns, C channels and b stored bits per sample, ignoring padding and metadata. Byte-aligned containers can use more: a 10-bit measurement stored in uint16 occupies two bytes per sample, not 10/8 bytes.",
+      "source": "https://numpy.org/doc/stable/reference/generated/numpy.ndarray.nbytes.html",
+      "rationale": "Measurement bit depth and allocated dtype width are different."
+    }
+  ]
+}

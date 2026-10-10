@@ -1,0 +1,52 @@
+h1 Introduction to Computer Vision
+unit u1
+h2 Unit 1 · Vision Fundamentals
+h4 Nodes
+lesson s-1-2
+h3 1.2 Pinhole and Lens Cameras
+h4 Definitions
+h4 Series
+h4 Formulas
+h4 Worked examples
+h4 Studio
+h4 Practice
+h4 Try it
+h4 Recall
+lesson s-1-3
+h3 1.3 Image Sensors
+h4 Definitions
+h4 Panels
+h4 Formulas
+h4 Worked examples
+h4 Studio
+h4 Practice
+h4 Try it
+h4 Recall
+h4 Unit self-test
+h2 Glossary
+h2 About this guide: evidence, sources and AI-tutor notes
+h4 Whole course
+h4 Unit 1
+h4 Unit 1 › 1.2 Pinhole and Lens Cameras
+h4 Unit 1 › 1.3 Image Sensors
+h4 Repeated across the course
+h4 Unit 1
+h4 Unit 1 › 1.2 Pinhole and Lens Cameras
+h4 Generated scaffold replacements
+h4 Teaching note provenance
+h4 Unit 1 › 1.3 Image Sensors
+h4 Generated scaffold replacements
+h4 Teaching note provenance
+h4 Repeated across the course
+h4 Unit 1
+h4 Sources
+h4 Unit 1 › 1.2 Pinhole and Lens Cameras
+h4 Sources
+h4 Sources
+h4 Sources
+h4 Sources
+h4 Unit 1 › 1.3 Image Sensors
+h4 Sources
+h4 Sources
+h4 Sources
+h4 Sources

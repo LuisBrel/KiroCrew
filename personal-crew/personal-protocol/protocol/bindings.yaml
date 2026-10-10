@@ -1,0 +1,43 @@
+schema: personal.protocol_bindings.v1
+version: 1
+state: LIVE_MEMBERSHIPS_APPLIED_ACTIVATION_BLOCKED
+default_access: deny
+cross_channel_reads: deny
+agent_to_agent_messages: deny
+channel_creation_by_agents: deny
+
+# Access here means Buzz conversation scope only. It does not grant skills,
+# MCP servers, tools, filesystem, network, or external actions. Those are
+# separately denied in capabilities.yaml and policies/safety.yaml.
+bindings:
+  - agent_id: PPL-01
+    read: [inbox, command, today, briefs, weekly, approvals, verify]
+    post: [inbox, command, today, briefs, weekly, approvals, verify]
+    cross_channel_read_requires_owner_approval: true
+  - agent_id: ADM-01
+    read: [admin, calendar, mail, home, command, today, approvals]
+    post: [admin, calendar, mail, home, command, today]
+  - agent_id: SOC-01
+    read: [social, dates, family, gifts, command]
+    post: [social, dates, family, gifts, command]
+  - agent_id: HLT-01
+    read: [health, habits, sleep, care, command]
+    post: [health, habits, sleep, care, command]
+  - agent_id: LRN-01
+    read: [learn, german, review, command]
+    post: [learn, german, review, command]
+  - agent_id: RES-01
+    read: [research, travel, decisions, command, verify]
+    post: [research, travel, decisions, command, verify]
+  - agent_id: FIN-01
+    read: [finance, budget, receipts, scenarios, command, approvals]
+    post: [finance, budget, receipts, scenarios, command]
+  - agent_id: MEM-01
+    read: [memory, prefs, lessons, rules, command, verify]
+    post: [memory, prefs, lessons, rules, verify]
+  - agent_id: SAF-01
+    read: [safety, approvals, verify, audit, systems, sandbox, command]
+    post: [safety, approvals, verify, audit, systems, sandbox]
+  - agent_id: SYS-01
+    read: [systems, sandbox, audit, verify, command]
+    post: [systems, sandbox, audit, verify]

@@ -1,0 +1,49 @@
+"""Read-only access to Learning Protocol's media helpers and worker scripts.
+
+Narration reuses LP's pure helpers (``validate_scenes``, ``inspect_wav``,
+``timestamp``, the engine path and voice constants) and runs LP's TTS workers
+as subprocesses. It never calls ``synthesize()``, whose output gate refuses any
+folder outside ``learning-protocol/output/`` (A4 decision D2). Modules are
+executed from source without writing bytecode or touching ``sys.modules``.
+"""
+from __future__ import annotations
+
+import threading
+import types
+from pathlib import Path
+
+from .base import ContentError
+
+LP_ROOT = Path(__file__).resolve().parents[2] / "learning-protocol"
+LP_SCRIPTS = LP_ROOT / "scripts"
+AUDIO = "learning_media_audio"
+_CACHE = {}
+_LOCK = threading.Lock()
+
+
+def load(name):
+    with _LOCK:
+        if name in _CACHE:
+            return _CACHE[name]
+        path = LP_SCRIPTS / f"{name}.py"
+        if not path.is_file():
+            raise ContentError(f"learning-protocol/scripts/{name}.py is missing")
+        module = types.ModuleType(f"learning_hub_content_lp_{name}")
+        module.__file__ = str(path)
+        exec(compile(path.read_text(encoding="utf-8"), str(path), "exec"), module.__dict__)
+        _CACHE[name] = module
+        return module
+
+
+def audio():
+    return load(AUDIO)
+
+
+def worker(engine) -> Path:
+    """LP's batch worker script for a model TTS engine."""
+    lp = audio()
+    if engine == lp.ENGINE_QWEN3_TTS:
+        return lp.QWEN_TTS_WORKER
+    if engine == lp.ENGINE_KOKORO:
+        return lp.KOKORO_WORKER
+    raise ContentError(f"Engine {engine} has no worker script")

@@ -1,0 +1,859 @@
+{
+  "schema_version": "1.0",
+  "course": "introduction_to_computer_vision",
+  "purpose": "Add clear explanatory feedback to retained mixed-unit and cumulative questions without replacing their direct answers.",
+  "authored_at": "2026-09-13",
+  "source_mode": "retained-course-only",
+  "review_status": "Authored against retained lesson explanations and source locators; not a new full-source factual verification.",
+  "example_policy": "All examples are original hypothetical teaching illustrations; no official exam content or measured performance is asserted.",
+  "precondition_hash_encoding": "SHA256 of UTF-8 strings; combined hash uses json.dumps({'question': question, 'answer': answer}, sort_keys=True, separators=(',', ':'), ensure_ascii=False).",
+  "entry_count": 33,
+  "patches": {
+    "/units/0/unit_self_test/0": {
+      "original_question_sha256": "5e9987516a3b531ecc586ab302cd6cfd9e5330807664dc3aff3638aa5cde20dd",
+      "original_answer_sha256": "70f751c0bb240256fff2a6eba0fc3e74fa7c80ca83155ed4a65efe23aabf31ce",
+      "original_question_answer_sha256": "cdacde3501c89ff73947d207249fc3c6ce0643e9a5e86697895e33ca6f050a05",
+      "fields": {
+        "answer_explanation": "These stages answer three different questions: how does light form an image, how is it converted into electrical activity, and how is the pattern interpreted? In the eye, the retina also performs early processing, so this is a useful functional grouping rather than three isolated biological boxes.",
+        "answer_example": "Imagine looking at a red mug. Its reflected light enters the eye, retinal cells respond, and later processing helps you perceive the mug and its colour.",
+        "common_mistake": "Do not call the focused retinal image a complete explanation of seeing or recognizing an object."
+      },
+      "retained_basis": [
+        {
+          "section": "1.1",
+          "title": "The Human Visual System",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "14–16",
+            "location": "Printed pages 12–14",
+            "role": "primary"
+          }
+        }
+      ]
+    },
+    "/units/0/unit_self_test/1": {
+      "original_question_sha256": "2869e090f2343f33e07e66f5af2a59b9e86d05c7c94fec31ee89667bc3f0e1ed",
+      "original_answer_sha256": "33676b59b411d06e7f12329225b55183ac6771658bc78d7c1dc8403c5b365e1f",
+      "original_question_answer_sha256": "98e52a58c2969858b8fab45fb82babf6ace00dbb40e93625dad6f519376d6933",
+      "fields": {
+        "answer_explanation": "A coordinate sign describes a measurement relative to chosen axes and a chosen image plane. Moving a diagram's image plane from behind the pinhole to a virtual plane in front changes the written convention; each calculation must use its own convention consistently.",
+        "answer_example": "In one diagram an inverted symbol has negative image height. A virtual image-plane diagram may write a positive projected coordinate for the corresponding ray. Check where each plane and axis is drawn before comparing results.",
+        "common_mistake": "Do not combine a formula from one convention with a sign borrowed from another."
+      },
+      "retained_basis": [
+        {
+          "section": "1.2",
+          "title": "Pinhole and Lens Cameras",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "17–21",
+            "location": "Printed pages 15–19",
+            "role": "primary"
+          }
+        }
+      ]
+    },
+    "/units/0/unit_self_test/2": {
+      "original_question_sha256": "bfb9412c611624dea103d9a0c941cf97cbfd63a0e988eb2434a8063aa14e2571",
+      "original_answer_sha256": "568b70843e093b4f53e6732b14ffda410584682fd2ed071ba496df8bf196961c",
+      "original_question_answer_sha256": "01a92b0933f0023ee1711d20d75f76ed51d4f936c0af7db361f691009ab766ba",
+      "fields": {
+        "answer_explanation": "A Bayer colour-filter array places one filter over each photosite. That site supplies one filtered measurement, so it cannot directly provide all three independent colour components at the same position. Demosaicing uses nearby measurements to estimate the missing components.",
+        "answer_example": "In an RGGB tile, the red-filtered site provides a red-related measurement. Nearby green- and blue-filtered sites help estimate the other components of its output RGB triplet.",
+        "common_mistake": "An RGB output array does not prove that every raw photosite measured three colours directly."
+      },
+      "retained_basis": [
+        {
+          "section": "1.3",
+          "title": "Image Sensors",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "21–29",
+            "location": "Printed pages 19–27",
+            "role": "primary"
+          }
+        }
+      ]
+    },
+    "/units/1/unit_self_test/0": {
+      "original_question_sha256": "5741ec7dc92801663610d2db7db4883ea9cd0cec975e9d0309ca05f751ad6a36",
+      "original_answer_sha256": "e4b81646b23235115b252ebbeca629f24d2d1a771aec049f89bd0657793970e0",
+      "original_question_answer_sha256": "b5316de3392b485c9de14863f7a39eacfca9c378ce1e1b227c25bdf50eae129a",
+      "fields": {
+        "answer_explanation": "A point spread function describes what the imaging or filtering system produces from an ideal isolated point. For a linear, shift-invariant model, an image can be understood as many point contributions, each shifted and weighted before they are added.",
+        "answer_example": "Imagine one bright dot against darkness. A sharp response stays concentrated; a blurred response spreads brightness over neighbouring positions. Adding shifted copies of that spread models the contributions from several dots.",
+        "common_mistake": "Do not confuse the system's response to a point with the original point, or assume the same model applies when the system is nonlinear or changes across position."
+      },
+      "retained_basis": [
+        {
+          "section": "2.1",
+          "title": "Linear Shift Invariant Systems, Convolutions, and the Point Spread Function",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "32–37",
+            "location": "Printed pages 30–35",
+            "role": "primary"
+          }
+        }
+      ]
+    },
+    "/units/1/unit_self_test/1": {
+      "original_question_sha256": "7fe60b3896d42b6090f139d03dc082259676c702b55bf4655e393902ad838be3",
+      "original_answer_sha256": "35d51edd818a7ff39abf41f95e0f3dc856a3a97832e4a9cf27521ba8788ae063",
+      "original_question_answer_sha256": "48c44592f81f03f9164fcab6ad7616d31424db42590c46959eb2c700787ddb7b",
+      "fields": {
+        "answer_explanation": "High spatial frequency means brightness changes rapidly over short distances. Low-pass filtering weakens those rapid changes. Fine object strokes and noise can both have high-frequency content, so the filter does not automatically know which changes are useful.",
+        "answer_example": "A smoothing filter may reduce isolated pixel noise but also soften the thin strokes of a playing-card rank. Compare recognition before and after filtering, not just how smooth the picture looks.",
+        "common_mistake": "Do not equate high frequency with noise or low-pass filtering with guaranteed improvement."
+      },
+      "retained_basis": [
+        {
+          "section": "2.2",
+          "title": "Fourier Transform and Spatial Frequency",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "38–39",
+            "location": "Printed pages 36–37",
+            "role": "primary"
+          }
+        }
+      ]
+    },
+    "/units/1/unit_self_test/2": {
+      "original_question_sha256": "e3d14be1936e9eb6e27fcbc27b628a8223f4f69e568265bee19b49c2fe356e25",
+      "original_answer_sha256": "51ba7f32462aff3255e63986fab1ade5cccfb9e9a5137ec906136bfd4929c6c3",
+      "original_question_answer_sha256": "61bf69b285ae09c7fd60925a893add4587b558942c77718f4efb43736a57c484",
+      "fields": {
+        "answer_explanation": "A linear filter must preserve addition and scaling. A median chooses a value by its rank after sorting, and the middle-ranked value can change differently when inputs are combined. One counterexample to addition is enough to show that the operation is not linear.",
+        "answer_example": "Let A = [0, 0, 1] and B = [0, 1, 0]. Each median is 0, so their median outputs sum to 0. But A + B = [0, 1, 1], whose median is 1. Filtering the sum therefore differs from adding the filtered results.",
+        "common_mistake": "Nonlinear does not mean random or unreliable. Here it means that the weighted-sum rule for linear systems does not hold."
+      },
+      "retained_basis": [
+        {
+          "section": "2.3",
+          "title": "Common Image Filters",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "39–46",
+            "location": "Printed pages 37–44",
+            "role": "primary"
+          }
+        }
+      ]
+    },
+    "/units/2/unit_self_test/0": {
+      "original_question_sha256": "5e99094ca9c631d3665faab68bf45684c7b3a3b0a48172825b4122aaeb8c62c3",
+      "original_answer_sha256": "4161c3c2fb266987aa50765b850887db8cafe390d6420addadf63ce9dc1091c4",
+      "original_question_answer_sha256": "7c7be05d5016c809760afa5f4cc43b3c915bbd07d3476b9059dd539aae4978bf",
+      "fields": {
+        "answer_explanation": "Smoothing scale determines the size of structure the response emphasizes. A tiny spot and a broad patch need not give useful extrema at the same scale. Comparing appropriate scales helps distinguish their locations and characteristic sizes.",
+        "answer_example": "Imagine a small printed dot beside a large circular stain. A detector tuned only to the dot's size may represent the stain poorly; a much coarser scale may wash away the dot. Inspect both scales and their candidate responses.",
+        "common_mistake": "More scales do not automatically mean better detections. Responses still need suitable normalization, thresholds and checks."
+      },
+      "retained_basis": [
+        {
+          "section": "3.1",
+          "title": "Blobs",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "49–52",
+            "location": "PDF page numbering; cover = 1",
+            "role": "primary"
+          }
+        }
+      ]
+    },
+    "/units/2/unit_self_test/1": {
+      "original_question_sha256": "a2f72bedf1f5fb836f0d652883ebc2a0bca99204c4a2f30527d0d3c6041cbe88",
+      "original_answer_sha256": "a662f3c1317a36a76bdd244e938786e4bdd18fabe7a249c7725aff034b6baf0b",
+      "original_question_answer_sha256": "d57a63f80b12c42cd980ecb56700749f5358ea5f534f884064685766634d0cec",
+      "fields": {
+        "answer_explanation": "Each edge point votes for lines that could pass through it. If many points vote for similar line parameters, their votes accumulate into a peak. That peak suggests a geometric line; it does not establish what object, if any, created it.",
+        "answer_example": "The points (0, 2), (1, 2) and (2, 2) all support the horizontal line y = 2. A row of texture marks could also support a line, so inspect the image before calling it a card border.",
+        "common_mistake": "A strong accumulator peak is candidate evidence, not proof of an object boundary."
+      },
+      "retained_basis": [
+        {
+          "section": "3.2",
+          "title": "Edges and Lines",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "52–58",
+            "location": "PDF page numbering; cover = 1",
+            "role": "primary"
+          }
+        }
+      ]
+    },
+    "/units/2/unit_self_test/2": {
+      "original_question_sha256": "f4d174faaa9e5f919763c4791d17f00849c6beb88f02d863afbc601dd8de9386",
+      "original_answer_sha256": "bae2af71846e123bff59b4d54c24b3a7cfd59841015fc14d5bcd6f2855132308",
+      "original_question_answer_sha256": "abba130547887276fd55c178123eadbb1357d4941aba35c16be3afcd92ce00bc",
+      "fields": {
+        "answer_explanation": "A corner patch changes when shifted in more than one direction. A straight edge may look almost unchanged when shifted along its own length, leaving that motion component uncertain. The extra directional variation makes a corner more informative for local matching.",
+        "answer_example": "Compare sliding a small window along a long straight card edge with sliding it around a visible card corner. The straight-edge window can keep looking similar, while the corner moves relative to both intersecting boundaries.",
+        "common_mistake": "A corner is not guaranteed to track correctly: blur, occlusion, repeated appearance or large changes can still break the match."
+      },
+      "retained_basis": [
+        {
+          "section": "3.3",
+          "title": "Corners and Points of Interest",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "58–65",
+            "location": "PDF page numbering; cover = 1",
+            "role": "primary"
+          }
+        },
+        {
+          "section": "5.1",
+          "title": "Fundamentals of Video Data, Motion, and Optical Flow",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "91–93",
+            "location": "PDF page numbering; cover = 1",
+            "role": "primary"
+          }
+        }
+      ]
+    },
+    "/units/3/unit_self_test/0": {
+      "original_question_sha256": "51529923a587fd7e9535828c0bee34e99261bff9026dfd9ee844921af1f030e8",
+      "original_answer_sha256": "9befb39875daec7f99aca8031dd7f365c2e5bfe79348ecf5f283f27fc23fa3eb",
+      "original_question_answer_sha256": "511d9d1a06777eace96ca32d24b35bea9f8023ad4385cfc97a2dc2504c04b66d",
+      "fields": {
+        "answer_explanation": "Composing linear transformations still gives one linear transformation. If the layers include biases, the result is one affine transformation. Nonlinear activations are what prevent the entire stack from collapsing into that single linear or affine form.",
+        "answer_example": "Let the first layer be z = 2x + 1 and the second be y = 3z + 4. Substitution gives y = 6x + 7: two layers are still one affine rule. Adding more such layers does not by itself create a nonlinear decision boundary.",
+        "common_mistake": "Do not say that adding depth automatically adds nonlinearity, or call a biased affine map strictly linear."
+      },
+      "retained_basis": [
+        {
+          "section": "4.1",
+          "title": "Deep Learning",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "69–76",
+            "location": "PDF page numbering; cover = 1",
+            "role": "primary"
+          }
+        }
+      ]
+    },
+    "/units/3/unit_self_test/1": {
+      "original_question_sha256": "3eeb45d43aeb486fb7219e4dfa086503a5b11040ef03505236b99e62b31af863",
+      "original_answer_sha256": "8116b6c87efdd9e23d8f40ea66c17ec804bac4a1454b0a898a2abcf00b01a520",
+      "original_question_answer_sha256": "9e1f5749696f5da1fde7dc5550bec6c39da902018a29382e6652770586f3870c",
+      "fields": {
+        "answer_explanation": "The difference is the unit receiving a label. Classification assigns a label to an image or chosen crop. Semantic segmentation assigns class labels across spatial positions, so the output also describes where each class appears.",
+        "answer_example": "A card crop classified as 'seven of hearts' receives one category. A segmentation mask could instead mark card pixels and background pixels across the image. The two outputs answer different questions.",
+        "common_mistake": "Do not confuse a class label, a bounding box and a pixel mask; choose the output that the task needs."
+      },
+      "retained_basis": [
+        {
+          "section": "4.2",
+          "title": "Image Classification",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "76–81",
+            "location": "PDF page numbering; cover = 1",
+            "role": "primary"
+          }
+        },
+        {
+          "section": "4.3",
+          "title": "Semantic Segmentation",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "82–86",
+            "location": "PDF page numbering; cover = 1",
+            "role": "primary"
+          }
+        }
+      ]
+    },
+    "/units/3/unit_self_test/2": {
+      "original_question_sha256": "f70a6eb25b3a3b9fa41e532829fa029fe3e3652e7c026155c3f70877ab1aca9f",
+      "original_answer_sha256": "9524ce7cfd224ce86c65586ac2d6503677d65247df24a7ebd89c3517d280a71a",
+      "original_question_answer_sha256": "a643ae89346cd52db2f15a7ace9d69e9f3fe2dad9c9839df806ddb4585f2c6d0",
+      "fields": {
+        "answer_explanation": "An encoder gathers context while often reducing spatial resolution. A decoder turns representations back into a spatial prediction. Skip connections pass information from corresponding encoder resolutions to help the decoder place details and boundaries.",
+        "answer_example": "When segmenting a card, deeper features can help identify the card region, while a matching-resolution skip connection can supply detail useful for locating its edge more precisely.",
+        "common_mistake": "Skip connections help localization; they do not guarantee recovery of every detail that acquisition or downsampling removed."
+      },
+      "retained_basis": [
+        {
+          "section": "4.3",
+          "title": "Semantic Segmentation",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "82–86",
+            "location": "PDF page numbering; cover = 1",
+            "role": "primary"
+          }
+        }
+      ]
+    },
+    "/units/3/unit_self_test/3": {
+      "original_question_sha256": "d8a27bf7e3bc3c99b08617612e6b9cea405a5cb13c66a81ea59773df3cc599f1",
+      "original_answer_sha256": "2613f8a187066542d3251def374834c9af40aded2059591dd46dd7fe9a2604a6",
+      "original_question_answer_sha256": "702839c726e80f209ecb0d35704e437ea69c138349004613f36fff60c7aa1ac6",
+      "fields": {
+        "answer_explanation": "The word 'latest' depends on when a statement was written. A guide regenerated later could accidentally present an older edition's wording as a current fact. The stable lesson is the architectural idea, while version chronology needs a date and current evidence.",
+        "answer_example": "Write 'the supplied edition discusses YOLOv5' when describing that source. You can still explain its role in the course without implying that no later version exists.",
+        "common_mistake": "Do not replace the old claim with another undated 'latest' claim or infer a current ranking from an older coursebook."
+      },
+      "retained_basis": [
+        {
+          "section": "4.4",
+          "title": "Object Recognition",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "86–88",
+            "location": "PDF page numbering; cover = 1",
+            "role": "primary"
+          }
+        }
+      ]
+    },
+    "/units/4/unit_self_test/0": {
+      "original_question_sha256": "89491d68e848ff93c89f1bc38b7139cc7bfac9bff0c8fc3786a7bc5bb020248d",
+      "original_answer_sha256": "4a17554ec56bf1f791afe7d1a5b2be3427920e62acf092be35e8ca1e7bef79cb",
+      "original_question_answer_sha256": "7c4abb3aa3d9251ba790896905502de1c66b0a7059c46836313007a9208e92b9",
+      "fields": {
+        "answer_explanation": "Brightness constancy assumes that a corresponding scene pattern retains similar recorded intensity between nearby frames. Illumination changes or reflections can alter intensity even when the same surface remains visible. Occlusion can remove the correspondence altogether.",
+        "answer_example": "A lamp turns on while a stationary card remains in place, so its pixels become brighter. Alternatively, a hand covers the card: the visible pixels now belong to the hand, not the same card surface.",
+        "common_mistake": "Large displacement can break the local small-motion approximation even when brightness itself stays similar; these are different assumptions."
+      },
+      "retained_basis": [
+        {
+          "section": "5.1",
+          "title": "Fundamentals of Video Data, Motion, and Optical Flow",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "91–93",
+            "location": "PDF page numbering; cover = 1",
+            "role": "primary"
+          }
+        }
+      ]
+    },
+    "/units/4/unit_self_test/1": {
+      "original_question_sha256": "33d288f74260675d90457158f16515592818995ed63a00a7cecb3a3e0e069ece",
+      "original_answer_sha256": "0f75eaa7336993eb284b3a98c1d7a6478fd1581c62b681291c14e936743413f9",
+      "original_question_answer_sha256": "a46591bf72b298a364952236cbfafbe11b81bb266d574bb5036b9e3c719ca0be",
+      "fields": {
+        "answer_explanation": "Independent detections describe what was found in each frame. Tracking connects those observations through time, predicts plausible next states and maintains identities. Correct boxes alone do not prevent identities from being swapped.",
+        "answer_example": "Two similar cards cross paths. A detector may find both in every frame, but the tracker must decide which new box continues track A and which continues track B.",
+        "common_mistake": "Do not report an unobserved predicted position as a current detection, or force a match when the association is uncertain."
+      },
+      "retained_basis": [
+        {
+          "section": "5.2",
+          "title": "Object Tracking",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "93–95",
+            "location": "PDF page numbering; cover = 1",
+            "role": "primary"
+          }
+        }
+      ]
+    },
+    "/units/4/unit_self_test/2": {
+      "original_question_sha256": "cc93e3a9fbd86017150ae7ef8e6e4ccb743bc487e79993219ad4161bd0be7ad0",
+      "original_answer_sha256": "20e0f82bf38232575babf5d1910e2882a85733a6e948faf466d533f4e45b15f0",
+      "original_question_answer_sha256": "6fce5ca0c15c5b88f1ddeeeaf01961db8406e7d8669e77f5a233e5257a0c4101",
+      "fields": {
+        "answer_explanation": "A deep model receives the clip produced by the input pipeline. Sampling rate and duration determine which moments it sees; resizing, normalization and channel order determine how each frame is represented. Missing-frame handling affects temporal continuity.",
+        "answer_example": "A clip containing only one frame of a person between sitting and standing may hide the direction of the action. An appropriately sampled ordered sequence supplies that missing temporal context.",
+        "common_mistake": "Using deep learning does not remove input-format and sampling choices or guarantee robustness to a different clip format."
+      },
+      "retained_basis": [
+        {
+          "section": "5.3",
+          "title": "Action Recognition",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "95–97",
+            "location": "PDF page numbering; cover = 1",
+            "role": "primary"
+          }
+        }
+      ]
+    },
+    "/assessment/practice_exam/0": {
+      "original_question_sha256": "51ccab44416c1acaf4583da9d286bdac9ad74b332993ac1e55760bcf8395916a",
+      "original_answer_sha256": "57f9441683382712aa34c382b99bf9b8fd4e153876cedaef1cefc629de1ad72b",
+      "original_question_answer_sha256": "c380d0c370ad73cf882add307710d7834cb93623f660a0ffe41051709e923557",
+      "fields": {
+        "answer_explanation": "Saturation maps distinguishable bright inputs to the same recorded limit. Once the rank's distinguishing marks have been clipped away, the classifier is being asked to identify information that is no longer available in its input.",
+        "answer_example": "Imagine a black printed rank next to a bright reflection that overwhelms the local recording range. Inspect the actual captured crop, then adjust exposure or lighting until the rank strokes are visible before comparing classifiers.",
+        "common_mistake": "Do not treat a confident prediction from missing visual evidence as proof that the lost marks were recovered."
+      },
+      "retained_basis": [
+        {
+          "section": "1.1",
+          "title": "The Human Visual System",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "14–16",
+            "location": "Printed pages 12–14",
+            "role": "primary"
+          }
+        },
+        {
+          "section": "1.2",
+          "title": "Pinhole and Lens Cameras",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "17–21",
+            "location": "Printed pages 15–19",
+            "role": "primary"
+          }
+        }
+      ]
+    },
+    "/assessment/practice_exam/1": {
+      "original_question_sha256": "acf949ac4515bb85073a7ce870abf2c392b488e8c2cde0b5e850979bcf6e08ac",
+      "original_answer_sha256": "a7e7c9e433a1fce6d080d57b4ef53d6e4c35485b2db059ec8d309dfd254b29c2",
+      "original_question_answer_sha256": "ac8d768e432127b5f64e0c3f0aaa70187d34138d4a67af379854d7b6a9ac2f17",
+      "fields": {
+        "answer_explanation": "Shortening exposure reduces the time during which motion can smear one feature across several pixels. With the same scene brightness and aperture, it also reduces the photons collected, which can make the measurement less useful in low light.",
+        "answer_example": "Photograph a card moving sideways. A shorter shutter duration can make its edge sharper but darken the image. More illumination or a suitable aperture change may help retain enough signal.",
+        "common_mistake": "Changing ISO does not put additional photons into the sensor; distinguish capture conditions from signal amplification."
+      },
+      "retained_basis": [
+        {
+          "section": "1.2",
+          "title": "Pinhole and Lens Cameras",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "17–21",
+            "location": "Printed pages 15–19",
+            "role": "primary"
+          }
+        }
+      ]
+    },
+    "/assessment/practice_exam/2": {
+      "original_question_sha256": "4b591e1ee1b2d51125d06310da1c0a0c78d9fc963d78519d09ef3a6638472f1d",
+      "original_answer_sha256": "204954b6d08f644651d64bfc9a24e145b497465c6048b6b9d9a556aa08f221d3",
+      "original_question_answer_sha256": "87e1875ae3bc6cc8e9347360494226b923fa2090dba8ac8f6bb46c65774e2e3d",
+      "fields": {
+        "answer_explanation": "For this channel-last representation, the first dimension counts rows, the second counts columns and the last counts colour components per position. Spatial pixels and stored component values are different counts.",
+        "answer_example": "480 × 640 gives 307,200 pixel positions. Multiplying by 3 gives 921,600 component values. With 8-bit components that buffer uses 921,600 bytes; a different data type changes the byte count.",
+        "common_mistake": "Do not count channels as extra spatial pixels or infer byte size without knowing the data type."
+      },
+      "retained_basis": [
+        {
+          "section": "1.3",
+          "title": "Image Sensors",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "21–29",
+            "location": "Printed pages 19–27",
+            "role": "primary"
+          }
+        }
+      ]
+    },
+    "/assessment/practice_exam/3": {
+      "original_question_sha256": "5d6e14e9aed3bd96f4e10667486f1ed6fd41c9823c577d457c033c08041496f1",
+      "original_answer_sha256": "dd5df5d27bcd627f210f193e29d02cfda088e9337c5cfbbe9340f83c88511ecf",
+      "original_question_answer_sha256": "b88b50aa9953043e474d8dceb989078828f2c4b7a872dd0fde3987fb98401231",
+      "fields": {
+        "answer_explanation": "A derivative filter responds to differences between neighbouring values. Inside a constant image those differences vanish, but zero padding places zeros beside the nonzero border values. The filter therefore sees a transition introduced by the boundary rule.",
+        "answer_example": "Take a row whose observed values are all 5. A derivative neighbourhood spanning the padded 0 and border value 5 contains the difference 5 - 0 = 5, even though no such transition exists within the recorded row.",
+        "common_mistake": "Do not call this border response a newly discovered object edge. Check padding and kernel-sign conventions first."
+      },
+      "retained_basis": [
+        {
+          "section": "2.1",
+          "title": "Linear Shift Invariant Systems, Convolutions, and the Point Spread Function",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "32–37",
+            "location": "Printed pages 30–35",
+            "role": "primary"
+          }
+        }
+      ]
+    },
+    "/assessment/practice_exam/4": {
+      "original_question_sha256": "784c3a8bb2f98efb4e24f32692a5800c06afe41ec52c2369b235da8f5da1474d",
+      "original_answer_sha256": "8fc74a16fd4e602cf9c0ae8fa8b71f19295a17fd0638a44ce039c06fdc20e2a6",
+      "original_question_answer_sha256": "75a730d4fce2ec8b34f322742c29094faaf3ac0354ecc72eb9a5bfc8b89e5646",
+      "fields": {
+        "answer_explanation": "The unnormalized zero-frequency coefficient sums all samples. The mean divides that sum by the number of samples. They describe related information but are not numerically identical under this normalization.",
+        "answer_example": "For [5, 5, 5, 5], add four fives to obtain DC = 20, then divide by four to recover mean = 5. If all four values were 2, the corresponding values would be 8 and 2.",
+        "common_mistake": "Do not report DC = 5 without first stating a transform normalization that makes the coefficient equal to the mean."
+      },
+      "retained_basis": [
+        {
+          "section": "2.2",
+          "title": "Fourier Transform and Spatial Frequency",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "38–39",
+            "location": "Printed pages 36–37",
+            "role": "primary"
+          }
+        }
+      ]
+    },
+    "/assessment/practice_exam/5": {
+      "original_question_sha256": "6918fd19f5cdaf348387014b39a2d9f4fd6e25ea10a2fe9494d486cc771bc35b",
+      "original_answer_sha256": "a0fdd9d3b3edc0e1d9bd310b994850de363b92e64a36b4109d959bbfd20e01a4",
+      "original_question_answer_sha256": "36a19db28abb9cf23cf2f5791b1a27aff8aed5134ac1f643c5bb46fedeab141c",
+      "fields": {
+        "answer_explanation": "A median chooses the middle-ranked neighbourhood value, so one extreme corrupted value may not move its result. The same selection can remove a real thin structure when the window contains mostly background, which is why task evaluation matters.",
+        "answer_example": "For [10, 10, 255], the median is 10, so the isolated bright outlier is removed. But a thin bright digit stroke surrounded by dark pixels may also disappear if the window is too large.",
+        "common_mistake": "Do not enlarge the window until everything looks smooth without checking whether the rank strokes still survive."
+      },
+      "retained_basis": [
+        {
+          "section": "2.3",
+          "title": "Common Image Filters",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "39–46",
+            "location": "Printed pages 37–44",
+            "role": "primary"
+          }
+        }
+      ]
+    },
+    "/assessment/practice_exam/6": {
+      "original_question_sha256": "bb614fe9ad2783636d9b6cecf0b3d6880e5d2a6334b3759a6aea23f1dbd426fb",
+      "original_answer_sha256": "36e0a0e5d77305b64e5f3a28d81a589c0232c2d2b14fdeda679fb568ad635738",
+      "original_question_answer_sha256": "c34f1083fcd71fab26fa0a24604555a10a7c202db53ecc6fdae8e4154349aa7e",
+      "fields": {
+        "answer_explanation": "The Hessian determinant multiplies the two diagonal second derivatives and subtracts the squared mixed derivative. The Laplacian adds the diagonal second derivatives. These operations measure different relationships.",
+        "answer_example": "For [[4, 0], [0, 1]], det = 4 × 1 - 0² = 4, while the Laplacian is 4 + 1 = 5. If the mixed derivative were 1, the determinant would become 3 but the Laplacian would stay 5.",
+        "common_mistake": "Do not use the Laplacian's sum where a Hessian determinant is requested, or confuse this Hessian with the first-gradient structure tensor."
+      },
+      "retained_basis": [
+        {
+          "section": "3.1",
+          "title": "Blobs",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "49–52",
+            "location": "PDF page numbering; cover = 1",
+            "role": "primary"
+          }
+        }
+      ]
+    },
+    "/assessment/practice_exam/7": {
+      "original_question_sha256": "a6638bebfef8972fcc5d41129d4f5aa3028cbfa2d2eb7cf2aabc173864af77e1",
+      "original_answer_sha256": "5036b1ec8774fcd0a85188a8f98a9caad30d82209dc381285df8f23f098351bb",
+      "original_question_answer_sha256": "814f17fee81e0d6392763b21f8d4064787f89c7ac5577d4d762aaa3648babefe",
+      "fields": {
+        "answer_explanation": "Smoothing reduces rapid disturbances before differentiation. Gradient estimation finds strength and direction of change. Nonmaximum suppression thins responses by retaining local maxima along the gradient direction. Hysteresis uses strong responses and connected suitable weak responses to form the final edge set.",
+        "answer_example": "A faint card-border segment may survive because it connects to a strong segment, while an isolated weak noise response can be rejected. This explains why the final step uses connectivity as well as two thresholds.",
+        "common_mistake": "Do not describe the taught Canny sequence as simply finding second-derivative zero crossings."
+      },
+      "retained_basis": [
+        {
+          "section": "3.2",
+          "title": "Edges and Lines",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "52–58",
+            "location": "PDF page numbering; cover = 1",
+            "role": "primary"
+          }
+        }
+      ]
+    },
+    "/assessment/practice_exam/8": {
+      "original_question_sha256": "6a991b77e0c4afe7ad53365a3382d29cd7b5f8ed9017b8c2f3d6217a40219c7e",
+      "original_answer_sha256": "b6ce74f2c8c872071f1e2956865ea35c8757d48be31046ebd5310800fc17f338",
+      "original_question_answer_sha256": "f54bc1aa7a9504796508f472a35c3e4742f96f053888e113f3264a54f8adf098",
+      "fields": {
+        "answer_explanation": "Opening starts by shrinking foreground according to the structuring element, then expands the surviving result. Closing starts by expanding foreground, then erodes that expansion. Reversing the order changes which small structures or gaps are affected.",
+        "answer_example": "With a 3-by-3 square element on binary foreground, an isolated foreground pixel cannot survive the opening's erosion. Closing can fill an appropriate small gap inside a foreground region, depending on the element and border policy.",
+        "common_mistake": "Always state the structuring element and foreground convention; opening and closing are not interchangeable names for smoothing."
+      },
+      "retained_basis": [
+        {
+          "section": "3.3",
+          "title": "Corners and Points of Interest",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "58–65",
+            "location": "PDF page numbering; cover = 1",
+            "role": "primary"
+          }
+        }
+      ]
+    },
+    "/assessment/practice_exam/9": {
+      "original_question_sha256": "7422518330138b7511ab79f8b4678c4fab264101a6b2c9f7af26ba7ed0704e10",
+      "original_answer_sha256": "09b338e570194030731c0f8f2db30814f3d93c2803b066ac25c323cbaa8cda60",
+      "original_question_answer_sha256": "725dacdfd65f3984b69344d004d52e72f9846644c9e1c1764de3f89f161519f9",
+      "fields": {
+        "answer_explanation": "Training performance measures fit to examples used for learning. Worsening validation performance raises concern that improvements are not transferring to held-out data. Inspect both model fitting and whether the evaluation split and preprocessing support a fair comparison.",
+        "answer_example": "A network may learn peculiar backgrounds in its training card photos and perform worse on cards photographed on a new table. Compare errors on genuinely separate scenes and check that the same intended preprocessing is used.",
+        "common_mistake": "Do not diagnose the cause from one curve alone, or tune repeatedly on the final test set until its score improves."
+      },
+      "retained_basis": [
+        {
+          "section": "4.1",
+          "title": "Deep Learning",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "69–76",
+            "location": "PDF page numbering; cover = 1",
+            "role": "primary"
+          }
+        }
+      ]
+    },
+    "/assessment/practice_exam/10": {
+      "original_question_sha256": "dc99c7a1f1b5e9e594aba1cebd836dff870d43a928ad0dea7466b6e2dd7b04e1",
+      "original_answer_sha256": "ed2d7ddf0a738cc6b9d27fb952765f4b8b3068b53fd3fcd89153393b46c7e89b",
+      "original_question_answer_sha256": "687dc73f9675505af0642a30b035bc5f912247e9e30b085df70db670074190a5",
+      "fields": {
+        "answer_explanation": "Overall accuracy counts all examples together. A common class can dominate that average, so success on it can hide systematic failures on a rare class. Class-specific precision and recall reveal different error costs.",
+        "answer_example": "Suppose 990 images contain ordinary cards and 10 contain a rare target. Always predicting 'ordinary' gives 99% accuracy but finds none of the rare targets, so rare-class recall is 0%.",
+        "common_mistake": "A high average score does not establish that the class you care about is being detected reliably."
+      },
+      "retained_basis": [
+        {
+          "section": "4.2",
+          "title": "Image Classification",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "76–81",
+            "location": "PDF page numbering; cover = 1",
+            "role": "primary"
+          }
+        }
+      ]
+    },
+    "/assessment/practice_exam/11": {
+      "original_question_sha256": "d89390701906b66af134cf558d7c8794d2616c885d6e4e8ac4b088699501c55f",
+      "original_answer_sha256": "c2df9abf8fd6e045e79719e8136635114f1a6aff6b8703ba89147137b9ab3f0b",
+      "original_question_answer_sha256": "e94d87b18329465017d746006593c442ca8a772c9f95c0b5d76f904eac71a40a",
+      "fields": {
+        "answer_explanation": "Pixel accuracy is the proportion of correctly labelled pixel positions. When background occupies most positions, a model can get many pixels right without identifying any foreground object. Foreground overlap and class-specific errors expose this failure.",
+        "answer_example": "If 95 of 100 pixels are background, predicting background everywhere gives 95% pixel accuracy. All five foreground pixels are still missed; foreground intersection-over-union is 0 when the reference foreground is nonempty.",
+        "common_mistake": "Do not use pixel accuracy alone as evidence that the foreground mask or its boundaries are useful."
+      },
+      "retained_basis": [
+        {
+          "section": "4.3",
+          "title": "Semantic Segmentation",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "82–86",
+            "location": "PDF page numbering; cover = 1",
+            "role": "primary"
+          }
+        }
+      ]
+    },
+    "/assessment/practice_exam/12": {
+      "original_question_sha256": "7774870f84855709914c43d027e9f6def32acacfb6f1cdc060c9c5c1af34c647",
+      "original_answer_sha256": "ad35a8fff1a45e9cee1e68fd24145c56ee33f1ed4c43de451429b39a93260d6d",
+      "original_question_answer_sha256": "6320e632f898f545abde0086e529267abb2a3c56e9b5138dd28ba196493fbbbd",
+      "fields": {
+        "answer_explanation": "A region-proposal network learns to suggest candidate regions within the detection architecture. This changes how proposals are produced; it is more specific than simply saying that the detector runs faster.",
+        "answer_example": "For a card image, the proposal component suggests candidate regions that later detection processing evaluates for class and location. Those proposals still need evaluation and can include misses or false candidates.",
+        "common_mistake": "A learned proposal is not automatically a correct object detection, and 'Faster' is not a measured speed guarantee for every setup."
+      },
+      "retained_basis": [
+        {
+          "section": "4.4",
+          "title": "Object Recognition",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "86–88",
+            "location": "PDF page numbering; cover = 1",
+            "role": "primary"
+          }
+        }
+      ]
+    },
+    "/assessment/practice_exam/13": {
+      "original_question_sha256": "3bf918b1566f89b600b217072d7039370e8cfae66092d10fb6996ca8fa7811c0",
+      "original_answer_sha256": "bf411fb4a265f4884f16f0c3e5dc9a6c05feedb570201f6bbed95791da54882c",
+      "original_question_answer_sha256": "f8432784892dfc0731888d5c74766e6e322bec92d6934f22878e5211420a3a4d",
+      "fields": {
+        "answer_explanation": "Optical flow describes displacement of image patterns between frames, not motion measured directly in world coordinates. Moving the camera changes where a stationary scene point appears in the image.",
+        "answer_example": "Pan a camera to the right while filming a stationary card on a table. The card's image can shift across the frame even though the card has not moved on the table.",
+        "common_mistake": "Do not convert image displacement into physical object velocity without the required geometry, calibration and assumptions."
+      },
+      "retained_basis": [
+        {
+          "section": "5.1",
+          "title": "Fundamentals of Video Data, Motion, and Optical Flow",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "91–93",
+            "location": "PDF page numbering; cover = 1",
+            "role": "primary"
+          }
+        }
+      ]
+    },
+    "/assessment/practice_exam/14": {
+      "original_question_sha256": "9019f43bb8a6575c84431c6982c8a02aacab7e0d6d3b50966c389f99efa13d8b",
+      "original_answer_sha256": "9ea917e8261b3780277996cfcefc7c0cefb37556d67be44242ce2f24ee4d9f32",
+      "original_question_answer_sha256": "fa2d2e4e87a53aa961fc5c02d66e679fdbbe6f6a972cb652307db036b35701d1",
+      "fields": {
+        "answer_explanation": "During occlusion, the tracker may continue a motion model without a new observation of the target. That predicted state is an inference, and uncertainty should grow until fresh evidence supports an update.",
+        "answer_example": "A card disappears behind a hand. The tracker can project where it might be from its prior motion, but an unseen turn could make that projection wrong. Mark it as predicted and compare it with the next observation.",
+        "common_mistake": "Do not draw a predicted box and then treat the box itself as proof that the object was observed there."
+      },
+      "retained_basis": [
+        {
+          "section": "5.2",
+          "title": "Object Tracking",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "93–95",
+            "location": "PDF page numbering; cover = 1",
+            "role": "primary"
+          }
+        }
+      ]
+    },
+    "/assessment/practice_exam/15": {
+      "original_question_sha256": "035c93ac8b2bbd29814b35481fa3494b4f2140cb7e73c7ba09782003893e3c0c",
+      "original_answer_sha256": "8ab5906085b698e0df4c4d3e371d5afd0e0152c0f67875e045a3dbdc94eb1481",
+      "original_question_answer_sha256": "a6ad968e05c1b15e9b21bd78ad88896aef809df8d2af20f1b7739c0888102ba7",
+      "fields": {
+        "answer_explanation": "Nearby frames from one video often share background, subject appearance and capture conditions. Putting them on both sides of a split can make the test resemble the training data, so the score may not measure transfer to a new recording.",
+        "answer_example": "Frames one and two of a card video go into training, while frame three goes into testing. Recognizing almost the same scene is easier than recognizing a new video on another table. Split by original video or scene when that is the intended transfer claim.",
+        "common_mistake": "Do not equate a random frame split with an independent new-video test."
+      },
+      "retained_basis": [
+        {
+          "section": "5.3",
+          "title": "Action Recognition",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "95–97",
+            "location": "PDF page numbering; cover = 1",
+            "role": "primary"
+          }
+        },
+        {
+          "section": "4.2",
+          "title": "Image Classification",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "76–81",
+            "location": "PDF page numbering; cover = 1",
+            "role": "primary"
+          }
+        }
+      ]
+    },
+    "/assessment/practice_exam/16": {
+      "original_question_sha256": "32af1b789069ee17306df2979bd7cdaa5e1e8405d7b439b4d56faba8e067f342",
+      "original_answer_sha256": "0620f7f76b5837773888fa43fad6fd31c97b71cf0e696e615d32e3ac6fd0de0b",
+      "original_question_answer_sha256": "d3ad34a32ca874dbdff13d2b815fa3471300b53c665d4d66f964a02760cfec18",
+      "fields": {
+        "answer_explanation": "Begin with what the application must output, then make each stage preserve the information required for that output. Capture must retain readable marks; array handling must preserve meaning; filtering and geometry must be justified; recognition must match the required label, box or mask. Video adds identity association, and evaluation must use truly new scenes with separate analysis of blur, distance and occlusion failures.",
+        "answer_example": "For hypothetical tabletop videos, capture focused cards with visible ranks, keep RGB and coordinate conventions explicit, compare a small filter with the original input, and check candidate quadrilaterals against visible borders. Classify cropped ranks when only labels are needed, or use labelled boxes when locations are required. Maintain uncertain tracks through brief occlusion and test on videos from another table rather than adjacent training frames.",
+        "common_mistake": "Do not force every frame to produce a confident label or identity. Record missing evidence and ambiguous matches, and trace failures back to the stage that may have caused them."
+      },
+      "retained_basis": [
+        {
+          "section": "1.2",
+          "title": "Pinhole and Lens Cameras",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "17–21",
+            "location": "Printed pages 15–19",
+            "role": "primary"
+          }
+        },
+        {
+          "section": "1.3",
+          "title": "Image Sensors",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "21–29",
+            "location": "Printed pages 19–27",
+            "role": "primary"
+          }
+        },
+        {
+          "section": "2.3",
+          "title": "Common Image Filters",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "39–46",
+            "location": "Printed pages 37–44",
+            "role": "primary"
+          }
+        },
+        {
+          "section": "3.3",
+          "title": "Corners and Points of Interest",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "58–65",
+            "location": "PDF page numbering; cover = 1",
+            "role": "primary"
+          }
+        },
+        {
+          "section": "4.2",
+          "title": "Image Classification",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "76–81",
+            "location": "PDF page numbering; cover = 1",
+            "role": "primary"
+          }
+        },
+        {
+          "section": "4.3",
+          "title": "Semantic Segmentation",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "82–86",
+            "location": "PDF page numbering; cover = 1",
+            "role": "primary"
+          }
+        },
+        {
+          "section": "4.4",
+          "title": "Object Recognition",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "86–88",
+            "location": "PDF page numbering; cover = 1",
+            "role": "primary"
+          }
+        },
+        {
+          "section": "5.2",
+          "title": "Object Tracking",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "93–95",
+            "location": "PDF page numbering; cover = 1",
+            "role": "primary"
+          }
+        },
+        {
+          "section": "5.3",
+          "title": "Action Recognition",
+          "source_ref": {
+            "file": "sources/Introduction to Computer Vision/001-2024-1018_DLBAIICV01_Course_Book.pdf",
+            "pages": "95–97",
+            "location": "PDF page numbering; cover = 1",
+            "role": "primary"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,42 @@
+h1 Mathematics: Analysis
+h4 How to use this guide
+unit u1
+h2 Unit 1 · Sequences and Series
+lesson s-1-1
+h3 1.1 Sequences: Convergence and Monotony
+h4 Definitions
+h4 Formulas
+h4 Worked examples
+h4 Watch out
+h4 Recall
+lesson s-1-2
+h3 1.2 Series: Definition and Convergence
+h4 Definitions
+h4 Formulas
+h4 Worked examples
+h4 Watch out
+h4 Recall
+lesson s-1-3
+h3 1.3 Specific Sequences and Series
+h4 Definitions
+h4 Formulas
+h4 Worked examples
+h4 Watch out
+h4 Recall
+h4 Unit self-test
+h2 Glossary
+h2 About this guide: evidence, sources and AI-tutor notes
+h4 Whole course
+h4 Repeated across the course
+h4 Unit 1
+h4 Repeated across the course
+h4 Unit 1 › 1.1 Sequences: Convergence and Monotony
+h4 Unit 1 › 1.2 Series: Definition and Convergence
+h4 Unit 1 › 1.3 Specific Sequences and Series
+h4 Repeated across the course
+h4 Unit 1 › 1.1 Sequences: Convergence and Monotony
+h4 Sources
+h4 Unit 1 › 1.2 Series: Definition and Convergence
+h4 Sources
+h4 Unit 1 › 1.3 Specific Sequences and Series
+h4 Sources

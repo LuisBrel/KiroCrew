@@ -1,0 +1,56 @@
+# Change log
+
+This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
+
+## 0.3.2 — 2026-10-08: Cloud Computing in the app, Windows narration, book-to-skill dropped
+
+- Engine work from 2026-10-04/05 that 0.3.1 did not log: Cloud Computing's sections re-checked against verified free public sources through a real intake (IU originals stay listed as not on this PC), the AI course's method-card overlays, and the method-card counts the engine tests pin (R24).
+- Cloud Computing is course 9: its tutor `agents/cloud-computing.json`, its MCP server, its two sidebar folders, its backend catalog title and its Learning Protocol catalog row with 6 units and 19 sections (R2 G1).
+- `register_course.py`: `add` registers a built source course in all six carriers from one record and `check` names any carrier that drifts; see docs/ADD_A_COURSE.md (R2 G2).
+- Windows narration: a `windows-sapi` narration engine using the built-in System.Speech voices, no download and no ffmpeg; podcast works with two Windows voices; image generation says plainly that it is unsupported on Windows (R2 G4).
+- matplotlib is pinned in `requirements.txt` (3.11.1, the engine lock's version) and imported only to draw, so the contract validator runs in full without it; a missing library the validator needs prints one NOT CHECKED line and exits 4 instead of a traceback (R2 G5).
+- Engine tests use temporary roots instead of creating entries in the real `learning-protocol/input` and `output` folders (R2 G6).
+- Stale text fixed: the learning-protocol skill is HTML-first, the conductor no longer promises a "not built yet" view, `request_video` says it refuses every new clip, and the conductor MCP docstring matches the shipped providers (R2 G7).
+- This release: the version on every carrier and a test that pins this entry (R2 G8).
+- Opt-in, default off: `prepare_install.py --tutor-knowledge-search` lets tutors search the owner's KiroCrew knowledge library read-only; without it every tutor stays on its own course server; see docs/TUTOR_KNOWLEDGE_SEARCH.md (R2 G9).
+- `platform.os` lists windows beside macos and linux (R2 G11).
+- The vendored book-to-skill copy is removed: no app agent could run it and nothing used it. It is an optional external tool now, installed by the learner from a reviewed upstream tag (R2 B2S).
+
+## 0.3.1 — 2026-10-04: R22 clean-up: one course removed, exam priorities, host-test skips
+
+- Intercultural Ethics course removed: its course files, guide and index row are gone; the conceptual test sample keeps its Unit 1 text without the course name (R22 F1).
+- Guides: one written rule now sets section priorities in 7 courses, 13 wrong level numbers in the German programme are fixed, 16 exam signals are filled from each course's own files, and 8 courses reach QUALITY OK 13/13; 9 guides rebuilt, HTML only (R22 F3).
+- Host-package tests: the tests that need KiroCrew's own package skip with "KiroCrew host package not importable" on a plain Python, and `python tests/run_host_tests.py` runs them in KiroCrew's Python (R22 F4).
+- Docs: 4 fixes (GUI.md storage keys, the study-pack CLI path, 2 install excludes) and stale files removed: a leftover engine tool file and old `__pycache__` folders (R22 F5a).
+- This release: the version on every carrier, a test that pins it with this entry, and the guides index rebuilt from the current guides (R22 F6).
+
+## 0.3.0 — 2026-10-04: R17 practice and exam tools, Windows fixes, one course factory
+
+- Mock exam: a timed paper with the deadline kept on the server, no answers shown before you hand in, an automatic hand-in at 0:00 and a score per unit; misses feed your weak spots and reviews (R17 K12).
+- Exam-date planner: set an exam date per course for a day-by-day plan on Home and Progress (new units spread out, the last 2 days review only) with a warning on overloaded days (R17 K13).
+- Exam-sheet steps: practise a worked example one written step at a time; a clean pass hides one more step next time, a miss gives one back (R17 K11).
+- Typed number answers and mixed practice: a quiz item whose answer is a number gets an answer field checked with a tolerance, and Mixed practice interleaves due and weak items across topics (R17 K10).
+- Debate mode: a Mode picker beside the model picker; in Debate the tutor takes a position, answers your argument and ends with a verdict on your reasoning (R17 K9).
+- Step-by-step explainer: a new Create kind that plays a section's worked example one step at a time, made on this computer with no maker (R17 K8).
+- Learning features checked in Chrome, every state: 12 bugs fixed, among them a pack ignoring the saved Auto setting, an overdue card left out of a review round, quiz misses counted as flashcard lapses and two errors on the first page load (R17 K5).
+- Guides: a diagram per unit in 12 courses (65 in all), intake manifests for 7 courses, priorities set by a written rule in 9 courses and restated key points in the two family courses; all 13 guides rebuilt, HTML only (R17 K7).
+- One course-building skill: course-factory replaces the study-pack copies, and `aion course quality <slug>` scores a course on 6 gates and 7 checks with a named fix for each miss (R17 K3).
+- Windows: file locks, no-follow opens, junction checks, the install snapshot guard, state writes on Python 3.12 and worktree retirement now work on Windows; tests that need symlinks say why they skip (R17 K2).
+- Locked toolchain: the engine's tests and builds run in an environment that matches its lock file exactly, matplotlib included, and the build doctor passes (R17 K1).
+- Research Studio, not this app, was released as 0.5.0 in the same round; its own change log has the details (R17 K6).
+- This release: the version on every carrier, a test that pins it with this entry, a German A1 test that checks the exact intake sources again, and the guides index refreshed (R17 K4).
+
+## 0.2.0 — 2026-10-02: R16 tutor tools and math in the guides (also carries R13-R15)
+
+- Tutor composer: the message box grows to 8 lines, then scrolls; Enter sends, Shift+Enter adds a line, and an input-method composition never sends. The model picker moved into the composer bar. Send becomes Stop while the tutor writes; Stop ends only this conversation's turn through the host's own stop route, and a cut-short reply is marked "Stopped".
+- Create in the chat: Image, Diagram, Narration, Podcast (2 voices), Video explainer, Flashcards and Quiz, about the open section. Each becomes a card with its state, kept per conversation; a missing maker says "Not installed on this computer" with its fix, and nothing is started (`POST courses/<id>/content/create`, `GET courses/<id>/content/creations/<slot>`).
+- Resource offers: a tutor reply may end with one `lh-offer` block. Tutor settings → Resource suggestions: Off, Ask (default, a chip) or Auto (made once after a note with Cancel). Nothing is made twice across re-renders, reopens or reloads.
+- End session: 6-10 flashcards and a 3-5 question quiz from the conversation, recorded mistakes and weak areas, built offline. Ask mode previews them with Remove before Save; Auto saves at once; an optional idle trigger offers a pack once per conversation (`GET|POST tutor/settings`, `POST courses/<id>/practice/pack[/save]`).
+- Rendering: the lesson's Key points card typesets its formulas (59 source entries fixed in Statistics and Mathematics: Analysis) and no longer takes the lesson's glossary highlights; plain-text math in the guides is typeset with the Word export's own detector (1,613 formulas); `|r| < 1` spacing; quiz and flashcard pop-ups go through the client filter; the image viewer fits the window.
+- Guides rebuilt: Statistics, Mathematics: Analysis, Computer Vision, Python, German (A1-B2, plus levels/B2), Cloud Computing, Intercultural Ethics and the German B2 level contract changed; every coverage gate is at 100%. The DOCX exports were not rebuilt (they need the locked toolchain with matplotlib, on the Mac).
+- Since the installed 0.1.0 (R13-R15): the rebuilt student GUI, the course factory (`aion course factory <slug>`), 95 method cards with build-time Python checks, the Comfortable / Wide / Full reading layout and contents index, the tutor chat with host models, math, tables, code, diagrams and history, and session folders created on install.
+- Tests: `tests/test_app_version.py` keeps app.json, the study ledger, the MCP servers and this file on one version.
+
+## 0.1.0 — first packaged version
+
+- Course workspaces, saved learning progress and reusable interactive lessons on the bundled Learning Protocol.

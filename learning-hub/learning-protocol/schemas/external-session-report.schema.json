@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kopfsprung.local/schemas/external-session-report.schema.json",
+  "title": "External AI Learning Session Report",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "report_id",
+    "handoff_id",
+    "session_id",
+    "binding_nonce",
+    "base_revision",
+    "provider",
+    "timing",
+    "learner_work",
+    "evaluations",
+    "state_proposals",
+    "uncertainties",
+    "privacy_declaration"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "report_id": {"type": "string", "pattern": "^rpt_[A-Za-z0-9._-]{1,120}$"},
+    "handoff_id": {"type": "string", "pattern": "^hnd_[a-f0-9]{24}$"},
+    "session_id": {"type": "string", "pattern": "^ses_[a-f0-9]{24}$"},
+    "binding_nonce": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "base_revision": {"type": "integer", "minimum": 0},
+    "provider": {
+      "type": "object",
+      "required": ["label", "model", "external_conversation_id"],
+      "properties": {
+        "label": {"type": "string", "minLength": 1, "maxLength": 128},
+        "model": {"type": "string", "minLength": 1, "maxLength": 128},
+        "external_conversation_id": {"type": ["string", "null"], "maxLength": 256}
+      },
+      "additionalProperties": false
+    },
+    "timing": {
+      "type": "object",
+      "required": ["claimed_started_at", "claimed_ended_at"],
+      "properties": {
+        "claimed_started_at": {"type": ["string", "null"], "format": "date-time"},
+        "claimed_ended_at": {"type": ["string", "null"], "format": "date-time"}
+      },
+      "additionalProperties": false
+    },
+    "learner_work": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {"$ref": "#/$defs/work"}
+    },
+    "evaluations": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {"$ref": "#/$defs/evaluation"}
+    },
+    "state_proposals": {
+      "type": "array",
+      "maxItems": 128,
+      "items": {"$ref": "state-proposal.schema.json"}
+    },
+    "uncertainties": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {"type": "string", "maxLength": 1000}
+    },
+    "privacy_declaration": {
+      "type": "object",
+      "required": ["raw_transcript_excluded", "sensitive_data_present", "redaction_performed", "notes"],
+      "properties": {
+        "raw_transcript_excluded": {"const": true},
+        "sensitive_data_present": {"type": "boolean"},
+        "redaction_performed": {"type": "boolean"},
+        "notes": {"type": "string", "maxLength": 1000}
+      },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "stage": {
+      "enum": ["recognition", "recall", "explanation", "guided-execution", "independent-execution", "transfer", "delayed-retention"]
+    },
+    "work": {
+      "type": "object",
+      "required": ["attempt_local_id", "topic_id", "stage", "response_summary", "response_sha256", "support_used", "artifacts"],
+      "properties": {
+        "attempt_local_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"},
+        "topic_id": {"type": "string", "minLength": 1, "maxLength": 256},
+        "stage": {"$ref": "#/$defs/stage"},
+        "response_summary": {"type": "string", "maxLength": 4000},
+        "response_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "support_used": {"type": "array", "maxItems": 32, "items": {"type": "string", "maxLength": 500}},
+        "artifacts": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "required": ["logical_ref", "sha256", "size_bytes", "media_type"],
+            "properties": {
+              "logical_ref": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]{0,255}$"},
+              "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+              "size_bytes": {"type": "integer", "minimum": 0, "maximum": 104857600},
+              "media_type": {"type": "string", "maxLength": 128}
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "evaluation": {
+      "type": "object",
+      "required": ["attempt_local_id", "topic_id", "stage", "result", "score", "confidence", "rubric", "rationale", "verification", "status"],
+      "properties": {
+        "attempt_local_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"},
+        "topic_id": {"type": "string", "maxLength": 256},
+        "stage": {"$ref": "#/$defs/stage"},
+        "result": {"enum": ["pass", "partial", "fail", "not-scored"]},
+        "score": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "confidence": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "rubric": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "required": ["dimension", "score", "comment"],
+            "properties": {
+              "dimension": {"type": "string", "maxLength": 128},
+              "score": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+              "comment": {"type": "string", "maxLength": 500}
+            },
+            "additionalProperties": false
+          }
+        },
+        "rationale": {"type": "string", "maxLength": 2000},
+        "verification": {"type": "array", "maxItems": 32, "items": {"type": "string", "maxLength": 500}},
+        "status": {"const": "proposed"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

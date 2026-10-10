@@ -1,0 +1,36 @@
+{
+  "name": "venture-finance",
+  "version": "0.5.0",
+  "displayName": "Venture Finance",
+  "description": "A bounded KiroCrew workspace for runway, unit economics, scenarios, and founder decisions.",
+  "author": "luisbrel",
+  "license": "MIT",
+  "minKiroCrewVersion": "0.6.0",
+  "tags": ["venture", "finance", "scenarios", "runway"],
+  "highlights": [
+    "Keep unknown financial facts separate from staged scenario work",
+    "Compare simple venture scenarios without external side effects",
+    "Route financial commitments through KiroCrew approvals"
+  ],
+  "agents": [
+    "agents/finance-lead.json"
+  ],
+  "skills": [
+    "skills/financial-analysis",
+    "skills/venture-finance"
+  ],
+  "ui": {
+    "entry": "dist/index.mjs",
+    "pages": [{ "route": "/apps/venture-finance", "label": "Finance records", "icon": "LineChart" }],
+    "sidebar": { "section": "Venture", "order": 40 }
+  },
+  "permissions": {
+    "api": [],
+    "events": [],
+    "network": false,
+    "spawn": false,
+    "cron": false,
+    "storage": false,
+    "mcpTools": []
+  }
+}

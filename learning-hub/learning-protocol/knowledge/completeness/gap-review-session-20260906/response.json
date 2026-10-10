@@ -1,0 +1,197 @@
+{
+  "request_id": "REVIEW-72383983f9f57add0fa95679",
+  "content_sha256": "68cb32c4a78599ddc92d3164c1c2d6d7efac7e839dfdf0d67f7e8bbc02b17408",
+  "reviewer": "ChatGPT authoring-host review of this retained source snapshot",
+  "findings": [
+    {
+      "gap_id": "GAP-b581312344598b8d2df8",
+      "disposition": "proposed_improvement",
+      "rationale": "The first section asks for a fare oracle without specifying a fare rule; its password task also provides no actual policy. Those prompts cannot have unique checkable answers as written.",
+      "proposed_change": "Use a neutral username-policy specification and a fully defined integer-cents fare rule with ordinary, boundary and invalid cases.",
+      "basis": "inference",
+      "source_ids": [],
+      "new_sources": [],
+      "assumptions": [
+        "This is a curriculum/assessment review against the supplied text, not independent verification of every subject claim."
+      ],
+      "acceptance_checks": [
+        "Compare every listed case to the exact stated policy; preserve the old wording in the correction journal."
+      ]
+    },
+    {
+      "gap_id": "GAP-701c4abd6378320f8b56",
+      "disposition": "proposed_improvement",
+      "rationale": "The scope is broad, while some early tasks have no supplied rule or concrete expected result.",
+      "proposed_change": "Replace the two first-section tasks with explicit data contracts and boundary oracles.",
+      "basis": "inference",
+      "source_ids": [],
+      "new_sources": [],
+      "assumptions": [
+        "This is a curriculum/assessment review against the supplied text, not independent verification of every subject claim."
+      ],
+      "acceptance_checks": [
+        "A learner can decide every provided example without inventing the policy."
+      ]
+    },
+    {
+      "gap_id": "GAP-bc28aec5f6c0a0b1a7e8",
+      "disposition": "proposed_improvement",
+      "rationale": "Unit coverage and snippets do not alone prove a clean installed project.",
+      "proposed_change": "Retain a wheel-install CLI exercise in a fresh environment outside the repository, including missing-data negative tests.",
+      "basis": "inference",
+      "source_ids": [],
+      "new_sources": [],
+      "assumptions": [
+        "This is a curriculum/assessment review against the supplied text, not independent verification of every subject claim."
+      ],
+      "acceptance_checks": [
+        "Verify imports, packaged assets, exit codes and tests from the installed artifact."
+      ]
+    },
+    {
+      "gap_id": "GAP-cadcd1bd226c490367f3",
+      "disposition": "proposed_improvement",
+      "rationale": "The map correctly remains partial; a complete independently executed evaluation project is not implied.",
+      "proposed_change": "Add a small group- or time-split experiment with an explicit leakage counterexample and error slices.",
+      "basis": "inference",
+      "source_ids": [],
+      "new_sources": [],
+      "assumptions": [
+        "This is a curriculum/assessment review against the supplied text, not independent verification of every subject claim."
+      ],
+      "acceptance_checks": [
+        "Compare an independent baseline, tune without the final test data, and demonstrate a seeded leakage failure."
+      ]
+    },
+    {
+      "gap_id": "GAP-f4a1e3c65875b7083487",
+      "disposition": "proposed_improvement",
+      "rationale": "A full manual MLP and numerical checks now exist, but that does not establish independent learner transfer.",
+      "proposed_change": "Keep implemented status and require a changed-width or changed-activation implementation defended against gradient checks.",
+      "basis": "inference",
+      "source_ids": [],
+      "new_sources": [],
+      "assumptions": [
+        "This is a curriculum/assessment review against the supplied text, not independent verification of every subject claim."
+      ],
+      "acceptance_checks": [
+        "The learner derives the changed gradient and explains a deliberately reversed derivative sign."
+      ]
+    },
+    {
+      "gap_id": "GAP-b02e9909511fba1a1c5e",
+      "disposition": "proposed_improvement",
+      "rationale": "The available framework examples include fragments and no complete parity lab matching the manual model.",
+      "proposed_change": "Create a separate framework parity lesson with full imports, tensor shapes, loss normalization and checkpoint state.",
+      "basis": "inference",
+      "source_ids": [],
+      "new_sources": [],
+      "assumptions": [
+        "This is a curriculum/assessment review against the supplied text, not independent verification of every subject claim."
+      ],
+      "acceptance_checks": [
+        "Compare predictions and gradients with the manual oracle and test train/evaluation mode."
+      ]
+    },
+    {
+      "gap_id": "GAP-726e22e0e073925ebacd",
+      "disposition": "proposed_improvement",
+      "rationale": "Convolution and recurrent topics are named, but full independently tested reference implementations are not supplied for all of them.",
+      "proposed_change": "Add bounded convolution and recurrent-cell oracles before claiming implemented coverage.",
+      "basis": "inference",
+      "source_ids": [],
+      "new_sources": [],
+      "assumptions": [
+        "This is a curriculum/assessment review against the supplied text, not independent verification of every subject claim."
+      ],
+      "acceptance_checks": [
+        "Test padding, channels, sequence boundaries, state reset and a changed input shape."
+      ]
+    },
+    {
+      "gap_id": "GAP-6fe30f2f03f994c82225",
+      "disposition": "proposed_improvement",
+      "rationale": "The miniature attention model is complete for its authored task but does not demonstrate useful general language modeling.",
+      "proposed_change": "Retain the explicit toy scope and require extension tests for more heads/layers or a new corpus.",
+      "basis": "inference",
+      "source_ids": [],
+      "new_sources": [],
+      "assumptions": [
+        "This is a curriculum/assessment review against the supplied text, not independent verification of every subject claim."
+      ],
+      "acceptance_checks": [
+        "Check causality, gradient agreement, split integrity and held-out behavior after each change."
+      ]
+    },
+    {
+      "gap_id": "GAP-4bf6e4615047d764c4ba",
+      "disposition": "proposed_improvement",
+      "rationale": "This is explicitly planned rather than taught in a complete practical sequence.",
+      "proposed_change": "Research and author a licensed-corpus, tokenizer, compute-budget and adaptation pathway.",
+      "basis": "inference",
+      "source_ids": [],
+      "new_sources": [],
+      "assumptions": [
+        "This is a curriculum/assessment review against the supplied text, not independent verification of every subject claim."
+      ],
+      "acceptance_checks": [
+        "Document rights, independent held-out tasks, training stability and actual resource measurements."
+      ]
+    },
+    {
+      "gap_id": "GAP-6e0c3fc040b402c58618",
+      "disposition": "proposed_improvement",
+      "rationale": "Permission filtering and retrieval are explained but lack a complete versioned ingestion-to-evaluation implementation.",
+      "proposed_change": "Add a small exact baseline with independent relevance labels, deletion and owner-scope tests.",
+      "basis": "inference",
+      "source_ids": [],
+      "new_sources": [],
+      "assumptions": [
+        "This is a curriculum/assessment review against the supplied text, not independent verification of every subject claim."
+      ],
+      "acceptance_checks": [
+        "A removed or unauthorized record cannot appear; recall metrics are checked against a tiny manual ranking."
+      ]
+    },
+    {
+      "gap_id": "GAP-bec73290ecab014267de",
+      "disposition": "proposed_improvement",
+      "rationale": "Naming budgets and approvals does not implement a complete state machine.",
+      "proposed_change": "Add an in-memory agent transition oracle with explicit authorization and replay conditions.",
+      "basis": "inference",
+      "source_ids": [],
+      "new_sources": [],
+      "assumptions": [
+        "This is a curriculum/assessment review against the supplied text, not independent verification of every subject claim."
+      ],
+      "acceptance_checks": [
+        "Deny malformed or unauthorized actions and show cancellation without duplicate effects."
+      ]
+    },
+    {
+      "gap_id": "GAP-9d8fe83284d6072d7c48",
+      "disposition": "proposed_improvement",
+      "rationale": "The topic is explicitly planned; the new coroutine example is not distributed or CPU-parallel training.",
+      "proposed_change": "Keep the distinction and author a separately budgeted parallel/distributed lab only after systems prerequisites.",
+      "basis": "inference",
+      "source_ids": [],
+      "new_sources": [],
+      "assumptions": [
+        "This is a curriculum/assessment review against the supplied text, not independent verification of every subject claim."
+      ],
+      "acceptance_checks": [
+        "Measure scaling and recovery rather than inferring them from asynchronous scheduling."
+      ]
+    }
+  ],
+  "additional_gaps": [
+    {
+      "title": "Capability depth is not represented by document length",
+      "rationale": "Page count can grow through code listings and lexical metadata without closing planned systems or research capabilities.",
+      "section_ids": [
+        "18.2"
+      ],
+      "verification_needed": "Retain capability-level status and independent assessments; do not promote a scope label using page count."
+    }
+  ]
+}

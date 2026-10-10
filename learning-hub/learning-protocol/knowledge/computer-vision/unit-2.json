@@ -1,0 +1,614 @@
+{
+  "number": "2",
+  "title": "Image Filtering",
+  "objectives": [
+    "Distinguish linearity from shift invariance.",
+    "Compute a local filter response with an explicit convention.",
+    "Explain spatial frequency and choose a filter for a stated noise/task tradeoff."
+  ],
+  "sections": [
+    {
+      "number": "2.1",
+      "title": "Linear Shift Invariant Systems, Convolutions, and the Point Spread Function",
+      "book_pages": "30–35",
+      "support": [
+        "201.pdf",
+        "Unit2-Slides.pdf",
+        "en-Image Filtering.txt",
+        "en-Image Filtering (1).txt"
+      ],
+      "summary": "Filtering transforms image measurements before or within a vision task. A linear system respects weighted sums of inputs; a shift-invariant system responds in the same way at different spatial positions, apart from the corresponding output shift. Under suitable assumptions, a linear shift-invariant system is characterized by its impulse response or point spread function, and its output is a convolution with that response.",
+      "explanation": "Linearity means that filtering aI + bJ gives a times the filtered I plus b times the filtered J. It is not simply the presence of a straight-looking edge or a straight-line graph. An affine mapping that adds a nonzero constant is generally not linear in this sense because it does not map zero to zero. Shift invariance means that moving an input feature by a given displacement moves the response by the same displacement. It does not mean the output stays at its old location. In machine-learning language this spatial behaviour is often called shift equivariance. Treat border handling explicitly: zero padding, reflection, replication and cropping can produce different edge responses in a finite array.\n\nAn impulse is an idealized isolated input. Its response shows how a point is spread by the system. A broad point spread function can model blur. Convolution applies the same local weighting pattern across an image and sums the contributions. The weights form a kernel. Some kernels average, others differentiate or sharpen; filtering is therefore not a synonym for blurring. A normalized averaging kernel has weights summing to one and preserves a constant image away from boundary effects. A derivative-like kernel usually has weights summing to zero and gives zero on a constant region.\n\nThe mathematical convolution convention flips the kernel relative to a sliding dot product. Many image-processing explanations and neural-network APIs call the unflipped operation convolution even though it is cross-correlation. For a symmetric kernel the numerical responses agree. For an asymmetric kernel they can differ, including the sign of a derivative. State the convention rather than trying to resolve every example by memorizing one sign. The examples here use symmetric kernels or explicitly named cross-correlation.\n\nTo calculate one response, identify the kernel centre, align the neighbourhood, multiply each pixel by its corresponding weight, sum all products, apply any normalization, and keep an appropriate working type. Do not clip intermediate values simply because the input was an 8-bit image. A sharpening response can be negative or exceed 255. Conversion to a display range is a later, explicitly chosen operation.\n\nIn the card project, filtering should preserve the features needed to distinguish ranks and suits. Compare results on several illumination and distance conditions. A transformation that looks smoother to a person may erase a small stroke needed by the classifier. Evaluate the downstream task, not appearance alone.",
+      "definitions": [
+        [
+          "Linearity",
+          "Preservation of weighted sums of inputs."
+        ],
+        [
+          "Shift invariance",
+          "A shifted input produces an equally shifted output for the same system."
+        ],
+        [
+          "Kernel",
+          "Local weighting pattern applied during a filter operation."
+        ],
+        [
+          "Point spread function",
+          "Response of an imaging system to an idealized point input."
+        ],
+        [
+          "Boundary policy",
+          "Rule used when a filter neighbourhood extends beyond available samples."
+        ]
+      ],
+      "key_points": [
+        "Linearity and shift invariance are separate properties.",
+        "A kernel can smooth, differentiate or sharpen.",
+        "Convolution and cross-correlation agree for a symmetric kernel, not in general.",
+        "Normalization, working dtype and border policy are part of the calculation."
+      ],
+      "formulas": [
+        {
+          "name": "Linearity",
+          "expression": "T(aI+bJ)=aT(I)+bT(J)",
+          "meaning": "Test the system on a weighted sum rather than judging a visual shape.",
+          "symbols": [
+            {
+              "symbol": "T",
+              "meaning": "Image transformation"
+            },
+            {
+              "symbol": "I,J",
+              "meaning": "Input images of compatible shape"
+            },
+            {
+              "symbol": "a,b",
+              "meaning": "Scalar coefficients"
+            }
+          ],
+          "verified_with": "Definition; the averaging example obeys superposition before nonlinear clipping.",
+          "answer_explanation": "Linearity means that mixing inputs before applying T gives the same result as transforming them separately and mixing the results with the same weights. Both scaling and addition must hold.",
+          "answer_example": "For the hypothetical transform T(x) = 2x, let I = 3, J = 5, a = 1 and b = 2. Both sides give 26. If a later step clips values, the full pipeline need not remain linear.",
+          "common_mistake": "A straight-looking output or a visually smooth filter result does not establish linearity; test the input-output relation.",
+          "explanation_required": true
+        },
+        {
+          "name": "Discrete convolution",
+          "expression": "(I*K)(x,y)=\\sum_i\\sum_j K(i,j)I(x-i,y-j)",
+          "meaning": "Mathematical convolution with a stated kernel origin and boundary extension.",
+          "symbols": [
+            {
+              "symbol": "I",
+              "meaning": "Input image"
+            },
+            {
+              "symbol": "K",
+              "meaning": "Kernel"
+            },
+            {
+              "symbol": "x,y",
+              "meaning": "Output coordinate"
+            },
+            {
+              "symbol": "i,j",
+              "meaning": "Kernel offsets"
+            }
+          ],
+          "verified_with": "CV-FILTER-PATCH: symmetric-kernel dot products computed independently.",
+          "answer_explanation": "At each output position, combine neighbouring samples with kernel weights. The minus offsets encode mathematical convolution; the kernel origin and the treatment of image borders determine which samples participate.",
+          "answer_example": "For a hypothetical 1D symmetric kernel [1/4, 1/2, 1/4] and samples [4, 8, 12], the centre output is 1 + 4 + 3 = 8. The 2D operation extends the weighted sum across rows and columns.",
+          "common_mistake": "Correlation uses a different kernel orientation. A symmetric kernel can hide the distinction; do not assume every library operation flips the kernel.",
+          "explanation_required": true
+        }
+      ],
+      "worked_examples": [
+        {
+          "id": "CV-FILTER-PATCH",
+          "title": "Compare smoothing and sharpening on the same patch",
+          "difficulty": "medium",
+          "question": "The 3-by-3 patch has centre value 6 and all eight neighbours equal to 2. Find the centre response for a box mean, a Gaussian-like kernel [[1,2,1],[2,4,2],[1,2,1]]/16, and a sharpening kernel [[0,-1,0],[-1,5,-1],[0,-1,0]].",
+          "steps": [
+            {
+              "work": "Patch sum = 8 × 2 + 6 = 22; box mean = 22/9 ≈ 2.4444",
+              "reason": "Each of nine entries has equal weight 1/9.",
+              "format": "text"
+            },
+            {
+              "work": "Gaussian-like weighted sum = 4 × 1 × 2 + 4 × 2 × 2 + 4 × 6 = 8 + 16 + 24 = 48",
+              "reason": "Separate the four corners, four axial neighbours and centre.",
+              "format": "text"
+            },
+            {
+              "work": "Normalized response = 48/16 = 3",
+              "reason": "The integer weights sum to 16.",
+              "format": "text"
+            },
+            {
+              "work": "Sharpened response = 5 × 6 - 2 - 2 - 2 - 2 = 22",
+              "reason": "The centre is emphasized relative to its four axial neighbours.",
+              "format": "text"
+            }
+          ],
+          "answer": "Box mean ≈ 2.4444; Gaussian-like average = 3; sharpening = 22. These different values reflect different purposes, not different answers to one operation.",
+          "verification": "CV-FILTER-PATCH: explicit sums and normalized products are independently checked."
+        }
+      ],
+      "practice_problems": [
+        {
+          "problem": "Apply the three stated kernels to a constant 3-by-3 patch of value 7 at an interior position.",
+          "answer": "All three return 7 because each complete kernel sums to one. For the sharpening kernel, 5 × 7 - 4 × 7 = 7.",
+          "difficulty": "easy",
+          "answer_explanation": "Factor out the constant 7: the response is 7 times the sum of kernel weights. A complete kernel summing to one preserves an interior constant.",
+          "answer_example": "Hypothetical example: For the stated sharpening kernel, 5×7 minus four neighbours of 7 gives 35-28=7.",
+          "explanation_required": true
+        },
+        {
+          "problem": "Is T(I) = I + 5 linear? Test the zero input.",
+          "answer": "No. T(0) = 5 rather than 0. It is an affine pointwise offset, not a linear system under the stated definition.",
+          "difficulty": "medium",
+          "answer_explanation": "A linear map must take zero to zero. Adding a fixed 5 fails that necessary condition, even though its graph is a straight line.",
+          "answer_example": "Hypothetical example: T(1+1)=7 while T(1)+T(1)=12, so additivity also fails.",
+          "explanation_required": true
+        },
+        {
+          "problem": "Why can a constant image produce a border response under a zero-padded derivative filter?",
+          "answer": "The extension outside the image is zero, so the padded neighbourhood is no longer constant at the border. The boundary policy introduces an artificial transition.",
+          "difficulty": "medium",
+          "answer_explanation": "Zero padding introduces outside values different from the nonzero image. A derivative sees that artificial transition at the border.",
+          "answer_example": "Hypothetical example: The padded neighbourhood can be 0,7,7 instead of 7,7,7 even though the real image is constant.",
+          "explanation_required": true
+        }
+      ],
+      "recall_questions": [
+        {
+          "question": "What does a point spread function describe?",
+          "answer": "The response to an idealized point input; in a linear shift-invariant model it characterizes how contributions are spread and combined.",
+          "type": "explain",
+          "answer_explanation": "A point response describes how an ideal tiny input spreads into neighbouring output positions. A linear shift-invariant model combines shifted copies of that response.",
+          "answer_example": "Hypothetical example: A blurred tiny bright dot appears as a wider spot; that shape helps describe the blur.",
+          "explanation_required": true
+        },
+        {
+          "question": "Why should clipping be separated from a linear filter calculation?",
+          "answer": "Clipping is nonlinear and can destroy superposition or hide the true signed/ranged response.",
+          "type": "explain",
+          "answer_explanation": "Clipping forces values outside a range to a limit. That changes the result beyond the weighted-sum calculation.",
+          "answer_example": "Hypothetical example: Two intermediate values 260 and 300 both become 255 when clipped to 8-bit range; their difference disappears.",
+          "explanation_required": true
+        }
+      ],
+      "visuals": [
+        {
+          "kind": "matrix",
+          "title": "The same pixels, three different filter questions",
+          "panels": [
+            {
+              "label": "Input patch",
+              "values": [
+                [
+                  2,
+                  2,
+                  2
+                ],
+                [
+                  2,
+                  6,
+                  2
+                ],
+                [
+                  2,
+                  2,
+                  2
+                ]
+              ]
+            },
+            {
+              "label": "Gaussian-like weights; divide by 16",
+              "values": [
+                [
+                  1,
+                  2,
+                  1
+                ],
+                [
+                  2,
+                  4,
+                  2
+                ],
+                [
+                  1,
+                  2,
+                  1
+                ]
+              ]
+            },
+            {
+              "label": "Sharpening weights",
+              "values": [
+                [
+                  0,
+                  -1,
+                  0
+                ],
+                [
+                  -1,
+                  5,
+                  -1
+                ],
+                [
+                  0,
+                  -1,
+                  0
+                ]
+              ]
+            }
+          ],
+          "caption": "All values are synthetic. Both displayed kernels are symmetric, so flipping does not change these responses.",
+          "question": "Which kernel deliberately amplifies the bright centre relative to its surroundings?",
+          "answer": "The sharpening kernel. Its response is 22, compared with 3 for the normalized Gaussian-like average."
+        }
+      ]
+    },
+    {
+      "number": "2.2",
+      "title": "Fourier Transform and Spatial Frequency",
+      "book_pages": "36–37",
+      "support": [
+        "201.pdf",
+        "Unit2-Slides.pdf",
+        "en-Image Filtering.txt"
+      ],
+      "summary": "Spatial frequency describes how rapidly image intensity changes across position. A Fourier representation expresses an image in terms of oscillatory components with different frequencies, amplitudes and phases. It is another representation of the same signal, not a machine that automatically determines which features are meaningful. Filtering can be understood by how it attenuates or preserves those components.",
+      "explanation": "Imagine taking a row through an image. A slowly varying illumination gradient has low spatial frequency. Closely spaced stripes vary more rapidly and contain higher spatial frequencies. Fine boundaries and noise can both contribute high-frequency content, so removing high frequencies is not equivalent to removing only noise. In two dimensions, frequency has a direction as well as a rate: horizontal and vertical variation are separate axes in a spectrum.\n\nA sinusoid has amplitude, frequency and phase. Amplitude controls the size of variation, frequency the number of cycles per spatial distance, and phase the alignment. Fourier magnitude alone therefore does not preserve all spatial arrangement information. The zero-frequency or DC component describes the average level up to the transform's normalization. For the unnormalized four-sample DFT, a constant sequence [2,2,2,2] has DC coefficient 8 and zero other coefficients. Dividing the DC coefficient by the sample count recovers the mean 2.\n\nFor a linear shift-invariant model, convolution in the spatial domain corresponds to multiplication in the frequency domain under compatible transform and boundary conventions. A low-pass response attenuates rapid variation; a high-pass response suppresses slowly varying or constant components; a band-pass response emphasizes a frequency range. A Gaussian blur is a low-pass operation. Differences between differently blurred images can emphasize intermediate scales. The operation must be interpreted with the chosen padding and finite-image conventions, because a naive DFT implementation naturally treats the signal periodically.\n\nSampling imposes limits. With equally spaced samples, frequencies above the representable band can become indistinguishable from lower ones, which is aliasing. For a sample spacing of one pixel, 0.5 cycles per pixel is the Nyquist boundary for a one-dimensional signal. Practical resampling usually requires an appropriate anti-aliasing filter rather than simply discarding pixels. The example graph uses synthetic signals to compare rates of change; it does not report a measured camera's frequency response.\n\nWhen learning this topic, first identify low and high variation by looking at a spatial profile. Then predict how a smoothing filter should change it. Finally compare the prediction with a computed result. This grounds the transform in an observable image operation rather than reducing it to a memorized formula.",
+      "definitions": [
+        [
+          "Spatial frequency",
+          "Cycles or variation rate per unit spatial distance."
+        ],
+        [
+          "DC component",
+          "Zero-frequency component, related to the mean under the chosen normalization."
+        ],
+        [
+          "Phase",
+          "Alignment of a periodic component relative to a reference position."
+        ],
+        [
+          "Aliasing",
+          "Different underlying signals becoming indistinguishable after insufficient sampling."
+        ],
+        [
+          "Frequency response",
+          "How a system changes the amplitude and phase of frequency components."
+        ]
+      ],
+      "key_points": [
+        "High frequency is not synonymous with irrelevant noise.",
+        "Magnitude and phase contain different information.",
+        "State transform normalization when interpreting coefficients.",
+        "Sampling and boundary conventions affect a computed spectrum."
+      ],
+      "formulas": [
+        {
+          "name": "One-dimensional discrete Fourier transform",
+          "expression": "F(k)=\\sum_{n=0}^{N-1} I(n)e^{-2\\pi i kn/N}",
+          "meaning": "An unnormalized DFT; used here to define the DC calculation and frequency indexing. Two-dimensional transforms apply corresponding variation along both image axes.",
+          "symbols": [
+            {
+              "symbol": "I(n)",
+              "meaning": "Sample value at integer position n"
+            },
+            {
+              "symbol": "N",
+              "meaning": "Number of samples"
+            },
+            {
+              "symbol": "k",
+              "meaning": "Frequency-bin index"
+            },
+            {
+              "symbol": "i",
+              "meaning": "Imaginary unit"
+            }
+          ],
+          "verified_with": "CV-DFT-DC: k = 0 makes every exponential one; direct sum and numerical FFT agree.",
+          "answer_explanation": "Each frequency bin measures how the samples combine against a particular oscillation. At k = 0 the exponential is one everywhere, so this unnormalised convention gives the sum of samples.",
+          "answer_example": "For hypothetical samples [1, 2, 3, 4], the DC value F(0) is 10. The mean is 10/4 = 2.5; the raw DC coefficient is not itself the mean under this convention.",
+          "common_mistake": "Check the transform normalisation and remember that general coefficients are complex. Magnitude alone omits phase.",
+          "explanation_required": true
+        }
+      ],
+      "worked_examples": [
+        {
+          "id": "CV-DFT-DC",
+          "title": "Interpret the zero-frequency term",
+          "difficulty": "easy",
+          "question": "For I = [2,2,2,2], find F(0) under the stated unnormalized DFT and recover the mean.",
+          "steps": [
+            {
+              "work": "At k = 0, every exponential factor is 1",
+              "reason": "The exponent is zero regardless of sample position.",
+              "format": "text"
+            },
+            {
+              "work": "F(0) = 2 + 2 + 2 + 2 = 8",
+              "reason": "The DC coefficient is the sum under this convention.",
+              "format": "text"
+            },
+            {
+              "work": "Mean = F(0)/N = 8/4 = 2",
+              "reason": "Divide by the number of samples.",
+              "format": "text"
+            }
+          ],
+          "answer": "F(0) = 8; mean = 2. A differently normalized transform may store a different DC coefficient while representing the same signal.",
+          "verification": "CV-DFT-DC: direct sum and four-point FFT checked."
+        }
+      ],
+      "practice_problems": [
+        {
+          "problem": "A row contains one cycle across 16 pixels; another contains four cycles across the same width. Which has higher spatial frequency and by what factor?",
+          "answer": "The four-cycle row has four times the spatial frequency: 4/16 = 0.25 versus 1/16 = 0.0625 cycles per pixel.",
+          "difficulty": "easy",
+          "answer_explanation": "Spatial frequency is cycles divided by distance. The same width makes the cycle counts directly comparable.",
+          "answer_example": "Hypothetical example: One cycle over 16 pixels gives 0.0625 cycles/pixel; four gives 0.25. Their ratio is 4, independent of brightness.",
+          "explanation_required": true
+        },
+        {
+          "problem": "Why might aggressive low-pass filtering damage recognition of small printed ranks?",
+          "answer": "Small strokes and nearby boundaries contain rapid intensity variation. Smoothing can suppress those discriminative details along with high-frequency noise.",
+          "difficulty": "medium",
+          "answer_explanation": "A low-pass filter reduces rapid changes whether they are noise or useful strokes. It does not know which detail identifies the rank.",
+          "answer_example": "Hypothetical example: Strong blur can merge the nearby strokes or internal gaps of a small printed 8.",
+          "explanation_required": true
+        },
+        {
+          "problem": "A constant four-sample row has value 5. Find the unnormalized DC coefficient and the mean.",
+          "answer": "DC = 5 + 5 + 5 + 5 = 20; mean = 20/4 = 5.",
+          "difficulty": "easy",
+          "answer_explanation": "In the stated unnormalized transform, DC is the sample sum. Dividing that sum by sample count gives the mean.",
+          "answer_example": "Hypothetical example: 5+5+5+5=20; 20/4=5. A differently normalized transform would scale its DC coefficient differently.",
+          "explanation_required": true
+        }
+      ],
+      "recall_questions": [
+        {
+          "question": "What does a low-pass filter preferentially suppress?",
+          "answer": "Higher spatial-frequency components; whether that is beneficial depends on which image information is needed.",
+          "type": "recall",
+          "answer_explanation": "Spatial frequency describes how quickly an image pattern changes across position. Fine stripes vary more rapidly than a broad gradual change.",
+          "answer_example": "Hypothetical example: Smoothing may remove speckled noise but also blur the thin strokes of a small printed digit.",
+          "explanation_required": true
+        },
+        {
+          "question": "Why is a magnitude spectrum alone not the complete Fourier representation?",
+          "answer": "It omits phase, which contributes to how components align in space.",
+          "type": "explain",
+          "answer_explanation": "Magnitude describes component strength; phase helps specify position and alignment. Strength alone does not say where structures occur.",
+          "answer_example": "Hypothetical example: Shifting a pattern changes phase while leaving its Fourier magnitude unchanged under the appropriate shift model.",
+          "explanation_required": true
+        }
+      ],
+      "visuals": [
+        {
+          "kind": "plot",
+          "preset": "spatial_frequency",
+          "title": "Slow and rapid variation across the same distance",
+          "caption": "Calculated sinusoidal teaching signals with equal amplitude. The horizontal axis is pixel position; this is not measured image data.",
+          "question": "Which signal would a strong smoothing operation usually attenuate more?",
+          "answer": "The faster-varying signal, because it has higher spatial frequency."
+        }
+      ]
+    },
+    {
+      "number": "2.3",
+      "title": "Common Image Filters",
+      "book_pages": "37–44",
+      "support": [
+        "201.pdf",
+        "Unit2-Slides.pdf",
+        "en-Image Filtering.txt",
+        "en-Image Filtering (1).txt"
+      ],
+      "summary": "Choose a filter by the disturbance model and the information to preserve. Gaussian smoothing averages nearby values with distance-dependent weights. A median selects a central ranked value, while a mode selects a most frequent value. Rank-order filters include these order-based choices and other ranks. Linear averages and nonlinear selection filters have different responses to outliers and structures.",
+      "explanation": "A Gaussian kernel gives larger weight to nearby positions and smaller weight farther away. Its standard deviation controls the spread. The continuous Gaussian is nonzero at arbitrarily large distances, but an implemented image kernel is normally truncated to a finite window and renormalized. The one-dimensional normalized Gaussian uses denominator sqrt(2π) times σ; the two-dimensional isotropic Gaussian uses 2πσ squared. Do not copy one normalization into the other. In an actual implementation, specify σ, kernel size, normalization and border policy.\n\nA box mean weights every selected neighbour equally. It is easy to compute but can be strongly affected by a few extreme values. Gaussian weighting reduces the influence of distant neighbours, not the influence of an extreme central value by a universal rule. Both average and Gaussian filters can blur fine structure. The best choice depends on the task and noise, not on a claim that one named filter always enhances every image.\n\nA median filter sorts the neighbourhood and chooses its middle value for an odd-sized sample count. In a nine-value neighbourhood, that is the fifth sorted value. It is often useful for sparse impulse-like salt-and-pepper disturbances because extreme values need not move the middle rank. It still can remove small structures or change edges. With an even number of values, define the convention: a statistical median may average the two middle values, while an implementation may select a specific rank.\n\nA mode filter selects the most frequent value. It is especially interpretable for discrete categories or repeated quantized intensities. Ties need a rule. For continuous-valued samples that are all different, a naive exact-value mode is often uninformative. A general rank filter selects an ordered position, such as a minimum, maximum or percentile. Percentile indexing and interpolation conventions differ; write the chosen rule rather than saying 'take index r' without defining how a fraction becomes an integer.\n\nCompare filters with the same input and display range. Preserve the unfiltered input, change one parameter at a time and inspect downstream errors. In the playing-card case, a median may remove isolated corrupted pixels while preserving broad card borders, but an excessively large window can erase a thin digit stroke. A visually pleasing image is not necessarily the best recognition input.",
+      "definitions": [
+        [
+          "Gaussian smoothing",
+          "Weighted local averaging based on a Gaussian-shaped kernel."
+        ],
+        [
+          "Median",
+          "Middle ordered value for an odd sample count; even-count conventions must be specified."
+        ],
+        [
+          "Mode",
+          "A most frequent value, with a stated tie policy."
+        ],
+        [
+          "Rank-order filter",
+          "Filter selecting a specified ordered neighbourhood statistic."
+        ],
+        [
+          "Salt-and-pepper noise",
+          "Impulse-like disturbances producing isolated very dark or very bright samples."
+        ]
+      ],
+      "key_points": [
+        "Averaging, median selection and mode selection are not interchangeable.",
+        "Finite Gaussian kernels require truncation and normalization choices.",
+        "Median robustness to isolated outliers is not immunity to all image damage.",
+        "Specify ties, ranks, borders and numeric conventions."
+      ],
+      "formulas": [
+        {
+          "name": "Normalized one-dimensional Gaussian",
+          "expression": "G(x)=\\frac{1}{\\sqrt{2\\pi}\\sigma}e^{-x^2/(2\\sigma^2)}",
+          "meaning": "Continuous, zero-centred 1D Gaussian with positive standard deviation; discretize and renormalize a finite image kernel separately.",
+          "symbols": [
+            {
+              "symbol": "x",
+              "meaning": "Offset from the centre"
+            },
+            {
+              "symbol": "\\sigma",
+              "meaning": "Positive standard deviation in the same spatial units"
+            }
+          ],
+          "verified_with": "CV-GAUSSIAN: analytic normalization and symbolic differentiation checked.",
+          "answer_explanation": "The Gaussian assigns more weight near the centre and less farther away. A larger positive sigma spreads the weights over a wider region. A finite sampled kernel needs its own normalisation so its weights sum to one.",
+          "answer_example": "For a hypothetical sigma of 1, the continuous value at the centre is about 0.399; at offset 1 it is about 0.242. These show the falloff, not a finished discrete image kernel.",
+          "common_mistake": "Do not copy a few continuous values into a filter and assume their finite sum is already one.",
+          "explanation_required": true
+        },
+        {
+          "name": "Normalized isotropic two-dimensional Gaussian",
+          "expression": "G(x,y)=\\frac{1}{2\\pi\\sigma^2}e^{-(x^2+y^2)/(2\\sigma^2)}",
+          "meaning": "The product of two independent same-scale 1D Gaussian factors.",
+          "symbols": [
+            {
+              "symbol": "x,y",
+              "meaning": "Horizontal and vertical offsets"
+            },
+            {
+              "symbol": "\\sigma",
+              "meaning": "Positive spatial standard deviation"
+            }
+          ],
+          "verified_with": "CV-GAUSSIAN: product of the two 1D factors gives the stated normalization.",
+          "answer_explanation": "Equal spread in both image directions makes the smoothing isotropic. The two-dimensional function is the product of the horizontal and vertical one-dimensional Gaussian factors.",
+          "answer_example": "At the centre with hypothetical sigma = 1, G(0,0) is 1/(2 pi), about 0.159. Positions (1,0) and (0,1) have equal weight because they are equally far from the centre.",
+          "common_mistake": "The 2D normalising factor differs from the 1D factor. Keep the dimension and spatial units consistent.",
+          "explanation_required": true
+        }
+      ],
+      "worked_examples": [
+        {
+          "id": "CV-MEDIAN-MODE",
+          "title": "See what an impulse outlier does to different summaries",
+          "difficulty": "medium",
+          "question": "For [0,10,10,10,10,10,10,10,255], find the mean, median and mode.",
+          "steps": [
+            {
+              "work": "There are nine values: one 0, seven 10s and one 255",
+              "reason": "Count repeated values before computing summaries.",
+              "format": "text"
+            },
+            {
+              "work": "Mean = (0 + 7 × 10 + 255)/9 = 325/9 ≈ 36.1111",
+              "reason": "The large outlier contributes fully to the sum.",
+              "format": "text"
+            },
+            {
+              "work": "Median = fifth sorted value = 10",
+              "reason": "The odd-count median is a rank statistic.",
+              "format": "text"
+            },
+            {
+              "work": "Mode = 10, which appears seven times",
+              "reason": "Frequency, not magnitude, determines the mode.",
+              "format": "text"
+            }
+          ],
+          "answer": "Mean ≈ 36.11; median = 10; mode = 10. Their agreement or disagreement depends on the actual neighbourhood.",
+          "verification": "CV-MEDIAN-MODE: counts, sum and sorted rank independently checked."
+        }
+      ],
+      "practice_problems": [
+        {
+          "problem": "Find the median of [9,1,7,3,5].",
+          "answer": "Sort to [1,3,5,7,9]; the third value is 5.",
+          "difficulty": "easy",
+          "answer_explanation": "The median is selected after sorting, rather than obtained by adding and dividing. For five values, position three has two values on each side.",
+          "answer_example": "Hypothetical example: For [1,3,5,7,99], the median is still 5 despite the extreme 99.",
+          "explanation_required": true
+        },
+        {
+          "problem": "The values [1,1,2,2,3] have two equally frequent values. What should a mode-filter specification include?",
+          "answer": "A tie policy, such as retaining the centre if it is tied or choosing a documented deterministic value. There is no unique mode without resolving the tie.",
+          "difficulty": "medium",
+          "answer_explanation": "Both 1 and 2 have the largest frequency, so counting occurrences alone cannot select one unique result.",
+          "answer_example": "Hypothetical example: A declared smaller-value tie rule returns 1; a different documented rule may return 2.",
+          "explanation_required": true
+        },
+        {
+          "problem": "Choose a starting filter for sparse salt-and-pepper corruption, then state one reason to evaluate rather than assume success.",
+          "answer": "A small median filter is a reasonable starting point. Test that it removes isolated corruption without erasing narrow meaningful strokes or merging nearby features.",
+          "difficulty": "medium",
+          "answer_explanation": "A median can reject isolated extreme values, but a meaningful narrow stroke may also be a minority in its neighbourhood.",
+          "answer_example": "Hypothetical example: A lone bright speck may disappear, while a genuine one-pixel-wide line could also be removed. Test both situations.",
+          "explanation_required": true
+        }
+      ],
+      "recall_questions": [
+        {
+          "question": "Why is a median filter nonlinear?",
+          "answer": "Selecting an ordered middle value does not generally preserve weighted sums of inputs.",
+          "type": "explain",
+          "answer_explanation": "Linearity would require the median of a sum to equal the sum of the medians; a counterexample disproves that rule.",
+          "answer_example": "Hypothetical example: For A=[0,0,10] and B=[0,10,0], median(A)+median(B)=0, but median(A+B)=10.",
+          "explanation_required": true
+        },
+        {
+          "question": "What happens when Gaussian smoothing scale is made very large relative to a small symbol?",
+          "answer": "Fine symbol structure can be strongly blurred or lost, even if broad illumination/noise variation appears smoother.",
+          "type": "application",
+          "answer_explanation": "A broad smoothing kernel combines information over a region larger than a narrow stroke, weakening that stroke against its background.",
+          "answer_example": "Hypothetical example: Heavy blur can merge the two nearby strokes that distinguish a small symbol.",
+          "explanation_required": true
+        }
+      ],
+      "visuals": [
+        {
+          "kind": "image_comparison",
+          "title": "Smoothing and edge response answer different questions",
+          "caption": "A generated synthetic scene, a Gaussian-smoothed version and a simple edge-response illustration. This is not a claim that the displayed edge operator is Canny or that one setting is optimal.",
+          "alt_text": "The original contains a rectangle and an overlapping circular shape. Smoothing softens abrupt boundaries. The edge-response view emphasizes local intensity changes and also demonstrates that borders require attention.",
+          "question": "Why should the edge-response image not be interpreted as a semantic object label map?",
+          "answer": "It responds to intensity changes; it does not identify which class each region belongs to."
+        },
+        {
+          "kind": "plot",
+          "preset": "gaussian_scales",
+          "title": "Changing the Gaussian scale",
+          "caption": "Calculated normalized 1D Gaussian curves. Wider scale spreads weight over a larger distance; a discrete kernel is a separate finite approximation.",
+          "question": "Which curve averages over a broader spatial neighbourhood?",
+          "answer": "The curve with larger sigma. Its weighting decays more slowly with distance from the centre."
+        }
+      ]
+    }
+  ],
+  "visuals": [
+    {
+      "id": "unit-2-map",
+      "kind": "concept_map",
+      "title": "Unit 2 concept map",
+      "root": "Image Filtering",
+      "nodes": [
+        {
+          "label": "2.1 Linear Shift Invariant Systems, Convolutions, and the Point Spread Function"
+        },
+        {
+          "label": "2.2 Fourier Transform and Spatial Frequency"
+        },
+        {
+          "label": "2.3 Common Image Filters"
+        }
+      ],
+      "purpose": "Orient the learner within this unit and support reconstruction of its section structure.",
+      "caption": "Branches mean \"contains\". They do not assert causation or prove prerequisite relationships.",
+      "alt_text": "The unit contains: 2.1 Linear Shift Invariant Systems, Convolutions, and the Point Spread Function; 2.2 Fourier Transform and Spatial Frequency; 2.3 Common Image Filters.",
+      "question": "Explain the main topics in this unit in plain language, then use the card example to show one connection.",
+      "answer": "The branches are 2.1 Linear Shift Invariant Systems, Convolutions, and the Point Spread Function; 2.2 Fourier Transform and Spatial Frequency; 2.3 Common Image Filters. A valid connection must be justified using the relevant lessons.",
+      "source_refs": [
+        {
+          "file": "authored course hierarchy",
+          "role": "curriculum structure"
+        }
+      ],
+      "answer_explanation": "Section 2.1 treats filtering as a rule applied to image values. Section 2.2 describes how rapidly patterns vary across position. Section 2.3 compares filters for different disturbances. Together they help choose what to suppress and preserve.",
+      "answer_example": "Compare a small median with strong averaging on an image with white specks and thin rank strokes. Check that removing noise does not erase useful strokes.",
+      "explanation_required": true
+    }
+  ]
+}

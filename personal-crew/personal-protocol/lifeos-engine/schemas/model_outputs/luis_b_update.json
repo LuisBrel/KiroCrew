@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/model_outputs/luis_b_update.json",
+  "title": "luis_b_update",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "claim",
+    "domain",
+    "epistemic_type",
+    "confidence",
+    "evidence_ids",
+    "requires_confirmation"
+  ],
+  "properties": {
+    "claim": {
+      "type": "string",
+      "minLength": 1
+    },
+    "domain": {
+      "type": "string",
+      "minLength": 1
+    },
+    "epistemic_type": {
+      "enum": [
+        "explicit",
+        "observed",
+        "inferred",
+        "predicted",
+        "simulated"
+      ]
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "evidence_ids": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "requires_confirmation": {
+      "type": "boolean"
+    }
+  }
+}

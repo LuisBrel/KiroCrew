@@ -1,0 +1,13 @@
+id: math
+display_name: Mathematics and Analysis
+kind: domain
+inherits: ../core/manifest.yaml
+skills:
+  - professor-math
+agents:
+  - math-professor
+workflows:
+  - W10-math-problem-sheet
+mcps:
+  - math-sympy
+  - reproducibility

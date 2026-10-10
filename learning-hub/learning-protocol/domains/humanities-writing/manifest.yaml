@@ -1,0 +1,14 @@
+id: humanities-writing
+display_name: Humanities, Social Sciences, and Writing
+kind: domain
+inherits: ../core/manifest.yaml
+skills:
+  - professor-humanities-social-sciences
+  - academic-writing-coach
+agents:
+  - humanities-social-sciences-professor
+  - academic-writing-coach
+workflows:
+  - W21-deep-research-mission
+  - W23-teach-back-and-oral-defense
+mcps:

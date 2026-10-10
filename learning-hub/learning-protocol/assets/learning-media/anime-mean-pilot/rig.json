@@ -1,0 +1,47 @@
+{
+  "actor": "Mira",
+  "revision": 2,
+  "status": "candidate",
+  "construction": {
+    "head": "rounded cheek and jaw curves; layered bob; almond eyes",
+    "hips_y": 402,
+    "shoulders_y": 333,
+    "head_y": 255,
+    "ground_y": 575
+  },
+  "joint_lengths": {
+    "arm": [
+      78,
+      76
+    ],
+    "leg": [
+      82,
+      82
+    ]
+  },
+  "views": [
+    "front-three-quarter"
+  ],
+  "expressions": [
+    "curious",
+    "thinking",
+    "delight",
+    "surprise",
+    "resolve",
+    "neutral"
+  ],
+  "mouth_timing": "PCM amplitude; approximate, not phoneme aligned",
+  "prohibited": [
+    "limb scaling",
+    "wholebody sliding without footcycle",
+    "unmotivated prop teleport",
+    "production claim without independent review"
+  ],
+  "unbuilt_views": [
+    "profile",
+    "back",
+    "full turnaround"
+  ],
+  "approval": "candidate; full turnaround gate incomplete",
+  "motion_revision": "continuous garment contours; stride-conditioned hips; persistent teaching gesture; smoothed bounded mouth; authored 24fps"
+}

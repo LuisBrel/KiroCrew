@@ -1,0 +1,265 @@
+{
+  "schema_version": 1,
+  "product": "Research Studio",
+  "release": "0.5.1",
+  "package_kind": "external KiroCrew App Kit application and standalone local controller",
+  "database_schema": 2,
+  "release_focus": "Centered dialogs, host-advertised model selection, guided walkthrough and field help, with visible native-chat privacy limits; existing bounded research harness and approval gates preserved",
+  "read_first": [
+    "AGENTS.md",
+    "AI_HANDOFF.md",
+    "docs/SECURITY.md",
+    "docs/KNOWN_LIMITATIONS.md",
+    "docs/KIROCREW_WIRING.md"
+  ],
+  "documentation_index": "docs/INDEX.md",
+  "file_map": "docs/FILE_MAP.md",
+  "current_feature_matrix": "docs/FEATURE_MATRIX.md",
+  "entry_points": {
+    "kiro_ui": "ui/index.mjs",
+    "standalone_ui": "ui/standalone.mjs",
+    "main_ui": "ui/app.mjs",
+    "presentation": "ui/presentation.mjs",
+    "css": "ui/studio.css",
+    "gateway_hooks": {
+      "routes": "backend.hooks:register_routes",
+      "on_startup": "backend.hooks:on_startup",
+      "on_shutdown": "backend.hooks:on_shutdown"
+    },
+    "standalone_server": "python -m backend.server",
+    "manifest": "app.json"
+  },
+  "ui_build": {
+    "required": false,
+    "format": "native ESM .mjs modules; same files are source and deployable output",
+    "host_imports": [
+      "react",
+      "@kirocrew/app-sdk"
+    ],
+    "files": [
+      "ui/index.mjs",
+      "ui/standalone.mjs",
+      "ui/app.mjs",
+      "ui/extensions.mjs",
+      "ui/presentation.mjs",
+      "ui/studio.css",
+      "ui/index.html",
+      "ui/icon.svg"
+    ],
+    "bundled_fonts": false
+  },
+  "interface_source_pin": {
+    "repo": "kirodotdev/KiroCrew",
+    "commit": "65b08d3f963cb5b81b5ea7c06047e4dca763c602",
+    "kind": "source review; not live deployment validation"
+  },
+  "runtime": {
+    "python_min": "3.12",
+    "core_dependency": "aiohttp (provided by KiroCrew or standalone.lock.txt)",
+    "manifest_min_kirocrew_version": "0.8.0",
+    "data_home_host_default": "${KIROCREW_HOME:-~/.kiro/crew}/research-studio-data",
+    "data_home_override": "RESEARCH_STUDIO_HOME",
+    "data_inside_app": false,
+    "auth": "authenticated single operator; agent/app mutation requests refused"
+  },
+  "agent_names": [
+    "research-studio-conductor",
+    "rs-evidence-triage",
+    "rs-examiner",
+    "rs-investigator",
+    "rs-mentor",
+    "rs-methodologist",
+    "rs-supervisor",
+    "rs-writer"
+  ],
+  "instructions": {
+    "skills": [
+      "skills/research-defense",
+      "skills/research-design",
+      "skills/research-experiment",
+      "skills/research-foundations",
+      "skills/research-hypothesis",
+      "skills/research-interpretation",
+      "skills/research-publication",
+      "skills/research-question",
+      "skills/research-review",
+      "skills/research-sources",
+      "skills/research-verification",
+      "skills/research-writing",
+      "setup/session-folders"
+    ],
+    "curriculum": "curriculum/core.json",
+    "prerequisites": "curriculum/modules.json",
+    "method_packs": "method-packs/index.json"
+  },
+  "api_prefix": "/api/apps/research-studio",
+  "api_routes": [
+    {
+      "method": "GET",
+      "path": "/health",
+      "operation": "health"
+    },
+    {
+      "method": "GET",
+      "path": "/curriculum",
+      "operation": "curriculum"
+    },
+    {
+      "method": "GET",
+      "path": "/projects",
+      "operation": "projects"
+    },
+    {
+      "method": "POST",
+      "path": "/projects",
+      "operation": "create"
+    },
+    {
+      "method": "GET",
+      "path": "/projects/{pid}",
+      "operation": "snapshot"
+    },
+    {
+      "method": "POST",
+      "path": "/command",
+      "operation": "command"
+    },
+    {
+      "method": "POST",
+      "path": "/native",
+      "operation": "native"
+    },
+    {
+      "method": "POST",
+      "path": "/control",
+      "operation": "control"
+    },
+    {
+      "method": "GET",
+      "path": "/projects/{pid}/export",
+      "operation": "export"
+    },
+    {
+      "method": "GET",
+      "path": "/projects/{pid}/validation",
+      "operation": "validation"
+    },
+    {
+      "method": "POST",
+      "path": "/import",
+      "operation": "import"
+    },
+    {
+      "method": "GET",
+      "path": "/catalog",
+      "operation": "catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/projects/{pid}/records",
+      "operation": "records"
+    },
+    {
+      "method": "GET",
+      "path": "/projects/{pid}/records/{rid}",
+      "operation": "record"
+    },
+    {
+      "method": "GET",
+      "path": "/projects/{pid}/learning",
+      "operation": "learning"
+    },
+    {
+      "method": "GET",
+      "path": "/projects/{pid}/screening",
+      "operation": "screening"
+    },
+    {
+      "method": "POST",
+      "path": "/documents",
+      "operation": "document"
+    },
+    {
+      "method": "GET",
+      "path": "/projects/{pid}/deletion-preview",
+      "operation": "deletion_preview"
+    },
+    {
+      "method": "POST",
+      "path": "/erase",
+      "operation": "erase"
+    },
+    {
+      "method": "GET",
+      "path": "/retention",
+      "operation": "retention"
+    },
+    {
+      "method": "GET",
+      "path": "/methods/{mid}",
+      "operation": "method"
+    },
+    {
+      "method": "GET",
+      "path": "/projects/{pid}/manuscript.html",
+      "operation": "manuscript_html"
+    }
+  ],
+  "commands": {
+    "doctor": "python3 tools/doctor.py --json",
+    "install_preview": "python3 tools/install.py",
+    "install_after_approval": "python3 tools/install.py --apply --trust-in-process-hooks",
+    "existing_install_additional_flag": "--allow-existing (only after stop, backup and explicit review)",
+    "standalone": "python -m backend.server --home /absolute/private/data --port 5487",
+    "validate": "python tools/validate.py --output ../validation --coverage",
+    "capture_gui": "python tools/capture_ui.py --output ../gui-captures",
+    "backup_help": "python tools/data.py --help",
+    "release": "python tools/release.py --refresh-checksums; then validate; then package with --output outside the app"
+  },
+  "safety": {
+    "hooks_in_process": true,
+    "host_permissions_are_sandbox": false,
+    "install_is_authorized_by_this_file": false,
+    "writes_require_operator_authority": true,
+    "default_agent_fallback": false,
+    "autonomous_learning_credit": false,
+    "automatic_publication": false,
+    "weight_training": false,
+    "self_improvement_target": "evidence-triage prompt only",
+    "draft_persistence": "mounted-tab memory; explicit save/export only; preferences alone may use localStorage"
+  },
+  "evidence": {
+    "current_tests": "reports/validation.json",
+    "current_report": "docs/VALIDATION.md",
+    "gui_report": "docs/GUI_VALIDATION.md",
+    "gui_capture_receipt": "reports/gui-capture.json",
+    "checksums": "SHA256SUMS.json",
+    "source_fingerprint_in_validation": true
+  },
+  "pending_live_acceptance": [
+    "user KiroCrew install/auth/SDK/import-map/ChatPanel -- open: needs install into KiroCrew (owner: not yet)",
+    "native folder/session binding -- open: needs install",
+    "native mentor chat file isolation on the Claude backend -- open: the app writes a Claude built-in tool deny into each linked project folder (round 2); a live negative test is still needed (needs install)",
+    "actual model behavior and confirmed cancellation -- open: needs install and a live model",
+    "Docker and Quarto runtime execution -- open: neither is installed on the build host",
+    "macOS/Windows target matrix -- open: Windows source suite only",
+    "normal browser navigation/CSP/storage durability -- open: browser tests use the real-HTTP bridge, not host navigation",
+    "independent security/educational/research-quality evaluation -- open: needs independent reviewers"
+  ],
+  "acceptance_template": "docs/HOST_ACCEPTANCE_TEMPLATE.json",
+  "completion_claim": "GUI release implemented and locally tested when current report passes; not the full original research/education vision and not live-host accepted",
+  "no_secrets_or_user_data": "Never place credentials, databases, model training data from private projects, browser tokens or private exports in the source/release folder.",
+  "round2_2026_10_08": {
+    "closed": {
+      "default_model": "UI preselects 'auto', the agents' configured model; no hardcoded provider id (tests/test_r24_ui_picks.py)",
+      "external_network": "Crossref off unless RESEARCH_STUDIO_ALLOW_CROSSREF=1; policies/authority-contract.json external_network (tests/test_crossref_policy.py)",
+      "native_chat_deny": "backend/native.py ensure_chat_tool_deny before any native folder/session write (tests/test_native_chat_isolation.py); live effect unverified",
+      "authority_contract_tested": "tests/test_authority_contract.py",
+      "gui_tests_run": "browser suite run with a local Chromium; see reports/validation.json"
+    },
+    "open_needs_install": [
+      "live host acceptance (docs/HOST_SMOKE_TEST.md, docs/HOST_ACCEPTANCE_TEMPLATE.json stays not_run)",
+      "native chat negative test on the Claude backend"
+    ]
+  }
+}

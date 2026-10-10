@@ -1,0 +1,161 @@
+{
+  "baseline_release": "0.3.0",
+  "current_release": "0.4.0",
+  "baseline_archive_sha256": "1eb3b0f02bc59e80dba359bed66844135506fc65c6768aa74ae3fab3f7d16bbd",
+  "scope": "Top-level executable UI/backend/tool/test files only; documents, image captures, manifests and data inventories are covered by SHA256SUMS.json separately.",
+  "changes": [
+    {
+      "file": "backend/__init__.py",
+      "kind": "modified",
+      "baseline_sha256": "80918bf691e486470cbdbcb41fef900c243ff4c2de57aba6a16d7dcb49917b95",
+      "sha256": "aa67ae533f9bd2d48fa7a9bbab388c7af2ccb071271a1b438b7c72f524cbdddd"
+    },
+    {
+      "file": "backend/api.py",
+      "kind": "modified",
+      "baseline_sha256": "a8a15a7b6d66a49c1c008c70cbaf5c1bfc5d696a91ad1c0bbdf4f377b1f85983",
+      "sha256": "b1cbfd76854d054d495e2aa3058f5841b4505d15f409d1c5b5b1d4623c4ed63e"
+    },
+    {
+      "file": "backend/providers.py",
+      "kind": "modified",
+      "baseline_sha256": "7957b88e34a30a3ba0c7daf4bf43c155c2e75abeda4c5b723a7bc86fa55177b2",
+      "sha256": "ab48bc9df07e124b5c8e784d8b3c08786fb3dd8cd311ac9b3fcc4c79297bd066"
+    },
+    {
+      "file": "backend/server.py",
+      "kind": "modified",
+      "baseline_sha256": "f9781e478acc75e50c73be2ba13e29d9c3ab846984783919d4509bdc1e961eb5",
+      "sha256": "0cce2b64e8aae258b67521029b8f699d5146f4e9ee49a126edc58edcbfedfc8b"
+    },
+    {
+      "file": "ui/app.mjs",
+      "kind": "modified",
+      "baseline_sha256": "44c5f562c51acb0a2c5481877a36c3aad87e6a91e6ac4217b0395e0617c6e6c7",
+      "sha256": "cf939d29275a1d453006672bdfa1db29c0f2a9826203c0023ff3dbced63bebaf"
+    },
+    {
+      "file": "ui/icon.svg",
+      "kind": "modified",
+      "baseline_sha256": "2ebab720a6cc4256011d05c552a5d0574bd43c2c337fe445c6cbf592d7e25d47",
+      "sha256": "2f7c34a7fc93855dd85d7c8282f3ae9f0d7c7fbbcef6b7dd82ab2c146a398f37"
+    },
+    {
+      "file": "ui/index.html",
+      "kind": "modified",
+      "baseline_sha256": "4fe65a3e4ba710cead9b178c7633f3cec4a5f60d795a4a2f54fb9729ddee3338",
+      "sha256": "09fbed2de78bf82ef31023d1cf524e3598ede477acc51f4e359d3a0a0e078eaa"
+    },
+    {
+      "file": "ui/index.mjs",
+      "kind": "modified",
+      "baseline_sha256": "0b051ea9eb435fd207a30f4396cbff670692f54ae8d2d6ece980ce6a69e803c0",
+      "sha256": "6fc82c462bd77e82deb21920c83ae8a281997e549a7bb21b4d72af3b1ad52307"
+    },
+    {
+      "file": "ui/presentation.mjs",
+      "kind": "added",
+      "sha256": "11029dcbf43893403f1ccf04ed17af8677fd8460557f318efb27a03441f9c472"
+    },
+    {
+      "file": "ui/standalone.mjs",
+      "kind": "modified",
+      "baseline_sha256": "5bc6b6c8b7cc7b39228ab69085d23beb7c31aad945397402dbba2cb1e8f5a1c9",
+      "sha256": "7c8d0e3ae24f3dd8918fc2aedb56daddff7ea91b4a1177e0a250241884167df5"
+    },
+    {
+      "file": "ui/studio.css",
+      "kind": "modified",
+      "baseline_sha256": "dc9eac6db92e409aa9a4641e4557719b17b6f7918f53aa20c1a6932e05717fc6",
+      "sha256": "d6e1b4c1c1dbf830ec994c17a00c40676475a4b6033987579027656f4fb1644e"
+    },
+    {
+      "file": "tools/capture_ui.py",
+      "kind": "added",
+      "sha256": "b10cee39a2eb32c16164780478fd408d359097eac057ce210ca472a50c7fd6ab"
+    },
+    {
+      "file": "tools/doctor.py",
+      "kind": "modified",
+      "baseline_sha256": "48b5ec8e887a29c74e7d138d26f99945545c9f69a75499cbdf9508608b331c15",
+      "sha256": "337d07fd693c6339ca82b5df87cebfffda0c1562b3149812f3be73942c0478d5"
+    },
+    {
+      "file": "tests/test_browser.py",
+      "kind": "modified",
+      "baseline_sha256": "d9f93dc4852de7c2c2f758716e5091561416101939be3860c00952feedfb1615",
+      "sha256": "408e236ac93f66f56ce17ef43f2b2a47449dd72e2fb074a47d8eb46bada05651"
+    },
+    {
+      "file": "tests/test_browser_v4.py",
+      "kind": "added",
+      "sha256": "31acea674f9f005e1ca53e51773037ef24f557649674cbdb5ad1b5ed3cd9d82a"
+    },
+    {
+      "file": "tests/test_handoff_v4.py",
+      "kind": "added",
+      "sha256": "35b92772a037ced3b712f2c8a01badff9515e14eb54d6804a6fcc0d5aa0ac79a"
+    },
+    {
+      "file": "tests/test_ui_delivery_v4.py",
+      "kind": "added",
+      "sha256": "f740514f9c7e8cf225e2be649990d63d95d909da652f44c74e9a82d590c88ce3"
+    }
+  ],
+  "unchanged": [
+    "backend/admission.py",
+    "backend/backup_crypto.py",
+    "backend/campaign.py",
+    "backend/common.py",
+    "backend/context.py",
+    "backend/documents.py",
+    "backend/engine.py",
+    "backend/evaluation.py",
+    "backend/evidence.py",
+    "backend/execution.py",
+    "backend/exports.py",
+    "backend/hooks.py",
+    "backend/importing.py",
+    "backend/improvement.py",
+    "backend/jobs.py",
+    "backend/learning.py",
+    "backend/lifecycle.py",
+    "backend/lock.py",
+    "backend/native.py",
+    "backend/planning.py",
+    "backend/store.py",
+    "backend/transport.py",
+    "ui/extensions.mjs",
+    "tools/data.py",
+    "tools/document_worker.py",
+    "tools/example_iris.py",
+    "tools/install.py",
+    "tools/iris_worker.py",
+    "tools/release.py",
+    "tools/reproduce.py",
+    "tools/sampling_worker.py",
+    "tools/validate.py",
+    "tests/__init__.py",
+    "tests/conftest.py",
+    "tests/test_adapters.py",
+    "tests/test_api.py",
+    "tests/test_api_v3.py",
+    "tests/test_audit_regressions.py",
+    "tests/test_browser_v3.py",
+    "tests/test_campaign_v3.py",
+    "tests/test_end_to_end_v3.py",
+    "tests/test_engine.py",
+    "tests/test_evidence_v3.py",
+    "tests/test_hardening.py",
+    "tests/test_importing_v3.py",
+    "tests/test_improvement_v3.py",
+    "tests/test_iris_v3.py",
+    "tests/test_jobs.py",
+    "tests/test_learning_v3.py",
+    "tests/test_lifecycle_v3.py",
+    "tests/test_tools.py",
+    "tests/test_transport_contracts.py",
+    "tests/test_upgrade_v3.py"
+  ],
+  "backend_changes_note": "Runtime version identifiers and the standalone static-module allowlist only; research-controller logic is inherited from 0.3.0."
+}

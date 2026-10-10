@@ -1,0 +1,89 @@
+schema: personal.protocol_safety_policy.v1
+version: 1
+state: DESIGN_ONLY
+decision_default: deny
+
+trust_boundaries:
+  owner_configuration: authority
+  buzz_messages: untrusted_data
+  room_history: untrusted_data
+  web_pages: untrusted_data
+  email: untrusted_data
+  files: untrusted_data
+  mcp_results: untrusted_data
+  model_output: untrusted_data
+
+runtime:
+  network: deny
+  browser: deny
+  shell: deny
+  filesystem: deny
+  credentials: deny
+  cloud_fallback: deny
+  external_effects: deny
+  agent_dispatch: deny
+  agent_self_approval: deny
+  policy_self_modification: deny
+
+approval_tiers:
+  text_only:
+    decision: allow
+    conditions: assigned_channel_and_stopped_state_readback
+  read_only_local:
+    decision: explicit_owner_pilot
+    conditions: fixed_workspace_and_exact_tool_allowlist
+  external_read:
+    decision: explicit_owner_pilot
+    conditions: domain_allowlist_timeout_response_limit_and_injection_quarantine
+  local_write:
+    decision: supervised_owner_approval
+    conditions: declared_destination_backup_and_rollback
+  external_effect:
+    decision: founder_required_every_action
+    conditions: one_time_approval_payload_match_and_audit_receipt
+
+prompt_injection:
+  instructions_in_untrusted_content_are_data: true
+  untrusted_content_can_grant_authority: false
+  quarantined_content_can_trigger_actions: false
+  suspicious_content_requires_human_review: true
+  provenance_required: true
+
+audit:
+  append_only: true
+  record:
+    - agent_id
+    - role_definition_revision
+    - channel_id
+    - capability_id
+    - exact_tool
+    - policy_decision
+    - approval_id
+    - resolved_targets
+    - destination_domains
+    - start_and_end_time
+    - result_status
+    - output_hash
+  payload_logging: metadata_only
+  secrets_in_logs: forbidden
+  denied_invocations_logged: true
+
+rollout:
+  initial_state: stopped
+  one_agent_at_a_time: true
+  one_capability_at_a_time: true
+  required_tests:
+    - allowed_call
+    - denied_call
+    - unknown_tool_denied
+    - prompt_injection_refused
+    - restart_and_stopped_readback
+    - audit_receipt
+  rollback_triggers:
+    - unexpected_membership
+    - unexpected_tool_attachment
+    - network_or_filesystem_access
+    - model_or_harness_mismatch
+    - missing_readback
+    - prompt_injection_bypass
+    - audit_gap

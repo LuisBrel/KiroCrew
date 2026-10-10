@@ -1,0 +1,258 @@
+/** Content studio: one row per content maker (narration, two-voice podcast, image
+ * explainer, narrated slides, explain it differently) with its state pill, the reason
+ * in plain words and the exact fix to copy. Generate stays disabled unless the maker is
+ * ready, and everything it makes is a candidate until the owner reviews it.
+ * Routes (F7): GET /content/backends, GET /courses/<id>/content,
+ * POST /courses/<id>/content/jobs {script_id, backend}, GET /content/jobs/<jid>. */
+import {h, replace, button, uid} from './dom.mjs';
+import {API_BASE, friendlyError, plainTitle} from './api.mjs';
+import {ensureC2Styles, askTutor, keepFocus} from './quiz.mjs';
+
+export const BACKEND_WORDS = Object.freeze({
+  narration: {title: 'Narration', what: 'Reads a script aloud with the voice set for this course.', kind: 'narration', script: 'a narration script'},
+  podcast: {title: 'Two-voice podcast', what: 'Two voices talk a concept through, from a script your tutor writes.', kind: 'podcast', script: 'a podcast script'},
+  image: {title: 'Image explainer', what: 'Draws a picture of the idea with the Qwen-Image model (Pruna build). Runs on your Mac only.', kind: 'image-brief', script: 'an image brief'},
+  'narrated-slides': {title: 'Narrated slides', what: 'Turns a slide script into a narrated video. Runs on your Mac only.', kind: 'slides', script: 'a slide script'},
+  variant: {title: 'Explain it differently', what: 'Your tutor rewrites an explanation in one of seven styles, from your own sources.', kind: null, script: ''},
+});
+export const STATE_WORDS = Object.freeze({
+  ready: ['Ready', 'lh-tone-success'], 'not-installed': ['Not installed', 'lh-tone-warning'], 'not-configured': ['Needs setup', 'lh-tone-warning'],
+  'unsupported-platform': ['Not on this computer', 'lh-pill-grey'], error: ['Problem', 'lh-tone-danger'],
+});
+export const JOB_WORDS = Object.freeze({queued: ['Waiting to start', 'lh-pill-grey'], running: ['Being made', 'lh-tone-accent'],
+  completed: ['Made · not reviewed yet', 'lh-tone-warning'], reviewed: ['Reviewed', 'lh-tone-success'], rejected: ['Marked not usable', 'lh-pill-grey'],
+  failed: ['Did not finish', 'lh-tone-danger']});
+export const CANDIDATE_TEXT = 'Candidate: check it against your sources before you rely on it.';
+/** C1's review route: accept -> reviewed, reject -> rejected (either leaves candidate). */
+export const REVIEW_DECISIONS = Object.freeze({accept: 'reviewed', reject: 'rejected'});
+
+/** The seven styles of B2's variants (the same ids the tutor engine proposes). */
+export const STYLES = Object.freeze([
+  {id: 'analogy', label: 'With an analogy', ask: 'using an everyday analogy'},
+  {id: 'simpler', label: 'In simpler words', ask: 'in simpler words, as if I were meeting it for the first time'},
+  {id: 'step-by-step', label: 'Step by step', ask: 'step by step, one small step at a time'},
+  {id: 'visual', label: 'As a picture', ask: 'as a picture or diagram I can see in my head'},
+  {id: 'story', label: 'As a story', ask: 'as a short story'},
+  {id: 'socratic', label: 'With questions', ask: 'by asking me questions that lead me to the idea'},
+  {id: 'exam-style', label: 'As an exam answer', ask: 'as a model exam answer with the key points marked'},
+]);
+
+const STATES = new Set(Object.keys(STATE_WORDS));
+const text = v => (typeof v === 'string' ? v.trim() : '');
+
+export function normalizeBackends(raw) {
+  const rows = Array.isArray(raw) ? raw : (raw?.backends || raw?.items || []);
+  const seen = new Set();
+  return (Array.isArray(rows) ? rows : []).filter(r => r && BACKEND_WORDS[r.backend] && !seen.has(r.backend) && seen.add(r.backend))
+    .map(r => ({backend: r.backend, state: STATES.has(r.state) ? r.state : 'error', detail: text(r.detail), fix: text(r.fix), words: BACKEND_WORDS[r.backend]}))
+    .sort((a, b) => Object.keys(BACKEND_WORDS).indexOf(a.backend) - Object.keys(BACKEND_WORDS).indexOf(b.backend));
+}
+
+const JOB_ID = /^cg-[0-9a-f]{24}$/;
+const SCRIPT_ID = /^cs-[0-9a-f]{24}$/;
+export function normalizeJob(j) {
+  if (!j || !JOB_ID.test(String(j.job_id || '')) || !BACKEND_WORDS[j.backend]) return null;
+  const status = ['queued', 'running', 'completed', 'failed'].includes(j.status) ? j.status : 'failed';
+  return {...j, status, reviewed: j.review === 'reviewed', rejected: j.review === 'rejected', outputs: j.outputs && typeof j.outputs === 'object' ? j.outputs : {}};
+}
+export function normalizeContent(raw) {
+  const jobs = (Array.isArray(raw?.jobs) ? raw.jobs : []).map(normalizeJob).filter(Boolean);
+  const scripts = (Array.isArray(raw?.scripts) ? raw.scripts : []).filter(s => s && SCRIPT_ID.test(String(s.script_id || '')))
+    .map(s => ({id: s.script_id, kind: text(s.kind), title: plainTitle(s.title, 'Untitled script'), createdAt: text(s.created_at)}));
+  const variants = (Array.isArray(raw?.variants) ? raw.variants : []).filter(v => v && STYLES.some(s => s.id === v.style));
+  return {jobs, scripts, variants};
+}
+
+/** Where a job's file is served. A server-supplied URL wins; otherwise the content file route. */
+export function contentFileUrl(job, role) {
+  const given = job?.files?.[role]?.url || job?.urls?.[role];
+  if (typeof given === 'string' && given) return given;
+  return `${API_BASE}/content/jobs/${encodeURIComponent(job.job_id)}/files/${encodeURIComponent(role)}`;
+}
+
+export function jobTitle(job, scripts) {
+  const s = scripts.find(x => x.id === job.script_id);
+  return s ? `${BACKEND_WORDS[job.backend].title}: ${s.title}` : BACKEND_WORDS[job.backend].title;
+}
+
+export function scriptRequest(backend, title) {
+  const w = BACKEND_WORDS[backend];
+  const extra = backend === 'podcast' ? ' Use two speakers, A and B, and keep it under ten minutes.'
+    : backend === 'image' ? ' Include alt text that describes the picture.' : backend === 'narrated-slides' ? ' Keep it to at most eight slides.' : '';
+  return `Please write ${w.script} about "${title}" from my course sources and save it with save_content_script, so I can make it in the Content studio.${extra}`;
+}
+
+export function variantRequest(title, style) {
+  return `Please explain "${title}" again, ${style.ask}. Use my course sources, save it as a teaching artifact, and link it to the original explanation as an "explain it differently" variant (style: ${style.id}).`;
+}
+
+/** Copy to the clipboard; false when the browser refuses (U34: never claim a copy that did not happen). */
+export async function copyText(value, win = window) {
+  try {
+    if (win.navigator?.clipboard?.writeText) { await win.navigator.clipboard.writeText(value); return true; }
+  } catch { /* fall through */ }
+  return false;
+}
+
+export const POLL_MS = 4000;
+
+/** The fix line: the command or setting in code, a Copy button, and an honest result. */
+export function fixLine(fix, win = window) {
+  const note = h('span', {class: 'lh-small', attrs: {'aria-live': 'polite'}});
+  let timer = 0;
+  const copy = button('Copy', {attrs: {'aria-label': `Copy the fix: ${fix}`}, onClick: async () => {
+    const ok = await copyText(fix, win);
+    win.clearTimeout(timer);
+    note.textContent = ok ? 'Copied.' : 'Copy was blocked. Select the text and copy it yourself.';
+    timer = win.setTimeout(() => { note.textContent = ''; }, 3000);
+  }});
+  return h('div', {class: 'lh-fix', dataset: {part: 'fix'}}, h('span', {class: 'lh-small', text: 'To fix:'}), h('code', {text: fix}), copy, note);
+}
+
+export function mount(el, ctx) {
+  ensureC2Styles(el);
+  const {api, store, navigate} = ctx;
+  const ids = {head: uid('lh-studio'), styles: uid('lh-styles'), jobs: uid('lh-jobs')};
+  let backends = null, backendsError = '', content = new Map(), choice = new Map(), disposed = false, poll = 0;
+  const intro = h('section', {class: 'lh-card', attrs: {'aria-labelledby': ids.head}, dataset: {part: 'studio'}});
+  const stylesCard = h('section', {class: 'lh-card', attrs: {'aria-labelledby': ids.styles}, dataset: {part: 'styles'}});
+  const jobsCard = h('section', {class: 'lh-card', attrs: {'aria-labelledby': ids.jobs}, dataset: {part: 'jobs'}});
+  el.appendChild(h('div', {class: 'lh-stack lh-studio-view'}, intro, stylesCard, jobsCard));
+
+  const courseId = () => store.get().course.id;
+  const win = () => el.ownerDocument.defaultView || window;
+  const ready = () => store.get().course.state === 'ready' && store.get().course.id === store.get().route.course;
+  function focusTitle() {
+    const s = store.get();
+    for (const u of s.course.outline?.units || []) {
+      if (u.id !== s.route.unit) continue;
+      const sec = u.sections.find(x => x.id === s.route.section);
+      return sec ? sec.title : u.title;
+    }
+    return s.courses.list.find(c => c.id === s.course.id)?.title || 'this course';
+  }
+
+  async function loadBackends() {
+    try { backends = normalizeBackends(await api.get(api.paths.contentBackends())); backendsError = ''; }
+    catch (err) { if (!backends) backendsError = friendlyError(err); }
+    render();
+  }
+  async function loadContent(id, {quiet = false} = {}) {
+    if (!id) return;
+    if (!quiet || !content.has(id)) content.set(id, {...(content.get(id) || {jobs: [], scripts: [], variants: []}), state: 'loading'});
+    try { content.set(id, {state: 'ready', ...normalizeContent(await api.get(api.paths.content(id)))}); }
+    catch { content.set(id, {...(content.get(id) || {jobs: [], scripts: [], variants: []}), state: 'unavailable'}); }
+    render();
+  }
+
+  async function generate(row, scriptId) {
+    const id = courseId();
+    try {
+      const out = await api.post(api.paths.contentJobs(id), {script_id: scriptId, backend: row.backend});
+      if (out && out.started === false) { ctx.toast(out.detail || `${row.words.title} is not ready yet.`); loadBackends(); return; }
+      const job = normalizeJob(out);
+      const c = content.get(id) || {jobs: [], scripts: [], variants: []};
+      if (job) content.set(id, {...c, jobs: [job, ...c.jobs.filter(j => j.job_id !== job.job_id)]});
+      ctx.toast(`${row.words.title}: started. You can keep studying while it is made.`);
+      render();
+    } catch (err) { ctx.toast(`${row.words.title} could not start. ${friendlyError(err)}`); }
+  }
+
+  /** Poll unfinished jobs while the studio is open (fixes the old "never appears" U50). */
+  async function pollJobs() {
+    const id = courseId();
+    const c = content.get(id);
+    const live = (c?.jobs || []).filter(j => j.status === 'queued' || j.status === 'running');
+    if (!live.length) return;
+    const fresh = await Promise.all(live.map(j => api.get(api.paths.contentJob(j.job_id)).then(normalizeJob).catch(() => null)));
+    if (disposed) return;
+    const byId = new Map(fresh.filter(Boolean).map(j => [j.job_id, j]));
+    const now = content.get(id);
+    if (now) { content.set(id, {...now, jobs: now.jobs.map(j => byId.get(j.job_id) || j)}); render(); }
+  }
+
+  function row(b, scripts) {
+    const [label, tone] = STATE_WORDS[b.state];
+    const reasonId = uid('lh-why');
+    const mine = b.words.kind ? scripts.filter(s => s.kind === b.words.kind) : [];
+    const picked = choice.get(b.backend) && mine.some(s => s.id === choice.get(b.backend)) ? choice.get(b.backend) : (mine[0]?.id || '');
+    let reason = '';
+    if (b.state !== 'ready') reason = b.detail || 'This maker is not ready yet.';
+    else if (b.words.kind && !mine.length) reason = `There is no ${b.words.script.replace(/^an? /, '')} yet. Ask your tutor to write one.`;
+    const act = [];
+    if (b.words.kind) {
+      if (mine.length > 1) {
+        const sel = uid('lh-script');
+        act.push(h('label', {class: 'lh-small', attrs: {for: sel}, text: 'Script'}),
+          h('select', {class: 'lh-select', id: sel, onChange: e => { choice.set(b.backend, e.target.value); }}, mine.map(s => h('option', {value: s.id, text: s.title, selected: s.id === picked}))));
+      } else if (mine.length === 1) act.push(h('span', {class: 'lh-small', text: `Script: ${mine[0].title}`}));
+      const gen = button('Generate', {primary: !reason, attrs: {'aria-describedby': reason ? reasonId : null}, onClick: () => generate(b, choice.get(b.backend) || picked)});
+      gen.disabled = !!reason;
+      gen.dataset.backend = b.backend;
+      act.push(gen, reason ? h('span', {class: 'lh-reason', id: reasonId, text: reason}) : null,
+        button(`Ask the tutor for ${b.words.script}`, {icon: 'chat', onClick: () => askTutor(ctx, courseId(), scriptRequest(b.backend, focusTitle()))}));
+    } else {
+      act.push(button('Choose a style', {primary: b.state === 'ready', onClick: () => stylesCard.querySelector('button')?.focus()}));
+    }
+    return h('li', {class: 'lh-studio-row', dataset: {backend: b.backend, state: b.state}},
+      h('div', null,
+        h('div', {class: 'lh-row'}, h('h3', {text: b.words.title}), h('span', {class: `lh-badge lh-pill ${tone}`, dataset: {part: 'pill'}, text: label})),
+        h('p', {class: 'lh-small', style: {margin: '4px 0 0'}, text: b.words.what}),
+        b.state !== 'ready' && b.detail ? h('p', {class: 'lh-small', style: {margin: '4px 0 0'}, dataset: {part: 'detail'}, text: b.detail}) : null,
+        b.state !== 'ready' && b.fix ? fixLine(b.fix) : null),
+      h('div', {class: 'lh-studio-act'}, act));
+  }
+
+  function render() { if (!disposed && ready()) keepFocus(el, draw); }
+  function draw() {
+    if (disposed || !ready()) return;
+    const c = content.get(courseId());
+    if (!c) { loadContent(courseId()); return; }
+    const head = [h('h2', {id: ids.head, text: 'Content studio'}),
+      h('p', {class: 'lh-small', text: 'Make listening, picture and video material for this course. Everything new is a candidate until you review it in Owner tools.'})];
+    if (!backends && backendsError) {
+      replace(intro, head, h('section', {class: 'lh-banner error', attrs: {role: 'alert'}, dataset: {state: 'studio-error'}},
+        h('div', null, h('p', {text: `The content makers could not be checked. ${backendsError}`}), button('Try again', {icon: 'retry', onClick: () => { backendsError = ''; loadBackends(); }}))));
+    } else if (!backends) {
+      replace(intro, head, h('div', {class: 'lh-skeleton', attrs: {role: 'status', 'aria-label': 'Checking the content makers'}}, h('span'), h('span'), h('span')));
+    } else {
+      replace(intro, head, c.state === 'unavailable' ? h('p', {class: 'lh-small', text: 'Your saved scripts could not load just now, so Generate waits for them.'}) : null,
+        h('ul', {class: 'lh-studio', dataset: {part: 'backends'}}, backends.map(b => row(b, c.state === 'ready' ? c.scripts : []))));
+    }
+    const variant = backends?.find(b => b.backend === 'variant');
+    const title = focusTitle();
+    replace(stylesCard, h('h2', {id: ids.styles, text: 'Explain it differently'}),
+      h('p', {class: 'lh-small', text: `Pick a style for "${title}". Your tutor writes it from your sources and links it to the original. The request goes into the tutor box so you can read it before sending.`}),
+      h('div', {class: 'lh-row', attrs: {role: 'group', 'aria-label': 'Explanation styles'}, dataset: {part: 'style-buttons'}},
+        STYLES.map(s => { const b = button(s.label, {onClick: () => askTutor(ctx, courseId(), variantRequest(title, s))}); b.dataset.style = s.id; b.disabled = !!variant && variant.state !== 'ready'; return b; })),
+      c.variants.length ? h('p', {class: 'lh-small', text: `${c.variants.length} ${c.variants.length === 1 ? 'explanation has' : 'explanations have'} a different-style version already.`}) : null);
+    const jobs = c.jobs.slice(0, 12);
+    replace(jobsCard, h('h2', {id: ids.jobs, text: 'Made for this course'}),
+      jobs.length ? h('ul', {class: 'lh-sets', dataset: {part: 'job-list'}}, jobs.map(j => {
+        const [label, tone] = JOB_WORDS[j.status === 'completed' && j.reviewed ? 'reviewed' : (j.status === 'completed' && j.rejected ? 'rejected' : j.status)];
+        return h('li', {dataset: {job: j.job_id, status: j.status}},
+          h('div', {class: 'lh-row lh-between'}, h('strong', {text: jobTitle(j, c.scripts)}), h('span', {class: `lh-badge lh-pill ${tone}`, text: label})),
+          j.status === 'completed' && !j.reviewed && !j.rejected ? h('p', {class: 'lh-small', text: CANDIDATE_TEXT}) : null,
+          j.status === 'failed' ? h('p', {class: 'lh-small', text: 'It stopped before the end. Check the maker above, then generate it again.'}) : null,
+          j.status === 'completed' ? button('Open in Library', {icon: 'library', onClick: () => navigate({view: 'library'})}) : null);
+      })) : h('p', {class: 'lh-small', text: 'Nothing made yet. Generated items appear here and in the Library.'}));
+    schedule();
+  }
+
+  function schedule() {
+    win().clearTimeout(poll);
+    const c = content.get(courseId());
+    const live = (c?.jobs || []).some(j => j.status === 'queued' || j.status === 'running');
+    if (live && store.get().route.view === 'studio') poll = win().setTimeout(async () => { await pollJobs(); schedule(); }, POLL_MS);
+  }
+
+  const off = store.subscribe((s, prev) => {
+    if (s.course !== prev.course || s.route !== prev.route) {
+      if (s.route.view === 'studio' && prev.route.view !== 'studio') { loadBackends(); if (s.course.id) loadContent(s.course.id, {quiet: true}); }
+      render();
+    }
+  });
+  loadBackends();
+  render();
+  return () => { disposed = true; win().clearTimeout(poll); off(); };
+}

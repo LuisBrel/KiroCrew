@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/knowledge_source.schema.json",
+  "title": "knowledge_source",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "title",
+    "source_id",
+    "retrieved_at",
+    "quality",
+    "recency",
+    "trust_class",
+    "source_kind",
+    "integrity_status",
+    "tainted",
+    "provenance"
+  ],
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "source_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "publisher": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "url": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "doi": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "publication_date": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "retrieved_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "quality": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "recency": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "trust_class": {
+      "enum": [
+        "primary",
+        "authoritative",
+        "secondary",
+        "untrusted"
+      ]
+    },
+    "source_kind": {
+      "enum": [
+        "primary_research",
+        "systematic_review",
+        "meta_analysis",
+        "official_standard",
+        "official_guidance",
+        "official_data",
+        "textbook",
+        "scholarly_review",
+        "preprint",
+        "news",
+        "opinion",
+        "user_material",
+        "other"
+      ]
+    },
+    "integrity_status": {
+      "enum": [
+        "current",
+        "corrected",
+        "expression_of_concern",
+        "retracted",
+        "withdrawn",
+        "unknown"
+      ]
+    },
+    "tainted": {
+      "type": "boolean"
+    },
+    "content_sha256": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "registered_by",
+        "registered_at",
+        "raw_content_persisted"
+      ],
+      "properties": {
+        "registered_by": {
+          "type": "string",
+          "minLength": 1
+        },
+        "registered_at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "research_fetch_record_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "raw_content_persisted": {
+          "const": false
+        }
+      }
+    },
+    "metadata": {
+      "type": "object"
+    }
+  }
+}

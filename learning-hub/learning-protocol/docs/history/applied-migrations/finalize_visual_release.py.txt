@@ -1,0 +1,112 @@
+"""Narrow, repeatable final repairs for the unified visual-guide migration.
+
+Only the explicitly listed repository files are edited; --apply is required.
+This command does not approve pages, publish artifacts or alter learner state.
+"""
+from __future__ import annotations
+import argparse
+import json
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+
+
+def changes():
+    files={}
+    def edit(relative,fn):
+        path=ROOT/relative
+        old=path.read_text();new=fn(old)
+        if new!=old:files[path]=new
+    def release(s):
+        s=s.replace("{'Contents','Table of Contents'}","{'Contents','Table of Contents','Interactive Index'}")
+        # Supply the canonical gate's metadata as well as the detailed render report.
+        marker="    store(path.parent/'assets/latest-render.json',{'relative_directory':str(target.relative_to(path.parent)),'docx_sha256':digest(path),'page_count':len(pages)})"
+        addition="""
+    store(path.parent/'assets/render/render_report.json', {
+        'docx_sha256': digest(path), 'pdf_name': str(pdf.relative_to(path.parent/'assets/render')),
+        'pdf_sha256': digest(pdf), 'pages': len(pages), 'renderer': 'LibreOffice headless',
+        'renderer_version': subprocess.run([office,'--version'],capture_output=True,text=True,timeout=15).stdout.strip(),
+        'page_images': [str(p.relative_to(path.parent/'assets/render')) for p in pages],
+        'visual_review_status': 'pending', 'geometry_issue_pages': len(issues),
+        'note': 'Automated rendering does not constitute visual approval.'})
+"""
+        if addition not in s:s=s.replace(marker,marker+addition)
+        return s
+    edit('tools/release_checks.py',release)
+    def quality(s):
+        begin=s.index('def render(docx: Path, *, rasterize=True) -> dict:')
+        end=s.index('\ndef verify_python_labs()',begin)
+        replacement='''def render(docx: Path, *, rasterize=True) -> dict:
+    """Use the single hash-bound renderer shared by CLI and release checks."""
+    from tools.release_checks import render_course
+    docx=Path(docx).resolve()
+    office=os.environ.get('LEARNING_OFFICE') or shutil.which('soffice') or shutil.which('libreoffice')
+    if not office:
+        candidate=Path('/Applications/LibreOffice.app/Contents/MacOS/soffice')
+        office=str(candidate) if candidate.is_file() else None
+    if not office:raise RuntimeError('Set LEARNING_OFFICE to an authorized headless LibreOffice executable.')
+    if docx.name!='Study_Guide.docx' or docx.parent.parent.resolve()!=(ROOT/'output').resolve():
+        raise ValueError('The canonical renderer expects output/<course>/Study_Guide.docx')
+    render_course(docx.parent.name,office)
+    return json.loads((docx.parent/'assets/render/render_report.json').read_text())
+
+'''
+        s=s[:begin]+replacement+s[end:]
+        old="    package=json.loads(contract.read_text()) if contract.is_file() else {}"
+        extra="""
+    built_contract=assets/'study_package.json'
+    if built_contract.is_file() and contract.is_file() and digest(built_contract)!=digest(contract):
+        errors.append('Current contract differs from the contract used for the built guide.')
+"""
+        if extra not in s:s=s.replace(old,old+extra)
+        return s
+    edit('tools/unified_quality.py',quality)
+    def image(s):
+        marker='    # Clamp to the printable width, preserving aspect ratio.'
+        extra='''    shape._inline.docPr.set('descr', str(alt_text or caption or ('Illustration: ' + Path(src).stem)))
+    shape._inline.docPr.set('title', str(caption or Path(src).stem))
+'''
+        if extra not in s:s=s.replace(marker,extra+marker)
+        return s
+    edit('tools/gen_utils.py',image)
+    def guide(s):
+        s=s.replace("    bank.append({'id':identifier", "    if not str(question).strip() or not str(answer).strip():\n        raise ValueError('Question and answer are required: '+str(identifier))\n    if any(item['id']==identifier for item in bank):\n        raise ValueError('Duplicate question identifier: '+str(identifier))\n    bank.append({'id':identifier") if "Duplicate question identifier" not in s else s
+        s=s.replace('    add_contents_page(doc,toc,labels=ctx.labels)','    doc.add_page_break()\n    add_contents_page(doc,toc,labels=ctx.labels)') if '    doc.add_page_break()\n    add_contents_page(doc,toc,labels=ctx.labels)' not in s else s
+        return s
+    edit('tools/unified_study_guide.py',guide)
+    def visuals(s):
+        s=s.replace('(1000,440)', '(1000,440.0555555556)')
+        s=s.replace("'Object distance d'","'Object distance D'").replace("'Image distance f'","'Image distance d'")
+        return s
+    edit('tools/visual_assets.py',visuals)
+    def cv(s):
+        marker='def preset(name):\n'
+        extra="""    if name in {'neural_network','segmentation','unet','detection','tracking'}:
+        return {'kind':name, 'caption':'Original synthetic teaching illustration, not measured data or a layer-exact production architecture.'}
+"""
+        if extra not in s:s=s.replace(marker,marker+extra)
+        return s
+    edit('tools/build_cv_contract.py',cv)
+    edit('tests/test_expansion.py',lambda s:s.replace('            self.assertEqual(len(doc.inline_shapes), 1)\n\n    def test_validator_flags_missing_figure', '            self.assertEqual(len(doc.inline_shapes), 2)  # authored figure plus unit map\n            self.assertIn("A diagram", doc.element.xml)\n\n    def test_validator_flags_missing_figure'))
+    def oldtest(s):
+        s=s.replace('def test_study_guide_excludes_full_solutions_and_shows_index(self):','def test_study_guide_contains_full_solutions_and_internal_answers(self):')
+        s=s.replace("        # The Study Guide points to the workbook and lists examples, but does not\n        # carry the per-step 'Why this step' marking-scheme table.\n        self.assertIn(\"Worked_Examples.docx\", xml)\n        self.assertIn(\"Final answer\", xml)\n        self.assertNotIn(\"Why this step\", xml)","        # Full solutions and answers now live in the same learner-facing file.\n        self.assertNotIn(\"Worked_Examples.docx\", xml)\n        self.assertIn(\"Final answer\", xml)\n        self.assertIn(\"Why this step\", xml)\n        self.assertIn(\"Answers and correction guidance\", xml)")
+        return s
+    edit('tests/test_toolkit.py',oldtest)
+    for relative in ('requirements.txt','requirements-coursepack.txt'):
+        def requirements(s):
+            for line in ('Pillow>=10.0','matplotlib>=3.8'):
+                if line.split('>=')[0].lower() not in s.lower():s+='\n'+line+'\n'
+            return s
+        edit(relative,requirements)
+    return files
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--apply',action='store_true');args=p.parse_args()
+    planned=changes()
+    if args.apply:
+        for path,text in planned.items():path.write_text(text,encoding='utf-8')
+    print(json.dumps({'applied':args.apply,'changed':[p.relative_to(ROOT).as_posix() for p in planned]},indent=2))
+
+
+if __name__=='__main__':main()

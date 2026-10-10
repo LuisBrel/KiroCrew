@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.0",
+  "levels": {
+    "A1": [
+      "noun gender, article, and plural",
+      "nominative and accusative",
+      "personal and possessive pronouns",
+      "present tense and verb-second order",
+      "sein and haben",
+      "regular and common irregular verbs",
+      "modal and separable verbs",
+      "questions and negation",
+      "imperative and polite requests",
+      "numbers, dates, and time",
+      "basic temporal and local prepositions",
+      "coordination and sentence bracket",
+      "basic adjective and adverb use",
+      "compound nouns and transparent word families"
+    ],
+    "A2": [
+      "perfect tense with haben and sein",
+      "preterite of sein, haben, and modal verbs",
+      "dative case and object pronouns",
+      "reflexive and reciprocal verbs",
+      "two-way prepositions",
+      "adjective declension in common cases",
+      "comparative and superlative",
+      "weil, dass, wenn, and ob clauses",
+      "future plans and temporal sequencing",
+      "zu-infinitive patterns",
+      "verb-preposition government",
+      "pronominal adverbs introduction",
+      "word formation with common prefixes and suffixes"
+    ],
+    "B1": [
+      "narrative preterite and past perfect",
+      "full relative clauses",
+      "Konjunktiv II requests and hypotheses",
+      "active and passive voice",
+      "genitive and n-declension",
+      "full common adjective declension",
+      "indirect questions",
+      "temporal, causal, conditional, final, and concessive clauses",
+      "um zu and ohne zu infinitives",
+      "prepositional verbs and adjective government",
+      "da and wo compounds",
+      "paired connectors",
+      "participles as adjectives",
+      "nominalization and extended word families"
+    ],
+    "B2": [
+      "Konjunktiv I reported speech",
+      "Konjunktiv II past and irrealis",
+      "passive alternatives and state passive",
+      "advanced connector systems",
+      "nominal style and function-verb constructions",
+      "extended participial attributes",
+      "formal and genitive prepositions",
+      "complex clause embedding",
+      "information structure and expanded prefields",
+      "modal particles and stance",
+      "register and connotation",
+      "advanced word formation and specialist compounds",
+      "collocations, idioms, and stylistic alternatives",
+      "formal punctuation and dense noun phrases"
+    ]
+  },
+  "pronunciation": {
+    "A1": [
+      "alphabet and spelling",
+      "long and short vowels",
+      "umlauts and diphthongs",
+      "ich and ach sounds",
+      "final devoicing",
+      "initial sp and st",
+      "basic word stress",
+      "statement and question melody"
+    ],
+    "A2": [
+      "consonant clusters",
+      "schwa and unstressed endings",
+      "prefix and compound stress",
+      "separable-prefix stress",
+      "phrase chunking",
+      "polite-request intonation"
+    ],
+    "B1": [
+      "sentence and contrastive stress",
+      "narrative chunking",
+      "subordination rhythm",
+      "agreement, doubt, and correction intonation",
+      "self-repair",
+      "standard-variety recognition"
+    ],
+    "B2": [
+      "discourse prosody",
+      "argument and contrast highlighting",
+      "parenthetical phrasing",
+      "deaccenting given information",
+      "connected-speech recognition",
+      "specialist-word stress prediction"
+    ]
+  }
+}

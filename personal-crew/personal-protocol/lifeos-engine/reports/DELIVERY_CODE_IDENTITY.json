@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "files_compared": 406,
+  "missing": [],
+  "changed": [],
+  "source_full_suite": {
+    "passed": 834,
+    "failed": 0,
+    "seconds": 77.64
+  },
+  "inheritance_basis": "all executable, configuration, schema, policy, agent, test, tool, script, web, integration, and evaluation assets are byte-identical"
+}

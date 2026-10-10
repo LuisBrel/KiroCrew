@@ -1,0 +1,51 @@
+{
+  "pass": true,
+  "sections": {
+    "secret_scan": {
+      "pass": true,
+      "findings": []
+    },
+    "package_hygiene": {
+      "pass": true,
+      "findings": []
+    },
+    "python_static": {
+      "pass": true,
+      "syntax": [],
+      "dangerous": []
+    },
+    "connector_surface": {
+      "pass": true,
+      "forbidden_methods": [],
+      "raw_audit_flags": true
+    },
+    "accessibility_static": {
+      "pass": true,
+      "checks": {
+        "main_landmark": true,
+        "focus_support": true,
+        "no_remote_assets": true,
+        "no_local_storage": true
+      },
+      "note": "static baseline only; independent assistive-technology review remains external"
+    },
+    "localization_static": {
+      "pass": true,
+      "checks": {
+        "timezone_aware": true,
+        "locale_model": true,
+        "utf8": true
+      },
+      "note": "does not replace human localization review"
+    },
+    "performance_smoke": {
+      "pass": true,
+      "files": 711,
+      "bytes": 2892807,
+      "seconds": 0.0191,
+      "ceiling_seconds": 30
+    }
+  },
+  "independent_human_review_completed": false,
+  "external_pilot_completed": false
+}

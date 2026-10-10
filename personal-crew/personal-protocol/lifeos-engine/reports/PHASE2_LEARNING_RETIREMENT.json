@@ -1,0 +1,31 @@
+{
+  "report": "phase2-learning-retirement",
+  "generated_at": "2026-08-23",
+  "status": "PASS_WITH_FULL_PREFLIGHT_ENVIRONMENT_LIMIT",
+  "phase1_canonical_path": "/Users/luisbrel/Desktop/agents/learning-protocol",
+  "engine": {
+    "active_registry_skills": 204,
+    "retired_engine_contracts": 22,
+    "known_contracts": 226,
+    "learning_category_entries": 0,
+    "runtime_learning_module_present": false,
+    "legacy_learning_test_present": false,
+    "legacy_learning_schemas_present": false,
+    "retired_learning_skill_documents_present": false
+  },
+  "static_validation": {
+    "registry_matches_skill_documents": true,
+    "agent_registry_matches_agent_documents": true,
+    "retired_source_paths_absent": true,
+    "replacement_paths_exist": true,
+    "python_compile_errors": 0,
+    "manifest_entries": 708,
+    "manifest_verified": true
+  },
+  "focused_tests": {
+    "phase2_retirement_test": "3 passed",
+    "phase1_session_lifecycle_test": "6 passed",
+    "learning_protocol_suite": "105 passed in disposable complete-package workspace"
+  },
+  "environment_limit": "The engine's dependency-backed full preflight could not run because jsonschema is not installed and outbound package resolution is unavailable. The learning-protocol suite itself passed completely in a disposable complete-package workspace."
+}

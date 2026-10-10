@@ -1,0 +1,47 @@
+{
+  "schema": "venture.neural-local-audit-verification.v1",
+  "date": "2026-09-20",
+  "source_baseline_observed": "19d1ce26561d5a6b79302f04d28e7edda8cbead6",
+  "target_repository": "nibelung-vault/neural-rule-packing-lab",
+  "repository_id": 1346771072,
+  "fresh_branch_pages": [100, 62, 0],
+  "branch_name_count": 162,
+  "branch_hash_snapshot_captured": false,
+  "tests": {
+    "passed": 50,
+    "skipped": 0,
+    "failed": 0,
+    "scope": "new exact-path local-retirement-audit tests; real temporary Git repositories; not the full apps or upstream suite",
+    "duration_seconds": 6.96,
+    "output_sha256": "ab38a08bf7f54bdeceef5408c5320606e452318b853acacbf6ff7152db2fad10"
+  },
+  "environment": {"python": "3.13.5", "system": "Linux", "git": "git version 2.47.3"},
+  "source_files": {
+    "tools/repository_retirement/audit_neural_local.py": {
+      "sha256": "a05abede116593dbf9375a4e24d3a931ceb6ecf9c04f9619e5640a4bb3540912",
+      "git_blob": "7c61cf80885a2a80a520e09739814d2416bfea14",
+      "bytes": 27511
+    },
+    "tools/repository_retirement/tests/test_audit_neural_local.py": {
+      "sha256": "a2d1a58c15a08c7f2a9dab63ae66e45b0e38369b4ff7504e1ff9a8fd2ee15ae5",
+      "git_blob": "dd4b3c7a9e24fa772ee9cf4234de20219f5808f3",
+      "bytes": 18720
+    }
+  },
+  "actual_neural_full_archive_created": false,
+  "actual_mac_local_files_reviewed": false,
+  "github_deletion_cleared": false,
+  "local_deletion_cleared": false,
+  "repository_deleted": false,
+  "tests_deleted_only_their_own_fixture_content": true,
+  "connection_blockers": [
+    "Desktop Commander returned no connected devices",
+    "GitHub DNS unavailable in execution container; gh executable absent",
+    "connector has source reads/writes, not a full Git mirror export"
+  ],
+  "notes": [
+    "Existing d17a076 source repair and capture tests are historical evidence and are not added to this test count.",
+    "Current main advanced during this continuation; unrelated changes are preserved.",
+    "No assumptions transfer the owner AI-Venture/AirMLX preservation waivers to this repository."
+  ]
+}

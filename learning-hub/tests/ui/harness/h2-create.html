@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<title>Learning Hub · R16 H2 Create harness</title>
+<link rel="stylesheet" href="../../../ui/app/lh.css">
+<style>
+  /* Harness layout only: a stand-in for tutor.mjs's transcript and composer. */
+  #app { min-height: 100vh; padding: 16px; }
+  .h2-chat { max-width: 820px; margin: 0 auto; display: grid; gap: 12px; }
+  .h2-chat ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .h2-chat .h2-composer { display: flex; gap: 8px; align-items: flex-end; border-top: 1px solid var(--lh-border); padding-top: 10px; }
+  .h2-chat textarea { flex: 1; min-height: 48px; }
+  .h2-bubble { background: var(--lh-soft); border-radius: 12px; padding: 8px 12px; }
+</style>
+</head>
+<body style="margin:0">
+<div id="app" class="lh-app">
+  <section class="lh-card h2-chat" aria-label="Course tutor">
+    <h2>Course tutor</h2>
+    <ol id="h2-log" class="lh-log" aria-label="Conversation with your tutor">
+      <li class="lh-msg tutor"><div class="h2-bubble">Hi! We are on 1.1 Sequences. What would you like to work on?</div></li>
+    </ol>
+    <div class="h2-composer"><span id="h2-composer-slot" data-part="composer-slot"></span>
+      <label class="lh-vh" for="h2-box">Message your tutor</label><textarea id="h2-box"></textarea>
+      <button type="button" class="lh-btn primary">Send</button></div>
+  </section>
+</div>
+<script type="module">
+// Configure with window.__lhHarness = {theme, canSend, behaviour, saved, hostile, noMount} before load.
+import {createHarnessApi, fakeCtx, installMediaStandIns} from './h2-create-api.mjs';
+const cfg = window.__lhHarness || {};
+const media = [];
+installMediaStandIns(media);
+const root = document.getElementById('app');
+root.dataset.theme = cfg.theme === 'dark' ? 'dark' : 'light';
+const api = createHarnessApi(cfg);
+const made = fakeCtx({api, root, log: document.getElementById('h2-log'), composerSlot: document.getElementById('h2-composer-slot'),
+  canSend: cfg.canSend !== false});
+const mod = await import('../../../ui/app/views/tutor-create.mjs');
+window.__h2 = {api, media, mod, ...made};
+if (!cfg.noMount) window.__h2.handle = mod.mountCreate(made.ctx);
+window.__lhReady = true;
+</script>
+</body>
+</html>

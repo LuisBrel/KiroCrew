@@ -1,0 +1,4 @@
+interface:
+  display_name: "Security Review Desk"
+  short_description: "Threat-focused review with evidence gates"
+  default_prompt: "Use $security-review to perform a threat-focused review of these changes."

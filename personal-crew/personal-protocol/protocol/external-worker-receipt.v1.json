@@ -1,0 +1,19 @@
+{
+  "schema": "protocol.external-worker-receipt.v1",
+  "captured_at": "2026-08-22",
+  "route": "guarded-disposable-lima",
+  "vm_name": "safe-agent-oneway",
+  "worker_id": "protocol-safe-receiver",
+  "one_shot": true,
+  "snapshot_created": false,
+  "cleanup_confirmed": true,
+  "event_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "accepted": true,
+  "content_bytes": 23,
+  "effective_tools": [],
+  "credentials_available": false,
+  "outbound_network": false,
+  "host_mounts": false,
+  "side_effects": 0,
+  "raw_content_exposed": false
+}

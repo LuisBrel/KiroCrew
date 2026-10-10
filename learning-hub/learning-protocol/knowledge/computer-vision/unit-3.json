@@ -1,0 +1,527 @@
+{
+  "units": [
+    {
+      "number": "3",
+      "title": "Low-Level Vision",
+      "objectives": [
+        "Distinguish regions, boundaries and repeatable points rather than treating every feature as an object label.",
+        "Explain the assumptions and response mechanisms of the named blob, edge, line and corner detectors.",
+        "Calculate small derivative, detector-score and morphology examples and interpret their limits."
+      ],
+      "sections": [
+        {
+          "number": "3.1",
+          "title": "Blobs",
+          "pdf_pages": "49–52",
+          "summary": "A blob is a region whose appearance differs from its surroundings at a relevant scale. Blob detection identifies candidate regions for further analysis; it does not by itself determine their semantic class. Scale matters because a filter tuned to a tiny spot may respond differently to a broad region. The course introduces Laplacian of Gaussian, difference of Gaussians and determinant-of-Hessian approaches.",
+          "explanation": "Construct a scale-space image L(x,y;σ) by smoothing the input with a Gaussian at scale σ. The Laplacian adds second spatial derivatives, Lxx + Lyy. A Laplacian-of-Gaussian response therefore combines smoothing with sensitivity to local curvature. Responses can change sign for bright versus dark structures under a chosen sign convention. To compare extrema across scales, distinguish an unnormalized derivative from a scale-normalized one; σ² times the Laplacian is a common scale-normalized form.\n\nDifference of Gaussians subtracts two differently smoothed versions of the same image, for example L(x,y;kσ) - L(x,y;σ) with k greater than one. For nearby scales it is related to a scale-normalized Laplacian up to a scale factor. The subtraction suppresses structures represented similarly at both scales. Different scales do not guarantee a nonzero response everywhere: a constant interior image remains constant under normalized smoothing, so its difference is zero. This is an important counterexample to an overgeneralized statement in the supplied book.\n\nThe Hessian uses second derivatives in a matrix: [[Lxx,Lxy],[Lxy,Lyy]] when the mixed derivatives agree. Its determinant is LxxLyy - Lxy². It captures a different curvature relationship from the Laplacian's sum. If each second derivative is explicitly normalized by σ², the determinant acquires σ⁴; do not insert a normalization factor without stating whether the derivatives were already normalized. A mixed derivative is a derivative with respect to both variables, not the sum of two first derivatives.\n\nA detector must also select local extrema, impose response thresholds and reject unstable candidates. The output may include location and characteristic scale. For the playing-card case, use this information as candidate evidence and then test geometric or semantic consistency; an isolated blob may be a printed mark, glare, noise or background texture.",
+          "definitions": [
+            {
+              "term": "Blob",
+              "definition": "A locally distinctive image region identified relative to its surroundings and a relevant scale."
+            },
+            {
+              "term": "Scale space",
+              "definition": "A family of progressively smoothed representations used to analyze structure at different scales."
+            },
+            {
+              "term": "Laplacian",
+              "definition": "The sum of second spatial derivatives; in two dimensions, Lxx + Lyy."
+            },
+            {
+              "term": "Hessian",
+              "definition": "A matrix of second partial derivatives, including mixed derivatives."
+            }
+          ],
+          "key_points": [
+            "A blob detector is not an object classifier.",
+            "Scale affects which structures produce strong responses.",
+            "State sign and scale-normalization conventions.",
+            "Different Gaussian scales can still produce zero difference on a constant region."
+          ],
+          "formulas": [
+            {
+              "name": "Determinant of a two-dimensional Hessian",
+              "expression": "\\det(H)=L_{xx}L_{yy}-L_{xy}^{2}",
+              "meaning": "Unnormalized second-derivative determinant. Any additional scale normalization must be stated explicitly.",
+              "symbols": [
+                {
+                  "symbol": "L_{xx}",
+                  "meaning": "second derivative in x"
+                },
+                {
+                  "symbol": "L_{yy}",
+                  "meaning": "second derivative in y"
+                },
+                {
+                  "symbol": "L_{xy}",
+                  "meaning": "mixed derivative"
+                }
+              ],
+              "verified_with": "CV-HESSIAN arithmetic reference check",
+              "answer_explanation": "The Hessian summarises second derivatives, which describe local curvature rather than first-derivative slope. Its determinant combines curvature along the two axes and subtracts the mixed-derivative contribution.",
+              "answer_example": "For hypothetical derivatives Lxx = 3, Lyy = 4 and Lxy = 1, the determinant is 3 times 4 minus 1 squared = 11.",
+              "common_mistake": "This determinant is not the Laplacian Lxx + Lyy. If scale normalisation is applied, state it before comparing values across scales.",
+              "explanation_required": true
+            }
+          ],
+          "worked_examples": [
+            {
+              "id": "CV-HESSIAN",
+              "title": "Compute curvature quantities without confusing them",
+              "difficulty": "medium",
+              "question": "At a point, Lxx = 3, Lyy = 2 and Lxy = 1. Compute the Hessian determinant and the Laplacian.",
+              "steps": [
+                {
+                  "working": "$\\det(H)=3\\times2-1^2=6-1=5$.",
+                  "reason": "The determinant is a product difference."
+                },
+                {
+                  "working": "$\\nabla^2 L=3+2=5$.",
+                  "reason": "The Laplacian is a sum of second derivatives."
+                },
+                {
+                  "working": "The numerical equality here is coincidental.",
+                  "reason": "The two operators have different definitions and need not agree on another input."
+                }
+              ],
+              "answer": "Both equal 5 for these values, but they are not the same operator.",
+              "verification_id": "CV-HESSIAN"
+            }
+          ],
+          "practice_problems": [
+            {
+              "problem": "What is a difference-of-Gaussians response inside an ideal constant image when both smoothing kernels are normalized?",
+              "answer": "Zero, away from boundary effects: both smoothed images retain the same constant value.",
+              "difficulty": "easy",
+              "answer_explanation": "Each normalized smooth preserves a constant interior. Subtracting equal smoothed outputs gives zero, even at different scales.",
+              "answer_example": "Hypothetical example: If the interior is 7 everywhere, both smooths give 7 and their difference is 7-7=0.",
+              "explanation_required": true
+            },
+            {
+              "problem": "For Lxx = 4, Lyy = 1 and Lxy = 0, compare determinant and Laplacian.",
+              "answer": "The determinant is 4; the Laplacian is 5. This distinguishes the two operations.",
+              "difficulty": "medium",
+              "answer_explanation": "The 2D Hessian determinant is Lxx×Lyy-Lxy²; the Laplacian is Lxx+Lyy. One uses a product and correction, the other a sum.",
+              "answer_example": "Hypothetical example: For the stated entries: 4×1-0²=4, while 4+1=5. Write the formula before substituting.",
+              "explanation_required": true
+            }
+          ],
+          "recall_questions": [
+            {
+              "question": "Why should a detector examine more than one smoothing scale?",
+              "answer": "Structures of different spatial sizes produce their most informative responses at different scales. A single scale can miss or misrepresent them.",
+              "type": "explain",
+              "answer_explanation": "Scale is the neighbourhood size at which structure is examined. Different sized structures need different neighbourhoods to be represented well.",
+              "answer_example": "Hypothetical example: A tiny dot and a broad circular patch should not be expected to produce their best detector response at one identical smoothing scale.",
+              "explanation_required": true
+            }
+          ],
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              "Choose a scale σ",
+              "Smooth the image into L(x,y;σ)",
+              "Compute a curvature or scale-difference response",
+              "Search local extrema in position and scale",
+              "Validate candidate regions against the task"
+            ],
+            "caption": "A scale-space blob-detection workflow. The exact response and normalization depend on the selected detector."
+          }
+        },
+        {
+          "number": "3.2",
+          "title": "Edges and Lines",
+          "pdf_pages": "52–58",
+          "summary": "Edges are strong local intensity changes; lines are elongated structures that can generate related but different profiles. Image derivatives provide evidence of these changes, but noise also produces strong derivatives. Edge normal and edge direction are perpendicular: the gradient points toward the greatest increase in intensity, not along the boundary. Hough voting groups local edge evidence into candidate geometric lines.",
+          "explanation": "For a one-dimensional sampled signal, a forward first difference is f(x+1) - f(x). A central second difference is f(x+1) - 2f(x) + f(x-1). The second formula has a plus sign on the previous sample; checking a constant signal immediately exposes an incorrect sign. A first difference is zero on a constant region and nonzero across a ramp. A second difference is zero in the interior of a linear ramp but responds around changes of slope. Step, ramp, ridge and roof profiles describe different local intensity shapes rather than different object categories.\n\nSobel and Prewitt approximate directional derivatives using small kernels. Sobel adds a particular smoothing weighting in the orthogonal direction. Roberts uses small diagonal differences. Kernel sign conventions may reverse the gradient direction, so compare definitions before comparing signs. Gradient magnitude combines directional responses; a common Euclidean magnitude is sqrt(Gx² + Gy²). Derivative outputs may be negative and should not be silently stored in a clipping unsigned format.\n\nA Canny-style detector smooths, estimates gradients, suppresses nonmaximal responses along the gradient direction, then applies double-threshold hysteresis to connect suitable weak responses to strong ones. It should not be taught as simply a second-derivative zero-crossing detector. Laplacian-of-Gaussian zero crossings belong to a different response mechanism. Thresholds and smoothing determine a tradeoff between missed edges, noise and localization.\n\nFor straight-line Hough detection, a point (x,y) votes for parameter pairs satisfying ρ = x cos θ + y sin θ. Here θ describes the line's normal direction under the chosen axes, not necessarily the direction along the line. Peaks in the accumulator suggest lines supported by many points. Discretization, thresholds and clutter affect the result; a peak is candidate evidence rather than proof of an object boundary. Oriented line masks are a different approach: they respond strongly to a specified local orientation and width.",
+          "definitions": [
+            {
+              "term": "Image gradient",
+              "definition": "A vector of first spatial derivatives describing direction and rate of local intensity increase."
+            },
+            {
+              "term": "Edge normal",
+              "definition": "A direction perpendicular to an edge, commonly associated with the local intensity gradient."
+            },
+            {
+              "term": "Nonmaximum suppression",
+              "definition": "Keeping a local response only when it is a relevant maximum along a specified comparison direction."
+            },
+            {
+              "term": "Hysteresis thresholding",
+              "definition": "Using stronger evidence to decide which connected weaker responses to retain."
+            },
+            {
+              "term": "Hough accumulator",
+              "definition": "A parameter-space vote representation used to identify supported geometric models."
+            }
+          ],
+          "key_points": [
+            "Noise also produces derivatives; smoothing and thresholds must be justified.",
+            "The gradient direction is normal to an ideal edge.",
+            "Canny and Laplacian zero-crossing methods are not identical.",
+            "State axis and angle conventions in Hough calculations."
+          ],
+          "formulas": [
+            {
+              "name": "Central second difference",
+              "expression": "D^2f(x)=f(x+1)-2f(x)+f(x-1)",
+              "meaning": "A discrete second-derivative approximation for unit sample spacing. Divide by squared spacing for another physical sample interval.",
+              "symbols": [
+                {
+                  "symbol": "f(x)",
+                  "meaning": "sample at index x"
+                },
+                {
+                  "symbol": "D^2f(x)",
+                  "meaning": "second-difference response"
+                }
+              ],
+              "verified_with": "CV-DERIVATIVES constant and ramp checks",
+              "answer_explanation": "Subtracting twice the centre from its two neighbours measures a change of slope. A constant sequence and a straight ramp have zero response in their interior under unit spacing.",
+              "answer_example": "For hypothetical samples [2, 5, 8], the response is 8 - 2 times 5 + 2 = 0. For [2, 7, 2], it is 2 - 14 + 2 = -10, showing a local peak.",
+              "common_mistake": "Keep the sign convention and sample spacing explicit. A different physical spacing requires division by its square.",
+              "explanation_required": true
+            },
+            {
+              "name": "Normal-form line equation",
+              "expression": "\\rho=x\\cos\\theta+y\\sin\\theta",
+              "meaning": "Line parameterization with normal angle theta and signed distance rho under a stated coordinate convention.",
+              "symbols": [
+                {
+                  "symbol": "x,y",
+                  "meaning": "point coordinates"
+                },
+                {
+                  "symbol": "\\theta",
+                  "meaning": "normal direction angle"
+                },
+                {
+                  "symbol": "\\rho",
+                  "meaning": "signed line distance parameter"
+                }
+              ],
+              "verified_with": "CV-HOUGH reference check",
+              "answer_explanation": "The angle describes the direction perpendicular to the line. Projecting a point onto that normal gives rho; all points on the same line have the same projection for that angle.",
+              "answer_example": "For a hypothetical vertical line x = 3, take theta = 0: cos(theta) = 1 and sin(theta) = 0, so rho = 3 for every point on that line.",
+              "common_mistake": "Theta is the normal direction, not the direction along the line. Coordinate origins and angle conventions matter.",
+              "explanation_required": true
+            }
+          ],
+          "worked_examples": [
+            {
+              "id": "CV-DERIVATIVES",
+              "title": "Check a derivative on a linear ramp",
+              "difficulty": "easy",
+              "question": "For samples f(x-1)=2, f(x)=5 and f(x+1)=8 with unit spacing, compute the forward first difference and central second difference.",
+              "steps": [
+                {
+                  "working": "First difference: $8-5=3$.",
+                  "reason": "Subtract the current sample from the next one."
+                },
+                {
+                  "working": "Second difference: $8-2(5)+2=8-10+2=0$.",
+                  "reason": "Use both neighbors and the correctly signed central term."
+                },
+                {
+                  "working": "The slope is constant across this ramp.",
+                  "reason": "A zero second difference is consistent with no local change in slope."
+                }
+              ],
+              "answer": "First difference 3; second difference 0.",
+              "verification_id": "CV-DERIVATIVES"
+            },
+            {
+              "id": "CV-GRADIENT",
+              "title": "Compute magnitude and interpret the direction",
+              "difficulty": "easy",
+              "question": "A local gradient has Gx = 3 and Gy = 4. Find its Euclidean magnitude and explain how its direction relates to the edge.",
+              "steps": [
+                {
+                  "working": "$\\lVert G\\rVert=\\sqrt{3^2+4^2}$.",
+                  "reason": "Use the Euclidean vector norm."
+                },
+                {
+                  "working": "$\\sqrt{9+16}=\\sqrt{25}=5$.",
+                  "reason": "Square, sum and take the square root."
+                },
+                {
+                  "working": "The gradient points across the intensity boundary.",
+                  "reason": "The edge direction is perpendicular to the gradient in the ideal local model."
+                }
+              ],
+              "answer": "Magnitude 5; the gradient is an edge-normal direction, not the direction along the edge.",
+              "verification_id": "CV-GRADIENT"
+            },
+            {
+              "id": "CV-HOUGH",
+              "title": "Distinguish line direction from normal direction",
+              "difficulty": "medium",
+              "question": "In x-right, y-up coordinates, the vertical line is x = 3. Give a normal-form Hough parameter pair.",
+              "steps": [
+                {
+                  "working": "Choose $\\theta=0$ so the normal points along positive x.",
+                  "reason": "A vertical line has a horizontal normal."
+                },
+                {
+                  "working": "$\\rho=x\\cos0+y\\sin0=x$.",
+                  "reason": "cos 0 = 1 and sin 0 = 0."
+                },
+                {
+                  "working": "$\\rho=3$ for every point on the line.",
+                  "reason": "All line points share x = 3."
+                }
+              ],
+              "answer": "One valid pair is rho = 3, theta = 0. Equivalent sign/angle conventions may describe the same line.",
+              "verification_id": "CV-HOUGH"
+            }
+          ],
+          "practice_problems": [
+            {
+              "problem": "Apply the central second difference to three equal samples [7,7,7].",
+              "answer": "7 - 14 + 7 = 0. A nonzero result would contradict the intended response to a constant region.",
+              "difficulty": "easy",
+              "answer_explanation": "At unit spacing the central second difference is left-2×centre+right. A constant has no local curvature.",
+              "answer_example": "Hypothetical example: The ramp [2,5,8] also gives 2-10+8=0, showing that a steady slope differs from curvature.",
+              "explanation_required": true
+            },
+            {
+              "problem": "Why can taking absolute values too early lose useful derivative information?",
+              "answer": "It removes the sign that distinguishes intensity-change direction. Use signed responses until the intended magnitude or display operation.",
+              "difficulty": "medium",
+              "answer_explanation": "The derivative sign records direction under the operator convention. Absolute value merges opposite signed changes into the same magnitude.",
+              "answer_example": "Hypothetical example: Both +7 and -7 become 7, so rising and falling transitions are no longer distinguishable from those magnitudes alone.",
+              "explanation_required": true
+            },
+            {
+              "problem": "Name the main Canny stages in the taught order.",
+              "answer": "Smoothing, gradient estimation, nonmaximum suppression and double-threshold hysteresis.",
+              "difficulty": "medium",
+              "answer_explanation": "Smoothing limits noise; gradients estimate change direction/strength; nonmaximum suppression thins responses; hysteresis retains strong and connected qualifying weak responses.",
+              "answer_example": "Hypothetical example: A weak continuation of a strong card edge can survive, while an isolated weak noise response is rejected.",
+              "explanation_required": true
+            }
+          ],
+          "recall_questions": [
+            {
+              "question": "What does a Hough accumulator peak indicate?",
+              "answer": "Many local points support a similar parameterized line. Thresholds, discretization and clutter still affect whether it is a useful line for the task.",
+              "type": "explain",
+              "answer_explanation": "The accumulator counts support for candidate line parameters. A peak means agreement in that parameter space, not automatically a meaningful object edge.",
+              "answer_example": "Hypothetical example: Several edge pixels along a ruler may vote for one line; background texture may also produce votes that need rejection.",
+              "explanation_required": true
+            }
+          ],
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              "Smooth to reduce noise",
+              "Estimate signed image gradients",
+              "Suppress nonmaximal responses",
+              "Use strong and weak thresholds with connectivity",
+              "Interpret the retained edge map"
+            ],
+            "caption": "Canny-style processing is based on gradients and hysteresis, not merely a search for second-derivative zero crossings."
+          },
+          "extra_visual_key": "edge_profiles"
+        },
+        {
+          "number": "3.3",
+          "title": "Corners and Points of Interest",
+          "pdf_pages": "58–65",
+          "summary": "An interest point should be detectable and useful under the changes expected by the task. A corner-like neighborhood changes substantially when shifted in more than one direction, unlike a straight edge that can be shifted along itself with little change. The course compares Moravec, SUSAN, Harris-family, Shi–Tomasi and FAST ideas and introduces morphological operations for constructing or refining regions.",
+          "explanation": "Moravec-style reasoning compares a patch with shifted versions using sums of squared differences. A flat patch changes little in all tested directions; an edge changes mainly across one direction; a corner-like patch changes in multiple directions. A finite set of tested shifts can make the response orientation-dependent. Harris uses local gradient products summarized in a second-moment or structure-tensor matrix. Its eigenvalues describe variation along two principal directions. This matrix is not the Hessian of second derivatives, even though both are two-by-two matrices in a two-dimensional image.\n\nA common Harris score is R = det(M) - k trace(M)². Two large comparable eigenvalues favor a corner-like response; one large and one small eigenvalue suggest an edge; two small values suggest a flat region. Shi–Tomasi instead uses the smaller eigenvalue as its response. Thresholds still need task-appropriate selection. Basic Harris detection does not automatically provide full scale invariance; scale selection or additional constructions are needed.\n\nSUSAN compares neighbor brightness with the central nucleus and examines the size and shape of the similar-brightness neighborhood. FAST examines a ring of 16 pixels and tests for a sufficiently long contiguous arc whose samples are all sufficiently brighter or darker than the center. The required arc length depends on the variant. A quick test of a few selected ring samples is not the full corner criterion, and arbitrary three bright neighbors are not sufficient.\n\nMorphology uses a structuring element to express a local shape operation. For binary foreground, dilation expands regions according to that element, while erosion retains locations where the required neighborhood fits. Opening is erosion followed by dilation; closing reverses that order. These can remove small foreground noise or fill selected gaps, but their effects depend on element shape, size and border treatment. They are not a semantic understanding of the object.\n\nFor a card, corners can suggest a quadrilateral, but the four nearest detected points are not guaranteed to be its true corners. Validate geometry, perspective and consistency with visible boundaries before using the region for recognition.",
+          "definitions": [
+            {
+              "term": "Interest point",
+              "definition": "A locally distinctive point selected for a task such as matching, alignment or tracking."
+            },
+            {
+              "term": "Structure tensor",
+              "definition": "A local matrix of weighted first-derivative products used to summarize directional intensity variation."
+            },
+            {
+              "term": "Structuring element",
+              "definition": "A specified neighborhood shape used by a morphological operation."
+            },
+            {
+              "term": "Opening",
+              "definition": "Erosion followed by dilation with the chosen structuring element."
+            },
+            {
+              "term": "Closing",
+              "definition": "Dilation followed by erosion with the chosen structuring element."
+            }
+          ],
+          "key_points": [
+            "A corner has informative variation in more than one direction.",
+            "A structure tensor and a Hessian contain different derivative information.",
+            "FAST needs a configured contiguous-arc test, not arbitrary bright neighbors.",
+            "Morphological effects depend on the structuring element and border policy."
+          ],
+          "formulas": [
+            {
+              "name": "Harris response",
+              "expression": "R=\\det(M)-k\\operatorname{trace}(M)^2",
+              "meaning": "A corner-response score from the local structure tensor. It is not a probability or a universal threshold rule.",
+              "symbols": [
+                {
+                  "symbol": "M",
+                  "meaning": "weighted first-derivative product matrix"
+                },
+                {
+                  "symbol": "k",
+                  "meaning": "chosen response parameter"
+                },
+                {
+                  "symbol": "R",
+                  "meaning": "Harris response score"
+                }
+              ],
+              "verified_with": "CV-HARRIS reference check",
+              "answer_explanation": "The structure tensor combines local first-derivative products. Harris compares its determinant with a penalty based on its trace to score locations whose intensity varies in more than one direction.",
+              "answer_example": "For a hypothetical diagonal M with entries 4 and 4, and k = 0.04, det(M) = 16 and trace(M) = 8, giving R = 16 - 0.04 times 64 = 13.44.",
+              "common_mistake": "The score is not a probability. A detector still needs a chosen threshold and local selection rules; M is not the second-derivative Hessian.",
+              "explanation_required": true
+            }
+          ],
+          "worked_examples": [
+            {
+              "id": "CV-HARRIS",
+              "title": "Calculate a corner score from eigenvalues",
+              "difficulty": "medium",
+              "question": "A structure tensor has eigenvalues 4 and 3. With k = 0.04, compute the Harris score and the Shi–Tomasi score.",
+              "steps": [
+                {
+                  "working": "$\\det(M)=4\\times3=12$ and $\\operatorname{trace}(M)=4+3=7$.",
+                  "reason": "The determinant is the eigenvalue product and trace is their sum."
+                },
+                {
+                  "working": "$R=12-0.04(7^2)=12-1.96=10.04$.",
+                  "reason": "Substitute into the stated Harris score."
+                },
+                {
+                  "working": "Shi–Tomasi score: $\\min(4,3)=3$.",
+                  "reason": "This detector uses the smaller eigenvalue rather than the Harris expression."
+                }
+              ],
+              "answer": "Harris score 10.04; Shi–Tomasi score 3. Both suggest useful two-direction variation relative to appropriately chosen thresholds.",
+              "verification_id": "CV-HARRIS"
+            },
+            {
+              "id": "CV-MORPHOLOGY",
+              "title": "Perform binary dilation and erosion by hand",
+              "difficulty": "easy",
+              "question": "A five-by-five binary image contains only one foreground pixel at the center. Use a centered three-by-three all-ones structuring element and zero outside the image. Describe one dilation and one erosion of the original image.",
+              "steps": [
+                {
+                  "working": "For dilation, include every location within the structuring element around the original foreground point.",
+                  "reason": "The element spreads support to its neighboring offsets."
+                },
+                {
+                  "working": "The result is a three-by-three foreground block centered at that point.",
+                  "reason": "All nine offsets remain inside the five-by-five image."
+                },
+                {
+                  "working": "For erosion, no three-by-three element fits entirely inside the one-pixel foreground.",
+                  "reason": "The required neighborhood is not all foreground."
+                }
+              ],
+              "answer": "Dilation gives nine foreground pixels; erosion gives none.",
+              "verification_id": "CV-MORPHOLOGY"
+            }
+          ],
+          "practice_problems": [
+            {
+              "problem": "Classify the local behavior suggested by eigenvalues (0.01,0.02), (8,0.01) and (8,6), relative to a suitable scale and threshold.",
+              "answer": "Respectively: flat-like, edge-like and corner-like. The values need interpretation relative to the derivative scaling and selected threshold.",
+              "difficulty": "medium",
+              "answer_explanation": "The two eigenvalues describe local variation along two directions. Both small suggests little variation; one large suggests an edge; both large suggests a corner.",
+              "answer_example": "Hypothetical example: A card interior, a straight border and a junction of borders illustrate flat-like, edge-like and corner-like patches.",
+              "explanation_required": true
+            },
+            {
+              "problem": "Why are three arbitrarily bright pixels on a FAST ring not a complete corner test?",
+              "answer": "The configured test requires a sufficiently long contiguous arc meeting a brightness threshold. Arbitrary samples do not establish that condition.",
+              "difficulty": "medium",
+              "answer_explanation": "Contiguous means neighbouring around the ring. Separated bright samples do not prove the required run satisfies the brightness threshold.",
+              "answer_example": "Hypothetical example: Three bright points spaced far apart around the circle leave gaps; they do not form a long uninterrupted arc.",
+              "explanation_required": true
+            },
+            {
+              "problem": "State the order of opening and closing.",
+              "answer": "Opening: erosion then dilation. Closing: dilation then erosion, with the specified structuring element and conventions.",
+              "difficulty": "easy",
+              "answer_explanation": "Opening first shrinks foreground then expands what remains. Closing first expands foreground then shrinks it according to the same stated element.",
+              "answer_example": "Hypothetical example: Opening may remove a small speck; closing may fill a small gap. Exact results depend on the element and foreground convention.",
+              "explanation_required": true
+            }
+          ],
+          "recall_questions": [
+            {
+              "question": "Why can corners be more informative to track than a straight edge?",
+              "answer": "They contain variation in multiple directions, whereas motion along a locally straight edge can remain ambiguous.",
+              "type": "transfer",
+              "answer_explanation": "Along a uniform straight edge, a shift parallel to the edge can leave a local patch looking almost unchanged. A corner supplies changes in two directions.",
+              "answer_example": "Hypothetical example: The corner of a card constrains both horizontal and vertical movement better than a small patch taken from the middle of one straight border.",
+              "explanation_required": true
+            }
+          ],
+          "visual": {
+            "kind": "contrast",
+            "nodes": [
+              {
+                "label": "Flat-like patch",
+                "detail": "Both eigenvalues small"
+              },
+              {
+                "label": "Edge-like patch",
+                "detail": "One large, one small"
+              },
+              {
+                "label": "Corner-like patch",
+                "detail": "Both large"
+              }
+            ],
+            "caption": "Interpretation of local structure-tensor eigenvalues. 'Large' is relative to the operator's scaling and task-specific threshold."
+          },
+          "extra_visual_key": "morphology"
+        }
+      ],
+      "visuals": [
+        {
+          "id": "unit-3-map",
+          "kind": "concept_map",
+          "title": "Unit 3 concept map",
+          "root": "Low-Level Vision",
+          "nodes": [
+            {
+              "label": "3.1 Blobs"
+            },
+            {
+              "label": "3.2 Edges and Lines"
+            },
+            {
+              "label": "3.3 Corners and Points of Interest"
+            }
+          ],
+          "purpose": "Orient the learner within this unit and support reconstruction of its section structure.",
+          "caption": "Branches mean \"contains\". They do not assert causation or prove prerequisite relationships.",
+          "alt_text": "The unit contains: 3.1 Blobs; 3.2 Edges and Lines; 3.3 Corners and Points of Interest.",
+          "question": "Explain the main topics in this unit in plain language, then use the card example to show one connection.",
+          "answer": "The branches are 3.1 Blobs; 3.2 Edges and Lines; 3.3 Corners and Points of Interest. A valid connection must be justified using the relevant lessons.",
+          "source_refs": [
+            {
+              "file": "authored course hierarchy",
+              "role": "curriculum structure"
+            }
+          ],
+          "answer_explanation": "Section 3.1 examines blobs at suitable scales; 3.2 examines edges and lines; 3.3 examines corners, interest regions and morphology. These are local-structure tools, not object-class decisions.",
+          "answer_example": "Combine candidate card borders and corners, then test their arrangement. A shadow edge alone does not establish a card boundary.",
+          "explanation_required": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Folder to Study Pack"
+  short_description: "Build verified learning packs from any course folder"
+  default_prompt: "Use $study-pack to turn this course folder into a source-grounded learning pack with verified documents and QA."

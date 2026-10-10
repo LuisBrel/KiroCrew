@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/knowledge_curriculum.schema.json",
+  "title": "knowledge_curriculum",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "purpose", "domains", "status", "created_at", "updated_at", "data"],
+  "properties": {
+    "title": {"type": "string", "minLength": 1, "maxLength": 500},
+    "purpose": {"type": "string", "minLength": 1, "maxLength": 4000},
+    "domains": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 200}},
+    "status": {"enum": ["draft", "active", "paused", "completed", "retired"]},
+    "created_at": {"type": "string", "minLength": 1},
+    "updated_at": {"type": "string", "minLength": 1},
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["node_ids", "sequencing", "personalization"],
+      "properties": {
+        "node_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+        "sequencing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["strategy", "daily_minutes", "max_queue_items", "anti_metric_gaming"],
+          "properties": {
+            "strategy": {"enum": ["prerequisite_then_due", "prerequisite_then_priority", "manual"]},
+            "daily_minutes": {"type": "integer", "minimum": 5, "maximum": 480},
+            "max_queue_items": {"type": "integer", "minimum": 1, "maximum": 20},
+            "anti_metric_gaming": {"const": true}
+          }
+        },
+        "personalization": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["capability_aware", "goal_ids", "preference_evidence_ids", "origin"],
+          "properties": {
+            "capability_aware": {"const": true},
+            "goal_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+            "preference_evidence_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+            "origin": {"enum": ["explicit_user", "agent_proposal", "deterministic"]}
+          }
+        }
+      }
+    }
+  }
+}

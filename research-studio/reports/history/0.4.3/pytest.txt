@@ -1,0 +1,85 @@
+........................................................................ [ 18%]
+........................................................................ [ 36%]
+........................................................................ [ 54%]
+........................................................................ [ 72%]
+........................................................................ [ 90%]
+........................................                                 [100%]
+=============================== warnings summary ===============================
+tests/test_api.py::test_api_authentication
+  /Users/luisbrel/Desktop/kirocrew_apps/research-studio/backend/server.py:32: NotAppKeyWarning: It is recommended to use web.RequestKey instances for keys.
+  https://docs.aiohttp.org/en/stable/web_advanced.html#request-s-storage
+    request['studio_operator']=True
+
+../.venv-tests312/lib/python3.12/site-packages/_pytest/pathlib.py:102
+  /Users/luisbrel/Desktop/kirocrew_apps/.venv-tests312/lib/python3.12/site-packages/_pytest/pathlib.py:102: PytestWarning: (rm_rf) unknown function <built-in function scandir> when removing /private/var/folders/tb/ds3s0cj15b10f4tt7zn57p180000gn/T/pytest-of-luisbrel/garbage-173c781d-d4a4-4ddf-b218-ac408b1a205f/test_decoder_request_hash_is_b0/workspace/staging/world-job-01/tools:
+  <class 'PermissionError'>: [Errno 1] Operation not permitted: '/private/var/folders/tb/ds3s0cj15b10f4tt7zn57p180000gn/T/pytest-of-luisbrel/garbage-173c781d-d4a4-4ddf-b218-ac408b1a205f/test_decoder_request_hash_is_b0/workspace/staging/world-job-01/tools'
+    warnings.warn(
+
+../.venv-tests312/lib/python3.12/site-packages/_pytest/pathlib.py:95
+  /Users/luisbrel/Desktop/kirocrew_apps/.venv-tests312/lib/python3.12/site-packages/_pytest/pathlib.py:95: PytestWarning: (rm_rf) error removing /private/var/folders/tb/ds3s0cj15b10f4tt7zn57p180000gn/T/pytest-of-luisbrel/garbage-173c781d-d4a4-4ddf-b218-ac408b1a205f/test_decoder_request_hash_is_b0/workspace/staging/world-job-01/tools
+  <class 'OSError'>: [Errno 66] Directory not empty: '/private/var/folders/tb/ds3s0cj15b10f4tt7zn57p180000gn/T/pytest-of-luisbrel/garbage-173c781d-d4a4-4ddf-b218-ac408b1a205f/test_decoder_request_hash_is_b0/workspace/staging/world-job-01/tools'
+    warnings.warn(
+
+../.venv-tests312/lib/python3.12/site-packages/_pytest/pathlib.py:95
+  /Users/luisbrel/Desktop/kirocrew_apps/.venv-tests312/lib/python3.12/site-packages/_pytest/pathlib.py:95: PytestWarning: (rm_rf) error removing /private/var/folders/tb/ds3s0cj15b10f4tt7zn57p180000gn/T/pytest-of-luisbrel/garbage-173c781d-d4a4-4ddf-b218-ac408b1a205f/test_decoder_request_hash_is_b0/workspace/staging/world-job-01
+  <class 'OSError'>: [Errno 66] Directory not empty: '/private/var/folders/tb/ds3s0cj15b10f4tt7zn57p180000gn/T/pytest-of-luisbrel/garbage-173c781d-d4a4-4ddf-b218-ac408b1a205f/test_decoder_request_hash_is_b0/workspace/staging/world-job-01'
+    warnings.warn(
+
+../.venv-tests312/lib/python3.12/site-packages/_pytest/pathlib.py:95
+  /Users/luisbrel/Desktop/kirocrew_apps/.venv-tests312/lib/python3.12/site-packages/_pytest/pathlib.py:95: PytestWarning: (rm_rf) error removing /private/var/folders/tb/ds3s0cj15b10f4tt7zn57p180000gn/T/pytest-of-luisbrel/garbage-173c781d-d4a4-4ddf-b218-ac408b1a205f/test_decoder_request_hash_is_b0/workspace/staging
+  <class 'OSError'>: [Errno 66] Directory not empty: '/private/var/folders/tb/ds3s0cj15b10f4tt7zn57p180000gn/T/pytest-of-luisbrel/garbage-173c781d-d4a4-4ddf-b218-ac408b1a205f/test_decoder_request_hash_is_b0/workspace/staging'
+    warnings.warn(
+
+../.venv-tests312/lib/python3.12/site-packages/_pytest/pathlib.py:95
+  /Users/luisbrel/Desktop/kirocrew_apps/.venv-tests312/lib/python3.12/site-packages/_pytest/pathlib.py:95: PytestWarning: (rm_rf) error removing /private/var/folders/tb/ds3s0cj15b10f4tt7zn57p180000gn/T/pytest-of-luisbrel/garbage-173c781d-d4a4-4ddf-b218-ac408b1a205f/test_decoder_request_hash_is_b0/workspace
+  <class 'OSError'>: [Errno 66] Directory not empty: '/private/var/folders/tb/ds3s0cj15b10f4tt7zn57p180000gn/T/pytest-of-luisbrel/garbage-173c781d-d4a4-4ddf-b218-ac408b1a205f/test_decoder_request_hash_is_b0/workspace'
+    warnings.warn(
+
+../.venv-tests312/lib/python3.12/site-packages/_pytest/pathlib.py:95
+  /Users/luisbrel/Desktop/kirocrew_apps/.venv-tests312/lib/python3.12/site-packages/_pytest/pathlib.py:95: PytestWarning: (rm_rf) error removing /private/var/folders/tb/ds3s0cj15b10f4tt7zn57p180000gn/T/pytest-of-luisbrel/garbage-173c781d-d4a4-4ddf-b218-ac408b1a205f/test_decoder_request_hash_is_b0
+  <class 'OSError'>: [Errno 66] Directory not empty: '/private/var/folders/tb/ds3s0cj15b10f4tt7zn57p180000gn/T/pytest-of-luisbrel/garbage-173c781d-d4a4-4ddf-b218-ac408b1a205f/test_decoder_request_hash_is_b0'
+    warnings.warn(
+
+../.venv-tests312/lib/python3.12/site-packages/_pytest/pathlib.py:95
+  /Users/luisbrel/Desktop/kirocrew_apps/.venv-tests312/lib/python3.12/site-packages/_pytest/pathlib.py:95: PytestWarning: (rm_rf) error removing /private/var/folders/tb/ds3s0cj15b10f4tt7zn57p180000gn/T/pytest-of-luisbrel/garbage-173c781d-d4a4-4ddf-b218-ac408b1a205f
+  <class 'OSError'>: [Errno 66] Directory not empty: '/private/var/folders/tb/ds3s0cj15b10f4tt7zn57p180000gn/T/pytest-of-luisbrel/garbage-173c781d-d4a4-4ddf-b218-ac408b1a205f'
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+______________ coverage: platform darwin, python 3.12.13-final-0 _______________
+
+Name                        Stmts   Miss  Cover   Missing
+---------------------------------------------------------
+backend/__init__.py             1      0   100%
+backend/_runtime_cache.py      11      0   100%
+backend/admission.py           17      0   100%
+backend/api.py                173     33    81%   38, 90-91, 116-123, 146-148, 150-151, 160-167, 170-171, 173-174, 179-184
+backend/backup_crypto.py       38      2    95%   23-24
+backend/campaign.py            53      3    94%   41-43
+backend/common.py              78      2    97%   52, 107
+backend/context.py             28      2    93%   31-32
+backend/documents.py           23      1    96%   31
+backend/engine.py             231     14    94%   61, 89-90, 121-129, 216-217
+backend/evaluation.py          26      0   100%
+backend/evidence.py            95      5    95%   39-42, 113
+backend/execution.py           80      7    91%   28, 34, 37-39, 50, 88
+backend/exports.py            153      4    97%   42-45
+backend/hooks.py               82      6    93%   86-88, 179, 204-205
+backend/importing.py           48      4    92%   44-45, 55-56
+backend/improvement.py         98      0   100%
+backend/jobs.py               244     19    92%   43, 65, 79, 94, 143-145, 183-184, 237, 267, 271-278
+backend/learning.py           160      6    96%   191-192, 207-209, 223
+backend/lifecycle.py          120     21    82%   30-36, 100-103, 107, 127-130, 135-141
+backend/lock.py                26      5    81%   12-13, 15, 19-20
+backend/native.py              83      0   100%
+backend/planning.py           110      0   100%
+backend/providers.py          143     20    86%   55, 65-66, 76-77, 93, 106-110, 112-113, 120, 133-134, 148, 161-162, 164
+backend/server.py              52     12    77%   17, 50-60
+backend/store.py              247      6    98%   151-152, 159-160, 178-179
+backend/transport.py           52     18    65%   28-31, 36-38, 41-49, 51, 55
+---------------------------------------------------------
+TOTAL                        2472    190    92%
+Coverage JSON written to file /private/tmp/rs-validation-ux2/coverage.json
+400 passed, 8 warnings in 51.24s
+

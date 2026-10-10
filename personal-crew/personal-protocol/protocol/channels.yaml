@@ -1,0 +1,58 @@
+schema: personal.protocol_channels.v1
+version: 1
+state: OBSERVED_IN_BUZZ
+community: protocol
+default_visibility: private
+default_human_membership: Luis Brel only
+agent_membership: declared_separately_in_bindings_yaml
+
+channels:
+  - {channel_id: general, section_id: start-here, purpose: general orientation, pre_existing: true}
+  - {channel_id: Welcome, section_id: start-here, purpose: welcome conversation, pre_existing: true}
+  - {channel_id: welcome-everyone, section_id: start-here, purpose: welcome messages, pre_existing: true}
+
+  - {channel_id: inbox, section_id: command, purpose: unclassified capture}
+  - {channel_id: command, section_id: command, purpose: coordination and delegation}
+  - {channel_id: today, section_id: command, purpose: current execution}
+  - {channel_id: briefs, section_id: command, purpose: concise briefings}
+  - {channel_id: weekly, section_id: command, purpose: weekly review and reset}
+
+  - {channel_id: admin, section_id: operations, purpose: practical administration}
+  - {channel_id: calendar, section_id: operations, purpose: calendar planning}
+  - {channel_id: mail, section_id: operations, purpose: mail triage and drafts}
+  - {channel_id: home, section_id: operations, purpose: household tasks}
+  - {channel_id: systems, section_id: operations, purpose: agent system operations}
+  - {channel_id: sandbox, section_id: operations, purpose: isolated experiments}
+
+  - {channel_id: social, section_id: relationships, purpose: social planning}
+  - {channel_id: dates, section_id: relationships, purpose: dates and occasions}
+  - {channel_id: family, section_id: relationships, purpose: family planning}
+  - {channel_id: gifts, section_id: relationships, purpose: gifts and celebrations}
+
+  - {channel_id: health, section_id: wellbeing, purpose: health planning}
+  - {channel_id: habits, section_id: wellbeing, purpose: habits and routines}
+  - {channel_id: sleep, section_id: wellbeing, purpose: sleep and recovery}
+  - {channel_id: care, section_id: wellbeing, purpose: care preparation}
+
+  - {channel_id: learn, section_id: growth, purpose: learning projects}
+  - {channel_id: german, section_id: growth, purpose: German practice}
+  - {channel_id: review, section_id: growth, purpose: review and repetition}
+
+  - {channel_id: research, section_id: research, purpose: bounded research}
+  - {channel_id: travel, section_id: research, purpose: travel planning}
+  - {channel_id: decisions, section_id: research, purpose: decision records}
+
+  - {channel_id: finance, section_id: finance, purpose: financial overview}
+  - {channel_id: budget, section_id: finance, purpose: budgeting}
+  - {channel_id: receipts, section_id: finance, purpose: receipt records}
+  - {channel_id: scenarios, section_id: finance, purpose: financial scenarios}
+
+  - {channel_id: memory, section_id: memory, purpose: confirmed durable context}
+  - {channel_id: prefs, section_id: memory, purpose: confirmed preferences}
+  - {channel_id: lessons, section_id: memory, purpose: lessons learned}
+  - {channel_id: rules, section_id: memory, purpose: operating rules}
+
+  - {channel_id: safety, section_id: safety, purpose: safety and privacy issues}
+  - {channel_id: approvals, section_id: safety, purpose: human approvals}
+  - {channel_id: verify, section_id: safety, purpose: evidence and verification}
+  - {channel_id: audit, section_id: safety, purpose: audit records}

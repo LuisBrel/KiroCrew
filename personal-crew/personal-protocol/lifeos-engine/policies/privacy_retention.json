@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "principles": [
+    "capture broadly, persist selectively",
+    "purpose limitation",
+    "data minimization",
+    "inspectability",
+    "correction",
+    "erasure propagation",
+    "portability"
+  ],
+  "journal_modes": [
+    "normal",
+    "private",
+    "restricted",
+    "temporary",
+    "sealed"
+  ],
+  "raw_conversation_retention": "selected_excerpts_only"
+}

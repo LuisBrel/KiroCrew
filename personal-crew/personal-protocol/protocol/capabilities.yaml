@@ -1,0 +1,136 @@
+schema: personal.protocol_capabilities.v1
+version: 1
+state: DESIGN_ONLY
+
+# Skills provide workflow guidance; MCP tools and adapters provide execution.
+# Neither is attached by this file. The gateway must enforce exact identity,
+# capability, binding, and tool-policy admission before any invocation.
+global_defaults:
+  skills_attached: false
+  mcp_servers_attached: false
+  exact_tools_enabled: false
+  network: deny
+  browser: deny
+  shell: deny
+  filesystem: deny
+  credentials: deny
+  memory_writes: deny
+  external_effects: deny
+
+profiles:
+  - agent_id: PPL-01
+    minimum_required:
+      mode: text_only
+      skills: []
+      exact_mcp_tools: []
+    future_candidates:
+      - capability: briefing
+        skills: [briefing]
+        exact_mcp_tools: []
+        side_effect: false
+        state: disabled
+  - agent_id: ADM-01
+    minimum_required:
+      mode: text_only
+      skills: []
+      exact_mcp_tools: []
+    future_candidates:
+      - capability: calendar_mail_read
+        skills: [date-planner, email]
+        exact_mcp_tools: ["apple:get_apple_day_snapshot", "apple:search_icloud_mail"]
+        side_effect: false
+        state: disabled
+        approval: explicit_owner_and_external_data_policy
+  - agent_id: SOC-01
+    minimum_required:
+      mode: text_only
+      skills: []
+      exact_mcp_tools: []
+    future_candidates: []
+  - agent_id: HLT-01
+    minimum_required:
+      mode: text_only
+      skills: []
+      exact_mcp_tools: []
+    future_candidates: []
+  - agent_id: LRN-01
+    minimum_required:
+      mode: text_only
+      skills: []
+      exact_mcp_tools: []
+    future_candidates:
+      - capability: language_practice
+        skills: [study-pack]
+        exact_mcp_tools: ["language-tutor:language_correct_text", "language-tutor:language_explain_error"]
+        side_effect: false
+        state: disabled
+  - agent_id: RES-01
+    minimum_required:
+      mode: text_only
+      skills: []
+      exact_mcp_tools: []
+    future_candidates:
+      - capability: citation_verification
+        skills: [research]
+        exact_mcp_tools: ["citation-verify:citation_check", "citation-verify:citation_find_source"]
+        side_effect: false
+        state: disabled
+        approval: explicit_egress_policy_and_owner_pilot
+  - agent_id: FIN-01
+    minimum_required:
+      mode: text_only
+      skills: []
+      exact_mcp_tools: []
+    future_candidates:
+      - capability: local_financial_analysis
+        skills: [documentation]
+        exact_mcp_tools: []
+        side_effect: false
+        state: disabled
+        note: no account access, trading, payments, or financial commitments
+  - agent_id: MEM-01
+    minimum_required:
+      mode: text_only
+      skills: []
+      exact_mcp_tools: []
+    future_candidates:
+      - capability: memory_read
+        skills: []
+        exact_mcp_tools: ["memory-tracker:memory_query"]
+        side_effect: false
+        state: disabled
+        note: memory_preferences is omitted because its interface includes local writes
+      - capability: memory_write
+        skills: []
+        exact_mcp_tools: ["memory-tracker:memory_record_learning"]
+        side_effect: true
+        state: disabled
+        approval: explicit_owner_and_supervised_write
+  - agent_id: SAF-01
+    minimum_required:
+      mode: text_only
+      skills: []
+      exact_mcp_tools: []
+    future_candidates: []
+  - agent_id: SYS-01
+    minimum_required:
+      mode: text_only
+      skills: []
+      exact_mcp_tools: []
+    future_candidates:
+      - capability: local_system_review
+        skills: [repo-audit, security-review]
+        exact_mcp_tools: []
+        side_effect: false
+        state: disabled
+
+prohibited_for_all:
+  - arbitrary_shell_or_command_execution
+  - browser_automation
+  - credential_or_keychain_access
+  - external_communication
+  - external_publishing
+  - financial_commitment
+  - destructive_delete_or_restore
+  - autonomous_scheduling
+  - policy_or_approval_record_mutation

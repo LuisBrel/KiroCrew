@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "medical_legal_financial_final_action": "never_autonomous",
+  "diagnosis_from_journal": "prohibited",
+  "autonomous_emergency_contact": "prohibited"
+}

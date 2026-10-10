@@ -1,0 +1,118 @@
+{
+  "tools": [
+    {
+      "id": "calendar",
+      "status": "implemented",
+      "external": true,
+      "provider_neutral": true,
+      "mode": "read-only; deterministic offline fixture; reviewed Google Calendar v3 GET-only provider installed but disabled",
+      "live_provider": "google_calendar_v3 installed but disabled",
+      "activation_policy": "authenticated encrypted store + deployment network authorization + read-only scope attestation + external access-token reference + explicit agent/calendar user grant",
+      "write_operations": [],
+      "raw_event_content_persisted": false,
+      "credentials_persisted": false,
+      "reason": "No live provider is active in source; calendar mutations are not implemented."
+    },
+    {
+      "id": "canonical_store",
+      "status": "implemented",
+      "external": false,
+      "provider_neutral": true
+    },
+    {
+      "id": "contacts",
+      "status": "implemented",
+      "external": true,
+      "provider_neutral": true,
+      "reason": "Contact mutation is deliberately absent.",
+      "mode": "names/basic read-only; deterministic fixture; reviewed Google People provider installed but disabled",
+      "live_provider": "google_people_readonly installed but disabled",
+      "activation_policy": "authenticated encrypted store + deployment network authorization + exact read-only scope attestation + external credential reference + explicit agent/account grant",
+      "write_operations": [],
+      "raw_content_persisted": false,
+      "credentials_persisted": false
+    },
+    {
+      "id": "control_center",
+      "status": "implemented",
+      "external": false,
+      "provider_neutral": true,
+      "mode": "read-only-default; opt-in explicit-user command API"
+    },
+    {
+      "id": "email",
+      "status": "implemented",
+      "external": true,
+      "provider_neutral": true,
+      "reason": "Email mutation is deliberately absent.",
+      "mode": "metadata-only; deterministic fixture; reviewed Gmail metadata provider installed but disabled",
+      "live_provider": "google_gmail_metadata installed but disabled",
+      "activation_policy": "authenticated encrypted store + deployment network authorization + exact metadata-only scope attestation + external credential reference + explicit agent/account grant",
+      "write_operations": [],
+      "raw_content_persisted": false,
+      "credentials_persisted": false
+    },
+    {
+      "id": "encrypted_artifacts",
+      "status": "implemented",
+      "external": false,
+      "provider_neutral": true
+    },
+    {
+      "id": "model_reasoner",
+      "status": "implemented",
+      "external": true,
+      "provider_neutral": true,
+      "mode": "deterministic fixture/offline default; reviewed Responses API transport installed but disabled",
+      "live_provider": "openai_responses installed but disabled",
+      "activation_policy": "authenticated encrypted store + deployment network authorization + reviewed provider activation + explicit agent-bound user grant",
+      "remote_store_requested": false,
+      "tools_requested": false,
+      "stream_requested": false,
+      "background_requested": false,
+      "raw_content_persisted": false,
+      "reason": "live transport remains fail-closed until deployment and the user independently authorize a bounded agent/contract/sensitivity grant"
+    },
+    {
+      "id": "notifications",
+      "status": "implemented",
+      "external": false,
+      "provider_neutral": true,
+      "reason": "External notification delivery is deliberately absent.",
+      "mode": "local-only reversible notifications; no external delivery",
+      "write_operations": [
+        "local_create",
+        "local_dismiss",
+        "local_snooze"
+      ],
+      "external_delivery": false,
+      "raw_external_content_autocreate": false
+    },
+    {
+      "id": "schema_registry",
+      "status": "implemented",
+      "external": false,
+      "provider_neutral": true
+    },
+    {
+      "id": "user_command_layer",
+      "status": "implemented",
+      "external": false,
+      "provider_neutral": true,
+      "mode": "encrypted-store; reauth; prepare-confirm-commit; no connector execution"
+    },
+    {
+      "id": "web_research",
+      "status": "implemented",
+      "external": true,
+      "provider_neutral": true,
+      "mode": "disabled-by-default live HTTPS fetch; deterministic offline fixture/search; read-only; explicit deployment activation plus agent/domain grant required",
+      "live_provider": "https_readonly installed but disabled",
+      "redirects": false,
+      "raw_content_persisted": false,
+      "reason": "reviewed live fetch transport exists but remains fail-closed until explicit deployment activation and a user-created scoped research grant",
+      "dns_policy": "all resolved addresses must be globally routable; selected validated numeric address is pinned for TLS",
+      "transport_policy": "HTTPS 443 only; hostname-verified TLS; no proxy environment, cookies, authentication, redirects, or compressed responses"
+    }
+  ]
+}

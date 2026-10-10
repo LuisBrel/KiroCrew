@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/model_provider_reservation.schema.json",
+  "title": "model_provider_reservation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "grant_id", "grantee", "provider_id", "contract", "sensitivity",
+    "request_sha256", "status", "reserved_cost_usd", "actual_cost_usd",
+    "attempts", "started_at", "completed_at", "error_class",
+    "raw_input_persisted", "raw_output_persisted", "credentials_persisted"
+  ],
+  "properties": {
+    "grant_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "grantee": {"type": "string", "minLength": 1, "maxLength": 200},
+    "provider_id": {"type": "string", "minLength": 1, "maxLength": 100},
+    "contract": {"type": "string", "minLength": 1, "maxLength": 100},
+    "sensitivity": {"enum": ["public", "ordinary", "private", "sensitive", "restricted"]},
+    "request_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "status": {"enum": ["initiated", "success", "error", "unavailable", "rejected", "fallback"]},
+    "reserved_cost_usd": {"type": "number", "minimum": 0, "maximum": 10000},
+    "actual_cost_usd": {"type": "number", "minimum": 0, "maximum": 10000},
+    "attempts": {"type": "integer", "minimum": 0, "maximum": 100},
+    "started_at": {"type": "string", "format": "date-time"},
+    "completed_at": {"type": ["string", "null"], "format": "date-time"},
+    "error_class": {"type": ["string", "null"], "maxLength": 200},
+    "raw_input_persisted": {"const": false},
+    "raw_output_persisted": {"const": false},
+    "credentials_persisted": {"const": false}
+  }
+}

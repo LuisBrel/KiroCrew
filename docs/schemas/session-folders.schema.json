@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "kirocrew_apps/docs/schemas/session-folders.schema.json",
+  "title": "KiroCrew app session folders",
+  "description": "The sidebar folders an app asks a kirocrew-conductor session to create after install, at <app>/setup/session-folders.json. Creating is additive: existing folders are skipped and nothing is ever moved, renamed or deleted. Rules a schema cannot state are enforced by setup/session-folders/session_folders.py: the first folder is the single top-level team folder; every other path is inside it and its parent is listed earlier; '<Team>/Conductor' is required, with default_agent '<app id>-conductor' (the app's own conductor, which the app must ship; session_folders.py CONDUCTOR_EXCEPTIONS lists the one older name, software-engineering-lead-swe for software-engineering-control) or 'kirocrew-conductor' when the app ships none; an app that ships 38 agents or fewer, not counting its own conductor, declares '<Team>/<agent name>' for each, with that agent as default_agent; default_agent names an agent the app ships, kirocrew-conductor, kirocrew-worker, or null.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "app", "folders"],
+  "properties": {
+    "schema": {"const": 1},
+    "app": {
+      "description": "The app.json name of the app this file ships in.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "folders": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "default_agent"],
+        "properties": {
+          "path": {
+            "description": "'/'-separated folder path. Each name is 1-100 characters with no '/', '\\', control character or leading/trailing whitespace, and is not '.', '..', 'root' or a 12-hex folder id.",
+            "type": "string",
+            "pattern": "^[^/\\\\\\s\\x00-\\x1f\\x7f](?:[^/\\\\\\x00-\\x1f\\x7f]{0,98}[^/\\\\\\s\\x00-\\x1f\\x7f])?(?:/[^/\\\\\\s\\x00-\\x1f\\x7f](?:[^/\\\\\\x00-\\x1f\\x7f]{0,98}[^/\\\\\\s\\x00-\\x1f\\x7f])?)*$",
+            "not": {"pattern": "(?:^|/)(?:\\.|\\.\\.|[Rr][Oo][Oo][Tt]|[0-9a-f]{12})(?:/|$)"}
+          },
+          "default_agent": {
+            "description": "Agent recorded for the folder. chat_folder_create cannot set it today, so the conductor reports it for the person to set in the folder's settings.",
+            "oneOf": [
+              {"type": "null"},
+              {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"}
+            ]
+          }
+        }
+      }
+    }
+  }
+}

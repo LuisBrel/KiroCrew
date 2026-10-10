@@ -1,0 +1,43 @@
+{
+  "schema": "venture.model-cycle-evidence.v1",
+  "as_of": "2026-09-19",
+  "evidence_scope": "actual-local-gradient-training-on-small-synthetic-model",
+  "model_repository_commit": "85aaba9879afffae008251109da46a173e01722e",
+  "worker_sha256": "569ca93774b4115bf5aa828891a3d181a17b5cad66898ed6a49005d93fabb99d",
+  "broker_sha256": "9e768eb10f14125209acc46a7e41ee083824d9bb30789f85adfbf4cebdd98550",
+  "full_report_sha256": "fcf62120ac2567497cbbdb25f104b48f4e2cd97531935f602deece9acd9f1dae",
+  "publication_preview_content_sha256": "30104b4e0521136e40c1de8762ea06178938a99cd1d1934c032af7926efd9b83",
+  "environment": {"python": "3.13.5", "torch": "2.10.0+cpu", "safetensors": "0.7.0", "device": "cpu", "threads": 1},
+  "model": {"family": "tiny-context-lm-v1", "parameters": 5984, "safetensors_bytes": 24384, "vocabulary": 16, "context": 4, "foundation_model": false},
+  "protocol": {"seeds": [7, 11, 19], "scratch_steps": 120, "continuation_steps": 240, "baseline_learning_rate": 0.005, "candidate_learning_rates": [0.003, 0.01], "max_retention_loss": 0.03, "minimum_mean_target_gain": 0.02, "selection": "development-only; frozen before final evaluation", "worker_processes": 24},
+  "development": [
+    {"id": "candidate-0", "learning_rate": 0.003, "mean_target_gain": 0.1953125, "max_retention_loss": 0.0078125, "eligible": true},
+    {"id": "candidate-1", "learning_rate": 0.01, "mean_target_gain": 0.2734375, "max_retention_loss": 0.03515625, "eligible": false}
+  ],
+  "selected": "candidate-0",
+  "heldout": [
+    {"seed": 7, "examples_per_task": 256, "baseline_target_accuracy": 0.0859375, "candidate_target_accuracy": 0.3046875, "baseline_retention_accuracy": 1.0, "candidate_retention_accuracy": 1.0, "candidate_next_token_p50_ms": 0.071312, "candidate_next_token_p95_ms": 0.099004},
+    {"seed": 11, "examples_per_task": 256, "baseline_target_accuracy": 0.08203125, "candidate_target_accuracy": 0.29296875, "baseline_retention_accuracy": 1.0, "candidate_retention_accuracy": 1.0, "candidate_next_token_p50_ms": 0.069157, "candidate_next_token_p95_ms": 0.140621},
+    {"seed": 19, "examples_per_task": 256, "baseline_target_accuracy": 0.12890625, "candidate_target_accuracy": 0.3203125, "baseline_retention_accuracy": 1.0, "candidate_retention_accuracy": 0.9921875, "candidate_next_token_p50_ms": 0.070179, "candidate_next_token_p95_ms": 0.096482}
+  ],
+  "mean_target_gain": 0.20703125,
+  "paired_gain_sample_sd": 0.014084184669781208,
+  "maximum_reload_logit_error": 0.0,
+  "worker_process_seconds_including_startup": 132.66600971500043,
+  "training_worker_seconds": 34.12134243700052,
+  "final_resume_changed_files": false,
+  "tests": {"passed": 152, "scope": "57 model-worker/broker/publication checks and 95 earlier replay checks", "runtime_seconds": 3.81, "full_repository_suite": false, "native_publication_ports": "test-doubles"},
+  "native_task_id": null,
+  "native_artifact": null,
+  "native_knowledge_published": false,
+  "promoted": false,
+  "limits": [
+    "No pretrained foundation model, GPU or private corpus used.",
+    "Fine-tuning gets extra data/compute; no equal-budget no-replay ablation was run.",
+    "Heldout examples are split-disjoint but not secret from the trusted local operator.",
+    "Repeated fixed-seed runs are reproducibility checks, not independent replication.",
+    "Latency is warm batch-one forward time, not autoregressive generation throughput.",
+    "No demonstrated recursive optimizer improvement, actual live agent gain or production safety.",
+    "Models/checkpoints remain in retained local output, not Git or a shared Knowledge graph."
+  ]
+}

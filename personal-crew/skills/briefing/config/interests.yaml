@@ -1,0 +1,397 @@
+# Interests config: what the live brief fetches (feeds) and how it ranks (topics).
+# Topics weighted 0.0–1.0; muted_terms suppress items containing any match.
+# Every source here is also listed in config/source-registry.yaml (status: enabled);
+# tests/test_source_registry.py fails if the two disagree.
+feeds:
+  rss:
+    # General technology
+    - url: "https://feeds.arstechnica.com/arstechnica/index"
+      label: "Ars Technica · Tech"
+      category: "engineering"
+    - url: "https://hnrss.org/frontpage"
+      label: "HN via RSS"
+      category: "engineering"
+    - url: "https://lobste.rs/rss"
+      label: "Lobsters · Development"
+      category: "engineering"
+    - url: "https://github.blog/feed/"
+      label: "GitHub Blog · Development"
+      category: "engineering"
+    - url: "https://github.blog/changelog/feed/"
+      label: "GitHub Changelog · Releases"
+      category: "engineering"
+    - url: "https://blog.rust-lang.org/feed.xml"
+      label: "Rust Blog · Development"
+      category: "engineering"
+    - url: "https://kubernetes.io/feed.xml"
+      label: "Kubernetes · Infrastructure"
+      category: "engineering"
+    - url: "https://hacks.mozilla.org/feed/"
+      label: "Mozilla Hacks · Web"
+      category: "engineering"
+    - url: "https://blog.python.org/feeds/posts/default"
+      label: "Python Insider · Development"
+      category: "engineering"
+    - url: "https://stackoverflow.blog/feed/"
+      label: "Stack Overflow · Development"
+      category: "engineering"
+
+    # Cybersecurity
+    - url: "https://www.cisa.gov/cybersecurity-advisories/all.xml"
+      label: "CISA · Cybersecurity"
+      category: "security"
+    - url: "https://krebsonsecurity.com/feed/"
+      label: "Krebs · Cybersecurity"
+      category: "security"
+    - url: "https://www.bleepingcomputer.com/feed/"
+      label: "BleepingComputer · Cybersecurity"
+      category: "security"
+    - url: "https://therecord.media/feed"
+      label: "The Record · Cybersecurity"
+      category: "security"
+    - url: "https://isc.sans.edu/rssfeed.xml"
+      label: "SANS ISC · Cybersecurity"
+      category: "security"
+
+    # Geopolitics, Europe, Spain, and policy
+    - url: "https://warontherocks.com/feed/"
+      label: "War on the Rocks · Geopolitics"
+      category: "geopolitics"
+    - url: "https://feeds.bbci.co.uk/news/world/rss.xml"
+      label: "BBC World · Geopolitics"
+      category: "geopolitics"
+    - url: "https://feeds.bbci.co.uk/news/world/europe/rss.xml"
+      label: "BBC Europe · Europe"
+      category: "europe"
+    - url: "https://www.theguardian.com/world/rss"
+      label: "The Guardian · Geopolitics"
+      category: "geopolitics"
+    - url: "https://www.theguardian.com/world/europe-news/rss"
+      label: "The Guardian · Europe"
+      category: "europe"
+    - url: "https://www.theguardian.com/world/spain/rss"
+      label: "The Guardian · Spain"
+      category: "spain"
+
+    # Economy, markets, and public health
+    - url: "https://feeds.bbci.co.uk/news/business/rss.xml"
+      label: "BBC Business · Economy"
+      category: "economy"
+    - url: "https://feeds.bbci.co.uk/news/health/rss.xml"
+      label: "BBC Health · Health"
+      category: "health"
+    - url: "https://www.theguardian.com/business/rss"
+      label: "The Guardian · Business"
+      category: "economy"
+
+    # AI research labs and infrastructure
+    - url: "https://openai.com/news/rss.xml"
+      label: "OpenAI · Research and Releases"
+      category: "ai"
+    - url: "https://research.google/blog/rss/"
+      label: "Google Research · Research"
+      category: "ai"
+    - url: "https://www.microsoft.com/en-us/research/feed/"
+      label: "Microsoft Research · Research"
+      category: "ai"
+    - url: "https://huggingface.co/blog/feed.xml"
+      label: "Hugging Face · AI"
+      category: "ai"
+    - url: "https://developer.nvidia.com/blog/feed/"
+      label: "NVIDIA Developer · AI Systems"
+      category: "ai"
+
+    # Health and nutrition
+    - url: "https://news.harvard.edu/gazette/feed/"
+      label: "Harvard Gazette · Health and Science"
+      category: "health"
+    - url: "https://nutritionfacts.org/feed/"
+      label: "NutritionFacts · Nutrition"
+      category: "health"
+    # Local (Barcelona / Catalonia / Spain) -- fills the Local panel. Categories
+    # are declared per feed; the pipeline carries them onto each published item.
+    - url: "https://www.vilaweb.cat/feed/"
+      label: "VilaWeb · Catalonia"
+      category: "local"
+    - url: "https://feeds.elpais.com/mrss-s/pages/ep/site/cat.elpais.com/portada"
+      label: "El Pais Catalunya · Local"
+      category: "local"
+    - url: "https://www.euronews.com/rss?level=theme&name=business"
+      label: "Euronews Business · Economy"
+      category: "economy"
+  rss_max_items: 30
+  hackernews:
+    enabled: true
+    max_items: 30
+    scan_items: 60
+    keywords:
+      - "AI"
+      - "artificial intelligence"
+      - "machine learning"
+      - "deep learning"
+      - "LLM"
+      - "language model"
+      - "transformer"
+      - "inference"
+      - "training"
+      - "fine-tuning"
+      - "agent"
+      - "robotics"
+      - "computer vision"
+      - "software"
+      - "programming"
+      - "developer"
+      - "open source"
+      - "Rust"
+      - "Python"
+      - "TypeScript"
+      - "database"
+      - "compiler"
+      - "distributed systems"
+      - "Kubernetes"
+      - "GPU"
+      - "CUDA"
+      - "benchmark"
+      - "evaluation"
+      - "security"
+      - "cybersecurity"
+      - "vulnerability"
+      - "privacy"
+  arxiv:
+    enabled: true
+    categories:
+      - cs.AI
+      - cs.CL
+      - cs.CR
+      - cs.LG
+      - cs.RO
+      - cs.CV
+      - cs.SE
+      - cs.CY
+      - cs.MA
+      - cs.NE
+      - stat.ML
+    max_results: 20
+  github_trending:
+    enabled: true
+    # stars_gained: github.com/trending, ranked by stars gained in `since`
+    #   (daily | weekly | monthly), any repo age. languages: "" = all languages.
+    #   One plain read-only GET per run (R12-B-D1): only the first language is read.
+    # new_repos: Search API, repos CREATED in since_days, by total stars
+    #   (since_days / min_stars apply only to this mode).
+    mode: "stars_gained"
+    since: "daily"
+    languages:
+      - ""
+    since_days: 7
+    min_stars: 50
+    max_items: 15
+  github_releases:
+    # Public https://github.com/<owner>/<repo>/releases.atom per repo; keyless.
+    # Same load-bearing list as ego-browser's LinkedIn discovery map (§1a);
+    # tests/test_source_registry.py keeps the two in step.
+    enabled: true
+    max_items_per_repo: 2
+    repos:
+      - "vllm-project/vllm"
+      - "sgl-project/sglang"
+      - "ggml-org/llama.cpp"
+      - "huggingface/transformers"
+      - "huggingface/lerobot"
+      - "pytorch/pytorch"
+      - "triton-lang/triton"
+      - "NVIDIA/TensorRT-LLM"
+      - "microsoft/DeepSpeed"
+      - "ray-project/ray"
+      - "ollama/ollama"
+      - "unslothai/unsloth"
+      - "EleutherAI/lm-evaluation-harness"
+      - "modelcontextprotocol/servers"
+      - "langchain-ai/langchain"
+  huggingface:
+    # Keyless: the public model listing serves newest models without a key.
+    # Only models updated inside since_days are kept, so it reads as "what
+    # changed". Queries are matched against model names.
+    enabled: true
+    since_days: 30
+    max_items: 15
+    queries:
+      - "llm"
+      - "reasoning"
+  youtube:
+    # Public channel Atom feeds — no API key, no cookies. transcripts: true
+    # pulls captions via yt-dlp for the newest transcript_limit videos per
+    # channel and adds bullet highlights to the item body.
+    # The CHANNEL LIST is not here (round 13): it is the user's file
+    # <app>/data/briefing/youtube-channels.json, seeded once from the youtube
+    # entries of config/source-registry.yaml and edited from the dashboard.
+    # Schema: references/youtube-channels.schema.json.
+    enabled: true
+    max_items: 20
+    transcripts: true
+    # captions are pulled for this many newest videos per channel;
+    # raise it (and `channels`) as the watch list grows.
+    transcript_limit: 10
+    # caption languages tried, in preference order (yt-dlp --sub-langs);
+    # Spanish added so Spanish-language channels get takeaways too.
+    transcript_langs:
+      - "en"
+      - "es"
+  reddit:
+    # Keyless subreddit Atom listings (the .json endpoints are 403 without a
+    # key). Requests are spaced; the lane rate-limits, so keep this list short.
+    # Threads are LEADS (references/sources.md §3.9, R12-B-D4): quarantined,
+    # shown in the Leads tab, never ranked or cited as news.
+    enabled: true
+    listing: "top"
+    window: "day"
+    max_items: 10
+    subreddits:
+      - "LocalLLaMA"
+      - "MachineLearning"
+  weather:
+    locations:
+      - name: "Münster"
+        latitude: 51.9607
+        longitude: 7.6261
+      - name: "Brakel"
+        latitude: 51.7175
+        longitude: 9.1859
+      - name: "Turin"
+        latitude: 45.0703
+        longitude: 7.6869
+
+topics:
+  - name: "ai_ml"
+    weight: 0.9
+    keywords:
+      - "machine learning"
+      - "large language model"
+      - "LLM"
+      - "transformer"
+      - "diffusion model"
+      - "RLHF"
+      - "fine-tuning"
+      - "neural network"
+      - "deep learning"
+      - "AI agent"
+  - name: "security"
+    weight: 0.8
+    keywords:
+      - "zero-day"
+      - "vulnerability"
+      - "CVE"
+      - "exploit"
+      - "ransomware"
+      - "supply chain attack"
+      - "prompt injection"
+      - "OAuth"
+      - "authentication bypass"
+      - "sandbox escape"
+  - name: "privacy"
+    weight: 0.7
+    keywords:
+      - "GDPR"
+      - "data breach"
+      - "privacy"
+      - "surveillance"
+      - "encryption"
+      - "end-to-end"
+      - "metadata"
+      - "fingerprinting"
+  - name: "geopolitics"
+    weight: 0.6
+    keywords:
+      - "geopolitics"
+      - "diplomacy"
+      - "sanctions"
+      - "NATO"
+      - "European Union"
+      - "China"
+      - "Taiwan"
+      - "Russia"
+      - "Ukraine"
+      - "Middle East"
+      - "export controls"
+      - "trade policy"
+  - name: "model_training"
+    weight: 0.8
+    keywords:
+      - "pre-training"
+      - "pretraining"
+      - "post-training"
+      - "alignment"
+      - "RLHF"
+      - "reasoning"
+      - "AI safety"
+      - "model evaluation"
+      - "evals"
+      - "inference"
+  - name: "health_nutrition"
+    weight: 0.5
+    keywords:
+      - "nutrition"
+      - "dietary"
+      - "protein"
+      - "exercise"
+      - "sleep"
+      - "public health"
+      - "cardiovascular"
+      - "metabolic"
+      - "clinical trial"
+      - "micronutrient"
+  - name: "apple"
+    weight: 0.6
+    keywords:
+      - "macOS"
+      - "iOS"
+      - "Swift"
+      - "Apple Silicon"
+      - "Xcode"
+      - "Vision Pro"
+      - "Metal"
+      - "SwiftUI"
+  - name: "tools"
+    weight: 0.5
+    keywords:
+      - "Rust"
+      - "Python 3.1"
+      - "uv"
+      - "sqlite"
+      - "LM Studio"
+      - "Ollama"
+      - "MLX"
+      - "Homebrew"
+
+  - name: "model_releases"
+    weight: 0.9
+    keywords:
+      - "GPT"
+      - "Gemini"
+      - "Claude"
+      - "Llama"
+      - "Qwen"
+      - "DeepSeek"
+      - "Kimi"
+      - "Grok"
+      - "Mistral"
+      - "Nemotron"
+      - "GLM"
+      - "DeepMind"
+      - "OpenAI"
+      - "Anthropic"
+      - "Hugging Face"
+      - "huggingface"
+
+muted_terms:
+  - "cryptocurrency"
+  - "NFT"
+  - "meme coin"
+  - "click here to win"
+  - "sponsored content"
+
+ranking:
+  top_n: 15
+  freshness_hours: 72
+  dedupe:
+    cosine_threshold: 0.85

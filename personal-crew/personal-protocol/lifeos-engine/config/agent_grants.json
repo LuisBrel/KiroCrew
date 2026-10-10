@@ -1,0 +1,763 @@
+{
+  "grants": {
+    "research_director": {
+      "skills": [
+        "capabilities",
+        "knowledge",
+        "register_source",
+        "research_activity",
+        "research_fetch",
+        "research_register_source",
+        "research_status",
+        "search_sources",
+        "system_health"
+      ],
+      "action_ceiling": "A2",
+      "status": "active"
+    },
+    "capability_transfer_coach": {
+      "skills": [
+        "assess_capability",
+        "capabilities",
+        "create_knowledge_unit",
+        "create_transfer_challenge",
+        "kce_dashboard",
+        "knowledge",
+        "queue_calibration_question",
+        "record_transfer",
+        "refresh_knowledge_curriculum",
+        "schedule_capability_review",
+        "system_health"
+      ],
+      "action_ceiling": "A2",
+      "status": "active"
+    },
+    "experience_travel_planner": {
+      "skills": [
+        "create_goal",
+        "create_plan",
+        "goals",
+        "luis_b_claims",
+        "plans",
+        "queue_calibration_question",
+        "system_health"
+      ],
+      "action_ceiling": "A3",
+      "status": "active"
+    },
+    "calendar_architect": {
+      "skills": [
+        "build_daily_plan",
+        "build_weekly_plan",
+        "calendar_agenda",
+        "calendar_list_calendars",
+        "calendar_list_events",
+        "calendar_status",
+        "create_goal",
+        "create_plan",
+        "create_task",
+        "goals",
+        "luis_b_claims",
+        "plans",
+        "queue_calibration_question",
+        "system_health",
+        "update_task"
+      ],
+      "action_ceiling": "A3",
+      "status": "active"
+    },
+    "nutrition_planner": {
+      "skills": [
+        "goals",
+        "luis_b_claims",
+        "plans",
+        "system_health"
+      ],
+      "action_ceiling": "A1",
+      "status": "active"
+    },
+    "permission_controller": {
+      "skills": [
+        "calendar_grants",
+        "calendar_status",
+        "create_calendar_grant",
+        "create_model_provider_grant",
+        "create_personal_connector_grant",
+        "inspect_traces",
+        "model_provider_grants",
+        "personal_connector_grants",
+        "personal_services_status",
+        "revoke_calendar_grant",
+        "revoke_model_provider_grant",
+        "revoke_personal_connector_grant",
+        "system_health"
+      ],
+      "action_ceiling": "A2",
+      "status": "active"
+    },
+    "reflection_companion": {
+      "skills": [
+        "consult_luis_b",
+        "goals",
+        "journal_add",
+        "life_graph",
+        "luis_b_claims",
+        "model_interpret_journal",
+        "model_reflect",
+        "personal_evidence",
+        "plans",
+        "queue_calibration_question",
+        "reflect_on_journal",
+        "retrieve_memory",
+        "submit_personal_evidence",
+        "system_health"
+      ],
+      "action_ceiling": "A1",
+      "status": "active"
+    },
+    "decision_analyst": {
+      "skills": [
+        "create_goal",
+        "create_plan",
+        "goals",
+        "luis_b_claims",
+        "plans",
+        "queue_calibration_question",
+        "system_health"
+      ],
+      "action_ceiling": "A2",
+      "status": "active"
+    },
+    "evidence_synthesizer": {
+      "skills": [
+        "capabilities",
+        "detect_source_conflict",
+        "extract_supported_claims",
+        "knowledge",
+        "research_activity",
+        "research_fetch",
+        "research_status",
+        "search_sources",
+        "system_health"
+      ],
+      "action_ceiling": "A1",
+      "status": "active"
+    },
+    "scenario_simulator": {
+      "skills": [
+        "create_goal",
+        "create_plan",
+        "goals",
+        "luis_b_claims",
+        "plans",
+        "queue_calibration_question",
+        "system_health"
+      ],
+      "action_ceiling": "A1",
+      "status": "dormant"
+    },
+    "life_orchestrator": {
+      "skills": [
+        "assess_capability",
+        "backup_state_encrypted",
+        "build_daily_plan",
+        "build_weekly_plan",
+        "calendar_agenda",
+        "calendar_list_calendars",
+        "calendar_list_events",
+        "calendar_status",
+        "calibration_coverage",
+        "calibration_debt",
+        "capabilities",
+        "complete_review",
+        "confirm_luis_b_update",
+        "consult_luis_b",
+        "correct_luis_b",
+        "create_autobiographical_event",
+        "create_context_record",
+        "create_goal",
+        "create_knowledge_unit",
+        "create_life_epoch",
+        "create_life_interpretation",
+        "create_memory",
+        "create_person_record",
+        "create_place_record",
+        "create_plan",
+        "create_project",
+        "create_relationship_event_record",
+        "create_relationship_record",
+        "create_scholarly_watchlist",
+        "create_task",
+        "decrypt_state_export",
+        "export_state_encrypted",
+        "goals",
+        "import_state",
+        "initialize_onboarding",
+        "inspect_traces",
+        "journal_add",
+        "kce_dashboard",
+        "knowledge",
+        "life_graph",
+        "local_notifications",
+        "luis_b_claims",
+        "model_detect_contradiction",
+        "model_extract_autobiographical_candidates",
+        "model_generate_calibration_question",
+        "model_interpret_journal",
+        "model_propose_luis_b_update",
+        "model_provider_grants",
+        "model_reflect",
+        "model_synthesize_knowledge",
+        "onboarding_status",
+        "personal_evidence",
+        "personal_services_status",
+        "plans",
+        "propose_luis_b_update",
+        "queue_calibration_question",
+        "record_outcome",
+        "research_activity",
+        "research_status",
+        "restore_state_encrypted",
+        "retrieve_memory",
+        "run_life_story_session",
+        "scholarly_status",
+        "scholarly_status_candidates",
+        "scholarly_watchlists",
+        "set_calibration_coverage",
+        "set_scholarly_watchlist_status",
+        "submit_personal_evidence",
+        "system_health",
+        "update_task"
+      ],
+      "action_ceiling": "A3",
+      "status": "active"
+    },
+    "identity_auditor": {
+      "skills": [
+        "calibration_debt",
+        "consult_luis_b",
+        "inspect_traces",
+        "life_graph",
+        "luis_b_claims",
+        "personal_evidence",
+        "retrieve_memory",
+        "system_health"
+      ],
+      "action_ceiling": "A1",
+      "status": "active"
+    },
+    "audit_agent": {
+      "skills": [
+        "calendar_activity",
+        "calendar_status",
+        "inspect_traces",
+        "personal_connector_activity",
+        "personal_services_status",
+        "system_health"
+      ],
+      "action_ceiling": "A1",
+      "status": "active"
+    },
+    "capacity_planner": {
+      "skills": [
+        "build_daily_plan",
+        "build_weekly_plan",
+        "calendar_agenda",
+        "calendar_status",
+        "create_goal",
+        "create_plan",
+        "goals",
+        "luis_b_claims",
+        "plans",
+        "queue_calibration_question",
+        "system_health"
+      ],
+      "action_ceiling": "A2",
+      "status": "active"
+    },
+    "future_self_simulator": {
+      "skills": [
+        "goals",
+        "luis_b_claims",
+        "plans",
+        "system_health"
+      ],
+      "action_ceiling": "A1",
+      "status": "active"
+    },
+    "red_team": {
+      "skills": [
+        "capabilities",
+        "knowledge",
+        "system_health"
+      ],
+      "action_ceiling": "A1",
+      "status": "dormant"
+    },
+    "deep_researcher": {
+      "skills": [
+        "capabilities",
+        "knowledge",
+        "research_fetch",
+        "research_status",
+        "search_sources",
+        "system_health"
+      ],
+      "action_ceiling": "A1",
+      "status": "active"
+    },
+    "project_manager": {
+      "skills": [
+        "build_daily_plan",
+        "build_weekly_plan",
+        "create_goal",
+        "create_plan",
+        "create_project",
+        "create_task",
+        "goals",
+        "luis_b_claims",
+        "plans",
+        "queue_calibration_question",
+        "record_outcome",
+        "system_health",
+        "update_task"
+      ],
+      "action_ceiling": "A3",
+      "status": "active"
+    },
+    "activity_planner": {
+      "skills": [
+        "goals",
+        "luis_b_claims",
+        "plans",
+        "system_health"
+      ],
+      "action_ceiling": "A1",
+      "status": "dormant"
+    },
+    "knowledge_capability_director": {
+      "skills": [
+        "assess_capability",
+        "capabilities",
+        "create_digest",
+        "create_knowledge_curriculum",
+        "create_knowledge_unit",
+        "kce_dashboard",
+        "knowledge",
+        "model_extract_knowledge_claims",
+        "model_synthesize_knowledge",
+        "queue_calibration_question",
+        "refresh_knowledge_curriculum",
+        "refresh_stale_knowledge",
+        "schedule_capability_review",
+        "scholarly_status",
+        "scholarly_status_candidates",
+        "system_health"
+      ],
+      "action_ceiling": "A2",
+      "status": "active"
+    },
+    "knowledge_scout": {
+      "skills": [
+        "assess_capability",
+        "capabilities",
+        "create_knowledge_unit",
+        "kce_dashboard",
+        "knowledge",
+        "queue_calibration_question",
+        "rank_knowledge_candidate",
+        "refresh_scholarly_status",
+        "refresh_stale_knowledge",
+        "register_source",
+        "research_activity",
+        "research_fetch",
+        "research_status",
+        "scholarly_status",
+        "scholarly_status_candidates",
+        "search_sources",
+        "system_health"
+      ],
+      "action_ceiling": "A1",
+      "status": "active"
+    },
+    "source_verifier": {
+      "skills": [
+        "capabilities",
+        "detect_source_conflict",
+        "discover_scholarly_updates",
+        "kce_dashboard",
+        "knowledge",
+        "refresh_scholarly_status",
+        "refresh_scholarly_watchlist",
+        "research_fetch",
+        "research_status",
+        "review_scholarly_status",
+        "scholarly_status",
+        "scholarly_status_candidates",
+        "scholarly_watchlists",
+        "search_sources",
+        "system_health",
+        "verify_claim_support",
+        "verify_sources"
+      ],
+      "action_ceiling": "A2",
+      "status": "active"
+    },
+    "iics_calibrator": {
+      "skills": [
+        "calibration_coverage",
+        "calibration_debt",
+        "life_graph",
+        "luis_b_claims",
+        "model_extract_autobiographical_candidates",
+        "model_generate_calibration_question",
+        "onboarding_status",
+        "personal_evidence",
+        "queue_calibration_question",
+        "run_life_story_session",
+        "set_calibration_coverage",
+        "submit_personal_evidence",
+        "system_health"
+      ],
+      "action_ceiling": "A1",
+      "status": "active"
+    },
+    "energy_coordinator": {
+      "skills": [
+        "goals",
+        "luis_b_claims",
+        "plans",
+        "system_health"
+      ],
+      "action_ceiling": "A1",
+      "status": "active"
+    },
+    "assessment_agent": {
+      "skills": [
+        "assess_capability",
+        "capabilities",
+        "create_goal",
+        "create_knowledge_unit",
+        "create_plan",
+        "goals",
+        "knowledge",
+        "luis_b_claims",
+        "plans",
+        "queue_calibration_question",
+        "system_health"
+      ],
+      "action_ceiling": "A1",
+      "status": "active"
+    },
+    "action_gatekeeper": {
+      "skills": [
+        "inspect_traces",
+        "system_health"
+      ],
+      "action_ceiling": "A3",
+      "status": "active"
+    },
+    "sleep_planner": {
+      "skills": [
+        "goals",
+        "luis_b_claims",
+        "plans",
+        "system_health"
+      ],
+      "action_ceiling": "A1",
+      "status": "dormant"
+    },
+    "evaluation_agent": {
+      "skills": [
+        "inspect_traces",
+        "kce_dashboard",
+        "research_activity",
+        "scholarly_status",
+        "system_health"
+      ],
+      "action_ceiling": "A1",
+      "status": "active"
+    },
+    "privacy_guardian": {
+      "skills": [
+        "inspect_traces",
+        "model_provider_grants",
+        "research_activity",
+        "system_health"
+      ],
+      "action_ceiling": "A2",
+      "status": "active"
+    },
+    "financial_organizer": {
+      "skills": [
+        "create_goal",
+        "create_plan",
+        "goals",
+        "luis_b_claims",
+        "plans",
+        "queue_calibration_question",
+        "system_health"
+      ],
+      "action_ceiling": "A2",
+      "status": "active"
+    },
+    "spacing_retrieval_agent": {
+      "skills": [
+        "assess_capability",
+        "capabilities",
+        "create_goal",
+        "create_knowledge_unit",
+        "create_plan",
+        "goals",
+        "kce_dashboard",
+        "knowledge",
+        "luis_b_claims",
+        "plans",
+        "queue_calibration_question",
+        "refresh_knowledge_curriculum",
+        "system_health"
+      ],
+      "action_ceiling": "A2",
+      "status": "active"
+    },
+    "error_analyst": {
+      "skills": [
+        "assess_capability",
+        "capabilities",
+        "create_goal",
+        "create_knowledge_unit",
+        "create_plan",
+        "goals",
+        "knowledge",
+        "luis_b_claims",
+        "plans",
+        "queue_calibration_question",
+        "system_health"
+      ],
+      "action_ceiling": "A1",
+      "status": "dormant"
+    },
+    "knowledge_synthesizer": {
+      "skills": [
+        "assess_capability",
+        "capabilities",
+        "create_knowledge_unit",
+        "extract_supported_claims",
+        "knowledge",
+        "model_extract_knowledge_claims",
+        "model_synthesize_knowledge",
+        "queue_calibration_question",
+        "research_status",
+        "system_health"
+      ],
+      "action_ceiling": "A1",
+      "status": "active"
+    },
+    "relationship_social_planner": {
+      "skills": [
+        "contacts_get",
+        "contacts_list",
+        "create_autobiographical_event",
+        "create_goal",
+        "create_person_record",
+        "create_plan",
+        "create_relationship_event_record",
+        "create_relationship_record",
+        "goals",
+        "life_graph",
+        "luis_b_claims",
+        "personal_services_status",
+        "plans",
+        "queue_calibration_question",
+        "system_health"
+      ],
+      "action_ceiling": "A2",
+      "status": "active"
+    },
+    "subject_tutor": {
+      "skills": [
+        "assess_capability",
+        "capabilities",
+        "create_goal",
+        "create_knowledge_unit",
+        "create_plan",
+        "goals",
+        "knowledge",
+        "luis_b_claims",
+        "plans",
+        "queue_calibration_question",
+        "system_health"
+      ],
+      "action_ceiling": "A1",
+      "status": "dormant"
+    },
+    "priority_manager": {
+      "skills": [
+        "create_goal",
+        "create_plan",
+        "goals",
+        "luis_b_claims",
+        "plans",
+        "queue_calibration_question",
+        "system_health"
+      ],
+      "action_ceiling": "A2",
+      "status": "active"
+    },
+    "academic_director": {
+      "skills": [
+        "assess_capability",
+        "capabilities",
+        "create_goal",
+        "create_knowledge_unit",
+        "create_plan",
+        "create_project",
+        "create_task",
+        "goals",
+        "kce_dashboard",
+        "knowledge",
+        "luis_b_claims",
+        "plans",
+        "queue_calibration_question",
+        "record_outcome",
+        "system_health",
+        "update_task"
+      ],
+      "action_ceiling": "A2",
+      "status": "active"
+    },
+    "strategic_planner": {
+      "skills": [
+        "build_weekly_plan",
+        "create_goal",
+        "create_plan",
+        "create_project",
+        "create_task",
+        "goals",
+        "luis_b_claims",
+        "plans",
+        "queue_calibration_question",
+        "record_outcome",
+        "system_health"
+      ],
+      "action_ceiling": "A2",
+      "status": "active"
+    },
+    "career_strategist": {
+      "skills": [
+        "create_goal",
+        "create_plan",
+        "goals",
+        "luis_b_claims",
+        "plans",
+        "queue_calibration_question",
+        "system_health"
+      ],
+      "action_ceiling": "A2",
+      "status": "active"
+    },
+    "habit_designer": {
+      "skills": [
+        "create_goal",
+        "create_plan",
+        "goals",
+        "luis_b_claims",
+        "plans",
+        "queue_calibration_question",
+        "system_health"
+      ],
+      "action_ceiling": "A2",
+      "status": "active"
+    },
+    "personal_admin_agent": {
+      "skills": [
+        "create_goal",
+        "create_plan",
+        "create_project",
+        "create_task",
+        "email_get_metadata",
+        "email_list_metadata",
+        "goals",
+        "local_notifications",
+        "luis_b_claims",
+        "personal_services_status",
+        "plans",
+        "queue_calibration_question",
+        "record_outcome",
+        "system_health",
+        "update_task"
+      ],
+      "action_ceiling": "A3",
+      "status": "active"
+    },
+    "luis_b_curator": {
+      "skills": [
+        "calibration_coverage",
+        "calibration_debt",
+        "confirm_luis_b_update",
+        "consult_luis_b",
+        "correct_luis_b",
+        "create_life_interpretation",
+        "create_memory",
+        "life_graph",
+        "luis_b_claims",
+        "model_detect_contradiction",
+        "model_extract_autobiographical_candidates",
+        "model_propose_luis_b_update",
+        "onboarding_status",
+        "personal_evidence",
+        "propose_luis_b_update",
+        "research_status",
+        "retrieve_memory",
+        "submit_personal_evidence",
+        "system_health"
+      ],
+      "action_ceiling": "A2",
+      "status": "active"
+    },
+    "memory_steward": {
+      "skills": [
+        "consult_luis_b",
+        "create_autobiographical_event",
+        "create_context_record",
+        "create_life_epoch",
+        "create_life_interpretation",
+        "create_memory",
+        "create_person_record",
+        "create_place_record",
+        "create_relationship_event_record",
+        "create_relationship_record",
+        "life_graph",
+        "luis_b_claims",
+        "model_extract_autobiographical_candidates",
+        "personal_evidence",
+        "retrieve_memory",
+        "submit_personal_evidence",
+        "system_health"
+      ],
+      "action_ceiling": "A2",
+      "status": "active"
+    },
+    "focus_manager": {
+      "skills": [
+        "create_goal",
+        "create_plan",
+        "goals",
+        "luis_b_claims",
+        "plans",
+        "queue_calibration_question",
+        "system_health"
+      ],
+      "action_ceiling": "A2",
+      "status": "dormant"
+    },
+    "security_agent": {
+      "skills": [
+        "inspect_traces",
+        "system_health"
+      ],
+      "action_ceiling": "A2",
+      "status": "active"
+    }
+  }
+}

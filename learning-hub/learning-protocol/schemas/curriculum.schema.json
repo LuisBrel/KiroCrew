@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kopfsprung.local/schemas/curriculum.schema.json",
+  "title": "Curriculum Graph",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "curriculum_id",
+    "title",
+    "version",
+    "source_ids",
+    "units",
+    "topics",
+    "updated_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "curriculum_id": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "source_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "scope_notes": {
+      "type": "string"
+    },
+    "units": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "topic_ids"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "topic_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source_locators": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "topics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "unit_id",
+          "required",
+          "outcomes",
+          "prerequisites",
+          "source_locators"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "unit_id": {
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "status_note": {
+            "type": "string"
+          },
+          "outcomes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "behavior"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "behavior": {
+                  "type": "string"
+                },
+                "evidence_stage": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "prerequisites": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "topic_id",
+                "edge_type",
+                "confidence"
+              ],
+              "properties": {
+                "topic_id": {
+                  "type": "string"
+                },
+                "edge_type": {
+                  "enum": [
+                    "conceptual",
+                    "procedural",
+                    "representational",
+                    "tool",
+                    "language",
+                    "experience"
+                  ]
+                },
+                "confidence": {
+                  "enum": [
+                    "verified",
+                    "probable",
+                    "draft"
+                  ]
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "source_locator": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "source_locators": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "teaching_adapter": {
+            "type": "string"
+          },
+          "estimated_minutes": {
+            "type": "object"
+          },
+          "misconception_tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "mastery_gate_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "additionalProperties": true
+}

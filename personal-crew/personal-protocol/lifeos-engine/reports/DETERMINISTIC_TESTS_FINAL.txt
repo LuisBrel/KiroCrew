@@ -1,0 +1,309 @@
+===== tests/test_actions_sessions_wellbeing.py [PASS] 2.897s =====
+................                                                         [100%]
+16 passed in 1.05s
+
+
+
+===== tests/test_adversarial_cases.py [PASS] 16.742s =====
+........................................................................ [ 42%]
+........................................................................ [ 84%]
+...........................                                              [100%]
+171 passed in 14.61s
+
+
+
+===== tests/test_aionui_compatibility.py [PASS] 2.725s =====
+........                                                                 [100%]
+8 passed in 0.75s
+
+
+
+===== tests/test_autobiographical_graph.py [PASS] 3.365s =====
+.............                                                            [100%]
+13 passed in 1.43s
+
+
+
+===== tests/test_autobiographical_model_candidates.py [PASS] 2.465s =====
+..                                                                       [100%]
+2 passed in 0.47s
+
+
+
+===== tests/test_calendar_connector.py [PASS] 3.743s =====
+............                                                             [100%]
+12 passed in 1.72s
+
+
+
+===== tests/test_calendar_control_center.py [PASS] 2.715s =====
+...                                                                      [100%]
+3 passed in 0.77s
+
+
+
+===== tests/test_catalog_integrity.py [PASS] 3.61s =====
+.............                                                            [100%]
+13 passed in 0.97s
+
+
+
+===== tests/test_control_center.py [PASS] 3.432s =====
+.........                                                                [100%]
+9 passed in 1.54s
+
+
+
+===== tests/test_control_center_commands.py [PASS] 5.994s =====
+............                                                             [100%]
+12 passed in 3.81s
+
+
+
+===== tests/test_control_center_dispatcher.py [PASS] 6.451s =====
+.....................................                                    [100%]
+37 passed in 4.44s
+
+
+
+===== tests/test_control_center_learning.py [PASS] 3.306s =====
+...                                                                      [100%]
+3 passed in 1.40s
+
+
+
+===== tests/test_control_center_life_graph.py [PASS] 2.817s =====
+...                                                                      [100%]
+3 passed in 0.78s
+
+
+
+===== tests/test_control_center_life_graph_commands.py [PASS] 3.062s =====
+..                                                                       [100%]
+2 passed in 1.14s
+
+
+
+===== tests/test_core_lifeos.py [PASS] 4.456s =====
+..........................                                               [100%]
+26 passed in 2.47s
+
+
+
+===== tests/test_encrypted_artifacts.py [PASS] 3.405s =====
+......                                                                   [100%]
+6 passed in 1.39s
+
+
+
+===== tests/test_encrypted_model_lifecycle.py [PASS] 2.881s =====
+.                                                                        [100%]
+1 passed in 0.89s
+
+
+
+===== tests/test_encrypted_store_at_rest.py [PASS] 3.495s =====
+.........                                                                [100%]
+9 passed in 1.46s
+
+
+
+===== tests/test_google_calendar_readonly.py [PASS] 2.163s =====
+...                                                                      [100%]
+3 passed in 0.05s
+
+
+
+===== tests/test_google_personal_services.py [PASS] 2.123s =====
+.....                                                                    [100%]
+5 passed in 0.02s
+
+
+
+===== tests/test_https_research_backend.py [PASS] 2.57s =====
+...........                                                              [100%]
+11 passed in 0.57s
+
+
+
+===== tests/test_iics_journal_knowledge.py [PASS] 4.876s =====
+.................................                                        [100%]
+33 passed in 3.00s
+
+
+
+===== tests/test_kce_curriculum_dashboard.py [PASS] 3.313s =====
+........                                                                 [100%]
+8 passed in 1.37s
+
+
+
+===== tests/test_kce_governed_pipeline.py [PASS] 4.667s =====
+.................                                                        [100%]
+17 passed in 2.67s
+
+
+
+===== tests/test_kce_learning_sessions.py [PASS] 3.465s =====
+........                                                                 [100%]
+8 passed in 1.49s
+
+
+
+===== tests/test_kce_model_claim_extraction.py [PASS] 2.738s =====
+.....                                                                    [100%]
+5 passed in 0.77s
+
+
+
+===== tests/test_lifegraph_advanced.py [PASS] 2.268s =====
+...                                                                      [100%]
+3 passed in 0.33s
+
+
+
+===== tests/test_live_model_adapter.py [PASS] 5.595s =====
+.................................                                        [100%]
+33 passed in 3.58s
+
+
+
+===== tests/test_migration_adversarial.py [PASS] 2.556s =====
+...                                                                      [100%]
+3 passed in 0.53s
+
+
+
+===== tests/test_migration_recovery_extended.py [PASS] 3.068s =====
+...........                                                              [100%]
+11 passed in 1.09s
+
+
+
+===== tests/test_migrations_crash_safety.py [PASS] 2.288s =====
+.....                                                                    [100%]
+5 passed in 0.39s
+
+
+
+===== tests/test_model_provider_runtime.py [PASS] 3.652s =====
+..................                                                       [100%]
+18 passed in 1.71s
+
+
+
+===== tests/test_onboarding_consumer_ui.py [PASS] 3.767s =====
+......                                                                   [100%]
+6 passed in 1.80s
+
+
+
+===== tests/test_personal_services_adversarial.py [PASS] 2.351s =====
+.......                                                                  [100%]
+7 passed in 0.38s
+
+
+
+===== tests/test_personal_services_connectors.py [PASS] 2.327s =====
+......                                                                   [100%]
+6 passed in 0.38s
+
+
+
+===== tests/test_personal_services_control.py [PASS] 2.446s =====
+..                                                                       [100%]
+2 passed in 0.32s
+
+
+
+===== tests/test_personal_services_primary_integration.py [PASS] 3.305s =====
+......                                                                   [100%]
+6 passed in 1.32s
+
+
+
+===== tests/test_pilot_protocol.py [PASS] 2.588s =====
+..                                                                       [100%]
+2 passed in 0.38s
+
+
+
+===== tests/test_reflection_companion.py [PASS] 3.455s =====
+......                                                                   [100%]
+6 passed in 1.22s
+
+
+
+===== tests/test_release_audit_internal.py [PASS] 2.801s =====
+....                                                                     [100%]
+4 passed in 0.89s
+
+
+
+===== tests/test_release_preflight.py [PASS] 13.291s =====
+.......                                                                  [100%]
+7 passed in 11.30s
+
+
+
+===== tests/test_release_scope_reconciliation.py [PASS] 1.994s =====
+....                                                                     [100%]
+4 passed in 0.02s
+
+
+
+===== tests/test_research_gateway.py [PASS] 3.788s =====
+.........................                                                [100%]
+25 passed in 1.76s
+
+
+
+===== tests/test_research_gateway_hardening.py [PASS] 3.582s =====
+......................                                                   [100%]
+22 passed in 1.59s
+
+
+
+===== tests/test_research_search.py [PASS] 3.146s =====
+.......                                                                  [100%]
+7 passed in 1.12s
+
+
+
+===== tests/test_runtime_core.py [PASS] 4.044s =====
+........................                                                 [100%]
+24 passed in 2.12s
+
+
+
+===== tests/test_schema_catalog.py [PASS] 2.39s =====
+........................................................................ [ 46%]
+........................................................................ [ 93%]
+..........                                                               [100%]
+154 passed in 0.44s
+
+
+
+===== tests/test_scholarly_status_refresh.py [PASS] 3.555s =====
+.................                                                        [100%]
+17 passed in 1.41s
+
+
+
+===== tests/test_scholarly_watchlist.py [PASS] 3.544s =====
+...........                                                              [100%]
+11 passed in 1.47s
+
+
+
+===== tests/test_services_core.py [PASS] 3.359s =====
+...........                                                              [100%]
+11 passed in 1.33s
+
+
+
+===== tests/test_skill_portfolio.py [PASS] 2.49s =====
+....                                                                     [100%]
+4 passed in 0.54s
+
+

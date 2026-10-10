@@ -1,0 +1,31 @@
+{
+  "project_id": "e6fc9eec51b947ae828b2cf5b814e742",
+  "data_home": "build-time disposable home; not included",
+  "export_directory": "examples/iris-study/reproduced-export",
+  "execution_status": "completed",
+  "summary": {
+    "maximum_accuracy": 0.8888888888888888,
+    "mean_accuracy": 0.8592592592592593,
+    "mean_difference": 0.5259259259259259,
+    "mean_majority_accuracy": 0.3333333333333333,
+    "minimum_accuracy": 0.8222222222222222,
+    "splits": 3
+  },
+  "dataset_sha256": "b6b8efc86732bc48c9fbddba53e2c191fd4f263c0ee98e2b1b7d3543e8d2121d",
+  "code_sha256": "4aa1e2c828ab863f64ef21fa09b61539028f945be4210762ea91d6e1e3a5a4fb",
+  "learning_phase": 0,
+  "learner_credit_awarded": false,
+  "model_calls": 0,
+  "validation": {
+    "warnings": [
+      {
+        "code": "semantic_review_missing",
+        "record": "ca80876f36224fa4b6cb9f04a7d6a730",
+        "message": "No explicit claim-support review is recorded."
+      }
+    ],
+    "checked_at": "2026-09-17T15:55:13.094420+00:00",
+    "scope": "Structural provenance checks, not semantic peer review or publication approval."
+  },
+  "review_status": "Example only. Semantic review remains unperformed."
+}

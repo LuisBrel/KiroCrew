@@ -1,0 +1,126 @@
+{
+  "name": "pipeline-studio",
+  "version": "2.2.0",
+  "displayName": "Pipeline Studio",
+  "description": "The whole video studio in one app: the video-pipeline repository read live (program ledger, ComfyUI workflows as node graphs, rendered previews) plus the studio that plans, quotes, approves, runs, retakes and reviews workflows, storyboards, model comparisons and history shorts. Run controls need Mac/Linux; on other hosts they answer 501 and every view still reads. Its conductor explains the page and sets the repository path.",
+  "configuration": [
+    "Production runs on a separate macOS machine, set up there at install: write data/config.json and data/studio-config.json and register the engine checkout on that Mac. The package names no host; studio-config.example.json holds placeholders.",
+    "The video-pipeline engine ships inside the app (engine/, Apache-2.0; its history in engine.bundle) and is used when nothing else is set. Optional: to use another checkout, write {\"repo\": \"<absolute path>\"} to the app's data/config.json (wins), or set PIPELINE_STUDIO_REPO. The studio's pipeline root is whichever folder wins. Mac run controls need the engine's registered git checkout: README, Engine.",
+    "Optional: copy studio-config.example.json to data/studio-config.json for the existing Python interpreter (python), an owned session_id and local runtimes; its pipeline_root must name the same folder as the repository setting.",
+    "PIPELINE_ROOT, STUDIO_PYTHON and STUDIO_SESSION_ID may override individual non-secret values for development; a PIPELINE_ROOT that names a different folder than the repository setting is refused.",
+    "The gateway must inject KIROCREW_PROXY_SECRET: every /apps/pipeline-studio/api/studio/ request is refused without its signature, and a signed POST is accepted once.",
+    "Run controls (save, start, recover, retake, Storyboard and Compare writes, history) need Mac/Linux process groups and file locks. GET /apps/pipeline-studio/api/capabilities reports them; where any is missing those routes answer 501 run_controls_unavailable after the signature check.",
+    "The explicit Get cost proposal action reads only OpenRouter's public video-model catalog; it does not read credentials or authorize generation.",
+    "The optional local edit assistant uses only already-loaded reasoning-off LM Studio instances at http://127.0.0.1:1234; refresh and suggestion are explicit actions. It does not call a model load/start API.",
+    "Cloud execution requires current exact private approval references and a backend-held OPENROUTER_API_KEY. The UI never stores a key or creates approval.",
+    "The History & biography workflow uses backend-authored compatible choices. Hosted speech additionally requires operator-configured remote-TTS permission, a draft-bound approval and an existing shared speech allowance. See docs/MODEL_FIRST_HISTORY_WORKFLOW.md in the configured pipeline.",
+    "Publishing (R31): the upload route is the third reason for network: true, the first YouTube egress (the YouTube Data API through the engine's pipeline/publishing/youtube.py). It is off unless \"youtube_upload_enabled\": true is in the app's data/config.json, it is a run control (501 where they are missing), and each post needs its own confirmation of the exact draft sha256.",
+    "Security posture: docs/SECURITY-POSTURE.md."
+  ],
+  "highlights": [
+    "Program ledger, ComfyUI node graphs and rendered previews, read live",
+    "Workflow and node settings from the pipeline-owned studio snapshot",
+    "Session-runner-bound save and execution with retained status",
+    "One approval per paid call; quotes before any cloud run",
+    "Hash-bound video and audio output readback",
+    "NASA-source capture, claim-bound scripts and selective history-shot retakes"
+  ],
+  "author": "luisbrel",
+  "license": "MIT",
+  "minKiroCrewVersion": "0.8.0",
+  "tags": [
+    "content",
+    "pipeline",
+    "visualization"
+  ],
+  "agents": [
+    "agents/pipeline-studio-conductor.json",
+    "agents/studio-director.json",
+    "agents/studio-showrunner.json",
+    "agents/studio-researcher.json",
+    "agents/studio-writer.json",
+    "agents/studio-storyboard.json",
+    "agents/studio-art-director.json",
+    "agents/studio-character-designer.json",
+    "agents/studio-shot-designer.json",
+    "agents/studio-generation-operator.json",
+    "agents/studio-vfx.json",
+    "agents/studio-voice.json",
+    "agents/studio-sound.json",
+    "agents/studio-editor.json",
+    "agents/studio-continuity-qa.json",
+    "agents/studio-rights-provenance.json",
+    "agents/studio-packaging.json",
+    "agents/studio-channel-manager.json"
+  ],
+  "skills": [
+    "setup/session-folders",
+    "skills/pipeline-operations",
+    "skills/studio-handoff-contract",
+    "skills/model-first-policy",
+    "skills/approval-gates",
+    "skills/production-conductor",
+    "skills/project-folders",
+    "skills/production-sop-youtube",
+    "skills/format-bible",
+    "skills/idea-slate",
+    "skills/source-research",
+    "skills/fact-check-ledger",
+    "skills/genai-ethics-nonfiction",
+    "skills/script-formats",
+    "skills/storyboard-shotlist",
+    "skills/look-bible",
+    "skills/prompt-coherence",
+    "skills/character-reference-sheets",
+    "skills/shot-spec",
+    "skills/model-matrix",
+    "skills/same-prompt-compare",
+    "skills/retake-protocol",
+    "skills/vfx-compositing",
+    "skills/voice-and-captions",
+    "skills/sound-and-music",
+    "skills/edit-and-finish",
+    "skills/av-review",
+    "skills/genai-provenance-log",
+    "skills/disclosure-check",
+    "skills/packaging-and-metadata",
+    "skills/pipeline-distribution-planning",
+    "skills/publish-request",
+    "skills/analytics-readout"
+  ],
+  "permissions": {
+    "api": [
+      "/apps/pipeline-studio/api",
+      "/apps/pipeline-studio/api/*"
+    ],
+    "storage": true,
+    "network": true,
+    "spawn": false,
+    "mcpTools": [
+      "@kirocrew-dashboard/chat_folder_tree",
+      "@kirocrew-dashboard/chat_folder_create",
+      "@kirocrew-dashboard/session_create",
+      "@kirocrew-dashboard/session_send",
+      "@kirocrew-work/work_brief",
+      "@kirocrew-work/work_report",
+      "@kirocrew-work/work_ledger_read",
+      "@kirocrew-work/work_ledger_record"
+    ]
+  },
+  "ui": {
+    "pages": [
+      {
+        "route": "/pipeline-studio",
+        "label": "Pipeline Studio",
+        "icon": "Clapperboard",
+        "entryPoint": "dist/page.mjs"
+      }
+    ]
+  },
+  "backend": {
+    "entryPoint": "backend/server.py",
+    "port": 9171,
+    "healthCheck": "/health",
+    "routes": "/apps/pipeline-studio/api"
+  }
+}

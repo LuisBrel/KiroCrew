@@ -1,0 +1,883 @@
+{
+  "version": "implementation-lessons-v1",
+  "lessons": [
+    {
+      "id": "PY-IMPLEMENT-TRANSACTION",
+      "section": "12.2",
+      "file": "task_store.py",
+      "title": "Build a transactional task repository with safe retries",
+      "prerequisites": [
+        "Functions and exceptions",
+        "SQL keys and constraints",
+        "Explicit transactions",
+        "Parameterized queries"
+      ],
+      "explanation": "A repository encapsulates how records are stored and retrieved. The goal here is not merely to insert a row: retrying the same logical request must return the same task, a conflicting retry must fail, and another tenant must not retrieve the task. These are observable contracts that can be tested without a web framework.\n\nThe tasks table stores an identifier, owner scope, title and completion state. The requests table binds the pair (tenant, request_key) to the original payload and task ID. A unique key prevents two records from representing the same logical request. The foreign key ties a retained request receipt to an actual task.\n\nThe create operation begins a transaction before checking the request identity. If the identity already exists, it compares the payload and returns the prior result. Otherwise it inserts both the task and its receipt. A deliberately injected error before commit must roll both writes back. Retrying a database write without such a design can duplicate an effect.\n\nThe get operation includes both tenant and identifier in its query. Parameter binding protects the query syntax, while the tenant predicate supplies part of the access boundary. The tenant argument itself still needs an authenticated source in a real service. This program does not provide authentication merely because a query contains the word tenant.\n\nRun the script, inspect the four checks, then remove one invariant at a time and predict which check fails. Extend it with a completion operation and test state after a rejected update. Only after this local behavior is clear should an HTTP layer be added; transport, authorization and durable concurrency each need their own tests.",
+      "assumptions": [
+        "Python 3.12 sqlite3 transaction API; one owned connection in this exercise.",
+        "The demo database is in memory; no real account or user data is read.",
+        "Caller authentication and multi-process races require a separate integration design."
+      ],
+      "test_contract": [
+        "Same tenant/key/payload returns the same task.",
+        "A different payload with the same logical key is rejected.",
+        "Cross-tenant lookup returns no row.",
+        "Injected failure leaves exactly the original committed row."
+      ],
+      "limitations": "This proves bounded repository semantics, not distributed exactly-once execution, a secure multi-user web application or production durability.",
+      "practice": [
+        {
+          "question": "Why does the requests table use (tenant, request_key) instead of request_key alone?",
+          "answer": "It scopes the logical operation identity to an owner. Different tenants may legitimately use the same key. The authenticated caller must still determine the tenant."
+        },
+        {
+          "question": "What defect appears if the task is committed before its idempotency record?",
+          "answer": "A crash between those writes can leave a task without a receipt. Retrying the request may create another task. The two dependent writes need one appropriate transaction."
+        },
+        {
+          "question": "Add a completion operation that accepts tenant and task ID. What negative tests are required?",
+          "answer": "Test an unknown ID, a different tenant, repeated completion, invalid input and an injected failure. A valid repeated completion should retain the intended state; an unauthorized lookup/update must not reveal or mutate another tenant's task."
+        }
+      ],
+      "source_refs": [
+        {
+          "file": "https://docs.python.org/3.12/library/sqlite3.html",
+          "role": "official library contract"
+        }
+      ],
+      "visuals": [
+        {
+          "id": "PY-IMPLEMENT-TRANSACTION-FLOW",
+          "kind": "flow",
+          "title": "Build a transactional task repository with safe retries · data and verification flow",
+          "purpose": "Connect the actual authored implementation to its intermediate representations and tests.",
+          "caption": "Original schematic of this bounded program. Arrows describe execution/dependency order, not measured performance.",
+          "alt_text": "Validate tenant, key and payload → Begin one explicit transaction → Return matching receipt or reject conflict → Insert task and receipt atomically → Commit, or roll back the entire change",
+          "nodes": [
+            "Validate tenant, key and payload",
+            "Begin one explicit transaction",
+            "Return matching receipt or reject conflict",
+            "Insert task and receipt atomically",
+            "Commit, or roll back the entire change"
+          ],
+          "question": "Choose one boundary in this program and explain a failure that its test should detect.",
+          "answer": "Same tenant/key/payload returns the same task. Explain the specific changed input or invariant, not simply that the test should pass.",
+          "source_refs": [
+            {
+              "file": "https://docs.python.org/3.12/library/sqlite3.html",
+              "role": "official library contract"
+            }
+          ]
+        }
+      ],
+      "reading_views": {
+        "explanation": [
+          {
+            "title": "Specify retry, ownership and failure behavior",
+            "text": "A repository encapsulates how records are stored and retrieved. The goal here is not merely to insert a row: retrying the same logical request must return the same task, a conflicting retry must fail, and another tenant must not retrieve the task. These are observable contracts that can be tested without a web framework."
+          },
+          {
+            "title": "Use keys and constraints to encode the relationship",
+            "text": "The tasks table stores an identifier, owner scope, title and completion state. The requests table binds the pair (tenant, request_key) to the original payload and task ID. A unique key prevents two records from representing the same logical request. The foreign key ties a retained request receipt to an actual task."
+          },
+          {
+            "title": "Make the two writes one transaction",
+            "text": "The create operation begins a transaction before checking the request identity. If the identity already exists, it compares the payload and returns the prior result. Otherwise it inserts both the task and its receipt. A deliberately injected error before commit must roll both writes back. Retrying a database write without such a design can duplicate an effect."
+          },
+          {
+            "title": "Do not confuse query parameters with authorization",
+            "text": "The get operation includes both tenant and identifier in its query. Parameter binding protects the query syntax, while the tenant predicate supplies part of the access boundary. The tenant argument itself still needs an authenticated source in a real service. This program does not provide authentication merely because a query contains the word tenant."
+          },
+          {
+            "title": "Break an invariant, then extend the repository",
+            "text": "Run the script, inspect the four checks, then remove one invariant at a time and predict which check fails. Extend it with a completion operation and test state after a rejected update. Only after this local behavior is clear should an HTTP layer be added; transport, authorization and durable concurrency each need their own tests."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PY-IMPLEMENT-MLP",
+      "section": "20.2",
+      "file": "manual_mlp.py",
+      "title": "Build and train a neural network without autograd",
+      "prerequisites": [
+        "Matrix multiplication and broadcasting",
+        "Derivatives and the chain rule",
+        "Binary probability and cross-entropy",
+        "NumPy arrays and tolerances"
+      ],
+      "explanation": "This is a complete small training program rather than a class skeleton. It learns an XOR-like nonlinear classification task from authored synthetic data. The inputs are two coordinates; the output is a probability for one binary target. A hidden layer can form nonlinear intermediate features before the final logistic output. The task is deliberately tiny so every operation and derivative can be inspected.\n\nLet X have shape (B,2), W1 shape (2,H), b1 shape (H,), W2 shape (H,1), and b2 shape (1,). The first affine map XW1+b1 produces (B,H). Applying tanh preserves that shape. The second affine map produces logits of shape (B,1); sigmoid converts them to probabilities. The code checks the input and target contracts instead of relying on broadcasting to conceal a mismatch.\n\nFor a mean binary cross-entropy loss with logits, the derivative with respect to a logit is (probability-target)/B. The output-weight gradient is hidden.T multiplied by that derivative. Propagate through W2 and multiply elementwise by 1-hidden squared, the tanh derivative. Then X.T times that result gives the first-layer weight gradient. Bias gradients sum contributions over examples. The program implements these expressions directly.\n\nBefore training, central differences perturb selected parameters on both sides and compare the numerical slope with the manual derivative. The perturbation is restored even if a calculation fails. This check is slow compared with backpropagation, but useful on a tiny differentiable example. A passing finite-difference sample does not prove every possible execution path.\n\nTraining subtracts a small multiple of each gradient. A separate synthetic sample is retained for evaluation. After training, parameters are serialized as numeric JSON data, restored, and compared on the same input. No pickled executable object or model download is required. The observed synthetic performance is an implementation test, not evidence that the model solves real-world classification.\n\nAfter tracing the complete script, implement the same architecture in a framework and compare forward values and gradients in a controlled dtype. Only then add wider layers, minibatches, alternative activations or real datasets, retaining the split boundary and independent checks.",
+      "assumptions": [
+        "NumPy arrays use floating-point calculations; compare derivatives with tolerances.",
+        "Independent synthetic samples come from the same simple authored distribution.",
+        "The model has one tanh hidden layer, not a modern large language architecture."
+      ],
+      "test_contract": [
+        "All sampled manual gradients agree with central differences within 5e-6 absolute error.",
+        "The fixed small training run reduces training loss substantially.",
+        "Held-out synthetic accuracy is assessed separately from training loss.",
+        "JSON parameter round-trip preserves predictions exactly in the tested environment."
+      ],
+      "limitations": "A successful toy fit is not proof of performance on other distributions, model safety, research novelty or professional competence.",
+      "practice": [
+        {
+          "question": "Why divide the logit derivative by batch size?",
+          "answer": "The chosen loss is a mean over examples. Its derivative includes the same normalization. Using a sum loss would require a different scaling and learning-rate interpretation."
+        },
+        {
+          "question": "What happens if the tanh derivative is replaced by 1?",
+          "answer": "The backward pass no longer differentiates the forward computation. A finite-difference gradient check should detect the mismatch even if the training loss sometimes decreases."
+        },
+        {
+          "question": "Add a linear baseline and compare it with the hidden-layer model. What must remain common?",
+          "answer": "Use the same input/target definition, split, evaluation metric and declared training budget. Retain both successful and failed runs rather than choosing only a favorable seed."
+        }
+      ],
+      "source_refs": [
+        {
+          "file": "https://numpy.org/doc/stable/user/basics.broadcasting.html",
+          "role": "official array contract"
+        },
+        {
+          "file": "https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html",
+          "role": "framework training comparison; NumPy code is independently authored"
+        }
+      ],
+      "visuals": [
+        {
+          "id": "PY-IMPLEMENT-MLP-FLOW",
+          "kind": "flow",
+          "title": "Build and train a neural network without autograd · data and verification flow",
+          "purpose": "Connect the actual authored implementation to its intermediate representations and tests.",
+          "caption": "Original schematic of this bounded program. Arrows describe execution/dependency order, not measured performance.",
+          "alt_text": "Input X: batch × 2 → Affine map, then tanh: batch × hidden → Output logit and binary loss → Manual chain rule and finite-difference check → Training, held-out evaluation and checkpoint parity",
+          "nodes": [
+            "Input X: batch × 2",
+            "Affine map, then tanh: batch × hidden",
+            "Output logit and binary loss",
+            "Manual chain rule and finite-difference check",
+            "Training, held-out evaluation and checkpoint parity"
+          ],
+          "question": "Choose one boundary in this program and explain a failure that its test should detect.",
+          "answer": "All sampled manual gradients agree with central differences within 5e-6 absolute error. Explain the specific changed input or invariant, not simply that the test should pass.",
+          "source_refs": [
+            {
+              "file": "https://numpy.org/doc/stable/user/basics.broadcasting.html",
+              "role": "official array contract"
+            },
+            {
+              "file": "https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html",
+              "role": "framework training comparison; NumPy code is independently authored"
+            }
+          ]
+        }
+      ],
+      "reading_views": {
+        "explanation": [
+          {
+            "title": "A complete nonlinear learning experiment",
+            "text": "This is a complete small training program rather than a class skeleton. It learns an XOR-like nonlinear classification task from authored synthetic data. The inputs are two coordinates; the output is a probability for one binary target. A hidden layer can form nonlinear intermediate features before the final logistic output. The task is deliberately tiny so every operation and derivative can be inspected."
+          },
+          {
+            "title": "Label every array axis",
+            "text": "Let X have shape (B,2), W1 shape (2,H), b1 shape (H,), W2 shape (H,1), and b2 shape (1,). The first affine map XW1+b1 produces (B,H). Applying tanh preserves that shape. The second affine map produces logits of shape (B,1); sigmoid converts them to probabilities. The code checks the input and target contracts instead of relying on broadcasting to conceal a mismatch."
+          },
+          {
+            "title": "Derive the backward pass",
+            "text": "For a mean binary cross-entropy loss with logits, the derivative with respect to a logit is (probability-target)/B. The output-weight gradient is hidden.T multiplied by that derivative. Propagate through W2 and multiply elementwise by 1-hidden squared, the tanh derivative. Then X.T times that result gives the first-layer weight gradient. Bias gradients sum contributions over examples. The program implements these expressions directly."
+          },
+          {
+            "title": "Check the derivatives numerically",
+            "text": "Before training, central differences perturb selected parameters on both sides and compare the numerical slope with the manual derivative. The perturbation is restored even if a calculation fails. This check is slow compared with backpropagation, but useful on a tiny differentiable example. A passing finite-difference sample does not prove every possible execution path."
+          },
+          {
+            "title": "Separate training, evaluation and restoration",
+            "text": "Training subtracts a small multiple of each gradient. A separate synthetic sample is retained for evaluation. After training, parameters are serialized as numeric JSON data, restored, and compared on the same input. No pickled executable object or model download is required. The observed synthetic performance is an implementation test, not evidence that the model solves real-world classification."
+          },
+          {
+            "title": "Transfer the mechanism to a framework",
+            "text": "After tracing the complete script, implement the same architecture in a framework and compare forward values and gradients in a controlled dtype. Only then add wider layers, minibatches, alternative activations or real datasets, retaining the split boundary and independent checks."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PY-IMPLEMENT-DECODER",
+      "section": "23.2",
+      "file": "numpy_decoder.py",
+      "title": "Build a small autoregressive attention language model from random weights",
+      "prerequisites": [
+        "Complete manual MLP lab",
+        "Softmax and cross-entropy derivatives",
+        "Token IDs and embedding lookup",
+        "Matrix derivatives and layer normalization",
+        "Causal masking and train/validation separation"
+      ],
+      "explanation": "The program below actually initializes, trains, evaluates, saves, restores and samples a small character-level language model. It uses no pretrained model, API or autograd engine. It is a deliberately reduced decoder-style architecture: one attention head, learned token and position embeddings, residual connections, a feed-forward block and parameter-free layer normalization. It is not a faithful reproduction of the original encoder-decoder Transformer and is not a general conversational assistant.\n\nA fixed alphabet maps characters to integer IDs. Input windows and next-token targets are shifted by one position. Whole authored sentences are split before overlapping windows are constructed. This avoids putting overlapping windows from one sentence on both sides, but the held-out sentences still come from a tiny related synthetic grammar. That is a limited test, not realistic language-model generalization.\n\nFor batch B, time T and width D, token plus position embeddings have shape (B,T,D). Normalized states form Q, K and V through learned matrices. Scores have shape (B,T,T), because every query position is compared with key positions. Dividing the dot products by the square root of D sets the score scale. The upper-triangular future positions are forbidden before softmax. A dedicated test changes a future token and checks that earlier predictions are unchanged.\n\nAttention weights combine value vectors. A learned output projection is added back to the original state. A second normalized branch passes through a two-layer ReLU feed-forward network and another residual. The final normalization and vocabulary projection produce one logit for every possible next character at every input position. This implementation deliberately omits learned normalization gain/bias, multiple heads, multiple layers and dropout; those are explicit extension tasks, not hidden features.\n\nThe loss uses stable log-softmax arithmetic. Its derivative starts as predicted probabilities minus the one-hot target, divided by the number of predicted positions. Backpropagation follows the actual graph in reverse, adding both residual paths. The softmax Jacobian-vector product is attention multiplied by the upstream gradient minus its attention-weighted sum. The Q and K derivatives follow the transposed matrix products.\n\nEmbedding gradients require accumulation when the same token appears repeatedly. Simple advanced-index assignment would overwrite contributions. The implementation uses NumPy's unbuffered add.at to accumulate them, and checks selected coordinates of every parameter family with finite differences. Layer-normalization derivatives explicitly remove the mean and the component aligned with the normalized vector. Each gradient must match its parameter shape and remain finite.\n\nA bounded SGD step clips the global gradient norm. Checkpoint JSON stores configuration, numeric parameters and generator state; the loader validates names, shapes and finite values. A round-trip test compares predictions exactly. Sampling then draws a next token from the last position's distribution and repeats within a context limit. The example output after a short run can be poorly formed: lowering loss on this tiny task does not produce fluent or factual language.\n\nTo move beyond this lab, first reproduce the computation with framework autograd and compare gradients, then add heads/layers and independent ablations. Building a useful model also requires data rights, tokenizer evaluation, corpus quality, held-out tasks, compute planning, optimization stability, checkpoint recovery, efficient kernels, distributed execution when needed, and deployment evaluation. These are separate milestones in the capability map, not claims satisfied by this small script.",
+      "assumptions": [
+        "One small decoder-style block with a single attention head and parameter-free normalization.",
+        "The alphabet is fixed before examining the held-out examples.",
+        "The authored corpus is tiny; no general-language, factuality or safety result is claimed."
+      ],
+      "test_contract": [
+        "Finite-difference probes cover every parameter family with maximum absolute discrepancy below 5e-6.",
+        "Changing a future token leaves earlier-position logits unchanged.",
+        "Invalid IDs, shapes and malformed checkpoint arrays are rejected.",
+        "Checkpoint restoration preserves predictions and seeded continuation.",
+        "A fixed bounded run lowers training loss; held-out loss is reported separately."
+      ],
+      "limitations": "This is a working educational language model, not a production LLM, an assistant trained for instructions, or evidence that the learner has completed AI research training.",
+      "practice": [
+        {
+          "question": "Why would putting the target token into the visible future context invalidate the training task?",
+          "answer": "The model could read the answer rather than predict it from permitted earlier context. The causal-mask test must verify the information boundary, not only the mask's shape."
+        },
+        {
+          "question": "Why must gradients for repeated token IDs be added instead of assigned?",
+          "answer": "One embedding row influences the loss at every occurrence of that token. The chain rule sums all those contributions. Overwriting a repeated index discards valid paths."
+        },
+        {
+          "question": "Add learned layer-normalization gain and bias. What changes in the backward pass?",
+          "answer": "Multiply the incoming normalized-output gradient by the gain before the normalization derivative; sum gradients for the gain from upstream times normalized input, and for the bias from upstream. Add finite-difference probes and serialization fields before training."
+        },
+        {
+          "question": "How would you tell whether a wider model improved anything beyond the authored training set?",
+          "answer": "Predeclare held-out tasks, keep data boundaries fixed, compare multiple seeds and budgets, retain validation and sample-quality failures, and report compute and parameter changes. Lower training loss alone is insufficient."
+        }
+      ],
+      "source_refs": [
+        {
+          "file": "https://arxiv.org/abs/1706.03762",
+          "role": "Primary attention architecture reference; this code is an explicitly simplified decoder-style design"
+        },
+        {
+          "file": "https://numpy.org/doc/stable/reference/generated/numpy.ufunc.at.html",
+          "role": "Official repeated-index accumulation semantics"
+        }
+      ],
+      "visuals": [
+        {
+          "id": "PY-IMPLEMENT-DECODER-FLOW",
+          "kind": "flow",
+          "title": "Build a small autoregressive attention language model from random weights · data and verification flow",
+          "purpose": "Connect the actual authored implementation to its intermediate representations and tests.",
+          "caption": "Original schematic of this bounded program. Arrows describe execution/dependency order, not measured performance.",
+          "alt_text": "Token IDs → token + position embeddings → Normalize → Q, K, V projections → Mask future scores, then softmax → Weighted values → residual branch → Normalize → feed-forward → residual → Vocabulary logits → next-token loss → Manual gradients → bounded update → checkpoint",
+          "nodes": [
+            "Token IDs → token + position embeddings",
+            "Normalize → Q, K, V projections",
+            "Mask future scores, then softmax",
+            "Weighted values → residual branch",
+            "Normalize → feed-forward → residual",
+            "Vocabulary logits → next-token loss",
+            "Manual gradients → bounded update → checkpoint"
+          ],
+          "question": "Choose one boundary in this program and explain a failure that its test should detect.",
+          "answer": "Finite-difference probes cover every parameter family with maximum absolute discrepancy below 5e-6. Explain the specific changed input or invariant, not simply that the test should pass.",
+          "source_refs": [
+            {
+              "file": "https://arxiv.org/abs/1706.03762",
+              "role": "Primary attention architecture reference; this code is an explicitly simplified decoder-style design"
+            },
+            {
+              "file": "https://numpy.org/doc/stable/reference/generated/numpy.ufunc.at.html",
+              "role": "Official repeated-index accumulation semantics"
+            }
+          ]
+        }
+      ],
+      "reading_views": {
+        "explanation": [
+          {
+            "title": "What this miniature model actually contains",
+            "text": "The program below actually initializes, trains, evaluates, saves, restores and samples a small character-level language model. It uses no pretrained model, API or autograd engine. It is a deliberately reduced decoder-style architecture: one attention head, learned token and position embeddings, residual connections, a feed-forward block and parameter-free layer normalization. It is not a faithful reproduction of the original encoder-decoder Transformer and is not a general conversational assistant."
+          },
+          {
+            "title": "Build shifted examples without overlapping the split",
+            "text": "A fixed alphabet maps characters to integer IDs. Input windows and next-token targets are shifted by one position. Whole authored sentences are split before overlapping windows are constructed. This avoids putting overlapping windows from one sentence on both sides, but the held-out sentences still come from a tiny related synthetic grammar. That is a limited test, not realistic language-model generalization."
+          },
+          {
+            "title": "Compute and mask query–key scores",
+            "text": "For batch B, time T and width D, token plus position embeddings have shape (B,T,D). Normalized states form Q, K and V through learned matrices. Scores have shape (B,T,T), because every query position is compared with key positions. Dividing the dot products by the square root of D sets the score scale. The upper-triangular future positions are forbidden before softmax. A dedicated test changes a future token and checks that earlier predictions are unchanged."
+          },
+          {
+            "title": "Combine attention, residuals and feed-forward computation",
+            "text": "Attention weights combine value vectors. A learned output projection is added back to the original state. A second normalized branch passes through a two-layer ReLU feed-forward network and another residual. The final normalization and vocabulary projection produce one logit for every possible next character at every input position. This implementation deliberately omits learned normalization gain/bias, multiple heads, multiple layers and dropout; those are explicit extension tasks, not hidden features."
+          },
+          {
+            "title": "Differentiate the same forward graph",
+            "text": "The loss uses stable log-softmax arithmetic. Its derivative starts as predicted probabilities minus the one-hot target, divided by the number of predicted positions. Backpropagation follows the actual graph in reverse, adding both residual paths. The softmax Jacobian-vector product is attention multiplied by the upstream gradient minus its attention-weighted sum. The Q and K derivatives follow the transposed matrix products."
+          },
+          {
+            "title": "Accumulate repeated-token gradients correctly",
+            "text": "Embedding gradients require accumulation when the same token appears repeatedly. Simple advanced-index assignment would overwrite contributions. The implementation uses NumPy's unbuffered add.at to accumulate them, and checks selected coordinates of every parameter family with finite differences. Layer-normalization derivatives explicitly remove the mean and the component aligned with the normalized vector. Each gradient must match its parameter shape and remain finite."
+          },
+          {
+            "title": "Train, restore and sample within a bounded task",
+            "text": "A bounded SGD step clips the global gradient norm. Checkpoint JSON stores configuration, numeric parameters and generator state; the loader validates names, shapes and finite values. A round-trip test compares predictions exactly. Sampling then draws a next token from the last position's distribution and repeats within a context limit. The example output after a short run can be poorly formed: lowering loss on this tiny task does not produce fluent or factual language."
+          },
+          {
+            "title": "What a useful larger model still requires",
+            "text": "To move beyond this lab, first reproduce the computation with framework autograd and compare gradients, then add heads/layers and independent ablations. Building a useful model also requires data rights, tokenizer evaluation, corpus quality, held-out tasks, compute planning, optimization stability, checkpoint recovery, efficient kernels, distributed execution when needed, and deployment evaluation. These are separate milestones in the capability map, not claims satisfied by this small script."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PY-IMPLEMENT-ASYNC",
+      "section": "19.2",
+      "file": "bounded_jobs.py",
+      "title": "Build a bounded asynchronous worker queue with cancellation",
+      "prerequisites": [
+        "Function contracts and exceptions",
+        "Iterators and queues",
+        "Coroutines, await and task ownership"
+      ],
+      "explanation": "A coroutine can suspend while waiting so other work can progress. That is concurrency, not necessarily simultaneous CPU execution. A useful implementation must define how much work is admitted, who owns each task, what a deadline means, how results are ordered, and what remains alive when a caller cancels. Simply scheduling one task for every input is not bounded merely because each task contains a semaphore.\n\nThis program uses one producer, a fixed number of consumers and a queue with explicit capacity. The producer waits when the queue is full. That is backpressure: a slower downstream stage constrains admission instead of accumulating arbitrary pending work. A sequence index preserves input order even if jobs finish in another order. The input list itself is separately limited to 128 items, so bounded queue length is not confused with unbounded source storage.\n\nEach consumer retrieves an item, updates the active-job counter, and executes the operation inside a per-job timeout. Timeout becomes an explicit result with no value. The active counter and queue accounting are repaired in finally blocks, including when a job raises unexpectedly or cancellation interrupts it. The timeout constrains cooperative asynchronous code; it cannot forcibly stop a CPU loop that never reaches a cancellation point.\n\nA TaskGroup owns both the producer and consumers. An unexpected task failure ends the group and cancels sibling tasks instead of leaving an orphan producer blocked on a full queue. Cancellation is not treated as ordinary successful completion and is not swallowed. A caller that cancels the whole group waits until its children are joined before proceeding. This ownership boundary makes shutdown behavior inspectable.\n\nThe demonstration checks ordered squares, the maximum active-job bound, an explicit timeout, and cancellation without leaked children. These are in-memory fixtures; no external service or filesystem operation is performed. Change the worker count and queue capacity, then introduce a failure while the producer is blocked. Explain why the group exits rather than hangs.\n\nFor a production scheduler, additional decisions remain: persistent job identity, retries after unknown side effects, resource fairness, queue durability, worker processes, authentication, observability and deployment recovery. The local implementation is a complete example of cooperative bounded work, not a substitute for all those policies.",
+      "assumptions": [
+        "Python 3.12 TaskGroup and timeout semantics.",
+        "Operations cooperate with await/cancellation; the scheduler cannot preempt a blocking CPU loop.",
+        "The demo has at most 128 in-memory integer inputs and no external side effects."
+      ],
+      "test_contract": [
+        "All successful results retain the input order.",
+        "Peak active work never exceeds the fixed worker count.",
+        "A per-job timeout is reported instead of inventing a result.",
+        "Cancelling the caller propagates and joins all worker/producer children.",
+        "A worker failure while the queue is full does not leave a blocked producer alive."
+      ],
+      "limitations": "No distributed durability, CPU parallelism, network reliability or production scheduling claim follows from the local tests.",
+      "practice": [
+        {
+          "question": "Why does a semaphore around one task per million inputs not necessarily bound memory?",
+          "answer": "All those task objects may already exist and retain state before entering the semaphore. Limit admission or use a fixed worker pool with a bounded queue, and also account for the source collection."
+        },
+        {
+          "question": "What does the sequence index preserve when jobs finish in a different order?",
+          "answer": "It records which input a result belongs to, allowing the output collection to preserve input order. It does not force completion order or make an external side effect ordered."
+        },
+        {
+          "question": "Why is an explicit timeout result different from swallowing CancelledError?",
+          "answer": "The per-job deadline is a deliberate local policy. Whole-group cancellation must propagate through the task-ownership boundary so callers can stop work and join children. Hiding it can break structured cleanup."
+        },
+        {
+          "question": "A consumer raises while the producer is waiting to put into a full queue. Which property must the regression test establish?",
+          "answer": "The exception reaches the caller, the TaskGroup cancels the producer and other consumers, and no child tasks remain alive after the group exits. Merely observing one error message is insufficient."
+        }
+      ],
+      "source_refs": [
+        {
+          "file": "https://docs.python.org/3.12/library/asyncio-task.html",
+          "role": "Official TaskGroup, timeout and cancellation semantics"
+        },
+        {
+          "file": "https://docs.python.org/3.12/library/asyncio-queue.html",
+          "role": "Official bounded queue behavior"
+        }
+      ],
+      "visuals": [
+        {
+          "id": "PY-IMPLEMENT-ASYNC-FLOW",
+          "kind": "flow",
+          "title": "Bounded work: admission, execution, completion",
+          "purpose": "Show where waiting, timeout handling and task ownership occur.",
+          "caption": "Original diagram of the maintained in-memory worker queue; arrows show control/data flow, not measured throughput.",
+          "alt_text": "A capped input list feeds one producer, then a bounded queue, a fixed consumer group and indexed results. A task group owns shutdown.",
+          "nodes": [
+            "At most 128 input values",
+            "One producer waits for queue capacity",
+            "Bounded queue limits pending admitted items",
+            "Fixed consumers apply per-job deadlines",
+            "Indexed results plus group-owned cleanup"
+          ],
+          "question": "Where does backpressure stop new work from accumulating?",
+          "answer": "The producer awaits queue.put when the bounded queue is full. The source list and worker count are separately bounded.",
+          "source_refs": [
+            {
+              "file": "https://docs.python.org/3.12/library/asyncio-queue.html",
+              "role": "official queue contract"
+            }
+          ]
+        }
+      ],
+      "reading_views": {
+        "explanation": [
+          {
+            "title": "Define the work boundary before starting tasks",
+            "text": "A coroutine can suspend while waiting so other work can progress. That is concurrency, not necessarily simultaneous CPU execution. A useful implementation must define how much work is admitted, who owns each task, what a deadline means, how results are ordered, and what remains alive when a caller cancels. Simply scheduling one task for every input is not bounded merely because each task contains a semaphore."
+          },
+          {
+            "title": "Bound admission and preserve order",
+            "text": "This program uses one producer, a fixed number of consumers and a queue with explicit capacity. The producer waits when the queue is full. That is backpressure: a slower downstream stage constrains admission instead of accumulating arbitrary pending work. A sequence index preserves input order even if jobs finish in another order. The input list itself is separately limited to 128 items, so bounded queue length is not confused with unbounded source storage."
+          },
+          {
+            "title": "Make deadlines and cleanup explicit",
+            "text": "Each consumer retrieves an item, updates the active-job counter, and executes the operation inside a per-job timeout. Timeout becomes an explicit result with no value. The active counter and queue accounting are repaired in finally blocks, including when a job raises unexpectedly or cancellation interrupts it. The timeout constrains cooperative asynchronous code; it cannot forcibly stop a CPU loop that never reaches a cancellation point."
+          },
+          {
+            "title": "Give every child task an owner",
+            "text": "A TaskGroup owns both the producer and consumers. An unexpected task failure ends the group and cancels sibling tasks instead of leaving an orphan producer blocked on a full queue. Cancellation is not treated as ordinary successful completion and is not swallowed. A caller that cancels the whole group waits until its children are joined before proceeding. This ownership boundary makes shutdown behavior inspectable."
+          },
+          {
+            "title": "Test shutdown as well as successful work",
+            "text": "The demonstration checks ordered squares, the maximum active-job bound, an explicit timeout, and cancellation without leaked children. These are in-memory fixtures; no external service or filesystem operation is performed. Change the worker count and queue capacity, then introduce a failure while the producer is blocked. Explain why the group exits rather than hangs."
+          },
+          {
+            "title": "Keep production extensions separate",
+            "text": "For a production scheduler, additional decisions remain: persistent job identity, retries after unknown side effects, resource fairness, queue durability, worker processes, authentication, observability and deployment recovery. The local implementation is a complete example of cooperative bounded work, not a substitute for all those policies."
+          }
+        ]
+      }
+    },
+    {
+      "id": "PY-IMPLEMENT-PROCESS",
+      "section": "19.2",
+      "file": "process_supervision.py",
+      "title": "Process isolation, deadlines and owned-resource cleanup",
+      "prerequisites": [
+        "Functions, exceptions and context ownership",
+        "Byte/text encoding and JSON",
+        "The difference between concurrent progress and parallel computation"
+      ],
+      "assumptions": [
+        "Trusted, module-level worker under Python 3.12 spawn; no arbitrary subprocess or shell.",
+        "One owned child and a bounded JSON message; no live user service is touched."
+      ],
+      "test_contract": [
+        "[1,2,3] returns 14.",
+        "Injected worker failure propagates rather than becoming a valid result.",
+        "A stalled owned child is stopped after a deadline and leaves no child leak.",
+        "Invalid numeric inputs and unsupported modes fail before process startup."
+      ],
+      "limitations": "This is process supervision on one machine, not a security sandbox, operating-systems course completion or distributed exactly-once delivery.",
+      "practice": [
+        {
+          "question": "Why is poll(timeout) insufficient to clean up a stalled worker?",
+          "answer": "It only limits how long the parent waits for a readable pipe. The child can continue running. The owner must stop or cooperatively cancel it and join, with bounded escalation and cleanup."
+        },
+        {
+          "question": "Why not return 0 when the worker fails?",
+          "answer": "Zero is a valid numerical result for inputs such as [0]. Reusing it as an error marker destroys the distinction between successful computation and failure."
+        },
+        {
+          "question": "A worker writes to another service before timing out. Is it safe to rerun the operation immediately?",
+          "answer": "Not necessarily. The remote effect may already have happened. Use a stable operation identity and reconcile the prior outcome; local process termination does not undo external effects."
+        }
+      ],
+      "source_refs": [
+        {
+          "file": "https://docs.python.org/3.12/library/multiprocessing.html",
+          "role": "Official spawn, pipe, join and termination contracts"
+        }
+      ],
+      "explanation": "A process is a separately running program with its own execution state. A parent that starts work also needs a policy for input bounds, communication, deadlines, failures and cleanup. The success contract here is deliberately small: accept a bounded list of finite numbers, compute its sum of squares in a spawned child, and return a validated numeric result. A result must not be confused with a child that is still running, a timed-out operation or a malformed response.\n\nThe code explicitly requests the spawn start method. The child starts a fresh interpreter and imports the module; the main guard prevents the demonstration from recursively starting itself during that import. The worker function is defined at module scope so the multiprocessing machinery can locate it. A local process is not a sandbox: it can still inherit the user's filesystem and network authority. Do not run untrusted programs merely because they run in another process.\n\nThe pipe is one-way: the worker owns its sending end and the parent owns the receiving end. The worker sends bounded JSON bytes rather than receiving arbitrary executable commands. The parent limits the received message size and checks the expected output fields. This illustrates a data contract, not a complete security boundary. Multiprocessing still uses trusted Python infrastructure when starting its known worker; the demonstration is not permission to deserialize data from strangers.\n\nPolling with a timeout only tells the parent that no result arrived in time. It does not automatically stop the child. The finally block closes both pipe ends and, when necessary, terminates and joins the owned process. If a second bounded wait still leaves it alive, the code uses the final kill step and verifies the process stopped. Only the process created by this operation is affected. Production workers that own transactions or external effects need a cooperative shutdown design; abrupt termination cannot promise that their finally blocks or external rollback ran.\n\nA worker exception is represented as an error result and becomes a parent exception. The injected stall deliberately exceeds the deadline. Neither condition is reported as a valid zero result. The parent joins after receiving a message and checks the exit code, so it distinguishes receiving bytes from a cleanly completed worker. In a consequential remote operation, a timeout may still mean an unknown outcome; do not automatically repeat a payment or write without an operation identity and reconciliation policy.\n\nFor [1, 2, 3], square each input to obtain [1, 4, 9], then sum to 14. Trace the spawned child, closed unused pipe end, validated response, join and final cleanup. The demo also records existing children before the test and verifies that its own operation adds no surviving child afterward. Run from the terminal, not an unguarded interactive snippet. Then inject a malformed response, an empty list and an out-of-range number; the relevant boundary should reject each one without changing unrelated process state.\n\nBefore increasing throughput, measure process startup, serialization cost, useful computation and memory separately. A worker pool can amortize startup but extends resource lifetimes and makes shutdown more complicated. Threads share an address space, processes do not, and asynchronous tasks express cooperative concurrency; the appropriate choice depends on the workload and external libraries. Build a separate benchmark rather than assuming this three-number demonstration proves speed or isolation for an application.",
+      "reading_views": {
+        "explanation": [
+          {
+            "title": "Specify the whole process contract",
+            "text": "A process is a separately running program with its own execution state. A parent that starts work also needs a policy for input bounds, communication, deadlines, failures and cleanup. The success contract here is deliberately small: accept a bounded list of finite numbers, compute its sum of squares in a spawned child, and return a validated numeric result. A result must not be confused with a child that is still running, a timed-out operation or a malformed response."
+          },
+          {
+            "title": "Spawn and import behavior",
+            "text": "The code explicitly requests the spawn start method. The child starts a fresh interpreter and imports the module; the main guard prevents the demonstration from recursively starting itself during that import. The worker function is defined at module scope so the multiprocessing machinery can locate it. A local process is not a sandbox: it can still inherit the user's filesystem and network authority. Do not run untrusted programs merely because they run in another process."
+          },
+          {
+            "title": "Separate communication from trust",
+            "text": "The pipe is one-way: the worker owns its sending end and the parent owns the receiving end. The worker sends bounded JSON bytes rather than receiving arbitrary executable commands. The parent limits the received message size and checks the expected output fields. This illustrates a data contract, not a complete security boundary. Multiprocessing still uses trusted Python infrastructure when starting its known worker; the demonstration is not permission to deserialize data from strangers."
+          },
+          {
+            "title": "A deadline is not cancellation by itself",
+            "text": "Polling with a timeout only tells the parent that no result arrived in time. It does not automatically stop the child. The finally block closes both pipe ends and, when necessary, terminates and joins the owned process. If a second bounded wait still leaves it alive, the code uses the final kill step and verifies the process stopped. Only the process created by this operation is affected. Production workers that own transactions or external effects need a cooperative shutdown design; abrupt termination cannot promise that their finally blocks or external rollback ran."
+          },
+          {
+            "title": "Model normal, failed and unknown outcomes",
+            "text": "A worker exception is represented as an error result and becomes a parent exception. The injected stall deliberately exceeds the deadline. Neither condition is reported as a valid zero result. The parent joins after receiving a message and checks the exit code, so it distinguishes receiving bytes from a cleanly completed worker. In a consequential remote operation, a timeout may still mean an unknown outcome; do not automatically repeat a payment or write without an operation identity and reconciliation policy."
+          },
+          {
+            "title": "Trace and test the complete lifecycle",
+            "text": "For [1, 2, 3], square each input to obtain [1, 4, 9], then sum to 14. Trace the spawned child, closed unused pipe end, validated response, join and final cleanup. The demo also records existing children before the test and verifies that its own operation adds no surviving child afterward. Run from the terminal, not an unguarded interactive snippet. Then inject a malformed response, an empty list and an out-of-range number; the relevant boundary should reject each one without changing unrelated process state."
+          },
+          {
+            "title": "Transfer to a real service deliberately",
+            "text": "Before increasing throughput, measure process startup, serialization cost, useful computation and memory separately. A worker pool can amortize startup but extends resource lifetimes and makes shutdown more complicated. Threads share an address space, processes do not, and asynchronous tasks express cooperative concurrency; the appropriate choice depends on the workload and external libraries. Build a separate benchmark rather than assuming this three-number demonstration proves speed or isolation for an application."
+          }
+        ]
+      },
+      "visuals": [
+        {
+          "id": "PY-IMPLEMENT-PROCESS-ROUTE",
+          "kind": "flow",
+          "title": "Process isolation, deadlines and owned-resource cleanup · verification route",
+          "purpose": "Show the dependency between the actual implementation and its independent checks.",
+          "caption": "Authored process map, not measured speed or accuracy.",
+          "alt_text": "Validate finite bounded inputs → Spawn one owned process → Send bounded JSON through a one-way pipe → Receive before deadline, validate and join → On failure: close channels and stop the owned child",
+          "nodes": [
+            "Validate finite bounded inputs",
+            "Spawn one owned process",
+            "Send bounded JSON through a one-way pipe",
+            "Receive before deadline, validate and join",
+            "On failure: close channels and stop the owned child"
+          ],
+          "question": "Reconstruct this implementation route and identify where an incorrect denominator, stale state or unsupported conclusion would be detected.",
+          "answer": "[1,2,3] returns 14. State the exact corresponding assumption; do not generalize the toy result to an untested system.",
+          "source_refs": [
+            {
+              "file": "https://docs.python.org/3.12/library/multiprocessing.html",
+              "role": "Official spawn, pipe, join and termination contracts"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PY-IMPLEMENT-DISTRIBUTED",
+      "section": "19.2",
+      "file": "distributed_gradient.py",
+      "title": "Data-parallel training: weighted gradients, replica identity and a full-batch oracle",
+      "prerequisites": [
+        "Vectors, matrix multiplication and derivatives of squared error",
+        "Mean versus sum reductions",
+        "Process supervision and serialization boundaries"
+      ],
+      "assumptions": [
+        "Two trusted local CPU processes and disjoint synthetic shards of size 7 and 26.",
+        "A synchronous mean-squared-error objective with the same model weights on both shards.",
+        "No claim of network, GPU, multi-host fault tolerance or speedup."
+      ],
+      "test_contract": [
+        "Every weighted gradient agrees with a full-data oracle within floating-point tolerance.",
+        "Naively averaging local means is detectably wrong on the uneven example.",
+        "Missing or duplicate shard IDs and stale model identities are rejected.",
+        "The fixed training sequence decreases its declared loss."
+      ],
+      "limitations": "The tested invariant is weighted gradient equivalence, not complete distributed systems engineering or large-model training performance.",
+      "practice": [
+        {
+          "question": "Workers contain 2 and 8 examples and report mean gradients 3 and 5. Compute the global mean.",
+          "answer": "The global mean is (2×3+8×5)/(2+8)=46/10=4.6. The unweighted mean 4 would over-weight the smaller shard."
+        },
+        {
+          "question": "For a token-mean loss with padding ignored, why might sequence counts be the wrong weights?",
+          "answer": "Sequences can contain different numbers of valid targets. Sum token losses and divide by the total number of nonignored target tokens to match that objective."
+        },
+        {
+          "question": "Why reject a result with the right tensor shape but an old version?",
+          "answer": "It differentiates a different parameter state. Adding it to current synchronous gradients no longer computes the gradient of the declared current model objective."
+        }
+      ],
+      "source_refs": [
+        {
+          "file": "https://docs.python.org/3.12/library/concurrent.futures.html",
+          "role": "Official process-executor contract"
+        },
+        {
+          "file": "https://docs.pytorch.org/docs/stable/generated/torch.nn.parallel.DistributedDataParallel.html",
+          "role": "Framework reduction semantics; the NumPy program is independently authored"
+        }
+      ],
+      "explanation": "For N examples, let the prediction be x_i times the weight vector and let the target be y_i. The mean squared-error objective is the sum of squared residuals divided by N. Its gradient is twice X transposed times the residual vector, divided by N. Every process must contribute to that same objective. Dividing work among devices does not redefine what a training example counts for.\n\nSuppose worker A receives 7 examples and worker B receives 26. Each may report a mean gradient, but averaging those two means gives each worker half the weight, not each example equal weight. The correct global mean weights each local mean by its local count and divides by the total count. Equivalently, each worker returns a gradient sum and the coordinator divides the combined sum by 33. If the objective is token-level language loss, the weighting unit may be valid target tokens rather than documents or sequences.\n\nImagine the mean gradient of the first shard is 2 and the second is 6. The unweighted average is (2+6)/2 = 4. The sample-weighted result is (7×2 + 26×6)/33 = 170/33, approximately 5.15. Both computations are syntactically valid, but they optimize different weighted objectives. The runnable program uses actual vectors and independently compares every aggregated update with the full-data gradient; it also confirms that the naive formula disagrees on its fixed uneven partition.\n\nEach task carries a version and a hash of the exact weight array. A result is rejected when its version or weight identity differs from the expected update. The reducer also requires exactly the expected shard IDs, positive counts, compatible gradient shapes and finite values. A delayed result computed from an earlier model must not quietly enter a synchronous update. Hash equality is an identity check, not proof that a worker calculated honestly or a network request was authorized.\n\nThe example starts two local CPU processes through ProcessPoolExecutor and uses a spawn context. Each worker computes its own shard result. The coordinator waits with a bounded result timeout, aggregates and updates the shared version. The executor owns its processes and closes them on exit. This is genuine multiprocess computation, but it does not benchmark GPUs, network all-reduce, fault-tolerant training or distributed storage. Those mechanisms require a separate deployment and failure model.\n\nDistributed training frameworks reduce gradients according to their documented policy. With equally sized batches, an average across workers can match a global mean. Uneven batches, masked targets and gradient accumulation complicate that equivalence. Write the desired global denominator first, inspect whether each local loss uses sum or mean, and account for any division introduced by the collective. Test a tiny uneven example against one-process training before scaling up. Do not copy a loss-scaling factor without checking the framework and version.\n\nThe demo reports the maximum difference from the full-batch gradient, an explicit naive-aggregation discrepancy and loss before/after training. These are correctness observations on a controlled synthetic task. Speed, memory, serialization overhead and worker utilization require separate measurements with representative inputs. An algorithm can have correct gradients and poor scaling. A failed or missing rank must have a declared cancellation/retry policy rather than leaving the other workers waiting forever.",
+      "reading_views": {
+        "explanation": [
+          {
+            "title": "Define the optimization objective before distributing it",
+            "text": "For N examples, let the prediction be x_i times the weight vector and let the target be y_i. The mean squared-error objective is the sum of squared residuals divided by N. Its gradient is twice X transposed times the residual vector, divided by N. Every process must contribute to that same objective. Dividing work among devices does not redefine what a training example counts for."
+          },
+          {
+            "title": "Why averaging shard means can be wrong",
+            "text": "Suppose worker A receives 7 examples and worker B receives 26. Each may report a mean gradient, but averaging those two means gives each worker half the weight, not each example equal weight. The correct global mean weights each local mean by its local count and divides by the total count. Equivalently, each worker returns a gradient sum and the coordinator divides the combined sum by 33. If the objective is token-level language loss, the weighting unit may be valid target tokens rather than documents or sequences."
+          },
+          {
+            "title": "Trace a concrete counterexample",
+            "text": "Imagine the mean gradient of the first shard is 2 and the second is 6. The unweighted average is (2+6)/2 = 4. The sample-weighted result is (7×2 + 26×6)/33 = 170/33, approximately 5.15. Both computations are syntactically valid, but they optimize different weighted objectives. The runnable program uses actual vectors and independently compares every aggregated update with the full-data gradient; it also confirms that the naive formula disagrees on its fixed uneven partition."
+          },
+          {
+            "title": "Require all replicas to describe the same state",
+            "text": "Each task carries a version and a hash of the exact weight array. A result is rejected when its version or weight identity differs from the expected update. The reducer also requires exactly the expected shard IDs, positive counts, compatible gradient shapes and finite values. A delayed result computed from an earlier model must not quietly enter a synchronous update. Hash equality is an identity check, not proof that a worker calculated honestly or a network request was authorized."
+          },
+          {
+            "title": "Execute real processes without claiming a cluster",
+            "text": "The example starts two local CPU processes through ProcessPoolExecutor and uses a spawn context. Each worker computes its own shard result. The coordinator waits with a bounded result timeout, aggregates and updates the shared version. The executor owns its processes and closes them on exit. This is genuine multiprocess computation, but it does not benchmark GPUs, network all-reduce, fault-tolerant training or distributed storage. Those mechanisms require a separate deployment and failure model."
+          },
+          {
+            "title": "Transfer the invariant to a framework",
+            "text": "Distributed training frameworks reduce gradients according to their documented policy. With equally sized batches, an average across workers can match a global mean. Uneven batches, masked targets and gradient accumulation complicate that equivalence. Write the desired global denominator first, inspect whether each local loss uses sum or mean, and account for any division introduced by the collective. Test a tiny uneven example against one-process training before scaling up. Do not copy a loss-scaling factor without checking the framework and version."
+          },
+          {
+            "title": "Measure correctness and performance separately",
+            "text": "The demo reports the maximum difference from the full-batch gradient, an explicit naive-aggregation discrepancy and loss before/after training. These are correctness observations on a controlled synthetic task. Speed, memory, serialization overhead and worker utilization require separate measurements with representative inputs. An algorithm can have correct gradients and poor scaling. A failed or missing rank must have a declared cancellation/retry policy rather than leaving the other workers waiting forever."
+          }
+        ]
+      },
+      "visuals": [
+        {
+          "id": "PY-IMPLEMENT-DISTRIBUTED-ROUTE",
+          "kind": "flow",
+          "title": "Data-parallel training: weighted gradients, replica identity and a full-batch oracle · verification route",
+          "purpose": "Show the dependency between the actual implementation and its independent checks.",
+          "caption": "Authored process map, not measured speed or accuracy.",
+          "alt_text": "Same weights and version → shards of 7 and 26 → Each worker returns a gradient SUM and count → Add sums; divide by 33 examples → Compare against the full-batch gradient → Reject stale results, then update the model",
+          "nodes": [
+            "Same weights and version → shards of 7 and 26",
+            "Each worker returns a gradient SUM and count",
+            "Add sums; divide by 33 examples",
+            "Compare against the full-batch gradient",
+            "Reject stale results, then update the model"
+          ],
+          "question": "Reconstruct this implementation route and identify where an incorrect denominator, stale state or unsupported conclusion would be detected.",
+          "answer": "Every weighted gradient agrees with a full-data oracle within floating-point tolerance. State the exact corresponding assumption; do not generalize the toy result to an untested system.",
+          "source_refs": [
+            {
+              "file": "https://docs.python.org/3.12/library/concurrent.futures.html",
+              "role": "Official process-executor contract"
+            },
+            {
+              "file": "https://docs.pytorch.org/docs/stable/generated/torch.nn.parallel.DistributedDataParallel.html",
+              "role": "Framework reduction semantics; the NumPy program is independently authored"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PY-IMPLEMENT-TORCH-TRAINING",
+      "section": "23.2",
+      "file": "torch_training.py",
+      "title": "Framework pretraining, adaptation, accumulation and exact recovery",
+      "prerequisites": [
+        "Manual NumPy decoder and gradient checks",
+        "PyTorch tensors, modules and optimizers",
+        "Causal targets, loss reductions and independent evaluation",
+        "Data licensing, provenance and resource budgets"
+      ],
+      "assumptions": [
+        "Optional Python 3.12, PyTorch 2.14.0 and NumPy 2.5.2 environment; CPU, one thread.",
+        "Original miniature corpus; pretraining and adaptation are educational mechanisms, not general-language benchmarks.",
+        "Only self-generated checkpoint bytes are loaded in the test."
+      ],
+      "test_contract": [
+        "Full-batch and unequal-microbatch token-mean gradients agree within 2e-6.",
+        "A changed future token does not change earlier-position outputs.",
+        "Interrupted/resumed sampling and the next AdamW update exactly match the uninterrupted CPU run.",
+        "A mismatched corpus checkpoint is rejected.",
+        "Training and adaptation losses decrease on the fixed tiny tasks; held-out loss is reported separately."
+      ],
+      "limitations": "No actual billion-parameter, GPU or multi-host experiment is claimed. Restricted checkpoint loading is not a guarantee that untrusted artifacts are safe.",
+      "practice": [
+        {
+          "question": "Microbatches contain 10 and 30 valid target tokens. How should their summed cross-entropies contribute to the same token-mean loss?",
+          "answer": "Add both summed losses and divide by 40. During accumulation, backpropagate each sum divided by 40. Averaging the two local means would assign unequal weight per token."
+        },
+        {
+          "question": "Which extra state can make weight-only resumption diverge from the next uninterrupted update?",
+          "answer": "Optimizer moments and step counters, scheduler state when used, sampler/data order and relevant random-generator states. Configuration and corpus identity must also match."
+        },
+        {
+          "question": "Estimate just FP32 parameters, gradients and Adam moments for 100 million parameters. Is that peak memory?",
+          "answer": "16×100,000,000=1,600,000,000 bytes, about 1.6 decimal GB. It is not peak memory: activations, workspaces, buffers, extra copies and allocation overhead are excluded."
+        },
+        {
+          "question": "An adapted model improves its training loss. What two evaluation questions remain?",
+          "answer": "Does it improve on held-out target-domain tasks, and has it degraded retained capabilities? Compare the unchanged model under the same evaluation contract and report uncertainty and failures."
+        }
+      ],
+      "source_refs": [
+        {
+          "file": "https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention",
+          "role": "Official attention mask interface"
+        },
+        {
+          "file": "https://docs.pytorch.org/docs/stable/generated/torch.load.html",
+          "role": "Official restricted-loading boundary"
+        },
+        {
+          "file": "https://docs.pytorch.org/tutorials/beginner/saving_loading_models.html",
+          "role": "Model and optimizer checkpoint state"
+        }
+      ],
+      "explanation": "The earlier NumPy decoder exposes every gradient. This program transfers the same reasoning to a configurable PyTorch decoder with multiple attention heads and blocks. It starts with random parameters, constructs next-token targets, trains, evaluates held-out data, restores a checkpoint and adapts a separate copy. The default has two blocks, width 32 and four heads. A larger configuration is possible within the stated laboratory limits, but configurability is not evidence that a large model was successfully trained.\n\nThe tokenizer uses all 256 UTF-8 byte values plus one boundary/padding ID. It requires no vocabulary fitted on held-out text, but byte tokenization can use multiple tokens for one visible character. Compare token count and representation cost before treating it as interchangeable with a subword tokenizer. Original synthetic documents are split before windows are made. Targets are the next tokens; padding targets use the ignore index. No window crosses a document boundary, and the source identity of the training corpus enters the checkpoint.\n\nInput token IDs have batch and time axes. Token and position embeddings produce shape (B,T,D). A learned projection produces queries, keys and values; each is reshaped into H heads of width D/H. D must be divisible by H. Scaled dot-product attention uses the causal flag so a prediction at time t cannot read later inputs. The outputs rejoin the width axis, pass through a projection, and add to the residual. Normalization and a two-layer GELU feed-forward branch complete each block. The final projection produces 257 next-token logits per position.\n\nA batch can contain different numbers of valid target tokens. To match the mean loss over all valid tokens, each microbatch computes a sum of cross-entropies and divides by the whole batch's valid-token count. Backward calls then add those contributions. Dividing each microbatch mean by the number of microbatches can weight a short last microbatch incorrectly. The program compares the accumulated gradient with one full-batch calculation before training. Gradients are cleared once per optimizer step, clipped after accumulation and applied once.\n\nSaving weights alone can restore predictions but not necessarily the next training update. This checkpoint includes model configuration, parameters, AdamW state, the next step number, sampler generator state, global torch RNG state and corpus identity. The test draws the next batch in both the uninterrupted and resumed runs, checks identical indices, performs the next update and compares parameters exactly on the tested single-thread CPU environment. This does not promise bitwise identity across every hardware backend or future library version.\n\nThe demonstration serializes a self-created checkpoint into an in-memory buffer. Restoration selects CPU mapping and weights_only loading and validates corpus identity. Restricted loading reduces the scope of objects accepted; it is not permission to load arbitrary untrusted artifacts or a guarantee against denial of service. In a real system, authenticate the artifact source, verify hashes, bound file and tensor sizes, inspect configuration, and load under an appropriately restricted process. A valid checkpoint format does not establish safe or useful model behavior.\n\nAdaptation starts from a copy of the trained model and uses a separately specified optimizer and a small new corpus. The original checkpoint remains available. The program demonstrates a decrease on this tiny adaptation task, not instruction tuning, factual reliability or general improvement. A proper adaptation study must also reevaluate retained capabilities and a held-out target-domain set, compare an unchanged baseline, and check whether the result merely memorized the adaptation sentences.\n\nFor P ordinary FP32 parameters, parameters, gradients and two Adam moment arrays alone require about 16P bytes. Thus one billion parameters imply about 16 billion bytes before activations, workspaces, allocator overhead and communication buffers. Mixed precision, optimizer choices, parameter sharding and checkpointing change this accounting. Estimate each component and then measure peak memory on the actual system. Do not infer a feasible batch size from parameter storage alone. Attention cost also depends on sequence length; a wider model and a longer context stress different resources.\n\nBefore a substantial run, verify data rights and deduplication, retain training/validation identities, overfit a tiny batch, test causal masking, compare accumulation with a reference, and rehearse interruption/resumption. Profile tokens per second, peak memory and end-to-end checkpoint time. Increase only one scale dimension at a time and retain failed runs. GPU mixed precision, distributed collectives, subword tokenization and long-corpus evaluation are concrete next experiments; this CPU demonstration does not certify them. The code uses an optional pinned environment so the document compiler need not install model-training dependencies.",
+      "reading_views": {
+        "explanation": [
+          {
+            "title": "From a manually differentiated model to a framework implementation",
+            "text": "The earlier NumPy decoder exposes every gradient. This program transfers the same reasoning to a configurable PyTorch decoder with multiple attention heads and blocks. It starts with random parameters, constructs next-token targets, trains, evaluates held-out data, restores a checkpoint and adapts a separate copy. The default has two blocks, width 32 and four heads. A larger configuration is possible within the stated laboratory limits, but configurability is not evidence that a large model was successfully trained."
+          },
+          {
+            "title": "Data and tokenization are part of the model contract",
+            "text": "The tokenizer uses all 256 UTF-8 byte values plus one boundary/padding ID. It requires no vocabulary fitted on held-out text, but byte tokenization can use multiple tokens for one visible character. Compare token count and representation cost before treating it as interchangeable with a subword tokenizer. Original synthetic documents are split before windows are made. Targets are the next tokens; padding targets use the ignore index. No window crosses a document boundary, and the source identity of the training corpus enters the checkpoint."
+          },
+          {
+            "title": "Trace the tensor geometry and causal boundary",
+            "text": "Input token IDs have batch and time axes. Token and position embeddings produce shape (B,T,D). A learned projection produces queries, keys and values; each is reshaped into H heads of width D/H. D must be divisible by H. Scaled dot-product attention uses the causal flag so a prediction at time t cannot read later inputs. The outputs rejoin the width axis, pass through a projection, and add to the residual. Normalization and a two-layer GELU feed-forward branch complete each block. The final projection produces 257 next-token logits per position."
+          },
+          {
+            "title": "Accumulate the intended loss, not a mean of unrelated means",
+            "text": "A batch can contain different numbers of valid target tokens. To match the mean loss over all valid tokens, each microbatch computes a sum of cross-entropies and divides by the whole batch's valid-token count. Backward calls then add those contributions. Dividing each microbatch mean by the number of microbatches can weight a short last microbatch incorrectly. The program compares the accumulated gradient with one full-batch calculation before training. Gradients are cleared once per optimizer step, clipped after accumulation and applied once."
+          },
+          {
+            "title": "A usable checkpoint includes the next operation",
+            "text": "Saving weights alone can restore predictions but not necessarily the next training update. This checkpoint includes model configuration, parameters, AdamW state, the next step number, sampler generator state, global torch RNG state and corpus identity. The test draws the next batch in both the uninterrupted and resumed runs, checks identical indices, performs the next update and compares parameters exactly on the tested single-thread CPU environment. This does not promise bitwise identity across every hardware backend or future library version."
+          },
+          {
+            "title": "Bound loading and keep the artifact trusted",
+            "text": "The demonstration serializes a self-created checkpoint into an in-memory buffer. Restoration selects CPU mapping and weights_only loading and validates corpus identity. Restricted loading reduces the scope of objects accepted; it is not permission to load arbitrary untrusted artifacts or a guarantee against denial of service. In a real system, authenticate the artifact source, verify hashes, bound file and tensor sizes, inspect configuration, and load under an appropriately restricted process. A valid checkpoint format does not establish safe or useful model behavior."
+          },
+          {
+            "title": "Adapt a copy and evaluate forgetting separately",
+            "text": "Adaptation starts from a copy of the trained model and uses a separately specified optimizer and a small new corpus. The original checkpoint remains available. The program demonstrates a decrease on this tiny adaptation task, not instruction tuning, factual reliability or general improvement. A proper adaptation study must also reevaluate retained capabilities and a held-out target-domain set, compare an unchanged baseline, and check whether the result merely memorized the adaptation sentences."
+          },
+          {
+            "title": "Plan memory and compute before increasing parameters",
+            "text": "For P ordinary FP32 parameters, parameters, gradients and two Adam moment arrays alone require about 16P bytes. Thus one billion parameters imply about 16 billion bytes before activations, workspaces, allocator overhead and communication buffers. Mixed precision, optimizer choices, parameter sharding and checkpointing change this accounting. Estimate each component and then measure peak memory on the actual system. Do not infer a feasible batch size from parameter storage alone. Attention cost also depends on sequence length; a wider model and a longer context stress different resources."
+          },
+          {
+            "title": "The next larger-scale experiment has acceptance gates",
+            "text": "Before a substantial run, verify data rights and deduplication, retain training/validation identities, overfit a tiny batch, test causal masking, compare accumulation with a reference, and rehearse interruption/resumption. Profile tokens per second, peak memory and end-to-end checkpoint time. Increase only one scale dimension at a time and retain failed runs. GPU mixed precision, distributed collectives, subword tokenization and long-corpus evaluation are concrete next experiments; this CPU demonstration does not certify them. The code uses an optional pinned environment so the document compiler need not install model-training dependencies."
+          }
+        ]
+      },
+      "visuals": [
+        {
+          "id": "PY-IMPLEMENT-TORCH-TRAINING-ROUTE",
+          "kind": "flow",
+          "title": "Framework pretraining, adaptation, accumulation and exact recovery · verification route",
+          "purpose": "Show the dependency between the actual implementation and its independent checks.",
+          "caption": "Authored process map, not measured speed or accuracy.",
+          "alt_text": "Split documents → shifted byte-token targets → Embeddings → causal multi-head blocks → logits → Sum valid-token losses / whole-batch token count → Accumulate, clip, AdamW update; save complete state → Restore next update; evaluate held-out data and adaptation",
+          "nodes": [
+            "Split documents → shifted byte-token targets",
+            "Embeddings → causal multi-head blocks → logits",
+            "Sum valid-token losses / whole-batch token count",
+            "Accumulate, clip, AdamW update; save complete state",
+            "Restore next update; evaluate held-out data and adaptation"
+          ],
+          "question": "Reconstruct this implementation route and identify where an incorrect denominator, stale state or unsupported conclusion would be detected.",
+          "answer": "Full-batch and unequal-microbatch token-mean gradients agree within 2e-6. State the exact corresponding assumption; do not generalize the toy result to an untested system.",
+          "source_refs": [
+            {
+              "file": "https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention",
+              "role": "Official attention mask interface"
+            },
+            {
+              "file": "https://docs.pytorch.org/docs/stable/generated/torch.load.html",
+              "role": "Official restricted-loading boundary"
+            },
+            {
+              "file": "https://docs.pytorch.org/tutorials/beginner/saving_loading_models.html",
+              "role": "Model and optimizer checkpoint state"
+            }
+          ]
+        }
+      ],
+      "environment": "Optional torch 2.14.0 laboratory environment; not a dependency of the document compiler."
+    },
+    {
+      "id": "PY-IMPLEMENT-RESEARCH",
+      "section": "27.2",
+      "file": "research_ablation.py",
+      "title": "A reproducible ablation: hypotheses, paired seeds and uncertainty",
+      "prerequisites": [
+        "Train/validation/test separation",
+        "Mean squared error and linear regression",
+        "Sampling variability and the distinction between estimates and proof"
+      ],
+      "assumptions": [
+        "Eight prespecified independent synthetic dataset seeds; paired baseline/augmented evaluation.",
+        "Validation selects regularization; the test set is not reused for selection.",
+        "Bootstrap and sign-flip interpretations are conditional on the stated sampling/null assumptions."
+      ],
+      "test_contract": [
+        "All seeded runs repeat exactly in the qualified NumPy environment.",
+        "The zero-difference sign-flip case returns p=1.",
+        "Every seed and validation trial appears in the report.",
+        "The known informative-feature task yields a positive average difference without selecting seeds after seeing results."
+      ],
+      "limitations": "No clinical, human, domain-transfer, state-of-the-art or research-novelty claim is made. Statistical significance is not practical importance.",
+      "practice": [
+        {
+          "question": "Why compare methods on the same seeded dataset in this ablation?",
+          "answer": "Pairing removes some variation caused by comparing different generated data. The estimand becomes the within-seed difference under the declared common conditions."
+        },
+        {
+          "question": "Can the held-out test set select the best regularization strength and still be called untouched final evaluation?",
+          "answer": "No. Once its results influence selection, it has entered development. Retain separate evaluation appropriate to the final claim."
+        },
+        {
+          "question": "The confidence interval excludes zero. Does that establish useful performance on a new real population?",
+          "answer": "No. The interval describes uncertainty under the sampled experiment and assumptions. Practical effect size, deployment distribution, data quality and decision costs require separate evidence."
+        }
+      ],
+      "source_refs": [
+        {
+          "file": "https://numpy.org/doc/stable/reference/random/generator.html",
+          "role": "Official seeded numerical generator interface"
+        },
+        {
+          "file": "https://www.jmlr.org/papers/v7/demsar06a.html",
+          "role": "Primary discussion of comparing algorithms; this synthetic paired-seed experiment is not a reproduction of that benchmark design"
+        }
+      ],
+      "explanation": "The experiment asks whether adding a second informative feature reduces held-out squared error on an explicitly defined synthetic problem. It records the seeds, candidate regularization strengths, split sizes, metric and direction of the difference before fitting. The plan is hashed so a later report can identify which plan it followed. Writing a plan does not eliminate bias, but it makes changes and post-hoc choices visible.\n\nThe data-generating process uses two independent numerical features, a linear target contribution from both and additive noise. The baseline receives the first feature; the augmented model receives both. A bias column is included in both designs and is not regularized. The comparison is deliberately favorable to the second feature because its true contribution is known. This lets the learner verify the experimental machinery; it is not evidence that adding arbitrary real-world features always helps.\n\nFor each seed, 32 rows train the models, 32 rows select regularization and 128 rows form the final test set. Each candidate is fitted on training data and compared using validation error. The selected candidate is then evaluated on test data. All validation trials are retained, not just the winner. A real project also needs deduplication, group/time-aware splitting and data governance when independent synthetic rows are not a valid model of its observations.\n\nBoth methods use the same seed and the same generated train/validation/test data. For each seed, subtract the augmented test error from the baseline test error; a positive difference favors the augmented model. Analyze these paired differences, not two unpaired lists with their relationship discarded. Report all eight outcomes so an inconvenient seed does not disappear. This experiment varies the generated dataset as well as fitted results; it does not isolate only optimizer randomness.\n\nThe bootstrap resamples the eight paired differences and reports a percentile interval for their mean. With so few runs, that interval is approximate and covers variation represented by this experiment, not unknown future populations. The exact sign-flip calculation enumerates all sign assignments and compares their absolute means with the observed absolute mean. Its interpretation requires exchangeable signs under the null. A small p-value is neither a probability that the hypothesis is true nor evidence that the effect matters operationally.\n\nAn array of zero paired differences must yield a two-sided sign-flip value of one. The chosen synthetic signal should normally favor the model that can see it. The demonstration repeats every seeded run exactly in the same environment and retains a plan hash, all selected settings and all errors. The result is an executable test of the procedure, not independent replication of a research paper. A new study must choose its own estimand, assumptions and practical effect threshold.\n\nTo investigate an AI architecture, specify a baseline, one controlled change and a resource budget. Keep data and evaluation constant where possible, compare more than a favorable seed, report parameter counts and measured compute, and test plausible alternative explanations. Include negative results and ablations that separate data, optimization and architecture effects. A surprising improvement should survive a fresh run and an independent implementation before it becomes a strong conclusion. The next project is to reproduce a selected paper with the same discipline, not merely rename this synthetic task as research success.",
+      "reading_views": {
+        "explanation": [
+          {
+            "title": "Ask a question the experiment can contradict",
+            "text": "The experiment asks whether adding a second informative feature reduces held-out squared error on an explicitly defined synthetic problem. It records the seeds, candidate regularization strengths, split sizes, metric and direction of the difference before fitting. The plan is hashed so a later report can identify which plan it followed. Writing a plan does not eliminate bias, but it makes changes and post-hoc choices visible."
+          },
+          {
+            "title": "Construct a controlled baseline and ablation",
+            "text": "The data-generating process uses two independent numerical features, a linear target contribution from both and additive noise. The baseline receives the first feature; the augmented model receives both. A bias column is included in both designs and is not regularized. The comparison is deliberately favorable to the second feature because its true contribution is known. This lets the learner verify the experimental machinery; it is not evidence that adding arbitrary real-world features always helps."
+          },
+          {
+            "title": "Keep selection away from the final test",
+            "text": "For each seed, 32 rows train the models, 32 rows select regularization and 128 rows form the final test set. Each candidate is fitted on training data and compared using validation error. The selected candidate is then evaluated on test data. All validation trials are retained, not just the winner. A real project also needs deduplication, group/time-aware splitting and data governance when independent synthetic rows are not a valid model of its observations."
+          },
+          {
+            "title": "Pair the comparison rather than mixing unrelated runs",
+            "text": "Both methods use the same seed and the same generated train/validation/test data. For each seed, subtract the augmented test error from the baseline test error; a positive difference favors the augmented model. Analyze these paired differences, not two unpaired lists with their relationship discarded. Report all eight outcomes so an inconvenient seed does not disappear. This experiment varies the generated dataset as well as fitted results; it does not isolate only optimizer randomness."
+          },
+          {
+            "title": "Quantify uncertainty under declared assumptions",
+            "text": "The bootstrap resamples the eight paired differences and reports a percentile interval for their mean. With so few runs, that interval is approximate and covers variation represented by this experiment, not unknown future populations. The exact sign-flip calculation enumerates all sign assignments and compares their absolute means with the observed absolute mean. Its interpretation requires exchangeable signs under the null. A small p-value is neither a probability that the hypothesis is true nor evidence that the effect matters operationally."
+          },
+          {
+            "title": "Check a known-null and a known-direction case",
+            "text": "An array of zero paired differences must yield a two-sided sign-flip value of one. The chosen synthetic signal should normally favor the model that can see it. The demonstration repeats every seeded run exactly in the same environment and retains a plan hash, all selected settings and all errors. The result is an executable test of the procedure, not independent replication of a research paper. A new study must choose its own estimand, assumptions and practical effect threshold."
+          },
+          {
+            "title": "Move from a toy experiment to research practice",
+            "text": "To investigate an AI architecture, specify a baseline, one controlled change and a resource budget. Keep data and evaluation constant where possible, compare more than a favorable seed, report parameter counts and measured compute, and test plausible alternative explanations. Include negative results and ablations that separate data, optimization and architecture effects. A surprising improvement should survive a fresh run and an independent implementation before it becomes a strong conclusion. The next project is to reproduce a selected paper with the same discipline, not merely rename this synthetic task as research success."
+          }
+        ]
+      },
+      "visuals": [
+        {
+          "id": "PY-IMPLEMENT-RESEARCH-ROUTE",
+          "kind": "flow",
+          "title": "A reproducible ablation: hypotheses, paired seeds and uncertainty · verification route",
+          "purpose": "Show the dependency between the actual implementation and its independent checks.",
+          "caption": "Authored process map, not measured speed or accuracy.",
+          "alt_text": "Predeclare 8 seeds, metric and comparison → 32 training rows → baseline and augmented candidates → 32 validation rows select regularization → 128 test rows → one paired difference per seed → Report every seed, interval and null assumptions",
+          "nodes": [
+            "Predeclare 8 seeds, metric and comparison",
+            "32 training rows → baseline and augmented candidates",
+            "32 validation rows select regularization",
+            "128 test rows → one paired difference per seed",
+            "Report every seed, interval and null assumptions"
+          ],
+          "question": "Reconstruct this implementation route and identify where an incorrect denominator, stale state or unsupported conclusion would be detected.",
+          "answer": "All seeded runs repeat exactly in the qualified NumPy environment. State the exact corresponding assumption; do not generalize the toy result to an untested system.",
+          "source_refs": [
+            {
+              "file": "https://numpy.org/doc/stable/reference/random/generator.html",
+              "role": "Official seeded numerical generator interface"
+            },
+            {
+              "file": "https://www.jmlr.org/papers/v7/demsar06a.html",
+              "role": "Primary discussion of comparing algorithms; this synthetic paired-seed experiment is not a reproduction of that benchmark design"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

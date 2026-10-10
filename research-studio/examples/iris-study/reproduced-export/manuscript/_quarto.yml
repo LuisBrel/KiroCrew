@@ -1,0 +1,9 @@
+project:
+  type: manuscript
+  output-dir: _output
+format:
+  html: default
+  docx: default
+execute:
+  enabled: false
+bibliography: references.bib

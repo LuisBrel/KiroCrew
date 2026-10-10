@@ -1,0 +1,5 @@
+# Fixture output for ios-create-swiftui-feature
+objective: Create a typed SwiftUI feature from acceptance criteria
+evidence: @MainActor
+evidence: accessibilityIdentifier
+evidence: async

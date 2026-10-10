@@ -1,0 +1,5 @@
+# Fixture output for design-animation-review
+objective: Detect inappropriate continuous motion
+evidence: reduced motion
+evidence: cancellation
+evidence: end state

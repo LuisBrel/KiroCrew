@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://learning-protocol.local/schemas/tutor-session-report.schema.json",
+  "title": "External AI Tutor Session Report",
+  "type": "object",
+  "required": ["schema_version", "report_id", "session_id", "learner_id", "program_id", "started_at", "ended_at", "objective", "topic_evidence", "misconceptions", "project_updates", "blockers", "exact_next_action"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "report_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{5,127}$"},
+    "session_id": {"type": "string"},
+    "learner_id": {"type": "string"},
+    "program_id": {"enum": ["german-a1-b2", "python-zero-to-ai"]},
+    "roadmap_version": {"type": ["string", "null"]},
+    "started_at": {"type": "string", "format": "date-time"},
+    "ended_at": {"type": "string", "format": "date-time"},
+    "objective": {"type": "string", "minLength": 1},
+    "topic_evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["topic_id", "activity", "stage", "result", "score", "support_used", "learner_output", "feedback"],
+        "properties": {
+          "topic_id": {"type": "string"},
+          "activity": {"type": "string"},
+          "stage": {"enum": ["recognition", "recall", "explanation", "guided-execution", "independent-execution", "transfer", "delayed-retention"]},
+          "result": {"enum": ["pass", "partial", "fail", "not-scored"]},
+          "score": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+          "confidence": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+          "support_used": {"type": "array", "items": {"type": "string"}},
+          "learner_output": {"type": "string"},
+          "artifact_path": {"type": ["string", "null"]},
+          "feedback": {"type": "string"},
+          "recommended_review_days": {"type": ["integer", "null"], "minimum": 0, "maximum": 365}
+        },
+        "additionalProperties": false
+      }
+    },
+    "misconceptions": {"type": "array", "items": {"type": "object", "required": ["topic_id", "classification", "evidence", "hypothesis"], "properties": {"topic_id": {"type": "string"}, "classification": {"type": "string"}, "evidence": {"type": "string"}, "hypothesis": {"type": "string"}, "remediation": {"type": "array", "items": {"type": "string"}}}, "additionalProperties": false}},
+    "project_updates": {"type": "array", "items": {"type": "object", "required": ["project_id", "status", "summary"], "properties": {"project_id": {"type": "string"}, "status": {"type": "string"}, "summary": {"type": "string"}, "artifacts": {"type": "array", "items": {"type": "string"}}}, "additionalProperties": false}},
+    "blockers": {"type": "array", "items": {"type": "string"}},
+    "exact_next_action": {"type": "string", "minLength": 1},
+    "next_session_objective": {"type": "string"},
+    "tutor_identity": {"type": "string"},
+    "learner_confirmation_note": {"type": "string"}
+  },
+  "additionalProperties": false
+}

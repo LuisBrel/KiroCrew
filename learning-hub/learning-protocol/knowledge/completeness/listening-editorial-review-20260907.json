@@ -1,0 +1,1150 @@
+{
+  "version": 1,
+  "review_date": "2026-09-07",
+  "reviewer_type": "AI-assisted editorial comparison",
+  "scope": "All eight complete authored scripts and all 24 questions, keyed answers, rationale and transcript-evidence spans were read for consistency. This is not independent human review, audio phonetic approval or official CEFR calibration.",
+  "studios_sha256": "56ba261403d57cbe090d7428ba23f07f92968112b29b10577bc5e34765110c91",
+  "reviewed_studio_ids": [
+    "DE-LISTEN-A1-PLAN",
+    "DE-LISTEN-A1-SHOP",
+    "DE-LISTEN-A2-TRAVEL",
+    "DE-LISTEN-A2-APPOINTMENT",
+    "DE-LISTEN-B1-WORK",
+    "DE-LISTEN-B1-REPAIR",
+    "DE-LISTEN-B2-EVIDENCE",
+    "DE-LISTEN-B2-POSITIONS"
+  ],
+  "questions_checked": 24,
+  "audio_transcripts_changed": false,
+  "correct_answer_indices_changed": false,
+  "changes": [
+    {
+      "id": "DE-LISTEN-A2-TRAVEL",
+      "before": {
+        "id": "DE-LISTEN-A2-TRAVEL",
+        "level": "A2",
+        "title": "Missed train, new route",
+        "voice": "Anna",
+        "rate": 155,
+        "transcript": "Gestern wollte ich meine Schwester besuchen. Ich bin früh zum Bahnhof gefahren, aber mein Zug ist ausgefallen. Zuerst habe ich am Schalter gefragt. Die Mitarbeiterin hat mir eine andere Verbindung gezeigt. Ich musste einmal umsteigen und bin eine Stunde später angekommen. Meine Schwester hat am Bahnhof gewartet. Wir sind dann zu Fuß zu ihr gegangen. Das Ticket hat nicht mehr gekostet.",
+        "gist": "Reconstruct the cause, replacement journey and actual consequence.",
+        "questions": [
+          {
+            "question": "Why was the original journey changed?",
+            "options": [
+              "The speaker arrived late",
+              "The train was cancelled",
+              "The ticket was lost"
+            ],
+            "correct": 1,
+            "evidence": "mein Zug ist ausgefallen",
+            "reason": "The speaker says they left early; lateness was not the cause."
+          },
+          {
+            "question": "How many changes of train were needed?",
+            "options": [
+              "None",
+              "One",
+              "Two"
+            ],
+            "correct": 1,
+            "evidence": "einmal umsteigen",
+            "reason": "Einmal refers to the change, not the delay."
+          },
+          {
+            "question": "Which consequence is stated?",
+            "options": [
+              "An extra fare",
+              "Arrival one hour later",
+              "No visit took place"
+            ],
+            "correct": 1,
+            "evidence": "eine Stunde später angekommen",
+            "reason": "The fare did not increase and the visit continued."
+          }
+        ],
+        "pronunciation": {
+          "focus": "Keep the finite auxiliary and participle recognizable across a past-event sentence.",
+          "prompt": "Retell three events using zuerst, dann and schließlich. Change the destination.",
+          "repair": "Ask a listener to order the three events. Rephrase where your sequence was misunderstood."
+        },
+        "external_practice": "https://www.goethe.de/de/spr/prf/ueb/pa2.html"
+      },
+      "after": {
+        "id": "DE-LISTEN-A2-TRAVEL",
+        "level": "A2",
+        "title": "Cancelled train, new route",
+        "voice": "Anna",
+        "rate": 155,
+        "transcript": "Gestern wollte ich meine Schwester besuchen. Ich bin früh zum Bahnhof gefahren, aber mein Zug ist ausgefallen. Zuerst habe ich am Schalter gefragt. Die Mitarbeiterin hat mir eine andere Verbindung gezeigt. Ich musste einmal umsteigen und bin eine Stunde später angekommen. Meine Schwester hat am Bahnhof gewartet. Wir sind dann zu Fuß zu ihr gegangen. Das Ticket hat nicht mehr gekostet.",
+        "gist": "Reconstruct the cause, replacement journey and actual consequence.",
+        "questions": [
+          {
+            "question": "Why was the original journey changed?",
+            "options": [
+              "The speaker arrived late",
+              "The train was cancelled",
+              "The ticket was lost"
+            ],
+            "correct": 1,
+            "evidence": "mein Zug ist ausgefallen",
+            "reason": "The speaker says they left early; lateness was not the cause."
+          },
+          {
+            "question": "How many changes of train were needed?",
+            "options": [
+              "None",
+              "One",
+              "Two"
+            ],
+            "correct": 1,
+            "evidence": "einmal umsteigen",
+            "reason": "Einmal refers to the change, not the delay."
+          },
+          {
+            "question": "Which consequence is stated?",
+            "options": [
+              "An extra fare",
+              "Arrival one hour later",
+              "No visit took place"
+            ],
+            "correct": 1,
+            "evidence": "eine Stunde später angekommen",
+            "reason": "The fare did not increase and the visit continued."
+          }
+        ],
+        "pronunciation": {
+          "focus": "Keep the finite auxiliary and participle recognizable across a past-event sentence.",
+          "prompt": "Retell three events using zuerst, dann and schließlich. Change the destination.",
+          "repair": "Ask a listener to order the three events. Rephrase where your sequence was misunderstood."
+        },
+        "external_practice": "https://www.goethe.de/de/spr/prf/ueb/pa2.html"
+      }
+    },
+    {
+      "id": "DE-LISTEN-A2-APPOINTMENT",
+      "before": {
+        "id": "DE-LISTEN-A2-APPOINTMENT",
+        "level": "A2",
+        "title": "Changing an appointment",
+        "voice": "Anna",
+        "rate": 155,
+        "transcript": "Guten Tag, hier ist die Praxis am Markt. Ihr Termin am Donnerstag um zehn Uhr muss leider verschoben werden. Wir können Ihnen Freitag um neun Uhr oder Montag um halb elf anbieten. Bitte rufen Sie uns heute bis sechzehn Uhr zurück. Wenn Sie am Freitag kommen, bringen Sie die Ergebnisse der letzten Untersuchung mit. Ohne Ihren Rückruf ist noch kein neuer Termin reserviert.",
+        "gist": "Distinguish an offered choice from an already confirmed appointment.",
+        "questions": [
+          {
+            "question": "Which appointment is cancelled?",
+            "options": [
+              "Thursday at ten",
+              "Friday at nine",
+              "Monday at half past ten"
+            ],
+            "correct": 0,
+            "evidence": "Donnerstag um zehn Uhr",
+            "reason": "The other two times are alternatives, not the original appointment."
+          },
+          {
+            "question": "By when should the listener call back?",
+            "options": [
+              "At nine tomorrow",
+              "Today by four p.m.",
+              "On Monday"
+            ],
+            "correct": 1,
+            "evidence": "heute bis sechzehn Uhr",
+            "reason": "The deadline belongs to the callback, not the appointment."
+          },
+          {
+            "question": "Is a replacement already reserved?",
+            "options": [
+              "Yes, Friday",
+              "Yes, Monday",
+              "No, not without a callback"
+            ],
+            "correct": 2,
+            "evidence": "noch kein neuer Termin reserviert",
+            "reason": "An offer is not a confirmation."
+          }
+        ],
+        "pronunciation": {
+          "focus": "Communicate dates and half-hour times without merging appointment and callback details.",
+          "prompt": "Leave a reply choosing one option and ask for confirmation.",
+          "repair": "Have a listener state both the appointment and the callback deadline; clarify any confusion."
+        },
+        "external_practice": "https://www.goethe.de/de/spr/prf/ueb/pa2.html"
+      },
+      "after": {
+        "id": "DE-LISTEN-A2-APPOINTMENT",
+        "level": "A2",
+        "title": "Changing an appointment",
+        "voice": "Anna",
+        "rate": 155,
+        "transcript": "Guten Tag, hier ist die Praxis am Markt. Ihr Termin am Donnerstag um zehn Uhr muss leider verschoben werden. Wir können Ihnen Freitag um neun Uhr oder Montag um halb elf anbieten. Bitte rufen Sie uns heute bis sechzehn Uhr zurück. Wenn Sie am Freitag kommen, bringen Sie die Ergebnisse der letzten Untersuchung mit. Ohne Ihren Rückruf ist noch kein neuer Termin reserviert.",
+        "gist": "Distinguish an offered choice from an already confirmed appointment.",
+        "questions": [
+          {
+            "question": "Which original appointment is being moved?",
+            "options": [
+              "Thursday at ten",
+              "Friday at nine",
+              "Monday at half past ten"
+            ],
+            "correct": 0,
+            "evidence": "Donnerstag um zehn Uhr",
+            "reason": "The other two times are alternatives, not the original appointment."
+          },
+          {
+            "question": "By when should the listener call back?",
+            "options": [
+              "At nine tomorrow",
+              "Today by four p.m.",
+              "On Monday"
+            ],
+            "correct": 1,
+            "evidence": "heute bis sechzehn Uhr",
+            "reason": "The deadline belongs to the callback, not the appointment."
+          },
+          {
+            "question": "Is a replacement already reserved?",
+            "options": [
+              "Yes, Friday",
+              "Yes, Monday",
+              "No, not without a callback"
+            ],
+            "correct": 2,
+            "evidence": "noch kein neuer Termin reserviert",
+            "reason": "An offer is not a confirmation."
+          }
+        ],
+        "pronunciation": {
+          "focus": "Communicate dates and half-hour times without merging appointment and callback details.",
+          "prompt": "Leave a reply choosing one option and ask for confirmation.",
+          "repair": "Have a listener state both the appointment and the callback deadline; clarify any confusion."
+        },
+        "external_practice": "https://www.goethe.de/de/spr/prf/ueb/pa2.html"
+      }
+    },
+    {
+      "id": "DE-LISTEN-B1-WORK",
+      "before": {
+        "id": "DE-LISTEN-B1-WORK",
+        "level": "B1",
+        "title": "A compromise in the team",
+        "voice": "Anna",
+        "rate": 165,
+        "transcript": "Unser Team wollte ursprünglich jeden Freitag von zu Hause arbeiten. Einige Kolleginnen fanden das praktisch, weil sie lange Arbeitswege haben. Andere hatten Sorge, dass spontane Absprachen schwieriger werden. Wir haben deshalb einen Kompromiss vorgeschlagen: Vier Wochen lang testen wir einen gemeinsamen Bürotag am Donnerstag und freiwilliges mobiles Arbeiten am Freitag. Danach sammeln wir Rückmeldungen. Entscheidend ist nicht nur, wie viele Aufgaben erledigt wurden, sondern auch, ob neue Mitarbeitende Unterstützung bekommen haben. Eine dauerhafte Regel wurde noch nicht beschlossen.",
+        "gist": "Separate the original wish, the concern, the trial and a final decision.",
+        "questions": [
+          {
+            "question": "What concerned some colleagues?",
+            "options": [
+              "Long journeys on Thursday",
+              "Difficulty with spontaneous coordination",
+              "Too few completed surveys"
+            ],
+            "correct": 1,
+            "evidence": "spontane Absprachen schwieriger werden",
+            "reason": "The concern is coordination, not a measured survey result."
+          },
+          {
+            "question": "How long is the trial?",
+            "options": [
+              "One Friday",
+              "Four weeks",
+              "Until next year"
+            ],
+            "correct": 1,
+            "evidence": "Vier Wochen lang testen wir",
+            "reason": "The proposed trial duration is explicit."
+          },
+          {
+            "question": "Which statement is supported?",
+            "options": [
+              "The rule is permanent",
+              "Only task counts matter",
+              "Support for new staff will also be considered"
+            ],
+            "correct": 2,
+            "evidence": "ob neue Mitarbeitende Unterstützung bekommen haben",
+            "reason": "The speaker names another criterion and denies a permanent decision."
+          }
+        ],
+        "pronunciation": {
+          "focus": "Use contrastive stress and pauses to distinguish proposals from decisions.",
+          "prompt": "Summarize both concerns, then state the compromise and what remains undecided.",
+          "repair": "Ask a listener what they think is permanent. If they infer a final rule, make the qualification audible."
+        },
+        "external_practice": "https://www.goethe.de/de/spr/prf/ueb/pb1.html"
+      },
+      "after": {
+        "id": "DE-LISTEN-B1-WORK",
+        "level": "B1",
+        "title": "A compromise in the team",
+        "voice": "Anna",
+        "rate": 165,
+        "transcript": "Unser Team wollte ursprünglich jeden Freitag von zu Hause arbeiten. Einige Kolleginnen fanden das praktisch, weil sie lange Arbeitswege haben. Andere hatten Sorge, dass spontane Absprachen schwieriger werden. Wir haben deshalb einen Kompromiss vorgeschlagen: Vier Wochen lang testen wir einen gemeinsamen Bürotag am Donnerstag und freiwilliges mobiles Arbeiten am Freitag. Danach sammeln wir Rückmeldungen. Entscheidend ist nicht nur, wie viele Aufgaben erledigt wurden, sondern auch, ob neue Mitarbeitende Unterstützung bekommen haben. Eine dauerhafte Regel wurde noch nicht beschlossen.",
+        "gist": "Separate the original wish, the concern, the trial and a final decision.",
+        "questions": [
+          {
+            "question": "What concerned some colleagues?",
+            "options": [
+              "Long journeys on Thursday",
+              "Difficulty with spontaneous coordination",
+              "Too few completed surveys"
+            ],
+            "correct": 1,
+            "evidence": "spontane Absprachen schwieriger werden",
+            "reason": "The concern is coordination, not a measured survey result."
+          },
+          {
+            "question": "How long is the trial?",
+            "options": [
+              "One Friday",
+              "Four weeks",
+              "Until next year"
+            ],
+            "correct": 1,
+            "evidence": "Vier Wochen lang testen wir",
+            "reason": "The proposed trial duration is explicit."
+          },
+          {
+            "question": "Which statement is supported?",
+            "options": [
+              "The rule is permanent",
+              "Only task counts matter",
+              "Support for new staff will also be considered"
+            ],
+            "correct": 2,
+            "evidence": "ob neue Mitarbeitende Unterstützung bekommen haben",
+            "reason": "The speaker names another criterion and denies a permanent decision."
+          }
+        ],
+        "pronunciation": {
+          "focus": "Use contrastive stress and pauses to distinguish proposals from decisions.",
+          "prompt": "Summarize the practical benefit and the coordination concern, then state the compromise and what remains undecided.",
+          "repair": "Ask a listener what they think is permanent. If they infer a final rule, make the qualification audible."
+        },
+        "external_practice": "https://www.goethe.de/de/spr/prf/ueb/pb1.html"
+      }
+    }
+  ],
+  "courses_updated": [
+    "german_a2",
+    "german_b1",
+    "german_a1_b2_researched"
+  ],
+  "replaced_review_history": [
+    {
+      "course": "german_a2",
+      "retired_claim": {
+        "id": "DE-LISTEN-A2-TRAVEL-ANSWER-1",
+        "origin": "model",
+        "kind": "example",
+        "status": "illustrative",
+        "target": {
+          "pointer": "/listening_studios/0/questions/0/reason",
+          "text": "The speaker says they left early; lateness was not the cause.",
+          "field_sha256": "8c72801ccabda25b5e071768c719e85eddab06ccd816b41480dbe583608e49fc",
+          "context": [
+            {
+              "pointer": "/listening_studios/0",
+              "sha256": "454c4f466627b470939906d0c851395d029d1f50845fe2f880780c09905d3cb2"
+            }
+          ]
+        },
+        "time_scope": "stable",
+        "support": [],
+        "challenge": "Compare the selected option and reason with the exact original transcript; replay the audio without reading before claiming a listening result.",
+        "limitations": "Original fictional comprehension item; not an official exam item or assessment of pronunciation.",
+        "review": {
+          "reviewer": "AI-assisted source comparison and authored-answer check; not independent human certification",
+          "reviewed_on": "2026-09-07",
+          "rationale": "Read the whole original script, compared all answer options and checked the quoted evidence and distractor explanations.",
+          "binding_sha256": "9adb646c6cc4a01c3c53b99c936e2b6b09960b7a86ecea1cd608a10b68741113"
+        }
+      },
+      "retired_field_reviews": [
+        {
+          "pointer": "/listening_studios/0/questions/0/reason",
+          "text_sha256": "8c72801ccabda25b5e071768c719e85eddab06ccd816b41480dbe583608e49fc",
+          "claim_ids": [
+            "DE-LISTEN-A2-TRAVEL-ANSWER-1"
+          ],
+          "claims_sha256": "875858f2b6bf8959b3b59d84a0fe8d45efd82b602dc5c1bb28a240e055156b91",
+          "classification": "instruction_or_example",
+          "reviewer": "AI-assisted source comparison and authored-answer check; not independent human certification",
+          "reviewed_on": "2026-09-07",
+          "rationale": "Complete rationale field reviewed against the original fictional question and script. No external factual assertion is certified."
+        }
+      ],
+      "replacement_id": "DE-LISTEN-A2-TRAVEL-ANSWER-1-EDITORIAL-R3"
+    },
+    {
+      "course": "german_a2",
+      "retired_claim": {
+        "id": "DE-LISTEN-A2-TRAVEL-ANSWER-2",
+        "origin": "model",
+        "kind": "example",
+        "status": "illustrative",
+        "target": {
+          "pointer": "/listening_studios/0/questions/1/reason",
+          "text": "Einmal refers to the change, not the delay.",
+          "field_sha256": "1b7826d4d1924117f957fd6bb6f11f31533eef5d3f85760b602ec446062cbbf8",
+          "context": [
+            {
+              "pointer": "/listening_studios/0",
+              "sha256": "454c4f466627b470939906d0c851395d029d1f50845fe2f880780c09905d3cb2"
+            }
+          ]
+        },
+        "time_scope": "stable",
+        "support": [],
+        "challenge": "Compare the selected option and reason with the exact original transcript; replay the audio without reading before claiming a listening result.",
+        "limitations": "Original fictional comprehension item; not an official exam item or assessment of pronunciation.",
+        "review": {
+          "reviewer": "AI-assisted source comparison and authored-answer check; not independent human certification",
+          "reviewed_on": "2026-09-07",
+          "rationale": "Read the whole original script, compared all answer options and checked the quoted evidence and distractor explanations.",
+          "binding_sha256": "18721ad25e910455d5e37c7f16ccea235c311f46450516279db877400408fce7"
+        }
+      },
+      "retired_field_reviews": [
+        {
+          "pointer": "/listening_studios/0/questions/1/reason",
+          "text_sha256": "1b7826d4d1924117f957fd6bb6f11f31533eef5d3f85760b602ec446062cbbf8",
+          "claim_ids": [
+            "DE-LISTEN-A2-TRAVEL-ANSWER-2"
+          ],
+          "claims_sha256": "0d4955fad2159ee9b53bb3a1a3c8d5bcf82c70b8561fa71c79d30ac7c9aeae54",
+          "classification": "instruction_or_example",
+          "reviewer": "AI-assisted source comparison and authored-answer check; not independent human certification",
+          "reviewed_on": "2026-09-07",
+          "rationale": "Complete rationale field reviewed against the original fictional question and script. No external factual assertion is certified."
+        }
+      ],
+      "replacement_id": "DE-LISTEN-A2-TRAVEL-ANSWER-2-EDITORIAL-R3"
+    },
+    {
+      "course": "german_a2",
+      "retired_claim": {
+        "id": "DE-LISTEN-A2-TRAVEL-ANSWER-3",
+        "origin": "model",
+        "kind": "example",
+        "status": "illustrative",
+        "target": {
+          "pointer": "/listening_studios/0/questions/2/reason",
+          "text": "The fare did not increase and the visit continued.",
+          "field_sha256": "52334cdfaa386841c79c05e23735e78b52b53d441145b2de475d5f481eec48c7",
+          "context": [
+            {
+              "pointer": "/listening_studios/0",
+              "sha256": "454c4f466627b470939906d0c851395d029d1f50845fe2f880780c09905d3cb2"
+            }
+          ]
+        },
+        "time_scope": "stable",
+        "support": [],
+        "challenge": "Compare the selected option and reason with the exact original transcript; replay the audio without reading before claiming a listening result.",
+        "limitations": "Original fictional comprehension item; not an official exam item or assessment of pronunciation.",
+        "review": {
+          "reviewer": "AI-assisted source comparison and authored-answer check; not independent human certification",
+          "reviewed_on": "2026-09-07",
+          "rationale": "Read the whole original script, compared all answer options and checked the quoted evidence and distractor explanations.",
+          "binding_sha256": "ce942f3f6f10a45e91ed474a4b9aeab86aad79281f4b11345f0b402e7aee372c"
+        }
+      },
+      "retired_field_reviews": [
+        {
+          "pointer": "/listening_studios/0/questions/2/reason",
+          "text_sha256": "52334cdfaa386841c79c05e23735e78b52b53d441145b2de475d5f481eec48c7",
+          "claim_ids": [
+            "DE-LISTEN-A2-TRAVEL-ANSWER-3"
+          ],
+          "claims_sha256": "2a9512ed6656e54a15038d1ad52430aed176909309becbf4aa6b5a4b4613960e",
+          "classification": "instruction_or_example",
+          "reviewer": "AI-assisted source comparison and authored-answer check; not independent human certification",
+          "reviewed_on": "2026-09-07",
+          "rationale": "Complete rationale field reviewed against the original fictional question and script. No external factual assertion is certified."
+        }
+      ],
+      "replacement_id": "DE-LISTEN-A2-TRAVEL-ANSWER-3-EDITORIAL-R3"
+    },
+    {
+      "course": "german_a2",
+      "retired_claim": {
+        "id": "DE-LISTEN-A2-APPOINTMENT-ANSWER-1",
+        "origin": "model",
+        "kind": "example",
+        "status": "illustrative",
+        "target": {
+          "pointer": "/listening_studios/1/questions/0/reason",
+          "text": "The other two times are alternatives, not the original appointment.",
+          "field_sha256": "3c792e736ecbc422e9f855ecfb0ee77c1b196b226e6a2172d10b71ce363d3550",
+          "context": [
+            {
+              "pointer": "/listening_studios/1",
+              "sha256": "a79541499923273b4f76fac2f43a7b86ce9a388914bbe28ecb3d06d9e3170569"
+            }
+          ]
+        },
+        "time_scope": "stable",
+        "support": [],
+        "challenge": "Compare the selected option and reason with the exact original transcript; replay the audio without reading before claiming a listening result.",
+        "limitations": "Original fictional comprehension item; not an official exam item or assessment of pronunciation.",
+        "review": {
+          "reviewer": "AI-assisted source comparison and authored-answer check; not independent human certification",
+          "reviewed_on": "2026-09-07",
+          "rationale": "Read the whole original script, compared all answer options and checked the quoted evidence and distractor explanations.",
+          "binding_sha256": "85066178ebd2affd993661af08401168d3d433a876cfc7c3eb0172e3395f1016"
+        }
+      },
+      "retired_field_reviews": [
+        {
+          "pointer": "/listening_studios/1/questions/0/reason",
+          "text_sha256": "3c792e736ecbc422e9f855ecfb0ee77c1b196b226e6a2172d10b71ce363d3550",
+          "claim_ids": [
+            "DE-LISTEN-A2-APPOINTMENT-ANSWER-1"
+          ],
+          "claims_sha256": "20e9bd9170d003bde421f674e2e8b145ab118f570a12da31ca753985eb33de2a",
+          "classification": "instruction_or_example",
+          "reviewer": "AI-assisted source comparison and authored-answer check; not independent human certification",
+          "reviewed_on": "2026-09-07",
+          "rationale": "Complete rationale field reviewed against the original fictional question and script. No external factual assertion is certified."
+        }
+      ],
+      "replacement_id": "DE-LISTEN-A2-APPOINTMENT-ANSWER-1-EDITORIAL-R3"
+    },
+    {
+      "course": "german_a2",
+      "retired_claim": {
+        "id": "DE-LISTEN-A2-APPOINTMENT-ANSWER-2",
+        "origin": "model",
+        "kind": "example",
+        "status": "illustrative",
+        "target": {
+          "pointer": "/listening_studios/1/questions/1/reason",
+          "text": "The deadline belongs to the callback, not the appointment.",
+          "field_sha256": "fcdaf5f9193bdfa8b63e7d40def1dcca53e1ed07b7b10502bbb25e59b481d090",
+          "context": [
+            {
+              "pointer": "/listening_studios/1",
+              "sha256": "a79541499923273b4f76fac2f43a7b86ce9a388914bbe28ecb3d06d9e3170569"
+            }
+          ]
+        },
+        "time_scope": "stable",
+        "support": [],
+        "challenge": "Compare the selected option and reason with the exact original transcript; replay the audio without reading before claiming a listening result.",
+        "limitations": "Original fictional comprehension item; not an official exam item or assessment of pronunciation.",
+        "review": {
+          "reviewer": "AI-assisted source comparison and authored-answer check; not independent human certification",
+          "reviewed_on": "2026-09-07",
+          "rationale": "Read the whole original script, compared all answer options and checked the quoted evidence and distractor explanations.",
+          "binding_sha256": "5add904c0926c9b039c0e745e37da36c142ac9f26fb94173a6fa4c22014da8c0"
+        }
+      },
+      "retired_field_reviews": [
+        {
+          "pointer": "/listening_studios/1/questions/1/reason",
+          "text_sha256": "fcdaf5f9193bdfa8b63e7d40def1dcca53e1ed07b7b10502bbb25e59b481d090",
+          "claim_ids": [
+            "DE-LISTEN-A2-APPOINTMENT-ANSWER-2"
+          ],
+          "claims_sha256": "80d729529bc2df68a21595d88c484a3bbe0b9f5f77f167b934f88afb67d66e74",
+          "classification": "instruction_or_example",
+          "reviewer": "AI-assisted source comparison and authored-answer check; not independent human certification",
+          "reviewed_on": "2026-09-07",
+          "rationale": "Complete rationale field reviewed against the original fictional question and script. No external factual assertion is certified."
+        }
+      ],
+      "replacement_id": "DE-LISTEN-A2-APPOINTMENT-ANSWER-2-EDITORIAL-R3"
+    },
+    {
+      "course": "german_a2",
+      "retired_claim": {
+        "id": "DE-LISTEN-A2-APPOINTMENT-ANSWER-3",
+        "origin": "model",
+        "kind": "example",
+        "status": "illustrative",
+        "target": {
+          "pointer": "/listening_studios/1/questions/2/reason",
+          "text": "An offer is not a confirmation.",
+          "field_sha256": "7f60fbae50e446cc842d021ca7423562e80ca28b4887bfcfb636eebf5b161ccb",
+          "context": [
+            {
+              "pointer": "/listening_studios/1",
+              "sha256": "a79541499923273b4f76fac2f43a7b86ce9a388914bbe28ecb3d06d9e3170569"
+            }
+          ]
+        },
+        "time_scope": "stable",
+        "support": [],
+        "challenge": "Compare the selected option and reason with the exact original transcript; replay the audio without reading before claiming a listening result.",
+        "limitations": "Original fictional comprehension item; not an official exam item or assessment of pronunciation.",
+        "review": {
+          "reviewer": "AI-assisted source comparison and authored-answer check; not independent human certification",
+          "reviewed_on": "2026-09-07",
+          "rationale": "Read the whole original script, compared all answer options and checked the quoted evidence and distractor explanations.",
+          "binding_sha256": "5a2e81b55b86d95326da6565b91ededac6cf97ac264b6d1dead8b7a08306881f"
+        }
+      },
+      "retired_field_reviews": [
+        {
+          "pointer": "/listening_studios/1/questions/2/reason",
+          "text_sha256": "7f60fbae50e446cc842d021ca7423562e80ca28b4887bfcfb636eebf5b161ccb",
+          "claim_ids": [
+            "DE-LISTEN-A2-APPOINTMENT-ANSWER-3"
+          ],
+          "claims_sha256": "b6822f21b4c7c36e748cb17ffa6c9e628a8d9e93b0e99cb264ae6551d8397c99",
+          "classification": "instruction_or_example",
+          "reviewer": "AI-assisted source comparison and authored-answer check; not independent human certification",
+          "reviewed_on": "2026-09-07",
+          "rationale": "Complete rationale field reviewed against the original fictional question and script. No external factual assertion is certified."
+        }
+      ],
+      "replacement_id": "DE-LISTEN-A2-APPOINTMENT-ANSWER-3-EDITORIAL-R3"
+    },
+    {
+      "course": "german_b1",
+      "retired_claim": {
+        "id": "DE-LISTEN-B1-WORK-ANSWER-1",
+        "origin": "model",
+        "kind": "example",
+        "status": "illustrative",
+        "target": {
+          "pointer": "/listening_studios/0/questions/0/reason",
+          "text": "The concern is coordination, not a measured survey result.",
+          "field_sha256": "0be3984b8cb2af236c0bcc454df6799f637292c8d5df490204538bcfcc1384eb",
+          "context": [
+            {
+              "pointer": "/listening_studios/0",
+              "sha256": "edb0ea05f7fd5dc72c3a9f7eb261847da2478dce049aba1a8acb35b4f1fed5f3"
+            }
+          ]
+        },
+        "time_scope": "stable",
+        "support": [],
+        "challenge": "Compare the selected option and reason with the exact original transcript; replay the audio without reading before claiming a listening result.",
+        "limitations": "Original fictional comprehension item; not an official exam item or assessment of pronunciation.",
+        "review": {
+          "reviewer": "AI-assisted source comparison and authored-answer check; not independent human certification",
+          "reviewed_on": "2026-09-07",
+          "rationale": "Read the whole original script, compared all answer options and checked the quoted evidence and distractor explanations.",
+          "binding_sha256": "6b4559dc7a902a9a3e861037ff50a96a613ed1a804361351d3390b385acf86c2"
+        }
+      },
+      "retired_field_reviews": [
+        {
+          "pointer": "/listening_studios/0/questions/0/reason",
+          "text_sha256": "0be3984b8cb2af236c0bcc454df6799f637292c8d5df490204538bcfcc1384eb",
+          "claim_ids": [
+            "DE-LISTEN-B1-WORK-ANSWER-1"
+          ],
+          "claims_sha256": "93bca2513fd778625873c5e3ec844c9153d74b74236149fb3b786c5b2d7497b8",
+          "classification": "instruction_or_example",
+          "reviewer": "AI-assisted source comparison and authored-answer check; not independent human certification",
+          "reviewed_on": "2026-09-07",
+          "rationale": "Complete rationale field reviewed against the original fictional question and script. No external factual assertion is certified."
+        }
+      ],
+      "replacement_id": "DE-LISTEN-B1-WORK-ANSWER-1-EDITORIAL-R3"
+    },
+    {
+      "course": "german_b1",
+      "retired_claim": {
+        "id": "DE-LISTEN-B1-WORK-ANSWER-2",
+        "origin": "model",
+        "kind": "example",
+        "status": "illustrative",
+        "target": {
+          "pointer": "/listening_studios/0/questions/1/reason",
+          "text": "The proposed trial duration is explicit.",
+          "field_sha256": "976e65c8243000c563273167f4d6ae5dbe08bf8293d3dd8508325ed028fd8855",
+          "context": [
+            {
+              "pointer": "/listening_studios/0",
+              "sha256": "edb0ea05f7fd5dc72c3a9f7eb261847da2478dce049aba1a8acb35b4f1fed5f3"
+            }
+          ]
+        },
+        "time_scope": "stable",
+        "support": [],
+        "challenge": "Compare the selected option and reason with the exact original transcript; replay the audio without reading before claiming a listening result.",
+        "limitations": "Original fictional comprehension item; not an official exam item or assessment of pronunciation.",
+        "review": {
+          "reviewer": "AI-assisted source comparison and authored-answer check; not independent human certification",
+          "reviewed_on": "2026-09-07",
+          "rationale": "Read the whole original script, compared all answer options and checked the quoted evidence and distractor explanations.",
+          "binding_sha256": "dc3345619325dc4271454ba84843691ad5eb64568f86aba6170a2b7847bc56a9"
+        }
+      },
+      "retired_field_reviews": [
+        {
+          "pointer": "/listening_studios/0/questions/1/reason",
+          "text_sha256": "976e65c8243000c563273167f4d6ae5dbe08bf8293d3dd8508325ed028fd8855",
+          "claim_ids": [
+            "DE-LISTEN-B1-WORK-ANSWER-2"
+          ],
+          "claims_sha256": "bb6375927f5cdf55fbaec8a4b47d4c9af02b6ad27adcdf68e9fa07dc9fb731b3",
+          "classification": "instruction_or_example",
+          "reviewer": "AI-assisted source comparison and authored-answer check; not independent human certification",
+          "reviewed_on": "2026-09-07",
+          "rationale": "Complete rationale field reviewed against the original fictional question and script. No external factual assertion is certified."
+        }
+      ],
+      "replacement_id": "DE-LISTEN-B1-WORK-ANSWER-2-EDITORIAL-R3"
+    },
+    {
+      "course": "german_b1",
+      "retired_claim": {
+        "id": "DE-LISTEN-B1-WORK-ANSWER-3",
+        "origin": "model",
+        "kind": "example",
+        "status": "illustrative",
+        "target": {
+          "pointer": "/listening_studios/0/questions/2/reason",
+          "text": "The speaker names another criterion and denies a permanent decision.",
+          "field_sha256": "f91720e07b4697cc007c5784b2bf7049620b44de454336c092c58066015d02d1",
+          "context": [
+            {
+              "pointer": "/listening_studios/0",
+              "sha256": "edb0ea05f7fd5dc72c3a9f7eb261847da2478dce049aba1a8acb35b4f1fed5f3"
+            }
+          ]
+        },
+        "time_scope": "stable",
+        "support": [],
+        "challenge": "Compare the selected option and reason with the exact original transcript; replay the audio without reading before claiming a listening result.",
+        "limitations": "Original fictional comprehension item; not an official exam item or assessment of pronunciation.",
+        "review": {
+          "reviewer": "AI-assisted source comparison and authored-answer check; not independent human certification",
+          "reviewed_on": "2026-09-07",
+          "rationale": "Read the whole original script, compared all answer options and checked the quoted evidence and distractor explanations.",
+          "binding_sha256": "6b473640dd7c6b85bfbce6fb94cbf34c65bb6e110c04bcc958b48d0bd256d185"
+        }
+      },
+      "retired_field_reviews": [
+        {
+          "pointer": "/listening_studios/0/questions/2/reason",
+          "text_sha256": "f91720e07b4697cc007c5784b2bf7049620b44de454336c092c58066015d02d1",
+          "claim_ids": [
+            "DE-LISTEN-B1-WORK-ANSWER-3"
+          ],
+          "claims_sha256": "53f40b51c20d3015e4ff99ab9b567f0ce5880ac651921fdb7df00469b879c203",
+          "classification": "instruction_or_example",
+          "reviewer": "AI-assisted source comparison and authored-answer check; not independent human certification",
+          "reviewed_on": "2026-09-07",
+          "rationale": "Complete rationale field reviewed against the original fictional question and script. No external factual assertion is certified."
+        }
+      ],
+      "replacement_id": "DE-LISTEN-B1-WORK-ANSWER-3-EDITORIAL-R3"
+    },
+    {
+      "course": "german_a1_b2_researched",
+      "retired_claim": {
+        "id": "DE-LISTEN-A2-TRAVEL-ANSWER-1",
+        "origin": "model",
+        "kind": "example",
+        "status": "illustrative",
+        "target": {
+          "pointer": "/listening_studios/2/questions/0/reason",
+          "text": "The speaker says they left early; lateness was not the cause.",
+          "field_sha256": "8c72801ccabda25b5e071768c719e85eddab06ccd816b41480dbe583608e49fc",
+          "context": [
+            {
+              "pointer": "/listening_studios/2",
+              "sha256": "454c4f466627b470939906d0c851395d029d1f50845fe2f880780c09905d3cb2"
+            }
+          ]
+        },
+        "time_scope": "stable",
+        "support": [],
+        "challenge": "Compare the selected option and reason with the exact original transcript; replay the audio without reading before claiming a listening result.",
+        "limitations": "Original fictional comprehension item; not an official exam item or assessment of pronunciation.",
+        "review": {
+          "reviewer": "AI-assisted source comparison and authored-answer check; not independent human certification",
+          "reviewed_on": "2026-09-07",
+          "rationale": "Read the whole original script, compared all answer options and checked the quoted evidence and distractor explanations.",
+          "binding_sha256": "de15732672b9419a4f4bdf96b2c611f5321a229d1001ffc565c972d1f52c1dbb"
+        }
+      },
+      "retired_field_reviews": [
+        {
+          "pointer": "/listening_studios/2/questions/0/reason",
+          "text_sha256": "8c72801ccabda25b5e071768c719e85eddab06ccd816b41480dbe583608e49fc",
+          "claim_ids": [
+            "DE-LISTEN-A2-TRAVEL-ANSWER-1"
+          ],
+          "claims_sha256": "f46bfe4f36c4860bd0b8555ec7a128a9bd82eafc61d66f44bc56828f11c64525",
+          "classification": "instruction_or_example",
+          "reviewer": "AI-assisted source comparison and authored-answer check; not independent human certification",
+          "reviewed_on": "2026-09-07",
+          "rationale": "Complete rationale field reviewed against the original fictional question and script. No external factual assertion is certified."
+        }
+      ],
+      "replacement_id": "DE-LISTEN-A2-TRAVEL-ANSWER-1-EDITORIAL-R3"
+    },
+    {
+      "course": "german_a1_b2_researched",
+      "retired_claim": {
+        "id": "DE-LISTEN-A2-TRAVEL-ANSWER-2",
+        "origin": "model",
+        "kind": "example",
+        "status": "illustrative",
+        "target": {
+          "pointer": "/listening_studios/2/questions/1/reason",
+          "text": "Einmal refers to the change, not the delay.",
+          "field_sha256": "1b7826d4d1924117f957fd6bb6f11f31533eef5d3f85760b602ec446062cbbf8",
+          "context": [
+            {
+              "pointer": "/listening_studios/2",
+              "sha256": "454c4f466627b470939906d0c851395d029d1f50845fe2f880780c09905d3cb2"
+            }
+          ]
+        },
+        "time_scope": "stable",
+        "support": [],
+        "challenge": "Compare the selected option and reason with the exact original transcript; replay the audio without reading before claiming a listening result.",
+        "limitations": "Original fictional comprehension item; not an official exam item or assessment of pronunciation.",
+        "review": {
+          "reviewer": "AI-assisted source comparison and authored-answer check; not independent human certification",
+          "reviewed_on": "2026-09-07",
+          "rationale": "Read the whole original script, compared all answer options and checked the quoted evidence and distractor explanations.",
+          "binding_sha256": "3fa9a7fc35da35bbbc85e0f739f068c8e634ea5572fed6c147a8fcf4fa9a9006"
+        }
+      },
+      "retired_field_reviews": [
+        {
+          "pointer": "/listening_studios/2/questions/1/reason",
+          "text_sha256": "1b7826d4d1924117f957fd6bb6f11f31533eef5d3f85760b602ec446062cbbf8",
+          "claim_ids": [
+            "DE-LISTEN-A2-TRAVEL-ANSWER-2"
+          ],
+          "claims_sha256": "aff52994d9512fbb974be52defac70c4e09ce4d05d1e2b15c3516daaa1032316",
+          "classification": "instruction_or_example",
+          "reviewer": "AI-assisted source comparison and authored-answer check; not independent human certification",
+          "reviewed_on": "2026-09-07",
+          "rationale": "Complete rationale field reviewed against the original fictional question and script. No external factual assertion is certified."
+        }
+      ],
+      "replacement_id": "DE-LISTEN-A2-TRAVEL-ANSWER-2-EDITORIAL-R3"
+    },
+    {
+      "course": "german_a1_b2_researched",
+      "retired_claim": {
+        "id": "DE-LISTEN-A2-TRAVEL-ANSWER-3",
+        "origin": "model",
+        "kind": "example",
+        "status": "illustrative",
+        "target": {
+          "pointer": "/listening_studios/2/questions/2/reason",
+          "text": "The fare did not increase and the visit continued.",
+          "field_sha256": "52334cdfaa386841c79c05e23735e78b52b53d441145b2de475d5f481eec48c7",
+          "context": [
+            {
+              "pointer": "/listening_studios/2",
+              "sha256": "454c4f466627b470939906d0c851395d029d1f50845fe2f880780c09905d3cb2"
+            }
+          ]
+        },
+        "time_scope": "stable",
+        "support": [],
+        "challenge": "Compare the selected option and reason with the exact original transcript; replay the audio without reading before claiming a listening result.",
+        "limitations": "Original fictional comprehension item; not an official exam item or assessment of pronunciation.",
+        "review": {
+          "reviewer": "AI-assisted source comparison and authored-answer check; not independent human certification",
+          "reviewed_on": "2026-09-07",
+          "rationale": "Read the whole original script, compared all answer options and checked the quoted evidence and distractor explanations.",
+          "binding_sha256": "d463ea0942363a8a1be01152f177923add8d492da1e9490139d107453d72c8b9"
+        }
+      },
+      "retired_field_reviews": [
+        {
+          "pointer": "/listening_studios/2/questions/2/reason",
+          "text_sha256": "52334cdfaa386841c79c05e23735e78b52b53d441145b2de475d5f481eec48c7",
+          "claim_ids": [
+            "DE-LISTEN-A2-TRAVEL-ANSWER-3"
+          ],
+          "claims_sha256": "ac50931c91840525209d704893dc6a036fa7b77a9e0f52c7487c5d00073ceeff",
+          "classification": "instruction_or_example",
+          "reviewer": "AI-assisted source comparison and authored-answer check; not independent human certification",
+          "reviewed_on": "2026-09-07",
+          "rationale": "Complete rationale field reviewed against the original fictional question and script. No external factual assertion is certified."
+        }
+      ],
+      "replacement_id": "DE-LISTEN-A2-TRAVEL-ANSWER-3-EDITORIAL-R3"
+    },
+    {
+      "course": "german_a1_b2_researched",
+      "retired_claim": {
+        "id": "DE-LISTEN-A2-APPOINTMENT-ANSWER-1",
+        "origin": "model",
+        "kind": "example",
+        "status": "illustrative",
+        "target": {
+          "pointer": "/listening_studios/3/questions/0/reason",
+          "text": "The other two times are alternatives, not the original appointment.",
+          "field_sha256": "3c792e736ecbc422e9f855ecfb0ee77c1b196b226e6a2172d10b71ce363d3550",
+          "context": [
+            {
+              "pointer": "/listening_studios/3",
+              "sha256": "a79541499923273b4f76fac2f43a7b86ce9a388914bbe28ecb3d06d9e3170569"
+            }
+          ]
+        },
+        "time_scope": "stable",
+        "support": [],
+        "challenge": "Compare the selected option and reason with the exact original transcript; replay the audio without reading before claiming a listening result.",
+        "limitations": "Original fictional comprehension item; not an official exam item or assessment of pronunciation.",
+        "review": {
+          "reviewer": "AI-assisted source comparison and authored-answer check; not independent human certification",
+          "reviewed_on": "2026-09-07",
+          "rationale": "Read the whole original script, compared all answer options and checked the quoted evidence and distractor explanations.",
+          "binding_sha256": "80123d8b673ea69d02bc7e04deaaf9934b1243f88edc728626970598b2d7103b"
+        }
+      },
+      "retired_field_reviews": [
+        {
+          "pointer": "/listening_studios/3/questions/0/reason",
+          "text_sha256": "3c792e736ecbc422e9f855ecfb0ee77c1b196b226e6a2172d10b71ce363d3550",
+          "claim_ids": [
+            "DE-LISTEN-A2-APPOINTMENT-ANSWER-1"
+          ],
+          "claims_sha256": "6a5f7d7b9b1f454fffdbbfe6bd892037c6dfa0addff49d207de34fde66154b97",
+          "classification": "instruction_or_example",
+          "reviewer": "AI-assisted source comparison and authored-answer check; not independent human certification",
+          "reviewed_on": "2026-09-07",
+          "rationale": "Complete rationale field reviewed against the original fictional question and script. No external factual assertion is certified."
+        }
+      ],
+      "replacement_id": "DE-LISTEN-A2-APPOINTMENT-ANSWER-1-EDITORIAL-R3"
+    },
+    {
+      "course": "german_a1_b2_researched",
+      "retired_claim": {
+        "id": "DE-LISTEN-A2-APPOINTMENT-ANSWER-2",
+        "origin": "model",
+        "kind": "example",
+        "status": "illustrative",
+        "target": {
+          "pointer": "/listening_studios/3/questions/1/reason",
+          "text": "The deadline belongs to the callback, not the appointment.",
+          "field_sha256": "fcdaf5f9193bdfa8b63e7d40def1dcca53e1ed07b7b10502bbb25e59b481d090",
+          "context": [
+            {
+              "pointer": "/listening_studios/3",
+              "sha256": "a79541499923273b4f76fac2f43a7b86ce9a388914bbe28ecb3d06d9e3170569"
+            }
+          ]
+        },
+        "time_scope": "stable",
+        "support": [],
+        "challenge": "Compare the selected option and reason with the exact original transcript; replay the audio without reading before claiming a listening result.",
+        "limitations": "Original fictional comprehension item; not an official exam item or assessment of pronunciation.",
+        "review": {
+          "reviewer": "AI-assisted source comparison and authored-answer check; not independent human certification",
+          "reviewed_on": "2026-09-07",
+          "rationale": "Read the whole original script, compared all answer options and checked the quoted evidence and distractor explanations.",
+          "binding_sha256": "358ed57d554886418062c5663e3c9b6d0ea813ae5f9b64f9b3ed03e1ab9bfeba"
+        }
+      },
+      "retired_field_reviews": [
+        {
+          "pointer": "/listening_studios/3/questions/1/reason",
+          "text_sha256": "fcdaf5f9193bdfa8b63e7d40def1dcca53e1ed07b7b10502bbb25e59b481d090",
+          "claim_ids": [
+            "DE-LISTEN-A2-APPOINTMENT-ANSWER-2"
+          ],
+          "claims_sha256": "8c2503fe4273e325c4e4ecb21f115dd539c7a914b39f2036dd2452e9aec3ddbe",
+          "classification": "instruction_or_example",
+          "reviewer": "AI-assisted source comparison and authored-answer check; not independent human certification",
+          "reviewed_on": "2026-09-07",
+          "rationale": "Complete rationale field reviewed against the original fictional question and script. No external factual assertion is certified."
+        }
+      ],
+      "replacement_id": "DE-LISTEN-A2-APPOINTMENT-ANSWER-2-EDITORIAL-R3"
+    },
+    {
+      "course": "german_a1_b2_researched",
+      "retired_claim": {
+        "id": "DE-LISTEN-A2-APPOINTMENT-ANSWER-3",
+        "origin": "model",
+        "kind": "example",
+        "status": "illustrative",
+        "target": {
+          "pointer": "/listening_studios/3/questions/2/reason",
+          "text": "An offer is not a confirmation.",
+          "field_sha256": "7f60fbae50e446cc842d021ca7423562e80ca28b4887bfcfb636eebf5b161ccb",
+          "context": [
+            {
+              "pointer": "/listening_studios/3",
+              "sha256": "a79541499923273b4f76fac2f43a7b86ce9a388914bbe28ecb3d06d9e3170569"
+            }
+          ]
+        },
+        "time_scope": "stable",
+        "support": [],
+        "challenge": "Compare the selected option and reason with the exact original transcript; replay the audio without reading before claiming a listening result.",
+        "limitations": "Original fictional comprehension item; not an official exam item or assessment of pronunciation.",
+        "review": {
+          "reviewer": "AI-assisted source comparison and authored-answer check; not independent human certification",
+          "reviewed_on": "2026-09-07",
+          "rationale": "Read the whole original script, compared all answer options and checked the quoted evidence and distractor explanations.",
+          "binding_sha256": "35b1991fb17575f52c562ddfc383b4de0af8975ece67cd6a055bcc8ca834ec57"
+        }
+      },
+      "retired_field_reviews": [
+        {
+          "pointer": "/listening_studios/3/questions/2/reason",
+          "text_sha256": "7f60fbae50e446cc842d021ca7423562e80ca28b4887bfcfb636eebf5b161ccb",
+          "claim_ids": [
+            "DE-LISTEN-A2-APPOINTMENT-ANSWER-3"
+          ],
+          "claims_sha256": "9de416dec2323b0cc14bfa1047b1f9659223142d17b7ec6a46127a358d902cf9",
+          "classification": "instruction_or_example",
+          "reviewer": "AI-assisted source comparison and authored-answer check; not independent human certification",
+          "reviewed_on": "2026-09-07",
+          "rationale": "Complete rationale field reviewed against the original fictional question and script. No external factual assertion is certified."
+        }
+      ],
+      "replacement_id": "DE-LISTEN-A2-APPOINTMENT-ANSWER-3-EDITORIAL-R3"
+    },
+    {
+      "course": "german_a1_b2_researched",
+      "retired_claim": {
+        "id": "DE-LISTEN-B1-WORK-ANSWER-1",
+        "origin": "model",
+        "kind": "example",
+        "status": "illustrative",
+        "target": {
+          "pointer": "/listening_studios/4/questions/0/reason",
+          "text": "The concern is coordination, not a measured survey result.",
+          "field_sha256": "0be3984b8cb2af236c0bcc454df6799f637292c8d5df490204538bcfcc1384eb",
+          "context": [
+            {
+              "pointer": "/listening_studios/4",
+              "sha256": "edb0ea05f7fd5dc72c3a9f7eb261847da2478dce049aba1a8acb35b4f1fed5f3"
+            }
+          ]
+        },
+        "time_scope": "stable",
+        "support": [],
+        "challenge": "Compare the selected option and reason with the exact original transcript; replay the audio without reading before claiming a listening result.",
+        "limitations": "Original fictional comprehension item; not an official exam item or assessment of pronunciation.",
+        "review": {
+          "reviewer": "AI-assisted source comparison and authored-answer check; not independent human certification",
+          "reviewed_on": "2026-09-07",
+          "rationale": "Read the whole original script, compared all answer options and checked the quoted evidence and distractor explanations.",
+          "binding_sha256": "519be3bcaf0e526e4579b89a0eff27754101e8a6472228ba90878023aa9c09c5"
+        }
+      },
+      "retired_field_reviews": [
+        {
+          "pointer": "/listening_studios/4/questions/0/reason",
+          "text_sha256": "0be3984b8cb2af236c0bcc454df6799f637292c8d5df490204538bcfcc1384eb",
+          "claim_ids": [
+            "DE-LISTEN-B1-WORK-ANSWER-1"
+          ],
+          "claims_sha256": "3fc348681ef0dd0d3cfb67135420bbdd41b79cb50a0ef5e45ce56b837bae4ee4",
+          "classification": "instruction_or_example",
+          "reviewer": "AI-assisted source comparison and authored-answer check; not independent human certification",
+          "reviewed_on": "2026-09-07",
+          "rationale": "Complete rationale field reviewed against the original fictional question and script. No external factual assertion is certified."
+        }
+      ],
+      "replacement_id": "DE-LISTEN-B1-WORK-ANSWER-1-EDITORIAL-R3"
+    },
+    {
+      "course": "german_a1_b2_researched",
+      "retired_claim": {
+        "id": "DE-LISTEN-B1-WORK-ANSWER-2",
+        "origin": "model",
+        "kind": "example",
+        "status": "illustrative",
+        "target": {
+          "pointer": "/listening_studios/4/questions/1/reason",
+          "text": "The proposed trial duration is explicit.",
+          "field_sha256": "976e65c8243000c563273167f4d6ae5dbe08bf8293d3dd8508325ed028fd8855",
+          "context": [
+            {
+              "pointer": "/listening_studios/4",
+              "sha256": "edb0ea05f7fd5dc72c3a9f7eb261847da2478dce049aba1a8acb35b4f1fed5f3"
+            }
+          ]
+        },
+        "time_scope": "stable",
+        "support": [],
+        "challenge": "Compare the selected option and reason with the exact original transcript; replay the audio without reading before claiming a listening result.",
+        "limitations": "Original fictional comprehension item; not an official exam item or assessment of pronunciation.",
+        "review": {
+          "reviewer": "AI-assisted source comparison and authored-answer check; not independent human certification",
+          "reviewed_on": "2026-09-07",
+          "rationale": "Read the whole original script, compared all answer options and checked the quoted evidence and distractor explanations.",
+          "binding_sha256": "ac6dfeeb835f56504ab07509a049043d6ec8ab662c1f11e62e7008af40380802"
+        }
+      },
+      "retired_field_reviews": [
+        {
+          "pointer": "/listening_studios/4/questions/1/reason",
+          "text_sha256": "976e65c8243000c563273167f4d6ae5dbe08bf8293d3dd8508325ed028fd8855",
+          "claim_ids": [
+            "DE-LISTEN-B1-WORK-ANSWER-2"
+          ],
+          "claims_sha256": "93eb39368653a2caf9c22299e65b70854ada0c821cd709319a6fbf52b6cd9e84",
+          "classification": "instruction_or_example",
+          "reviewer": "AI-assisted source comparison and authored-answer check; not independent human certification",
+          "reviewed_on": "2026-09-07",
+          "rationale": "Complete rationale field reviewed against the original fictional question and script. No external factual assertion is certified."
+        }
+      ],
+      "replacement_id": "DE-LISTEN-B1-WORK-ANSWER-2-EDITORIAL-R3"
+    },
+    {
+      "course": "german_a1_b2_researched",
+      "retired_claim": {
+        "id": "DE-LISTEN-B1-WORK-ANSWER-3",
+        "origin": "model",
+        "kind": "example",
+        "status": "illustrative",
+        "target": {
+          "pointer": "/listening_studios/4/questions/2/reason",
+          "text": "The speaker names another criterion and denies a permanent decision.",
+          "field_sha256": "f91720e07b4697cc007c5784b2bf7049620b44de454336c092c58066015d02d1",
+          "context": [
+            {
+              "pointer": "/listening_studios/4",
+              "sha256": "edb0ea05f7fd5dc72c3a9f7eb261847da2478dce049aba1a8acb35b4f1fed5f3"
+            }
+          ]
+        },
+        "time_scope": "stable",
+        "support": [],
+        "challenge": "Compare the selected option and reason with the exact original transcript; replay the audio without reading before claiming a listening result.",
+        "limitations": "Original fictional comprehension item; not an official exam item or assessment of pronunciation.",
+        "review": {
+          "reviewer": "AI-assisted source comparison and authored-answer check; not independent human certification",
+          "reviewed_on": "2026-09-07",
+          "rationale": "Read the whole original script, compared all answer options and checked the quoted evidence and distractor explanations.",
+          "binding_sha256": "09deb91b5f6528db9412011452bf06f9644b7676e51503258fcd6171bc107972"
+        }
+      },
+      "retired_field_reviews": [
+        {
+          "pointer": "/listening_studios/4/questions/2/reason",
+          "text_sha256": "f91720e07b4697cc007c5784b2bf7049620b44de454336c092c58066015d02d1",
+          "claim_ids": [
+            "DE-LISTEN-B1-WORK-ANSWER-3"
+          ],
+          "claims_sha256": "1bc28326f4c6c1759def9a61f9448aa75cb0c6272546004a5c9cdbe453319f9a",
+          "classification": "instruction_or_example",
+          "reviewer": "AI-assisted source comparison and authored-answer check; not independent human certification",
+          "reviewed_on": "2026-09-07",
+          "rationale": "Complete rationale field reviewed against the original fictional question and script. No external factual assertion is certified."
+        }
+      ],
+      "replacement_id": "DE-LISTEN-B1-WORK-ANSWER-3-EDITORIAL-R3"
+    }
+  ],
+  "human_audio_reviewed": false,
+  "level_placement_officially_calibrated": false
+}

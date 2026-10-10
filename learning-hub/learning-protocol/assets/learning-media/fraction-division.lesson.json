@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "id": "fraction-division-cartoon-v1",
+  "title": "How many groups fit?",
+  "course_id": "math-analysis",
+  "topic_id": "P0.5.division",
+  "style": "pearl-and-ink-vector-presenter-v1",
+  "source_refs": [
+    {
+      "path": "knowledge/learning-hub/math-fraction-division.md",
+      "scope": "supplemental-authored",
+      "sha256": "452ccd71c2bc13c9c4df251e47ef1f34e6cd5ae1614602bf09121a500a0be7ca"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "question",
+      "heading": "What does division ask?",
+      "kind": "fraction-bars",
+      "lines": [
+        "Given: 3/4 of a whole",
+        "One group: 2/5 of the same whole",
+        "Required: how many groups fit?"
+      ],
+      "narration": "What does three quarters divided by two fifths mean? We have three quarters of a whole. Each group is two fifths of that same whole. We want to know how many groups fit."
+    },
+    {
+      "id": "common-unit",
+      "heading": "Use the same small pieces",
+      "kind": "twentieths",
+      "lines": [
+        "3/4 = 15/20",
+        "2/5 = 8/20",
+        "Now both amounts use twentieths."
+      ],
+      "narration": "Split the whole into twenty equal pieces. Three quarters becomes fifteen twentieths. Two fifths becomes eight twentieths. Now we can compare the amounts using the same size pieces."
+    },
+    {
+      "id": "count-groups",
+      "heading": "Count groups of eight",
+      "kind": "groups",
+      "lines": [
+        "15 pieces = 8 pieces + 7 pieces",
+        "1 complete group + 7/8 of a group",
+        "Answer: 1 7/8 groups = 15/8 groups"
+      ],
+      "narration": "We have fifteen pieces, and one group needs eight. Eight pieces make one complete group. The remaining seven pieces make seven eighths of another group. So the answer is one and seven eighths groups."
+    },
+    {
+      "id": "reciprocal",
+      "heading": "The reciprocal gives the same result",
+      "kind": "formula",
+      "lines": [
+        "3/4 ÷ 2/5 = 3/4 × 5/2",
+        "Why? 2/5 × 5/2 = 1",
+        "Keep the first fraction. Invert only the divisor.",
+        "Divisor: nonzero. Reciprocal: multiplies it to make 1."
+      ],
+      "narration": "The shortcut gives the same result. Keep three quarters and multiply by five halves, the reciprocal of two fifths. A number times its reciprocal equals one. Zero has no reciprocal."
+    },
+    {
+      "id": "calculate",
+      "heading": "Calculate one operation per line",
+      "kind": "worked",
+      "lines": [
+        "(3 × 5) / (4 × 2)",
+        "= 15 / (4 × 2)",
+        "= 15/8 groups"
+      ],
+      "narration": "Multiply the numerators: three times five is fifteen. Multiply the denominators: four times two is eight. Our answer is fifteen eighths groups."
+    },
+    {
+      "id": "check",
+      "heading": "Check by multiplying back",
+      "kind": "worked",
+      "lines": [
+        "(15/8) × (2/5)",
+        "= (15 × 2) / (8 × 5)",
+        "= 30 / (8 × 5)",
+        "= 30/40",
+        "= 3/4"
+      ],
+      "narration": "Check by multiplying our answer by the group size. Fifteen times two gives thirty. Eight times five gives forty. Thirty fortieths simplifies to three quarters, the original amount."
+    },
+    {
+      "id": "practice",
+      "heading": "Your turn — pause and try",
+      "kind": "practice",
+      "lines": [
+        "2/3 ÷ 1/4",
+        "Write the formula, substitute, calculate.",
+        "Check by multiplying your answer by 1/4."
+      ],
+      "narration": "Now pause and try two thirds divided by one quarter. Write your steps, then check by multiplying your answer by one quarter. Watching an example helps you learn; your own attempt shows what you understand."
+    }
+  ]
+}

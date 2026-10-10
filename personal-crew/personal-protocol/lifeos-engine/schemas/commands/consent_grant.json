@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "grantee",
+    "scopes",
+    "sensitivity_ceiling"
+  ],
+  "properties": {
+    "grantee": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "scopes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      }
+    },
+    "sensitivity_ceiling": {
+      "enum": [
+        "public",
+        "ordinary",
+        "private",
+        "sensitive",
+        "restricted"
+      ]
+    },
+    "expires_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "$id": "https://lifeos.local/schemas/commands/consent_grant.json",
+  "title": "consent_grant"
+}

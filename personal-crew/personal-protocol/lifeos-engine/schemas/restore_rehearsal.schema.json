@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "status",
+    "backup_sha256",
+    "restored_sha256",
+    "integrity",
+    "at"
+  ],
+  "properties": {
+    "status": {
+      "enum": [
+        "PASS",
+        "FAIL"
+      ]
+    },
+    "backup_sha256": {
+      "type": "string"
+    },
+    "restored_sha256": {
+      "type": "string"
+    },
+    "integrity": {
+      "type": "string"
+    },
+    "at": {
+      "type": "string"
+    }
+  },
+  "$id": "https://lifeos.local/schemas/restore_rehearsal.schema.json"
+}

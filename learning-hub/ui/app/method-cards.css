@@ -1,0 +1,48 @@
+/* Method cards and Python checks inside the app's study reader (R15 G2).  Uses lh.css tokens only;
+   G3 links this file from ui/index.mjs.  The same markup is styled for the offline guide by
+   learning-protocol/tools/guide_html/extra/method-cards.css. */
+.lh-app .lh-reader .mc-card { border: 1px solid var(--lh-border); border-left: 5px solid var(--lh-focus);
+  border-radius: var(--lh-r-md); background: var(--lh-card); margin: 1rem 0 1.2rem; box-shadow: var(--lh-shadow); }
+.lh-app .lh-reader .mc-card > summary.mc-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem;
+  padding: .55rem .9rem; background: var(--lh-soft); border-radius: var(--lh-r-md) var(--lh-r-md) 0 0;
+  color: var(--lh-text); list-style: none; cursor: pointer; }
+.lh-app .lh-reader .mc-card > summary.mc-head::-webkit-details-marker { display: none; }
+.lh-app .lh-reader .mc-kind { font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; font-weight: 700;
+  color: var(--lh-focus); }
+.lh-app .lh-reader .mc-title { font-weight: 680; }
+.lh-app .lh-reader .mc-tag { font-size: .7rem; border: 1px solid var(--lh-border); border-radius: var(--lh-r-pill);
+  padding: 0 .45rem; color: var(--lh-muted); }
+.lh-app .lh-reader .mc-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem 1.1rem;
+  padding: .6rem .9rem .8rem; }
+.lh-app .lh-reader .mc-when, .lh-app .lh-reader .mc-formula, .lh-app .lh-reader .mc-sheet { grid-column: 1 / -1; }
+.lh-app .lh-reader .mc-h { margin: .35rem 0 .2rem; font-size: .78rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .04em; color: var(--lh-muted); }
+.lh-app .lh-reader .mc-formula { background: var(--lh-code-bg); border-radius: var(--lh-r); padding: .25rem .7rem .45rem; }
+.lh-app .lh-reader .mc-f { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem 1rem; overflow-x: auto; }
+.lh-app .lh-reader .mc-fname { font-size: .85rem; font-weight: 620; min-width: 11rem; }
+.lh-app .lh-reader .mc-pattern li { font-family: var(--lh-mono); font-size: .9rem; }
+.lh-app .lh-reader .mc-checks { border-left: 3px solid var(--lh-success); padding-left: .6rem; }
+.lh-app .lh-reader .mc-pit li::marker { content: "⚠ "; color: var(--lh-danger); }
+.lh-app .lh-reader .mc-wrong { text-decoration: line-through; text-decoration-color: var(--lh-danger); }
+.lh-app .lh-reader .mc-example { border-left: 3px solid var(--lh-warning); padding-left: .6rem; }
+.lh-app .lh-reader .mc-sheet { border: 1px dashed var(--lh-warning); border-radius: var(--lh-r); padding: .2rem .8rem .4rem; }
+.lh-app .lh-reader .mc-paper { counter-reset: line; list-style: none; padding-left: 0; }
+.lh-app .lh-reader .mc-paper > li { counter-increment: line; position: relative; padding: .2rem 0 .2rem 2.4rem;
+  border-bottom: 1px solid var(--lh-border); }
+.lh-app .lh-reader .mc-paper > li::before { content: "(" counter(line) ")"; position: absolute; left: 0; top: .2rem;
+  font-weight: 700; color: var(--lh-muted); }
+.lh-app .lh-reader .mc-paper > li:last-child { border-bottom: none; }
+.lh-app .lh-reader .mc-seen { font-size: .9rem; padding: .3rem .7rem; border-left: 4px solid var(--lh-focus);
+  background: var(--lh-soft); border-radius: var(--lh-r-sm); }
+.lh-app .lh-reader .mc-py { margin: .5rem 0; border: 1px solid var(--lh-border); border-radius: var(--lh-r);
+  padding: .25rem .6rem; background: var(--lh-hover); }
+.lh-app .lh-reader .mc-py pre { overflow-x: auto; }
+.lh-app .lh-reader .mc-out-h { margin: .3rem 0 0; font-size: .78rem; font-weight: 700; color: var(--lh-muted); }
+.lh-app .lh-reader .mc-out { background: var(--lh-code-bg); border-left: 3px solid var(--lh-success); padding: .3rem .6rem;
+  white-space: pre-wrap; border-radius: var(--lh-r-sm); }
+.lh-app .lh-reader .mc-claims { list-style: none; padding-left: 0; }
+.lh-app .lh-reader .mc-claims li.ok > span:first-child, .lh-app .lh-reader .mc-lab.ok > span { color: var(--lh-success);
+  font-weight: 700; }
+.lh-app .lh-reader .mc-dim, .lh-app .lh-reader .mc-lab.skip { color: var(--lh-muted); font-size: .85rem; }
+.lh-app .lh-reader .mc-stale { color: var(--lh-danger); font-size: .9rem; }
+@media (max-width: 640px) { .lh-app .lh-reader .mc-body { grid-template-columns: 1fr; } }

@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/scholarly_watchlist_run.schema.json",
+  "title": "scholarly_watchlist_run",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "watchlist_id",
+    "provider_id",
+    "grant_id",
+    "status",
+    "source_ids_attempted",
+    "observation_ids",
+    "discovery_id",
+    "discovery_error_class",
+    "discovery_status",
+    "matched_source_ids",
+    "skipped",
+    "started_at",
+    "completed_at",
+    "raw_content_persisted",
+    "automatic_application",
+    "initiated_by"
+  ],
+  "properties": {
+    "watchlist_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "mode": {
+      "enum": ["doi_status", "arxiv_publications"]
+    },
+    "provider_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "grant_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "completed",
+        "partial",
+        "failed"
+      ]
+    },
+    "source_ids_attempted": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "observation_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "discovery_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "publication_discovery_id": {
+      "type": ["string", "null"]
+    },
+    "publication_ids": {
+      "type": "array",
+      "maxItems": 100,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1, "maxLength": 100}
+    },
+    "matched_source_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "skipped": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_id",
+          "reason",
+          "error_class"
+        ],
+        "properties": {
+          "source_id": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "error_class": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
+          }
+        }
+      }
+    },
+    "started_at": {
+      "type": "string"
+    },
+    "completed_at": {
+      "type": "string"
+    },
+    "raw_content_persisted": {
+      "const": false
+    },
+    "automatic_application": {
+      "const": false
+    },
+    "initiated_by": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "discovery_status": {
+      "enum": [
+        "not_requested",
+        "completed",
+        "failed"
+      ]
+    },
+    "discovery_error_class": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 200
+    }
+  }
+}

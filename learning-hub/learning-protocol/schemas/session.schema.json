@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kopfsprung.local/schemas/session.schema.json",
+  "title": "Session Receipt",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "session_id",
+    "learner_id",
+    "started_at",
+    "ended_at",
+    "objective",
+    "evidence_ids",
+    "exact_next_action"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "session_id": {
+      "type": "string"
+    },
+    "learner_id": {
+      "type": "string"
+    },
+    "track_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "topic_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "ended_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "objective": {
+      "type": "string"
+    },
+    "evidence_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "status_changes": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "misconception_changes": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "review_changes": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "blockers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "exact_next_action": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

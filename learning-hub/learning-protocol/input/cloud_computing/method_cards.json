@@ -1,0 +1,435 @@
+{
+ "schema": "method-cards/1",
+ "label": "authored-R15",
+ "course": "cloud_computing",
+ "applies_to": [
+  "DLBDSCC01"
+ ],
+ "note": "Written by R24 Q-cloud_computing (a model; unreviewed). One build-time check per worked example whose answer carries a digit. Each check recomputes the example's stated result from the example's own inputs plus the documented rule it relies on (named in basis, verified in the R24 sources); it uses only numbers already in the contract. The checks are maths-only by policy, so the apps themselves were run separately (examples.json in the R24 scratch folder).",
+ "run_labs": false,
+ "cards": [],
+ "checks": [
+  {
+   "id": "CC-2.1-w0",
+   "section": "Containerization with Docker",
+   "example": "Reading a minimal Dockerfile and running it",
+   "basis": [
+    "sources/docker-reference.md Part: Dockerfile reference; section FROM (an omitted tag means latest)",
+    "sources/docker-reference.md Part: docker container run; sections Keep STDIN open (-i), Allocate a pseudo-TTY (-t)"
+   ],
+   "code": "dockerfile = \"FROM ubuntu\\nMAINTAINER Some Name email@address.com\"\nlines = dockerfile.splitlines()\nfirst_instruction = lines[0].split()[0]\nimage = lines[0].split()[1]\nname, _, tag = image.partition(\":\")\ntag = tag or \"latest\"                     # Dockerfile reference: no tag means latest\nuses_latest_ubuntu = first_instruction == \"FROM\" and name == \"ubuntu\" and tag == \"latest\"\nflags = set(\"-it\".lstrip(\"-\"))            # -i keeps STDIN open, -t allocates a pseudo-TTY\ninteractive_shell = flags == {\"i\", \"t\"}\nprint(\"base image:\", name + \":\" + tag, \"| interactive tty:\", interactive_shell)\n",
+   "claims": [
+    {
+     "var": "uses_latest_ubuntu",
+     "text": "latest Ubuntu image",
+     "expect": true
+    },
+    {
+     "var": "interactive_shell",
+     "text": "docker run -it ubuntu /bin/bash",
+     "expect": true
+    }
+   ],
+   "output": "base image: ubuntu:latest | interactive tty: True\n",
+   "code_sha256": "82e92febfd44ce6ee8002bed0720094033dbd950948f9db9ce194d12f538217e",
+   "status": "ok",
+   "result": [
+    {
+     "var": "uses_latest_ubuntu",
+     "text": "latest Ubuntu image",
+     "ok": true,
+     "computed": "True"
+    },
+    {
+     "var": "interactive_shell",
+     "text": "docker run -it ubuntu /bin/bash",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "CC-2.1-w1",
+   "section": "Containerization with Docker",
+   "example": "Building and running a simple Apache web app",
+   "basis": [
+    "sources/docker-reference.md Part: Dockerfile reference; section EXPOSE",
+    "sources/docker-reference.md Part: docker container run; section Publish or expose port (-p, --expose)",
+    "sources/docker-reference.md Part: docker build (legacy builder) (PATH is the build context)"
+   ],
+   "code": "dockerfile = \"FROM ubuntu\\nRUN apt-get update\\nRUN apt-get install -y apache2\\nADD index.html /var/www/html\\nEXPOSE 80\\nCMD apachectl -D FOREGROUND\"\nexposed = [int(line.split()[1]) for line in dockerfile.splitlines() if line.startswith(\"EXPOSE\")]\nhost_port, container_port = (int(p) for p in \"80:80\".split(\":\"))\nruns_exposed_port = container_port in exposed      # -p HOST:CONTAINER must target the exposed port\nbuild = \"docker build -t my-first-web-app .\"\ncontext_is_current_dir = build.split()[-1] == \".\"\nprint(\"exposed\", exposed, \"| published\", host_port, \"->\", container_port, \"| context\", build.split()[-1])\n",
+   "claims": [
+    {
+     "var": "container_port",
+     "text": "80"
+    },
+    {
+     "var": "runs_exposed_port",
+     "text": "docker run -d -p 80:80 my-first-web-app",
+     "expect": true
+    },
+    {
+     "var": "context_is_current_dir",
+     "text": "docker build -t my-first-web-app .",
+     "expect": true
+    }
+   ],
+   "output": "exposed [80] | published 80 -> 80 | context .\n",
+   "code_sha256": "0c8ac7d7775fce85553425debd85c5fe01be773b8376e0093b1e3e036fe8c6c1",
+   "status": "ok",
+   "result": [
+    {
+     "var": "container_port",
+     "text": "80",
+     "ok": true,
+     "computed": "80"
+    },
+    {
+     "var": "runs_exposed_port",
+     "text": "docker run -d -p 80:80 my-first-web-app",
+     "ok": true,
+     "computed": "True"
+    },
+    {
+     "var": "context_is_current_dir",
+     "text": "docker build -t my-first-web-app .",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "CC-2.1-w4",
+   "section": "Containerization with Docker",
+   "example": "Initialising a Docker Swarm cluster",
+   "basis": [
+    "sources/docker-docs.md Part: Administer and maintain a swarm of Docker Engines; sections Maintain the quorum of managers, Add manager nodes for fault tolerance (Raft majority; odd manager counts)"
+   ],
+   "code": "def tolerance(managers):\n    return (managers - 1) // 2      # Raft: a majority of managers (the quorum) must stay available\nsingle_manager_tolerance = tolerance(1)\nsingle_manager_not_fault_tolerant = single_manager_tolerance == 0\nrange_ends_odd = 3 % 2 == 1 and 7 % 2 == 1\nprint(\"1 manager tolerates\", single_manager_tolerance, \"| 3 tolerate\", tolerance(3), \"| 7 tolerate\", tolerance(7))\n",
+   "claims": [
+    {
+     "var": "single_manager_not_fault_tolerant",
+     "text": "not fault-tolerant",
+     "expect": true
+    },
+    {
+     "var": "range_ends_odd",
+     "text": "odd number",
+     "expect": true
+    }
+   ],
+   "output": "1 manager tolerates 0 | 3 tolerate 1 | 7 tolerate 3\n",
+   "code_sha256": "8837d392f11c4b9f59eb663bafada943f813c9f07466352d06c26d1801734b3b",
+   "status": "ok",
+   "result": [
+    {
+     "var": "single_manager_not_fault_tolerant",
+     "text": "not fault-tolerant",
+     "ok": true,
+     "computed": "True"
+    },
+    {
+     "var": "range_ends_odd",
+     "text": "odd number",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "CC-2.1-w5",
+   "section": "Containerization with Docker",
+   "example": "Deploying a container to the cloud with Docker contexts",
+   "basis": [
+    "sources/docker-reference.md Part: docker container run (the run syntax does not depend on the context)",
+    "sources/docker-reference.md Part: Docker Compose \"Cloud Integrations\" (compose-cli) README (the ACI integration retired in November 2023)"
+   ],
+   "code": "local_run = \"docker run -d -p 80:80 my-first-web-app\"\ncloud_run = \"docker run -d -p 80:80 docker.io/christianmueller/my-first-repo:webapp\"\nsame_run_syntax = local_run.split()[:5] == cloud_run.split()[:5]\npublished_port = int(cloud_run.split()[4].split(\":\")[0])\nprint(\"same syntax:\", same_run_syntax, \"| published port\", published_port)\n",
+   "claims": [
+    {
+     "var": "same_run_syntax",
+     "text": "docker run -d -p 80:80",
+     "expect": true
+    },
+    {
+     "var": "published_port",
+     "text": "80"
+    }
+   ],
+   "output": "same syntax: True | published port 80\n",
+   "code_sha256": "aca03ed5d34368d6e47e7eb098bd41540771945928ae5b268b9b3c414c3a1c84",
+   "status": "ok",
+   "result": [
+    {
+     "var": "same_run_syntax",
+     "text": "docker run -d -p 80:80",
+     "ok": true,
+     "computed": "True"
+    },
+    {
+     "var": "published_port",
+     "text": "80",
+     "ok": true,
+     "computed": "80"
+    }
+   ]
+  },
+  {
+   "id": "CC-2.2-w0",
+   "section": "Working with Docker - applied examples",
+   "example": "Containerizing an ML model for API inference",
+   "basis": [
+    "sources/docker-reference.md Part: docker container run; section Publish or expose port (-p HOST:CONTAINER)",
+    "sources/flask-docs.md Part: Quickstart; section A Minimal Application (the development server runs on 127.0.0.1:5000)"
+   ],
+   "code": "host_port, container_port = (int(p) for p in \"8000:5000\".split(\":\"))\nflask_port = 5000                      # Flask's development server port, as the example states\nreaches_flask = container_port == flask_port\nprint(\"host\", host_port, \"-> container\", container_port, \"| reaches Flask:\", reaches_flask)\n",
+   "claims": [
+    {
+     "var": "host_port",
+     "text": "8000"
+    },
+    {
+     "var": "container_port",
+     "text": "5000"
+    },
+    {
+     "var": "reaches_flask",
+     "text": "docker run -d -p 8000:5000 flasktask",
+     "expect": true
+    }
+   ],
+   "output": "host 8000 -> container 5000 | reaches Flask: True\n",
+   "code_sha256": "00ec5f58954b93ce031bf5036773c204bb91d3d203d093af1571a0b3067deb4e",
+   "status": "ok",
+   "result": [
+    {
+     "var": "host_port",
+     "text": "8000",
+     "ok": true,
+     "computed": "8000"
+    },
+    {
+     "var": "container_port",
+     "text": "5000",
+     "ok": true,
+     "computed": "5000"
+    },
+    {
+     "var": "reaches_flask",
+     "text": "docker run -d -p 8000:5000 flasktask",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "CC-2.3-w1",
+   "section": "Flask in practice",
+   "example": "A CRUD REST API over a CSV with Flask-RESTful",
+   "basis": [
+    "sources/rfc-9110-http-semantics.md Part: RFC 9110 HTTP Semantics (STD 97); sections 9.3.3 POST, 9.3.5 DELETE, 15.3.1 200 OK, 15.3.2 201 Created",
+    "sources/flask-restful-docs.md Part: Quickstart; section Resourceful Routing (a resource returns (body, status))"
+   ],
+   "code": "returned = {\"GET\": 200, \"POST\": 201, \"DELETE\": 200}   # what the example's Users resource returns\ncreated, ok = 201, 200                                   # RFC 9110: 201 Created, 200 OK\npost_code = returned[\"POST\"]\nget_code = returned[\"GET\"]\nmatches_rfc9110 = post_code == created and get_code == ok and returned[\"DELETE\"] == ok\nprint(returned, \"| RFC 9110 consistent:\", matches_rfc9110)\n",
+   "claims": [
+    {
+     "var": "post_code",
+     "text": "201"
+    },
+    {
+     "var": "get_code",
+     "text": "200"
+    },
+    {
+     "var": "matches_rfc9110",
+     "text": "appends a user (201)",
+     "expect": true
+    }
+   ],
+   "output": "{'GET': 200, 'POST': 201, 'DELETE': 200} | RFC 9110 consistent: True\n",
+   "code_sha256": "44bd3dcf6a67f6c2aa7a06003746b3eac9d88cb73e0eaae1ffabeb45c81c919b",
+   "status": "ok",
+   "result": [
+    {
+     "var": "post_code",
+     "text": "201",
+     "ok": true,
+     "computed": "201"
+    },
+    {
+     "var": "get_code",
+     "text": "200",
+     "ok": true,
+     "computed": "200"
+    },
+    {
+     "var": "matches_rfc9110",
+     "text": "appends a user (201)",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "CC-3.2-w0",
+   "section": "Serverless function in practice",
+   "example": "Building and testing an HTTP-triggered Azure Function locally",
+   "basis": [
+    "sources/azure-docs.md Part: Develop Azure Functions locally by using Core Tools (local host URL http://localhost:7071/api/<function>)"
+   ],
+   "code": "url = \"http://localhost:7071/api/hello\"\nhost, _, port = url.split(\"//\")[1].split(\"/\")[0].partition(\":\")\nlocal_port = int(port)\napi_route = url.split(\"/\")[3] == \"api\" and host == \"localhost\"\nprint(\"host\", host, \"| port\", local_port, \"| /api route:\", api_route)\n",
+   "claims": [
+    {
+     "var": "local_port",
+     "text": "7071"
+    },
+    {
+     "var": "api_route",
+     "text": "http://localhost:7071/api/hello",
+     "expect": true
+    }
+   ],
+   "output": "host localhost | port 7071 | /api route: True\n",
+   "code_sha256": "341148c92a66a176e8ea1e5e390ddcb9a7fd25d45a290f7abc1a6bba2f469fb6",
+   "status": "ok",
+   "result": [
+    {
+     "var": "local_port",
+     "text": "7071",
+     "ok": true,
+     "computed": "7071"
+    },
+    {
+     "var": "api_route",
+     "text": "http://localhost:7071/api/hello",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "CC-5.1-w0",
+   "section": "Data Science on AWS (SageMaker)",
+   "example": "Recommending SageMaker as the AWS middle ground",
+   "basis": [
+    "sources/aws-docs-github.md Part: What Is Amazon SageMaker? (a fully managed machine learning service)",
+    "sources/aws-docs-github.md Part: What is Amazon EC2? (you manage the instances)",
+    "the mark allocation is the example's own (3 + 1 + 3 + 3 marks for a 10-mark question)"
+   ],
+   "code": "step_marks = [3, 1, 3, 3]\nassert sum(step_marks) == 10            # the steps' marks add up to the question's 10 marks\ncontrol = {\"EC2\": 3, \"SageMaker\": 2, \"ready-to-use APIs\": 1}   # more control = more to manage\nranked = sorted(control, key=control.get)\nmiddle_ground_is_sagemaker = ranked[1] == \"SageMaker\"\nprint(\"marks\", sum(step_marks), \"| control order\", ranked)\n",
+   "claims": [
+    {
+     "var": "middle_ground_is_sagemaker",
+     "text": "Amazon SageMaker - the data-science middle ground",
+     "expect": true
+    }
+   ],
+   "output": "marks 10 | control order ['ready-to-use APIs', 'SageMaker', 'EC2']\n",
+   "code_sha256": "97ea3c29194f53cb167620b2023dbb28a55fe2b501856581d741064f1954ab68",
+   "status": "ok",
+   "result": [
+    {
+     "var": "middle_ground_is_sagemaker",
+     "text": "Amazon SageMaker - the data-science middle ground",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "CC-5.3-w0",
+   "section": "Data Science on GCP",
+   "example": "Judging service suitability for GCP maximum control (hidden wording)",
+   "basis": [
+    "sources/aws-docs-github.md Part: What is Amazon EC2? (an AWS service)",
+    "sources/azure-docs.md Part: What is Azure HDInsight? (an Azure service)",
+    "sources/google-cloud-docs.md Parts: Compute Engine overview (IaaS, self-managed VMs), Introduction to Deep Learning VM",
+    "the mark allocation is the example's own (2 marks per service for an 8-mark question)"
+   ],
+   "code": "provider = {\"Vertex AI\": \"GCP\", \"Natural Language AI\": \"GCP\", \"EC2\": \"AWS\", \"HDInsight\": \"Azure\",\n            \"Compute Engine\": \"GCP\", \"Deep Learning VM\": \"GCP\"}\nfull_control = {\"Vertex AI\": False, \"Natural Language AI\": False, \"EC2\": True, \"HDInsight\": False,\n                \"Compute Engine\": True, \"Deep Learning VM\": True}\nassessed = [\"Vertex AI\", \"Natural Language AI\", \"EC2\", \"HDInsight\"]\nassert 2 * len(assessed) == 8          # 2 marks per assessed service, 8 marks in total\nfits = [s for s in provider if provider[s] == \"GCP\" and full_control[s]]\nnone_of_four_suitable = not any(s in fits for s in assessed)\ngcp_choice_is_compute_engine_or_dlvm = sorted(fits) == [\"Compute Engine\", \"Deep Learning VM\"]\nprint(\"fits:\", fits)\n",
+   "claims": [
+    {
+     "var": "none_of_four_suitable",
+     "text": "None of the four is suitable",
+     "expect": true
+    },
+    {
+     "var": "gcp_choice_is_compute_engine_or_dlvm",
+     "text": "Compute Engine / a Deep Learning VM",
+     "expect": true
+    }
+   ],
+   "output": "fits: ['Compute Engine', 'Deep Learning VM']\n",
+   "code_sha256": "b8ea064512e81dc0f99cc9d193de5b90250d230cd60b43b37c388f80738e449b",
+   "status": "ok",
+   "result": [
+    {
+     "var": "none_of_four_suitable",
+     "text": "None of the four is suitable",
+     "ok": true,
+     "computed": "True"
+    },
+    {
+     "var": "gcp_choice_is_compute_engine_or_dlvm",
+     "text": "Compute Engine / a Deep Learning VM",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "CC-6.2-w0",
+   "section": "MLflow projects - applied examples",
+   "example": "Re-running a colleague's model remotely with a new hyperparameter",
+   "basis": [
+    "sources/mlflow-example.md Part: MLproject (entry point main declares parameters alpha and l1_ratio)",
+    "sources/mlflow-example.md Part: train.py (log_metric rmse, r2, mae)",
+    "sources/mlflow-docs.md Part: MLflow Projects (mlflow run <uri> -P name=value)"
+   ],
+   "code": "declared = {\"alpha\", \"l1_ratio\"}                 # MLproject entry point main\noption, assignment = \"-P alpha=0.4\".split()\nname, value = assignment.split(\"=\")\noverrides_declared_param = option == \"-P\" and name in declared\nalpha = float(value)\nlogged = [\"rmse\", \"r2\", \"mae\"]                    # train.py log_metric calls\nreported = \"RMSE/MAE/R2\".lower().split(\"/\")\nsame_metrics = sorted(logged) == sorted(reported)\nprint(name, \"=\", alpha, \"| metrics\", sorted(logged))\n",
+   "claims": [
+    {
+     "var": "alpha",
+     "text": "0.4"
+    },
+    {
+     "var": "overrides_declared_param",
+     "text": "-P alpha=0.4",
+     "expect": true
+    },
+    {
+     "var": "same_metrics",
+     "text": "RMSE/MAE/R2",
+     "expect": true
+    }
+   ],
+   "output": "alpha = 0.4 | metrics ['mae', 'r2', 'rmse']\n",
+   "code_sha256": "e770d757ab1186c11b5ade948352fe32911e3e354753090f7cef40e352f84a5f",
+   "status": "ok",
+   "result": [
+    {
+     "var": "alpha",
+     "text": "0.4",
+     "ok": true,
+     "computed": "0.4"
+    },
+    {
+     "var": "overrides_declared_param",
+     "text": "-P alpha=0.4",
+     "ok": true,
+     "computed": "True"
+    },
+    {
+     "var": "same_metrics",
+     "text": "RMSE/MAE/R2",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  }
+ ],
+ "built_with": {
+  "python": "3.12.14",
+  "sympy": "1.14.0"
+ }
+}

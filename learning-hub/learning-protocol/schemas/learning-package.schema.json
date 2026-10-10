@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kopfsprung.local/schemas/learning-package.schema.json",
+  "title": "Unified Learning Package",
+  "type": "object",
+  "required": ["schema_version", "course_manifest", "runtime", "study_artifacts", "skills", "quality"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "course_manifest": {"type": "string"},
+    "runtime": {
+      "type": "object",
+      "required": ["curriculum", "roadmap", "progress"],
+      "properties": {
+        "curriculum": {"type": "string"},
+        "roadmap": {"type": "string"},
+        "progress": {"type": "string"}
+      }
+    },
+    "study_artifacts": {"type": "array", "items": {"type": "string"}},
+    "skills": {"type": "array", "items": {"type": "string"}},
+    "quality": {
+      "type": "object",
+      "required": ["content_validation", "ooxml_scan", "visual_review"],
+      "properties": {
+        "content_validation": {"enum": ["pass", "fail", "not-run"]},
+        "ooxml_scan": {"enum": ["pass", "fail", "not-run"]},
+        "visual_review": {"enum": ["pass", "fail", "not-run", "manual-required"]}
+      }
+    }
+  },
+  "additionalProperties": true
+}

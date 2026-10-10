@@ -1,0 +1,244 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://learning-protocol.local/schemas/ledger-session.schema.json",
+  "title": "Governed learning ledger state and journal",
+  "description": "Accepts a derived ledger state, one derived session snapshot, or one journal event emitted by the governed lifecycle. Evaluations are proposals until confirmation; only confirmed passed evidence satisfies capability gates.",
+  "oneOf": [
+    {"$ref": "#/$defs/sessionSnapshot"},
+    {"$ref": "#/$defs/derivedLedgerState"},
+    {"$ref": "#/$defs/journalEvent"}
+  ],
+  "$defs": {
+    "sessionId": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}-ls-[0-9a-f]{6}$"
+    },
+    "attemptId": {
+      "type": "string",
+      "pattern": "^att-[0-9a-f]{10}$"
+    },
+    "stage": {
+      "enum": ["recognition", "recall", "explanation", "guided-execution",
+               "independent-execution", "transfer", "delayed-retention"]
+    },
+    "submissionStage": {
+      "enum": ["recognition", "recall", "explanation", "guided-execution",
+               "independent-execution", "transfer"]
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "sessionSnapshot": {
+      "type": "object",
+      "required": ["session_id", "objective", "topic_ids", "state", "started_at", "attempts", "evaluations"],
+      "properties": {
+        "session_id": {"$ref": "#/$defs/sessionId"},
+        "objective": {"type": "string"},
+        "topic_ids": {"type": "array", "items": {"type": "string"}},
+        "state": {"enum": ["active", "submitted", "evaluated", "completed", "abandoned"]},
+        "started_at": {"type": "string", "format": "date-time"},
+        "closed_at": {"type": "string", "format": "date-time"},
+        "attempts": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/attemptSnapshot"}
+        },
+        "evaluations": {
+          "type": "object",
+          "propertyNames": {"$ref": "#/$defs/attemptId"},
+          "additionalProperties": {"$ref": "#/$defs/evaluationSnapshot"}
+        },
+        "governance": {
+          "type": "object",
+          "description": "Optional explicit restatement of lifecycle invariants.",
+          "properties": {
+            "model_evaluations_are_proposals_only": {"const": true},
+            "confirmation_required_for_capability_evidence": {"const": true},
+            "journal_append_only_hash_chained": {"const": true}
+          }
+        }
+      }
+    },
+    "attemptSnapshot": {
+      "type": "object",
+      "required": ["attempt_id", "topic_id", "stage", "response_sha256", "response_chars", "response_bytes", "artifact_reference", "submitted_at"],
+      "properties": {
+        "attempt_id": {"$ref": "#/$defs/attemptId"},
+        "topic_id": {"type": ["string", "null"]},
+        "stage": {"$ref": "#/$defs/stage"},
+        "response_sha256": {"$ref": "#/$defs/sha256"},
+        "response_chars": {"type": "integer", "minimum": 0, "maximum": 20000},
+        "response_bytes": {"type": "integer", "minimum": 0, "maximum": 10485760},
+        "artifact_reference": {"type": ["string", "null"]},
+        "submitted_at": {"type": "string", "format": "date-time"}
+      }
+    },
+    "evaluationSnapshot": {
+      "type": "object",
+      "required": ["result", "score", "confidence", "status", "notes", "evaluated_at"],
+      "properties": {
+        "result": {"enum": ["passed", "partial", "not_passed"]},
+        "score": {"type": "number", "minimum": 0, "maximum": 1},
+        "confidence": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "status": {"enum": ["provisional", "confirmed", "rejected"]},
+        "notes": {"type": "string"},
+        "evaluated_at": {"type": "string", "format": "date-time"}
+      }
+    },
+    "derivedLedgerState": {
+      "type": "object",
+      "required": ["learner_id", "open_session", "sessions", "rebuilt_at"],
+      "properties": {
+        "learner_id": {"type": ["string", "null"]},
+        "open_session": {
+          "oneOf": [{"$ref": "#/$defs/sessionSnapshot"}, {"type": "null"}]
+        },
+        "sessions": {
+          "type": "object",
+          "propertyNames": {"$ref": "#/$defs/sessionId"},
+          "additionalProperties": {"$ref": "#/$defs/sessionSnapshot"}
+        },
+        "rebuilt_at": {"type": "string", "format": "date-time"}
+      }
+    },
+    "journalEnvelope": {
+      "type": "object",
+      "required": ["seq", "ts", "prev_hash", "hash"],
+      "properties": {
+        "seq": {"type": "integer", "minimum": 0},
+        "ts": {"type": "string", "format": "date-time"},
+        "prev_hash": {
+          "type": "string",
+          "pattern": "^(|[0-9a-f]{64})$",
+          "description": "Empty for the first event; otherwise the preceding event's hash."
+        },
+        "hash": {
+          "$ref": "#/$defs/sha256",
+          "description": "SHA-256 of seq|ts|type|json.dumps(data, sort_keys=True, ensure_ascii=False)|prev_hash."
+        }
+      }
+    },
+    "journalEvent": {
+      "oneOf": [
+        {"allOf": [{"$ref": "#/$defs/journalEnvelope"}, {"$ref": "#/$defs/sessionStartedEvent"}]},
+        {"allOf": [{"$ref": "#/$defs/journalEnvelope"}, {"$ref": "#/$defs/attemptSubmittedEvent"}]},
+        {"allOf": [{"$ref": "#/$defs/journalEnvelope"}, {"$ref": "#/$defs/evaluationRecordedEvent"}]},
+        {"allOf": [{"$ref": "#/$defs/journalEnvelope"}, {"$ref": "#/$defs/evaluationConfirmedEvent"}]},
+        {"allOf": [{"$ref": "#/$defs/journalEnvelope"}, {"$ref": "#/$defs/evaluationRejectedEvent"}]},
+        {"allOf": [{"$ref": "#/$defs/journalEnvelope"}, {"$ref": "#/$defs/sessionClosedEvent"}]}
+      ]
+    },
+    "sessionStartedEvent": {
+      "type": "object",
+      "required": ["type", "data"],
+      "properties": {
+        "type": {"const": "session_started"},
+        "data": {"$ref": "#/$defs/sessionStartedData"}
+      }
+    },
+    "attemptSubmittedEvent": {
+      "type": "object",
+      "required": ["type", "data"],
+      "properties": {
+        "type": {"const": "attempt_submitted"},
+        "data": {"$ref": "#/$defs/attemptSubmittedData"}
+      }
+    },
+    "evaluationRecordedEvent": {
+      "type": "object",
+      "required": ["type", "data"],
+      "properties": {
+        "type": {"const": "evaluation_recorded"},
+        "data": {"$ref": "#/$defs/evaluationRecordedData"}
+      }
+    },
+    "evaluationConfirmedEvent": {
+      "type": "object",
+      "required": ["type", "data"],
+      "properties": {
+        "type": {"const": "evaluation_confirmed"},
+        "data": {"$ref": "#/$defs/evaluationConfirmedData"}
+      }
+    },
+    "evaluationRejectedEvent": {
+      "type": "object",
+      "required": ["type", "data"],
+      "properties": {
+        "type": {"const": "evaluation_rejected"},
+        "data": {"$ref": "#/$defs/evaluationRejectedData"}
+      }
+    },
+    "sessionClosedEvent": {
+      "type": "object",
+      "required": ["type", "data"],
+      "properties": {
+        "type": {"const": "session_closed"},
+        "data": {"$ref": "#/$defs/sessionClosedData"}
+      }
+    },
+    "sessionStartedData": {
+      "type": "object",
+      "required": ["session_id", "objective", "topic_ids"],
+      "properties": {
+        "session_id": {"$ref": "#/$defs/sessionId"},
+        "objective": {"type": "string"},
+        "topic_ids": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "attemptSubmittedData": {
+      "type": "object",
+      "required": ["session_id", "attempt_id", "topic_id", "stage", "response_sha256", "response_chars", "response_bytes", "artifact_reference"],
+      "properties": {
+        "session_id": {"$ref": "#/$defs/sessionId"},
+        "attempt_id": {"$ref": "#/$defs/attemptId"},
+        "topic_id": {"type": "string"},
+        "stage": {"$ref": "#/$defs/submissionStage"},
+        "response_sha256": {"$ref": "#/$defs/sha256"},
+        "response_chars": {"type": "integer", "minimum": 0},
+        "response_bytes": {"type": "integer", "minimum": 0, "maximum": 10485760},
+        "artifact_reference": {"type": ["string", "null"]}
+      }
+    },
+    "evaluationRecordedData": {
+      "type": "object",
+      "required": ["session_id", "attempt_id", "result", "score", "confidence", "stage", "notes"],
+      "properties": {
+        "session_id": {"$ref": "#/$defs/sessionId"},
+        "attempt_id": {"$ref": "#/$defs/attemptId"},
+        "result": {"enum": ["passed", "partial", "not_passed"]},
+        "score": {"type": "number", "minimum": 0, "maximum": 1},
+        "confidence": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "stage": {"anyOf": [{"$ref": "#/$defs/stage"}, {"type": "null"}]},
+        "notes": {"type": "string"}
+      }
+    },
+    "evaluationConfirmedData": {
+      "type": "object",
+      "required": ["session_id", "attempt_id", "confirmed_by"],
+      "properties": {
+        "session_id": {"$ref": "#/$defs/sessionId"},
+        "attempt_id": {"$ref": "#/$defs/attemptId"},
+        "confirmed_by": {"const": "user"}
+      }
+    },
+    "evaluationRejectedData": {
+      "type": "object",
+      "required": ["session_id", "attempt_id", "reason"],
+      "properties": {
+        "session_id": {"$ref": "#/$defs/sessionId"},
+        "attempt_id": {"$ref": "#/$defs/attemptId"},
+        "reason": {"type": "string"}
+      }
+    },
+    "sessionClosedData": {
+      "type": "object",
+      "required": ["session_id", "final_state", "unconfirmed_left", "note"],
+      "properties": {
+        "session_id": {"$ref": "#/$defs/sessionId"},
+        "final_state": {"enum": ["completed", "abandoned"]},
+        "unconfirmed_left": {"type": "integer", "minimum": 0},
+        "note": {"type": "string"}
+      }
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/value_belief.schema.json",
+  "title": "Value Belief",
+  "type": "object",
+  "required": [
+    "kind",
+    "statement",
+    "confidence",
+    "status",
+    "learned_at"
+  ],
+  "properties": {
+    "kind": {
+      "enum": [
+        "value",
+        "belief",
+        "principle",
+        "worldview"
+      ]
+    },
+    "statement": {
+      "type": "string",
+      "minLength": 1
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "status": {
+      "enum": [
+        "active",
+        "uncertain",
+        "superseded",
+        "contradicted"
+      ]
+    },
+    "learned_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "evidence_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false
+}

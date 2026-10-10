@@ -1,0 +1,522 @@
+{
+ "schema_version": "1.0",
+ "meta": {
+  "course_name": "Conceptual Sample Course",
+  "course_code": "SAMPLE01",
+  "course_type": "conceptual",
+  "assessment_type": "case_study",
+  "language": "en",
+  "source_policy": "assessment-and-coursebook-first"
+ },
+ "how_to_use": "Use the three documents together. (1) The Study Guide teaches the six official units in coursebook order: read it first for the frameworks (Hofstede, Hall, Rotter, utilitarianism vs the categorical imperative, the four world regions, Berry's acculturation, dignity/face/honor conflict cultures) and the comparison tables that turn each contrast into a decision. (2) The Revision Companion drives active recall: answer every recall question and unit self-test from memory, then check. (3) The Assessment Companion is the one to open when you sit the case study - it maps the three official task options, the exact IU rubric weights, the introduction/main-part/conclusion structure, and the concept pairs students most often confuse. Because the assessment is a written case study, do not memorise definitions to recite them: practise APPLYING two or more frameworks to a concrete decision situation and justifying your recommendation.",
+ "units": [
+  {
+   "number": "1",
+   "title": "Basics of Competence",
+   "exam_priority": "HIGH",
+   "priority_rationale": "Supplies the vocabulary every case-study option is graded on: culture, competence, ethics, dilemma, and the consequentialist vs non-consequentialist split that Task 3 asks you to apply. The rubric's 'Concepts' criterion (25%) rewards correctly DEFINED terms, so a shaky Unit 1 caps your whole grade.",
+   "objectives": [
+    "Define culture, competence, and ethics precisely and distinguish them from personality and human nature.",
+    "Explain the levels of culture and the iceberg model of visible vs invisible culture.",
+    "State what makes a situation a dilemma and separate consequentialist from non-consequentialist ethics.",
+    "Explain why globalization has raised the importance of intercultural and ethical competence.",
+    "Describe how globalization, culture, ethics, and diversity influence one another."
+   ],
+   "sections": [
+    {
+     "number": "1.1",
+     "title": "Subject Areas, Terms, and Definitions",
+     "priority": "HIGH",
+     "priority_rationale": "These are the load-bearing definitions for the entire course and for the rubric's 'Concepts' criterion; the consequentialist/non-consequentialist distinction is the spine of Task 3.",
+     "summary": "Introduces the four foundational terms. Culture is the set of learned, shared values and norms of a group; it is learned (not innate) and sits between universal human nature and unique personality. Competence is a person's cognitive abilities and skills, some innate and some learned; intercultural competence is the ability to understand other cultures, communicate one's own view, and generate alternative solutions. Ethics is a person's idea of right and wrong toward others, and it is tested in dilemmas where no option is clearly right or wrong.",
+     "intuition": "Think of culture as an iceberg. The tip above the water (language, rituals, dress, observable behaviour) is easy to see; the far larger mass below (values, norms, attitudes, relationships) drives behaviour but is invisible. Judging a culture from the visible tip alone is exactly the mistake the course trains you to avoid.",
+     "why_it_matters": "Use these terms to frame any case: name whether a clash is about visible behaviour or invisible values, and whether the actor is reasoning from outcomes or from principles. The limitation: definitions are working definitions, not universal truths (the coursebook stresses there is no single accepted definition of culture), so treat them as lenses, not laws.",
+     "connections": "Culture-as-learned is the premise that makes Unit 5's acculturation possible. The consequentialist/non-consequentialist split is expanded in Unit 3.1 into utilitarianism vs the categorical imperative. The levels of culture reappear as the organizational culture in Units 4-6.",
+     "misconceptions": [
+      {
+       "misconception": "Culture equals nationality, so one country equals one culture.",
+       "correction": "Culture operates on global, national, regional, and organizational levels and contains subcultures; countries only cluster into culture clusters (GLOBE). Nations are not cultures."
+      },
+      {
+       "misconception": "Ethics simply means obeying the law or doing the obviously 'good' thing.",
+       "correction": "Ethics concerns right/wrong toward others and becomes hard precisely in dilemmas, where no available option is clearly right or wrong."
+      },
+      {
+       "misconception": "Competence is something you either have or you don't.",
+       "correction": "Competence blends innate and learned abilities; intercultural competence in particular can be developed and trained."
+      }
+     ],
+     "definitions": [
+      {
+       "term": "Culture",
+       "definition": "The traditional values and norms shared within a group; 'shared motives, values, beliefs, identities, and interpretations of meanings of significant events that result from common experiences of members of collectives, transmitted across generations' (House et al., 2004). Culture is learned from the social environment, not inherited."
+      },
+      {
+       "term": "Levels of culture",
+       "definition": "Culture operates simultaneously at global, national, regional, and organizational levels; subcultures are groups within a culture that differ from one another."
+      },
+      {
+       "term": "Three levels of mental programming",
+       "definition": "Hofstede's distinction: human nature (universal, inherited), culture (group-specific, learned), and personality (individual, partly inherited and partly learned)."
+      },
+      {
+       "term": "Iceberg model",
+       "definition": "A model of culture in which visible elements (rituals, symbols, language, observable behaviour) sit above the surface and the larger, more influential invisible elements (values, norms, attitudes, relationships) lie beneath."
+      },
+      {
+       "term": "Formal vs informal culture",
+       "definition": "Formal culture is expressed in laws, guidelines, and org charts; informal culture is the 'unwritten rules' (etiquette, humour, jargon, how conflict is handled) that can be more influential than formal policy."
+      },
+      {
+       "term": "Competence",
+       "definition": "A person's cognitive abilities and skills, some innate and some learned, expressed in consciously performed actions."
+      },
+      {
+       "term": "Intercultural competence",
+       "definition": "The ability to (1) understand the values, thinking, and behaviour of people from other cultures, (2) communicate one's own point of view transparently in intercultural interactions, and (3) generate alternative solutions in intercultural situations (Barmeyer, Bausch & Mayrhofer, 2021)."
+      },
+      {
+       "term": "Ethics",
+       "definition": "A person's notion of right and wrong when interacting with others; it deals with the good life and responsible behaviour."
+      },
+      {
+       "term": "Dilemma",
+       "definition": "A situation with two or more options, none of which can be clearly assessed as right or wrong; ethical questions arise here."
+      },
+      {
+       "term": "Consequentialist ethics",
+       "definition": "An action is judged ethical if its consequences are positive (often associated with utilitarianism); the outcome, not the act, is decisive."
+      },
+      {
+       "term": "Non-consequentialist ethics",
+       "definition": "Only the ethical quality of the action itself matters, regardless of consequences (e.g., Kantian ethics); some acts are inherently right or wrong."
+      }
+     ],
+     "comparisons": [
+      {
+       "title": "Three levels of uniqueness in mental programming",
+       "headers": [
+        "Level",
+        "Shared with",
+        "Inherited or learned?"
+       ],
+       "rows": [
+        [
+         "Human nature",
+         "All humans",
+         "Inherited (universal)"
+        ],
+        [
+         "Culture",
+         "Members of the same group",
+         "Learned"
+        ],
+        [
+         "Personality",
+         "No one (unique to the individual)",
+         "Partly inherited, partly learned"
+        ]
+       ]
+      },
+      {
+       "title": "Consequentialist vs non-consequentialist ethics",
+       "headers": [
+        "Decision axis",
+        "Consequentialist",
+        "Non-consequentialist"
+       ],
+       "rows": [
+        [
+         "What is judged",
+         "The outcome/result of the action",
+         "The action itself and its underlying principle"
+        ],
+        [
+         "Typical theory",
+         "Utilitarianism",
+         "Kantian ethics / categorical imperative"
+        ],
+        [
+         "Bribe example verdict",
+         "Can be acceptable if it produces the greater good",
+         "Rejected: bribery/dishonesty is wrong regardless of benefit"
+        ],
+        [
+         "Guiding question",
+         "Does this maximise happiness / minimise harm?",
+         "Could the principle behind this act be a universal rule?"
+        ]
+       ]
+      },
+      {
+       "title": "Formal vs informal organizational culture",
+       "headers": [
+        "Aspect",
+        "Formal culture",
+        "Informal culture"
+       ],
+       "rows": [
+        [
+         "Form",
+         "Written: laws, guidelines, org charts",
+         "Unwritten rules and norms"
+        ],
+        [
+         "Examples",
+         "Policies, procedures, hierarchy on paper",
+         "Office humour, meeting etiquette, jargon, first-name use"
+        ],
+        [
+         "Influence",
+         "Visible and official",
+         "Often more influential day to day"
+        ]
+       ]
+      }
+     ],
+     "key_points": [
+      "Culture is LEARNED from the social environment - this is why intercultural competence can be trained (premise for Unit 5).",
+      "The GLOBE study grouped 60+ societies into culture clusters (Anglo, Germanic, Confucian, Nordic, African, Latin American, etc.), letting cultures be compared - but clusters are not the same as nations.",
+      "Intercultural competence has three parts: understand others, communicate your own view transparently, generate alternatives.",
+      "A dilemma has no clearly right option; the bribe scenario (contract vs 250,000 USD bribe) is the coursebook's anchor example.",
+      "The introduction warns that all cultural categorizations are statements of trends and generalizations that can fail for individuals - cite this caveat in any case study."
+     ],
+     "recall_questions": [
+      {
+       "question": "Why does the coursebook insist that culture is learned rather than inherited?",
+       "answer": "Because if culture were innate, intercultural competence could never be acquired. Culture is internalised from the social environment (family, school, etc.), which is precisely what makes cultural learning and acculturation (Unit 5) possible.",
+       "type": "explain"
+      },
+      {
+       "question": "Using the iceberg model, why is it risky to judge a foreign culture on first contact?",
+       "answer": "You only see the tip (visible behaviour, rituals, language). The larger, decisive part - values, norms, attitudes - is invisible. Judging from the visible tip before understanding the invisible values leads to misinterpretation.",
+       "type": "apply"
+      },
+      {
+       "question": "State the one-line difference between consequentialist and non-consequentialist ethics.",
+       "answer": "Consequentialist ethics judges the outcome of an action; non-consequentialist ethics judges the action itself and its underlying principle, regardless of outcome.",
+       "type": "recall"
+      },
+      {
+       "question": "Give the three-part definition of intercultural competence.",
+       "answer": "(1) Understand the values, thinking, and behaviour of people from other cultures; (2) communicate one's own viewpoint transparently in intercultural interactions; (3) think of alternative solutions in intercultural situations.",
+       "type": "recall"
+      }
+     ],
+     "source_refs": [
+      {
+       "file": "001-2024-0930_SAMPLE01_Course_Book.pdf",
+       "pages": "12-18",
+       "role": "primary"
+      },
+      {
+       "file": "en-Definition Culture.txt",
+       "role": "supporting"
+      },
+      {
+       "file": "en-Definition Competence.txt",
+       "role": "supporting"
+      },
+      {
+       "file": "en- The Iceberg Model.txt",
+       "role": "supporting"
+      },
+      {
+       "file": "en- Levels of Culture.txt",
+       "role": "supporting"
+      },
+      {
+       "file": "en-Definitions of Ethics and Dilemma Situations.txt",
+       "role": "supporting"
+      }
+     ],
+     "traps": [
+      {
+       "mistake": "Culture equals nationality, so one country equals one culture.",
+       "avoid": "Culture operates on global, national, regional, and organizational levels and contains subcultures; countries only cluster into culture clusters (GLOBE). Nations are not cultures."
+      },
+      {
+       "mistake": "Ethics simply means obeying the law or doing the obviously 'good' thing.",
+       "avoid": "Ethics concerns right/wrong toward others and becomes hard precisely in dilemmas, where no available option is clearly right or wrong."
+      }
+     ],
+     "voice_activity": "Explain the central idea without reading, compare it with one nearby concept, and apply it to a changed scenario using only claims supported by the lesson.",
+     "generated_scaffold_replacements": [
+      {
+       "field": "recognition",
+       "sha256": "0639d5cdbf1b2c9a08c341511b89bf9471b74d594cdd6d4962927ef63436db47",
+       "reason": "Recognized circular/generated filler removed; source teaching retained."
+      },
+      {
+       "field": "method_selection",
+       "sha256": "6f2419b8f15c79cef3e804aed6cd2488c61a81d372d656e031ee35e6b5b79294",
+       "reason": "Recognized circular/generated filler removed; source teaching retained."
+      },
+      {
+       "field": "method_selection",
+       "sha256": "a53d2a0f75962f6697312891c7a1def171411fda54c35ae71874b3bf3b4785fa",
+       "reason": "Recognized circular/generated filler removed; source teaching retained."
+      },
+      {
+       "field": "considerations",
+       "sha256": "592fc1344934af454ac690a9e36ff172bc128168df9f3a75a13b514a10348b15",
+       "reason": "Recognized circular/generated filler removed; source teaching retained."
+      },
+      {
+       "field": "considerations",
+       "sha256": "3478dc015141a0745269b824f6e30531408d55e338a2b92817dad266538cd648",
+       "reason": "Recognized circular/generated filler removed; source teaching retained."
+      },
+      {
+       "field": "exam_notes",
+       "sha256": "f40a80396156e30d7557e9c94f81e2c8412d15f3f072cfbdc35df14c9b894f56",
+       "reason": "Recognized circular/generated filler removed; source teaching retained."
+      },
+      {
+       "field": "exam_notes",
+       "sha256": "7b200cd327464283c9be648d3ada275424efb2fe25936951bccbbdf56dcbc24f",
+       "reason": "Recognized circular/generated filler removed; source teaching retained."
+      }
+     ],
+     "teaching_mode": "concept"
+    },
+    {
+     "number": "1.2",
+     "title": "Significance of Intercultural and Ethical Behavior",
+     "priority": "MEDIUM",
+     "priority_rationale": "Provides the 'why it matters / relevance of the topic' framing the rubric's Problem identification criterion (15%) rewards, but carries fewer testable frameworks than 1.1.",
+     "summary": "Explains why intercultural and ethical competence have become essential: since about 1990 globalization has accelerated, driven by technology, trade liberalization, economic integration, global supply chains, multinationals, and cultural exchange. Working across cultures demands tolerance - the ability to accept people with different views - and ethical competence to protect trust and reputation.",
+     "intuition": "The world got small fast. When a joke posted to your friends can reach a global audience in seconds, and a US webshop can reject an order by IP address, the ability to read cultural context and act ethically stops being a 'nice-to-have' and becomes a core professional skill.",
+     "why_it_matters": "Use this section to justify the RELEVANCE of a case (the rubric explicitly asks for 'relevance of the topic'). The limitation the coursebook flags: tolerance does not mean approving of every practice - you can respect a difference without adopting it.",
+     "connections": "The globalization drivers here set up the interdependencies in 1.3 and the digital-age questions in Unit 4.1. The small-talk contrasts preview Hall's context dimension (2.2).",
+     "misconceptions": [
+      {
+       "misconception": "Tolerance means accepting and adopting every cultural or ethical practice.",
+       "correction": "Tolerance is accepting that others hold different views; it does not require full approval or adoption. You still assess behaviours and may decline to adopt them."
+      },
+      {
+       "misconception": "Globalization is a brand-new phenomenon.",
+       "correction": "Cross-border cooperation has always existed; what changed since ~1990 is the speed and intensity of interconnection."
+      }
+     ],
+     "definitions": [
+      {
+       "term": "Globalization",
+       "definition": "The increasing interconnection of countries, societies, economies, and cultures; accelerating since roughly 1990."
+      },
+      {
+       "term": "Tolerance",
+       "definition": "The ability to accept people with different views and attitudes; an indispensable prerequisite for intercultural competence, but not the same as approval."
+      },
+      {
+       "term": "Idiosyncrasy",
+       "definition": "A distinctive characteristic or behaviour specific to an individual or particular group."
+      }
+     ],
+     "key_points": [
+      "Six drivers of globalization: technology, trade liberalization, economic integration, global supply chains, multinational corporations, cultural exchange.",
+      "Small-talk norms vary sharply (quick in the US/Germany; extended relationship-building in Japan, China, the Middle East) - a concrete, exam-ready example of cultural difference.",
+      "Ethical competence protects trust, credibility, and long-term viability; violations risk legal AND reputational damage.",
+      "Tolerance prevents misinterpretation but is bounded: assess, do not automatically adopt."
+     ],
+     "recall_questions": [
+      {
+       "question": "Name four drivers of globalization from the coursebook.",
+       "answer": "Any four of: advances in technology, trade liberalization, economic integration (EU, NAFTA/USMCA), global supply chains, multinational corporations, cultural exchange.",
+       "type": "recall"
+      },
+      {
+       "question": "Distinguish tolerance from approval, and say why the distinction matters.",
+       "answer": "Tolerance accepts that others hold different views and attitudes; approval means adopting or endorsing them. It matters because intercultural competence requires tolerance without demanding that you embrace every idiosyncrasy or ethical standard.",
+       "type": "explain"
+      },
+      {
+       "question": "Why has ethical competence become more important under globalization?",
+       "answer": "Interconnection means unethical acts spread fast and damage reputation and trust globally; in a transparency-focused era, ethical conduct sustains credibility and long-term viability.",
+       "type": "explain"
+      }
+     ],
+     "source_refs": [
+      {
+       "file": "001-2024-0930_SAMPLE01_Course_Book.pdf",
+       "pages": "18-22",
+       "role": "primary"
+      },
+      {
+       "file": "en-Definition Tolerance.txt",
+       "role": "supporting"
+      },
+      {
+       "file": "en-Basics of Competence.txt",
+       "role": "supporting"
+      }
+     ],
+     "traps": [
+      {
+       "mistake": "Tolerance means accepting and adopting every cultural or ethical practice.",
+       "avoid": "Tolerance is accepting that others hold different views; it does not require full approval or adoption. You still assess behaviours and may decline to adopt them."
+      },
+      {
+       "mistake": "Globalization is a brand-new phenomenon.",
+       "avoid": "Cross-border cooperation has always existed; what changed since ~1990 is the speed and intensity of interconnection."
+      }
+     ],
+     "voice_activity": "Explain the central idea without reading, compare it with one nearby concept, and apply it to a changed scenario using only claims supported by the lesson.",
+     "generated_scaffold_replacements": [
+      {
+       "field": "recognition",
+       "sha256": "b43b137d070a6137218f186eab8782f1aed3982b87d42dd5fd24420d9a68a80c",
+       "reason": "Recognized circular/generated filler removed; source teaching retained."
+      },
+      {
+       "field": "method_selection",
+       "sha256": "7182a4f88457ec9d9313f2c7650909d20c43b73f9be706942f7f611989480c0d",
+       "reason": "Recognized circular/generated filler removed; source teaching retained."
+      },
+      {
+       "field": "considerations",
+       "sha256": "592fc1344934af454ac690a9e36ff172bc128168df9f3a75a13b514a10348b15",
+       "reason": "Recognized circular/generated filler removed; source teaching retained."
+      },
+      {
+       "field": "considerations",
+       "sha256": "3478dc015141a0745269b824f6e30531408d55e338a2b92817dad266538cd648",
+       "reason": "Recognized circular/generated filler removed; source teaching retained."
+      },
+      {
+       "field": "exam_notes",
+       "sha256": "f40a80396156e30d7557e9c94f81e2c8412d15f3f072cfbdc35df14c9b894f56",
+       "reason": "Recognized circular/generated filler removed; source teaching retained."
+      },
+      {
+       "field": "exam_notes",
+       "sha256": "7b200cd327464283c9be648d3ada275424efb2fe25936951bccbbdf56dcbc24f",
+       "reason": "Recognized circular/generated filler removed; source teaching retained."
+      }
+     ],
+     "teaching_mode": "concept"
+    },
+    {
+     "number": "1.3",
+     "title": "Intercultural Behavior - Diversity, Globalization, and Ethics",
+     "priority": "MEDIUM",
+     "priority_rationale": "The interdependence model is useful glue for a case analysis but is conceptual background rather than a framework you are asked to apply directly.",
+     "summary": "Shows that globalization, culture, ethics, and diversity are mutually dependent, each influencing the others. Globalization spreads values and pressures corporate cultures; culture shapes how open a society is to global processes and shapes ethical norms; ethics reshapes culture and enables diversity; diversity promotes globalization and opens cultures. Diversity is defined as variety/heterogeneity of human attributes.",
+     "intuition": "Picture four gears meshed together - globalization, culture, ethics, diversity. Turn any one and the others move. A company that bans workplace harassment (ethics) shifts its culture; a heterogeneous team (diversity) makes the culture more open; that openness feeds its ability to operate globally.",
+     "why_it_matters": "In a case study this is your 'systems' paragraph: it lets you argue that a single change (say, a diversity policy) ripples into culture, ethics, and global reach. Limitation: these are directional trends, not deterministic laws - check each claim against the specific case.",
+     "connections": "Diversity defined here is developed fully in Unit 4.3 (social diversity) and illustrated in Unit 6.2. The ethics-shapes-culture link feeds Unit 3.2's interdependence findings.",
+     "definitions": [
+      {
+       "term": "Diversity",
+       "definition": "Variety or heterogeneity; the varied characteristics of people (gender, age, origin, religion, cultural background, education, skills) and, in a firm, the entrepreneurial potential of people with different characteristics."
+      }
+     ],
+     "key_points": [
+      "Globalization anchors attitudes (tolerance, openness, respect, language skills) into workforces and pressures corporate culture to align.",
+      "Culture influences globalization: ageing societies tend to see risks and stay traditional; younger societies tend to see opportunities (a trend, not a rule).",
+      "Ethics influences culture and diversity: an anti-discrimination conviction is what makes diversity policy possible in the first place.",
+      "Heterogeneous groups are assumed to be better at solving complex problems - the economic case for diversity (developed in 4.3).",
+      "Common ethical concerns in global business: labour practices, environmental impact, cultural sensitivity/appropriation, transparency/accountability, human-rights violations."
+     ],
+     "recall_questions": [
+      {
+       "question": "Explain one way ethics influences diversity and one way diversity influences globalization.",
+       "answer": "Ethics -> diversity: the ethical belief that recruitment must not discriminate is what makes diversity a workable corporate guideline. Diversity -> globalization: a heterogeneous workforce operates more effectively across cultural boundaries, promoting international expansion.",
+       "type": "apply"
+      },
+      {
+       "question": "List three common ethical concerns in international business named by the coursebook.",
+       "answer": "Any three of: exploitative labour practices (child labour, unsafe conditions), environmental impact, cultural sensitivity/appropriation, transparency and accountability in supply chains, human-rights violations.",
+       "type": "recall"
+      }
+     ],
+     "source_refs": [
+      {
+       "file": "001-2024-0930_SAMPLE01_Course_Book.pdf",
+       "pages": "23-26",
+       "role": "primary"
+      },
+      {
+       "file": "en-Definition Diversity.txt",
+       "role": "supporting"
+      }
+     ],
+     "voice_activity": "Explain the central idea without reading, compare it with one nearby concept, and apply it to a changed scenario using only claims supported by the lesson.",
+     "generated_scaffold_replacements": [
+      {
+       "field": "recognition",
+       "sha256": "19ea0bd81bd05f4e33ca055b16c474466f0f0d505f4757c7a390995fa9b5de21",
+       "reason": "Recognized circular/generated filler removed; source teaching retained."
+      },
+      {
+       "field": "method_selection",
+       "sha256": "7182a4f88457ec9d9313f2c7650909d20c43b73f9be706942f7f611989480c0d",
+       "reason": "Recognized circular/generated filler removed; source teaching retained."
+      },
+      {
+       "field": "considerations",
+       "sha256": "592fc1344934af454ac690a9e36ff172bc128168df9f3a75a13b514a10348b15",
+       "reason": "Recognized circular/generated filler removed; source teaching retained."
+      },
+      {
+       "field": "considerations",
+       "sha256": "3478dc015141a0745269b824f6e30531408d55e338a2b92817dad266538cd648",
+       "reason": "Recognized circular/generated filler removed; source teaching retained."
+      },
+      {
+       "field": "exam_notes",
+       "sha256": "f40a80396156e30d7557e9c94f81e2c8412d15f3f072cfbdc35df14c9b894f56",
+       "reason": "Recognized circular/generated filler removed; source teaching retained."
+      },
+      {
+       "field": "exam_notes",
+       "sha256": "7b200cd327464283c9be648d3ada275424efb2fe25936951bccbbdf56dcbc24f",
+       "reason": "Recognized circular/generated filler removed; source teaching retained."
+      }
+     ],
+     "teaching_mode": "concept"
+    }
+   ],
+   "unit_self_test": [
+    {
+     "question": "A Swedish tech firm expanding to Brazil sees warm interpersonal style and love of football. Using the iceberg model, what should it investigate before drawing conclusions, and name two invisible elements.",
+     "answer": "It should investigate the invisible culture beneath the visible behaviour before judging. Invisible elements include values, norms, attitudes, and relationships - e.g., 'jeitinho' (creative problem-solving), a relaxed view of punctuality, and a strong sense of family/community. These shape negotiation and teamwork more than the visible tip does.",
+     "type": "application"
+    },
+    {
+     "question": "A manager must choose between paying a small bribe to save a multi-million contract or refusing on principle. Frame this as a dilemma and give the consequentialist and non-consequentialist reading.",
+     "answer": "It is a dilemma because neither option is clearly right or wrong. Consequentialist: paying may be acceptable because the outcome (saved jobs, tax revenue, company survival) outweighs the small bribe. Non-consequentialist: the act of bribery/dishonesty is wrong regardless of the good outcome, so it is rejected.",
+     "type": "application"
+    },
+    {
+     "question": "Why does the coursebook repeatedly warn against generalizations even while teaching cultural categories?",
+     "answer": "Because all cultural categorizations are statements of trends and generalizations; individuals within a culture vary widely, and treating a person as a stereotype does 'a disservice to the human being as an individual.' Categories are preparation aids, not predictions about individuals.",
+     "type": "explain"
+    }
+   ],
+   "tutor_prompt": "Act as my source-grounded tutor for Conceptual Sample Course, Unit 1 — Basics of Competence. Stay inside these sections: 1.1 Subject Areas, Terms, and Definitions; 1.2 Significance of Intercultural and Ethical Behavior; 1.3 Intercultural Behavior - Diversity, Globalization, and Ethics. Ask which mode I want: teach, practise, Socratic, test, revise, or role-play. Make me explain, compare, apply, and justify rather than merely recognize terms. Use the unit objectives and visuals, wait for my answer, hint before giving a complete solution, and distinguish independent work from assisted work. Finish with a mixed check, the first error to repair, a delayed-review recommendation, and one concrete next action. Do not invent source facts, assessment weights, or mastery."
+  }
+ ],
+ "glossary": [
+  {
+   "term": "Competence",
+   "definition": "A person's cognitive abilities and skills, partly innate and partly learned, expressed in conscious action.",
+   "unit": "1"
+  },
+  {
+   "term": "Consequentialist ethics",
+   "definition": "Ethics judging an action by its outcomes; an action is good if its consequences are positive.",
+   "unit": "1"
+  },
+  {
+   "term": "Culture",
+   "definition": "The learned, shared values and norms of a group, transmitted across generations.",
+   "unit": "1"
+  },
+  {
+   "term": "Dilemma",
+   "definition": "A situation with options none of which can be clearly assessed as right or wrong.",
+   "unit": "1"
+  }
+ ]
+}

@@ -1,0 +1,57 @@
+/* Method cards and build-time Python checks (R15 G2).  Only guide.css tokens (--lh-*), so light,
+   dark-auto and dark-set themes all work; nothing here loads a resource. */
+.mc-card{border:1px solid var(--lh-exam-line);border-left:5px solid var(--lh-exam-line);border-radius:.55rem;
+  background:var(--lh-card);margin:1rem 0 1.2rem;box-shadow:0 1px 3px var(--lh-shadow)}
+.mc-card>summary.mc-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:.5rem;padding:.55rem .9rem;
+  background:var(--lh-exam-bg);border-radius:.5rem .5rem 0 0;color:var(--lh-fg);list-style:none}
+.mc-card>summary.mc-head::-webkit-details-marker{display:none}
+.mc-card>summary.mc-head::after{content:"▾";margin-left:auto;color:var(--lh-muted)}
+.mc-card:not([open])>summary.mc-head::after{content:"▸"}
+.mc-kind{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:var(--lh-exam-line)}
+.mc-title{font-weight:680;font-size:1.02rem}
+.mc-tag{font-size:.7rem;border:1px solid var(--lh-line);border-radius:1rem;padding:0 .45rem;color:var(--lh-muted)}
+.mc-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem 1.1rem;padding:.6rem .9rem .8rem}
+.mc-body>section{min-width:0}
+.mc-when,.mc-formula,.mc-sheet{grid-column:1/-1}
+.mc-h{margin:.35rem 0 .2rem;font-size:.78rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--lh-muted)}
+.mc-h2{margin-top:.6rem}
+.mc-body ul,.mc-body ol{margin:.15rem 0 .3rem;padding-left:1.25rem}
+.mc-body li{margin:.12rem 0}
+.mc-steps ol>li::marker{font-weight:700;color:var(--lh-exam-line)}
+.mc-formula{background:var(--lh-panel);border-radius:.4rem;padding:.25rem .7rem .45rem}
+.mc-f{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem 1rem;margin:.2rem 0;overflow-x:auto}
+.mc-fname{font-size:.85rem;font-weight:620;min-width:11rem}
+.mc-pattern li{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9rem}
+.mc-pit li::marker{content:"⚠ ";color:var(--lh-caution-line)}
+.mc-wrong{text-decoration:line-through;text-decoration-color:var(--lh-caution-line);text-decoration-thickness:2px}
+.mc-checks{border-left:3px solid var(--lh-example-line);padding-left:.6rem}
+.mc-example{border-left:3px solid var(--lh-key-line);padding-left:.6rem}
+.mc-ex-t{font-weight:620;margin:.15rem 0}
+.mc-jump{display:inline-block;margin-top:.25rem;font-size:.9rem}
+.mc-sheet{background:var(--lh-key-bg);border:1px dashed var(--lh-key-line);border-radius:.4rem;padding:.2rem .8rem .4rem}
+.mc-paper{counter-reset:line;list-style:none;padding-left:0}
+.mc-paper>li{counter-increment:line;position:relative;padding:.2rem 0 .2rem 2.4rem;
+  border-bottom:1px solid var(--lh-line)}
+.mc-paper>li::before{content:"(" counter(line) ")";position:absolute;left:0;top:.2rem;font-weight:700;color:var(--lh-muted)}
+.mc-paper>li:last-child{border-bottom:none}
+.mc-seen{font-size:.9rem;margin:.6rem 0;padding:.3rem .7rem;border-left:4px solid var(--lh-exam-line);
+  background:var(--lh-exam-bg);border-radius:.3rem}
+.mc-py{margin:.5rem 0 .3rem;border:1px solid var(--lh-line);border-radius:.4rem;padding:.25rem .6rem;
+  background:var(--lh-panel)}
+.mc-py>summary{color:var(--lh-fg);font-weight:560}
+.mc-py>summary .mc-kind{margin-right:.4rem}
+.mc-py pre{margin:.35rem 0;overflow-x:auto}
+.mc-out-h{margin:.3rem 0 0;font-size:.78rem;font-weight:700;text-transform:uppercase;color:var(--lh-muted)}
+.mc-out{background:var(--lh-code-bg);border-left:3px solid var(--lh-example-line);padding:.3rem .6rem;
+  white-space:pre-wrap;border-radius:.25rem}
+.mc-claims{list-style:none;padding-left:0;margin:.3rem 0}
+.mc-claims li.ok>span:first-child{color:var(--lh-example-line);font-weight:700}
+.mc-dim{color:var(--lh-muted);font-size:.85rem}
+.mc-stale{color:var(--lh-caution-line);font-size:.9rem}
+.mc-lab{font-size:.9rem;margin:.3rem 0}
+.mc-lab.ok>span{color:var(--lh-example-line);font-weight:700}
+.mc-lab.skip{color:var(--lh-muted)}
+@media (max-width:640px){.mc-body{grid-template-columns:1fr}.mc-fname{min-width:0}}
+@media print{.mc-card{break-inside:avoid-page;box-shadow:none}.mc-card>summary.mc-head::after{content:none}
+  .mc-sheet{background:none}}

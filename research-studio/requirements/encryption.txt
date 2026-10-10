@@ -1,0 +1,2 @@
+# Optional, explicitly installed backup encryption. Version tested in this release.
+cryptography==46.0.4

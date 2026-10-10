@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kopfsprung.local/schemas/course-manifest.schema.json",
+  "title": "Published Course Manifest",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "course_slug",
+    "course_name",
+    "course_type",
+    "content_contract",
+    "source_ids",
+    "curriculum_id",
+    "roadmap_id",
+    "topic_count",
+    "artifacts",
+    "publication_state",
+    "published_at"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "course_slug": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$"},
+    "course_name": {"type": "string", "minLength": 1},
+    "course_code": {"type": "string"},
+    "course_type": {"enum": ["conceptual", "procedural", "hybrid", "language"]},
+    "content_contract": {
+      "type": "object",
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": {"type": "string"},
+        "sha256": {"type": "string"}
+      }
+    },
+    "source_ids": {"type": "array", "items": {"type": "string"}},
+    "curriculum_id": {"type": "string"},
+    "roadmap_id": {"type": "string"},
+    "topic_count": {"type": "integer", "minimum": 0},
+    "unit_count": {"type": "integer", "minimum": 0},
+    "generated_skill": {"type": "string"},
+    "book_to_skill": {"type": ["string", "null"]},
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind", "path", "sha256", "size"],
+        "properties": {
+          "kind": {"type": "string"},
+          "path": {"type": "string"},
+          "sha256": {"type": "string"},
+          "size": {"type": "integer", "minimum": 0}
+        }
+      }
+    },
+    "publication_state": {"enum": ["draft", "published", "review-required", "retired"]},
+    "published_at": {"type": "string", "format": "date-time"},
+    "warnings": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": true
+}

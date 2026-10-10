@@ -1,0 +1,14 @@
+id: science-engineering
+display_name: Science and Engineering
+kind: domain
+inherits: ../core/manifest.yaml
+skills:
+  - professor-science-engineering
+agents:
+  - science-engineering-professor
+workflows:
+  - W20-project-and-capstone
+  - W21-deep-research-mission
+mcps:
+  - math-sympy
+  - reproducibility

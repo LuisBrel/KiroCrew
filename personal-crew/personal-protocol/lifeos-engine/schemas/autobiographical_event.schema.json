@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/autobiographical_event.schema.json",
+  "title": "autobiographical_event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "title",
+    "summary",
+    "event_time",
+    "end_time",
+    "temporal_precision",
+    "event_type",
+    "significance",
+    "source_ids",
+    "confidence",
+    "epistemic_type",
+    "review_status",
+    "created_at",
+    "updated_at"
+  ],
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    },
+    "event_time": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "end_time": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "temporal_precision": {
+      "enum": [
+        "exact",
+        "day",
+        "month",
+        "year",
+        "range",
+        "approximate",
+        "unknown"
+      ]
+    },
+    "event_type": {
+      "enum": [
+        "milestone",
+        "education",
+        "work",
+        "relationship",
+        "health",
+        "travel",
+        "loss",
+        "achievement",
+        "decision",
+        "transition",
+        "everyday",
+        "other"
+      ]
+    },
+    "significance": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "source_ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "maxItems": 100
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "epistemic_type": {
+      "enum": [
+        "explicit",
+        "observed",
+        "inferred"
+      ]
+    },
+    "review_status": {
+      "enum": [
+        "proposed",
+        "confirmed",
+        "disputed",
+        "superseded",
+        "archived"
+      ]
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "updated_at": {
+      "type": "string"
+    }
+  }
+}

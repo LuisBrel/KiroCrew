@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schema/memory_reconstruction_session.schema.json",
+  "title": "Memory Reconstruction Session",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "focus",
+    "evidence_ids",
+    "question_limit",
+    "state",
+    "created_at",
+    "canonical_graph_writes_created"
+  ],
+  "properties": {
+    "focus": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "evidence_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "question_limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8
+    },
+    "state": {
+      "enum": [
+        "open",
+        "closed",
+        "cancelled"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "canonical_graph_writes_created": {
+      "const": false
+    }
+  }
+}

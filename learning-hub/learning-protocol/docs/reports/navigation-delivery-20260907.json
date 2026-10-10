@@ -1,0 +1,409 @@
+{
+  "version": 1,
+  "date": "2026-09-07",
+  "scope": "Completed local qualification; versioned publication and final cleanup readback are separate release receipts.",
+  "core_tests_passed": 573,
+  "core_subtests_passed": 3,
+  "upstream_import_deprecation_warnings": 5,
+  "common_checks": {
+    "passed": true,
+    "stages": [
+      {
+        "stage": "environment",
+        "returncode": 0,
+        "passed": true
+      },
+      {
+        "stage": "source-budget",
+        "returncode": 0,
+        "passed": true
+      },
+      {
+        "stage": "core",
+        "returncode": 0,
+        "passed": true
+      },
+      {
+        "stage": "portable",
+        "returncode": 0,
+        "passed": true
+      },
+      {
+        "stage": "catalog",
+        "returncode": 0,
+        "passed": true
+      },
+      {
+        "stage": "catalog-tests",
+        "returncode": 0,
+        "passed": true
+      },
+      {
+        "stage": "package",
+        "returncode": 0,
+        "passed": true
+      },
+      {
+        "stage": "examples",
+        "returncode": 0,
+        "passed": true
+      },
+      {
+        "stage": "priority-content",
+        "returncode": 0,
+        "passed": true
+      },
+      {
+        "stage": "implementations",
+        "returncode": 0,
+        "passed": true
+      },
+      {
+        "stage": "studios",
+        "returncode": 0,
+        "passed": true
+      },
+      {
+        "stage": "repeatability",
+        "returncode": 0,
+        "passed": true
+      }
+    ],
+    "portable_drift": [],
+    "learner_state_changed": false
+  },
+  "authored_variants": [
+    {
+      "course": "cloud_computing",
+      "pages": 130,
+      "docx_sha256": "a1d1fe09fb8bddbb5d4f7f59799f7b12ef9bc28e23e7e5dbc7ebb09e7172c0d9",
+      "pdf_sha256": "441615a7f184615033ed0a0220d19dc40448498fe5d003dd0ba41ac0a7468a56"
+    },
+    {
+      "course": "german_a1",
+      "pages": 323,
+      "docx_sha256": "4c59c3c3fd90bec26c985dd02c43ab716b2f99474f132aa7e54f23b058ee1716",
+      "pdf_sha256": "368bcef9c87f68d0706a84252e3cd92bc132c97b5f3aa81e360484da3c0a9a29"
+    },
+    {
+      "course": "german_a1_b2_researched",
+      "pages": 1530,
+      "docx_sha256": "5cf8c22039798d516b75b9751ee34ffb4dd0c8065549e673e6b069d967372081",
+      "pdf_sha256": "75ff4527665071ab657100ca07e0d044c2df77276ecbe80f02dea10d1aed1b05"
+    },
+    {
+      "course": "german_a2",
+      "pages": 417,
+      "docx_sha256": "5438c41a1e0849c5a3a0f66fe33a7d839b1ebba2d2c2da22f24ee9cb91c508e2",
+      "pdf_sha256": "e79e4c5526edba7bb7be1f0c20d74ae7eb588793e290cb0a030112ff2d826ebf"
+    },
+    {
+      "course": "german_b1",
+      "pages": 551,
+      "docx_sha256": "5b2185cc3f8ff788fe7c899be3160d0a2bd9b8abc5562fa477b00cad075c64de",
+      "pdf_sha256": "7bb56ff96a6cba81d02c16ee8a3a2b500d74794de3ef7058aa85749266da2216"
+    },
+    {
+      "course": "german_b2",
+      "pages": 651,
+      "docx_sha256": "5ad52d71580ad43caa579d9c5348a39478a22b4b139eed94aab5a8ea963f9bde",
+      "pdf_sha256": "f428de60ba6fdf15606abebf67d9a85da460a1ddf576cc5d98c76345097080e1"
+    },
+    {
+      "course": "intercultural_ethics",
+      "pages": 103,
+      "docx_sha256": "4a303028a86c2fc0f24bc8c53286776176181a68cdc303c10169dc20ccc28047",
+      "pdf_sha256": "07a32f8232d71a4e32dc028d477253d4b964c8747c4d9ac0fb88f83f9e960bd2"
+    },
+    {
+      "course": "introduction_to_computer_vision",
+      "pages": 125,
+      "docx_sha256": "310cf2f57ff86ed2bca748fed7e8192abec0e1fd1f2b06512178a536c023245d",
+      "pdf_sha256": "b70717294dd253218f25ae5ab31d7f9435144ac310b6209df61d70f658458b42"
+    },
+    {
+      "course": "math_analysis",
+      "pages": 167,
+      "docx_sha256": "ce66770857733ab731761dad2b1a3652629eee2a2f28df391e557651bbf3cd79",
+      "pdf_sha256": "12ef5a39c49d9110d31a88df81b243cb07a172b6785b692fb8409df52c74cf7d"
+    },
+    {
+      "course": "python_zero_to_ml_ai",
+      "pages": 444,
+      "docx_sha256": "99d599994cbd0a4d28c9b3ec4a6b055e7a1b0ea632cbb1d8d58e5395154eace7",
+      "pdf_sha256": "da5cf8ba40ea41286b4234ceadfcb431b8bc37aba21fd3ab8271c255e7b36fb8"
+    },
+    {
+      "course": "statistics",
+      "pages": 324,
+      "docx_sha256": "48deddd062c0e1eae4fd01caf1d74faab38bca997cc6073eb42dd9c31c750a12",
+      "pdf_sha256": "43dd0745d7bda1fc5fb1da026d381ba4fb404cb6a74aa54b3a028ec86ae441ba"
+    }
+  ],
+  "rendered_pages_total": 4765,
+  "primary_guides": [
+    {
+      "course": "introduction_to_computer_vision",
+      "build": {
+        "file": "Computer_Vision_Interactive_Study_Guide.html",
+        "bytes": 14445919,
+        "sections": 16,
+        "rendered_pages": 125,
+        "mapped_sections": 16,
+        "source_docx_sha256": "310cf2f57ff86ed2bca748fed7e8192abec0e1fd1f2b06512178a536c023245d",
+        "sha256": "5fa9a30680dd0c3ae4bcfd5c39d49025cfcc5954fbff7f3de2df193a5a60ac1f",
+        "embedded_page_images": 125,
+        "image_profile": {
+          "scale": 1.6,
+          "webp_quality": 86,
+          "minimum_scale": 1.2
+        },
+        "network_required": false,
+        "internal_links": 378,
+        "external_links": 0,
+        "reader_profile": "offline-links-v2",
+        "save_required": true,
+        "mastery_changed": false,
+        "listening_studios": 0,
+        "personal_audio_embedded": false
+      },
+      "browser": {
+        "internal_answer_return_round_trip": true,
+        "link_overlay_alignment": true,
+        "keyboard_link_activation": true,
+        "reference_navigation": true,
+        "safe_external_link_policy": true,
+        "internal_links": 378,
+        "external_links": 0,
+        "link_data_sha256": "9d922eb0ee7ba5bbeed5668e824a8ccb916bfc2aaac81802da622681a9fa30fb",
+        "links_survive_saved_copy": true,
+        "saved_zoom_preserved": true,
+        "passed": true,
+        "sections": 16,
+        "rendered_pages": 125,
+        "source_sha256": "5fa9a30680dd0c3ae4bcfd5c39d49025cfcc5954fbff7f3de2df193a5a60ac1f",
+        "actual_download_reopened": true,
+        "checked_state_persisted": true,
+        "live_unit_and_overall_percent": true,
+        "all_pages_and_text_preserved": true,
+        "json_export_import": true,
+        "wrong_course_rejected": true,
+        "no_external_requests": true,
+        "runtime_errors": [],
+        "browser_version": "152.0.7977.82",
+        "mastery_changed": false,
+        "word_application_ui_tested": false
+      }
+    },
+    {
+      "course": "python_zero_to_ml_ai",
+      "build": {
+        "file": "Python_Interactive_Study_Guide.html",
+        "bytes": 51143284,
+        "sections": 55,
+        "rendered_pages": 444,
+        "mapped_sections": 55,
+        "source_docx_sha256": "99d599994cbd0a4d28c9b3ec4a6b055e7a1b0ea632cbb1d8d58e5395154eace7",
+        "sha256": "d33ee5d2067b73e0bcfe4851b8db03ace60ced212ca9bd64bd2344223b64461f",
+        "embedded_page_images": 444,
+        "image_profile": {
+          "scale": 1.6,
+          "webp_quality": 86,
+          "minimum_scale": 1.2
+        },
+        "network_required": false,
+        "internal_links": 1424,
+        "external_links": 0,
+        "reader_profile": "offline-links-v2",
+        "save_required": true,
+        "mastery_changed": false,
+        "listening_studios": 0,
+        "personal_audio_embedded": false
+      },
+      "browser": {
+        "internal_answer_return_round_trip": true,
+        "link_overlay_alignment": true,
+        "keyboard_link_activation": true,
+        "reference_navigation": true,
+        "safe_external_link_policy": true,
+        "internal_links": 1424,
+        "external_links": 0,
+        "link_data_sha256": "774287fe1c415c5954dc3872b27d4acfaddc0f0f68f96c519dda0ac9420970a6",
+        "links_survive_saved_copy": true,
+        "saved_zoom_preserved": true,
+        "passed": true,
+        "sections": 55,
+        "rendered_pages": 444,
+        "source_sha256": "d33ee5d2067b73e0bcfe4851b8db03ace60ced212ca9bd64bd2344223b64461f",
+        "actual_download_reopened": true,
+        "checked_state_persisted": true,
+        "live_unit_and_overall_percent": true,
+        "all_pages_and_text_preserved": true,
+        "json_export_import": true,
+        "wrong_course_rejected": true,
+        "no_external_requests": true,
+        "runtime_errors": [],
+        "browser_version": "152.0.7977.82",
+        "mastery_changed": false,
+        "word_application_ui_tested": false
+      }
+    },
+    {
+      "course": "german_a1_b2_researched",
+      "build": {
+        "file": "German_A1_B2_Interactive_Study_Guide.html",
+        "bytes": 137497262,
+        "sections": 48,
+        "rendered_pages": 1530,
+        "mapped_sections": 48,
+        "source_docx_sha256": "5cf8c22039798d516b75b9751ee34ffb4dd0c8065549e673e6b069d967372081",
+        "sha256": "e38aca39dea4598c653bb03d620b7515880b5ada2925341c295309ad97a613cc",
+        "embedded_page_images": 1530,
+        "image_profile": {
+          "scale": 1.4,
+          "webp_quality": 82,
+          "minimum_scale": 1.2
+        },
+        "network_required": false,
+        "internal_links": 5062,
+        "external_links": 0,
+        "reader_profile": "offline-links-v2",
+        "save_required": true,
+        "mastery_changed": false,
+        "listening_studios": 8,
+        "personal_audio_embedded": false
+      },
+      "browser": {
+        "internal_answer_return_round_trip": true,
+        "link_overlay_alignment": true,
+        "keyboard_link_activation": true,
+        "reference_navigation": true,
+        "safe_external_link_policy": true,
+        "internal_links": 5062,
+        "external_links": 0,
+        "link_data_sha256": "2f97d0b269e9b3daeea12923967b42de3d99cc61a71c3f8cb506c1c27077b9f6",
+        "links_survive_saved_copy": true,
+        "saved_zoom_preserved": true,
+        "passed": true,
+        "sections": 48,
+        "rendered_pages": 1530,
+        "source_sha256": "e38aca39dea4598c653bb03d620b7515880b5ada2925341c295309ad97a613cc",
+        "actual_download_reopened": true,
+        "checked_state_persisted": true,
+        "live_unit_and_overall_percent": true,
+        "all_pages_and_text_preserved": true,
+        "json_export_import": true,
+        "wrong_course_rejected": true,
+        "no_external_requests": true,
+        "runtime_errors": [],
+        "browser_version": "152.0.7977.82",
+        "mastery_changed": false,
+        "word_application_ui_tested": false
+      }
+    }
+  ],
+  "internal_links_preserved": 6864,
+  "audio_browser": {
+    "passed": true,
+    "source_sha256": "9ef303172c1c2776bbe54dcb5b208b83f278f9b9518ed13653bd48a2f1c720f5",
+    "clips_decoded": 8,
+    "durations_seconds": [
+      14.397,
+      16.52,
+      24.045,
+      22.57,
+      35.908,
+      31.847,
+      46.983,
+      51.431
+    ],
+    "actual_playback_advanced": true,
+    "save_download_reopened": true,
+    "first_and_assisted_attempts_distinguished": true,
+    "audio_bytes_and_answers_preserved": true,
+    "local_recording_and_listener_notes_saved": true,
+    "unplayed_audio_rating_rejected": true,
+    "dimension_ratings_saved": true,
+    "section_mastery_unchanged": true,
+    "external_requests": [],
+    "browser_errors": [],
+    "browser_version": "152.0.7977.82",
+    "human_listening_or_pronunciation_assessed": false,
+    "scope": "Browser media/data behavior only. The test chooses authored answers; it is not a learner comprehension score."
+  },
+  "word_native_preflight": {
+    "operation": "Read existing native Word automation authorization only",
+    "accessibility_authorized": false,
+    "settings_changed": false,
+    "personal_documents_modified": false,
+    "native_checkbox_click_tested": false,
+    "returncode": 0,
+    "stdout": "false",
+    "stderr": "",
+    "status": "blocked"
+  },
+  "reproducibility": {
+    "passed": true,
+    "environment": {
+      "profile": "reproducible-docx-v1",
+      "python": "3.12.14",
+      "implementation": "CPython",
+      "system": "Darwin",
+      "machine": "arm64",
+      "zlib": "1.2.12",
+      "packages": {
+        "python-docx": "1.2.0",
+        "python-pptx": "1.0.2",
+        "PyMuPDF": "1.28.2",
+        "pypdf": "6.17.0",
+        "lxml": "6.1.3",
+        "sympy": "1.14.0",
+        "Pillow": "12.3.0",
+        "matplotlib": "3.11.1",
+        "numpy": "2.5.2",
+        "filelock": "3.19.1",
+        "jsonschema": "4.26.0",
+        "PyYAML": "6.0.3"
+      },
+      "lock_sha256": "0e70b3c3c7ad4dffeb11b65e763001be84b2d49df4816d1885a789bdc8728b66",
+      "pyproject_sha256": "9bc4829c9f90162eb9bc0cd6c7d80d225e33895d84df1adab8896770e691cb1a",
+      "figure_fonts": {
+        "regular": "3fdf69cabf06049ea70a00b5919340e2ce1e6d02b0cc3c4b44fb6801bd1e0d22",
+        "bold": "b184b89e3c1075f22f6b71575b6fc20d4972b3cfd3b23322ca6fd596dcaef167"
+      },
+      "source_date_epoch": 946684800
+    },
+    "results": [
+      {
+        "course": "introduction_to_computer_vision",
+        "first_sha256": "310cf2f57ff86ed2bca748fed7e8192abec0e1fd1f2b06512178a536c023245d",
+        "second_sha256": "310cf2f57ff86ed2bca748fed7e8192abec0e1fd1f2b06512178a536c023245d",
+        "identical_docx_bytes": true,
+        "identical_members": true
+      },
+      {
+        "course": "python_zero_to_ml_ai",
+        "first_sha256": "99d599994cbd0a4d28c9b3ec4a6b055e7a1b0ea632cbb1d8d58e5395154eace7",
+        "second_sha256": "99d599994cbd0a4d28c9b3ec4a6b055e7a1b0ea632cbb1d8d58e5395154eace7",
+        "identical_docx_bytes": true,
+        "identical_members": true
+      },
+      {
+        "course": "german_a1_b2_researched",
+        "first_sha256": "5cf8c22039798d516b75b9751ee34ffb4dd0c8065549e673e6b069d967372081",
+        "second_sha256": "5cf8c22039798d516b75b9751ee34ffb4dd0c8065549e673e6b069d967372081",
+        "identical_docx_bytes": true,
+        "identical_members": true
+      }
+    ],
+    "scope": "Two uncached output directories per course; same pinned compiler environment."
+  },
+  "review_boundaries": {
+    "independent_whole_course_factual_review_complete": false,
+    "full_manual_proofreading_complete": false,
+    "native_word_checkbox_ui_passed": false,
+    "learner_mastery_changed": false
+  },
+  "publication_policy": "Review edition only; not a fully certified textbook.",
+  "browser_visual_inspection": "CV and German browser snapshots opened; remaining page-level manual review is not represented as complete."
+}

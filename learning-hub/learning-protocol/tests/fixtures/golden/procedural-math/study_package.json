@@ -1,0 +1,1305 @@
+{
+ "schema_version": "1.0",
+ "meta": {
+  "course_name": "Mathematics: Analysis",
+  "course_code": "DLBDSMFC01",
+  "course_type": "procedural",
+  "assessment_type": "exam",
+  "language": "en",
+  "source_policy": "official-coursebook-first; practice exam used only as supplied assessment evidence"
+ },
+ "how_to_use": "Before IU Unit 1, follow the authored P0 foundation roadmap: arithmetic; order of operations; negatives; multiplication/division fluency; fractions; decimals; percentages; powers; roots; variables; expressions/brackets; equations; rearranging formulas; coordinates/functions; mixed assessment. Your stated resumption point is P0.5 fraction division, introduced but not independently practised. The roadmap is not a completed foundation textbook or measured mastery claim. Use the course tutor and fraction-division artifact for the next exercise. Then Read the Study Guide in official unit order. For each method, cover the worked answer and reproduce the Step/What you do/What you write chain on paper. Use the Revision Companion for retrieval and the Assessment Companion for timed mixed practice. Check final answers only after completing full equation chains. Revisit any method when you cannot state its recognition clue, conditions, formula, and final interpretation without prompting.",
+ "units": [
+  {
+   "number": "1",
+   "title": "Sequences and Series",
+   "exam_priority": "HIGH",
+   "priority_rationale": "The practice exam tests geometric sequences, sequence limits, and a multi-part sequence/series problem worth 8 points.",
+   "objectives": [
+    "Define and analyze sequences for monotony, boundedness, and convergence.",
+    "Distinguish a sequence from its associated series of partial sums.",
+    "Recognize arithmetic and geometric structures and use their explicit and sum formulas.",
+    "Model repeated additive or multiplicative change and justify limiting behavior."
+   ],
+   "sections": [
+    {
+     "number": "1.1",
+     "title": "Sequences: Convergence and Monotony",
+     "priority": "HIGH",
+     "priority_rationale": "Practice questions test finite sequence limits and the constructed-response task requires a justified limit.",
+     "summary": "A sequence is an ordered assignment from an index set to real numbers. Analysis asks how its terms behave: whether they increase or decrease, remain within bounds, and approach a finite limit. Monotony is established by comparing consecutive terms, while convergence means that every sufficiently late term lies inside every prescribed epsilon-neighborhood of one number. For rational expressions in n, dominant powers often reveal the limit, but an exam answer must still state the comparison or algebra used. A sequence may be bounded without converging, and convergence always implies boundedness but not conversely.",
+     "definitions": [
+      {
+       "term": "Sequence",
+       "definition": "An ordered list (a_n) indexed by natural numbers; order and repetition matter."
+      },
+      {
+       "term": "Monotone increasing",
+       "definition": "a_(n+1) >= a_n for every relevant n; strict monotony uses >."
+      },
+      {
+       "term": "Bounded",
+       "definition": "There are finite lower and upper bounds m and M with m <= a_n <= M."
+      },
+      {
+       "term": "Convergent",
+       "definition": "a_n approaches a finite L so that |a_n-L| becomes arbitrarily small."
+      }
+     ],
+     "key_points": [
+      "Check the domain/index before manipulating a_n.",
+      "For monotony, determine the sign of a_(n+1)-a_n or a_(n+1)/a_n when signs permit.",
+      "For rational limits, divide numerator and denominator by the highest power of n.",
+      "The necessary condition a_n -> 0 applies to convergence of a series, not to every convergent sequence."
+     ],
+     "comparisons": [],
+     "formulas": [
+      {
+       "name": "Epsilon definition",
+       "expression": "\\forall \\varepsilon>0\\;\\exists N\\in\\mathbb{N}\\;\\forall n\\ge N:\\lvert a_n-L\\rvert<\\varepsilon",
+       "meaning": "Formal definition of a_n converging to L.",
+       "symbols": [
+        {
+         "symbol": "epsilon",
+         "meaning": "Any positive tolerance"
+        },
+        {
+         "symbol": "N",
+         "meaning": "Index after which all terms satisfy the tolerance"
+        },
+        {
+         "symbol": "L",
+         "meaning": "Candidate limit"
+        }
+       ],
+       "verified_with": "Independently checked with symbolic or numerical computation; detailed results are recorded in the accompanying math_verification.json. Representative limit (2n+1)/(n+3) returned 2."
+      },
+      {
+       "name": "Consecutive-term difference",
+       "expression": "\\Delta a_n=a_{n+1}-a_n",
+       "meaning": "Its sign establishes increasing or decreasing behavior.",
+       "symbols": [
+        {
+         "symbol": "a_n",
+         "meaning": "Term at index n"
+        },
+        {
+         "symbol": "Delta a_n",
+         "meaning": "Change from term n to n+1"
+        }
+       ],
+       "verified_with": "Independently checked with symbolic or numerical computation; detailed results are recorded in the accompanying math_verification.json."
+      }
+     ],
+     "procedure": [
+      {
+       "step": "1",
+       "action": "Write the sequence formula and index domain.",
+       "write": "a_n = ... , n in N"
+      },
+      {
+       "step": "2",
+       "action": "For monotony, form a_(n+1)-a_n and simplify.",
+       "write": "a_(n+1)-a_n = ..."
+      },
+      {
+       "step": "3",
+       "action": "State the sign and conclusion.",
+       "write": ">= 0, therefore (a_n) is increasing."
+      },
+      {
+       "step": "4",
+       "action": "For a limit, isolate dominant behavior.",
+       "write": "Divide numerator and denominator by n^k."
+      },
+      {
+       "step": "5",
+       "action": "Evaluate and state the finite/infinite conclusion.",
+       "write": "lim_(n->infinity) a_n = L."
+      }
+     ],
+     "worked_examples": [
+      {
+       "title": "Dominant powers",
+       "difficulty": "Easy",
+       "question": "Find $\\lim_{n\\to\\infty}\\frac{5n+2}{2n-1}$.",
+       "revealing_phrases": [],
+       "exam_plan": "Identify the requested quantity, list the knowns, state the core rule, substitute on a new line, simplify, and interpret.",
+       "knowns": [
+        "$a_n=\\frac{5n+2}{2n-1}$",
+        "Highest power: $n$"
+       ],
+       "steps": [
+        {
+         "work": "\\frac{5n+2}{2n-1}=\\frac{5+2/n}{2-1/n}",
+         "format": "math",
+         "reason": "Divide every term by the highest power n.",
+         "source": "Question data or stated rule"
+        },
+        {
+         "work": "\\lim_{n\\to\\infty}\\frac{5+2/n}{2-1/n}=\\frac{5}{2}",
+         "format": "math",
+         "reason": "The reciprocal terms tend to zero and the denominator limit is nonzero.",
+         "source": "Question data or stated rule"
+        }
+       ],
+       "answer": "The sequence converges to $\\frac52$.",
+       "verification": "SymPy limit returned 5/2.",
+       "exam_tip": "Keep the governing formula and substituted line separate; box the interpreted result."
+      },
+      {
+       "title": "Prove monotonicity",
+       "difficulty": "Medium",
+       "question": "Show that $a_n=\\frac{3n+1}{n+2}$ is increasing and find its limit.",
+       "revealing_phrases": [],
+       "exam_plan": "Identify the recognition clue and unknown, choose the method explicitly, show the rearrangement or interval/domain work, then verify.",
+       "knowns": [
+        "$n\\in\\mathbb N$",
+        "$a_n=\\frac{3n+1}{n+2}$"
+       ],
+       "steps": [
+        {
+         "work": "a_{n+1}-a_n=\\frac{3n+4}{n+3}-\\frac{3n+1}{n+2}",
+         "format": "math",
+         "reason": "Form the consecutive-term difference.",
+         "source": "Question data or stated rule"
+        },
+        {
+         "work": "a_{n+1}-a_n=\\frac{5}{(n+2)(n+3)}>0",
+         "format": "math",
+         "reason": "Combine fractions; both denominator factors are positive.",
+         "source": "Question data or stated rule"
+        },
+        {
+         "work": "\\lim_{n\\to\\infty}a_n=3",
+         "format": "math",
+         "reason": "Divide numerator and denominator by n.",
+         "source": "Question data or stated rule"
+        }
+       ],
+       "answer": "$(a_n)$ is strictly increasing and converges to $3$.",
+       "verification": "SymPy simplified the difference to 5/((n+2)(n+3)) and returned limit 3.",
+       "exam_tip": "Name the method-selection clue and show the algebra or filtering that earns method marks."
+      },
+      {
+       "title": "Turn epsilon into an index",
+       "difficulty": "Medium",
+       "question": "For $a_n=1/n$, find an integer $N$ that guarantees $|a_n|<0.02$ whenever $n\\ge N$.",
+       "revealing_phrases": [],
+       "exam_plan": "Identify the recognition clue and unknown, choose the method explicitly, show the rearrangement or interval/domain work, then verify.",
+       "knowns": [
+        "$\\varepsilon=0.02=1/50$",
+        "$|a_n-0|=1/n$"
+       ],
+       "steps": [
+        {
+         "work": "\\frac1n<0.02\\Longleftrightarrow n>50",
+         "format": "math",
+         "reason": "Solve the tolerance inequality for n.",
+         "source": "Question data or stated rule"
+        },
+        {
+         "work": "N=51",
+         "format": "math",
+         "reason": "Choose the first integer strictly greater than 50.",
+         "source": "Question data or stated rule"
+        },
+        {
+         "work": "n\\ge51\\Longrightarrow\\frac1n\\le\\frac1{51}<0.02",
+         "format": "math",
+         "reason": "Verify that the chosen index works for every later term.",
+         "source": "Question data or stated rule"
+        }
+       ],
+       "answer": "One valid choice is $N=51$.",
+       "verification": "Python confirmed 1/51 < 0.02 and 1/50 is not strictly below 0.02.",
+       "exam_tip": "Name the method-selection clue and show the algebra or filtering that earns method marks."
+      },
+      {
+       "title": "Bounded does not mean convergent",
+       "difficulty": "Hard",
+       "question": "Decide whether $a_n=(-1)^n$ is bounded and whether it converges.",
+       "revealing_phrases": [
+        "bounded",
+        "does it converge",
+        "alternating sign"
+       ],
+       "exam_plan": "Write Step 0 to translate hidden wording and restrictions, choose and justify the method, solve one transformation per line, reject invalid cases, and perform a final condition check.",
+       "knowns": [
+        "$a_{2k}=1$",
+        "$a_{2k+1}=-1$"
+       ],
+       "steps": [
+        {
+         "work": "-1\\le(-1)^n\\le1",
+         "format": "math",
+         "reason": "The only values are -1 and 1, so finite lower and upper bounds exist.",
+         "source": "Question data or stated rule"
+        },
+        {
+         "work": "a_{2k}=1\\to1",
+         "format": "math",
+         "reason": "Inspect the even-index subsequence.",
+         "source": "Question data or stated rule"
+        },
+        {
+         "work": "a_{2k+1}=-1\\to-1",
+         "format": "math",
+         "reason": "Inspect the odd-index subsequence.",
+         "source": "Question data or stated rule"
+        },
+        {
+         "work": "1\\ne-1",
+         "format": "math",
+         "reason": "A convergent sequence cannot have subsequences with different limits.",
+         "source": "Question data or stated rule"
+        }
+       ],
+       "answer": "The sequence is bounded but divergent.",
+       "verification": "Python generated the first 40 terms and confirmed the two constant subsequences with limits 1 and -1.",
+       "exam_tip": "Make hidden constraints visible before calculating and revisit every one before boxing the answer."
+      },
+      {
+       "title": "Parameter from a limit",
+       "difficulty": "Hard",
+       "question": "Find $a$ if $\\lim_{n\\to\\infty}\\frac{an^2+1}{2n^2-3}=3$.",
+       "revealing_phrases": [
+        "find the parameter",
+        "limit is prescribed"
+       ],
+       "exam_plan": "Write Step 0 to translate hidden wording and restrictions, choose and justify the method, solve one transformation per line, reject invalid cases, and perform a final condition check.",
+       "knowns": [
+        "Unknown parameter: $a$",
+        "Prescribed limit: $3$"
+       ],
+       "steps": [
+        {
+         "work": "\\frac{an^2+1}{2n^2-3}=\\frac{a+1/n^2}{2-3/n^2}",
+         "format": "math",
+         "reason": "Divide by the dominant power n squared.",
+         "source": "Question data or stated rule"
+        },
+        {
+         "work": "\\lim_{n\\to\\infty}\\frac{an^2+1}{2n^2-3}=\\frac a2",
+         "format": "math",
+         "reason": "Reciprocal-square terms vanish.",
+         "source": "Question data or stated rule"
+        },
+        {
+         "work": "\\frac a2=3\\Longrightarrow a=6",
+         "format": "math",
+         "reason": "Match the symbolic limit to the required value.",
+         "source": "Question data or stated rule"
+        },
+        {
+         "work": "\\lim_{n\\to\\infty}\\frac{6n^2+1}{2n^2-3}=3",
+         "format": "math",
+         "reason": "Substitute the parameter back as a final check.",
+         "source": "Question data or stated rule"
+        }
+       ],
+       "answer": "$a=6$.",
+       "verification": "SymPy returned symbolic limit a/2 and confirmed limit 3 after substituting a=6.",
+       "exam_tip": "Make hidden constraints visible before calculating and revisit every one before boxing the answer."
+      },
+      {
+       "title": "Recurrence, bounds, and fixed point",
+       "difficulty": "Hard",
+       "question": "Let $a_1=2$ and $a_{n+1}=\\frac{1}{2}\\left(a_n+\\frac{2}{a_n}\\right)$. Show that the sequence can converge only to $\\sqrt2$ and verify the first steps support decreasing bounded behavior.",
+       "revealing_phrases": [
+        "recurrence",
+        "show bounded and monotone",
+        "identify the possible limit"
+       ],
+       "exam_plan": "Write Step 0 to translate hidden wording and restrictions, choose and justify the method, solve one transformation per line, reject invalid cases, and perform a final condition check.",
+       "knowns": [
+        "$a_1=2>\\sqrt2$",
+        "$a_{n+1}=\\frac{1}{2}\\left(a_n+\\frac{2}{a_n}\\right)$"
+       ],
+       "steps": [
+        {
+         "work": "L=\\frac{1}{2}\\left(L+\\frac{2}{L}\\right)\\Longrightarrow L^2=2",
+         "format": "math",
+         "reason": "Any positive limit must satisfy the recurrence's fixed-point equation.",
+         "source": "Question data or stated rule"
+        },
+        {
+         "work": "L=\\sqrt2",
+         "format": "math",
+         "reason": "The sequence terms are positive, so select the positive root.",
+         "source": "Question data or stated rule"
+        },
+        {
+         "work": "a_{n+1}-\\sqrt2=\\frac{(a_n-\\sqrt2)^2}{2a_n}\\ge0",
+         "format": "math",
+         "reason": "This identity proves $\\sqrt{2}$ is a lower bound once terms are positive.",
+         "source": "Question data or stated rule"
+        },
+        {
+         "work": "a_{n+1}-a_n=\\frac{2-a_n^2}{2a_n}\\le0\\quad(a_n\\ge\\sqrt2)",
+         "format": "math",
+         "reason": "The lower-bound condition makes the consecutive difference nonpositive.",
+         "source": "Question data or stated rule"
+        }
+       ],
+       "answer": "The terms remain at least $\\sqrt2$, decrease from $2$, and therefore converge to $\\sqrt2$.",
+       "verification": "SymPy verified both identities; Python computed 2, 1.5, 1.416666..., 1.414215... and confirmed decrease above $\\sqrt{2}$.",
+       "exam_tip": "Make hidden constraints visible before calculating and revisit every one before boxing the answer."
+      }
+     ],
+     "traps": [
+      {
+       "mistake": "Checking only a few numerical terms and declaring convergence.",
+       "avoid": "Use a limit law, squeeze argument, or the formal definition; finite observation is not proof."
+      },
+      {
+       "mistake": "Confusing boundedness with convergence.",
+       "avoid": "A bounded oscillating sequence such as (-1)^n does not converge."
+      }
+     ],
+     "recall_questions": [
+      {
+       "question": "What implication always holds between convergence and boundedness?",
+       "answer": "Every convergent real sequence is bounded; a bounded sequence need not converge.",
+       "type": "explain"
+      },
+      {
+       "question": "How can a_(n+1)-a_n establish monotony?",
+       "answer": "If it is nonnegative for every n, the sequence is increasing; if nonpositive, it is decreasing.",
+       "type": "procedure"
+      }
+     ],
+     "source_refs": [
+      {
+       "file": "004-2025-0602_DLBDSMFC01_Course_Book copy.pdf",
+       "pages": "12-28",
+       "role": "primary"
+      },
+      {
+       "file": "Hard Exercises Math.docx",
+       "role": "assessment evidence",
+       "location": "practice & solutions set"
+      },
+      {
+       "file": "Hard Exercises Math.docx",
+       "role": "model solution",
+       "location": "practice & solutions set"
+      }
+     ],
+     "recognition": "Look for a request about late-term behavior, monotonicity, boundedness, or a limit.",
+     "method_selection": [
+      "Use consecutive differences or ratios for monotonicity; use dominant powers or an epsilon estimate for convergence."
+     ],
+     "considerations": [
+      "Check the index domain and whether the claim concerns every sufficiently large index."
+     ],
+     "exam_notes": [
+      "State the sign/domain argument and the final behavior in words."
+     ],
+     "voice_activity": "Explain the mechanism aloud, predict the next step or output, then complete one changed example. State assumptions and the first error you would check.",
+     "generated_scaffold_replacements": [
+      {
+       "field": "intuition",
+       "sha256": "8b86172619fa5630184dd6d8ef50fc855dec4e79024420c7147188b2d132c447",
+       "reason": "Recognized circular/generated filler removed; source teaching retained."
+      },
+      {
+       "field": "why_it_matters",
+       "sha256": "d59c267f7152ce0a0d98715a51b5fe452b7c90a0651478e82ff978d492ecb7bc",
+       "reason": "Recognized circular/generated filler removed; source teaching retained."
+      },
+      {
+       "field": "connections",
+       "sha256": "529327cdf381480f1a1b3946de36eaa2f39f316f7f90bc94f2199e2ebcdbcc13",
+       "reason": "Recognized circular/generated filler removed; source teaching retained."
+      }
+     ],
+     "teaching_mode": "procedure"
+    },
+    {
+     "number": "1.2",
+     "title": "Series: Definition and Convergence",
+     "priority": "HIGH",
+     "priority_rationale": "The 8-point sequence/series practice problem requires forming partial sums and justifying a limit.",
+     "summary": "A series is not the same object as a sequence: it is the sequence of partial sums s_n=a_1+...+a_n. The infinite series converges only when those partial sums approach a finite number. The condition a_n -> 0 is necessary but not sufficient; the harmonic series is the standard warning. Geometric series provide the central computable model. Before selecting a convergence argument, identify whether the task asks for a term a_n, a partial sum s_n, or the infinite sum. Showing this distinction explicitly earns method clarity in an exam.",
+     "definitions": [
+      {
+       "term": "Partial sum",
+       "definition": "s_n=sum_(k=1)^n a_k, the sum of the first n sequence terms."
+      },
+      {
+       "term": "Infinite series",
+       "definition": "The limit of partial sums as n approaches infinity, when that limit exists."
+      },
+      {
+       "term": "Necessary term test",
+       "definition": "If sum a_n converges, then a_n must tend to zero."
+      }
+     ],
+     "key_points": [
+      "Always write the partial-sum definition before discussing series convergence.",
+      "If lim a_n is nonzero or does not exist, the series diverges immediately.",
+      "The converse of the term test is false: a_n -> 0 does not guarantee convergence.",
+      "For a geometric series, convergence depends on |q|<1."
+     ],
+     "comparisons": [],
+     "formulas": [
+      {
+       "name": "Partial sum",
+       "expression": "s_n=\\sum_{k=1}^{n}a_k",
+       "meaning": "Defines the sequence whose limit determines series convergence.",
+       "symbols": [
+        {
+         "symbol": "s_n",
+         "meaning": "n-th partial sum"
+        },
+        {
+         "symbol": "a_k",
+         "meaning": "k-th term"
+        },
+        {
+         "symbol": "n",
+         "meaning": "Number of included terms"
+        }
+       ],
+       "verified_with": "Independently checked with symbolic or numerical computation; detailed results are recorded in the accompanying math_verification.json."
+      },
+      {
+       "name": "Infinite geometric series",
+       "expression": "\\sum_{k=0}^{\\infty}a_0q^k=\\frac{a_0}{1-q},\\quad \\lvert q\\rvert<1",
+       "meaning": "Gives the finite limit of a convergent geometric series.",
+       "symbols": [
+        {
+         "symbol": "a_0",
+         "meaning": "First term"
+        },
+        {
+         "symbol": "q",
+         "meaning": "Constant ratio"
+        },
+        {
+         "symbol": "k",
+         "meaning": "Index"
+        }
+       ],
+       "verified_with": "Independently checked with symbolic or numerical computation; detailed results are recorded in the accompanying math_verification.json. SymPy summed (1/3)^n from n=0 to infinity as 3/2."
+      }
+     ],
+     "procedure": [
+      {
+       "step": "1",
+       "action": "Identify a_n and write s_n.",
+       "write": "s_n = a_1 + ... + a_n"
+      },
+      {
+       "step": "2",
+       "action": "Run the necessary term test.",
+       "write": "Compute lim a_n."
+      },
+      {
+       "step": "3",
+       "action": "Recognize a known structure or choose a convergence theorem.",
+       "write": "For geometric: a_n=a_0 q^n."
+      },
+      {
+       "step": "4",
+       "action": "Check the theorem's condition.",
+       "write": "|q|<1."
+      },
+      {
+       "step": "5",
+       "action": "Calculate and conclude in a sentence.",
+       "write": "The partial sums converge to ..., so the series converges."
+      }
+     ],
+     "worked_examples": [
+      {
+       "title": "Direct geometric sum",
+       "difficulty": "Easy",
+       "question": "Evaluate $\\sum_{n=0}^{\\infty}(1/4)^n$.",
+       "revealing_phrases": [],
+       "exam_plan": "Identify the requested quantity, list the knowns, state the core rule, substitute on a new line, simplify, and interpret.",
+       "knowns": [
+        "$a_0=1$",
+        "$q=1/4$",
+        "$|q|<1$"
+       ],
+       "steps": [
+        {
+         "work": "\\sum_{n=0}^{\\infty}q^n=\\frac1{1-q}",
+         "format": "math",
+         "reason": "State the geometric-series formula and condition.",
+         "source": "Question data or stated rule"
+        },
+        {
+         "work": "\\frac1{1-1/4}=\\frac43",
+         "format": "math",
+         "reason": "Substitute the ratio and simplify.",
+         "source": "Question data or stated rule"
+        }
+       ],
+       "answer": "The series converges to $4/3$.",
+       "verification": "SymPy summation returned 4/3.",
+       "exam_tip": "Keep the governing formula and substituted line separate; box the interpreted result."
+      },
+      {
+       "title": "Alternating geometric sum",
+       "difficulty": "Medium",
+       "question": "Evaluate $3-\\frac32+\\frac34-\\frac38+\\cdots$.",
+       "revealing_phrases": [],
+       "exam_plan": "Identify the recognition clue and unknown, choose the method explicitly, show the rearrangement or interval/domain work, then verify.",
+       "knowns": [
+        "$a_0=3$",
+        "$q=-1/2$"
+       ],
+       "steps": [
+        {
+         "work": "|q|=\\frac12<1",
+         "format": "math",
+         "reason": "Check convergence before using the infinite-sum formula.",
+         "source": "Question data or stated rule"
+        },
+        {
+         "work": "S=\\frac3{1-(-1/2)}=2",
+         "format": "math",
+         "reason": "Substitute the first term and signed ratio.",
+         "source": "Question data or stated rule"
+        }
+       ],
+       "answer": "The infinite series converges to $2$.",
+       "verification": "SymPy summation returned 2.",
+       "exam_tip": "Name the method-selection clue and show the algebra or filtering that earns method marks."
+      },
+      {
+       "title": "Partial sum and tail error",
+       "difficulty": "Medium",
+       "question": "For $\\sum_{n=0}^{\\infty}(1/3)^n$, compute $S_5=\\sum_{n=0}^{4}(1/3)^n$ and the remaining tail.",
+       "revealing_phrases": [],
+       "exam_plan": "Identify the recognition clue and unknown, choose the method explicitly, show the rearrangement or interval/domain work, then verify.",
+       "knowns": [
+        "Five terms: $n=0,\\ldots,4$",
+        "$q=1/3$"
+       ],
+       "steps": [
+        {
+         "work": "S_5=\\frac{1-(1/3)^5}{1-1/3}=\\frac{121}{81}",
+         "format": "math",
+         "reason": "Use the finite geometric-sum formula.",
+         "source": "Question data or stated rule"
+        },
+        {
+         "work": "S_\\infty=\\frac1{1-1/3}=\\frac32",
+         "format": "math",
+         "reason": "Compute the complete infinite sum.",
+         "source": "Question data or stated rule"
+        },
+        {
+         "work": "R_5=S_\\infty-S_5=\\frac1{162}",
+         "format": "math",
+         "reason": "Subtract the partial sum from the limit.",
+         "source": "Question data or stated rule"
+        }
+       ],
+       "answer": "$S_5=121/81$ and the uncomputed tail is $1/162$.",
+       "verification": "Python Fraction arithmetic confirmed both exact values.",
+       "exam_tip": "Name the method-selection clue and show the algebra or filtering that earns method marks."
+      },
+      {
+       "title": "Necessary test is not sufficient",
+       "difficulty": "Hard",
+       "question": "Explain why $\\sum_{n=1}^{\\infty}1/n$ diverges even though its terms tend to zero.",
+       "revealing_phrases": [
+        "terms tend to zero",
+        "does the series converge",
+        "necessary condition"
+       ],
+       "exam_plan": "Write Step 0 to translate hidden wording and restrictions, choose and justify the method, solve one transformation per line, reject invalid cases, and perform a final condition check.",
+       "knowns": [
+        "$a_n=1/n\\to0$",
+        "$a_n>0$ and decreases"
+       ],
+       "steps": [
+        {
+         "work": "\\lim_{n\\to\\infty}\\frac1n=0",
+         "format": "math",
+         "reason": "The necessary term condition is satisfied, so it cannot decide convergence.",
+         "source": "Question data or stated rule"
+        },
+        {
+         "work": "\\int_1^b\\frac1x\\,dx=\\ln b",
+         "format": "math",
+         "reason": "Apply the integral comparison to the positive decreasing function 1/x.",
+         "source": "Question data or stated rule"
+        },
+        {
+         "work": "\\lim_{b\\to\\infty}\\ln b=\\infty",
+         "format": "math",
+         "reason": "The comparison integral diverges.",
+         "source": "Question data or stated rule"
+        },
+        {
+         "work": "Therefore the harmonic series diverges; a_n -> 0 alone was insufficient.",
+         "format": "text",
+         "reason": "State the logical conclusion without reversing the term test.",
+         "source": "Question data or stated rule"
+        }
+       ],
+       "answer": "The harmonic series diverges although $1/n\\to0$.",
+       "verification": "SymPy confirmed the term limit 0 and the improper integral diverges to infinity.",
+       "exam_tip": "Make hidden constraints visible before calculating and revisit every one before boxing the answer."
+      },
+      {
+       "title": "Recover a geometric ratio",
+       "difficulty": "Hard",
+       "question": "A convergent geometric series starts with $2$ and has sum $6$. Find its ratio and verify the condition.",
+       "revealing_phrases": [
+        "sum is known",
+        "find the ratio",
+        "convergent geometric"
+       ],
+       "exam_plan": "Write Step 0 to translate hidden wording and restrictions, choose and justify the method, solve one transformation per line, reject invalid cases, and perform a final condition check.",
+       "knowns": [
+        "$a_0=2$",
+        "$S=6$",
+        "$|q|<1$ is required"
+       ],
+       "steps": [
+        {
+         "work": "6=\\frac2{1-q}",
+         "format": "math",
+         "reason": "Insert the known first term and total into the sum formula.",
+         "source": "Question data or stated rule"
+        },
+        {
+         "work": "6(1-q)=2\\Longrightarrow q=\\frac23",
+         "format": "math",
+         "reason": "Solve visibly for the ratio.",
+         "source": "Question data or stated rule"
+        },
+        {
+         "work": "\\left|\\frac23\\right|<1",
+         "format": "math",
+         "reason": "Check the convergence condition rather than assuming it.",
+         "source": "Question data or stated rule"
+        },
+        {
+         "work": "\\frac2{1-2/3}=6",
+         "format": "math",
+         "reason": "Substitute back to verify the total.",
+         "source": "Question data or stated rule"
+        }
+       ],
+       "answer": "$q=2/3$, which is admissible because $|q|<1$.",
+       "verification": "SymPy solved the equation and substitution returned 6.",
+       "exam_tip": "Make hidden constraints visible before calculating and revisit every one before boxing the answer."
+      },
+      {
+       "title": "Telescoping structure",
+       "difficulty": "Hard",
+       "question": "Evaluate $\\sum_{n=1}^{\\infty}\\frac1{n(n+1)}$ by exposing cancellation.",
+       "revealing_phrases": [
+        "product of consecutive integers",
+        "evaluate the infinite sum",
+        "cancellation"
+       ],
+       "exam_plan": "Write Step 0 to translate hidden wording and restrictions, choose and justify the method, solve one transformation per line, reject invalid cases, and perform a final condition check.",
+       "knowns": [
+        "$\\frac1{n(n+1)}$ has adjacent linear factors"
+       ],
+       "steps": [
+        {
+         "work": "\\frac1{n(n+1)}=\\frac1n-\\frac1{n+1}",
+         "format": "math",
+         "reason": "Use partial fractions to create neighboring cancellation.",
+         "source": "Question data or stated rule"
+        },
+        {
+         "work": "S_N=\\sum_{n=1}^{N}\\left(\\frac1n-\\frac1{n+1}\\right)=1-\\frac1{N+1}",
+         "format": "math",
+         "reason": "Write a finite partial sum; all interior terms cancel.",
+         "source": "Question data or stated rule"
+        },
+        {
+         "work": "\\lim_{N\\to\\infty}S_N=1",
+         "format": "math",
+         "reason": "Take the limit of the partial sums.",
+         "source": "Question data or stated rule"
+        }
+       ],
+       "answer": "The series converges to $1$.",
+       "verification": "SymPy summation returned 1 and the finite partial sum simplified to N/(N+1).",
+       "exam_tip": "Make hidden constraints visible before calculating and revisit every one before boxing the answer."
+      }
+     ],
+     "traps": [
+      {
+       "mistake": "Using a_n -> 0 as a sufficient convergence proof.",
+       "avoid": "Call it a necessary test only; add a valid convergence theorem."
+      },
+      {
+       "mistake": "Calculating a term when the question asks for a partial sum.",
+       "avoid": "Write a_n and s_n as separate lines before substituting."
+      }
+     ],
+     "recall_questions": [
+      {
+       "question": "What object must converge for an infinite series to converge?",
+       "answer": "The sequence of partial sums s_n must converge to a finite limit.",
+       "type": "define"
+      },
+      {
+       "question": "Why does the harmonic series defeat the converse term test?",
+       "answer": "Its terms 1/n tend to zero, but its partial sums grow without a finite bound.",
+       "type": "explain"
+      }
+     ],
+     "source_refs": [
+      {
+       "file": "004-2025-0602_DLBDSMFC01_Course_Book copy.pdf",
+       "pages": "29-33",
+       "role": "primary"
+      },
+      {
+       "file": "Hard Exercises Math.docx",
+       "role": "assessment evidence",
+       "location": "practice & solutions set"
+      },
+      {
+       "file": "Hard Exercises Math.docx",
+       "role": "model solution",
+       "location": "practice & solutions set"
+      }
+     ],
+     "recognition": "First decide whether the object is a term sequence, partial sum, or infinite series.",
+     "method_selection": [
+      "Use the geometric formula only after identifying a constant ratio with absolute value below one.",
+      "Use the term test only to prove divergence, never as a complete convergence proof."
+     ],
+     "considerations": [
+      "Write the first few terms and the partial-sum object before choosing a theorem."
+     ],
+     "exam_notes": [
+      "Name the convergence condition and distinguish a finite partial sum from the infinite sum."
+     ],
+     "voice_activity": "Explain the mechanism aloud, predict the next step or output, then complete one changed example. State assumptions and the first error you would check.",
+     "generated_scaffold_replacements": [
+      {
+       "field": "intuition",
+       "sha256": "7ac7a441aa1a8886892bc70a82285b474b6f98088ec1f9e189c0b98659f117e2",
+       "reason": "Recognized circular/generated filler removed; source teaching retained."
+      },
+      {
+       "field": "why_it_matters",
+       "sha256": "bacd14413f06393fcd13718cd1302a136502b2cc834525c378536049e37180dc",
+       "reason": "Recognized circular/generated filler removed; source teaching retained."
+      },
+      {
+       "field": "connections",
+       "sha256": "cc1e54d296100c0aec9e668bfd51bd31a35e60fe10f7a5b5c91758e7845878c7",
+       "reason": "Recognized circular/generated filler removed; source teaching retained."
+      }
+     ],
+     "teaching_mode": "procedure"
+    },
+    {
+     "number": "1.3",
+     "title": "Specific Sequences and Series",
+     "priority": "HIGH",
+     "priority_rationale": "The practice exam directly tests geometric recognition and the limit defining e; the hard-exercise notes emphasize reconstructing arithmetic sequences.",
+     "summary": "Arithmetic sequences change by a constant difference d; geometric sequences change by a constant ratio q. Recognition must come before formula selection. When a first term is hidden, use any known term in the explicit formula and solve the resulting equation rather than guessing. For two known arithmetic terms a_p and a_q, divide their difference by the number of index steps q-p. For applications, attach units and interpret whether additive or percentage change is realistic. Finite sums answer accumulated totals; explicit terms answer the value at one index.",
+     "definitions": [
+      {
+       "term": "Arithmetic sequence",
+       "definition": "A sequence with constant difference d=a_(n+1)-a_n."
+      },
+      {
+       "term": "Geometric sequence",
+       "definition": "A sequence with constant ratio q=a_(n+1)/a_n when terms are nonzero."
+      },
+      {
+       "term": "Index gap",
+       "definition": "The number of transitions between a_p and a_q is q-p, not q."
+      }
+     ],
+     "key_points": [
+      "Use differences for additive language and ratios for multiplicative or percentage language.",
+      "A known later term can be substituted into the general formula to recover a_1.",
+      "Keep every rearrangement as a true equation; show subtracting from both sides as its own line.",
+      "Use an explicit term for a single period and a finite sum for a cumulative total."
+     ],
+     "comparisons": [
+      {
+       "title": "Arithmetic versus geometric",
+       "headers": [
+        "Signal",
+        "Arithmetic",
+        "Geometric"
+       ],
+       "rows": [
+        [
+         "Change",
+         "Constant difference d",
+         "Constant ratio q"
+        ],
+        [
+         "Term",
+         "a_1+(n-1)d",
+         "a_1 q^(n-1)"
+        ],
+        [
+         "Typical wording",
+         "adds/increases by amount",
+         "multiplies/grows by percent"
+        ]
+       ]
+      }
+     ],
+     "formulas": [
+      {
+       "name": "Arithmetic term",
+       "expression": "a_n=a_1+(n-1)d",
+       "meaning": "Finds any arithmetic-sequence term.",
+       "symbols": [
+        {
+         "symbol": "a_n",
+         "meaning": "Term at index n"
+        },
+        {
+         "symbol": "a_1",
+         "meaning": "First term"
+        },
+        {
+         "symbol": "d",
+         "meaning": "Common difference"
+        },
+        {
+         "symbol": "n",
+         "meaning": "Index"
+        }
+       ],
+       "verified_with": "Independently checked with symbolic or numerical computation; detailed results are recorded in the accompanying math_verification.json. The hard-exercise example produced d=27, a_1=41, a_20=554."
+      },
+      {
+       "name": "Arithmetic sum",
+       "expression": "S_n=\\frac{n}{2}\\left(2a_1+(n-1)d\\right)",
+       "meaning": "Adds the first n arithmetic terms.",
+       "symbols": [
+        {
+         "symbol": "S_n",
+         "meaning": "Sum of first n terms"
+        },
+        {
+         "symbol": "n",
+         "meaning": "Number of terms"
+        },
+        {
+         "symbol": "a_1",
+         "meaning": "First term"
+        },
+        {
+         "symbol": "d",
+         "meaning": "Common difference"
+        }
+       ],
+       "verified_with": "Independently checked with symbolic or numerical computation; detailed results are recorded in the accompanying math_verification.json."
+      },
+      {
+       "name": "Geometric term",
+       "expression": "a_n=a_1q^{n-1}",
+       "meaning": "Finds any geometric-sequence term.",
+       "symbols": [
+        {
+         "symbol": "q",
+         "meaning": "Common ratio"
+        },
+        {
+         "symbol": "a_1",
+         "meaning": "First term"
+        },
+        {
+         "symbol": "n",
+         "meaning": "Index"
+        },
+        {
+         "symbol": "a_n",
+         "meaning": "Term at index n"
+        }
+       ],
+       "verified_with": "Independently checked with symbolic or numerical computation; detailed results are recorded in the accompanying math_verification.json."
+      }
+     ],
+     "procedure": [
+      {
+       "step": "0",
+       "action": "Translate the prose into known indexed terms.",
+       "write": "a_3=95, a_8=230; arithmetic."
+      },
+      {
+       "step": "1",
+       "action": "Calculate the common difference using the index gap.",
+       "write": "d=(a_8-a_3)/(8-3)."
+      },
+      {
+       "step": "2",
+       "action": "Write the explicit formula for a known term.",
+       "write": "a_3=a_1+(3-1)d."
+      },
+      {
+       "step": "3",
+       "action": "Substitute and isolate the first term.",
+       "write": "95=a_1+54, so a_1=41."
+      },
+      {
+       "step": "4",
+       "action": "Write the general formula.",
+       "write": "a_n=41+(n-1)27."
+      },
+      {
+       "step": "5",
+       "action": "Substitute the requested index and interpret.",
+       "write": "a_20=554 downloads."
+      }
+     ],
+     "worked_examples": [
+      {
+       "title": "Arithmetic term",
+       "difficulty": "Easy",
+       "question": "Find the 12th term of $5,8,11,\\ldots$.",
+       "revealing_phrases": [],
+       "exam_plan": "Identify the requested quantity, list the knowns, state the core rule, substitute on a new line, simplify, and interpret.",
+       "knowns": [
+        "$a_1=5$",
+        "$d=3$",
+        "$n=12$"
+       ],
+       "steps": [
+        {
+         "work": "a_n=a_1+(n-1)d",
+         "format": "math",
+         "reason": "State the arithmetic explicit formula.",
+         "source": "Question data or stated rule"
+        },
+        {
+         "work": "a_{12}=5+11\\cdot3=38",
+         "format": "math",
+         "reason": "Substitute the index gap and simplify.",
+         "source": "Question data or stated rule"
+        }
+       ],
+       "answer": "$a_{12}=38$.",
+       "verification": "Python returned 38.",
+       "exam_tip": "Keep the governing formula and substituted line separate; box the interpreted result."
+      },
+      {
+       "title": "Two terms reveal the sequence",
+       "difficulty": "Medium",
+       "question": "An arithmetic sequence has $a_4=17$ and $a_{10}=41$. Find $a_1$ and $d$.",
+       "revealing_phrases": [],
+       "exam_plan": "Identify the recognition clue and unknown, choose the method explicitly, show the rearrangement or interval/domain work, then verify.",
+       "knowns": [
+        "$a_4=17$",
+        "$a_{10}=41$",
+        "Index gap $=6$"
+       ],
+       "steps": [
+        {
+         "work": "d=\\frac{41-17}{10-4}=4",
+         "format": "math",
+         "reason": "Divide the term change by the number of sequence steps.",
+         "source": "Question data or stated rule"
+        },
+        {
+         "work": "17=a_1+3d=a_1+12",
+         "format": "math",
+         "reason": "Use the explicit formula at index 4.",
+         "source": "Question data or stated rule"
+        },
+        {
+         "work": "a_1=5",
+         "format": "math",
+         "reason": "Isolate the first term.",
+         "source": "Question data or stated rule"
+        }
+       ],
+       "answer": "$a_1=5$ and $d=4$, so $a_n=5+4(n-1)$.",
+       "verification": "Python substitution reproduced a_4=17 and a_10=41.",
+       "exam_tip": "Name the method-selection clue and show the algebra or filtering that earns method marks."
+      },
+      {
+       "title": "Geometric percentage change",
+       "difficulty": "Medium",
+       "question": "A culture starts at $800$ cells and grows by $25\\%$ each hour. Find the amount after 6 hours.",
+       "revealing_phrases": [],
+       "exam_plan": "Identify the recognition clue and unknown, choose the method explicitly, show the rearrangement or interval/domain work, then verify.",
+       "knowns": [
+        "$A_0=800$",
+        "Growth factor $q=1.25$",
+        "$t=6$"
+       ],
+       "steps": [
+        {
+         "work": "A_t=800(1.25)^t",
+         "format": "math",
+         "reason": "Percentage growth creates a geometric model.",
+         "source": "Question data or stated rule"
+        },
+        {
+         "work": "A_6=800(1.25)^6=3051.7578125",
+         "format": "math",
+         "reason": "Substitute the elapsed time without premature rounding.",
+         "source": "Question data or stated rule"
+        }
+       ],
+       "answer": "The model predicts approximately $3052$ cells after 6 hours.",
+       "verification": "Python evaluated 800*(1.25)^6 as 3051.7578125.",
+       "exam_tip": "Name the method-selection clue and show the algebra or filtering that earns method marks."
+      },
+      {
+       "title": "Hidden arithmetic indexing",
+       "difficulty": "Hard",
+       "question": "Downloads are $95$ on day 3 and $230$ on day 8, increasing by a constant amount. Find day 1, an explicit formula, and day 20.",
+       "revealing_phrases": [
+        "constant amount",
+        "day 3 and day 8",
+        "find day 1"
+       ],
+       "exam_plan": "Write Step 0 to translate hidden wording and restrictions, choose and justify the method, solve one transformation per line, reject invalid cases, and perform a final condition check.",
+       "knowns": [
+        "$a_3=95$",
+        "$a_8=230$",
+        "Constant amount means arithmetic"
+       ],
+       "steps": [
+        {
+         "work": "d=\\frac{230-95}{8-3}=27",
+         "format": "math",
+         "reason": "Translate the two dated observations into indexed terms.",
+         "source": "Question data or stated rule"
+        },
+        {
+         "work": "95=a_1+2(27)\\Longrightarrow a_1=41",
+         "format": "math",
+         "reason": "Recover the hidden first term from day 3.",
+         "source": "Question data or stated rule"
+        },
+        {
+         "work": "a_n=41+27(n-1)",
+         "format": "math",
+         "reason": "Write the complete explicit model.",
+         "source": "Question data or stated rule"
+        },
+        {
+         "work": "a_{20}=41+19(27)=554",
+         "format": "math",
+         "reason": "Evaluate the requested day and retain units.",
+         "source": "Question data or stated rule"
+        }
+       ],
+       "answer": "Day 1 has $41$ downloads; $a_n=41+27(n-1)$; day 20 has $554$ downloads.",
+       "verification": "Python reproduced both givens and returned a_20=554.",
+       "exam_tip": "Make hidden constraints visible before calculating and revisit every one before boxing the answer."
+      },
+      {
+       "title": "Number of terms from a sum",
+       "difficulty": "Hard",
+       "question": "The arithmetic sequence $3,7,11,\\ldots$ has partial sum $S_n=210$. Find $n$.",
+       "revealing_phrases": [
+        "partial sum is known",
+        "how many terms",
+        "arithmetic"
+       ],
+       "exam_plan": "Write Step 0 to translate hidden wording and restrictions, choose and justify the method, solve one transformation per line, reject invalid cases, and perform a final condition check.",
+       "knowns": [
+        "$a_1=3$",
+        "$d=4$",
+        "$S_n=210$"
+       ],
+       "steps": [
+        {
+         "work": "210=\\frac n2\\left(2\\cdot3+(n-1)4\\right)",
+         "format": "math",
+         "reason": "Substitute into the arithmetic-sum formula.",
+         "source": "Question data or stated rule"
+        },
+        {
+         "work": "210=n(2n+1)",
+         "format": "math",
+         "reason": "Simplify before solving the quadratic.",
+         "source": "Question data or stated rule"
+        },
+        {
+         "work": "2n^2+n-210=0=(n-10)(2n+21)",
+         "format": "math",
+         "reason": "Factor the index equation.",
+         "source": "Question data or stated rule"
+        },
+        {
+         "work": "n=10",
+         "format": "math",
+         "reason": "Reject the negative non-integer candidate because n counts terms.",
+         "source": "Question data or stated rule"
+        }
+       ],
+       "answer": "The sum contains $10$ terms.",
+       "verification": "SymPy solved the quadratic as 10 and -21/2; direct summation of ten terms returned 210.",
+       "exam_tip": "Make hidden constraints visible before calculating and revisit every one before boxing the answer."
+      },
+      {
+       "title": "First whole period below a threshold",
+       "difficulty": "Hard",
+       "question": "A machine worth $12000$ loses $15\\%$ of its value per year. Find the first whole year when its value is below $6000$.",
+       "revealing_phrases": [
+        "loses 15%",
+        "first whole year",
+        "below a threshold"
+       ],
+       "exam_plan": "Write Step 0 to translate hidden wording and restrictions, choose and justify the method, solve one transformation per line, reject invalid cases, and perform a final condition check.",
+       "knowns": [
+        "$V_0=12000$",
+        "Decay factor $q=0.85$",
+        "Threshold $6000$"
+       ],
+       "steps": [
+        {
+         "work": "V_t=12000(0.85)^t",
+         "format": "math",
+         "reason": "Constant percentage loss creates geometric decay.",
+         "source": "Question data or stated rule"
+        },
+        {
+         "work": "12000(0.85)^t<6000\\Longleftrightarrow t>\\frac{\\ln(0.5)}{\\ln(0.85)}",
+         "format": "math",
+         "reason": "Isolate the power and account for the negative logarithm.",
+         "source": "Question data or stated rule"
+        },
+        {
+         "work": "\\frac{\\ln(0.5)}{\\ln(0.85)}\\approx4.265",
+         "format": "math",
+         "reason": "Compute the continuous crossing time.",
+         "source": "Question data or stated rule"
+        },
+        {
+         "work": "t=5",
+         "format": "math",
+         "reason": "Choose the first whole year strictly beyond the crossing.",
+         "source": "Question data or stated rule"
+        }
+       ],
+       "answer": "The value first falls below $6000$ after $5$ whole years.",
+       "verification": "Python confirmed V_4=6264.075 > 6000 and V_5=5324.46375 < 6000.",
+       "exam_tip": "Make hidden constraints visible before calculating and revisit every one before boxing the answer."
+      }
+     ],
+     "traps": [
+      {
+       "mistake": "Dividing by 8 instead of the five transitions from index 3 to 8.",
+       "avoid": "Always use q-p as the number of equal steps."
+      },
+      {
+       "mistake": "Writing an expression that contradicts the rearrangement actually performed.",
+       "avoid": "Keep the equals sign and show the opposite operation on both sides."
+      }
+     ],
+     "recall_questions": [
+      {
+       "question": "What phrase distinguishes an arithmetic model from a geometric model?",
+       "answer": "A fixed amount indicates arithmetic change; a fixed factor or percentage indicates geometric change.",
+       "type": "recognition"
+      },
+      {
+       "question": "Why is a_8-a_3 divided by 5?",
+       "answer": "Because moving from index 3 to index 8 involves five increments: 3->4->5->6->7->8.",
+       "type": "explain"
+      }
+     ],
+     "source_refs": [
+      {
+       "file": "004-2025-0602_DLBDSMFC01_Course_Book copy.pdf",
+       "pages": "34-38",
+       "role": "primary"
+      },
+      {
+       "file": "Hard Exercises Math.docx",
+       "pages": "document",
+       "role": "worked-exercise evidence"
+      },
+      {
+       "file": "Hard Exercises Math.docx",
+       "role": "assessment evidence",
+       "location": "practice & solutions set"
+      },
+      {
+       "file": "Hard Exercises Math.docx",
+       "role": "model solution",
+       "location": "practice & solutions set"
+      }
+     ],
+     "recognition": "Constant differences signal arithmetic structure; constant ratios signal geometric structure.",
+     "method_selection": [
+      "Use the arithmetic model for additive change and the geometric model for percentage or multiplicative change."
+     ],
+     "considerations": [
+      "Align the first observed value with the correct sequence index and preserve units."
+     ],
+     "exam_notes": [
+      "Translate words into indexed terms before solving for hidden parameters."
+     ],
+     "voice_activity": "Explain the mechanism aloud, predict the next step or output, then complete one changed example. State assumptions and the first error you would check.",
+     "generated_scaffold_replacements": [
+      {
+       "field": "intuition",
+       "sha256": "c28d08a679f2f803a2452f817122b33408648437926fbb326c5ea5fb27128ae8",
+       "reason": "Recognized circular/generated filler removed; source teaching retained."
+      },
+      {
+       "field": "why_it_matters",
+       "sha256": "eeb08228aa397464621ac0a9b0f6ed76cf02d1e831b607b03834517afb4defe5",
+       "reason": "Recognized circular/generated filler removed; source teaching retained."
+      },
+      {
+       "field": "connections",
+       "sha256": "b2b4fb63b01c676563758a726b90345e2a66b0ff6684e7f4ff2bb02aed560616",
+       "reason": "Recognized circular/generated filler removed; source teaching retained."
+      }
+     ],
+     "teaching_mode": "procedure"
+    }
+   ],
+   "unit_self_test": [
+    {
+     "question": "A sequence has a_4=318 and d=42. Find a_1 and show the isolation step.",
+     "answer": "318=a_1+3(42)=a_1+126; subtract 126 from both sides, so a_1=192.",
+     "type": "procedure"
+    },
+    {
+     "question": "Explain why a_n->0 does not by itself prove that sum a_n converges.",
+     "answer": "It is only a necessary condition; the harmonic series has terms tending to zero but divergent partial sums.",
+     "type": "explain"
+    }
+   ],
+   "tutor_prompt": "Act as my source-grounded tutor for Mathematics: Analysis, Unit 1 — Sequences and Series. Stay inside these sections: 1.1 Sequences: Convergence and Monotony; 1.2 Series: Definition and Convergence; 1.3 Specific Sequences and Series. Ask which mode I want: teach, practise, Socratic, test, revise, or role-play. For calculations or code, make me predict and show each step before correction. Use the unit objectives and visuals, wait for my answer, hint before giving a complete solution, and distinguish independent work from assisted work. Finish with a mixed check, the first error to repair, a delayed-review recommendation, and one concrete next action. Do not invent source facts, assessment weights, or mastery."
+  }
+ ],
+ "glossary": [
+  {
+   "term": "Convergence",
+   "definition": "Approach to a finite limit under the epsilon definition.",
+   "unit": "1"
+  },
+  {
+   "term": "Partial sum",
+   "definition": "Sum of the first n terms of a sequence.",
+   "unit": "1"
+  },
+  {
+   "term": "Arithmetic sequence",
+   "definition": "Sequence with constant difference.",
+   "unit": "1"
+  },
+  {
+   "term": "Geometric sequence",
+   "definition": "Sequence with constant ratio.",
+   "unit": "1"
+  }
+ ]
+}

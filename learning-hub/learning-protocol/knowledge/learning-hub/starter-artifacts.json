@@ -1,0 +1,223 @@
+{
+  "schema_version": "1.0",
+  "scope": "supplemental",
+  "review": {
+    "kind": "author-consistency-check",
+    "scope": "Elementary arithmetic and conceptual examples checked during authoring; not human review or official syllabus certification."
+  },
+  "artifacts": [
+    {
+      "course_id": "math-analysis",
+      "template": "fraction-division",
+      "title": "How many two-fifths fit inside three-quarters?",
+      "spec": {
+        "topic_id": "P0.5.division",
+        "values": [
+          3,
+          4,
+          2,
+          5
+        ]
+      }
+    },
+    {
+      "course_id": "math-analysis",
+      "template": "worked-steps",
+      "title": "Divide fractions and check the result",
+      "spec": {
+        "given": "3/4 ÷ 2/5. Both denominators are nonzero, and the divisor 2/5 is nonzero.",
+        "required": "Find how many groups of size 2/5 fit into 3/4.",
+        "steps": [
+          {
+            "formula": "The reciprocal of 2/5 is 5/2 because (2/5) × (5/2) = 1.",
+            "why": "A reciprocal is the number that multiplies a nonzero number to make 1. Zero has no reciprocal."
+          },
+          {
+            "formula": "3/4 ÷ 2/5 = 3/4 × 5/2",
+            "why": "Dividing by a nonzero number is multiplying by its reciprocal. Keep the first fraction; invert only the divisor."
+          },
+          {
+            "formula": "3/4 × 5/2 = (3 × 5)/(4 × 2)",
+            "why": "Multiply the numerators and multiply the denominators."
+          },
+          {
+            "formula": "(3 × 5)/(4 × 2) = 15/(4 × 2)",
+            "why": "First calculate the numerator: 3 × 5 = 15."
+          },
+          {
+            "formula": "15/(4 × 2) = 15/8",
+            "why": "Now calculate the denominator: 4 × 2 = 8. The fraction is already in lowest terms."
+          }
+        ],
+        "answer": "15/8 groups. A fraction greater than 1 is valid here because 3/4 is larger than 2/5.",
+        "check": "Multiply back: (15/8) × (2/5) = 30/40 = 3/4. The quotient times the original divisor equals the original amount."
+      }
+    },
+    {
+      "course_id": "computer-vision",
+      "template": "concept-map",
+      "title": "From light to a useful computer-vision answer",
+      "spec": {
+        "nodes": [
+          {
+            "label": "Optical acquisition",
+            "explanation": "A lens or pinhole forms an image of light from the scene.",
+            "example": "A lens focuses light from a road sign onto the sensor."
+          },
+          {
+            "label": "Exposure and sensing",
+            "explanation": "The sensor collects light during the exposure and turns it into an electrical signal. Exposure affects brightness and motion blur.",
+            "example": "A long exposure can blur the lettering on a moving sign."
+          },
+          {
+            "label": "Digital representation",
+            "explanation": "The signal is sampled and quantized into numbers. Colour processing may estimate missing colour samples.",
+            "example": "A processed RGB pixel may contain the three channel values (200, 30, 20)."
+          },
+          {
+            "label": "Preprocessing",
+            "explanation": "An algorithm prepares measured data, for example by resizing or reducing noise. It cannot guarantee recovery of information never captured.",
+            "example": "Resizing makes images the expected input size, but may erase tiny letters."
+          },
+          {
+            "label": "Prediction and interpretation",
+            "explanation": "A model produces a task-specific result, which must be checked against the task and image quality.",
+            "example": "The system predicts STOP; a low-quality image should reduce trust in that prediction."
+          }
+        ]
+      }
+    },
+    {
+      "course_id": "statistics",
+      "template": "concept-map",
+      "title": "Population, sample and what a statistic tells us",
+      "spec": {
+        "nodes": [
+          {
+            "label": "Population",
+            "explanation": "The complete group we want to describe or draw conclusions about.",
+            "example": "All students enrolled at a university this semester."
+          },
+          {
+            "label": "Sample",
+            "explanation": "The subset for which we collect observations. How we select it affects what conclusions are justified.",
+            "example": "A randomly selected group of 100 enrolled students."
+          },
+          {
+            "label": "Parameter and statistic",
+            "explanation": "A parameter describes the population; a statistic is calculated from a sample and may estimate a parameter.",
+            "example": "The mean study time for all students is a population parameter; the mean for the 100 sampled students is a statistic."
+          },
+          {
+            "label": "Common mistake",
+            "explanation": "A large convenience sample is not automatically representative. Size alone does not remove selection bias.",
+            "example": "Polling only students in the library can overrepresent students who use the library."
+          }
+        ]
+      }
+    },
+    {
+      "course_id": "artificial-intelligence",
+      "template": "concept-map",
+      "title": "Training, validation and testing: three different jobs",
+      "spec": {
+        "nodes": [
+          {
+            "label": "Training data",
+            "explanation": "Examples used to fit the model parameters.",
+            "example": "A classifier adjusts its weights using labelled training images."
+          },
+          {
+            "label": "Validation data",
+            "explanation": "Held-out examples used to select settings or compare model choices during development.",
+            "example": "Choose between two regularization strengths by comparing validation performance."
+          },
+          {
+            "label": "Test data",
+            "explanation": "Held-out examples used for a final evaluation after development choices are fixed. Repeatedly tuning to test results compromises this role.",
+            "example": "Evaluate the selected classifier on test images that did not guide model selection."
+          },
+          {
+            "label": "Prevent leakage",
+            "explanation": "Do not let unavailable future information or held-out targets influence training. Fit learned preprocessing on training data only, then apply it to the other splits.",
+            "example": "Calculate scaling means from the training split. Keep duplicate images or records from the same subject together when the task requires separation by subject."
+          }
+        ]
+      }
+    },
+    {
+      "course_id": "german",
+      "template": "retrieval",
+      "title": "A1: introduce yourself",
+      "spec": {
+        "topic_id": "de.a1.can-do.spoken-production",
+        "question": "How would you say “My name is Anna” in German? Try before revealing the answer.",
+        "answer": "Ich heiße Anna.",
+        "explanation": "Ich means I. Heiße is the ich form of heißen, used to give a name. “Mein Name ist Anna” is also correct. Substitute your own name when practising; the name itself is not being assessed.",
+        "language": "de"
+      }
+    },
+    {
+      "course_id": "python",
+      "template": "worked-steps",
+      "title": "Trace reassignment without running the code",
+      "spec": {
+        "given": "x = 2\nx = x + 3\nprint(x)",
+        "required": "Predict the printed value and explain how x changes.",
+        "steps": [
+          {
+            "formula": "x = 2",
+            "why": "The name x is assigned the integer value 2."
+          },
+          {
+            "formula": "x + 3 = 2 + 3",
+            "why": "On the second line, read the current value of x before assigning the new result."
+          },
+          {
+            "formula": "2 + 3 = 5",
+            "why": "Calculate the right-hand side."
+          },
+          {
+            "formula": "x = 5",
+            "why": "Assignment replaces the previous binding of x with the result 5."
+          },
+          {
+            "formula": "print(x) displays 5",
+            "why": "print reads the updated value. These displayed steps explain execution; they are not all literal Python statements."
+          }
+        ],
+        "answer": "The program prints 5.",
+        "check": "Change the first line to x = 4. Predict 7 before trying the code. Explain why changing the starting value changes the result."
+      }
+    },
+    {
+      "course_id": "cloud-computing",
+      "template": "concept-map",
+      "title": "Where computing runs: on-premises, private, public, hybrid and multi-cloud",
+      "spec": {
+        "nodes": [
+          {
+            "label": "On-premises",
+            "explanation": "Servers operated professionally at or near the organisation's site (self-run or rented data centre). Full control of hardware, data and own security; high upfront cost and slow to set up.",
+            "example": "Servers in the organisation's own or rented data centre."
+          },
+          {
+            "label": "Public cloud",
+            "explanation": "Compute and storage delivered over the internet on a pay-as-you-go, elastic basis by vendors such as AWS, Azure and GCP on shared, virtualized hardware.",
+            "example": "AWS, Azure and GCP."
+          },
+          {
+            "label": "Hybrid cloud",
+            "explanation": "A computing environment combining on-premises/private with public cloud; the critical task is orchestrating and integrating the parts for a seamless transition (analogy: a hybrid car).",
+            "example": "Public cloud as an overflow basin for demand spikes."
+          },
+          {
+            "label": "Common mistake",
+            "explanation": "Multi-cloud and poly-cloud are the same thing. Multi-cloud uses two or more providers offering COMPARABLE, interchangeable services (goal: cloud-agnostic, avoid lock-in).",
+            "example": "Multi-cloud: comparable services from two providers to avoid vendor lock-in."
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "scope": "Computer Vision document built locally in ChatGPT; not the complete multi-course release",
+  "status": "local_document_qa_passed",
+  "docx_sha256": "a5f4f8c1160e521be3b077db5548caaf9f12cfc30401b4dbeaaf2d428fa5152c",
+  "review_pdf_sha256": "f823c42e5f10b3efd4fedd27c6ec0dffe071647712e2f750c55eb1c19789ef10",
+  "contract_sha256": "7fd1260976494e8250defb41d51e6a739e79942e759544cf144a179bd2bdeab4",
+  "page_count": 68,
+  "units": 5,
+  "sections": 16,
+  "glossary_terms": 74,
+  "worked_examples": 25,
+  "visuals": 22,
+  "questions": 119,
+  "native_equations": 114,
+  "internal_links": 307,
+  "broken_internal_links": [],
+  "embedded_image_hashes_match_manifest": true,
+  "all_images_have_alt_text": true,
+  "page_geometry_issues": [],
+  "local_tests_passed": 42,
+  "visual_review": {
+    "reviewer": "ChatGPT",
+    "pages_reviewed": "1–68 inclusive",
+    "method": "All 68 page images inspected. After the final caption and word-wrap correction, pages 11, 26 and 39 were reinspected; the other 65 page PNGs are byte-identical to the previously inspected render.",
+    "unresolved_layout_issues": []
+  },
+  "build_environment": {
+    "python": "3.13.5",
+    "pandoc": "pandoc 3.1.11.1",
+    "libreoffice": "LibreOffice 25.2.3.2 520(Build:2)"
+  },
+  "limits": [
+    "Reviewed authored contract reused; not a fresh line-by-line certification of all original source statements.",
+    "42 tests cover bounded calculations and local rendering helpers, not full ML systems.",
+    "Current exam administration and question distribution are not certified.",
+    "German, Python and the other courses have not been rebuilt and approved locally in this pass.",
+    "This does not change main, publish the full course release or alter learner state."
+  ],
+  "code_git_blob_shas": {
+    "local_visuals.py": "099d82cce3af0f7782990420db6adf5ed10dc1e3",
+    "local_course_build.py": "77e6a363185037a61e9984d4bb57d48973eb01c5",
+    "test_local_course_build.py": "4f4f6142bc40e7b9a452876599a02926ae39bde5"
+  }
+}

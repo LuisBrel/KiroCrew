@@ -1,0 +1,5 @@
+# Fixture output for backend-contract-break-review
+objective: Detect API compatibility break
+evidence: breaking
+evidence: version
+evidence: deprecation

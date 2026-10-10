@@ -1,0 +1,20 @@
+{
+  "matrix": {
+    "appearance": [
+      "light",
+      "dark"
+    ],
+    "conditions": [
+      "normal"
+    ],
+    "content_size": [
+      "default"
+    ],
+    "devices": [
+      "small_iphone"
+    ],
+    "language": [
+      "en"
+    ]
+  }
+}

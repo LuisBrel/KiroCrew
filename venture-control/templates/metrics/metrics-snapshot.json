@@ -1,0 +1,1 @@
+{"schema":"venture.metrics-template.v1","template":"metrics-snapshot","status":"blank-template-not-company-evidence","data":{"period":null,"metrics":[],"breaks":[],"trends":[],"gaps":[]},"row_shapes":{"metrics":{"kpi_id":null,"value":null,"unit":null,"source":null,"claim_type":null}},"external_effects_authorized":false}

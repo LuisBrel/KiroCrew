@@ -1,0 +1,73 @@
+h1 Python Foundations to Machine Learning and AI
+h4 How to use this guide
+h4 Programme roadmap
+unit u1
+h2 Unit 1 · Learning to Program With and Without AI
+lesson s-1-1
+h3 1.1 Computational ownership and specifications
+h4 Definitions
+h4 Watch out
+h4 Misconceptions
+h4 Try it
+h4 Recall
+h4 Knowledge gate
+lesson s-1-2
+h3 1.2 Progressive AI permissions and verification
+h4 Definitions
+h4 Watch out
+h4 Misconceptions
+h4 Recall
+h4 Knowledge gate
+h4 Projects
+h4 Unit self-test
+unit u2
+h2 Unit 2 · Tools, Execution, Git, and Reproducible Workspaces
+lesson s-2-1
+h3 2.1 Terminal, interpreter, scripts, and virtual environments
+h4 Definitions
+h4 Worked examples
+h4 Watch out
+h4 Misconceptions
+h4 Run it
+h4 Try it
+h4 Recall
+h4 Knowledge gate
+h4 Unit self-test
+unit u3
+h2 Unit 12 · Data Systems: pandas, SQL, Quality, and Reproducibility
+lesson s-12-2
+h3 12.2 SQL boundaries, data contracts, provenance, and reproducible pipelines
+h4 Definitions
+h4 Worked examples
+h4 Watch out
+h4 Misconceptions
+h4 Run it
+h4 Build it
+h4 Practice
+h4 Try it
+h4 Recall
+h4 Knowledge gate
+h4 Unit self-test
+h2 Glossary
+h2 About this guide: evidence, sources and AI-tutor notes
+h4 Whole course
+h4 Repeated across the course
+h4 Unit 1
+h4 Unit 2
+h4 Unit 12
+h4 Repeated across the course
+h4 Unit 1 › 1.2 Progressive AI permissions and verification
+h4 Projects
+h4 Unit 2 › 2.1 Terminal, interpreter, scripts, and virtual environments
+h4 Unit 12 › 12.2 SQL boundaries, data contracts, provenance, and reproducible pipelines
+h4 Repeated across the course
+h4 Unit 1 › 1.1 Computational ownership and specifications
+h4 Sources
+h4 Unit 1 › 1.2 Progressive AI permissions and verification
+h4 Sources
+h4 Unit 2 › 2.1 Terminal, interpreter, scripts, and virtual environments
+h4 Sources
+h4 Unit 12 › 12.2 SQL boundaries, data contracts, provenance, and reproducible pipelines
+h4 Sources
+h4 Sources
+h4 Sources

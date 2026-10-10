@@ -1,0 +1,154 @@
+"""Content-backend settings: ``data/content/config.json`` plus a few env overrides.
+
+The file lives in the app's own data folder (``storage: true``), so it survives
+app updates and never ships in the install candidate. Unknown keys are refused
+rather than ignored, so a typo shows up as an ``error`` row in the GUI instead
+of silently falling back to a default. Reading the settings never creates a
+file or a folder.
+"""
+from __future__ import annotations
+
+import copy
+import json
+import math
+import os
+import re
+import shutil
+from pathlib import Path
+
+from .base import ContentError
+
+APP_ROOT = Path(__file__).resolve().parents[2]
+MAX_CONFIG_BYTES = 64 * 1024
+IMAGE_SIZES = (512, 768, 1024, 1328)
+ENGINE_ALIASES = {"macos-say": "macos-say", "say": "macos-say",
+                  "windows-sapi": "windows-sapi", "sapi": "windows-sapi",
+                  "qwen3-tts": "qwen3-tts-local", "qwen3-tts-local": "qwen3-tts-local",
+                  "kokoro": "kokoro-mlx-local", "kokoro-mlx-local": "kokoro-mlx-local"}
+DEFAULTS = {
+    "narration": {"engine": "macos-say", "voice_en": "Samantha", "voice_de": "Anna",
+                  "rate": 165, "tail_silence": 0.6},
+    "podcast": {"voice_a": None, "voice_b": None, "voice_a_de": None, "voice_b_de": None},
+    "image": {"model_id": None, "python": None, "model_dir": None, "loader": "pruna",
+              "steps": 30, "size": 1024},
+    "tools": {"ffmpeg": None, "ffprobe": None},
+    "jobs": {"max_concurrent": 1, "timeout": 1800, "deadline": 7200},
+}
+#: Environment overrides; Qwen3-TTS and Kokoro paths keep Learning Protocol's own
+#: variables (LEARNING_QWEN_TTS_PYTHON/MODEL, LEARNING_KOKORO_PYTHON/MODEL),
+#: which its helpers read directly.
+ENV = {("image", "python"): "LEARNING_IMAGE_PYTHON", ("image", "model_dir"): "LEARNING_IMAGE_MODEL",
+       ("image", "model_id"): "LEARNING_IMAGE_MODEL_ID"}
+MODEL_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._/-]{0,199}")
+VOICE = re.compile(r"[A-Za-z0-9][A-Za-z0-9 ._()'-]{0,63}")
+
+
+def app_data() -> Path:
+    """The app's data folder (same root study_timer._app_data resolves)."""
+    return APP_ROOT / "data"
+
+
+def content_root() -> Path:
+    return app_data() / "content"
+
+
+def config_path() -> Path:
+    return content_root() / "config.json"
+
+
+_which = shutil.which
+
+
+def find_tool(cfg, name):
+    """tools.<name> when set and present, else the command on PATH, else None."""
+    configured = cfg["tools"].get(name)
+    if configured:
+        return configured if Path(configured).is_file() else None
+    return _which(name)
+
+
+def keys():
+    """Every accepted dotted key with its default, for docs and the Mac setup notes."""
+    return {f"{section}.{key}": value for section, values in DEFAULTS.items() for key, value in values.items()}
+
+
+def load() -> dict:
+    """Defaults merged with config.json and env overrides. Raises ContentError on a bad file."""
+    merged = copy.deepcopy(DEFAULTS)
+    path = config_path()
+    if path.is_file():
+        if path.stat().st_size > MAX_CONFIG_BYTES:
+            raise ContentError("data/content/config.json is larger than 64 KB")
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, ValueError) as exc:
+            raise ContentError(f"data/content/config.json is not valid JSON ({exc})") from None
+        if not isinstance(data, dict):
+            raise ContentError("data/content/config.json must hold an object")
+        for section, values in data.items():
+            if section not in DEFAULTS or not isinstance(values, dict):
+                raise ContentError(f"Unknown setting section {section!r} in data/content/config.json")
+            for key, value in values.items():
+                if key not in DEFAULTS[section]:
+                    raise ContentError(f"Unknown setting {section}.{key} in data/content/config.json")
+                merged[section][key] = value
+    for (section, key), name in ENV.items():
+        value = (os.environ.get(name) or "").strip()
+        if value:
+            merged[section][key] = value
+    return _validate(merged)
+
+
+def _bad(key, why):
+    return ContentError(f"Setting {key} {why}")
+
+
+def _text(value, key, pattern=None):
+    if value is None:
+        return None
+    if not isinstance(value, str) or not value.strip():
+        raise _bad(key, "must be text or null")
+    value = value.strip()
+    if pattern is not None and not pattern.fullmatch(value):
+        raise _bad(key, "has unsupported characters")
+    return value
+
+
+def _path(value, key):
+    value = _text(value, key)
+    return None if value is None else str(Path(value).expanduser())
+
+
+def _int(value, key, low, high):
+    if type(value) is not int or not low <= value <= high:
+        raise _bad(key, f"must be a whole number from {low} to {high}")
+    return value
+
+
+def _validate(cfg):
+    n, p, i, s, j = (cfg[k] for k in ("narration", "podcast", "image", "tools", "jobs"))
+    if n["engine"] not in ENGINE_ALIASES:
+        raise _bad("narration.engine", "must be macos-say, windows-sapi, qwen3-tts or kokoro")
+    n["engine"] = ENGINE_ALIASES[n["engine"]]
+    for key in ("voice_en", "voice_de"):
+        n[key] = _text(n[key], f"narration.{key}", VOICE)
+    n["rate"] = _int(n["rate"], "narration.rate", 80, 250)
+    tail = n["tail_silence"]
+    if type(tail) not in (int, float) or not math.isfinite(tail) or not 0 <= tail <= 3:
+        raise _bad("narration.tail_silence", "must be 0-3 seconds")
+    for key in p:
+        p[key] = _text(p[key], f"podcast.{key}", VOICE)
+    i["model_id"] = _text(i["model_id"], "image.model_id", MODEL_ID)
+    i["python"] = _path(i["python"], "image.python")
+    i["model_dir"] = _path(i["model_dir"], "image.model_dir")
+    if i["loader"] not in ("pruna", "diffusers"):
+        raise _bad("image.loader", "must be pruna or diffusers")
+    i["steps"] = _int(i["steps"], "image.steps", 1, 200)
+    if i["size"] not in IMAGE_SIZES or type(i["size"]) is not int:
+        raise _bad("image.size", "must be one of " + ", ".join(map(str, IMAGE_SIZES)))
+    for key in ("ffmpeg", "ffprobe"):
+        s[key] = _path(s[key], f"tools.{key}")
+    j["max_concurrent"] = _int(j["max_concurrent"], "jobs.max_concurrent", 1, 4)
+    j["timeout"] = _int(j["timeout"], "jobs.timeout", 30, 86400)
+    j["deadline"] = _int(j["deadline"], "jobs.deadline", 60, 172800)
+    return cfg

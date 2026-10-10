@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "id": "german-media-starter-v1",
+  "title": "Where does the German verb go?",
+  "course_id": "german",
+  "topic_id": "media.main-clause-v2",
+  "style": "pearl-and-ink-vector-presenter-v1",
+  "source_refs": [
+    {
+      "path": "knowledge/learning-hub/media-notes/german.md",
+      "scope": "supplemental-authored",
+      "sha256": "540af49fb89f39ca091f069c4a688760cab1973b667dd82658398a41563468b5"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "question",
+      "heading": "The finite verb takes position two",
+      "kind": "asset",
+      "lines": [
+        "In an ordinary statement, count sentence parts.",
+        "Position two does not mean the second word."
+      ],
+      "narration": "In einem normalen deutschen Aussagesatz steht das Verb an zweiter Stelle. Zum Beispiel: Ich lerne Deutsch. Lerne ist hier das Verb. Es passt zum Subjekt ich. Wir zählen Satzteile, nicht einzelne Wörter.",
+      "visual_assets": [
+        {
+          "path": "assets/learning-media/course-starters/german/question.svg",
+          "sha256": "2ad99c1a53dd9f6712e51f2fc625a50d75d08072fba2cd979669dcfc1c6c42b3",
+          "at": 0,
+          "alt": "Three sentence-part boxes show Ich, lerne, Deutsch; lerne occupies position two."
+        }
+      ]
+    },
+    {
+      "id": "meaning",
+      "heading": "A time phrase can take the first slot",
+      "kind": "asset",
+      "lines": [
+        "Am Montag = on Monday. It is one sentence part.",
+        "The verb stays second; the subject follows it."
+      ],
+      "narration": "Ein Satzteil kann mehrere Wörter haben. Am Montag ist ein Satzteil. Am Montag lerne ich Deutsch. Am Montag steht zuerst. Lerne steht an zweiter Stelle. Das Subjekt ich steht nach dem Verb.",
+      "visual_assets": [
+        {
+          "path": "assets/learning-media/course-starters/german/meaning.svg",
+          "sha256": "06915b9c0d4da8b6b432efcd393eb5ebeea94195221da93b72aa2a4c9589f1f2",
+          "at": 0,
+          "alt": "Am Montag occupies one first-position box, lerne the second, and ich Deutsch follows."
+        }
+      ]
+    },
+    {
+      "id": "example",
+      "heading": "Move the phrase; keep the verb slot",
+      "kind": "asset",
+      "lines": [
+        "Ich lerne heute Deutsch. = I study German today.",
+        "Heute lerne ich Deutsch. has the same basic meaning."
+      ],
+      "narration": "Vergleiche diese zwei Sätze: Ich lerne heute Deutsch. Heute lerne ich Deutsch. Beide Sätze beschreiben das Lernen heute. Im zweiten Satz steht heute zuerst. Das Verb lerne bleibt an zweiter Stelle.",
+      "visual_assets": [
+        {
+          "path": "assets/learning-media/course-starters/german/example.svg",
+          "sha256": "9e96158c4917b9535cfedfe152251240a42625ace9e0d7ba2118773cba4da28d",
+          "at": 0,
+          "alt": "Two statements keep lerne in position two while heute moves to the first position."
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "heading": "Pause: start with Heute",
+      "kind": "asset",
+      "lines": [
+        "Reorder: Ich lerne heute Python.",
+        "Begin with Heute. Keep the same meaning."
+      ],
+      "narration": "Jetzt bist du dran. Der Satz lautet: Ich lerne heute Python. Beginne den neuen Satz mit Heute. Wo steht das Verb? Wo steht ich? Schreibe den Satz auf. Diese Regel gilt hier für normale Aussagesätze.",
+      "visual_assets": [
+        {
+          "path": "assets/learning-media/course-starters/german/practice.svg",
+          "sha256": "532b8c034d4c4d476bbb6892a1ec3afecb7287899bcf32d51807fcf327430281",
+          "at": 0,
+          "alt": "An empty sentence pattern starts with Heute and asks for the finite verb and remaining words."
+        }
+      ]
+    }
+  ],
+  "narration_language": "de",
+  "beginner_support": "English teaching lines and visual descriptions explain the German examples; German narration is listening material pending pronunciation review."
+}

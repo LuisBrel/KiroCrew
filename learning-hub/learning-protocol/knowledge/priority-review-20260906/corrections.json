@@ -1,0 +1,711 @@
+{
+  "date": "2026-09-06",
+  "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+  "changes": [
+    {
+      "course": "german_a2",
+      "rule": "DE-PERFECT-SCOPE",
+      "pointer": "/units/0/sections/0/summary",
+      "before": "The Perfekt is the everyday way to talk about the past in spoken German. It is formed with a conjugated auxiliary verb (haben or sein) in position 2 and the past participle at the very end of the sentence. Most verbs take haben; verbs of movement and change of state (gehen, fahren, aufstehen, bleiben) take sein. In this section you learn how to build regular, irregular, separable and non-ge- participles and how to string past events together with time markers.",
+      "after": "The Perfekt is the everyday way to talk about the past in spoken German. In the ordinary declarative main-clause examples here, the finite auxiliary is in position two and the participle closes the verbal bracket. Most verbs take haben. Many intransitive changes of location or state take sein; sein, werden and bleiben must also be learned with sein. Movement alone is not a sufficient rule: learn the verb construction and allow documented regional variation. In this section you learn how to build regular, irregular, separable and non-ge- participles and how to string past events together with time markers.",
+      "before_sha256": "ffba1b5388da68880a5dcd3698bda307d788d6fae363dbd262a4dfa96eeccbe4",
+      "after_sha256": "2472496707d68169b2bc7a62f465503b60e9ac23d3be970b7ea92a109a7721ee",
+      "source_ids": [
+        "IDS-PERFECT",
+        "IDS-AUXILIARY"
+      ],
+      "rationale": "The previous rule confused motion with a sufficient condition and treated bleiben as a change. Clause type and multi-verb constructions also need scope."
+    },
+    {
+      "course": "german_a2",
+      "rule": "DE-PERFECT-POSITION-NOTE",
+      "pointer": "/units/0/sections/0/paradigms/0/note",
+      "before": "The auxiliary (haben/sein) is conjugated in position 2; the past participle goes to the very end of the clause.",
+      "after": "In the simple declarative main clauses shown, the finite auxiliary is in position two and the participle closes the verbal bracket. This table does not define every question, subordinate clause or verb cluster.",
+      "before_sha256": "29b29b46819463d63bfa81a4eaef03ec4a7290290f39ba89089f5b579ba89170",
+      "after_sha256": "87ede02ba9a11ca97f9645faf3b4c7eb3928ecda63ec7fe03cc1fe0d93660beb",
+      "source_ids": [
+        "IDS-AUXILIARY"
+      ],
+      "rationale": "The table is correct in its demonstrated scope, not as a universal order."
+    },
+    {
+      "course": "german_a2",
+      "rule": "DE-PERFECT-FAHREN-HINT",
+      "pointer": "/units/0/sections/0/practice_problems/1/hint",
+      "before": "'fahren' is movement -> sein.",
+      "after": "Here fahren describes intransitive travel to München, so use sein; movement alone is not a universal auxiliary rule.",
+      "before_sha256": "de47cc3bd15f449fa014d10072eb1cd6efaf65568f65708045a42959526ec190",
+      "after_sha256": "fd131abd2547211e239c8d24acc9d0ba018bca11f3e3203f74d8d99b15a26222",
+      "source_ids": [
+        "IDS-PERFECT"
+      ],
+      "rationale": "Teach the actual construction instead of the bare verb label."
+    },
+    {
+      "course": "german_a2",
+      "rule": "DE-PERFECT-QUESTION-SCOPE",
+      "pointer": "/units/0/sections/0/recall_questions/0/answer",
+      "before": "haben and sein form the Perfekt; the conjugated auxiliary stands in position 2 and the past participle goes to the end of the clause.",
+      "after": "haben and sein form the Perfekt. In these ordinary declarative main clauses, the finite auxiliary is second and the participle closes the verbal bracket. Questions, subordinate clauses and more complex verb clusters require their own word-order rules.",
+      "before_sha256": "ed8ecc2bc825c75f8bb645fa9576ff3280046cd78e30ae3efdf27729fa61c08c",
+      "after_sha256": "7bff5c8e0f639b65e7009d523920e43783e8780c514287574628db55c2d4a61a",
+      "source_ids": [
+        "IDS-PERFECT",
+        "IDS-AUXILIARY"
+      ],
+      "rationale": "Limit the beginner pattern to the demonstrated clause type."
+    },
+    {
+      "course": "german_a2",
+      "rule": "DE-PERFECT-MOVEMENT-ANSWER",
+      "pointer": "/units/0/sections/0/recall_questions/1/answer",
+      "before": "With verbs of movement from one place to another (gehen, fahren, fliegen, kommen, laufen) and verbs of change of state or position (aufstehen, aufwachen, wachsen), plus the fixed verbs bleiben, sein and werden.",
+      "after": "Use sein in the demonstrated intransitive changes of location or state, and with sein, werden and bleiben. Check the actual verb construction rather than treating all motion verbs alike: transitive uses can take haben, and some verbs have documented regional or meaning-dependent variation.",
+      "before_sha256": "75513715ec824fcef89679124a2867d9f1dc99eeba9efdcda05eea86d07c9a8d",
+      "after_sha256": "733030954e11cb966795d14bddc75e3f220987a81e8c35097ad4b85952711322",
+      "source_ids": [
+        "IDS-PERFECT"
+      ],
+      "rationale": "Keep useful examples without making the motion shortcut universal."
+    },
+    {
+      "course": "german_a2",
+      "rule": "DE-DATIVE-PLURAL-ANSWER",
+      "pointer": "/units/1/sections/1/recall_questions/0/answer",
+      "before": "dem (masculine), der (feminine), dem (neuter), den (plural, and the noun adds -n: den Kindern).",
+      "after": "dem (masculine), der (feminine), dem (neuter), den (plural). In the ordinary plural patterns taught here, add noun -n when appropriate, but not another -n after an existing -n/-en or an -s plural: den Kindern, den Eltern, den Autos.",
+      "before_sha256": "a47c48ef2cfd0b8d38bc83eb555540666c6fa06a15dce7b0ed952b8f347a8477",
+      "after_sha256": "03f5131108795645916d84bfaa66434e98ce6a4c07021baa679d0492429dca28",
+      "source_ids": [
+        "IDS-NOUN-PLURAL"
+      ],
+      "rationale": "The IDS table distinguishes plural classes with -n from unchanged -(e)n and -s plurals. Preserve those conditions in the recall answer too."
+    },
+    {
+      "course": "german_a2",
+      "rule": "DE-SPATIAL-SCOPE",
+      "pointer": "/units/3/sections/1/summary",
+      "before": "This section teaches the nine 'two-way' prepositions in, an, auf, über, unter, vor, hinter, neben and zwischen, which can take either the accusative or the dative. The case is decided by meaning, not by the preposition itself: use the accusative when there is movement towards a goal (question: wohin? – where to?) and the dative when there is a fixed location (question: wo? – where?). You also learn the position-verb pairs that go with them – legen/liegen, stellen/stehen, setzen/sitzen and hängen – and the common contractions ins, im, ans, am and aufs. With this you can describe where things and people are and where you put them.",
+      "after": "This section teaches the nine 'two-way' prepositions in, an, auf, über, unter, vor, hinter, neben and zwischen, which can take either the accusative or the dative. For the spatial uses taught here, use accusative for a directed destination or change in the spatial relation and dative for a location, including movement within that location. Compare Ich laufe im Park with Ich laufe in den Park. Fixed verb–preposition combinations and other prepositions must be learned separately; motion alone does not select accusative. You also learn the position-verb pairs that go with them – legen/liegen, stellen/stehen, setzen/sitzen and hängen – and the common contractions ins, im, ans, am and aufs. With this you can describe where things and people are and where you put them.",
+      "before_sha256": "de10598616ba7f419a6da32d162fc02796c25bbcfa33cfeb7618d0d50409a97f",
+      "after_sha256": "f44671a662e365d346b8292dcb14d781152b7fdbcd321261c700459266f4ac92",
+      "source_ids": [
+        "IDS-SPATIAL"
+      ],
+      "rationale": "IDS explicitly distinguishes the location of a movement from its destination."
+    },
+    {
+      "course": "german_a2",
+      "rule": "DE-SPATIAL-ONLY-NOTE",
+      "pointer": "/units/3/sections/1/paradigms/0/note",
+      "before": "These nine, and only these, switch between accusative and dative. Note: 'vor' (already learned) belongs to this group too.",
+      "after": "These are the nine conventional spatial two-way prepositions taught in this course. This is a course inventory, not a claim that German has no other variable case-government patterns.",
+      "before_sha256": "c15e3cc057bc676557526a090b8bb505709b2f6ce9ce40e2c89fc12b80307afb",
+      "after_sha256": "30ae25b497c794bd363256544d1d1fc7035a16f09d61dfac943a2d24f7367b20",
+      "source_ids": [
+        "IDS-SPATIAL"
+      ],
+      "rationale": "Remove the unwarranted claim of exhaustive language coverage."
+    },
+    {
+      "course": "german_a2",
+      "rule": "DE-SPATIAL-TABLE-NOTE",
+      "pointer": "/units/3/sections/1/paradigms/1/note",
+      "before": "Movement to a goal → accusative; fixed location → dative. Same preposition 'auf' in both rows.",
+      "after": "In these spatial uses, destination → accusative; location, including movement within a place → dative. The preposition auf can appear in both patterns.",
+      "before_sha256": "ee46a09df277d25e2bdf92a57a7c8f5315dedbd476aa7c3b51e6f7749c419551",
+      "after_sha256": "f83e0952fc0e1b3c221c361c95b0e61a49883223ed48aa17dedeee197927dd4e",
+      "source_ids": [
+        "IDS-SPATIAL"
+      ],
+      "rationale": "Prevent the incorrect movement/no-movement shortcut."
+    },
+    {
+      "course": "german_a2",
+      "rule": "DE-POSITION-STRENGTH",
+      "pointer": "/units/3/sections/1/paradigms/2/note",
+      "before": "The weak 'action' verbs are transitive (you place something); the strong 'position' verbs are intransitive (something is somewhere).",
+      "after": "The pairs stellen/stehen, legen/liegen, setzen/sitzen and the two uses of hängen help contrast placing with position. Do not infer weak or strong conjugation from meaning alone: the table also contains stecken, whose displayed position form is weak.",
+      "before_sha256": "5273beb66ae215bda0eeb5ec9ad6e29c9dc3c71da4c36857ad0505824e6233bd",
+      "after_sha256": "16ef0f0f7509b469eea9c81f815d2f79a2e8f892d37645511c5e5a94bac942ba",
+      "source_ids": [
+        "IDS-SPATIAL"
+      ],
+      "rationale": "The original generalization contradicted its own stecken row; the correction explicitly limits the mnemonic."
+    },
+    {
+      "course": "german_a2",
+      "rule": "DE-SPATIAL-ANSWER",
+      "pointer": "/units/3/sections/1/recall_questions/1/answer",
+      "before": "wohin? (movement to a goal) takes the accusative; wo? (a fixed location) takes the dative. The meaning, not the preposition, decides the case.",
+      "after": "With the spatial two-way constructions in this lesson, a destination uses accusative and a location uses dative, even when movement occurs there. These question cues do not override fixed government or the case requirements of other prepositions.",
+      "before_sha256": "51c06946a1fdd8f818294948d6b7681e5dd4aacdb06805017a79f71fbbcc56fb",
+      "after_sha256": "c34003d291e0c7779acd477a271ecee39a4d4c9b60dc70f9f50a06787cb779c2",
+      "source_ids": [
+        "IDS-SPATIAL"
+      ],
+      "rationale": "The rule is about these constructions, not every answer to wohin."
+    },
+    {
+      "course": "german_b1",
+      "rule": "DE-KONJ2-SUMMARY",
+      "pointer": "/units/1/sections/0/summary",
+      "before": "This section introduces Konjunktiv II, the German subjunctive you use to talk about things that are not real: wishes, dreams, hypotheses and 'what if' situations. You will master the three workhorses hätte (from haben), wäre (from sein) and würde (from werden) and learn the rule that almost every other verb forms its Konjunktiv II with 'würde + infinitive'. You will also meet the polite modal subjunctives könnte, müsste, sollte, dürfte and the wish-form möchte. Finally you will build irreal conditional sentences with wenn (Wenn ich Zeit hätte, würde ich mehr lesen) and express wishes with 'Ich wünschte ...' and 'Wenn ... nur ...'. The vocabulary theme is dreams, wishes and hypothetical futures, so you have real content to be hypothetical about.",
+      "after": "This section introduces Konjunktiv II, the German subjunctive you use to talk about things that are not real: wishes, dreams, hypotheses and 'what if' situations. You will master the three workhorses hätte (from haben), wäre (from sein) and würde (from werden) and learn 'würde + infinitive' as a useful alternative while recognizing synthetic forms such as ginge and käme. You will also meet the polite modal subjunctives könnte, müsste, sollte, dürfte and the wish-form möchte. Finally you will build irreal conditional sentences with wenn (Wenn ich Zeit hätte, würde ich mehr lesen) and express wishes with 'Ich wünschte ...' and 'Wenn ... nur ...'. The vocabulary theme is dreams, wishes and hypothetical futures, so you have real content to be hypothetical about.",
+      "before_sha256": "adef990b5c6eb277b1e0eccb3ddf6a1594ddb1ffe794c6e18b5e26f1ada92feb",
+      "after_sha256": "b538e4aabfa533e935f8075dc40bbc752f4577f9375c05db528e9acb61933e02",
+      "source_ids": [
+        "IDS-KONJ2"
+      ],
+      "rationale": "A usable beginner strategy is not an exclusive formation rule."
+    },
+    {
+      "course": "german_b1",
+      "rule": "DE-KONJ2-FREQUENCY",
+      "pointer": "/units/1/sections/0/paradigms/1/note",
+      "before": "For almost every full verb, don't build a special subjunctive — just use würde + the plain infinitive at the end of the clause: 'Ich würde sofort auswandern.' This is the form you will use 90% of the time.",
+      "after": "würde + infinitive is a useful alternative, especially when a simple Konjunktiv II form is indistinguishable from the indicative. It does not abolish forms such as ginge or käme. Prefer familiar short forms such as hätte, wäre and könnte in the examples taught here; register and context also matter. No usage percentage is claimed.",
+      "before_sha256": "94136b5f572a136a0282a70f3e3ea3ef9661c89572c8126082f70fb79fbdc11d",
+      "after_sha256": "03dae2487473e174460a444bb3e6506a4f5f38586b101364af70b2ad1d6f0243",
+      "source_ids": [
+        "IDS-KONJ2"
+      ],
+      "rationale": "Remove an unsupported percentage and the false implication that other synthetic forms should not be learned."
+    },
+    {
+      "course": "german_b1",
+      "rule": "DE-KONJ2-CONDITION-NOTE",
+      "pointer": "/units/1/sections/0/paradigms/3/note",
+      "before": "In the wenn-clause the verb stands at the end; when wenn comes first, the main clause is introduced by its verb (…, würde ich …). Use hätte/wäre/könnte directly in either clause; use würde + infinitive for other verbs.",
+      "after": "In the wenn-clause the verb stands at the end; when wenn comes first, the main clause is introduced by its verb (…, würde ich …). Use familiar forms such as hätte/wäre/könnte directly. Other verbs may use würde + infinitive or an appropriate synthetic form; this is not a ban on forms such as ginge.",
+      "before_sha256": "4f076f1b646f9c44e1f4718ffd8665c33be1ccc1dbd7c39dd5991ca1918ed4b7",
+      "after_sha256": "2ed86cba14118216a93887126bac8519564a01cf2d15f7df314ff5d19b766fde",
+      "source_ids": [
+        "IDS-KONJ2"
+      ],
+      "rationale": "Do not reintroduce the rejected exclusive rule in a nearby note."
+    },
+    {
+      "course": "german_b1",
+      "rule": "DE-KONJ2-NEVER-QUESTION",
+      "pointer": "/units/1/sections/0/recall_questions/0/question",
+      "before": "Which three verbs have short Konjunktiv II forms you should never replace with würde, and what are the ich-forms?",
+      "after": "Which core Konjunktiv II forms should you learn directly, and why is würde + infinitive not the only option for other verbs?",
+      "before_sha256": "22c67bb473eb45903d79dbefb7d761cb50a502285b549c0dd4a9c61caaf2155d",
+      "after_sha256": "3b26d30a648bbcc9f4175487ee790b99c24b8d357d3c31d157de27d5d40914e1",
+      "source_ids": [
+        "IDS-KONJ2"
+      ],
+      "rationale": "Remove the absolute never while retaining the learning target."
+    },
+    {
+      "course": "german_b1",
+      "rule": "DE-KONJ2-ANSWER",
+      "pointer": "/units/1/sections/0/recall_questions/0/answer",
+      "before": "haben → ich hätte, sein → ich wäre, werden → ich würde (plus the modals könnte, müsste, sollte, dürfte, möchte). For other verbs use würde + infinitive.",
+      "after": "Learn ich hätte, ich wäre and ich würde, plus familiar modal forms such as könnte and müsste. For other verbs, würde + infinitive is often useful, but forms such as ginge and käme also exist; choose an appropriate form for the construction and register.",
+      "before_sha256": "4ef58bfdda2af9ae3bdcbe9cb859b0b453d98883d6484c65e8b6f43c4516220d",
+      "after_sha256": "85bd3aec6ea9ecc1fc5387fae56b9b506605bb895975afa671b95e60162e72c9",
+      "source_ids": [
+        "IDS-KONJ2"
+      ],
+      "rationale": "Align the answer with the corrected question and documented alternatives."
+    },
+    {
+      "course": "german_b1",
+      "rule": "DE-PASSIVE-ORDER",
+      "pointer": "/units/2/sections/1/paradigms/0/note",
+      "before": "In the Perfekt the participle of werden is worden (no ge-), and the auxiliary is a form of sein: 'ist ... worden'. In every tense the main verb stays as a Partizip II at the very end of the clause.",
+      "after": "In the Perfekt passive, use a form of sein plus the lexical participle and worden: Das Auto ist repariert worden. The lexical participle is not always the final word: compare wird repariert, ist repariert worden and muss repariert werden. Learn the whole verb cluster and the clause type rather than moving every participle to the last position.",
+      "before_sha256": "b4fc51d6e38a4b9364b0abd6ea69b7d513fe168f6046fbc753b9e22ec09bfb35",
+      "after_sha256": "11076d77fb8f7d7734b31bdc870987214290d4847863241d299f2355672bd726",
+      "source_ids": [
+        "IDS-AUXILIARY"
+      ],
+      "rationale": "The former universal rule directly contradicted the same table’s Perfekt and future/modal examples."
+    },
+    {
+      "course": "german_b1",
+      "rule": "DE-RELATIVE-CASE-ROW",
+      "pointer": "/units/0/sections/1/paradigms/2/rows/1",
+      "before": [
+        "preposition + Akk.",
+        "für den / auf die",
+        "Das Projekt, an dem wir arbeiten, ist groß.",
+        "The project we are working on is big."
+      ],
+      "after": [
+        "preposition + Dat.",
+        "an dem",
+        "Das Projekt, an dem wir arbeiten, ist groß.",
+        "The project we are working on is big."
+      ],
+      "before_sha256": "ac0a7bad49687f5f795a633e86fb643af8ef7dfdc887c1f482e6a70ec708dedd",
+      "after_sha256": "c84099a0995551d4266187e7b9c2d00bed4f7921c5686c188c6cf89ba90b4541",
+      "source_ids": [
+        "IDS-RELATIVE"
+      ],
+      "rationale": "The original row labelled an dem as accusative. Retain that correct German sentence under dative and add a separate für den accusative example."
+    },
+    {
+      "course": "german_a1_b2_researched",
+      "rule": "DE-PERFECT-SCOPE",
+      "pointer": "/units/7/sections/0/summary",
+      "before": "The Perfekt is the everyday way to talk about the past in spoken German. It is formed with a conjugated auxiliary verb (haben or sein) in position 2 and the past participle at the very end of the sentence. Most verbs take haben; verbs of movement and change of state (gehen, fahren, aufstehen, bleiben) take sein. In this section you learn how to build regular, irregular, separable and non-ge- participles and how to string past events together with time markers.",
+      "after": "The Perfekt is the everyday way to talk about the past in spoken German. In the ordinary declarative main-clause examples here, the finite auxiliary is in position two and the participle closes the verbal bracket. Most verbs take haben. Many intransitive changes of location or state take sein; sein, werden and bleiben must also be learned with sein. Movement alone is not a sufficient rule: learn the verb construction and allow documented regional variation. In this section you learn how to build regular, irregular, separable and non-ge- participles and how to string past events together with time markers.",
+      "before_sha256": "ffba1b5388da68880a5dcd3698bda307d788d6fae363dbd262a4dfa96eeccbe4",
+      "after_sha256": "2472496707d68169b2bc7a62f465503b60e9ac23d3be970b7ea92a109a7721ee",
+      "source_ids": [
+        "IDS-PERFECT",
+        "IDS-AUXILIARY"
+      ],
+      "rationale": "The previous rule confused motion with a sufficient condition and treated bleiben as a change. Clause type and multi-verb constructions also need scope."
+    },
+    {
+      "course": "german_a1_b2_researched",
+      "rule": "DE-PERFECT-POSITION-NOTE",
+      "pointer": "/units/7/sections/0/paradigms/0/note",
+      "before": "The auxiliary (haben/sein) is conjugated in position 2; the past participle goes to the very end of the clause.",
+      "after": "In the simple declarative main clauses shown, the finite auxiliary is in position two and the participle closes the verbal bracket. This table does not define every question, subordinate clause or verb cluster.",
+      "before_sha256": "29b29b46819463d63bfa81a4eaef03ec4a7290290f39ba89089f5b579ba89170",
+      "after_sha256": "87ede02ba9a11ca97f9645faf3b4c7eb3928ecda63ec7fe03cc1fe0d93660beb",
+      "source_ids": [
+        "IDS-AUXILIARY"
+      ],
+      "rationale": "The table is correct in its demonstrated scope, not as a universal order."
+    },
+    {
+      "course": "german_a1_b2_researched",
+      "rule": "DE-PERFECT-FAHREN-HINT",
+      "pointer": "/units/7/sections/0/practice_problems/1/hint",
+      "before": "'fahren' is movement -> sein.",
+      "after": "Here fahren describes intransitive travel to München, so use sein; movement alone is not a universal auxiliary rule.",
+      "before_sha256": "de47cc3bd15f449fa014d10072eb1cd6efaf65568f65708045a42959526ec190",
+      "after_sha256": "fd131abd2547211e239c8d24acc9d0ba018bca11f3e3203f74d8d99b15a26222",
+      "source_ids": [
+        "IDS-PERFECT"
+      ],
+      "rationale": "Teach the actual construction instead of the bare verb label."
+    },
+    {
+      "course": "german_a1_b2_researched",
+      "rule": "DE-PERFECT-QUESTION-SCOPE",
+      "pointer": "/units/7/sections/0/recall_questions/0/answer",
+      "before": "haben and sein form the Perfekt; the conjugated auxiliary stands in position 2 and the past participle goes to the end of the clause.",
+      "after": "haben and sein form the Perfekt. In these ordinary declarative main clauses, the finite auxiliary is second and the participle closes the verbal bracket. Questions, subordinate clauses and more complex verb clusters require their own word-order rules.",
+      "before_sha256": "ed8ecc2bc825c75f8bb645fa9576ff3280046cd78e30ae3efdf27729fa61c08c",
+      "after_sha256": "7bff5c8e0f639b65e7009d523920e43783e8780c514287574628db55c2d4a61a",
+      "source_ids": [
+        "IDS-PERFECT",
+        "IDS-AUXILIARY"
+      ],
+      "rationale": "Limit the beginner pattern to the demonstrated clause type."
+    },
+    {
+      "course": "german_a1_b2_researched",
+      "rule": "DE-PERFECT-MOVEMENT-ANSWER",
+      "pointer": "/units/7/sections/0/recall_questions/1/answer",
+      "before": "With verbs of movement from one place to another (gehen, fahren, fliegen, kommen, laufen) and verbs of change of state or position (aufstehen, aufwachen, wachsen), plus the fixed verbs bleiben, sein and werden.",
+      "after": "Use sein in the demonstrated intransitive changes of location or state, and with sein, werden and bleiben. Check the actual verb construction rather than treating all motion verbs alike: transitive uses can take haben, and some verbs have documented regional or meaning-dependent variation.",
+      "before_sha256": "75513715ec824fcef89679124a2867d9f1dc99eeba9efdcda05eea86d07c9a8d",
+      "after_sha256": "733030954e11cb966795d14bddc75e3f220987a81e8c35097ad4b85952711322",
+      "source_ids": [
+        "IDS-PERFECT"
+      ],
+      "rationale": "Keep useful examples without making the motion shortcut universal."
+    },
+    {
+      "course": "german_a1_b2_researched",
+      "rule": "DE-DATIVE-PLURAL-ANSWER",
+      "pointer": "/units/8/sections/1/recall_questions/0/answer",
+      "before": "dem (masculine), der (feminine), dem (neuter), den (plural, and the noun adds -n: den Kindern).",
+      "after": "dem (masculine), der (feminine), dem (neuter), den (plural). In the ordinary plural patterns taught here, add noun -n when appropriate, but not another -n after an existing -n/-en or an -s plural: den Kindern, den Eltern, den Autos.",
+      "before_sha256": "a47c48ef2cfd0b8d38bc83eb555540666c6fa06a15dce7b0ed952b8f347a8477",
+      "after_sha256": "03f5131108795645916d84bfaa66434e98ce6a4c07021baa679d0492429dca28",
+      "source_ids": [
+        "IDS-NOUN-PLURAL"
+      ],
+      "rationale": "The IDS table distinguishes plural classes with -n from unchanged -(e)n and -s plurals. Preserve those conditions in the recall answer too."
+    },
+    {
+      "course": "german_a1_b2_researched",
+      "rule": "DE-SPATIAL-SCOPE",
+      "pointer": "/units/10/sections/1/summary",
+      "before": "This section teaches the nine 'two-way' prepositions in, an, auf, über, unter, vor, hinter, neben and zwischen, which can take either the accusative or the dative. The case is decided by meaning, not by the preposition itself: use the accusative when there is movement towards a goal (question: wohin? – where to?) and the dative when there is a fixed location (question: wo? – where?). You also learn the position-verb pairs that go with them – legen/liegen, stellen/stehen, setzen/sitzen and hängen – and the common contractions ins, im, ans, am and aufs. With this you can describe where things and people are and where you put them.",
+      "after": "This section teaches the nine 'two-way' prepositions in, an, auf, über, unter, vor, hinter, neben and zwischen, which can take either the accusative or the dative. For the spatial uses taught here, use accusative for a directed destination or change in the spatial relation and dative for a location, including movement within that location. Compare Ich laufe im Park with Ich laufe in den Park. Fixed verb–preposition combinations and other prepositions must be learned separately; motion alone does not select accusative. You also learn the position-verb pairs that go with them – legen/liegen, stellen/stehen, setzen/sitzen and hängen – and the common contractions ins, im, ans, am and aufs. With this you can describe where things and people are and where you put them.",
+      "before_sha256": "de10598616ba7f419a6da32d162fc02796c25bbcfa33cfeb7618d0d50409a97f",
+      "after_sha256": "f44671a662e365d346b8292dcb14d781152b7fdbcd321261c700459266f4ac92",
+      "source_ids": [
+        "IDS-SPATIAL"
+      ],
+      "rationale": "IDS explicitly distinguishes the location of a movement from its destination."
+    },
+    {
+      "course": "german_a1_b2_researched",
+      "rule": "DE-SPATIAL-ONLY-NOTE",
+      "pointer": "/units/10/sections/1/paradigms/0/note",
+      "before": "These nine, and only these, switch between accusative and dative. Note: 'vor' (already learned) belongs to this group too.",
+      "after": "These are the nine conventional spatial two-way prepositions taught in this course. This is a course inventory, not a claim that German has no other variable case-government patterns.",
+      "before_sha256": "c15e3cc057bc676557526a090b8bb505709b2f6ce9ce40e2c89fc12b80307afb",
+      "after_sha256": "30ae25b497c794bd363256544d1d1fc7035a16f09d61dfac943a2d24f7367b20",
+      "source_ids": [
+        "IDS-SPATIAL"
+      ],
+      "rationale": "Remove the unwarranted claim of exhaustive language coverage."
+    },
+    {
+      "course": "german_a1_b2_researched",
+      "rule": "DE-SPATIAL-TABLE-NOTE",
+      "pointer": "/units/10/sections/1/paradigms/1/note",
+      "before": "Movement to a goal → accusative; fixed location → dative. Same preposition 'auf' in both rows.",
+      "after": "In these spatial uses, destination → accusative; location, including movement within a place → dative. The preposition auf can appear in both patterns.",
+      "before_sha256": "ee46a09df277d25e2bdf92a57a7c8f5315dedbd476aa7c3b51e6f7749c419551",
+      "after_sha256": "f83e0952fc0e1b3c221c361c95b0e61a49883223ed48aa17dedeee197927dd4e",
+      "source_ids": [
+        "IDS-SPATIAL"
+      ],
+      "rationale": "Prevent the incorrect movement/no-movement shortcut."
+    },
+    {
+      "course": "german_a1_b2_researched",
+      "rule": "DE-POSITION-STRENGTH",
+      "pointer": "/units/10/sections/1/paradigms/2/note",
+      "before": "The weak 'action' verbs are transitive (you place something); the strong 'position' verbs are intransitive (something is somewhere).",
+      "after": "The pairs stellen/stehen, legen/liegen, setzen/sitzen and the two uses of hängen help contrast placing with position. Do not infer weak or strong conjugation from meaning alone: the table also contains stecken, whose displayed position form is weak.",
+      "before_sha256": "5273beb66ae215bda0eeb5ec9ad6e29c9dc3c71da4c36857ad0505824e6233bd",
+      "after_sha256": "16ef0f0f7509b469eea9c81f815d2f79a2e8f892d37645511c5e5a94bac942ba",
+      "source_ids": [
+        "IDS-SPATIAL"
+      ],
+      "rationale": "The original generalization contradicted its own stecken row; the correction explicitly limits the mnemonic."
+    },
+    {
+      "course": "german_a1_b2_researched",
+      "rule": "DE-SPATIAL-ANSWER",
+      "pointer": "/units/10/sections/1/recall_questions/1/answer",
+      "before": "wohin? (movement to a goal) takes the accusative; wo? (a fixed location) takes the dative. The meaning, not the preposition, decides the case.",
+      "after": "With the spatial two-way constructions in this lesson, a destination uses accusative and a location uses dative, even when movement occurs there. These question cues do not override fixed government or the case requirements of other prepositions.",
+      "before_sha256": "51c06946a1fdd8f818294948d6b7681e5dd4aacdb06805017a79f71fbbcc56fb",
+      "after_sha256": "c34003d291e0c7779acd477a271ecee39a4d4c9b60dc70f9f50a06787cb779c2",
+      "source_ids": [
+        "IDS-SPATIAL"
+      ],
+      "rationale": "The rule is about these constructions, not every answer to wohin."
+    },
+    {
+      "course": "german_a1_b2_researched",
+      "rule": "DE-KONJ2-SUMMARY",
+      "pointer": "/units/14/sections/0/summary",
+      "before": "This section introduces Konjunktiv II, the German subjunctive you use to talk about things that are not real: wishes, dreams, hypotheses and 'what if' situations. You will master the three workhorses hätte (from haben), wäre (from sein) and würde (from werden) and learn the rule that almost every other verb forms its Konjunktiv II with 'würde + infinitive'. You will also meet the polite modal subjunctives könnte, müsste, sollte, dürfte and the wish-form möchte. Finally you will build irreal conditional sentences with wenn (Wenn ich Zeit hätte, würde ich mehr lesen) and express wishes with 'Ich wünschte ...' and 'Wenn ... nur ...'. The vocabulary theme is dreams, wishes and hypothetical futures, so you have real content to be hypothetical about.",
+      "after": "This section introduces Konjunktiv II, the German subjunctive you use to talk about things that are not real: wishes, dreams, hypotheses and 'what if' situations. You will master the three workhorses hätte (from haben), wäre (from sein) and würde (from werden) and learn 'würde + infinitive' as a useful alternative while recognizing synthetic forms such as ginge and käme. You will also meet the polite modal subjunctives könnte, müsste, sollte, dürfte and the wish-form möchte. Finally you will build irreal conditional sentences with wenn (Wenn ich Zeit hätte, würde ich mehr lesen) and express wishes with 'Ich wünschte ...' and 'Wenn ... nur ...'. The vocabulary theme is dreams, wishes and hypothetical futures, so you have real content to be hypothetical about.",
+      "before_sha256": "adef990b5c6eb277b1e0eccb3ddf6a1594ddb1ffe794c6e18b5e26f1ada92feb",
+      "after_sha256": "b538e4aabfa533e935f8075dc40bbc752f4577f9375c05db528e9acb61933e02",
+      "source_ids": [
+        "IDS-KONJ2"
+      ],
+      "rationale": "A usable beginner strategy is not an exclusive formation rule."
+    },
+    {
+      "course": "german_a1_b2_researched",
+      "rule": "DE-KONJ2-FREQUENCY",
+      "pointer": "/units/14/sections/0/paradigms/1/note",
+      "before": "For almost every full verb, don't build a special subjunctive — just use würde + the plain infinitive at the end of the clause: 'Ich würde sofort auswandern.' This is the form you will use 90% of the time.",
+      "after": "würde + infinitive is a useful alternative, especially when a simple Konjunktiv II form is indistinguishable from the indicative. It does not abolish forms such as ginge or käme. Prefer familiar short forms such as hätte, wäre and könnte in the examples taught here; register and context also matter. No usage percentage is claimed.",
+      "before_sha256": "94136b5f572a136a0282a70f3e3ea3ef9661c89572c8126082f70fb79fbdc11d",
+      "after_sha256": "03dae2487473e174460a444bb3e6506a4f5f38586b101364af70b2ad1d6f0243",
+      "source_ids": [
+        "IDS-KONJ2"
+      ],
+      "rationale": "Remove an unsupported percentage and the false implication that other synthetic forms should not be learned."
+    },
+    {
+      "course": "german_a1_b2_researched",
+      "rule": "DE-KONJ2-CONDITION-NOTE",
+      "pointer": "/units/14/sections/0/paradigms/3/note",
+      "before": "In the wenn-clause the verb stands at the end; when wenn comes first, the main clause is introduced by its verb (…, würde ich …). Use hätte/wäre/könnte directly in either clause; use würde + infinitive for other verbs.",
+      "after": "In the wenn-clause the verb stands at the end; when wenn comes first, the main clause is introduced by its verb (…, würde ich …). Use familiar forms such as hätte/wäre/könnte directly. Other verbs may use würde + infinitive or an appropriate synthetic form; this is not a ban on forms such as ginge.",
+      "before_sha256": "4f076f1b646f9c44e1f4718ffd8665c33be1ccc1dbd7c39dd5991ca1918ed4b7",
+      "after_sha256": "2ed86cba14118216a93887126bac8519564a01cf2d15f7df314ff5d19b766fde",
+      "source_ids": [
+        "IDS-KONJ2"
+      ],
+      "rationale": "Do not reintroduce the rejected exclusive rule in a nearby note."
+    },
+    {
+      "course": "german_a1_b2_researched",
+      "rule": "DE-KONJ2-NEVER-QUESTION",
+      "pointer": "/units/14/sections/0/recall_questions/0/question",
+      "before": "Which three verbs have short Konjunktiv II forms you should never replace with würde, and what are the ich-forms?",
+      "after": "Which core Konjunktiv II forms should you learn directly, and why is würde + infinitive not the only option for other verbs?",
+      "before_sha256": "22c67bb473eb45903d79dbefb7d761cb50a502285b549c0dd4a9c61caaf2155d",
+      "after_sha256": "3b26d30a648bbcc9f4175487ee790b99c24b8d357d3c31d157de27d5d40914e1",
+      "source_ids": [
+        "IDS-KONJ2"
+      ],
+      "rationale": "Remove the absolute never while retaining the learning target."
+    },
+    {
+      "course": "german_a1_b2_researched",
+      "rule": "DE-KONJ2-ANSWER",
+      "pointer": "/units/14/sections/0/recall_questions/0/answer",
+      "before": "haben → ich hätte, sein → ich wäre, werden → ich würde (plus the modals könnte, müsste, sollte, dürfte, möchte). For other verbs use würde + infinitive.",
+      "after": "Learn ich hätte, ich wäre and ich würde, plus familiar modal forms such as könnte and müsste. For other verbs, würde + infinitive is often useful, but forms such as ginge and käme also exist; choose an appropriate form for the construction and register.",
+      "before_sha256": "4ef58bfdda2af9ae3bdcbe9cb859b0b453d98883d6484c65e8b6f43c4516220d",
+      "after_sha256": "85bd3aec6ea9ecc1fc5387fae56b9b506605bb895975afa671b95e60162e72c9",
+      "source_ids": [
+        "IDS-KONJ2"
+      ],
+      "rationale": "Align the answer with the corrected question and documented alternatives."
+    },
+    {
+      "course": "german_a1_b2_researched",
+      "rule": "DE-PASSIVE-ORDER",
+      "pointer": "/units/15/sections/1/paradigms/0/note",
+      "before": "In the Perfekt the participle of werden is worden (no ge-), and the auxiliary is a form of sein: 'ist ... worden'. In every tense the main verb stays as a Partizip II at the very end of the clause.",
+      "after": "In the Perfekt passive, use a form of sein plus the lexical participle and worden: Das Auto ist repariert worden. The lexical participle is not always the final word: compare wird repariert, ist repariert worden and muss repariert werden. Learn the whole verb cluster and the clause type rather than moving every participle to the last position.",
+      "before_sha256": "b4fc51d6e38a4b9364b0abd6ea69b7d513fe168f6046fbc753b9e22ec09bfb35",
+      "after_sha256": "11076d77fb8f7d7734b31bdc870987214290d4847863241d299f2355672bd726",
+      "source_ids": [
+        "IDS-AUXILIARY"
+      ],
+      "rationale": "The former universal rule directly contradicted the same table’s Perfekt and future/modal examples."
+    },
+    {
+      "course": "german_a1_b2_researched",
+      "rule": "DE-RELATIVE-CASE-ROW",
+      "pointer": "/units/13/sections/1/paradigms/2/rows/1",
+      "before": [
+        "preposition + Akk.",
+        "für den / auf die",
+        "Das Projekt, an dem wir arbeiten, ist groß.",
+        "The project we are working on is big."
+      ],
+      "after": [
+        "preposition + Dat.",
+        "an dem",
+        "Das Projekt, an dem wir arbeiten, ist groß.",
+        "The project we are working on is big."
+      ],
+      "before_sha256": "ac0a7bad49687f5f795a633e86fb643af8ef7dfdc887c1f482e6a70ec708dedd",
+      "after_sha256": "c84099a0995551d4266187e7b9c2d00bed4f7921c5686c188c6cf89ba90b4541",
+      "source_ids": [
+        "IDS-RELATIVE"
+      ],
+      "rationale": "The original row labelled an dem as accusative. Retain that correct German sentence under dative and add a separate für den accusative example."
+    },
+    {
+      "course": "python_zero_to_ml_ai",
+      "rule": "PY-CONCRETE-4.1-0",
+      "pointer": "/units/3/sections/0/practice_problems/0",
+      "before": {
+        "problem": "Choose a collection for eight scenarios.",
+        "hint": "Write the behavior and edge cases first.",
+        "answer": "Justify each choice by lookup, order, uniqueness, mutation, and memory needs.",
+        "difficulty": "medium"
+      },
+      "after": {
+        "problem": "Choose list, tuple, dict or set for each stated requirement: (1) an ordered editable playlist that may repeat songs; (2) an immutable two-number coordinate record; (3) lookup of a customer record by a unique ID; (4) unique tags when their order does not matter; (5) an editable sequence of daily readings including repeated values; (6) country-code lookup of a display label; (7) intersection of two collections of unique hashable IDs; (8) a fixed ordered RGB triple of integers. Give a reason for each choice.",
+        "answer": "(1) list: order, editing and duplicates. (2) tuple: a fixed ordered record of two numbers. (3) dict: unique keys map to records. (4) set: uniqueness and membership, without an order promise. (5) list: ordered mutable samples, including duplicates. (6) dict: code-to-label mapping. (7) set: intersection under equality and hashing. (8) tuple: three ordered integer components. These choices fit the stated requirements; changing requirements may justify another design.",
+        "hint": "Identify order, uniqueness, lookup and mutation separately.",
+        "difficulty": "medium"
+      },
+      "before_sha256": "ef81a31e110b045af366cb53e9222337f24ca0f27058a53b4528302c90ba4c77",
+      "after_sha256": "15619b78e58c406461b68a49f063e1e0980bee65874f7a47df3b205cf79819d3",
+      "source_ids": [
+        "PSF-COPY"
+      ],
+      "rationale": "Replace an underspecified prompt/rubric with an explicit input, question and checkable answer while keeping its position and generated question ID."
+    },
+    {
+      "course": "python_zero_to_ml_ai",
+      "rule": "PY-CONCRETE-4.1-1",
+      "pointer": "/units/3/sections/0/practice_problems/1",
+      "before": {
+        "problem": "Demonstrate nested shallow-copy aliasing.",
+        "hint": "Write the behavior and edge cases first.",
+        "answer": "Mutating a nested object is visible through both outer containers.",
+        "difficulty": "medium"
+      },
+      "after": {
+        "problem": "Let original = [[1], [2]], alias = original and snapshot = original.copy(). Run alias[0].append(9), then alias.append([3]). What are original and snapshot? Which outer and inner objects are shared?",
+        "answer": "original is [[1, 9], [2], [3]]; snapshot is [[1, 9], [2]]. alias is original, but snapshot is a different outer list. Both outer lists still share the original first and second inner lists. The inner append is visible in both; appending a new outer element affects only the original outer list.",
+        "hint": "Draw two outer lists and the arrows to their inner lists.",
+        "difficulty": "medium"
+      },
+      "before_sha256": "bd3cff1778f6c751ae90059f6df75b1c5403054fca637164aae5ce05d809b8a7",
+      "after_sha256": "c5ce0f8cb64ed4798c55b32ff27def859c32fec9c1c0545a7317ecbed356d60e",
+      "source_ids": [
+        "PSF-COPY"
+      ],
+      "rationale": "Replace an underspecified prompt/rubric with an explicit input, question and checkable answer while keeping its position and generated question ID."
+    },
+    {
+      "course": "python_zero_to_ml_ai",
+      "rule": "PY-CONCRETE-11.1-0",
+      "pointer": "/units/10/sections/0/practice_problems/0",
+      "before": {
+        "problem": "Implement a minimal version and state every invariant.",
+        "hint": "Write the behavior and edge cases first.",
+        "answer": "Use explicit inputs, outputs, boundaries, and evidence.",
+        "difficulty": "medium"
+      },
+      "after": {
+        "problem": "For NumPy, start with x = np.array([0, 1, 2, 3]). Set view = x[1:3] and picked = x[[1, 2]]. Then set view[0] = 99 and picked[1] = 88. Predict x.tolist(), view.tolist() and picked.tolist(). Explain the different sharing behavior.",
+        "answer": "x.tolist() is [0, 99, 2, 3]; view.tolist() is [99, 2]; picked.tolist() is [1, 88]. The basic slice shares the data buffer; the advanced-indexing result is a copy. The later mutation of the copied result does not change x. This is different from assigning directly into x with advanced indexing.",
+        "hint": "Creation of an indexed result and assignment directly into the original are distinct operations.",
+        "difficulty": "medium"
+      },
+      "before_sha256": "c0e131de4108067f45694870d47f5601f7e85eed2debc2e32cc0b2c065cef534",
+      "after_sha256": "c1e7ffb9185941029b8ca53f69bb373f694fbdcb7130683d4893500c808c6436",
+      "source_ids": [
+        "NUMPY-VIEWS"
+      ],
+      "rationale": "Replace an underspecified prompt/rubric with an explicit input, question and checkable answer while keeping its position and generated question ID."
+    },
+    {
+      "course": "python_zero_to_ml_ai",
+      "rule": "PY-CONCRETE-11.1-1",
+      "pointer": "/units/10/sections/0/practice_problems/1",
+      "before": {
+        "problem": "Diagnose a deliberately faulty version.",
+        "hint": "Write the behavior and edge cases first.",
+        "answer": "Name the wrong mental model, root cause, repair, and regression check.",
+        "difficulty": "medium"
+      },
+      "after": {
+        "problem": "A column array has shape (2, 1) and values [[1], [2]]. Add a row with shape (3,) and values [10, 20, 30]. Give the result shape and values. Then explain why adding a shape-(3,) array to a shape-(2, 2) array fails.",
+        "answer": "The compatible pair produces shape (2, 3), with [[11, 21, 31], [12, 22, 32]]. Align trailing dimensions: (2, 1) and (1, 3). For (2, 2) plus (3,), the trailing sizes 2 and 3 differ and neither is 1, so broadcasting raises ValueError.",
+        "hint": "Compare trailing dimensions, not total element counts.",
+        "difficulty": "medium"
+      },
+      "before_sha256": "f06b70fafeab239e66f62e0807f31f2e222eadeb86629746052a5c8963fa7c45",
+      "after_sha256": "bd2bb4c59ea1bcfc417fb967c97cc40de3dc5ec0d00d264a9df2c714ed599899",
+      "source_ids": [
+        "NUMPY-BROADCAST"
+      ],
+      "rationale": "Replace an underspecified prompt/rubric with an explicit input, question and checkable answer while keeping its position and generated question ID."
+    },
+    {
+      "course": "python_zero_to_ml_ai",
+      "rule": "PY-CONCRETE-14.1-0",
+      "pointer": "/units/13/sections/0/practice_problems/0",
+      "before": {
+        "problem": "Implement a minimal version and state every invariant.",
+        "hint": "Write the behavior and edge cases first.",
+        "answer": "Use explicit inputs, outputs, boundaries, and evidence.",
+        "difficulty": "medium"
+      },
+      "after": {
+        "problem": "Training values are [8, 10, 12]; the held-out test value is 100. A centering transform subtracts a fitted mean. Compute the legitimate training mean and transformed test value. Then compute the leaked mean obtained from all four values and explain why it is not a valid held-out evaluation.",
+        "answer": "The training mean is 10 and the transformed test value is 90. The mean using all four values is 32.5; fitting it has allowed held-out test information into the transformation. This toy calculation checks the evaluation boundary, not a full model-performance claim.",
+        "hint": "Fit the statistic without reading held-out values.",
+        "difficulty": "medium"
+      },
+      "before_sha256": "c0e131de4108067f45694870d47f5601f7e85eed2debc2e32cc0b2c065cef534",
+      "after_sha256": "c1991c6d9d2eb10330eea9904b07c3e8c0a1100036404682552cfe1c20c538d6",
+      "source_ids": [
+        "SKLEARN-LEAKAGE"
+      ],
+      "rationale": "Replace an underspecified prompt/rubric with an explicit input, question and checkable answer while keeping its position and generated question ID."
+    },
+    {
+      "course": "python_zero_to_ml_ai",
+      "rule": "PY-CONCRETE-14.1-1",
+      "pointer": "/units/13/sections/0/practice_problems/1",
+      "before": {
+        "problem": "Diagnose a deliberately faulty version.",
+        "hint": "Write the behavior and edge cases first.",
+        "answer": "Name the wrong mental model, root cause, repair, and regression check.",
+        "difficulty": "medium"
+      },
+      "after": {
+        "problem": "A medical-imaging dataset contains ten images from each of twenty patients. The intended evaluation is prediction for a new patient. A developer randomly splits individual images into training and test sets. Identify the risk and specify a split and preprocessing rule that addresses it.",
+        "answer": "Images of the same patient can enter both sets, so the split may not test transfer to an unseen patient. Keep each patient wholly within one partition and fit learned preprocessing only on training data. Verify disjoint patient IDs before evaluating. This fixes the stated grouping leakage; it does not prove the dataset covers every deployment condition.",
+        "hint": "The independent unit for this claim is the patient, not each image.",
+        "difficulty": "medium"
+      },
+      "before_sha256": "f06b70fafeab239e66f62e0807f31f2e222eadeb86629746052a5c8963fa7c45",
+      "after_sha256": "b74cd02d7ee53af9549932646e47a43b247b5fc7132824b32540d9e4f24bb825",
+      "source_ids": [
+        "SKLEARN-LEAKAGE"
+      ],
+      "rationale": "Replace an underspecified prompt/rubric with an explicit input, question and checkable answer while keeping its position and generated question ID."
+    },
+    {
+      "course": "python_zero_to_ml_ai",
+      "rule": "PY-ASSESSMENT-SCOPE",
+      "pointer": "/assessment/overview",
+      "before": "Assessment is cumulative and evidence-based: frequent retrieval and debugging, independent unit gates, five integrated projects, delayed retention, and a final responsible-ML defense.",
+      "after": "Assessment is an internal curriculum design, not an external certification. The foundations retain their five-project sequence; the complete program also includes the 15 phase projects P00–P14, culminating in production AI. Use each phase’s stated evidence requirements rather than treating the foundation project count as the whole advanced program.",
+      "before_sha256": "22c2ff41ba500ae1d4b0b3395d20e15078771a4dda692fa116c514005a0b9c4d",
+      "after_sha256": "896a7b726475b7ece0b6c29781e99f172cf8c15f73bdc76b6e0c9dbd0a89d4b5",
+      "source_ids": [],
+      "rationale": "The committed project-ladder.json contains 15 projects PY00–PY14; the retained foundation course has its own five-project sequence."
+    },
+    {
+      "course": "python_zero_to_ml_ai",
+      "rule": "PY-PORTFOLIO-SCOPE",
+      "pointer": "/assessment/portfolio",
+      "before": "Five cumulative projects with clean reproduction, tests, decision logs, limitations, and maintenance evidence.",
+      "after": "Use the retained foundation portfolio and the complete P00–P14 project ladder. Each required artifact needs clean reproduction, tests, decision logs, limitations and maintenance evidence; the five foundation projects do not replace the later phase projects.",
+      "before_sha256": "66ef5aa5f772fc9a6bb45f923828bc40a0b5e57e4262274331134444e4b10c36",
+      "after_sha256": "5f09887e8d6092325e79e99ca5d09d2fc5461f4ae20bc63b4c81b0a5538f1b50",
+      "source_ids": [],
+      "rationale": "Reconcile the old foundation-only description with the full committed program without deleting either project route."
+    },
+    {
+      "course": "python_zero_to_ml_ai",
+      "rule": "PY-FINAL-SCOPE",
+      "pointer": "/assessment/final",
+      "before": "Responsible ML capstone plus independent architecture explanation, end-to-end trace, live change, fault repair, and prohibited-use analysis.",
+      "after": "The foundation responsible-ML defense is followed by the advanced phase requirements and the PY14 production-AI capstone. Defend architecture, trace an end-to-end result, make an independent change, repair a fault and explain risk boundaries. These are authored program requirements, not official third-party exam rules.",
+      "before_sha256": "b984b634605e5adf89e5da272b8e72c262691a51f07c9ddda7d3592acdcfec73",
+      "after_sha256": "ec6f9ed84d0772fe87256c66f7dd1d9284272e0de788cf12d4df4edb173db072",
+      "source_ids": [],
+      "rationale": "The advanced project ladder ends with PY14 Production AI capstone; preserve the foundation defense as an earlier requirement."
+    },
+    {
+      "course": "german_a1_b2_researched",
+      "rule": "DE-EXAM-STRUCTURE",
+      "pointer": "/assessment/signals/0",
+      "before": "A1 and A2 combine four sections; B1 and B2 are modular",
+      "after": "The official Goethe overview inspected on 2026-09-06 describes A1/A2 listening, reading, writing and speaking sections, and individually available B1/B2 modules. Check the regulations and edition for the exact exam you will take.",
+      "before_sha256": "cffb925f17b5f6075840b99d1da3e4c713263a5154ec630994fa815a6da6e0e7",
+      "after_sha256": "cec10a3b6b96b2520a1b21a2abae9e440c12b6236673c3cdea765db4aee83e24",
+      "source_ids": [
+        "GOETHE-EXAM-OVERVIEW"
+      ],
+      "rationale": "The current official overview explicitly describes those four sections and modular B1/B2 organization; no duration or pass-mark inference is added."
+    },
+    {
+      "course": "german_a1_b2_researched",
+      "rule": "DE-MODEL-TEST-SCOPE",
+      "pointer": "/assessment/signals/1",
+      "before": "Official model sets reproduce current task structure and include keys/audio",
+      "after": "Use the provider’s official practice set and its associated audio for external exam calibration. The additional questions in this guide are authored learning tasks, not a promise of the current examination paper.",
+      "before_sha256": "42c01aecb94d8e6bf0e193cd4fe550a860395ffd26c2ff38516cdfd3dd18ede7",
+      "after_sha256": "99034903fb95141ed54f17897ffd9cf71a9831574e81ed7269c051acf03daa96",
+      "source_ids": [
+        "GOETHE-EXAM-OVERVIEW"
+      ],
+      "rationale": "The inspected B2 practice page provides separate audio-based work; distinguish provider material from our supplemental questions."
+    },
+    {
+      "course": "german_a1_b2_researched",
+      "rule": "DE-VOCABULARY-SCOPE",
+      "pointer": "/assessment/signals/2",
+      "before": "A1-A2-B1 have official vocabulary lists; B2 does not publish a comparable numerical list",
+      "after": "The official Goethe overview identifies vocabulary lists for A1–B1. This review does not establish an exhaustive B2 word list. The program’s lexical counts are internal learning targets, not a universal official CEFR quota.",
+      "before_sha256": "a8314d012d2c44fbdbcb010718eda59bdebc74a58314630255fe5ea2a0b99ad9",
+      "after_sha256": "008e2299e746740151bd012bb97e37e2943709cd28d99498201479a2f4861977",
+      "source_ids": [
+        "GOETHE-EXAM-OVERVIEW"
+      ],
+      "rationale": "The provider confirms availability for A1–B1. That does not by itself prove the nonexistence of any B2 list or mandate our curriculum’s numerical targets."
+    }
+  ],
+  "invalidated_reading_views": [],
+  "original_sources_changed": false,
+  "coverage": "Only named corrections and tasks; not complete curriculum verification."
+}

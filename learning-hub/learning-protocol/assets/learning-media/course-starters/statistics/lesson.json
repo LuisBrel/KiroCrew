@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "id": "statistics-media-starter-v1",
+  "title": "What does the mean describe?",
+  "course_id": "statistics",
+  "topic_id": "media.mean",
+  "style": "pearl-and-ink-vector-presenter-v1",
+  "source_refs": [
+    {
+      "path": "knowledge/learning-hub/media-notes/statistics.md",
+      "scope": "supplemental-authored",
+      "sha256": "d6820102d61e2974dd3ec6d38f40a9a1c596c74d889cecb4b291bb5d1ac51bf2"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "question",
+      "heading": "What is one fair-share amount?",
+      "kind": "asset",
+      "lines": [
+        "Three observations: 2, 4 and 6 counters.",
+        "The mean spreads their total equally."
+      ],
+      "narration": "Suppose three people have two, four, and six counters. The mean asks what each would have if we spread the total equally. We keep the total; only the distribution changes.",
+      "visual_assets": [
+        {
+          "path": "assets/learning-media/course-starters/statistics/question.svg",
+          "sha256": "76fb033b19c7030125f3fc501ceac5f54561142f6b6939e52b22199d97dcc434",
+          "at": 0,
+          "alt": "Three columns of heights two, four and six represent observed counts."
+        }
+      ]
+    },
+    {
+      "id": "meaning",
+      "heading": "Add first; divide by the count",
+      "kind": "asset",
+      "lines": [
+        "Mean = sum of observations / number of observations.",
+        "Use measurements of the same quantity and units."
+      ],
+      "narration": "Add all three observations to obtain twelve counters. There are three observations, so divide twelve by three. The mean is four counters. We divide by the count, not by the largest observation.",
+      "visual_assets": [
+        {
+          "path": "assets/learning-media/course-starters/statistics/meaning.svg",
+          "sha256": "ffc9e216b151ea397a476f9915492c4da1ea434f78b61e3843bc2d5ec6911d1e",
+          "at": 0,
+          "alt": "Four lines add two, four and six and divide their total by three."
+        }
+      ]
+    },
+    {
+      "id": "example",
+      "heading": "Equal shares preserve the total",
+      "kind": "asset",
+      "lines": [
+        "Three shares of 4 still total 12.",
+        "The mean need not equal an observed value."
+      ],
+      "narration": "After redistribution, all three shares are four. Three times four is still twelve, which checks the calculation. The mean need not be an observed value: the mean of two and three is two point five.",
+      "visual_assets": [
+        {
+          "path": "assets/learning-media/course-starters/statistics/example.svg",
+          "sha256": "c9403e96f632c8dc4425a1f893dec6b3eba70c57afa8f01f25e98c4805da1a28",
+          "at": 0,
+          "alt": "Three equal columns of height four preserve the original total of twelve."
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "heading": "Pause: find the mean",
+      "kind": "asset",
+      "lines": [
+        "Observations: 3, 5 and 10 counters.",
+        "Show the sum, count, division and a total check."
+      ],
+      "narration": "Now find the mean of three, five, and ten counters. Show the total and the number of observations before dividing. Finally multiply your mean by three to check that the total is preserved.",
+      "visual_assets": [
+        {
+          "path": "assets/learning-media/course-starters/statistics/practice.svg",
+          "sha256": "329397ce26bcca5e53a0a701f54eb9f8d719df395ce762c4984be06333c6f8fc",
+          "at": 0,
+          "alt": "The practice diagram separates the sum of three, five and ten from the count of three."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1280 @@
+{
+ "schema": "method-cards/1",
+ "label": "authored-R15",
+ "course": "introduction_to_computer_vision",
+ "applies_to": [
+  "DLBAIICV01"
+ ],
+ "note": "Authored in R15 (item G2) from this course's study_package.json; it never edits the contract. Cards cover every formula, procedure and grammar rule; checks run at build time (python -m tools.method_cards build introduction_to_computer_vision --write).",
+ "run_labs": false,
+ "cards": [
+  {
+   "id": "CV-1.1",
+   "section": "1.1",
+   "lesson_title": "The Human Visual System",
+   "title": "Optical power of a lens",
+   "covers": [
+    "The Human Visual System#formula:Optical power"
+   ],
+   "when": [
+    "A focal length is given and the task asks for optical power or dioptres."
+   ],
+   "steps": [
+    "Convert the focal length to metres.",
+    "Apply $P=\\frac1f$.",
+    "Report in dioptres (1/m) and say what the number describes."
+   ],
+   "checks": [
+    "Units: millimetres were converted (50 mm = 0.05 m).",
+    "Shorter focal length gives larger power."
+   ],
+   "pitfalls": [
+    "Using millimetres directly ($1/50$).",
+    "Treating the camera analogy as a model of the eye's neural processing."
+   ],
+   "example": {
+    "title": "Convert units before finding optical power"
+   },
+   "sheet": [
+    "$f=\\dots$ mm $=\\dots$ m.",
+    "$P=\\frac1f=\\dots$ dpt.",
+    "One sentence on scope (this lens, not a measured eye)."
+   ]
+  },
+  {
+   "id": "CV-1.2",
+   "section": "1.2",
+   "lesson_title": "Pinhole and Lens Cameras",
+   "title": "Pinhole and thin-lens camera geometry",
+   "covers": [
+    "Pinhole and Lens Cameras#formula:Physical pinhole image height",
+    "Pinhole and Lens Cameras#formula:Thin lens approximation",
+    "Pinhole and Lens Cameras#formula:F-number and entrance-pupil diameter",
+    "Pinhole and Lens Cameras#formula:Horizontal field of view"
+   ],
+   "when": [
+    "Image size and orientation (pinhole), focused image distance (thin lens), f-number and aperture, field of view."
+   ],
+   "steps": [
+    "Draw the optical axis, object, aperture and image plane; fix the sign convention.",
+    "Pinhole: similar triangles, $h=-\\frac{dH}{D}$ (negative = inverted).",
+    "Thin lens: $\\frac1f=\\frac1u+\\frac1v$, solve for the unknown with fractions.",
+    "f-number: $A=\\frac fN$; light collection scales with $A^2$.",
+    "Field of view: $\\theta=2\\arctan\\frac{a}{2f}$ in degrees.",
+    "Interpret: orientation, focus distance, light, angle."
+   ],
+   "checks": [
+    "All lengths in the same unit.",
+    "$v$ is slightly larger than $f$ for a distant object.",
+    "Doubling the f-number quarters the collected light."
+   ],
+   "pitfalls": [
+    "Mixing the physical rear plane with the virtual front plane signs.",
+    "Equating focal length with the focused sensor distance.",
+    "Treating the f-number as a diameter."
+   ],
+   "example": {
+    "title": "Thin lens: solve for the focused sensor distance"
+   },
+   "sheet": [
+    "Sketch with $H$, $D$, $d$ (or $f$, $u$, $v$) and the convention.",
+    "Formula in symbols.",
+    "Substitute (same units) and evaluate.",
+    "Answer with units and orientation."
+   ]
+  },
+  {
+   "id": "CV-1.3",
+   "section": "1.3",
+   "lesson_title": "Image Sensors",
+   "title": "Image storage: pixels, samples, bytes",
+   "covers": [
+    "Image Sensors#formula:Uncompressed image storage"
+   ],
+   "when": [
+    "'How many pixels / channel values / bytes' for an uncompressed image."
+   ],
+   "steps": [
+    "Write height $H$, width $W$, channels $C$, bits per sample $b$.",
+    "Pixels $=HW$.",
+    "Samples $=HWC$.",
+    "Bytes $=\\frac{HWCb}{8}$ (no padding, metadata or compression)."
+   ],
+   "checks": [
+    "16-bit samples need two bytes each.",
+    "Grayscale has $C=1$ but still two spatial axes."
+   ],
+   "pitfalls": [
+    "Counting pixels as bytes for RGB.",
+    "Claiming a compressed file size from this calculation."
+   ],
+   "example": {
+    "title": "Storage: why 16-bit channels require two bytes each"
+   },
+   "sheet": [
+    "$H,W,C,b=\\dots$",
+    "Pixels, samples, bytes on three lines.",
+    "Scope note: raw buffer only."
+   ]
+  },
+  {
+   "id": "CV-2.1",
+   "section": "2.1",
+   "lesson_title": "Linear Shift Invariant Systems, Convolutions, and the Point Spread Function",
+   "title": "Apply a convolution / correlation kernel to a patch",
+   "covers": [
+    "Linear Shift Invariant Systems, Convolutions, and the Point Spread Function#formula:Linearity",
+    "Linear Shift Invariant Systems, Convolutions, and the Point Spread Function#formula:Discrete convolution"
+   ],
+   "when": [
+    "A patch and a kernel are given; 'centre response', 'smooth', 'sharpen', 'is the system linear'."
+   ],
+   "steps": [
+    "Write the neighbourhood and the kernel with its origin.",
+    "Decide: convolution reverses the kernel, correlation does not (symmetric kernels: same result).",
+    "Multiply each pair of aligned values.",
+    "Sum once; apply the normalisation (e.g. /9, /16).",
+    "State padding, stride and output type if relevant."
+   ],
+   "checks": [
+    "A normalised kernel keeps a constant patch constant.",
+    "Sharpening kernel weights sum to 1.",
+    "Linearity test: $T(aI+bJ)=aT(I)+bT(J)$."
+   ],
+   "pitfalls": [
+    "Forgetting to reverse an asymmetric kernel for true convolution.",
+    "Normalising twice or not at all.",
+    "Ignoring border effects."
+   ],
+   "example": {
+    "title": "Compare smoothing and sharpening on the same patch"
+   },
+   "sheet": [
+    "Patch and kernel written as $3\\times3$ grids.",
+    "Products row by row.",
+    "Sum and normalisation.",
+    "Response value and what it means."
+   ]
+  },
+  {
+   "id": "CV-2.2",
+   "section": "2.2",
+   "lesson_title": "Fourier Transform and Spatial Frequency",
+   "title": "Discrete Fourier transform: DC term and frequencies",
+   "covers": [
+    "Fourier Transform and Spatial Frequency#formula:One-dimensional discrete Fourier transform"
+   ],
+   "when": [
+    "'Find $F(0)$', 'spatial frequency', amplitude versus phase."
+   ],
+   "steps": [
+    "Write $F(k)=\\sum_{n=0}^{N-1}I(n)e^{-2\\pi ikn/N}$ and its normalisation.",
+    "$F(0)=\\sum_n I(n)$ (the DC term).",
+    "Mean $=\\frac{F(0)}{N}$ for this unnormalised DFT.",
+    "Relate the retained band to the feature size the task needs."
+   ],
+   "checks": [
+    "State the normalisation convention.",
+    "A constant signal has energy only at $k=0$."
+   ],
+   "pitfalls": [
+    "Assuming every DFT library stores the same DC scaling.",
+    "Reading magnitude alone as the whole image."
+   ],
+   "example": {
+    "title": "Interpret the zero-frequency term"
+   },
+   "sheet": [
+    "Definition with the convention.",
+    "$F(0)=\\dots$",
+    "Mean $=F(0)/N=\\dots$"
+   ]
+  },
+  {
+   "id": "CV-2.3",
+   "section": "2.3",
+   "lesson_title": "Common Image Filters",
+   "title": "Choose an image filter: mean, median, mode, Gaussian",
+   "covers": [
+    "Common Image Filters#formula:Normalized one-dimensional Gaussian",
+    "Common Image Filters#formula:Normalized isotropic two-dimensional Gaussian"
+   ],
+   "when": [
+    "Noise or outliers must be suppressed without losing the smallest important feature."
+   ],
+   "steps": [
+    "Identify the corruption (Gaussian noise, impulse outliers).",
+    "Compute the candidate summaries on the neighbourhood: mean, median, mode.",
+    "Gaussian kernel: $G(x,y)=\\frac{1}{2\\pi\\sigma^2}e^{-(x^2+y^2)/(2\\sigma^2)}$, discretise and renormalise.",
+    "Compare with the original on a constant and an outlier patch."
+   ],
+   "checks": [
+    "Median ignores a single outlier; the mean does not.",
+    "Discrete kernel weights sum to 1."
+   ],
+   "pitfalls": [
+    "Calling 'smoother' more accurate.",
+    "Forgetting tie conventions for rank/mode filters."
+   ],
+   "example": {
+    "title": "See what an impulse outlier does to different summaries"
+   },
+   "sheet": [
+    "Neighbourhood values.",
+    "Mean, median, mode on three lines.",
+    "Which filter fits the corruption and why."
+   ]
+  },
+  {
+   "id": "CV-3.1",
+   "section": "3.1",
+   "lesson_title": "Blobs",
+   "title": "Blob measures: Hessian determinant and Laplacian",
+   "covers": [
+    "Blobs#formula:Determinant of a two-dimensional Hessian"
+   ],
+   "when": [
+    "Second derivatives $L_{xx},L_{yy},L_{xy}$ are given; blob or curvature detection."
+   ],
+   "steps": [
+    "State the smoothing scale and derivative normalisation.",
+    "$\\det H=L_{xx}L_{yy}-L_{xy}^2$.",
+    "Laplacian $=L_{xx}+L_{yy}$.",
+    "Interpret: equal numbers do not mean equal operators."
+   ],
+   "checks": [
+    "Mixed derivative enters squared in the determinant.",
+    "Constant interior gives zero derivatives."
+   ],
+   "pitfalls": [
+    "Adding first derivatives instead of second ones.",
+    "Dropping the scale normalisation."
+   ],
+   "example": {
+    "title": "Compute curvature quantities without confusing them"
+   },
+   "sheet": [
+    "$L_{xx},L_{yy},L_{xy}=\\dots$",
+    "$\\det H=\\dots$",
+    "$\\nabla^2L=\\dots$"
+   ]
+  },
+  {
+   "id": "CV-3.2",
+   "section": "3.2",
+   "lesson_title": "Edges and Lines",
+   "title": "Edges and lines: differences, gradient magnitude, Hough parameters",
+   "covers": [
+    "Edges and Lines#formula:Central second difference",
+    "Edges and Lines#formula:Normal-form line equation"
+   ],
+   "when": [
+    "Derivative approximations, gradient magnitude/direction, a line in normal form."
+   ],
+   "steps": [
+    "Keep signed differences: forward $f(x+1)-f(x)$, central second $f(x+1)-2f(x)+f(x-1)$.",
+    "Magnitude $\\sqrt{G_x^2+G_y^2}$; the gradient points across the edge.",
+    "Hough: $\\rho=x\\cos\\theta+y\\sin\\theta$ with $\\theta$ the NORMAL angle.",
+    "Check with a point on the line."
+   ],
+   "checks": [
+    "A linear ramp has second difference 0.",
+    "Every point of the line gives the same $\\rho$."
+   ],
+   "pitfalls": [
+    "Using the direction along the line as $\\theta$.",
+    "Taking absolute values too early."
+   ],
+   "example": {
+    "title": "Compute magnitude and interpret the direction"
+   },
+   "sheet": [
+    "Samples / gradient components.",
+    "Difference or magnitude line.",
+    "$(\\rho,\\theta)$ pair and the convention."
+   ]
+  },
+  {
+   "id": "CV-3.3",
+   "section": "3.3",
+   "lesson_title": "Corners and Points of Interest",
+   "title": "Corner scores and binary morphology",
+   "covers": [
+    "Corners and Points of Interest#formula:Harris response"
+   ],
+   "when": [
+    "Structure-tensor eigenvalues are given (Harris / Shi–Tomasi), or dilation/erosion by hand."
+   ],
+   "steps": [
+    "Harris: $R=\\lambda_1\\lambda_2-k(\\lambda_1+\\lambda_2)^2$.",
+    "Shi–Tomasi: $\\min(\\lambda_1,\\lambda_2)$.",
+    "Morphology: state the structuring element and border policy; dilation = union of shifted copies, erosion = positions where the element fits."
+   ],
+   "checks": [
+    "Both eigenvalues large $\\Rightarrow$ corner.",
+    "A single pixel erodes away with a $3\\times3$ element."
+   ],
+   "pitfalls": [
+    "Reading $R$ as a probability.",
+    "Confusing the structure tensor with the Hessian."
+   ],
+   "example": {
+    "title": "Calculate a corner score from eigenvalues"
+   },
+   "sheet": [
+    "$\\lambda_1,\\lambda_2,k$.",
+    "$R=\\dots$, $\\min=\\dots$",
+    "Interpretation against a threshold."
+   ]
+  },
+  {
+   "id": "CV-4.1",
+   "section": "4.1",
+   "lesson_title": "Deep Learning",
+   "title": "One neuron forward pass and pooling",
+   "covers": [
+    "Deep Learning#formula:Neuron computation"
+   ],
+   "when": [
+    "Inputs, weights and a bias are given; 'apply ReLU', 'loss', 'pooling of a patch'."
+   ],
+   "steps": [
+    "Affine value $z=\\sum_iw_ix_i+b$.",
+    "Activation $a=\\phi(z)$ (ReLU: $\\max(0,z)$).",
+    "Loss, e.g. squared error $(a-y)^2$.",
+    "Pooling: max, min, average or sum over the window."
+   ],
+   "checks": [
+    "Compute $z$ before the activation.",
+    "Pooling outputs lose the positions of the inputs."
+   ],
+   "pitfalls": [
+    "Applying ReLU to the weights.",
+    "Mixing training-only behaviour (dropout) into inference."
+   ],
+   "example": {
+    "title": "Calculate a complete neuron output"
+   },
+   "sheet": [
+    "$z=\\dots$",
+    "$a=\\phi(z)=\\dots$",
+    "Loss $=\\dots$"
+   ]
+  },
+  {
+   "id": "CV-5.1",
+   "section": "5.1",
+   "lesson_title": "Fundamentals of Video Data, Motion, and Optical Flow",
+   "title": "Raw video data rate and the optical-flow constraint",
+   "covers": [
+    "Fundamentals of Video Data, Motion, and Optical Flow#formula:Optical-flow constraint"
+   ],
+   "when": [
+    "Bytes per frame/second of raw video, or $I_xu+I_yv+I_t=0$ at sample points."
+   ],
+   "steps": [
+    "Raw rate: $H\\cdot W\\cdot C\\cdot\\frac b8$ per frame, times frames per second.",
+    "Flow: write one equation per sample.",
+    "One equation gives one constraint (aperture problem).",
+    "Two compatible independent equations give $(u,v)$; state units (pixels per frame)."
+   ],
+   "checks": [
+    "Substitute $(u,v)$ back into each equation.",
+    "Raw bytes are not the compressed file size."
+   ],
+   "pitfalls": [
+    "Claiming a full velocity from one sample.",
+    "Ignoring illumination change and occlusion."
+   ],
+   "example": {
+    "title": "Identify what a flow equation can and cannot determine"
+   },
+   "sheet": [
+    "Equations: $2u-6=0$, $2v-4=0$ (example).",
+    "Solve each unknown.",
+    "$(u,v)=\\dots$ with units."
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "id": "CV-1.1-w0",
+   "section": "The Human Visual System",
+   "example": "Convert units before finding optical power",
+   "code": "f_m = 50 / 1000                     # 50 mm in metres\nP = 1 / f_m\nP = round(P, 10)\nprint(\"P = 1/f =\", P, \"dioptres\")\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "20"
+    }
+   ],
+   "output": "P = 1/f = 20.0 dioptres\n",
+   "code_sha256": "4a6cd628adbc49aa5ee3aa3efed7a58d1697f2c857a39407090d9ecadfc5c6a5",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "20",
+     "ok": true,
+     "computed": "20.0"
+    }
+   ]
+  },
+  {
+   "id": "CV-1.2-w0",
+   "section": "Pinhole and Lens Cameras",
+   "example": "Find the size and orientation of a projected symbol",
+   "code": "H, D, d = 100, 1000, 50             # mm\nh = -d * H / D                      # similar triangles; the sign shows inversion\nsize = abs(h)\ninverted = h < 0\nprint(\"h =\", h, \"mm\")\n",
+   "claims": [
+    {
+     "var": "size",
+     "text": "5"
+    },
+    {
+     "var": "inverted",
+     "text": "inverted",
+     "expect": true
+    }
+   ],
+   "output": "h = -5.0 mm\n",
+   "code_sha256": "a27a4bcad30e58949270241fe6066429d45aad8b0cbd17d28f0eb480c0a6fa87",
+   "status": "ok",
+   "result": [
+    {
+     "var": "size",
+     "text": "5",
+     "ok": true,
+     "computed": "5.0"
+    },
+    {
+     "var": "inverted",
+     "text": "inverted",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "CV-1.2-w1",
+   "section": "Pinhole and Lens Cameras",
+   "example": "Distinguish aperture diameter from f-number",
+   "code": "from fractions import Fraction\nf = 50\nA4 = Fraction(f, 4)\nratio = (Fraction(f, 8) / A4) ** 2   # collected light scales with the aperture area\nquarter = ratio == Fraction(1, 4)\nA4 = float(A4)\nprint(\"A at f/4 =\", A4, \"mm | light ratio f/8 : f/4 =\", ratio)\n",
+   "claims": [
+    {
+     "var": "A4",
+     "text": "12.5"
+    },
+    {
+     "var": "quarter",
+     "text": "one quarter",
+     "expect": true
+    }
+   ],
+   "output": "A at f/4 = 12.5 mm | light ratio f/8 : f/4 = 1/4\n",
+   "code_sha256": "557e223b38a3e8f3b16b38c88c359d6efea0172bf40e349d4c9c6146630f383f",
+   "status": "ok",
+   "result": [
+    {
+     "var": "A4",
+     "text": "12.5",
+     "ok": true,
+     "computed": "12.5"
+    },
+    {
+     "var": "quarter",
+     "text": "one quarter",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "CV-1.2-w2",
+   "section": "Pinhole and Lens Cameras",
+   "example": "Thin lens: solve for the focused sensor distance",
+   "code": "from fractions import Fraction\nv = 1 / (Fraction(1, 50) - Fraction(1, 1000))    # 1/f = 1/u + 1/v\nprint(\"v =\", v, \"=\", float(v), \"mm\")\nv = float(v)\n",
+   "claims": [
+    {
+     "var": "v",
+     "text": "52.63"
+    }
+   ],
+   "output": "v = 1000/19 = 52.63157894736842 mm\n",
+   "code_sha256": "7351aa84b38ee019e4ebd64c3eef8f529ab8f28c44880600ed3391803e30f072",
+   "status": "ok",
+   "result": [
+    {
+     "var": "v",
+     "text": "52.63",
+     "ok": true,
+     "computed": "52.63157894736842"
+    }
+   ]
+  },
+  {
+   "id": "CV-1.2-w3",
+   "section": "Pinhole and Lens Cameras",
+   "example": "Field of view: compare two focal lengths",
+   "code": "import math\nfov = lambda f: math.degrees(2 * math.atan(36 / (2 * f)))\nfov50, fov100 = fov(50), fov(100)\nprint(\"FOV at 50 mm =\", round(fov50, 2), \"deg | at 100 mm =\", round(fov100, 2), \"deg\")\n",
+   "claims": [
+    {
+     "var": "fov50",
+     "text": "39.60"
+    },
+    {
+     "var": "fov100",
+     "text": "20.41"
+    }
+   ],
+   "output": "FOV at 50 mm = 39.6 deg | at 100 mm = 20.41 deg\n",
+   "code_sha256": "25480141aa35978b128c67a0b414cdbe69e3c9c3d2f4b6d5b3eb408cda60712e",
+   "status": "ok",
+   "result": [
+    {
+     "var": "fov50",
+     "text": "39.60",
+     "ok": true,
+     "computed": "39.597752709049864"
+    },
+    {
+     "var": "fov100",
+     "text": "20.41",
+     "ok": true,
+     "computed": "20.407947443463367"
+    }
+   ]
+  },
+  {
+   "id": "CV-1.3-w0",
+   "section": "Image Sensors",
+   "example": "Count pixels, samples and bytes separately",
+   "code": "H, W, C, bits = 480, 640, 3, 8\npixels = H * W\nsamples = pixels * C\nbytes_ = samples * bits // 8\nprint(pixels, \"pixels |\", samples, \"samples |\", bytes_, \"bytes\")\n",
+   "claims": [
+    {
+     "var": "pixels",
+     "text": "307,200"
+    },
+    {
+     "var": "samples",
+     "text": "921,600"
+    },
+    {
+     "var": "bytes_",
+     "text": "921,600"
+    }
+   ],
+   "output": "307200 pixels | 921600 samples | 921600 bytes\n",
+   "code_sha256": "9c762862859ac3b98645584ea229ffe3b61f3065dca8b4f852e262400357de60",
+   "status": "ok",
+   "result": [
+    {
+     "var": "pixels",
+     "text": "307,200",
+     "ok": true,
+     "computed": "307200"
+    },
+    {
+     "var": "samples",
+     "text": "921,600",
+     "ok": true,
+     "computed": "921600"
+    },
+    {
+     "var": "bytes_",
+     "text": "921,600",
+     "ok": true,
+     "computed": "921600"
+    }
+   ]
+  },
+  {
+   "id": "CV-1.3-w1",
+   "section": "Image Sensors",
+   "example": "Storage: why 16-bit channels require two bytes each",
+   "code": "H, W, C, bits = 240, 320, 3, 16\npixels = H * W\nvalues = pixels * C\nbytes_ = values * bits // 8          # 16-bit components need two bytes each\nprint(pixels, \"pixels |\", values, \"components |\", bytes_, \"bytes\")\n",
+   "claims": [
+    {
+     "var": "pixels",
+     "text": "76800"
+    },
+    {
+     "var": "values",
+     "text": "230400"
+    },
+    {
+     "var": "bytes_",
+     "text": "460800"
+    }
+   ],
+   "output": "76800 pixels | 230400 components | 460800 bytes\n",
+   "code_sha256": "ebf3cffc0392968a878a53d71d2b291e93b5edc638ce3112bc7e10195f062b14",
+   "status": "ok",
+   "result": [
+    {
+     "var": "pixels",
+     "text": "76800",
+     "ok": true,
+     "computed": "76800"
+    },
+    {
+     "var": "values",
+     "text": "230400",
+     "ok": true,
+     "computed": "230400"
+    },
+    {
+     "var": "bytes_",
+     "text": "460800",
+     "ok": true,
+     "computed": "460800"
+    }
+   ]
+  },
+  {
+   "id": "CV-2.1-w0",
+   "section": "Linear Shift Invariant Systems, Convolutions, and the Point Spread Function",
+   "example": "Compare smoothing and sharpening on the same patch",
+   "code": "from fractions import Fraction as F\npatch = [[2, 2, 2], [2, 6, 2], [2, 2, 2]]\nbox = [[F(1, 9)] * 3] * 3\ngauss = [[F(c, 16) for c in row] for row in [[1, 2, 1], [2, 4, 2], [1, 2, 1]]]\nsharp = [[0, -1, 0], [-1, 5, -1], [0, -1, 0]]\nresp = lambda k: sum(k[i][j] * patch[i][j] for i in range(3) for j in range(3))   # symmetric kernels\nbox_mean, gauss_avg, sharpened = float(resp(box)), resp(gauss), resp(sharp)\nprint(\"box =\", round(box_mean, 4), \"| Gaussian =\", gauss_avg, \"| sharpen =\", sharpened)\n",
+   "claims": [
+    {
+     "var": "box_mean",
+     "text": "2.4444"
+    },
+    {
+     "var": "gauss_avg",
+     "text": "3"
+    },
+    {
+     "var": "sharpened",
+     "text": "22"
+    }
+   ],
+   "output": "box = 2.4444 | Gaussian = 3 | sharpen = 22\n",
+   "code_sha256": "2e87d136933b649e65ba194030161ff860720993c2ad56c94db4b63b6197f985",
+   "status": "ok",
+   "result": [
+    {
+     "var": "box_mean",
+     "text": "2.4444",
+     "ok": true,
+     "computed": "2.4444444444444446"
+    },
+    {
+     "var": "gauss_avg",
+     "text": "3",
+     "ok": true,
+     "computed": "Fraction(3, 1)"
+    },
+    {
+     "var": "sharpened",
+     "text": "22",
+     "ok": true,
+     "computed": "22"
+    }
+   ]
+  },
+  {
+   "id": "CV-2.2-w0",
+   "section": "Fourier Transform and Spatial Frequency",
+   "example": "Interpret the zero-frequency term",
+   "code": "import cmath\nI = [2, 2, 2, 2]\nN = len(I)\nF0 = sum(I[n] * cmath.exp(-2j * cmath.pi * 0 * n / N) for n in range(N)).real\nmean = F0 / N\nprint(\"F(0) =\", F0, \"| mean =\", mean)\n",
+   "claims": [
+    {
+     "var": "F0",
+     "text": "8"
+    },
+    {
+     "var": "mean",
+     "text": "2"
+    }
+   ],
+   "output": "F(0) = 8.0 | mean = 2.0\n",
+   "code_sha256": "0b2d03292773084e7b44d96d9a4bf28e8465e3e7b2801e5245fe8a9fdf80331a",
+   "status": "ok",
+   "result": [
+    {
+     "var": "F0",
+     "text": "8",
+     "ok": true,
+     "computed": "8.0"
+    },
+    {
+     "var": "mean",
+     "text": "2",
+     "ok": true,
+     "computed": "2.0"
+    }
+   ]
+  },
+  {
+   "id": "CV-2.3-w0",
+   "section": "Common Image Filters",
+   "example": "See what an impulse outlier does to different summaries",
+   "code": "import statistics\nvalues = [0, 10, 10, 10, 10, 10, 10, 10, 255]\nmean, median, mode = statistics.mean(values), statistics.median(values), statistics.mode(values)\nprint(\"mean =\", round(mean, 2), \"| median =\", median, \"| mode =\", mode)\n",
+   "claims": [
+    {
+     "var": "mean",
+     "text": "36.11"
+    },
+    {
+     "var": "median",
+     "text": "10"
+    },
+    {
+     "var": "mode",
+     "text": "10"
+    }
+   ],
+   "output": "mean = 36.11 | median = 10 | mode = 10\n",
+   "code_sha256": "2f71717c84917354a20c6e79e4b4b45e84b48ae8a484aa76fad0473a94237584",
+   "status": "ok",
+   "result": [
+    {
+     "var": "mean",
+     "text": "36.11",
+     "ok": true,
+     "computed": "36.111111111111114"
+    },
+    {
+     "var": "median",
+     "text": "10",
+     "ok": true,
+     "computed": "10"
+    },
+    {
+     "var": "mode",
+     "text": "10",
+     "ok": true,
+     "computed": "10"
+    }
+   ]
+  },
+  {
+   "id": "CV-3.1-w0",
+   "section": "Blobs",
+   "example": "Compute curvature quantities without confusing them",
+   "code": "Lxx, Lyy, Lxy = 3, 2, 1\ndet = Lxx * Lyy - Lxy**2\nlaplacian = Lxx + Lyy\nprint(\"det(H) =\", det, \"| Laplacian =\", laplacian)\n",
+   "claims": [
+    {
+     "var": "det",
+     "text": "5"
+    },
+    {
+     "var": "laplacian",
+     "text": "5"
+    }
+   ],
+   "output": "det(H) = 5 | Laplacian = 5\n",
+   "code_sha256": "249889ae74d1395331f4f01a7824b974db4611780a9a8a338d3cf88ef71cc9d5",
+   "status": "ok",
+   "result": [
+    {
+     "var": "det",
+     "text": "5",
+     "ok": true,
+     "computed": "5"
+    },
+    {
+     "var": "laplacian",
+     "text": "5",
+     "ok": true,
+     "computed": "5"
+    }
+   ]
+  },
+  {
+   "id": "CV-3.2-w0",
+   "section": "Edges and Lines",
+   "example": "Check a derivative on a linear ramp",
+   "code": "fm, f0, fp = 2, 5, 8\nfirst = fp - f0\nsecond = fp - 2 * f0 + fm\nprint(\"forward difference =\", first, \"| central second difference =\", second)\n",
+   "claims": [
+    {
+     "var": "first",
+     "text": "3"
+    },
+    {
+     "var": "second",
+     "text": "0"
+    }
+   ],
+   "output": "forward difference = 3 | central second difference = 0\n",
+   "code_sha256": "129d633730658f40d4717908b4f576eac4076f03e1c8c876e9080e03e5929093",
+   "status": "ok",
+   "result": [
+    {
+     "var": "first",
+     "text": "3",
+     "ok": true,
+     "computed": "3"
+    },
+    {
+     "var": "second",
+     "text": "0",
+     "ok": true,
+     "computed": "0"
+    }
+   ]
+  },
+  {
+   "id": "CV-3.2-w1",
+   "section": "Edges and Lines",
+   "example": "Compute magnitude and interpret the direction",
+   "code": "import math\nmag = math.hypot(3, 4)\nprint(\"|grad| =\", mag)\n",
+   "claims": [
+    {
+     "var": "mag",
+     "text": "5"
+    }
+   ],
+   "output": "|grad| = 5.0\n",
+   "code_sha256": "db6b0ede05fde10db28f029fd44bdaeee51a800086db21aae5abf70e047abe17",
+   "status": "ok",
+   "result": [
+    {
+     "var": "mag",
+     "text": "5",
+     "ok": true,
+     "computed": "5.0"
+    }
+   ]
+  },
+  {
+   "id": "CV-3.2-w2",
+   "section": "Edges and Lines",
+   "example": "Distinguish line direction from normal direction",
+   "code": "import math\ntheta = 0.0\nrho = 3 * math.cos(theta) + 7 * math.sin(theta)      # any point (3, y) on the line\nsame_for_all_y = all(math.isclose(3 * math.cos(theta) + y * math.sin(theta), rho) for y in range(-5, 6))\nprint(\"rho =\", rho, \"| theta =\", theta, \"| constant along the line:\", same_for_all_y)\n",
+   "claims": [
+    {
+     "var": "rho",
+     "text": "rho = 3"
+    },
+    {
+     "var": "theta",
+     "text": "theta = 0"
+    }
+   ],
+   "output": "rho = 3.0 | theta = 0.0 | constant along the line: True\n",
+   "code_sha256": "abf02c145b9aac27acc69fd118e82c244ab55eed2406ad192f03fd359b20dbff",
+   "status": "ok",
+   "result": [
+    {
+     "var": "rho",
+     "text": "rho = 3",
+     "ok": true,
+     "computed": "3.0"
+    },
+    {
+     "var": "theta",
+     "text": "theta = 0",
+     "ok": true,
+     "computed": "0.0"
+    }
+   ]
+  },
+  {
+   "id": "CV-3.3-w0",
+   "section": "Corners and Points of Interest",
+   "example": "Calculate a corner score from eigenvalues",
+   "code": "l1, l2, k = 4, 3, 0.04\nharris = l1 * l2 - k * (l1 + l2)**2\nshi_tomasi = min(l1, l2)\nharris = round(harris, 10)\nprint(\"Harris =\", harris, \"| Shi-Tomasi =\", shi_tomasi)\n",
+   "claims": [
+    {
+     "var": "harris",
+     "text": "10.04"
+    },
+    {
+     "var": "shi_tomasi",
+     "text": "3"
+    }
+   ],
+   "output": "Harris = 10.04 | Shi-Tomasi = 3\n",
+   "code_sha256": "04ea85b91f2f7ffa55171ce3eed454f01b0c3ff41666b8666c81ff33a8c5e960",
+   "status": "ok",
+   "result": [
+    {
+     "var": "harris",
+     "text": "10.04",
+     "ok": true,
+     "computed": "10.04"
+    },
+    {
+     "var": "shi_tomasi",
+     "text": "3",
+     "ok": true,
+     "computed": "3"
+    }
+   ]
+  },
+  {
+   "id": "CV-3.3-w1",
+   "section": "Corners and Points of Interest",
+   "example": "Perform binary dilation and erosion by hand",
+   "code": "fg = {(2, 2)}\noffsets = {(r, c) for r in (-1, 0, 1) for c in (-1, 0, 1)}\ndilated = {(r + dr, c + dc) for r, c in fg for dr, dc in offsets}\neroded = {(r, c) for r in range(5) for c in range(5) if all((r + dr, c + dc) in fg for dr, dc in offsets)}\nnine_none = len(dilated) == 9 and len(eroded) == 0\nprint(\"dilation:\", len(dilated), \"pixels | erosion:\", len(eroded), \"pixels\")\n",
+   "claims": [
+    {
+     "var": "nine_none",
+     "text": "nine foreground pixels",
+     "expect": true
+    }
+   ],
+   "output": "dilation: 9 pixels | erosion: 0 pixels\n",
+   "code_sha256": "23e41f6251e76ab676ea719d458ee88040986a409fb75b4a3ecaa1ec7b3d8f05",
+   "status": "ok",
+   "result": [
+    {
+     "var": "nine_none",
+     "text": "nine foreground pixels",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "CV-4.1-w0",
+   "section": "Deep Learning",
+   "example": "Calculate a complete neuron output",
+   "code": "z = 0.5 * 2 + 1 * (-1) + 1\na = max(0, z)                        # ReLU\nloss = (a - 3) ** 2\nz, a, loss = round(z, 10), round(a, 10), round(loss, 10)\nprint(\"z =\", z, \"| ReLU =\", a, \"| squared error =\", loss)\n",
+   "claims": [
+    {
+     "var": "z",
+     "text": "Pre-activation 1"
+    },
+    {
+     "var": "a",
+     "text": "ReLU output 1"
+    },
+    {
+     "var": "loss",
+     "text": "squared error 4"
+    }
+   ],
+   "output": "z = 1.0 | ReLU = 1.0 | squared error = 4.0\n",
+   "code_sha256": "98304c14504bd96614c5096491b9220b23f03556b2e5e2d0bef43461b0e1627b",
+   "status": "ok",
+   "result": [
+    {
+     "var": "z",
+     "text": "Pre-activation 1",
+     "ok": true,
+     "computed": "1.0"
+    },
+    {
+     "var": "a",
+     "text": "ReLU output 1",
+     "ok": true,
+     "computed": "1.0"
+    },
+    {
+     "var": "loss",
+     "text": "squared error 4",
+     "ok": true,
+     "computed": "4.0"
+    }
+   ]
+  },
+  {
+   "id": "CV-4.1-w1",
+   "section": "Deep Learning",
+   "example": "Different pooling rules discard different information",
+   "code": "v = [1, 0, 4, 6]\nmx, mn, avg, total = max(v), min(v), sum(v) / len(v), sum(v)\nprint(\"max\", mx, \"| min\", mn, \"| average\", avg, \"| sum\", total)\n",
+   "claims": [
+    {
+     "var": "mx",
+     "text": "Max 6"
+    },
+    {
+     "var": "mn",
+     "text": "min 0"
+    },
+    {
+     "var": "avg",
+     "text": "average 2.75"
+    },
+    {
+     "var": "total",
+     "text": "sum 11"
+    }
+   ],
+   "output": "max 6 | min 0 | average 2.75 | sum 11\n",
+   "code_sha256": "540483e6a4ac84a4845e3f1192f6c95541eaaff819b19149a9c01599bb5165cf",
+   "status": "ok",
+   "result": [
+    {
+     "var": "mx",
+     "text": "Max 6",
+     "ok": true,
+     "computed": "6"
+    },
+    {
+     "var": "mn",
+     "text": "min 0",
+     "ok": true,
+     "computed": "0"
+    },
+    {
+     "var": "avg",
+     "text": "average 2.75",
+     "ok": true,
+     "computed": "2.75"
+    },
+    {
+     "var": "total",
+     "text": "sum 11",
+     "ok": true,
+     "computed": "11"
+    }
+   ]
+  },
+  {
+   "id": "CV-4.2-w0",
+   "section": "Image Classification",
+   "example": "Compute precision and recall from counts",
+   "code": "TP, FP, FN = 8, 2, 4\nprecision = TP / (TP + FP)\nrecall = TP / (TP + FN)\nprint(\"precision =\", precision, \"| recall =\", round(recall, 3))\n",
+   "claims": [
+    {
+     "var": "precision",
+     "text": "0.80"
+    },
+    {
+     "var": "recall",
+     "text": "0.667"
+    }
+   ],
+   "output": "precision = 0.8 | recall = 0.667\n",
+   "code_sha256": "58bcfcbda51b6625d6372b8d35219328497519fb05b939223b621eacd94fb8d7",
+   "status": "ok",
+   "result": [
+    {
+     "var": "precision",
+     "text": "0.80",
+     "ok": true,
+     "computed": "0.8"
+    },
+    {
+     "var": "recall",
+     "text": "0.667",
+     "ok": true,
+     "computed": "0.6666666666666666"
+    }
+   ]
+  },
+  {
+   "id": "CV-4.3-w0",
+   "section": "Semantic Segmentation",
+   "example": "Calculate overlap without double-counting the intersection",
+   "code": "from fractions import Fraction\niou = Fraction(5, 6 + 8 - 5)        # union = |P| + |R| - |P and R|\nprint(\"IoU =\", iou, \"~\", round(float(iou), 3))\niou_dec = float(iou)\n",
+   "claims": [
+    {
+     "var": "iou",
+     "text": "5/9"
+    },
+    {
+     "var": "iou_dec",
+     "text": "0.556"
+    }
+   ],
+   "output": "IoU = 5/9 ~ 0.556\n",
+   "code_sha256": "149cdf5190095a23db05e698c23a9e0e03dd192ad05fcc5e37aaa7c9c94be4a1",
+   "status": "ok",
+   "result": [
+    {
+     "var": "iou",
+     "text": "5/9",
+     "ok": true,
+     "computed": "Fraction(5, 9)"
+    },
+    {
+     "var": "iou_dec",
+     "text": "0.556",
+     "ok": true,
+     "computed": "0.5555555555555556"
+    }
+   ]
+  },
+  {
+   "id": "CV-4.3-w1",
+   "section": "Semantic Segmentation",
+   "example": "Separate kernel coefficients from effective span",
+   "code": "coefficients, dilation = 3, 2\nspan = dilation * (coefficients - 1) + 1\nfive = span == 5\nprint(\"effective span =\", span)\n",
+   "claims": [
+    {
+     "var": "five",
+     "text": "effective span of five",
+     "expect": true
+    }
+   ],
+   "output": "effective span = 5\n",
+   "code_sha256": "1fb5547b473cb7902b430602f05150ab9f800978a6aef6bc8a5d074354cb68c7",
+   "status": "ok",
+   "result": [
+    {
+     "var": "five",
+     "text": "effective span of five",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "CV-4.4-w0",
+   "section": "Object Recognition",
+   "example": "Calculate the intersection of two boxes",
+   "code": "ax0, ax1, ay0, ay1 = 0, 4, 0, 3\nbx0, bx1, by0, by1 = 2, 6, 1, 4\ninter = max(0, min(ax1, bx1) - max(ax0, bx0)) * max(0, min(ay1, by1) - max(ay0, by0))\nunion = (ax1 - ax0) * (ay1 - ay0) + (bx1 - bx0) * (by1 - by0) - inter\niou = inter / union\nprint(\"intersection =\", inter, \"| union =\", union, \"| IoU =\", iou)\n",
+   "claims": [
+    {
+     "var": "iou",
+     "text": "0.20"
+    }
+   ],
+   "output": "intersection = 4 | union = 20 | IoU = 0.2\n",
+   "code_sha256": "3d6af8e91015dc3f8a60e0cab7a96b6e59841d2befc719a818fec325e28c51f1",
+   "status": "ok",
+   "result": [
+    {
+     "var": "iou",
+     "text": "0.20",
+     "ok": true,
+     "computed": "0.2"
+    }
+   ]
+  },
+  {
+   "id": "CV-5.1-w0",
+   "section": "Fundamentals of Video Data, Motion, and Optical Flow",
+   "example": "Compute a raw video data rate",
+   "code": "per_frame = 1920 * 1080 * 3          # 8-bit channels: one byte each\nper_second = per_frame * 30\nprint(per_frame, \"bytes per frame |\", per_second, \"bytes per second\")\n",
+   "claims": [
+    {
+     "var": "per_frame",
+     "text": "6,220,800"
+    },
+    {
+     "var": "per_second",
+     "text": "186,624,000"
+    }
+   ],
+   "output": "6220800 bytes per frame | 186624000 bytes per second\n",
+   "code_sha256": "115c006d70399d79457f2c5f4efadef0a65ae66a895ad203c006f7c515b19a7e",
+   "status": "ok",
+   "result": [
+    {
+     "var": "per_frame",
+     "text": "6,220,800",
+     "ok": true,
+     "computed": "6220800"
+    },
+    {
+     "var": "per_second",
+     "text": "186,624,000",
+     "ok": true,
+     "computed": "186624000"
+    }
+   ]
+  },
+  {
+   "id": "CV-5.1-w1",
+   "section": "Fundamentals of Video Data, Motion, and Optical Flow",
+   "example": "Identify what a flow equation can and cannot determine",
+   "code": "from fractions import Fraction as F\nu = F(6, 2)                           # 2u + 0v - 6 = 0\nv = F(4, 2)                           # 0u + 2v - 4 = 0\nflow = (u, v)\nprint(\"u =\", u, \"| (u, v) =\", flow)\n",
+   "claims": [
+    {
+     "var": "u",
+     "text": "u = 3"
+    },
+    {
+     "var": "flow",
+     "text": "(3,2)"
+    }
+   ],
+   "output": "u = 3 | (u, v) = (Fraction(3, 1), Fraction(2, 1))\n",
+   "code_sha256": "22243f1f11a8fbfb6201f7da0180b965da3864d645f05fe7f005b28b81d50e92",
+   "status": "ok",
+   "result": [
+    {
+     "var": "u",
+     "text": "u = 3",
+     "ok": true,
+     "computed": "Fraction(3, 1)"
+    },
+    {
+     "var": "flow",
+     "text": "(3,2)",
+     "ok": true,
+     "computed": "(Fraction(3, 1), Fraction(2, 1))"
+    }
+   ]
+  },
+  {
+   "id": "CV-5.2-w0",
+   "section": "Object Tracking",
+   "example": "Predict one step with constant velocity",
+   "code": "velocity = (14 - 10) / 0.2            # pixels per second\nx_next = 14 + velocity * 0.2\nx_next = round(x_next, 10)\nprint(\"velocity =\", velocity, \"px/s | predicted =\", x_next, \"px\")\n",
+   "claims": [
+    {
+     "var": "x_next",
+     "text": "18"
+    }
+   ],
+   "output": "velocity = 20.0 px/s | predicted = 18.0 px\n",
+   "code_sha256": "ea26e5f00bf2f8c4f4b82859e28993a18c8975784cc884bc82c0e8d5c895b11e",
+   "status": "ok",
+   "result": [
+    {
+     "var": "x_next",
+     "text": "18",
+     "ok": true,
+     "computed": "18.0"
+    }
+   ]
+  },
+  {
+   "id": "CV-5.2-w1",
+   "section": "Object Tracking",
+   "example": "Compare two complete assignments",
+   "code": "cost = [[1, 4], [3, 2]]\nstraight = cost[0][0] + cost[1][1]    # A->1, B->2\ncrossed = cost[0][1] + cost[1][0]     # A->2, B->1\nbest = min(straight, crossed)\nprint(\"A1+B2 =\", straight, \"| A2+B1 =\", crossed, \"| best =\", best)\n",
+   "claims": [
+    {
+     "var": "best",
+     "text": "total cost 3"
+    }
+   ],
+   "output": "A1+B2 = 3 | A2+B1 = 7 | best = 3\n",
+   "code_sha256": "1b6fe160deabe9a73e66334eb33f6dcb8b69fcf4714e44e355eb3d4da19b3a23",
+   "status": "ok",
+   "result": [
+    {
+     "var": "best",
+     "text": "total cost 3",
+     "ok": true,
+     "computed": "3"
+    }
+   ]
+  },
+  {
+   "id": "CV-5.3-w1",
+   "section": "Action Recognition",
+   "example": "Optional extension: evaluate temporal overlap",
+   "code": "from fractions import Fraction\ninter = max(0, min(6, 8) - max(2, 4))\nunion = (6 - 2) + (8 - 4) - inter\ntiou = Fraction(inter, union)\nprint(\"temporal IoU =\", tiou, \"~\", round(float(tiou), 3))\ntiou = float(tiou)\n",
+   "claims": [
+    {
+     "var": "tiou",
+     "text": "0.333"
+    }
+   ],
+   "output": "temporal IoU = 1/3 ~ 0.333\n",
+   "code_sha256": "95744adbe4333a39b16dd86bfe0ae86d8f9391d6c8425b8ce185319d81df57a9",
+   "status": "ok",
+   "result": [
+    {
+     "var": "tiou",
+     "text": "0.333",
+     "ok": true,
+     "computed": "0.3333333333333333"
+    }
+   ]
+  }
+ ],
+ "built_with": {
+  "python": "3.13.2",
+  "sympy": "1.14.0"
+ }
+}

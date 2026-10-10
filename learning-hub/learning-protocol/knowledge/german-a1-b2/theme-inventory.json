@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0",
+  "levels": {
+    "A1": [
+      "identity and personal data",
+      "countries and languages",
+      "family and people",
+      "numbers, dates, and time",
+      "daily routine",
+      "food and drink",
+      "fruit and vegetables",
+      "shopping, money, colors, and sizes",
+      "housing, rooms, and furniture",
+      "local places and directions",
+      "transport",
+      "weather",
+      "basic health",
+      "school and work identity",
+      "leisure",
+      "phone, post, and emergency services"
+    ],
+    "A2": [
+      "past experiences",
+      "plans and appointments",
+      "relationships and feelings",
+      "travel and accommodation",
+      "education and training",
+      "work routines",
+      "health care and the body",
+      "household problems",
+      "public services",
+      "banking and insurance basics",
+      "media and digital life",
+      "celebrations and invitations",
+      "consumer situations"
+    ],
+    "B1": [
+      "authorities and administration",
+      "work and job search",
+      "education and childcare",
+      "banks and insurance",
+      "shopping and consumer rights",
+      "health",
+      "media use",
+      "mobility",
+      "housing",
+      "current events",
+      "environment and sustainability",
+      "cultural life",
+      "social participation and conflict",
+      "learning strategies"
+    ],
+    "B2": [
+      "society and public policy",
+      "education policy",
+      "science and technology",
+      "environment",
+      "economy and business",
+      "culture and literature",
+      "media criticism",
+      "health debates",
+      "mobility",
+      "identity and relationships",
+      "consumption and abstract values",
+      "current affairs",
+      "job applications and workplace life",
+      "customer communication",
+      "workplace regulation and conflict"
+    ]
+  }
+}

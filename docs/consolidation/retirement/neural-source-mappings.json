@@ -1,0 +1,8 @@
+[
+  {"source_prefix":"src/neural_rule_lab","destination_prefix":"venture-research/research_improvement/libraries/neural_rule_lab/src/neural_rule_lab"},
+  {"source_prefix":"tests","destination_prefix":"venture-research/research_improvement/libraries/neural_rule_lab/tests"},
+  {"source_prefix":"architectures","destination_prefix":"venture-research/research_improvement/libraries/neural_rule_lab/architectures"},
+  {"source_prefix":"config","destination_prefix":"venture-research/research_improvement/libraries/neural_rule_lab/config"},
+  {"source_prefix":"docs","destination_prefix":"venture-research/research_improvement/libraries/neural_rule_lab/docs"},
+  {"source_prefix":"pyproject.toml","destination_prefix":"venture-research/research_improvement/libraries/neural_rule_lab/pyproject.toml"}
+]

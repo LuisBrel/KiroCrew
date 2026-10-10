@@ -1,0 +1,2 @@
+# Shared pinned rendering dependencies; generated from learning-protocol/uv.lock.
+-r requirements.lock

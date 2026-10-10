@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "app": "pipeline-studio",
+  "folders": [
+    {"path": "Pipeline Studio", "default_agent": null},
+    {"path": "Pipeline Studio/Conductor", "default_agent": "pipeline-studio-conductor"},
+    {"path": "Pipeline Studio/studio-director", "default_agent": "studio-director"},
+    {"path": "Pipeline Studio/studio-showrunner", "default_agent": "studio-showrunner"},
+    {"path": "Pipeline Studio/studio-researcher", "default_agent": "studio-researcher"},
+    {"path": "Pipeline Studio/studio-writer", "default_agent": "studio-writer"},
+    {"path": "Pipeline Studio/studio-storyboard", "default_agent": "studio-storyboard"},
+    {"path": "Pipeline Studio/studio-art-director", "default_agent": "studio-art-director"},
+    {"path": "Pipeline Studio/studio-character-designer", "default_agent": "studio-character-designer"},
+    {"path": "Pipeline Studio/studio-shot-designer", "default_agent": "studio-shot-designer"},
+    {"path": "Pipeline Studio/studio-generation-operator", "default_agent": "studio-generation-operator"},
+    {"path": "Pipeline Studio/studio-vfx", "default_agent": "studio-vfx"},
+    {"path": "Pipeline Studio/studio-voice", "default_agent": "studio-voice"},
+    {"path": "Pipeline Studio/studio-sound", "default_agent": "studio-sound"},
+    {"path": "Pipeline Studio/studio-editor", "default_agent": "studio-editor"},
+    {"path": "Pipeline Studio/studio-continuity-qa", "default_agent": "studio-continuity-qa"},
+    {"path": "Pipeline Studio/studio-rights-provenance", "default_agent": "studio-rights-provenance"},
+    {"path": "Pipeline Studio/studio-packaging", "default_agent": "studio-packaging"},
+    {"path": "Pipeline Studio/studio-channel-manager", "default_agent": "studio-channel-manager"},
+    {"path": "Pipeline Studio/Projects", "default_agent": "studio-director"}
+  ]
+}

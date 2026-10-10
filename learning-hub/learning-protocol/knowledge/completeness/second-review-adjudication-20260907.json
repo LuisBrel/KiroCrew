@@ -1,0 +1,210 @@
+{
+  "version": "second-review-adjudication-v1",
+  "date": "2026-09-07",
+  "reviewer_lane": "Separate local Qwen2.5 7B Instruct instance; text-only, no tools, no cloud calls",
+  "adjudicator": "ChatGPT checked original candidate context and independently inspected primary references for accepted additions",
+  "original_packets": 417,
+  "all_original_packets_have_valid_response_coverage": true,
+  "initial_rejected_packets": 3,
+  "single_record_retry_receipts": 24,
+  "additional_evidence_boundary_retry": 1,
+  "courses": {
+    "german_a1_b2_researched": {
+      "original_packets": 361,
+      "review_records": 4054,
+      "addressed_fields": 100303,
+      "source_snapshot_sha256": "f3eaa7f33a16076a606db8a3d72c0f6d1c310d1b772bcff96dc89a1c7771eb74",
+      "current_content_sha256": "f3eaa7f33a16076a606db8a3d72c0f6d1c310d1b772bcff96dc89a1c7771eb74",
+      "current_matches_screened_snapshot": true
+    },
+    "introduction_to_computer_vision": {
+      "original_packets": 18,
+      "review_records": 120,
+      "addressed_fields": 4445,
+      "source_snapshot_sha256": "9c7b262bb219faa8075a3ce4d6ec26edc1e62dc19762856b2f0e163bb51be9fb",
+      "current_content_sha256": "3574cb426c23d28c510affc2c4b08678f6e4297722eefc1f24e0e5eb7e24faee",
+      "current_matches_screened_snapshot": false
+    },
+    "python_zero_to_ml_ai": {
+      "original_packets": 38,
+      "review_records": 192,
+      "addressed_fields": 6659,
+      "source_snapshot_sha256": "945ffd02d017da5c896fea711beb295a6e6e35d2c94764d1d211d009aad5dfa3",
+      "current_content_sha256": "b10412ac70435202ac959782b9eb0c67844e8fc66f941cc7f3aaa95652f28a22",
+      "current_matches_screened_snapshot": false
+    }
+  },
+  "receipt_count": 438,
+  "receipts_root_sha256": "aaa0ad89377257f066f14518d87f0b2805e940cd9841cda563a2e2d3d6ad9e0c",
+  "candidate_count": 8,
+  "accepted_clarifications": 1,
+  "rejected_false_positives": 7,
+  "adjudications": [
+    {
+      "packet": "german_a1_b2_researched-0041",
+      "course": "german_a1_b2_researched",
+      "source_pointer": "/units/8/sections/0/traps/1/avoid",
+      "finding": {
+        "basis": "deduction",
+        "issue_type": "teaching",
+        "quote": "The reflexive pronoun is obligatory: 'Ich freue mich' / 'Ich ärgere mich' — never 'Ich freue' alone.",
+        "reason": "The reflexive pronoun is indeed obligatory in these constructions, and the example provided incorrectly omits it.",
+        "record_id": "R00029-P3",
+        "suggested_fix": "The reflexive pronoun 'mich' is obligatory: 'Ich freue mich' / 'Ich ärgere mich'. Never use 'Ich freue' or 'Ich ärgere' alone.",
+        "field": "/traps/1/avoid",
+        "exact_quote_locations": [
+          "/traps/1/avoid"
+        ]
+      },
+      "disposition": "rejected_false_positive",
+      "rationale": "The quoted warning already supplies the required reflexive pronoun and explicitly rejects its omission; the proposed repair restates the existing rule."
+    },
+    {
+      "packet": "german_a1_b2_researched-0354",
+      "course": "german_a1_b2_researched",
+      "source_pointer": "/lexical_prerequisites/0/meaning",
+      "finding": {
+        "basis": "deduction",
+        "issue_type": "fact",
+        "quote": "geboren werden / geboren sein describe being born; do not use active haben to replace those constructions.",
+        "reason": "The passive construction with 'haben' is not correct for describing being born, as stated in the lexical_details/sense_note field.",
+        "record_id": "R03920",
+        "suggested_fix": "Correct the passive construction to use 'werden' or 'sein' instead of 'haben' for describing being born.",
+        "field": "/meaning",
+        "exact_quote_locations": [
+          "/meaning",
+          "/lexical_details/sense_note"
+        ]
+      },
+      "disposition": "rejected_false_positive",
+      "rationale": "The quoted sense note already requires werden/sein and says not to substitute active haben. The reviewer misread the negation."
+    },
+    {
+      "packet": "introduction_to_computer_vision-0014",
+      "course": "introduction_to_computer_vision",
+      "source_pointer": "/units/4/sections/2/explanation",
+      "finding": {
+        "basis": "deduction",
+        "issue_type": "fact",
+        "quote": "Action labels can be ambiguous or hierarchical. The start and end of an event may not have a single uncontested frame, and a gesture's meaning may depend on the surrounding task. Define the annotation policy before evaluating.",
+        "reason": "The quote suggests that a gesture's meaning can depend on the surrounding task, but it does not provide an example or context that would clarify how this dependency might manifest. This could be seen as a false absolute because it implies a universal truth without providing evidence or examples.",
+        "record_id": "R00024",
+        "suggested_fix": "The quote should be refined to include an example or context that illustrates how a gesture's meaning can depend on the surrounding task.",
+        "field": "/explanation",
+        "exact_quote_locations": [
+          "/explanation",
+          "/reading_views/explanation/3/text"
+        ]
+      },
+      "disposition": "rejected_false_positive",
+      "rationale": "The paragraph says labels can be ambiguous and meaning may depend on context; this is not an absolute universal assertion. The proposed concern is not an identified contradiction."
+    },
+    {
+      "packet": "python_zero_to_ml_ai-0001",
+      "course": "python_zero_to_ml_ai",
+      "source_pointer": "/how_to_use",
+      "finding": {
+        "basis": "deduction",
+        "issue_type": "fact",
+        "quote": "Do not let an assistant mark mastery.",
+        "reason": "The record suggests that assistants should not mark mastery, but it does not explicitly state this as a policy or principle. It is an implied guideline.",
+        "record_id": "R00001",
+        "suggested_fix": "State explicitly that assistants should not mark mastery.",
+        "field": "/",
+        "exact_quote_locations": [
+          "/"
+        ]
+      },
+      "disposition": "rejected_false_positive",
+      "rationale": "The imperative explicitly states the policy. The suggestion asks for wording that is already present."
+    },
+    {
+      "packet": "python_zero_to_ml_ai-0012",
+      "course": "python_zero_to_ml_ai",
+      "source_pointer": "/units/8/sections/2/summary",
+      "finding": {
+        "basis": "provided_evidence",
+        "issue_type": "fact",
+        "quote": "A working checkout or copied virtual environment is not proof that a distribution is complete.",
+        "reason": "This statement could be misleading as it implies that simply having a working checkout or virtual environment is sufficient to ensure the distribution is complete, which may not be true. A more accurate statement would be that a working checkout or virtual environment does not guarantee the distribution is complete, and additional checks are necessary to ensure completeness.",
+        "record_id": "R00030",
+        "suggested_fix": "A working checkout or copied virtual environment is not proof that a distribution is complete. Additional checks are necessary to ensure the distribution is fully built and includes all required files.",
+        "field": "/summary",
+        "exact_quote_locations": [
+          "/summary"
+        ]
+      },
+      "disposition": "rejected_false_positive",
+      "rationale": "The quote already denies that a working checkout proves completeness. The response additionally claimed supplied-evidence support where none was attached; that response was rejected and re-screened."
+    },
+    {
+      "packet": "python_zero_to_ml_ai-0023",
+      "course": "python_zero_to_ml_ai",
+      "source_pointer": "/units/17/sections/0/explanation",
+      "finding": {
+        "basis": "deduction",
+        "issue_type": "teaching",
+        "quote": "Retain what assistance was used. Page completion, model fluency and confidence are not equivalent to the ability to build, inspect and maintain software.",
+        "reason": "The statement suggests that simply completing a project or having model fluency does not equate to the ability to build, inspect and maintain software. This could be seen as a contradiction if it implies that the learner should not rely on AI or other tools, but also suggests that they need to be able to do so independently. However, the context of the record is about ensuring that learners can explain and modify their code without AI assistance, which aligns with the idea of independent software maintenance.",
+        "record_id": "R00056",
+        "suggested_fix": "Clarify that the ability to build, inspect and maintain software includes using tools like AI for assistance but requires understanding of how the system works to ensure independence.",
+        "field": "/explanation",
+        "exact_quote_locations": [
+          "/explanation",
+          "/reading_views/explanation/2/text"
+        ]
+      },
+      "disposition": "rejected_false_positive",
+      "rationale": "The full lesson distinguishes assisted work from independent explanation and transfer. It does not prohibit appropriate tool use or contradict the stated goal."
+    },
+    {
+      "packet": "python_zero_to_ml_ai-0028",
+      "course": "python_zero_to_ml_ai",
+      "source_pointer": "/units/20/sections/1/summary",
+      "finding": {
+        "basis": "deduction",
+        "issue_type": "fact",
+        "quote": "Distinguish a frozen feature extractor from fine-tuning trainable layers.",
+        "reason": "The quote suggests that 'frozen' and 'fine-tuning' are distinct concepts, but it does not provide a clear definition or explanation of what these terms mean in the context of transfer learning. While it is generally understood that a 'frozen' feature extractor refers to the scenario where pre-trained weights are not updated during training, and 'fine-tuning' involves updating these weights, the record does not explicitly clarify this distinction. This could lead to confusion for learners who are new to transfer learning.",
+        "record_id": "R00066",
+        "suggested_fix": "Clarify the distinction between 'frozen' and 'fine-tuning' by providing a brief explanation of what each term means in the context of transfer learning.",
+        "field": "/summary",
+        "exact_quote_locations": [
+          "/summary"
+        ]
+      },
+      "disposition": "accepted_teaching_clarification_not_factual_error",
+      "rationale": "The whole 21.2 section names frozen and fine-tuned settings without a concrete construction. A source-supported scalar worked example now demonstrates the distinct update policies.",
+      "action": "knowledge/completeness/python-transfer-review-20260907.json"
+    },
+    {
+      "packet": "python_zero_to_ml_ai-0038",
+      "course": "python_zero_to_ml_ai",
+      "source_pointer": "/diagnostic/0/answer",
+      "finding": {
+        "basis": "deduction",
+        "issue_type": "fact",
+        "quote": "Multiplication is performed before addition: 3 times 4 is 12, then 2 plus 12 is 14.",
+        "reason": "The calculation should be 3 * 4 + 2, which equals 14. The order of operations should be clarified.",
+        "record_id": "R00185",
+        "suggested_fix": "Multiplication is performed before addition: 3 times 4 is 12, then 12 plus 2 is 14.",
+        "field": "/answer",
+        "exact_quote_locations": [
+          "/answer"
+        ]
+      },
+      "disposition": "rejected_false_positive",
+      "rationale": "Both 2 + 12 and 12 + 2 equal 14; the original explanation correctly applies multiplication before addition. No correction is justified."
+    }
+  ],
+  "review_limitations": [
+    "This is a second-model screen and author/source adjudication, not independent expert certification.",
+    "Record IDs prove response coverage, not that a model correctly understood every assertion.",
+    "The input inventory includes repeated projections and numerical chart values; its field count is not a count of distinct verified facts.",
+    "The screen is bound to the pre-correction snapshots. Current CV and Python changes have separate journals and are not silently covered by the old model receipts.",
+    "No whole-course claim-evidence ledger, learner mastery or human proofreading state was upgraded."
+  ],
+  "full_independent_factual_review_complete": false,
+  "full_all_course_manual_proofreading_complete": false,
+  "native_word_ui_test_passed": false
+}

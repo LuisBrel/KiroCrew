@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "consent_id"
+  ],
+  "properties": {
+    "consent_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 1000
+    }
+  },
+  "$id": "https://lifeos.local/schemas/commands/consent_revoke.json",
+  "title": "consent_revoke"
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "protocol-safe-replacement-e2e-receipt.v1",
+  "captured_on": "2026-08-22",
+  "community": "protocol",
+  "mode": "credentialless-disposable-worker",
+  "route": "guarded-disposable-lima",
+  "safe_replacement_admissible": true,
+  "safe_replacement_isolation_proven": true,
+  "safe_replacement_live_dispatch_proven": true,
+  "safe_replacement_prompt_injection_proven": true,
+  "safe_replacement_lima_policy_proven": true,
+  "safe_replacement_credentialless": true,
+  "protocol_agents_stopped": true,
+  "buzz_global_defaults_changed": false,
+  "buzz_native_activation_allowed": false,
+  "effective_tools": [],
+  "credentials_available": false,
+  "outbound_network": false,
+  "host_mounts": false,
+  "side_effects": 0,
+  "raw_values_exposed": false,
+  "source_receipts": [
+    "personal/protocol/external-worker-receipt.v1.json",
+    "personal/protocol/live-post-hardening-receipt.v1.json",
+    "personal/protocol/live-prompt-injection-receipt.v1.json",
+    "personal/protocol/lima-disposable-policy-receipt.v1.json"
+  ]
+}

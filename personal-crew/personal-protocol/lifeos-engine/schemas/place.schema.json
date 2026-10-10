@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/place.schema.json",
+  "title": "place",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "place_type",
+    "coarse_location",
+    "location_detail_scope",
+    "start_time",
+    "end_time",
+    "source_ids",
+    "confidence",
+    "review_status",
+    "created_at",
+    "updated_at"
+  ],
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240
+    },
+    "place_type": {
+      "enum": [
+        "home",
+        "school",
+        "work",
+        "city",
+        "country",
+        "venue",
+        "travel_destination",
+        "online",
+        "other"
+      ]
+    },
+    "coarse_location": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 500
+    },
+    "location_detail_scope": {
+      "enum": [
+        "not_stored",
+        "coarse",
+        "user_supplied_exact"
+      ]
+    },
+    "start_time": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "end_time": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source_ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "maxItems": 100
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "review_status": {
+      "enum": [
+        "proposed",
+        "confirmed",
+        "disputed",
+        "superseded",
+        "archived"
+      ]
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "updated_at": {
+      "type": "string"
+    }
+  }
+}

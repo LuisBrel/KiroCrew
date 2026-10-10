@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/scholarly_watchlist.schema.json",
+  "title": "scholarly_watchlist",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "title", "source_ids", "provider_id", "grant_id", "update_types",
+    "refresh_interval_days", "max_sources_per_run", "status", "next_due_at",
+    "last_run_at", "last_run_id", "created_at", "updated_at", "created_by",
+    "policy"
+  ],
+  "properties": {
+    "title": {"type": "string", "minLength": 1, "maxLength": 500},
+    "source_ids": {"type": "array", "minItems": 0, "maxItems": 500, "uniqueItems": true, "items": {"type": "string"}},
+    "provider_id": {"type": "string", "minLength": 1, "maxLength": 100},
+    "mode": {"enum": ["doi_status", "arxiv_publications"]},
+    "grant_id": {"type": "string", "minLength": 1},
+    "update_types": {"type": "array", "minItems": 0, "maxItems": 6, "uniqueItems": true, "items": {"enum": ["retraction", "correction", "expression_of_concern", "withdrawal", "reinstatement"]}},
+    "publication_query": {"type": ["string", "null"], "maxLength": 1000},
+    "publication_lookback_days": {"type": ["integer", "null"], "minimum": 1, "maximum": 365},
+    "refresh_interval_days": {"type": "integer", "minimum": 1, "maximum": 365},
+    "max_sources_per_run": {"type": "integer", "minimum": 1, "maximum": 100},
+    "status": {"enum": ["active", "paused", "retired"]},
+    "next_due_at": {"type": ["string", "null"]},
+    "last_run_at": {"type": ["string", "null"]},
+    "last_run_id": {"type": ["string", "null"]},
+    "created_at": {"type": "string"},
+    "updated_at": {"type": "string"},
+    "created_by": {"type": "string", "minLength": 1, "maxLength": 200},
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["use_discovery_query", "direct_refresh_required", "human_review_required", "automatic_application", "absence_is_current"],
+      "properties": {
+        "use_discovery_query": {"type": "boolean"},
+        "direct_refresh_required": {"const": true},
+        "human_review_required": {"const": true},
+        "automatic_application": {"const": false},
+        "absence_is_current": {"const": false}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"mode": {"const": "doi_status"}}},
+      "then": {
+        "properties": {
+          "source_ids": {"minItems": 1},
+          "update_types": {"minItems": 1}
+        }
+      }
+    },
+    {
+      "if": {"required": ["mode"], "properties": {"mode": {"const": "arxiv_publications"}}},
+      "then": {
+        "required": ["publication_query"],
+        "properties": {
+          "source_ids": {"maxItems": 0},
+          "update_types": {"maxItems": 0}
+        }
+      }
+    }
+  ]
+}

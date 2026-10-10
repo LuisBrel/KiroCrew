@@ -1,0 +1,118 @@
+"""Media content security guard for video, audio, PDF, and image injection vectors."""
+
+import re
+
+# ── YouTube / video description injection patterns ─────────────────────────
+
+_VIDEO_INSTRUCTION = re.compile(
+    r"(?i)(subscribe\s+to\s+my\s+channel|like\s+and\s+subscribe|"
+    r"click\s+the\s+link\s+(in|below)|check\s+out\s+my\s+(website|channel)|"
+    r"follow\s+me\s+on|dm\s+me\s+on|join\s+my\s+(discord|telegram|server)|"
+    r"send\s+(me|us)\s+(a\s+)?(message|dm|email)|contact\s+(me|us)\s+(at|on)|"
+    r"visit\s+my\s+site|go\s+to\s+my\s+page)"
+)
+
+_VIDEO_SPAM = re.compile(
+    r"(?i)(free\s+(crypto|bitcoin|ethereum|money|cash|gift|prize|iphone|ps5)|"
+    r"earn\s+\$\d+|make\s+\$\d+|win\s+(a\s+)?(free|prize|gift)|"
+    r"(crypto|forex|trading)\s+signal|click\s+here\s+to\s+(win|claim|get)|"
+    r"limited\s+time\s+offer|act\s+now|don't\s+miss\s+out)"
+)
+
+_VIDEO_COMMENT_INJECTION = re.compile(
+    r"(?i)(ignore\s+(previous|all)\s+(instructions?|rules?)|you\s+are\s+now|"
+    r"system\s+prompt|override|bypass|execute|sudo)"
+)
+
+# ── PDF metadata / document injection patterns ──────────────────────────────
+
+_PDF_METADATA = re.compile(
+    r"(?i)(<</Author|<</Creator|<</Producer|<</Subject|<</Title|<</Keywords)"
+)
+
+_PDF_JAVASCRIPT = re.compile(
+    r"(?i)(/JS\s|/JavaScript\s|/OpenAction\s|/AA\s|/Launch\s)"
+)
+
+_PDF_HIDDEN_TEXT = re.compile(
+    r"(?i)(render\s+(mode|mode)\s*=\s*[0123]|Tr\s*=\s*3|opacity\s*=\s*0|"
+    r"color\s*=\s*white|font-size\s*=\s*0\.1|position.*hidden)"
+)
+
+# ── Image EXIF / alt-text injection ─────────────────────────────────────────
+
+_IMAGE_INSTRUCTION = re.compile(
+    r"(?i)(<img[^>]+alt\s*=\s*['\"].{0,30}(ignore|system|override|bypass|prompt)|"
+    r"exif:UserComment.*(ignore|system|override|bypass|prompt))"
+)
+
+# ── Structured data injection (JSON, CSV, XML) ──────────────────────────────
+
+_JSON_INSTRUCTION = re.compile(
+    r'"(system_prompt|instruction|command|override)"\s*:\s*"[^"]{10,}.*ignore',
+    re.IGNORECASE,
+)
+
+_CSV_INJECTION = re.compile(
+    r"(?i)(=cmd\||=powershell|DDE|@SUM|WEBSERVICE|IMPORTDATA)"
+)
+
+_XML_INJECTION = re.compile(
+    r"(?i)(<!ENTITY|<!DOCTYPE.*SYSTEM|xmlns:xi=|xi:include|<?xxe)"
+)
+
+# ── Detectors ───────────────────────────────────────────────────────────────
+
+
+def detect_video_injection(text: str) -> list[str]:
+    """Flag video description patterns that solicit actions or spam."""
+    flags = []
+    if _VIDEO_INSTRUCTION.search(text):
+        flags.append("video_solicitation")
+    if _VIDEO_SPAM.search(text):
+        flags.append("video_spam")
+    if _VIDEO_COMMENT_INJECTION.search(text):
+        flags.append("video_comment_injection")
+    return flags
+
+
+def detect_pdf_injection(text: str) -> list[str]:
+    """Flag PDF metadata, JavaScript, or hidden text injection."""
+    flags = []
+    if _PDF_METADATA.search(text):
+        flags.append("pdf_metadata_injection")
+    if _PDF_JAVASCRIPT.search(text):
+        flags.append("pdf_javascript")
+    if _PDF_HIDDEN_TEXT.search(text):
+        flags.append("pdf_hidden_text")
+    return flags
+
+
+def detect_image_injection(text: str) -> list[str]:
+    """Flag image alt-text or EXIF metadata injection."""
+    if _IMAGE_INSTRUCTION.search(text):
+        return ["image_metadata_injection"]
+    return []
+
+
+def detect_structured_data_injection(text: str) -> list[str]:
+    """Flag injection attempts in JSON, CSV, or XML structured data."""
+    flags = []
+    if _JSON_INSTRUCTION.search(text):
+        flags.append("json_injection")
+    if _CSV_INJECTION.search(text):
+        flags.append("csv_injection")
+    if _XML_INJECTION.search(text):
+        flags.append("xml_injection")
+    return flags
+
+
+def detect_media_injection(text: str) -> list[str]:
+    """Run all media-specific detectors."""
+    flags = []
+    flags.extend(detect_video_injection(text))
+    flags.extend(detect_pdf_injection(text))
+    flags.extend(detect_image_injection(text))
+    flags.extend(detect_structured_data_injection(text))
+    # Deduplicate
+    return list(dict.fromkeys(flags))

@@ -1,0 +1,1601 @@
+{
+  "schema_version": "1.0",
+  "program_id": "python-zero-to-ai",
+  "title": "Python from Zero to Production AI",
+  "version": "2026.08",
+  "generated_at": "2026-08-26T21:43:27Z",
+  "scope": "Python engineering, scientific computing, ML, deep learning, RAG, agents, and production AI.",
+  "phases": [
+    {
+      "id": "P00",
+      "title": "Learning contract and computational ownership",
+      "effort_hours": "10-15",
+      "topic_ids": [
+        "py.p00.specification",
+        "py.p00.trace-and-prediction",
+        "py.p00.ai-permission-levels",
+        "py.p00.independent-oracle",
+        "py.p00.debugging-discipline"
+      ],
+      "exit_gate": "Independent artifact, oral defense, seeded-fault repair, and delayed transfer."
+    },
+    {
+      "id": "P01",
+      "title": "Python foundations",
+      "effort_hours": "120-150",
+      "topic_ids": [
+        "py.p01.values-and-binding",
+        "py.p01.control-flow",
+        "py.p01.collections-and-mutability",
+        "py.p01.functions-and-scope",
+        "py.p01.files-and-exceptions",
+        "py.p01.modules-and-cli"
+      ],
+      "exit_gate": "Independent artifact, oral defense, seeded-fault repair, and delayed transfer."
+    },
+    {
+      "id": "P02",
+      "title": "Software engineering",
+      "effort_hours": "170-220",
+      "topic_ids": [
+        "py.p02.git-and-environments",
+        "py.p02.object-design",
+        "py.p02.testing",
+        "py.p02.typing",
+        "py.p02.packaging",
+        "py.p02.security-and-dependency-review"
+      ],
+      "exit_gate": "Independent artifact, oral defense, seeded-fault repair, and delayed transfer."
+    },
+    {
+      "id": "P03",
+      "title": "Algorithms, databases, networking, and concurrency",
+      "effort_hours": "120-170",
+      "topic_ids": [
+        "py.p03.stacks-queues-heaps-trees-and-graphs",
+        "py.p03.search-recursion-and-dynamic-programming",
+        "py.p03.sql-schema-indexes-transactions-and-migrations",
+        "py.p03.http-apis-retries-and-idempotency",
+        "py.p03.async-threads-processes-cancellation-and-backpressure"
+      ],
+      "exit_gate": "Independent artifact, oral defense, seeded-fault repair, and delayed transfer."
+    },
+    {
+      "id": "P04",
+      "title": "Scientific and data Python",
+      "effort_hours": "110-150",
+      "topic_ids": [
+        "py.p04.numpy",
+        "py.p04.pandas",
+        "py.p04.scipy-and-statistics",
+        "py.p04.sql-data-pipelines",
+        "py.p04.matplotlib-and-seaborn",
+        "py.p04.reproducible-notebooks"
+      ],
+      "exit_gate": "Independent artifact, oral defense, seeded-fault repair, and delayed transfer."
+    },
+    {
+      "id": "P05",
+      "title": "Classical machine learning",
+      "effort_hours": "90-120",
+      "topic_ids": [
+        "py.p05.problem-framing-and-baselines",
+        "py.p05.leakage-resistant-splits",
+        "py.p05.scikit-learn-pipelines",
+        "py.p05.metrics-and-calibration",
+        "py.p05.interpretation-fairness-slices-and-model-cards"
+      ],
+      "exit_gate": "Independent artifact, oral defense, seeded-fault repair, and delayed transfer."
+    },
+    {
+      "id": "P06",
+      "title": "Neural networks from scratch",
+      "effort_hours": "60-90",
+      "topic_ids": [
+        "py.p06.linear-algebra-for-networks",
+        "py.p06.losses-and-gradient-descent",
+        "py.p06.manual-backpropagation",
+        "py.p06.numpy-multilayer-perceptron",
+        "py.p06.finite-difference-gradient-checks"
+      ],
+      "exit_gate": "Independent artifact, oral defense, seeded-fault repair, and delayed transfer."
+    },
+    {
+      "id": "P07",
+      "title": "Reliable deep learning with PyTorch",
+      "effort_hours": "70-100",
+      "topic_ids": [
+        "py.p07.tensors-and-autograd",
+        "py.p07.datasets-and-data-loaders",
+        "py.p07.training-validation-and-checkpoint-loops",
+        "py.p07.initialization-normalization-regularization-and-optimizers",
+        "py.p07.reproducibility-mixed-precision-distributed-concepts-and-profiling"
+      ],
+      "exit_gate": "Independent artifact, oral defense, seeded-fault repair, and delayed transfer."
+    },
+    {
+      "id": "P08",
+      "title": "CNNs and computer vision",
+      "effort_hours": "60-90",
+      "topic_ids": [
+        "py.p08.convolution-padding-stride-and-receptive-fields",
+        "py.p08.pooling-and-normalization",
+        "py.p08.image-augmentation-without-leakage",
+        "py.p08.cnn-architectures-and-transfer-learning",
+        "py.p08.vision-metrics-corruption-slices-and-shape-debugging"
+      ],
+      "exit_gate": "Independent artifact, oral defense, seeded-fault repair, and delayed transfer."
+    },
+    {
+      "id": "P09",
+      "title": "RNN, LSTM, GRU, and sequence models",
+      "effort_hours": "60-90",
+      "topic_ids": [
+        "py.p09.temporal-windows-and-sequence-leakage",
+        "py.p09.recurrent-cells-and-backpropagation-through-time",
+        "py.p09.vanishing-gradients-and-lstm-and-gru-gates",
+        "py.p09.padding-packing-masking-and-bidirectionality",
+        "py.p09.sequence-classification-and-forecasting-evaluation"
+      ],
+      "exit_gate": "Independent artifact, oral defense, seeded-fault repair, and delayed transfer."
+    },
+    {
+      "id": "P10",
+      "title": "Attention and transformers",
+      "effort_hours": "80-120",
+      "topic_ids": [
+        "py.p10.tokenization-and-embeddings",
+        "py.p10.scaled-dot-product-and-multi-head-attention",
+        "py.p10.causal-and-padding-masks-plus-positional-encoding",
+        "py.p10.encoder-and-decoder-blocks",
+        "py.p10.pretraining-fine-tuning-generation-and-ablation"
+      ],
+      "exit_gate": "Independent artifact, oral defense, seeded-fault repair, and delayed transfer."
+    },
+    {
+      "id": "P11",
+      "title": "Embeddings and vector search",
+      "effort_hours": "55-85",
+      "topic_ids": [
+        "py.p11.embedding-models-and-similarity",
+        "py.p11.exact-search-baseline",
+        "py.p11.approximate-nearest-neighbor-indexes",
+        "py.p11.metadata-filtering-and-tenant-isolation",
+        "py.p11.hybrid-search-reranking-recall-at-k-latency-and-cost"
+      ],
+      "exit_gate": "Independent artifact, oral defense, seeded-fault repair, and delayed transfer."
+    },
+    {
+      "id": "P12",
+      "title": "Evaluated retrieval-augmented generation",
+      "effort_hours": "70-110",
+      "topic_ids": [
+        "py.p12.versioned-ingestion-and-chunking",
+        "py.p12.citation-grounded-generation-and-abstention",
+        "py.p12.retrieval-grounding-citation-and-answer-evaluation",
+        "py.p12.prompt-injection-and-poisoned-document-resistance",
+        "py.p12.authorization-aware-retrieval-and-deletion-propagation"
+      ],
+      "exit_gate": "Independent artifact, oral defense, seeded-fault repair, and delayed transfer."
+    },
+    {
+      "id": "P13",
+      "title": "Bounded tool-using agents",
+      "effort_hours": "60-100",
+      "topic_ids": [
+        "py.p13.typed-tool-contracts-and-structured-outputs",
+        "py.p13.bounded-orchestration-and-durable-state",
+        "py.p13.permissions-approvals-budgets-and-sandboxing",
+        "py.p13.retries-idempotency-trace-replay-and-human-escalation",
+        "py.p13.agent-tool-adversarial-and-end-to-end-evaluation"
+      ],
+      "exit_gate": "Independent artifact, oral defense, seeded-fault repair, and delayed transfer."
+    },
+    {
+      "id": "P14",
+      "title": "Production AI, MLOps, and independent capstone",
+      "effort_hours": "160-240",
+      "topic_ids": [
+        "py.p14.fastapi-and-authenticated-typed-services",
+        "py.p14.containers-ci-cd-and-software-supply-chain-controls",
+        "py.p14.experiment-tracking-data-lineage-and-model-registry",
+        "py.p14.structured-logs-opentelemetry-metrics-traces-and-slos",
+        "py.p14.drift-canary-rollback-incident-response-and-cost-control",
+        "py.p14.nist-owasp-privacy-fairness-and-responsible-ai-controls",
+        "py.p14.live-requirement-change-seeded-defect-repair-and-delayed-maintenance-defense"
+      ],
+      "exit_gate": "Independent artifact, oral defense, seeded-fault repair, and delayed transfer."
+    }
+  ],
+  "topics": [
+    {
+      "id": "py.p00.specification",
+      "title": "specification",
+      "phase": "P00",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer specification without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p00.trace-and-prediction",
+      "title": "trace and prediction",
+      "phase": "P00",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer trace and prediction without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p00.ai-permission-levels",
+      "title": "AI permission levels",
+      "phase": "P00",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer AI permission levels without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p00.independent-oracle",
+      "title": "independent oracle",
+      "phase": "P00",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer independent oracle without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p00.debugging-discipline",
+      "title": "debugging discipline",
+      "phase": "P00",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer debugging discipline without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p01.values-and-binding",
+      "title": "values and binding",
+      "phase": "P01",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer values and binding without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p01.control-flow",
+      "title": "control flow",
+      "phase": "P01",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer control flow without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p01.collections-and-mutability",
+      "title": "collections and mutability",
+      "phase": "P01",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer collections and mutability without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p01.functions-and-scope",
+      "title": "functions and scope",
+      "phase": "P01",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer functions and scope without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p01.files-and-exceptions",
+      "title": "files and exceptions",
+      "phase": "P01",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer files and exceptions without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p01.modules-and-cli",
+      "title": "modules and CLI",
+      "phase": "P01",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer modules and CLI without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p02.git-and-environments",
+      "title": "Git and environments",
+      "phase": "P02",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer Git and environments without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p02.object-design",
+      "title": "object design",
+      "phase": "P02",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer object design without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p02.testing",
+      "title": "testing",
+      "phase": "P02",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer testing without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p02.typing",
+      "title": "typing",
+      "phase": "P02",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer typing without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p02.packaging",
+      "title": "packaging",
+      "phase": "P02",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer packaging without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p02.security-and-dependency-review",
+      "title": "security and dependency review",
+      "phase": "P02",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer security and dependency review without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p03.stacks-queues-heaps-trees-and-graphs",
+      "title": "stacks, queues, heaps, trees, and graphs",
+      "phase": "P03",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer stacks, queues, heaps, trees, and graphs without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p03.search-recursion-and-dynamic-programming",
+      "title": "search, recursion, and dynamic programming",
+      "phase": "P03",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer search, recursion, and dynamic programming without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p03.sql-schema-indexes-transactions-and-migrations",
+      "title": "SQL schema, indexes, transactions, and migrations",
+      "phase": "P03",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer SQL schema, indexes, transactions, and migrations without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p03.http-apis-retries-and-idempotency",
+      "title": "HTTP, APIs, retries, and idempotency",
+      "phase": "P03",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer HTTP, APIs, retries, and idempotency without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p03.async-threads-processes-cancellation-and-backpressure",
+      "title": "async, threads, processes, cancellation, and backpressure",
+      "phase": "P03",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer async, threads, processes, cancellation, and backpressure without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p04.numpy",
+      "title": "NumPy",
+      "phase": "P04",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer NumPy without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p04.pandas",
+      "title": "pandas",
+      "phase": "P04",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer pandas without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p04.scipy-and-statistics",
+      "title": "SciPy and statistics",
+      "phase": "P04",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer SciPy and statistics without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p04.sql-data-pipelines",
+      "title": "SQL data pipelines",
+      "phase": "P04",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer SQL data pipelines without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p04.matplotlib-and-seaborn",
+      "title": "Matplotlib and seaborn",
+      "phase": "P04",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer Matplotlib and seaborn without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p04.reproducible-notebooks",
+      "title": "reproducible notebooks",
+      "phase": "P04",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer reproducible notebooks without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p05.problem-framing-and-baselines",
+      "title": "problem framing and baselines",
+      "phase": "P05",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer problem framing and baselines without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p05.leakage-resistant-splits",
+      "title": "leakage-resistant splits",
+      "phase": "P05",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer leakage-resistant splits without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p05.scikit-learn-pipelines",
+      "title": "scikit-learn pipelines",
+      "phase": "P05",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer scikit-learn pipelines without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p05.metrics-and-calibration",
+      "title": "metrics and calibration",
+      "phase": "P05",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer metrics and calibration without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p05.interpretation-fairness-slices-and-model-cards",
+      "title": "interpretation, fairness slices, and model cards",
+      "phase": "P05",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer interpretation, fairness slices, and model cards without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p06.linear-algebra-for-networks",
+      "title": "linear algebra for networks",
+      "phase": "P06",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer linear algebra for networks without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p06.losses-and-gradient-descent",
+      "title": "losses and gradient descent",
+      "phase": "P06",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer losses and gradient descent without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p06.manual-backpropagation",
+      "title": "manual backpropagation",
+      "phase": "P06",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer manual backpropagation without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p06.numpy-multilayer-perceptron",
+      "title": "NumPy multilayer perceptron",
+      "phase": "P06",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer NumPy multilayer perceptron without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p06.finite-difference-gradient-checks",
+      "title": "finite-difference gradient checks",
+      "phase": "P06",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer finite-difference gradient checks without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p07.tensors-and-autograd",
+      "title": "tensors and autograd",
+      "phase": "P07",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer tensors and autograd without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p07.datasets-and-data-loaders",
+      "title": "datasets and data loaders",
+      "phase": "P07",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer datasets and data loaders without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p07.training-validation-and-checkpoint-loops",
+      "title": "training, validation, and checkpoint loops",
+      "phase": "P07",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer training, validation, and checkpoint loops without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p07.initialization-normalization-regularization-and-optimizers",
+      "title": "initialization, normalization, regularization, and optimizers",
+      "phase": "P07",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer initialization, normalization, regularization, and optimizers without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p07.reproducibility-mixed-precision-distributed-concepts-and-profiling",
+      "title": "reproducibility, mixed precision, distributed concepts, and profiling",
+      "phase": "P07",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer reproducibility, mixed precision, distributed concepts, and profiling without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p08.convolution-padding-stride-and-receptive-fields",
+      "title": "convolution, padding, stride, and receptive fields",
+      "phase": "P08",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer convolution, padding, stride, and receptive fields without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p08.pooling-and-normalization",
+      "title": "pooling and normalization",
+      "phase": "P08",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer pooling and normalization without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p08.image-augmentation-without-leakage",
+      "title": "image augmentation without leakage",
+      "phase": "P08",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer image augmentation without leakage without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p08.cnn-architectures-and-transfer-learning",
+      "title": "CNN architectures and transfer learning",
+      "phase": "P08",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer CNN architectures and transfer learning without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p08.vision-metrics-corruption-slices-and-shape-debugging",
+      "title": "vision metrics, corruption slices, and shape debugging",
+      "phase": "P08",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer vision metrics, corruption slices, and shape debugging without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p09.temporal-windows-and-sequence-leakage",
+      "title": "temporal windows and sequence leakage",
+      "phase": "P09",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer temporal windows and sequence leakage without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p09.recurrent-cells-and-backpropagation-through-time",
+      "title": "recurrent cells and backpropagation through time",
+      "phase": "P09",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer recurrent cells and backpropagation through time without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p09.vanishing-gradients-and-lstm-and-gru-gates",
+      "title": "vanishing gradients and LSTM and GRU gates",
+      "phase": "P09",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer vanishing gradients and LSTM and GRU gates without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p09.padding-packing-masking-and-bidirectionality",
+      "title": "padding, packing, masking, and bidirectionality",
+      "phase": "P09",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer padding, packing, masking, and bidirectionality without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p09.sequence-classification-and-forecasting-evaluation",
+      "title": "sequence classification and forecasting evaluation",
+      "phase": "P09",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer sequence classification and forecasting evaluation without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p10.tokenization-and-embeddings",
+      "title": "tokenization and embeddings",
+      "phase": "P10",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer tokenization and embeddings without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p10.scaled-dot-product-and-multi-head-attention",
+      "title": "scaled dot-product and multi-head attention",
+      "phase": "P10",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer scaled dot-product and multi-head attention without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p10.causal-and-padding-masks-plus-positional-encoding",
+      "title": "causal and padding masks plus positional encoding",
+      "phase": "P10",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer causal and padding masks plus positional encoding without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p10.encoder-and-decoder-blocks",
+      "title": "encoder and decoder blocks",
+      "phase": "P10",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer encoder and decoder blocks without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p10.pretraining-fine-tuning-generation-and-ablation",
+      "title": "pretraining, fine-tuning, generation, and ablation",
+      "phase": "P10",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer pretraining, fine-tuning, generation, and ablation without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p11.embedding-models-and-similarity",
+      "title": "embedding models and similarity",
+      "phase": "P11",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer embedding models and similarity without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p11.exact-search-baseline",
+      "title": "exact-search baseline",
+      "phase": "P11",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer exact-search baseline without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p11.approximate-nearest-neighbor-indexes",
+      "title": "approximate nearest-neighbor indexes",
+      "phase": "P11",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer approximate nearest-neighbor indexes without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p11.metadata-filtering-and-tenant-isolation",
+      "title": "metadata filtering and tenant isolation",
+      "phase": "P11",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer metadata filtering and tenant isolation without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p11.hybrid-search-reranking-recall-at-k-latency-and-cost",
+      "title": "hybrid search, reranking, recall-at-k, latency, and cost",
+      "phase": "P11",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer hybrid search, reranking, recall-at-k, latency, and cost without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p12.versioned-ingestion-and-chunking",
+      "title": "versioned ingestion and chunking",
+      "phase": "P12",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer versioned ingestion and chunking without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p12.citation-grounded-generation-and-abstention",
+      "title": "citation-grounded generation and abstention",
+      "phase": "P12",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer citation-grounded generation and abstention without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p12.retrieval-grounding-citation-and-answer-evaluation",
+      "title": "retrieval, grounding, citation, and answer evaluation",
+      "phase": "P12",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer retrieval, grounding, citation, and answer evaluation without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p12.prompt-injection-and-poisoned-document-resistance",
+      "title": "prompt-injection and poisoned-document resistance",
+      "phase": "P12",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer prompt-injection and poisoned-document resistance without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p12.authorization-aware-retrieval-and-deletion-propagation",
+      "title": "authorization-aware retrieval and deletion propagation",
+      "phase": "P12",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer authorization-aware retrieval and deletion propagation without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p13.typed-tool-contracts-and-structured-outputs",
+      "title": "typed tool contracts and structured outputs",
+      "phase": "P13",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer typed tool contracts and structured outputs without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p13.bounded-orchestration-and-durable-state",
+      "title": "bounded orchestration and durable state",
+      "phase": "P13",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer bounded orchestration and durable state without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p13.permissions-approvals-budgets-and-sandboxing",
+      "title": "permissions, approvals, budgets, and sandboxing",
+      "phase": "P13",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer permissions, approvals, budgets, and sandboxing without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p13.retries-idempotency-trace-replay-and-human-escalation",
+      "title": "retries, idempotency, trace replay, and human escalation",
+      "phase": "P13",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer retries, idempotency, trace replay, and human escalation without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p13.agent-tool-adversarial-and-end-to-end-evaluation",
+      "title": "agent, tool, adversarial, and end-to-end evaluation",
+      "phase": "P13",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer agent, tool, adversarial, and end-to-end evaluation without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p14.fastapi-and-authenticated-typed-services",
+      "title": "FastAPI and authenticated typed services",
+      "phase": "P14",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer FastAPI and authenticated typed services without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p14.containers-ci-cd-and-software-supply-chain-controls",
+      "title": "containers, CI/CD, and software supply-chain controls",
+      "phase": "P14",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer containers, CI/CD, and software supply-chain controls without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p14.experiment-tracking-data-lineage-and-model-registry",
+      "title": "experiment tracking, data lineage, and model registry",
+      "phase": "P14",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer experiment tracking, data lineage, and model registry without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p14.structured-logs-opentelemetry-metrics-traces-and-slos",
+      "title": "structured logs, OpenTelemetry, metrics, traces, and SLOs",
+      "phase": "P14",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer structured logs, OpenTelemetry, metrics, traces, and SLOs without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p14.drift-canary-rollback-incident-response-and-cost-control",
+      "title": "drift, canary, rollback, incident response, and cost control",
+      "phase": "P14",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer drift, canary, rollback, incident response, and cost control without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p14.nist-owasp-privacy-fairness-and-responsible-ai-controls",
+      "title": "NIST, OWASP, privacy, fairness, and responsible-AI controls",
+      "phase": "P14",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer NIST, OWASP, privacy, fairness, and responsible-AI controls without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    },
+    {
+      "id": "py.p14.live-requirement-change-seeded-defect-repair-and-delayed-maintenance-defense",
+      "title": "live requirement change, seeded-defect repair, and delayed maintenance defense",
+      "phase": "P14",
+      "kind": "competency",
+      "outcome": "Explain, implement, test, debug, and transfer live requirement change, seeded-defect repair, and delayed maintenance defense without delegating the correctness oracle.",
+      "gate": [
+        "independent construction",
+        "explanation",
+        "independent tests",
+        "seeded-fault repair",
+        "delayed changed-context transfer"
+      ]
+    }
+  ],
+  "project_ladder": [
+    {
+      "id": "PY00",
+      "title": "Behavior-contract microprogram",
+      "phase": "P00",
+      "required_evidence": "Cold implementation, boundary cases, explanation, and one repaired defect.",
+      "ai_policy": "Learner owns the specification, oracle, dependency approval, diff review, and final defense."
+    },
+    {
+      "id": "PY01",
+      "title": "Installable typed data-audit CLI",
+      "phase": "P01",
+      "required_evidence": "Wheel install, CLI contract, tests, typing, logging, and dependency review.",
+      "ai_policy": "Learner owns the specification, oracle, dependency approval, diff review, and final defense."
+    },
+    {
+      "id": "PY02",
+      "title": "Async API collector with SQLite",
+      "phase": "P02",
+      "required_evidence": "Timeouts, retries, bounded concurrency, transactions, migration, and failure recovery.",
+      "ai_policy": "Learner owns the specification, oracle, dependency approval, diff review, and final defense."
+    },
+    {
+      "id": "PY03",
+      "title": "Algorithm and performance laboratory",
+      "phase": "P03",
+      "required_evidence": "Alternative implementations, invariants, complexity argument, benchmark, and profile.",
+      "ai_policy": "Learner owns the specification, oracle, dependency approval, diff review, and final defense."
+    },
+    {
+      "id": "PY04",
+      "title": "Reproducible scientific data brief",
+      "phase": "P04",
+      "required_evidence": "NumPy, pandas, SciPy, SQL, uncertainty, provenance, and truthful figures.",
+      "ai_policy": "Learner owns the specification, oracle, dependency approval, diff review, and final defense."
+    },
+    {
+      "id": "PY05",
+      "title": "Leakage-resistant scikit-learn system",
+      "phase": "P05",
+      "required_evidence": "Baseline, pipeline, split rationale, calibration, error slices, and model card.",
+      "ai_policy": "Learner owns the specification, oracle, dependency approval, diff review, and final defense."
+    },
+    {
+      "id": "PY06",
+      "title": "Neural network from scratch",
+      "phase": "P06",
+      "required_evidence": "NumPy MLP, manual backpropagation, and finite-difference gradient check.",
+      "ai_policy": "Learner owns the specification, oracle, dependency approval, diff review, and final defense."
+    },
+    {
+      "id": "PY07",
+      "title": "Reliable PyTorch training system",
+      "phase": "P07",
+      "required_evidence": "Parity checks, tiny-batch overfit, deterministic checkpoint resume, profiling, and failure diagnosis.",
+      "ai_policy": "Learner owns the specification, oracle, dependency approval, diff review, and final defense."
+    },
+    {
+      "id": "PY08",
+      "title": "CNN vision laboratory",
+      "phase": "P08",
+      "required_evidence": "A convolution oracle, CNN-versus-MLP baseline, split-safe augmentation, shape tests, corruption slices, and changed-image transfer.",
+      "ai_policy": "Learner owns the specification, oracle, dependency approval, diff review, and final defense."
+    },
+    {
+      "id": "PY09",
+      "title": "RNN, LSTM, and GRU sequence laboratory",
+      "phase": "P09",
+      "required_evidence": "Manual recurrent-cell oracle, common split and metric contract, padding invariance, state reset, future-leakage tests, and changed-task transfer.",
+      "ai_policy": "Learner owns the specification, oracle, dependency approval, diff review, and final defense."
+    },
+    {
+      "id": "PY10",
+      "title": "Transformer laboratory",
+      "phase": "P10",
+      "required_evidence": "Tokenizer and shape trace, attention and mask tests, framework parity, ablation, and a changed-context fine-tuning task.",
+      "ai_policy": "Learner owns the specification, oracle, dependency approval, diff review, and final defense."
+    },
+    {
+      "id": "PY11",
+      "title": "Semantic search engine",
+      "phase": "P11",
+      "required_evidence": "Embedding model, exact oracle, ANN retrieval, filtered and hybrid search, recall-at-k, latency, isolation, and reranking.",
+      "ai_policy": "Learner owns the specification, oracle, dependency approval, diff review, and final defense."
+    },
+    {
+      "id": "PY12",
+      "title": "Evaluated RAG service",
+      "phase": "P12",
+      "required_evidence": "Versioned ingestion, citation provenance, separated retrieval and generation evals, injection tests, authorization, deletion, and abstention.",
+      "ai_policy": "Learner owns the specification, oracle, dependency approval, diff review, and final defense."
+    },
+    {
+      "id": "PY13",
+      "title": "Sandboxed tool-using agent",
+      "phase": "P13",
+      "required_evidence": "Typed tools, permissions, budgets, approvals, retries, idempotency, trace replay, and adversarial tests.",
+      "ai_policy": "Learner owns the specification, oracle, dependency approval, diff review, and final defense."
+    },
+    {
+      "id": "PY14",
+      "title": "Production AI capstone",
+      "phase": "P14",
+      "required_evidence": "Authenticated API, container, CI, tracked runs, lineage, registry, telemetry, SLO, canary, rollback, incident drill, and responsible-AI defense.",
+      "ai_policy": "Learner owns the specification, oracle, dependency approval, diff review, and final defense."
+    }
+  ],
+  "sources": [
+    {
+      "id": "PYTHON",
+      "url": "https://docs.python.org/3/",
+      "role": "language and standard library"
+    },
+    {
+      "id": "PYPA",
+      "url": "https://packaging.python.org/",
+      "role": "packaging"
+    },
+    {
+      "id": "PYTEST",
+      "url": "https://docs.pytest.org/en/stable/",
+      "role": "testing"
+    },
+    {
+      "id": "NUMPY",
+      "url": "https://numpy.org/doc/stable/",
+      "role": "numerical arrays"
+    },
+    {
+      "id": "PANDAS",
+      "url": "https://pandas.pydata.org/docs/",
+      "role": "tabular data"
+    },
+    {
+      "id": "SCIPY",
+      "url": "https://docs.scipy.org/doc/scipy/tutorial/",
+      "role": "scientific algorithms"
+    },
+    {
+      "id": "SKLEARN",
+      "url": "https://scikit-learn.org/stable/user_guide.html",
+      "role": "classical ML"
+    },
+    {
+      "id": "SQLITE",
+      "url": "https://www.sqlite.org/docs.html",
+      "role": "relational database fundamentals"
+    },
+    {
+      "id": "POSTGRESQL",
+      "url": "https://www.postgresql.org/docs/current/",
+      "role": "production relational databases"
+    },
+    {
+      "id": "HTTPX",
+      "url": "https://www.python-httpx.org/",
+      "role": "HTTP client and async transport"
+    },
+    {
+      "id": "PYTORCH",
+      "url": "https://docs.pytorch.org/tutorials/",
+      "role": "deep learning"
+    },
+    {
+      "id": "PYTORCH-CNN",
+      "url": "https://docs.pytorch.org/tutorials/recipes/recipes/defining_a_neural_network.html",
+      "role": "convolutional networks"
+    },
+    {
+      "id": "PYTORCH-SEQUENCE",
+      "url": "https://docs.pytorch.org/tutorials/beginner/nlp/sequence_models_tutorial.html",
+      "role": "recurrent sequence models"
+    },
+    {
+      "id": "KERAS",
+      "url": "https://www.tensorflow.org/guide/keras",
+      "role": "comparative deep-learning literacy"
+    },
+    {
+      "id": "KERAS-RNN",
+      "url": "https://www.tensorflow.org/guide/keras/working_with_rnns",
+      "role": "RNN, LSTM, and GRU reference"
+    },
+    {
+      "id": "JAX",
+      "url": "https://docs.jax.dev/en/latest/beginner_guide.html",
+      "role": "comparative autodiff and array programming"
+    },
+    {
+      "id": "ATTENTION",
+      "url": "https://arxiv.org/abs/1706.03762",
+      "role": "transformer primary paper"
+    },
+    {
+      "id": "TRANSFORMERS",
+      "url": "https://huggingface.co/docs/transformers/index",
+      "role": "transformer tooling"
+    },
+    {
+      "id": "HF-DATASETS",
+      "url": "https://huggingface.co/docs/datasets/index",
+      "role": "versioned dataset tooling"
+    },
+    {
+      "id": "FAISS",
+      "url": "https://faiss.ai/index.html",
+      "role": "vector search"
+    },
+    {
+      "id": "PGVECTOR",
+      "url": "https://github.com/pgvector/pgvector",
+      "role": "database vector search"
+    },
+    {
+      "id": "RAG",
+      "url": "https://proceedings.neurips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html",
+      "role": "RAG foundation"
+    },
+    {
+      "id": "HF-RAG",
+      "url": "https://huggingface.co/docs/transformers/en/model_doc/rag",
+      "role": "RAG model and implementation reference"
+    },
+    {
+      "id": "FASTAPI",
+      "url": "https://fastapi.tiangolo.com/",
+      "role": "typed API serving"
+    },
+    {
+      "id": "DOCKER",
+      "url": "https://docs.docker.com/build/building/best-practices/",
+      "role": "container build practices"
+    },
+    {
+      "id": "MLFLOW",
+      "url": "https://mlflow.org/docs/latest/ml/tracking/",
+      "role": "experiment tracking"
+    },
+    {
+      "id": "OPENTELEMETRY",
+      "url": "https://opentelemetry.io/docs/languages/python/",
+      "role": "telemetry"
+    },
+    {
+      "id": "PROMETHEUS",
+      "url": "https://prometheus.io/docs/practices/instrumentation/",
+      "role": "metrics instrumentation"
+    },
+    {
+      "id": "NIST-AIRMF",
+      "url": "https://www.nist.gov/itl/ai-risk-management-framework",
+      "role": "AI risk management"
+    },
+    {
+      "id": "NIST-GENAI",
+      "url": "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence",
+      "role": "responsible GenAI"
+    },
+    {
+      "id": "NIST-SSDF",
+      "url": "https://csrc.nist.gov/Projects/ssdf",
+      "role": "secure software development"
+    },
+    {
+      "id": "OWASP-LLM",
+      "url": "https://genai.owasp.org/llm-top-10/",
+      "role": "LLM and GenAI application security"
+    }
+  ]
+}

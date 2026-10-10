@@ -1,0 +1,25 @@
+Research Studio is an independent application, not an official KiroCrew product.
+
+The backend, frontend, original lessons, fixtures and procedures in this release
+are original Research Studio work. The earlier Research Studio prototype's
+research review is retained as historical design context, not as proof that its
+proposed integrations are implemented.
+
+No implementation code from ScienceBuddy, GEPA, DSPy, AI Scientist, Agent Laboratory,
+PaperQA, nbgrader, FSRS, MLflow, DVC or the other catalog projects is bundled. Their
+names and links identify sources of concepts and possible future adapters. Each
+upstream component would require separate compatibility and license review before
+redistribution. Source visibility alone does not establish a permissive license.
+
+Runtime dependencies are not vendored. KiroCrew provides its App SDK, React and
+Python/aiohttp environment when hosted. The standalone lock file lists separately
+installed Python distributions, which retain their own licenses. The component
+inventory is not a certified SBOM or security attestation. No font files, model
+weights, API credentials, proprietary articles or research datasets are included.
+
+Iris dataset exception (0.3.0): original application MIT licensing does not replace
+the dataset's CC BY4.0 terms. Attribution: Fisher, R. A. (1936). Iris. UCI Machine
+Learning Repository, DOI10.24432/C56C76. This copy was converted from the already
+installed scikit-learn1.8.0 transport, with headers/labels made explicit. Exact
+transport/data hashes and variant limitations are in examples/iris-study/data/provenance.json.
+License reference: https://creativecommons.org/licenses/by/4.0/

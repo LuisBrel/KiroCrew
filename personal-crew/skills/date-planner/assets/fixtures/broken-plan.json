@@ -1,0 +1,52 @@
+{
+  "budget": 50.0,
+  "city": "",
+  "created_at": "2026-07-28T09:00:00",
+  "currency": "EUR",
+  "date": "2020-01-01",
+  "mood": "",
+  "party": 2,
+  "slug": "broken",
+  "stops": [
+    {
+      "arrive": "17:30",
+      "closes": "18:00",
+      "cost": 20.0,
+      "kind": "culture",
+      "last_entry": "17:00",
+      "minutes": 90,
+      "name": "Museum",
+      "source": "https://example.com/m",
+      "travel_next": 30,
+      "verified": "2020-01-01"
+    },
+    {
+      "arrive": "18:40",
+      "booked": true,
+      "cost": 70.0,
+      "kind": "dinner",
+      "kitchen_closes": "19:00",
+      "minutes": 90,
+      "name": "Dinner",
+      "travel_next": 5
+    },
+    {
+      "arrive": "20:20",
+      "cost": null,
+      "kind": "outdoor",
+      "minutes": 40,
+      "name": "Park walk",
+      "outdoor": true,
+      "travel_next": 0
+    },
+    {
+      "arrive": "21:10",
+      "booked": true,
+      "cost": 30.0,
+      "kind": "drinks",
+      "minutes": 60,
+      "name": "Bar"
+    }
+  ],
+  "transit_cost": 0
+}

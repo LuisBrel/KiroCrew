@@ -1,0 +1,15 @@
+# Optional local embedding/vector-store data
+indexes/**/vectors/
+indexes/**/*.bin
+indexes/**/*.faiss
+indexes/**/*.sqlite
+
+# Local environment and secrets
+.env
+.env.*
+*.key
+*.pem
+
+# Python caches
+__pycache__/
+*.pyc

@@ -1,0 +1,374 @@
+{
+  "schema_version": "1.0",
+  "course_slug": "statistics",
+  "course_path": "<university-root>\\input\\statistics",
+  "generated_at": "2026-07-13T18:22:22.121290+00:00",
+  "exclusion_rules": [
+    ".DS_Store",
+    ".git",
+    ".study_cache",
+    ".venv",
+    "__pycache__",
+    "generated",
+    "node_modules",
+    "study_content.py",
+    "study_outputs",
+    "study_package.json",
+    "venv"
+  ],
+  "sources": [
+    {
+      "source_id": "001-2025-0925_DLBDSSPDS01-01_Course_Book.pdf",
+      "path": "001-2025-0925_DLBDSSPDS01-01_Course_Book.pdf",
+      "role": "coursebook",
+      "type": "pdf",
+      "bytes": 24522265,
+      "sha256": "e09c59b6fcebd6d97c7c67b9a97cdd219d654cffe136c05bbcff92a5e6ff6661",
+      "status": "extracted",
+      "extracted_chars": 245899,
+      "pages": 214,
+      "extractor": "pymupdf"
+    },
+    {
+      "source_id": "20240506_DLBDSSPDS01-01_ReviewBook.pdf",
+      "path": "20240506_DLBDSSPDS01-01_ReviewBook.pdf",
+      "role": "reading",
+      "type": "pdf",
+      "bytes": 1204279,
+      "sha256": "91cc2aafb64bbede23f71ec567e1acf7d66ac60b4e05f4e44f6e6953f091c9c9",
+      "status": "extracted",
+      "extracted_chars": 57810,
+      "pages": 113,
+      "extractor": "pymupdf"
+    },
+    {
+      "source_id": "COURSE_PROJECT.md",
+      "path": "COURSE_PROJECT.md",
+      "role": "course_config",
+      "type": "md",
+      "bytes": 2352,
+      "sha256": "a66216ff14628d6087cd06a59826348c67b33bdbfa2431ad697cf9683c48a007",
+      "status": "extracted",
+      "extracted_chars": 2342
+    },
+    {
+      "source_id": "DLBDSSPDS01-01_Session1.pdf",
+      "path": "DLBDSSPDS01-01_Session1.pdf",
+      "role": "slides",
+      "type": "pdf",
+      "bytes": 327086,
+      "sha256": "d9874352a549220117c8039fb4482ccb3b38808f0a54128ee2b943aeda4139c8",
+      "status": "extracted",
+      "extracted_chars": 6647,
+      "pages": 24,
+      "extractor": "pymupdf"
+    },
+    {
+      "source_id": "DLBDSSPDS01-01_Session2.pdf",
+      "path": "DLBDSSPDS01-01_Session2.pdf",
+      "role": "slides",
+      "type": "pdf",
+      "bytes": 615088,
+      "sha256": "c62ddb132beb4e76119bdf5ba0b3f76ada60b8e11fdf5207307714ecba233598",
+      "status": "extracted",
+      "extracted_chars": 5482,
+      "pages": 23,
+      "extractor": "pymupdf"
+    },
+    {
+      "source_id": "DLBDSSPDS01-01_Session3.pdf",
+      "path": "DLBDSSPDS01-01_Session3.pdf",
+      "role": "slides",
+      "type": "pdf",
+      "bytes": 352009,
+      "sha256": "ae2dbc31ad04782190a883f9e0338027768acc92ce69979e8022dc0f1d7e8665",
+      "status": "extracted",
+      "extracted_chars": 6096,
+      "pages": 22,
+      "extractor": "pymupdf"
+    },
+    {
+      "source_id": "DLBDSSPDS01-01_Session4.pdf",
+      "path": "DLBDSSPDS01-01_Session4.pdf",
+      "role": "slides",
+      "type": "pdf",
+      "bytes": 286269,
+      "sha256": "f4e043cf039629908eb48eeb6c7268beea1074fa7f5259883f11c6a8356e1f90",
+      "status": "extracted",
+      "extracted_chars": 4659,
+      "pages": 21,
+      "extractor": "pymupdf"
+    },
+    {
+      "source_id": "DLBDSSPDS01-01_Session5.pdf",
+      "path": "DLBDSSPDS01-01_Session5.pdf",
+      "role": "slides",
+      "type": "pdf",
+      "bytes": 326174,
+      "sha256": "a4e5f44b6164dca0b61823ce72ebe11566875ab8ec72284c5eac841cdf1dc055",
+      "status": "extracted",
+      "extracted_chars": 4481,
+      "pages": 23,
+      "extractor": "pymupdf"
+    },
+    {
+      "source_id": "DLBDSSPDS01-01_Session6.pdf",
+      "path": "DLBDSSPDS01-01_Session6.pdf",
+      "role": "slides",
+      "type": "pdf",
+      "bytes": 236089,
+      "sha256": "1d9b606efc50da5c9fb8043e91f9f97a315040488f69ae8e02fde249da013f96",
+      "status": "extracted",
+      "extracted_chars": 7140,
+      "pages": 24,
+      "extractor": "pymupdf"
+    },
+    {
+      "source_id": "en-Bayesian Statistics for medical tests.txt",
+      "path": "en-Bayesian Statistics for medical tests.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 2060,
+      "sha256": "adba18d688c886b280db4b6033b5748806e43f37e7841e3944997d0c14c2faa8",
+      "status": "extracted",
+      "extracted_chars": 2060
+    },
+    {
+      "source_id": "en-Binomial distribution.txt",
+      "path": "en-Binomial distribution.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 1516,
+      "sha256": "ef93227f72bd61efacb95aa7801f965723f45d8959a71d88fbac36624298108e",
+      "status": "extracted",
+      "extracted_chars": 1516
+    },
+    {
+      "source_id": "en-Calculation of expected values.txt",
+      "path": "en-Calculation of expected values.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 2267,
+      "sha256": "90d72f2f5dd740e08867ae3d5883f2ee85912d9f7183f5059bc5e3583d223cfc",
+      "status": "extracted",
+      "extracted_chars": 2267
+    },
+    {
+      "source_id": "en-Continuous and discreet r.v..txt",
+      "path": "en-Continuous and discreet r.v..txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 26332,
+      "sha256": "0123b6fe88d8783cba18e45241c048aa5de043edc62a6365989fff3a3efbb1b5",
+      "status": "extracted",
+      "extracted_chars": 26332
+    },
+    {
+      "source_id": "en-Covariance, moments and moment generating function.txt",
+      "path": "en-Covariance, moments and moment generating function.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 18925,
+      "sha256": "fe07055414a65693221c1c1bd4fd55f22b5b36a20d4f74193f650ab84b3c8be5",
+      "status": "extracted",
+      "extracted_chars": 18925
+    },
+    {
+      "source_id": "en-Erlang distribution and gamma distribution.txt",
+      "path": "en-Erlang distribution and gamma distribution.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 1809,
+      "sha256": "fe83090714dee43877bb7b684c381e6a5b9090133b06ad1f75859b23195c177d",
+      "status": "extracted",
+      "extracted_chars": 1809
+    },
+    {
+      "source_id": "en-Independence and conditional distributions during waiting times.txt",
+      "path": "en-Independence and conditional distributions during waiting times.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 2136,
+      "sha256": "2a1b5847b0c45e503c7bf004068a7d2bb7c6e05b892d41ae908145d9ffc1668b",
+      "status": "extracted",
+      "extracted_chars": 2136
+    },
+    {
+      "source_id": "en-Inequalities.txt",
+      "path": "en-Inequalities.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 11250,
+      "sha256": "3dc69653d8a7f75e00d135082dc2a3ec147f400f7102a0e8635a1231bbb624a8",
+      "status": "extracted",
+      "extracted_chars": 11250
+    },
+    {
+      "source_id": "en-Introduction to probability theory.txt",
+      "path": "en-Introduction to probability theory.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 29756,
+      "sha256": "c4b0d272f3d0b23083391881f3048a0aa638e1a92cb153d5ebd529545cccf571",
+      "status": "extracted",
+      "extracted_chars": 29756
+    },
+    {
+      "source_id": "en-Joint distributions, marginals and conditionals.txt",
+      "path": "en-Joint distributions, marginals and conditionals.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 25302,
+      "sha256": "a0955d20cf2a20342708d8a1ce67e538058d3ddadd9d1c1fc74a86fdbb96d470",
+      "status": "extracted",
+      "extracted_chars": 25302
+    },
+    {
+      "source_id": "en-Markov┬┤s inequality.txt",
+      "path": "en-Markov┬┤s inequality.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 1338,
+      "sha256": "ab4178496366f640c8a8c9ce16063de55278cd9d05e6e9f107fa94ee23a53661",
+      "status": "extracted",
+      "extracted_chars": 1338
+    },
+    {
+      "source_id": "en-Multinomial distribution.txt",
+      "path": "en-Multinomial distribution.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 2185,
+      "sha256": "57f5a2790158a095f55a05180fd3310e3572e1d1682d943f9031012ea4a3825d",
+      "status": "extracted",
+      "extracted_chars": 2185
+    },
+    {
+      "source_id": "en-Multivariate hypergeometric distribution.txt",
+      "path": "en-Multivariate hypergeometric distribution.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 1758,
+      "sha256": "35a1860557b31ff1da5eefef658811b5abeb2b461aef8d5abbeb141302342d24",
+      "status": "extracted",
+      "extracted_chars": 1758
+    },
+    {
+      "source_id": "en-Multivariate normal distribution.txt",
+      "path": "en-Multivariate normal distribution.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 1113,
+      "sha256": "0d1222a3cb4ead5f1ee12361821f8ca6556f84fd1a80b4518624d8eb468ed84f",
+      "status": "extracted",
+      "extracted_chars": 1113
+    },
+    {
+      "source_id": "en-Negative binomial distribution.txt",
+      "path": "en-Negative binomial distribution.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 1643,
+      "sha256": "9d3d0160498d2f3071332f8a7286bfbe5b3c8dfa4be47d1fcbd95b3b46589a23",
+      "status": "extracted",
+      "extracted_chars": 1643
+    },
+    {
+      "source_id": "en-Normal distribution.txt",
+      "path": "en-Normal distribution.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 1369,
+      "sha256": "0765cd1c799f31c77614381e799f83c51fb7fa261d6f22507c8c3fdaccebaa87",
+      "status": "extracted",
+      "extracted_chars": 1369
+    },
+    {
+      "source_id": "en-Ordered samples with and without replacement.txt",
+      "path": "en-Ordered samples with and without replacement.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 1940,
+      "sha256": "1aded162afea7af489f526d7f3bc428c158527710693541006449097117f7977",
+      "status": "extracted",
+      "extracted_chars": 1940
+    },
+    {
+      "source_id": "en-Poisson distribution and exponential distribution.txt",
+      "path": "en-Poisson distribution and exponential distribution.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 2003,
+      "sha256": "ba5d8400abd4fa1facea130c3fba69f14a4cd81e7f7cc940a45fc29a4d4b461b",
+      "status": "extracted",
+      "extracted_chars": 2003
+    },
+    {
+      "source_id": "en-Range and original image from random variables.txt",
+      "path": "en-Range and original image from random variables.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 1699,
+      "sha256": "935e291e96202332aa2bd9b2d744f4c8106c901be0a492a43fca4c6659326820",
+      "status": "extracted",
+      "extracted_chars": 1699
+    },
+    {
+      "source_id": "en-Skewness and kurtosis.txt",
+      "path": "en-Skewness and kurtosis.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 2310,
+      "sha256": "20ebe552f898b5e5b3bd450d42fd27c1b8585ae5118d1dff4208a498b4ab8059",
+      "status": "extracted",
+      "extracted_chars": 2310
+    },
+    {
+      "source_id": "en-Stochastic independence and causality.txt",
+      "path": "en-Stochastic independence and causality.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 2156,
+      "sha256": "218ff177cec32532e21e1421a88e173ee295edd3bb36c9ec9e0f6c3405bafc70",
+      "status": "extracted",
+      "extracted_chars": 2156
+    },
+    {
+      "source_id": "en-The law of large numbers.txt",
+      "path": "en-The law of large numbers.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 1732,
+      "sha256": "0ec4b072178dcb1f38bb17e07b58e37042fcfa671cd7c66b521cf182ac710360",
+      "status": "extracted",
+      "extracted_chars": 1732
+    },
+    {
+      "source_id": "en-Tree diagrams for conditional probabilities.txt",
+      "path": "en-Tree diagrams for conditional probabilities.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 1241,
+      "sha256": "75b2e0b5e9818b4a118b035cf1df1a4ea229140b22a6b9ad38266d22524cbe9e",
+      "status": "extracted",
+      "extracted_chars": 1241
+    },
+    {
+      "source_id": "en-Unordered samples with and without replacement.txt",
+      "path": "en-Unordered samples with and without replacement.txt",
+      "role": "transcript",
+      "type": "txt",
+      "bytes": 1921,
+      "sha256": "a58b5fffb9cde9aec82b5bd1bad1ae4846d3e51305d9592b7fa836ba3982b527",
+      "status": "extracted",
+      "extracted_chars": 1921
+    }
+  ],
+  "summary": {
+    "total_sources": 33,
+    "extracted": 33,
+    "needs_transcription": 0,
+    "errors": 0,
+    "characters": 486317
+  }
+}

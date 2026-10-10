@@ -1,0 +1,1832 @@
+{
+ "schema": "method-cards/1",
+ "label": "authored-R15",
+ "course": "german_a1_b2_researched",
+ "applies_to": [
+  "GER-A1-B2-RESEARCH",
+  "GER-A1",
+  "GER-A2",
+  "GER-B1",
+  "GER-B2"
+ ],
+ "note": "Authored in R15 (item G2) from this course's study_package.json; it never edits the contract. Cards cover every formula, procedure and grammar rule; checks run at build time (python -m tools.method_cards build german_a1_b2_researched --write).",
+ "run_labs": false,
+ "cards": [
+  {
+   "id": "DE-2.1",
+   "section": "2.1",
+   "lesson_title": "Begrüßung und Vorstellung (Greetings and introductions)",
+   "title": "Introduce yourself: present tense of heißen, sein, kommen, wohnen; W-questions",
+   "covers": [
+    "Begrüßung und Vorstellung (Greetings and introductions)#rule"
+   ],
+   "when": [
+    "Greeting, giving your name, origin and home town; asking someone for theirs."
+   ],
+   "steps": [
+    "Choose du (informal) or Sie (formal) and keep it.",
+    "Take the verb stem (wohn-, komm-, heiß-).",
+    "Add the ending for the person (du heißt: stem in -ß takes only -t).",
+    "Questions: W-word first, verb second, subject third."
+   ],
+   "checks": [
+    "Verb is in position 2 in statements and W-questions.",
+    "du/Sie not mixed in one conversation."
+   ],
+   "pitfalls": [
+    "*Wo du wohnst?* (verb must be second: Wo wohnst du?).",
+    "*Ich bin kommen aus ...* (Ich komme aus ...)."
+   ],
+   "example": {
+    "task": "Ask a colleague formally where she comes from and answer for yourself (from Spain, living in Berlin).",
+    "lines": [
+     "Formal: Sie + verb -en.",
+     "W-word Woher + verb + subject.",
+     "Answer: ich + -e."
+    ],
+    "answer": "Woher kommen Sie? – Ich komme aus Spanien und wohne in Berlin."
+   },
+   "sheet": [
+    "Pronoun chosen (du/Sie).",
+    "Verb stem + ending.",
+    "Word order: W-word – verb – subject.",
+    "Read the sentence aloud once."
+   ],
+   "pattern": [
+    "ich -e · du -st · er/sie/es -t · wir -en · ihr -t · sie/Sie -en",
+    "sein: bin, bist, ist, sind, seid, sind",
+    "W-question: W-word + verb + subject + rest ?"
+   ]
+  },
+  {
+   "id": "DE-2.2",
+   "section": "2.2",
+   "lesson_title": "Das Alphabet und Aussprache (Alphabet and pronunciation)",
+   "title": "Spell and pronounce: letters, umlauts, ß, ei/ie",
+   "covers": [
+    "Das Alphabet und Aussprache (Alphabet and pronunciation)#rule"
+   ],
+   "when": [
+    "Spelling a name or word, reading an unknown word aloud."
+   ],
+   "steps": [
+    "Split the word into syllables.",
+    "Mark the vowel combinations ei/ie/eu/au.",
+    "Decide long or short vowel (doubled consonant after = short).",
+    "Spell letter by letter with the German letter names (ä = a-Umlaut, ß = Eszett)."
+   ],
+   "checks": [
+    "ie read as long i, ei as 'ai'.",
+    "ß never at the start of a word."
+   ],
+   "pitfalls": [
+    "Reading 'ie' and 'ei' the English way.",
+    "Writing 'Strasse' and 'Strase' as the same word: ss/ß depends on vowel length."
+   ],
+   "example": {
+    "task": "Spell your surname Müller on the phone and say how to write it without umlauts.",
+    "lines": [
+     "M – ü (u-Umlaut) – l – l – e – r.",
+     "Without umlaut: ue."
+    ],
+    "answer": "M-ü-l-l-e-r; without umlauts: Mueller."
+   },
+   "sheet": [
+    "Syllables and vowel combinations marked.",
+    "Letter names spelled out.",
+    "Alternative spelling (ae/oe/ue, ss) if needed."
+   ],
+   "pattern": [
+    "ei = [ai] (mein), ie = [iː] (Liebe)",
+    "ä/ö/ü → ae/oe/ue when the letters are missing",
+    "ß after a long vowel or diphthong (Straße), ss after a short vowel (Wasser)"
+   ]
+  },
+  {
+   "id": "DE-2.3",
+   "section": "2.3",
+   "lesson_title": "Zahlen 0-100 (Numbers 0-100)",
+   "title": "Say and write numbers 0–100",
+   "covers": [
+    "Zahlen 0-100 (Numbers 0-100)#rule"
+   ],
+   "when": [
+    "Prices, phone numbers, ages, house numbers."
+   ],
+   "steps": [
+    "Decide: quantity, price or digit sequence?",
+    "Split the number into tens and ones.",
+    "Say the ONES first, then und, then the tens.",
+    "Write it as one word; check the special spellings (sieb-, sech-, dreißig)."
+   ],
+   "checks": [
+    "The order is reversed compared with English (ones first).",
+    "Phone numbers: digit by digit or in pairs, as asked."
+   ],
+   "pitfalls": [
+    "*zwanzigeins* instead of einundzwanzig.",
+    "*sechszehn* / *siebenzehn*."
+   ],
+   "example": {
+    "task": "Write 67 and 31 in words.",
+    "lines": [
+     "67 = 7 + und + 60 → sieben + und + sechzig.",
+     "31 = 1 + und + 30 → ein + und + dreißig."
+    ],
+    "answer": "siebenundsechzig, einunddreißig"
+   },
+   "sheet": [
+    "Ones digit word.",
+    "+ und +",
+    "Tens word (as one word)."
+   ],
+   "pattern": [
+    "21–99: ones + und + tens, one word (einundzwanzig)",
+    "eins → ein- in compounds; sechzehn, siebzehn (drop -s / -en)",
+    "dreißig with ß"
+   ]
+  },
+  {
+   "id": "DE-3.1",
+   "section": "3.1",
+   "lesson_title": "Familie und Personen (Family and people)",
+   "title": "Name people: article, plural, feminine -in, mein/meine",
+   "covers": [
+    "Familie und Personen (Family and people)#rule"
+   ],
+   "when": [
+    "Introducing family members or colleagues."
+   ],
+   "steps": [
+    "Learn every noun with its article and plural.",
+    "Female person: add -in (often with umlaut: Arzt → Ärztin).",
+    "Choose mein for masculine/neuter, meine for feminine and plural.",
+    "Build the noun phrase, then the sentence."
+   ],
+   "checks": [
+    "Possessive ending agrees with the noun, not with the speaker.",
+    "Plural takes die."
+   ],
+   "pitfalls": [
+    "*mein Schwester* (meine Schwester).",
+    "Guessing plurals by English rules."
+   ],
+   "example": {
+    "task": "Introduce your sister (a doctor) and your two brothers.",
+    "lines": [
+     "Schwester is feminine → meine.",
+     "Ärztin (feminine of Arzt).",
+     "Brüder is plural → meine."
+    ],
+    "answer": "Das ist meine Schwester, sie ist Ärztin. Und das sind meine Brüder."
+   },
+   "sheet": [
+    "Noun + article + plural.",
+    "Possessive chosen from the noun's gender/number.",
+    "Complete sentence."
+   ],
+   "pattern": [
+    "der Bruder → die Brüder; die Schwester → die Schwestern",
+    "Lehrer → Lehrerin (feminine -in, plural -innen)",
+    "mein (der/das words) · meine (die words and all plurals)"
+   ]
+  },
+  {
+   "id": "DE-3.2",
+   "section": "3.2",
+   "lesson_title": "Personalpronomen und \"sein\"/\"haben\" (Personal pronouns and to be / to have)",
+   "title": "Personal pronouns with sein and haben; possessive articles",
+   "covers": [
+    "Personalpronomen und \"sein\"/\"haben\" (Personal pronouns and to be / to have)#rule"
+   ],
+   "when": [
+    "Saying who someone is and what they have."
+   ],
+   "steps": [
+    "Identify the referent and choose the pronoun (er/sie/es by grammatical gender).",
+    "Conjugate sein or haben for that pronoun.",
+    "Possessive: pick the owner's word, add -e if the noun is feminine or plural.",
+    "Check the verb is in position 2."
+   ],
+   "checks": [
+    "sie (she) + ist vs. sie (they) + sind.",
+    "das Kind → es."
+   ],
+   "pitfalls": [
+    "*er hast*, *du hat*.",
+    "*Ihr Mann* vs. *ihr Mann*: capital Ihr = formal 'your'."
+   ],
+   "example": {
+    "task": "Say that your brother is 30 and has a dog.",
+    "lines": [
+     "der Bruder → er.",
+     "sein: ist; haben: hat.",
+     "der Hund → einen Hund (accusative after haben)."
+    ],
+    "answer": "Mein Bruder ist 30. Er hat einen Hund."
+   },
+   "sheet": [
+    "Pronoun.",
+    "Verb form from the table.",
+    "Possessive with the right ending."
+   ],
+   "pattern": [
+    "sein: ich bin, du bist, er ist, wir sind, ihr seid, sie sind",
+    "haben: ich habe, du hast, er hat, wir haben, ihr habt, sie haben",
+    "Possessive (nominative): mein/dein/sein/ihr/unser/euer/ihr + -e for feminine/plural"
+   ]
+  },
+  {
+   "id": "DE-4.1",
+   "section": "4.1",
+   "lesson_title": "Tagesablauf und Uhrzeit (Daily routine and telling time)",
+   "title": "Tell the time and use separable verbs (aufstehen)",
+   "covers": [
+    "Tagesablauf und Uhrzeit (Daily routine and telling time)#rule"
+   ],
+   "when": [
+    "Daily routine, appointments, 'Wann?' questions."
+   ],
+   "steps": [
+    "Decide official (15:30 Uhr) or everyday time (halb vier).",
+    "halb = half TO the next hour.",
+    "Separable verb: conjugate the stem in position 2.",
+    "Put the prefix (auf-, an-, ein-) at the very end."
+   ],
+   "checks": [
+    "halb vier is 3:30, not 4:30.",
+    "The prefix stays attached in the infinitive (aufstehen)."
+   ],
+   "pitfalls": [
+    "*Ich aufstehe um sieben.*",
+    "Reading halb vier as 'half four' = 4:30."
+   ],
+   "example": {
+    "task": "Say you get up at 6:30 and ask a friend when she gets up.",
+    "lines": [
+     "6:30 = halb sieben.",
+     "aufstehen: stehe ... auf.",
+     "Question: Wann stehst du auf?"
+    ],
+    "answer": "Ich stehe um halb sieben auf. Wann stehst du auf?"
+   },
+   "sheet": [
+    "Time converted (halb = before the next hour).",
+    "Stem in position 2, prefix at the end.",
+    "Question word order."
+   ],
+   "pattern": [
+    "Everyday clock: Viertel nach drei (3:15), halb vier (3:30!), Viertel vor vier (3:45)",
+    "um + time for 'at'",
+    "Separable verb: prefix goes to the end — Ich stehe um 7 Uhr auf."
+   ]
+  },
+  {
+   "id": "DE-4.2",
+   "section": "4.2",
+   "lesson_title": "Hobbys und regelmäßige Verben (Hobbies and regular verbs)",
+   "title": "Regular present tense; gern, lieber, am liebsten",
+   "covers": [
+    "Hobbys und regelmäßige Verben (Hobbies and regular verbs)#rule"
+   ],
+   "when": [
+    "Talking about hobbies and preferences."
+   ],
+   "steps": [
+    "Find the stem (spiel-, arbeit-).",
+    "Add the ending; insert -e- before -st/-t if the stem ends in -t/-d.",
+    "Preference: verb + gern; comparison lieber; top am liebsten.",
+    "Check verb position 2."
+   ],
+   "checks": [
+    "du arbeitest, ihr arbeitet.",
+    "gern is an adverb, not a verb."
+   ],
+   "pitfalls": [
+    "*Ich gerne spiele Tennis* (Ich spiele gern Tennis).",
+    "*du arbeitst*."
+   ],
+   "example": {
+    "task": "Say you like tennis, prefer football, and like swimming most.",
+    "lines": [
+     "spiele gern / spiele lieber",
+     "schwimme am liebsten."
+    ],
+    "answer": "Ich spiele gern Tennis, aber lieber Fußball. Am liebsten schwimme ich."
+   },
+   "sheet": [
+    "Stem + ending (+ -e- after t/d).",
+    "gern / lieber / am liebsten after the verb.",
+    "Verb in position 2 after inversion."
+   ],
+   "pattern": [
+    "spielen: spiele, spielst, spielt, spielen, spielt, spielen",
+    "Stem in -t/-d: du arbeitest, er arbeitet (extra -e-)",
+    "gern < lieber < am liebsten (after the verb)"
+   ]
+  },
+  {
+   "id": "DE-5.1",
+   "section": "5.1",
+   "lesson_title": "Essen und Trinken (Food and drink)",
+   "title": "Ordering food: essen (e → i), möchten and mögen",
+   "covers": [
+    "Essen und Trinken (Food and drink)#rule"
+   ],
+   "when": [
+    "Ordering in a café, saying what you like."
+   ],
+   "steps": [
+    "Polite order: Ich möchte + accusative noun.",
+    "General taste: Ich mag + noun.",
+    "Stem-changing verbs change only in du and er/sie/es.",
+    "Answer an unavailable option with: Dann nehme ich ..."
+   ],
+   "checks": [
+    "ich möchte (no -t), er möchte.",
+    "du isst (double s)."
+   ],
+   "pitfalls": [
+    "*Ich mag einen Kaffee* for an order (use möchte).",
+    "*er esst*."
+   ],
+   "example": {
+    "task": "Order a coffee and say that your friend does not eat meat.",
+    "lines": [
+     "möchte + einen Kaffee.",
+     "essen → er/sie isst; kein Fleisch."
+    ],
+    "answer": "Ich möchte einen Kaffee, bitte. Mein Freund isst kein Fleisch."
+   },
+   "sheet": [
+    "Verb choice: möchten (order) vs mögen (taste).",
+    "Stem change for du/er.",
+    "Accusative object."
+   ],
+   "pattern": [
+    "essen: ich esse, du isst, er isst (stem change only du/er)",
+    "möchten (would like): möchte, möchtest, möchte",
+    "mögen (like in general): mag, magst, mag"
+   ]
+  },
+  {
+   "id": "DE-5.2",
+   "section": "5.2",
+   "lesson_title": "Im Geschäft: Artikel und Akkusativ (In the shop: articles and the accusative)",
+   "title": "Accusative articles in the shop: den, einen, keinen",
+   "covers": [
+    "Im Geschäft: Artikel und Akkusativ (In the shop: articles and the accusative)#rule"
+   ],
+   "when": [
+    "Buying something: the noun is the direct object of nehmen, kaufen, brauchen, haben."
+   ],
+   "steps": [
+    "Find the verb and its direct object.",
+    "Look up the noun's gender.",
+    "Masculine → den/einen/keinen; others unchanged.",
+    "Place the object after the verb."
+   ],
+   "checks": [
+    "Subject stays nominative.",
+    "Plural has no indefinite article (Ich kaufe Äpfel)."
+   ],
+   "pitfalls": [
+    "*Ich nehme der Pullover.*",
+    "Changing die/das in the accusative."
+   ],
+   "example": {
+    "task": "Say you take the red jumper (der Pullover) and need a bag (die Tasche).",
+    "lines": [
+     "der Pullover → den roten Pullover.",
+     "die Tasche → eine Tasche."
+    ],
+    "answer": "Ich nehme den roten Pullover und brauche eine Tasche."
+   },
+   "sheet": [
+    "Object identified.",
+    "Gender looked up.",
+    "Article changed only if masculine."
+   ],
+   "pattern": [
+    "Only masculine changes: der → den, ein → einen, kein → keinen",
+    "die, das, plural stay the same",
+    "nehmen: ich nehme, du nimmst, er nimmt"
+   ]
+  },
+  {
+   "id": "DE-6.1",
+   "section": "6.1",
+   "lesson_title": "Wohnung und Möbel (Home and furniture)",
+   "title": "es gibt + accusative; plural forms of rooms and furniture",
+   "covers": [
+    "Wohnung und Möbel (Home and furniture)#rule"
+   ],
+   "when": [
+    "Describing what exists in a flat or a room."
+   ],
+   "steps": [
+    "Use es gibt for existence, not 'es ist'.",
+    "Put the noun in the accusative (masculine: einen).",
+    "Plural: learn with the noun (das Zimmer → die Zimmer)."
+   ],
+   "checks": [
+    "es gibt never changes for plural.",
+    "Masculine object → einen / keinen."
+   ],
+   "pitfalls": [
+    "*Es gibt ein Tisch.*",
+    "*zwei Zimmern* (Zimmer has the same form in the plural)."
+   ],
+   "example": {
+    "task": "Say there is a kitchen, a balcony and two bedrooms.",
+    "lines": [
+     "die Küche → eine Küche.",
+     "der Balkon → einen Balkon.",
+     "zwei Schlafzimmer (plural unchanged)."
+    ],
+    "answer": "Es gibt eine Küche, einen Balkon und zwei Schlafzimmer."
+   },
+   "sheet": [
+    "es gibt + noun phrase.",
+    "Accusative article.",
+    "Plural form."
+   ],
+   "pattern": [
+    "es gibt + accusative (Es gibt einen Balkon.)",
+    "Plural endings: -e, -er (Umlaut), -n/-en, -s, none"
+   ]
+  },
+  {
+   "id": "DE-6.2",
+   "section": "6.2",
+   "lesson_title": "Wegbeschreibung und Präpositionen (Directions and prepositions)",
+   "title": "Directions: wo? + dative, wohin? + accusative, Sie-imperative",
+   "covers": [
+    "Wegbeschreibung und Präpositionen (Directions and prepositions)#rule"
+   ],
+   "when": [
+    "Giving and asking for directions; describing locations."
+   ],
+   "steps": [
+    "Ask: is it a place (wo?) or a movement towards (wohin?).",
+    "Choose the case and the article.",
+    "Imperative: infinitive form + Sie, verb first.",
+    "Give one step at a time and check the landmark."
+   ],
+   "checks": [
+    "neben dem Bahnhof (dative), in die Stadt (accusative).",
+    "Imperative keeps 'Sie'."
+   ],
+   "pitfalls": [
+    "*Gehen geradeaus!*",
+    "Using accusative for a fixed location."
+   ],
+   "example": {
+    "task": "Tell someone to turn left and say the bank is next to the station (der Bahnhof).",
+    "lines": [
+     "Imperative: Gehen Sie ... links.",
+     "neben + wo? → dem Bahnhof."
+    ],
+    "answer": "Gehen Sie nach links. Die Bank ist neben dem Bahnhof."
+   },
+   "sheet": [
+    "wo?/wohin? decided.",
+    "Article in that case.",
+    "Imperative with Sie, verb first."
+   ],
+   "pattern": [
+    "Location (wo?) → dative: dem/der/dem/den+n",
+    "Destination (wohin?) → accusative",
+    "Imperative (Sie): Verb + Sie ... ! (Gehen Sie geradeaus!)"
+   ]
+  },
+  {
+   "id": "DE-8.1",
+   "section": "8.1",
+   "lesson_title": "Das Perfekt: über Vergangenes sprechen (The perfect tense)",
+   "title": "Perfekt: haben/sein in position 2 + participle at the end",
+   "covers": [
+    "Das Perfekt: über Vergangenes sprechen (The perfect tense)#rule"
+   ],
+   "when": [
+    "Talking about the past in speech and e-mails."
+   ],
+   "steps": [
+    "Choose the auxiliary: sein for change of place/state (gehen, fahren, kommen, werden, bleiben), haben otherwise.",
+    "Form the participle (regular -t, irregular -en, check prefixes).",
+    "Conjugate the auxiliary for the subject.",
+    "Auxiliary in position 2, participle at the end."
+   ],
+   "checks": [
+    "Exactly one finite verb (the auxiliary).",
+    "Movement verb with a destination → sein."
+   ],
+   "pitfalls": [
+    "*Ich habe gegangen.*",
+    "*Ich habe gestern ein Film gesehen* (accusative: einen Film)."
+   ],
+   "example": {
+    "task": "Say you went to Munich on Sunday and saw a film.",
+    "lines": [
+     "fahren → sein + gefahren.",
+     "sehen → haben + gesehen.",
+     "Two clauses, each auxiliary in position 2."
+    ],
+    "answer": "Am Sonntag bin ich nach München gefahren und habe einen Film gesehen."
+   },
+   "sheet": [
+    "Auxiliary chosen (sein/haben).",
+    "Participle formed.",
+    "Auxiliary position 2, participle last."
+   ],
+   "pattern": [
+    "Subject + haben/sein (position 2) + middle field + Partizip II (end)",
+    "Participle: ge-stem-t (gemacht) / ge-stem-en (gesehen)",
+    "No ge-: -ieren (studiert) and inseparable prefixes be-, ver-, er- (besucht); separable: an-ge-rufen"
+   ]
+  },
+  {
+   "id": "DE-8.2",
+   "section": "8.2",
+   "lesson_title": "Das Praeteritum von sein, haben, Modalverben (Simple past of common verbs)",
+   "title": "Präteritum of sein, haben and the modal verbs",
+   "covers": [
+    "Das Praeteritum von sein, haben, Modalverben (Simple past of common verbs)#rule"
+   ],
+   "when": [
+    "Saying where you were, what you had, what you could/had to do."
+   ],
+   "steps": [
+    "Select the time (past).",
+    "Use war/hatte instead of the Perfekt for sein/haben.",
+    "Modal: past form in position 2 + infinitive at the end.",
+    "ich and er/sie/es have the same form (no ending)."
+   ],
+   "checks": [
+    "Modals lose the umlaut in the past (konnte, not *könnte*).",
+    "Infinitive goes to the end."
+   ],
+   "pitfalls": [
+    "*Ich habe gewesen* (Ich war / Ich bin gewesen).",
+    "*Ich konnte nicht kommen gestern* (time before the end)."
+   ],
+   "example": {
+    "task": "Say you were ill yesterday and could not come.",
+    "lines": [
+     "sein → ich war.",
+     "können → ich konnte ... kommen."
+    ],
+    "answer": "Gestern war ich krank und konnte nicht kommen."
+   },
+   "sheet": [
+    "Past form from the table.",
+    "Modal in position 2, infinitive at the end."
+   ],
+   "pattern": [
+    "sein: war, warst, war, waren, wart, waren",
+    "haben: hatte, hattest, hatte, hatten, hattet, hatten",
+    "Modals: konnte, musste, wollte, durfte, sollte, mochte (no umlaut); ich = er form"
+   ]
+  },
+  {
+   "id": "DE-9.1",
+   "section": "9.1",
+   "lesson_title": "Charakter und Gefühle (Character and feelings)",
+   "title": "Feelings: sein + adjective, haben + noun, reflexive sich freuen",
+   "covers": [
+    "Charakter und Gefühle (Character and feelings)#rule"
+   ],
+   "when": [
+    "Describing character and feelings."
+   ],
+   "steps": [
+    "Decide: adjective or noun? (Angst, Wut, Freude are nouns).",
+    "Adjective → sein; noun → haben.",
+    "Reflexive verbs keep the pronoun: ich freue mich, du freust dich.",
+    "Add the preposition with its case."
+   ],
+   "checks": [
+    "Reflexive pronoun is never dropped.",
+    "über = something now, auf = something coming."
+   ],
+   "pitfalls": [
+    "*Ich bin Angst.*",
+    "*Ich freue auf das Wochenende.*"
+   ],
+   "example": {
+    "task": "Say you are afraid of the exam but looking forward to the holiday.",
+    "lines": [
+     "Angst is a noun → habe Angst vor der Prüfung.",
+     "freuen auf + Akk. → mich auf den Urlaub."
+    ],
+    "answer": "Ich habe Angst vor der Prüfung, aber ich freue mich auf den Urlaub."
+   },
+   "sheet": [
+    "Adjective or noun decided.",
+    "sein/haben chosen.",
+    "Reflexive pronoun + preposition + case."
+   ],
+   "pattern": [
+    "sein + adjective: Ich bin froh / müde / ängstlich",
+    "haben + noun: Ich habe Angst / Hunger / Lust",
+    "sich freuen über + Akk. (now) / auf + Akk. (future)"
+   ]
+  },
+  {
+   "id": "DE-9.2",
+   "section": "9.2",
+   "lesson_title": "Dativ: Personen und Pronomen (The dative case)",
+   "title": "The dative: articles, pronouns and dative verbs",
+   "covers": [
+    "Dativ: Personen und Pronomen (The dative case)#rule"
+   ],
+   "when": [
+    "Indirect objects (to/for someone), verbs like helfen, danken, gefallen, gehören."
+   ],
+   "steps": [
+    "Find the governing word (verb or preposition).",
+    "Dative verb or the person who receives → dative.",
+    "Choose article/pronoun from the table; plural nouns add -n (den Kindern).",
+    "gefallen: the thing liked is the subject."
+   ],
+   "checks": [
+    "Der Film gefällt mir (the film is the subject).",
+    "Plural dative noun ends in -n."
+   ],
+   "pitfalls": [
+    "*Ich helfe dich.*",
+    "*Ich gefalle den Film.*"
+   ],
+   "example": {
+    "task": "Say you like the film and help your brother.",
+    "lines": [
+     "gefallen: Der Film gefällt mir.",
+     "helfen + Dat.: meinem Bruder."
+    ],
+    "answer": "Der Film gefällt mir. Ich helfe meinem Bruder."
+   },
+   "sheet": [
+    "Governing word.",
+    "Case = dative.",
+    "Form from the table (+n in plural)."
+   ],
+   "pattern": [
+    "dem (m) · der (f) · dem (n) · den + -n (plural)",
+    "Pronouns: mir, dir, ihm, ihr, ihm, uns, euch, ihnen/Ihnen",
+    "Dative verbs: helfen, danken, gefallen, gehören, antworten, gratulieren"
+   ]
+  },
+  {
+   "id": "DE-10.1",
+   "section": "10.1",
+   "lesson_title": "Körper, Krankheit, beim Arzt (Body, illness, at the doctor)",
+   "title": "At the doctor: wehtun with the dative, Schmerzen haben",
+   "covers": [
+    "Körper, Krankheit, beim Arzt (Body, illness, at the doctor)#rule"
+   ],
+   "when": [
+    "Saying what hurts and asking for help."
+   ],
+   "steps": [
+    "Choose a pattern: wehtun (body part is the subject) or Schmerzen haben.",
+    "The person is in the dative (mir, ihm).",
+    "Verb agrees with the body part: tut (one), tun (several).",
+    "Add duration (seit drei Tagen) and the request."
+   ],
+   "checks": [
+    "seit + dative for duration.",
+    "weh at the end of the clause."
+   ],
+   "pitfalls": [
+    "*Ich tue der Kopf weh.*",
+    "*Mir tut die Füße weh* (plural: tun)."
+   ],
+   "example": {
+    "task": "Say your feet have hurt for two days.",
+    "lines": [
+     "die Füße (plural) → tun.",
+     "seit + zwei Tagen (dative plural)."
+    ],
+    "answer": "Mir tun seit zwei Tagen die Füße weh."
+   },
+   "sheet": [
+    "Pattern chosen.",
+    "Dative person.",
+    "Verb agrees with the body part; weh last."
+   ],
+   "pattern": [
+    "Mir tut + Singular + weh / Mir tun + Plural + weh",
+    "Ich habe + Kopf-/Bauch-/Rückenschmerzen"
+   ]
+  },
+  {
+   "id": "DE-10.2",
+   "section": "10.2",
+   "lesson_title": "Modalverben und Ratschläge (Modal verbs and giving advice)",
+   "title": "Modal verbs and advice: the sentence bracket",
+   "covers": [
+    "Modalverben und Ratschläge (Modal verbs and giving advice)#rule"
+   ],
+   "when": [
+    "Ability, wish, obligation, permission, advice."
+   ],
+   "steps": [
+    "Choose the meaning first (können = ability, müssen = must, dürfen = may, sollen = should).",
+    "Conjugate the modal (stem change in singular).",
+    "Infinitive goes to the end.",
+    "Advice: sollte (Konjunktiv II) + infinitive."
+   ],
+   "checks": [
+    "Only the modal is conjugated.",
+    "nicht müssen = not have to; nicht dürfen = must not."
+   ],
+   "pitfalls": [
+    "*Ich kann gut schwimmen gehen morgen* (infinitives last).",
+    "*Du darfst nicht rauchen* vs. *musst nicht* confusion."
+   ],
+   "example": {
+    "task": "Advise a friend to go to the doctor and say he must not work while he is ill.",
+    "lines": [
+     "sollte + gehen.",
+     "wenn-clause first, then darfst du nicht + arbeiten."
+    ],
+    "answer": "Du solltest zum Arzt gehen. Wenn du krank bist, darfst du nicht arbeiten."
+   },
+   "sheet": [
+    "Meaning → modal.",
+    "Modal position 2.",
+    "Infinitive at the end."
+   ],
+   "pattern": [
+    "Subject + modal (position 2) + middle field + infinitive (end)",
+    "können, müssen, wollen, dürfen, sollen, mögen: ich/er have no ending (ich kann, er kann)",
+    "Advice: Du solltest / Sie sollten + infinitive"
+   ]
+  },
+  {
+   "id": "DE-11.1",
+   "section": "11.1",
+   "lesson_title": "Reisen, Wege, Verkehrsmittel (Travel, routes, transport)",
+   "title": "Travel: mit + dative, nach/zu/in, Perfekt with sein",
+   "covers": [
+    "Reisen, Wege, Verkehrsmittel (Travel, routes, transport)#rule"
+   ],
+   "when": [
+    "Means of transport, destinations, past journeys."
+   ],
+   "steps": [
+    "Transport: mit + dative.",
+    "Destination: city → nach, building/person → zu, feminine country → in die.",
+    "Past: fahren, fliegen, gehen, reisen → sein.",
+    "Check the participle at the end."
+   ],
+   "checks": [
+    "zu + dem = zum, zu + der = zur.",
+    "sein for change of place."
+   ],
+   "pitfalls": [
+    "*mit den Zug*.",
+    "*Ich habe nach Berlin gefahren.*"
+   ],
+   "example": {
+    "task": "Say you travelled to Vienna by train last week.",
+    "lines": [
+     "mit + dem Zug.",
+     "nach Wien.",
+     "reisen/fahren → bin gefahren."
+    ],
+    "answer": "Letzte Woche bin ich mit dem Zug nach Wien gefahren."
+   },
+   "sheet": [
+    "Preposition + case.",
+    "Destination preposition.",
+    "Perfekt with sein."
+   ],
+   "pattern": [
+    "mit dem Zug / mit der Bahn / mit dem Auto",
+    "nach + city/country without article; zu + person/place; in + country with article (in die Schweiz)",
+    "Movement verbs in the Perfekt: sein + participle (ich bin gefahren)"
+   ]
+  },
+  {
+   "id": "DE-11.2",
+   "section": "11.2",
+   "lesson_title": "Wechselpräpositionen (Two-way prepositions)",
+   "title": "Two-way prepositions: location (dative) or destination (accusative)",
+   "covers": [
+    "Wechselpräpositionen (Two-way prepositions)#rule"
+   ],
+   "when": [
+    "an, auf, hinter, in, neben, über, unter, vor, zwischen."
+   ],
+   "steps": [
+    "Ask wo? or wohin? about the relation.",
+    "Movement verbs (legen, stellen) → accusative; position verbs (liegen, stehen) → dative.",
+    "Choose the article in that case.",
+    "Contract where usual (im, ins, am)."
+   ],
+   "checks": [
+    "Same preposition, different case.",
+    "The verb pair tells you the question."
+   ],
+   "pitfalls": [
+    "*Ich lege das Buch auf dem Tisch.*",
+    "*Das Buch liegt auf den Tisch.*"
+   ],
+   "example": {
+    "task": "Say you put the book on the table and now it is lying on the table.",
+    "lines": [
+     "legen → wohin? → auf den Tisch.",
+     "liegen → wo? → auf dem Tisch."
+    ],
+    "answer": "Ich lege das Buch auf den Tisch. Jetzt liegt es auf dem Tisch."
+   },
+   "sheet": [
+    "wo?/wohin?",
+    "Verb pair.",
+    "Article in the case."
+   ],
+   "pattern": [
+    "wohin? (movement to a place) → accusative",
+    "wo? (position) → dative",
+    "Pairs: stellen/stehen, legen/liegen, setzen/sitzen, hängen/hängen; in + dem = im, in + das = ins"
+   ]
+  },
+  {
+   "id": "DE-12.1",
+   "section": "12.1",
+   "lesson_title": "Beruf und Arbeitswelt (Work and the workplace)",
+   "title": "Work: professions without article, werden in the present",
+   "covers": [
+    "Beruf und Arbeitswelt (Work and the workplace)#rule"
+   ],
+   "when": [
+    "Saying what you do or want to become."
+   ],
+   "steps": [
+    "Choose the verb: bin, werde, arbeite als.",
+    "Use the profession with no article.",
+    "Feminine: -in.",
+    "Add the company or field with bei / in."
+   ],
+   "checks": [
+    "No 'ein' before the profession.",
+    "verdienen (earn) ≠ gewinnen (win)."
+   ],
+   "pitfalls": [
+    "*Ich arbeite als ein Lehrer.*",
+    "*Ich gewinne 3000 Euro im Monat.*"
+   ],
+   "example": {
+    "task": "Say you work as an engineer (female) and want to become a manager.",
+    "lines": [
+     "als Ingenieurin.",
+     "werden: möchte ... werden."
+    ],
+    "answer": "Ich arbeite als Ingenieurin und möchte Managerin werden."
+   },
+   "sheet": [
+    "Verb.",
+    "Profession without article (+ -in).",
+    "Infinitive at the end after the modal."
+   ],
+   "pattern": [
+    "sein / werden / arbeiten als + profession WITHOUT article",
+    "werden: werde, wirst, wird, werden, werdet, werden",
+    "Feminine form -in (Ingenieurin)"
+   ]
+  },
+  {
+   "id": "DE-12.2",
+   "section": "12.2",
+   "lesson_title": "Nebensätze mit weil, dass, wenn (Subordinate clauses)",
+   "title": "Subordinate clauses with weil, dass, wenn: verb to the end",
+   "covers": [
+    "Nebensätze mit weil, dass, wenn (Subordinate clauses)#rule"
+   ],
+   "when": [
+    "Reasons (weil), reported content (dass), conditions/time (wenn)."
+   ],
+   "steps": [
+    "Build each clause separately.",
+    "Choose the connector (weil = reason, dass = content, wenn = condition/repeated time).",
+    "Move the conjugated verb to the end of the subordinate clause.",
+    "Comma before the connector; if the subordinate clause comes first, the main verb follows directly."
+   ],
+   "checks": [
+    "Conjugated verb is the LAST word of the subordinate clause.",
+    "ob for yes/no questions, not wenn."
+   ],
+   "pitfalls": [
+    "*weil ich bin müde*.",
+    "*Ich weiß nicht, wenn er kommt* (ob)."
+   ],
+   "example": {
+    "task": "Say you are staying at home because you are ill and think that you will come tomorrow.",
+    "lines": [
+     "weil ich krank bin.",
+     "dass ich morgen komme."
+    ],
+    "answer": "Ich bleibe zu Hause, weil ich krank bin. Ich denke, dass ich morgen komme."
+   },
+   "sheet": [
+    "Connector chosen.",
+    "Comma.",
+    "Verb at the end."
+   ],
+   "pattern": [
+    "Main clause, + connector + subject + ... + conjugated verb (end)",
+    "Perfekt/modal: ..., weil ich gearbeitet habe / arbeiten muss",
+    "Clause first: Wenn es regnet, bleibe ich zu Hause (verb – verb)"
+   ]
+  },
+  {
+   "id": "DE-14.1",
+   "section": "14.1",
+   "lesson_title": "Präteritum in Erzählungen (Simple past in narration)",
+   "title": "Präteritum in narration: weak -te, strong stem change",
+   "covers": [
+    "Präteritum in Erzählungen (Simple past in narration)#rule"
+   ],
+   "when": [
+    "Written stories, reports, CVs."
+   ],
+   "steps": [
+    "Establish the narrative frame (time, place).",
+    "Weak or strong verb? Look up strong forms.",
+    "Weak: add -te; strong: use the past stem.",
+    "ich and er/sie/es have no ending.",
+    "Link events with dann, danach, als."
+   ],
+   "checks": [
+    "ich ging (not *ich gingte*).",
+    "als for a single past event, wenn for repeated."
+   ],
+   "pitfalls": [
+    "*Ich gehte.*",
+    "*Wenn ich Kind war* (Als ich Kind war)."
+   ],
+   "example": {
+    "task": "Write: When I was a child, we lived in Madrid and I went to school by bus.",
+    "lines": [
+     "als + war.",
+     "wohnen → wohnten (weak).",
+     "gehen/fahren → fuhr (strong)."
+    ],
+    "answer": "Als ich ein Kind war, wohnten wir in Madrid und ich fuhr mit dem Bus zur Schule."
+   },
+   "sheet": [
+    "Weak/strong decided.",
+    "Correct past form.",
+    "Connector and word order."
+   ],
+   "pattern": [
+    "Weak: stem + -te + ending (machte, machtest, machte, machten, machtet, machten)",
+    "Strong: new stem, ich/er without ending (ging, kam, sah, fuhr)",
+    "sein/haben/werden: war, hatte, wurde"
+   ]
+  },
+  {
+   "id": "DE-14.2",
+   "section": "14.2",
+   "lesson_title": "Relativsätze (Relative clauses)",
+   "title": "Relative clauses: gender from the noun, case from the clause",
+   "covers": [
+    "Relativsätze (Relative clauses)#rule"
+   ],
+   "when": [
+    "Adding information to a noun (der Mann, der ...)."
+   ],
+   "steps": [
+    "Mark the antecedent and its gender/number.",
+    "Rewrite the relative clause as a main clause to find the pronoun's role.",
+    "Choose the pronoun form for that case.",
+    "Put the conjugated verb at the end; commas around the clause."
+   ],
+   "checks": [
+    "Case is NOT copied from the main clause.",
+    "Preposition comes first: die Frau, mit der ich arbeite."
+   ],
+   "pitfalls": [
+    "*Der Mann, den hilft mir* (der mir hilft).",
+    "Forgetting the comma or the verb-final order."
+   ],
+   "example": {
+    "task": "Join: Das ist der Kollege. Ich arbeite mit dem Kollegen.",
+    "lines": [
+     "Antecedent: der Kollege (m, sg).",
+     "Role: mit + dative → dem.",
+     "Pronoun: mit dem."
+    ],
+    "answer": "Das ist der Kollege, mit dem ich arbeite."
+   },
+   "sheet": [
+    "Antecedent gender/number.",
+    "Role → case.",
+    "Pronoun + verb last."
+   ],
+   "pattern": [
+    "Relative pronoun = der/die/das/die; dative plural denen; genitive dessen/deren",
+    "Gender + number from the antecedent; CASE from its role in the relative clause",
+    "Verb at the end; preposition before the pronoun (mit dem)"
+   ]
+  },
+  {
+   "id": "DE-15.1",
+   "section": "15.1",
+   "lesson_title": "Konjunktiv II: hätte, wäre, würde (Subjunctive II)",
+   "title": "Konjunktiv II: hätte, wäre, würde + infinitive",
+   "covers": [
+    "Konjunktiv II: hätte, wäre, würde (Subjunctive II)#rule"
+   ],
+   "when": [
+    "Wishes, hypotheses, unreal conditions (if I had ...)."
+   ],
+   "steps": [
+    "Decide the meaning: unreal present/future.",
+    "haben/sein/modals: use the short form (hätte, wäre, könnte).",
+    "Other verbs: würde in position 2 + infinitive at the end.",
+    "Wenn-clause: verb last; main clause starts with the verb."
+   ],
+   "checks": [
+    "No *würde haben* / *würde sein*.",
+    "Konjunktiv II is a mood, not a past tense."
+   ],
+   "pitfalls": [
+    "*Wenn ich Geld würde haben*.",
+    "Using hätte/wäre for the past without the participle."
+   ],
+   "example": {
+    "task": "Say: If I had time, I would learn Italian.",
+    "lines": [
+     "haben → hätte.",
+     "lernen → würde lernen.",
+     "wenn-clause first: verb – verb."
+    ],
+    "answer": "Wenn ich Zeit hätte, würde ich Italienisch lernen."
+   },
+   "sheet": [
+    "Meaning.",
+    "Short form or würde.",
+    "Word order with wenn."
+   ],
+   "pattern": [
+    "haben → hätte, sein → wäre, modals → könnte/müsste/dürfte",
+    "Other verbs: würde + infinitive (end)",
+    "Wenn ich Zeit hätte, würde ich reisen."
+   ]
+  },
+  {
+   "id": "DE-15.2",
+   "section": "15.2",
+   "lesson_title": "Höfliche Bitten und Ratschläge (Polite requests and advice)",
+   "title": "Polite requests and advice with Konjunktiv II",
+   "covers": [
+    "Höfliche Bitten und Ratschläge (Polite requests and advice)#rule"
+   ],
+   "when": [
+    "Asking politely, giving recommendations, reacting."
+   ],
+   "steps": [
+    "State the request clearly.",
+    "Soften: imperative → Könnten/Würden Sie ...?",
+    "Infinitive at the end, bitte in the middle field.",
+    "Leave room for an answer (Wäre das möglich?)."
+   ],
+   "checks": [
+    "Question word order: verb first.",
+    "Infinitive last."
+   ],
+   "pitfalls": [
+    "*Helfen Sie mir!* as a polite request.",
+    "*Könnten Sie mir helfen bitte?* (bitte before the infinitive)."
+   ],
+   "example": {
+    "task": "Ask your manager politely to send you the file.",
+    "lines": [
+     "Könnten Sie + mir + die Datei + schicken?",
+     "bitte in the middle field."
+    ],
+    "answer": "Könnten Sie mir bitte die Datei schicken?"
+   },
+   "sheet": [
+    "Request frame.",
+    "Middle field.",
+    "Infinitive at the end."
+   ],
+   "pattern": [
+    "Könnten Sie ... + infinitive? (ability)",
+    "Würden Sie ... + infinitive? (willingness)",
+    "Ich hätte gern ... / Sie sollten ..."
+   ]
+  },
+  {
+   "id": "DE-16.1",
+   "section": "16.1",
+   "lesson_title": "Umwelt und Nachhaltigkeit (Environment and sustainability)",
+   "title": "Cause, consequence, purpose: weil, deshalb, damit, um ... zu",
+   "covers": [
+    "Umwelt und Nachhaltigkeit (Environment and sustainability)#rule"
+   ],
+   "when": [
+    "Explaining reasons and goals in discussions (environment, work)."
+   ],
+   "steps": [
+    "Is it a cause, a consequence or a purpose?",
+    "Cause → weil (verb last); consequence → deshalb (verb right after it).",
+    "Purpose: same subject → um ... zu; different subject → damit.",
+    "Trends: immer + comparative (immer wärmer)."
+   ],
+   "checks": [
+    "deshalb takes the verb directly after it.",
+    "um ... zu: zu before the infinitive at the end."
+   ],
+   "pitfalls": [
+    "*weil es gibt zu viel Müll*.",
+    "*Ich erkläre es, um du verstehst.*"
+   ],
+   "example": {
+    "task": "Say: There is too much waste, so we separate it, in order to protect the environment.",
+    "lines": [
+     "deshalb + trennen wir.",
+     "um die Umwelt zu schützen (same subject)."
+    ],
+    "answer": "Es gibt zu viel Müll, deshalb trennen wir ihn, um die Umwelt zu schützen."
+   },
+   "sheet": [
+    "Relation type.",
+    "Connector class → word order.",
+    "Same or different subject."
+   ],
+   "pattern": [
+    "weil + verb at the end (cause)",
+    "deshalb + verb in position 2 (inversion; consequence)",
+    "um ... zu + infinitive (same subject) / damit + clause (different subject)"
+   ]
+  },
+  {
+   "id": "DE-16.2",
+   "section": "16.2",
+   "lesson_title": "Das Passiv (The passive voice)",
+   "title": "The passive: werden + Partizip II",
+   "covers": [
+    "Das Passiv (The passive voice)#rule"
+   ],
+   "when": [
+    "Processes where the action matters more than the actor (Das Haus wird gebaut)."
+   ],
+   "steps": [
+    "Make the object of the active sentence the subject.",
+    "Conjugate werden for the new subject (tense!).",
+    "Participle at the end; with a modal: participle + werden at the end.",
+    "Add the agent with von + dative only if it matters."
+   ],
+   "checks": [
+    "Process passive uses werden; sein + participle is a state.",
+    "Perfekt passive: ist ... worden (not geworden)."
+   ],
+   "pitfalls": [
+    "*Das Auto ist repariert geworden.*",
+    "*Das Haus ist gebaut* for an ongoing action."
+   ],
+   "example": {
+    "task": "Turn into passive: Die Firma repariert das Auto. Then: The car must be repaired.",
+    "lines": [
+     "Subject: das Auto → wird.",
+     "Participle repariert at the end.",
+     "Modal: muss repariert werden."
+    ],
+    "answer": "Das Auto wird (von der Firma) repariert. Das Auto muss repariert werden."
+   },
+   "sheet": [
+    "New subject.",
+    "werden form.",
+    "Participle (+ werden) at the end."
+   ],
+   "pattern": [
+    "werden (position 2) + ... + Partizip II (end)",
+    "werden: werde, wirst, wird, werden, werdet, werden",
+    "Modal passive: muss + Partizip II + werden (end); agent: von + dative"
+   ]
+  },
+  {
+   "id": "DE-17.1",
+   "section": "17.1",
+   "lesson_title": "Ausbildung, Studium, Karriere (Education and career)",
+   "title": "Education and career: fixed verb–noun collocations",
+   "covers": [
+    "Ausbildung, Studium, Karriere (Education and career)#rule"
+   ],
+   "when": [
+    "Talking about exams, studies, jobs and working-time models."
+   ],
+   "steps": [
+    "Pick the noun, then its fixed verb (learn them as pairs).",
+    "Choose the tense (often Perfekt in speech).",
+    "Check prepositions inside the collocation (durch, in).",
+    "State truthful or explicitly fictional details."
+   ],
+   "checks": [
+    "bestehen = pass, not 'exist' here.",
+    "Collocations are fixed: no free verb choice."
+   ],
+   "pitfalls": [
+    "*Ich habe die Prüfung gewonnen.*",
+    "*Ich bin in der Prüfung gefallen.*"
+   ],
+   "example": {
+    "task": "Say you passed the exam and now work part-time.",
+    "lines": [
+     "Prüfung → bestehen (Perfekt: habe bestanden).",
+     "in Teilzeit arbeiten."
+    ],
+    "answer": "Ich habe die Prüfung bestanden und arbeite jetzt in Teilzeit."
+   },
+   "sheet": [
+    "Noun + fixed verb.",
+    "Tense.",
+    "Preposition inside the phrase."
+   ],
+   "pattern": [
+    "eine Prüfung machen / ablegen / bestehen; durch eine Prüfung fallen",
+    "ein Studium abschließen; eine Ausbildung machen",
+    "in Vollzeit / Teilzeit arbeiten; befristet / unbefristet"
+   ]
+  },
+  {
+   "id": "DE-17.2",
+   "section": "17.2",
+   "lesson_title": "Genitiv und Nominalisierung (Genitive and nominalization)",
+   "title": "Genitive and nominalisation",
+   "covers": [
+    "Genitiv und Nominalisierung (Genitive and nominalization)#rule"
+   ],
+   "when": [
+    "Possession in writing, genitive prepositions (wegen, trotz, während, statt), noun-heavy style."
+   ],
+   "steps": [
+    "Masculine/neuter: des + noun with -s (or -es for one syllable: des Hauses).",
+    "Feminine/plural: der, no noun ending.",
+    "Genitive preposition + genitive article.",
+    "Check meaning by expanding the noun back into a clause (wer tut was?)."
+   ],
+   "checks": [
+    "Noun ending -s/-es for masculine/neuter.",
+    "Weak masculine nouns: des Kollegen."
+   ],
+   "pitfalls": [
+    "*wegen dem Wetter* in formal writing (des Wetters).",
+    "*des Auto* (des Autos)."
+   ],
+   "example": {
+    "task": "Say: Because of the weather the trip was cancelled. The decision of the teacher was clear.",
+    "lines": [
+     "wegen + des Wetters.",
+     "die Entscheidung des Lehrers."
+    ],
+    "answer": "Wegen des Wetters wurde die Reise abgesagt. Die Entscheidung des Lehrers war klar."
+   },
+   "sheet": [
+    "Gender → des/der.",
+    "Noun ending.",
+    "Preposition + genitive."
+   ],
+   "pattern": [
+    "des (m/n) + noun -(e)s · der (f/pl)",
+    "wegen / trotz / während / statt + genitive",
+    "Nominalisation: das Lesen; entscheiden → die Entscheidung; schön → die Schönheit"
+   ]
+  },
+  {
+   "id": "DE-18.1",
+   "section": "18.1",
+   "lesson_title": "Meinung, Argument, Diskussion (Opinion, argument, discussion)",
+   "title": "Giving an opinion and weighing two sides",
+   "covers": [
+    "Meinung, Argument, Diskussion (Opinion, argument, discussion)#rule"
+   ],
+   "when": [
+    "Discussions, opinion essays (Meinung, Argument, Gegenargument)."
+   ],
+   "steps": [
+    "State your position with a dass-clause or Meiner Meinung nach.",
+    "Give one reason (weil / denn).",
+    "Weigh: einerseits + verb + subject, andererseits + verb + subject.",
+    "Conclude (Deshalb bin ich der Meinung, dass ...)."
+   ],
+   "checks": [
+    "After 'Meiner Meinung nach' the verb comes next.",
+    "dass sends the verb to the end."
+   ],
+   "pitfalls": [
+    "*Meiner Meinung nach das ist richtig.*",
+    "*Ich denke, dass ist es gut.*"
+   ],
+   "example": {
+    "task": "Weigh home office: it saves time, but contact with colleagues is missing.",
+    "lines": [
+     "Einerseits spart man Zeit.",
+     "andererseits fehlt der Kontakt."
+    ],
+    "answer": "Einerseits spart man im Homeoffice Zeit, andererseits fehlt der Kontakt zu den Kollegen."
+   },
+   "sheet": [
+    "Position.",
+    "Reason.",
+    "Inversion after einerseits/andererseits."
+   ],
+   "pattern": [
+    "Ich finde / denke / glaube, dass + ... + verb (end)",
+    "Meiner Meinung nach + verb (position 2)",
+    "Einerseits ..., andererseits ... (each followed by the verb)"
+   ]
+  },
+  {
+   "id": "DE-18.2",
+   "section": "18.2",
+   "lesson_title": "Konnektoren: deshalb, trotzdem, obwohl, damit (Connectors)",
+   "title": "Connectors deshalb, trotzdem, obwohl, damit: three word-order classes",
+   "covers": [
+    "Konnektoren: deshalb, trotzdem, obwohl, damit (Connectors)#rule"
+   ],
+   "when": [
+    "Linking clauses with cause, contrast, concession, purpose."
+   ],
+   "steps": [
+    "Identify the connector's class.",
+    "Adverb: connector + verb + subject.",
+    "Subordinator: comma + connector + ... + verb.",
+    "Purpose with the same subject: um ... zu."
+   ],
+   "checks": [
+    "trotzdem ≈ obwohl in meaning, opposite in word order.",
+    "denn keeps normal order."
+   ],
+   "pitfalls": [
+    "*obwohl es regnet, ich gehe spazieren* (gehe ich).",
+    "*trotzdem ich gehe*."
+   ],
+   "example": {
+    "task": "Say it is raining, nevertheless you go for a walk (twice: trotzdem, obwohl).",
+    "lines": [
+     "trotzdem + gehe ich.",
+     "Obwohl es regnet, gehe ich ..."
+    ],
+    "answer": "Es regnet, trotzdem gehe ich spazieren. Obwohl es regnet, gehe ich spazieren."
+   },
+   "sheet": [
+    "Connector class.",
+    "Word order of that class.",
+    "Comma."
+   ],
+   "pattern": [
+    "Adverb (deshalb, trotzdem) in position 1 → verb next (inversion)",
+    "Subordinator (obwohl, weil, damit) → verb at the end",
+    "Coordinator (und, aber, denn, oder) → normal word order"
+   ]
+  },
+  {
+   "id": "DE-20.1",
+   "section": "20.1",
+   "lesson_title": "Konnektoren und Satzverbindungen (Advanced connectors)",
+   "title": "Advanced connectors and two-part connectors",
+   "covers": [
+    "Konnektoren und Satzverbindungen (Advanced connectors)#rule"
+   ],
+   "when": [
+    "B2 writing: precise logical links (folglich, dennoch, sofern, sowohl ... als auch)."
+   ],
+   "steps": [
+    "Choose the logical relation (consequence, concession, condition, contrast, addition).",
+    "Pick a connector of the right class.",
+    "Apply that class's word order.",
+    "je + comparative ... verb last, desto + comparative + verb + subject."
+   ],
+   "checks": [
+    "weder ... noch already negates: no extra nicht.",
+    "je-clause has the verb last."
+   ],
+   "pitfalls": [
+    "*Je mehr ich lerne, desto ich weiß mehr.*",
+    "*weder ... noch nicht*."
+   ],
+   "example": {
+    "task": "Write: The more you practise, the more confidently you speak.",
+    "lines": [
+     "je + mehr + ... + übst (verb last).",
+     "desto + sicherer + sprichst du."
+    ],
+    "answer": "Je mehr du übst, desto sicherer sprichst du."
+   },
+   "sheet": [
+    "Relation.",
+    "Connector class.",
+    "Word order (verb last vs inversion)."
+   ],
+   "pattern": [
+    "Class 0: und, aber, denn, sondern, oder (no change)",
+    "Adverbs: folglich, dennoch, zudem, hingegen → inversion",
+    "Subordinators: sofern, falls, während, obgleich → verb last; Two-part: sowohl ... als auch, weder ... noch, nicht nur ... sondern auch, je ... desto"
+   ]
+  },
+  {
+   "id": "DE-20.2",
+   "section": "20.2",
+   "lesson_title": "Nominalstil und Funktionsverbgefüge (Nominal style)",
+   "title": "Nominal style and function-verb constructions",
+   "covers": [
+    "Nominalstil und Funktionsverbgefüge (Nominal style)#rule"
+   ],
+   "when": [
+    "Formal writing, reports: turning verbs into nouns and back."
+   ],
+   "steps": [
+    "Find the verb carrying the meaning.",
+    "Replace it by noun + function verb (or the reverse for clarity).",
+    "Clause → noun phrase: subject becomes a genitive attribute.",
+    "Check that meaning and responsibility (who acts?) stay clear."
+   ],
+   "checks": [
+    "-ung/-heit/-keit nouns are feminine (die).",
+    "The function verb is fixed (treffen, not machen, for Entscheidung)."
+   ],
+   "pitfalls": [
+    "*eine Entscheidung machen*.",
+    "Hiding the actor so the sentence becomes unclear."
+   ],
+   "example": {
+    "task": "Turn into nominal style: Weil die Kosten gestiegen sind, ...",
+    "lines": [
+     "steigen → der Anstieg.",
+     "die Kosten → der Kosten (genitive plural).",
+     "weil → wegen + genitive."
+    ],
+    "answer": "Wegen des Anstiegs der Kosten ..."
+   },
+   "sheet": [
+    "Verb → noun.",
+    "Genitive attribute.",
+    "Preposition replacing the connector."
+   ],
+   "pattern": [
+    "Funktionsverbgefüge: eine Entscheidung treffen (= entscheiden), in Frage stellen, zur Verfügung stehen",
+    "Verbal → nominal: weil die Preise steigen → wegen des Anstiegs der Preise",
+    "Suffixes: -ung, -heit, -keit, -ion (feminine)"
+   ]
+  },
+  {
+   "id": "DE-21.1",
+   "section": "21.1",
+   "lesson_title": "Konjunktiv I: indirekte Rede (Subjunctive I, reported speech)",
+   "title": "Konjunktiv I: reported speech",
+   "covers": [
+    "Konjunktiv I: indirekte Rede (Subjunctive I, reported speech)#rule"
+   ],
+   "when": [
+    "Reporting what someone said (news, reports, reviews)."
+   ],
+   "steps": [
+    "Identify speaker and tense of the original statement.",
+    "Shift pronouns and time words to the reporter's view.",
+    "Form Konjunktiv I (mainly 3rd person) from the stem + -e.",
+    "Replace forms identical to the indicative by Konjunktiv II."
+   ],
+   "checks": [
+    "3rd person singular has no -t (er komme).",
+    "Tense of the original is kept (present, past, future frame)."
+   ],
+   "pitfalls": [
+    "*Er sagt, er kommt morgen* in formal reports (er komme).",
+    "*Sie sagten, sie haben keine Zeit* (sie hätten)."
+   ],
+   "example": {
+    "task": "Report: Die Ministerin sagt: »Ich bin zufrieden und habe das Gesetz unterschrieben.«",
+    "lines": [
+     "ich → sie; bin → sei.",
+     "habe unterschrieben → habe unterschrieben (KI past)."
+    ],
+    "answer": "Die Ministerin sagt, sie sei zufrieden und habe das Gesetz unterschrieben."
+   },
+   "sheet": [
+    "Pronoun/time shift.",
+    "KI form.",
+    "KII replacement where needed."
+   ],
+   "pattern": [
+    "Stem + -e, -est, -e, -en, -et, -en (er habe, sie komme); sein: er sei, sie seien",
+    "If Konjunktiv I = indicative (sie haben), use Konjunktiv II (sie hätten)",
+    "Past: er habe gemacht / sei gekommen; future: er werde kommen"
+   ]
+  },
+  {
+   "id": "DE-21.2",
+   "section": "21.2",
+   "lesson_title": "Erweiterte Partizipien und Attribute (Extended participial attributes)",
+   "title": "Extended participle attributes",
+   "covers": [
+    "Erweiterte Partizipien und Attribute (Extended participial attributes)#rule"
+   ],
+   "when": [
+    "Dense written style: der seit Jahren in Berlin lebende Autor."
+   ],
+   "steps": [
+    "Choose Partizip I (doing) or II (done).",
+    "Decline it like an adjective (der lebende, ein lebender).",
+    "Put all extensions between the article and the participle.",
+    "Check by unfolding into a relative clause."
+   ],
+   "checks": [
+    "The participle takes the adjective ending.",
+    "Unfold: der Autor, der seit Jahren in Berlin lebt."
+   ],
+   "pitfalls": [
+    "*der lebend Autor*.",
+    "Using Partizip II for an ongoing action."
+   ],
+   "example": {
+    "task": "Compress: das Buch, das 2020 veröffentlicht wurde.",
+    "lines": [
+     "Passive/completed → Partizip II veröffentlicht.",
+     "Extension: 2020.",
+     "Ending: das ... veröffentlichte Buch."
+    ],
+    "answer": "das 2020 veröffentlichte Buch"
+   },
+   "sheet": [
+    "Participle type.",
+    "Extensions in front.",
+    "Adjective ending."
+   ],
+   "pattern": [
+    "Partizip I = infinitive + d (lebend): active, simultaneous",
+    "Partizip II (geschrieben): passive or completed",
+    "Article + [extensions] + participle with adjective ending + noun"
+   ]
+  },
+  {
+   "id": "DE-22.1",
+   "section": "22.1",
+   "lesson_title": "Wirtschaft und Arbeitswelt (Economy and work)",
+   "title": "Economy texts: genitive prepositions, subjective modals, je ... desto",
+   "covers": [
+    "Wirtschaft und Arbeitswelt (Economy and work)#rule"
+   ],
+   "when": [
+    "Business and economic news (aufgrund, infolge, angesichts)."
+   ],
+   "steps": [
+    "Cause in a noun phrase → genitive preposition.",
+    "Hearsay or assumption → subjective modal + infinitive.",
+    "Proportional comparison → je ... desto.",
+    "Check what is fact and what is report."
+   ],
+   "checks": [
+    "soll here reports a claim, not an obligation.",
+    "Genitive article after aufgrund."
+   ],
+   "pitfalls": [
+    "*aufgrund dem Streik*.",
+    "Reading 'Der Konzern soll Verluste gemacht haben' as an order."
+   ],
+   "example": {
+    "task": "Write: Because of the strike, production reportedly fell.",
+    "lines": [
+     "aufgrund + des Streiks.",
+     "soll + gesunken sein (reported)."
+    ],
+    "answer": "Aufgrund des Streiks soll die Produktion gesunken sein."
+   },
+   "sheet": [
+    "Genitive preposition.",
+    "Modal meaning.",
+    "Infinitive (perfect) at the end."
+   ],
+   "pattern": [
+    "aufgrund / infolge / angesichts + genitive",
+    "Subjective modals: soll (reportedly), muss (must be, logically), dürfte (probably)",
+    "je + comparative ... verb last, desto + comparative + verb"
+   ]
+  },
+  {
+   "id": "DE-22.2",
+   "section": "22.2",
+   "lesson_title": "Wissenschaft und Digitalisierung (Science and digitalization)",
+   "title": "Science texts: -ung nouns, process vs state passive, pronominal adverbs",
+   "covers": [
+    "Wissenschaft und Digitalisierung (Science and digitalization)#rule"
+   ],
+   "when": [
+    "Describing experiments and results."
+   ],
+   "steps": [
+    "Process or result? → werden or sein + Partizip II.",
+    "Refer back to a whole statement with da(r)+preposition.",
+    "Nominalise verbs with -ung for headings and summaries."
+   ],
+   "checks": [
+    "dar- before a vowel (darauf, darüber).",
+    "Process passive has an actor (implicit)."
+   ],
+   "pitfalls": [
+    "*Der Impfstoff ist getestet* for an ongoing test.",
+    "*da auf* written apart."
+   ],
+   "example": {
+    "task": "Say: The sample is being analysed; the result depends on it.",
+    "lines": [
+     "Process → wird analysiert.",
+     "abhängen von → davon."
+    ],
+    "answer": "Die Probe wird analysiert; das Ergebnis hängt davon ab."
+   },
+   "sheet": [
+    "Process/state decided.",
+    "Passive form.",
+    "Pronominal adverb."
+   ],
+   "pattern": [
+    "Vorgangspassiv (process): wird getestet",
+    "Zustandspassiv (result): ist getestet",
+    "Pronominal adverbs: da(r) + preposition (dadurch, darauf, damit)"
+   ]
+  },
+  {
+   "id": "DE-23.1",
+   "section": "23.1",
+   "lesson_title": "Politik und Recht (Politics and law)",
+   "title": "Politics and law: formal prepositions and fixed phrases",
+   "covers": [
+    "Politik und Recht (Politics and law)#rule"
+   ],
+   "when": [
+    "Administrative and legal texts (gemäß, laut, zufolge, hinsichtlich)."
+   ],
+   "steps": [
+    "Identify the formal preposition and its case.",
+    "Place zufolge after its noun.",
+    "Use the fixed function-verb phrase.",
+    "Keep the three powers distinct: Legislative, Exekutive, Judikative."
+   ],
+   "checks": [
+    "zufolge is postponed.",
+    "in Kraft treten (not gehen)."
+   ],
+   "pitfalls": [
+    "*zufolge dem Bericht*.",
+    "*Das Gesetz geht in Kraft.*"
+   ],
+   "example": {
+    "task": "Write: According to the report, the law comes into force in May.",
+    "lines": [
+     "dem Bericht zufolge.",
+     "tritt ... in Kraft."
+    ],
+    "answer": "Dem Bericht zufolge tritt das Gesetz im Mai in Kraft."
+   },
+   "sheet": [
+    "Preposition + case + position.",
+    "Fixed phrase.",
+    "Verb in position 2."
+   ],
+   "pattern": [
+    "hinsichtlich / bezüglich / anlässlich + genitive",
+    "gemäß + dative; laut + dative or genitive; zufolge after the noun (dem Bericht zufolge)",
+    "Function verbs: in Kraft treten, zur Abstimmung stellen, Anklage erheben"
+   ]
+  },
+  {
+   "id": "DE-23.2",
+   "section": "23.2",
+   "lesson_title": "Passiversatzformen und Modalität (Passive alternatives and modality)",
+   "title": "Passive alternatives and modality",
+   "covers": [
+    "Passiversatzformen und Modalität (Passive alternatives and modality)#rule"
+   ],
+   "when": [
+    "Formal statements of possibility/necessity without an actor."
+   ],
+   "steps": [
+    "Decide the modal meaning (can or must).",
+    "Choose a form: man kann/muss, ist zu + infinitive, lässt sich, -bar.",
+    "Keep tense: wurde gebaut / ist gebaut worden for past process passive.",
+    "Subjective modals for probability (dürfte, könnte)."
+   ],
+   "checks": [
+    "ist zu + infinitive can mean must OR can: check the context.",
+    "-bar only for transitive verbs."
+   ],
+   "pitfalls": [
+    "*Der Antrag ist online stellen.*",
+    "*Das Problem lässt sich lösen werden.*"
+   ],
+   "example": {
+    "task": "Rewrite three ways: Man kann das Problem lösen.",
+    "lines": [
+     "lässt sich lösen.",
+     "ist lösbar.",
+     "ist zu lösen."
+    ],
+    "answer": "Das Problem lässt sich lösen. / Das Problem ist lösbar. / Das Problem ist zu lösen."
+   },
+   "sheet": [
+    "Meaning.",
+    "Form.",
+    "Word order."
+   ],
+   "pattern": [
+    "man + verb (Man kann den Antrag online stellen)",
+    "sein + zu + infinitive (Der Antrag ist online zu stellen = must/can)",
+    "sich lassen + infinitive; adjective -bar (Das lässt sich lösen / Das ist lösbar)"
+   ]
+  },
+  {
+   "id": "DE-24.1",
+   "section": "24.1",
+   "lesson_title": "Kunst, Literatur und Medienkritik (Art, literature, media critique)",
+   "title": "Reviews and media criticism: participle attributes, Konjunktiv I, evaluative connectors",
+   "covers": [
+    "Kunst, Literatur und Medienkritik (Art, literature, media critique)#rule"
+   ],
+   "when": [
+    "Writing or summarising a review."
+   ],
+   "steps": [
+    "Describe the work with compact attributes.",
+    "Report others' views in Konjunktiv I.",
+    "Weigh with zwar ... aber.",
+    "Give your own verdict in the indicative."
+   ],
+   "checks": [
+    "Own opinion in the indicative, reported opinion in Konjunktiv I.",
+    "Participle ending agrees with the noun."
+   ],
+   "pitfalls": [
+    "*Der Kritiker meint, der Film ist zu lang* in a formal review.",
+    "Mixing own and reported views."
+   ],
+   "example": {
+    "task": "Summarise: the critic says the film is too long, but the main role is convincingly played.",
+    "lines": [
+     "sei zu lang (KI).",
+     "die überzeugend gespielte Hauptrolle."
+    ],
+    "answer": "Der Kritiker schreibt, der Film sei zu lang; die überzeugend gespielte Hauptrolle lobt er jedoch."
+   },
+   "sheet": [
+    "Attribute.",
+    "Konjunktiv I for the critic.",
+    "Connector."
+   ],
+   "pattern": [
+    "Extended attributes: der viel gelobte Roman, die überzeugend gespielte Hauptrolle",
+    "Reporting a critic: Der Kritiker schreibt, der Film sei zu lang.",
+    "Evaluation: zwar ..., aber; einerseits ..., andererseits; insgesamt"
+   ]
+  },
+  {
+   "id": "DE-24.2",
+   "section": "24.2",
+   "lesson_title": "Redewendungen und Stilebenen (Idioms and register)",
+   "title": "Register: idioms and style levels",
+   "covers": [
+    "Redewendungen und Stilebenen (Idioms and register)#rule"
+   ],
+   "when": [
+    "Choosing the right register (colloquial, neutral, formal) and using idioms correctly."
+   ],
+   "steps": [
+    "Identify the situation and the reader.",
+    "Pick the register; keep it consistent.",
+    "Use idioms only in their fixed form.",
+    "Check connotation (Flüchtling vs Geflüchtete, etc.) for the context."
+   ],
+   "checks": [
+    "Do not change an idiom's verb or case.",
+    "Formal letters avoid colloquial idioms."
+   ],
+   "pitfalls": [
+    "*Er geht mir auf den Nerv.* (die Nerven).",
+    "Mixing 'Quatsch' into a formal e-mail."
+   ],
+   "example": {
+    "task": "Rewrite formally: Das ist doch Quatsch!",
+    "lines": [
+     "Formal verb: zutreffen.",
+     "Neutral subject: diese Aussage."
+    ],
+    "answer": "Diese Aussage trifft nicht zu."
+   },
+   "sheet": [
+    "Situation → register.",
+    "Consistent wording.",
+    "Idiom in its fixed form."
+   ],
+   "pattern": [
+    "Same idea, three registers: Das ist Quatsch (colloq.) / Das stimmt nicht (neutral) / Diese Aussage trifft nicht zu (formal)",
+    "Idioms are fixed: verb and valency stay (jemandem auf die Nerven gehen)",
+    "Connotation: neutral vs loaded words"
+   ]
+  }
+ ],
+ "checks": []
+}

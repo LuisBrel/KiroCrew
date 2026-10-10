@@ -1,0 +1,1231 @@
+"""Quiz and flashcard sets per course, unit or section, with per-card SM-2 (A4 G2, G3).
+
+App-owned store under ``<app data>/tutor/`` -- never the Learning Protocol's state:
+
+* ``sets/<course_id>.json`` -- saved sets (atomic writes);
+* ``cards.jsonl`` -- one append-only event per card review; a card's schedule is
+  the replay of its events.
+
+Sets come from two sources:
+
+* ``guide`` -- built deterministically from the course's study-guide atoms:
+  ``recall_questions``, ``practice_problems``/``practice``/``questions``,
+  ``unit_self_test``/``self_test`` (quiz items) and ``definitions``,
+  ``vocabulary``, the course glossary and the recall questions (flashcards).
+  Each item's ``item_id`` is the JSON pointer of its atom, the id the F1 learner
+  view gives it. When ``learning-protocol/tools/guide_html/learner_view.py`` is
+  present its (stale-fixed) atom text is used; without it the raw contract text
+  is used and nothing else changes.
+* ``tutor`` -- items a course tutor wrote and saved through the course MCP.
+
+Every item is a card: ``card_id`` is derived from (course, item_id), so a quiz
+question and the flashcard of the same atom share one schedule and a repeated
+miss of the same question is countable. SM-2 is the house variant of
+``learning-protocol/scripts/review_scheduler.py`` ``grade_item`` (intervals 1, 3,
+then interval x ease); a review graded below 3 is a lapse.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import threading
+import uuid
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import study_timer
+from course_catalog import COURSES
+
+APP_ROOT = Path(__file__).resolve().parents[1]
+SET_SCHEMA = "learning-hub.practice-set/v1"
+CARD_SCHEMA = "learning-hub.card-review/v1"
+KINDS = ("quiz", "flashcards")
+SOURCES = ("guide", "tutor")
+MAX_ITEMS = 200
+MAX_PROMPT = 4000
+MAX_ANSWER = 8000
+MAX_TITLE = 200
+MAX_SETS_BYTES = 4 * 1024 * 1024
+MAX_CARDS_BYTES = 8 * 1024 * 1024
+GRADE_WORDS = {"again": 1, "fail": 1, "partial": 2, "hard": 3, "good": 4, "pass": 4, "easy": 5}
+QUIZ_KEYS = ("recall_questions", "practice_problems", "practice", "questions")
+SELF_TEST_KEYS = ("unit_self_test", "self_test")
+VOCAB_KEYS = ("vocabulary", "vocabulary_core")
+QUESTION_KEYS = ("question", "problem")
+ANSWER_KEYS = ("answer", "model_answer", "solution", "answer_explanation", "answer_example")
+TERM_KEYS = ("term", "lemma", "de", "word", "phrase")
+MEANING_KEYS = ("meaning", "definition", "en", "translation", "gloss")
+ITEM_FIELDS = {"prompt", "answer", "hint", "item_id", "topic_id", "artifact_id", "type", "choices", "correct"}
+SCOPE_RE = re.compile(r"^(course|unit:u[0-9]{1,3}|section:s-[A-Za-z0-9-]{1,40})$")
+ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$")
+CARD_RE = re.compile(r"^c-[0-9a-f]{20}$")
+SET_RE = re.compile(r"^ps-[0-9a-f]{20}$")
+# One lock for every read and replace of the store's whole-file JSON (sets here, and
+# tutor_engine's config.json and weak-areas.json). On Windows ``os.replace`` fails with
+# PermissionError while another thread has the target open, and a read during a replace
+# fails the same way, so the server answered 503. Re-entrant: tutor_engine nests it.
+# One process only (the app runs one ThreadingHTTPServer); not a cross-process lock.
+STORE_LOCK = threading.RLock()
+
+
+# ------------------------------------------------------------------ storage
+
+def tutor_root() -> Path:
+    """``<app data>/tutor`` -- the same app data root the study ledger uses."""
+    return study_timer._app_data() / "tutor"
+
+
+def sets_path(course: str) -> Path:
+    return tutor_root() / "sets" / f"{course}.json"
+
+
+def cards_path() -> Path:
+    return tutor_root() / "cards.jsonl"
+
+
+def atomic_write_json(path: Path, data) -> None:
+    """UTF-8, LF, no BOM; a unique temp file replaced into place."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f"{path.name}.{os.getpid()}-{uuid.uuid4().hex[:8]}.tmp")
+    with open(tmp, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+        handle.flush()
+        os.fsync(handle.fileno())
+    os.replace(tmp, path)
+
+
+def append_jsonl(path: Path, record: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    line = json.dumps(record, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    with open(path, "a", encoding="utf-8", newline="\n") as handle:
+        handle.write(line + "\n")
+        handle.flush()
+        os.fsync(handle.fileno())
+
+
+def read_jsonl(path: Path, cap: int) -> list:
+    """Rows of an append-only file; a torn final line is dropped (study_timer's rule)."""
+    if not path.is_file():
+        return []
+    if path.stat().st_size > cap:
+        raise ValueError(f"{path.name} is larger than expected; refusing to read it")
+    return study_timer._parse_jsonl(path.read_text(encoding="utf-8"), path.name)
+
+
+def read_json(path: Path, cap: int):
+    if not path.is_file():
+        return None
+    raw = path.read_bytes()
+    if len(raw) > cap:
+        raise ValueError(f"{path.name} is larger than expected; refusing to read it")
+    try:
+        return json.loads(raw.decode("utf-8-sig") or "null")
+    except ValueError:
+        raise ValueError(f"{path.name} contains malformed JSON") from None
+
+
+def as_datetime(now=None) -> datetime:
+    if now is None:
+        return datetime.now(timezone.utc).replace(microsecond=0)
+    if isinstance(now, datetime):
+        return now if now.tzinfo else now.replace(tzinfo=timezone.utc)
+    epoch = study_timer.parse_iso(now)
+    if epoch is None:
+        raise ValueError("now must be an ISO-8601 instant")
+    return datetime.fromtimestamp(epoch, timezone.utc)
+
+
+def iso(moment: datetime) -> str:
+    return moment.astimezone(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def check_course(value) -> str:
+    if value not in COURSES:
+        raise ValueError("Unknown course")
+    return value
+
+
+def check_scope(value) -> str:
+    if not isinstance(value, str) or not SCOPE_RE.fullmatch(value):
+        raise ValueError("scope must be 'course', 'unit:u<n>' or 'section:s-<number>'")
+    return value
+
+
+def card_id_for(course: str, item_id: str) -> str:
+    return "c-" + hashlib.sha256(f"{course}|{item_id}".encode("utf-8")).hexdigest()[:20]
+
+
+# ------------------------------------------------------------- guide atoms
+
+_MODULES = {}
+_ORIGINS = {"recall_questions": "recall", "practice_problems": "practice", "practice": "practice",
+            "questions": "practice", "unit_self_test": "self-test", "self_test": "self-test",
+            "practice_exam": "practice-exam", "diagnostic": "diagnostic"}
+
+
+def protocol_root(explicit=None):
+    """Owner-configured Learning Protocol root, else the bundled copy, else None."""
+    if explicit is not None:
+        return Path(explicit)
+    config = read_json(study_timer._app_data() / "config.json", 64 * 1024)
+    if isinstance(config, dict) and isinstance(config.get("protocol_root"), str):
+        root = Path(config["protocol_root"])
+        if root.is_dir():
+            return root
+    bundled = APP_ROOT / "learning-protocol"
+    return bundled if bundled.is_dir() else None
+
+
+def learner_view_module(root):
+    """The F1 learner view, executed read-only (no bytecode), or None when absent or broken."""
+    if root is None:
+        return None
+    path = Path(root) / "tools" / "guide_html" / "learner_view.py"
+    if not path.is_file():
+        return None
+    key = (str(path), path.stat().st_mtime_ns)
+    if key not in _MODULES:
+        import types
+        module = types.ModuleType("learning_hub_learner_view")
+        module.__file__ = str(path)
+        try:
+            exec(compile(path.read_text(encoding="utf-8"), str(path), "exec"), module.__dict__)
+            usable = callable(getattr(module, "learner_view", None)) and callable(getattr(module, "atom_texts", None))
+        except Exception:
+            usable = False
+        _MODULES[key] = module if usable else None
+    return _MODULES[key]
+
+
+def package_path(course, root):
+    """``<root>/<catalog source_folder>/study_package.json`` for *course*, or None."""
+    if root is None:
+        return None
+    catalog = read_json(Path(root) / "knowledge" / "learning-hub" / "catalog.json", 16 * 1024 * 1024)
+    rows = catalog.get("courses", []) if isinstance(catalog, dict) else []
+    row = next((r for r in rows if isinstance(r, dict) and r.get("id") == course), None)
+    folder = row.get("source_folder") if isinstance(row, dict) else None
+    if not isinstance(folder, str) or not folder:
+        return None
+    base = Path(root).resolve()
+    path = (base / folder / "study_package.json").resolve()
+    if base not in path.parents or not path.is_file():
+        return None
+    return path
+
+
+def _ptr(parts) -> str:
+    return "".join("/" + str(p).replace("~", "~0").replace("/", "~1") for p in parts)
+
+
+def _text(texts, parts, raw):
+    if not isinstance(raw, str) or not raw.strip():
+        return None
+    if texts is not None:
+        found = texts.get(_ptr(parts))
+        if isinstance(found, str) and found.strip():
+            return found
+    return raw
+
+
+def _strings(value, parts, texts):
+    if isinstance(value, str):
+        text = _text(texts, parts, value)
+        return [text] if text else []
+    if isinstance(value, list):
+        return [t for i, x in enumerate(value) for t in _strings(x, parts + (i,), texts)]
+    if isinstance(value, dict):
+        return [t for k, x in value.items() for t in _strings(x, parts + (k,), texts)]
+    return []
+
+
+def _qa_item(d, parts, texts, origin):
+    qk = next((k for k in QUESTION_KEYS if isinstance(d.get(k), str) and d[k].strip()), None)
+    if qk is None:
+        return None
+    answer = "\n".join(t for k in ANSWER_KEYS if k in d for t in _strings(d[k], parts + (k,), texts))
+    if not answer.strip():
+        return None
+    item = {"item_id": _ptr(parts + (qk,)), "origin": origin,
+            "prompt": _text(texts, parts + (qk,), d[qk])[:MAX_PROMPT], "answer": answer[:MAX_ANSWER]}
+    hint = "\n".join(_strings(d.get("hint"), parts + ("hint",), texts)) if "hint" in d else ""
+    if hint:
+        item["hint"] = hint[:MAX_ANSWER]
+    for key in ("type", "difficulty", "level"):
+        if isinstance(d.get(key), str) and d[key].strip():
+            item["type"] = d[key][:60]
+            break
+    if isinstance(d.get("options"), list) and all(isinstance(o, str) for o in d["options"]):
+        item["choices"] = [_text(texts, parts + ("options", i), o) or o for i, o in enumerate(d["options"])]
+        if type(d.get("correct")) is int and 0 <= d["correct"] < len(d["options"]):
+            item["correct"] = d["correct"]
+    return item
+
+
+def _term_item(d, parts, texts, origin):
+    if isinstance(d, list) and len(d) >= 2 and all(isinstance(x, str) for x in d[:2]):
+        front, back = _text(texts, parts + (0,), d[0]), _text(texts, parts + (1,), d[1])
+        key = (0,)
+    elif isinstance(d, dict):
+        tk = next((k for k in TERM_KEYS if isinstance(d.get(k), str) and d[k].strip()), None)
+        mk = next((k for k in MEANING_KEYS if isinstance(d.get(k), str) and d[k].strip()), None)
+        if tk is None or mk is None:
+            return None
+        front, back = _text(texts, parts + (tk,), d[tk]), _text(texts, parts + (mk,), d[mk])
+        example = _text(texts, parts + ("example",), d.get("example"))
+        if example and back:
+            back = f"{back}\ne.g. {example}"
+        key = (tk,)
+    else:
+        return None
+    if not front or not back:
+        return None
+    return {"item_id": _ptr(parts + key), "origin": origin, "prompt": front[:MAX_PROMPT], "answer": back[:MAX_ANSWER]}
+
+
+def _qa_list(owner, keys, parts, texts):
+    out = []
+    for key in keys:
+        rows = owner.get(key)
+        if isinstance(rows, list):
+            for i, d in enumerate(rows):
+                item = _qa_item(d, parts + (key, i), texts, _ORIGINS[key]) if isinstance(d, dict) else None
+                if item:
+                    out.append(item)
+    return out
+
+
+def _term_list(rows, parts, texts, origin):
+    if not isinstance(rows, list):
+        return []
+    return [it for i, d in enumerate(rows) for it in [_term_item(d, parts + (i,), texts, origin)] if it]
+
+
+_GUIDES = {}
+
+
+def _number(value):
+    return value if isinstance(value, str) else (str(value) if value is not None else None)
+
+
+def _layout(contract):
+    """[(unit index, unit id, unit, [(section index, section id, section)])], learner-view ids.
+
+    Unit ids are ``u<original index + 1>``; section ids follow learner_view's
+    ``_assign_ids``: ``s-<number>`` when every number is present and unique,
+    otherwise ``s-u<unit position>-<section position>``.
+    """
+    units = []
+    for ui, u in enumerate(contract.get("units") or []):
+        if isinstance(u, dict):
+            units.append((ui, u, [(si, s) for si, s in enumerate(u.get("sections") or []) if isinstance(s, dict)]))
+    nums = [_number(s.get("number")) for _, _, secs in units for _, s in secs]
+    unique = all(nums) and len(set(nums)) == len(nums)
+    out = []
+    for upos, (ui, u, secs) in enumerate(units):
+        rows = []
+        for spos, (si, s) in enumerate(secs):
+            sid = ("s-" + re.sub(r"[^0-9A-Za-z]+", "-", _number(s.get("number"))).strip("-")) if unique \
+                else f"s-u{upos + 1}-{spos + 1}"
+            rows.append((si, sid, s))
+        out.append((ui, f"u{ui + 1}", u, rows))
+    return out
+
+
+def _tag(items, **where):
+    return [{**item, **{k: v for k, v in where.items() if v}} for item in items]
+
+
+def _load_contract(course, package, root):
+    if isinstance(package, dict):
+        return package, "inline", None
+    path = Path(package) if package is not None else package_path(course, root)
+    if path is None or not path.is_file():
+        return None, None, None
+    return read_json(path, 32 * 1024 * 1024), path.name, (str(path), path.stat().st_mtime_ns)
+
+
+def guide(course, *, package=None, root=None) -> dict:
+    """Every quiz and flashcard item the course's study guide offers, by unit and section."""
+    check_course(course)
+    root = protocol_root(root)
+    contract, label, key = _load_contract(course, package, root)
+    if not isinstance(contract, dict):
+        return {"state": "not-available", "course_id": course,
+                "detail": "This course has no study_package.json in the configured Learning Protocol catalog."}
+    module = learner_view_module(root)
+    cache_key = (course, key, id(module)) if key else None
+    if cache_key and cache_key in _GUIDES:
+        return _GUIDES[cache_key]
+    texts, view_sections = None, None
+    if module is not None:
+        try:
+            view = module.learner_view(contract)
+            texts = module.atom_texts(view)
+            view_sections = [[s.get("id") for s in u.get("sections", [])] for u in view.get("units", [])]
+        except Exception:
+            texts, view_sections = None, None
+    layout = _layout(contract)
+    glossary = contract.get("glossary") if isinstance(contract.get("glossary"), list) else []
+    units, used_gloss = [], set()
+    for upos, (ui, uid, u, rows) in enumerate(layout):
+        unum = _number(u.get("number"))
+        utopic = f"unit-{unum}" if unum else None
+        sections = []
+        for spos, (si, sid, s) in enumerate(rows):
+            if view_sections and upos < len(view_sections) and spos < len(view_sections[upos]):
+                sid = view_sections[upos][spos] or sid
+            sparts = ("units", ui, "sections", si)
+            snum = _number(s.get("number"))
+            where = {"unit_id": uid, "section_id": sid, "topic_id": f"section-{snum}" if snum else utopic}
+            quiz = _qa_list(s, QUIZ_KEYS + ("self_test",), sparts, texts)
+            cards = (_term_list(s.get("definitions"), sparts + ("definitions",), texts, "definition")
+                     + [t for k in VOCAB_KEYS for t in _term_list(s.get(k), sparts + (k,), texts, "vocabulary")]
+                     + [{**q, "origin": "recall"} for q in quiz if q["origin"] == "recall"])
+            sections.append({"id": sid, "number": snum, "title": s.get("title") if isinstance(s.get("title"), str) else "",
+                             "topic_id": where["topic_id"], "quiz": _tag(quiz, **where), "cards": _tag(cards, **where)})
+        uparts = ("units", ui)
+        uquiz = _qa_list(u, SELF_TEST_KEYS + QUIZ_KEYS, uparts, texts)
+        ucards = []
+        for gi, g in enumerate(glossary):
+            gunit = _number(g.get("unit")) if isinstance(g, dict) else None
+            if unum and gunit == unum:
+                item = _term_item(g, ("glossary", gi), texts, "glossary")
+                if item:
+                    ucards.append(item)
+                    used_gloss.add(gi)
+        units.append({"id": uid, "number": unum, "title": u.get("title") if isinstance(u.get("title"), str) else "",
+                      "topic_id": utopic, "sections": sections,
+                      "quiz": _tag(uquiz, unit_id=uid, topic_id=utopic), "cards": _tag(ucards, unit_id=uid, topic_id=utopic)})
+    course_quiz = _qa_list(contract, ("practice_exam", "diagnostic"), (), texts) \
+        if any(isinstance(contract.get(k), list) for k in ("practice_exam", "diagnostic")) else []
+    loose = [it for gi, g in enumerate(glossary) if gi not in used_gloss
+             for it in [_term_item(g, ("glossary", gi), texts, "glossary")] if it]
+    result = {"state": "ready", "course_id": course, "source": label, "learner_view": texts is not None,
+              "units": units, "course_quiz": course_quiz, "course_cards": loose}
+    if cache_key:
+        if len(_GUIDES) >= 2 * len(COURSES):
+            _GUIDES.clear()
+        _GUIDES[cache_key] = result
+    return result
+
+
+def _dedupe(items):
+    seen_ids, seen_text, out = set(), set(), []
+    for item in items:
+        text = " ".join(item["prompt"].lower().split())
+        if item["item_id"] in seen_ids or text in seen_text:
+            continue
+        seen_ids.add(item["item_id"])
+        seen_text.add(text)
+        out.append(item)
+    return out
+
+
+def scope_items(index, scope, kind):
+    """The guide's items of *kind* (quiz | flashcards) for *scope*, deduplicated, in guide order."""
+    check_scope(scope)
+    if kind not in KINDS:
+        raise ValueError("kind must be quiz or flashcards")
+    key = "quiz" if kind == "quiz" else "cards"
+    units = index["units"]
+    if scope == "course":
+        items = [i for u in units for s in u["sections"] for i in s[key]] + [i for u in units for i in u[key]]
+        items += index["course_quiz"] if kind == "quiz" else index["course_cards"]
+        return _dedupe(items), {"title": "Whole course"}
+    level, ident = scope.split(":", 1)
+    if level == "unit":
+        unit = next((u for u in units if u["id"] == ident), None)
+        if unit is None:
+            raise ValueError("Unknown unit for this course")
+        items = [i for s in unit["sections"] for i in s[key]] + unit[key]
+        return _dedupe(items), {"title": f"Unit {unit['number'] or ident}: {unit['title']}".strip(), "topic_id": unit["topic_id"]}
+    section = next((s for u in units for s in u["sections"] if s["id"] == ident), None)
+    if section is None:
+        raise ValueError("Unknown section for this course")
+    return _dedupe(section[key]), {"title": f"{section['number'] or ident} {section['title']}".strip(),
+                                   "topic_id": section["topic_id"]}
+
+
+def scope_for_topic(index, topic_id):
+    """The practice scope that matches a protocol topic id, or None."""
+    if not isinstance(index, dict) or index.get("state") != "ready":
+        return None
+    for unit in index["units"]:
+        if unit["topic_id"] == topic_id:
+            return f"unit:{unit['id']}"
+        for section in unit["sections"]:
+            if section["topic_id"] == topic_id:
+                return f"section:{section['id']}"
+    return None
+
+
+# -------------------------------------------------------------------- sets
+
+def _read_sets(course):
+    with STORE_LOCK:
+        data = read_json(sets_path(course), MAX_SETS_BYTES)
+    if data is None:
+        return {"schema": SET_SCHEMA, "course_id": course, "sets": {}}
+    if not isinstance(data, dict) or not isinstance(data.get("sets"), dict):
+        raise ValueError(f"{sets_path(course).name} is not a practice-set file")
+    return data
+
+
+def _clean_text(value, name, cap):
+    if not isinstance(value, str) or not value.strip() or len(value) > cap:
+        raise ValueError(f"{name} must be nonempty text of at most {cap} characters")
+    return value
+
+
+def _tutor_items(items):
+    if not isinstance(items, list) or not items or len(items) > MAX_ITEMS:
+        raise ValueError(f"items must be a list of 1..{MAX_ITEMS} entries")
+    out, seen = [], set()
+    for raw in items:
+        if not isinstance(raw, dict) or set(raw) - ITEM_FIELDS:
+            raise ValueError("Unsupported practice item field")
+        item = {"prompt": _clean_text(raw.get("prompt"), "prompt", MAX_PROMPT),
+                "answer": _clean_text(raw.get("answer"), "answer", MAX_ANSWER), "origin": "tutor"}
+        if raw.get("hint") is not None:
+            item["hint"] = _clean_text(raw["hint"], "hint", MAX_ANSWER)
+        if raw.get("type") is not None:
+            item["type"] = _clean_text(raw["type"], "type", 60)
+        for key in ("item_id", "topic_id", "artifact_id"):
+            value = raw.get(key)
+            if value is not None:
+                if not isinstance(value, str) or not ID_RE.fullmatch(value):
+                    raise ValueError(f"Invalid {key}")
+                item[key] = value
+        if raw.get("choices") is not None:
+            choices = raw["choices"]
+            if not isinstance(choices, list) or not 2 <= len(choices) <= 10:
+                raise ValueError("choices must be a list of 2..10 options")
+            item["choices"] = [_clean_text(c, "choice", 500) for c in choices]
+        if raw.get("correct") is not None:
+            if type(raw["correct"]) is not int or not 0 <= raw["correct"] < len(item.get("choices", [])):
+                raise ValueError("correct must index one of the choices")
+            item["correct"] = raw["correct"]
+        item.setdefault("item_id", "tutor:" + hashlib.sha256(item["prompt"].encode("utf-8")).hexdigest()[:16])
+        if item["item_id"] in seen:
+            raise ValueError("Duplicate item_id in practice items")
+        seen.add(item["item_id"])
+        out.append(item)
+    return out
+
+
+def _set_id(course, scope, kind, source, items):
+    basis = json.dumps([course, scope, kind, source, [(i["item_id"], i["prompt"], i["answer"]) for i in items]],
+                       ensure_ascii=False)
+    return "ps-" + hashlib.sha256(basis.encode("utf-8")).hexdigest()[:20]
+
+
+def save_set(course_id, scope, kind, items=None, source="guide", *, title=None, package=None, root=None, now=None):
+    """Save a quiz or flashcard set for a course, unit or section.
+
+    ``source="guide"`` builds the items deterministically from the study guide
+    (send no items); ``source="tutor"`` saves the items a tutor wrote. Saving the
+    same set twice is idempotent and answers ``already-saved``.
+    """
+    course = check_course(course_id)
+    check_scope(scope)
+    if kind not in KINDS:
+        raise ValueError("kind must be quiz or flashcards")
+    if source not in SOURCES:
+        raise ValueError("source must be guide or tutor")
+    if title is not None:
+        title = _clean_text(title, "title", MAX_TITLE)
+    index = guide(course, package=package, root=root)
+    meta = {}
+    if source == "guide":
+        if items is not None:
+            raise ValueError("A guide set is built from the study guide; send no items")
+        if index["state"] != "ready":
+            raise ValueError(index["detail"])
+        built, meta = scope_items(index, scope, kind)
+        if not built:
+            raise ValueError(f"The study guide has no {kind} items for {scope}")
+        chosen = [dict(i) for i in built[:MAX_ITEMS]]
+    else:
+        chosen = _tutor_items(items)
+        if index["state"] == "ready" and scope != "course":
+            meta = scope_items(index, scope, kind)[1]
+        for item in chosen:
+            if meta.get("topic_id"):
+                item.setdefault("topic_id", meta["topic_id"])
+    for item in chosen:
+        item["card_id"] = card_id_for(course, item["item_id"])
+    set_id = _set_id(course, scope, kind, source, chosen)
+    with STORE_LOCK:  # read-modify-write: two saves at once must not drop one of the sets
+        data = _read_sets(course)
+        if set_id in data["sets"]:
+            return {"status": "already-saved", "set": data["sets"][set_id]}
+        if len(data["sets"]) >= 500:
+            raise ValueError("This course already holds 500 practice sets")
+        label = "Quiz" if kind == "quiz" else "Flashcards"
+        record = {"schema": SET_SCHEMA, "set_id": set_id, "course_id": course, "scope": scope, "kind": kind,
+                  "source": source, "title": title or f"{label} - {meta.get('title') or scope}",
+                  "created_at": iso(as_datetime(now)), "count": len(chosen), "items": chosen}
+        if source == "guide":
+            record["built_from"] = {"source": index.get("source"), "learner_view": index.get("learner_view")}
+        data["sets"][set_id] = record
+        atomic_write_json(sets_path(course), data)
+    return {"status": "saved", "set": record}
+
+
+def norm_prompt(text) -> str:
+    """A prompt compared the way _dedupe compares it: lower case, single spaces."""
+    return " ".join(str(text or "").lower().split())
+
+
+def deck_index(course_id) -> dict:
+    """{kind: {"cards": card ids, "prompts": normalised prompts}} over every saved set of a course.
+
+    The session pack (R16 H4) uses it to leave out what the deck already holds."""
+    course = check_course(course_id)
+    out = {kind: {"cards": set(), "prompts": set()} for kind in KINDS}
+    for pset in _read_sets(course)["sets"].values():
+        bucket = out.get(pset.get("kind"))
+        if bucket is None:
+            continue
+        for item in pset.get("items", []):
+            if isinstance(item, dict):
+                if item.get("card_id"):
+                    bucket["cards"].add(item["card_id"])
+                bucket["prompts"].add(norm_prompt(item.get("prompt")))
+    return out
+
+
+# An item id the session pack may carry: a guide atom's JSON pointer (shares that atom's
+# card schedule), or a pack-made id for a card written from the conversation or an attempt.
+PACK_ITEM_RE = re.compile(r"^(/[A-Za-z0-9_.~-]{1,80}){1,12}$|^(session|attempt|tutor):[A-Za-z0-9._-]{1,80}$")
+PACK_FIELDS = ITEM_FIELDS | {"origin"}
+PACK_ORIGINS = ("covered", "mistake", "weak")
+MAX_PACK_ITEMS = 20
+
+
+def _pack_items(items):
+    if not isinstance(items, list) or len(items) > MAX_PACK_ITEMS:
+        raise ValueError(f"A session pack holds at most {MAX_PACK_ITEMS} items of each kind")
+    out, seen = [], set()
+    for raw in items:
+        if not isinstance(raw, dict) or set(raw) - PACK_FIELDS:
+            raise ValueError("Unsupported practice item field")
+        item_id = raw.get("item_id")
+        if not isinstance(item_id, str) or not PACK_ITEM_RE.fullmatch(item_id):
+            raise ValueError("Invalid item_id")
+        if item_id in seen:
+            raise ValueError("Duplicate item_id in practice items")
+        seen.add(item_id)
+        item = {"item_id": item_id, "prompt": _clean_text(raw.get("prompt"), "prompt", MAX_PROMPT),
+                "answer": _clean_text(raw.get("answer"), "answer", MAX_ANSWER), "origin": "tutor"}
+        if raw.get("origin") is not None:
+            if raw["origin"] not in PACK_ORIGINS:
+                raise ValueError("origin must be covered, mistake or weak")
+            item["pack_reason"] = raw["origin"]
+        for key in ("hint",):
+            if raw.get(key) is not None:
+                item[key] = _clean_text(raw[key], key, MAX_ANSWER)
+        if raw.get("type") is not None:
+            item["type"] = _clean_text(raw["type"], "type", 60)
+        for key in ("topic_id", "artifact_id"):
+            if raw.get(key) is not None:
+                if not isinstance(raw[key], str) or not ID_RE.fullmatch(raw[key]):
+                    raise ValueError(f"Invalid {key}")
+                item[key] = raw[key]
+        if raw.get("choices") is not None:
+            choices = raw["choices"]
+            if not isinstance(choices, list) or not 2 <= len(choices) <= 10:
+                raise ValueError("choices must be a list of 2..10 options")
+            item["choices"] = [_clean_text(c, "choice", 500) for c in choices]
+        if raw.get("correct") is not None:
+            if type(raw["correct"]) is not int or not 0 <= raw["correct"] < len(item.get("choices", [])):
+                raise ValueError("correct must index one of the choices")
+            item["correct"] = raw["correct"]
+        out.append(item)
+    return out
+
+
+def save_pack_set(course_id, scope, kind, items, *, provenance, title=None, now=None) -> dict:
+    """Save one kind of an end-of-session pack (R16 H4) as a tutor set with its provenance.
+
+    Items already in the deck for this kind (same card or the same prompt) are left out,
+    so a pack never adds a duplicate. Answers ``saved``, ``already-saved`` (this exact set
+    exists) or ``nothing-new`` (every item was already in the deck), plus ``skipped``.
+    """
+    course = check_course(course_id)
+    check_scope(scope)
+    if kind not in KINDS:
+        raise ValueError("kind must be quiz or flashcards")
+    if not isinstance(provenance, dict):
+        raise ValueError("provenance must be an object")
+    chosen = _pack_items(items)
+    for item in chosen:
+        item["card_id"] = card_id_for(course, item["item_id"])
+    if title is not None:
+        title = _clean_text(title, "title", MAX_TITLE)
+    with STORE_LOCK:  # dedupe-then-write: two saves at once must not both add the same card
+        data = _read_sets(course)
+        deck = {"cards": set(), "prompts": set()}
+        for pset in data["sets"].values():
+            if pset.get("kind") == kind:
+                for old in pset.get("items", []):
+                    deck["cards"].add(old.get("card_id"))
+                    deck["prompts"].add(norm_prompt(old.get("prompt")))
+        fresh = [i for i in chosen if i["card_id"] not in deck["cards"] and norm_prompt(i["prompt"]) not in deck["prompts"]]
+        skipped = len(chosen) - len(fresh)
+        if not fresh:
+            return {"status": "nothing-new", "set": None, "skipped": skipped}
+        set_id = _set_id(course, scope, kind, "tutor", fresh)
+        if set_id in data["sets"]:
+            return {"status": "already-saved", "set": data["sets"][set_id], "skipped": skipped}
+        if len(data["sets"]) >= 500:
+            raise ValueError("This course already holds 500 practice sets")
+        label = "Quiz" if kind == "quiz" else "Flashcards"
+        moment = as_datetime(now)
+        record = {"schema": SET_SCHEMA, "set_id": set_id, "course_id": course, "scope": scope, "kind": kind,
+                  "source": "tutor", "title": title or f"{label} - Tutor session {moment.date().isoformat()}",
+                  "created_at": iso(moment), "count": len(fresh), "items": fresh,
+                  "provenance": {**provenance, "kind": "session-pack"}}
+        data["sets"][set_id] = record
+        atomic_write_json(sets_path(course), data)
+    return {"status": "saved", "set": record, "skipped": skipped}
+
+
+def _outline(index):
+    rows = []
+    for unit in index["units"]:
+        rows.append({"id": unit["id"], "number": unit["number"], "title": unit["title"],
+                     "scope": f"unit:{unit['id']}",
+                     "quiz": len(scope_items(index, f"unit:{unit['id']}", "quiz")[0]),
+                     "flashcards": len(scope_items(index, f"unit:{unit['id']}", "flashcards")[0]),
+                     "sections": [{"id": s["id"], "number": s["number"], "title": s["title"],
+                                   "scope": f"section:{s['id']}", "quiz": len(_dedupe(s["quiz"])),
+                                   "flashcards": len(_dedupe(s["cards"]))} for s in unit["sections"]]})
+    return rows
+
+
+def list_sets(course_id, scope=None, *, package=None, root=None, now=None) -> dict:
+    """Saved sets for a course (one scope, or all), each item with its card schedule, plus what the guide offers."""
+    course = check_course(course_id)
+    if scope is not None:
+        check_scope(scope)
+    moment = as_datetime(now)
+    states = card_states(course)
+    saved = [s for s in _read_sets(course)["sets"].values() if scope is None or s.get("scope") == scope]
+    saved.sort(key=lambda s: (s.get("created_at", ""), s.get("set_id", "")))
+    sets = []
+    for pset in saved:
+        items = [{**i, "schedule": public_state(states.get(i.get("card_id")), moment)} for i in pset.get("items", [])]
+        sets.append({**pset, "items": items, "due": sum(1 for i in items if i["schedule"]["due"])})
+    index = guide(course, package=package, root=root)
+    result = {"course_id": course, "scope": scope, "sets": sets, "available": [],
+              "guide": {"state": index["state"], "detail": index.get("detail"),
+                        "learner_view": index.get("learner_view", False)}}
+    if index["state"] == "ready":
+        target = scope or "course"
+        for kind in KINDS:
+            built, meta = scope_items(index, target, kind)
+            result["available"].append({"scope": target, "kind": kind, "source": "guide",
+                                        "count": len(built), "title": meta["title"]})
+        result["guide"]["outline"] = _outline(index)
+    return result
+
+
+# ------------------------------------------------------------- SM-2 cards
+
+def sm2(state, quality, moment) -> dict:
+    """Next schedule after one review graded *quality* (0..5); same rule as review_scheduler.grade_item."""
+    state = state or {}
+    ease = float(state.get("ease", 2.5))
+    reps = int(state.get("repetitions", 0))
+    interval = int(state.get("interval_days", 0))
+    lapses = int(state.get("lapses", 0))
+    if quality < 3:
+        reps, interval, lapses = 0, 1, lapses + 1
+    else:
+        interval = 1 if reps == 0 else 3 if reps == 1 else max(1, int(round(interval * ease)))
+        reps += 1
+    ease = max(1.3, ease + (0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02)))
+    return {"ease": round(ease, 3), "repetitions": reps, "interval_days": interval, "lapses": lapses,
+            "reviews": int(state.get("reviews", 0)) + 1, "last_grade": quality,
+            "reviewed_at": iso(moment), "due_at": iso(moment + timedelta(days=interval))}
+
+
+def public_state(state, moment) -> dict:
+    if not state:
+        return {"status": "new", "due": True, "due_at": None, "interval_days": 0, "repetitions": 0,
+                "ease": 2.5, "lapses": 0, "reviews": 0}
+    due_epoch = study_timer.parse_iso(state.get("due_at"))
+    return {"status": "review" if int(state.get("repetitions", 0)) >= 2 else "learning",
+            "due": due_epoch is not None and due_epoch <= moment.timestamp(),
+            **{k: state.get(k) for k in ("due_at", "interval_days", "repetitions", "ease", "lapses",
+                                         "reviews", "last_grade", "reviewed_at")}}
+
+
+def card_events(course=None) -> list:
+    rows = read_jsonl(cards_path(), MAX_CARDS_BYTES)
+    for row in rows:
+        if not isinstance(row, dict) or row.get("schema") != CARD_SCHEMA:
+            raise ValueError("cards.jsonl contains an unsupported record")
+    return [r for r in rows if course is None or r.get("course_id") == course]
+
+
+def card_states(course=None) -> dict:
+    """{card_id: latest review event} -- the replay of the append-only log."""
+    return {row["card_id"]: row for row in card_events(course)}
+
+
+def _grade(value) -> int:
+    if type(value) is int and 0 <= value <= 5:
+        return value
+    if isinstance(value, str) and value.strip().lower() in GRADE_WORDS:
+        return GRADE_WORDS[value.strip().lower()]
+    raise ValueError("grade must be 0..5 or one of again, hard, good, easy, pass, partial, fail")
+
+
+def find_card(card_id, set_id=None):
+    """(course, set, item) holding *card_id*: in the set *set_id* when given, else the first saved set.
+
+    A section's recall items are in its quiz AND its flashcards under one card id, so the first set
+    found is not always the one the learner answered in (R17 K5)."""
+    for course in COURSES:
+        for pset in _read_sets(course)["sets"].values():
+            if set_id is not None and pset.get("set_id") != set_id:
+                continue
+            for item in pset.get("items", []):
+                if item.get("card_id") == card_id:
+                    return course, pset, item
+    raise KeyError("Unknown practice card")
+
+
+def review(card_id, grade, *, set_id=None, now=None) -> dict:
+    """Record one review of a card (a quiz answer or a flashcard) and return its next schedule.
+
+    *set_id* names the set it was answered in; the review is then filed under that set's kind."""
+    if not isinstance(card_id, str) or not CARD_RE.fullmatch(card_id):
+        raise ValueError("Invalid card id")
+    if set_id is not None and (not isinstance(set_id, str) or not SET_RE.fullmatch(set_id)):
+        raise ValueError("Invalid set id")
+    quality = _grade(grade)
+    moment = as_datetime(now)
+    course, pset, item = find_card(card_id, set_id)
+    state = sm2(card_states(course).get(card_id), quality, moment)
+    event = {"schema": CARD_SCHEMA, "event_id": "cr-" + uuid.uuid4().hex[:16], "card_id": card_id,
+             "course_id": course, "set_id": pset["set_id"], "kind": pset["kind"], "scope": pset["scope"],
+             "item_id": item["item_id"], "artifact_id": item.get("artifact_id"), "topic_id": item.get("topic_id"),
+             "origin": item.get("origin"), "grade": quality,
+             "result": "pass" if quality >= 3 else ("partial" if quality == 2 else "fail"), **state}
+    append_jsonl(cards_path(), event)
+    return {"status": "reviewed", "card_id": card_id, "result": event["result"],
+            "schedule": public_state(event, moment), "event_id": event["event_id"]}
+
+
+def topic_summary(course, *, now=None, kind=None) -> dict:
+    """{topic_id or None: reviews, lapses, misses per item, due reviewed cards, last review} for the engine.
+
+    *kind* (quiz | flashcards) keeps only reviews made from sets of that kind.
+    """
+    moment = as_datetime(now)
+    out, latest = {}, {}
+    for event in card_events(course):
+        latest[event["card_id"]] = event
+        if kind is not None and event.get("kind") != kind:
+            continue
+        row = out.setdefault(event.get("topic_id"), {"reviews": 0, "lapses": 0, "misses": {}, "event_ids": [],
+                                                     "card_ids": [], "due_cards": [], "last_reviewed_at": None})
+        row["reviews"] += 1
+        if int(event.get("grade", 5)) < 3:
+            row["lapses"] += 1
+            row["misses"][event["item_id"]] = row["misses"].get(event["item_id"], 0) + 1
+        row["event_ids"].append(event.get("event_id"))
+        if event["card_id"] not in row["card_ids"]:
+            row["card_ids"].append(event["card_id"])
+        if (row["last_reviewed_at"] or "") < (event.get("reviewed_at") or ""):
+            row["last_reviewed_at"] = event.get("reviewed_at")
+    for row in out.values():
+        for card in row["card_ids"]:
+            due = study_timer.parse_iso(latest[card].get("due_at"))
+            if due is not None and due <= moment.timestamp():
+                row["due_cards"].append(card)
+    return out
+
+
+# ------------------------------------------------------- mixed practice (R17 K10 G3)
+
+MIX_SCOPE = "mix"
+MIX_SIZE = 12
+MIX_MIN, MIX_MAX = 4, 30
+MIX_KEEP = 20          # newest mixed rounds kept in the sets file; their reviews stay in cards.jsonl
+MIX_DUE_WEIGHT = 0.5   # what a topic's share of due reviews adds to its weak score
+MIX_POLICY = ("interleaving-policy.md: only topics already practised on their own; no two neighbours from "
+              "one topic; more items from weak topics and due reviews; deterministic, no random variety")
+
+
+class _GuideTopics:
+    """A stand-in hub for ``tutor_engine.assess_course``: the guide's topics and no learning record, so
+    each topic is scored from the practice store alone (quiz answers, flashcard reviews, study time)."""
+
+    def __init__(self, topics):
+        self.topics = topics
+
+    def resume(self, course):
+        return {"course": {"id": course, "topics": self.topics}}
+
+
+def _mix_pool(course, index):
+    """{topic_id: {"title", "items"}}: the guide's quiz items per section (else unit) topic, plus the quiz
+    items of saved sets that name one of those topics; one item per card."""
+    pool, seen = {}, set()
+
+    def add(topic, title, item):
+        card = item.get("card_id") or card_id_for(course, item["item_id"])
+        if not topic or card in seen:
+            return
+        seen.add(card)
+        pool.setdefault(topic, {"title": title, "items": []})["items"].append({**item, "card_id": card, "topic_id": topic})
+
+    for unit in index["units"]:
+        for section in unit["sections"]:
+            for item in _dedupe(section["quiz"]):
+                add(item.get("topic_id"), section["title"] or section["number"] or "", item)
+        for item in _dedupe(unit["quiz"]):
+            add(item.get("topic_id"), unit["title"] or unit["number"] or "", item)
+    for pset in _read_sets(course)["sets"].values():
+        if pset.get("kind") == "quiz" and pset.get("scope") != MIX_SCOPE:
+            for item in pset.get("items", []):
+                if isinstance(item, dict) and item.get("item_id") and item.get("topic_id") in pool:
+                    add(item["topic_id"], pool[item["topic_id"]]["title"], item)
+    return pool
+
+
+def _mix_scores(course, pool, hub, moment) -> dict:
+    """{topic_id: tutor_engine weak score} for every topic with evidence (the engine's "touched" rows):
+    the guide's topics scored from the practice store, then the learning record's topics when *hub* is
+    given, which win. A topic missing here has not been practised yet."""
+    import tutor_engine  # here, not at the top: tutor_engine imports this module
+    cfg, _ = tutor_engine.load_config()
+    sources = [_GuideTopics([{"id": topic, "title": row["title"]} for topic, row in pool.items()])]
+    if hub is not None:
+        sources.append(hub)
+    scores = {}
+    for source in sources:
+        for row in tutor_engine.assess_course(source, course, cfg, moment)["topics"]:
+            scores[row["topic_id"]] = row["score"]
+    return scores
+
+
+def _mix_queue(items, states, moment):
+    """(items in draw order, due reviews): due reviews first (the longest overdue first), then never-seen
+    items, then the rest (the soonest due first)."""
+    def due_at(item):
+        return study_timer.parse_iso((states.get(item["card_id"]) or {}).get("due_at")) or 0.0
+    rows = [(public_state(states.get(i["card_id"]), moment), i) for i in items]
+    due = sorted((i for s, i in rows if s["due"] and s["status"] != "new"), key=due_at)
+    fresh = [i for s, i in rows if s["status"] == "new"]
+    later = sorted((i for s, i in rows if not s["due"]), key=due_at)
+    return due + fresh + later, len(due)
+
+
+def _mix_quotas(weights, sizes, n) -> dict:
+    """Items per topic: one each first (heaviest first), then one at a time by weight (D'Hondt). Each topic
+    is capped at its item count and at half the round rounded up, so the round can always alternate."""
+    total = min(n, sum(sizes.values()))
+    while total and sum(min(s, (total + 1) // 2) for s in sizes.values()) < total:
+        total -= 1
+    cap = {t: min(s, (total + 1) // 2) for t, s in sizes.items()}
+    order = sorted(weights, key=lambda t: (-weights[t], t))
+    quota = {t: (1 if i < total else 0) for i, t in enumerate(order)}
+    for _ in range(total - sum(quota.values())):
+        room = [t for t in order if quota[t] < cap[t]]
+        best = max(room, key=lambda t: (weights[t] / (quota[t] + 1), -order.index(t)))
+        quota[best] += 1
+    return quota
+
+
+def _interleave(queues, quota, weights) -> list:
+    """Each slot takes the topic with the most items still to place that is not the previous one (ties:
+    the heavier topic). With every quota at most half the round, rounded up, no topic comes twice in a row."""
+    left, taken, out, prev = dict(quota), {t: 0 for t in quota}, [], None
+    rank = sorted(quota, key=lambda t: (-weights[t], t))
+    while any(left.values()):
+        options = [t for t in rank if left[t] and t != prev] or [t for t in rank if left[t]]
+        pick = max(options, key=lambda t: (left[t], -rank.index(t)))
+        out.append(queues[pick][taken[pick]])
+        taken[pick] += 1
+        left[pick] -= 1
+        prev = pick
+    return out
+
+
+def mixed_set(course_id, n=MIX_SIZE, now=None, *, hub=None, package=None, root=None) -> dict:
+    """One interleaved quiz round across topics, saved as a ``mix`` set (R17 K10 G3).
+
+    G4 (the timed mock exam) reuses this draw: call it with the paper's size and take ``set["items"]``.
+    The draw follows learning-protocol/skills/spaced-repetition-planner/references/interleaving-policy.md:
+
+    * only topics already practised on their own (blocked practice first): a topic with no review and no
+      learning-record evidence is left out, and fewer than two practised topics answers
+      ``{"status": "not-enough-practice", "set": None, "practised_topics": k}`` and saves nothing;
+    * the items are quiz items of their topic (the guide's section or unit quiz, or a saved quiz item that
+      names the topic), mixed so the learner has to tell the topics apart; nothing is random;
+    * a topic weighs its ``tutor_engine`` weak score (scored from the practice store, and from the learning
+      record when *hub* is given) plus ``MIX_DUE_WEIGHT`` x its share of due reviews;
+    * every practised topic gets one item, then more go by weight, capped at half the round so neighbours
+      always differ; inside a topic, due reviews (the longest overdue first) come before new items.
+
+    The round is saved under scope ``mix`` (kind ``quiz``, source ``mix``, title "Mixed practice"; the
+    newest ``MIX_KEEP`` are kept). ``review(card_id, grade, set_id=<the mix set id>)`` files each answer
+    under it, and the engine counts it as a quiz answer of the item's own topic (K5 B8). Each item carries
+    ``topic_id`` and ``topic_title``. The same draw saved twice answers ``already-saved``.
+    Returns ``{"status": "saved" | "already-saved", "set": <record>, "topics": [per-topic weights]}``.
+    """
+    course = check_course(course_id)
+    if type(n) is not int or not MIX_MIN <= n <= MIX_MAX:
+        raise ValueError(f"n must be a whole number from {MIX_MIN} to {MIX_MAX}")
+    moment = as_datetime(now)
+    index = guide(course, package=package, root=root)
+    if index["state"] != "ready":
+        raise ValueError(index["detail"])
+    pool = _mix_pool(course, index)
+    scores = _mix_scores(course, pool, hub, moment)
+    practised = [topic for topic in pool if topic in scores]
+    if len(practised) < 2:
+        return {"status": "not-enough-practice", "set": None, "practised_topics": len(practised), "needed": 2,
+                "policy": MIX_POLICY}
+    states = card_states(course)
+    queues, weights, topics = {}, {}, {}
+    for topic in practised:
+        queues[topic], due = _mix_queue(pool[topic]["items"], states, moment)
+        weights[topic] = max(0.01, float(scores[topic]) + MIX_DUE_WEIGHT * due / len(queues[topic]))
+        topics[topic] = {"topic_id": topic, "title": pool[topic]["title"], "score": scores[topic], "due": due,
+                         "weight": round(weights[topic], 3)}
+    quota = _mix_quotas(weights, {t: len(q) for t, q in queues.items()}, n)
+    for topic, row in topics.items():
+        row["count"] = quota[topic]
+    chosen = [{**item, "topic_title": topics[item["topic_id"]]["title"]} for item in _interleave(queues, quota, weights)]
+    set_id = _set_id(course, MIX_SCOPE, "quiz", "mix", chosen)
+    with STORE_LOCK:  # read-modify-write, as save_set
+        data = _read_sets(course)
+        if set_id in data["sets"]:
+            return {"status": "already-saved", "set": data["sets"][set_id], "topics": list(topics.values())}
+        mixes = sorted((s for s in data["sets"].values() if s.get("scope") == MIX_SCOPE),
+                       key=lambda s: (s.get("created_at", ""), s.get("set_id", "")))
+        for old in mixes[:max(0, len(mixes) - MIX_KEEP + 1)]:
+            del data["sets"][old["set_id"]]
+        if len(data["sets"]) >= 500:
+            raise ValueError("This course already holds 500 practice sets")
+        record = {"schema": SET_SCHEMA, "set_id": set_id, "course_id": course, "scope": MIX_SCOPE, "kind": "quiz",
+                  "source": "mix", "title": "Mixed practice", "created_at": iso(moment), "count": len(chosen),
+                  "items": chosen, "mix": {"topics": list(topics.values()), "policy": MIX_POLICY}}
+        data["sets"][set_id] = record
+        atomic_write_json(sets_path(course), data)
+    return {"status": "saved", "set": record, "topics": list(topics.values())}
+
+
+# ---------------------------------------- exam-sheet step practice (R17 K11 G6)
+
+STEPS_SCOPE = "steps"   # not a practice scope: a steps set never lists among "Your saved sets" (the UI's isScope)
+STEPS_KIND = "steps"    # the engine reads quiz and flashcard reviews only, and the deck, the session pack and
+                        # mixed practice take quiz/flashcard sets only, so a step never turns up out of its example
+STEPS_SCHEMA = "learning-hub.steps-fade/v1"
+STEPS_HISTORY = 20      # pass outcomes kept per example
+MAX_STEPS_BYTES = 2 * 1024 * 1024
+SECTION_ID_RE = re.compile(r"^s-[A-Za-z0-9-]{1,40}$")
+
+
+def steps_path() -> Path:
+    """``<app data>/tutor/steps.json``: the fade level and the open pass of every practised worked example."""
+    return tutor_root() / "steps.json"
+
+
+def _read_steps():
+    data = read_json(steps_path(), MAX_STEPS_BYTES)
+    if data is None:
+        return {"schema": STEPS_SCHEMA, "courses": {}}
+    if not isinstance(data, dict) or not isinstance(data.get("courses"), dict):
+        raise ValueError(f"{steps_path().name} is not a step-practice file")
+    return data
+
+
+def fade_counts(fade, total) -> dict:
+    """How a pass at fade level *fade* splits *total* steps: the first ``shown`` are given, the last ``asked``
+    are written by the learner. At least one step is asked and at most every step."""
+    asked = max(1, min(int(fade), total))
+    return {"asked": asked, "shown": total - asked, "total": total}
+
+
+def start_steps(course_id, section_id, *, now=None) -> dict:
+    """Start one pass of a guide section's worked example, faded from the end (R17 K11 G6).
+
+    The example and its steps are ``explainer.section_steps(course, section_id)``'s (the ONE step extraction,
+    ``explainer.ordered_steps``); each step is a card whose ``item_id`` is its JSON pointer in the study package.
+    They are saved once as a set of kind and scope ``steps`` (``answer`` = what goes on the exam sheet, ``prompt``
+    = why). The example's fade level (1 at first) says how many steps, counted from the end, the learner writes;
+    starting opens a new pass over exactly those steps (an unfinished pass is dropped).
+    Returns ``{"status": "ready", "set", "fade": {asked, shown, total, passes, misses}, "asked": [card ids]}``,
+    or ``{"status": "no-example", "set": None, ...}`` when the section has no worked example with 2+ steps.
+    A section the guide does not have raises ``ValueError``."""
+    import explainer  # lazy: explainer imports this module lazily too
+    course = check_course(course_id)
+    if not isinstance(section_id, str) or not SECTION_ID_RE.fullmatch(section_id):
+        raise ValueError("section_id must be a study-guide section id such as s-1-2")
+    spec = explainer.section_steps(course, section_id)
+    if not spec or spec.get("source") != "worked-example" or len(spec.get("steps") or []) < 2:
+        return {"status": "no-example", "set": None, "section_id": section_id}
+    index = guide(course)
+    section = next((s for u in index["units"] for s in u["sections"] if s["id"] == spec["section_id"]), None) \
+        if index.get("state") == "ready" else None
+    items = []
+    for step in spec["steps"]:
+        # work/format/reason are the step as extracted; prompt/answer make the card readable on its own, because a
+        # missed card can come back elsewhere (the session pack offers every recently missed card as a mistake).
+        work = step["work"][:MAX_ANSWER - 2]
+        item = {"item_id": step["pointer"], "origin": "worked-example", "n": step["n"], "format": step["format"],
+                "work": work, "reason": step["reason"][:MAX_PROMPT // 2],
+                "prompt": f"Write step {step['n']} of the worked example \u201c{spec['title'][:300]}\u201d"
+                          + (f": {step['reason'][:MAX_PROMPT // 2]}" if step["reason"] else "."),
+                "answer": f"${work}$" if step["format"] == "math" else work,
+                "section_id": spec["section_id"], "card_id": card_id_for(course, step["pointer"])}
+        if section and section.get("topic_id"):
+            item["topic_id"] = section["topic_id"]
+        items.append(item)
+    moment = as_datetime(now)
+    set_id = _set_id(course, STEPS_SCOPE, STEPS_KIND, "guide", items)
+    with STORE_LOCK:  # read-modify-write of the sets and of steps.json, as save_set
+        data = _read_sets(course)
+        record = data["sets"].get(set_id)
+        if record is None:
+            for old in [s for s in data["sets"].values() if s.get("scope") == STEPS_SCOPE
+                        and (s.get("steps") or {}).get("pointer") == spec["pointer"]]:
+                del data["sets"][old["set_id"]]  # the guide's text changed: one steps set per example
+            if len(data["sets"]) >= 500:
+                raise ValueError("This course already holds 500 practice sets")
+            record = {"schema": SET_SCHEMA, "set_id": set_id, "course_id": course, "scope": STEPS_SCOPE,
+                      "kind": STEPS_KIND, "source": "guide", "title": spec["title"][:MAX_TITLE],
+                      "created_at": iso(moment), "count": len(items), "items": items,
+                      "steps": {k: spec.get(k) for k in ("section_id", "section_title", "pointer", "question", "knowns",
+                                                         "answer", "exam_tip")}}
+            data["sets"][set_id] = record
+            atomic_write_json(sets_path(course), data)
+        state = _read_steps()
+        entry = state["courses"].setdefault(course, {}).setdefault(
+            spec["pointer"], {"fade": 1, "passes": 0, "misses": 0, "history": []})
+        counts = fade_counts(entry.get("fade", 1), len(items))
+        asked = [i["card_id"] for i in items[counts["shown"]:]]
+        entry.update({"fade": counts["asked"], "set_id": set_id,
+                      "open": {"asked": asked, "grades": {}, "started_at": iso(moment)}})
+        atomic_write_json(steps_path(), state)
+    states = card_states(course)
+    shown = {**record, "items": [{**i, "schedule": public_state(states.get(i["card_id"]), moment)} for i in record["items"]]}
+    return {"status": "ready", "set": shown, "asked": asked,
+            "fade": {**counts, "passes": entry.get("passes", 0), "misses": entry.get("misses", 0)}}
+
+
+def answer_step(set_id, card_id, grade, *, now=None) -> dict:
+    """Grade ONE written step of the open pass: a card review filed under the steps set (K5 B8), then, after the
+    pass's last step, its outcome. Steps are answered one at a time, in order. Every step graded 3 or more
+    (Hard, Good, Easy) is a clean pass and the next pass asks one more step; any lower grade is a miss and the
+    next pass asks one step fewer (never below one, never above all of them).
+    Returns ``review()``'s answer plus ``"pass"``: ``{"done": False, "left": k}`` mid-pass, else
+    ``{"done": True, "result": "pass" | "miss", "asked", "right", "next": fade_counts(...), "solved"}``."""
+    if not isinstance(set_id, str) or not SET_RE.fullmatch(set_id):
+        raise ValueError("Invalid set id")
+    if not isinstance(card_id, str) or not CARD_RE.fullmatch(card_id):
+        raise ValueError("Invalid card id")
+    quality = _grade(grade)
+    moment = as_datetime(now)
+    with STORE_LOCK:
+        course, pset, _item = find_card(card_id, set_id)
+        if pset.get("kind") != STEPS_KIND:
+            raise ValueError("This set is not a step practice")
+        state = _read_steps()
+        entry = state["courses"].get(course, {}).get((pset.get("steps") or {}).get("pointer"))
+        current = entry.get("open") if isinstance(entry, dict) and entry.get("set_id") == set_id else None
+        if not current:
+            raise ValueError("Start the step practice first: no pass of this worked example is open")
+        waiting = [c for c in current["asked"] if c not in current["grades"]]
+        if not waiting or waiting[0] != card_id:
+            raise ValueError("This is not the next step of this pass: write the steps one at a time, in order")
+        out = review(card_id, quality, set_id=set_id, now=moment)
+        current["grades"][card_id] = quality
+        if len(waiting) > 1:
+            result = {"done": False, "left": len(waiting) - 1}
+        else:
+            total, fade = len(pset["items"]), len(current["asked"])
+            right = sum(1 for g in current["grades"].values() if g >= 3)
+            clean = right == fade
+            after = fade_counts(fade + 1 if clean else fade - 1, total)
+            entry["fade"] = after["asked"]
+            entry["passes" if clean else "misses"] = entry.get("passes" if clean else "misses", 0) + 1
+            entry["history"] = (entry.get("history", []) + [{"at": iso(moment), "asked": fade, "right": right,
+                                                             "result": "pass" if clean else "miss"}])[-STEPS_HISTORY:]
+            entry["open"] = None
+            result = {"done": True, "result": "pass" if clean else "miss", "asked": fade, "right": right,
+                      "next": after, "solved": clean and fade == total}
+        atomic_write_json(steps_path(), state)
+    return {**out, "pass": result}
+
+
+# ---------------------------------------------- due forecast (R17 K13 G8, plan.py)
+
+FORECAST_MAX_DAYS = 400
+FORECAST_GRADE = 4      # "good": a forecast assumes each due review is answered right on its day
+
+
+def local_day(epoch):
+    """The local calendar date of an instant: the day the study ledger and the learner count in."""
+    return datetime.fromtimestamp(epoch).date()
+
+
+def due_forecast(course_id, days, *, now=None, learn=None, grade=FORECAST_GRADE) -> dict:
+    """Reviews per local day for *days* days (day 0 = today), by replaying ``sm2`` on every scheduled card.
+
+    The exam-date planner (plan.py) reads this; nothing is written. A card is reviewed on its due day
+    at *grade* and is then due again after its next SM-2 interval; a card already overdue is reviewed
+    today and counted in ``overdue``. *learn* maps a day offset to the card ids first studied that day:
+    studying them is not a review, their later reviews are. A card never reviewed and not in *learn*
+    is new, not due. Returns ``{"days": [reviews per day], "overdue": n, "cards": n scheduled}``.
+    """
+    course = check_course(course_id)
+    if type(days) is not int or not 1 <= days <= FORECAST_MAX_DAYS:
+        raise ValueError(f"days must be a whole number from 1 to {FORECAST_MAX_DAYS}")
+    quality = _grade(grade)
+    moment = as_datetime(now)
+    today = local_day(moment.timestamp())
+
+    def offset(epoch):
+        return (local_day(epoch) - today).days
+
+    def at(day):  # review time on a day: now for today, else local noon (so +n days lands n dates later)
+        if day == 0:
+            return moment
+        when = today + timedelta(days=day)
+        return datetime(when.year, when.month, when.day, 12).astimezone(timezone.utc)
+
+    states = card_states(course)
+    counts, overdue, starts = [0] * days, 0, []
+    for state in states.values():
+        due = study_timer.parse_iso(state.get("due_at"))
+        if due is None:
+            continue
+        day = offset(due)
+        if day < 0:
+            overdue += 1
+            day = 0
+        starts.append((day, state))
+    for day, cards in sorted((learn or {}).items()):
+        if type(day) is not int or not 0 <= day < days:
+            raise ValueError("learn days must fall inside the forecast")
+        for card in dict.fromkeys(cards):
+            if card not in states:
+                state = sm2(None, quality, at(day))
+                starts.append((offset(study_timer.parse_iso(state["due_at"])), state))
+    for day, state in starts:
+        while day < days:
+            counts[day] += 1
+            state = sm2(state, quality, at(day))
+            day = max(day + 1, offset(study_timer.parse_iso(state["due_at"])))
+    return {"days": counts, "overdue": overdue, "cards": len(starts)}

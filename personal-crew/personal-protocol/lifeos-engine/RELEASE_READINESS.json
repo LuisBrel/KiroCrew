@@ -1,0 +1,257 @@
+{
+  "status": "PASS",
+  "repository_validation": {
+    "root": "/Users/luisbrel/Desktop/agents/personal-protocol/lifeos-engine",
+    "passed": true,
+    "checks": [
+      {
+        "name": "json:config/agents.json",
+        "status": "PASS",
+        "detail": "valid JSON"
+      },
+      {
+        "name": "json:config/skills.json",
+        "status": "PASS",
+        "detail": "valid JSON"
+      },
+      {
+        "name": "json:config/tools.json",
+        "status": "PASS",
+        "detail": "valid JSON"
+      },
+      {
+        "name": "json:config/agent_grants.json",
+        "status": "PASS",
+        "detail": "valid JSON"
+      },
+      {
+        "name": "json:config/agent_access.json",
+        "status": "PASS",
+        "detail": "valid JSON"
+      },
+      {
+        "name": "json:config/model_providers.json",
+        "status": "PASS",
+        "detail": "valid JSON"
+      },
+      {
+        "name": "json:config/research_providers.json",
+        "status": "PASS",
+        "detail": "valid JSON"
+      },
+      {
+        "name": "json:config/scholarly_status_providers.json",
+        "status": "PASS",
+        "detail": "valid JSON"
+      },
+      {
+        "name": "json:config/scholarly_breakthrough_portfolio.json",
+        "status": "PASS",
+        "detail": "valid JSON"
+      },
+      {
+        "name": "json:config/product_identity.json",
+        "status": "PASS",
+        "detail": "valid JSON"
+      },
+      {
+        "name": "json:config/agent_execution_boundaries.json",
+        "status": "PASS",
+        "detail": "valid JSON"
+      },
+      {
+        "name": "json:config/scholarly_automation.json",
+        "status": "PASS",
+        "detail": "valid JSON"
+      },
+      {
+        "name": "json:config/calendar_providers.json",
+        "status": "PASS",
+        "detail": "valid JSON"
+      },
+      {
+        "name": "json:config/skill_portfolio.json",
+        "status": "PASS",
+        "detail": "valid JSON"
+      },
+      {
+        "name": "scholarly_breakthrough_portfolio",
+        "status": "PASS",
+        "detail": "versioned portfolio with typed watchlist entries"
+      },
+      {
+        "name": "research_agent_execution_boundary",
+        "status": "PASS",
+        "detail": "agents=['deep_researcher', 'evidence_synthesizer', 'knowledge_scout', 'research_director', 'source_verifier']; shell/filesystem/browser/connectors/arbitrary_tools=disabled"
+      },
+      {
+        "name": "scholarly_automation_policy",
+        "status": "PASS",
+        "detail": "daily encrypted scan; review and archive gates retained"
+      },
+      {
+        "name": "research_ingress_contracts",
+        "status": "PASS",
+        "detail": "2 contracts; errors=[]"
+      },
+      {
+        "name": "schema_catalog",
+        "status": "PASS",
+        "detail": "144 schemas; errors=[]"
+      },
+      {
+        "name": "model_output_contracts",
+        "status": "PASS",
+        "detail": "9 contracts; errors=[]"
+      },
+      {
+        "name": "user_command_contracts",
+        "status": "PASS",
+        "detail": "45 contracts; errors=[]"
+      },
+      {
+        "name": "model_provider_configuration",
+        "status": "PASS",
+        "detail": "providers=['disabled', 'fixture', 'openai_responses']; default=disabled; fallback=fixture"
+      },
+      {
+        "name": "research_provider_configuration",
+        "status": "PASS",
+        "detail": "providers=['disabled_live', 'fixture_offline', 'fixture_pdf', 'https_readonly', 'https_pdf_readonly']; default=disabled_live"
+      },
+      {
+        "name": "scholarly_status_provider_configuration",
+        "status": "PASS",
+        "detail": "providers=['disabled', 'fixture_crossref', 'crossref_rest', 'fixture_arxiv', 'arxiv_api']; default=disabled"
+      },
+      {
+        "name": "calendar_provider_configuration",
+        "status": "PASS",
+        "detail": "providers=['disabled_calendar', 'fixture_calendar', 'google_calendar_v3']; default=disabled_calendar; all_source_network_disabled=True"
+      },
+      {
+        "name": "skill_portfolio",
+        "status": "PASS",
+        "detail": "{'audited': 112, 'implement': 11, 'merge': 23, 'retire': 2, 'defer': 76, 'actionable_backlog': 76}"
+      },
+      {
+        "name": "catalog_cross_references",
+        "status": "PASS",
+        "detail": "{'agents': 45, 'skills': 204, 'implemented_skills': 118, 'unavailable_skills': 86, 'tools': 12, 'access_profiles': 20, 'schemas': 144, 'model_output_contracts': 9, 'user_command_contracts': 45, 'model_providers': 3, 'research_providers': 5, 'scholarly_status_providers': 5, 'calendar_providers': 3, 'skill_portfolio_entries': 112, 'research_ingress_contracts': 2}; malformed_states=[]; missing_handlers=[]"
+      },
+      {
+        "name": "required_files",
+        "status": "PASS",
+        "detail": "missing=[]"
+      },
+      {
+        "name": "python_compile",
+        "status": "PASS",
+        "detail": "compiled"
+      },
+      {
+        "name": "requirements_matrix",
+        "status": "PASS",
+        "detail": "95 requirements"
+      },
+      {
+        "name": "no_live_state_in_source",
+        "status": "PASS",
+        "detail": "live artifacts=[]"
+      },
+      {
+        "name": "agent_skill_documents",
+        "status": "PASS",
+        "detail": "agent_docs=45, skill_docs=204"
+      },
+      {
+        "name": "policies_json",
+        "status": "PASS",
+        "detail": "7 files; failures=[]"
+      }
+    ],
+    "catalogs": {
+      "agents": 45,
+      "skills": 204,
+      "implemented_skills": 118,
+      "unavailable_skills": 86,
+      "tools": 12,
+      "access_profiles": 20,
+      "schemas": 144,
+      "model_output_contracts": 9,
+      "user_command_contracts": 45,
+      "model_providers": 3,
+      "research_providers": 5,
+      "scholarly_status_providers": 5,
+      "calendar_providers": 3,
+      "skill_portfolio_entries": 112,
+      "research_ingress_contracts": 2
+    }
+  },
+  "test_status": "PASS",
+  "test_output": "[shard 1]\n........................................................................ [ 12%]\n........................................................................ [ 24%]\n........................................................................ [ 36%]\n........................................................................ [ 48%]\n........................................................................ [ 60%]\n........................................................................ [ 72%]\n........................................................................ [ 84%]\n........................................................................ [ 96%]\n...................                                                      [100%]\n595 passed in 26.11s",
+  "adversarial_status": "PASS",
+  "adversarial_summary": {
+    "passed": 148,
+    "failed": 0,
+    "total": 148
+  },
+  "packaging_status": "PASS",
+  "packaging_summary": {
+    "status": "PASS",
+    "phase": "complete",
+    "checks": {
+      "sqlite_integrity": true,
+      "agent_count": true,
+      "skill_count": true,
+      "schema_count": true,
+      "installed_validation": true,
+      "temporary_non_persistence": true,
+      "installed_adversarial": true
+    },
+    "wheel_name": "lifeos_luis_b-0.13.0.dev1-py3-none-any.whl",
+    "wheel_sha256": "66fb043a3f6c6b09502219e05ba2ddbe4c282569aad7fa5114bc5c687fa36e36",
+    "wheel_size_bytes": 434793
+  },
+  "secret_scan": {
+    "status": "PASS",
+    "findings": []
+  },
+  "created_at": "2026-08-24T05:06:23.189119+00:00",
+  "manifest": {
+    "path": "/Users/luisbrel/Desktop/agents/personal-protocol/lifeos-engine/MANIFEST.sha256",
+    "entries": 710,
+    "sha256": "0f18cc692839a4ac50e46aca4236b1aa19cf927f59c38bc496342f7d0f58f90f"
+  },
+  "manifest_verification": {
+    "valid": true,
+    "entries": 710,
+    "missing": [],
+    "extra": [],
+    "changed": []
+  },
+  "final_archive_created": false,
+  "deterministic_validation": {
+    "status": "PASS",
+    "engineering_version": "0.13.0.dev1",
+    "created_at": "2026-08-16T09:08:50.530556+00:00",
+    "passed": 834,
+    "failed": 0,
+    "total": 834,
+    "test_files": 51,
+    "files_passed": 51,
+    "files_failed": 0,
+    "execution_mode": "one_bounded_fresh_pytest_process_per_test_file",
+    "seconds": 191.161,
+    "receipt": "reports/ALL_TEST_FILES.json",
+    "transcript": "reports/DETERMINISTIC_TESTS_FINAL.txt",
+    "notes": [
+      "Every test file was executed in a fresh bounded process; no partial umbrella result is counted."
+    ]
+  },
+  "final_zip_created": false,
+  "temporary_recovery_archive": {
+    "status": "created only after the source manifest is frozen",
+    "receipt": "external sidecar is authoritative"
+  }
+}

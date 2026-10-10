@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/commands/outcome_record.json",
+  "title": "outcome_record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["summary"],
+  "properties": {
+    "summary": {"type": "string", "minLength": 1, "maxLength": 20000},
+    "goal_id": {"type": ["string", "null"]},
+    "result": {"enum": ["positive", "negative", "mixed", "unknown"]},
+    "lessons": {"type": "array", "maxItems": 50, "items": {"type": "string", "maxLength": 5000}}
+  }
+}

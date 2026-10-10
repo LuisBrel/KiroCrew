@@ -1,0 +1,63 @@
+# Rule sentences of SKILL.md as it stood before R12 (2026-10-01), one per line.
+# tests/test_skill_router.py requires each to appear, whitespace-normalised, in
+# SKILL.md or references/*.md. A line starting 'SUPERSEDED |' was changed on
+# purpose: old text | why | where the new rule lives.
+Its evening-review, follow-up, and mutual- calendar tools must not be invoked or automatically reinstalled.
+Unread mail, calendars, tasks, and activity must be marked unavailable, not empty or complete.
+The bundled brief engine is separate source; its presence is not evidence of a running scheduler, authorized account, provider acceptance, or successful delivery.
+Historical provider observations below remain dated observations, not current live checks.
+Same engine, different composition — and the composition is **data, not code**, so sections can be added, removed, reordered, or muted without editing the skill.
+The output standard: **the user reads it once, top to bottom, without scrolling back — and it tells them at least one thing they would have missed.**
+A brief that only restates what the user already knows has failed, even if every fact in it is correct.
+Novelty and consequence are the product; completeness is not.
+Do not blur them — a night brief that reads like a morning brief is the most common failure of this skill.
+**Length is a hard budget, not a target.** Morning ≤ 400 words.
+Afternoon ≤ 200.
+Night ≤ 350.
+Over budget means cut items, never shrink the analysis on the items that survive — three items with consequences beat nine headlines.
+The script enforces this.
+To add a capability you add a section, not a code path.
+**Every section degrades independently.** If the mail provider has no adapter this session, its section prints `— no mail access this session (Rung 3)` and the brief still ships.
+Anything older than the window for its brief is dropped, not padded.
+Never present a cached item as new: `state/seen.jsonl` records what has already been shown, and repeats are silently dropped unless the item genuinely changed — in which case say what changed.
+**Gate 2 — Signal, not headlines.** Every item must state a **consequence**, not just an event.
+"X released Y" is not an item.
+Items that cannot carry a consequence get cut, not softened.
+Scoring rubric in `references/sources.md` §2 — an item scoring under 3/6 does not appear.
+Exit 0 required.
+Checks length budget, section order, undated claims, source coverage, banned slop, duplicate items against `state/seen.jsonl`, and empty sections that should have been dropped.
+**Gate 4 — No invented facts, ever.** This is the gate that matters most, because a brief is trusted by default and read fast.
+If a number, date, or quote is not in a retrieved source, it does not appear.
+No "approximately", no interpolation, no remembering.
+When a source could not be reached, say `unavailable`, never guess.
+**Gate 5 — Nothing outbound.** A brief is read-only.
+It never replies to mail, never accepts an invite, never posts, never closes a ticket.
+No nested bullets beyond one level.
+Numbers and times in the item, not in a footnote.
+ISO dates always.
+No ASCII art.
+No horizontal rules between every section.
+No "Good morning!" greeting, no sign-off, no "hope you have a great day".
+Never bold more than one thing per section — if everything is emphasized, nothing is.
+**One agent per source family**, max **5** concurrent, max **12** per run.
+Each agent gets a hard schema: max items, max characters per field, JSON only, no narration.
+Pipeline, do not barrier: render each section as its source family lands instead of waiting for every family to return.
+Scoring, ranking, dedup against `seen.jsonl`, and the final cut are done **by the orchestrator**, never by a subagent: only the orchestrator has the profile and the history.
+Never imply coverage you did not get.
+**The newsletter trap.** Restating headlines with no consequence.
+**Padding to fill a section.** An empty section is information; filler is not.
+**Yesterday's plan as today's news.** Calendar items already known are not items; the *change* is the item.
+No override.
+Enforce the word budget; ask the user what to cut.
+**Ignoring feedback.** If the user says "stop showing me funding rounds", that goes in `state/config.json` immediately, not just in the conversation.
+Accepts a channel id (`UC…`), an `@handle`, or a channel URL; handles are resolved from the public channel page (the resolver prefers the canonical link, so a *recommended* channel's id can never be mistaken for the page's own).
+The `.json` endpoints are 403 without a key, and the keyless lane rate-limits hard, so requests are spaced and back off on 429.
+Items from these two providers are therefore accepted as `verified_provider_feed`: the evidence is *membership in the provider's own HTTPS feed*, and the label rides with the item so it is never presented as page-verified.
+SUPERSEDED | **Ranking note.** `rank_items` scores by the `topics` keyword lists, which do not contain modern model names, so a video titled "GPT-6 … DeepMind …" can score ~0 and lose to RSS items in the *news* list. | false since the model_releases topic; test_ranking_keywords.py pins it | references/live-sources.md "Ranking note (R12)"
+SUPERSEDED | That is expected; the dedicated YouTube view is the artifact's second tab, not the news ranking. | reworded with the corrected ranking note | references/live-sources.md "Ranking note (R12)"
+`run_brief.py` calls it in `--publish` mode after every run, so the artifact follows the brief; publishing is best-effort and never fails the run.
+SUPERSEDED | **Phone reader.** At 480px and below, stories start collapsed, text and tap targets enlarge, desktop-only column controls are hidden, and the tab strip scrolls horizontally without page overflow. | 0.3.0 artifact redesign: rows start collapsed on every screen and the tabs and column controls are gone; test_artifact_mobile_reader.py pins the new phone rules | references/live-sources.md "**Phone reader.** At 480px and below, text and tap targets enlarge"
+**Playback is not possible inside the artifact.** The dashboard strips `<iframe>` at the sanitizer level (`rehypeSanitize`) and its CSP restricts `frame-src`, so an embedded player cannot load.
+Once the budget is spent, `LocalCurator` returns immediately and the remaining items use the deterministic fallback, so a slow or wedged model can never make a render hang -- it publishes `[time-capped]` instead.
+**Feed markup never reaches the reader.** Source titles and summaries routinely carry inline HTML (e.g. a styled `<span>`); `engine/brief/textutil.strip_html` strips tags and unescapes entities in the fetchers, and the renderer applies it again defensively, so no `<span style=...>` is ever shown as literal text.
+It chains resolve → feed → diff against the state file → transcript → highlights → description links, and writes only to the state path you name.

@@ -1,0 +1,318 @@
+#!/usr/bin/env python3
+"""Signed KiroCrew app proxy endpoints for course state and learner confirmation."""
+from __future__ import annotations
+import hashlib
+import hmac
+import json
+import os
+import sys
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlsplit, unquote, parse_qs
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from service import load_hub, course_view, course_id, call, ConfigurationError, media_job, course_outline
+from study_routes import dispatch_study
+import study_timer
+import content_routes
+import render_bridge
+import tutor_routes
+from tutor_engine import STAGES
+
+from media import delete_media, list_jobs, list_media, review_media, video_bytes
+from reviews import list_reviews, record_review
+
+MAX_BODY = 128 * 1024
+# The Learning Protocol's own assessment vocabulary (tutor_handoff.RESULTS).
+RESULTS = ("pass", "partial", "fail", "not-scored")
+# What the retired GUI sent (a4 G1); named in the refusal so a stale client is told the fix.
+GUI_RESULTS = {"correct": "pass", "incorrect": "fail", "unassessed": "not-scored"}
+
+
+def attempt_payload(payload):
+    """G1 server half: a GUI attempt carries a protocol result and a real stage.
+
+    The adapter defaults a missing stage to ``independent-execution``, so an
+    unlabelled GUI check would be stored as independent evidence; over HTTP the
+    stage is therefore required, and ``correct``/``incorrect``/``unassessed`` are
+    refused with the value to send instead."""
+    result = payload.get("result")
+    if result in GUI_RESULTS:
+        raise ValueError(f"Attempt result {result!r} is not an assessment result; send {GUI_RESULTS[result]!r}.")
+    if result not in RESULTS:
+        raise ValueError("Attempt result must be one of: " + ", ".join(RESULTS))
+    if payload.get("stage") not in STAGES:
+        raise ValueError("Attempt stage is required: one of " + ", ".join(STAGES))
+    return payload
+
+
+def render_route(parts):
+    """``POST /render`` and ``GET /courses/<id>/study/<section_id>`` (render_bridge, B4)."""
+    return parts == ["render"] or (len(parts) == 4 and parts[0] == "courses" and parts[2] == "study")
+
+
+def needs_hub(parts):
+    """False for the F7 routes that never read the Learning Protocol, so the guide,
+    practice and content studio answer before the protocol is configured."""
+    if content_routes.handles(parts) or render_route(parts):
+        return False
+    if parts[:1] == ["practice"] or parts[:2] == ["tutor", "proposals"] or parts == ["tutor", "settings"]:
+        return False
+    return not (len(parts) == 3 and parts[0] == "courses" and parts[2] in ("practice", "outline"))
+
+
+def verify_signature(header, method, target, body, secret, now=None):
+    if not secret or not header or len(header) > 200:
+        return False
+    try:
+        stamp, digest = header.split(":", 1)
+        timestamp = int(stamp)
+    except (ValueError, TypeError):
+        return False
+    if abs((time.time() if now is None else now) - timestamp) > 60:
+        return False
+    message = f"{stamp}:{method}:{target}:{hashlib.sha256(body).hexdigest()}".encode()
+    expected = hmac.new(secret.encode(), message, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, digest)
+
+
+def dispatch(hub, method, target, payload):
+    parsed = urlsplit(target)
+    parts = [unquote(x) for x in parsed.path.split("/") if x]
+    if parts and parts[0] == "api":
+        parts.pop(0)
+    if parts and parts[0] == "study":
+        return dispatch_study(hub, method, parts[1:], payload, parsed.query)
+    # F7 (PLAN 5.3): each provider's dispatcher validates its own course, body and query.
+    if tutor_routes.handles(parts):
+        return tutor_routes.dispatch_tutor(hub, method, parts, payload, parsed.query)
+    if content_routes.handles(parts):
+        return content_routes.dispatch_content(hub, method, parts, payload, parsed.query)
+    if render_route(parts):
+        return render_bridge.dispatch_render(hub, method, parts, payload, parsed.query)
+    if parts == ["degree"] and method == "GET":
+        # The degree overview is protocol data, not a route: an unguarded index
+        # made a catalog without it look like a missing route (404 "Course record
+        # or route not found"), which told the reader nothing about what to fix.
+        catalog=hub.catalog()
+        degree=catalog.get("degree") if isinstance(catalog,dict) else None
+        if not isinstance(degree,dict) or not isinstance(degree.get("semesters"),list):
+            raise ConfigurationError("This course catalog has no degree overview; the Learning Protocol is not fully configured for it.")
+        return {**degree,"semesters":[{**s,"courses":s.get("modules",[])} for s in degree["semesters"] if isinstance(s,dict)]}
+    if parts == ["courses"] and method == "GET":
+        catalog = hub.catalog()
+        rows = catalog.get("courses", []) if isinstance(catalog, dict) else catalog
+        result = []
+        for row in rows:
+            cid = row.get("id", row.get("course_id"))
+            view = course_view(hub, cid)
+            result.append({**row, "id": cid, "checkpoint": view["checkpoint"],
+                "current_topic": view["progress"].get("current_topic"),
+                "study": {k: view["study"][k] for k in ("all_time_minutes", "this_week_minutes", "last_studied_at", "completed_focus_sessions", "unverified_open_sessions", "reviews_overdue")},
+                "timer_active": bool(view["study"].get("timer")),
+                "source_status": "incomplete" if any(s["status"]=="missing" for s in view["sources"]) else ("available" if any(s["status"]=="registered" for s in view["sources"]) else "not registered"),
+                "status": "learning" if view["sessions"] else "not-started"})
+        return {"courses": result}
+    if len(parts) < 2 or parts[0] != "courses":
+        raise KeyError("Unknown route")
+    cid = course_id(parts[1])
+    if len(parts) == 2 and method == "GET":
+        return course_view(hub, cid)
+    action = parts[2] if len(parts) > 2 else ""
+    if method == "GET" and action == "outline" and len(parts) == 3:
+        if parsed.query:
+            raise ValueError("The outline route takes no query")
+        return course_outline(cid)
+    if method == "POST" and action == "resume" and len(parts) == 3:
+        if payload.get("mode", "learn") not in ("learn", "practice", "review"):
+            raise ValueError("Unknown learning mode")
+        if set(payload)-{"mode","topic_id","session_id"}:
+            raise ValueError("Unsupported resume field")
+        record = call(hub,cid,"resume")
+        progress=record["progress"]
+        sessions=progress.get("sessions",[])
+        selected=payload.get("session_id")
+        if "topic_id" in payload:
+            hub.select_topic(cid,payload["topic_id"],"Continue the selected topic and check prerequisites before advancing.")
+        topic=payload.get("topic_id",progress["active_topic_id"])
+        if selected:
+            session=next((s for s in sessions if s["id"]==selected),None)
+            if session is None:raise ValueError("Session does not belong to this course")
+        else:
+            matching=[s for s in sessions if s["topic_id"]==topic and not s.get("ended_at")]
+            session=matching[-1] if matching else hub.start_session(cid,topic,"Continue learning")["session"]
+        return {"session_id":session["id"],"checkpoint":{"exact_next_action":progress.get("exact_next_action")},
+                "message":"Learning checkpoint loaded. Tutor connection requires isolation verification."}
+    if method == "POST" and action == "sessions" and len(parts) == 3:
+        return call(hub,cid,"start_session",payload)
+    if method == "POST" and action == "checkpoint" and len(parts) == 3:
+        return call(hub,cid,"checkpoint",payload)
+    if method == "POST" and action == "attempts" and len(parts) == 3:
+        return call(hub,cid,"record_attempt",attempt_payload(payload))
+    if method == "POST" and action == "attempts" and len(parts) == 5 and parts[4] == "confirm":
+        if payload:
+            raise ValueError("Confirmation has no assessment overrides")
+        return call(hub,cid,"confirm_attempt",{"attempt_id":parts[3]})
+    if method == "POST" and action == "close" and len(parts) == 3:
+        return hub.close_session(cid,**payload)
+    if method == "POST" and action == "resolve-review" and len(parts) == 3:
+        return hub.resolve_review(cid,**payload)
+    if method == "GET" and action == "artifact-reviews" and len(parts) == 3:
+        return list_reviews(cid)
+    if method == "POST" and action == "artifacts" and len(parts) == 5 and parts[4] == "review":
+        # The artifact is looked up in the course record first, so a decision can
+        # only ever bind to something that exists in THIS course; the store then
+        # binds it to that artifact's content digest.
+        view = course_view(hub, cid)
+        artifacts = view.get("artifacts") if isinstance(view, dict) else None
+        target = next((a for a in artifacts or [] if isinstance(a, dict) and a.get("id") == parts[3]), None)
+        if target is None:
+            raise KeyError("No such artifact in this course record")
+        if set(payload) - {"decision", "note"}:
+            raise ValueError("Unsupported review field")
+        return record_review(cid, target, parts[3], payload.get("decision"), payload.get("note"))
+    if method == "GET" and action == "sources" and len(parts) == 4:
+        query=parse_qs(parsed.query)
+        if set(query)-{"page","offset","limit"}:raise ValueError("Unknown source query field")
+        return hub.read_source(cid,parts[3],page=int(query.get("page",["1"])[0]),offset=int(query.get("offset",["0"])[0]),limit=int(query.get("limit",["4000"])[0]))
+    if method == "GET" and action == "search" and len(parts) == 3:
+        query = parse_qs(parsed.query).get("q", [""])[0]
+        return call(hub,cid,"search_sources",{"query":query})
+    raise KeyError("Unknown route")
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass  # Do not log private learner text or query strings.
+
+    def respond(self, status, value):
+        data = json.dumps(value, ensure_ascii=False).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def reply(self, value):
+        """JSON, or a content output file (content_routes.FileReply) streamed with fixed headers."""
+        if not isinstance(value, content_routes.FileReply):
+            self.respond(200, value)
+            return
+        with value:
+            self.send_response(200)
+            self.send_header("Content-Type", value.content_type)
+            self.send_header("Content-Length", str(value.size))
+            self.send_header("Content-Disposition", f'inline; filename="{value.name}"')
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Content-Security-Policy", "default-src 'none'; sandbox")
+            self.send_header("Accept-Ranges", "none")
+            self.end_headers()
+            for chunk in value.chunks():
+                self.wfile.write(chunk)
+
+    def handle_request(self):
+        if self.command == "GET" and self.path == "/health":
+            self.respond(200, {"ok": True, "service": "learning-hub"})
+            return
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            if length < 0 or length > MAX_BODY or self.headers.get("Transfer-Encoding"):
+                self.respond(413, {"error": "Request too large or unsupported encoding"}); return
+            body = self.rfile.read(length)
+            if not verify_signature(self.headers.get("X-KiroCrew-Proxy"), self.command, self.path,
+                                    body, os.environ.get("KIROCREW_PROXY_SECRET", "")):
+                self.respond(401, {"error": "A signed KiroCrew request is required"}); return
+            try: payload = json.loads(body) if body else {}
+            except ValueError:
+                # json.loads' own message ("Expecting property name enclosed in
+                # double quotes...") reached the signed caller as the 400 text;
+                # name the fault instead, like every other reader here.
+                raise ValueError("The request body is not valid JSON.") from None
+            if not isinstance(payload, dict):
+                raise ValueError("Expected a JSON object")
+            parts = [unquote(x) for x in urlsplit(self.path).path.split("/") if x]
+            if parts and parts[0] == "api": parts.pop(0)
+            if not needs_hub(parts):
+                self.reply(dispatch(None, self.command, self.path, payload)); return
+            hub, config = load_hub()
+            if len(parts) >= 3 and parts[0] == "courses" and parts[2] == "video-jobs":
+                cid = course_id(parts[1])
+                if urlsplit(self.path).query: raise ValueError("Video-job query parameters are not supported")
+                if self.command == "POST" and len(parts) == 3:
+                    if set(payload) != {"artifact_id"}: raise ValueError("Expected only artifact_id")
+                    self.respond(200, media_job(config, cid, "create", payload["artifact_id"])); return
+                if self.command == "GET" and len(parts) == 4:
+                    self.respond(200, media_job(config, cid, "status", parts[3])); return
+                raise KeyError("Unknown video-job route")
+            if parts[0] == "courses" and len(parts) >= 3 and parts[2] == "media":
+                cid = course_id(parts[1])
+                if urlsplit(self.path).query: raise ValueError("Media query parameters are not supported")
+                if self.command == "GET" and len(parts) == 3:
+                    self.respond(200, list_media(config, cid)); return
+                if self.command == "GET" and len(parts) == 4 and parts[3] == "jobs":
+                    self.respond(200, list_jobs(config, cid)); return
+                if self.command == "POST" and len(parts) == 5 and parts[4] == "review":
+                    # The owner's decision on a candidate video. Field set is
+                    # pinned here; the decision itself is validated in media.py,
+                    # which also refuses when the bytes no longer match the
+                    # registered digest (a review must bind to what was watched)
+                    # and keeps a timestamped catalogue backup.
+                    if set(payload) - {"decision", "note"}: raise ValueError("Unsupported review field")
+                    self.respond(200, review_media(config, cid, parts[3], payload.get("decision"), payload.get("note"))); return
+                if self.command == "POST" and len(parts) == 5 and parts[4] == "delete":
+                    # Owner action: unregister a video and move its folder to a
+                    # recoverable trash directory (see media.delete_media). The
+                    # field set is pinned here like every other mutating route.
+                    if payload: raise ValueError("Unsupported delete field")
+                    self.respond(200, delete_media(config, cid, parts[3])); return
+                if self.command != "GET" or len(parts) != 5 or parts[4] != "video":
+                    raise KeyError("Unknown media route")
+                data = video_bytes(config, cid, parts[3])
+                self.send_response(200)
+                self.send_header("Content-Type", "video/mp4")
+                self.send_header("Content-Length", str(len(data)))
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("Accept-Ranges", "none")
+                self.end_headers()
+                self.wfile.write(data)
+                return
+            self.respond(200, dispatch(hub, self.command, self.path, payload))
+        except study_timer.ActiveTimerError as exc:
+            self.respond(409, {"error": str(exc), "status": "blocked",
+                               "active_timer": exc.view})
+        except study_timer.NoActiveTimerError as exc:
+            self.respond(409, {"error": str(exc), "status": "no_timer"})
+        except ConfigurationError as exc:
+            self.respond(503, {"error": str(exc), "configured": False})
+        except UnicodeError:
+            # A body such as {"exact_next_action":"\ud800"} parses, then the state
+            # store's UTF-8 encode raised UnicodeEncodeError, whose text reached the
+            # caller as "'utf-8' codec can't encode character ... surrogates not
+            # allowed". Keep the 400 and refuse with a labelled message instead.
+            self.respond(400, {"error": "Text must be UTF-8 encodable; lone surrogates are not allowed."})
+        except ValueError as exc:
+            self.respond(400, {"error": str(exc)})
+        except TypeError as exc:
+            # Several routes forward their payload straight to the Learning
+            # Protocol, so an unknown field arrives as a TypeError naming the
+            # internal method ("LearningHub.checkpoint() got an unexpected
+            # keyword argument"). Keep the 400 but refuse with a labelled message
+            # instead of leaking the engine's signature. The exception class is
+            # kept as `detail` (the same shape _store_unavailable uses) so a
+            # genuine internal TypeError stays diagnosable from the response.
+            self.respond(400, {"error": "Unsupported field or value for this action.", "detail": type(exc).__name__})
+        except KeyError:
+            self.respond(404, {"error": "Course record or route not found"})
+        except Exception:
+            self.respond(503, {"error": "Learning record unavailable; no successful update is claimed"})
+
+    do_GET = handle_request
+    do_POST = handle_request
+
+
+if __name__ == "__main__":
+    ThreadingHTTPServer(("127.0.0.1", int(os.environ.get("PORT", "8766"))), Handler).serve_forever()

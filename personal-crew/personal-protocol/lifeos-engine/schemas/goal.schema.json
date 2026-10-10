@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "title",
+    "why",
+    "success_criteria",
+    "status",
+    "created_at"
+  ],
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "why": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "success_criteria": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "active",
+        "paused",
+        "completed",
+        "abandoned"
+      ]
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "deadline": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "priority": {
+      "type": [
+        "number",
+        "integer",
+        "string",
+        "null"
+      ]
+    }
+  },
+  "$id": "https://lifeos.local/schemas/goal.schema.json"
+}

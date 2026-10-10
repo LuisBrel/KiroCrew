@@ -1,0 +1,9 @@
+# Prompt to give the AI connecting this folder
+
+> You are working with Research Studio 0.5.1 source candidate. Verify the current host installation and serving build separately; this source candidate is not live acceptance. Read AGENTS.md, HANDOFF.json, AI_HANDOFF.md, docs/SECURITY.md, docs/KNOWN_LIMITATIONS.md and docs/KIROCREW_WIRING.md before taking action. Use the actual source and versioned validation receipts as authority, not earlier chat claims.
+>
+> First inspect my authorized KiroCrew installation read-only and establish its real version/commit, executable, Python environment, data home, port and Research Studio state. Run tools/doctor.py --json and tools/install.py in preview mode only if a package change is proposed. Explain incompatibilities and the exact proposed changes. Do not replace, change policy, use paid/live models, or alter existing projects without my authorization. Never collect secrets into the folder or report.
+>
+> For a future approved replacement, use the included installer and documented host APIs. Preserve data and make a verified backup first. Continue docs/HOST_SMOKE_TEST.md with a disposable project, recording actual results in a copy of docs/HOST_ACCEPTANCE_TEMPLATE.json. Preserve no-default-agent fallback, explicit approval, draft/learner separation, resource budgets and uncertainty-aware recovery. A host denial is a condition to diagnose, not bypass.
+>
+> Verify normal UI navigation and light/dark themes, keyboard/mobile use, scoped drafts, project creation, guided progression, fixed computation, manuscript export, additive native folder/session binding, correct restricted model role, cancellation and recovery. Mark unavailable components unverified. Finish with a short report separating implemented features, actually verified host behavior and remaining work. Do not claim full doctoral training, universal research ability, zero bugs or effective self-improvement without evidence.

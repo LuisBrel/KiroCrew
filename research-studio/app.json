@@ -1,0 +1,87 @@
+{
+  "name": "research-studio",
+  "version": "0.5.1",
+  "displayName": "Research Studio",
+  "description": "A local research apprenticeship and bounded research harness. Learn by doing, preserve evidence and experiments, draft traceable manuscripts, and review narrowly scoped prompt improvements.",
+  "author": "Research Studio contributors",
+  "license": "MIT",
+  "minKiroCrewVersion": "0.8.0",
+  "tags": [
+    "research",
+    "learning",
+    "writing",
+    "reproducibility",
+    "automation"
+  ],
+  "highlights": [
+    "A refined, host-aware research workspace with scoped drafts, record selectors and accessible navigation",
+    "Transactional start/resume admission, interruption recovery and preserved histories",
+    "Twelve research checkpoints, 24 prerequisite modules and six developed method packs",
+    "Local authorized documents, exact passage provenance and human evidence review",
+    "Bounded investigation campaigns and two reproducible fixed experiment tools",
+    "Prospective independent-case prompt comparisons, semantic trial review and rollback",
+    "Encrypted offline backup, archive adoption, project erasure and paginated history"
+  ],
+  "platform": {
+    "os": [
+      "macos",
+      "linux",
+      "windows"
+    ]
+  },
+  "permissions": {
+    "api": [
+      "/api/apps/research-studio",
+      "/api/models"
+    ],
+    "storage": true,
+    "network": true
+  },
+  "agents": [
+    "agents/research-studio-conductor.json",
+    "agents/rs-evidence-triage.json",
+    "agents/rs-examiner.json",
+    "agents/rs-investigator.json",
+    "agents/rs-mentor.json",
+    "agents/rs-methodologist.json",
+    "agents/rs-supervisor.json",
+    "agents/rs-writer.json"
+  ],
+  "skills": [
+    "skills/research-defense",
+    "skills/research-design",
+    "skills/research-experiment",
+    "skills/research-foundations",
+    "skills/research-hypothesis",
+    "skills/research-interpretation",
+    "skills/research-publication",
+    "skills/research-question",
+    "skills/research-review",
+    "skills/research-sources",
+    "skills/research-verification",
+    "skills/research-writing",
+    "setup/session-folders"
+  ],
+  "backend": {
+    "hooks": {
+      "routes": "backend.hooks:register_routes",
+      "on_startup": "backend.hooks:on_startup",
+      "on_shutdown": "backend.hooks:on_shutdown"
+    }
+  },
+  "ui": {
+    "entry": "index.mjs",
+    "pages": [
+      {
+        "route": "/apps/research-studio",
+        "label": "Research Studio",
+        "iconUrl": "icon.svg"
+      }
+    ]
+  },
+  "configuration": [
+    "Read START_HERE.md and run the non-mutating installer preview.",
+    "Approve trusted in-process hooks when prompted by KiroCrew; do not bypass a refusal.",
+    "Create a project and verify the optional native/model integration on your gateway."
+  ]
+}

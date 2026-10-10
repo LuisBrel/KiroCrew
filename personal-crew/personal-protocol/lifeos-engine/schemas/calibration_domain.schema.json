@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/calibration_domain.schema.json",
+  "title": "calibration_domain",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "domain",
+    "coverage",
+    "confidence",
+    "freshness",
+    "calibration_debt",
+    "updated_at",
+    "blocked"
+  ],
+  "properties": {
+    "domain": {
+      "type": "string",
+      "minLength": 1
+    },
+    "coverage": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "freshness": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "calibration_debt": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "updated_at": {
+      "type": "string"
+    },
+    "blocked": {
+      "type": "boolean"
+    }
+  }
+}

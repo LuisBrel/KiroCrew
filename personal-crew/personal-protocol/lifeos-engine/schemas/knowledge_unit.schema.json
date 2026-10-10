@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schemas/knowledge_unit.schema.json",
+  "title": "knowledge_unit",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "title",
+    "claims",
+    "claim_ids",
+    "domains",
+    "sources",
+    "source_verification_ids",
+    "confidence",
+    "certainty",
+    "limitations",
+    "transfer_links",
+    "conflict_ids",
+    "status",
+    "publication_gate",
+    "freshness_status",
+    "review_due_at",
+    "created_at",
+    "reviewed_at"
+  ],
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "claims": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "claim_ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "domains": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "source_verification_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "certainty": {
+      "enum": [
+        "high",
+        "moderate",
+        "low",
+        "very_low"
+      ]
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 2000
+      }
+    },
+    "transfer_links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "domain",
+          "connection",
+          "break_condition"
+        ],
+        "properties": {
+          "domain": {
+            "type": "string",
+            "minLength": 1
+          },
+          "connection": {
+            "type": "string",
+            "minLength": 1
+          },
+          "break_condition": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "conflict_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "reviewed",
+        "published",
+        "stale",
+        "retired"
+      ]
+    },
+    "publication_gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ready",
+        "reasons"
+      ],
+      "properties": {
+        "ready": {
+          "type": "boolean"
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "freshness_status": {
+      "enum": [
+        "current",
+        "due",
+        "stale",
+        "unknown"
+      ]
+    },
+    "review_due_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "reviewed_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

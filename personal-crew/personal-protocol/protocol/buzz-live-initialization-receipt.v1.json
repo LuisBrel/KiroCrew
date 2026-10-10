@@ -1,0 +1,16 @@
+{
+  "schema": "protocol.buzz-live-initialization-receipt.v1",
+  "captured_on": "2026-08-22",
+  "harness": "protocol-safe-acp-v2",
+  "agent_command": "/bin/sh /Users/luisbrel/Desktop/agents/personal/protocol/runtime/protocol_safe_agent_exec.sh",
+  "mcp_command_empty": true,
+  "codex_policy": "approval_policy=never; sandbox_mode=read-only; mcp_servers={}; memories=false",
+  "buzz_permission_mode": "plan",
+  "memory_enabled": false,
+  "initialized_children": 10,
+  "relay_connected": true,
+  "stopped_cleanly": true,
+  "last_exit_code": 0,
+  "effective_isolation_proven": false,
+  "raw_values_exposed": false
+}

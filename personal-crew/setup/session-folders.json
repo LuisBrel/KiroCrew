@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "app": "personal-crew",
+  "folders": [
+    {"path": "Personal", "default_agent": null},
+    {"path": "Personal/Conductor", "default_agent": "personal-crew-conductor"},
+    {"path": "Personal/personal-assistant", "default_agent": "personal-assistant"}
+  ]
+}

@@ -1,0 +1,5735 @@
+{
+ "schema": "method-cards/1",
+ "label": "authored-R15",
+ "course": "statistics",
+ "applies_to": [
+  "DLBDSSPDS01-01"
+ ],
+ "note": "Authored in R15 (item G2) from this course's study_package.json; it never edits the contract. Cards cover every formula, procedure and grammar rule; checks run at build time (python -m tools.method_cards build statistics --write).",
+ "run_labs": false,
+ "cards": [
+  {
+   "id": "ST-1.1",
+   "section": "1.1",
+   "lesson_title": "Basic probability concepts",
+   "title": "Classical probability: count, complement, addition rule",
+   "covers": [
+    "Basic probability concepts#formula:Classical probability",
+    "Basic probability concepts#formula:General addition rule",
+    "Basic probability concepts#formula:Complement rule",
+    "Basic probability concepts#formula:Multiplication principle",
+    "Basic probability concepts#formula:Permutations of k from n",
+    "Basic probability concepts#formula:Combinations (binomial coefficient)",
+    "Basic probability concepts#procedure"
+   ],
+   "when": [
+    "Finitely many equally likely outcomes (fair dice, cards, random committee) and 'what is the probability'.",
+    "'At least one' $\\Rightarrow$ complement; 'A or B' $\\Rightarrow$ addition rule with the overlap."
+   ],
+   "steps": [
+    "Write $\\Omega$ (or only $|\\Omega|$) and confirm the outcomes are equally likely.",
+    "Write the event as a subset and count it: listing, multiplication principle, $\\frac{n!}{(n-k)!}$ (order matters) or $\\binom nk$ (order irrelevant).",
+    "Union: test for overlap; use $P(A\\cup B)=P(A)+P(B)-P(A\\cap B)$.",
+    "'At least one': compute $1-P(\\text{none})$.",
+    "Form $P(A)=\\frac{|A|}{|\\Omega|}$ and simplify; give a decimal/percentage if asked.",
+    "Check $0\\le P\\le1$ and interpret."
+   ],
+   "checks": [
+    "Numerator and denominator are counted in the SAME scheme (both ordered or both unordered).",
+    "Overlap subtracted exactly once.",
+    "Swap test: would swapping two chosen items give a new outcome? yes = order matters."
+   ],
+   "pitfalls": [
+    "Adding $P(A)+P(B)$ for overlapping events.",
+    "Using $|A|/|\\Omega|$ for outcomes that are not equally likely.",
+    "Permutation where a combination is needed (or the reverse)."
+   ],
+   "example": {
+    "title": "Union that is not mutually exclusive (hidden overlap)"
+   },
+   "sheet": [
+    "$\\Omega=\\{\\dots\\}$, $|\\Omega|=\\dots$ (equally likely).",
+    "$A=\\{\\dots\\}$, $|A|=\\dots$ (method: $\\binom nk$ / $\\frac{n!}{(n-k)!}$ / complement).",
+    "$P(A)=\\frac{|A|}{|\\Omega|}=\\dots\\approx\\dots\\%$",
+    "One-sentence interpretation."
+   ]
+  },
+  {
+   "id": "ST-1.2",
+   "section": "1.2",
+   "lesson_title": "Ordered and unordered samples (with/without replacement)",
+   "title": "Count samples: ordered/unordered, with/without replacement",
+   "covers": [
+    "Ordered and unordered samples (with/without replacement)#formula:Ordered, with replacement",
+    "Ordered and unordered samples (with/without replacement)#formula:Ordered, without replacement",
+    "Ordered and unordered samples (with/without replacement)#formula:Unordered, without replacement",
+    "Ordered and unordered samples (with/without replacement)#formula:Unordered, with replacement (multiset)",
+    "Ordered and unordered samples (with/without replacement)#procedure"
+   ],
+   "when": [
+    "'Draw $k$ from $n$': PIN codes, podiums, lotteries, card hands, scoops with repeats."
+   ],
+   "steps": [
+    "Read $n$ (pool size) and $k$ (draws).",
+    "Order matters? ('sequence', 'ranked', '1st/2nd') or not ('group', 'hand', 'set').",
+    "Replacement? ('put back', 'repeats allowed') or not.",
+    "Pick from the 2×2 table: $n^k$, $\\frac{n!}{(n-k)!}$, $\\binom nk$, $\\binom{n+k-1}{k}$.",
+    "For a probability, count the favourable cases in the same scheme and divide (not in the multiset scheme $\\binom{n+k-1}{k}$, whose outcomes are not equally likely).",
+    "Evaluate; give scientific notation for very small probabilities."
+   ],
+   "checks": [
+    "Tiny cases: enumerate $n=3$, $k=2$ by hand and compare with the formula.",
+    "Unordered counts are never larger than ordered counts.",
+    "A probability uses one scheme throughout."
+   ],
+   "pitfalls": [
+    "Treating a lottery or a card hand as ordered.",
+    "Forgetting the multiset formula when repeats are allowed but order is not.",
+    "Ordered numerator over an unordered total."
+   ],
+   "example": {
+    "title": "Lottery — unordered without replacement"
+   },
+   "sheet": [
+    "$n=\\dots$, $k=\\dots$; ordered? replacement?",
+    "Formula from the table, written symbolically.",
+    "Substitute and evaluate.",
+    "Probability $=\\frac{\\text{favourable}}{\\text{total}}$ (same scheme)."
+   ]
+  },
+  {
+   "id": "ST-1.3",
+   "section": "1.3",
+   "lesson_title": "Tree diagrams for conditional probabilities",
+   "title": "Conditional probability and tree diagrams",
+   "covers": [
+    "Tree diagrams for conditional probabilities#formula:Conditional probability",
+    "Tree diagrams for conditional probabilities#formula:Multiplication rule (chain rule)",
+    "Tree diagrams for conditional probabilities#formula:Independence test",
+    "Tree diagrams for conditional probabilities#procedure"
+   ],
+   "when": [
+    "Staged experiments ('one after the other', 'without replacement') or 'given that'."
+   ],
+   "steps": [
+    "Draw one level per stage; label every branch with its probability.",
+    "Stage-2 branches are conditional: adjust counts after a draw without replacement.",
+    "Check the branches leaving each node sum to 1.",
+    "Multiply ALONG a path to get the path probability.",
+    "Add ACROSS the paths that land in the target event.",
+    "'Given': $P(A\\mid B)=\\frac{P(A\\cap B)}{P(B)}$; independence test: $P(A\\cap B)=P(A)P(B)$."
+   ],
+   "checks": [
+    "All path probabilities together sum to 1.",
+    "The event after the bar is the one already known.",
+    "Without replacement: the pool shrinks by one."
+   ],
+   "pitfalls": [
+    "Confusing $P(A\\mid B)$ with $P(B\\mid A)$.",
+    "Keeping stage-1 probabilities on stage-2 branches.",
+    "Adding along a path or multiplying across paths."
+   ],
+   "example": {
+    "title": "Two spades without replacement via a tree"
+   },
+   "sheet": [
+    "Tree sketch with branch labels.",
+    "Paths: $P(\\text{path}_1)=\\dots\\cdot\\dots$, $P(\\text{path}_2)=\\dots$",
+    "$P(\\text{event})=\\sum P(\\text{paths})=\\dots$",
+    "For 'given': $P(A\\mid B)=\\frac{P(A\\cap B)}{P(B)}=\\dots$"
+   ]
+  },
+  {
+   "id": "ST-1.4",
+   "section": "1.4",
+   "lesson_title": "Bayesian statistics",
+   "title": "Bayes' theorem: reverse a conditional",
+   "covers": [
+    "Bayesian statistics#formula:Law of total probability",
+    "Bayesian statistics#formula:Bayes' theorem (general)",
+    "Bayesian statistics#formula:Bayes' theorem (two-event form)",
+    "Bayesian statistics#procedure"
+   ],
+   "when": [
+    "Accuracy rates are given as $P(\\text{evidence}\\mid\\text{cause})$ plus a base rate, and the question asks $P(\\text{cause}\\mid\\text{evidence})$."
+   ],
+   "steps": [
+    "Name the causes and confirm they partition $\\Omega$ ($A$, $A^c$ or $A_1,\\dots,A_n$).",
+    "Write priors $P(A_i)$ and likelihoods $P(B\\mid A_i)$; false-positive rate $=1-$specificity.",
+    "Total probability: $P(B)=\\sum_i P(B\\mid A_i)P(A_i)$.",
+    "Bayes: $P(A_j\\mid B)=\\frac{P(B\\mid A_j)P(A_j)}{P(B)}$.",
+    "Evaluate and interpret as the updated (posterior) probability.",
+    "Small prior: sanity-check with a natural-frequency table (per 10,000 people)."
+   ],
+   "checks": [
+    "Posteriors over the whole partition sum to 1.",
+    "A small prior keeps the posterior far below the sensitivity unless the false-positive rate is tiny compared with the prior.",
+    "Every cause appears in the denominator."
+   ],
+   "pitfalls": [
+    "Reporting $P(\\text{pos}\\mid D)$ as $P(D\\mid\\text{pos})$.",
+    "Using specificity directly as the false-positive rate.",
+    "Leaving a cause out of the denominator."
+   ],
+   "example": {
+    "title": "Cancer test posterior (two-event Bayes)"
+   },
+   "sheet": [
+    "Partition and table: cause | prior | likelihood | product.",
+    "$P(B)=\\sum\\text{products}=\\dots$",
+    "$P(A\\mid B)=\\frac{\\text{product}_A}{P(B)}=\\dots$",
+    "Interpretation sentence (prior $\\to$ posterior)."
+   ]
+  },
+  {
+   "id": "ST-2.1",
+   "section": "2.1",
+   "lesson_title": "Continuous and discrete random variables",
+   "title": "Discrete or continuous random variable: PMF, PDF, CDF, mean, variance",
+   "covers": [
+    "Continuous and discrete random variables#formula:Random variable as a mapping",
+    "Continuous and discrete random variables#formula:PMF defining properties",
+    "Continuous and discrete random variables#formula:CDF definition and properties",
+    "Continuous and discrete random variables#formula:PDF defining properties",
+    "Continuous and discrete random variables#formula:Density from CDF",
+    "Continuous and discrete random variables#formula:Expectation and variance",
+    "Continuous and discrete random variables#procedure"
+   ],
+   "when": [
+    "'Find the missing probability / constant c', 'compute E[X], Var(X)', 'derive the CDF/PDF'."
+   ],
+   "steps": [
+    "Classify: counting $\\Rightarrow$ discrete (sum); measuring $\\Rightarrow$ continuous (integrate).",
+    "Write the support and $f(x)$; 0 outside the support.",
+    "Validity: $f\\ge0$ and total mass $\\sum f=1$ or $\\int f=1$ (solve for $c$).",
+    "Probabilities: sums of PMF values or $F(b)-F(a)$; density from CDF: $f=F'$.",
+    "$E[X]=\\sum x f(x)$ or $\\int x f(x)\\,dx$; $\\operatorname{Var}(X)=E[X^2]-(E[X])^2$.",
+    "Interpret in the problem's units."
+   ],
+   "checks": [
+    "Total mass is exactly 1.",
+    "Variance is non-negative; SD $=\\sqrt{\\operatorname{Var}}$.",
+    "For continuous $X$: $P(X=a)=0$ even when $f(a)>0$."
+   ],
+   "pitfalls": [
+    "Reading a density height as a probability.",
+    "Integrating outside the support.",
+    "Squaring the mean instead of computing $E[X^2]$."
+   ],
+   "example": {
+    "title": "Expectation, variance, and a density-versus-probability trap"
+   },
+   "sheet": [
+    "Type, support, $f(x)=\\dots$",
+    "Normalisation: $\\int_a^b f=1\\Rightarrow c=\\dots$",
+    "$E[X]=\\dots$, $E[X^2]=\\dots$, $\\operatorname{Var}=\\dots$",
+    "Requested probability via $F(b)-F(a)$."
+   ]
+  },
+  {
+   "id": "ST-2.2",
+   "section": "2.2",
+   "lesson_title": "Range and original image",
+   "title": "Range and original image of a random variable",
+   "covers": [
+    "Range and original image#formula:Inverse image (original image)",
+    "Range and original image#formula:Probability under a uniform measure",
+    "Range and original image#procedure"
+   ],
+   "when": [
+    "'List the outcomes for $[X=k]$' or 'how many outcomes give $X=k$'."
+   ],
+   "steps": [
+    "Write $\\Omega$ and $|\\Omega|$ (ordered tuples for dice/tosses).",
+    "Write the rule $X(\\omega)$ and its true range (min and max).",
+    "List the original image $X^{-1}(y)=\\{\\omega: X(\\omega)=y\\}$.",
+    "Equally likely: $P(X=y)=\\frac{|X^{-1}(y)|}{|\\Omega|}$; otherwise add the outcome probabilities.",
+    "For $P(X\\le c)$ take the image of the whole value set.",
+    "Check that $P(X=y)$ over the range sums to 1."
+   ],
+   "checks": [
+    "The list matches the count.",
+    "Ordered pairs: $(a,b)$ and $(b,a)$ are different outcomes.",
+    "Distribution sums to 1."
+   ],
+   "pitfalls": [
+    "Wrong range (e.g. a dice sum starting at 1).",
+    "Merging $(a,b)$ and $(b,a)$.",
+    "Dividing a count by $|\\Omega|$ for weighted outcomes."
+   ],
+   "example": {
+    "title": "Original image of a dice sum"
+   },
+   "sheet": [
+    "$\\Omega$, $|\\Omega|=\\dots$; rule $X(\\omega)=\\dots$; range $=\\{\\dots\\}$.",
+    "$[X=y]=\\{\\dots\\}$ (list).",
+    "$P(X=y)=\\frac{\\dots}{\\dots}$"
+   ]
+  },
+  {
+   "id": "ST-2.3",
+   "section": "2.3",
+   "lesson_title": "Binomial distribution",
+   "title": "Binomial probabilities",
+   "covers": [
+    "Binomial distribution#formula:Binomial PMF",
+    "Binomial distribution#formula:Complement for at least one",
+    "Binomial distribution#formula:Binomial mean and variance",
+    "Binomial distribution#procedure"
+   ],
+   "when": [
+    "Fixed $n$ independent trials, constant $p$, 'exactly / at least / at most $k$ successes'."
+   ],
+   "steps": [
+    "Check the conditions; define 'success', $n$ and $p$: $X\\sim\\text{Bin}(n,p)$.",
+    "PMF: $f(x)=\\binom nx p^x(1-p)^{n-x}$.",
+    "Translate the event; for 'at least' use the complement, e.g. $1-f(0)-f(1)$.",
+    "Substitute and evaluate.",
+    "Mean $np$, variance $np(1-p)$ when asked.",
+    "Reverse problem ('how many trials'): solve $1-(1-p)^n\\ge$ target and round $n$ UP."
+   ],
+   "checks": [
+    "$0\\le P\\le1$; the complement and the direct sum agree.",
+    "$p$ is constant and the trials are independent (else hypergeometric).",
+    "Rounded $n$: the value below fails the target."
+   ],
+   "pitfalls": [
+    "Using the binomial for sampling without replacement.",
+    "Summing many terms for 'at least one'.",
+    "Rounding $n$ down in a reverse problem."
+   ],
+   "example": {
+    "title": "Quality control: at least two defectives"
+   },
+   "sheet": [
+    "$X\\sim\\text{Bin}(n=\\dots,p=\\dots)$, success $=\\dots$",
+    "Event in symbols, complement if needed.",
+    "$\\binom nx p^x(1-p)^{n-x}=\\dots$",
+    "Answer $\\approx\\dots$ (about ...%)."
+   ]
+  },
+  {
+   "id": "ST-2.4",
+   "section": "2.4",
+   "lesson_title": "Poisson and exponential distributions",
+   "title": "Poisson counts and exponential waiting times",
+   "covers": [
+    "Poisson and exponential distributions#formula:Poisson PMF",
+    "Poisson and exponential distributions#formula:Poisson mean and variance",
+    "Poisson and exponential distributions#formula:Exponential PDF and CDF",
+    "Poisson and exponential distributions#formula:Exponential mean and variance",
+    "Poisson and exponential distributions#formula:Exponential memorylessness",
+    "Poisson and exponential distributions#procedure"
+   ],
+   "when": [
+    "Counting events per interval at an average rate (Poisson) or the time until the next event (exponential)."
+   ],
+   "steps": [
+    "Counting or timing? Identify the rate $\\lambda$.",
+    "Scale the rate to the interval: $\\lambda t$, in matching units.",
+    "Poisson: $P(X=k)=\\frac{\\lambda^ke^{-\\lambda}}{k!}$; exponential: $F(t)=1-e^{-\\lambda t}$.",
+    "'At least $k$': $1-P(X\\le k-1)$; 'longer than $t$': $e^{-\\lambda t}$; interval: $F(b)-F(a)$.",
+    "Memorylessness: $P(T>s+t\\mid T>s)=e^{-\\lambda t}$.",
+    "Evaluate and interpret."
+   ],
+   "checks": [
+    "Units of $\\lambda$ and $t$ match.",
+    "Poisson mean = variance = $\\lambda$ (an SD of 3 means $\\lambda=9$).",
+    "Exponential mean $=1/\\lambda$."
+   ],
+   "pitfalls": [
+    "$\\lambda=3$ when the SD is 3.",
+    "Minutes and hours mixed.",
+    "Treating the exponential density value as a probability."
+   ],
+   "example": {
+    "title": "Linking count and wait: gap between events"
+   },
+   "sheet": [
+    "Model and rate: $X\\sim\\text{Poi}(\\lambda t=\\dots)$ or $T\\sim\\text{Exp}(\\lambda=\\dots)$.",
+    "Event in symbols (complement/survival).",
+    "Formula, substitution, value.",
+    "Interpretation with units."
+   ]
+  },
+  {
+   "id": "ST-2.5",
+   "section": "2.5",
+   "lesson_title": "Normal distribution",
+   "title": "Normal distribution: standardise, read $\\Phi$, reverse",
+   "covers": [
+    "Normal distribution#formula:Normal PDF",
+    "Normal distribution#formula:Standardization",
+    "Normal distribution#formula:Standard normal CDF and symmetry",
+    "Normal distribution#formula:Empirical 68-95-99.7 rule",
+    "Normal distribution#formula:Sum of independent normals",
+    "Normal distribution#procedure"
+   ],
+   "when": [
+    "'Normally distributed', mean and SD given, 'top 5 %' (reverse), sums of independent normals."
+   ],
+   "steps": [
+    "Identify $\\mu$ and $\\sigma$ (take $\\sigma=\\sqrt{\\text{variance}}$).",
+    "Sketch the bell and shade the region.",
+    "Standardise: $z=\\frac{x-\\mu}{\\sigma}$.",
+    "$P(a\\le X\\le b)=\\Phi(z_b)-\\Phi(z_a)$; tails with $\\Phi(-z)=1-\\Phi(z)$.",
+    "Reverse: find $z$ for the tail, then $x=\\mu+\\sigma z$.",
+    "Sum of independent normals: add means and VARIANCES first."
+   ],
+   "checks": [
+    "The shaded area and the sign of $z$ agree with the sketch.",
+    "68-95-99.7 rule as a quick plausibility check.",
+    "Reverse answer: substitute back and recover the tail probability."
+   ],
+   "pitfalls": [
+    "Adding standard deviations for a sum.",
+    "Looking up a negative $z$ directly.",
+    "Using $\\sigma^2$ as the SD."
+   ],
+   "example": {
+    "title": "Sum of two independent normal scores"
+   },
+   "sheet": [
+    "$X\\sim N(\\mu=\\dots,\\sigma^2=\\dots)$; sketch.",
+    "$z=\\frac{x-\\mu}{\\sigma}=\\dots$",
+    "$P=\\Phi(\\dots)-\\Phi(\\dots)=\\dots$",
+    "Answer and interpretation."
+   ]
+  },
+  {
+   "id": "ST-2.6",
+   "section": "2.6",
+   "lesson_title": "Negative binomial distribution",
+   "title": "Negative binomial: failures before the $n$-th success",
+   "covers": [
+    "Negative binomial distribution#formula:Negative binomial PMF",
+    "Negative binomial distribution#formula:Negative binomial mean and variance",
+    "Negative binomial distribution#formula:Geometric special case",
+    "Negative binomial distribution#procedure"
+   ],
+   "when": [
+    "A fixed number of successes, an open number of trials, constant $p$; geometric when $n=1$."
+   ],
+   "steps": [
+    "Identify $n$ (successes), $p$, and that $X$ counts failures.",
+    "Translate: failures $x=$ trials $-\\,n$.",
+    "PMF: $f(x)=\\binom{x+n-1}{n-1}(1-p)^xp^n$ (the last trial is a success).",
+    "Evaluate the coefficient and the powers; sum for 'at most'.",
+    "Mean $\\frac{n(1-p)}{p}$, variance $\\frac{n(1-p)}{p^2}$.",
+    "Convert back to trials if asked: trials $=x+n$."
+   ],
+   "checks": [
+    "State the convention (failures vs trials) before substituting.",
+    "$n=1$ reproduces the geometric $(1-p)^xp$.",
+    "Expected total $=$ expected failures $+\\,n$."
+   ],
+   "pitfalls": [
+    "Counting trials instead of failures.",
+    "Using $\\binom{x+n}{n}$.",
+    "Applying it without replacement (changing $p$)."
+   ],
+   "example": {
+    "title": "Reverse wording: exactly ten trials for the third success"
+   },
+   "sheet": [
+    "$X\\sim\\text{NB}(n=\\dots,p=\\dots)$, $X=$ failures.",
+    "$x=\\text{trials}-n=\\dots$",
+    "$\\binom{x+n-1}{n-1}(1-p)^xp^n=\\dots$",
+    "Answer (and trials $=x+n$)."
+   ]
+  },
+  {
+   "id": "ST-2.7",
+   "section": "2.7",
+   "lesson_title": "Multinomial distribution",
+   "title": "Multinomial probabilities",
+   "covers": [
+    "Multinomial distribution#formula:Multinomial PMF",
+    "Multinomial distribution#formula:Multinomial coefficient",
+    "Multinomial distribution#formula:Marginal mean, variance and covariance",
+    "Multinomial distribution#procedure"
+   ],
+   "when": [
+    "Independent trials into $k\\ge2$ categories with fixed probabilities; a joint tally is asked."
+   ],
+   "steps": [
+    "List $n$, the categories and $p_i$; check $\\sum p_i=1$.",
+    "Check the counts sum to $n$ (fill in 'the rest').",
+    "Coefficient: $\\frac{n!}{n_1!\\cdots n_k!}$.",
+    "Multiply by $p_1^{n_1}\\cdots p_k^{n_k}$.",
+    "One category only: use its binomial marginal $\\text{Bin}(n,p_i)$.",
+    "Moments: $E[X_i]=np_i$, $\\operatorname{Var}=np_i(1-p_i)$, $\\operatorname{Cov}=-np_ip_j$."
+   ],
+   "checks": [
+    "Counts sum to $n$; probabilities sum to 1.",
+    "$k=2$ reproduces the binomial.",
+    "Category counts are negatively correlated."
+   ],
+   "pitfalls": [
+    "Multiplying separate binomial coefficients.",
+    "Treating category counts as independent.",
+    "Counts that do not add up to $n$."
+   ],
+   "example": {
+    "title": "Vote shares among three candidates"
+   },
+   "sheet": [
+    "$n=\\dots$, $p=(\\dots)$, tally $(\\dots)$.",
+    "Coefficient $\\frac{n!}{\\dots}=\\dots$",
+    "$P=\\text{coef}\\cdot p_1^{n_1}\\cdots=\\dots$"
+   ]
+  },
+  {
+   "id": "ST-2.8",
+   "section": "2.8",
+   "lesson_title": "Erlang and gamma distributions",
+   "title": "Erlang and gamma: time to the $n$-th event",
+   "covers": [
+    "Erlang and gamma distributions#formula:Gamma PDF (rate form)",
+    "Erlang and gamma distributions#formula:Gamma mean and variance",
+    "Erlang and gamma distributions#formula:Erlang mean and variance",
+    "Erlang and gamma distributions#formula:Erlang CDF via Poisson tail",
+    "Erlang and gamma distributions#procedure"
+   ],
+   "when": [
+    "Waiting for the $n$-th event of a Poisson process (Erlang), or a positive right-skewed amount with shape and rate (gamma)."
+   ],
+   "steps": [
+    "Identify the shape $\\alpha$ (or integer $n$) and the rate $\\beta=\\lambda$ or the scale $\\theta=1/\\beta$.",
+    "Moments: $E=\\frac{\\alpha}{\\beta}=\\alpha\\theta$, $\\operatorname{Var}=\\frac{\\alpha}{\\beta^2}=\\alpha\\theta^2$.",
+    "Erlang CDF: $P(X\\le t)=1-\\sum_{i=0}^{n-1}e^{-\\lambda t}\\frac{(\\lambda t)^i}{i!}$.",
+    "Tail: $P(X>t)=\\sum_{i=0}^{n-1}e^{-\\lambda t}\\frac{(\\lambda t)^i}{i!}$.",
+    "Shape 1 is the exponential; non-integer shape needs software.",
+    "Interpret with units."
+   ],
+   "checks": [
+    "Rate versus scale convention written down.",
+    "Mean grows with $n$: it is a sum of $n$ waits.",
+    "$\\Gamma(n)=(n-1)!$ and $\\Gamma(\\frac12)=\\sqrt\\pi$."
+   ],
+   "pitfalls": [
+    "Dividing the Erlang mean by $n$.",
+    "Mixing up rate and scale.",
+    "Hand-integrating a non-integer-shape CDF."
+   ],
+   "example": {
+    "title": "Erlang mean, variance and a CDF"
+   },
+   "sheet": [
+    "$X\\sim\\text{Gamma}(\\alpha=\\dots,\\beta=\\dots)$ (rate or scale?).",
+    "Mean, variance.",
+    "Poisson-tail sum written out, then the value.",
+    "Interpretation."
+   ]
+  },
+  {
+   "id": "ST-3.1",
+   "section": "3.1",
+   "lesson_title": "Joint distributions, marginals, and conditionals",
+   "title": "Joint distributions: marginals, conditionals, region probabilities",
+   "covers": [
+    "Joint distributions, marginals, and conditionals#formula:Joint PMF normalisation",
+    "Joint distributions, marginals, and conditionals#formula:Joint CDF (discrete)",
+    "Joint distributions, marginals, and conditionals#formula:Joint PDF normalisation",
+    "Joint distributions, marginals, and conditionals#formula:Probability over a region (continuous)",
+    "Joint distributions, marginals, and conditionals#formula:Bivariate uniform PDF",
+    "Joint distributions, marginals, and conditionals#formula:Marginal PMF / PDF",
+    "Joint distributions, marginals, and conditionals#formula:Conditional distribution and chain rule",
+    "Joint distributions, marginals, and conditionals#procedure"
+   ],
+   "when": [
+    "Two variables at once: a two-way table, $f(x,y)$ on a region, 'joint', 'marginal', 'over the rectangle'."
+   ],
+   "steps": [
+    "Discrete or continuous? Write the support (sketch the region).",
+    "Check normalisation: cells sum to 1 or $\\iint_S f=1$.",
+    "Marginal: row/column sums, or integrate the other variable out with region-dependent limits.",
+    "Conditional: $f_{X\\mid Y}(x\\mid y)=\\frac{f_{X,Y}(x,y)}{f_Y(y)}$; chain rule builds a joint from a conditional and a marginal.",
+    "Region probability: double integral with limits from the sketch (one variable in terms of the other).",
+    "Check that every marginal/conditional is itself a valid distribution."
+   ],
+   "checks": [
+    "Marginals sum/integrate to 1.",
+    "Limits follow the region, not $(-\\infty,\\infty)$.",
+    "Uniform on a rectangle: density $=1/\\text{area}$; probability $=$ area ratio."
+   ],
+   "pitfalls": [
+    "Reading one cell as a marginal.",
+    "Ignoring the support when integrating.",
+    "Treating a joint density value as a probability."
+   ],
+   "example": {
+    "title": "Non-rectangular region: integrate over a triangle"
+   },
+   "sheet": [
+    "Support sketch; $f_{X,Y}=\\dots$ on $S$.",
+    "$f_X(x)=\\int f\\,dy=\\dots$ (limits!).",
+    "$P(\\text{region})=\\int\\int f\\,dy\\,dx=\\dots$",
+    "Normalisation check line."
+   ]
+  },
+  {
+   "id": "ST-3.2",
+   "section": "3.2",
+   "lesson_title": "Multivariate hypergeometric distribution",
+   "title": "Multivariate hypergeometric: categories without replacement",
+   "covers": [
+    "Multivariate hypergeometric distribution#formula:Multivariate hypergeometric PMF",
+    "Multivariate hypergeometric distribution#formula:Two-category (marble) case",
+    "Multivariate hypergeometric distribution#formula:Marginal mean of a category count",
+    "Multivariate hypergeometric distribution#procedure"
+   ],
+   "when": [
+    "A population split into categories with known counts, a fixed number drawn WITHOUT replacement, a target breakdown."
+   ],
+   "steps": [
+    "List the categories with counts $n_k$, the total $N$ and the draw size $n$.",
+    "Write the target tuple; check $\\sum x_k=n$ and $x_k\\le n_k$ (else the probability is 0).",
+    "Numerator: $\\prod_k\\binom{n_k}{x_k}$.",
+    "Denominator: $\\binom Nn$.",
+    "Simplify to a fraction/decimal.",
+    "Reverse problems: write $P$ as a function of the unknown count and solve; keep every admissible root."
+   ],
+   "checks": [
+    "Feasible tuples' probabilities sum to 1.",
+    "Two categories reproduce the ordinary hypergeometric.",
+    "With replacement the multinomial would apply instead."
+   ],
+   "pitfalls": [
+    "Using probabilities $p_k$ (multinomial) for draws without replacement.",
+    "A tuple that does not sum to $n$.",
+    "A category size in the denominator."
+   ],
+   "example": {
+    "title": "Committee selection across three groups"
+   },
+   "sheet": [
+    "Categories: $n_1=\\dots,n_2=\\dots$, $N=\\dots$, draw $n=\\dots$; target $(\\dots)$.",
+    "$P=\\frac{\\binom{n_1}{x_1}\\binom{n_2}{x_2}\\cdots}{\\binom Nn}$",
+    "Evaluate and simplify."
+   ]
+  },
+  {
+   "id": "ST-3.3",
+   "section": "3.3",
+   "lesson_title": "Multivariate normal distribution",
+   "title": "Bivariate normal: covariance matrix, density, conditionals",
+   "covers": [
+    "Multivariate normal distribution#formula:Covariance matrix, determinant, inverse",
+    "Multivariate normal distribution#formula:Bivariate normal PDF",
+    "Multivariate normal distribution#formula:Correlation-form PDF (sigma_1=sigma_2=1)",
+    "Multivariate normal distribution#formula:Independence via diagonal covariance",
+    "Multivariate normal distribution#formula:Conditional distribution of a bivariate normal",
+    "Multivariate normal distribution#procedure"
+   ],
+   "when": [
+    "Jointly normal variables, a mean vector and covariance matrix, elliptical contours, correlation $\\rho$."
+   ],
+   "steps": [
+    "Write $\\mu$ and $\\Sigma=\\begin{pmatrix}\\sigma_1^2&\\sigma_{12}\\\\ \\sigma_{12}&\\sigma_2^2\\end{pmatrix}$.",
+    "$\\det\\Sigma=\\sigma_1^2\\sigma_2^2-\\sigma_{12}^2$; it must be positive.",
+    "$\\Sigma^{-1}=\\frac{1}{\\det\\Sigma}\\begin{pmatrix}\\sigma_2^2&-\\sigma_{12}\\\\-\\sigma_{12}&\\sigma_1^2\\end{pmatrix}$.",
+    "Density: $\\frac{1}{2\\pi\\sqrt{\\det\\Sigma}}e^{-\\frac12v^T\\Sigma^{-1}v}$ (at the mean the exponent is 0).",
+    "Independence: $\\sigma_{12}=0$ for jointly normal variables.",
+    "Conditional: $X\\mid Y=y\\sim N\\big(\\mu_1+\\frac{\\sigma_{12}}{\\sigma_2^2}(y-\\mu_2),\\ \\sigma_1^2-\\frac{\\sigma_{12}^2}{\\sigma_2^2}\\big)$."
+   ],
+   "checks": [
+    "$\\Sigma\\Sigma^{-1}=I$.",
+    "$|\\rho|=\\frac{|\\sigma_{12}|}{\\sigma_1\\sigma_2}<1$.",
+    "Conditional variance is no larger than the marginal one."
+   ],
+   "pitfalls": [
+    "'Uncorrelated $\\Rightarrow$ independent' outside the jointly normal case.",
+    "Skipping the $\\det\\Sigma>0$ check.",
+    "Losing the sign flip on the inverse's off-diagonal."
+   ],
+   "example": {
+    "title": "Determinant and inverse of a covariance matrix"
+   },
+   "sheet": [
+    "$\\mu=(\\dots)$, $\\Sigma=(\\dots)$.",
+    "$\\det\\Sigma=\\dots>0$; $\\Sigma^{-1}=\\dots$",
+    "Density / conditional formula with numbers.",
+    "Independence statement with the caveat."
+   ]
+  },
+  {
+   "id": "ST-3.4",
+   "section": "3.4",
+   "lesson_title": "Independence and conditional distributions",
+   "title": "Test independence and build conditional distributions",
+   "covers": [
+    "Independence and conditional distributions#formula:Independence criterion",
+    "Independence and conditional distributions#formula:Conditional PMF/PDF",
+    "Independence and conditional distributions#formula:Independent product (construct joint)",
+    "Independence and conditional distributions#formula:Conditional consistency",
+    "Independence and conditional distributions#procedure"
+   ],
+   "when": [
+    "'Are X and Y independent?', 'conditional PMF/PDF given ...', filling a partial joint table."
+   ],
+   "steps": [
+    "Compute both marginals (row/column sums or integrals).",
+    "Independence: compare EVERY cell with $f_X(x)f_Y(y)$; one mismatch proves dependence.",
+    "Conditional: divide the joint row/column by the conditioning marginal.",
+    "Check the conditional sums/integrates to 1.",
+    "Partial tables: use the margin totals to fill the missing cells.",
+    "Continuous: factorisation AND a rectangular support are both needed for independence."
+   ],
+   "checks": [
+    "Conditional distribution sums to 1.",
+    "Proving independence checked all cells, not one.",
+    "Wedge/triangle support $\\Rightarrow$ dependent."
+   ],
+   "pitfalls": [
+    "Concluding independence after one cell.",
+    "Reporting the joint row as the conditional.",
+    "Ignoring the support shape."
+   ],
+   "example": {
+    "title": "Reconstruct a full joint/conditional table from partial data"
+   },
+   "sheet": [
+    "Table with marginals in the margins.",
+    "Cell test: $f(x,y)=\\dots$ vs $f_X f_Y=\\dots$",
+    "Conditional: $f(\\cdot\\mid y)=\\frac{f(\\cdot,y)}{f_Y(y)}=\\dots$",
+    "Conclusion sentence."
+   ]
+  },
+  {
+   "id": "ST-3.5",
+   "section": "3.5",
+   "lesson_title": "Stochastic independence and causality",
+   "title": "Stochastic independence of events and causality",
+   "covers": [
+    "Stochastic independence and causality#formula:Independence of events",
+    "Stochastic independence and causality#formula:Dependence test",
+    "Stochastic independence and causality#procedure"
+   ],
+   "when": [
+    "'Are events A and B independent?' on a small enumerable space; 'does dependence imply causation?'."
+   ],
+   "steps": [
+    "List $\\Omega$ and the events as subsets.",
+    "Count $P(A)$, $P(B)$, $P(A\\cap B)$.",
+    "Compare $P(A\\cap B)$ with $P(A)P(B)$.",
+    "Equal $\\Rightarrow$ independent; unequal $\\Rightarrow$ dependent.",
+    "Count data: expected $=\\frac{\\text{row}\\times\\text{column}}{\\text{total}}$, compared with the observed counts.",
+    "Causation: discuss mechanism/confounding separately; the product test cannot show cause."
+   ],
+   "checks": [
+    "Fractions in lowest terms before comparing.",
+    "Events from the same experiment can still be independent.",
+    "Real data match the product rule only approximately."
+   ],
+   "pitfalls": [
+    "Reading dependence as causation.",
+    "Assuming 'same experiment' means dependent.",
+    "Expecting exact equality in real counts."
+   ],
+   "example": {
+    "title": "First even and sum equals 10 (dependent)"
+   },
+   "sheet": [
+    "$A=\\{\\dots\\}$, $B=\\{\\dots\\}$, $A\\cap B=\\{\\dots\\}$.",
+    "$P(A\\cap B)=\\dots$ vs $P(A)P(B)=\\dots$",
+    "Verdict, then one sentence on causation."
+   ]
+  },
+  {
+   "id": "ST-4.1",
+   "section": "4.1",
+   "lesson_title": "Calculation of expected values",
+   "title": "Expected values: sums, integrals, functions, conditionals",
+   "covers": [
+    "Calculation of expected values#formula:Expected value (discrete)",
+    "Calculation of expected values#formula:Expected value (continuous)",
+    "Calculation of expected values#formula:Expectation of a function of X",
+    "Calculation of expected values#formula:Expectation of a function of a random vector",
+    "Calculation of expected values#formula:Linearity of expectation",
+    "Calculation of expected values#formula:Conditional expectation (continuous)",
+    "Calculation of expected values#procedure"
+   ],
+   "when": [
+    "'Average', 'expected', 'in the long run', 'fair value'; a PMF, a density, or a joint density."
+   ],
+   "steps": [
+    "Discrete or continuous; read the support.",
+    "Choose $E[X]$, $E[g(X)]$ or $E[g(X,Y)]$.",
+    "Put $g$ INSIDE the sum/integral, weighted by the original PMF/PDF; limits = support.",
+    "Use linearity: $E[aX+bY+c]=aE[X]+bE[Y]+c$.",
+    "Conditional: $E[X\\mid Y=y]=\\int x\\frac{f(x,y)}{f_Y(y)}dx$.",
+    "Interpret in units (long-run average)."
+   ],
+   "checks": [
+    "$E[X]$ lies between the smallest and largest values of the support.",
+    "$E[X^2]\\ge(E[X])^2$.",
+    "Conditional density divided by $f_Y(y)$."
+   ],
+   "pitfalls": [
+    "$g(E[X])$ instead of $E[g(X)]$.",
+    "Integrating outside the support.",
+    "Forgetting the marginal in a conditional expectation."
+   ],
+   "example": {
+    "title": "Function of a random vector via a double integral"
+   },
+   "sheet": [
+    "Support and $f$.",
+    "$E[g]=\\int g\\,f=\\dots$ (one integral per line).",
+    "Value with units and meaning."
+   ]
+  },
+  {
+   "id": "ST-4.2",
+   "section": "4.2",
+   "lesson_title": "Covariance, moments, and moment generating function",
+   "title": "Variance, covariance and the moment generating function",
+   "covers": [
+    "Covariance, moments, and moment generating function#formula:Variance (computational form)",
+    "Covariance, moments, and moment generating function#formula:Covariance (computational form)",
+    "Covariance, moments, and moment generating function#formula:Variance of a linear combination",
+    "Covariance, moments, and moment generating function#formula:r-th central moment and r-th moment",
+    "Covariance, moments, and moment generating function#formula:Moment generating function",
+    "Covariance, moments, and moment generating function#formula:Moment extraction from the MGF",
+    "Covariance, moments, and moment generating function#formula:MGF of a sum of independent variables",
+    "Covariance, moments, and moment generating function#procedure"
+   ],
+   "when": [
+    "'Association', 'variance of a sum / linear combination', 'MGF', 'find $E[X^r]$'."
+   ],
+   "steps": [
+    "Compute $E[X]$, $E[Y]$, $E[XY]$, $E[X^2]$ as needed.",
+    "$\\operatorname{Var}(X)=E[X^2]-E[X]^2$; $\\operatorname{Cov}(X,Y)=E[XY]-E[X]E[Y]$.",
+    "$\\operatorname{Var}(aX+bY)=a^2\\operatorname{Var}X+b^2\\operatorname{Var}Y+2ab\\operatorname{Cov}(X,Y)$.",
+    "MGF: check $\\text{mgf}(0)=1$, then $E[X^r]=\\text{mgf}^{(r)}(0)$.",
+    "Sum of independent variables: multiply MGFs and match a known form.",
+    "Interpret the sign of the covariance."
+   ],
+   "checks": [
+    "Variance $\\ge0$.",
+    "$\\text{mgf}(0)=1$.",
+    "Covariance 0 does not prove independence."
+   ],
+   "pitfalls": [
+    "Concluding independence from $\\operatorname{Cov}=0$.",
+    "Dropping the $2ab\\operatorname{Cov}$ term.",
+    "Wrong gamma/exponential MGF parametrisation."
+   ],
+   "example": {
+    "title": "Variance of a linear combination with covariance"
+   },
+   "sheet": [
+    "Moments table: $E[X],E[Y],E[XY],\\dots$",
+    "$\\operatorname{Cov}=\\dots$ / $\\operatorname{Var}(aX+bY)=\\dots$",
+    "MGF: $\\text{mgf}'(0)=\\dots$, $\\text{mgf}''(0)=\\dots$"
+   ]
+  },
+  {
+   "id": "ST-4.3",
+   "section": "4.3",
+   "lesson_title": "Skewness and kurtosis",
+   "title": "Skewness and kurtosis",
+   "covers": [
+    "Skewness and kurtosis#formula:Skewness",
+    "Skewness and kurtosis#formula:Kurtosis",
+    "Skewness and kurtosis#formula:Binomial skewness",
+    "Skewness and kurtosis#formula:Third central moment from raw moments",
+    "Skewness and kurtosis#procedure"
+   ],
+   "when": [
+    "'Asymmetry', 'tail direction' (skewness); 'tail weight', 'outliers', 'compared to 3' (kurtosis)."
+   ],
+   "steps": [
+    "$\\mu=E[X]$.",
+    "$\\sigma=\\sqrt{\\operatorname{Var}(X)}$.",
+    "Third central moment $E[X^3]-3\\mu E[X^2]+2\\mu^3$, or the fourth central moment.",
+    "Divide by $\\sigma^3$ (skewness) or $\\sigma^4$ (kurtosis).",
+    "Known values: normal 0 and 3; exponential 2 and 9; uniform kurtosis 1.8; binomial skew $\\frac{1-2p}{\\sqrt{np(1-p)}}$.",
+    "Interpret: sign of the skew; kurtosis against 3."
+   ],
+   "checks": [
+    "The power of $\\sigma$ matches the moment order.",
+    "Symmetric distributions have skewness 0.",
+    "Binomial: $p<0.5$ gives positive skew."
+   ],
+   "pitfalls": [
+    "Comparing kurtosis with 0 instead of 3.",
+    "Dividing by $\\sigma$ instead of $\\sigma^3$.",
+    "Guessing the sign without checking $1-2p$."
+   ],
+   "example": {
+    "title": "Binomial skewness with a nonzero value"
+   },
+   "sheet": [
+    "$\\mu=\\dots$, $\\sigma=\\dots$",
+    "Central moment $=\\dots$",
+    "$\\text{Skew}=\\frac{\\dots}{\\sigma^3}$ or $\\text{Kurt}=\\frac{\\dots}{\\sigma^4}$",
+    "Interpretation."
+   ]
+  },
+  {
+   "id": "ST-5.1",
+   "section": "5.1",
+   "lesson_title": "Inequalities (Markov's inequality)",
+   "title": "Markov, Chebyshev and Chernoff bounds",
+   "covers": [
+    "Inequalities (Markov's inequality)#formula:Markov's inequality",
+    "Inequalities (Markov's inequality)#formula:Markov's inequality via a strictly increasing transform (Chernoff/MGF form)",
+    "Inequalities (Markov's inequality)#formula:Second-moment (mean-zero) Markov inequality",
+    "Inequalities (Markov's inequality)#formula:Chebyshev's inequality",
+    "Inequalities (Markov's inequality)#formula:Chebyshev's inequality, k-standard-deviation form",
+    "Inequalities (Markov's inequality)#procedure"
+   ],
+   "when": [
+    "Only a mean (Markov, $X\\ge0$), a mean and variance (Chebyshev), or an MGF (Chernoff) is known and a tail probability must be bounded."
+   ],
+   "steps": [
+    "Read what is given and check $X\\ge0$.",
+    "Choose: Markov $P(X\\ge t)\\le\\frac{E[X]}{t}$; Chebyshev $P(|X-\\mu|\\ge t)\\le\\frac{\\sigma^2}{t^2}$; Chernoff $\\min_s\\frac{E[e^{sX}]}{e^{st}}$.",
+    "Write the symbolic bound before substituting.",
+    "Substitute and simplify; a bound $\\ge1$ is vacuous.",
+    "Chernoff: minimise over $s$ (derivative of the log).",
+    "If asked, compute the exact tail (drop impossible branches) and compare."
+   ],
+   "checks": [
+    "The bound lies in $[0,1]$ or is flagged vacuous.",
+    "Chebyshev numerator is the VARIANCE.",
+    "Exact value $\\le$ bound."
+   ],
+   "pitfalls": [
+    "Markov on a variable that can be negative.",
+    "SD instead of variance in Chebyshev.",
+    "Reporting a bound as the probability."
+   ],
+   "example": {
+    "title": "Chebyshev bound for a Beta variable and its k-sigma reading"
+   },
+   "sheet": [
+    "Given: $E[X]=\\dots$, $\\sigma^2=\\dots$, $X\\ge0$?",
+    "Inequality in symbols.",
+    "Substituted bound $=\\dots$",
+    "Exact tail (if asked) and the comparison."
+   ]
+  },
+  {
+   "id": "ST-5.2",
+   "section": "5.2",
+   "lesson_title": "The law of large numbers",
+   "title": "Law of large numbers and the sample-size bound",
+   "covers": [
+    "The law of large numbers#formula:Sample mean and its moments",
+    "The law of large numbers#formula:Weak law of large numbers (convergence in probability)",
+    "The law of large numbers#formula:Chebyshev bound on the sample mean (proof of WLLN)",
+    "The law of large numbers#formula:Required sample size (inverted Chebyshev bound)",
+    "The law of large numbers#procedure"
+   ],
+   "when": [
+    "i.i.d. observations, a sample mean, 'how large must the sample be', 'in the long run'."
+   ],
+   "steps": [
+    "Confirm i.i.d.; record $\\mu$ and $\\sigma^2$.",
+    "$\\operatorname{Var}(\\bar X)=\\frac{\\sigma^2}{n}$.",
+    "Chebyshev on the mean: $P(|\\bar X-\\mu|>t)\\le\\frac{\\sigma^2}{nt^2}$.",
+    "Substitute $\\sigma^2$, $n$, $t$, or let $n\\to\\infty$ (limit 0).",
+    "Sample size: $n\\ge\\frac{\\sigma^2}{\\alpha t^2}$, round UP.",
+    "Unknown $p$: use the worst case $p(1-p)\\le\\frac14$."
+   ],
+   "checks": [
+    "The $\\sigma^2$ was divided by $n$.",
+    "Bounds above 1 are vacuous.",
+    "Rounded $n$: the next smaller value fails."
+   ],
+   "pitfalls": [
+    "Using $\\sigma^2$ instead of $\\sigma^2/n$.",
+    "Reading the law as 'the mean equals $\\mu$ for large $n$'.",
+    "Gambler's fallacy."
+   ],
+   "example": {
+    "title": "Reverse problem: sample size for a target accuracy"
+   },
+   "sheet": [
+    "$\\mu=\\dots$, $\\sigma^2=\\dots$, $n=\\dots$, $t=\\dots$",
+    "$P(|\\bar X-\\mu|>t)\\le\\frac{\\sigma^2}{nt^2}=\\dots$",
+    "Sample size: $n\\ge\\dots$"
+   ]
+  },
+  {
+   "id": "ST-5.3",
+   "section": "5.3",
+   "lesson_title": "Expectation inequalities: Cauchy–Schwarz and Jensen",
+   "title": "Cauchy–Schwarz and Jensen bounds",
+   "covers": [
+    "Expectation inequalities: Cauchy–Schwarz and Jensen#formula:Cauchy–Schwarz",
+    "Expectation inequalities: Cauchy–Schwarz and Jensen#formula:Jensen for convex functions",
+    "Expectation inequalities: Cauchy–Schwarz and Jensen#procedure"
+   ],
+   "when": [
+    "Bound a product expectation or covariance from second moments (Cauchy–Schwarz); compare $\\varphi(E[X])$ with $E[\\varphi(X)]$ (Jensen)."
+   ],
+   "steps": [
+    "Identify a product expectation or a convex/concave transformation.",
+    "Write the inequality before substituting: $|E[XY]|\\le\\sqrt{E[X^2]E[Y^2]}$ or $\\varphi(E[X])\\le E[\\varphi(X)]$ for convex $\\varphi$.",
+    "Second moments: $E[X^2]=\\operatorname{Var}(X)+E[X]^2$.",
+    "Covariance: apply Cauchy–Schwarz to the centred variables: $|\\operatorname{Cov}|\\le\\sigma_X\\sigma_Y$.",
+    "Concave $\\varphi$: the Jensen inequality reverses.",
+    "State it as a bound; equality when $Y=cX$."
+   ],
+   "checks": [
+    "Direction matches convexity.",
+    "Equality case checked when $Y$ is a multiple of $X$.",
+    "No hidden independence assumption."
+   ],
+   "pitfalls": [
+    "Reversing Jensen for a convex function.",
+    "Assuming $E[XY]=E[X]E[Y]$ without independence.",
+    "Presenting a bound as the actual value."
+   ],
+   "example": {
+    "title": "Bound a product expectation"
+   },
+   "sheet": [
+    "Inequality in symbols.",
+    "Moments: $E[X^2]=\\dots$, $E[Y^2]=\\dots$",
+    "Bound $=\\dots$ (state 'upper bound')."
+   ]
+  },
+  {
+   "id": "ST-5.4",
+   "section": "5.4",
+   "lesson_title": "The central limit theorem and sample means",
+   "title": "Central limit theorem and standard errors",
+   "covers": [
+    "The central limit theorem and sample means#formula:Standardized sample mean",
+    "The central limit theorem and sample means#formula:Mean and variance of the average",
+    "The central limit theorem and sample means#procedure"
+   ],
+   "when": [
+    "An average or sum of independent observations, 'standard error', a probability for a sample mean."
+   ],
+   "steps": [
+    "Identify $\\mu$, $\\sigma$ (finite) and $n$.",
+    "Standard error of the mean: $SE=\\sigma/\\sqrt{n}$; of the sum: $\\sigma\\sqrt{n}$.",
+    "Standardise: $Z=\\frac{\\bar X-\\mu}{\\sigma/\\sqrt{n}}$.",
+    "Read $\\Phi$; exact if the observations are normal, a CLT approximation otherwise.",
+    "Sample size: solve $\\sigma/\\sqrt{n}\\le\\text{target}$ for $n$, round up.",
+    "No finite variance: the classical CLT does not apply."
+   ],
+   "checks": [
+    "$\\sqrt{n}$, not $n$, in the standard error.",
+    "Sum and average have different SDs.",
+    "Say whether normality is exact or approximate."
+   ],
+   "pitfalls": [
+    "Dividing by $\\sigma/n$.",
+    "Applying the finite-variance CLT to an infinite-variance population.",
+    "Promising exactness or a fixed $n=30$ cut-off."
+   ],
+   "example": {
+    "title": "Standardize an average step by step"
+   },
+   "sheet": [
+    "$\\mu=\\dots$, $\\sigma=\\dots$, $n=\\dots$; $SE=\\sigma/\\sqrt{n}=\\dots$",
+    "$Z=\\frac{\\bar x-\\mu}{SE}=\\dots$",
+    "$P=1-\\Phi(Z)\\approx\\dots$ (exact or CLT)."
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "id": "ST-1.1-w0",
+   "section": "Basic probability concepts",
+   "example": "Even number on a fair die",
+   "code": "from fractions import Fraction\nomega = range(1, 7)\neven = [w for w in omega if w % 2 == 0]\nP = Fraction(len(even), len(omega))\npct = float(P) * 100\nprint(\"A =\", even, \"| P(even) =\", P, \"=\", pct, \"%\")\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "\\tfrac{1}{2}"
+    },
+    {
+     "var": "pct",
+     "text": "50\\%"
+    }
+   ],
+   "output": "A = [2, 4, 6] | P(even) = 1/2 = 50.0 %\n",
+   "code_sha256": "63f64d00a4541e8f3674fe237ee89878eb77bc04d34f742b26aa1c8bcc3bb549",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "\\tfrac{1}{2}",
+     "ok": true,
+     "computed": "Fraction(1, 2)"
+    },
+    {
+     "var": "pct",
+     "text": "50\\%",
+     "ok": true,
+     "computed": "50.0"
+    }
+   ]
+  },
+  {
+   "id": "ST-1.1-w1",
+   "section": "Basic probability concepts",
+   "example": "Choosing a committee (combination)",
+   "code": "from fractions import Fraction\nfrom math import comb\nfavourable = comb(5, 2) * comb(4, 1)      # 2 of 5 women and 1 of 4 men\ntotal = comb(9, 3)\nP = Fraction(favourable, total)\npct = float(P) * 100\nprint(favourable, \"/\", total, \"=\", P, \"~\", round(pct, 2), \"%\")\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "\\tfrac{10}{21}"
+    },
+    {
+     "var": "pct",
+     "text": "47.62"
+    }
+   ],
+   "output": "40 / 84 = 10/21 ~ 47.62 %\n",
+   "code_sha256": "212f890071cd7eb871e69c0c2b1fb8a299d3259d60b78672d8eaa19201009f44",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "\\tfrac{10}{21}",
+     "ok": true,
+     "computed": "Fraction(10, 21)"
+    },
+    {
+     "var": "pct",
+     "text": "47.62",
+     "ok": true,
+     "computed": "47.61904761904761"
+    }
+   ]
+  },
+  {
+   "id": "ST-1.1-w2",
+   "section": "Basic probability concepts",
+   "example": "Odd number and the complement",
+   "code": "from fractions import Fraction\nodd = Fraction(3, 6)\nvia_complement = 1 - Fraction(3, 6)        # 1 - P(even)\nP = odd\nprint(\"P(odd) =\", odd, \"| 1 - P(even) =\", via_complement, \"| equal:\", odd == via_complement)\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "\\tfrac{1}{2}"
+    }
+   ],
+   "output": "P(odd) = 1/2 | 1 - P(even) = 1/2 | equal: True\n",
+   "code_sha256": "70435d03050b580ffc3696591d4b27e728c4a7990a35785b3c2476d6c48edbc5",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "\\tfrac{1}{2}",
+     "ok": true,
+     "computed": "Fraction(1, 2)"
+    }
+   ]
+  },
+  {
+   "id": "ST-1.1-w3",
+   "section": "Basic probability concepts",
+   "example": "Union that is not mutually exclusive (hidden overlap)",
+   "code": "from fractions import Fraction\ndeck = [(rank, suit) for rank in range(1, 14) for suit in \"HDCS\"]\nheart_or_face = [c for c in deck if c[1] == \"H\" or c[0] in (11, 12, 13)]\nP = Fraction(len(heart_or_face), len(deck))\npct = float(P) * 100\nprint(len(heart_or_face), \"of 52 ->\", P, \"~\", round(pct, 2), \"% | naive 13+12 =\", 13 + 12)\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "\\tfrac{11}{26}"
+    },
+    {
+     "var": "pct",
+     "text": "42.31"
+    }
+   ],
+   "output": "22 of 52 -> 11/26 ~ 42.31 % | naive 13+12 = 25\n",
+   "code_sha256": "2141f627cbc7b4c302359817d7e2c4cd5094fc459226c6fde2579356c60291ec",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "\\tfrac{11}{26}",
+     "ok": true,
+     "computed": "Fraction(11, 26)"
+    },
+    {
+     "var": "pct",
+     "text": "42.31",
+     "ok": true,
+     "computed": "42.30769230769231"
+    }
+   ]
+  },
+  {
+   "id": "ST-1.1-w4",
+   "section": "Basic probability concepts",
+   "example": "Arrangements of a word with repeated letters",
+   "code": "from math import factorial\nfrom itertools import permutations\nN = factorial(10) // (factorial(3) * factorial(3) * factorial(2))\nprint(\"10!/(3! 3! 2!) =\", N)\n",
+   "claims": [
+    {
+     "var": "N",
+     "text": "50{,}400"
+    }
+   ],
+   "output": "10!/(3! 3! 2!) = 50400\n",
+   "code_sha256": "bd6e39b8c8b58ccc7b8156b7ed67b2f2af44451aa5822f117eee45de4fb58650",
+   "status": "ok",
+   "result": [
+    {
+     "var": "N",
+     "text": "50{,}400",
+     "ok": true,
+     "computed": "50400"
+    }
+   ]
+  },
+  {
+   "id": "ST-1.1-w5",
+   "section": "Basic probability concepts",
+   "example": "At least one six — complement plus counting",
+   "code": "from fractions import Fraction\nfrom itertools import product\nP = 1 - Fraction(5, 6) ** 4\nbrute = Fraction(sum(6 in r for r in product(range(1, 7), repeat=4)), 6 ** 4)\npct = float(P) * 100\nprint(\"1 - (5/6)^4 =\", P, \"| enumeration:\", brute, \"~\", round(pct, 2), \"%\")\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "\\tfrac{671}{1296}"
+    },
+    {
+     "var": "pct",
+     "text": "51.77"
+    }
+   ],
+   "output": "1 - (5/6)^4 = 671/1296 | enumeration: 671/1296 ~ 51.77 %\n",
+   "code_sha256": "1a8335fb6766867a07c30d0d3e25b8b84f694f4b1e8d96b28a4959054b5e2735",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "\\tfrac{671}{1296}",
+     "ok": true,
+     "computed": "Fraction(671, 1296)"
+    },
+    {
+     "var": "pct",
+     "text": "51.77",
+     "ok": true,
+     "computed": "51.7746913580247"
+    }
+   ]
+  },
+  {
+   "id": "ST-1.2-w0",
+   "section": "Ordered and unordered samples (with/without replacement)",
+   "example": "Three draws with replacement, order counts",
+   "code": "N = 5 ** 3                        # ordered, with replacement\nprint(\"5^3 =\", N)\n",
+   "claims": [
+    {
+     "var": "N",
+     "text": "125"
+    }
+   ],
+   "output": "5^3 = 125\n",
+   "code_sha256": "6ebeb39c1a32d0e6b8a4eca1f0ec47c0fcd8885103e5635fd0a986936e8ba422",
+   "status": "ok",
+   "result": [
+    {
+     "var": "N",
+     "text": "125",
+     "ok": true,
+     "computed": "125"
+    }
+   ]
+  },
+  {
+   "id": "ST-1.2-w1",
+   "section": "Ordered and unordered samples (with/without replacement)",
+   "example": "Race podium (ordered, without replacement)",
+   "code": "from math import perm\nN = perm(8, 3)                    # ordered, without replacement: 8!/5!\nprint(\"8!/5! =\", N)\n",
+   "claims": [
+    {
+     "var": "N",
+     "text": "336"
+    }
+   ],
+   "output": "8!/5! = 336\n",
+   "code_sha256": "539fb5b7ddab6ffe9276160078a49d392a7a5627f0fd49ac097e8db4ad1d4689",
+   "status": "ok",
+   "result": [
+    {
+     "var": "N",
+     "text": "336",
+     "ok": true,
+     "computed": "336"
+    }
+   ]
+  },
+  {
+   "id": "ST-1.2-w2",
+   "section": "Ordered and unordered samples (with/without replacement)",
+   "example": "Lottery — unordered without replacement",
+   "code": "from math import comb\nN = comb(49, 6)                   # unordered, without replacement\nP = 1 / N\nprint(\"C(49,6) =\", N, \"| P(jackpot) =\", P)\n",
+   "claims": [
+    {
+     "var": "N",
+     "text": "13{,}983{,}816"
+    },
+    {
+     "var": "P",
+     "text": "7.15\\times10^{-8}"
+    }
+   ],
+   "output": "C(49,6) = 13983816 | P(jackpot) = 7.151123842018516e-08\n",
+   "code_sha256": "a4f21a179e0a94130f0e0148c454be12cfeaca448e78972e6f149a038821e8b4",
+   "status": "ok",
+   "result": [
+    {
+     "var": "N",
+     "text": "13{,}983{,}816",
+     "ok": true,
+     "computed": "13983816"
+    },
+    {
+     "var": "P",
+     "text": "7.15\\times10^{-8}",
+     "ok": true,
+     "computed": "7.151123842018516e-08"
+    }
+   ]
+  },
+  {
+   "id": "ST-1.2-w3",
+   "section": "Ordered and unordered samples (with/without replacement)",
+   "example": "Choosing scoops — unordered WITH replacement",
+   "code": "from math import comb\nfrom itertools import combinations_with_replacement\nN = comb(4 + 3 - 1, 3)            # multiset: C(n+k-1, k)\nbrute = len(list(combinations_with_replacement(\"ABCD\", 3)))\nprint(\"C(6,3) =\", N, \"| enumerated cups:\", brute)\n",
+   "claims": [
+    {
+     "var": "N",
+     "text": "20"
+    }
+   ],
+   "output": "C(6,3) = 20 | enumerated cups: 20\n",
+   "code_sha256": "8cd4fde0a0d8255060d732a741efd6ff27f6dafe530637009ae8cb3425182ef3",
+   "status": "ok",
+   "result": [
+    {
+     "var": "N",
+     "text": "20",
+     "ok": true,
+     "computed": "20"
+    }
+   ]
+  },
+  {
+   "id": "ST-1.2-w4",
+   "section": "Ordered and unordered samples (with/without replacement)",
+   "example": "Probability of a flush from combination counts",
+   "code": "from fractions import Fraction\nfrom math import comb\nP = Fraction(comb(13, 5), comb(52, 5))\nprint(comb(13, 5), \"/\", comb(52, 5), \"=\", float(P))\nP_dec = float(P)\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "\\dfrac{1287}{2598960}"
+    },
+    {
+     "var": "P_dec",
+     "text": "0.000495"
+    }
+   ],
+   "output": "1287 / 2598960 = 0.0004951980792316927\n",
+   "code_sha256": "3af0d153e0a5f97910d7ea1f141a76397b810a1e44fe62c26bdbec67d90aa899",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "\\dfrac{1287}{2598960}",
+     "ok": true,
+     "computed": "Fraction(33, 66640)"
+    },
+    {
+     "var": "P_dec",
+     "text": "0.000495",
+     "ok": true,
+     "computed": "0.0004951980792316927"
+    }
+   ]
+  },
+  {
+   "id": "ST-1.2-w5",
+   "section": "Ordered and unordered samples (with/without replacement)",
+   "example": "Same colour without replacement (mixed count vs sequential)",
+   "code": "from fractions import Fraction\nfrom math import comb\nP = Fraction(comb(4, 2) + comb(7, 2), comb(11, 2))   # both red or both blue\npct = float(P) * 100\nprint(\"(6 + 21)/55 =\", P, \"~\", round(pct, 2), \"%\")\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "\\tfrac{27}{55}"
+    },
+    {
+     "var": "pct",
+     "text": "49.09"
+    }
+   ],
+   "output": "(6 + 21)/55 = 27/55 ~ 49.09 %\n",
+   "code_sha256": "a3a4a4792ca90125efa47c20a00d3c9ebd24b98fe07bd2b9f9ca18470b3cd95f",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "\\tfrac{27}{55}",
+     "ok": true,
+     "computed": "Fraction(27, 55)"
+    },
+    {
+     "var": "pct",
+     "text": "49.09",
+     "ok": true,
+     "computed": "49.09090909090909"
+    }
+   ]
+  },
+  {
+   "id": "ST-1.3-w0",
+   "section": "Tree diagrams for conditional probabilities",
+   "example": "Second ace given the first (direct conditional)",
+   "code": "from fractions import Fraction\nP = Fraction(3, 51)               # one ace already gone\npct = float(P) * 100\nprint(\"P(2nd ace | 1st ace) =\", P, \"~\", round(pct, 1), \"%\")\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "\\tfrac{1}{17}"
+    },
+    {
+     "var": "pct",
+     "text": "5.9"
+    }
+   ],
+   "output": "P(2nd ace | 1st ace) = 1/17 ~ 5.9 %\n",
+   "code_sha256": "f6de38cf5cf995d659facb36a8638b96a814ad2b07f46a20816e4f84ef575129",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "\\tfrac{1}{17}",
+     "ok": true,
+     "computed": "Fraction(1, 17)"
+    },
+    {
+     "var": "pct",
+     "text": "5.9",
+     "ok": true,
+     "computed": "5.88235294117647"
+    }
+   ]
+  },
+  {
+   "id": "ST-1.3-w1",
+   "section": "Tree diagrams for conditional probabilities",
+   "example": "Conditional probability from joint and marginal",
+   "code": "from fractions import Fraction\nPA, PB, PAB = Fraction(1, 2), Fraction(6, 10), Fraction(4, 10)\nP = PAB / PB\npct = round(float(P) * 100)\nprod = float(PA * PB)\nnot_indep = PA * PB != PAB\nprint(\"P(A|B) =\", P, \"| P(A)P(B) =\", prod, \"vs P(A and B) =\", float(PAB))\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "\\tfrac{2}{3}"
+    },
+    {
+     "var": "pct",
+     "text": "67"
+    },
+    {
+     "var": "prod",
+     "text": "0.30"
+    },
+    {
+     "var": "not_indep",
+     "text": "NOT independent",
+     "expect": true
+    }
+   ],
+   "output": "P(A|B) = 2/3 | P(A)P(B) = 0.3 vs P(A and B) = 0.4\n",
+   "code_sha256": "89e4a76326493dd3f5996ecfbd342ebf2184aa91fc3438bd0f01d9079855c135",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "\\tfrac{2}{3}",
+     "ok": true,
+     "computed": "Fraction(2, 3)"
+    },
+    {
+     "var": "pct",
+     "text": "67",
+     "ok": true,
+     "computed": "67"
+    },
+    {
+     "var": "prod",
+     "text": "0.30",
+     "ok": true,
+     "computed": "0.3"
+    },
+    {
+     "var": "not_indep",
+     "text": "NOT independent",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "ST-1.3-w2",
+   "section": "Tree diagrams for conditional probabilities",
+   "example": "Two spades without replacement via a tree",
+   "code": "from fractions import Fraction\nP = Fraction(13, 52) * Fraction(12, 51)\nP_rep = Fraction(13, 52) ** 2\npct, pct_rep = float(P) * 100, float(P_rep) * 100\nprint(\"without:\", P, round(pct, 2), \"% | with replacement:\", P_rep, pct_rep, \"%\")\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "\\tfrac{1}{17}"
+    },
+    {
+     "var": "pct",
+     "text": "5.88"
+    },
+    {
+     "var": "P_rep",
+     "text": "\\tfrac{1}{16}"
+    },
+    {
+     "var": "pct_rep",
+     "text": "6.25"
+    }
+   ],
+   "output": "without: 1/17 5.88 % | with replacement: 1/16 6.25 %\n",
+   "code_sha256": "b40290184df4c8278df8afaebfe82b3adb385134f1652979f2d37f83fe3893a1",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "\\tfrac{1}{17}",
+     "ok": true,
+     "computed": "Fraction(1, 17)"
+    },
+    {
+     "var": "pct",
+     "text": "5.88",
+     "ok": true,
+     "computed": "5.88235294117647"
+    },
+    {
+     "var": "P_rep",
+     "text": "\\tfrac{1}{16}",
+     "ok": true,
+     "computed": "Fraction(1, 16)"
+    },
+    {
+     "var": "pct_rep",
+     "text": "6.25",
+     "ok": true,
+     "computed": "6.25"
+    }
+   ]
+  },
+  {
+   "id": "ST-1.3-w3",
+   "section": "Tree diagrams for conditional probabilities",
+   "example": "Same colour marbles — full tree with two paths",
+   "code": "from fractions import Fraction\nRR = Fraction(4, 11) * Fraction(3, 10)\nBB = Fraction(7, 11) * Fraction(6, 10)\nP = RR + BB                       # add across the two winning paths\npct = float(P) * 100\nprint(\"RR =\", RR, \"| BB =\", BB, \"| P =\", P, \"~\", round(pct, 2), \"%\")\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "\\tfrac{27}{55}"
+    },
+    {
+     "var": "pct",
+     "text": "49.09"
+    }
+   ],
+   "output": "RR = 6/55 | BB = 21/55 | P = 27/55 ~ 49.09 %\n",
+   "code_sha256": "7ef032e6fd28dc0ed60dbee6642292850c6993e7881c7542da21ef32d9458639",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "\\tfrac{27}{55}",
+     "ok": true,
+     "computed": "Fraction(27, 55)"
+    },
+    {
+     "var": "pct",
+     "text": "49.09",
+     "ok": true,
+     "computed": "49.09090909090909"
+    }
+   ]
+  },
+  {
+   "id": "ST-1.3-w4",
+   "section": "Tree diagrams for conditional probabilities",
+   "example": "At least one yellow — complement on a tree",
+   "code": "from fractions import Fraction\nP = 1 - Fraction(16, 20) * Fraction(15, 19)   # complement: no yellow on both draws\npct = float(P) * 100\nprint(\"P =\", P, \"~\", round(pct, 2), \"%\")\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "\\tfrac{7}{19}"
+    },
+    {
+     "var": "pct",
+     "text": "36.84"
+    }
+   ],
+   "output": "P = 7/19 ~ 36.84 %\n",
+   "code_sha256": "9e81dcbaedc910772e7fa4e4b723932e797ba49fff889e6e3d70671e2a3079d3",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "\\tfrac{7}{19}",
+     "ok": true,
+     "computed": "Fraction(7, 19)"
+    },
+    {
+     "var": "pct",
+     "text": "36.84",
+     "ok": true,
+     "computed": "36.84210526315789"
+    }
+   ]
+  },
+  {
+   "id": "ST-1.3-w5",
+   "section": "Tree diagrams for conditional probabilities",
+   "example": "Reversing the condition (prosecutor's-fallacy trap)",
+   "code": "from fractions import Fraction\nfrom itertools import product\nrolls = list(product(range(1, 7), repeat=2))\nB = [r for r in rolls if 5 in r]\nA = [r for r in rolls if sum(r) == 8]\nP_AgB = Fraction(len([r for r in B if sum(r) == 8]), len(B))\nP_BgA = Fraction(len([r for r in A if 5 in r]), len(A))\npct, pct_rev = float(P_AgB) * 100, float(P_BgA) * 100\nprint(\"P(sum 8 | a 5) =\", P_AgB, round(pct, 2), \"% | P(a 5 | sum 8) =\", P_BgA, pct_rev, \"%\")\n",
+   "claims": [
+    {
+     "var": "P_AgB",
+     "text": "\\tfrac{2}{11}"
+    },
+    {
+     "var": "pct",
+     "text": "18.18"
+    },
+    {
+     "var": "P_BgA",
+     "text": "\\tfrac{2}{5}"
+    },
+    {
+     "var": "pct_rev",
+     "text": "40"
+    }
+   ],
+   "output": "P(sum 8 | a 5) = 2/11 18.18 % | P(a 5 | sum 8) = 2/5 40.0 %\n",
+   "code_sha256": "05649feb53d21c28f8c95256fb8d864b239171fdb27108513e566d1bd4f84a9d",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P_AgB",
+     "text": "\\tfrac{2}{11}",
+     "ok": true,
+     "computed": "Fraction(2, 11)"
+    },
+    {
+     "var": "pct",
+     "text": "18.18",
+     "ok": true,
+     "computed": "18.181818181818183"
+    },
+    {
+     "var": "P_BgA",
+     "text": "\\tfrac{2}{5}",
+     "ok": true,
+     "computed": "Fraction(2, 5)"
+    },
+    {
+     "var": "pct_rev",
+     "text": "40",
+     "ok": true,
+     "computed": "40.0"
+    }
+   ]
+  },
+  {
+   "id": "ST-1.4-w0",
+   "section": "Bayesian statistics",
+   "example": "Law of total probability for the evidence",
+   "code": "P_pos = 0.01 * 0.98 + 0.99 * 0.20          # law of total probability\nprint(\"P(positive) =\", round(P_pos, 4))\n",
+   "claims": [
+    {
+     "var": "P_pos",
+     "text": "0.2078"
+    }
+   ],
+   "output": "P(positive) = 0.2078\n",
+   "code_sha256": "936360bf0a8cc0fa83047cb3223275a84ccd62530340201d292715b453a34dd7",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P_pos",
+     "text": "0.2078",
+     "ok": true,
+     "computed": "0.2078"
+    }
+   ]
+  },
+  {
+   "id": "ST-1.4-w1",
+   "section": "Bayesian statistics",
+   "example": "Cancer test posterior (two-event Bayes)",
+   "code": "num = 0.01 * 0.98\nden = num + 0.99 * 0.20\npct = num / den * 100\nprint(\"P(cancer | pos) =\", num, \"/\", round(den, 4), \"~\", round(pct, 2), \"%\")\n",
+   "claims": [
+    {
+     "var": "pct",
+     "text": "4.72"
+    }
+   ],
+   "output": "P(cancer | pos) = 0.0098 / 0.2078 ~ 4.72 %\n",
+   "code_sha256": "5b64e4f52b78e4b2aa3b0fe57cc41f14910fe6869ed9aaf2f5807852874aae10",
+   "status": "ok",
+   "result": [
+    {
+     "var": "pct",
+     "text": "4.72",
+     "ok": true,
+     "computed": "4.716073147256977"
+    }
+   ]
+  },
+  {
+   "id": "ST-1.4-w2",
+   "section": "Bayesian statistics",
+   "example": "Spam filter posterior",
+   "code": "from fractions import Fraction\nnum = Fraction(40, 100) * Fraction(80, 100)\nden = num + Fraction(60, 100) * Fraction(10, 100)\nP = num / den\npct = float(P) * 100\nprint(float(num), \"/\", float(den), \"=\", P, \"~\", round(pct, 1), \"%\")\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "\\tfrac{16}{19}"
+    },
+    {
+     "var": "pct",
+     "text": "84.2"
+    }
+   ],
+   "output": "0.32 / 0.38 = 16/19 ~ 84.2 %\n",
+   "code_sha256": "fd179a0db5f6e5036ecf76041ecf7a564817cfcfe633578098ecbae2799a1233",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "\\tfrac{16}{19}",
+     "ok": true,
+     "computed": "Fraction(16, 19)"
+    },
+    {
+     "var": "pct",
+     "text": "84.2",
+     "ok": true,
+     "computed": "84.21052631578947"
+    }
+   ]
+  },
+  {
+   "id": "ST-1.4-w3",
+   "section": "Bayesian statistics",
+   "example": "Breathalyzer with specificity conversion",
+   "code": "num = 0.05 * 0.999\nden = num + 0.95 * 0.03\npct = num / den * 100\nprint(\"numerator =\", round(num, 5), \"| P(pos) =\", round(den, 5), \"| posterior ~\", round(pct, 2), \"%\")\n",
+   "claims": [
+    {
+     "var": "num",
+     "text": "0.04995"
+    },
+    {
+     "var": "den",
+     "text": "0.07845"
+    },
+    {
+     "var": "pct",
+     "text": "63.67"
+    }
+   ],
+   "output": "numerator = 0.04995 | P(pos) = 0.07845 | posterior ~ 63.67 %\n",
+   "code_sha256": "e7cff0a78f9e9e824acb7b82ba08feae83d8efaa07215772f5df551049fc8f1b",
+   "status": "ok",
+   "result": [
+    {
+     "var": "num",
+     "text": "0.04995",
+     "ok": true,
+     "computed": "0.04995"
+    },
+    {
+     "var": "den",
+     "text": "0.07845",
+     "ok": true,
+     "computed": "0.07844999999999999"
+    },
+    {
+     "var": "pct",
+     "text": "63.67",
+     "ok": true,
+     "computed": "63.67112810707458"
+    }
+   ]
+  },
+  {
+   "id": "ST-1.4-w4",
+   "section": "Bayesian statistics",
+   "example": "Three machines — general Bayes with a partition",
+   "code": "from fractions import Fraction as F\nprior = {\"M1\": F(50, 100), \"M2\": F(30, 100), \"M3\": F(20, 100)}\ndefect = {\"M1\": F(1, 100), \"M2\": F(2, 100), \"M3\": F(3, 100)}\nPD = sum(prior[m] * defect[m] for m in prior)\npost = {m: prior[m] * defect[m] / PD for m in prior}\nprint(\"P(D) =\", PD, \"|\", {m: (str(p), round(float(p) * 100, 1)) for m, p in post.items()})\nP1, P2, P3 = post[\"M1\"], post[\"M2\"], post[\"M3\"]\npct1, pct2 = float(P1) * 100, float(P2) * 100\n",
+   "claims": [
+    {
+     "var": "P1",
+     "text": "\\tfrac{5}{17}"
+    },
+    {
+     "var": "P2",
+     "text": "\\tfrac{6}{17}"
+    },
+    {
+     "var": "P3",
+     "text": "\\tfrac{6}{17}"
+    },
+    {
+     "var": "pct1",
+     "text": "29.4"
+    },
+    {
+     "var": "pct2",
+     "text": "35.3"
+    }
+   ],
+   "output": "P(D) = 17/1000 | {'M1': ('5/17', 29.4), 'M2': ('6/17', 35.3), 'M3': ('6/17', 35.3)}\n",
+   "code_sha256": "da52cf9287d10364836ec325cc8aaba91015d053f658d04074981495f5c26ea5",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P1",
+     "text": "\\tfrac{5}{17}",
+     "ok": true,
+     "computed": "Fraction(5, 17)"
+    },
+    {
+     "var": "P2",
+     "text": "\\tfrac{6}{17}",
+     "ok": true,
+     "computed": "Fraction(6, 17)"
+    },
+    {
+     "var": "P3",
+     "text": "\\tfrac{6}{17}",
+     "ok": true,
+     "computed": "Fraction(6, 17)"
+    },
+    {
+     "var": "pct1",
+     "text": "29.4",
+     "ok": true,
+     "computed": "29.411764705882355"
+    },
+    {
+     "var": "pct2",
+     "text": "35.3",
+     "ok": true,
+     "computed": "35.294117647058826"
+    }
+   ]
+  },
+  {
+   "id": "ST-1.4-w5",
+   "section": "Bayesian statistics",
+   "example": "Reverse Bayes — find the prevalence for a given posterior",
+   "code": "import sympy as sp\np = sp.symbols(\"p\", positive=True)\nposterior = sp.Rational(98, 100) * p / (sp.Rational(98, 100) * p + sp.Rational(10, 100) * (1 - p))\np_val = sp.solve(sp.Eq(posterior, sp.Rational(1, 2)), p)[0]\npct = float(p_val) * 100\nprint(\"p =\", p_val, \"~\", round(pct, 2), \"%\")\n",
+   "claims": [
+    {
+     "var": "p_val",
+     "text": "\\tfrac{5}{54}"
+    },
+    {
+     "var": "pct",
+     "text": "9.26"
+    }
+   ],
+   "output": "p = 5/54 ~ 9.26 %\n",
+   "code_sha256": "89a94febcb6d3445c4f2b6097b4cb6b1145b70a0a0404f58282b766e2d8ed9e7",
+   "status": "ok",
+   "result": [
+    {
+     "var": "p_val",
+     "text": "\\tfrac{5}{54}",
+     "ok": true,
+     "computed": "5/54"
+    },
+    {
+     "var": "pct",
+     "text": "9.26",
+     "ok": true,
+     "computed": "9.25925925925926"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.1-w0",
+   "section": "Continuous and discrete random variables",
+   "example": "Validate a discrete PMF and find a missing value",
+   "code": "from fractions import Fraction as F\nknown = [F(\"0.2\"), F(\"0.05\"), F(\"0.39\"), F(\"0.01\"), F(\"0.05\"), F(\"0.05\"), F(\"0.10\")]\nf3 = 1 - sum(known)\nprint(\"f(3) =\", f3, \"=\", float(f3))\n",
+   "claims": [
+    {
+     "var": "f3",
+     "text": "0.15"
+    }
+   ],
+   "output": "f(3) = 3/20 = 0.15\n",
+   "code_sha256": "8c65f1fbbf5cb39022791b69ccd2436b64d08d8b384db7fd5be557588941be57",
+   "status": "ok",
+   "result": [
+    {
+     "var": "f3",
+     "text": "0.15",
+     "ok": true,
+     "computed": "Fraction(3, 20)"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.1-w1",
+   "section": "Continuous and discrete random variables",
+   "example": "Expectation and variance of a discrete variable",
+   "code": "from fractions import Fraction as F\npmf = {0: F(1, 8), 1: F(3, 8), 2: F(3, 8), 3: F(1, 8)}\nE = sum(x * p for x, p in pmf.items())\nVar = sum(x * x * p for x, p in pmf.items()) - E ** 2\nSD = float(Var) ** 0.5\nprint(\"E[X] =\", E, \"| Var =\", Var, \"| SD =\", round(SD, 3))\n",
+   "claims": [
+    {
+     "var": "E",
+     "text": "1.5"
+    },
+    {
+     "var": "Var",
+     "text": "0.75"
+    },
+    {
+     "var": "SD",
+     "text": "0.866"
+    }
+   ],
+   "output": "E[X] = 3/2 | Var = 3/4 | SD = 0.866\n",
+   "code_sha256": "64cfb09d4a238145b567308dc55909da506a3857d052eb2afd00e98afc628967",
+   "status": "ok",
+   "result": [
+    {
+     "var": "E",
+     "text": "1.5",
+     "ok": true,
+     "computed": "Fraction(3, 2)"
+    },
+    {
+     "var": "Var",
+     "text": "0.75",
+     "ok": true,
+     "computed": "Fraction(3, 4)"
+    },
+    {
+     "var": "SD",
+     "text": "0.866",
+     "ok": true,
+     "computed": "0.8660254037844386"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.1-w2",
+   "section": "Continuous and discrete random variables",
+   "example": "Find the constant of a continuous PDF and a probability",
+   "code": "import sympy as sp\nx, c = sp.symbols(\"x c\", positive=True)\nc_val = sp.solve(sp.Eq(sp.integrate(c * x**2, (x, 0, 2)), 1), c)[0]\nP = sp.integrate(c_val * x**2, (x, 0, 1))\nprint(\"c =\", c_val, \"| P(X <= 1) =\", P)\n",
+   "claims": [
+    {
+     "var": "c_val",
+     "text": "\\tfrac38"
+    },
+    {
+     "var": "P",
+     "text": "0.125"
+    }
+   ],
+   "output": "c = 3/8 | P(X <= 1) = 1/8\n",
+   "code_sha256": "2c9d5369ee1a3d6b35275b458f5d94147ca0f2cb4027f9614c49abde48554e96",
+   "status": "ok",
+   "result": [
+    {
+     "var": "c_val",
+     "text": "\\tfrac38",
+     "ok": true,
+     "computed": "3/8"
+    },
+    {
+     "var": "P",
+     "text": "0.125",
+     "ok": true,
+     "computed": "1/8"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.1-w3",
+   "section": "Continuous and discrete random variables",
+   "example": "Expectation, variance, and a density-versus-probability trap",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\")\nf = sp.Rational(3, 8) * x**2\nE = sp.integrate(x * f, (x, 0, 2))\nVar = sp.integrate(x**2 * f, (x, 0, 2)) - E**2\nf15 = f.subs(x, sp.Rational(3, 2))\nprint(\"E =\", E, \"| Var =\", Var, \"| f(1.5) =\", f15, \"~\", float(f15), \"| P(X = 1.5) = 0\")\nf15_dec = float(f15)\n",
+   "claims": [
+    {
+     "var": "E",
+     "text": "1.5"
+    },
+    {
+     "var": "Var",
+     "text": "3/20"
+    },
+    {
+     "var": "f15",
+     "text": "27/32"
+    },
+    {
+     "var": "f15_dec",
+     "text": "0.844"
+    }
+   ],
+   "output": "E = 3/2 | Var = 3/20 | f(1.5) = 27/32 ~ 0.84375 | P(X = 1.5) = 0\n",
+   "code_sha256": "a658711e8b6ac0c9d6c73844cbf270380ba38b46922dcd3f5be9aa883b4a8f78",
+   "status": "ok",
+   "result": [
+    {
+     "var": "E",
+     "text": "1.5",
+     "ok": true,
+     "computed": "3/2"
+    },
+    {
+     "var": "Var",
+     "text": "3/20",
+     "ok": true,
+     "computed": "3/20"
+    },
+    {
+     "var": "f15",
+     "text": "27/32",
+     "ok": true,
+     "computed": "27/32"
+    },
+    {
+     "var": "f15_dec",
+     "text": "0.844",
+     "ok": true,
+     "computed": "0.84375"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.1-w4",
+   "section": "Continuous and discrete random variables",
+   "example": "Build a CDF piecewise from a discrete PMF",
+   "code": "from fractions import Fraction\nimport math\nF26 = Fraction(sum(1 for v in range(5) if v <= 2.6), 5)   # F(x) = P(X <= x)\nprint(\"F(2.6) =\", F26, \"=\", float(F26))\nF26_dec = float(F26)\n",
+   "claims": [
+    {
+     "var": "F26",
+     "text": "3/5"
+    },
+    {
+     "var": "F26_dec",
+     "text": "0.6"
+    }
+   ],
+   "output": "F(2.6) = 3/5 = 0.6\n",
+   "code_sha256": "d85cfa4b3b918a5b2f757d512aa375b750336e5aea5ed12d6e6c4e894d5ee143",
+   "status": "ok",
+   "result": [
+    {
+     "var": "F26",
+     "text": "3/5",
+     "ok": true,
+     "computed": "Fraction(3, 5)"
+    },
+    {
+     "var": "F26_dec",
+     "text": "0.6",
+     "ok": true,
+     "computed": "0.6"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.1-w5",
+   "section": "Continuous and discrete random variables",
+   "example": "Mixed: derive PDF from CDF then compute an interval probability",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\")\nF = x**3\nf = sp.diff(F, x)\nP = F.subs(x, sp.Rational(8, 10)) - F.subs(x, sp.Rational(1, 2))\nE = sp.integrate(x * f, (x, 0, 1))\nprint(\"f(x) =\", f, \"| P(0.5 <= X <= 0.8) =\", float(P), \"| E[X] =\", E)\n",
+   "claims": [
+    {
+     "var": "f",
+     "text": "3x^2"
+    },
+    {
+     "var": "P",
+     "text": "0.387"
+    },
+    {
+     "var": "E",
+     "text": "3/4"
+    }
+   ],
+   "output": "f(x) = 3*x**2 | P(0.5 <= X <= 0.8) = 0.387 | E[X] = 3/4\n",
+   "code_sha256": "4729171ded6e994a24a2e002ff43e081044d91db0c4dbea48cdcc4df9dcdd1a2",
+   "status": "ok",
+   "result": [
+    {
+     "var": "f",
+     "text": "3x^2",
+     "ok": true,
+     "computed": "3*x**2"
+    },
+    {
+     "var": "P",
+     "text": "0.387",
+     "ok": true,
+     "computed": "387/1000"
+    },
+    {
+     "var": "E",
+     "text": "3/4",
+     "ok": true,
+     "computed": "3/4"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.2-w0",
+   "section": "Range and original image",
+   "example": "Original image of a dice sum",
+   "code": "from fractions import Fraction\nfrom itertools import product\npre = [w for w in product(range(1, 7), repeat=2) if sum(w) == 10]\nP = Fraction(len(pre), 36)\nprint(\"[S=10] =\", pre, \"| P =\", P, \"~\", round(float(P), 4))\nP_dec = float(P)\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "1/12"
+    },
+    {
+     "var": "P_dec",
+     "text": "0.0833"
+    }
+   ],
+   "output": "[S=10] = [(4, 6), (5, 5), (6, 4)] | P = 1/12 ~ 0.0833\n",
+   "code_sha256": "90f0bc5fff83e1b2bdbd613cf483bf8e76553cf6238d3aaea01c6e7502549ed4",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "1/12",
+     "ok": true,
+     "computed": "Fraction(1, 12)"
+    },
+    {
+     "var": "P_dec",
+     "text": "0.0833",
+     "ok": true,
+     "computed": "0.08333333333333333"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.2-w1",
+   "section": "Range and original image",
+   "example": "Original image of a minimum",
+   "code": "from fractions import Fraction\nfrom itertools import product\npre = [w for w in product(range(1, 7), repeat=2) if min(w) == 4]\nP = Fraction(len(pre), 36)\nprint(\"[L=4] =\", pre, \"| P =\", P, \"~\", round(float(P), 3))\nP_dec = float(P)\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "5/36"
+    },
+    {
+     "var": "P_dec",
+     "text": "0.139"
+    }
+   ],
+   "output": "[L=4] = [(4, 4), (4, 5), (4, 6), (5, 4), (6, 4)] | P = 5/36 ~ 0.139\n",
+   "code_sha256": "08df9ac2f8f3aab455408e737cc7666048fa71997d4689dd1462570a68026fdb",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "5/36",
+     "ok": true,
+     "computed": "Fraction(5, 36)"
+    },
+    {
+     "var": "P_dec",
+     "text": "0.139",
+     "ok": true,
+     "computed": "0.1388888888888889"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.2-w3",
+   "section": "Range and original image",
+   "example": "Range trap and full distribution of the maximum",
+   "code": "from fractions import Fraction\nfrom itertools import product\nrolls = list(product(range(1, 7), repeat=2))\ndist = {m: Fraction(sum(max(w) == m for w in rolls), 36) for m in range(1, 7)}\nP5 = dist[5]\ntotal = sum(dist.values())\nsums_to_one = total == 1\nprint({m: str(p) for m, p in dist.items()}, \"| total =\", total)\n",
+   "claims": [
+    {
+     "var": "P5",
+     "text": "9/36"
+    },
+    {
+     "var": "sums_to_one",
+     "text": "sum to 1",
+     "expect": true
+    }
+   ],
+   "output": "{1: '1/36', 2: '1/12', 3: '5/36', 4: '7/36', 5: '1/4', 6: '11/36'} | total = 1\n",
+   "code_sha256": "68605423f72ece5a5e26586eac98a0ed72aa6420234188f41a3cbe5d6fe9c07b",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P5",
+     "text": "9/36",
+     "ok": true,
+     "computed": "Fraction(1, 4)"
+    },
+    {
+     "var": "sums_to_one",
+     "text": "sum to 1",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.2-w4",
+   "section": "Range and original image",
+   "example": "Non-uniform inverse image (weighted outcomes)",
+   "code": "P = 0.6 * 0.4 + 0.4 * 0.6        # HT and TH, weighted\nprint(\"P(X=1) =\", round(P, 2), \"| naive count 2/4 =\", 2 / 4)\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "0.48"
+    }
+   ],
+   "output": "P(X=1) = 0.48 | naive count 2/4 = 0.5\n",
+   "code_sha256": "ab2b6fdc971bf21cc608bb2accd04955ecaf055eebcaf29d02d83b34d3e3ed1b",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "0.48",
+     "ok": true,
+     "computed": "0.48"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.2-w5",
+   "section": "Range and original image",
+   "example": "Inverse image of a set feeding a CDF",
+   "code": "from fractions import Fraction\nfrom itertools import product\npre = [w for w in product(range(1, 7), repeat=2) if sum(w) in (2, 3, 4)]\nP = Fraction(len(pre), 36)\nprint(len(pre), \"outcomes | P(S <= 4) =\", P, \"~\", round(float(P), 3))\nP_dec = float(P)\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "1/6"
+    },
+    {
+     "var": "P_dec",
+     "text": "0.167"
+    }
+   ],
+   "output": "6 outcomes | P(S <= 4) = 1/6 ~ 0.167\n",
+   "code_sha256": "4709c912945ae8da5a62d740d0b61950a865ba5a3fb05ce500ac900d9c8bbc16",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "1/6",
+     "ok": true,
+     "computed": "Fraction(1, 6)"
+    },
+    {
+     "var": "P_dec",
+     "text": "0.167",
+     "ok": true,
+     "computed": "0.16666666666666666"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.3-w0",
+   "section": "Binomial distribution",
+   "example": "Exactly four tails in ten tosses",
+   "code": "from fractions import Fraction\nfrom math import comb\nP = Fraction(comb(10, 4), 2 ** 10)\nprint(\"C(10,4)/2^10 =\", P, \"~\", round(float(P), 4))\nP_dec = float(P)\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "105/512"
+    },
+    {
+     "var": "P_dec",
+     "text": "0.2051"
+    }
+   ],
+   "output": "C(10,4)/2^10 = 105/512 ~ 0.2051\n",
+   "code_sha256": "ca3f8e6f85ce7022bab703d955747b39b6f445938f0efd8b68aae4e50f9a100b",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "105/512",
+     "ok": true,
+     "computed": "Fraction(105, 512)"
+    },
+    {
+     "var": "P_dec",
+     "text": "0.2051",
+     "ok": true,
+     "computed": "0.205078125"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.3-w1",
+   "section": "Binomial distribution",
+   "example": "At least one tail (complement rule)",
+   "code": "from fractions import Fraction\nP = 1 - Fraction(1, 2) ** 10            # complement of 'no tails'\nprint(\"P(X >= 1) =\", P, \"~\", round(float(P), 4))\nP_dec = float(P)\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "1023/1024"
+    },
+    {
+     "var": "P_dec",
+     "text": "0.9990"
+    }
+   ],
+   "output": "P(X >= 1) = 1023/1024 ~ 0.999\n",
+   "code_sha256": "e6a083d90533c9d6b52795e06f4d20fa24821f1854d5fad0d29a0914dfdf7a30",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "1023/1024",
+     "ok": true,
+     "computed": "Fraction(1023, 1024)"
+    },
+    {
+     "var": "P_dec",
+     "text": "0.9990",
+     "ok": true,
+     "computed": "0.9990234375"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.3-w2",
+   "section": "Binomial distribution",
+   "example": "Biased trials with symbolic then numeric p",
+   "code": "import sympy as sp\np = sp.symbols(\"p\")\nf2 = sp.binomial(5, 2) * p**2 * (1 - p)**3\nvalue = f2.subs(p, sp.Rational(3, 10))\nprint(\"P(X=2) =\", f2, \"| at p = 0.3:\", value, \"=\", float(value))\n",
+   "claims": [
+    {
+     "var": "f2",
+     "text": "10p^2(1-p)^3"
+    },
+    {
+     "var": "value",
+     "text": "0.3087"
+    }
+   ],
+   "output": "P(X=2) = 10*p**2*(1 - p)**3 | at p = 0.3: 3087/10000 = 0.3087\n",
+   "code_sha256": "a3d506e6d96fdf360ed169070448abfe2dce84883d28d4afaf2ef8aa3e3255a1",
+   "status": "ok",
+   "result": [
+    {
+     "var": "f2",
+     "text": "10p^2(1-p)^3",
+     "ok": true,
+     "computed": "10*p**2*(1 - p)**3"
+    },
+    {
+     "var": "value",
+     "text": "0.3087",
+     "ok": true,
+     "computed": "3087/10000"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.3-w3",
+   "section": "Binomial distribution",
+   "example": "Quality control: at least two defectives",
+   "code": "from math import comb\np, n = 0.02, 50\nP = 1 - sum(comb(n, k) * p**k * (1 - p)**(n - k) for k in (0, 1))\nprint(\"P(X >= 2) =\", round(P, 4))\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "0.2642"
+    }
+   ],
+   "output": "P(X >= 2) = 0.2642\n",
+   "code_sha256": "a963e0d0e08ea7ff60f2205ed7a92f02d41e66b5d6c4020c042739bfbacffa73",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "0.2642",
+     "ok": true,
+     "computed": "0.2642286055382743"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.3-w4",
+   "section": "Binomial distribution",
+   "example": "Reverse problem: how many trials for 90% chance",
+   "code": "n = 1\nwhile 1 - (5 / 6) ** n < 0.9:            # smallest n reaching 90 %\n    n += 1\nP = 1 - (5 / 6) ** n\nprint(\"n =\", n, \"| P =\", round(P, 3), \"| n-1 gives\", round(1 - (5 / 6) ** (n - 1), 3))\n",
+   "claims": [
+    {
+     "var": "n",
+     "text": "13"
+    },
+    {
+     "var": "P",
+     "text": "0.907"
+    }
+   ],
+   "output": "n = 13 | P = 0.907 | n-1 gives 0.888\n",
+   "code_sha256": "fde893214fbd06d00ddf33515695f013c11532dfd6322fe81380ec1edd0e89d1",
+   "status": "ok",
+   "result": [
+    {
+     "var": "n",
+     "text": "13",
+     "ok": true,
+     "computed": "13"
+    },
+    {
+     "var": "P",
+     "text": "0.907",
+     "ok": true,
+     "computed": "0.9065361210128207"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.3-w5",
+   "section": "Binomial distribution",
+   "example": "Binomial mean/variance with an interpretation and a shape check",
+   "code": "from math import comb, sqrt\nn, p = 25, 0.8\nE, Var = n * p, n * p * (1 - p)\nSD = sqrt(Var)\nP20 = comb(25, 20) * p**20 * (1 - p)**5\nE, Var, SD = round(E, 10), round(Var, 10), round(SD, 10)\nprint(\"E =\", E, \"| Var =\", Var, \"| SD =\", SD, \"| P(X=20) =\", round(P20, 3))\n",
+   "claims": [
+    {
+     "var": "E",
+     "text": "20"
+    },
+    {
+     "var": "Var",
+     "text": "4"
+    },
+    {
+     "var": "SD",
+     "text": "2"
+    },
+    {
+     "var": "P20",
+     "text": "0.196"
+    }
+   ],
+   "output": "E = 20.0 | Var = 4.0 | SD = 2.0 | P(X=20) = 0.196\n",
+   "code_sha256": "9b9ec43cbedbbf682f5573ce1c5b6cefababb3368ed9dae1c39dff258e702921",
+   "status": "ok",
+   "result": [
+    {
+     "var": "E",
+     "text": "20",
+     "ok": true,
+     "computed": "20.0"
+    },
+    {
+     "var": "Var",
+     "text": "4",
+     "ok": true,
+     "computed": "4.0"
+    },
+    {
+     "var": "SD",
+     "text": "2",
+     "ok": true,
+     "computed": "2.0"
+    },
+    {
+     "var": "P20",
+     "text": "0.196",
+     "ok": true,
+     "computed": "0.1960151025272377"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.4-w0",
+   "section": "Poisson and exponential distributions",
+   "example": "Poisson probability of exactly two events",
+   "code": "import sympy as sp\nP = sp.Integer(4)**2 * sp.exp(-4) / sp.factorial(2)\nprint(\"P(X=2) =\", P, \"~\", float(P))\nP_dec = float(P)\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "8e^{-4}"
+    },
+    {
+     "var": "P_dec",
+     "text": "0.1465"
+    }
+   ],
+   "output": "P(X=2) = 8*exp(-4) ~ 0.14652511110987343\n",
+   "code_sha256": "a4d3074943dab2c741838e08698d7b7c2aba3df3350a8ac984e061296457d123",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "8e^{-4}",
+     "ok": true,
+     "computed": "8*exp(-4)"
+    },
+    {
+     "var": "P_dec",
+     "text": "0.1465",
+     "ok": true,
+     "computed": "0.14652511110987343"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.4-w1",
+   "section": "Poisson and exponential distributions",
+   "example": "At most two and at least three calls (complement)",
+   "code": "import sympy as sp\nle2 = sum(sp.Integer(10)**k * sp.exp(-10) / sp.factorial(k) for k in range(3))\nle2 = sp.simplify(le2)\nge3 = 1 - float(le2)\nprint(\"P(X <= 2) =\", le2, \"~\", round(float(le2), 4), \"| P(X >= 3) ~\", round(ge3, 4))\nle2_dec = float(le2)\n",
+   "claims": [
+    {
+     "var": "le2",
+     "text": "61e^{-10}"
+    },
+    {
+     "var": "le2_dec",
+     "text": "0.0028"
+    },
+    {
+     "var": "ge3",
+     "text": "0.9972"
+    }
+   ],
+   "output": "P(X <= 2) = 61*exp(-10) ~ 0.0028 | P(X >= 3) ~ 0.9972\n",
+   "code_sha256": "92081d0f920cde793f7825b67b4f11b02f2590d5084e8fe915377228c74164f6",
+   "status": "ok",
+   "result": [
+    {
+     "var": "le2",
+     "text": "61e^{-10}",
+     "ok": true,
+     "computed": "61*exp(-10)"
+    },
+    {
+     "var": "le2_dec",
+     "text": "0.0028",
+     "ok": true,
+     "computed": "0.002769395715511576"
+    },
+    {
+     "var": "ge3",
+     "text": "0.9972",
+     "ok": true,
+     "computed": "0.9972306042844884"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.4-w2",
+   "section": "Poisson and exponential distributions",
+   "example": "Exponential lifespan below a threshold",
+   "code": "import math\nP = 1 - math.exp(-3000 / 2500)\nprint(\"P(X < 3000) =\", round(P, 4))\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "0.6988"
+    }
+   ],
+   "output": "P(X < 3000) = 0.6988\n",
+   "code_sha256": "f6c1c3931624254991a314eeea24ede08046babc1ce8f5fb456d297687d443dd",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "0.6988",
+     "ok": true,
+     "computed": "0.6988057880877978"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.4-w3",
+   "section": "Poisson and exponential distributions",
+   "example": "Linking count and wait: gap between events",
+   "code": "import math\nlam = 4                                   # per hour\nP = math.exp(-lam / 6) - math.exp(-lam / 3)   # S(1/6 h) - S(1/3 h)\nprint(\"P(10 < T < 20 min) =\", round(P, 4))\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "0.2498"
+    }
+   ],
+   "output": "P(10 < T < 20 min) = 0.2498\n",
+   "code_sha256": "42b5ab57be1f49dac64419a8bced0699eb7882936d6124def7759316e48702b1",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "0.2498",
+     "ok": true,
+     "computed": "0.24981998091686525"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.4-w4",
+   "section": "Poisson and exponential distributions",
+   "example": "Memorylessness of a used component",
+   "code": "import sympy as sp\nlam = sp.Rational(1, 3)\nused = sp.exp(-lam * 5) / sp.exp(-lam * 2)     # P(T > 5 | T > 2)\nnew = sp.exp(-lam * 3)                         # P(T > 3)\nP = sp.simplify(used)\nsame = sp.simplify(used - new) == 0\nprint(\"P(T>5 | T>2) =\", P, \"| P(T>3) =\", new, \"| equal:\", same, \"~\", float(P))\nP_dec = float(P)\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "e^{-1}"
+    },
+    {
+     "var": "P_dec",
+     "text": "0.3679"
+    }
+   ],
+   "output": "P(T>5 | T>2) = exp(-1) | P(T>3) = exp(-1) | equal: True ~ 0.36787944117144233\n",
+   "code_sha256": "b32f5673fdbedd1a94c189bca47232887fc64a3a5a45795a29d5e7eafe1f55bf",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "e^{-1}",
+     "ok": true,
+     "computed": "exp(-1)"
+    },
+    {
+     "var": "P_dec",
+     "text": "0.3679",
+     "ok": true,
+     "computed": "0.36787944117144233"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.4-w5",
+   "section": "Poisson and exponential distributions",
+   "example": "Standard deviation reveals the Poisson rate",
+   "code": "import math\nlam = 3 ** 2                              # Poisson: variance = mean = lambda\nP0 = math.exp(-lam)\nprint(\"lambda =\", lam, \"| P(X=0) =\", P0)\n",
+   "claims": [
+    {
+     "var": "lam",
+     "text": "9"
+    },
+    {
+     "var": "P0",
+     "text": "0.000123"
+    }
+   ],
+   "output": "lambda = 9 | P(X=0) = 0.00012340980408667956\n",
+   "code_sha256": "2df1a98b0168691f12eb10e6be35b802e1feed1d495e790496cf92d7dc5d9eec",
+   "status": "ok",
+   "result": [
+    {
+     "var": "lam",
+     "text": "9",
+     "ok": true,
+     "computed": "9"
+    },
+    {
+     "var": "P0",
+     "text": "0.000123",
+     "ok": true,
+     "computed": "0.00012340980408667956"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.5-w0",
+   "section": "Normal distribution",
+   "example": "Half of a symmetric interval",
+   "code": "P = 0.9545 / 2                            # symmetry about 0\nprint(\"P(0 <= Z <= 2) ~\", P)\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "0.4773"
+    }
+   ],
+   "output": "P(0 <= Z <= 2) ~ 0.47725\n",
+   "code_sha256": "8518b74d4f65823b65b49b4516b119e1271c6108bb8a42ccb2b3a877ebabbc3b",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "0.4773",
+     "ok": true,
+     "computed": "0.47725"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.5-w1",
+   "section": "Normal distribution",
+   "example": "IQ within one standard deviation",
+   "code": "from statistics import NormalDist\nX = NormalDist(100, 15)\nP = X.cdf(115) - X.cdf(85)\nprint(\"P(85 <= X <= 115) =\", round(P, 4))\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "0.6827"
+    }
+   ],
+   "output": "P(85 <= X <= 115) = 0.6827\n",
+   "code_sha256": "51b261bacd152b069f3a712bb67228227e6170caffc72a88fd2780a51a5122dc",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "0.6827",
+     "ok": true,
+     "computed": "0.6826894921370856"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.5-w2",
+   "section": "Normal distribution",
+   "example": "Asymmetric interval with a tail",
+   "code": "Phi1, Phi15 = 0.8413, 0.9332\nP = Phi15 - (1 - Phi1)                    # Phi(-1) = 1 - Phi(1)\nprint(\"P(-1 <= Z <= 1.5) =\", round(P, 4))\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "0.7745"
+    }
+   ],
+   "output": "P(-1 <= Z <= 1.5) = 0.7745\n",
+   "code_sha256": "cded9a6618dc19adcb4f9ca7326f2eece2d3640fb653f02b633f1ad437334a62",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "0.7745",
+     "ok": true,
+     "computed": "0.7745000000000001"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.5-w3",
+   "section": "Normal distribution",
+   "example": "Reverse problem: the 95th percentile",
+   "code": "from statistics import NormalDist\nx95 = 100 + 15 * 1.64485\nprint(\"x_95 =\", x95, \"| check P(X > x95) =\", round(1 - NormalDist(100, 15).cdf(x95), 4))\n",
+   "claims": [
+    {
+     "var": "x95",
+     "text": "124.67"
+    }
+   ],
+   "output": "x_95 = 124.67275000000001 | check P(X > x95) = 0.05\n",
+   "code_sha256": "f9746ec8533b6f72169297a48456faf45a0db7467c6c7670779eec54609af2c8",
+   "status": "ok",
+   "result": [
+    {
+     "var": "x95",
+     "text": "124.67",
+     "ok": true,
+     "computed": "124.67275000000001"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.5-w4",
+   "section": "Normal distribution",
+   "example": "Sum of two independent normal scores",
+   "code": "from statistics import NormalDist\nimport math\nS = NormalDist(50 + 30, math.sqrt(3**2 + 4**2))   # add variances, not SDs\nP = 1 - S.cdf(85)\nprint(\"A+B ~ N(80, 5^2) | P(A+B > 85) =\", round(P, 4))\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "0.1587"
+    }
+   ],
+   "output": "A+B ~ N(80, 5^2) | P(A+B > 85) = 0.1587\n",
+   "code_sha256": "cb97fc3b37c902ca3734bfde1788021a4e4179de29207eb17dcc393abd0728e9",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "0.1587",
+     "ok": true,
+     "computed": "0.15865525393145719"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.5-w5",
+   "section": "Normal distribution",
+   "example": "Two-sided specification and reject rate",
+   "code": "from statistics import NormalDist\nX = NormalDist(10, 0.05)\nreject = X.cdf(9.90) + (1 - X.cdf(10.10))\npct = reject * 100\nprint(\"reject rate =\", round(reject, 4), \"=\", round(pct, 2), \"%\")\n",
+   "claims": [
+    {
+     "var": "reject",
+     "text": "0.0455"
+    },
+    {
+     "var": "pct",
+     "text": "4.55"
+    }
+   ],
+   "output": "reject rate = 0.0455 = 4.55 %\n",
+   "code_sha256": "70fdfa26e31e5817f9d666b732cd602b7f755bf29cd00d1442450cb63c85b198",
+   "status": "ok",
+   "result": [
+    {
+     "var": "reject",
+     "text": "0.0455",
+     "ok": true,
+     "computed": "0.04550026389635908"
+    },
+    {
+     "var": "pct",
+     "text": "4.55",
+     "ok": true,
+     "computed": "4.550026389635908"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.6-w0",
+   "section": "Negative binomial distribution",
+   "example": "Two tails before the third head",
+   "code": "from fractions import Fraction\nfrom math import comb\nn, x, p = 3, 2, Fraction(1, 2)\nP = comb(x + n - 1, n - 1) * (1 - p)**x * p**n\nprint(\"C(4,2) (1/2)^5 =\", P, \"=\", float(P))\nP_dec = float(P)\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "6/32"
+    },
+    {
+     "var": "P_dec",
+     "text": "0.1875"
+    }
+   ],
+   "output": "C(4,2) (1/2)^5 = 3/16 = 0.1875\n",
+   "code_sha256": "9a0f730a9bd3b6e0c8b5b44e9a06a34935ed24d9f55219a5565b020bf8614bf9",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "6/32",
+     "ok": true,
+     "computed": "Fraction(3, 16)"
+    },
+    {
+     "var": "P_dec",
+     "text": "0.1875",
+     "ok": true,
+     "computed": "0.1875"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.6-w1",
+   "section": "Negative binomial distribution",
+   "example": "Two non-sixes before the third six",
+   "code": "from fractions import Fraction\nfrom math import comb\nn, x, p = 3, 2, Fraction(1, 6)\nP = comb(x + n - 1, n - 1) * (1 - p)**x * p**n\nprint(\"P(X=2) =\", P, \"~\", round(float(P), 4))\nP_dec = float(P)\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "150/7776"
+    },
+    {
+     "var": "P_dec",
+     "text": "0.0193"
+    }
+   ],
+   "output": "P(X=2) = 25/1296 ~ 0.0193\n",
+   "code_sha256": "ce6285cde2b2c288d33182948677c7e13e5cc1fddbcee75f95b9ccd95cd07a5c",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "150/7776",
+     "ok": true,
+     "computed": "Fraction(25, 1296)"
+    },
+    {
+     "var": "P_dec",
+     "text": "0.0193",
+     "ok": true,
+     "computed": "0.019290123456790122"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.6-w2",
+   "section": "Negative binomial distribution",
+   "example": "At most one failure before the second success",
+   "code": "from math import comb\nn, p = 2, 0.4\nP = sum(comb(x + n - 1, n - 1) * (1 - p)**x * p**n for x in (0, 1))\nprint(\"P(X <= 1) =\", round(P, 4))\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "0.352"
+    }
+   ],
+   "output": "P(X <= 1) = 0.352\n",
+   "code_sha256": "63aa29f96a10d12b7dfb0f4559cb262126c7f2b50c7cc4d67f8396ba14495849",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "0.352",
+     "ok": true,
+     "computed": "0.3520000000000001"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.6-w3",
+   "section": "Negative binomial distribution",
+   "example": "Reverse wording: exactly ten trials for the third success",
+   "code": "from math import comb\nn, p, x = 3, 0.3, 10 - 3                  # 7 misses before the 3rd make\nP = comb(x + n - 1, n - 1) * (1 - p)**x * p**n\nprint(\"P(3rd success on trial 10) =\", round(P, 4))\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "0.0800"
+    }
+   ],
+   "output": "P(3rd success on trial 10) = 0.08\n",
+   "code_sha256": "33fe98aec2fea0df32c11c44cdd986ab75642b3c600143724984c547fd9fd624",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "0.0800",
+     "ok": true,
+     "computed": "0.08004837959999996"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.6-w4",
+   "section": "Negative binomial distribution",
+   "example": "Expected trials, variance and interpretation",
+   "code": "import math\nn, p = 5, 0.2\ngood = n * (1 - p) / p\ntotal = good + n\nSD = math.sqrt(n * (1 - p) / p**2)\ngood, total, SD = round(good, 10), round(total, 10), round(SD, 10)\nprint(\"E[good] =\", good, \"| E[total] =\", total, \"| SD =\", SD)\n",
+   "claims": [
+    {
+     "var": "good",
+     "text": "20"
+    },
+    {
+     "var": "total",
+     "text": "25"
+    },
+    {
+     "var": "SD",
+     "text": "10"
+    }
+   ],
+   "output": "E[good] = 20.0 | E[total] = 25.0 | SD = 10.0\n",
+   "code_sha256": "5279af3712abd3f4a4ff548d55f47903cae48a85eca9b62673bbc1d175c8e00f",
+   "status": "ok",
+   "result": [
+    {
+     "var": "good",
+     "text": "20",
+     "ok": true,
+     "computed": "20.0"
+    },
+    {
+     "var": "total",
+     "text": "25",
+     "ok": true,
+     "computed": "25.0"
+    },
+    {
+     "var": "SD",
+     "text": "10",
+     "ok": true,
+     "computed": "10.0"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.6-w5",
+   "section": "Negative binomial distribution",
+   "example": "Geometric special case recovered",
+   "code": "P = 0.85**2 * 0.15                         # geometric: two non-smokers, then a smoker\nprint(\"P(X=2) =\", round(P, 4))\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "0.1084"
+    }
+   ],
+   "output": "P(X=2) = 0.1084\n",
+   "code_sha256": "b0b5ac474a9df236c21750bb05c025c6e01844ecab848e1864792a4df98d1850",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "0.1084",
+     "ok": true,
+     "computed": "0.10837499999999999"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.7-w0",
+   "section": "Multinomial distribution",
+   "example": "Coloured balls tally (urn with replacement)",
+   "code": "from fractions import Fraction as F\nfrom math import factorial\ncoef = factorial(4) // (factorial(1) * factorial(1) * factorial(2))\nP = coef * F(1, 6) * F(1, 3) * F(1, 2)**2\nprint(\"coefficient =\", coef, \"| P =\", P, \"~\", round(float(P), 4))\nP_dec = float(P)\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "1/6"
+    },
+    {
+     "var": "P_dec",
+     "text": "0.1667"
+    }
+   ],
+   "output": "coefficient = 12 | P = 1/6 ~ 0.1667\n",
+   "code_sha256": "ea6cf779994e0a4354286b9b8fb821b557649570a3d8dba53cd2541ebc782539",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "1/6",
+     "ok": true,
+     "computed": "Fraction(1, 6)"
+    },
+    {
+     "var": "P_dec",
+     "text": "0.1667",
+     "ok": true,
+     "computed": "0.16666666666666666"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.7-w1",
+   "section": "Multinomial distribution",
+   "example": "Vote shares among three candidates",
+   "code": "from math import factorial\ncoef = factorial(10) // (factorial(5) * factorial(3) * factorial(2))\nP = coef * 0.5**5 * 0.3**3 * 0.2**2\nprint(\"coefficient =\", coef, \"| P =\", P)\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "0.0850"
+    }
+   ],
+   "output": "coefficient = 2520 | P = 0.08505\n",
+   "code_sha256": "b98368aa0d0f8aca3552dfdcde9236642c3993a1d7a67619ba799d45861f6074",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "0.0850",
+     "ok": true,
+     "computed": "0.08505"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.7-w2",
+   "section": "Multinomial distribution",
+   "example": "Genotype counts",
+   "code": "from fractions import Fraction as F\nfrom math import factorial\ncoef = factorial(4) // (factorial(1) * factorial(2) * factorial(1))\nP = coef * F(1, 4) * F(1, 2)**2 * F(1, 4)\nprint(coef, \"/ 64 =\", P, \"=\", float(P))\nP_dec = float(P)\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "12/64"
+    },
+    {
+     "var": "P_dec",
+     "text": "0.1875"
+    }
+   ],
+   "output": "12 / 64 = 3/16 = 0.1875\n",
+   "code_sha256": "662c6458a7ab24981b0e158272b39a81b2b68dd51e5b7492179d46cd91f3bede",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "12/64",
+     "ok": true,
+     "computed": "Fraction(3, 16)"
+    },
+    {
+     "var": "P_dec",
+     "text": "0.1875",
+     "ok": true,
+     "computed": "0.1875"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.7-w3",
+   "section": "Multinomial distribution",
+   "example": "Grade distribution with a combined event",
+   "code": "from math import factorial\ncoef = factorial(8) // (factorial(6) * factorial(1) * factorial(1))\nP = coef * 0.7**6 * 0.2 * 0.1\nprint(\"coefficient =\", coef, \"| P =\", round(P, 4))\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "0.1318"
+    }
+   ],
+   "output": "coefficient = 56 | P = 0.1318\n",
+   "code_sha256": "f8a2a901dfb0a5b2b90ec30067905be7c2c37622d8031e0de11eb9e816447c77",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "0.1318",
+     "ok": true,
+     "computed": "0.13176687999999998"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.7-w4",
+   "section": "Multinomial distribution",
+   "example": "Marginal mean, variance and covariance in a poll",
+   "code": "n, pA, pB = 100, 0.5, 0.3\nEA, VarA, Cov = n * pA, n * pA * (1 - pA), -n * pA * pB\nEA, VarA, Cov = round(EA, 10), round(VarA, 10), round(Cov, 10)\nprint(\"E[X_A] =\", EA, \"| Var =\", VarA, \"| Cov(X_A, X_B) =\", Cov)\n",
+   "claims": [
+    {
+     "var": "EA",
+     "text": "50"
+    },
+    {
+     "var": "VarA",
+     "text": "25"
+    },
+    {
+     "var": "Cov",
+     "text": "-15"
+    }
+   ],
+   "output": "E[X_A] = 50.0 | Var = 25.0 | Cov(X_A, X_B) = -15.0\n",
+   "code_sha256": "35bdc79bf8fbfa6ee1a23b0314c04de0c9b966bf9ae9a41b1d5dd54ad7edb8fe",
+   "status": "ok",
+   "result": [
+    {
+     "var": "EA",
+     "text": "50",
+     "ok": true,
+     "computed": "50.0"
+    },
+    {
+     "var": "VarA",
+     "text": "25",
+     "ok": true,
+     "computed": "25.0"
+    },
+    {
+     "var": "Cov",
+     "text": "-15",
+     "ok": true,
+     "computed": "-15.0"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.7-w5",
+   "section": "Multinomial distribution",
+   "example": "Reducing to a binomial by merging categories",
+   "code": "from math import comb\nP = comb(5, 3) * 0.4**3 * 0.6**2           # merge colours 2 and 3 into 'not colour 1'\nprint(\"P(X_1 = 3) =\", round(P, 4))\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "0.2304"
+    }
+   ],
+   "output": "P(X_1 = 3) = 0.2304\n",
+   "code_sha256": "445bc6c9806184452af7cb5e67ad46989e4b29a44cf6413cb47b999bcb405192",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "0.2304",
+     "ok": true,
+     "computed": "0.23040000000000005"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.8-w0",
+   "section": "Erlang and gamma distributions",
+   "example": "Gamma with shape one is exponential",
+   "code": "import math\nP = 1 - math.exp(-3 * 0.5)                 # Gamma(1, 3) = Exponential(3)\nprint(\"P(X < 0.5) =\", round(P, 4))\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "0.7769"
+    }
+   ],
+   "output": "P(X < 0.5) = 0.7769\n",
+   "code_sha256": "7f8e46b9e16df499b2c73d273ec0d2dbf1b5c8d7349ae5a6ec61a7829200802a",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "0.7769",
+     "ok": true,
+     "computed": "0.7768698398515702"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.8-w1",
+   "section": "Erlang and gamma distributions",
+   "example": "Erlang mean, variance and a CDF",
+   "code": "import math\nn, lam, t = 3, 2, 2\nmean, var = n / lam, n / lam**2\nP = 1 - sum(math.exp(-lam * t) * (lam * t)**i / math.factorial(i) for i in range(n))\nprint(\"mean =\", mean, \"| var =\", var, \"| P(X <= 2) =\", round(P, 4))\n",
+   "claims": [
+    {
+     "var": "mean",
+     "text": "1.5"
+    },
+    {
+     "var": "var",
+     "text": "0.75"
+    },
+    {
+     "var": "P",
+     "text": "0.7619"
+    }
+   ],
+   "output": "mean = 1.5 | var = 0.75 | P(X <= 2) = 0.7619\n",
+   "code_sha256": "14276d12b7c9d493752e3bd1f847008b762c2fc623a3961402d3e9395aba82a4",
+   "status": "ok",
+   "result": [
+    {
+     "var": "mean",
+     "text": "1.5",
+     "ok": true,
+     "computed": "1.5"
+    },
+    {
+     "var": "var",
+     "text": "0.75",
+     "ok": true,
+     "computed": "0.75"
+    },
+    {
+     "var": "P",
+     "text": "0.7619",
+     "ok": true,
+     "computed": "0.7618966944464557"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.8-w2",
+   "section": "Erlang and gamma distributions",
+   "example": "Insurance claim total (gamma mean and variance)",
+   "code": "import math\nalpha, theta = 3, 1000\nmean, var = alpha * theta, alpha * theta**2\nSD = round(math.sqrt(var))\nprint(\"mean =\", mean, \"| variance =\", var, \"| SD ~\", math.sqrt(var))\n",
+   "claims": [
+    {
+     "var": "mean",
+     "text": "3000"
+    },
+    {
+     "var": "var",
+     "text": "3\\,000\\,000"
+    },
+    {
+     "var": "SD",
+     "text": "1732"
+    }
+   ],
+   "output": "mean = 3000 | variance = 3000000 | SD ~ 1732.0508075688772\n",
+   "code_sha256": "9a7203d30501d2a6b12172d48fe6a3fb6da5658bdbd22cac825a040df7eed19d",
+   "status": "ok",
+   "result": [
+    {
+     "var": "mean",
+     "text": "3000",
+     "ok": true,
+     "computed": "3000"
+    },
+    {
+     "var": "var",
+     "text": "3\\,000\\,000",
+     "ok": true,
+     "computed": "3000000"
+    },
+    {
+     "var": "SD",
+     "text": "1732",
+     "ok": true,
+     "computed": "1732"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.8-w3",
+   "section": "Erlang and gamma distributions",
+   "example": "Waiting time to the fifth customer",
+   "code": "import math\nn, lam, t = 5, 2, 3\nP = 1 - sum(math.exp(-lam * t) * (lam * t)**i / math.factorial(i) for i in range(n))\nprint(\"P(X <= 3) =\", round(P, 4))\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "0.7149"
+    }
+   ],
+   "output": "P(X <= 3) = 0.7149\n",
+   "code_sha256": "05505d27546538d2aed1084c9e7f20b361bf41e890e43aca7af94443e22db9c6",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "0.7149",
+     "ok": true,
+     "computed": "0.7149434996833688"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.8-w4",
+   "section": "Erlang and gamma distributions",
+   "example": "Rainfall amount via a general gamma tail",
+   "code": "import math\nalpha, theta = 2, 3\nmean, var = alpha * theta, alpha * theta**2\nlam, t = 1 / theta, 10                      # integer shape: Poisson-tail closed form\nP = sum(math.exp(-lam * t) * (lam * t)**i / math.factorial(i) for i in range(alpha))\nprint(\"mean =\", mean, \"| var =\", var, \"| P(X > 10) =\", round(P, 4))\n",
+   "claims": [
+    {
+     "var": "mean",
+     "text": "6"
+    },
+    {
+     "var": "var",
+     "text": "18"
+    },
+    {
+     "var": "P",
+     "text": "0.1546"
+    }
+   ],
+   "output": "mean = 6 | var = 18 | P(X > 10) = 0.1546\n",
+   "code_sha256": "b91c4f8eb1c837095b801c7595ef74122b829027d28b7762fa712be2153a99d7",
+   "status": "ok",
+   "result": [
+    {
+     "var": "mean",
+     "text": "6",
+     "ok": true,
+     "computed": "6"
+    },
+    {
+     "var": "var",
+     "text": "18",
+     "ok": true,
+     "computed": "18"
+    },
+    {
+     "var": "P",
+     "text": "0.1546",
+     "ok": true,
+     "computed": "0.15458730450476044"
+    }
+   ]
+  },
+  {
+   "id": "ST-2.8-w5",
+   "section": "Erlang and gamma distributions",
+   "example": "Gamma function evaluation with half-integer shape",
+   "code": "import sympy as sp\nG = sp.gamma(sp.Rational(5, 2))\nconst = 1 / G                               # beta = 1\nprint(\"Gamma(5/2) =\", G, \"~\", float(G), \"| constant =\", sp.simplify(const), \"~\", float(const))\nG_dec, const_dec = float(G), float(const)\n",
+   "claims": [
+    {
+     "var": "G",
+     "text": "\\tfrac34\\sqrt{\\pi}"
+    },
+    {
+     "var": "G_dec",
+     "text": "1.3293"
+    },
+    {
+     "var": "const",
+     "text": "\\dfrac{4}{3\\sqrt{\\pi}}"
+    },
+    {
+     "var": "const_dec",
+     "text": "0.7523"
+    }
+   ],
+   "output": "Gamma(5/2) = 3*sqrt(pi)/4 ~ 1.329340388179137 | constant = 4/(3*sqrt(pi)) ~ 0.7522527780636751\n",
+   "code_sha256": "7639eaed9eea0d0165eb86622409c2ca6037be4496723dd9827122ea3690696d",
+   "status": "ok",
+   "result": [
+    {
+     "var": "G",
+     "text": "\\tfrac34\\sqrt{\\pi}",
+     "ok": true,
+     "computed": "3*sqrt(pi)/4"
+    },
+    {
+     "var": "G_dec",
+     "text": "1.3293",
+     "ok": true,
+     "computed": "1.329340388179137"
+    },
+    {
+     "var": "const",
+     "text": "\\dfrac{4}{3\\sqrt{\\pi}}",
+     "ok": true,
+     "computed": "4/(3*sqrt(pi))"
+    },
+    {
+     "var": "const_dec",
+     "text": "0.7523",
+     "ok": true,
+     "computed": "0.7522527780636751"
+    }
+   ]
+  },
+  {
+   "id": "ST-3.1-w0",
+   "section": "Joint distributions, marginals, and conditionals",
+   "example": "Marginals from a two-way PMF table",
+   "code": "from fractions import Fraction as F\njoint = {(100, 100): F(1, 12), (300, 100): F(5, 12), (400, 100): F(2, 12),\n         (100, 250): F(2, 12), (300, 250): F(1, 12), (400, 250): F(1, 12)}\nfX = [sum(p for (x, y), p in joint.items() if x == v) for v in (100, 300, 400)]   # column sums\nfY = [sum(p for (x, y), p in joint.items() if y == v) for v in (100, 250)]        # row sums\nprint(\"f_X =\", [str(p) for p in fX], \"| f_Y =\", [str(p) for p in fY], \"| total =\", sum(joint.values()))\n",
+   "claims": [
+    {
+     "var": "fX",
+     "text": "\\tfrac14,\\tfrac12,\\tfrac14"
+    },
+    {
+     "var": "fY",
+     "text": "\\tfrac23,\\tfrac13"
+    }
+   ],
+   "output": "f_X = ['1/4', '1/2', '1/4'] | f_Y = ['2/3', '1/3'] | total = 1\n",
+   "code_sha256": "f743d0c075a547a3ba556b366ea0000ebda42c77faf1934f99e184321b999a70",
+   "status": "ok",
+   "result": [
+    {
+     "var": "fX",
+     "text": "\\tfrac14,\\tfrac12,\\tfrac14",
+     "ok": true,
+     "computed": "[Fraction(1, 4), Fraction(1, 2), Fraction(1, 4)]"
+    },
+    {
+     "var": "fY",
+     "text": "\\tfrac23,\\tfrac13",
+     "ok": true,
+     "computed": "[Fraction(2, 3), Fraction(1, 3)]"
+    }
+   ]
+  },
+  {
+   "id": "ST-3.1-w1",
+   "section": "Joint distributions, marginals, and conditionals",
+   "example": "Continuous marginals by integrating out",
+   "code": "import sympy as sp\nx, y = sp.symbols(\"x y\")\nf = (x + y) / 3\nfX = sp.factor(sp.integrate(f, (y, 0, 2)))\nfY = sp.factor(sp.integrate(f, (x, 0, 1)))\nprint(\"f_X(x) =\", fX, \"| f_Y(y) =\", fY)\n",
+   "claims": [
+    {
+     "var": "fX",
+     "text": "\\tfrac{2}{3}(x+1)"
+    },
+    {
+     "var": "fY",
+     "text": "\\tfrac{1}{6}(2y+1)"
+    }
+   ],
+   "output": "f_X(x) = 2*(x + 1)/3 | f_Y(y) = (2*y + 1)/6\n",
+   "code_sha256": "d225f54af051f69ef7d1951321bb81ff20ef4716d7333b17b772ff737e44e03e",
+   "status": "ok",
+   "result": [
+    {
+     "var": "fX",
+     "text": "\\tfrac{2}{3}(x+1)",
+     "ok": true,
+     "computed": "2*(x + 1)/3"
+    },
+    {
+     "var": "fY",
+     "text": "\\tfrac{1}{6}(2y+1)",
+     "ok": true,
+     "computed": "(2*y + 1)/6"
+    }
+   ]
+  },
+  {
+   "id": "ST-3.1-w2",
+   "section": "Joint distributions, marginals, and conditionals",
+   "example": "Probability over a rectangle from a bivariate uniform",
+   "code": "from fractions import Fraction\ndens = Fraction(1, 4 * 2)                  # 1 / area\nP = dens * (3 - 1) * Fraction(15 - 10, 10)\nprint(\"density =\", dens, \"| P =\", P, \"=\", float(P))\nP_dec = float(P)\n",
+   "claims": [
+    {
+     "var": "dens",
+     "text": "\\tfrac18"
+    },
+    {
+     "var": "P_dec",
+     "text": "0.125"
+    }
+   ],
+   "output": "density = 1/8 | P = 1/8 = 0.125\n",
+   "code_sha256": "c4ff9531bfae5c20f32d4717fe536ac09e834056f82285c8aa385dcfad686d69",
+   "status": "ok",
+   "result": [
+    {
+     "var": "dens",
+     "text": "\\tfrac18",
+     "ok": true,
+     "computed": "Fraction(1, 8)"
+    },
+    {
+     "var": "P_dec",
+     "text": "0.125",
+     "ok": true,
+     "computed": "0.125"
+    }
+   ]
+  },
+  {
+   "id": "ST-3.1-w3",
+   "section": "Joint distributions, marginals, and conditionals",
+   "example": "Non-rectangular region: integrate over a triangle",
+   "code": "import sympy as sp\nx, y = sp.symbols(\"x y\")\nP = sp.integrate(sp.Rational(1, 8), (x, 0, 3 - 3*y), (y, 0, 1))   # triangle under x = 3 - 3y\nprint(\"P(X + 3Y <= 3) =\", P, \"=\", float(P))\nP_dec = float(P)\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "\\tfrac{3}{16}"
+    },
+    {
+     "var": "P_dec",
+     "text": "0.1875"
+    }
+   ],
+   "output": "P(X + 3Y <= 3) = 3/16 = 0.1875\n",
+   "code_sha256": "1d501c08ac948103ccc37a3db78ae3655c0181bd2165a02f1df00bb089cf88d0",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "\\tfrac{3}{16}",
+     "ok": true,
+     "computed": "3/16"
+    },
+    {
+     "var": "P_dec",
+     "text": "0.1875",
+     "ok": true,
+     "computed": "0.1875"
+    }
+   ]
+  },
+  {
+   "id": "ST-3.1-w4",
+   "section": "Joint distributions, marginals, and conditionals",
+   "example": "Build a joint from a conditional and a marginal, then get the other marginal",
+   "code": "import sympy as sp\nx, y = sp.symbols(\"x y\", positive=True)\njoint = 1 / x                              # f_{Y|X} * f_X = (1/x) * 1\nlow = sp.integrate(joint, (x, 1, 2))       # 0 <= y <= 1: x runs over [1, 2]\nhigh = sp.simplify(sp.integrate(joint, (x, y, 2)))   # 1 < y <= 2: x runs over [y, 2]\nprint(\"f_Y(y) =\", low, \"on [0,1] |\", high, \"on (1,2]\")\n",
+   "claims": [
+    {
+     "var": "low",
+     "text": "\\ln 2"
+    },
+    {
+     "var": "high",
+     "text": "\\ln 2-\\ln y"
+    }
+   ],
+   "output": "f_Y(y) = log(2) on [0,1] | log(2/y) on (1,2]\n",
+   "code_sha256": "bd8e2512cecc9d5c80f2d8f102c8cbda4398828c8402a77ee9dd1dbe4d445daf",
+   "status": "ok",
+   "result": [
+    {
+     "var": "low",
+     "text": "\\ln 2",
+     "ok": true,
+     "computed": "log(2)"
+    },
+    {
+     "var": "high",
+     "text": "\\ln 2-\\ln y",
+     "ok": true,
+     "computed": "log(2/y)"
+    }
+   ]
+  },
+  {
+   "id": "ST-3.1-w5",
+   "section": "Joint distributions, marginals, and conditionals",
+   "example": "Joint PMF from an experiment, then a probability question",
+   "code": "from fractions import Fraction as F\nfrom math import comb\nf = {(g, 2 - g): F(comb(3, g) * comb(6, 2 - g), comb(9, 2)) for g in (2, 1, 0)}\nf20, f11, f02 = f[(2, 0)], f[(1, 1)], f[(0, 2)]\nP = f20 + f11\nprint({k: str(v) for k, v in f.items()}, \"| P(X >= 1) =\", P)\n",
+   "claims": [
+    {
+     "var": "f20",
+     "text": "\\tfrac{1}{12}"
+    },
+    {
+     "var": "f11",
+     "text": "\\tfrac12"
+    },
+    {
+     "var": "f02",
+     "text": "\\tfrac{5}{12}"
+    },
+    {
+     "var": "P",
+     "text": "\\tfrac{7}{12}"
+    }
+   ],
+   "output": "{(2, 0): '1/12', (1, 1): '1/2', (0, 2): '5/12'} | P(X >= 1) = 7/12\n",
+   "code_sha256": "71211e85082759beebc513632931497ec9b40b5f942978b35c7f03287f0048b5",
+   "status": "ok",
+   "result": [
+    {
+     "var": "f20",
+     "text": "\\tfrac{1}{12}",
+     "ok": true,
+     "computed": "Fraction(1, 12)"
+    },
+    {
+     "var": "f11",
+     "text": "\\tfrac12",
+     "ok": true,
+     "computed": "Fraction(1, 2)"
+    },
+    {
+     "var": "f02",
+     "text": "\\tfrac{5}{12}",
+     "ok": true,
+     "computed": "Fraction(5, 12)"
+    },
+    {
+     "var": "P",
+     "text": "\\tfrac{7}{12}",
+     "ok": true,
+     "computed": "Fraction(7, 12)"
+    }
+   ]
+  },
+  {
+   "id": "ST-3.2-w0",
+   "section": "Multivariate hypergeometric distribution",
+   "example": "Marble draw as a hypergeometric probability",
+   "code": "from fractions import Fraction\nfrom math import comb\nP = Fraction(comb(3, 1) * comb(6, 1), comb(9, 2))\nprint(\"C(3,1) C(6,1) / C(9,2) =\", P)\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "\\tfrac12"
+    }
+   ],
+   "output": "C(3,1) C(6,1) / C(9,2) = 1/2\n",
+   "code_sha256": "aec57ffbd402d3ca0ecbda3826e8c1f793d3ee7e985ba21820c28a756cd3667e",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "\\tfrac12",
+     "ok": true,
+     "computed": "Fraction(1, 2)"
+    }
+   ]
+  },
+  {
+   "id": "ST-3.2-w1",
+   "section": "Multivariate hypergeometric distribution",
+   "example": "Three colours, one target tuple",
+   "code": "from fractions import Fraction\nfrom math import comb\nP = Fraction(comb(1, 1) * comb(2, 1) * comb(3, 2), comb(6, 4))\nprint(\"P =\", P, \"=\", float(P))\nP_dec = float(P)\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "\\tfrac{2}{5}"
+    },
+    {
+     "var": "P_dec",
+     "text": "0.4"
+    }
+   ],
+   "output": "P = 2/5 = 0.4\n",
+   "code_sha256": "d4954a034a5042d8eb5eca0392589039da9676ff5b9fe493000686417d77437c",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "\\tfrac{2}{5}",
+     "ok": true,
+     "computed": "Fraction(2, 5)"
+    },
+    {
+     "var": "P_dec",
+     "text": "0.4",
+     "ok": true,
+     "computed": "0.4"
+    }
+   ]
+  },
+  {
+   "id": "ST-3.2-w2",
+   "section": "Multivariate hypergeometric distribution",
+   "example": "Committee selection across three groups",
+   "code": "from fractions import Fraction\nfrom math import comb\nP = Fraction(comb(5, 2) * comb(4, 1) * comb(3, 1), comb(12, 4))\nprint(\"120 / 495 =\", P, \"~\", round(float(P), 3))\nP_dec = float(P)\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "\\tfrac{8}{33}"
+    },
+    {
+     "var": "P_dec",
+     "text": "0.242"
+    }
+   ],
+   "output": "120 / 495 = 8/33 ~ 0.242\n",
+   "code_sha256": "b7b0df7edaab9eb9c424f6fa3134657f429f4e4c6cd5eae2a416fa43063cc928",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "\\tfrac{8}{33}",
+     "ok": true,
+     "computed": "Fraction(8, 33)"
+    },
+    {
+     "var": "P_dec",
+     "text": "0.242",
+     "ok": true,
+     "computed": "0.24242424242424243"
+    }
+   ]
+  },
+  {
+   "id": "ST-3.2-w3",
+   "section": "Multivariate hypergeometric distribution",
+   "example": "Lottery: matching in a 6-of-49 draw",
+   "code": "from fractions import Fraction\nfrom math import comb\nP = Fraction(comb(6, 3) * comb(43, 3), comb(49, 6))\nprint(\"P(exactly 3) =\", P, \"~\", round(float(P), 4))\nP_dec = float(P)\n",
+   "claims": [
+    {
+     "var": "P",
+     "text": "\\tfrac{8815}{499422}"
+    },
+    {
+     "var": "P_dec",
+     "text": "0.0177"
+    }
+   ],
+   "output": "P(exactly 3) = 8815/499422 ~ 0.0177\n",
+   "code_sha256": "768fc58d426bd0414fbabac2c0e5f37016201db744511488b2adf7c5feaf3a1b",
+   "status": "ok",
+   "result": [
+    {
+     "var": "P",
+     "text": "\\tfrac{8815}{499422}",
+     "ok": true,
+     "computed": "Fraction(8815, 499422)"
+    },
+    {
+     "var": "P_dec",
+     "text": "0.0177",
+     "ok": true,
+     "computed": "0.017650403866870102"
+    }
+   ]
+  },
+  {
+   "id": "ST-3.2-w4",
+   "section": "Multivariate hypergeometric distribution",
+   "example": "Impossible tuple and a full-table check",
+   "code": "from fractions import Fraction\nfrom math import comb\nf = {(g, 3 - g): Fraction(comb(3, g) * comb(6, 3 - g), comb(9, 3)) for g in range(4)}\nf30, f03 = f[(3, 0)], f[(0, 3)]\ntotal_is_one = sum(f.values()) == 1\nprint({k: str(v) for k, v in f.items()}, \"| total =\", sum(f.values()))\n",
+   "claims": [
+    {
+     "var": "f30",
+     "text": "\\tfrac{1}{84}"
+    },
+    {
+     "var": "f03",
+     "text": "\\tfrac{5}{21}"
+    },
+    {
+     "var": "total_is_one",
+     "text": "Total $=1$",
+     "expect": true
+    }
+   ],
+   "output": "{(0, 3): '5/21', (1, 2): '15/28', (2, 1): '3/14', (3, 0): '1/84'} | total = 1\n",
+   "code_sha256": "d446fe95b40bd75edd5787f032cf7d3961a2b036eaa584875021610584710bc1",
+   "status": "ok",
+   "result": [
+    {
+     "var": "f30",
+     "text": "\\tfrac{1}{84}",
+     "ok": true,
+     "computed": "Fraction(1, 84)"
+    },
+    {
+     "var": "f03",
+     "text": "\\tfrac{5}{21}",
+     "ok": true,
+     "computed": "Fraction(5, 21)"
+    },
+    {
+     "var": "total_is_one",
+     "text": "Total $=1$",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "ST-3.2-w5",
+   "section": "Multivariate hypergeometric distribution",
+   "example": "Reverse problem: solve for a category count from a target probability",
+   "code": "import sympy as sp\nr = sp.symbols(\"r\", positive=True, integer=True)\nP11 = 4 * r / sp.binomial(4 + r, 2)\nrs = sorted(sp.solve(sp.Eq(sp.expand_func(P11), sp.Rational(8, 15)), r))\nr1, r2 = rs\nprint(\"solutions:\", rs, \"| check:\", [sp.expand_func(P11).subs(r, v) for v in rs])\n",
+   "claims": [
+    {
+     "var": "r1",
+     "text": "r=2"
+    },
+    {
+     "var": "r2",
+     "text": "r=6"
+    }
+   ],
+   "output": "solutions: [2, 6] | check: [8/15, 8/15]\n",
+   "code_sha256": "a60bbf6197073e1729a0350fe04ff127bc47c3268309300de150d2364c2df7ce",
+   "status": "ok",
+   "result": [
+    {
+     "var": "r1",
+     "text": "r=2",
+     "ok": true,
+     "computed": "2"
+    },
+    {
+     "var": "r2",
+     "text": "r=6",
+     "ok": true,
+     "computed": "6"
+    }
+   ]
+  },
+  {
+   "id": "ST-3.3-w0",
+   "section": "Multivariate normal distribution",
+   "example": "Joint PDF of two independent normals",
+   "code": "import sympy as sp\nx, y = sp.symbols(\"x y\", real=True)\nfX = sp.exp(-x**2 / 2) / sp.sqrt(2*sp.pi)\nfY = sp.exp(-(y - 2)**2 / 2) / sp.sqrt(2*sp.pi)\ntarget = sp.exp(-(x**2 + (y - 2)**2) / 2) / (2*sp.pi)\nidentity_cov = sp.simplify(fX * fY - target) == 0\nprint(\"product of the marginals equals 1/(2 pi) exp(-(x^2+(y-2)^2)/2):\", identity_cov)\n",
+   "claims": [
+    {
+     "var": "identity_cov",
+     "text": "$\\Sigma=I$",
+     "expect": true
+    }
+   ],
+   "output": "product of the marginals equals 1/(2 pi) exp(-(x^2+(y-2)^2)/2): True\n",
+   "code_sha256": "a9d19783a98b6a317a8111bfdc2d81cd9e88770e17ee3c20a7d5aa9ed037890f",
+   "status": "ok",
+   "result": [
+    {
+     "var": "identity_cov",
+     "text": "$\\Sigma=I$",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "ST-3.3-w1",
+   "section": "Multivariate normal distribution",
+   "example": "Determinant and inverse of a covariance matrix",
+   "code": "import sympy as sp\nS = sp.Matrix([[4, 2], [2, 3]])\ndet = S.det()\ninv = S.inv()\ninv11, inv12, inv22 = inv[0, 0], inv[0, 1], inv[1, 1]\nprint(\"det =\", det, \"| inverse =\", inv.tolist())\n",
+   "claims": [
+    {
+     "var": "det",
+     "text": "8"
+    },
+    {
+     "var": "inv11",
+     "text": "3/8"
+    },
+    {
+     "var": "inv12",
+     "text": "-1/4"
+    },
+    {
+     "var": "inv22",
+     "text": "1/2"
+    }
+   ],
+   "output": "det = 8 | inverse = [[3/8, -1/4], [-1/4, 1/2]]\n",
+   "code_sha256": "1026baffac6a0c6bac2394f5dcf37d38c07654faa4cdcbee93d1104aa9ee1099",
+   "status": "ok",
+   "result": [
+    {
+     "var": "det",
+     "text": "8",
+     "ok": true,
+     "computed": "8"
+    },
+    {
+     "var": "inv11",
+     "text": "3/8",
+     "ok": true,
+     "computed": "3/8"
+    },
+    {
+     "var": "inv12",
+     "text": "-1/4",
+     "ok": true,
+     "computed": "-1/4"
+    },
+    {
+     "var": "inv22",
+     "text": "1/2",
+     "ok": true,
+     "computed": "1/2"
+    }
+   ]
+  },
+  {
+   "id": "ST-3.3-w2",
+   "section": "Multivariate normal distribution",
+   "example": "Evaluating the standard bivariate normal PDF at the mean",
+   "code": "import math\ndet = 1 - 0.85**2\nf0 = 1 / (2 * math.pi * math.sqrt(det))       # exponent is 0 at the mean\nprint(\"det =\", det, \"| f(0,0) =\", round(f0, 4))\n",
+   "claims": [
+    {
+     "var": "f0",
+     "text": "0.302"
+    }
+   ],
+   "output": "det = 0.2775000000000001 | f(0,0) = 0.3021\n",
+   "code_sha256": "3e4c2a1f8088dc096a93743dad950e9dcd939a86588be574df0224e8b1808d56",
+   "status": "ok",
+   "result": [
+    {
+     "var": "f0",
+     "text": "0.302",
+     "ok": true,
+     "computed": "0.30212637359841277"
+    }
+   ]
+  },
+  {
+   "id": "ST-3.3-w3",
+   "section": "Multivariate normal distribution",
+   "example": "Independence check via the covariance matrix",
+   "code": "import sympy as sp\nx, y = sp.symbols(\"x y\", real=True)\njoint = sp.exp(-((x - 5)**2 + (y - 4)**2) / 2) / (2*sp.pi)     # Sigma = I, so the quadratic form splits\nfX = sp.exp(-(x - 5)**2 / 2) / sp.sqrt(2*sp.pi)\nfY = sp.exp(-(y - 4)**2 / 2) / sp.sqrt(2*sp.pi)\nfactorises = sp.simplify(joint - fX * fY) == 0\nprint(\"joint = N(5,1) density * N(4,1) density:\", factorises)\n",
+   "claims": [
+    {
+     "var": "factorises",
+     "text": "$X\\sim N(5,1)$",
+     "expect": true
+    }
+   ],
+   "output": "joint = N(5,1) density * N(4,1) density: True\n",
+   "code_sha256": "2b50cb3b4aa0b94364e5f64f76a02ed8d3ca3d7abbd19d2463065cb78adc90a1",
+   "status": "ok",
+   "result": [
+    {
+     "var": "factorises",
+     "text": "$X\\sim N(5,1)$",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "ST-3.3-w4",
+   "section": "Multivariate normal distribution",
+   "example": "Conditional distribution of a bivariate normal",
+   "code": "rho, y = 0.5, 2\nmean, var = rho * y, 1 - rho**2               # X | Y=y ~ N(rho y, 1 - rho^2)\nprint(\"X | Y=2 ~ N(\", mean, \",\", var, \")\")\n",
+   "claims": [
+    {
+     "var": "mean",
+     "text": "1"
+    },
+    {
+     "var": "var",
+     "text": "0.75"
+    }
+   ],
+   "output": "X | Y=2 ~ N( 1.0 , 0.75 )\n",
+   "code_sha256": "994a8c82c38e305566bb95116704e9285441da685c6c9c26f30840bf0d524578",
+   "status": "ok",
+   "result": [
+    {
+     "var": "mean",
+     "text": "1",
+     "ok": true,
+     "computed": "1.0"
+    },
+    {
+     "var": "var",
+     "text": "0.75",
+     "ok": true,
+     "computed": "0.75"
+    }
+   ]
+  },
+  {
+   "id": "ST-3.3-w5",
+   "section": "Multivariate normal distribution",
+   "example": "Validity of a covariance matrix and effect of correlation",
+   "code": "import math\nbound = math.sqrt(2 * 3)                      # det = 6 - s12^2 > 0\ndet3 = 2 * 3 - 3**2\nrho = 2 / math.sqrt(2 * 3)\nprint(\"|s12| < sqrt(6) =\", round(bound, 3), \"| det at 3 =\", det3, \"| rho at 2 =\", round(rho, 3))\nimport sympy as sp\nbound_exact = sp.sqrt(6)\n",
+   "claims": [
+    {
+     "var": "bound_exact",
+     "text": "\\sqrt6"
+    },
+    {
+     "var": "bound",
+     "text": "2.449"
+    },
+    {
+     "var": "det3",
+     "text": "-3"
+    },
+    {
+     "var": "rho",
+     "text": "0.816"
+    }
+   ],
+   "output": "|s12| < sqrt(6) = 2.449 | det at 3 = -3 | rho at 2 = 0.816\n",
+   "code_sha256": "55cc0d34a2fe5a5853ca47346d25cab1db364d834ed8e45b6bbe79e60112ebfc",
+   "status": "ok",
+   "result": [
+    {
+     "var": "bound_exact",
+     "text": "\\sqrt6",
+     "ok": true,
+     "computed": "sqrt(6)"
+    },
+    {
+     "var": "bound",
+     "text": "2.449",
+     "ok": true,
+     "computed": "2.449489742783178"
+    },
+    {
+     "var": "det3",
+     "text": "-3",
+     "ok": true,
+     "computed": "-3"
+    },
+    {
+     "var": "rho",
+     "text": "0.816",
+     "ok": true,
+     "computed": "0.8164965809277261"
+    }
+   ]
+  },
+  {
+   "id": "ST-3.4-w0",
+   "section": "Independence and conditional distributions",
+   "example": "Build a joint PMF from independent marginals",
+   "code": "from fractions import Fraction as F\nfX = [F(1, 2), F(1, 4), F(1, 8), F(1, 8)]\nfY = [F(1, 3), F(1, 6), F(1, 6), F(1, 3)]\nf00, f13 = fX[0] * fY[0], fX[1] * fY[3]\nprint(\"f(0,0) =\", f00, \"| f(1,3) =\", f13)\n",
+   "claims": [
+    {
+     "var": "f00",
+     "text": "\\tfrac16"
+    },
+    {
+     "var": "f13",
+     "text": "\\tfrac{1}{12}"
+    }
+   ],
+   "output": "f(0,0) = 1/6 | f(1,3) = 1/12\n",
+   "code_sha256": "b7c12e2f49f4ab0e12e78c85e4658297d348d4ac3931c2faee6766f17a727a1f",
+   "status": "ok",
+   "result": [
+    {
+     "var": "f00",
+     "text": "\\tfrac16",
+     "ok": true,
+     "computed": "Fraction(1, 6)"
+    },
+    {
+     "var": "f13",
+     "text": "\\tfrac{1}{12}",
+     "ok": true,
+     "computed": "Fraction(1, 12)"
+    }
+   ]
+  },
+  {
+   "id": "ST-3.4-w1",
+   "section": "Independence and conditional distributions",
+   "example": "Conditional PMF from a two-way table",
+   "code": "from fractions import Fraction as F\nfX100 = F(1, 4)\nc100, c250 = F(1, 12) / fX100, F(2, 12) / fX100\nprint(\"f(Y=100 | X=100) =\", c100, \"| f(Y=250 | X=100) =\", c250, \"| sum =\", c100 + c250)\n",
+   "claims": [
+    {
+     "var": "c100",
+     "text": "\\tfrac13"
+    },
+    {
+     "var": "c250",
+     "text": "\\tfrac23"
+    }
+   ],
+   "output": "f(Y=100 | X=100) = 1/3 | f(Y=250 | X=100) = 2/3 | sum = 1\n",
+   "code_sha256": "b724a7ef632befd20a9ed5cf19a718ed3b43b873ad4e8fca86d3142c4f6bbeba",
+   "status": "ok",
+   "result": [
+    {
+     "var": "c100",
+     "text": "\\tfrac13",
+     "ok": true,
+     "computed": "Fraction(1, 3)"
+    },
+    {
+     "var": "c250",
+     "text": "\\tfrac23",
+     "ok": true,
+     "computed": "Fraction(2, 3)"
+    }
+   ]
+  },
+  {
+   "id": "ST-3.4-w2",
+   "section": "Independence and conditional distributions",
+   "example": "Disprove independence with one cell",
+   "code": "from fractions import Fraction as F\ncell, product = F(1, 12), F(1, 4) * F(2, 3)\ndependent = cell != product\nprint(\"f(100,100) =\", cell, \"vs f_X f_Y =\", product)\n",
+   "claims": [
+    {
+     "var": "dependent",
+     "text": "dependent",
+     "expect": true
+    }
+   ],
+   "output": "f(100,100) = 1/12 vs f_X f_Y = 1/6\n",
+   "code_sha256": "197a84689c875116119d538e26a186b221b41cedea4b6afd4e53e5c0e5edace0",
+   "status": "ok",
+   "result": [
+    {
+     "var": "dependent",
+     "text": "dependent",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "ST-3.4-w3",
+   "section": "Independence and conditional distributions",
+   "example": "Reconstruct a full joint/conditional table from partial data",
+   "code": "from fractions import Fraction as F\npE, pR, pER = F(2, 10), F(5, 10), F(5, 100)\nf11, f10, f01 = pER, pE - pER, pR - pER\nf00 = 1 - f11 - f10 - f01\nc0, c1 = f10 / pE, f11 / pE\nf00, f01, f10, f11, c0, c1 = map(float, (f00, f01, f10, f11, c0, c1))\nprint(\"joint:\", f00, f01, f10, f11, \"| R | E=1:\", c0, c1)\n",
+   "claims": [
+    {
+     "var": "f00",
+     "text": "0.35"
+    },
+    {
+     "var": "f01",
+     "text": "0.45"
+    },
+    {
+     "var": "f10",
+     "text": "0.15"
+    },
+    {
+     "var": "f11",
+     "text": "0.05"
+    },
+    {
+     "var": "c0",
+     "text": "0.75"
+    },
+    {
+     "var": "c1",
+     "text": "0.25"
+    }
+   ],
+   "output": "joint: 0.35 0.45 0.15 0.05 | R | E=1: 0.75 0.25\n",
+   "code_sha256": "adc08a65f9db90ae9cb79d7abaf92a369fae19354d79c35734c1cc0b9aa320e8",
+   "status": "ok",
+   "result": [
+    {
+     "var": "f00",
+     "text": "0.35",
+     "ok": true,
+     "computed": "0.35"
+    },
+    {
+     "var": "f01",
+     "text": "0.45",
+     "ok": true,
+     "computed": "0.45"
+    },
+    {
+     "var": "f10",
+     "text": "0.15",
+     "ok": true,
+     "computed": "0.15"
+    },
+    {
+     "var": "f11",
+     "text": "0.05",
+     "ok": true,
+     "computed": "0.05"
+    },
+    {
+     "var": "c0",
+     "text": "0.75",
+     "ok": true,
+     "computed": "0.75"
+    },
+    {
+     "var": "c1",
+     "text": "0.25",
+     "ok": true,
+     "computed": "0.25"
+    }
+   ]
+  },
+  {
+   "id": "ST-3.4-w4",
+   "section": "Independence and conditional distributions",
+   "example": "Conditional density from a continuous joint (with normalisation check)",
+   "code": "import sympy as sp\nx, y = sp.symbols(\"x y\", positive=True)\ncond = sp.simplify(((x + y) / 3) / (sp.Rational(2, 3) * (x + 1)))\ntotal = sp.simplify(sp.integrate(cond, (y, 0, 2)))\nP = sp.integrate(cond.subs(x, sp.Rational(1, 2)), (y, 0, 1))\nprint(\"f(y|x) =\", cond, \"| integral =\", total, \"| P(Y<1 | X=0.5) =\", P)\n",
+   "claims": [
+    {
+     "var": "cond",
+     "text": "\\dfrac{x+y}{2(x+1)}"
+    },
+    {
+     "var": "P",
+     "text": "\\tfrac13"
+    }
+   ],
+   "output": "f(y|x) = (x + y)/(2*(x + 1)) | integral = 1 | P(Y<1 | X=0.5) = 1/3\n",
+   "code_sha256": "a0d65389ee7fb6dac140d16713f2f892e2d8b810d6711f9b50c30481f2cc2722",
+   "status": "ok",
+   "result": [
+    {
+     "var": "cond",
+     "text": "\\dfrac{x+y}{2(x+1)}",
+     "ok": true,
+     "computed": "(x + y)/(2*(x + 1))"
+    },
+    {
+     "var": "P",
+     "text": "\\tfrac13",
+     "ok": true,
+     "computed": "1/3"
+    }
+   ]
+  },
+  {
+   "id": "ST-3.4-w5",
+   "section": "Independence and conditional distributions",
+   "example": "Independence for a continuous joint: factorisation and support trap",
+   "code": "import sympy as sp\nx, y = sp.symbols(\"x y\", positive=True)\nfa = 4*x*y\nfXa, fYa = sp.integrate(fa, (y, 0, 1)), sp.integrate(fa, (x, 0, 1))\nindep_a = sp.simplify(fa - fXa * fYa) == 0          # factorises on a rectangle\n# (b) wedge 0 <= y <= x, 1 <= x <= 2: at (x, y) = (1.5, 1.8) the joint is 0 but both marginals are positive\nfXb = sp.integrate(1 / x, (y, 0, x))                 # = 1 on [1, 2]\nfYb = sp.integrate(1 / x, (x, sp.Rational(9, 5), 2))\ndep_b = (fXb.subs(x, sp.Rational(3, 2)) * fYb) > 0\nprint(\"(a) f = f_X f_Y:\", indep_a, \"| (b) product > 0 where the joint is 0:\", dep_b)\n",
+   "claims": [
+    {
+     "var": "indep_a",
+     "text": "(a) Independent",
+     "expect": true
+    },
+    {
+     "var": "dep_b",
+     "text": "(b) Dependent",
+     "expect": true
+    }
+   ],
+   "output": "(a) f = f_X f_Y: True | (b) product > 0 where the joint is 0: True\n",
+   "code_sha256": "8c2e6edf3893246f2a1a2737e4e53d2df6543767875735d0cf11de2288341ea3",
+   "status": "ok",
+   "result": [
+    {
+     "var": "indep_a",
+     "text": "(a) Independent",
+     "ok": true,
+     "computed": "True"
+    },
+    {
+     "var": "dep_b",
+     "text": "(b) Dependent",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "ST-3.5-w0",
+   "section": "Stochastic independence and causality",
+   "example": "Two dice: sixes are independent",
+   "code": "from fractions import Fraction\nfrom itertools import product\nO = list(product(range(1, 7), repeat=2))\nP = lambda ev: Fraction(sum(map(ev, O)), len(O))\nPAB = P(lambda w: w == (6, 6))\nindep = PAB == P(lambda w: w[0] == 6) * P(lambda w: w[1] == 6)\nprint(\"P(A and B) =\", PAB, \"| equals P(A)P(B):\", indep)\n",
+   "claims": [
+    {
+     "var": "PAB",
+     "text": "\\tfrac{1}{36}"
+    },
+    {
+     "var": "indep",
+     "text": "Independent",
+     "expect": true
+    }
+   ],
+   "output": "P(A and B) = 1/36 | equals P(A)P(B): True\n",
+   "code_sha256": "f9a7dc854771b2bed48f3ed4af077e28b28d37304e6a37544f4e2791e428cc72",
+   "status": "ok",
+   "result": [
+    {
+     "var": "PAB",
+     "text": "\\tfrac{1}{36}",
+     "ok": true,
+     "computed": "Fraction(1, 36)"
+    },
+    {
+     "var": "indep",
+     "text": "Independent",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "ST-3.5-w1",
+   "section": "Stochastic independence and causality",
+   "example": "First even and sum even",
+   "code": "from fractions import Fraction\nfrom itertools import product\nO = list(product(range(1, 7), repeat=2))\nP = lambda ev: Fraction(sum(map(ev, O)), len(O))\nPCD = P(lambda w: w[0] % 2 == 0 and sum(w) % 2 == 0)\nindep = PCD == P(lambda w: w[0] % 2 == 0) * P(lambda w: sum(w) % 2 == 0)\nprint(\"P(C and D) =\", PCD, \"| independent:\", indep)\n",
+   "claims": [
+    {
+     "var": "PCD",
+     "text": "\\tfrac14"
+    },
+    {
+     "var": "indep",
+     "text": "Independent",
+     "expect": true
+    }
+   ],
+   "output": "P(C and D) = 1/4 | independent: True\n",
+   "code_sha256": "d7cddf37e3dbfb380cca5a1b4cf7c5f7c3c02725f82b50cfab6bc828c4347c5e",
+   "status": "ok",
+   "result": [
+    {
+     "var": "PCD",
+     "text": "\\tfrac14",
+     "ok": true,
+     "computed": "Fraction(1, 4)"
+    },
+    {
+     "var": "indep",
+     "text": "Independent",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "ST-3.5-w2",
+   "section": "Stochastic independence and causality",
+   "example": "First even and sum equals 10 (dependent)",
+   "code": "from fractions import Fraction\nfrom itertools import product\nO = list(product(range(1, 7), repeat=2))\nP = lambda ev: Fraction(sum(map(ev, O)), len(O))\nPCE = P(lambda w: w[0] % 2 == 0 and sum(w) == 10)\nprod = P(lambda w: w[0] % 2 == 0) * P(lambda w: sum(w) == 10)\nprint(\"P(C and E) =\", PCE, \"| P(C)P(E) =\", prod)\n",
+   "claims": [
+    {
+     "var": "PCE",
+     "text": "\\tfrac{1}{18}"
+    },
+    {
+     "var": "prod",
+     "text": "\\tfrac{1}{24}"
+    }
+   ],
+   "output": "P(C and E) = 1/18 | P(C)P(E) = 1/24\n",
+   "code_sha256": "a9a5c6673e00e591e5fe1c3545bc0ab701e38da253fcca4e4a04046c26ce6c46",
+   "status": "ok",
+   "result": [
+    {
+     "var": "PCE",
+     "text": "\\tfrac{1}{18}",
+     "ok": true,
+     "computed": "Fraction(1, 18)"
+    },
+    {
+     "var": "prod",
+     "text": "\\tfrac{1}{24}",
+     "ok": true,
+     "computed": "Fraction(1, 24)"
+    }
+   ]
+  },
+  {
+   "id": "ST-3.5-w3",
+   "section": "Stochastic independence and causality",
+   "example": "Dependence without causation: common-cause confounding",
+   "code": "from fractions import Fraction\nA, B = {2, 4}, {4, 6}\nPAB = Fraction(len(A & B), 6)\nprod = Fraction(len(A), 6) * Fraction(len(B), 6)\nprint(\"P(A and B) =\", PAB, \"| P(A)P(B) =\", prod)\n",
+   "claims": [
+    {
+     "var": "PAB",
+     "text": "\\tfrac16"
+    },
+    {
+     "var": "prod",
+     "text": "\\tfrac19"
+    }
+   ],
+   "output": "P(A and B) = 1/6 | P(A)P(B) = 1/9\n",
+   "code_sha256": "2fa9444328dc70b90dc09ad752459cf1549198764b24ac1ea7963a2bde0b98fe",
+   "status": "ok",
+   "result": [
+    {
+     "var": "PAB",
+     "text": "\\tfrac16",
+     "ok": true,
+     "computed": "Fraction(1, 6)"
+    },
+    {
+     "var": "prod",
+     "text": "\\tfrac19",
+     "ok": true,
+     "computed": "Fraction(1, 9)"
+    }
+   ]
+  },
+  {
+   "id": "ST-3.5-w4",
+   "section": "Stochastic independence and causality",
+   "example": "Approximate independence in real count data",
+   "code": "rows = {\"No\": 200, \"Yes\": 300}\ncols = {\"None\": 120, \"UG\": 200, \"Grad\": 180}\nE_ug = rows[\"No\"] * cols[\"UG\"] / 500          # expected = row total x column total / grand total\nE_grad = rows[\"No\"] * cols[\"Grad\"] / 500\nprint(\"E(No,UG) =\", E_ug, \"vs observed 100 | E(No,Grad) =\", E_grad, \"vs observed 50\")\n",
+   "claims": [
+    {
+     "var": "E_ug",
+     "text": "80"
+    },
+    {
+     "var": "E_grad",
+     "text": "72"
+    }
+   ],
+   "output": "E(No,UG) = 80.0 vs observed 100 | E(No,Grad) = 72.0 vs observed 50\n",
+   "code_sha256": "cb58c422c67eefc8adc7e3a556e478e1a61a6790b17c88c360f264db9936c747",
+   "status": "ok",
+   "result": [
+    {
+     "var": "E_ug",
+     "text": "80",
+     "ok": true,
+     "computed": "80.0"
+    },
+    {
+     "var": "E_grad",
+     "text": "72",
+     "ok": true,
+     "computed": "72.0"
+    }
+   ]
+  },
+  {
+   "id": "ST-3.5-w5",
+   "section": "Stochastic independence and causality",
+   "example": "Independence can coexist with a causal-style setup",
+   "code": "from fractions import Fraction\nfrom itertools import product\nO = list(product(range(1, 7), repeat=2))\nP = lambda ev: Fraction(sum(map(ev, O)), len(O))\nPAB = P(lambda w: w[0] % 2 == 0 and w[0] % 2 == w[1] % 2)\nindep = PAB == P(lambda w: w[0] % 2 == 0) * P(lambda w: w[0] % 2 == w[1] % 2)\nprint(\"P(A and B) =\", PAB, \"| independent:\", indep)\n",
+   "claims": [
+    {
+     "var": "PAB",
+     "text": "\\tfrac14"
+    },
+    {
+     "var": "indep",
+     "text": "Independent",
+     "expect": true
+    }
+   ],
+   "output": "P(A and B) = 1/4 | independent: True\n",
+   "code_sha256": "8750eb3e5fa080795840cd1e1edf811d2fa33420b4226c1f99b5ac9cf2cd82b6",
+   "status": "ok",
+   "result": [
+    {
+     "var": "PAB",
+     "text": "\\tfrac14",
+     "ok": true,
+     "computed": "Fraction(1, 4)"
+    },
+    {
+     "var": "indep",
+     "text": "Independent",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "ST-4.1-w0",
+   "section": "Calculation of expected values",
+   "example": "Expected value from a PMF table",
+   "code": "pmf = {1: 0.2, 2: 0.5, 3: 0.1, 4: 0.2}\nE = round(sum(x * p for x, p in pmf.items()), 10)\nprint(\"E[X] =\", E)\n",
+   "claims": [
+    {
+     "var": "E",
+     "text": "2.3"
+    }
+   ],
+   "output": "E[X] = 2.3\n",
+   "code_sha256": "a5e14484c8b9768486986604bad89680fe78b510672d00bef96276a983eb53ef",
+   "status": "ok",
+   "result": [
+    {
+     "var": "E",
+     "text": "2.3",
+     "ok": true,
+     "computed": "2.3"
+    }
+   ]
+  },
+  {
+   "id": "ST-4.1-w1",
+   "section": "Calculation of expected values",
+   "example": "Expected value of a continuous variable",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\")\nE = sp.integrate(x * 6*x*(1 - x), (x, 0, 1))\nprint(\"E[X] =\", E)\nE_dec = float(E)\n",
+   "claims": [
+    {
+     "var": "E",
+     "text": "\\tfrac{1}{2}"
+    },
+    {
+     "var": "E_dec",
+     "text": "0.5"
+    }
+   ],
+   "output": "E[X] = 1/2\n",
+   "code_sha256": "5d47c5dabf5b23eb1ab5f0765b793a31e52712db85e78f4c4227c713b6eca8ad",
+   "status": "ok",
+   "result": [
+    {
+     "var": "E",
+     "text": "\\tfrac{1}{2}",
+     "ok": true,
+     "computed": "1/2"
+    },
+    {
+     "var": "E_dec",
+     "text": "0.5",
+     "ok": true,
+     "computed": "0.5"
+    }
+   ]
+  },
+  {
+   "id": "ST-4.1-w2",
+   "section": "Calculation of expected values",
+   "example": "Expected value of a function E[X^2]",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\")\nE2 = sp.integrate(x**2 * 6*x*(1 - x), (x, 0, 1))\nprint(\"E[X^2] =\", E2)\nE2_dec = float(E2)\n",
+   "claims": [
+    {
+     "var": "E2",
+     "text": "\\tfrac{3}{10}"
+    },
+    {
+     "var": "E2_dec",
+     "text": "0.3"
+    }
+   ],
+   "output": "E[X^2] = 3/10\n",
+   "code_sha256": "657661f65c93d2bf9c1732cf4a43988a88a6cb10ae2621083be849481c5dd6ad",
+   "status": "ok",
+   "result": [
+    {
+     "var": "E2",
+     "text": "\\tfrac{3}{10}",
+     "ok": true,
+     "computed": "3/10"
+    },
+    {
+     "var": "E2_dec",
+     "text": "0.3",
+     "ok": true,
+     "computed": "0.3"
+    }
+   ]
+  },
+  {
+   "id": "ST-4.1-w3",
+   "section": "Calculation of expected values",
+   "example": "Function of a random vector via a double integral",
+   "code": "import sympy as sp\nx1, x2 = sp.symbols(\"x1 x2\")\nf = sp.Rational(2, 3) * (x1 + 2*x2)\nE = sp.integrate((x1*x2 + x2**2) * f, (x1, 0, 1), (x2, 0, 1))\nprint(\"E[X1 X2 + X2^2] =\", E, \"~\", round(float(E), 3))\nE_dec = float(E)\n",
+   "claims": [
+    {
+     "var": "E",
+     "text": "\\tfrac{7}{9}"
+    },
+    {
+     "var": "E_dec",
+     "text": "0.778"
+    }
+   ],
+   "output": "E[X1 X2 + X2^2] = 7/9 ~ 0.778\n",
+   "code_sha256": "154660187f1a78dd52e90b95ff73e0e7068c5c02a384501a0ce9c1cd2af1c4c2",
+   "status": "ok",
+   "result": [
+    {
+     "var": "E",
+     "text": "\\tfrac{7}{9}",
+     "ok": true,
+     "computed": "7/9"
+    },
+    {
+     "var": "E_dec",
+     "text": "0.778",
+     "ok": true,
+     "computed": "0.7777777777777778"
+    }
+   ]
+  },
+  {
+   "id": "ST-4.1-w4",
+   "section": "Calculation of expected values",
+   "example": "Conditional expectation E[X|Y=y]",
+   "code": "import sympy as sp\nx, y = sp.symbols(\"x y\", positive=True)\nf = (4*x + 2*y) / 3\nfY = sp.integrate(f, (x, 0, 1))\nEXgY = sp.simplify(sp.integrate(x * f, (x, 0, 1)) / fY)\nat = EXgY.subs(y, sp.Rational(1, 3))\nprint(\"E[X | Y=y] =\", EXgY, \"| at y = 1/3:\", at, \"=\", float(at))\nat_dec = float(at)\n",
+   "claims": [
+    {
+     "var": "EXgY",
+     "text": "\\dfrac{3y+4}{6(y+1)}"
+    },
+    {
+     "var": "at",
+     "text": "\\tfrac58"
+    },
+    {
+     "var": "at_dec",
+     "text": "0.625"
+    }
+   ],
+   "output": "E[X | Y=y] = (3*y + 4)/(6*(y + 1)) | at y = 1/3: 5/8 = 0.625\n",
+   "code_sha256": "57c0e215b33693be0bd05e13371066866764b407dc957634b97baba86a0391d5",
+   "status": "ok",
+   "result": [
+    {
+     "var": "EXgY",
+     "text": "\\dfrac{3y+4}{6(y+1)}",
+     "ok": true,
+     "computed": "(3*y + 4)/(6*(y + 1))"
+    },
+    {
+     "var": "at",
+     "text": "\\tfrac58",
+     "ok": true,
+     "computed": "5/8"
+    },
+    {
+     "var": "at_dec",
+     "text": "0.625",
+     "ok": true,
+     "computed": "0.625"
+    }
+   ]
+  },
+  {
+   "id": "ST-4.1-w5",
+   "section": "Calculation of expected values",
+   "example": "Decision game: mixed E[g(X)] with linearity and interpretation",
+   "code": "from fractions import Fraction\ngain = {1: 1, 2: 2, 3: 3, 4: -4}\nE = sum(Fraction(1, 4) * g for g in gain.values())\nEX = Fraction(-2 + 6, 2)                       # mean of Uniform(-2, 6)\nE_lin = 2 * EX + 3                             # linearity\nE = float(E)\nprint(\"expected gain =\", E, \"| E[2X+3] =\", E_lin)\n",
+   "claims": [
+    {
+     "var": "E",
+     "text": "0.50"
+    },
+    {
+     "var": "E_lin",
+     "text": "7"
+    }
+   ],
+   "output": "expected gain = 0.5 | E[2X+3] = 7\n",
+   "code_sha256": "b553d6eea21eba35c8b87c0443ccae7f7a59fabb9338cc57b7638f8b45d9ea25",
+   "status": "ok",
+   "result": [
+    {
+     "var": "E",
+     "text": "0.50",
+     "ok": true,
+     "computed": "0.5"
+    },
+    {
+     "var": "E_lin",
+     "text": "7",
+     "ok": true,
+     "computed": "Fraction(7, 1)"
+    }
+   ]
+  },
+  {
+   "id": "ST-4.2-w0",
+   "section": "Covariance, moments, and moment generating function",
+   "example": "Variance from a PMF via E[X^2]-E[X]^2",
+   "code": "pmf = {1: 0.2, 2: 0.5, 3: 0.3}\nE = sum(x * p for x, p in pmf.items())\nE2 = sum(x * x * p for x, p in pmf.items())\nVar = E2 - E**2\nsd = Var ** 0.5\nE, E2, Var, sd = (round(v, 10) for v in (E, E2, Var, sd))\nprint(\"E[X] =\", E, \"| E[X^2] =\", E2, \"| Var =\", Var, \"| sigma =\", sd)\n",
+   "claims": [
+    {
+     "var": "E",
+     "text": "2.1"
+    },
+    {
+     "var": "E2",
+     "text": "4.9"
+    },
+    {
+     "var": "Var",
+     "text": "0.49"
+    },
+    {
+     "var": "sd",
+     "text": "0.7"
+    }
+   ],
+   "output": "E[X] = 2.1 | E[X^2] = 4.9 | Var = 0.49 | sigma = 0.7\n",
+   "code_sha256": "454bb6a3e439ef531b5ddd6a4e5ec39af4d7a13b220bb661c0ce02e6d8c3f71b",
+   "status": "ok",
+   "result": [
+    {
+     "var": "E",
+     "text": "2.1",
+     "ok": true,
+     "computed": "2.1"
+    },
+    {
+     "var": "E2",
+     "text": "4.9",
+     "ok": true,
+     "computed": "4.9"
+    },
+    {
+     "var": "Var",
+     "text": "0.49",
+     "ok": true,
+     "computed": "0.49"
+    },
+    {
+     "var": "sd",
+     "text": "0.7",
+     "ok": true,
+     "computed": "0.7"
+    }
+   ]
+  },
+  {
+   "id": "ST-4.2-w1",
+   "section": "Covariance, moments, and moment generating function",
+   "example": "Covariance from a joint density",
+   "code": "import sympy as sp\nx, y = sp.symbols(\"x y\")\nf = (4*x + 2*y) / 3\nEXY = sp.integrate(x*y*f, (x, 0, 1), (y, 0, 1))\nCov = EXY - sp.Rational(11, 18) * sp.Rational(5, 9)\nprint(\"E[XY] =\", EXY, \"| Cov =\", Cov, \"~\", round(float(Cov), 4))\nCov_dec = float(Cov)\n",
+   "claims": [
+    {
+     "var": "Cov",
+     "text": "-\\tfrac{1}{162}"
+    },
+    {
+     "var": "Cov_dec",
+     "text": "-0.0062"
+    }
+   ],
+   "output": "E[XY] = 1/3 | Cov = -1/162 ~ -0.0062\n",
+   "code_sha256": "c8f13f58fb6cae0f11f1761ca0c0b44a36f5a141e3e092aa571e2eb6a4bea276",
+   "status": "ok",
+   "result": [
+    {
+     "var": "Cov",
+     "text": "-\\tfrac{1}{162}",
+     "ok": true,
+     "computed": "-1/162"
+    },
+    {
+     "var": "Cov_dec",
+     "text": "-0.0062",
+     "ok": true,
+     "computed": "-0.006172839506172839"
+    }
+   ]
+  },
+  {
+   "id": "ST-4.2-w2",
+   "section": "Covariance, moments, and moment generating function",
+   "example": "Moments from a given MGF",
+   "code": "import sympy as sp\nt = sp.symbols(\"t\")\nmgf = sp.Rational(1, 8) * (1 + sp.exp(t))**3\nE = sp.diff(mgf, t).subs(t, 0)\nE2 = sp.diff(mgf, t, 2).subs(t, 0)\nprint(\"mgf(0) =\", mgf.subs(t, 0), \"| E[X] =\", E, \"| E[X^2] =\", E2)\n",
+   "claims": [
+    {
+     "var": "E",
+     "text": "1.5"
+    },
+    {
+     "var": "E2",
+     "text": "3"
+    }
+   ],
+   "output": "mgf(0) = 1 | E[X] = 3/2 | E[X^2] = 3\n",
+   "code_sha256": "97a0e697a6e6e34f275c53071c923636ed71beddcb8cfcb797e9a877b941d657",
+   "status": "ok",
+   "result": [
+    {
+     "var": "E",
+     "text": "1.5",
+     "ok": true,
+     "computed": "3/2"
+    },
+    {
+     "var": "E2",
+     "text": "3",
+     "ok": true,
+     "computed": "3"
+    }
+   ]
+  },
+  {
+   "id": "ST-4.2-w3",
+   "section": "Covariance, moments, and moment generating function",
+   "example": "Cov = 0 but not independent (dependence trap)",
+   "code": "from fractions import Fraction as F\npts = {(0, 0): F(1, 3), (2, 0): F(1, 3), (1, 1): F(1, 3)}\nE = lambda g: sum(g(x, y) * p for (x, y), p in pts.items())\nCov = E(lambda x, y: x * y) - E(lambda x, y: x) * E(lambda x, y: y)\ncell = pts[(0, 0)]\nprod = F(1, 3) * F(2, 3)                   # f_X(0) f_Y(0)\nprint(\"Cov =\", Cov, \"| f(0,0) =\", cell, \"vs f_X(0) f_Y(0) =\", prod)\n",
+   "claims": [
+    {
+     "var": "Cov",
+     "text": "0"
+    },
+    {
+     "var": "cell",
+     "text": "\\tfrac13"
+    },
+    {
+     "var": "prod",
+     "text": "\\tfrac29"
+    }
+   ],
+   "output": "Cov = 0 | f(0,0) = 1/3 vs f_X(0) f_Y(0) = 2/9\n",
+   "code_sha256": "8efbab9fe29559eb2ee002222f232645100850d42a65358facfd474ed2da62aa",
+   "status": "ok",
+   "result": [
+    {
+     "var": "Cov",
+     "text": "0",
+     "ok": true,
+     "computed": "Fraction(0, 1)"
+    },
+    {
+     "var": "cell",
+     "text": "\\tfrac13",
+     "ok": true,
+     "computed": "Fraction(1, 3)"
+    },
+    {
+     "var": "prod",
+     "text": "\\tfrac29",
+     "ok": true,
+     "computed": "Fraction(2, 9)"
+    }
+   ]
+  },
+  {
+   "id": "ST-4.2-w4",
+   "section": "Covariance, moments, and moment generating function",
+   "example": "Variance of a linear combination with covariance",
+   "code": "from fractions import Fraction as F\nVX, VY, C = F(23, 324), F(13, 162), F(-1, 162)\nV1 = VX + VY + 2 * C\nV2 = 4 * VX + 9 * VY + 2 * 2 * 3 * C\nprint(\"Var(X+Y) =\", V1, \"~\", round(float(V1), 3), \"| Var(2X+3Y) =\", V2, \"~\", round(float(V2), 3))\nV1_dec, V2_dec = float(V1), float(V2)\n",
+   "claims": [
+    {
+     "var": "V1",
+     "text": "\\tfrac{5}{36}"
+    },
+    {
+     "var": "V1_dec",
+     "text": "0.139"
+    },
+    {
+     "var": "V2",
+     "text": "\\tfrac{151}{162}"
+    },
+    {
+     "var": "V2_dec",
+     "text": "0.932"
+    }
+   ],
+   "output": "Var(X+Y) = 5/36 ~ 0.139 | Var(2X+3Y) = 151/162 ~ 0.932\n",
+   "code_sha256": "3a65ccbfcfb42506d6e6f6028f009acca69ac8b1a96e6f9073a6e33c85bda0d6",
+   "status": "ok",
+   "result": [
+    {
+     "var": "V1",
+     "text": "\\tfrac{5}{36}",
+     "ok": true,
+     "computed": "Fraction(5, 36)"
+    },
+    {
+     "var": "V1_dec",
+     "text": "0.139",
+     "ok": true,
+     "computed": "0.1388888888888889"
+    },
+    {
+     "var": "V2",
+     "text": "\\tfrac{151}{162}",
+     "ok": true,
+     "computed": "Fraction(151, 162)"
+    },
+    {
+     "var": "V2_dec",
+     "text": "0.932",
+     "ok": true,
+     "computed": "0.9320987654320988"
+    }
+   ]
+  },
+  {
+   "id": "ST-4.2-w5",
+   "section": "Covariance, moments, and moment generating function",
+   "example": "MGF of a gamma: derive mean and variance (reparametrization trap)",
+   "code": "import sympy as sp\nt = sp.symbols(\"t\")\nalpha, beta = sp.symbols(\"alpha beta\", positive=True)\nmgf = (1 - t / beta) ** (-alpha)\nE = sp.simplify(sp.diff(mgf, t).subs(t, 0))\nVar = sp.simplify(sp.diff(mgf, t, 2).subs(t, 0) - E**2)\nprint(\"E[X] =\", E, \"| Var(X) =\", Var)\n",
+   "claims": [
+    {
+     "var": "E",
+     "text": "\\dfrac{\\alpha}{\\beta}"
+    },
+    {
+     "var": "Var",
+     "text": "\\dfrac{\\alpha}{\\beta^2}"
+    }
+   ],
+   "output": "E[X] = alpha/beta | Var(X) = alpha/beta**2\n",
+   "code_sha256": "7009a76196623b92055e55d44bcbb0d417ff763f2b86c1ff6bbee51e02ad7601",
+   "status": "ok",
+   "result": [
+    {
+     "var": "E",
+     "text": "\\dfrac{\\alpha}{\\beta}",
+     "ok": true,
+     "computed": "alpha/beta"
+    },
+    {
+     "var": "Var",
+     "text": "\\dfrac{\\alpha}{\\beta^2}",
+     "ok": true,
+     "computed": "alpha/beta**2"
+    }
+   ]
+  },
+  {
+   "id": "ST-4.3-w0",
+   "section": "Skewness and kurtosis",
+   "example": "Sign of binomial skewness",
+   "code": "import math\nn, p = 10, 0.5\nskew = (1 - 2*p) / math.sqrt(n * p * (1 - p))\nprint(\"Skew =\", skew)\n",
+   "claims": [
+    {
+     "var": "skew",
+     "text": "0"
+    }
+   ],
+   "output": "Skew = 0.0\n",
+   "code_sha256": "a755c55daf27d7a9a84fe9a34f83b318d17d065a96a10f25b690f7d4e2f62421",
+   "status": "ok",
+   "result": [
+    {
+     "var": "skew",
+     "text": "0",
+     "ok": true,
+     "computed": "0.0"
+    }
+   ]
+  },
+  {
+   "id": "ST-4.3-w1",
+   "section": "Skewness and kurtosis",
+   "example": "Binomial skewness with a nonzero value",
+   "code": "import sympy as sp\nn, p = 10, sp.Rational(1, 10)\nskew = sp.nsimplify((1 - 2*p) / sp.sqrt(n * p * (1 - p)))\nprint(\"Skew =\", skew, \"~\", round(float(skew), 3))\nskew_dec = float(skew)\n",
+   "claims": [
+    {
+     "var": "skew",
+     "text": "\\tfrac{4\\sqrt{10}}{15}"
+    },
+    {
+     "var": "skew_dec",
+     "text": "0.843"
+    }
+   ],
+   "output": "Skew = 4*sqrt(10)/15 ~ 0.843\n",
+   "code_sha256": "a56a721c5385ed5d91c95afcf4afc767a36cceac1a3f5a3f5febf156f67f95df",
+   "status": "ok",
+   "result": [
+    {
+     "var": "skew",
+     "text": "\\tfrac{4\\sqrt{10}}{15}",
+     "ok": true,
+     "computed": "4*sqrt(10)/15"
+    },
+    {
+     "var": "skew_dec",
+     "text": "0.843",
+     "ok": true,
+     "computed": "0.8432740427115678"
+    }
+   ]
+  },
+  {
+   "id": "ST-4.3-w2",
+   "section": "Skewness and kurtosis",
+   "example": "Kurtosis of a symmetric distribution",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\", real=True)\nphi = sp.exp(-x**2 / 2) / sp.sqrt(2*sp.pi)\nkurt = sp.integrate(x**4 * phi, (x, -sp.oo, sp.oo))     # mu = 0, sigma = 1\nprint(\"Kurt =\", kurt)\n",
+   "claims": [
+    {
+     "var": "kurt",
+     "text": "3"
+    }
+   ],
+   "output": "Kurt = 3\n",
+   "code_sha256": "89d0ec180d26c1008a0303ecca45071971e600c6d6e957ec32a9614bf9e7c697",
+   "status": "ok",
+   "result": [
+    {
+     "var": "kurt",
+     "text": "3",
+     "ok": true,
+     "computed": "3"
+    }
+   ]
+  },
+  {
+   "id": "ST-4.3-w3",
+   "section": "Skewness and kurtosis",
+   "example": "Skewness and kurtosis of the exponential distribution",
+   "code": "import sympy as sp\nx, lam = sp.symbols(\"x lambda\", positive=True)\nf = lam * sp.exp(-lam * x)\nmu = 1 / lam\nm = lambda r: sp.simplify(sp.integrate((x - mu)**r * f, (x, 0, sp.oo)))\nskew = sp.simplify(m(3) / m(2)**sp.Rational(3, 2))\nkurt = sp.simplify(m(4) / m(2)**2)\nprint(\"Skew =\", skew, \"| Kurt =\", kurt, \"(no lambda left)\")\n",
+   "claims": [
+    {
+     "var": "skew",
+     "text": "2"
+    },
+    {
+     "var": "kurt",
+     "text": "9"
+    }
+   ],
+   "output": "Skew = 2 | Kurt = 9 (no lambda left)\n",
+   "code_sha256": "6b7cf0bd67e0b35e9b438830a165e861a42e03c252de1e7027303487266f38fe",
+   "status": "ok",
+   "result": [
+    {
+     "var": "skew",
+     "text": "2",
+     "ok": true,
+     "computed": "2"
+    },
+    {
+     "var": "kurt",
+     "text": "9",
+     "ok": true,
+     "computed": "9"
+    }
+   ]
+  },
+  {
+   "id": "ST-4.3-w4",
+   "section": "Skewness and kurtosis",
+   "example": "Kurtosis of the uniform distribution (light-tail case)",
+   "code": "import sympy as sp\nx, a = sp.symbols(\"x a\", real=True)\nb = sp.symbols(\"b\", real=True)\nw = sp.symbols(\"w\", positive=True)          # w = b - a\nmu = a + w / 2\nm = lambda r: sp.simplify(sp.integrate((x - mu)**r / w, (x, a, a + w)))\nkurt = sp.simplify(m(4) / m(2)**2)\nreach = sp.simplify((w / 2) / sp.sqrt(m(2)))           # largest distance from the mean, in SDs\nprint(\"Kurt =\", kurt, \"=\", float(kurt), \"| max distance =\", reach, \"~\", round(float(reach), 2), \"SD\")\nkurt_dec, reach_dec = float(kurt), float(reach)\n",
+   "claims": [
+    {
+     "var": "kurt",
+     "text": "\\tfrac{9}{5}"
+    },
+    {
+     "var": "kurt_dec",
+     "text": "1.8"
+    },
+    {
+     "var": "reach",
+     "text": "\\sqrt{3}"
+    },
+    {
+     "var": "reach_dec",
+     "text": "1.73"
+    }
+   ],
+   "output": "Kurt = 9/5 = 1.8 | max distance = sqrt(3) ~ 1.73 SD\n",
+   "code_sha256": "9aba916700da61f1d8ec90b99c74aaf85bff6d9dbfbafab57958d62b833513f1",
+   "status": "ok",
+   "result": [
+    {
+     "var": "kurt",
+     "text": "\\tfrac{9}{5}",
+     "ok": true,
+     "computed": "9/5"
+    },
+    {
+     "var": "kurt_dec",
+     "text": "1.8",
+     "ok": true,
+     "computed": "1.8"
+    },
+    {
+     "var": "reach",
+     "text": "\\sqrt{3}",
+     "ok": true,
+     "computed": "sqrt(3)"
+    },
+    {
+     "var": "reach_dec",
+     "text": "1.73",
+     "ok": true,
+     "computed": "1.7320508075688772"
+    }
+   ]
+  },
+  {
+   "id": "ST-4.3-w5",
+   "section": "Skewness and kurtosis",
+   "example": "Discrete skewness assembled from raw moments",
+   "code": "import sympy as sp\npmf = {0: sp.Rational(5, 10), 1: sp.Rational(3, 10), 3: sp.Rational(2, 10)}\nE = lambda r: sum(x**r * p for x, p in pmf.items())\nmu = E(1)\nthird = E(3) - 3*mu*E(2) + 2*mu**3\nvar = E(2) - mu**2\nskew = sp.radsimp(third / var**sp.Rational(3, 2))\nprint(\"mu =\", mu, \"| Var =\", var, \"| third =\", third, \"| Skew =\", skew, \"~\", round(float(skew), 3))\nskew_dec = float(skew)\n",
+   "claims": [
+    {
+     "var": "skew",
+     "text": "\\dfrac{496\\sqrt{129}}{5547}"
+    },
+    {
+     "var": "skew_dec",
+     "text": "1.016"
+    }
+   ],
+   "output": "mu = 9/10 | Var = 129/100 | third = 186/125 | Skew = 496*sqrt(129)/5547 ~ 1.016\n",
+   "code_sha256": "b83af28eccff309da3c0cb30d5e266fc7337e5d28edf56a4af14c474669dd6b4",
+   "status": "ok",
+   "result": [
+    {
+     "var": "skew",
+     "text": "\\dfrac{496\\sqrt{129}}{5547}",
+     "ok": true,
+     "computed": "496*sqrt(129)/5547"
+    },
+    {
+     "var": "skew_dec",
+     "text": "1.016",
+     "ok": true,
+     "computed": "1.0155898826453706"
+    }
+   ]
+  },
+  {
+   "id": "ST-5.1-w0",
+   "section": "Inequalities (Markov's inequality)",
+   "example": "Plain Markov bound for an exponential lifetime",
+   "code": "import math\nbound = 2 / 6\nexact = math.exp(-6 / 2)\nprint(\"Markov bound =\", round(bound, 3), \"| exact =\", round(exact, 4))\n",
+   "claims": [
+    {
+     "var": "bound",
+     "text": "0.333"
+    },
+    {
+     "var": "exact",
+     "text": "0.0498"
+    }
+   ],
+   "output": "Markov bound = 0.333 | exact = 0.0498\n",
+   "code_sha256": "a3c44e0e6972524ba097b1197eed54ee5ee1a8510dbce3233a3ae5d327300435",
+   "status": "ok",
+   "result": [
+    {
+     "var": "bound",
+     "text": "0.333",
+     "ok": true,
+     "computed": "0.3333333333333333"
+    },
+    {
+     "var": "exact",
+     "text": "0.0498",
+     "ok": true,
+     "computed": "0.049787068367863944"
+    }
+   ]
+  },
+  {
+   "id": "ST-5.1-w1",
+   "section": "Inequalities (Markov's inequality)",
+   "example": "Markov bound for a Poisson count",
+   "code": "import math\nbound = 3 / 10\nexact = 1 - sum(math.exp(-3) * 3**k / math.factorial(k) for k in range(10))\nprint(\"Markov bound =\", bound, \"| exact P(X >= 10) =\", round(exact, 4))\n",
+   "claims": [
+    {
+     "var": "bound",
+     "text": "0.3"
+    },
+    {
+     "var": "exact",
+     "text": "0.0011"
+    }
+   ],
+   "output": "Markov bound = 0.3 | exact P(X >= 10) = 0.0011\n",
+   "code_sha256": "3fb5e1e743d336ac472d4a1c4c58e97553f9b6308be6f388dd1b625cd7a036fa",
+   "status": "ok",
+   "result": [
+    {
+     "var": "bound",
+     "text": "0.3",
+     "ok": true,
+     "computed": "0.3"
+    },
+    {
+     "var": "exact",
+     "text": "0.0011",
+     "ok": true,
+     "computed": "0.0011024881301154865"
+    }
+   ]
+  },
+  {
+   "id": "ST-5.1-w2",
+   "section": "Inequalities (Markov's inequality)",
+   "example": "Chebyshev bound for a Beta variable and its k-sigma reading",
+   "code": "import sympy as sp\nx = sp.symbols(\"x\")\nf = 12 * x * (1 - x)**2                     # Beta(2, 3) density\nbound = sp.Rational(1, 25) / sp.Rational(4, 10)**2\nexact = sp.integrate(f, (x, sp.Rational(8, 10), 1))   # |X - 0.4| >= 0.4 only reachable as X >= 0.8\nprint(\"Chebyshev bound =\", bound, \"| exact =\", exact, \"=\", float(exact))\nbound, exact = float(bound), float(exact)\n",
+   "claims": [
+    {
+     "var": "bound",
+     "text": "0.25"
+    },
+    {
+     "var": "exact",
+     "text": "0.0272"
+    }
+   ],
+   "output": "Chebyshev bound = 1/4 | exact = 17/625 = 0.0272\n",
+   "code_sha256": "fac8d47db5268e275e89d77967e612ed0dc9b5a61803f32dd46883ce9ad4a683",
+   "status": "ok",
+   "result": [
+    {
+     "var": "bound",
+     "text": "0.25",
+     "ok": true,
+     "computed": "0.25"
+    },
+    {
+     "var": "exact",
+     "text": "0.0272",
+     "ok": true,
+     "computed": "0.0272"
+    }
+   ]
+  },
+  {
+   "id": "ST-5.1-w3",
+   "section": "Inequalities (Markov's inequality)",
+   "example": "Chernoff/MGF tightening of a Markov tail bound",
+   "code": "import sympy as sp\ns = sp.symbols(\"s\", positive=True)\ng = sp.exp(-5*s) / (1 - s)                  # E[e^{sX}] / e^{5s}\ns_best = sp.solve(sp.diff(sp.log(g), s), s)[0]\nchernoff = sp.simplify(g.subs(s, s_best))\nexact = float(sp.exp(-5))\nprint(\"s* =\", s_best, \"| Chernoff =\", chernoff, \"~\", round(float(chernoff), 4), \"| exact =\", exact)\nchernoff_dec = float(chernoff)\n",
+   "claims": [
+    {
+     "var": "chernoff",
+     "text": "5e^{-4}"
+    },
+    {
+     "var": "chernoff_dec",
+     "text": "0.0916"
+    },
+    {
+     "var": "exact",
+     "text": "0.00674"
+    }
+   ],
+   "output": "s* = 4/5 | Chernoff = 5*exp(-4) ~ 0.0916 | exact = 0.006737946999085467\n",
+   "code_sha256": "f03b37bc1cd4eabb14345be5a616ecf773396d39d8685454d83adb98bf3862b6",
+   "status": "ok",
+   "result": [
+    {
+     "var": "chernoff",
+     "text": "5e^{-4}",
+     "ok": true,
+     "computed": "5*exp(-4)"
+    },
+    {
+     "var": "chernoff_dec",
+     "text": "0.0916",
+     "ok": true,
+     "computed": "0.09157819444367091"
+    },
+    {
+     "var": "exact",
+     "text": "0.00674",
+     "ok": true,
+     "computed": "0.006737946999085467"
+    }
+   ]
+  },
+  {
+   "id": "ST-5.1-w4",
+   "section": "Inequalities (Markov's inequality)",
+   "example": "Chebyshev sample-mean bound and its reverse sample-size problem",
+   "code": "import math\nvar_bound = 5 / 4                           # Var(X_i) = 5p(1-p) <= 5/4\nguarantee = 1 - var_bound / (2500 * 0.2**2)\nn_needed = math.ceil(var_bound / (0.05 * 0.2**2))\nguarantee = round(guarantee, 10)\nprint(\"P(|mean - mu| < 0.2) >=\", guarantee, \"| n for 95 %:\", n_needed)\n",
+   "claims": [
+    {
+     "var": "guarantee",
+     "text": "0.9875"
+    },
+    {
+     "var": "n_needed",
+     "text": "625"
+    }
+   ],
+   "output": "P(|mean - mu| < 0.2) >= 0.9875 | n for 95 %: 625\n",
+   "code_sha256": "3756ca71c7d1b9ac842202ea40194a95cde8fea5af6c2371cd5da75ef65372ca",
+   "status": "ok",
+   "result": [
+    {
+     "var": "guarantee",
+     "text": "0.9875",
+     "ok": true,
+     "computed": "0.9875"
+    },
+    {
+     "var": "n_needed",
+     "text": "625",
+     "ok": true,
+     "computed": "625"
+    }
+   ]
+  },
+  {
+   "id": "ST-5.1-w5",
+   "section": "Inequalities (Markov's inequality)",
+   "example": "Chebyshev with a support (domain) trap for an exponential",
+   "code": "import math\nbound = 1 / 3**2\nexact = math.exp(-4)                        # the X <= -2 branch is impossible for X >= 0\nprint(\"Chebyshev =\", round(bound, 3), \"| exact P(X >= 4) =\", round(exact, 4))\n",
+   "claims": [
+    {
+     "var": "bound",
+     "text": "0.111"
+    },
+    {
+     "var": "exact",
+     "text": "0.0183"
+    }
+   ],
+   "output": "Chebyshev = 0.111 | exact P(X >= 4) = 0.0183\n",
+   "code_sha256": "117ba703763bca52f01faf6b634ca960ffe2103de2c68b7ebcf15c88e61cf327",
+   "status": "ok",
+   "result": [
+    {
+     "var": "bound",
+     "text": "0.111",
+     "ok": true,
+     "computed": "0.1111111111111111"
+    },
+    {
+     "var": "exact",
+     "text": "0.0183",
+     "ok": true,
+     "computed": "0.01831563888873418"
+    }
+   ]
+  },
+  {
+   "id": "ST-5.2-w0",
+   "section": "The law of large numbers",
+   "example": "Chebyshev bound for a fair-coin sample mean",
+   "code": "bound = 0.25 / (100 * 0.1**2)\nbound = round(bound, 10)\nprint(\"P(|mean - 0.5| >= 0.1) <=\", bound)\n",
+   "claims": [
+    {
+     "var": "bound",
+     "text": "0.25"
+    }
+   ],
+   "output": "P(|mean - 0.5| >= 0.1) <= 0.25\n",
+   "code_sha256": "ebb1cc3a8ec279258735797055d97c69bef1fb30b29d9bf92916b8621961791d",
+   "status": "ok",
+   "result": [
+    {
+     "var": "bound",
+     "text": "0.25",
+     "ok": true,
+     "computed": "0.25"
+    }
+   ]
+  },
+  {
+   "id": "ST-5.2-w1",
+   "section": "The law of large numbers",
+   "example": "Sample mean of a high-variance normal as n grows",
+   "code": "b4 = 100**2 / (10**4 * 0.1**2)\nb7 = 100**2 / (10**7 * 0.1**2)\nb4, b7 = round(b4, 10), round(b7, 10)\nprint(\"n = 10^4:\", b4, \"(vacuous) | n = 10^7:\", b7)\n",
+   "claims": [
+    {
+     "var": "b4",
+     "text": "100"
+    },
+    {
+     "var": "b7",
+     "text": "0.1"
+    }
+   ],
+   "output": "n = 10^4: 100.0 (vacuous) | n = 10^7: 0.1\n",
+   "code_sha256": "9e039f925cc47dd3eb1fa781510fc7e29b5a9587b8d7d84f5a3b19b86f31fa7b",
+   "status": "ok",
+   "result": [
+    {
+     "var": "b4",
+     "text": "100",
+     "ok": true,
+     "computed": "100.0"
+    },
+    {
+     "var": "b7",
+     "text": "0.1",
+     "ok": true,
+     "computed": "0.1"
+    }
+   ]
+  },
+  {
+   "id": "ST-5.2-w2",
+   "section": "The law of large numbers",
+   "example": "Confidence in a sample mean from a known variance",
+   "code": "lower = 1 - 9 / (400 * 0.5**2)\nlower = round(lower, 10)\nprint(\"P(|mean - mu| <= 0.5) >=\", lower)\n",
+   "claims": [
+    {
+     "var": "lower",
+     "text": "0.91"
+    }
+   ],
+   "output": "P(|mean - mu| <= 0.5) >= 0.91\n",
+   "code_sha256": "976504c43efc14f11e4ddbcdad91b9bd45d9fc99744f618d650c83cdc01cf29c",
+   "status": "ok",
+   "result": [
+    {
+     "var": "lower",
+     "text": "0.91",
+     "ok": true,
+     "computed": "0.91"
+    }
+   ]
+  },
+  {
+   "id": "ST-5.2-w3",
+   "section": "The law of large numbers",
+   "example": "Reverse problem: sample size for a target accuracy",
+   "code": "import math\nn = math.ceil(4 / (0.01 * 0.5**2))\nprint(\"n >=\", n)\n",
+   "claims": [
+    {
+     "var": "n",
+     "text": "1600"
+    }
+   ],
+   "output": "n >= 1600\n",
+   "code_sha256": "7feec311b4def83ea3dd68332b627cc6d05fa063fd1e2d4bd9fb4b7042aa8527",
+   "status": "ok",
+   "result": [
+    {
+     "var": "n",
+     "text": "1600",
+     "ok": true,
+     "computed": "1600"
+    }
+   ]
+  },
+  {
+   "id": "ST-5.2-w4",
+   "section": "The law of large numbers",
+   "example": "Coin-polling sample size via the worst-case Bernoulli variance",
+   "code": "import math\nn = math.ceil(0.25 / (0.05 * 0.05**2))      # worst case p(1-p) = 1/4\nprint(\"n >=\", n)\n",
+   "claims": [
+    {
+     "var": "n",
+     "text": "2000"
+    }
+   ],
+   "output": "n >= 2000\n",
+   "code_sha256": "f00fa95a3ccfbbc7c5ebb224f13ec866125e18913b1aa99c498120b4c16d2fdf",
+   "status": "ok",
+   "result": [
+    {
+     "var": "n",
+     "text": "2000",
+     "ok": true,
+     "computed": "2000"
+    }
+   ]
+  },
+  {
+   "id": "ST-5.2-w5",
+   "section": "The law of large numbers",
+   "example": "Proving the WLLN for Bernoulli trials via Chebyshev and a limit",
+   "code": "import sympy as sp\nn, t = sp.symbols(\"n t\", positive=True)\nbound = sp.Rational(1, 4) / (n * t**2)     # sigma^2 = p(1-p) <= 1/4\nlimit = sp.limit(bound, n, sp.oo)\nprint(\"bound =\", bound, \"| limit as n -> oo:\", limit)\n",
+   "claims": [
+    {
+     "var": "bound",
+     "text": "\\tfrac{1}{4nt^2}"
+    },
+    {
+     "var": "limit",
+     "text": "0"
+    }
+   ],
+   "output": "bound = 1/(4*n*t**2) | limit as n -> oo: 0\n",
+   "code_sha256": "ef878624342c5acf71296fccabd68b726ed97ea60dbf03ebcf430597470d83f8",
+   "status": "ok",
+   "result": [
+    {
+     "var": "bound",
+     "text": "\\tfrac{1}{4nt^2}",
+     "ok": true,
+     "computed": "1/(4*n*t**2)"
+    },
+    {
+     "var": "limit",
+     "text": "0",
+     "ok": true,
+     "computed": "0"
+    }
+   ]
+  },
+  {
+   "id": "ST-5.3-w0",
+   "section": "Expectation inequalities: Cauchy–Schwarz and Jensen",
+   "example": "Bound a product expectation",
+   "code": "import math\nEX2 = 1 + 1**2                              # Var + mean^2\nEY2 = 1 + 2**2\nbound = math.sqrt(EX2 * EY2)\nimport sympy as sp\nbound_exact = sp.sqrt(EX2 * EY2)\nprint(\"|E[XY]| <=\", bound_exact, \"~\", round(bound, 3))\n",
+   "claims": [
+    {
+     "var": "bound_exact",
+     "text": "sqrt(10)"
+    },
+    {
+     "var": "bound",
+     "text": "3.162"
+    }
+   ],
+   "output": "|E[XY]| <= sqrt(10) ~ 3.162\n",
+   "code_sha256": "e7fcc1551b6ae1c3105311bef9680fbe032b74d69235a411860c463d25528ce0",
+   "status": "ok",
+   "result": [
+    {
+     "var": "bound_exact",
+     "text": "sqrt(10)",
+     "ok": true,
+     "computed": "sqrt(10)"
+    },
+    {
+     "var": "bound",
+     "text": "3.162",
+     "ok": true,
+     "computed": "3.1622776601683795"
+    }
+   ]
+  },
+  {
+   "id": "ST-5.3-w1",
+   "section": "Expectation inequalities: Cauchy–Schwarz and Jensen",
+   "example": "Compare square of mean and mean of squares",
+   "code": "from fractions import Fraction as F\nEX = F(1, 2) * 0 + F(1, 2) * 2\nEX2 = F(1, 2) * 0 + F(1, 2) * 4\ngap = EX2 - EX**2\nprint(\"(E[X])^2 =\", EX**2, \"| E[X^2] =\", EX2, \"| gap =\", gap)\n",
+   "claims": [
+    {
+     "var": "gap",
+     "text": "1"
+    }
+   ],
+   "output": "(E[X])^2 = 1 | E[X^2] = 2 | gap = 1\n",
+   "code_sha256": "c73cce5425b22682b3fb5ba9b5be96171c857e2756f83e1ba48d5c18a4594e7f",
+   "status": "ok",
+   "result": [
+    {
+     "var": "gap",
+     "text": "1",
+     "ok": true,
+     "computed": "Fraction(1, 1)"
+    }
+   ]
+  },
+  {
+   "id": "ST-5.3-w2",
+   "section": "Expectation inequalities: Cauchy–Schwarz and Jensen",
+   "example": "Use supplied second moments",
+   "code": "import math\nbound = math.sqrt(9 * 16)\nbound = round(bound, 10)\nprint(\"|E[XY]| <=\", bound)\n",
+   "claims": [
+    {
+     "var": "bound",
+     "text": "12"
+    }
+   ],
+   "output": "|E[XY]| <= 12.0\n",
+   "code_sha256": "eaae78e2385a322757e492e7d5f9381486119023d0134ca9df5ff282ec6d2a34",
+   "status": "ok",
+   "result": [
+    {
+     "var": "bound",
+     "text": "12",
+     "ok": true,
+     "computed": "12.0"
+    }
+   ]
+  },
+  {
+   "id": "ST-5.3-w3",
+   "section": "Expectation inequalities: Cauchy–Schwarz and Jensen",
+   "example": "Bound covariance without independence",
+   "code": "import math\nbound = math.sqrt(4 * 9)                    # Cauchy-Schwarz on the centred variables\nbound = round(bound, 10)\nprint(\"|Cov(X,Y)| <=\", bound)\n",
+   "claims": [
+    {
+     "var": "bound",
+     "text": "6"
+    }
+   ],
+   "output": "|Cov(X,Y)| <= 6.0\n",
+   "code_sha256": "d3d3e7725265d354393f47cf7050eb8474c21f4a4b232512a770480e459ccc0a",
+   "status": "ok",
+   "result": [
+    {
+     "var": "bound",
+     "text": "6",
+     "ok": true,
+     "computed": "6.0"
+    }
+   ]
+  },
+  {
+   "id": "ST-5.3-w5",
+   "section": "Expectation inequalities: Cauchy–Schwarz and Jensen",
+   "example": "Recognize equality and limits of the information",
+   "code": "import math\nEX2 = 4\nlhs = 3 * EX2                               # E[XY] = E[3X^2]\nrhs = math.sqrt(EX2 * 9 * EX2)              # E[Y^2] = 9 E[X^2]\nequality = math.isclose(abs(lhs), rhs)\nprint(\"|E[XY]| =\", lhs, \"| sqrt(E[X^2]E[Y^2]) =\", rhs, \"| equality:\", equality)\n",
+   "claims": [
+    {
+     "var": "lhs",
+     "text": "12"
+    },
+    {
+     "var": "equality",
+     "text": "Equality holds",
+     "expect": true
+    }
+   ],
+   "output": "|E[XY]| = 12 | sqrt(E[X^2]E[Y^2]) = 12.0 | equality: True\n",
+   "code_sha256": "5115d72e9029d2f4c0d057befbe4f53380516cd6c226d30a37f6dc95108d2b2c",
+   "status": "ok",
+   "result": [
+    {
+     "var": "lhs",
+     "text": "12",
+     "ok": true,
+     "computed": "12"
+    },
+    {
+     "var": "equality",
+     "text": "Equality holds",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "ST-5.4-w0",
+   "section": "The central limit theorem and sample means",
+   "example": "Standardize an average step by step",
+   "code": "from statistics import NormalDist\nimport math\nz = (103 - 100) / (15 / math.sqrt(64))\ntail = 1 - NormalDist().cdf(z)\nz = round(z, 10)\nprint(\"Z =\", z, \"| P(mean > 103) ~\", round(tail, 4))\n",
+   "claims": [
+    {
+     "var": "z",
+     "text": "Z=1.6"
+    },
+    {
+     "var": "tail",
+     "text": "0.0548"
+    }
+   ],
+   "output": "Z = 1.6 | P(mean > 103) ~ 0.0548\n",
+   "code_sha256": "44f4ad75bcd5bf1cd98a51189ae684f5f01eb80e2d410730dde26fde440f266d",
+   "status": "ok",
+   "result": [
+    {
+     "var": "z",
+     "text": "Z=1.6",
+     "ok": true,
+     "computed": "1.6"
+    },
+    {
+     "var": "tail",
+     "text": "0.0548",
+     "ok": true,
+     "computed": "0.054799291699557884"
+    }
+   ]
+  },
+  {
+   "id": "ST-5.4-w1",
+   "section": "The central limit theorem and sample means",
+   "example": "Compute the standard error",
+   "code": "import math\nse = 12 / math.sqrt(36)\nse = round(se, 10)\nprint(\"SE =\", se)\n",
+   "claims": [
+    {
+     "var": "se",
+     "text": "2"
+    }
+   ],
+   "output": "SE = 2.0\n",
+   "code_sha256": "ba306982a0c26d6f685118c72e0cc71b16644b45a72125318b294c33667225f9",
+   "status": "ok",
+   "result": [
+    {
+     "var": "se",
+     "text": "2",
+     "ok": true,
+     "computed": "2.0"
+    }
+   ]
+  },
+  {
+   "id": "ST-5.4-w2",
+   "section": "The central limit theorem and sample means",
+   "example": "Choose a sample size from standard error",
+   "code": "import math\nn = math.ceil((10 / 2) ** 2)                # sigma / sqrt(n) <= 2\nprint(\"n >=\", n)\n",
+   "claims": [
+    {
+     "var": "n",
+     "text": "25"
+    }
+   ],
+   "output": "n >= 25\n",
+   "code_sha256": "67c0d2c9df69898a5b225e70394f03f9c034a7224fbb395f80f2099d8223b9db",
+   "status": "ok",
+   "result": [
+    {
+     "var": "n",
+     "text": "25",
+     "ok": true,
+     "computed": "25"
+    }
+   ]
+  },
+  {
+   "id": "ST-5.4-w3",
+   "section": "The central limit theorem and sample means",
+   "example": "Distinguish a sum from an average",
+   "code": "import math\nn, mu, sigma = 25, 4, 3\nsum_mean, sum_sd = n * mu, sigma * math.sqrt(n)\navg_mean, avg_sd = mu, sigma / math.sqrt(n)\nsum_mean, sum_sd, avg_mean, avg_sd = (round(v, 10) for v in (sum_mean, sum_sd, avg_mean, avg_sd))\nprint(\"sum: mean\", sum_mean, \"SD\", sum_sd, \"| average: mean\", avg_mean, \"SD\", avg_sd)\n",
+   "claims": [
+    {
+     "var": "sum_mean",
+     "text": "100"
+    },
+    {
+     "var": "sum_sd",
+     "text": "15"
+    },
+    {
+     "var": "avg_mean",
+     "text": "4"
+    },
+    {
+     "var": "avg_sd",
+     "text": "0.6"
+    }
+   ],
+   "output": "sum: mean 100 SD 15.0 | average: mean 4 SD 0.6\n",
+   "code_sha256": "6f67de8e0fb43ee5f1aab5d69e5941fea2799dad8ed4267978be43ed1289ca8d",
+   "status": "ok",
+   "result": [
+    {
+     "var": "sum_mean",
+     "text": "100",
+     "ok": true,
+     "computed": "100"
+    },
+    {
+     "var": "sum_sd",
+     "text": "15",
+     "ok": true,
+     "computed": "15.0"
+    },
+    {
+     "var": "avg_mean",
+     "text": "4",
+     "ok": true,
+     "computed": "4"
+    },
+    {
+     "var": "avg_sd",
+     "text": "0.6",
+     "ok": true,
+     "computed": "0.6"
+    }
+   ]
+  },
+  {
+   "id": "ST-5.4-w4",
+   "section": "The central limit theorem and sample means",
+   "example": "Check whether a CLT approximation is needed",
+   "code": "import math\nz = (12 - 10) / (4 / math.sqrt(4))\nz = round(z, 10)\nprint(\"Z =\", z, \"(exact: normal observations)\")\n",
+   "claims": [
+    {
+     "var": "z",
+     "text": "Z=1"
+    }
+   ],
+   "output": "Z = 1.0 (exact: normal observations)\n",
+   "code_sha256": "47947feebdc5d53142a32427556c516a540637cbc863f87c9f71ef458acef8b4",
+   "status": "ok",
+   "result": [
+    {
+     "var": "z",
+     "text": "Z=1",
+     "ok": true,
+     "computed": "1.0"
+    }
+   ]
+  }
+ ]
+}

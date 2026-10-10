@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "personal-crew/briefing/source-overrides.schema.json",
+  "title": "Briefing source switches and added sources",
+  "description": "Luis's file at <app>/data/briefing/source-overrides.json. Shared contract between the briefing skill (scripts/engine/brief/source_overrides.py, which only reads it) and the dashboard panel that writes it. Merged in memory on every run; config/source-registry.yaml and config/interests.yaml are never changed. Writes are atomic (temp file in the same folder, then rename), UTF-8, LF. JSON Schema cannot express the rules in x-rules, so both sides must check them; source_overrides.validate() does.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "toggles", "added"],
+  "x-unique-fields": ["id", "url"],
+  "x-rules": [
+    "toggles: a key must be an existing registry id; an unknown id is ignored with a warning",
+    "toggles: true on a registry source with status unavailable is refused with a warning",
+    "toggles: youtube-category ids are ignored with a warning; channels are switched in youtube-channels.json",
+    "added: no two entries share an id, and no id equals a registry id",
+    "added: no url repeats a registry source url or an earlier added url; a GitHub repo counts once, as a repo page or as its releases.atom",
+    "added: url must be public https: no credentials, no localhost, .local or .internal names, no private or loopback IP literals, no youtube.com",
+    "added: kind github_releases needs a https://github.com/<owner>/<repo> url and category github_releases",
+    "a missing file, unreadable JSON or a wrong top-level shape means registry defaults plus a warning; a bad added entry is skipped with a warning and the rest applies"
+  ],
+  "properties": {
+    "schema": {"const": 1},
+    "toggles": {
+      "description": "Registry id -> on (true) or off (false). Absent means the registry default (status enabled = on).",
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z0-9][a-z0-9-]{0,63}$"},
+      "additionalProperties": {"type": "boolean"}
+    },
+    "added": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {"$ref": "#/$defs/added"}
+    }
+  },
+  "$defs": {
+    "added": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "category", "kind", "url", "enabled", "added_at"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^luis-[a-z0-9-]{3,60}$"},
+        "name": {"type": "string", "minLength": 1, "maxLength": 120},
+        "category": {
+          "description": "A registry category other than youtube.",
+          "enum": ["ai_labs", "ai_news", "research", "github_trending", "github_releases", "huggingface",
+                   "community", "newsletters", "benchmarks", "tech", "security", "world", "economy",
+                   "health", "local"]
+        },
+        "kind": {
+          "description": "rss/atom: the RSS loop. github_releases: the repo's releases.atom. web: one GET of the page, keeping same-host links under its path (lab_news collector).",
+          "enum": ["rss", "atom", "github_releases", "web"]
+        },
+        "url": {"type": "string", "pattern": "^https://[^/@\\s]+\\.[^/@\\s]+", "maxLength": 2048},
+        "enabled": {"description": "false keeps the source listed but unread.", "type": "boolean"},
+        "added_at": {"type": "string", "format": "date-time"}
+      }
+    }
+  }
+}

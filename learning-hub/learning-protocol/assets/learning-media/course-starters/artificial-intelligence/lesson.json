@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "id": "artificial-intelligence-media-starter-v1",
+  "title": "What does a classifier predict?",
+  "course_id": "artificial-intelligence",
+  "topic_id": "media.classification",
+  "style": "pearl-and-ink-vector-presenter-v1",
+  "source_refs": [
+    {
+      "path": "knowledge/learning-hub/media-notes/artificial-intelligence.md",
+      "scope": "supplemental-authored",
+      "sha256": "52f3fce95cadec3817abd0d341eb58630022b45e05351d35da7e05e450c4138a"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "question",
+      "heading": "A classifier chooses a category",
+      "kind": "asset",
+      "lines": [
+        "Input: measurements describing an item.",
+        "Output: a predicted category, not certainty."
+      ],
+      "narration": "A classifier takes information about an item and predicts a category. Imagine sorting fruit into apple or pear. A prediction can be wrong, so the category alone does not prove the model is reliable.",
+      "visual_assets": [
+        {
+          "path": "assets/learning-media/course-starters/artificial-intelligence/question.svg",
+          "sha256": "3a17b908f5516971269ea7c2e1a1b2146cc1810f633886703f4ea431202d0569",
+          "at": 0,
+          "alt": "Three boxes connect fruit measurements to a classifier and an apple-or-pear prediction."
+        }
+      ]
+    },
+    {
+      "id": "meaning",
+      "heading": "Training examples connect inputs to labels",
+      "kind": "asset",
+      "lines": [
+        "A label is the category recorded for an example.",
+        "Learning looks for patterns; it does not prove a rule."
+      ],
+      "narration": "A label is the category recorded for a training example. The model learns patterns connecting measurements to labels. Our tiny illustration uses a shape score; real fruit can overlap, so this is not a reliable fruit identification system.",
+      "visual_assets": [
+        {
+          "path": "assets/learning-media/course-starters/artificial-intelligence/meaning.svg",
+          "sha256": "7b20fb67412f100aea21ddb48ad1492a4bc75dd5fff35f65844d611d4dccfd1d",
+          "at": 0,
+          "alt": "A toy training illustration associates shape score zero point two with apple and zero point eight with pear."
+        }
+      ]
+    },
+    {
+      "id": "example",
+      "heading": "Apply a toy rule to a new item",
+      "kind": "asset",
+      "lines": [
+        "Illustrative rule: score < 0.5 predicts apple.",
+        "Otherwise predict pear. This is not a trained model."
+      ],
+      "narration": "To make prediction concrete, use a hand-written toy rule. A shape score below zero point five predicts apple; otherwise it predicts pear. A new score of zero point seven predicts pear. That rule has not been trained or validated.",
+      "visual_assets": [
+        {
+          "path": "assets/learning-media/course-starters/artificial-intelligence/example.svg",
+          "sha256": "e3befa6f4df105cfb707571b6b877e360745f612847ebe2ec5f6885a46fda31b",
+          "at": 0,
+          "alt": "A score of zero point seven fails the less-than-zero-point-five condition and predicts pear."
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "heading": "Pause: separate prediction from evidence",
+      "kind": "asset",
+      "lines": [
+        "The toy rule receives score 0.3. What is predicted?",
+        "Why must a test example stay out of training?"
+      ],
+      "narration": "Try a score of zero point three. What does this rule predict? Then explain why a test example must stay out of training and tuning. Reusing its answer makes the evaluation less independent.",
+      "visual_assets": [
+        {
+          "path": "assets/learning-media/course-starters/artificial-intelligence/practice.svg",
+          "sha256": "66a5e461b90a8400f1f3bee44f870bb8c88fa11e217be1e6f7953e02954d926d",
+          "at": 0,
+          "alt": "The practice shows score zero point three, an unknown prediction, and a separately held test label."
+        }
+      ]
+    }
+  ]
+}

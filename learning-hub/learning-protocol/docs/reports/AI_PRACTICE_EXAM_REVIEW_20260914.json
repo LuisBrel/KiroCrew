@@ -1,0 +1,135 @@
+{
+  "reviewed_at_utc": "2026-09-14T08:48:40.429193+00:00",
+  "source": {
+    "path": "input/artificial_intelligence/sources/DLBDSEAIS01 Practice Exam.pdf",
+    "sha256": "5be38b0ff2667a1063c26b60c221d374d02ccc451ce746094a6a98ac639a1a06",
+    "course_code": "DLBDSEAIS01",
+    "exam_id": "751824",
+    "pages": 13
+  },
+  "catalog_sha256": "4e8acd8eba509c76b7fc708b766dc057762db4149fbc1b6d493dad2c1d9bff44",
+  "scope": "Read-only topic comparison of extracted original practice-exam text against provisional five-unit, sixteen-section catalog. No answer generation, guide modification, learner assessment, or current exam-rules certification.",
+  "method": "pypdf text extraction with canonical LP Python; read all thirteen extracted pages. Question wording appears duplicated in the PDF text layer. Pages 1-6 contain ten questions; pages 7-13 expose only running footer text. Those pages were not visually certified blank.",
+  "questions": [
+    {
+      "question": 1,
+      "page": 1,
+      "topic": "Development-set terminology and dataset roles",
+      "provisional_sections": [],
+      "mapping": "not-explicit",
+      "review_note": "No dataset split/evaluation section appears in the provisional outline."
+    },
+    {
+      "question": 2,
+      "page": 1,
+      "topic": "Capabilities and limits of narrow AI",
+      "provisional_sections": [
+        "section-2.1"
+      ],
+      "mapping": "broad-match",
+      "review_note": "Heading matches; teaching depth and distractor explanations were not reviewed."
+    },
+    {
+      "question": 3,
+      "page": 1,
+      "topic": "Named-entity extraction from text",
+      "provisional_sections": [
+        "section-4.1",
+        "section-4.2"
+      ],
+      "mapping": "broad-match",
+      "review_note": "Add an explicit entity-recognition microtopic when the primary source is available."
+    },
+    {
+      "question": 4,
+      "page": 2,
+      "topic": "Expert-system components",
+      "provisional_sections": [
+        "section-1.3"
+      ],
+      "mapping": "broad-match",
+      "review_note": "Architecture needs an explicit knowledge-base/inference/interface explanation, not only history."
+    },
+    {
+      "question": 5,
+      "page": 2,
+      "topic": "Historical NLP winter",
+      "provisional_sections": [
+        "section-1.1",
+        "section-1.2",
+        "section-4.1"
+      ],
+      "mapping": "uncertain",
+      "review_note": "AI Winter is not sufficient evidence of coverage of the particular NLP-history event. Verify course-specific terminology and dates from the coursebook."
+    },
+    {
+      "question": 6,
+      "page": 2,
+      "topic": "Pivot machine translation",
+      "provisional_sections": [
+        "section-4.1",
+        "section-4.2"
+      ],
+      "mapping": "broad-match",
+      "review_note": "Not explicit in the headings; translation mechanisms and low-resource language context need a microtopic."
+    },
+    {
+      "question": 7,
+      "page": 3,
+      "topic": "Intrinsic camera calibration parameters",
+      "provisional_sections": [
+        "section-5.2"
+      ],
+      "mapping": "broad-match",
+      "review_note": "Calibration is not explicit in the heading; verify intrinsic/extrinsic distinction is taught."
+    },
+    {
+      "question": 8,
+      "page": 4,
+      "topic": "Purpose of a confusion matrix",
+      "provisional_sections": [],
+      "mapping": "not-explicit",
+      "review_note": "No classification-evaluation section appears in the provisional outline."
+    },
+    {
+      "question": 9,
+      "page": 5,
+      "topic": "AI applications in high-tech and telecommunications",
+      "provisional_sections": [
+        "section-2.2"
+      ],
+      "mapping": "broad-match",
+      "review_note": "Sector-specific examples require source confirmation; a generic applications heading does not establish preparation."
+    },
+    {
+      "question": 10,
+      "page": 6,
+      "topic": "Harris corner detection and region interpretation",
+      "provisional_sections": [
+        "section-5.3"
+      ],
+      "mapping": "broad-match",
+      "review_note": "Explicit procedural and region-interpretation teaching is needed; feature-detection title alone does not prove coverage."
+    }
+  ],
+  "findings": {
+    "outline_omissions": [
+      "Dataset roles and development/validation terminology",
+      "Confusion matrix and classification evaluation"
+    ],
+    "uncertain_scope": [
+      "Specific NLP winter history",
+      "Pivot machine translation",
+      "Intrinsic versus extrinsic calibration",
+      "Harris detection procedure and interpreting flat/edge/corner regions",
+      "Telecommunications and high-tech application examples"
+    ],
+    "not_sampled_explicitly": [
+      "Unit 3 reinforcement learning, MDPs/value functions, TD/Q-learning",
+      "Section 4.3 vectorization",
+      "Section 5.4 semantic segmentation"
+    ],
+    "warning": "Absence from this ten-question practice exam is not evidence a topic is outside the syllabus. Broad title matches do not validate source coverage."
+  },
+  "next_step": "Obtain and register the official coursebook and any official master solution; reconcile explicit microtopics before changing or certifying the AI guide. Preserve the recovered roadmap as provisional."
+}

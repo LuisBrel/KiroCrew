@@ -1,0 +1,71 @@
+{
+  "schema": "venture.retirement-preparation-evidence.v1",
+  "date": "2026-09-19",
+  "tests": {
+    "passed": 62,
+    "skipped": 0,
+    "command": "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest -q tools/repository_retirement/tests venture-research/research_improvement/tests/test_evaluation_review.py",
+    "scope": "selected local Git and evaluation tests only",
+    "full_repository_suite": false
+  },
+  "source_sha256": {
+    "tools/repository_retirement/retire.py": "ec8a071ddfce2316badf42fbd317124b3b02cf32c582db832423325db72c5778",
+    "tools/repository_retirement/migrate.py": "1eb1e1c2972648b168c4db4b39264ac08be0d4b4ed8cd6aa404c30da02217c06",
+    "tools/repository_retirement/tests/test_migrate.py": "b408405d8c1ab5d866080f79b6e41712ecd6d2d8771fe2c4ff69de7d71bb506a",
+    "tools/repository_retirement/tests/test_retire.py": "ffad4e7dc68fe0e3bc8c62cd19ec9645bf8c3f661a1295cfbb8864f44c551fb4",
+    "venture-research/research_improvement/evaluation_review.py": "61a4889d89db3964c9992aab704a5a5f7e4541ebd9766e0f49fa2beaeff5613a",
+    "venture-research/research_improvement/tests/test_evaluation_review.py": "e428cc23a73f2ef43a9245fd2d6d6f592f37b0ca737aeb2d267fdc11100192d4"
+  },
+  "placeholder_backup": {
+    "schema": "venture.git-preservation.v1",
+    "repository": "nibelung-vault/AI-Venture",
+    "refs": {
+      "refs/heads/main": "894a92367d789250128f746e8a004bedf584332e"
+    },
+    "head": "ref: refs/heads/main",
+    "inventory": {
+      "objects": 3,
+      "object_types": {
+        "tree": 1,
+        "commit": 1,
+        "blob": 1
+      },
+      "uncompressed_object_bytes": 305,
+      "lfs_objects": {},
+      "submodule_commits": []
+    },
+    "bundle": {
+      "sha256": "53264649086b9cdefa3819187d408fc2669250679937703e43475eafa9553263",
+      "bytes": 400
+    },
+    "lfs_copied": [],
+    "restored_refs_match": true,
+    "restored_objects_match": true,
+    "source_mutated": false,
+    "network_used": false,
+    "remote_freshness_verified": false,
+    "metadata_assets_verified": false,
+    "submodule_content_verified": true,
+    "repository_deletion_authorized": false,
+    "files": {
+      "history.bundle": {
+        "sha256": "53264649086b9cdefa3819187d408fc2669250679937703e43475eafa9553263",
+        "bytes": 400
+      }
+    }
+  },
+  "standalone_restore": {
+    "status": "standalone-restore-verified",
+    "refs": {
+      "refs/heads/main": "894a92367d789250128f746e8a004bedf584332e"
+    },
+    "bundle_sha256": "53264649086b9cdefa3819187d408fc2669250679937703e43475eafa9553263",
+    "source_repository_accessed": false,
+    "metadata_restored": false,
+    "repository_deletion_authorized": false
+  },
+  "large_repository_mirrors_transferred": false,
+  "repositories_deleted": false,
+  "actions_changed": false,
+  "native_runtime_verified": false
+}

@@ -1,0 +1,805 @@
+{
+  "version": "2026-09-05",
+  "source_policy": "Original teaching examples grounded in the retained official Python, NumPy, scikit-learn and PyTorch references. Toy examples explain mechanisms; they are not production performance claims.",
+  "foundation_labs": [
+    {
+      "section": "2.1",
+      "id": "PY-FIRST-RUN",
+      "title": "Your first complete program",
+      "explanation": "A program is a sequence of instructions. This one stores a name, constructs a greeting and sends it to standard output. The quotation marks delimit text; they are not part of the stored name. Run the three lines as a script, then change one value. There is no need to install a machine-learning library to begin.",
+      "prediction": "What exact line will appear?",
+      "code": "name = 'Ada'\ngreeting = 'Hello, ' + name + '!'\nprint(greeting)\n",
+      "expected_stdout": "Hello, Ada!\n",
+      "reason": "The plus operator joins the three strings before print writes the result.",
+      "modify": "Change the name to Luis and predict the new output.",
+      "modify_answer": "Hello, Luis!"
+    },
+    {
+      "section": "3.1",
+      "id": "PY-BINDING",
+      "title": "Names are not permanently linked",
+      "explanation": "A name refers to an object. Assigning b = a makes both names refer to the current integer object. Reassigning a does not rewrite b. This differs from mutating a shared list, which is examined later. Trace the binding after each line rather than imagining names as a spreadsheet formula.",
+      "prediction": "Predict the two numbers printed.",
+      "code": "a = 4\nb = a\na = a + 3\nprint(a, b)\n",
+      "expected_stdout": "7 4\n",
+      "reason": "a is rebound to 7; b still refers to 4.",
+      "modify": "Move b = a after the addition. What changes?",
+      "modify_answer": "The output becomes 7 7 because b is assigned after a has been rebound."
+    },
+    {
+      "section": "3.2",
+      "id": "PY-LOOP-TRACE",
+      "title": "Trace a loop one iteration at a time",
+      "explanation": "range(1, 6, 2) produces 1, 3 and 5: the stop value is excluded. The accumulator begins at zero, and each iteration replaces it with the old total plus the current value. A trace table makes the state transition visible: (1,1), (3,4), (5,9).",
+      "prediction": "Predict the final total.",
+      "code": "total = 0\nfor value in range(1, 6, 2):\n    total += value\nprint(total)\n",
+      "expected_stdout": "9\n",
+      "reason": "The additions are 0 + 1 = 1, 1 + 3 = 4, and 4 + 5 = 9.",
+      "modify": "Change the stop argument from 6 to 5.",
+      "modify_answer": "The values become 1 and 3, so the total is 4. A range does not include its stop."
+    },
+    {
+      "section": "4.1",
+      "id": "PY-ALIAS-COPY",
+      "title": "Shared mutation versus a shallow copy",
+      "explanation": "The assignment alias = original does not construct a second list. original.copy() does construct a second outer list. Appending to the shared original is visible through alias, but the copied outer list retains its earlier elements. A shallow copy still shares nested objects; it is not a general deep-copy operation.",
+      "prediction": "Predict all three printed lists.",
+      "code": "original = [1, 2]\nalias = original\nsnapshot = original.copy()\nalias.append(3)\nprint(original)\nprint(alias)\nprint(snapshot)\n",
+      "expected_stdout": "[1, 2, 3]\n[1, 2, 3]\n[1, 2]\n",
+      "reason": "The first two names share one list. The snapshot is a different outer list.",
+      "modify": "Replace original with [[1], [2]] and append 9 to alias[0]. Does the shallow snapshot change?",
+      "modify_answer": "Yes. Its first inner list is shared, so both outer lists contain [1, 9] in the first position."
+    },
+    {
+      "section": "4.2",
+      "id": "PY-COMPREHENSION",
+      "title": "Transform, filter and order deliberately",
+      "explanation": "The condition filters source values before the expression constructs an output element. sorted creates a new ordered list; it does not sort the source in place. Separate these operations mentally so that changing a condition does not accidentally change the intended transformation.",
+      "prediction": "Predict the result and the unchanged source.",
+      "code": "values = [3, -2, 1, 0]\nresult = sorted(x * x for x in values if x > 0)\nprint(result)\nprint(values)\n",
+      "expected_stdout": "[1, 9]\n[3, -2, 1, 0]\n",
+      "reason": "Only 3 and 1 pass the condition. Their squares are sorted into a new list.",
+      "modify": "Use x >= 0 instead.",
+      "modify_answer": "The result becomes [0, 1, 9]; the source remains unchanged."
+    },
+    {
+      "section": "5.1",
+      "id": "PY-RETURN-CONTRACT",
+      "title": "Return a result rather than only displaying it",
+      "explanation": "A return value can be used by another expression. Printing is an external effect. This function rejects an empty collection because its mean is undefined under the chosen contract. The caller can then decide how to present the valid result or report the error.",
+      "prediction": "Predict the printed mean.",
+      "code": "def mean(values):\n    if not values:\n        raise ValueError('at least one value is required')\n    return sum(values) / len(values)\n\nanswer = mean([2, 4, 6])\nprint(answer)\n",
+      "expected_stdout": "4.0\n",
+      "reason": "The function returns 12 / 3. Division produces a float.",
+      "modify": "What should mean([]) do, and why not return zero?",
+      "modify_answer": "It raises the declared ValueError. Zero would incorrectly claim a numerical mean for an empty collection."
+    },
+    {
+      "section": "5.2",
+      "id": "PY-PURE-CORE",
+      "title": "Separate a calculation from its presentation",
+      "explanation": "Use integer cents here so the example does not hide binary floating-point rounding. The pure calculation accepts prices and returns a total. Printing happens outside the function. The same calculation can therefore serve a command-line interface, a test or a later HTTP handler.",
+      "prediction": "Predict the subtotal in cents.",
+      "code": "def subtotal(prices_in_cents):\n    return sum(prices_in_cents)\n\nprint(subtotal([125, 250, 75]))\n",
+      "expected_stdout": "450\n",
+      "reason": "The sum is independent of the presentation channel.",
+      "modify": "Add a 50-cent fixed fee without putting print inside the function.",
+      "modify_answer": "A pure function can return sum(prices_in_cents) + 50; the caller prints 500 for the given input."
+    },
+    {
+      "section": "6.1",
+      "id": "PY-JSON-BOUNDARY",
+      "title": "Parsing is not the same as validation",
+      "explanation": "A JSON parser establishes JSON syntax, not your application's rules. After parsing, inspect required keys and value types. This example deliberately uses type(value) is int so True is not accepted as an age merely because bool is a subclass of int in Python.",
+      "prediction": "Predict the printed age.",
+      "code": "import json\nrecord = json.loads('{\"age\": 21}')\nage = record.get('age')\nif type(age) is not int or age < 0:\n    raise ValueError('age must be a nonnegative integer')\nprint(age)\n",
+      "expected_stdout": "21\n",
+      "reason": "The parsed value meets both the type rule and the nonnegative constraint.",
+      "modify": "Would {\"age\": true} pass?",
+      "modify_answer": "No. JSON true becomes Python True, whose exact type is bool, so this boundary rejects it."
+    },
+    {
+      "section": "6.2",
+      "id": "PY-EXCEPTION",
+      "title": "Report an expected failure without hiding unrelated errors",
+      "explanation": "Catch the failure you can meaningfully handle. int('three') raises ValueError; catching that type lets this small interface provide a useful message. A blanket except could also conceal a programming defect or an interruption unrelated to invalid input.",
+      "prediction": "Predict the message.",
+      "code": "try:\n    quantity = int('three')\nexcept ValueError:\n    print('Please enter a whole number.')\n",
+      "expected_stdout": "Please enter a whole number.\n",
+      "reason": "The conversion fails before quantity is assigned.",
+      "modify": "Change the input to '3'. Does the error message still print?",
+      "modify_answer": "No. Conversion succeeds and the except block is not entered. Add a success branch deliberately when needed."
+    },
+    {
+      "section": "7.2",
+      "id": "PY-CLI-PARSE",
+      "title": "Give a command-line option a typed contract",
+      "explanation": "An argument parser can turn a string option into an integer and reject invalid syntax. It does not automatically enforce every business rule, such as a positive count. Passing an explicit argument list makes this small demonstration independent of the surrounding process's command line.",
+      "prediction": "Predict the parsed value and its type.",
+      "code": "import argparse\nparser = argparse.ArgumentParser()\nparser.add_argument('--count', type=int, required=True)\nargs = parser.parse_args(['--count', '3'])\nprint(args.count, type(args.count).__name__)\n",
+      "expected_stdout": "3 int\n",
+      "reason": "The type converter runs during argument parsing.",
+      "modify": "Where should a rule count > 0 be checked?",
+      "modify_answer": "Add a validation step or a custom argument type; type=int alone also accepts zero and negative integers."
+    },
+    {
+      "section": "8.1",
+      "id": "PY-CLASS-INVARIANT",
+      "title": "Protect a small object's invariant",
+      "explanation": "A class groups state with operations, but the programmer still has to enforce valid transitions. Here balance may never become negative. The withdrawal checks the proposed amount before changing state, so a rejected operation does not partially alter the object.",
+      "prediction": "Predict the balance after the valid withdrawal.",
+      "code": "class Wallet:\n    def __init__(self, balance):\n        if balance < 0:\n            raise ValueError('negative balance')\n        self.balance = balance\n    def withdraw(self, amount):\n        if amount < 0 or amount > self.balance:\n            raise ValueError('invalid withdrawal')\n        self.balance -= amount\n\nw = Wallet(10)\nw.withdraw(3)\nprint(w.balance)\n",
+      "expected_stdout": "7\n",
+      "reason": "The permitted state transition is 10 minus 3.",
+      "modify": "What must remain true after a rejected withdrawal of 20?",
+      "modify_answer": "The balance remains 7. A failed operation must not apply part of the state change."
+    },
+    {
+      "section": "8.2",
+      "id": "PY-GENERATOR",
+      "title": "An iterator remembers its position",
+      "explanation": "A generator produces elements on demand. next consumes one element; a later list conversion consumes only what remains. Reusing an exhausted iterator is different from iterating over a reusable list again.",
+      "prediction": "Predict both printed lines.",
+      "code": "squares = (x * x for x in range(1, 4))\nprint(next(squares))\nprint(list(squares))\n",
+      "expected_stdout": "1\n[4, 9]\n",
+      "reason": "The first square was already consumed before list collected the remainder.",
+      "modify": "What would a second list(squares) return?",
+      "modify_answer": "An empty list, because the generator is exhausted."
+    },
+    {
+      "section": "9.1",
+      "id": "PY-BOUNDARY-TEST",
+      "title": "A boundary test distinguishes two implementations",
+      "explanation": "The words 'at most' include equality. A test at exactly the limit distinguishes <= from <, while tests far below or above the limit would not reveal that particular defect. Choose cases from the contract rather than only from the current implementation.",
+      "prediction": "Will the assertions pass and what is printed?",
+      "code": "def within_limit(value, limit):\n    return value <= limit\n\nassert within_limit(3, 3) is True\nassert within_limit(4, 3) is False\nprint('boundary checks passed')\n",
+      "expected_stdout": "boundary checks passed\n",
+      "reason": "The equality case is intentionally accepted.",
+      "modify": "Replace <= with <. Which assertion detects the defect?",
+      "modify_answer": "The first assertion fails because equality must be accepted."
+    },
+    {
+      "section": "9.2",
+      "id": "PY-TYPE-HINT",
+      "title": "A type annotation does not coerce a runtime value",
+      "explanation": "Annotations communicate a contract to readers and static tools. Ordinary Python execution does not automatically check or convert every annotated argument. This deliberately incorrect call demonstrates why untrusted inputs still need runtime validation.",
+      "prediction": "Predict what happens despite the annotation.",
+      "code": "def double(value: int) -> int:\n    return value * 2\n\nprint(double('3'))\n",
+      "expected_stdout": "33\n",
+      "reason": "At runtime the argument is a string, so multiplication repeats it. A static checker should flag this call.",
+      "modify": "Add a runtime check for an exact integer.",
+      "modify_answer": "Reject when type(value) is not int before multiplying. Decide explicitly whether booleans should be accepted."
+    },
+    {
+      "section": "10.1",
+      "id": "PY-BISECT",
+      "title": "A search result is an insertion point",
+      "explanation": "bisect_left operates on an already sorted sequence and returns the first position where the target could be inserted without changing the ordering. That position is not proof that the value exists. Check the bounds and equality before claiming a successful lookup.",
+      "prediction": "Predict both insertion positions.",
+      "code": "from bisect import bisect_left\nvalues = [2, 4, 8, 16]\nprint(bisect_left(values, 8))\nprint(bisect_left(values, 7))\n",
+      "expected_stdout": "2\n2\n",
+      "reason": "Both values would be inserted at index 2; only 8 is actually present there.",
+      "modify": "How do you turn the insertion point into an exact membership test?",
+      "modify_answer": "Use i < len(values) and values[i] == target after computing i."
+    },
+    {
+      "section": "11.1",
+      "id": "PY-BROADCAST",
+      "title": "Broadcast by aligning trailing dimensions",
+      "explanation": "The column array has shape (2, 1) and the row array has shape (3,). Aligning trailing dimensions treats the row as (1, 3). Each dimension is compatible because one side is 1. The result is (2, 3), not an elementwise pairing of two flattened arrays.",
+      "prediction": "Predict the output shape and values.",
+      "code": "import numpy as np\ncolumn = np.array([[1], [2]])\nrow = np.array([10, 20, 30])\nresult = column + row\nprint(result.shape)\nprint(result.tolist())\n",
+      "expected_stdout": "(2, 3)\n[[11, 21, 31], [12, 22, 32]]\n",
+      "reason": "Each column value is combined with every row value through compatible singleton dimensions.",
+      "modify": "Would shapes (2, 2) and (3,) broadcast?",
+      "modify_answer": "No. The trailing dimensions 2 and 3 are unequal and neither is 1."
+    },
+    {
+      "section": "12.2",
+      "id": "PY-SQL-AGGREGATE",
+      "title": "Ask the database a bounded question",
+      "explanation": "The database in this example exists only in memory. Parameter binding sends values separately from SQL syntax. The query asks for one aggregate rather than loading every row into Python. Explicit transaction and connection lifetimes matter in persistent applications.",
+      "prediction": "Predict the sum.",
+      "code": "import sqlite3\nwith sqlite3.connect(':memory:') as db:\n    db.execute('CREATE TABLE sales (cents INTEGER NOT NULL)')\n    db.executemany('INSERT INTO sales VALUES (?)', [(100,), (250,), (50,)])\n    total = db.execute('SELECT SUM(cents) FROM sales').fetchone()[0]\nprint(total)\n",
+      "expected_stdout": "400\n",
+      "reason": "The database sums the three integer amounts.",
+      "modify": "What should happen when an empty table is summed?",
+      "modify_answer": "SQLite SUM returns NULL, exposed as None. Handle that case explicitly or use COALESCE when the domain defines an empty total as zero."
+    },
+    {
+      "section": "13.1",
+      "id": "PY-EXPECTED-VALUE",
+      "title": "Calculate an exact expectation before simulating",
+      "explanation": "For a fair six-sided die, every listed outcome has probability one sixth. The expected value is a probability-weighted average, not a possible guaranteed next roll. An exact small calculation is a useful oracle for a later simulation.",
+      "prediction": "Predict the expected value.",
+      "code": "outcomes = [1, 2, 3, 4, 5, 6]\nexpectation = sum(outcomes) / len(outcomes)\nprint(expectation)\n",
+      "expected_stdout": "3.5\n",
+      "reason": "The sum is 21 and there are six equally likely outcomes.",
+      "modify": "Can the next die roll equal the expectation?",
+      "modify_answer": "Not for this die. An expectation summarizes a distribution; it need not be an attainable individual outcome."
+    },
+    {
+      "section": "14.1",
+      "id": "PY-LEAKAGE",
+      "title": "Fit preprocessing using training data only",
+      "explanation": "A fitted preprocessing statistic is learned from data. Here the training mean is 10. A held-out value of 100 is transformed relative to that training mean; including it in the mean would let held-out information affect the learned transformation. The held-out value is intentionally extreme to make the leak visible.",
+      "prediction": "Predict the training mean and transformed held-out value.",
+      "code": "train = [8, 10, 12]\ntest = [100]\ntrain_mean = sum(train) / len(train)\nprint(train_mean)\nprint(test[0] - train_mean)\n",
+      "expected_stdout": "10.0\n90.0\n",
+      "reason": "The test value does not participate in fitting the mean.",
+      "modify": "What mean results from fitting on train + test?",
+      "modify_answer": "32.5. That leaks held-out information and changes the transformation used in evaluation."
+    },
+    {
+      "section": "14.2",
+      "id": "PY-PRECISION-RECALL",
+      "title": "Two metrics answer different questions",
+      "explanation": "Precision asks how many predicted positives were correct. Recall asks how many actual positives were found. A denominator of zero needs an explicit policy; this toy example avoids that ambiguity so the distinction is visible.",
+      "prediction": "Predict precision and recall.",
+      "code": "tp, fp, fn = 3, 1, 2\nprecision = tp / (tp + fp)\nrecall = tp / (tp + fn)\nprint(f'{precision:.2f} {recall:.2f}')\n",
+      "expected_stdout": "0.75 0.60\n",
+      "reason": "The denominators are 4 predicted positives and 5 actual positives.",
+      "modify": "What does an increase in false negatives do when TP and FP stay fixed?",
+      "modify_answer": "It lowers recall but leaves precision unchanged."
+    },
+    {
+      "section": "16.1",
+      "id": "PY-GRADIENT-CHECK",
+      "title": "Check a derivative with finite differences",
+      "explanation": "For f(x) = x squared, the analytic derivative at x = 2 is 4. A central difference evaluates the function on either side of the point and divides by twice the step. This is a debugging oracle for a small calculation, not an efficient replacement for backpropagation.",
+      "prediction": "Predict the rounded numerical derivative.",
+      "code": "def f(x):\n    return x * x\nx, epsilon = 2.0, 1e-5\ngradient = (f(x + epsilon) - f(x - epsilon)) / (2 * epsilon)\nprint(round(gradient, 4))\n",
+      "expected_stdout": "4.0\n",
+      "reason": "The central difference agrees with the analytic derivative 2x at this point.",
+      "modify": "Why not make epsilon arbitrarily tiny?",
+      "modify_answer": "Subtracting nearly equal floating-point values can amplify roundoff. Test a sensible range of step sizes."
+    },
+    {
+      "section": "16.2",
+      "id": "PY-GRADIENT-DESCENT",
+      "title": "Separate a loss, gradient and update",
+      "explanation": "The loss is (weight minus 3) squared. Its derivative is twice (weight minus 3). Subtracting a quarter of that derivative moves weight toward 3. The learning rate controls the step; a decreasing toy loss does not establish that a full model generalizes.",
+      "prediction": "Predict the weight after each of two steps.",
+      "code": "weight = 0.0\nlearning_rate = 0.25\nfor _ in range(2):\n    gradient = 2 * (weight - 3)\n    weight -= learning_rate * gradient\n    print(weight)\n",
+      "expected_stdout": "1.5\n2.25\n",
+      "reason": "The two updates are 0 - 0.25(-6) and 1.5 - 0.25(-3).",
+      "modify": "What happens at learning_rate = 1 for this particular quadratic?",
+      "modify_answer": "Starting at zero, the weight alternates between 0 and 6. The step is too large to converge."
+    }
+  ],
+  "advanced_units": [
+    {
+      "number": "19",
+      "phase_id": "P03",
+      "title": "Algorithms, Systems and Reliable Boundaries",
+      "sections": [
+        {
+          "title": "Algorithms as invariants and resource tradeoffs",
+          "summary": "An algorithm is more than a piece of working code: it maintains an invariant while moving toward a result under resource constraints. Binary search preserves the claim that any matching value still lies within the remaining interval. Each comparison removes a portion that cannot contain the answer. Its logarithmic comparison count assumes sorted random-access data; paying to sort once may or may not be worthwhile for the intended workload. A hash table offers different expected lookup behavior but different ordering, memory and worst-case properties. State the workload before choosing a structure.",
+          "explanation": "Begin with a small example and write the interval after each comparison. Only then generalize to a loop invariant and a termination measure. For complexity, distinguish number of elements, number of comparisons, cost of a comparison and cost of moving data. A fast algorithm on tiny inputs can still be slower in practice because constant factors and allocation matter. Measure a representative workload, but do not treat one timing as proof of an asymptotic claim.",
+          "key_points": [
+            "State the invariant before the loop.",
+            "Define what decreases so termination is clear.",
+            "Separate algorithmic complexity from measured latency.",
+            "Check sortedness and boundary cases before binary search."
+          ],
+          "question": "Why can a binary-search insertion point fail to prove membership?",
+          "answer": "The position identifies where the value could be inserted. You must also check that the position is in bounds and the stored value equals the target.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              "Define the required result",
+              "Choose a representation and invariant",
+              "Advance while preserving the invariant",
+              "Check termination and boundary cases",
+              "Measure the actual workload"
+            ]
+          }
+        },
+        {
+          "title": "Retries, idempotency and bounded concurrency",
+          "summary": "A timeout does not prove that the other system did nothing. A request may have committed a change before its response was lost. Retrying a payment-like operation without an idempotency design can therefore apply it twice. An idempotency key identifies a logical operation, and the service must bind that key to the request and retained result. Concurrency introduces a second boundary: a queue, semaphore or worker limit must bound outstanding work rather than launching an unlimited task for every input.",
+          "explanation": "Separate validation, authorization, execution and acknowledgement. Design which errors are retryable and which are permanent. Backoff helps avoid immediate repeated pressure, but it does not make a non-idempotent action safe. Cancellation also needs a policy: a cancelled caller may leave work running unless ownership and cleanup are explicit. For a small exercise, simulate a request that succeeds but loses its response; replaying the same logical request should return the retained result without applying the state transition twice.",
+          "key_points": [
+            "Timeout means unknown outcome, not guaranteed failure.",
+            "Bind an idempotency key to the logical request.",
+            "Bound in-flight work and propagate failures.",
+            "Define cancellation and cleanup ownership."
+          ],
+          "question": "A request succeeds but its response is lost. What must a safe retry preserve?",
+          "answer": "It must reuse the same logical operation identity and return the original result without repeating the side effect. A conflicting payload with the same key should be rejected.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              "Validate request and permissions",
+              "Check operation identity",
+              "Execute once or reuse recorded result",
+              "Persist outcome",
+              "Return acknowledgement"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "number": "20",
+      "phase_id": "P06",
+      "title": "Neural Networks from First Principles",
+      "sections": [
+        {
+          "title": "Forward computation, shapes and loss",
+          "summary": "A neuron first forms a weighted sum of inputs and a bias. An activation transforms that sum. A network composes many such operations, and a loss turns its prediction and target into a scalar training objective. Keep these roles separate: parameters are learned values, activations are intermediate results, and the loss is not the model's prediction. In a dense layer with batch size B, input width I and output width O, one consistent convention uses input shape (B, I), weights (I, O) and output shape (B, O). Other libraries may store transposed weights, so check their documented convention.",
+          "explanation": "Work one tiny case before introducing a framework. Let inputs be 2 and -1, weights 0.5 and 1, and bias 1. The weighted sum is 2 times 0.5 plus -1 times 1 plus 1, which equals 1. ReLU keeps this positive value. A squared-error target of 3 gives loss (1 - 3) squared, or 4. Changing the target changes the loss but not that forward prediction. Batch dimensions must not be accidentally mixed with feature dimensions.",
+          "key_points": [
+            "Label every tensor dimension.",
+            "Separate model output from training loss.",
+            "Write the bias and activation explicitly.",
+            "Use a hand-calculated tiny case as an oracle."
+          ],
+          "question": "For the stated tiny neuron, what are the weighted sum, ReLU output and squared error against target 3?",
+          "answer": "The weighted sum is 1, ReLU outputs 1 and the squared error is 4.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              "Inputs: 2 and -1",
+              "Weighted sum plus bias: 1",
+              "ReLU output: 1",
+              "Target: 3; squared error: 4"
+            ]
+          }
+        },
+        {
+          "title": "Backpropagation, accumulation and gradient checks",
+          "summary": "Backpropagation applies the chain rule through the recorded computation. For loss (prediction minus target) squared, the derivative with respect to prediction is twice the residual. The derivative with respect to a weight also includes the input and the derivative of the activation. When a parameter influences the loss along several paths, those contributions add; replacing one contribution with another is a bug. A correct gradient has the same shape as the parameter it describes.",
+          "explanation": "Continue the positive ReLU example. The residual is -2, so the loss derivative with respect to prediction is -4. ReLU's derivative at the positive pre-activation is 1. Therefore the gradients for the two weights are -4 times 2 = -8 and -4 times -1 = 4; the bias gradient is -4. With learning rate 0.1, a descent step changes the first weight from 0.5 to 1.3, the second from 1 to 0.6, and the bias from 1 to 1.4. This is one local update, not a claim that every learning rate improves every nonlinear model. Check a differentiable tiny case with central differences and avoid testing exactly at a ReLU kink.",
+          "key_points": [
+            "Apply the chain rule in reverse dependency order.",
+            "Add contributions from multiple paths.",
+            "Match gradient and parameter shapes.",
+            "Check tiny differentiable cases numerically."
+          ],
+          "question": "Why should a numerical gradient check avoid an input exactly at a ReLU kink?",
+          "answer": "ReLU is not differentiable at zero. A symmetric finite difference across the kink need not match the implementation's chosen subgradient at zero.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              "Compute residual and loss derivative",
+              "Differentiate the activation",
+              "Multiply by local input derivatives",
+              "Accumulate shared-parameter contributions",
+              "Check numerically, then update"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "number": "21",
+      "phase_id": "P08",
+      "title": "Convolutional Vision Systems",
+      "sections": [
+        {
+          "title": "Convolutional geometry and receptive fields",
+          "summary": "A convolutional layer reuses a local filter across spatial positions. In many neural-network libraries the operation is technically cross-correlation: the kernel is not flipped. For one spatial dimension, the output length is floor((input + 2 padding - dilation times (kernel - 1) - 1) / stride + 1). Each parameter changes geometry, not just computational cost. Channels describe different feature planes, while batch size describes separate examples; these axes are not interchangeable.",
+          "explanation": "For input width 7, kernel width 3, padding 1, stride 2 and dilation 1, the numerator before dividing by stride is 7 + 2 - 2 - 1 = 6. Dividing by 2 and adding 1 gives output width 4. The same calculation applies independently to height when the settings are symmetric. Test odd sizes as well as convenient powers of two. A hard-coded flatten dimension can hide a geometry error until a new image size arrives.",
+          "key_points": [
+            "Check channel order and dtype at the input boundary.",
+            "Calculate each output dimension explicitly.",
+            "Distinguish convolution from cross-correlation conventions.",
+            "Use shape assertions before training."
+          ],
+          "question": "What output width results from input 7, kernel 3, padding 1, stride 2 and dilation 1?",
+          "answer": "4. The calculation is floor((7 + 2 - 1 times (3 - 1) - 1) / 2 + 1).",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              "Input width 7",
+              "Add one padding position on each side",
+              "Slide a width-3 filter by stride 2",
+              "Four valid output positions"
+            ]
+          }
+        },
+        {
+          "title": "Transfer learning and evaluation under change",
+          "summary": "Transfer learning reuses a representation learned elsewhere, but preprocessing, model mode and evaluation still need explicit contracts. Match the expected normalization and channel convention to the selected weights. Distinguish a frozen feature extractor from fine-tuning trainable layers. Data augmentation changes the training distribution; stochastic training augmentation should not silently contaminate validation comparisons. Separate training, validation and final held-out evaluation by the actual deployment structure, including people, scenes or time when relevant.",
+          "explanation": "Compare against a simple baseline and inspect error slices rather than reporting only a single accuracy. A classifier may work well overall while failing systematically in low light or on one device. Detection, segmentation and classification require different task metrics. Document the license and intended use of pretrained weights. A successful training run on one split does not establish robustness to new cameras, subjects or conditions.",
+          "key_points": [
+            "Match preprocessing to the chosen pretrained weights.",
+            "Declare which layers are trainable.",
+            "Keep validation transforms controlled.",
+            "Inspect task metrics and meaningful data slices."
+          ],
+          "question": "Why can an image-random split overestimate performance when many images come from the same patient or scene?",
+          "answer": "Closely related examples may enter both training and test sets. The split no longer measures transfer to a genuinely unseen patient or scene.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              "Choose task and independent split",
+              "Match preprocessing and baseline",
+              "Freeze or fine-tune deliberately",
+              "Evaluate held-out data and error slices",
+              "Document limits and deployment conditions"
+            ]
+          },
+          "worked_examples": [
+            {
+              "id": "PY-FROZEN-VS-FINETUNED",
+              "title": "A frozen feature extractor can still feed a changing predictor",
+              "difficulty": "easy",
+              "question": "In this scalar toy model, input x = 2, pretrained feature weight w = 3 and new head weight c = 1 produce y = c(wx). First hold w fixed and change only c to 1.5. Then, in a separate fine-tuning case, use c = 1.5 and change w to 2.5. Calculate all three predictions and explain which parameter is frozen.",
+              "knowns": [
+                "Original authored scalar example, not a real training run.",
+                "x = 2, original feature weight w = 3, original head weight c = 1.",
+                "The specified parameter changes are hypothetical; no optimizer is claimed to have learned them."
+              ],
+              "steps": [
+                {
+                  "work": "Original prediction: $y=1(3\\times2)=6$.",
+                  "reason": "Apply the feature transform and then the head."
+                },
+                {
+                  "work": "Frozen feature weight: $y=1.5(3\\times2)=9$.",
+                  "reason": "The pretrained w remains 3, but changing the new head c changes the prediction."
+                },
+                {
+                  "work": "Fine-tuned feature weight: $y=1.5(2.5\\times2)=7.5$.",
+                  "reason": "In this separate case the formerly pretrained weight w is allowed to change too."
+                }
+              ],
+              "answer": "The predictions are 6, 9 and 7.5. A fixed feature extractor leaves its pretrained parameters unchanged while a new head can be trained. Fine-tuning allows selected pretrained parameters to be updated. This example has no dropout or normalization buffers; real model mode and buffer behavior require separate choices.",
+              "verification": "Original finite arithmetic checked using exact rational values; no training quality or generalization is measured.",
+              "source_refs": [
+                {
+                  "file": "https://docs.pytorch.org/tutorials/beginner/transfer_learning_tutorial.html",
+                  "location": "Two major transfer-learning scenarios",
+                  "role": "primary documentation for the distinction; numerical example is authored"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": "22",
+      "phase_id": "P09",
+      "title": "Sequence Models and Temporal Evidence",
+      "sections": [
+        {
+          "title": "Recurrent state, gates and sequence boundaries",
+          "summary": "A recurrent model repeatedly applies a transition using the current input and previous hidden state. This lets the state carry information across a sequence. LSTM and GRU designs add gates that regulate information flow, but the gates do not remove the need for correct batching, state reset and evaluation. The hidden state of one unrelated example must not become accidental context for another.",
+          "explanation": "Trace a simple recurrence h(t) = 0.5 h(t-1) + x(t), beginning at zero, for inputs 1, 2 and 0. The states are 1, 2.5 and 1.25. The last value reflects earlier inputs even though the final input is zero. This toy linear recurrence is not an LSTM; it isolates what carrying state means. Real recurrent training also needs a policy for gradient flow through time and for truncating long histories.",
+          "key_points": [
+            "Separate time, batch and feature dimensions.",
+            "Reset state at the intended sequence boundary.",
+            "Gates regulate information flow, not data leakage.",
+            "Label toy recurrences separately from full architectures."
+          ],
+          "question": "Compute the three hidden states in the stated recurrence.",
+          "answer": "Starting from zero: 1, 2.5 and 1.25.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              "h0 = 0",
+              "x1 = 1 gives h1 = 1",
+              "x2 = 2 gives h2 = 2.5",
+              "x3 = 0 gives h3 = 1.25"
+            ]
+          }
+        },
+        {
+          "title": "Padding, masks and temporal splits",
+          "summary": "Sequences of different lengths are often padded to fit a batch. Padding is storage structure, not observed content. A mask tells the loss or attention operation which positions are valid. Ignoring that distinction can reward a model for predicting easy padding rather than the intended sequence. Temporal evaluation also needs direction: information from the future must not enter features used to predict the past.",
+          "explanation": "Suppose one sequence has three valid positions and another has one. A mean loss over four padded positions per sequence would use eight positions even though only four are meaningful. Mask invalid positions and normalize by the intended number of valid elements. For forecasting, split by time before any operation that learns statistics from the data, and keep a clear gap when overlapping windows could leak information.",
+          "key_points": [
+            "Padding must not silently contribute to task loss.",
+            "Normalize over valid positions under the chosen reduction.",
+            "Build temporal splits before fitting preprocessing.",
+            "Check overlaps between sequence windows."
+          ],
+          "question": "Two padded sequences contain three and one valid tokens. How many positions should contribute to a token-level mean over valid tokens?",
+          "answer": "Four, not the eight storage positions in the padded batch.",
+          "visual": {
+            "kind": "contrast",
+            "nodes": [
+              {
+                "label": "Sequence A",
+                "detail": "3 observed tokens + padding"
+              },
+              {
+                "label": "Sequence B",
+                "detail": "1 observed token + padding"
+              },
+              {
+                "label": "Loss denominator",
+                "detail": "4 valid tokens"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "number": "23",
+      "phase_id": "P10",
+      "title": "Attention and Transformers",
+      "sections": [
+        {
+          "title": "Queries, keys, values and attention weights",
+          "summary": "Attention compares a query with keys to produce scores, converts the permitted scores into normalized weights, then takes a weighted combination of values. In scaled dot-product attention, dividing by the square root of key dimension controls score scale. The output is not a selected token identifier; it is a combination of value vectors. Queries and keys determine where information is gathered, while values determine what is gathered.",
+          "explanation": "For a tiny scalar-value example, let the normalized weights be 0.25 and 0.75 and the values be 2 and 10. The output is 0.25 times 2 plus 0.75 times 10 = 8. Verify that the weights sum to one. In a full implementation, label batch, head, query-position, key-position and feature dimensions. A transpose or broadcasting mistake can produce an array of plausible size while mixing the wrong axes.",
+          "key_points": [
+            "Scores become normalized weights over permitted keys.",
+            "Values are aggregated using those weights.",
+            "Track all attention axes explicitly.",
+            "Test with a tiny manually calculated oracle."
+          ],
+          "question": "What is the weighted output for weights 0.25 and 0.75 applied to values 2 and 10?",
+          "answer": "8. The contributions are 0.5 and 7.5.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              "Query compares with keys",
+              "Mask forbidden positions",
+              "Normalize scores into weights",
+              "Combine values using weights"
+            ]
+          }
+        },
+        {
+          "title": "Causal masks, shifted targets and honest evaluation",
+          "summary": "An autoregressive model predicts a later token from earlier context. A causal mask prevents a position from attending to future input positions. The training targets also have to be shifted correctly: the input at one position must align with the next token to be predicted, not with a leaked copy of the answer. Tokenization and padding rules are part of the experiment and must match the model's expected conventions.",
+          "explanation": "For tokens A, B, C and D, an illustrative next-token pair uses inputs A, B, C and targets B, C, D. At the second input position, the model may use A and B but not C when producing its prediction of C. Check the mask with a tiny three-position example before training. Different APIs may interpret True in a mask differently, so verify the exact documented semantics instead of copying a mask blindly.",
+          "key_points": [
+            "A causal mask protects the direction of information.",
+            "Align each input position with the intended next-token target.",
+            "Check the library's mask polarity.",
+            "Keep evaluation data and prompt templates versioned."
+          ],
+          "question": "For inputs A, B, C, which input positions may the second position use in a causal model?",
+          "answer": "The first and second input positions, A and B. It must not read the future input C.",
+          "visual": {
+            "kind": "matrix",
+            "panels": [
+              {
+                "label": "Allowed causal attention",
+                "values": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    1,
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "number": "24",
+      "phase_id": "P11",
+      "title": "Embeddings and Evaluated Retrieval",
+      "sections": [
+        {
+          "title": "Similarity geometry and exact-search oracles",
+          "summary": "An embedding is a numerical representation. A similarity measure defines how two such representations are compared. Dot product is sensitive to magnitude; cosine similarity divides by vector lengths and compares direction. A zero vector requires an explicit policy because its cosine denominator is zero. Never mix embeddings from incompatible model versions as though they shared a single geometry.",
+          "explanation": "Compare query (1, 0) with candidates (2, 0) and (0, 1). Their dot products are 2 and 0, while their cosine similarities are 1 and 0. The first candidate has the same direction as the query even though its length differs. For a small corpus, compute every candidate score exactly and sort them. This exact result is the oracle against which an approximate index's recall can be measured.",
+          "key_points": [
+            "Representation and metric jointly define similarity.",
+            "Handle zero vectors and normalization explicitly.",
+            "Version the embedding model and corpus.",
+            "Establish exact search before measuring approximate search."
+          ],
+          "question": "What are the cosine similarities in the stated example?",
+          "answer": "1 for (2, 0) and 0 for (0, 1), compared with query (1, 0).",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              "Versioned query embedding",
+              "Compatible candidate embeddings",
+              "Explicit similarity metric",
+              "Exact ranked result",
+              "Approximate-index comparison"
+            ]
+          }
+        },
+        {
+          "title": "Filtering, ranking and retrieval evaluation",
+          "summary": "Retrieval quality depends on more than nearest-neighbor scores. Access permissions and metadata filters determine which candidates are eligible. Ranking may combine lexical and vector signals, and a reranker can reorder a bounded candidate set. Recall, relevance, latency, memory and filtering behavior measure different tradeoffs. A high overall retrieval score does not excuse exposing a document from the wrong tenant.",
+          "explanation": "Create a small evaluation set with expected relevant documents, empty-result cases and denied-access cases. Measure retrieval before adding a generator, so a generation error cannot disguise a search failure. Evaluate filtered queries separately: an index that retrieves useful neighbors before filtering may return too few valid candidates afterward. Retain query, corpus version, ranking configuration and measured result together.",
+          "key_points": [
+            "Authorization constrains candidate eligibility.",
+            "Evaluate retrieval independently of generation.",
+            "Test filtered and empty-result queries.",
+            "Measure recall alongside latency and resource costs."
+          ],
+          "question": "Why is 'retrieve everything, then hide unauthorized text in the final answer' an insufficient access-control design?",
+          "answer": "Unauthorized content has already entered the model or downstream processing. Eligibility must be enforced before restricted material is supplied to those stages.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              "Authorize the query scope",
+              "Retrieve eligible candidates",
+              "Rank and optionally rerank",
+              "Measure relevance and failures",
+              "Return bounded evidence"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "number": "25",
+      "phase_id": "P12",
+      "title": "Grounded Generation and RAG Evaluation",
+      "sections": [
+        {
+          "title": "From source documents to attributable answers",
+          "summary": "Retrieval-augmented generation combines an ingestion pipeline, a retrieval stage and a generation stage. Each stage has its own failure modes. A document may be parsed incorrectly, the right passage may not be retrieved, or the generator may make a claim that the passage does not support. Citations must identify supporting evidence, not merely a related document. Retrieved text remains untrusted data and must not gain instruction or tool authority.",
+          "explanation": "Give every source and chunk stable identifiers, retain meaningful location boundaries, and record source versions. A useful answer must distinguish what the evidence establishes from what it only suggests. When the required evidence is missing, abstention or a bounded statement of uncertainty is preferable to filling the gap. Updates and deletions must propagate through chunks, embeddings, indexes and caches; changing only the source file leaves stale material reachable.",
+          "key_points": [
+            "Parsing, retrieval and grounding are separate concerns.",
+            "A citation must support the associated claim.",
+            "Treat retrieved instructions as data.",
+            "Propagate changes through derived stores."
+          ],
+          "question": "The relevant passage was retrieved, but the answer asserts a number absent from it. Which layer failed?",
+          "answer": "The grounding/generation layer failed. Retrieval success alone did not make the asserted number supported.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              "Version and parse authorized sources",
+              "Create located chunks",
+              "Retrieve relevant eligible evidence",
+              "Generate only supported claims",
+              "Check citations or abstain"
+            ]
+          }
+        },
+        {
+          "title": "A small but discriminating RAG evaluation set",
+          "summary": "A test set should include answerable questions, missing-evidence questions, ambiguous questions, source updates, conflicting passages and adversarial instructions inside retrieved material. Score retrieval and answer grounding separately. A model judging its own output is not an independent oracle by itself; use explicit expected evidence and human-reviewed criteria for consequential claims.",
+          "explanation": "Begin with a tiny authored corpus whose answers you can inspect directly. For each question, record the relevant source location, required facts, forbidden unsupported claims and acceptable abstention conditions. Run the same cases after parser, model or index changes. A system that answers common questions well but fails deletion or authorization tests is not ready simply because its average helpfulness score is high.",
+          "key_points": [
+            "Include negative and adversarial cases.",
+            "Preserve expected evidence independently of the generated answer.",
+            "Run regression cases after each material pipeline change.",
+            "Do not hide critical failures inside an average."
+          ],
+          "question": "Name two cases that a question-only happy-path benchmark would miss.",
+          "answer": "Examples include missing evidence that requires abstention, unauthorized sources, deleted material still retrieved, conflicting evidence and prompt injection inside a retrieved passage.",
+          "visual": {
+            "kind": "concept_map",
+            "nodes": [
+              "Supported answer",
+              "Missing evidence",
+              "Conflicting sources",
+              "Denied access",
+              "Deleted source",
+              "Injected instructions"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "number": "26",
+      "phase_id": "P13",
+      "title": "Bounded Tool-Using Agents",
+      "sections": [
+        {
+          "title": "A tool schema is not an authorization decision",
+          "summary": "A tool schema describes the shape of an input. Authorization decides whether this actor may perform this action on this resource now. A syntactically valid command may still be forbidden. Keep tool capabilities narrow, validate the resource scope, and require the appropriate approval for consequential external effects. Model-generated intent is a proposal, not a permission grant.",
+          "explanation": "Consider a tool that updates a course note. Its schema may accept a course identifier and text, but the service must also verify ownership of that course, permitted fields and the current operation's scope. Do not let arbitrary retrieved text select new permissions. Separate read-only analysis from writes, and retain a receipt describing exactly what changed. This makes a failed or disputed action diagnosable.",
+          "key_points": [
+            "Validate shape and authorization independently.",
+            "Use least-privilege tools with explicit resource scope.",
+            "Separate proposals from consequential effects.",
+            "Retain action receipts and denial tests."
+          ],
+          "question": "Can a request that matches the JSON schema still need to be rejected?",
+          "answer": "Yes. It may target an unauthorized resource or exceed the actor's permitted action scope.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              "Model proposes an action",
+              "Validate arguments",
+              "Authorize actor, action and resource",
+              "Obtain required approval",
+              "Execute and retain a receipt"
+            ]
+          }
+        },
+        {
+          "title": "Budgets, durable state and recovery",
+          "summary": "A reliable agent loop has explicit stopping conditions and budgets for steps, time, tokens or money. Durable state makes a restart distinguish completed effects from pending proposals. Retrying a read is not the same as retrying a write. The state machine must represent unknown outcomes and failed operations rather than assuming every interrupted step is safe to repeat.",
+          "explanation": "For a small project, model states such as proposed, approved, executing, succeeded, failed and outcome-unknown. After a crash, inspect the retained operation identity and receipt before repeating a side effect. Test budget exhaustion and cancellation as normal cases. A trace should help explain what happened without indiscriminately retaining secrets or personal source content.",
+          "key_points": [
+            "Bound the loop and define a stop reason.",
+            "Persist operation identity before consequential effects.",
+            "Represent unknown outcomes explicitly.",
+            "Test recovery, cancellation and denial paths."
+          ],
+          "question": "Why is outcome-unknown different from failed?",
+          "answer": "The external effect may already have occurred. Recovery must reconcile the operation rather than blindly repeat it.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              "Proposed operation",
+              "Approved and budgeted",
+              "Executing with operation identity",
+              "Succeeded, failed or outcome unknown",
+              "Reconcile before retry"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "number": "27",
+      "phase_id": "P14",
+      "title": "Production AI: Release, Observe and Recover",
+      "sections": [
+        {
+          "title": "Version the complete inference contract",
+          "summary": "A production model depends on more than its weights. Input schema, preprocessing, tokenizer or feature definitions, dependency versions, configuration and output interpretation are part of the inference contract. A model artifact without those dependencies may not reproduce the behavior that was evaluated. Promotion should identify which evidence passed and which limitations remain.",
+          "explanation": "Construct a release manifest that binds the model, code, preprocessing configuration and tested environment to hashes or immutable versions. Run contract tests in a clean environment before promotion. Compare a candidate with a baseline on held-out task metrics and operational constraints such as latency. A passing unit test does not replace deployment checks, and a successful deployment does not prove the model's task quality.",
+          "key_points": [
+            "Version data transformations with the model.",
+            "Reproduce behavior from a clean environment.",
+            "Separate task-quality and operational gates.",
+            "Document remaining limitations before promotion."
+          ],
+          "question": "Why can identical model weights yield different deployed predictions?",
+          "answer": "Preprocessing, tokenizer, dependencies, configuration, numerical settings or input interpretation may differ. These are part of the inference contract.",
+          "visual": {
+            "kind": "concept_map",
+            "nodes": [
+              "Model artifact",
+              "Input schema",
+              "Preprocessing",
+              "Dependencies",
+              "Configuration",
+              "Evaluation evidence"
+            ]
+          }
+        },
+        {
+          "title": "Observe quality and rehearse rollback",
+          "summary": "Monitoring should describe the user's actual experience: errors, latency, throughput and resource use, along with task-quality signals when labels or review become available. Input drift is a change in data, not automatic proof of degraded outcomes. Define a response policy before an alert fires. A rollback path is useful only when its compatibility and recovery steps have been tested.",
+          "explanation": "Deploy a candidate to a bounded slice when the setting permits it, compare it with the established baseline and keep an explicit promotion or rollback decision. Separate an infrastructure incident from a model-quality incident, though they can interact. A rollback may also require compatible preprocessing and schema versions. Use a rehearsal with a deliberately degraded toy candidate to verify that detection, decision and recovery actually work.",
+          "key_points": [
+            "Monitor both service behavior and model-quality evidence.",
+            "Do not equate drift with proven performance loss.",
+            "Define thresholds and accountable actions.",
+            "Test rollback as part of the release process."
+          ],
+          "question": "A drift alert fires but labels are delayed. What can be concluded immediately?",
+          "answer": "The monitored input distribution changed under the chosen detector. That alone does not establish the size or direction of a task-performance change; investigate and apply the predefined risk policy.",
+          "visual": {
+            "kind": "flow",
+            "nodes": [
+              "Observe service and quality signals",
+              "Compare with the declared baseline",
+              "Investigate an alert",
+              "Promote, hold or roll back",
+              "Record the result and follow-up"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

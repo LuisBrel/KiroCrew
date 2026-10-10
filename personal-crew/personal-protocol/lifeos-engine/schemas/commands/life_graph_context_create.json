@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/schema/commands/life_graph_context_create.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "title",
+    "context_type",
+    "summary",
+    "start_time",
+    "end_time",
+    "privacy_mode",
+    "confidence"
+  ],
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240
+    },
+    "context_type": {
+      "enum": [
+        "education",
+        "work",
+        "home",
+        "family",
+        "social",
+        "health",
+        "financial",
+        "cultural",
+        "geographic",
+        "project",
+        "life_transition",
+        "other"
+      ]
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 8000
+    },
+    "start_time": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "end_time": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source_statement": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 12000
+    },
+    "privacy_mode": {
+      "enum": [
+        "private",
+        "restricted"
+      ]
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    }
+  }
+}

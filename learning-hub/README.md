@@ -1,0 +1,348 @@
+# Learning
+
+Version 0.3.2 ([CHANGELOG.md](CHANGELOG.md)).
+
+Nine course workspaces connected to the Learning Protocol bundled in
+this app (`learning-protocol/`):
+Mathematics: Analysis, Computer Vision, Statistics, Artificial Intelligence,
+German, Python, Cloud Computing (course 9, registered in round 2 with
+`register_course.py`), Broad Interdisciplinary Knowledge and Communication & Business
+Practice. The last two are new authored starter routes, not live-admitted tutors.
+Media support depends on the separately installed course worker; this expansion
+does not add video-worker support for the two new courses.
+
+**Runs executable code: trust this app alone.** It ships a backend process and in-gateway Python route hooks, which KiroCrew refuses to run for a third-party app until you trust it: add `learning-hub` to `agent.apps_trusted` (and to `agent.apps_trusted_local` when installed from a local directory). Do not set `agent.apps_allow_third_party=true`, which admits every third-party app's code (KiroCrew App Kit publishing guide, section 9).
+
+## Architecture
+
+Learning Protocol owns curriculum and immutable StateStore snapshots. KiroCrew
+owns native conversations, private member memory, model execution and approvals.
+This existing app owns navigation, validated reusable artifact rendering and a
+narrow authenticated adapter. There is no copied curriculum engine, global graph
+search, shell or general file tool exposed to a course tutor.
+
+Each course has sessions, source roles, attempts, assistance, confidence,
+learner-confirmed evidence, reviews and an exact next action. Confirmation does
+not automatically award mastery. Starting history is learner-reported, never a
+fabricated assessment. Degree inventory is planning data; current official
+assessment requirements remain to be checked. Missing source roles stay visible.
+The original six-course catalog is preserved; a validated canonical merger adds
+the two families. See [new family admission](docs/FAMILY_ADMISSION.md).
+
+## What the app offers (R13, 2026-10-02)
+
+- **GUI**: zero-build ES modules (`ui/index.mjs` adapter, `ui/app/**`), no build step.
+  Tabs Home, Study, Tutor, Practice, Progress, Library, Content studio; Notes, Sources
+  and Owner tools at the side. See [GUI](docs/GUI.md).
+- **Study guides**: `aion course build <slug>` writes one offline, coverage-gated
+  `Study_Guide.html`; DOCX is the `--format docx` export. Published guides
+  (`data/guides/<course>/`) feed the Study view. See [study guides](docs/STUDY_GUIDES.md).
+  The guides are for personal study only and are not to be published publicly: some restate CC BY-NC-ND
+  sources (Luis's decision, 2026-10-05).
+- **Practice and weak spots**: quizzes and flashcards per section, unit or course, built
+  from the guide or saved by a tutor; an engine (`backend/tutor_engine.py`) ranks weak
+  topics from attempts and quiz answers and proposes practice. It writes only
+  `data/tutor/` and never the Learning Protocol state or a mastery claim.
+- **Content generation**: tutor-written scripts become narration, a two-voice podcast,
+  an image (local Qwen-Image via Pruna) or narrated slides, all local and all candidates
+  until reviewed. See [content generation](docs/CONTENT_GENERATION.md).
+- **Agents (11)**: `learning-hub-conductor` (explains the app and runs its setup; it
+  also holds the two KiroCrew folder tools `@kirocrew-dashboard/chat_folder_tree` and
+  `@kirocrew-dashboard/chat_folder_create`), `learning-hub-study-coach` (weak spots and
+  proposals) and the 9 course tutors (`agents/<course>.json`). Tutors reach only their
+  own course server; read-only knowledge-library search is an opt-in install setting,
+  off by default ([tutor knowledge search](docs/TUTOR_KNOWLEDGE_SEARCH.md)).
+- **Skills (5)**, all declared in `app.json`: `skills/course-tutor`,
+  `skills/learning-protocol`, `skills/study-pack`, `skills/course-factory` and
+  `setup/session-folders`.
+- **Session folders (22)**: `setup/session-folders.json` declares the KiroCrew sidebar
+  folders the conductor creates on install: `Learning Hub`, `Learning Hub/Conductor`,
+  one `Learning Hub/<course-id>` folder per tutor (9),
+  `Learning Hub/learning-hub-study-coach`, `Learning Hub/Courses`, and one
+  `Learning Hub/Courses/<course title>` folder per course (9), each with its agent.
+
+## Bundled Learning Protocol
+
+The app is self-contained. Its source tree carries the whole Learning Protocol
+and the four learning skills below; `app.json` declares them together with
+`setup/session-folders` (five skills), so an install registers them:
+
+- `learning-protocol/` — the canonical runtime (curricula, StateStore, tutor
+  handoff, course compiler, its own `tests/` and `scripts/check_build.py`).
+  Moved here from the `agents` repository on 2026-09-30; lessons, curricula and
+  rules are unchanged, only paths and wiring.
+- `skills/learning-protocol` — the `$learning-protocol` router; its
+  `learning-protocol/...` paths are relative to this app root.
+- `skills/study-pack` — the portable arbitrary-folder document adapter; the
+  protocol's `tools/sync_portable_visuals.py` keeps its shared renderer in step.
+- `skills/course-tutor` — the per-course tutor skill (unchanged).
+- `skills/course-factory` — how the conductor explains adding a course from new
+  sources (`aion course factory`); see [add a course](docs/ADD_A_COURSE.md).
+
+It bundles no third-party skill. The vendored copy of virgiliojr94/book-to-skill
+was dropped in round 2 (2026-10-08): no app agent could run it and nothing used it.
+It is an optional external tool now: install a reviewed upstream tag yourself and
+run its extractor with `--install-missing no`; see
+`learning-protocol/integration/book-to-skill/README.md`.
+
+`prepare_install.py` leaves `learning-protocol/input/` (owner authoring inputs)
+and the German morphology migration journal out of the install candidate; both
+are source-checkout material the installed runtime never reads, and both exceed
+the 8 MiB file bound. It also leaves out `learning-protocol/examples`,
+`learning-protocol/docs/history` and `learning-protocol/docs/reports` (`EXCLUDED_PATHS`):
+source-checkout material, never runtime. `output/` (learner state, media,
+builds) is never packaged.
+
+Learning Protocol checks run from this directory:
+
+```bash
+cd learning-protocol && uv sync --locked && uv run --locked python scripts/check_build.py
+```
+
+Optional shared-PDF intake needs Agent Core, which ships with the Personal Crew
+app since 2026-10-01; set
+`LEARNING_PROTOCOL_AGENT_CORE=<kirocrew_apps>/personal-crew/lib/agent-core` (or the
+installed `~/.kiro/crew/apps/personal-crew/lib/agent-core`) to enable it. The
+default native extractor needs nothing extra.
+
+## Source preparation and installation
+
+First update kirocrew_apps, which holds the canonical contract since 2026-10-01,
+to the reviewed source revision. Read
+[shared-mode rollout](../docs/TEAM_MODE_ROLLOUT.md) and prepare a Learning candidate
+with `tools/prepare_team_modes.py` from the repository root. This adds the one
+canonical collaboration contract to the existing eight tutor definitions without
+changing their tool grants. It does not install or create another Learning app.
+
+Then use that candidate's `prepare_install.py` with an owner-selected destination
+under its private `data/`, the actual installed app root and the existing ambient
+MCP registry. This generates absolute launch paths and disables every unrelated
+server for each tutor. It excludes private data and old `.team-candidates/` trees.
+It does not launch models or modify global MCP configuration. Every generated
+launch uses `python3` unless `--python <bare python name | absolute interpreter path>`
+is given; the installed tutor admission check expects exactly the interpreter the
+candidate's `app.json` declares. Never install the
+portable source directly as a proven isolated tutor. Rebuild a fresh candidate
+for each update; never overwrite an earlier candidate.
+
+Use `configure.py --protocol-root <kirocrew_apps checkout>/learning-hub/learning-protocol
+--state-root <protocol>/output/learner-workspaces/learning-hub --learner-id <id>`
+with actual owner values, not the literal placeholders. Point it at the source
+checkout, not at the installed copy under `~/.kiro/crew/apps/`: learner state
+lives in the protocol's `output/`, and only the app's `data/` is documented as
+preserved across updates. It refuses a protocol missing either
+new course before initializing course records, verifies learner identity before
+publishing its binding, and seeds starter artifacts idempotently. Configuration
+and learner data remain private and outside replaceable app code. Existing source
+administration methods register exact approved files, import reported starting
+points and resolve review items after demonstrated improvement; course MCP grants
+none of those owner operations.
+
+The canonical `register_family_sources.py` previews by default; owner-selected
+`--apply` initializes only the two new families and registers exact guide hashes
+as authored-unverified. Review its plan and never guess the learner identity.
+A multi-course setup is not a distributed transaction; interruption needs an
+idempotent retry, not a fabricated success claim.
+
+Install/update through KiroCrew's supported existing app lifecycle. Configure the
+installed app before opening tutors. Pin each member to an explicit unqualified
+native model from the host catalogue; inherited/auto models can route through a
+global external provider and are refused by private admission. Resolve stale
+workspace registrations before private-memory sandbox startup. Every
+`learning-hub--<course>` member needs its own private V2 memory. Registration is
+not acceptance: verify a fresh preflight and actual completed course-scoped turn.
+
+## Isolation boundary
+
+The browser uses signed app-proxy endpoints for records and narrow native hook
+endpoints for tutor resume/send. MCP binds one course at process startup. Callers
+cannot select another course, register files, confirm their own assessments or
+invoke arbitrary operations. Exact source allowlists use SHA pins and bounded
+text extraction; PDF extraction requires the packaged pypdf dependency.
+
+The R13 Tutor view replaced the old Sessions composer. The old composer's model
+picker, file attachment and dictation are not in the new GUI (C2 parity gaps, see
+[GUI](docs/GUI.md)); `app.json` still declares their grants (`/api/models`,
+`/api/upload/file`, `/api/stt/transcribe`). The app does not mount the dashboard's
+own ChatPage/ChatEmbed.
+
+Two learner-facing additions stay inside the app's own data: the study prefs now
+carry a **weekly and a 30-day target** (the 30-day one measures the same rolling
+window the "Last 30 days" figure reports), and the **Notes** view keeps the
+learner's own notes per course and section. Notes are browser-local
+(`localStorage`), previewed through the app's own escape-first renderer
+(`POST /render` to the local backend), and never written into the course record or
+sent to a tutor.
+The study prefs also carry a **plan per topic**, used ONLY where the Learning
+Protocol catalogue authors no `estimated_minutes`: each topic then reports
+`estimate_minutes` + `estimate_source` (`catalog` | `plan`) + `invested_minutes`,
+so the Learning route can show invested-vs-estimate without presenting a plan as
+the course's own figure.
+
+Native admission checks exact tool exposure, launch command/environment, disabled
+ambient servers, private member ownership and supported backend/sandbox. It checks
+again on every app-route send. Adding an unrelated server blocks tutoring until
+review. This is not proof that every generic host chat endpoint runs the same
+admission gate, nor an OS sandbox around every course file. Folder labels and
+manifest declarations are not universal isolation guarantees. No provider secret,
+global memory, new cloud call or schedule is introduced by this expansion.
+
+## Reusable artifacts and publication
+
+Data-only templates include fraction exploration, worked steps, concept maps,
+retrieval practice and interactive visual stories. Content remains per-course;
+render text, not arbitrary HTML or JavaScript. Validation proves structure, not
+facts. Narration is user-triggered, uses only supported local voice/worker
+paths, prefers a local female system voice, and never uses a remote voice;
+missing capabilities stay unavailable. Watching media never awards mastery.
+
+Native course working directories live beneath the configured Learning state root
+in `tutor-workspaces/<course>`. Resume migrates only identified idle legacy app
+sessions and preserves protected memory and transcript; it never adopts an
+unrelated workspace. The install candidate uses the namespaced member identity
+as its native agent name; the host may also prefix its filename.
+
+In Share concept, the owner prepares a concept-only snapshot, reviews all content
+and source references, then approves its exact hash. The existing host Knowledge
+Library imports immutable educational items and relationships with a durable
+receipt; retries do not duplicate items. Source references still need substantive
+review. Private progress, struggles and chats are never automatically exported,
+and tutors gain no shared graph retrieval or cross-course memory capability.
+
+## Video and visual-story support
+
+**The video model is chosen on the target machine at install.** This package names no video
+model, provider or host: the owner sets up the Learning Protocol worker, and the model it uses,
+on the machine Learning Hub is installed on. Until then the video actions report the worker as
+unavailable.
+
+Video explanations read only the selected course's owner-maintained
+`output/media-explainers/catalog.json`. Candidate warnings precede manual loading;
+players have controls and no autoplay. Existing authenticated same-origin media
+routes retain registered-ID/path/SHA checks, reject symlinks and files above
+25 MiB, and return full MP4 responses. Range requests are ignored; no partial
+content support is claimed. Missing or altered media fails closed.
+
+Catalog v1 records use id, course_id, title, candidate/reviewed status, video
+exactly `{id}/explanation.mp4`, sha256 and captions exactly
+`{id}/audio/narration.srt`. Registration and pedagogical review are owner actions.
+A matching hash establishes identity, not teaching accuracy. An optional bounded
+`topic_id`/`section` string lets the UI group clips under the section they belong
+to; the app never invents one. In the R13 GUI the clips appear in the Library, and
+the owner's review and delete actions are in Owner tools. Delete is recoverable: it unregisters the clip and moves its
+folder into a timestamped `.trash-<utc>` directory in the media root after
+backing up `catalog.json`; the media bytes are never unlinked.
+
+Visual stories contain finite shapes/text and learner-controlled steps, with
+narration, diagram-in-words descriptions and a written fallback. They cannot
+fetch resources or carry executable markup. Previous/next controls do not grade
+or advance mastery. Existing Make narrated video / request_video calls only the
+owner-configured Learning Protocol worker, using fixed create_job/job_status
+entry points. Callers cannot choose a provider, command, voice or filesystem path.
+Polling is bounded and never starts playback. Missing worker support is unavailable;
+completed clips remain candidates requiring review. This source expansion does
+not authorize cloud fallback, new generation services or fabricated media output.
+
+## Host-package tests
+
+`tests/test_gateway_routes.py` and `tests/test_publication.py` drive the real KiroCrew host
+package (`kiro_crew`). Under an interpreter that lacks it, the 10 tests that need it are skipped
+with "KiroCrew host package not importable"; any other import error still fails. Run them for
+real, read-only, in KiroCrew's own bundled Python:
+
+```
+python tests/run_host_tests.py
+```
+
+On Windows it finds `%LOCALAPPDATA%\KiroCrewInternal\current\resources\backend-dist\kirocrew-backend\python.exe`;
+elsewhere pass `--python` or set `LEARNING_HUB_HOST_PYTHON`. That Python has no pytest:
+`--pytest-site <dir>` (or `LEARNING_HUB_PYTEST_SITE`) adds one, otherwise `unittest` runs the
+files. The script refuses to run when `kiro_crew` cannot be imported; its docstring lists the rest.
+
+## Verification and historical evidence
+
+### UI safety candidate — 2026-09-25
+
+The Sessions UI now remounts on a course/slot change, rejects stale and
+out-of-order transcript reads, pauses Send after a failed read, and treats a
+timed-out send as delivery-unknown. Retry stays locked until a new transcript
+read completes and the learner explicitly checks it. Tutor-admission failures
+show a saved-course action rather than suggesting that reloading the course
+catalog will fix privacy admission. An unavailable video catalog is no longer
+reported as an empty course. These are source/UI safety changes, not evidence
+that the installed tutor can execute: the strict Core private-course admission
+boundary below remains a separate prerequisite.
+
+### Host compatibility readback — 2026-09-24
+
+The source defines eight course identities, and an earlier UI readback showed
+eight cards; neither is tutor admission. Against Core source
+`cf90bf239425ffda9a2939fd54bfab927e0331c3`, the Protocol-backed full
+`unittest discover -s tests -q` run executed 118 tests and ended with one
+error: `test_new_slot_binds_private_memory_before_transcript_save` patches the
+removed host helper `_bind_private_slot_memory`, which the app also imports.
+Tutor preflight also imports
+the absent `private_memory_execution_supported` and `_private_memory_layout`.
+Current Core member-memory routing is not the same-host confidentiality
+boundary that this app's private tutor admission expects. Do not substitute a
+successful compatibility shim, source rebind, or folder label for that gate.
+
+**Superseded 2026-09-28 — read the section below before acting on this paragraph.**
+The host/admission contract was then implemented against the APIs Core 0.8.0
+actually provides and verified live (admission returns 200 `ready`), so tutor
+execution is not kept blocked; what remains owner-gated is each member's explicit
+concrete-model pin and the private-member admission checks. The two newer families
+also retain their separate authored-content admission gates.
+
+On 2026-09-25, the packaged Core v0.8.0 tutor route reached an incompatible
+`_bind_private_slot_memory` call and returned HTTP 500 after the learner session
+had started. The app now checks that host call signature immediately after
+admission and returns HTTP 409 before learner or native session mutation when it
+is incompatible. This is a failure response, not tutor admission; the host still
+needs a reviewed owner-authorized, race-safe private-session creation contract
+and the strict OS privacy gate before a tutor can run.
+
+Run existing `python -m unittest discover -s tests -v` with KiroCrew installed;
+real adapter integration uses the bundled `learning-protocol/` by default
+(`LEARNING_PROTOCOL_TEST_ROOT` overrides it) and needs POSIX file locks. Also run `python -m pytest -q tests/test_family_wiring.py
+ tests/test_eight_course_preparation.py` as one command for this expansion.
+The new tests use isolated synthetic host/installation fixtures, not live tutors.
+
+For UI changes, run `python -m pytest tests/ui -q -p no:cacheprovider` and
+`node --check` on each changed `.mjs`; there is no build. The host supplies React and
+@kirocrew/app-sdk to `ui/index.mjs` only. `ui.entry` is `index.mjs`, relative to
+`ui/` (the React build and its `dist/` entry were retired by the R13 zero-build GUI).
+
+Historical checkpoint: on 2026-09-14, six installed tutors completed read-only
+resume_learning calls using their own servers; Mathematics resumed at
+P0.5.division. That does not establish current runtime state, universal isolation,
+full content certification or acceptance of the two new family tutors. Those
+still require connected-host installation, private-member admission and live turns.
+
+## Tutor admission adapted to Core 0.8.0 — 2026-09-28
+
+Core 0.8.0 removed the memory-V2 isolation API this guard imported; the manifest therefore declares `minKiroCrewVersion` 0.8.0, since the repaired guard needs those APIs and a 0.7.0 host could install an app whose tutor admission cannot work. Upstream added
+`member_memory_auth.private_memory_execution_supported`, `sandbox._private_memory_layout` and
+`chat_runner._bind_private_slot_memory` in `9481302b5` and removed all three in `bc0d2b0cf`
+("simplify member memory to one SQLite store"); no current Core (installed 0.8.0, fork HEAD,
+`upstream/main`) defines them, so the preflight raised `ImportError` and every tutor open returned
+HTTP 409 `blocked` (the reported "tutor could not be opened safely"). See the root-cause record in
+`nibelung-vault/agents` memory; this is an upstream API removal, not a fork delta loss.
+
+The guard now uses the APIs 0.8.0 actually provides:
+
+- `isolation.execution_confined(cfg, backend)` reproduces the sandbox half of the removed predicate
+  (`sandbox._clamp_sandbox_mode` != "off", no Kiro-internal delegation bypass on macOS,
+  `sandbox.detect_backend` in {`namespace`, `sandbox-exec`}); it fails closed on any doubt.
+- `gateway_routes._bind_private_slot` binds the tutor session with
+  `member_memory_auth.bind_private_session_store` and keeps the retained "no transcript-restored
+  grant" guard via `read_private_session_store` + `conversation_log.has_log`.
+- `gateway_routes._require_private_binding_contract` verifies that real binder's signature.
+
+Verified 2026-09-28 against installed Core 0.8.0: app `tests` 119 OK (4 skipped) + 69 pytest; live
+`inspect_host("math-analysis")` and `_require_private_binding_contract()` pass; `POST
+/api/apps/learning-hub/tutor/math-analysis/resume` returns 200 `ready`; the Sessions tab opens on
+"session ready" and accepts a message. Member memory remains a Core-owned per-session private store;
+the OS-confinement claim is now the host's real, currently-available sandbox rather than the removed
+V2 private-memory layout. A live turn then returned a provider quota error ("The monthly usage limit
+has been reached") from the configured model — an account/provider limit, not an app or isolation defect.

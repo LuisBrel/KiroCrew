@@ -1,0 +1,123 @@
+"""Apply the reviewed v2 unified-guide wiring to a repository worktree.
+
+This narrowly scoped migration changes only listed Learning Protocol files.
+The default is a dry run. --apply writes changes; source materials, learner
+workspaces, credentials and machine configuration are never touched.
+"""
+from __future__ import annotations
+import argparse
+import json
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+
+
+def substitute(text, old, new):
+    if new in text:
+        return text
+    if old not in text:
+        raise ValueError('Expected migration anchor not found: '+old[:100])
+    return text.replace(old,new,1)
+
+
+def changes():
+    result={}
+    path=ROOT/'tools/build_docs.py';s=path.read_text()
+    s=substitute(s,'def build_study_guide(package: dict, ctx: BuildContext | None = None) -> Document:','def build_legacy_study_guide(package: dict, ctx: BuildContext | None = None) -> Document:')
+    wrapper='def build_study_guide(package: dict, ctx: BuildContext | None = None) -> Document:\n    from tools.unified_study_guide import build_unified_guide\n    return build_unified_guide(package, ctx)\n\n\n'
+    if wrapper not in s:s=s.replace('def load_package(path: Path) -> dict:',wrapper+'def load_package(path: Path) -> dict:',1)
+    s=substitute(s,'requested = args.doc_types or list(DOC_TYPES)','requested = args.doc_types or ["study_guide"]')
+    s=substitute(s,'(output_dir / "generation_report.md").write_text','(output_dir / "assets" / "generation_report.md").write_text')
+    s=substitute(s,'        builder(package, ctx).save(path)','        temporary = path.with_name(path.stem + ".building.docx")\n        builder(package, ctx).save(temporary)\n        if path.exists():\n            archive = assets_dir / "previous_builds" / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%f")\n            archive.mkdir(parents=True, exist_ok=True)\n            shutil.copy2(path, archive / path.name)\n        temporary.replace(path)')
+    result[path]=s
+    path=ROOT/'tools/course_intake.py';s=path.read_text()
+    s=substitute(s,'from tools.gen_utils import get_assets_dir, get_course_path, list_available_courses','from tools.gen_utils import get_assets_dir, get_course_path, list_available_courses\nfrom tools.archive_sources import GENERATED_DIRS, GENERATED_FILES, materialize_archive')
+    s=substitute(s,'TEXT_EXTS = {".txt", ".md"}','IGNORED_DIRS |= GENERATED_DIRS\nIGNORED_FILES |= GENERATED_FILES\nTEXT_EXTS = {".txt", ".md"}')
+    s=substitute(s,'{".pdf", ".docx", ".pptx"} | MEDIA_EXTS','{".pdf", ".docx", ".pptx", ".zip"} | MEDIA_EXTS')
+    s=s.replace('part in IGNORED_DIRS or part.startswith(".")','part.casefold() in IGNORED_DIRS or part.startswith(".")')
+    s=s.replace('path.name in IGNORED_FILES or path.name.startswith(".")','path.name in IGNORED_FILES or path.name.casefold() in IGNORED_FILES or path.name.startswith(".")')
+    old='    for path, rel in _iter_sources(course_dir, include_unsupported=True):'
+    new='''    sources = []
+    for path, rel in _iter_sources(course_dir, include_unsupported=True):
+        if path.suffix.lower() != ".zip":
+            sources.append((path, rel))
+            continue
+        try:
+            members = materialize_archive(path, output_dir / "archive_members")
+            entries.append({"source_id": rel.as_posix(), "path": rel.as_posix(), "role": "archive_container", "type": "zip", "bytes": path.stat().st_size, "sha256": sha256(path), "status": "expanded_archive", "members": len(members), "extracted_chars": 0})
+            sources.extend((member, Path(rel.as_posix() + "!/" + locator)) for member, locator in members)
+        except Exception as exc:
+            entries.append({"source_id": rel.as_posix(), "path": rel.as_posix(), "role": "archive_container", "type": "zip", "bytes": path.stat().st_size, "sha256": sha256(path), "status": "error", "error": str(exc), "extracted_chars": 0})
+
+    for path, rel in sources:'''
+    s=substitute(s,old,new)
+    s=s.replace('"role": _role_for(path),','"role": _role_for(rel),')
+    s=substitute(s,'            entry.update(extra)\n            if text:','            entry.update(extra)\n            if not text and entry["status"] == "pending":\n                entry["status"] = "empty_extraction"\n                entry["note"] = "No readable text; visual inspection or explicit exclusion is required."\n            if text:')
+    s=substitute(s,'"errors": sum(e["status"] == "error" for e in entries),','"errors": sum(e["status"] == "error" for e in entries),\n            "empty_extractions": sum(e["status"] == "empty_extraction" for e in entries),\n            "expanded_archives": sum(e["status"] == "expanded_archive" for e in entries),')
+    result[path]=s
+    path=ROOT/'scripts/prepare_synthesis_job.py';s=path.read_text()
+    s=s.replace('{"accepted", "extracted", "complete", "ok", "read"}','{"accepted", "extracted", "complete", "ok", "read", "expanded_archive"}')
+    s=s.replace('the Study Guide, Worked Examples workbook, Revision Companion, Assessment Companion, course roadmap, generated course skill, and interactive tutoring runtime','one unified Study Guide (teaching, worked examples, practice, assessment, answers, revision, visuals and tutor grounding), plus internal curriculum and learner-runtime assets')
+    result[path]=s
+    path=ROOT/'tools/validate_study_package.py';s=path.read_text()
+    s=s.replace('info.get("role") == "course_config"','info.get("role") in {"course_config", "archive_container"}')
+    gate='''    if package.get("content_profile") == "unified-visual-v1":
+        from tools.visual_assets import visual_issues
+        visual_ids = set()
+        visuals = []
+        if package.get("orientation_visual"):
+            visuals.append(package["orientation_visual"])
+        for unit in units:
+            visuals.extend(unit.get("visuals", []))
+            for section in unit.get("sections", []):
+                visuals.extend(section.get("visuals", []))
+        for reference in package.get("reference_sections", []):
+            for lesson in reference.get("lessons", []):
+                visuals.extend(lesson.get("visuals", []))
+        for spec in visuals:
+            errors.extend(visual_issues(spec))
+            if spec.get("id") in visual_ids:
+                errors.append("Duplicate visual id: " + str(spec.get("id")))
+            visual_ids.add(spec.get("id"))
+        stats["authored_visuals"] = len(visuals)
+
+'''
+    if gate not in s:s=s.replace('    return {"valid": not errors, "errors": errors, "warnings": warnings, "stats": stats}',gate+'    return {"valid": not errors, "errors": errors, "warnings": warnings, "stats": stats}',1)
+    result[path]=s
+    path=ROOT/'tools/schemas/study_package.schema.json';schema=json.loads(path.read_text())
+    schema['properties']['content_profile']={'type':'string','enum':['unified-visual-v1']}
+    schema['$defs']['teachingVisual']={'type':'object','required':['id','kind','title','purpose','caption','alt_text'],'properties':{'id':{'type':'string','minLength':1},'kind':{'enum':['concept_map','mind_map','flow','sequence','contrast','matrix','plot','camera','image_comparison']},'title':{'type':'string'},'purpose':{'type':'string'},'caption':{'type':'string'},'alt_text':{'type':'string'},'question':{'type':'string'},'answer':{'type':'string'},'source_refs':{'type':'array'}}}
+    schema['properties']['orientation_visual']={'$ref':'#/$defs/teachingVisual'}
+    schema['properties']['reference_sections']={'type':'array','items':{'type':'object'}}
+    result[path]=json.dumps(schema,indent=2,ensure_ascii=False)+'\n'
+    path=ROOT/'scripts/publish_course.py';s=path.read_text()
+    s=s.replace('("Study_Guide.docx", "Worked_Examples.docx", "Revision_Companion.docx", "Assessment_Companion.docx", "generation_report.md")','("Study_Guide.docx",)')
+    result[path]=s
+    for relative in ['README.md','PIPELINE.md','docs/coverage-and-completeness.md','docs/continuous-learning.md','docs/design/document-output-standard.md']:
+        path=ROOT/relative;s=path.read_text()
+        marker='## Unified visual-guide output (2026-09-05)'
+        if marker not in s:
+            s+='\n\n'+marker+'\n\nThe default learner output is one `Study_Guide.docx` per course/program. The glossary and notation precede lessons. Teaching, full worked examples, independent practice, assessment, separated hints/answers, revision, diagrams, graphs, concept maps and AI/voice tutor grounding belong in the same document. Technical contracts, visual specifications, SVG/PNG assets, source manifests, verification logs and prior versions stay under `assets/`. Explicit legacy component exports remain compatibility tools, not the default delivery. See `docs/unified-visual-guides.md`.\n'
+        result[path]=s
+    return result
+
+
+def main():
+    # This versioned migration has already been folded into maintained source.
+    # Never run textual replacement passes twice on an upgraded worktree.
+    ready = ("from tools.unified_study_guide import build_unified_guide" in (ROOT / "tools/build_docs.py").read_text()
+             and "from tools.unified_quality import require_publication_ready" in (ROOT / "scripts/publish_course.py").read_text()
+             and "def package_paths" in (ROOT / "scripts/validate_package.py").read_text())
+    if ready:
+        print(json.dumps({"applied": False, "changed": [], "status": "already_migrated"}, indent=2))
+        return
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--apply',action='store_true');args=parser.parse_args()
+    planned=changes()
+    changed=[]
+    for path,text in planned.items():
+        if path.read_text()!=text:
+            changed.append(path.relative_to(ROOT).as_posix())
+            if args.apply:path.write_text(text,encoding='utf-8')
+    print(json.dumps({'applied':args.apply,'changed':changed},indent=2))
+
+
+if __name__=='__main__':main()

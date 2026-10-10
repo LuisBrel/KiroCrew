@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "learner_id": "default",
+  "display_name": "",
+  "goals": [],
+  "active_tracks": [],
+  "constraints": {
+    "hours_per_week": null,
+    "session_minutes": 45,
+    "schedule_notes": "",
+    "deadlines": []
+  },
+  "prior_experience": [],
+  "diagnostic_summary": [],
+  "preferences": {
+    "explanation_order": [
+      "plain-language",
+      "formal",
+      "worked-example",
+      "practice"
+    ],
+    "feedback_style": "specific and process-focused",
+    "interaction_chunking": "one meaningful learner action per turn"
+  },
+  "accessibility": {},
+  "tools": [],
+  "consented_context": {},
+  "updated_at": "2026-08-02T00:00:00Z",
+  "history": []
+}

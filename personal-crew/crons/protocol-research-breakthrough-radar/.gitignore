@@ -1,0 +1,3 @@
+# A host application may create this machine-local cron symlink beside the synced skill.
+# It must never be committed or copied between Macs.
+.aionrs/

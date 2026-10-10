@@ -1,0 +1,21 @@
+# Private per-skill state (profiles, plans, drafts, seen lists) and run output.
+skills/*/state/
+data/
+__pycache__/
+.pytest_cache/
+
+# personal-protocol: rules the agents repository's root .gitignore applied to it
+# (release zips are "gitignored by policy"; wheel builds and local secrets never
+# become source). Verified 2026-09-30 that no moved file matches any of them.
+/personal-protocol/**/*.zip
+/personal-protocol/**/*.tar.gz
+/personal-protocol/**/dist/
+/personal-protocol/**/build/
+/personal-protocol/**/*.egg-info/
+/personal-protocol/**/.hypothesis/
+/personal-protocol/**/secrets/
+/personal-protocol/**/.env
+/personal-protocol/**/.env.*
+/personal-protocol/**/*.local.json
+/personal-protocol/**/*.pid
+/personal-protocol/**/*.pyc
