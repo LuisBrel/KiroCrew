@@ -38,7 +38,21 @@ _FOLDER_LOCK = asyncio.Lock()
 # name a model the host accepted. No agent, member, global setting or other slot changes; every
 # isolation check is unchanged and "verified model" reads the pick for that slot alone.
 # Delete data/tutor/model-choice.json to undo every pick.
-MODEL_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/@+-]{0,127}$")  # no ':' -> no auto:jev, no provider::id
+MODEL_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/@+-]{0,127}$")  # no ':' -> no auto:jev
+# A ROUTED id the host also serves: "<provider>::<model>" (deepseek::, openrouter::, qwen::,
+# lmstudio::, codex::). A learner may pin one of these for a conversation: the host accepts a
+# qualified route (dashboard/chat_handlers.py::_model_rejected_reason admits the routed
+# backends), and these are the routes that do NOT spend the owner's Kiro allowance. "auto" is
+# refused either way — a tutor answers on one concrete model.
+ROUTED_MODEL_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}::[A-Za-z0-9][A-Za-z0-9._/@+:-]{0,127}$")
+
+
+def _selectable_model(value):
+    """True for one concrete pin the learner may choose: an account model or a routed one."""
+    return (isinstance(value, str) and value.lower() != "auto"
+            and bool(MODEL_ID.fullmatch(value) or ROUTED_MODEL_ID.fullmatch(value)))
+
+
 _CHOICE_LOCK = threading.Lock()
 MAX_CHOICE_BYTES = 64 * 1024
 
@@ -60,7 +74,7 @@ def read_model_choice(slot_key):
             return None
     slots = data.get("slots") if isinstance(data, dict) else None
     value = slots.get(slot_key) if isinstance(slots, dict) and isinstance(slot_key, str) else None
-    return value if isinstance(value, str) and MODEL_ID.fullmatch(value) and value.lower() != "auto" else None
+    return value if _selectable_model(value) else None
 
 
 def write_model_choice(course, slot_key, model):
@@ -68,7 +82,7 @@ def write_model_choice(course, slot_key, model):
     course_identity(course)
     if not isinstance(slot_key, str) or not slot_key.startswith("learning-" + course + "-") or len(slot_key) > 200:
         raise IsolationError("Stale or foreign course session")
-    if model is not None and (not isinstance(model, str) or not MODEL_ID.fullmatch(model) or model.lower() == "auto"):
+    if model is not None and not _selectable_model(model):
         raise ValueError("Choose one of the listed models")
     with _CHOICE_LOCK:
         path = _choice_path()
@@ -331,7 +345,7 @@ async def model(request, ctx=None):
             raise ValueError("Expected slot_key and model")
         default = verified.get("model")
         target = body["model"] if body["model"] not in (None, "") else default
-        if not isinstance(target, str) or (target != default and (not MODEL_ID.fullmatch(target) or target.lower() == "auto")):
+        if not isinstance(target, str) or (target != default and not _selectable_model(target)):
             raise ValueError("Choose one of the listed models")
         hub, _config = await asyncio.to_thread(load_hub)
         record = await asyncio.to_thread(hub.resume, course)

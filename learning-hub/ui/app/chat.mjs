@@ -5,7 +5,7 @@
  * The scroll follower keeps the newest turn in view unless the learner scrolled up
  * (C11). When a turn ends, artifacts the tutor made during it are attached after the
  * reply (C26). Routes: api.mjs paths for the app and gateway; the host slot read below. */
-import {paths, friendlyError, ApiError, isSafeId, MODEL_ID} from './api.mjs';
+import {paths, friendlyError, ApiError, isSafeId, isSelectableModelId, ROUTED_MODEL_ID} from './api.mjs';
 
 /** The native slot read the SDK's own embed uses (host route, not an app route). */
 export const SLOT_PATH = '/api/chat/slots/';
@@ -150,6 +150,17 @@ function writeDraft(storage, course, text) {
 }
 
 
+/** A pending tool approval on this slot, as the host projects it on the slot row — or null.
+ *  The app only ever echoes these fields back; it never invents a request, and a request it
+ *  cannot answer (no request id/mid) is shown without buttons rather than faked. */
+export function approvalFrom(data) {
+  if (!data || !data.pending_approval) return null;
+  const info = data.pending_approval_info && typeof data.pending_approval_info === 'object' ? data.pending_approval_info : {};
+  const str = v => (typeof v === 'string' ? v : '');
+  return {origin: str(info.origin), tool: str(info.tool), toolInput: str(info.tool_input),
+    toolKind: str(info.tool_kind), requestId: str(info.request_id), requestMid: str(info.request_mid)};
+}
+
 /** A plain sentence for a tutor failure; a 409 from the gateway means "not set up". */
 export function tutorError(err) {
   if (Number(err?.status ?? err?.cause?.status) === 409) {
@@ -162,21 +173,29 @@ export const MAX_WAIT_MS = 180000;
 /** After a Stop that has not taken effect yet, offer Stop again after this long (R16 H1). */
 export const STOP_RETRY_MS = 8000;
 
-/** GET /api/models rows -> [{id, label, note}]. The host's wire id is `model_name`
- * (kiro_crew dashboard/handlers/agents.py:2313); 'auto', routed and qualified ids are
- * dropped because a course tutor needs one concrete model (backend/isolation.py verify). */
+/** GET /api/models rows -> [{id, label, note, routed}]. The host's wire id is `model_name`
+ * (kiro_crew dashboard/handlers/agents.py:2313). 'auto' is dropped (a tutor needs one
+ * concrete model), but ROUTED ids are kept: they are the routes that do not spend the
+ * owner's Kiro allowance, and backend/isolation.py verify accepts any concrete id. A routed
+ * id is labelled readably ("openrouter · deepseek/deepseek-v4-flash") so the picker shows no
+ * raw "::" while the value stays exact. */
 export function normalizeModels(raw) {
   const rows = Array.isArray(raw) ? raw : (Array.isArray(raw?.models) ? raw.models : []);
   const seen = new Set(), out = [];
   for (const r of rows) {
     if (!r || typeof r !== 'object') continue;
     const id = [r.model_name, r.model_id, r.id].find(v => typeof v === 'string' && v.trim());
-    if (!id || !MODEL_ID.test(id) || id.toLowerCase() === 'auto' || seen.has(id)) continue;
+    if (!id || !isSelectableModelId(id) || id.toLowerCase() === 'auto' || seen.has(id)) continue;
     seen.add(id);
-    const label = [r.display_name, r.name].find(v => typeof v === 'string' && v.trim()) || id;
-    out.push({id, label: label.trim().slice(0, 80), note: typeof r.description === 'string' ? r.description.trim().slice(0, 160) : ''});
+    const routed = ROUTED_MODEL_ID.test(id);
+    const given = [r.display_name, r.name].find(v => typeof v === 'string' && v.trim());
+    const fallback = routed ? id.replace('::', ' · ') : id;
+    const label = (given || fallback).trim().slice(0, 80);
+    out.push({id, routed, label, note: typeof r.description === 'string' ? r.description.trim().slice(0, 160) : ''});
   }
-  return out;
+  // Routed routes first: they are the ones that do not spend the owner's Kiro allowance,
+  // so they are what a learner should reach for. The account's own models keep their order.
+  return out.slice().sort((a, b) => (b.routed ? 1 : 0) - (a.routed ? 1 : 0));
 }
 
 /** Past tutor conversations in a course record (sessions bound to a tutor slot), newest
@@ -198,7 +217,7 @@ export function createChatSession({api, courseId, win = globalThis, storage = nu
     awaiting: false, awaitSince: 0, sending: false, lock: null, notice: '', draft: readDraft(storage, courseId),
     everRead: false, readError: '', known: null, inline: [], reading: false,
     model: null, defaultModel: null, models: [], modelsState: 'idle', modelBusy: false, history: [], generation: 0,
-    stopping: false, stoppedTurn: false, tutorMode: 'default'};
+    stopping: false, stoppedTurn: false, tutorMode: 'default', approval: null, approvalBusy: false};
   const listeners = new Set();
   let epoch = 0, timer = 0, active = false, disposed = false, nextId = 0, pushTimer = 0, lastPush = -Infinity, stopTimer = 0;
   const emit = () => { for (const fn of Array.from(listeners)) { try { fn(s); } catch (e) { queueMicrotask(() => { throw e; }); } } };
@@ -234,10 +253,13 @@ export function createChatSession({api, courseId, win = globalThis, storage = nu
     return detail;
   }
 
-  function apply(rows, running) {
+  function apply(rows, running, data) {
     rows = settleStopped(rows, running);
     s.pending = mergeTranscript(rows, s.pending).waiting;
     s.rows = rows; s.running = running; s.everRead = true;
+    // The host projects any pending tool approval on this same slot row; the learner answers it
+    // from here (tutor view) instead of having to find the conversation in KiroCrew.
+    s.approval = approvalFrom(data);
     if (s.lock) {
       if (isDelivered(rows, s.lock)) {
         s.awaiting = true; s.awaitSince = now(); s.draft = '';
@@ -267,7 +289,7 @@ export function createChatSession({api, courseId, win = globalThis, storage = nu
     try {
       const data = await api.get(slotPath(s.slot));
       if (disposed || mine !== epoch) return; // began before a send: stale, never applied (C13)
-      apply(normalizeRows(data), !!data?.running);
+      apply(normalizeRows(data), !!data?.running, data);
       s.readError = '';
     } catch (err) {
       if (mine === epoch) s.readError = 'The conversation could not be read just now. It will retry by itself.';
@@ -448,7 +470,7 @@ export function createChatSession({api, courseId, win = globalThis, storage = nu
     const target = choice || s.defaultModel;
     if (s.phase !== 'ready' || !s.slot || !s.model || !target || target === s.model || busy()) return false;
     const listed = s.modelsState === 'ready' && s.models.some(m => m.id === target);
-    if (target !== s.defaultModel && !(listed && MODEL_ID.test(target))) return false;
+    if (target !== s.defaultModel && !(listed && isSelectableModelId(target))) return false;
     const before = s.model;
     s.modelBusy = true; s.notice = ''; emit();
     try {
@@ -474,6 +496,35 @@ export function createChatSession({api, courseId, win = globalThis, storage = nu
     return s.model === target;
   }
 
+  /** Answer the tutor's pending tool request from inside the app.
+   *
+   *  The body is the host's own slot projection echoed back verbatim (origin/request_id/
+   *  request_mid), so nothing the host did not ask for can be approved from here. Only a
+   *  NATIVE request — the kiro-cli permission path a course tutor uses — carries what the
+   *  route requires; the view surfaces any other kind read-only rather than faking a decision.
+   *  Resolving needs the app's session-approval permission; without it the host answers 403
+   *  and the learner is told plainly where to approve instead. */
+  async function decideApproval(action) {
+    const a = s.approval;
+    if (!a || !s.slot || s.approvalBusy || disposed) return false;
+    if (action !== 'approved' && action !== 'rejected') return false;
+    if (a.origin !== 'native' || !a.requestId || !a.requestMid) return false;
+    s.approvalBusy = true; s.notice = ''; emit();
+    try {
+      await api.post(paths.slotApprove(s.slot),
+        {action, origin: 'native', request_id: a.requestId, request_mid: a.requestMid});
+      s.notice = action === 'approved' ? 'Approved. Your tutor will carry on.' : 'Declined. Your tutor will not do that.';
+      s.approval = null;
+    } catch (err) {
+      const status = Number(err?.status ?? err?.cause?.status) || 0;
+      s.notice = status === 403
+        ? 'Learning Hub is not allowed to answer tutor approvals yet, so approve this one in KiroCrew.'
+        : friendlyError(err);
+    }
+    s.approvalBusy = false; emit();
+    return true;
+  }
+
   /** The learner's mode for their next messages (R17 K9): kept for the life of the page. */
   function setTutorMode(mode) {
     if (disposed || !TUTOR_MODES.includes(mode) || mode === s.tutorMode) return false;
@@ -490,7 +541,7 @@ export function createChatSession({api, courseId, win = globalThis, storage = nu
     canSend,
     canStop,
     busy,
-    bind, poll, send, stop, reopen, startNew, loadModels, setModel, setTutorMode,
+    bind, poll, send, stop, reopen, startNew, loadModels, setModel, setTutorMode, decideApproval,
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     setDraft(text) { s.draft = String(text ?? ''); writeDraft(storage, courseId, s.draft); },
     setActive(on) {

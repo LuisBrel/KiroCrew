@@ -54,6 +54,7 @@ export function makeChat(practice) {
       'learning-math-analysis-session-0': {messages: [{role: 'user', content: 'Older question about sequences', seq: 1},
         {role: 'assistant', content: 'An older answer about $a_n \\to 0$.', seq: 2}], running: false, turn: null}},
     slotModels: {}, picks: {}, reply: cfg.reply || 'Plain answer.', hostileRender: cfg.hostileRender || null,
+    approval: cfg.approval || null, approvalCalls: [],
   };
   const slot = k => S.slots[k] || (S.slots[k] = {messages: [], running: false, turn: null});
   function advance(st) {
@@ -90,7 +91,14 @@ export function makeChat(practice) {
       st.messages.push({role: 'user', content: b.message, seq: st.messages.length + 1});
       st.turn = {reads: 0, reply: S.reply}; return {status: 'started', slot_key: b.slot_key}; }},
     {method: 'GET', pattern: /^\/api\/chat\/slots\/([^/?]+)\?limit=200$/, handle: m => {
-      const st = slot(dec(m[1])); advance(st); return {messages: st.messages.map(x => ({...x})), running: st.running}; }},
+      const st = slot(dec(m[1])); advance(st);
+      return {messages: st.messages.map(x => ({...x})), running: st.running,
+        pending_approval: !!S.approval, pending_approval_info: S.approval}; }},
+    {method: 'POST', pattern: /^\/api\/chat\/slots\/([^/?]+)\/approve$/, handle: (m, b) => {
+      if (!S.approval) fail(409, 'no pending approval');
+      S.approvalCalls.push({slot: dec(m[1]), body: b});
+      if (b.origin !== 'native' || b.request_id !== S.approval.request_id || b.request_mid !== S.approval.request_mid) fail(400, 'invalid approval target');
+      S.approval = null; return {ok: true}; }},
     {method: 'GET', pattern: /^\/api\/models$/, handle: () => S.models},
     {method: 'POST', pattern: /^\/api\/chat\/slots\/([^/?]+)\/model$/, handle: (m, b) => {
       if (S.hostFail) { const s = S.hostFail; S.hostFail = 0; fail(s, 'Host refused'); }
@@ -215,7 +223,10 @@ def test_model_picker_lists_only_host_models_and_switches_this_conversation_only
     assert calls(page, 'GET', r'^/api/models$') == [], 'the list is read only when the picker is opened'
     sel.focus()
     page.wait_for_function(f"document.querySelectorAll('{OPTS}').length > 1")
-    assert options(page) == [['__course_default__', 'Course default (Default model)'], ['model-fast', 'Fast model'], ['model-deep', 'Deep model']]
+    # Routed ids (provider::model) are offered too, and first: they are the routes that do not
+    # spend the owner's Kiro allowance. 'auto', 'auto:jev' and markup ids stay out.
+    assert options(page) == [['__course_default__', 'Course default (Default model)'],
+                             ['provider::other', 'Qualified'], ['model-fast', 'Fast model'], ['model-deep', 'Deep model']]
     assert len(calls(page, 'GET', r'^/api/models$')) == 1
     choose(page, 'model-fast')
     page.wait_for_selector('#lh-panel-tutor [data-part="composer-status"]:has-text("now answers with Fast model")')
@@ -224,18 +235,29 @@ def test_model_picker_lists_only_host_models_and_switches_this_conversation_only
                      ('/api/apps/learning-hub/tutor/math-analysis/model', {'slot_key': SLOT1, 'model': 'model-fast'})]
     assert page.evaluate('window.__g4.S.slotModels') == {SLOT1: 'model-fast'}, 'only this conversation changed'
     assert calls(page, None, r'^/api/(agents|config|chat/slots/model)') == [], 'no agent, global or bulk change'
+    # A routed pick is applied through the host and recorded for this conversation only.
+    choose(page, 'provider::other')
+    page.wait_for_selector('#lh-panel-tutor [data-part="composer-status"]:has-text("now answers with Qualified")')
+    routed = [(c['path'], c['body']) for c in calls(page, 'POST', r'/model$')][-2:]
+    assert routed == [(f'/api/chat/slots/{SLOT1}/model', {'model': 'provider::other'}),
+                      ('/api/apps/learning-hub/tutor/math-analysis/model', {'slot_key': SLOT1, 'model': 'provider::other'})]
+    assert page.evaluate('window.__g4.S.slotModels') == {SLOT1: 'provider::other'}
+    choose(page, 'model-fast')
+    page.wait_for_selector('#lh-panel-tutor [data-part="composer-status"]:has-text("now answers with Fast model")')
     choose(page, '__course_default__')
     page.wait_for_selector('#lh-panel-tutor [data-part="composer-status"]:has-text("now answers with Default model")')
-    posts = [(c['path'], c['body']) for c in calls(page, 'POST', r'/model$')][2:]
+    posts = [(c['path'], c['body']) for c in calls(page, 'POST', r'/model$')][-2:]
     assert posts == [(f'/api/chat/slots/{SLOT1}/model', {'model': 'model-default'}),
                      ('/api/apps/learning-hub/tutor/math-analysis/model', {'slot_key': SLOT1, 'model': None})]
     chat = (LH / 'ui' / 'app' / 'chat.mjs').as_uri()
+    # A routed id the host lists is now a real choice; an unlisted id and "auto" are still refused
+    # before anything reaches the host.
     refused = page.evaluate(f"""import({json.dumps(chat)}).then(async m => {{
       const s = m.chatSession(window.__lhHandle.ctx.api, 'math-analysis');
       return [await s.setModel('provider::other'), await s.setModel('model-unlisted'), await s.setModel('auto')];
     }})""")
-    assert refused == [False, False, False]
-    assert len(calls(page, 'POST', r'/model$')) == 4, 'an unlisted model never reaches the host'
+    assert refused == [True, False, False], 'a routed pick is applied; unlisted and auto are not'
+    assert len(calls(page, 'POST', r'/model$')) == 10, 'only offered models reach the host'
     assert 'SENTINEL-CRED-41c2' not in json.dumps(calls(page))
     assert_no_credential(h, page)
     assert_clean(h)
@@ -446,4 +468,39 @@ def test_g4_chat_screenshots(harness, tmp_path, shots_dir, theme):
     page.locator('#lh-panel-tutor .lh-tutor').screenshot(path=str(shot))
     assert shot.stat().st_size > 20000
     assert page.evaluate("document.querySelector('.lh-app').dataset.theme") == theme
+    assert_clean(h)
+
+
+# ---------- waiting for the learner: the elapsed line and a tool approval ----------
+
+ELAPSED = '#lh-panel-tutor [data-part="turn-elapsed"]'
+
+
+def test_a_running_turn_shows_how_long_the_tutor_has_been_working(harness, tmp_path):
+    h, page = boot(harness, tmp_path)
+    send(page, 'Explain the ratio test')
+    el = page.wait_for_selector(ELAPSED, state='visible', timeout=10000)
+    first = el.inner_text()
+    assert 'Tutor working' in first and ':' in first
+    # It is a live clock, not a static label: the text changes while the turn runs.
+    page.wait_for_function(
+        """prev => {const e = document.querySelector('#lh-panel-tutor [data-part="turn-elapsed"]');
+           return !!e && e.textContent !== prev;}""", arg=first, timeout=15000)
+    assert page.locator(ELAPSED).count() == 1
+    assert_clean(h)
+
+
+def test_a_pending_approval_is_shown_in_the_tutor_and_can_be_answered(harness, tmp_path):
+    approval = {'origin': 'native', 'tool': 'write_file', 'tool_input': 'notes.md',
+                'tool_kind': 'edit', 'request_id': 'req-1', 'request_mid': 'mid-1'}
+    h, page = boot(harness, tmp_path, {'approval': approval})
+    card = page.wait_for_selector('#lh-panel-tutor [data-part="approval"]', timeout=10000)
+    text = card.inner_text()
+    assert 'waiting for your approval' in text and 'write_file' in text
+    page.locator('#lh-panel-tutor [data-part="approval"] .lh-btn', has_text='Approve').click()
+    page.wait_for_selector('#lh-panel-tutor [data-part="composer-status"]:has-text("Approved")', timeout=10000)
+    assert page.evaluate('window.__g4.S.approvalCalls') == [
+        {'slot': SLOT1, 'body': {'action': 'approved', 'origin': 'native',
+                                 'request_id': 'req-1', 'request_mid': 'mid-1'}}], 'the host request is echoed back exactly'
+    page.wait_for_selector('#lh-panel-tutor [data-part="approval"]', state='detached', timeout=10000)
     assert_clean(h)

@@ -23,6 +23,7 @@ import {friendlyError, plainTitle} from '../api.mjs';
 import {chatSession, disposeChatSessions, createScrollFollower, mergeTranscript, rowKeys, SPEAKERS} from '../chat.mjs';
 import {createRenderClient, ensureStyles, enhanceCode} from '../render-client.mjs';
 import {createComposer, createModelMenu, attachPopover} from '../composer.mjs';
+import {formatClock} from '../timer.mjs';
 import {artifactCard} from '../artifacts/index.mjs';
 import {normalizeWeak, plainWhy, LEVEL_WORDS} from '../quiz.mjs';
 import {mountCreate} from './tutor-create.mjs';
@@ -99,6 +100,50 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
   let hookKey = '', hookMods = [], hookLife = null, replySubs = new Set(), replyBaseline = null, fired = new Set(), extras = [];
 
   const statusBox = h('div', {dataset: {part: 'tutor-status'}});
+  /** The tutor is waiting for the learner's yes/no on one tool request. Rendered above the
+   *  transcript so it cannot be missed, and answered by echoing the host's own request back
+   *  (chat.mjs decideApproval). A request this app cannot answer is shown read-only — the
+   *  learner is told where to answer it rather than being offered a button that would fail. */
+  function renderApproval(s) {
+    const a = s && s.approval;
+    if (!a) return null;
+    const answerable = a.origin === 'native' && a.requestId && a.requestMid;
+    const what = a.tool || a.toolKind || 'a step';
+    const detail = a.toolInput ? h('pre', {class: 'lh-approval-input', text: String(a.toolInput).slice(0, 600)}) : null;
+    return h('section', {class: 'lh-banner', attrs: {role: 'alert'}, dataset: {state: 'tutor-approval', part: 'approval'}},
+      icon('alert'),
+      h('div', null,
+        h('h2', {text: 'Your tutor is waiting for your approval'}),
+        h('p', {text: `It wants to use ${what}. Nothing happens until you choose.`}),
+        detail,
+        answerable
+          ? h('div', {class: 'lh-row'},
+            button('Approve', {icon: 'check', primary: true, onClick: () => session.decideApproval('approved')}),
+            button('Decline', {icon: 'close', onClick: () => session.decideApproval('rejected')}))
+          : h('p', {class: 'lh-small', text: 'Answer this one in KiroCrew — Learning Hub can only show it.'})));
+  }
+
+  /** The running-turn line: how long the tutor has been working on this reply. The session
+   *  already carries the anchor (`awaitSince`), so the view only has to tick it — one second at
+   *  a time, and only while a turn is in flight. role="timer" with an aria-label mirrors the
+   *  study clock (timer.mjs): a per-second live region would be noise, so this is not aria-live. */
+  const elapsed = h('p', {class: 'lh-small', hidden: true, attrs: {role: 'timer'},
+    dataset: {part: 'turn-elapsed'}});
+  let elapsedTimer = 0;
+  function stopElapsed() { win.clearInterval(elapsedTimer); elapsedTimer = 0; elapsed.hidden = true; }
+  function renderElapsed(s) {
+    stopElapsed();
+    const since = Number(s.awaitSince) || 0;
+    if (!(s.awaiting || s.sending || s.running) || !since) return;
+    const paint = () => {
+      const clock = formatClock(Math.max(0, Math.floor((Date.now() - since) / 1000)));
+      elapsed.textContent = `Tutor working · ${clock}`;
+      elapsed.setAttribute('aria-label', `The tutor has been working for ${clock}`);
+    };
+    paint();
+    elapsed.hidden = false;
+    elapsedTimer = win.setInterval(paint, 1000);
+  }
   const log = h('ol', {id: logId, class: 'lh-log', attrs: {role: 'log', 'aria-live': 'polite', 'aria-label': 'Conversation with your tutor'}});
   const typing = h('li', {class: 'lh-typing', hidden: true, dataset: {part: 'typing'}, text: 'The tutor is thinking…'});
   const jump = button('Jump to the newest message', {icon: 'arrow', cls: 'lh-jump', onClick: () => follower.toBottom()});
@@ -275,14 +320,21 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       items = new Map(); cards = new Map(); log.replaceChildren(); follower.toBottom();
     }
     if (s.phase === 'error') {
+      stopElapsed();
       replace(statusBox, h('section', {class: 'lh-banner error', attrs: {role: 'alert'}, dataset: {state: 'tutor-error'}}, icon('alert'),
         h('div', null, h('h2', {text: 'The tutor could not connect'}), h('p', {text: s.error}),
           h('div', {class: 'lh-row'}, button('Try again', {icon: 'retry', primary: true, onClick: () => session.retry()})))));
     } else if (s.phase === 'binding' || (s.phase === 'ready' && !s.everRead && !s.readError)) {
+      stopElapsed();
       replace(statusBox, h('div', {class: 'lh-skeleton', attrs: {role: 'status', 'aria-label': 'Opening your tutor'}}, h('span'), h('span')));
     } else if (s.readError) {
+      stopElapsed();
       replace(statusBox, h('p', {class: 'lh-banner', attrs: {role: 'status'}, dataset: {state: 'read-error'}}, icon('alert'), h('span', {text: s.readError})));
-    } else statusBox.replaceChildren();
+    } else {
+      const waiting = renderApproval(s);
+      renderElapsed(s);
+      replace(statusBox, ...(waiting ? [waiting, elapsed] : [elapsed]));
+    }
     const drawn = drawLog(s);
     composer.setMode(composerMode(session), {canSend: session.canSend()});
     input.readOnly = !!s.lock;
@@ -494,6 +546,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
 
   return () => {
     offStore();
+    stopElapsed();
     if (unsubscribe) unsubscribe();
     destroyHooks();
     for (const card of cards.values()) card.dispose();

@@ -62,6 +62,7 @@
     ],
     "events": [],
     "storage": true,
+    "sessionApproval": true,
     "mcpTools": [
       "@kirocrew-dashboard/chat_folder_tree",
       "@kirocrew-dashboard/chat_folder_create"

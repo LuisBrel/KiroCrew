@@ -169,6 +169,26 @@ class HostContractTests(unittest.IsolatedAsyncioTestCase):
 GUIDE_BYTES = b"<!doctype html>\n<html lang=\"en\"><head><title>Fixture guide</title></head><body><p>Guide</p></body></html>\n"
 
 
+class ModelPinTests(unittest.TestCase):
+    """The model pin a learner may choose for one conversation.
+
+    A routed id (``provider::model``) is allowed: the host accepts the routed backends and those
+    are the routes that do not spend the owner's Kiro allowance. "auto" and markup are not.
+    """
+
+    def test_account_and_routed_ids_are_selectable(self):
+        for ok in ("deepseek-3.2", "model-fast", "deepseek::deepseek-flash",
+                   "openrouter::deepseek/deepseek-v4-flash", "qwen::qwen3.8-flash-next",
+                   "lmstudio::nvidia-nemotron-3.5-lightning-30b-a3b", "codex::gpt-5.6-luna"):
+            with self.subTest(ok=ok):
+                self.assertTrue(m._selectable_model(ok))
+
+    def test_auto_and_malformed_ids_are_not_selectable(self):
+        for bad in ("auto", "AUTO", "auto:jev", "", " ", "provider::", "::model", "<b>x</b>", None, 5, "a" * 200):
+            with self.subTest(bad=repr(bad)):
+                self.assertFalse(m._selectable_model(bad))
+
+
 class GuideRouteTests(unittest.IsolatedAsyncioTestCase):
     """The read-only study-guide route: serves the built file and edits nothing.
 
