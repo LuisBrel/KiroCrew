@@ -452,7 +452,20 @@ class Narration:
         total = self._inspect(target)
         if total["frames"] != cursor:
             raise ContentError("Joined narration differs from the sum of its lines")
-        return {"audio": target.name, "audio_sha256": total["sha256"], "cues": cues,
+        # The joined PCM is the master, but it is far too large to hand a player:
+        # six minutes of 48 kHz mono is ~36 MB, which a slow link cannot stream inside
+        # the host's proxied-request bound. The audio role is therefore a small AAC
+        # file, and the PCM master stays beside it, unserved, for re-encoding or review.
+        served = target
+        if not sapi:
+            compressed = out / f"{joined}.m4a"
+            self.run(quiet + ["-i", target, "-c:a", "aac", "-b:a", "96k", "-ac", "1", compressed],
+                     timeout=timeout)
+            if not compressed.is_file() or compressed.stat().st_size == 0:
+                raise ContentError("The compressed narration was not written")
+            served = compressed
+        return {"audio": served.name, "audio_sha256": lp.audio().sha256(served),
+                "master": target.name, "master_sha256": total["sha256"], "cues": cues,
                 "total_frames": cursor, "total_duration": cursor / SAMPLE_RATE,
                 "sample_rate": SAMPLE_RATE, "timing_method": "measured-pcm-line-boundaries"}
 
@@ -478,4 +491,4 @@ class Narration:
                 "review_status": "candidate-requires-listening", **result}
         (out / "cues.json").write_text(json.dumps(cues, indent=2, ensure_ascii=False) + "\n",
                                        encoding="utf-8", newline="\n")
-        return {"audio": "narration.wav", "subtitles": "narration.srt", "cues": "cues.json"}
+        return {"audio": result["audio"], "subtitles": "narration.srt", "cues": "cues.json"}

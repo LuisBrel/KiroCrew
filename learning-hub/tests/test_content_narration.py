@@ -122,7 +122,13 @@ def test_render_reuses_lp_helpers_never_synthesize_and_stays_in_the_job_folder(d
     run = fakes.FakeRun()
     out = tmp_path / "job"
     roles = Narration(run=run).render(spec(), out)
-    assert roles == {"audio": "narration.wav", "subtitles": "narration.srt", "cues": "cues.json"}
+    # The served audio is the compact AAC companion, because a 48 kHz PCM narration is
+    # ~36 MB for six minutes -- too large to hand a player over a slow link. The PCM
+    # master stays beside it in the job folder, unserved, and cues.json records both.
+    assert roles == {"audio": "narration.m4a", "subtitles": "narration.srt", "cues": "cues.json"}
+    assert (out / "narration.m4a").is_file() and (out / "narration.wav").is_file()
+    assert sorted(p.name for p in out.iterdir()) == sorted(
+        p.name for p in out.iterdir() if p.parent == out), "every output stays in the job folder"
     measured = audio.inspect_wav(out / "narration.wav")
     cues = json.loads((out / "cues.json").read_text(encoding="utf-8"))
     assert cues["total_frames"] == measured["frames"] == sum(c["frames"] for c in cues["cues"])

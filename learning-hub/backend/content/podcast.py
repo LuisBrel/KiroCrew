@@ -88,5 +88,5 @@ class Podcast:
                     "review_status": "candidate-requires-listening", **result}
         (out / "podcast.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
                                           encoding="utf-8", newline="\n")
-        return {"audio": "podcast.wav", "subtitles": "podcast.srt", "transcript": "transcript.md",
+        return {"audio": result["audio"], "subtitles": "podcast.srt", "transcript": "transcript.md",
                 "cues": "podcast.json"}
