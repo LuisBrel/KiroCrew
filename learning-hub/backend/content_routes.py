@@ -56,12 +56,25 @@ class FileReply:
         self.handle, self.data = handle, data
         self.size = len(data) if data is not None else size
 
-    def chunks(self, block=1024 * 1024):
+    def chunks(self, block=1024 * 1024, start=0, end=None):
+        """Bytes of the output from ``start`` to ``end`` inclusive (whole file when end is None).
+
+        A browser's media element loads audio/video as one or more ranged requests, so the
+        caller needs a slice of the file without buffering the rest of it.
+        """
         if self.data is not None:
-            yield self.data
+            yield self.data[start:(None if end is None else end + 1)]
             return
-        for piece in iter(lambda: self.handle.read(block), b""):
+        if start:
+            self.handle.seek(start)  # the handle is opened at 0 by _open_verified
+        remaining = None if end is None else end - start + 1
+        while remaining is None or remaining > 0:
+            piece = self.handle.read(block if remaining is None else min(block, remaining))
+            if not piece:
+                break
             yield piece
+            if remaining is not None:
+                remaining -= len(piece)
 
     def body(self) -> bytes:
         return b"".join(self.chunks())

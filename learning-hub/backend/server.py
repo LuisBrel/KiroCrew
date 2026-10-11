@@ -196,21 +196,48 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def reply(self, value):
-        """JSON, or a content output file (content_routes.FileReply) streamed with fixed headers."""
+        """JSON, or a content output file (content_routes.FileReply) streamed with fixed headers.
+
+        A single ``Range: bytes=...`` request is answered with 206 and exactly that slice, so a
+        browser's media element can load and seek the output; an unsatisfiable range is 416.
+        """
         if not isinstance(value, content_routes.FileReply):
             self.respond(200, value)
             return
         with value:
-            self.send_response(200)
+            total = value.size or 0
+            start, end, partial = 0, total - 1, False
+            spec = self.headers.get("Range") or ""
+            if total and spec.startswith("bytes="):
+                first, _, last = spec[6:].strip().partition("-")
+                if first.isdigit() or last.isdigit():
+                    if first.isdigit():
+                        start = int(first)
+                        end = int(last) if last.isdigit() else total - 1
+                    else:  # suffix range: the last N bytes
+                        start, end = max(0, total - int(last)), total - 1
+                    end = min(end, total - 1)
+                    if start > end:
+                        self.send_response(416)
+                        self.send_header("Content-Range", f"bytes */{total}")
+                        self.send_header("Content-Length", "0")
+                        self.end_headers()
+                        return
+                    partial = True
+            self.send_response(206 if partial else 200)
             self.send_header("Content-Type", value.content_type)
-            self.send_header("Content-Length", str(value.size))
+            self.send_header("Content-Length", str(end - start + 1))
+            if partial:
+                self.send_header("Content-Range", f"bytes {start}-{end}/{total}")
             self.send_header("Content-Disposition", f'inline; filename="{value.name}"')
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Content-Security-Policy", "default-src 'none'; sandbox")
-            self.send_header("Accept-Ranges", "none")
+            self.send_header("Accept-Ranges", "bytes")
             self.end_headers()
-            for chunk in value.chunks():
+            if self.command == "HEAD":
+                return
+            for chunk in value.chunks(start=start, end=end if partial else None):
                 self.wfile.write(chunk)
 
     def handle_request(self):
