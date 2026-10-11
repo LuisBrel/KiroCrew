@@ -351,6 +351,98 @@ async def model(request, ctx=None):
     except (IsolationError, ValueError, OSError, RuntimeError, ImportError) as exc:
         return web.json_response({"status": "blocked", "error": str(exc)}, status=409)
 
+# ------------------------------------------------------------------ study-guide preview (read-only)
+# One self-contained Study_Guide.html per course, written by the Learning Protocol's own build
+# (docs/STUDY_GUIDES.md). This route only READS that file and hands its text to the app UI, which
+# previews it in a full-screen frame and offers to save a copy. The guide on disk is never written,
+# rewritten or edited here, and nothing is generated: a missing guide is reported, never faked.
+# The published F5 copy (<app data>/guides/<course>/Study_Guide.html) wins when present, else the
+# build output (<protocol_root>/output/<slug>/Study_Guide.html). "<slug>" is the contract's own
+# output directory: the app course id maps to it through PROGRAM_SLUGS and the catalog's
+# source_folder (learning-protocol/tools/build_docs.py:1333-1351 is the shipped inverse map).
+MAX_GUIDE_BYTES = 64 * 1024 * 1024
+_GUIDE_PROGRAMS = {"german": "german_a1_b2_researched", "python": "python_zero_to_ml_ai"}
+_GUIDE_FILENAME = "Study_Guide.html"
+
+
+def _guide_slug(course, root):
+    """The output-directory name whose Study_Guide.html is this course's, or the course id."""
+    program = _GUIDE_PROGRAMS.get(course)
+    if program:
+        return program
+    try:
+        catalog = json.loads((Path(root) / "knowledge" / "learning-hub" / "catalog.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError, TypeError):
+        return course
+    rows = catalog.get("courses", []) if isinstance(catalog, dict) else []
+    for row in rows:
+        if not isinstance(row, dict) or row.get("id") != course:
+            continue
+        folder = row.get("source_folder")
+        if isinstance(folder, str) and folder.startswith("input/"):
+            return folder.split("/", 1)[1]
+    return course
+
+
+def _guide_candidates(course, data_root, root):
+    """(base, path) pairs to try, published copy first; nothing outside the two roots."""
+    out = [(data_root, Path(data_root) / "guides" / course / _GUIDE_FILENAME)]
+    if root is not None:
+        out.append((Path(root), Path(root) / "output" / _guide_slug(course, root) / _GUIDE_FILENAME))
+    return out
+
+
+def _read_guide(path, base):
+    """Bounded, symlink-refusing read of one guide under *base*. Read-only by construction."""
+    # Walk the ORIGINAL path, not its resolution: resolving first would hide a link by
+    # replacing it with its target before the check ever sees it.
+    try:
+        relative = path.relative_to(base)
+    except ValueError as exc:
+        raise ValueError("Study guide path escaped its root") from exc
+    current = Path(base)
+    for part in relative.parts:
+        current = current / part
+        if current.is_symlink():
+            raise ValueError("Study guide path is a link; refusing to follow it")
+    final = path.resolve()
+    if not final.is_relative_to(Path(base).resolve()):
+        raise ValueError("Study guide path escaped its root")
+    if not final.is_file():
+        raise ValueError("No study guide is built for this course yet")
+    if final.stat().st_size > MAX_GUIDE_BYTES:
+        raise ValueError("That study guide is larger than this preview allows")
+    with final.open("rb") as handle:
+        raw = handle.read(MAX_GUIDE_BYTES + 1)
+    if len(raw) > MAX_GUIDE_BYTES:
+        raise ValueError("That study guide is larger than this preview allows")
+    return raw
+
+
+def _load_guide(course):
+    """The built guide for *course* as text, or ValueError when there is none to serve."""
+    from . import render_bridge
+    data_root = render_bridge._app_data()
+    root = render_bridge.protocol_root()
+    for base, path in _guide_candidates(course, data_root, root):
+        if path.is_file():
+            raw = _read_guide(path, base)
+            return {"course": course, "filename": f"Study_Guide-{course}.html", "bytes": len(raw),
+                    "guide": "published" if Path(base).resolve() == Path(data_root).resolve() else "build",
+                    "html": raw.decode("utf-8")}
+    raise ValueError("No study guide is built for this course yet")
+
+
+async def guide(request, ctx=None):
+    """GET /guide/{course_id} -> this course's built study guide, read-only, for the UI preview."""
+    try:
+        course = request.match_info["course_id"]
+        course_identity(course)
+        return web.json_response(await asyncio.to_thread(_load_guide, course))
+    except (IsolationError, ValueError, OSError, UnicodeDecodeError) as exc:
+        return web.json_response({"status": "unavailable", "error": str(exc)}, status=404)
+
+
 def register_routes(ctx):
     """Third-party App Kit hook contract: return relative AppRoute records."""
     from kiro_crew.apps.route_registry import AppRoute
@@ -360,4 +452,5 @@ def register_routes(ctx):
     importlib.reload(publication_routes)
     return [AppRoute("POST", "/tutor/{course_id}/resume", resume),
             AppRoute("POST", "/tutor/{course_id}/send", send), AppRoute("POST", "/tutor/{course_id}/model", model),
+            AppRoute("GET", "/guide/{course_id}", guide),
             *publication_routes.register_routes(ctx)]

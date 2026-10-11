@@ -82,6 +82,14 @@ const WEAK = {
 function notFound() { const e = new Error('HTTP 404: Course record or route not found'); e.status = 404; throw e; }
 function pick(table, id) { if (!(id in table)) notFound(); return table[id]; }
 const API = '/apps/learning-hub/api';
+const GATEWAY = '/api/apps/learning-hub';
+
+/** The built guide as the backend serves it (backend/gateway_routes.py:guide). It carries its
+ *  own inline script so a UI test can prove the frame really renders the document AND runs
+ *  its JS (that is what makes the guide interactive in the preview). No internal id appears. */
+const GUIDE_HTML = '<!doctype html>\n<html lang="en"><head><meta charset="utf-8">'
+  + '<title>Fixture study guide</title></head><body><h1 id="guide-heading">Fixture study guide</h1>'
+  + '<script>document.body.setAttribute("data-guide-script","ran")</script></body></html>';
 
 export const name = 'shell';
 export const routes = [
@@ -89,6 +97,9 @@ export const routes = [
   {method: 'GET', pattern: new RegExp(`^${API}/courses/([^/]+)$`), handle: m => pick(DETAILS, decodeURIComponent(m[1]))},
   {method: 'GET', pattern: new RegExp(`^${API}/courses/([^/]+)/outline$`), handle: m => pick(OUTLINES, decodeURIComponent(m[1]))},
   {method: 'GET', pattern: new RegExp(`^${API}/courses/([^/]+)/weak-areas$`), handle: m => pick(WEAK, decodeURIComponent(m[1]))},
+  {method: 'GET', pattern: new RegExp(`^${GATEWAY}/guide/([^/]+)$`), handle: m => ({
+    course: decodeURIComponent(m[1]), filename: 'Study_Guide.html',
+    bytes: GUIDE_HTML.length, guide: 'build', html: GUIDE_HTML})},
 ];
 /** Visible-text tokens that must never reach the learner. */
 export const HIDDEN_TOKENS = ['math-analysis', 'unit-1', 'sec-1-', 'sec-2-', 'de-a1', 'py-1', 'insufficient evidence', 'not-started', 'learning-hub'];

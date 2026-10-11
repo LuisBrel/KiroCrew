@@ -91,6 +91,9 @@ export const paths = Object.freeze({
   tutorResume: id => `${GATEWAY_BASE}/tutor/${seg(id)}/resume`,
   tutorSend: id => `${GATEWAY_BASE}/tutor/${seg(id)}/send`,
   tutorModel: id => `${GATEWAY_BASE}/tutor/${seg(id)}/model`,
+  // The course's built Study_Guide.html, read-only (backend/gateway_routes.py:guide). The
+  // preview frame and its save-to-device copy both come from this one response.
+  guide: id => `${GATEWAY_BASE}/guide/${seg(id)}`,
   // Host routes the manifest grants (app.json permissions.api): the model list and the
   // per-session model switch (kiro_crew dashboard/routes/agents.py:33, routes/chat.py:87).
   models: () => '/api/models',

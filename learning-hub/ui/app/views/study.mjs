@@ -9,6 +9,7 @@ import {icon} from '../icons.mjs';
 import {findSection, READING_WIDTHS, DEFAULT_READING_WIDTH, setReadingWidth} from '../store.mjs';
 import {friendlyError} from '../api.mjs';
 import {sanitize, ensureStyles} from '../render-client.mjs';
+import {openGuide} from '../guide.mjs';
 
 const DONE_KEY = 'learning-hub:study-done:v1:';
 const CACHE_MAX = 40;
@@ -97,6 +98,9 @@ export function mount(el, ctx, {win = window} = {}) {
   const listen = button('Listen', {attrs: {'aria-pressed': 'false', title: speech ? 'Read this section aloud' : 'This browser has no built-in voice'}, onClick: toggleListen});
   if (!speech) listen.disabled = true;
   const tick = button('Mark section as done', {icon: 'check', attrs: {'aria-pressed': 'false'}, onClick: toggleTick});
+  const preview = button('Study guide', {icon: 'book', title: 'Open this course’s full study guide',
+    onClick: () => openGuide(ctx, store.get().course.id,
+      {title: 'Study guide', label: store.get().course.detail?.title || ''})});
   const width = widthControl(store);
   width.sync(store.get().reading?.width);
   const meta = h('div', {class: 'lh-meta', dataset: {part: 'meta'}});
@@ -105,7 +109,7 @@ export function mount(el, ctx, {win = window} = {}) {
   const nav = h('nav', {class: 'lh-reader-nav', attrs: {'aria-label': 'Previous and next section'}});
   const status = h('div', {attrs: {role: 'status', 'aria-live': 'polite'}, dataset: {part: 'status'}});
   const card = h('article', {class: 'lh-card', attrs: {'aria-label': 'Study'}},
-    h('div', {class: 'lh-toolbar'}, h('div', {class: 'lh-row'}, listen), h('div', {class: 'lh-row'}, width.el, tick)), listenNote, meta, status, reader, nav);
+    h('div', {class: 'lh-toolbar'}, h('div', {class: 'lh-row'}, listen, preview), h('div', {class: 'lh-row'}, width.el, tick)), listenNote, meta, status, reader, nav);
   const upNext = h('div', {class: 'lh-card', dataset: {part: 'up-next'}});
   const practise = h('div', {class: 'lh-card'}, h('h2', {text: 'Practise this section'}),
     h('p', {class: 'lh-small', text: 'Questions and cards built from this section, or a question of your own for the tutor.'}),

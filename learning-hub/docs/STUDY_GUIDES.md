@@ -39,6 +39,19 @@ Output of an HTML build: `Study_Guide.html` plus `assets/coverage.json`,
 `assets/learner_view.json` and `assets/html_build_report.json`. A failed gate replaces
 nothing and refuses to publish.
 
+## In-app preview and save (Study view)
+
+The Study view's toolbar has a **Study guide** button that opens the course's built
+`Study_Guide.html` in a full-screen reader, with a **Save to device** control that writes
+the same bytes to the browser's downloads. This is a read-only view of the file above:
+the route (`backend/gateway_routes.py:guide`, `GET /api/apps/learning-hub/guide/{course_id}`)
+reads the published copy under `<app data>/guides/<course>/` when one exists and otherwise the
+build output `<protocol_root>/output/<slug>/`, refuses a missing, oversized or linked file with
+a plain sentence, and never writes, rebuilds or edits the guide. The UI
+(`ui/app/guide.mjs`) renders that response in a frame from a Blob URL, so the guide's own
+inline CSS and JS (theme, reading width, diagram zoom) work exactly as they do when the file
+is opened on its own.
+
 ## Published layout (F5)
 
 `<app data>/guides/<course_id>/{Study_Guide.html, learner_view.json, coverage.json}`;

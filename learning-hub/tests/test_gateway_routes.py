@@ -1,6 +1,8 @@
 import asyncio
 import importlib
+import json
 import sys
+import tempfile
 import types
 import unittest
 from pathlib import Path
@@ -153,6 +155,7 @@ class HostContractTests(unittest.IsolatedAsyncioTestCase):
             base = "/api/apps/learning-hub"
             self.assertEqual(routes, [f"POST {base}/tutor/{{course_id}}/resume", f"POST {base}/tutor/{{course_id}}/send",
                                       f"POST {base}/tutor/{{course_id}}/model",
+                                      f"GET {base}/guide/{{course_id}}",
                                       f"POST {base}/publication/{{course_id}}/proposals",
                                       f"GET {base}/publication/{{course_id}}/proposals",
                                       f"GET {base}/publication/{{course_id}}/proposals/{{snapshot_hash}}",
@@ -162,5 +165,106 @@ class HostContractTests(unittest.IsolatedAsyncioTestCase):
             # must reach our two-argument handler and refuse BEFORE host mutation.
             with self.assertRaises(web.HTTPUnauthorized):
                 await registry.dispatch(request)
+
+GUIDE_BYTES = b"<!doctype html>\n<html lang=\"en\"><head><title>Fixture guide</title></head><body><p>Guide</p></body></html>\n"
+
+
+class GuideRouteTests(unittest.IsolatedAsyncioTestCase):
+    """The read-only study-guide route: serves the built file and edits nothing.
+
+    A missing, oversized or linked guide is reported as unavailable — never faked, never
+    followed, and the file on disk is byte-identical afterwards.
+    """
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.data = self.root / "data"
+        self.data.mkdir()
+        self.protocol = self.root / "learning-protocol"
+        catalog = self.protocol / "knowledge" / "learning-hub"
+        catalog.mkdir(parents=True)
+        (catalog / "catalog.json").write_text(json.dumps({"courses": [
+            {"id": "math-analysis", "source_folder": "input/math_analysis"},
+            {"id": "statistics", "source_folder": "input/statistics"},
+        ]}), encoding="utf-8")
+        out = self.protocol / "output" / "math_analysis"
+        out.mkdir(parents=True)
+        self.guide_path = out / "Study_Guide.html"
+        self.guide_path.write_bytes(GUIDE_BYTES)
+        self.render_bridge = importlib.import_module(package.__name__ + ".render_bridge")
+
+    def request(self, course):
+        from aiohttp.test_utils import make_mocked_request
+        return make_mocked_request("GET", f"/api/apps/learning-hub/guide/{course}",
+                                   match_info={"course_id": course})
+
+    async def call(self, course):
+        with patch.object(self.render_bridge, "_app_data", lambda: self.data), \
+                patch.object(self.render_bridge, "protocol_root", lambda *a, **k: self.protocol):
+            return await m.guide(self.request(course))
+
+    async def test_serves_the_built_guide_byte_for_byte_and_leaves_it_alone(self):
+        response = await self.call("math-analysis")
+        self.assertEqual(response.status, 200)
+        payload = json.loads(response.body)
+        self.assertEqual(payload["html"], GUIDE_BYTES.decode("utf-8"))
+        self.assertEqual(payload["bytes"], len(GUIDE_BYTES))
+        self.assertEqual(payload["guide"], "build")
+        self.assertEqual(payload["filename"], "Study_Guide-math-analysis.html")
+        self.assertEqual(self.guide_path.read_bytes(), GUIDE_BYTES)
+
+    async def test_published_copy_is_preferred(self):
+        published = self.data / "guides" / "math-analysis"
+        published.mkdir(parents=True)
+        (published / "Study_Guide.html").write_text("<!doctype html><p>published</p>", encoding="utf-8")
+        payload = json.loads((await self.call("math-analysis")).body)
+        self.assertEqual(payload["guide"], "published")
+        self.assertIn("published", payload["html"])
+
+    async def test_unknown_course_is_refused(self):
+        self.assertEqual((await self.call("not-a-course")).status, 404)
+
+    async def test_missing_guide_is_reported_never_faked(self):
+        self.guide_path.unlink()
+        response = await self.call("math-analysis")
+        self.assertEqual(response.status, 404)
+        self.assertEqual(json.loads(response.body)["status"], "unavailable")
+        self.assertIn("No study guide is built", json.loads(response.body)["error"])
+
+    async def test_statistics_uses_its_own_output_directory(self):
+        out = self.protocol / "output" / "statistics"
+        out.mkdir(parents=True)
+        (out / "Study_Guide.html").write_bytes(b"<!doctype html><p>stats</p>")
+        payload = json.loads((await self.call("statistics")).body)
+        self.assertIn("stats", payload["html"])
+
+    async def test_oversized_guide_is_refused(self):
+        with patch.object(m, "MAX_GUIDE_BYTES", 16):
+            response = await self.call("math-analysis")
+        self.assertEqual(response.status, 404)
+        self.assertIn("larger than", json.loads(response.body)["error"])
+
+    async def test_linked_guide_is_refused(self):
+        real = self.guide_path.with_name("real-guide.html")
+        real.write_bytes(GUIDE_BYTES)
+        self.guide_path.unlink()
+        self.guide_path.symlink_to(real)
+        response = await self.call("math-analysis")
+        self.assertEqual(response.status, 404)
+        self.assertIn("link", json.loads(response.body)["error"])
+
+    def test_course_id_maps_to_its_output_directory(self):
+        self.assertEqual(m._guide_slug("math-analysis", self.protocol), "math_analysis")
+        self.assertEqual(m._guide_slug("statistics", self.protocol), "statistics")
+        self.assertEqual(m._guide_slug("german", self.protocol), "german_a1_b2_researched")
+        self.assertEqual(m._guide_slug("python", self.protocol), "python_zero_to_ml_ai")
+        self.assertEqual(m._guide_slug("interdisciplinary-knowledge", self.protocol), "interdisciplinary-knowledge")
+
+    def test_guide_paths_never_leave_their_roots(self):
+        for base, path in m._guide_candidates("math-analysis", self.data, self.protocol):
+            self.assertTrue(str(path).startswith(str(base)))
+
 
 if __name__ == "__main__": unittest.main()
