@@ -13,8 +13,12 @@ under ``data/content/``; nothing here downloads, loads a model or calls an LLM.
 from __future__ import annotations
 
 import json
+import os
+import re
 import shutil
 import tempfile
+import threading
+import time
 from pathlib import Path
 
 from . import config, jobs, lp, narration, registry, runner, scripts, variants
@@ -41,6 +45,12 @@ ENGINE_LANGUAGES = {"kokoro-mlx-local": ("en",), "chatterbox-mlx-local": ("en", 
 
 #: A preview is an audition, not a rendering: keep the spoken sample short.
 PREVIEW_MAX_CHARS = 300
+#: Previews render on a background thread, so the GUI polls a record instead of holding
+#: a request open: a cold model load comfortably outlives a proxied request's bound.
+PREVIEW_ID = re.compile(r"pv-[0-9a-f]{8}")
+PREVIEW_KEEP = 5          # newest previews kept on disk
+PREVIEW_ROOT = ".preview"  # under data/content/, so it never looks like a job
+_PREVIEW_LOCK = threading.Lock()  # one engine load/generation at a time
 
 
 def _engine_voices(engine):
@@ -116,19 +126,10 @@ def _preview_text(value):
     return text
 
 
-def preview(payload):
-    """Render one short line with the chosen engine/voice so the GUI can audition it.
-
-    Runs the same Learning Protocol worker the real pipeline runs, into a scratch
-    folder that is removed before returning, so a preview can never be mistaken
-    for a job output. Returns the WAV bytes for the caller to serve.
-    """
-    if not isinstance(payload, dict):
-        raise ContentError("preview must be an object")
+def _preview_engine_and_voice(payload):
+    """(audio_module, engine, language, text, voice) for a preview request, or a ContentError."""
     audio = lp.audio()
     engine = config.ENGINE_ALIASES.get(str(payload.get("engine") or "").strip(), "")
-    if not engine:
-        raise ContentError("preview.engine must be " + " or ".join(GUI_ENGINES))
     if engine not in GUI_ENGINES:
         raise ContentError("preview.engine must be " + " or ".join(GUI_ENGINES))
     language = str(payload.get("language") or "en").strip()
@@ -142,14 +143,23 @@ def preview(payload):
     state = narration.engine_probe(engine)
     if state[0] != "ready":
         raise ContentError(state[2] or state[1] or f"The {engine} engine is not ready")
+    return audio, engine, language, text, voice
+
+
+def _render_line(audio, engine, language, text, voice):
+    """Render ONE line with the engine's own worker into a scratch folder; return the WAV."""
     if engine == audio.ENGINE_QWEN3_TTS:
         python, model, flag = audio.qwen_tts_python(), audio.qwen_tts_model(), "--speaker"
+    elif engine == audio.ENGINE_CHATTERBOX:
+        python, model, flag = audio.chatterbox_python(), audio.chatterbox_model(), "--reference"
     else:
         python, model, flag = audio.kokoro_python(), audio.kokoro_model(), "--voice"
+    if engine == audio.ENGINE_CHATTERBOX:
+        voice = str(narration.reference_for(voice, language))
     timeout = config.load()["jobs"]["timeout"]
-    root = config.content_root() / ".preview"
+    root = config.content_root() / PREVIEW_ROOT
     root.mkdir(parents=True, exist_ok=True)
-    work = Path(tempfile.mkdtemp(prefix="sample-", dir=root))
+    work = Path(tempfile.mkdtemp(prefix="line-", dir=root))
     try:
         request = work / "request.json"
         request.write_text(json.dumps([{"id": "preview", "narration": text}], ensure_ascii=False) + "\n",
@@ -167,6 +177,120 @@ def preview(payload):
                 "seconds": summary.get("seconds"), "model_id": summary.get("model_id")}
     finally:
         shutil.rmtree(work, ignore_errors=True)
+
+
+def preview(payload):
+    """Render one short line with the chosen engine/voice so the GUI can audition it.
+
+    Runs the same Learning Protocol worker the real pipeline runs, into a scratch
+    folder that is removed before returning, so a preview can never be mistaken
+    for a job output. Returns the WAV bytes for the caller to serve.
+
+    Blocking: use start_preview() from the GUI, which renders on a thread and hands
+    back a record to poll. This shape stays for scripts and curl.
+    """
+    if not isinstance(payload, dict):
+        raise ContentError("preview must be an object")
+    audio, engine, language, text, voice = _preview_engine_and_voice(payload)
+    if engine == audio.ENGINE_QWEN3_TTS:
+        python, model, flag = audio.qwen_tts_python(), audio.qwen_tts_model(), "--speaker"
+    else:
+        python, model, flag = audio.kokoro_python(), audio.kokoro_model(), "--voice"
+    return _render_line(audio, engine, language, text, voice)
+
+
+def _preview_root():
+    root = config.content_root() / PREVIEW_ROOT
+    root.mkdir(parents=True, exist_ok=True)
+    return root
+
+
+def _preview_dir(preview_id):
+    if not isinstance(preview_id, str) or not PREVIEW_ID.fullmatch(preview_id):
+        raise ContentError("Unknown preview id")
+    directory = _preview_root() / preview_id
+    if not directory.is_dir():
+        raise ContentError("Unknown preview id")
+    return directory
+
+
+def _write_preview_state(directory, **fields):
+    """Rewrite the preview's record atomically, keeping the fields already there."""
+    path = directory / "state.json"
+    state = {}
+    if path.is_file():
+        try:
+            state = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            state = {}
+    state.update(fields)
+    scratch = path.with_name(path.name + ".tmp")
+    scratch.write_text(json.dumps(state, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    os.replace(scratch, path)
+    return state
+
+
+def _prune_previews(root):
+    """Keep only the newest PREVIEW_KEEP previews; an audition is not evidence."""
+    entries = [path for path in root.iterdir() if path.is_dir() and PREVIEW_ID.fullmatch(path.name)]
+    entries.sort(key=lambda path: path.stat().st_mtime, reverse=True)
+    for stale in entries[PREVIEW_KEEP:]:
+        shutil.rmtree(stale, ignore_errors=True)
+
+
+def _render_preview_worker(directory, engine, voice, language, text):
+    """Render one queued preview on its own thread and record the outcome."""
+    audio = lp.audio()
+    with _PREVIEW_LOCK:
+        try:
+            sample = _render_line(audio, engine, language, text, voice)
+            (directory / "sample.wav").write_bytes(sample["data"])
+            _write_preview_state(directory, state="ready", seconds=sample.get("seconds"), error=None)
+        except Exception as exc:  # recorded on the preview; the GUI polls the state
+            _write_preview_state(directory, state="failed", error=str(exc)[:300] or type(exc).__name__)
+
+
+def start_preview(payload):
+    """Queue one audition and return its record at once; the GUI polls preview_status()."""
+    if not isinstance(payload, dict):
+        raise ContentError("preview must be an object")
+    _audio, engine, language, text, voice = _preview_engine_and_voice(payload)
+    root = _preview_root()
+    _prune_previews(root)
+    ident = "pv-" + os.urandom(4).hex()
+    directory = root / ident
+    directory.mkdir()
+    state = _write_preview_state(directory, preview_id=ident, state="running", error=None,
+                                 engine=engine, voice=voice, language=language, seconds=None,
+                                 created_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
+    threading.Thread(target=_render_preview_worker, args=(directory, engine, voice, language, text),
+                     name=f"preview-{ident}", daemon=True).start()
+    return {"preview": state, "audio_url": f"/api/content/previews/{ident}/audio"}
+
+
+def preview_status(preview_id):
+    """One preview's record, for the GUI to poll while it renders."""
+    directory = _preview_dir(preview_id)
+    path = directory / "state.json"
+    if not path.is_file():
+        raise ContentError("Unknown preview id")
+    try:
+        state = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise ContentError(f"The preview record is unreadable ({exc})") from None
+    return {"preview": state, "audio_url": f"/api/content/previews/{preview_id}/audio"}
+
+
+def preview_audio(preview_id):
+    """The rendered WAV of a finished preview, or a ContentError while it is not ready."""
+    directory = _preview_dir(preview_id)
+    clip = directory / "sample.wav"
+    if not clip.is_file():
+        state = _write_preview_state(directory) if (directory / "state.json").is_file() else {}
+        if state.get("state") == "failed":
+            raise ContentError(state.get("error") or "The preview failed")
+        raise ContentError("The preview is still rendering")
+    return {"content_type": "audio/wav", "name": f"{preview_id}.wav", "data": clip.read_bytes()}
 
 
 def list_backends():

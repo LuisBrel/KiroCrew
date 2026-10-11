@@ -104,6 +104,26 @@ def test_preview_refuses_bad_input(data, payload, why):
         route("POST", ["content", "preview"], payload)
 
 
+def test_preview_paths_are_content_routes():
+    assert content_routes.handles(["content", "previews"]) is True
+
+
+def test_unknown_preview_id_is_refused(data):
+    with pytest.raises(ValueError):
+        route("GET", ["content", "previews", "pv-deadbeef"])
+    with pytest.raises(ValueError):
+        route("GET", ["content", "previews", "../../etc/passwd"])
+    with pytest.raises(ValueError):
+        route("GET", ["content", "previews", "pv-deadbeef", "audio"])
+
+
+def test_start_preview_refuses_bad_input_without_queuing_anything(data):
+    with pytest.raises(ValueError):
+        route("POST", ["content", "previews"], {"engine": "macos-say", "voice": "Samantha",
+                                                "language": "en", "text": "hi"})
+    assert not (config.content_root() / ".preview").exists()
+
+
 def test_settings_query_and_unknown_methods_are_refused(data):
     with pytest.raises(ValueError):
         route("GET", ["content", "settings"], None, "extra=1")

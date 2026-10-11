@@ -188,6 +188,20 @@ def dispatch_content(hub, method, parts, payload, query):
         _no_query(query)
         sample = _api().preview(_body(payload, ("engine", "voice", "language", "text")))
         return FileReply(sample["content_type"], sample["name"], data=sample["data"])
+    # The GUI's audition path: queue it, poll the record, play the URL. A cold model
+    # load outlives a proxied request, so the render never happens inside this request.
+    if parts == ["content", "previews"] and method == "POST":
+        _no_query(query)
+        return _api().start_preview(_body(payload, ("engine", "voice", "language", "text")))
+    if len(parts) == 3 and parts[:2] == ["content", "previews"] and method == "GET":
+        _no_query(query)
+        _body(payload)
+        return _api().preview_status(parts[2])
+    if len(parts) == 4 and parts[:2] == ["content", "previews"] and parts[3] == "audio" and method == "GET":
+        _no_query(query)
+        _body(payload)
+        sample = _api().preview_audio(parts[2])
+        return FileReply(sample["content_type"], sample["name"], data=sample["data"])
     if len(parts) >= 3 and parts[:2] == ["content", "jobs"]:
         _no_query(query)
         if len(parts) == 3 and method == "GET":
