@@ -5,6 +5,7 @@
  * Routes (F7): GET /content/backends, GET /courses/<id>/content,
  * POST /courses/<id>/content/jobs {script_id, backend}, GET /content/jobs/<jid>. */
 import {h, replace, button, uid} from './dom.mjs';
+import {openVoiceSettings} from './voice-dialog.mjs';
 import {API_BASE, friendlyError, plainTitle} from './api.mjs';
 import {ensureC2Styles, askTutor, keepFocus} from './quiz.mjs';
 
@@ -192,7 +193,14 @@ export function mount(el, ctx) {
       const gen = button('Generate', {primary: !reason, attrs: {'aria-describedby': reason ? reasonId : null}, onClick: () => generate(b, choice.get(b.backend) || picked)});
       gen.disabled = !!reason;
       gen.dataset.backend = b.backend;
-      act.push(gen, reason ? h('span', {class: 'lh-reason', id: reasonId, text: reason}) : null,
+      act.push(gen);
+      // Choose the voices before the job is queued, with an audition to hear them.
+      if (b.words.kind === 'narration' || b.words.kind === 'podcast') {
+        const voices = button('Voice settings', {onClick: () => openVoiceSettings(ctx, {kind: b.words.kind, onSaved: () => loadBackends()})});
+        voices.dataset.part = 'voice-settings';
+        act.push(voices);
+      }
+      act.push(reason ? h('span', {class: 'lh-reason', id: reasonId, text: reason}) : null,
         button(`Ask the tutor for ${b.words.script}`, {icon: 'chat', onClick: () => askTutor(ctx, courseId(), scriptRequest(b.backend, focusTitle()))}));
     } else {
       act.push(button('Choose a style', {primary: b.state === 'ready', onClick: () => stylesCard.querySelector('button')?.focus()}));
