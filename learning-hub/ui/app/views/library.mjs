@@ -35,23 +35,46 @@ function track(item) {
   return h('track', {attrs: {kind: 'captions', src: contentFileUrl(item.job, 'subtitles'), srclang: item.language === 'de' ? 'de' : 'en', label: item.language === 'de' ? 'Deutsch' : 'English'}});
 }
 
-/** The transcript is part of the job view (C1), so it is fetched when first opened. */
+/** The transcript is part of the job view (C1), so it is fetched when first opened.
+ *
+ *  A read can fail while the gateway is restarting or updating the app's backend — the common
+ *  case — so it is retried ONCE by itself, and if that also fails the learner gets a button
+ *  rather than a dead end that only says "close and open this again". */
 function transcript(api, item) {
   const body = h('div', {class: 'lh-transcript', dataset: {part: 'transcript'}, attrs: {'aria-live': 'polite'}});
-  const show = t => { body.textContent = t; };
+  const again = button('Try again', {icon: 'retry', onClick: () => load()});
+  again.hidden = true;
+  const show = t => { again.hidden = true; body.textContent = t; };
+  let wanted = false, busy = false;
+
+  async function fetch() {
+    const view = await api.get(api.paths.contentJob(item.job.job_id));
+    item.transcript = typeof view?.transcript === 'string' ? view.transcript.trim() : '';
+    return item.transcript || 'There is no transcript for this item.';
+  }
+
+  async function load() {
+    if (busy) return;
+    busy = true; again.hidden = true; body.textContent = 'Loading the transcript…';
+    try {
+      show(await fetch());
+    } catch {
+      try { show(await fetch()); }                            // one automatic retry
+      catch { body.textContent = 'The transcript could not load just now.'; again.hidden = false; }
+    }
+    busy = false;
+  }
+
   if (item.kind === 'image') show(item.alt || 'No description was written for this picture.');
   else if (item.transcript) show(item.transcript);
-  else show('Loading the transcript…');
-  let asked = !!item.transcript || item.kind === 'image';
-  const details = h('details', {onToggle: async e => {
-    if (!e.target.open || asked) return;
-    asked = true;
-    try {
-      const view = await api.get(api.paths.contentJob(item.job.job_id));
-      item.transcript = typeof view?.transcript === 'string' ? view.transcript.trim() : '';
-      show(item.transcript || 'There is no transcript for this item.');
-    } catch { asked = false; show('The transcript could not load just now. Close and open this again to retry.'); }
-  }}, h('summary', {text: item.kind === 'image' ? 'Read the description' : 'Read the transcript'}), body);
+  else body.textContent = 'Loading the transcript…';
+
+  const details = h('details', {onToggle: e => {
+    if (!e.target.open || wanted) return;
+    wanted = true;
+    if (!item.transcript && item.kind !== 'image') load();
+  }}, h('summary', {text: item.kind === 'image' ? 'Read the description' : 'Read the transcript'}),
+    body, h('p', {class: 'lh-row', dataset: {part: 'transcript-retry'}}, again));
   return details;
 }
 

@@ -8,6 +8,8 @@ import {h, replace, button, uid} from './dom.mjs';
 import {API_BASE, friendlyError, plainTitle} from './api.mjs';
 import {ensureC2Styles, askTutor, keepFocus} from './quiz.mjs';
 
+import {formatClock} from './timer.mjs';
+
 export const BACKEND_WORDS = Object.freeze({
   narration: {title: 'Narration', what: 'Reads a script aloud with the voice set for this course.', kind: 'narration', script: 'a narration script'},
   podcast: {title: 'Two-voice podcast', what: 'Two voices talk a concept through, from a script your tutor writes.', kind: 'podcast', script: 'a podcast script'},
@@ -113,7 +115,7 @@ export function mount(el, ctx) {
   ensureC2Styles(el);
   const {api, store, navigate} = ctx;
   const ids = {head: uid('lh-studio'), styles: uid('lh-styles'), jobs: uid('lh-jobs')};
-  let backends = null, backendsError = '', content = new Map(), choice = new Map(), disposed = false, poll = 0;
+  let backends = null, backendsError = '', content = new Map(), choice = new Map(), disposed = false, poll = 0, elapsedTick = 0;
   const intro = h('section', {class: 'lh-card', attrs: {'aria-labelledby': ids.head}, dataset: {part: 'studio'}});
   const stylesCard = h('section', {class: 'lh-card', attrs: {'aria-labelledby': ids.styles}, dataset: {part: 'styles'}});
   const jobsCard = h('section', {class: 'lh-card', attrs: {'aria-labelledby': ids.jobs}, dataset: {part: 'jobs'}});
@@ -153,7 +155,8 @@ export function mount(el, ctx) {
       const job = normalizeJob(out);
       const c = content.get(id) || {jobs: [], scripts: [], variants: []};
       if (job) content.set(id, {...c, jobs: [job, ...c.jobs.filter(j => j.job_id !== job.job_id)]});
-      ctx.toast(`${row.words.title}: started. You can keep studying while it is made.`);
+      // Say WHERE the progress is: the count under "Made for this course" ticks while it runs.
+      ctx.toast(`${row.words.title}: started. Watch it in "Made for this course"; you can keep studying meanwhile.`);
       render();
     } catch (err) { ctx.toast(`${row.words.title} could not start. ${friendlyError(err)}`); }
   }
@@ -232,6 +235,9 @@ export function mount(el, ctx) {
         const [label, tone] = JOB_WORDS[j.status === 'completed' && j.reviewed ? 'reviewed' : (j.status === 'completed' && j.rejected ? 'rejected' : j.status)];
         return h('li', {dataset: {job: j.job_id, status: j.status}},
           h('div', {class: 'lh-row lh-between'}, h('strong', {text: jobTitle(j, c.scripts)}), h('span', {class: `lh-badge lh-pill ${tone}`, text: label})),
+          j.status === 'queued' || j.status === 'running'
+            ? h('p', {class: 'lh-small', dataset: {part: 'job-elapsed', label,
+                since: String(Date.parse(j.created_at) || Date.now())}, text: label}) : null,
           j.status === 'completed' && !j.reviewed && !j.rejected ? h('p', {class: 'lh-small', text: CANDIDATE_TEXT}) : null,
           j.status === 'failed' ? h('p', {class: 'lh-small', text: 'It stopped before the end. Check the maker above, then generate it again.'}) : null,
           j.status === 'completed' ? button('Open in Library', {icon: 'library', onClick: () => navigate({view: 'library'})}) : null);
@@ -239,11 +245,31 @@ export function mount(el, ctx) {
     schedule();
   }
 
+  /** One live "m:ss" clock per queued/running job, ticked from the job's own created_at. A
+   *  status word alone left the learner unable to tell a stalled job from a working one; this
+   *  is the same anchor-and-tick shape the study timer uses. */
+  function paintElapsed() {
+    for (const node of el.querySelectorAll('[data-part="job-elapsed"]')) {
+      const since = Number(node.dataset.since) || 0;
+      if (!since) continue;
+      const clock = formatClock(Math.max(0, Math.floor((Date.now() - since) / 1000)));
+      node.textContent = node.dataset.label ? `${node.dataset.label} · ${clock}` : clock;
+    }
+  }
+  function setElapsed(on) {
+    win().clearInterval(elapsedTick);
+    elapsedTick = 0;
+    if (!on) return;
+    paintElapsed();
+    elapsedTick = win().setInterval(paintElapsed, 1000);
+  }
+
   function schedule() {
     win().clearTimeout(poll);
     const c = content.get(courseId());
     const live = (c?.jobs || []).some(j => j.status === 'queued' || j.status === 'running');
     if (live && store.get().route.view === 'studio') poll = win().setTimeout(async () => { await pollJobs(); schedule(); }, POLL_MS);
+    setElapsed(!!live);
   }
 
   const off = store.subscribe((s, prev) => {
@@ -254,5 +280,5 @@ export function mount(el, ctx) {
   });
   loadBackends();
   render();
-  return () => { disposed = true; win().clearTimeout(poll); off(); };
+  return () => { disposed = true; win().clearTimeout(poll); win().clearInterval(elapsedTick); off(); };
 }

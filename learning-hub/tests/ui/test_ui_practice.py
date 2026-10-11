@@ -578,6 +578,33 @@ def test_library_plays_with_tracks_and_transcripts_and_loads_nothing_early(harne
     assert_clean(h)
 
 
+def test_library_transcript_retries_a_transient_failure_by_itself(harness):
+    """One failed read — a restarting backend is the usual cause — must not need the learner to
+    close and reopen the panel: the app retries once and simply shows the transcript."""
+    h, page = open_view(harness, 'library', practice={'failOnce': {'job': 1}})
+    pod = page.locator('[data-kind="audio"]')
+    pod.locator('summary').click()
+    pod.locator('[data-part="transcript"]', has_text='Each step closes half of the gap').wait_for(timeout=10000)
+    assert pod.locator('[data-part="transcript-retry"] button').is_hidden()
+    assert_clean(h)
+
+
+def test_library_transcript_offers_a_retry_button_when_it_keeps_failing(harness):
+    """A read that fails twice gives a button, not a dead end that only says 'open this again'."""
+    h, page = open_view(harness, 'library', practice={'fail': ['job']})
+    pod = page.locator('[data-kind="audio"]')
+    pod.locator('summary').click()
+    box = pod.locator('[data-part="transcript"]')
+    again = pod.locator('[data-part="transcript-retry"] button')
+    for _ in range(40):
+        if 'could not load' in box.inner_text():
+            break
+        page.wait_for_timeout(300)
+    assert 'could not load' in box.inner_text()
+    assert again.is_visible() and 'Try again' in again.inner_text()
+    assert_clean(h)
+
+
 def test_library_failure_is_an_alert_and_empty_points_to_the_studio(harness):
     h, page = boot(harness, '#/math-analysis/unit-1/sec-1-3/library', {'fail': ['content', 'media']})
     page.wait_for_selector('[data-state="library-error"][role="alert"]')
@@ -617,6 +644,16 @@ def test_studio_rows_pills_reasons_fixes_and_generate_m1_m2_u50(harness):
     assert body['backend'] == 'narration' and re.fullmatch(r'cs-[0-9a-f]{24}', body['script_id'])
     first = page.locator('[data-part="job-list"] > li').first
     assert 'Waiting to start' in first.inner_text()
+    # A live job carries a running clock, so a stalled job is distinguishable from a working one.
+    clk = first.locator('[data-part="job-elapsed"]')
+    clk.wait_for(timeout=5000)
+    started_at = clk.inner_text()
+    assert started_at.startswith('Waiting to start') and ':' in started_at
+    for _ in range(40):
+        if clk.inner_text() != started_at:
+            break
+        page.wait_for_timeout(300)
+    assert clk.inner_text() != started_at, 'the elapsed clock ticks while the job runs'
     first.locator('.lh-badge', has_text='Made · not reviewed yet').wait_for(timeout=15000)  # U50: polled, no reload
     assert 'Candidate: check it against your sources' in page.locator('[data-part="job-list"] > li').first.inner_text()
     page.locator('#lh-tab-library').click()

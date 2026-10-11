@@ -122,6 +122,14 @@ state.jobs.push(
 
 function err(status, text) { const e = new Error(`HTTP ${status}: ${text}`); e.status = status; throw e; }
 function failing(key) { if ((cfg().fail || []).includes(key)) err(503, 'Fixture failure'); }
+/** Fail the first `failOnce[key]` calls, then answer normally — a transient read (e.g. the
+ *  gateway restarting the app's backend), which a caller is expected to retry. */
+const _failOnceLeft = new Map();
+function failingOnce(key) {
+  if (!_failOnceLeft.has(key)) _failOnceLeft.set(key, Number((cfg().failOnce || {})[key]) || 0);
+  const left = _failOnceLeft.get(key);
+  if (left > 0) { _failOnceLeft.set(key, left - 1); err(503, 'Fixture failure (transient)'); }
+}
 const Q = '(?:\\?(.*))?$';
 const params = q => Object.fromEntries(new URLSearchParams(q || ''));
 const dec = decodeURIComponent;
@@ -272,6 +280,8 @@ export const routes = [
     return {...job, started: true};
   }},
   {method: 'GET', pattern: new RegExp(`^${API}/content/jobs/(cg-[0-9a-f]{24})$`), handle: m => {
+    failingOnce('job');
+    failing('job');
     const j = state.jobs.find(x => x.job_id === m[1]);
     if (!j) err(404, 'Unknown job');
     polls += 1;
