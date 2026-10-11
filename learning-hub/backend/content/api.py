@@ -39,6 +39,11 @@ ENGINE_LABELS = {"kokoro-mlx-local": "Kokoro-82M", "chatterbox-mlx-local": "Chat
 #: Which languages each engine can narrate, mirroring the qualification checks in
 #: Learning Protocol's ``synthesize`` (Kokoro is English-only; Chatterbox is the
 #: multilingual one that carries German).
+#: Extra delivery controls an engine actually reads (beyond voice + tail silence). The
+#: GUI renders exactly these, so it can never offer a knob the engine ignores.
+ENGINE_CONTROLS = {"kokoro-mlx-local": ("speed",), "chatterbox-mlx-local": ("speed", "exaggeration", "cfg_weight", "temperature"),
+                   "macos-say": ("rate",), "qwen3-tts-local": (), "windows-sapi": ("rate",)}
+
 ENGINE_LANGUAGES = {"kokoro-mlx-local": ("en",), "chatterbox-mlx-local": ("en", "de"),
                     "macos-say": ("en", "de"), "qwen3-tts-local": ("en", "de"),
                     "windows-sapi": ("en", "de")}
@@ -90,6 +95,7 @@ def settings():
         engines.append({"engine": engine, "label": ENGINE_LABELS.get(engine, engine),
                         "state": state, "detail": detail, "fix": fix, "model_id": model_id,
                         "languages": list(ENGINE_LANGUAGES.get(engine, ())),
+                        "controls": list(ENGINE_CONTROLS.get(engine, ())),
                         "voices": _engine_voices(engine)})
     return {"settings": {"narration": dict(cfg["narration"]), "podcast": dict(cfg["podcast"])},
             "engines": engines,

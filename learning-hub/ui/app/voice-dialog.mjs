@@ -20,6 +20,14 @@ const KIND_WORDS = {
 };
 
 const PREVIEW_LINE = 'This is how your narration will sound before you generate it.';
+/** Delivery controls, with the range the backend validates. Only the ones the selected
+ *  engine reports are shown, so a knob an engine ignores is never offered. */
+const CONTROLS = [
+  ['speed', 'Speed', 0.5, 2, 0.05],
+  ['exaggeration', 'Expressiveness', 0, 2, 0.05],
+  ['cfg_weight', 'Adherence to the text', 0, 1, 0.05],
+  ['temperature', 'Variation', 0.1, 2, 0.05],
+];
 const LANGUAGES = [['en', 'English'], ['de', 'German']];
 
 function option(value, label, selected) {
@@ -137,6 +145,14 @@ export function openVoiceSettings(ctx, {kind = 'narration', onSaved = null} = {}
                              value: String(narration.tail_silence ?? 0.6),
                              onChange: e => choose('narration', 'tail_silence', Number(e.target.value))});
     stage.appendChild(labeled('Pause after each line (seconds)', tail));
+
+    for (const [key, label, min, max, step] of CONTROLS) {
+      if (!(engine && engine.controls || []).includes(key)) continue;
+      const input = h('input', {type: 'number', class: 'lh-input', min: String(min), max: String(max),
+                                step: String(step), value: String(narration[key] ?? ''),
+                                onChange: e => choose('narration', key, Number(e.target.value))});
+      stage.appendChild(labeled(label, input));
+    }
 
     // Audition: renders one line through the engine the settings currently select.
     const line = h('input', {type: 'text', class: 'lh-input', value: PREVIEW_LINE,

@@ -325,6 +325,7 @@ class Narration:
     def _worker_clips(self, engine, lines, language, out, timeout):
         """Run LP's worker once per voice and batch; returns one source WAV per line."""
         audio = lp.audio()
+        cfg = config.load()
         if engine == audio.ENGINE_KOKORO and language != "en":
             raise ContentError("The Kokoro engine narrates English only")
         if engine == audio.ENGINE_QWEN3_TTS:
@@ -350,8 +351,18 @@ class Narration:
                 request.write_text(json.dumps([{"id": lines[i]["id"], "narration": lines[i]["text"]}
                                                for i in chosen], ensure_ascii=False, indent=2) + "\n",
                                    encoding="utf-8")
+                # Only the parameters this engine actually reads are passed: a model engine
+                # takes --speed, and Chatterbox additionally exposes its own delivery knobs.
+                extra = []
+                if engine in (audio.ENGINE_KOKORO, audio.ENGINE_CHATTERBOX):
+                    extra += ["--speed", str(cfg["narration"]["speed"])]
+                if engine == audio.ENGINE_CHATTERBOX:
+                    extra += ["--exaggeration", str(cfg["narration"]["exaggeration"]),
+                              "--cfg-weight", str(cfg["narration"]["cfg_weight"]),
+                              "--temperature", str(cfg["narration"]["temperature"])]
                 result = self.run([python, lp.worker(engine), "--model", model, "--scenes", request,
-                                   "--out-dir", folder, flag, target, "--language", language], timeout=timeout)
+                                   "--out-dir", folder, flag, target, "--language", language, *extra],
+                                  timeout=timeout)
                 runner.last_json(result.stdout, engine)
                 for k, i in enumerate(chosen, 1):
                     sources[i] = folder / f"scene-{k:03d}.wav"

@@ -127,3 +127,29 @@ def test_start_preview_refuses_bad_input_without_queuing_anything(data):
 def test_settings_query_and_unknown_methods_are_refused(data):
     with pytest.raises(ValueError):
         route("GET", ["content", "settings"], None, "extra=1")
+
+
+def test_delivery_defaults_exist_and_are_validated(data):
+    seen = route("GET", ["content", "settings"])["settings"]["narration"]
+    for key, expected in (("speed", 1.0), ("exaggeration", 0.5), ("cfg_weight", 0.5), ("temperature", 0.8)):
+        assert seen[key] == expected
+    saved = route("POST", ["content", "settings"],
+                  {"narration": {"speed": 1.2, "exaggeration": 0.9, "cfg_weight": 0.3, "temperature": 1.1}})
+    got = saved["settings"]["narration"]
+    assert (got["speed"], got["exaggeration"], got["cfg_weight"], got["temperature"]) == (1.2, 0.9, 0.3, 1.1)
+
+
+@pytest.mark.parametrize("payload", [
+    {"narration": {"speed": 9}}, {"narration": {"speed": 0.1}},
+    {"narration": {"exaggeration": 5}}, {"narration": {"cfg_weight": 2}},
+    {"narration": {"temperature": 0}},
+])
+def test_delivery_out_of_range_is_refused(data, payload):
+    with pytest.raises(ValueError):
+        route("POST", ["content", "settings"], payload)
+
+
+def test_each_engine_advertises_only_the_controls_it_reads(data):
+    rows = {row["engine"]: row for row in route("GET", ["content", "settings"])["engines"]}
+    assert rows["kokoro-mlx-local"]["controls"] == ["speed"]
+    assert rows["chatterbox-mlx-local"]["controls"] == ["speed", "exaggeration", "cfg_weight", "temperature"]

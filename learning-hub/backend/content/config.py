@@ -27,8 +27,12 @@ ENGINE_ALIASES = {"macos-say": "macos-say", "say": "macos-say",
                   "kokoro": "kokoro-mlx-local", "kokoro-mlx-local": "kokoro-mlx-local",
                   "chatterbox": "chatterbox-mlx-local", "chatterbox-mlx-local": "chatterbox-mlx-local"}
 DEFAULTS = {
+    # `rate` is words-per-minute for the OS voices only; the model engines take a
+    # `speed` multiplier instead, and Chatterbox additionally exposes its own delivery
+    # controls. They are stored here because they are what the worker is invoked with.
     "narration": {"engine": "macos-say", "voice_en": "Samantha", "voice_de": "Anna",
-                  "rate": 165, "tail_silence": 0.6},
+                  "rate": 165, "tail_silence": 0.6, "speed": 1.0,
+                  "exaggeration": 0.5, "cfg_weight": 0.5, "temperature": 0.8},
     "podcast": {"voice_a": None, "voice_b": None, "voice_a_de": None, "voice_b_de": None},
     "image": {"model_id": None, "python": None, "model_dir": None, "loader": "pruna",
               "steps": 30, "size": 1024},
@@ -137,6 +141,11 @@ def _validate(cfg):
     tail = n["tail_silence"]
     if type(tail) not in (int, float) or not math.isfinite(tail) or not 0 <= tail <= 3:
         raise _bad("narration.tail_silence", "must be 0-3 seconds")
+    for key, low, high in (("speed", 0.5, 2.0), ("exaggeration", 0.0, 2.0),
+                           ("cfg_weight", 0.0, 1.0), ("temperature", 0.1, 2.0)):
+        value = n[key]
+        if type(value) not in (int, float) or not math.isfinite(value) or not low <= value <= high:
+            raise _bad(f"narration.{key}", f"must be {low}-{high}")
     for key in p:
         p[key] = _text(p[key], f"podcast.{key}", VOICE)
     i["model_id"] = _text(i["model_id"], "image.model_id", MODEL_ID)
