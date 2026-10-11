@@ -28,14 +28,14 @@ STYLES = variants.STYLES
 #: owner asked for exactly these two, so the pipeline's other engines (macOS
 #: `say`, Windows SAPI, Qwen3-TTS) are not advertised in the GUI even though
 #: Learning Protocol still supports them for an existing configuration.
-GUI_ENGINES = ("kokoro-mlx-local", "chatterbox-local")
+GUI_ENGINES = ("kokoro-mlx-local", "chatterbox-mlx-local")
 
-ENGINE_LABELS = {"kokoro-mlx-local": "Kokoro-82M", "chatterbox-local": "Chatterbox"}
+ENGINE_LABELS = {"kokoro-mlx-local": "Kokoro-82M", "chatterbox-mlx-local": "Chatterbox"}
 
 #: Which languages each engine can narrate, mirroring the qualification checks in
 #: Learning Protocol's ``synthesize`` (Kokoro is English-only; Chatterbox is the
 #: multilingual one that carries German).
-ENGINE_LANGUAGES = {"kokoro-mlx-local": ("en",), "chatterbox-local": ("en", "de"),
+ENGINE_LANGUAGES = {"kokoro-mlx-local": ("en",), "chatterbox-mlx-local": ("en", "de"),
                     "macos-say": ("en", "de"), "qwen3-tts-local": ("en", "de"),
                     "windows-sapi": ("en", "de")}
 
@@ -58,6 +58,15 @@ def _engine_voices(engine):
         if directory.is_dir():
             voices["en"] = sorted(path.stem for path in directory.glob("*.safetensors")
                                   if audio.KOKORO_VOICE.fullmatch(path.stem))
+    elif engine == audio.ENGINE_CHATTERBOX:
+        # A Chatterbox voice IS a reference clip: the file name carries the language
+        # it was recorded in, so "<lang>-<name>.wav" is both the catalogue and the key.
+        directory = config.content_root() / "voices"
+        if directory.is_dir():
+            for path in sorted(directory.glob("*.wav")):
+                language, _, name = path.stem.partition("-")
+                if name and language in voices:
+                    voices[language].append(name)
     return voices
 
 

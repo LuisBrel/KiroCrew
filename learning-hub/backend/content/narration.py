@@ -166,6 +166,19 @@ def engine_probe(engine):
         python, model, model_id = audio.kokoro_python(), audio.kokoro_model(), audio.KOKORO_MODEL_ID
         env = "LEARNING_KOKORO_PYTHON / LEARNING_KOKORO_MODEL"
         needed = (python, model, str(audio.KOKORO_WORKER))
+    elif engine == audio.ENGINE_CHATTERBOX:
+        if plat != "darwin":
+            return ("unsupported-platform",
+                    f"Chatterbox MLX runs only on Apple silicon; this host is {plat}.",
+                    None, audio.CHATTERBOX_MODEL_ID)
+        python, model = audio.chatterbox_python(), audio.chatterbox_model()
+        needed = (python, str(Path(model) / "config.json"), str(audio.CHATTERBOX_WORKER))
+        missing = [path for path in needed if not _exists(path)]
+        if missing:
+            return ("not-installed", "Missing: " + ", ".join(missing),
+                    "Install the runtime and checkpoint on the Mac, or set "
+                    "LEARNING_CHATTERBOX_PYTHON / LEARNING_CHATTERBOX_MODEL.", audio.CHATTERBOX_MODEL_ID)
+        return "ready", f"{engine} runtime and local checkpoint present", None, audio.CHATTERBOX_MODEL_ID
     else:
         return "error", f"Unknown narration engine {engine!r}.", None, None
     missing = [path for path in needed if not _exists(path)]
@@ -184,7 +197,28 @@ def voice_problem(engine, voice):
         return f"{voice} is not a Qwen3-TTS speaker ({', '.join(audio.QWEN_TTS_SPEAKERS)})"
     if engine == audio.ENGINE_KOKORO and not audio.KOKORO_VOICE.fullmatch(voice):
         return f"{voice} is not a Kokoro voice name like af_heart"
+    if engine == audio.ENGINE_CHATTERBOX and not CHATTERBOX_VOICE.fullmatch(voice or ""):
+        return f"{voice} is not a Chatterbox voice name like house-female"
     return None
+
+
+#: A Chatterbox "voice" is the name of a reference clip under data/content/voices/.
+CHATTERBOX_VOICE = re.compile(r"[a-z0-9][a-z0-9-]{0,40}")
+
+
+def reference_for(voice, language):
+    """The local reference WAV a Chatterbox voice name resolves to for *language*.
+
+    Chatterbox v3 ships no built-in speaker, so a voice is the clipping source: the
+    file convention is ``data/content/voices/<language>-<voice>.wav``.
+    """
+    path = config.content_root() / "voices" / f"{language}-{voice}.wav"
+    if not path.is_file():
+        raise ContentError(
+            f"No {language} reference clip called {voice!r}: expected "
+            f"data/content/voices/{language}-{voice}.wav"
+        )
+    return path
 
 
 def voice_for(cfg, language):
@@ -295,6 +329,8 @@ class Narration:
             raise ContentError("The Kokoro engine narrates English only")
         if engine == audio.ENGINE_QWEN3_TTS:
             python, model, flag = audio.qwen_tts_python(), audio.qwen_tts_model(), "--speaker"
+        elif engine == audio.ENGINE_CHATTERBOX:
+            python, model, flag = audio.chatterbox_python(), audio.chatterbox_model(), "--reference"
         else:
             python, model, flag = audio.kokoro_python(), audio.kokoro_model(), "--voice"
         sources, groups = [None] * len(lines), {}
@@ -305,6 +341,8 @@ class Narration:
             problem = voice_problem(engine, voice)
             if problem:
                 raise ContentError(problem)
+            # Chatterbox takes the resolved clip, the other engines take the voice name.
+            target = str(reference_for(voice, language)) if engine == audio.ENGINE_CHATTERBOX else voice
             for start in range(0, len(indexes), BATCH):
                 batch += 1
                 chosen = indexes[start:start + BATCH]
@@ -313,7 +351,7 @@ class Narration:
                                                for i in chosen], ensure_ascii=False, indent=2) + "\n",
                                    encoding="utf-8")
                 result = self.run([python, lp.worker(engine), "--model", model, "--scenes", request,
-                                   "--out-dir", folder, flag, voice, "--language", language], timeout=timeout)
+                                   "--out-dir", folder, flag, target, "--language", language], timeout=timeout)
                 runner.last_json(result.stdout, engine)
                 for k, i in enumerate(chosen, 1):
                     sources[i] = folder / f"scene-{k:03d}.wav"

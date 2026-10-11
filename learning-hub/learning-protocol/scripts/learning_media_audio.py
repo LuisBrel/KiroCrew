@@ -38,10 +38,14 @@ SAMPLE_RATE = 48000
 ENGINE_MACOS_SAY = "macos-say"
 ENGINE_QWEN3_TTS = "qwen3-tts-local"
 ENGINE_KOKORO = "kokoro-mlx-local"
-ENGINES = (ENGINE_MACOS_SAY, ENGINE_QWEN3_TTS, ENGINE_KOKORO)
+#: Chatterbox multilingual (MLX) clones a REFERENCE CLIP rather than selecting a named
+#: speaker: the v3 checkpoint ships no built-in voice, so a "voice" here is the name of a
+#: reference WAV the caller resolves and passes in.
+ENGINE_CHATTERBOX = "chatterbox-mlx-local"
+ENGINES = (ENGINE_MACOS_SAY, ENGINE_QWEN3_TTS, ENGINE_KOKORO, ENGINE_CHATTERBOX)
 ENGINE = ENGINE_MACOS_SAY  # backward-compatible alias for the original baseline
 DEFAULT_VOICES = {ENGINE_MACOS_SAY: "Samantha", ENGINE_QWEN3_TTS: "Ryan",
-                  ENGINE_KOKORO: "af_heart"}
+                  ENGINE_KOKORO: "af_heart", ENGINE_CHATTERBOX: "house-female"}
 
 # Host-local Qwen3-TTS engine paths, rooted at $HOME so no personal path is baked
 # into the package (the validator flags a hard-coded /Users/<name> token). Override
@@ -68,6 +72,16 @@ KOKORO_WORKER = Path(__file__).resolve().parent / "learning_media_kokoro_worker.
 KOKORO_VOICE = re.compile(r"[ab][fm]_[a-z0-9_]{1,32}")
 KOKORO_MODEL_ID = "prince-canuma/Kokoro-82M"
 KOKORO_TIMEOUT = 1800  # seconds: model load + one batched synthesis
+
+# Chatterbox shares the MLX runtime interpreter with Kokoro -- both run on mlx-audio --
+# so one provisioned venv carries both engines and no second environment is needed.
+CHATTERBOX_PYTHON_DEFAULT = str(Path.home() / "Models/runtimes/learning-kokoro-mlx/bin/python")
+CHATTERBOX_MODEL_DEFAULT = str(Path.home() / "Models/tts/chatterbox-multilingual-v3")
+CHATTERBOX_WORKER = Path(__file__).resolve().parent / "learning_media_chatterbox_worker.py"
+CHATTERBOX_MODEL_ID = "mlx-community/chatterbox-multilingual-v3"
+#: The languages this checkpoint was qualified for here (it advertises more than this).
+CHATTERBOX_LANGUAGES = ("en", "de")
+CHATTERBOX_TIMEOUT = 1800  # seconds: model load + one batched synthesis
 
 
 def run(args, timeout=180):
@@ -99,6 +113,14 @@ def kokoro_python():
 
 def kokoro_model():
     return (os.environ.get("LEARNING_KOKORO_MODEL") or "").strip() or KOKORO_MODEL_DEFAULT
+
+
+def chatterbox_python():
+    return (os.environ.get("LEARNING_CHATTERBOX_PYTHON") or "").strip() or CHATTERBOX_PYTHON_DEFAULT
+
+
+def chatterbox_model():
+    return (os.environ.get("LEARNING_CHATTERBOX_MODEL") or "").strip() or CHATTERBOX_MODEL_DEFAULT
 
 
 def default_voice(engine):
@@ -266,7 +288,51 @@ def _run_kokoro_worker(scenes, voice, language, out):
     return summary
 
 
-def synthesize(scenes, voice, language, output_dir, tail_silence=0.6, rate=165, engine=ENGINE_MACOS_SAY):
+def _run_chatterbox_worker(scenes, voice, language, out, reference):
+    """Batch-synthesise every scene by cloning *reference* with the local Chatterbox runtime.
+
+    Runs ``learning_media_chatterbox_worker.py`` once with the host MLX interpreter; the
+    worker loads the checkpoint, clones the reference clip for every scene, writes one
+    24 kHz WAV per scene into ``<out>/engine/`` and prints a JSON summary on stdout.
+    Fails closed with a ValueError when the engine or the reference is not present.
+    """
+    python, model = chatterbox_python(), chatterbox_model()
+    missing = [path for path in (python, model, str(CHATTERBOX_WORKER), str(reference))
+               if not Path(path).exists()]
+    if missing:
+        raise ValueError(
+            "Chatterbox narration engine unavailable -- missing: " + ", ".join(missing)
+            + ". Set LEARNING_CHATTERBOX_PYTHON / LEARNING_CHATTERBOX_MODEL or use engine "
+            + f"'{ENGINE_MACOS_SAY}'."
+        )
+    work = out / "engine"
+    scenes_path = out / "scenes.request.json"
+    scenes_path.write_text(json.dumps(scenes, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    command = [python, str(CHATTERBOX_WORKER), "--model", model, "--scenes", str(scenes_path),
+               "--out-dir", str(work), "--reference", str(reference), "--language", language]
+    try:
+        result = run(command, timeout=CHATTERBOX_TIMEOUT)
+    except subprocess.CalledProcessError as error:
+        detail = (error.stderr or "").strip().splitlines()
+        raise ValueError(
+            f"Chatterbox worker failed (rc={error.returncode}): "
+            + (detail[-1] if detail else "no stderr output")
+        ) from error
+    summary = None
+    for line in (result.stdout or "").splitlines():
+        line = line.strip()
+        if line.startswith("{"):
+            try:
+                summary = json.loads(line)
+            except ValueError:
+                continue
+    if not summary or summary.get("engine") != ENGINE_CHATTERBOX:
+        raise ValueError("Chatterbox worker produced no engine summary on stdout")
+    return summary
+
+
+def synthesize(scenes, voice, language, output_dir, tail_silence=0.6, rate=165, engine=ENGINE_MACOS_SAY,
+               reference=None):
     scenes = validate_scenes(scenes)
     if engine not in ENGINES:
         raise ValueError(f"Unsupported narration engine {engine!r}; supported: {', '.join(ENGINES)}")
@@ -283,6 +349,13 @@ def synthesize(scenes, voice, language, output_dir, tail_silence=0.6, rate=165, 
         if voice not in QWEN_TTS_SPEAKERS:
             raise ValueError("Select a supported Qwen3-TTS speaker: " + ", ".join(QWEN_TTS_SPEAKERS))
         rate = None
+    elif engine == ENGINE_CHATTERBOX:
+        if language not in CHATTERBOX_LANGUAGES:
+            raise ValueError("The Chatterbox engine is qualified for "
+                             + " and ".join(CHATTERBOX_LANGUAGES) + " selection only")
+        if not reference or not Path(reference).is_file():
+            raise ValueError("Chatterbox clones a reference clip; pass reference=<a local WAV>")
+        rate = None
     else:
         if language != "en":
             raise ValueError("The Kokoro engine is qualified for explicit en selection only")
@@ -297,13 +370,17 @@ def synthesize(scenes, voice, language, output_dir, tail_silence=0.6, rate=165, 
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
         raise ValueError("ffmpeg is required; no audio fallback is configured")
-    if engine in (ENGINE_QWEN3_TTS, ENGINE_KOKORO):
+    if engine in (ENGINE_QWEN3_TTS, ENGINE_KOKORO, ENGINE_CHATTERBOX):
         if engine == ENGINE_QWEN3_TTS:
             engine_python, engine_model, engine_worker = qwen_tts_python(), qwen_tts_model(), QWEN_TTS_WORKER
             engine_label, engine_env = "Qwen3-TTS", "LEARNING_QWEN_TTS_PYTHON / LEARNING_QWEN_TTS_MODEL"
-        else:
+        elif engine == ENGINE_KOKORO:
             engine_python, engine_model, engine_worker = kokoro_python(), kokoro_model(), KOKORO_WORKER
             engine_label, engine_env = "Kokoro", "LEARNING_KOKORO_PYTHON / LEARNING_KOKORO_MODEL"
+        else:
+            engine_python, engine_model = chatterbox_python(), chatterbox_model()
+            engine_worker = CHATTERBOX_WORKER
+            engine_label, engine_env = "Chatterbox", "LEARNING_CHATTERBOX_PYTHON / LEARNING_CHATTERBOX_MODEL"
         missing = [path for path in (engine_python, engine_model, str(engine_worker)) if not Path(path).exists()]
         if missing:
             raise ValueError(
@@ -316,6 +393,8 @@ def synthesize(scenes, voice, language, output_dir, tail_silence=0.6, rate=165, 
         engine_batch = _run_qwen_worker(scenes, voice, language, out)
     elif engine == ENGINE_KOKORO:
         engine_batch = _run_kokoro_worker(scenes, voice, language, out)
+    elif engine == ENGINE_CHATTERBOX:
+        engine_batch = _run_chatterbox_worker(scenes, voice, language, out, reference)
     else:
         engine_batch = None
     cues, cursor = [], 0

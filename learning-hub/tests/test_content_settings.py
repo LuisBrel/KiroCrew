@@ -40,9 +40,9 @@ def test_get_settings_reports_effective_values_and_the_two_engines(data):
         assert row["state"] in ("ready", "not-installed", "not-configured", "unsupported-platform", "error")
         assert row["languages"] == list(api.ENGINE_LANGUAGES[row["engine"]])
         assert set(row["voices"]) == {"en", "de"}
-    kokoro = next(row for row in seen["engines"] if row["engine"] == "kokoro-mlx-local")
+    kokoro = next(row for row in seen["engines"] if row["engine"] == api.GUI_ENGINES[0])
     assert kokoro["languages"] == ["en"]                       # English-only, and says so
-    chatterbox = next(row for row in seen["engines"] if row["engine"] == "chatterbox-local")
+    chatterbox = next(row for row in seen["engines"] if row["engine"] == api.GUI_ENGINES[1])
     assert chatterbox["languages"] == ["en", "de"]             # carries German
     assert seen["settings"]["narration"]["voice_en"] == config.DEFAULTS["narration"]["voice_en"]
 

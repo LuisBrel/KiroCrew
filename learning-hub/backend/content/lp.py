@@ -46,4 +46,6 @@ def worker(engine) -> Path:
         return lp.QWEN_TTS_WORKER
     if engine == lp.ENGINE_KOKORO:
         return lp.KOKORO_WORKER
+    if engine == lp.ENGINE_CHATTERBOX:
+        return lp.CHATTERBOX_WORKER
     raise ContentError(f"Engine {engine} has no worker script")
