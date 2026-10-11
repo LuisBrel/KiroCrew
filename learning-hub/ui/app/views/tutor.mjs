@@ -28,6 +28,7 @@ import {artifactCard} from '../artifacts/index.mjs';
 import {normalizeWeak, plainWhy, LEVEL_WORDS} from '../quiz.mjs';
 import {mountCreate} from './tutor-create.mjs';
 import {mountOffers} from './tutor-offers.mjs';
+import {mountVoice} from './tutor-voice.mjs';
 import {mountSessionPack} from './tutor-pack.mjs';
 
 function safeSession(win) { try { return win.sessionStorage || null; } catch { return null; } }
@@ -41,7 +42,8 @@ export const MODE_ITEMS = Object.freeze([
 ]);
 
 /** The add-ons mounted on every open conversation, in order (R16 hook contract). */
-export const HOOKS = Object.freeze([['create', mountCreate], ['offers', mountOffers], ['pack', mountSessionPack]]);
+export const HOOKS = Object.freeze([['create', mountCreate], ['offers', mountOffers], ['pack', mountSessionPack],
+                                    ['voice', mountVoice]]);
 
 /** Opening prompts. They fill the box (never send by themselves) so the learner's
  * first message is always their own. */
@@ -89,7 +91,7 @@ export function composerMode(session) {
 }
 
 export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
-  const {api, store} = ctx;
+  const {api, store, dialog, toast} = ctx;
   ensureStyles(el);
   const render = createRenderClient(api, {win});
   const storage = safeSession(win);
@@ -395,7 +397,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       get slot() { return life.alive ? mine.state().slot : conversation; },
     });
     return Object.freeze({
-      root: el, win, api, courseId,
+      root: el, win, api, courseId, dialog, toast,
       get sectionId() { return store.get().route.section || null; },
       get sectionTitle() { return sectionTitle(store.get()); },
       session: sessionApi,
