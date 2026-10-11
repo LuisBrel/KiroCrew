@@ -175,6 +175,19 @@ def dispatch_content(hub, method, parts, payload, query):
         _no_query(query)
         _body(payload)
         return {"backends": list(_api().list_backends())}
+    # The voice-settings GUI reads the effective settings, writes back the two
+    # sections it owns, and auditions a line before committing to a full job.
+    if parts == ["content", "settings"]:
+        _no_query(query)
+        if method == "GET":
+            _body(payload)
+            return _api().settings()
+        if method == "POST":
+            return _api().save_settings(_body(payload, ("narration", "podcast")))
+    if parts == ["content", "preview"] and method == "POST":
+        _no_query(query)
+        sample = _api().preview(_body(payload, ("engine", "voice", "language", "text")))
+        return FileReply(sample["content_type"], sample["name"], data=sample["data"])
     if len(parts) >= 3 and parts[:2] == ["content", "jobs"]:
         _no_query(query)
         if len(parts) == 3 and method == "GET":

@@ -1,0 +1,109 @@
+"""content settings + preview: the voice GUI's read/write/audition surface."""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "backend"))
+import content_routes  # noqa: E402
+from content import api, config  # noqa: E402
+from content.base import ContentError  # noqa: E402
+
+
+@pytest.fixture
+def data(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "app_data", lambda: tmp_path / "data")
+    for name in config.ENV.values():
+        monkeypatch.delenv(name, raising=False)
+    yield tmp_path / "data"
+
+
+def route(method, parts, payload=None, query=""):
+    return content_routes.dispatch_content(None, method, parts, payload, query)
+
+
+def test_settings_paths_are_content_routes():
+    assert content_routes.handles(["content", "settings"]) is True
+    assert content_routes.handles(["content", "preview"]) is True
+
+
+def test_get_settings_reports_effective_values_and_the_two_engines(data):
+    seen = route("GET", ["content", "settings"])
+    assert seen["settings"]["narration"]["engine"] == config.DEFAULTS["narration"]["engine"]
+    assert seen["settings"]["podcast"] == config.DEFAULTS["podcast"]
+    assert [row["engine"] for row in seen["engines"]] == list(api.GUI_ENGINES)
+    for row in seen["engines"]:
+        assert row["state"] in ("ready", "not-installed", "not-configured", "unsupported-platform", "error")
+        assert row["languages"] == list(api.ENGINE_LANGUAGES[row["engine"]])
+        assert set(row["voices"]) == {"en", "de"}
+    kokoro = next(row for row in seen["engines"] if row["engine"] == "kokoro-mlx-local")
+    assert kokoro["languages"] == ["en"]                       # English-only, and says so
+    chatterbox = next(row for row in seen["engines"] if row["engine"] == "chatterbox-local")
+    assert chatterbox["languages"] == ["en", "de"]             # carries German
+    assert seen["settings"]["narration"]["voice_en"] == config.DEFAULTS["narration"]["voice_en"]
+
+
+def test_get_settings_does_not_create_a_config_file(data):
+    route("GET", ["content", "settings"])
+    assert not config.config_path().exists()
+
+
+def test_post_settings_persists_and_is_read_back(data):
+    saved = route("POST", ["content", "settings"],
+                  {"narration": {"engine": "kokoro", "voice_en": "af_bella", "rate": 180},
+                   "podcast": {"voice_a": "af_heart", "voice_b": "af_bella"}})
+    assert saved["saved"] is True
+    assert saved["settings"]["narration"]["engine"] == "kokoro-mlx-local"   # alias canonicalised
+    assert saved["settings"]["narration"]["voice_en"] == "af_bella"
+    assert saved["settings"]["narration"]["rate"] == 180
+    on_disk = json.loads(config.config_path().read_text(encoding="utf-8"))
+    assert on_disk["narration"]["voice_en"] == "af_bella"
+    again = route("GET", ["content", "settings"])["settings"]
+    assert again["narration"]["voice_en"] == "af_bella"
+    assert again["podcast"]["voice_a"] == "af_heart"
+
+
+def test_post_settings_merges_instead_of_replacing(data):
+    route("POST", ["content", "settings"], {"narration": {"voice_en": "af_heart"}})
+    route("POST", ["content", "settings"], {"podcast": {"voice_a": "af_heart", "voice_b": "bf_emma"}})
+    stored = json.loads(config.config_path().read_text(encoding="utf-8"))
+    assert stored["narration"]["voice_en"] == "af_heart"
+    assert stored["podcast"]["voice_b"] == "bf_emma"
+
+
+@pytest.mark.parametrize("payload,why", [
+    ({"image": {"steps": 5}}, "a section this endpoint does not own"),
+    ({"narration": {"nope": 1}}, "an unknown key"),
+    ({"narration": {"engine": "not-an-engine"}}, "an unknown engine"),
+    ({"narration": {"rate": 9000}}, "a rate outside 80-250"),
+    ({"narration": {"tail_silence": 9}}, "a tail silence outside 0-3"),
+    ({"narration": {"voice_en": "bad voice!"}}, "a voice name that is not allowed"),
+    ("nope", "a payload that is not an object"),
+])
+def test_post_settings_refuses_bad_input(data, payload, why):
+    # Route-level refusals raise ValueError; ContentError (from the api) is a subclass.
+    with pytest.raises(ValueError):
+        route("POST", ["content", "settings"], payload)
+    assert not config.config_path().exists(), f"{why} must not write a config file"
+
+
+@pytest.mark.parametrize("payload,why", [
+    ({"engine": "macos-say", "voice": "Samantha", "language": "en", "text": "hello"}, "an engine the GUI does not offer"),
+    ({"engine": "kokoro", "voice": "af_heart", "language": "de", "text": "hallo"}, "a language Kokoro cannot speak"),
+    ({"engine": "kokoro", "voice": "not-a-voice", "language": "en", "text": "hi"}, "an invalid voice"),
+    ({"engine": "kokoro", "voice": "af_heart", "language": "en", "text": ""}, "empty text"),
+    ({"engine": "kokoro", "voice": "af_heart", "language": "en", "text": "x" * (api.PREVIEW_MAX_CHARS + 1)}, "text over the cap"),
+    ({}, "a payload with no engine"),
+])
+def test_preview_refuses_bad_input(data, payload, why):
+    with pytest.raises(ValueError):
+        route("POST", ["content", "preview"], payload)
+
+
+def test_settings_query_and_unknown_methods_are_refused(data):
+    with pytest.raises(ValueError):
+        route("GET", ["content", "settings"], None, "extra=1")

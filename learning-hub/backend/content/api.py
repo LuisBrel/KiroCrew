@@ -12,12 +12,152 @@ under ``data/content/``; nothing here downloads, loads a model or calls an LLM.
 """
 from __future__ import annotations
 
-from . import config, jobs, registry, scripts, variants
+import json
+import shutil
+import tempfile
+from pathlib import Path
+
+from . import config, jobs, lp, narration, registry, runner, scripts, variants
 from .base import BACKENDS, JOB_ID, SCRIPT_ID, ContentError, check_course, check_id
-from .narration import voice_for
+from .narration import voice_for, voice_problem
 from .podcast import voices_for
 
 STYLES = variants.STYLES
+
+#: The narration engines the voice-settings GUI offers. Narrow on purpose: the
+#: owner asked for exactly these two, so the pipeline's other engines (macOS
+#: `say`, Windows SAPI, Qwen3-TTS) are not advertised in the GUI even though
+#: Learning Protocol still supports them for an existing configuration.
+GUI_ENGINES = ("kokoro-mlx-local", "chatterbox-local")
+
+ENGINE_LABELS = {"kokoro-mlx-local": "Kokoro-82M", "chatterbox-local": "Chatterbox"}
+
+#: Which languages each engine can narrate, mirroring the qualification checks in
+#: Learning Protocol's ``synthesize`` (Kokoro is English-only; Chatterbox is the
+#: multilingual one that carries German).
+ENGINE_LANGUAGES = {"kokoro-mlx-local": ("en",), "chatterbox-local": ("en", "de"),
+                    "macos-say": ("en", "de"), "qwen3-tts-local": ("en", "de"),
+                    "windows-sapi": ("en", "de")}
+
+#: A preview is an audition, not a rendering: keep the spoken sample short.
+PREVIEW_MAX_CHARS = 300
+
+
+def _engine_voices(engine):
+    """{language: [voice, ...]} this engine can offer, read from the engine's own files.
+
+    Kokoro ships one ``voices/<name>.safetensors`` per voice, so the list is what
+    is actually installed rather than a compiled-in catalogue. An engine whose
+    voices are not files (Chatterbox clones from a reference sample) reports an
+    empty list and is described by its probe detail instead.
+    """
+    audio = lp.audio()
+    voices = {"en": [], "de": []}
+    if engine == audio.ENGINE_KOKORO:
+        directory = Path(audio.kokoro_model()) / "voices"
+        if directory.is_dir():
+            voices["en"] = sorted(path.stem for path in directory.glob("*.safetensors")
+                                  if audio.KOKORO_VOICE.fullmatch(path.stem))
+    return voices
+
+
+def settings():
+    """What the voice-settings GUI edits: the effective settings and each engine's
+    readiness plus the voices it can actually offer per language. Never writes."""
+    cfg = config.load()
+    engines = []
+    for engine in GUI_ENGINES:
+        state, detail, fix, model_id = narration.engine_probe(engine)
+        engines.append({"engine": engine, "label": ENGINE_LABELS.get(engine, engine),
+                        "state": state, "detail": detail, "fix": fix, "model_id": model_id,
+                        "languages": list(ENGINE_LANGUAGES.get(engine, ())),
+                        "voices": _engine_voices(engine)})
+    return {"settings": {"narration": dict(cfg["narration"]), "podcast": dict(cfg["podcast"])},
+            "engines": engines,
+            "defaults": {"narration": dict(config.DEFAULTS["narration"]),
+                         "podcast": dict(config.DEFAULTS["podcast"])},
+            "podcast_voices": ["voice_a", "voice_b", "voice_a_de", "voice_b_de"]}
+
+
+def save_settings(patch):
+    """Persist GUI edits (narration + podcast only), refusing anything unknown."""
+    if not isinstance(patch, dict):
+        raise ContentError("settings must be an object")
+    allowed = {"narration": tuple(config.DEFAULTS["narration"]), "podcast": tuple(config.DEFAULTS["podcast"])}
+    trimmed = {}
+    for section, values in patch.items():
+        if section not in allowed:
+            raise ContentError(f"This endpoint sets {', '.join(sorted(allowed))} only; got {section!r}")
+        if not isinstance(values, dict):
+            raise ContentError(f"Setting section {section!r} must be an object")
+        for key in values:
+            if key not in allowed[section]:
+                raise ContentError(f"Unknown setting {section}.{key}")
+        trimmed[section] = values
+    cfg = config.save(trimmed)
+    return {"saved": True, "settings": {"narration": dict(cfg["narration"]), "podcast": dict(cfg["podcast"])}}
+
+
+def _preview_text(value):
+    if not isinstance(value, str) or not value.strip():
+        raise ContentError("preview.text must be the sentence to speak")
+    text = value.strip()
+    if len(text) > PREVIEW_MAX_CHARS:
+        raise ContentError(f"preview.text must be at most {PREVIEW_MAX_CHARS} characters")
+    return text
+
+
+def preview(payload):
+    """Render one short line with the chosen engine/voice so the GUI can audition it.
+
+    Runs the same Learning Protocol worker the real pipeline runs, into a scratch
+    folder that is removed before returning, so a preview can never be mistaken
+    for a job output. Returns the WAV bytes for the caller to serve.
+    """
+    if not isinstance(payload, dict):
+        raise ContentError("preview must be an object")
+    audio = lp.audio()
+    engine = config.ENGINE_ALIASES.get(str(payload.get("engine") or "").strip(), "")
+    if not engine:
+        raise ContentError("preview.engine must be " + " or ".join(GUI_ENGINES))
+    if engine not in GUI_ENGINES:
+        raise ContentError("preview.engine must be " + " or ".join(GUI_ENGINES))
+    language = str(payload.get("language") or "en").strip()
+    if language not in ENGINE_LANGUAGES.get(engine, ()):
+        raise ContentError(f"The {engine} engine cannot narrate {language!r}")
+    text = _preview_text(payload.get("text"))
+    voice = str(payload.get("voice") or "").strip()
+    problem = voice_problem(engine, voice)
+    if problem:
+        raise ContentError(problem)
+    state = narration.engine_probe(engine)
+    if state[0] != "ready":
+        raise ContentError(state[2] or state[1] or f"The {engine} engine is not ready")
+    if engine == audio.ENGINE_QWEN3_TTS:
+        python, model, flag = audio.qwen_tts_python(), audio.qwen_tts_model(), "--speaker"
+    else:
+        python, model, flag = audio.kokoro_python(), audio.kokoro_model(), "--voice"
+    timeout = config.load()["jobs"]["timeout"]
+    root = config.content_root() / ".preview"
+    root.mkdir(parents=True, exist_ok=True)
+    work = Path(tempfile.mkdtemp(prefix="sample-", dir=root))
+    try:
+        request = work / "request.json"
+        request.write_text(json.dumps([{"id": "preview", "narration": text}], ensure_ascii=False) + "\n",
+                           encoding="utf-8")
+        folder = work / "out"
+        result = runner.run_command([python, lp.worker(engine), "--model", model, "--scenes", request,
+                                     "--out-dir", folder, flag, voice, "--language", language],
+                                    timeout=timeout)
+        summary = runner.last_json(result.stdout, engine)
+        clip = folder / "scene-001.wav"
+        if not clip.is_file():
+            raise ContentError("The engine returned no audio for the preview")
+        return {"content_type": "audio/wav", "name": "preview.wav", "data": clip.read_bytes(),
+                "engine": engine, "voice": voice, "language": language,
+                "seconds": summary.get("seconds"), "model_id": summary.get("model_id")}
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
 
 
 def list_backends():

@@ -152,3 +152,51 @@ def _validate(cfg):
     j["timeout"] = _int(j["timeout"], "jobs.timeout", 30, 86400)
     j["deadline"] = _int(j["deadline"], "jobs.deadline", 60, 172800)
     return cfg
+
+
+def save(patch: dict) -> dict:
+    """Merge *patch* into the stored settings file and write it back, validated.
+
+    Only known sections and keys are accepted, so a typo is refused here exactly
+    as ``load`` refuses it on read; the merged result is validated with the same
+    rules before anything is written, and the file is replaced atomically so a
+    half-written config can never be read back. Values are stored in canonical
+    form (engine aliases resolved). Returns the effective settings, so a caller
+    can echo what is now in force.
+    """
+    if not isinstance(patch, dict):
+        raise ContentError("settings must be an object")
+    path = config_path()
+    stored = {}
+    if path.is_file():
+        if path.stat().st_size > MAX_CONFIG_BYTES:
+            raise ContentError("data/content/config.json is larger than 64 KB")
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, ValueError) as exc:
+            raise ContentError(f"data/content/config.json is not valid JSON ({exc})") from None
+        if not isinstance(data, dict):
+            raise ContentError("data/content/config.json must hold an object")
+        stored = data
+    for section, values in patch.items():
+        if section not in DEFAULTS:
+            raise ContentError(f"Unknown setting section {section!r}")
+        if not isinstance(values, dict):
+            raise ContentError(f"Setting section {section!r} must be an object")
+        target = stored.setdefault(section, {})
+        for key, value in values.items():
+            if key not in DEFAULTS[section]:
+                raise ContentError(f"Unknown setting {section}.{key}")
+            target[key] = value
+    merged = copy.deepcopy(DEFAULTS)
+    for section, values in stored.items():
+        merged[section].update(values)
+    merged = _validate(merged)
+    clean = {section: {key: merged[section][key] for key in values} for section, values in stored.items()}
+    if not clean:
+        return load()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    scratch = path.with_name(path.name + ".tmp")
+    scratch.write_text(json.dumps(clean, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    os.replace(scratch, path)
+    return load()
