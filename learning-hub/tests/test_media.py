@@ -64,8 +64,13 @@ class MediaTests(unittest.TestCase):
             self.assertEqual(caught.exception.code,401)
             stamp=str(int(time.time()));message=f"{stamp}:GET:{target}:{hashlib.sha256(b'').hexdigest()}"
             signature=stamp+":"+hmac.new(b"fixture",message.encode(),hashlib.sha256).hexdigest()
+            # A registered video is media a player may seek, so the range is honoured:
+            # this route used to answer 200 with the whole body and Accept-Ranges: none.
             with urlopen(Request(url,headers={"X-KiroCrew-Proxy":signature,"Range":"bytes=0-2"})) as response:
-                self.assertEqual(response.status,200);self.assertEqual(response.headers["Content-Type"],"video/mp4");self.assertEqual(response.read(),b"fixture-video")
+                self.assertEqual(response.status,206);self.assertEqual(response.headers["Content-Type"],"video/mp4")
+                self.assertEqual(response.headers["Content-Range"],"bytes 0-2/13");self.assertEqual(response.read(),b"fix")
+            with urlopen(Request(url,headers={"X-KiroCrew-Proxy":signature})) as response:
+                self.assertEqual(response.status,200);self.assertEqual(response.read(),b"fixture-video")
 
     def test_delete_unregisters_and_moves_media_to_recoverable_trash(self):
         from media import delete_media

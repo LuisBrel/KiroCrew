@@ -181,6 +181,32 @@ def dispatch(hub, method, target, payload):
     raise KeyError("Unknown route")
 
 
+def range_slice(spec, total):
+    """(start, end, partial) for one ``Range: bytes=`` request against *total* bytes.
+
+    Only a single range is honoured. A multi-range request (``bytes=0-9,20-29``) is
+    ignored entirely: answering 200 with the whole body is what the RFC permits, and
+    hand-rolling a multipart/byteranges answer for a media file nobody requests in
+    parts is a poor trade against getting the boundary format subtly wrong.
+    """
+    if not total:
+        return 0, -1, False
+    if not isinstance(spec, str) or not spec.startswith("bytes="):
+        return 0, total - 1, False
+    body = spec[6:].strip()
+    if "," in body:
+        return 0, total - 1, False
+    first, _, last = body.partition("-")
+    if not (first.isdigit() or last.isdigit()):
+        return 0, total - 1, False
+    if first.isdigit():
+        start = int(first)
+        end = int(last) if last.isdigit() else total - 1
+    else:  # suffix range: the last N bytes
+        start, end = max(0, total - int(last)), total - 1
+    return start, min(end, total - 1), True
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass  # Do not log private learner text or query strings.
@@ -206,24 +232,13 @@ class Handler(BaseHTTPRequestHandler):
             return
         with value:
             total = value.size or 0
-            start, end, partial = 0, total - 1, False
-            spec = self.headers.get("Range") or ""
-            if total and spec.startswith("bytes="):
-                first, _, last = spec[6:].strip().partition("-")
-                if first.isdigit() or last.isdigit():
-                    if first.isdigit():
-                        start = int(first)
-                        end = int(last) if last.isdigit() else total - 1
-                    else:  # suffix range: the last N bytes
-                        start, end = max(0, total - int(last)), total - 1
-                    end = min(end, total - 1)
-                    if start > end:
-                        self.send_response(416)
-                        self.send_header("Content-Range", f"bytes */{total}")
-                        self.send_header("Content-Length", "0")
-                        self.end_headers()
-                        return
-                    partial = True
+            start, end, partial = range_slice(self.headers.get("Range") or "", total)
+            if partial and start > end:
+                self.send_response(416)
+                self.send_header("Content-Range", f"bytes */{total}")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
             self.send_response(206 if partial else 200)
             self.send_header("Content-Type", value.content_type)
             self.send_header("Content-Length", str(end - start + 1))
@@ -297,15 +312,11 @@ class Handler(BaseHTTPRequestHandler):
                     self.respond(200, delete_media(config, cid, parts[3])); return
                 if self.command != "GET" or len(parts) != 5 or parts[4] != "video":
                     raise KeyError("Unknown media route")
+                # A registered video is a real file a player may seek, so it goes out
+                # through the same range-capable reply as every other media output
+                # rather than as one unsplittable body.
                 data = video_bytes(config, cid, parts[3])
-                self.send_response(200)
-                self.send_header("Content-Type", "video/mp4")
-                self.send_header("Content-Length", str(len(data)))
-                self.send_header("Cache-Control", "no-store")
-                self.send_header("X-Content-Type-Options", "nosniff")
-                self.send_header("Accept-Ranges", "none")
-                self.end_headers()
-                self.wfile.write(data)
+                self.reply(content_routes.FileReply("video/mp4", f"video-{parts[3]}.mp4", data=data))
                 return
             self.respond(200, dispatch(hub, self.command, self.path, payload))
         except study_timer.ActiveTimerError as exc:
