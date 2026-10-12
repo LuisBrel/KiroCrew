@@ -59,6 +59,10 @@ DEFAULTS = {
     "image": {"model_id": None, "python": None, "model_dir": None, "loader": "pruna",
               "steps": 30, "size": 1024},
     "tools": {"ffmpeg": None, "ffprobe": None},
+    # The caption checker: an ASR runtime interpreter, a local recogniser, and optionally a
+    # forced aligner that times the words the script meant. Unset means the capability reports
+    # not-configured; nothing is downloaded for it.
+    "captions": {"python": None, "model_dir": None, "aligner_dir": None},
     "jobs": {"max_concurrent": 1, "timeout": 1800, "deadline": 7200},
 }
 #: Named delivery presets: a preset maps its name to the *knob values* it stands for, so
@@ -232,6 +236,8 @@ def _validate(cfg):
         raise _bad("image.size", "must be one of " + ", ".join(map(str, IMAGE_SIZES)))
     for key in ("ffmpeg", "ffprobe"):
         s[key] = _path(s[key], f"tools.{key}")
+    for key in ("python", "model_dir", "aligner_dir"):
+        cfg["captions"][key] = _path(cfg["captions"][key], f"captions.{key}")
     j["max_concurrent"] = _int(j["max_concurrent"], "jobs.max_concurrent", 1, 4)
     j["timeout"] = _int(j["timeout"], "jobs.timeout", 30, 86400)
     j["deadline"] = _int(j["deadline"], "jobs.deadline", 60, 172800)

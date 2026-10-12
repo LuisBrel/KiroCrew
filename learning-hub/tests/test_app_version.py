@@ -19,7 +19,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 # This release (round 2 G8). A version bump changes RELEASE, app.json, every carrier below and the CHANGELOG head.
-RELEASE = "0.9.1"
+RELEASE = "0.10.0"
 # The work the 0.3.2 entry must report, one bullet each: the R24 engine work and the round-2 fixes.
 R2_ITEMS = ("B2S", "G1", "G2", "G4", "G5", "G6", "G7", "G8", "G9", "G11", "R24")
 # The R22 work items the 0.3.1 entry (kept below) reports, one bullet each.
@@ -81,44 +81,60 @@ def _entry_tags(entry: str, pattern: str) -> list:
     return sorted(t[0] for t in tags)
 
 
+def _entry(entries, version):
+    """The CHANGELOG entry for *version*, found by name.
+
+    By name, not by index: every release used to shift the entries below it, so these gates were
+    edited on each bump and could silently end up pinning the wrong release.
+    """
+    for entry in entries[1:]:
+        if entry.startswith(version + " "):
+            return entry
+    raise AssertionError(f"no CHANGELOG entry for {version}")
+
+
 def test_the_release_entry_documents_what_shipped():
-    """This release's own gate. It names its own work rather than borrowing the previous
-    entry's words: the composer's Create button, the remembered choices it now sends, the
-    retry that keeps them, and the plain request that is unchanged when nothing is chosen."""
+    """This release's own gate. It names its own work rather than borrowing the previous entry's
+    words: the caption check, the word-timed subtitles, the cue windows it compares against, the
+    optional aligner and the fact that none of it leaves the machine."""
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     entries = re.split(r"^## ", text, flags=re.M)
     assert len(entries) > 5 and entries[1].startswith(RELEASE + " "), entries[1][:40]
-    entry = entries[1].lower()
-    for needle in ("create", "remembered", "retry", "unchanged"):
+    entry = _entry(entries, RELEASE).lower()
+    for needle in ("caption", "word-timed", "cue windows", "aligner", "offline"):
         assert needle in entry, f"the {RELEASE} entry does not mention {needle!r}"
 
 
-def test_the_0_9_0_entry_still_documents_its_own_work():
-    """The previous release's gate, kept pinned to the entry it belongs to: combining styles,
-    remembering them, per-scene direction and one model load per voice were 0.9.0's work."""
+def test_each_older_release_still_documents_its_own_work():
+    """The previous releases' own gates, each pinned by name to the entry it belongs to."""
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     entries = re.split(r"^## ", text, flags=re.M)
-    assert entries[2].startswith("0.9.0 "), entries[2][:40]
-    entry = entries[2].lower()
-    for needle in ("styles", "remembered", "per scene", "one model load", "chip"):
-        assert needle in entry, f"the 0.9.0 entry does not mention {needle!r}"
+    gates = {
+        "0.9.1": ("remembered", "retry", "create"),
+        "0.9.0": ("styles", "remembered", "per scene", "one model load"),
+        "0.8.1": ("qwen3", "serena", "fallback", "one click"),
+        "0.8.0": ("customize", "length", "style", "learning styles"),
+        "0.7.0": ("voxcpm2", "48 khz", "instruct", "segments"),
+        "0.6.0": ("higgs", "codec", "temperature", "reference clip"),
+        "0.5.0": ("qwen3", "style direction", "--instruct", "german"),
+    }
+    for version, needles in gates.items():
+        entry = _entry(entries, version).lower()
+        for needle in needles:
+            assert needle in entry, f"the {version} entry does not mention {needle!r}"
 
 
 def test_each_older_entry_still_reports_its_own_round():
-    """The historical gates, each pinned to the entry it belongs to (0.3.2 and below)."""
+    """The historical gates, each pinned by name to the entry it belongs to (0.3.2 and below)."""
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     entries = re.split(r"^## ", text, flags=re.M)
-    assert entries[3].startswith("0.8.1 "), "the 0.8.1 entry follows the 0.9.x entries"
-    assert entries[4].startswith("0.8.0 "), "then the 0.8.0 entry"
-    assert entries[5].startswith("0.7.0 "), "then the 0.7.0 entry"
-    assert entries[6].startswith("0.6.0 "), "then the 0.6.0 entry"
-    assert entries[7].startswith("0.5.0 "), "then the 0.5.0 entry"
-    assert entries[8].startswith("0.4.0 "), "then the 0.4.0 entry"
-    assert entries[9].startswith("0.3.2 "), "then the 0.3.2 entry"
-    assert _entry_tags(entries[9], r"\((R24|R2 (?:G\d+|B2S))\)") == sorted(
+    r24 = _entry(entries, "0.3.2")
+    assert _entry_tags(r24, r"\((R24|R2 (?:G\d+|B2S))\)") == sorted(
         "R24" if item == "R24" else "R2 " + item for item in R2_ITEMS)
-    assert entries[10].startswith("0.3.1 "), "then the 0.3.1 entry"
-    assert _entry_tags(entries[10], r"\(R22 (F\d+a?)\)") == sorted(R22_ITEMS)
-    assert entries[11].startswith("0.3.0 "), "then the 0.3.0 entry"
-    assert _entry_tags(entries[11], r"\(R17 (K\d+)\)") == sorted(R17_ITEMS)
-    assert "0.2.0" in [e.split()[0] for e in entries[12:]], "the 0.2.0 entry is kept below"
+    assert _entry_tags(_entry(entries, "0.3.1"), r"\(R22 (F\d+a?)\)") == sorted(R22_ITEMS)
+    assert _entry_tags(_entry(entries, "0.3.0"), r"\(R17 (K\d+)\)") == sorted(R17_ITEMS)
+    assert "0.2.0" in [e.split()[0] for e in entries], "the 0.2.0 entry is kept below"
+    # The changelog is newest first, which is what makes the release gate's entries[1] meaningful.
+    versions = [entry.split()[0] for entry in entries[1:] if entry.split()]
+    assert versions == sorted(versions, key=lambda value: [int(part) for part in value.split(".")],
+                              reverse=True), versions[:6]

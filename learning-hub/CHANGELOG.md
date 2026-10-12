@@ -2,6 +2,14 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.10.0 — 2026-10-12: what the audio actually says
+
+- A finished narration or podcast can now be **checked against its script**: `POST /api/courses/<course>/content/jobs/<job>/captions` transcribes the produced audio locally and writes `captions.json` (transcript, per-word times, and a per-scene comparison of expected / matched / missing / extra words) plus `captions.srt`, a **word-timed** subtitle track that groups into short lines and breaks at pauses. Both are served as job outputs, the subtitle track as WebVTT like the existing one.
+- The check is offered where it applies: the Library shows **Check captions** on a finished audio item and reports the result ("all 56 words matched across 3 scenes"), and the item then offers **Word-timed subtitles**.
+- The comparison uses the job's own cue windows, so a scene that was never spoken reads as missing instead of being averaged away; spelling that sounds the same (neighbour / neighbor, colour / color) is folded on both sides, and a word the recogniser did not hear is named rather than hidden.
+- It stays offline and honest about what it needs: `captions.python`, `captions.model_dir` and an optional `captions.aligner_dir` are settings, `status()` is path-only, and a check with no recogniser configured or no audio to read says exactly that. With an aligner configured, the word times come from the aligner (the words we meant) and the report says which of the two produced them.
+- The worker reads both shapes a recogniser can return — whisper's per-segment `words` and the forced aligner's flat `{text, start, end}` list — because a silently dropped shape would make an optional pass look like it had run.
+
 ## 0.9.1 — 2026-10-12: The Create button asks the remembered way too
 
 - A creation started from the tutor chat's own **Create** button now carries the same remembered choices as one started from the Content studio: the card reads `create.length` and `create.styles` from the published settings and sends them with the request, so the brief the tutor is given has the length and the methods the learner chose instead of falling back to none. Kinds that are not written words (an image, a diagram, a deck) are untouched and send exactly what they always did.

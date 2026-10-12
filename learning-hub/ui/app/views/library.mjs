@@ -87,6 +87,33 @@ const FORMAT = Object.freeze({narration: 'Audio', podcast: 'Two voices', image: 
 /** The owner's recoverable delete of one content item: confirm in the GUI, then move it to
  *  the trash. The player is paused BEFORE the request and its source released after success,
  *  because every later ranged request would re-open a path that has just moved. */
+/** Ask the local recogniser what the audio actually says: word-timed subtitles and a check that the
+ *  narration says its script. Nothing is sent anywhere; the job gains two files when it works. */
+function captionsButton(api, courseId, item, ctx, onChecked) {
+  const el = button('Check captions', {onClick: () => check()});
+  el.dataset.part = 'captions';
+  async function check() {
+    if (el.disabled) return;                        // one shot: a second POST would rewrite the same files
+    el.disabled = true;
+    el.textContent = 'Listening…';
+    try {
+      const result = await api.post(api.paths.contentJobCaptions(courseId, item.key), {});
+      const summary = result?.summary || {};
+      const percent = typeof summary.ratio === 'number' ? `${Math.round(summary.ratio * 100)}%` : 'some';
+      const words = summary.words_matched ?? 0;
+      const expected = summary.words_expected ?? 0;
+      const scenes = summary.scenes ?? 0;
+      ctx.toast(summary.missing
+        ? `Captions: ${words} of ${expected} words matched across ${scenes} scenes — ${summary.missing} differed.`
+        : `Captions: all ${expected} words matched across ${scenes} scenes (${percent}).`);
+    } catch (err) { ctx.toast(friendlyError(err)); }
+    el.disabled = false;
+    el.textContent = 'Check captions';
+    if (onChecked) await onChecked();               // the server stays the one source of truth
+  }
+  return el;
+}
+
 function deleteButton(api, courseId, item, ctx, onDeleted, player) {
   const el = button('Delete…', {attrs: {'aria-haspopup': 'dialog'}, onClick: () => remove()});
   el.dataset.part = 'delete';                                           // targetable, like lh's other parts
@@ -113,7 +140,7 @@ function deleteButton(api, courseId, item, ctx, onDeleted, player) {
 }
 
 export function entry(api, courseId, item, opts = {}) {
-  const {ctx = null, onDeleted = null} = opts;
+  const {ctx = null, onDeleted = null, onChecked = null} = opts;
   let player = null;
   let media = null;
   if (item.source === 'media') {
@@ -129,7 +156,16 @@ export function entry(api, courseId, item, opts = {}) {
   const head = h('div', {class: 'lh-row'}, h('strong', {text: item.title}),
     h('span', {class: 'lh-badge', text: item.source === 'media' ? 'Video' : (FORMAT[item.backend] || 'Audio')}), reviewPill(item.reviewed));
   // Owner-only, and only for generated content: media items already have a delete in Owner tools.
+  // A finished audio job can be listened back to: the captions check is offered where it applies.
+  if (item.source === 'content' && ctx && onChecked && (item.kind === 'audio' || item.kind === 'video')) {
+    head.appendChild(captionsButton(api, courseId, item, ctx, onChecked));
+  }
   if (item.source === 'content' && ctx && onDeleted) head.appendChild(deleteButton(api, courseId, item, ctx, onDeleted, media));
+  // The list rows carry the job's outputs; the link appears only once a check has written one.
+  if (item.source === 'content' && item.job?.outputs?.captions_srt) {
+    head.appendChild(h('a', {class: 'lh-small', attrs: {href: contentFileUrl(item.job, 'captions_srt'), download: ''},
+                             text: 'Word-timed subtitles'}));
+  }
   return h('li', {dataset: {item: item.key, kind: item.kind}}, head,
     item.reviewed ? null : h('p', {class: 'lh-small', style: {margin: '6px 0 0'}, text: CANDIDATE_TEXT}), player);
 }
@@ -176,7 +212,8 @@ export function mount(el, ctx) {
         button(label, {attrs: {'aria-pressed': String(filter === key)}, onClick: () => { filter = key; render(); }}))),
       c.partial ? h('p', {class: 'lh-small', text: 'Part of the library could not load just now. What did load is shown below.'}) : null,
       shown.length ? h('ul', {class: 'lh-lib', style: {'margin-top': '14px'}, dataset: {part: 'items'}},
-        shown.map(i => entry(api, s.course.id, i, {ctx, onDeleted: () => load(s.course.id)})))
+        shown.map(i => entry(api, s.course.id, i, {ctx, onDeleted: () => load(s.course.id),
+                                                    onChecked: () => load(s.course.id)})))
         : h('div', {class: 'lh-empty', style: {'margin-top': '14px'}, dataset: {state: 'empty'}},
           h('h3', {text: c.items.length ? 'Nothing of this kind yet' : 'Nothing here yet'}),
           h('p', {text: 'Make narration, a podcast, a picture or narrated slides in the Content studio.'}),

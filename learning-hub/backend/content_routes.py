@@ -146,12 +146,12 @@ def _body(payload, allowed=(), required=()) -> dict:
 
 
 def serve_file(job_id, role) -> FileReply:
-    """One output of a finished job; subtitles always leave as WebVTT."""
+    """One output of a finished job; every subtitle track leaves as WebVTT."""
     opened = _api().open_output(job_id, role)
     handle, name = opened["handle"], opened["name"]
     suffix = name[name.rfind("."):].lower()
     try:
-        if role == "subtitles":
+        if role in ("subtitles", "captions_srt"):
             if opened["size"] > MAX_SUBTITLE_BYTES:
                 raise ValueError("These subtitles are too large to serve")
             text = handle.read().decode("utf-8")
@@ -187,7 +187,7 @@ def dispatch_content(hub, method, parts, payload, query):
             _body(payload)
             return _api().settings()
         if method == "POST":
-            return _api().save_settings(_body(payload, ("narration", "podcast", "create")))
+            return _api().save_settings(_body(payload, ("narration", "podcast", "create", "captions")))
     if parts == ["content", "preview"] and method == "POST":
         _no_query(query)
         sample = _api().preview(_body(payload, ("engine", "voice", "language", "text")))
@@ -233,6 +233,12 @@ def dispatch_content(hub, method, parts, payload, query):
         if len(parts) == 6 and parts[3] == "jobs" and parts[5] == "delete" and method == "POST":
             _body(payload)
             return _api().delete_job(course, parts[4])
+        # What the audio actually says: a caption check writes words + timings into the job, so the
+        # Library can offer word-level subtitles and say how much of the script was heard. Exact-key
+        # empty body only, like delete.
+        if len(parts) == 6 and parts[3] == "jobs" and parts[5] == "captions" and method == "POST":
+            _body(payload)
+            return _captions().check(course, parts[4])
         # R16 H2: the tutor chat's Create button (create_resources validates every field).
         if len(parts) == 4 and parts[3] == "create" and method == "POST":
             return _creations().create(course, payload)
@@ -242,6 +248,12 @@ def dispatch_content(hub, method, parts, payload, query):
         if len(parts) == 6 and parts[3] == "creations" and parts[5] == "visual" and method == "POST":
             return _creations().submit_visual(course, parts[4], payload)
     raise KeyError("Unknown content route")
+
+
+def _captions():
+    # Imported on use, like _api(): a broken module can only fail its own routes.
+    from content import captions
+    return captions
 
 
 def _creations():

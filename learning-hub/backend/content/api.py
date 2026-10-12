@@ -22,7 +22,7 @@ import time
 import uuid
 from pathlib import Path
 
-from . import config, jobs, lp, narration, registry, runner, scripts, styles, variants
+from . import captions, config, jobs, lp, narration, registry, runner, scripts, styles, variants
 from .base import BACKENDS, JOB_ID, SCRIPT_ID, ContentError, check_course, check_id
 from .narration import voice_for, voice_problem
 from .podcast import voices_for
@@ -132,7 +132,10 @@ def settings():
             # What the panel starts from, and what this learner chose last time (empty = the
             # defaults above), so the interface never keeps a preference of its own.
             "style_defaults": styles.defaults_view(),
-            "create": dict(cfg["create"])}
+            "create": dict(cfg["create"]),
+            # The caption checker is not a maker, so it is published here rather than in the maker
+            # list: the Library asks for it against one finished job.
+            "captions": captions.status()}
 
 
 def save_settings(patch):
@@ -145,7 +148,7 @@ def save_settings(patch):
     if not isinstance(patch, dict):
         raise ContentError("settings must be an object")
     allowed = {"narration": tuple(config.DEFAULTS["narration"]), "podcast": tuple(config.DEFAULTS["podcast"]),
-               "create": tuple(config.DEFAULTS["create"])}
+               "create": tuple(config.DEFAULTS["create"]), "captions": tuple(config.DEFAULTS["captions"])}
     trimmed = {}
     for section, values in patch.items():
         if section not in allowed:
@@ -158,7 +161,8 @@ def save_settings(patch):
         trimmed[section] = values
     cfg = config.save(trimmed)
     return {"saved": True, "settings": {"narration": dict(cfg["narration"]),
-                                         "podcast": dict(cfg["podcast"]), "create": dict(cfg["create"])}}
+                                         "podcast": dict(cfg["podcast"]), "create": dict(cfg["create"]),
+                                         "captions": dict(cfg["captions"])}}
 
 
 def _preview_text(value):
@@ -455,7 +459,10 @@ from .base import now_iso as _now_iso
 #: Output role -> file suffixes it may have. A role outside this map is never served.
 OUTPUT_ROLES = {"audio": (".wav", ".mp3", ".m4a"), "subtitles": (".srt", ".vtt"), "transcript": (".md", ".txt"),
                 "image": (".png",), "video": (".mp4",), "cues": (".json",), "prompt": (".json",),
-                "manifest": (".json",), "receipt": (".json",)}
+                "manifest": (".json",), "receipt": (".json",),
+                # The caption check writes its own evidence into the job: the report (what was heard,
+                # per scene, with word times) and word-timed subtitles beside the scene-level ones.
+                "captions": (".json",), "captions_srt": (".srt",)}
 #: The learner's review of a finished job: decision -> the job's ``review`` value.
 REVIEW_DECISIONS = {"accept": "reviewed", "reject": "rejected"}
 REJECTED_LABEL = "Rejected - you marked this output as not usable; it is kept for reference only."

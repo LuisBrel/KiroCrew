@@ -99,6 +99,7 @@ export const paths = Object.freeze({
   contentJobs: id => `${course(id)}/content/jobs`,
   contentJob: jobId => `${API_BASE}/content/jobs/${seg(jobId)}`,
   contentJobDelete: (id, jobId) => `${course(id)}/content/jobs/${seg(jobId)}/delete`,
+  contentJobCaptions: (id, jobId) => `${course(id)}/content/jobs/${seg(jobId)}/captions`,
   content: id => `${course(id)}/content`,
   // Gateway route hooks
   tutorResume: id => `${GATEWAY_BASE}/tutor/${seg(id)}/resume`,

@@ -167,6 +167,28 @@ Example:
 }
 ```
 
+## Checking what the audio actually says
+
+A finished narration or podcast can be transcribed locally on request, which writes two more files
+into its job folder and records them as outputs:
+
+- `POST /api/courses/<course>/content/jobs/<job>/captions` with an empty object. It needs a finished
+  job and a configured recogniser; anything else is refused with the reason.
+- The Library offers it as **Check captions** on a finished audio item, and reports the result as a
+  percentage of the script's words that were heard. When a check has run, the item also offers
+  **Word-timed subtitles** (served as WebVTT, like the other subtitle track).
+- `captions.json` holds the transcript, the per-word times, and a per-scene comparison
+  (`expected`, `matched`, `missing`, `extra`, `said`) plus a summary; `captions.srt` is a word-timed
+  subtitle track grouped into short lines that break at pauses.
+- The comparison is against the *script's* own cue windows, so a scene that was never spoken shows
+  up as missing rather than being averaged away. Spelling that sounds the same (`neighbour` /
+  `neighbor`, `colour` / `color`) is folded on both sides, because it is the same word spoken.
+- Settings: `captions.python` (the ASR runtime interpreter), `captions.model_dir` (a local
+  recogniser) and optionally `captions.aligner_dir` (a forced aligner). With an aligner configured,
+  the word times come from the aligner -- the words we *meant* -- and the report says which of the
+  two produced them. Measured on this Mac: `whisper-large-v3-turbo-asr-fp16` transcribes 26 s of
+  narration in ~3.7 s, and `Qwen3-ForcedAligner-0.6B` adds ~1.6 s for script-exact times.
+
 ## Tests (from `learning-hub/`)
 
 ```bash
