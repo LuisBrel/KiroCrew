@@ -254,8 +254,11 @@
 .lh-toast { position: fixed; left: 50%; bottom: 24px; z-index: 80; max-width: min(560px, calc(100vw - 32px)); padding: 11px 16px; border-radius: var(--lh-r-md); background: var(--lh-text); color: var(--lh-bg); box-shadow: 0 8px 40px #00000030; font-size: 13px; transform: translate(-50%, 160%); opacity: 0; transition: transform .25s, opacity .25s; pointer-events: none; }
 .lh-toast.show { transform: translate(-50%, 0); opacity: 1; }
 
-/* Dialog: native <dialog>, appended inside .lh-app so the tokens inherit. */
-.lh-dialog { width: min(560px, calc(100vw - 32px)); max-height: 88svh; padding: 0; border: 1px solid var(--lh-border); border-radius: var(--lh-r-dialog); background: var(--lh-card); color: var(--lh-text); box-shadow: 0 24px 100px #00000033; overflow: auto; overscroll-behavior: contain; }
+/* Dialog: native <dialog>, appended inside .lh-app so the tokens inherit.
+   ``margin: auto`` is what centres a dialog in the top layer, and the host dashboard's
+   ``* { margin: 0 }`` reset takes it away, which pins every dialog to the top-left
+   corner; a class selector outranks that ``*`` rule, so state it here. */
+.lh-dialog { width: min(560px, calc(100vw - 32px)); max-height: 88svh; margin: auto; padding: 0; border: 1px solid var(--lh-border); border-radius: var(--lh-r-dialog); background: var(--lh-card); color: var(--lh-text); box-shadow: 0 24px 100px #00000033; overflow: auto; overscroll-behavior: contain; }
 .lh-dialog::backdrop { background: var(--lh-backdrop, rgba(20, 31, 25, .5)); backdrop-filter: blur(4px); }
 .lh-dlg-body { padding: 26px 28px 22px; }
 .lh-dlg-body h2 { margin: 2px 0 10px; font: 400 25px/1.3 var(--lh-serif); letter-spacing: -.3px; }
