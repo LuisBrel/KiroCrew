@@ -81,7 +81,7 @@ sources:
 
   # ------------------------------------------------------- economy, health (rss)
   - {id: bbc-business, name: "BBC Business · Economy", category: economy, fetch: rss, url: "https://feeds.bbci.co.uk/news/business/rss.xml", cadence: D, status: enabled, used_by: [brief]}
-  - {id: guardian-business, name: "The Guardian · Business", category: economy, fetch: rss, url: "https://www.theguardian.com/business/rss", cadence: D, status: enabled, used_by: [brief]}
+  - {id: guardian-business, name: "The Guardian · Business", category: economy, fetch: rss, url: "https://www.theguardian.com/uk/business/rss", cadence: D, status: enabled, used_by: [brief]}
   - {id: euronews-business, name: "Euronews Business · Economy", category: economy, fetch: rss, url: "https://www.euronews.com/rss?level=theme&name=business", cadence: D, status: enabled, used_by: [brief]}
   - {id: bbc-health, name: "BBC Health · Health", category: health, fetch: rss, url: "https://feeds.bbci.co.uk/news/health/rss.xml", cadence: D, status: enabled, used_by: [brief]}
   - {id: harvard-gazette, name: "Harvard Gazette · Health and Science", category: health, fetch: rss, url: "https://news.harvard.edu/gazette/feed/", cadence: W, status: enabled, used_by: [brief]}

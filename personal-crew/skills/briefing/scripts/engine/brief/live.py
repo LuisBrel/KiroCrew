@@ -95,6 +95,7 @@ async def collect_live_brief_inputs(
                 items = await fetch_rss_live(
                     url, str(label), max_items=rss_max_items,
                     category=(str(feed["category"]) if feed.get("category") else None),
+                    user_agent=(str(feed["user_agent"]) if feed.get("user_agent") else None),
                 )
                 output.items.extend(source_overrides.tag_feed_items(items, feed))
                 output.source_counts[source] = len(items)

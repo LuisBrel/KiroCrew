@@ -1,6 +1,6 @@
 {
   "name": "personal-crew",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "displayName": "Personal Crew",
   "description": "Personal-assistant skills for Luis: iCloud and Google Workspace accounts, daily briefings, date planning, LinkedIn posts and the spoken voice brief, with confirm-gated writes, one shared mail-triage SOP, and the bundled personal-protocol tree (Buzz Protocol runtime, sealed LifeOS engine, knowledge library), plus the vendor-managed ego-browser adapter (also the home of the LinkedIn desk and the browser-first site packs), the third-party i-have-adhd output skill and the source of two host crons, which are not registered.",
   "author": "luisbrel",

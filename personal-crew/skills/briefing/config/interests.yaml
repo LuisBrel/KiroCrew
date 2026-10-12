@@ -40,6 +40,7 @@ feeds:
     - url: "https://www.cisa.gov/cybersecurity-advisories/all.xml"
       label: "CISA · Cybersecurity"
       category: "security"
+      user_agent: "python-httpx"  # CISA 403s custom bot-style UAs; its WAF allows the library default
     - url: "https://krebsonsecurity.com/feed/"
       label: "Krebs · Cybersecurity"
       category: "security"
@@ -80,7 +81,7 @@ feeds:
     - url: "https://feeds.bbci.co.uk/news/health/rss.xml"
       label: "BBC Health · Health"
       category: "health"
-    - url: "https://www.theguardian.com/business/rss"
+    - url: "https://www.theguardian.com/uk/business/rss"
       label: "The Guardian · Business"
       category: "economy"
 

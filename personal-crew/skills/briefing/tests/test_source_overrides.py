@@ -348,7 +348,7 @@ def _live_run(root: Path, overrides: Path | None, *, fail: tuple[str, ...] = ())
     (cfg / "source-registry.yaml").write_bytes(REGISTRY_PATH.read_bytes())
     calls: dict[str, list] = {"rss": [], "releases": [], "collector": []}
 
-    async def fake_rss(url, label="rss", max_items=30, category=None):
+    async def fake_rss(url, label="rss", max_items=30, category=None, user_agent=None):
         calls["rss"].append(url)
         if url in fail:
             raise RuntimeError("down")

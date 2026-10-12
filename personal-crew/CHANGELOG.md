@@ -3,6 +3,15 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.3.3 — 2026-10-12: local curation wakes up; the morning gets an ops kit
+
+- The briefing curator now actually runs: the empty-ORCH_MODEL gap is filled by a launcher outside the app tree (`personal-crew-ops/run-brief.sh`); "why it matters" lines come from the live local LM Studio model instead of deterministic fallbacks.
+- `voice-brief`: the gatherer script shipped into the skill (was missing; the skill stopped with "unavailable").
+- Operations kit `personal-crew-ops/`: launcher, one-command health check, runbook; scheduled briefs (07:30 Apple / 08:00 news / 08:15 assemble).
+- Cron retries now clear the osascript a timed-out bridge attempt leaks (reminders-wedge hygiene).
+- Feed repairs, verified in a live production run: the RSS fetcher follows redirects (The Guardian/Business 302s to /uk/business/rss) and takes an optional per-feed `user_agent` — the project sends `personal-crew-briefing/1.0` (Mozilla Hacks 403s the library default UA) while CISA, which 403s custom bot-style UAs, pins `python-httpx`. The Guardian Business URL was also corrected in `interests.yaml`, the file the live fetch path reads (a `source-registry.yaml`-only edit never reaches it).
+- `ego-browser`: the preflight accepted its connection marker only on stdout, while Ego Lite 0.5.1.13 relays the node console output on stderr — a working browser bridge read as "not connected, finish onboarding". It now accepts the marker on either stream (verified live: preflight ready/exit 0, plus a Gmail read through the site pack).
+
 ## 0.3.2 — 2026-10-05: the radar needs its Codex pin; the LinkedIn store is as strict as its docs
 
 - The research radar's launcher (`crons/protocol-research-breakthrough-radar/bin/run-scan.sh`) exits 78 when `PROTOCOL_CODEX_EXECUTABLE_SHA256` is unset or empty, before it hashes anything. It used to pin whichever `codex` it found first. Set the pin to the `sha256` that `bin/codex-machine-profile.sh` prints, after reviewing it. The radar is still source only and registered nowhere.

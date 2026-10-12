@@ -212,7 +212,9 @@ def check(no_connect: bool, timeout: float) -> dict:
         result.update(status="not-installed", message=f"{binary} could not start "
                       f"({exc.__class__.__name__}); see references/install.md.")
         return result
-    if proc.returncode == 0 and READY in (proc.stdout or ""):
+    # Ego Lite 0.5.1.13 relays the node console output on stderr; newer builds
+    # may use stdout. Accept the ready marker on either stream, exit code zero.
+    if proc.returncode == 0 and (READY in (proc.stdout or "") or READY in (proc.stderr or "")):
         result.update(status="ready", exit=EX_OK, message=binary)
         return result
     first = ((proc.stderr or proc.stdout or "").strip().splitlines() or [""])[0][:200]

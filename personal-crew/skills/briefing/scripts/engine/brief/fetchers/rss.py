@@ -79,11 +79,19 @@ async def fetch_rss_live(
     label: str = "rss",
     max_items: int = 30,
     category: str | None = None,
+    user_agent: str | None = None,
 ) -> list[FetchedItem]:
-    """Fetch and parse a bounded live RSS feed."""
+    """Fetch and parse a bounded live RSS feed.
+
+    ``user_agent`` overrides the project User-Agent for one feed (the feed
+    entry's ``user_agent`` key): Mozilla Hacks 403s the library default, while
+    CISA 403s custom bot-style UAs and wants "python-httpx". Redirects are
+    followed -- The Guardian's /business/rss 302s to /uk/business/rss.
+    """
     import httpx
 
-    async with httpx.AsyncClient(timeout=30) as client:
+    headers = {"User-Agent": user_agent or "personal-crew-briefing/1.0"}
+    async with httpx.AsyncClient(timeout=30, headers=headers, follow_redirects=True) as client:
         resp = await client.get(url)
         resp.raise_for_status()
         return _parse_feed(resp.text, label, max_items, feed_url=url, category=category)
