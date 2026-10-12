@@ -119,6 +119,14 @@ class UrlBuilderTests(unittest.TestCase):
         (URLS.yt_feed, ("liked",), {}, "https://www.youtube.com/playlist?list=LL"),
         (URLS.studio_url, ("edit", "dQw4w9WgXcQ"), {}, "https://studio.youtube.com/video/dQw4w9WgXcQ/edit"),
         (URLS.studio_url, ("upload",), {}, "https://www.youtube.com/upload"),
+        (URLS.sj_journey, ("Stockholm Central", "Narvik station", "2027-01-04"), {},
+         "https://www.sj.se/en/search-journey/choose-journey/Stockholm%20Central/Narvik%20station/2027-01-04"),
+        (URLS.github_repo, ("kirodotdev", "KiroCrew"), {}, "https://github.com/kirodotdev/KiroCrew"),
+        (URLS.github_issues, ("kirodotdev", "KiroCrew"), {}, "https://github.com/kirodotdev/KiroCrew/issues"),
+        (URLS.github_pulls, ("kirodotdev", "KiroCrew"), {}, "https://github.com/kirodotdev/KiroCrew/pulls"),
+        (URLS.github_search, ("ego lite",), {}, "https://github.com/search?q=ego%20lite&type=repositories"),
+        (URLS.github_search, ("state:open",), {"kind": "issues"},
+         "https://github.com/search?q=state%3Aopen&type=issues"),
     ]
 
     REFUSED = [
@@ -153,6 +161,11 @@ class UrlBuilderTests(unittest.TestCase):
         (URLS.yt_watch, ("dQw4w9WgXcQ",), {"t": -1}),
         (URLS.yt_channel, ("@a/b",), {}),
         (URLS.studio_url, ("edit", "x"), {}),
+        (URLS.sj_journey, ("Stockholm Central", "Narvik station", "04/01/2027"), {}),
+        (URLS.github_repo, ("bad owner", "repo"), {}),
+        (URLS.github_repo, ("owner", "../etc"), {}),
+        (URLS.github_search, ("q",), {"kind": "code"}),
+        (URLS.github_search, ("x" * 201,), {}),
     ]
 
     def test_golden(self) -> None:
@@ -202,7 +215,7 @@ class TierTableTests(unittest.TestCase):
     def test_table_shape(self) -> None:
         self.assertEqual(set(TABLE["tiers"]), {"T0", "T1", "T2"})
         self.assertEqual(set(TABLE["sites"]), {p.stem for p in packs()})
-        self.assertEqual(sum(len(a) for a in TABLE["sites"].values()), 128)
+        self.assertEqual(sum(len(a) for a in TABLE["sites"].values()), 134)
 
     def test_outbound_and_destructive_actions_are_t2(self) -> None:
         for action in self.MUST_BE_T2:
@@ -457,7 +470,7 @@ class PackContentTests(unittest.TestCase):
         for path in packs():
             research = path.read_text(encoding="utf-8").split("## Research", 1)[1]
             self.assertRegex(research, r"https://\S+", path.name)
-            self.assertIn("(read 2026-10-01)", research, path.name)
+            self.assertRegex(research, r"\((?:read|observed) [0-9]{4}-[0-9]{2}-[0-9]{2}", path.name)
             if path.stem != "generic-site":
                 self.assertIn("(`obs`)", research, path.name)
 

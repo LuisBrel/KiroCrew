@@ -125,6 +125,21 @@ live beside them in `data/ego-browser/`.
   (read 2026-10-01). The router names the right command. The next refresh
   restores the upstream line. Every other vendor file is unchanged.
 
+- 2026-10-12 (Personal Crew): **site-pack completeness pass**. Two packs added
+  from live passes: `references/sites/sj.md` (SJ, sj.se; the language dialog
+  swallows clicks, travellers are not URL state, no "max N changes" filter, the
+  results list is complete with no pagination, the home page carries the ticket
+  release window) with the `sj_journey` builder; and `references/sites/github.md`
+  (repo view, issue list, pull list, repository search; all T0, verified live
+  2026-10-12) with `github_repo`, `github_issues`, `github_pulls` and
+  `github_search`. `references/sites/README.md` now also indexes LinkedIn via the
+  desk. New `tools/sites/new_pack.py` scaffolds a pack, its tier entry and its
+  index row, then lints; `tools/sites/lint_pack.py` gained P016 (every pack has an
+  index row) and P017 (the index names only existing packs).
+  `references/sites/common.md` section 9 writes the capture procedure down, and
+  the router (`SKILL.md`) gains section 9 for it. A weekly no-LLM cron
+  (`crons/ego_site_packs_health.py`) runs the same lint.
+
 ## Where the installer and the app write
 
 From `scripts/install.sh` (v1.5) and `references/install.md`: the installer

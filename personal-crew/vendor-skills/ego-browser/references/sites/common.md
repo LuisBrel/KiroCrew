@@ -127,6 +127,23 @@ or session ids. Save downloads, exports and screenshots in the task's working
 folder, never in this skill or in git, and delete screenshots of private pages when
 the task ends.
 
+## 9. Capture a new site
+
+Nothing here learns by itself: the session that maps a site's quirks writes them
+down. After an exploratory pass on a new site, capture what you verified:
+
+1. `python3 tools/sites/new_pack.py --site <key> --name "<Name>" --url <https URL>`
+   creates the pack, its tier entry and its index row, then lints.
+2. Fill in the site's real actions as you verify them: one `### <site>.<action>`
+   heading each, exactly one `Tier:`, one `Link:` where a builder exists, and a
+   JavaScript recipe built from `references/api.md` calls; `Read-back:` for T1 and
+   T2, and `Approval:` plus one `// GATE` line for T2.
+3. `python3 tools/sites/lint_pack.py --all` must stay at 0 findings: it checks
+   the tiers, the recipes, the api.md calls, the index rows, and that each pack
+   covers its `tools/sites/tiers.json` entry action for action.
+4. Record only what you saw work, with the date and the URL in `## Research`.
+   A weekly no-LLM job runs the same lint and speaks up only on findings.
+
 ## Research
 
 - The tiers follow Luis's brief for round 9 (2026-10-01); the bulk-count and

@@ -16,6 +16,8 @@ Each action is a `### <site>.<action> - <title>` heading under `## Actions`, fol
   P006 a ```js recipe                               P014 Research cites an https URL
   P007 T1 and T2 have a Read-back:                  P015 no home-directory path, no password typing
   P008 T2 has an Approval: and one // GATE line in its recipe
+  P016 every pack has a row in references/sites/README.md (--all)
+  P017 the index names only packs that exist (--all)
 
 references/sites/common.md (shared rules) and README.md (the index) are not packs: they
 get P010-P012 and P015 only.
@@ -231,6 +233,15 @@ def main(argv=None) -> int:
         for site in table["sites"]:
             if site not in present:
                 findings.append(Finding(f"{site}.md", 0, "P001", "site in tiers.json has no pack"))
+        readme = SITES_DIR / "README.md"
+        if readme.is_file():
+            index = readme.read_text(encoding="utf-8")
+            for pack in paths:
+                if pack.name not in SHARED and f"`references/sites/{pack.name}`" not in index:
+                    findings.append(Finding("README.md", 0, "P016", f"{pack.name} has no row in references/sites/README.md"))
+            for name in sorted(set(re.findall(r"references/sites/([a-z0-9-]+[.]md)", index))):
+                if not (SITES_DIR / name).is_file():
+                    findings.append(Finding("README.md", 0, "P017", f"index names references/sites/{name}, which does not exist"))
     for finding in findings:
         print(finding)
     actions = sum(len(v) for v in json.loads(TABLE_PATH.read_text(encoding="utf-8"))["sites"].values())

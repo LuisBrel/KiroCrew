@@ -390,6 +390,48 @@ def studio_url(view: str = "dashboard", video_id: str = "") -> str:
 
 # --- command line -----------------------------------------------------------------------
 
+SJ = "https://www.sj.se"
+SJ_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+def sj_journey(origin: str, destination: str, date: str) -> str:
+    """SJ journey search for one date (travellers are app state, not URL state)."""
+    _check(date, SJ_DATE, "date (YYYY-MM-DD)")
+    return (f"{SJ}/en/search-journey/choose-journey/"
+            + quote(_text(origin, "origin", 80), safe="") + "/"
+            + quote(_text(destination, "destination", 80), safe="") + f"/{date}")
+
+
+# --- GitHub ----------------------------------------------------------------------------
+
+GITHUB = "https://github.com"
+GITHUB_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}")
+GITHUB_SEARCH_TYPES = ("repositories", "issues", "pullrequests", "users")
+
+
+def github_repo(owner: str, repo: str) -> str:
+    """GitHub repository page (owner/repo)."""
+    return (f"{GITHUB}/" + _check(owner, GITHUB_NAME, "owner")
+            + "/" + _check(repo, GITHUB_NAME, "repository"))
+
+
+def github_issues(owner: str, repo: str) -> str:
+    """Open issues list of a repository."""
+    return github_repo(owner, repo) + "/issues"
+
+
+def github_pulls(owner: str, repo: str) -> str:
+    """Open pull requests list of a repository."""
+    return github_repo(owner, repo) + "/pulls"
+
+
+def github_search(query: str, kind: str = "repositories") -> str:
+    """GitHub search; kind: repositories, issues, pullrequests or users."""
+    if not isinstance(kind, str) or kind not in GITHUB_SEARCH_TYPES:
+        raise ValueError(f"kind must be one of {', '.join(GITHUB_SEARCH_TYPES)}: {kind!r}")
+    return GITHUB + "/search?" + _query({"q": _text(query, "query", 200), "type": kind})
+
+
 BUILDERS = {name: fn for name, fn in sorted(globals().items())
             if inspect.isfunction(fn) and not name.startswith("_") and fn.__module__ == __name__
             and name not in ("main", "arxiv_id")}

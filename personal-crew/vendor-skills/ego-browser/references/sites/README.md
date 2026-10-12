@@ -13,6 +13,9 @@ skill's `gapi` CLI is the fallback, or the path when he asks for the API.
 | Google Scholar | `references/sites/google-scholar.md` | none: Scholar has no API |
 | arXiv | `references/sites/arxiv.md` | arXiv API or RSS, 1 request per 3 s |
 | YouTube and YouTube Studio | `references/sites/youtube.md` | `gapi yt` |
+| SJ (Swedish rail, sj.se) | `references/sites/sj.md` | none offered: browse the site |
+| GitHub | `references/sites/github.md` | `gh` CLI (in a session) |
+| LinkedIn | the desk, not a sites pack: `references/linkedin/desk.md` (browser steps: `references/linkedin/browser-ops.md`) | none: the desk's own gates |
 | Any other site | `references/sites/generic-site.md` | the site's own API, RSS or a plain fetch |
 
 Tools, all offline:
@@ -21,4 +24,5 @@ Tools, all offline:
 - `tools/sites/tiers.py` and `tools/sites/tiers.json`: the T0/T1/T2 table and the gate.
 - `tools/sites/readback.py`: the read-back check after a T1 or T2 action.
 - `tools/autopost.py`: the "post for me" switch, default OFF (`references/autopost.md`).
-- `tools/sites/lint_pack.py --all`: checks every pack (tiers, recipes, calls in `references/api.md`).
+- `tools/sites/lint_pack.py --all`: checks every pack (tiers, recipes, calls in `references/api.md`, the index rows).
+- `tools/sites/new_pack.py`: scaffolds a new pack, its tier entry and its index row, then lints.

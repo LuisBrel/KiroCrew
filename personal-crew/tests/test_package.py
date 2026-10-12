@@ -21,6 +21,10 @@ MAX_TEXT_BYTES = 2 * 1024 * 1024
 # Bundled verbatim from the agents repository: a sealed release plus dated receipts
 # that record the absolute paths they were produced at. Not edited here.
 BUNDLED_TREE = ROOT / "personal-protocol"
+# KiroCrew's installer writes this one file into the app folder at install and
+# update time, recording where the app was installed from — an absolute path.
+# It is local install state, not shipped text, so the home-path rule does not apply.
+INSTALL_STATE = ROOT / "installed.json"
 
 
 def front_matter(path: Path) -> dict[str, str]:
@@ -100,7 +104,9 @@ class PackageHygieneTests(unittest.TestCase):
         offenders = [
             str(path.relative_to(ROOT))
             for path, text in text_files()
-            if (mac_home in text or win_home in text) and BUNDLED_TREE not in path.parents
+            if (mac_home in text or win_home in text)
+            and BUNDLED_TREE not in path.parents
+            and path != INSTALL_STATE
         ]
         self.assertEqual(offenders, [])
 

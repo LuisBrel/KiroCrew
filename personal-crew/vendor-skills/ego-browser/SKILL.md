@@ -15,7 +15,7 @@ examples are kept verbatim in `references/vendor-SKILL.md` (Ego Lite 2.0.0); rea
 it before writing a script, and take every call name from `references/api.md`.
 Where the two disagree, this file wins. Never copy a vendor `SKILL.md` over this
 file: an upgrade is imported with `tools/refresh_ego_browser.py` (section 7). Run
-every command below from this skill's folder (`python` on Windows).
+every command below from this skill's folder.
 
 ## 1. Preflight, before the first browser command of a task
 
@@ -23,8 +23,7 @@ every command below from this skill's folder (`python` on Windows).
 python3 tools/preflight_ego_browser.py
 ```
 
-- Exit 0: ready. Pass any `WARN` line (a second `ego-browser` copy, or a newer
-  vendor version) to the user; see section 7.
+- Exit 0: ready. Pass any `WARN` line to the user; see section 7.
 - Exit 78: not installed, not supported on this OS, or this router was
   overwritten. Stop, tell the user, and point at `references/install.md`. Do not
   install, upgrade or onboard Ego Lite yourself: `scripts/install.sh` downloads
@@ -116,7 +115,7 @@ python3 tools/refresh_ego_browser.py --from /path/to/upgraded/ego-browser --appl
 
 The first command prints the diff and writes nothing. `--apply` replaces only the
 vendor files; it never writes this file or the local trees and records. Both
-lists are in `UPSTREAM.md` (Which files are whose). Then review the diff against
+lists are in `UPSTREAM.md`. Then review the diff against
 this file, update `UPSTREAM.md`, and run the app's `tests/test_ego_*.py`.
 
 ## 8. LinkedIn
@@ -144,5 +143,5 @@ browser steps are in `references/linkedin/browser-ops.md`.
   path is stale: run `sh scripts/install.sh` from this folder.
 - `references/clearing-state.md`: what each clear reaches.
 - `references/linkedin/`: the LinkedIn desk (section 8).
-- `references/sites/README.md`: site packs for Gmail, Google Workspace, Scholar, arXiv, YouTube, any site; browser first.
+- `references/sites/README.md`: the site packs (Gmail, Google Workspace, Scholar, arXiv, YouTube, GitHub, SJ and other sites; LinkedIn: section 8) and the `common.md` §9 capture procedure.
 - `UPSTREAM.md`: provenance, local changes and refresh steps.
