@@ -167,6 +167,24 @@ Example:
 }
 ```
 
+## Dia: a two-host dialogue in one pass
+
+`dia-mlx-local` is a **dialogue** engine, not a voice: it renders a whole exchange from one script that
+carries `[S1]`/`[S2]` tags, so the turns overlap in the model's own performance instead of being cut
+together afterwards. That makes it the one engine here that belongs to the **podcast** backend and not
+to narration:
+
+- Selecting it makes the podcast maker ready with **no voice pair** (`podcast.voice_a`/`voice_b` are
+  neither read nor required), the narration maker reports *not configured* with the reason, and the
+  script's speaker turns become the tags — a learner never sees a tag in a caption or a transcript.
+- One generation means one audio stream, so **per-turn times are not measured** and the manifest says
+  so (`one_pass_dialogue: true`, `turn_times: not measured`). Run **Check captions** when word or turn
+  timings are wanted: the aligner gives them from the finished audio.
+- It is **English only** (the model's own card and this port's gate), 44.1 kHz native, and the dialog
+  port needs `mlx-community/descript-audio-codec-44khz` in the local Hugging Face cache — all of it
+  offline. Paths: `~/Models/tts/dia-1.6b`, the shared MLX runtime, `LEARNING_DIA_PYTHON` /
+  `LEARNING_DIA_MODEL` to override.
+
 ## Checking what the audio actually says
 
 A finished narration or podcast can be transcribed locally on request, which writes two more files

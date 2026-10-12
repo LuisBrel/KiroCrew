@@ -49,6 +49,7 @@ FFMPEG_FIX_WINDOWS = ("Install ffmpeg for Windows (it ships ffprobe) and put it 
                       "and tools.ffprobe in data/content/config.json to the two .exe paths.")
 
 ENGINE_SAPI = "windows-sapi"
+ENGINE_DIA = "dia-mlx-local"   # one-pass two-host dialogue, not a single voice
 SAPI_TIMEOUT = 180  # seconds per line: PowerShell start, Add-Type and one Speak() to a file
 SAPI_LIST_VOICES = ('powershell -NoProfile -Command "Add-Type -AssemblyName System.Speech; '
                     '(New-Object System.Speech.Synthesis.SpeechSynthesizer).GetInstalledVoices().VoiceInfo.Name"')
@@ -224,6 +225,19 @@ def engine_probe(engine):
                     "LEARNING_HIGGS_PYTHON / LEARNING_HIGGS_MODEL / LEARNING_HIGGS_CODEC.",
                     audio.HIGGS_MODEL_ID)
         return "ready", f"{engine} runtime, local checkpoint and codec present", None, audio.HIGGS_MODEL_ID
+    elif engine == audio.ENGINE_DIA:
+        if plat != "darwin":
+            return ("unsupported-platform",
+                    f"Dia MLX runs only on Apple silicon; this host is {plat}.", None, audio.DIA_MODEL_ID)
+        python, model = audio.dia_python(), audio.dia_model()
+        needed = (python, str(Path(model) / "config.json"), str(Path(model) / "model.safetensors"),
+                  str(audio.DIA_WORKER))
+        missing = [path for path in needed if not _exists(path)]
+        if missing:
+            return ("not-installed", "Missing: " + ", ".join(missing),
+                    "Install the runtime and the Dia checkpoint on the Mac, or set "
+                    "LEARNING_DIA_PYTHON / LEARNING_DIA_MODEL.", audio.DIA_MODEL_ID)
+        return ("ready", f"{engine} runtime and dialogue checkpoint present", None, audio.DIA_MODEL_ID)
     elif engine == audio.ENGINE_VOXCPM:
         if plat != "darwin":
             return ("unsupported-platform",
@@ -261,6 +275,9 @@ def voice_problem(engine, voice):
         return f"{voice} is not a Higgs voice name like house-female"
     if engine == audio.ENGINE_VOXCPM and not CHATTERBOX_VOICE.fullmatch(voice or ""):
         return f"{voice} is not a VoxCPM2 voice name like house-female"
+    if engine == audio.ENGINE_DIA:
+        # Dia's two speakers come from the [S1]/[S2] tags in the script, not from a voice setting.
+        return "Dia takes its two speakers from the script's [S1]/[S2] tags, so it has no voice setting"
     return None
 
 
@@ -318,6 +335,14 @@ class Narration:
         state, detail, fix, model_id = engine_probe(engine)
         if state != "ready":
             return make_status(self.name, engine, state, detail, fix, model_id)
+        if engine == ENGINE_DIA:
+            # Dia is a dialogue engine: it is ready for a podcast, but a single-voice narration is not
+            # its shape, so this says where it belongs rather than asking for a voice it has none of.
+            return make_status(self.name, engine, "not-configured",
+                               "Dia renders a two-host dialogue in one pass, not one voice: make a "
+                               "podcast with it, or set narration.engine to a voice engine "
+                               "(qwen3-tts, kokoro, chatterbox, higgs or voxcpm2) to narrate a script.",
+                               None, model_id)
         if engine != ENGINE_SAPI and not config.find_tool(cfg, "ffmpeg"):
             return make_status(self.name, engine, "not-installed",
                                "ffmpeg is not on PATH; it measures and joins the narration.", ffmpeg_fix(),
@@ -523,6 +548,11 @@ class Narration:
         out = Path(out_dir)
         out.mkdir(parents=True, exist_ok=True)
         notes = {"truncated": set(), "clipped": set()}
+        if engine == audio.ENGINE_DIA:
+            # One call renders a whole tagged exchange, so a line-by-line narration is not its shape:
+            # say where it belongs instead of rendering something the caller did not ask for.
+            raise ContentError("Dia renders a two-host dialogue in one pass; make a podcast with it "
+                               "instead of a single-voice narration.")
         if engine in (audio.ENGINE_MACOS_SAY, ENGINE_SAPI):
             if type(rate) is not int or not 80 <= rate <= 250:
                 raise ContentError("Speech rate must be 80-250 words per minute")

@@ -52,4 +52,6 @@ def worker(engine) -> Path:
         return lp.HIGGS_WORKER
     if engine == lp.ENGINE_VOXCPM:
         return lp.VOXCPM_WORKER
+    if engine == lp.ENGINE_DIA:
+        return lp.DIA_WORKER
     raise ContentError(f"Engine {engine} has no worker script")

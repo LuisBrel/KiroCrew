@@ -13,9 +13,10 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from . import config, lp, registry
+from . import config, lp, registry, runner
 from .base import CANDIDATE_LABEL, ContentError, make_status
-from .narration import ENGINE_SAPI, SAPI_LIST_VOICES, line_hints, srt, voice_problem
+from .narration import (ENGINE_DIA, ENGINE_SAPI, FFMPEG_FIX, SAMPLE_RATE, SAPI_LIST_VOICES,
+                        engine_probe, ffmpeg_fix, line_hints, srt, voice_problem)
 
 VOICE_FIX = ('Set podcast.voice_a and podcast.voice_b in data/content/config.json to two different '
              'voices (for German also podcast.voice_a_de / voice_b_de). macOS lists them with: say -v "?"')
@@ -58,6 +59,19 @@ class Podcast:
     def status(self):
         narration = registry.get("narration").status()
         self.engine = narration["engine"]
+        # Dia is checked FIRST, before the "needs narration" shortcut: the narration backend reports
+        # this engine as not-configured (a single voice is not its shape), and asking it for readiness
+        # would make the one backend Dia exists for look broken.
+        if narration["engine"] == ENGINE_DIA:
+            # Dia is the dialogue engine: this backend is exactly what it is for, and it takes its two
+            # speakers from the script's tags rather than from a voice pair -- so readiness is its own
+            # probe (paths only) and never a voice check.
+            state, detail, fix, model_id = engine_probe(ENGINE_DIA)
+            if state != "ready":
+                return make_status(self.name, ENGINE_DIA, state, detail, fix, model_id)
+            return make_status(self.name, ENGINE_DIA, "ready",
+                               "Dia renders both hosts in one pass from the script's [S1] and [S2] "
+                               "tags; no voice pair is needed. English only.", None, model_id)
         if narration["state"] != "ready":
             return make_status(self.name, narration["engine"], narration["state"],
                                "Needs narration: " + narration["detail"], narration["fix"], narration["model_id"])
@@ -93,8 +107,78 @@ class Podcast:
                            detail if detail.endswith(".") else detail + ".", None,
                            narration["model_id"])
 
+    def _render_dialogue(self, spec, out):
+        """One pass for the whole exchange, the way Dia is built.
+
+        Every turn is prefixed with its own ``[S1]``/``[S2]`` tag and the model renders the dialogue
+        as one performance, which is the point of this engine: the turns overlap in the writing rather
+        than being cut together afterwards. The price is honest and written into the manifest: one
+        generation means one audio stream, so *turn* times are not measured here -- run the caption
+        check (which aligns the words) when word or turn timings are wanted.
+
+        Returns the same outputs a turn-taking podcast does, so nothing downstream needs to know.
+        """
+        out.mkdir(parents=True, exist_ok=True)     # the worker writes into it, like speak()'s callers
+        audio = lp.audio()
+        language = spec["language"]
+        if language not in audio.DIA_LANGUAGES:
+            raise ContentError("Dia is English only; it cannot narrate " + repr(language))
+        tagged = " ".join(f"[{'S1' if turn['speaker'] == 'A' else 'S2'}] {' '.join(turn['text'].split())}"
+                          for turn in spec["turns"])
+        # What the learner reads never shows a tag: the tags are the model's direction, not words
+        # (verified by re-transcribing a Dia take, which returns the sentences and no tags at all).
+        spoken = " ".join(" ".join(turn["text"].split()) for turn in spec["turns"])
+        scenes = [{"id": "dialogue", "narration": tagged}]
+        summary = audio._run_dia_worker(scenes, language, out)
+        source = out / "engine" / "scene-001.wav"
+        if not source.is_file():
+            raise ContentError("The Dia worker wrote no audio for this dialogue")
+        ffmpeg = config.find_tool(config.load(), "ffmpeg")
+        if not ffmpeg:
+            raise ContentError(f"ffmpeg is required for a podcast ({ffmpeg_fix()})")
+        podcast_wav = out / "podcast.wav"
+        runner.run_command([ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-n", "-i", str(source),
+                            "-ac", "1", "-ar", str(SAMPLE_RATE), "-c:a", "pcm_s16le", str(podcast_wav)],
+                           timeout=600)
+        measured = audio.inspect_wav(podcast_wav)
+        podcast_m4a = out / "podcast.m4a"
+        runner.run_command([ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-n", "-i", str(podcast_wav),
+                            "-c:a", "aac", "-b:a", "96k", str(podcast_m4a)], timeout=600)
+        names = spec["names"]
+        words = sum(len(turn["text"].split()) for turn in spec["turns"])
+        manifest = {"schema_version": 1, "kind": "podcast", "title": spec["title"], "language": language,
+                    "engine": spec["engine"], "voices": None, "names": names, "script_author": "tutor-agent",
+                    "one_pass_dialogue": True,
+                    "turn_times": "not measured: one generation renders the whole exchange; run the "
+                                  "caption check for word times",
+                    "review_status": "candidate-requires-listening",
+                    "audio": podcast_m4a.name, "master": podcast_wav.name,
+                    "duration": measured["duration"], "words": words,
+                    "cues": [{"id": "dialogue", "text": spoken, "voice": None, "speaker": None,
+                              "start": 0.0, "speech_end": measured["duration"], "end": measured["duration"],
+                              "audio_path": podcast_wav.name, "sha256": measured["sha256"],
+                              "rms_dbfs": measured["rms_dbfs"], "peak": measured["peak"]}]}
+        (out / "podcast.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
+                                          encoding="utf-8", newline="\n")
+        (out / "podcast.srt").write_text(
+            srt([{"start": 0.0, "speech_end": measured["duration"], "end": measured["duration"],
+                  "text": spoken, "speaker": None}]), encoding="utf-8", newline="\n")
+        transcript = [f"# {spec['title']}", ""]
+        if spec.get("concept"):
+            transcript += [f"Concept: {spec['concept']}", ""]
+        transcript += [f"**{names[turn['speaker']]}:** {' '.join(turn['text'].split())}\n"
+                       for turn in spec["turns"]]
+        transcript += ["---", "",
+                       "One-pass dialogue from Dia's own [S1]/[S2] tags, so the turns overlap in a single "
+                       "performance and per-turn times are not measured here.", CANDIDATE_LABEL, ""]
+        (out / "transcript.md").write_text("\n".join(transcript), encoding="utf-8", newline="\n")
+        return {"audio": podcast_m4a.name, "subtitles": "podcast.srt", "transcript": "transcript.md",
+                "cues": "podcast.json"}
+
     def render(self, spec, out_dir):
         out = Path(out_dir)
+        if spec["engine"] == ENGINE_DIA:
+            return self._render_dialogue(spec, out)
         voices, names = spec["voices"], spec["names"]
         # A turn's optional pause rides along on its line (see narration.line_hints).
         lines = [{"id": f"turn-{index:03d}", "text": turn["text"], "voice": voices[turn["speaker"]],

@@ -48,8 +48,11 @@ ENGINE_HIGGS = "higgs-mlx-local"
 #: VoxCPM2 clones a reference clip too, and *additionally* accepts a written description of how
 #: the voice should sound, which is why it carries the `instruct` control as well.
 ENGINE_VOXCPM = "voxcpm2-mlx-local"
+#: Dia renders a WHOLE two-host exchange in one pass from ``[S1]``/``[S2]`` tagged text, rather than
+#: one clip per turn: it is the dialogue engine, not a voice, and it is English only.
+ENGINE_DIA = "dia-mlx-local"
 ENGINES = (ENGINE_MACOS_SAY, ENGINE_QWEN3_TTS, ENGINE_KOKORO, ENGINE_CHATTERBOX, ENGINE_HIGGS,
-           ENGINE_VOXCPM)
+           ENGINE_VOXCPM, ENGINE_DIA)
 ENGINE = ENGINE_MACOS_SAY  # backward-compatible alias for the original baseline
 DEFAULT_VOICES = {ENGINE_MACOS_SAY: "Samantha", ENGINE_QWEN3_TTS: "Ryan",
                   ENGINE_KOKORO: "af_heart", ENGINE_CHATTERBOX: "house-female",
@@ -112,6 +115,15 @@ VOXCPM_MODEL_ID = "mlx-community/VoxCPM2-8bit"
 #: The languages this checkpoint was qualified for here (its card advertises many more).
 VOXCPM_LANGUAGES = ("en", "de")
 VOXCPM_TIMEOUT = 1800  # seconds: model load + one batched synthesis
+
+# Dia shares the MLX runtime and needs the descript audio codec in the local Hugging Face cache
+# (its port builds the decoder from a hub id; the host runs children offline).
+DIA_PYTHON_DEFAULT = str(Path.home() / "Models/runtimes/learning-kokoro-mlx/bin/python")
+DIA_MODEL_DEFAULT = str(Path.home() / "Models/tts/dia-1.6b")
+DIA_WORKER = Path(__file__).resolve().parent / "learning_media_dia_worker.py"
+DIA_MODEL_ID = "mlx-community/Dia-1.6B-fp16"
+DIA_LANGUAGES = ("en",)
+DIA_TIMEOUT = 1800
 
 #: Which languages each engine narrates here. A caller that has to explain a missing language can
 #: then say whether the engine cannot narrate it at all or the voices were simply left unset.
@@ -177,6 +189,14 @@ def voxcpm_python():
 
 def voxcpm_model():
     return (os.environ.get("LEARNING_VOXCPM_MODEL") or "").strip() or VOXCPM_MODEL_DEFAULT
+
+
+def dia_python():
+    return (os.environ.get("LEARNING_DIA_PYTHON") or "").strip() or DIA_PYTHON_DEFAULT
+
+
+def dia_model():
+    return (os.environ.get("LEARNING_DIA_MODEL") or "").strip() or DIA_MODEL_DEFAULT
 
 
 def default_voice(engine):
@@ -472,6 +492,48 @@ def _run_voxcpm_worker(scenes, voice, language, out, reference, instruct=""):
                 continue
     if not summary or summary.get("engine") != ENGINE_VOXCPM:
         raise ValueError("VoxCPM2 worker produced no engine summary on stdout")
+    return summary
+
+
+def _run_dia_worker(scenes, language, out, *, temperature=None):
+    """Render a whole tagged dialogue in one pass with Dia, or say why it cannot.
+
+    The caller passes ONE scene whose ``narration`` carries ``[S1]``/``[S2]`` tags: that is the model's
+    own script format, and the tags are never spoken aloud. Fails closed with a ValueError when the
+    runtime, the checkpoint or the worker is missing, and refuses any language but English.
+    """
+    if language not in DIA_LANGUAGES:
+        raise ValueError("Dia is English only; it cannot narrate " + repr(language))
+    python, model = dia_python(), dia_model()
+    missing = [path for path in (python, model, str(DIA_WORKER)) if not Path(path).exists()]
+    if missing:
+        raise ValueError(
+            "Dia narration engine unavailable -- missing: " + ", ".join(missing)
+            + ". Set LEARNING_DIA_PYTHON / LEARNING_DIA_MODEL, or use engine " + f"'{ENGINE_MACOS_SAY}'."
+        )
+    work = out / "engine"
+    scenes_path = out / "scenes.request.json"
+    scenes_path.write_text(json.dumps(scenes, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    command = [python, str(DIA_WORKER), "--model", model, "--scenes", str(scenes_path),
+               "--out-dir", str(work), "--language", language]
+    if temperature is not None:
+        command += ["--temperature", str(temperature)]
+    try:
+        result = run(command, timeout=DIA_TIMEOUT)
+    except subprocess.CalledProcessError as error:
+        detail = (error.stderr or "").strip().splitlines()
+        raise ValueError(f"Dia worker failed (rc={error.returncode}): "
+                         + (detail[-1] if detail else "no stderr output")) from error
+    summary = None
+    for line in (result.stdout or "").splitlines():
+        line = line.strip()
+        if line.startswith("{"):
+            try:
+                summary = json.loads(line)
+            except ValueError:
+                continue
+    if not summary or summary.get("engine") != ENGINE_DIA:
+        raise ValueError("Dia worker produced no engine summary on stdout")
     return summary
 
 

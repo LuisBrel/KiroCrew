@@ -2,6 +2,14 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.11.0 — 2026-10-12: Dia renders both hosts in one pass
+
+- `dia-mlx-local` joins the engines the audio popup offers, labelled **Dia (two hosts)**: a two-host dialogue rendered in **one pass** from the script's own `[S1]`/`[S2]` tags, which is what the turn-taking podcast cannot do. One generation, one performance — the turns overlap instead of being cut together.
+- It is a dialogue engine, so it is honest about what it is not: the **podcast** maker is ready with **no voice pair** (`voice_a`/`voice_b` are neither read nor required), the **narration** maker reports *not configured* with "make a podcast with it", and a single-voice render with Dia is refused with the same sentence rather than rendering a substitute.
+- What a learner reads carries no tags: the request file holds `[S1]`/`[S2]`, while the caption, the SRT and the transcript carry the words alone (the tags are direction, not speech — verified by re-transcribing a take, which returns the sentences with no tags at all).
+- One generation means one audio stream, so **per-turn times are not measured** and the manifest says so (`one_pass_dialogue: true`, `turn_times: "not measured: … run the caption check for word times"`). The caption check added in 0.10.0 supplies word timings from the finished audio when they are wanted.
+- English only (the checkpoint's own card and this port's gate), 44.1 kHz native, and it refuses any other language rather than mangling it. It runs offline from `~/Models/tts/dia-1.6b` with the descript audio codec in the local Hugging Face cache.
+
 ## 0.10.0 — 2026-10-12: what the audio actually says
 
 - A finished narration or podcast can now be **checked against its script**: `POST /api/courses/<course>/content/jobs/<job>/captions` transcribes the produced audio locally and writes `captions.json` (transcript, per-word times, and a per-scene comparison of expected / matched / missing / extra words) plus `captions.srt`, a **word-timed** subtitle track that groups into short lines and breaks at pauses. Both are served as job outputs, the subtitle track as WebVTT like the existing one.

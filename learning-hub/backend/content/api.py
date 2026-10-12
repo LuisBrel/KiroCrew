@@ -34,11 +34,11 @@ STYLES = variants.STYLES
 #: engines (macOS `say`, Windows SAPI) stay supported but are not advertised, because neither
 #: takes direction.
 GUI_ENGINES = ("kokoro-mlx-local", "chatterbox-mlx-local", "qwen3-tts-local", "higgs-mlx-local",
-               "voxcpm2-mlx-local")
+               "voxcpm2-mlx-local", "dia-mlx-local")
 
 ENGINE_LABELS = {"kokoro-mlx-local": "Kokoro-82M", "chatterbox-mlx-local": "Chatterbox",
                  "qwen3-tts-local": "Qwen3-TTS", "higgs-mlx-local": "Higgs v2 3B",
-                 "voxcpm2-mlx-local": "VoxCPM2"}
+                 "voxcpm2-mlx-local": "VoxCPM2", "dia-mlx-local": "Dia (two hosts)"}
 
 #: Which languages each engine can narrate, mirroring the qualification checks in
 #: Learning Protocol's ``synthesize`` (Kokoro is English-only; Chatterbox is the
@@ -48,12 +48,13 @@ ENGINE_LABELS = {"kokoro-mlx-local": "Kokoro-82M", "chatterbox-mlx-local": "Chat
 ENGINE_CONTROLS = {"kokoro-mlx-local": ("speed",), "chatterbox-mlx-local": ("speed", "exaggeration", "cfg_weight", "temperature"),
                    "macos-say": ("rate",), "qwen3-tts-local": ("instruct",),
                    "higgs-mlx-local": ("temperature",), "voxcpm2-mlx-local": ("instruct",),
-                   "windows-sapi": ("rate",)}
+                   # Dia's two speakers come from the script's tags, so it exposes no voice control.
+                   "dia-mlx-local": (), "windows-sapi": ("rate",)}
 
 ENGINE_LANGUAGES = {"kokoro-mlx-local": ("en",), "chatterbox-mlx-local": ("en", "de"),
                     "macos-say": ("en", "de"), "qwen3-tts-local": ("en", "de"),
                     "higgs-mlx-local": ("en", "de"), "voxcpm2-mlx-local": ("en", "de"),
-                    "windows-sapi": ("en", "de")}
+                    "dia-mlx-local": ("en",), "windows-sapi": ("en", "de")}
 
 #: A preview is an audition, not a rendering: keep the spoken sample short.
 PREVIEW_MAX_CHARS = 300
@@ -389,8 +390,18 @@ def build_spec(course_id, backend, record, cfg):
         spec.update(_voice_spec(cfg, payload), scenes=payload["scenes"],
                     voice=voice_for(cfg, payload["language"]))
     elif backend == "podcast":
-        spec.update(_voice_spec(cfg, payload), turns=payload["turns"], names=payload["names"],
-                    concept=payload.get("concept", ""), voices=voices_for(cfg, payload["language"]))
+        engine = cfg["narration"]["engine"]
+        if engine == lp.audio().ENGINE_DIA:
+            # Dia renders the exchange in one pass and takes its two speakers from the script's tags,
+            # so a voice pair is neither required nor meaningful here -- and asking for one would
+            # refuse the only backend this engine exists for.
+            if payload["language"] not in lp.audio().DIA_LANGUAGES:
+                raise ContentError("Dia is English only; it cannot narrate " + repr(payload["language"]))
+            spec.update(_voice_spec(cfg, payload), turns=payload["turns"], names=payload["names"],
+                        concept=payload.get("concept", ""), voices=None)
+        else:
+            spec.update(_voice_spec(cfg, payload), turns=payload["turns"], names=payload["names"],
+                        concept=payload.get("concept", ""), voices=voices_for(cfg, payload["language"]))
     elif backend == "image":
         image = cfg["image"]
         seed = payload["seed"]

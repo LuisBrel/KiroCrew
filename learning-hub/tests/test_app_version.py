@@ -19,7 +19,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 # This release (round 2 G8). A version bump changes RELEASE, app.json, every carrier below and the CHANGELOG head.
-RELEASE = "0.10.0"
+RELEASE = "0.11.0"
 # The work the 0.3.2 entry must report, one bullet each: the R24 engine work and the round-2 fixes.
 R2_ITEMS = ("B2S", "G1", "G2", "G4", "G5", "G6", "G7", "G8", "G9", "G11", "R24")
 # The R22 work items the 0.3.1 entry (kept below) reports, one bullet each.
@@ -101,7 +101,7 @@ def test_the_release_entry_documents_what_shipped():
     entries = re.split(r"^## ", text, flags=re.M)
     assert len(entries) > 5 and entries[1].startswith(RELEASE + " "), entries[1][:40]
     entry = _entry(entries, RELEASE).lower()
-    for needle in ("caption", "word-timed", "cue windows", "aligner", "offline"):
+    for needle in ("dia", "one pass", "no voice pair", "tags", "english only"):
         assert needle in entry, f"the {RELEASE} entry does not mention {needle!r}"
 
 
@@ -110,6 +110,7 @@ def test_each_older_release_still_documents_its_own_work():
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     entries = re.split(r"^## ", text, flags=re.M)
     gates = {
+        "0.10.0": ("caption", "word-timed", "cue windows", "aligner"),
         "0.9.1": ("remembered", "retry", "create"),
         "0.9.0": ("styles", "remembered", "per scene", "one model load"),
         "0.8.1": ("qwen3", "serena", "fallback", "one click"),
