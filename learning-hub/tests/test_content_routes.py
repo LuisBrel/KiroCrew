@@ -382,3 +382,164 @@ def test_server_streams_vtt_and_refuses_an_encoded_climb_over_signed_http(data):
         httpd.shutdown()
         httpd.server_close()
         worker.join(timeout=5)
+
+
+# ---------------------------------------------------- round 5: deleting a finished job
+
+
+def job_events():
+    return [json.loads(line)["event"] for line in jobs.index_path().read_text(encoding="utf-8").splitlines()]
+
+
+def delete_job_route(job, course=COURSE, payload=None, query=""):
+    return route("POST", ["courses", course, "content", "jobs", job["job_id"], "delete"], payload, query)
+
+
+def test_delete_moves_the_whole_job_folder_into_a_recoverable_trash(data):
+    job = podcast_job(data)
+    live = folder(data, job)
+    digests = {name: jobs.sha256(live / name) for name in ("podcast.wav", "receipt.json")}
+    receipt = delete_job_route(job, payload={})
+    assert receipt["removed"] is True and receipt["recoverable"] is True
+    assert receipt["job_id"] == job["job_id"] and receipt["course_id"] == COURSE and receipt["at"]
+    trashed = Path(receipt["trashed_to"])
+    assert trashed.parent.name.startswith(".trash-") and trashed.parent.parent == live.parent
+    assert trashed.name == job["job_id"] and not live.exists()
+    # Moved byte for byte: nothing was unlinked, re-encoded or rewritten.
+    assert {name: jobs.sha256(trashed / name) for name in digests} == digests
+    assert (trashed / "deleted.json").is_file()
+    assert receipt["files"] >= 2 and receipt["bytes"] > 0
+
+
+def test_delete_appends_one_ledger_line_and_never_rewrites_the_others(data):
+    job = podcast_job(data)
+    before = jobs.index_path().read_text(encoding="utf-8")
+    delete_job_route(job, payload={})
+    after = jobs.index_path().read_text(encoding="utf-8")
+    assert after.startswith(before)                       # append-only: every earlier line is byte-identical
+    assert len(after.splitlines()) == len(before.splitlines()) + 1
+    assert job_events() == ["created", "running", "completed", "deleted"]
+    deleted = jobs.events()[-1]
+    assert deleted["event"] == "deleted" and deleted["job_id"] == job["job_id"]
+    assert deleted["course_id"] == COURSE and deleted["by"] == "owner" and deleted["trashed_to"]
+
+
+def test_a_deleted_job_leaves_the_course_listing_and_its_view_refuses(data):
+    job = podcast_job(data)
+    delete_job_route(job, payload={})
+    assert [j["job_id"] for j in route("GET", ["courses", COURSE, "content"])["jobs"]] == []
+    assert jobs.list_jobs(COURSE) == []
+    with pytest.raises(ValueError) as caught:
+        route("GET", ["content", "jobs", job["job_id"]])
+    assert "deleted" in str(caught.value).lower()
+
+
+def test_delete_leaves_the_script_and_the_variants_so_the_job_can_be_made_again(data):
+    ready(data)
+    made = script()
+    job = route("POST", ["courses", COURSE, "content", "jobs"], {"script_id": made["script_id"], "backend": "podcast"})
+    kept = api.list_content(COURSE)
+    delete_job_route(job, payload={})
+    after = api.list_content(COURSE)
+    assert after["scripts"] == kept["scripts"] and after["variants"] == kept["variants"] == []
+    assert (data / "content" / COURSE / "scripts" / f"{made['script_id']}.json").is_file()
+    again = route("POST", ["courses", COURSE, "content", "jobs"], {"script_id": made["script_id"], "backend": "podcast"})
+    assert again["started"] is True and again["status"] == "completed"
+    assert [j["job_id"] for j in route("GET", ["courses", COURSE, "content"])["jobs"]] == [again["job_id"]]
+
+
+def test_a_second_delete_of_the_same_job_is_honestly_not_found(data):
+    job = podcast_job(data)
+    delete_job_route(job, payload={})
+    with pytest.raises(KeyError):
+        delete_job_route(job, payload={})
+    assert job_events()[-1] == "deleted"                  # the second attempt appended nothing
+
+
+def test_a_job_is_deleted_only_through_its_own_course(data):
+    job = podcast_job(data)
+    with pytest.raises(KeyError):
+        delete_job_route(job, course="german", payload={})   # another course never reaches the folder
+    assert folder(data, job).is_dir() and job_events()[-1] == "completed"
+
+
+@pytest.mark.parametrize("payload", [
+    {"job_id": "cg-" + "0" * 24}, {"force": True}, {"course_id": "german"}, {"path": "/etc"},
+    {"trashed_to": "/tmp/x"}, ["not", "an", "object"], "delete"])
+def test_delete_takes_only_an_empty_body(data, payload):
+    job = podcast_job(data)
+    with pytest.raises(ValueError):
+        delete_job_route(job, payload=payload)
+    assert folder(data, job).is_dir() and job_events()[-1] == "completed"
+
+
+def test_delete_refuses_a_query_string(data):
+    job = podcast_job(data)
+    with pytest.raises(ValueError):
+        delete_job_route(job, payload={}, query="force=1")
+    assert folder(data, job).is_dir()
+
+
+def test_a_queued_job_cannot_be_deleted_and_its_folder_stays(data):
+    ready(data)
+    registry.use(fakes.fake_backends("ready"), launcher=lambda job_id: None)  # the worker never starts
+    job = route("POST", ["courses", COURSE, "content", "jobs"], {"script_id": script()["script_id"], "backend": "podcast"})
+    assert job["status"] == "queued"
+    with pytest.raises(ValueError):
+        delete_job_route(job, payload={})
+    assert folder(data, job).is_dir() and job_events() == ["created"]
+    # The STORED status decides: an overdue queued job reads as failed through view,
+    # but a live worker would recreate job.json after the move, so it is still refused.
+    stale = jobs.create(COURSE, "podcast", {"kind": "podcast"}, deadline_seconds=-1)
+    assert jobs.view(stale)["status"] == "failed" and jobs.load(stale["job_id"])["status"] == "queued"
+    with pytest.raises(ValueError):
+        delete_job_route(stale, payload={})
+    assert jobs.job_dir(COURSE, stale["job_id"]).is_dir()
+
+
+@pytest.mark.parametrize("where", ["outside", "inside-content-root"])
+def test_delete_refuses_a_link_in_place_of_the_job_folder(data, tmp_path, where):
+    """A redirected job folder is refused rather than followed, exactly like media.delete_media."""
+    job = podcast_job(data)
+    live = folder(data, job)
+    decoy = tmp_path / "delete-decoy" if where == "outside" else live.with_name("decoy-delete")
+    decoy.mkdir()
+    for item in live.iterdir():
+        (decoy / item.name).write_bytes(item.read_bytes())
+    moved = live.with_name(live.name + "-moved")
+    live.rename(moved)
+    try:
+        _junction(live, decoy)
+    except (OSError, NotImplementedError) as exc:
+        moved.rename(live)
+        pytest.skip(f"symlinks are not available to this user on this host: {exc}")
+    try:
+        with pytest.raises(ValueError) as caught:
+            delete_job_route(job, payload={})
+        # A link out of the content root escapes it; a link inside the root is refused as a symlink.
+        assert "content folder" in str(caught.value) or "symlink" in str(caught.value)
+        assert moved.is_dir() and job_events()[-1] == "completed"
+    finally:
+        os.rmdir(live) if sys.platform == "win32" else live.unlink()
+        moved.rename(live)
+
+
+def test_server_dispatch_reaches_the_delete_route_without_a_hub(data):
+    job = podcast_job(data)
+    assert server.needs_hub(["courses", COURSE, "content", "jobs", job["job_id"], "delete"]) is False
+    receipt = server.dispatch(None, "POST", f"/api/courses/{COURSE}/content/jobs/{job['job_id']}/delete", {})
+    assert receipt["removed"] is True and receipt["job_id"] == job["job_id"]
+    assert [j["job_id"] for j in route("GET", ["courses", COURSE, "content"])["jobs"]] == []
+
+
+def test_delete_is_an_owner_route_never_a_tutor_tool():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("course_mcp_delete_check", ROOT / "mcp/course.py")
+    course = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(course)
+    names = [t["name"] for t in course.TOOLS]
+    assert not [n for n in names if "delete" in n or "remove" in n]
+    # invoke() forwards only a name from TOOLS/OPERATIONS, so a delete name can never reach a provider.
+    assert not [key for key in course.OPERATIONS if "delete" in key or "remove" in key]
+    with pytest.raises(ValueError):
+        course.invoke(None, COURSE, "delete_content", {})

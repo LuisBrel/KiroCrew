@@ -4,6 +4,12 @@ Each job folder holds ``spec.json`` (frozen at request time), ``job.json`` (its
 current state), the rendered files and ``receipt.json``. ``jobs.jsonl`` only
 ever gains lines. A queued or running job whose deadline has passed reads as
 failed, the same rule media.list_jobs applies to a dead worker.
+
+``jobs.jsonl`` also gains one ``deleted`` line when the owner deletes a job,
+after its folder has already been moved into ``<course>/.trash-<utc>/``. The
+ledger is append-only, so the newest ``created``/``deleted`` line for a job id
+decides whether it is still there; a job with a ``deleted`` line is refused by
+``load`` and skipped by ``list_jobs``.
 """
 from __future__ import annotations
 
@@ -88,6 +94,20 @@ def events():
     return rows
 
 
+def _lifecycle() -> dict:
+    """``job_id -> its newest created/deleted event``: the last line of an append-only ledger wins."""
+    latest = {}
+    for row in events():
+        if row.get("event") in ("created", "deleted"):
+            latest[row["job_id"]] = row["event"]
+    return latest
+
+
+def is_deleted(job_id) -> bool:
+    """True when the newest ``created``/``deleted`` line for *job_id* is ``deleted``."""
+    return _lifecycle().get(job_id) == "deleted"
+
+
 def create(course_id, backend, spec, *, deadline_seconds):
     job_id = new_id()
     directory = job_dir(course_id, job_id)
@@ -111,9 +131,22 @@ def _course_of(job_id):
     raise ContentError("Unknown content job")
 
 
+def course_of(job_id):
+    """The course a job's ``created`` line records; KeyError when the ledger never saw it.
+
+    The public form of ``_course_of``: the delete route needs an unknown job id to
+    be a 404, where internal callers of ``_course_of`` raise ``ContentError`` (400)."""
+    for row in events():
+        if row.get("job_id") == job_id and row.get("event") == "created":
+            return row.get("course_id")
+    raise KeyError("Unknown content job")
+
+
 def load(job_id) -> dict:
-    """The stored job record (no deadline rule applied)."""
+    """The stored job record (no deadline rule applied); a deleted job refuses with its label."""
     check_id(job_id, JOB_ID, "job id")
+    if is_deleted(job_id):
+        raise ContentError("This content job was deleted")
     course_id = _course_of(job_id)
     job = read_json(job_dir(course_id, job_id) / "job.json")
     if job.get("job_id") != job_id or job.get("course_id") != course_id:
@@ -126,6 +159,13 @@ def save(job, event) -> None:
     write_json(job_dir(job["course_id"], job["job_id"]) / "job.json", job)
     _append({"event": event, "job_id": job["job_id"], "course_id": job["course_id"],
              "backend": job["backend"], "status": job["status"], "at": job["updated_at"]})
+
+
+def mark_deleted(job, *, trashed_to=None) -> None:
+    """Append the ``deleted`` receipt; the job's folder is already in the trash when this runs."""
+    _append({"event": "deleted", "job_id": job["job_id"], "course_id": job["course_id"],
+             "backend": job.get("backend"), "status": job.get("status"), "at": now_iso(),
+             "trashed_to": trashed_to, "by": "owner"})
 
 
 def view(job, now=None) -> dict:
@@ -149,9 +189,12 @@ def read_spec(job) -> dict:
 def list_jobs(course_id=None):
     if course_id is not None:
         check_course(course_id)
+    deleted = {job_id for job_id, event in _lifecycle().items() if event == "deleted"}
     found = []
     for row in events():
         if row.get("event") != "created" or (course_id and row.get("course_id") != course_id):
+            continue
+        if row["job_id"] in deleted:
             continue
         try:
             found.append(view(read_json(job_dir(row["course_id"], row["job_id"]) / "job.json")))

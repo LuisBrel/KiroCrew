@@ -84,19 +84,52 @@ function transcript(api, item) {
 
 const FORMAT = Object.freeze({narration: 'Audio', podcast: 'Two voices', image: 'Picture', 'narrated-slides': 'Narrated slides'});
 
-export function entry(api, courseId, item) {
-  const head = h('div', {class: 'lh-row'}, h('strong', {text: item.title}),
-    h('span', {class: 'lh-badge', text: item.source === 'media' ? 'Video' : (FORMAT[item.backend] || 'Audio')}), reviewPill(item.reviewed));
+/** The owner's recoverable delete of one content item: confirm in the GUI, then move it to
+ *  the trash. The player is paused BEFORE the request and its source released after success,
+ *  because every later ranged request would re-open a path that has just moved. */
+function deleteButton(api, courseId, item, ctx, onDeleted, player) {
+  const el = button('Delete…', {attrs: {'aria-haspopup': 'dialog'}, onClick: () => remove()});
+  el.dataset.part = 'delete';                                           // targetable, like lh's other parts
+  async function remove() {
+    if (el.disabled) return;                                            // one shot: a double POST would 404
+    const handle = ctx.dialog({
+      title: `Delete "${item.title}"?`,
+      description: 'This item moves to a recoverable trash folder and leaves the Library. '
+        + 'You can restore it from that folder later — your script stays, so you can make it again.',
+      actions: [{label: 'Keep it', value: null}, {label: 'Delete', value: 'delete', primary: true}],
+      initialFocus: '.lh-dlg-actions [data-close]',
+    });
+    if (await handle.done !== 'delete') return;
+    el.disabled = true;
+    if (player && typeof player.pause === 'function') player.pause();
+    try {
+      await api.post(api.paths.contentJobDelete(courseId, item.key), {});
+      if (player) { player.removeAttribute('src'); if (typeof player.load === 'function') player.load(); }
+      ctx.toast('Moved to the trash.');
+    } catch (err) { ctx.toast(friendlyError(err)); }
+    await onDeleted();                                                  // the server stays the one source of truth
+  }
+  return el;
+}
+
+export function entry(api, courseId, item, opts = {}) {
+  const {ctx = null, onDeleted = null} = opts;
   let player = null;
+  let media = null;
   if (item.source === 'media') {
-    player = [h('video', {attrs: {controls: '', preload: 'none', 'aria-label': item.title, src: api.paths.mediaVideo(courseId, item.id)}}),
-      h('p', {class: 'lh-small', text: 'This older video has no captions or transcript.'})];
+    media = h('video', {attrs: {controls: '', preload: 'none', 'aria-label': item.title, src: api.paths.mediaVideo(courseId, item.id)}});
+    player = [media, h('p', {class: 'lh-small', text: 'This older video has no captions or transcript.'})];
   } else if (item.kind === 'image') {
     player = [h('img', {attrs: {src: contentFileUrl(item.job, 'image'), alt: item.alt || item.title, loading: 'lazy'}}), transcript(api, item)];
   } else {
     const tag = item.kind === 'video' ? 'video' : 'audio';
-    player = [h(tag, {attrs: {controls: '', preload: 'none', 'aria-label': item.title, src: contentFileUrl(item.job, item.kind === 'video' ? 'video' : 'audio')}}, track(item)), transcript(api, item)];
+    media = h(tag, {attrs: {controls: '', preload: 'none', 'aria-label': item.title, src: contentFileUrl(item.job, item.kind === 'video' ? 'video' : 'audio')}}, track(item));
+    player = [media, transcript(api, item)];
   }
+  const head = h('div', {class: 'lh-row'}, h('strong', {text: item.title}),
+    h('span', {class: 'lh-badge', text: item.source === 'media' ? 'Video' : (FORMAT[item.backend] || 'Audio')}), reviewPill(item.reviewed));
+  // Owner-only, and only for generated content: media items already have a delete in Owner tools.
+  if (item.source === 'content' && ctx && onDeleted) head.appendChild(deleteButton(api, courseId, item, ctx, onDeleted, media));
   return h('li', {dataset: {item: item.key, kind: item.kind}}, head,
     item.reviewed ? null : h('p', {class: 'lh-small', style: {margin: '6px 0 0'}, text: CANDIDATE_TEXT}), player);
 }
@@ -142,7 +175,8 @@ export function mount(el, ctx) {
       h('div', {class: 'lh-row', attrs: {role: 'group', 'aria-label': 'Show'}, dataset: {part: 'filters'}}, FILTERS.map(([key, label]) =>
         button(label, {attrs: {'aria-pressed': String(filter === key)}, onClick: () => { filter = key; render(); }}))),
       c.partial ? h('p', {class: 'lh-small', text: 'Part of the library could not load just now. What did load is shown below.'}) : null,
-      shown.length ? h('ul', {class: 'lh-lib', style: {'margin-top': '14px'}, dataset: {part: 'items'}}, shown.map(i => entry(api, s.course.id, i)))
+      shown.length ? h('ul', {class: 'lh-lib', style: {'margin-top': '14px'}, dataset: {part: 'items'}},
+        shown.map(i => entry(api, s.course.id, i, {ctx, onDeleted: () => load(s.course.id)})))
         : h('div', {class: 'lh-empty', style: {'margin-top': '14px'}, dataset: {state: 'empty'}},
           h('h3', {text: c.items.length ? 'Nothing of this kind yet' : 'Nothing here yet'}),
           h('p', {text: 'Make narration, a podcast, a picture or narrated slides in the Content studio.'}),

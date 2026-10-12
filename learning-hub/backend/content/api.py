@@ -19,6 +19,7 @@ import shutil
 import tempfile
 import threading
 import time
+import uuid
 from pathlib import Path
 
 from . import config, jobs, lp, narration, registry, runner, scripts, variants
@@ -559,3 +560,76 @@ def review_job(job_id, decision):
     shown = job_view(job_id)
     shown["unchanged"] = unchanged
     return shown
+
+
+def _job_title(job):
+    """The job's authored title from its frozen spec, or None; never a reason to refuse a delete."""
+    try:
+        spec = jobs.read_spec(job)
+    except ContentError:
+        return None
+    title = spec.get("title") if isinstance(spec, dict) else None
+    return title if isinstance(title, str) and title.strip() else None
+
+
+def _folder_size(folder):
+    """``(files, bytes)`` of a job folder by walking it: no hashing, so the receipt is honest."""
+    files = total = 0
+    if not folder.is_dir() or folder.is_symlink():
+        return files, total
+    for root, _dirs, names in os.walk(folder):
+        for name in names:
+            path = Path(root) / name
+            try:
+                if path.is_file() and not path.is_symlink():
+                    total += path.stat().st_size
+                    files += 1
+            except OSError:
+                continue
+    return files, total
+
+
+def delete_job(course_id, job_id):
+    """The owner's delete of one finished content job: recoverable, receipted and never destructive.
+
+    The course comes from the ledger's ``created`` line and must equal the route's
+    course; the **stored** status must be ``completed`` or ``failed`` (a queued or
+    running job's worker would recreate ``job.json`` in a moved-away folder, while
+    ``view`` masks an overdue one as failed). The job folder is then *moved* -- never
+    unlinked -- into ``<course>/.trash-<utc>/``, and only afterwards is one
+    ``deleted`` line appended to ``jobs.jsonl``. Move before append: the crash window
+    leaves the bytes in the trash and the ledger untouched, so no record is lost.
+    """
+    check_course(course_id)
+    check_id(job_id, JOB_ID, "job id")                 # the pattern, before any path is built
+    course = jobs.course_of(job_id)                    # the ledger's created line, else KeyError (404)
+    if course != course_id or jobs.is_deleted(job_id):
+        raise KeyError("Unknown content job")          # unknown, another course, or already deleted
+    job = jobs.load(job_id)                            # proves job.json exists and matches its folder
+    if job.get("status") not in ("completed", "failed"):
+        raise ContentError("Only a finished content job can be deleted.")
+    folder = jobs.job_dir(course_id, job_id)
+    if folder.is_symlink():
+        raise ContentError("Content symlinks are not allowed")
+    files, total = _folder_size(folder)
+    title = _job_title(job)                            # read before the move: spec.json travels with it
+    trashed_to = None
+    if folder.is_dir():
+        trash_root = config.content_root() / course_id / f".trash-{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}"
+        trash_root.mkdir(parents=True, exist_ok=True)
+        destination = trash_root / job_id
+        if destination.exists():
+            # A second delete inside the same second must not clobber the first.
+            destination = trash_root / f"{job_id}-{uuid.uuid4().hex[:8]}"
+        shutil.move(str(folder), str(destination))     # moved, never unlinked
+        trashed_to = str(destination)
+        try:  # best effort: the trash folder describes itself even without the ledger
+            jobs.write_json(destination / "deleted.json", {
+                "job_id": job_id, "course_id": course_id, "backend": job.get("backend"),
+                "deleted_at": _now_iso(), "by": "owner", "trashed_to": trashed_to})
+        except OSError:
+            pass
+    jobs.mark_deleted(job, trashed_to=trashed_to)      # append-only, and only after the move
+    return {"job_id": job_id, "course_id": course_id, "backend": job.get("backend"), "removed": True,
+            "title": title, "files": files, "bytes": total, "trashed_to": trashed_to,
+            "recoverable": True, "at": _now_iso()}

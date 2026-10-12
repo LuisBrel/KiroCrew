@@ -15,6 +15,10 @@
     POST /courses/<id>/content/jobs        {script_id, backend}
                                            -> the job view + "started": true, or
                                               {"started": false, backend, state, detail, fix}
+    POST /courses/<id>/content/jobs/<job_id>/delete
+                                           {} -> the delete receipt; the job folder moves to
+                                              <course>/.trash-<utc>/ and one "deleted" line is
+                                              appended to data/content/jobs.jsonl
     POST /courses/<id>/content/create      {slot, kind, topic, prompt?, section_id?}   (R16 H2)
                                            -> one creation view (create_resources.view)
     GET  /courses/<id>/content/creations/<slot>
@@ -225,6 +229,10 @@ def dispatch_content(hub, method, parts, payload, query):
             if started.get("started"):
                 return {**_api().job_view(started["job_id"]), "started": True}
             return started
+        # The owner's recoverable delete of one finished job: exact-key empty body only.
+        if len(parts) == 6 and parts[3] == "jobs" and parts[5] == "delete" and method == "POST":
+            _body(payload)
+            return _api().delete_job(course, parts[4])
         # R16 H2: the tutor chat's Create button (create_resources validates every field).
         if len(parts) == 4 and parts[3] == "create" and method == "POST":
             return _creations().create(course, payload)
