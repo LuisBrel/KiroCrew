@@ -199,11 +199,17 @@ table did (the tests compare the unchosen brief byte for byte).
   it adds and the square size it wants. The Studio's image row offers them in its Customize dialog
   (the row shows Length and Style only where they apply, so a picture shows Look alone).
 - **How many** (a deck): quick / standard / deep, which the tutor is asked for as a sentence
-  ("20 questions with model answers and four choices each"). With no focus the deck is still built from
-  the study guide rather than asked for, so the preset shapes the brief only when a focus exists.
-- **Shape** (a diagram): the six kinds the tutor's own brief already named.
-- All three are remembered in the `create` section of the settings (`create.image_style`,
-  `create.deck_size`, `create.diagram_kind`) and accepted by `POST /courses/<id>/content/create`.
+  ("20 questions with model answers and four choices each"). Offered in the composer's **Create**
+  menu as a **How many** row when Flashcards or Quiz is pointed at. With no focus the deck is still
+  built from the study guide rather than asked for, so the preset shapes the brief only when a focus
+  exists.
+- **Shape** (a diagram): the six kinds the tutor's own brief already named, offered as a **Shape**
+  row when Diagram is pointed at.
+- Every row keeps a **Let the tutor decide** default and a row shows only for the kind about to be
+  created, so the menu never carries a choice a kind cannot use. All three are remembered in the
+  `create` section of the settings (`create.image_style`, `create.deck_size`, `create.diagram_kind`),
+  accepted by `POST /courses/<id>/content/create`, and sent only for their own kind — nothing chosen
+  sends no key at all, so the request is byte for byte the one it always was.
 
 ## Dia: a two-host dialogue in one pass
 

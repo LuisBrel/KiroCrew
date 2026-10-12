@@ -71,12 +71,17 @@ const LENGTH_KINDS = new Set(['narration', 'podcast', 'video']);
 let choiceCache = null;
 async function rememberedChoices(api) {
   if (choiceCache) return choiceCache;
-  choiceCache = {styles: [], length: ''};
+  choiceCache = {styles: [], length: '', deckSize: '', diagramKind: '', tables: null};
   try {
     const published = await api.get(createPaths.settings());
     const saved = (published && published.create) || {};
+    const tables = (published && published.generator_presets) || null;
+    const keys = table => (table && typeof table === 'object') ? Object.keys(table) : [];
     choiceCache = {styles: Array.isArray(saved.styles) ? saved.styles.filter(k => typeof k === 'string').slice(0, 3) : [],
-                   length: ['short', 'medium', 'long'].includes(saved.length) ? saved.length : ''};
+                   length: ['short', 'medium', 'long'].includes(saved.length) ? saved.length : '',
+                   deckSize: keys(tables && tables.deck_sizes).includes(saved.deck_size) ? saved.deck_size : '',
+                   diagramKind: keys(tables && tables.diagram_kinds).includes(saved.diagram_kind) ? saved.diagram_kind : '',
+                   tables};
   } catch { /* one try only; the defaults stand */ }
   return choiceCache;
 }
@@ -292,7 +297,7 @@ function makeController(ctx) {
 /* ------------------------------------------------------------------ the contract */
 
 /** Create one resource for this conversation; resolves to its card (already appended). */
-export async function createResource(ctx, kind, {topic = '', prompt = '', styles = [], length = ''} = {}) {
+export async function createResource(ctx, kind, {topic = '', prompt = '', styles = [], length = '', deckSize = '', diagramKind = ''} = {}) {
   if (!ctx) throw new TypeError('createResource needs the tutor ctx');
   ensureCardStyles(ctx.root || ctx.composerSlot || document.body);
   const ctl = controller(ctx);
@@ -310,6 +315,11 @@ export async function createResource(ctx, kind, {topic = '', prompt = '', styles
   // same length and methods the learner chose in the studio -- and the record keeps them.
   if (STYLE_KINDS.has(kind) && Array.isArray(styles) && styles.length) body.styles = styles.slice(0, 3);
   if (LENGTH_KINDS.has(kind) && length) body.length = length;
+  // Two presets the backend already honours, sent only for the kind that can carry them and only
+  // when something was picked -- nothing chosen sends nothing, so the request is byte for byte the
+  // one this card always sent (the tests compare it).
+  if ((kind === 'flashcards' || kind === 'quiz') && deckSize) body.deck_size = deckSize;
+  if (kind === 'diagram' && diagramKind) body.diagram_kind = diagramKind;
   if (typeof ctx.sectionId === 'string' && SECTION_ID.test(ctx.sectionId)) body.section_id = ctx.sectionId;
   let view;
   ctl.inflight.n += 1;
@@ -342,6 +352,21 @@ const MENU_CSS = `
 .lh-app .lh-create-item:focus-visible { outline: 2px solid var(--lh-focus); outline-offset: -2px; }
 .lh-app .lh-create-item .what { grid-column: 1 / -1; font-size: .8rem; color: var(--lh-muted); }
 .lh-app .lh-create-item .tag { font-size: .74rem; color: var(--lh-warning); align-self: center; }
+.lh-app .lh-create-presets { display: grid; gap: 6px; margin-top: 2px; padding-top: 8px; border-top: 1px solid var(--lh-border); }
+.lh-app .lh-create-presets[hidden] { display: none; }
+.lh-app .lh-preset-row { display: none; gap: 4px; }
+/* Which preset row belongs to the kind under the pointer is decided in CSS from one attribute on the
+   dialog, so a late settings answer can never un-hide a row a later move already dismissed. */
+.lh-app .lh-create-pop[data-kind="flashcards"] [data-row="deckRow"],
+.lh-app .lh-create-pop[data-kind="quiz"] [data-row="deckRow"],
+.lh-app .lh-create-pop[data-kind="diagram"] [data-row="diagramRow"] { display: grid; }
+.lh-app .lh-preset-row > .lh-small { font-size: .78rem; font-weight: 600; color: var(--lh-muted); }
+.lh-app .lh-preset-picks { display: flex; flex-wrap: wrap; gap: 4px; }
+.lh-app .lh-preset-pick { font-size: .8rem; padding: 3px 9px; border: 1px solid var(--lh-border); border-radius: 999px;
+  background: var(--lh-bg); color: var(--lh-text); cursor: pointer; }
+.lh-app .lh-preset-pick:hover, .lh-app .lh-preset-pick:focus-visible { background: var(--lh-hover); }
+.lh-app .lh-preset-pick:focus-visible { outline: 2px solid var(--lh-focus); outline-offset: 1px; }
+.lh-app .lh-preset-pick[aria-pressed="true"] { background: var(--lh-tone-accent-bg, var(--lh-hover)); border-color: var(--lh-focus); font-weight: 600; }
 `;
 const MENU_STYLED = new WeakSet();
 function ensureMenuStyles(root) {
@@ -376,16 +401,96 @@ export function mountCreate(ctx) {
     const b = h('button', {type: 'button', class: 'lh-create-item', attrs: {role: 'menuitem', tabindex: i === 0 ? '0' : '-1'}, dataset: {kind}},
       h('span', {class: 'name', text: KIND_WORDS[kind].label}), tag, h('span', {class: 'what', text: KIND_WORDS[kind].what}));
     b.addEventListener('click', () => choose(kind));
+    b.addEventListener('focus', () => applyKind(kind));
     return b;
   });
   const menu = h('div', {id: ids.menu, class: 'lh-create-menu', attrs: {role: 'menu', 'aria-label': 'What to create'}}, items);
+  // The two optional presets that the backend already honours but no view offered: how big a deck
+  // is and what shape a diagram is. A row shows only when its kind is the one about to be created,
+  // so the menu carries no choice a kind cannot use; nothing picked sends nothing (see choose()).
+  const presets = h('div', {class: 'lh-create-presets', dataset: {part: 'create-presets'}});
+  const deckRow = makePresetRow('How many', 'deckRow', 'deck_size', 'lh-deck');
+  const diagramRow = makePresetRow('Shape', 'diagramRow', 'diagram_kind', 'lh-diagram');
+  presets.append(deckRow.root, diagramRow.root);
   const pop = h('div', {id: ids.pop, class: 'lh-create-pop', hidden: true, attrs: {role: 'dialog', 'aria-labelledby': ids.head}, dataset: {part: 'create-menu'}},
     h('h3', {id: ids.head, text: 'Create something to study with'}), about,
-    h('label', {attrs: {for: ids.input}, text: 'Narrow it down (optional)'}), input, menu);
+    h('label', {attrs: {for: ids.input}, text: 'Narrow it down (optional)'}), input, menu, presets);
   const wrap = h('div', {class: 'lh-create'}, trigger, pop);
   slotEl.appendChild(wrap);
 
   const subject = () => clip(ctx.sectionTitle, MAX_TOPIC) || 'this topic';
+
+  // ---- the optional presets -------------------------------------------------
+  const PRESET_KINDS = {deckRow: ['flashcards', 'quiz'], diagramRow: ['diagram']};
+  const presetPicked = {deckRow: '', diagramRow: ''};
+  let presetKind = '';
+
+  function makePresetRow(label, key, field, partName) {
+    const picked = h('div', {class: 'lh-preset-picks', dataset: {part: partName}});
+    const root = h('div', {class: 'lh-preset-row', dataset: {row: key}},
+      h('span', {class: 'lh-small', text: label}), picked);
+    return {root, picked, field};
+  }
+
+  function pickChip(label, value, blurb) {
+    const chip = button(label, {title: blurb || '', attrs: {'aria-pressed': 'false'}});
+    chip.classList.add('lh-preset-pick');
+    chip.dataset.value = value || '';
+    return chip;
+  }
+
+  function rowOf(key) { return key === 'deckRow' ? deckRow : diagramRow; }
+
+  function renderPresets() {
+    const t = choiceCache || {};
+    const decks = Object.entries((t.tables && t.tables.deck_sizes) || {});
+    const shapes = Object.entries((t.tables && t.tables.diagram_kinds) || {});
+    deckRow.picked.replaceChildren(
+      ...[['', 'Let the tutor decide'], ...decks.map(([k, r]) => [k, r.label, r.blurb])].map(([value, label, blurb]) => {
+        const c = pickChip(label, value, blurb); c.addEventListener('click', () => setPreset('deckRow', value)); return c;
+      }));
+    diagramRow.picked.replaceChildren(
+      ...[['', 'Let the tutor decide'], ...shapes.map(([k, r]) => [k, r.label, r.blurb])].map(([value, label, blurb]) => {
+        const c = pickChip(label, value, blurb); c.addEventListener('click', () => setPreset('diagramRow', value)); return c;
+      }));
+    presets.hidden = !decks.length && !shapes.length;   // the border only when there is a row to show
+    syncPicked();
+    // The tables can arrive after the learner has pointed at a kind; show the row for whatever kind
+    // is pointed at NOW, never a stale one captured when the load started.
+    applyKind(presetKind);
+  }
+
+  function setPreset(key, value) {
+    presetPicked[key] = value === presetPicked[key] ? '' : value;
+    syncPicked();
+    const chips = rowOf(key).picked.querySelectorAll('.lh-preset-pick');
+    for (const c of chips) if (c.dataset.value === presetPicked[key]) { c.focus(); break; }
+  }
+
+  function syncPicked() {
+    for (const key of Object.keys(PRESET_KINDS)) {
+      for (const c of rowOf(key).picked.querySelectorAll('.lh-preset-pick'))
+        c.setAttribute('aria-pressed', c.dataset.value === presetPicked[key] ? 'true' : 'false');
+    }
+  }
+
+  function applyKind(kind) {
+    presetKind = typeof kind === 'string' ? kind : presetKind;
+    // One attribute; the stylesheet picks the row that belongs to this kind. No per-row hidden flag
+    // to fall out of step with it.
+    if (typeof kind === 'string') pop.dataset.kind = kind;
+  }
+
+  async function loadPresets() {
+    const t = await rememberedChoices(ctx.api);
+    // The kind is read by the render, never captured here: by the time an answer arrives the learner
+    // may have pointed at another kind, and re-applying an old one would hide the row they now want.
+    // The chosen values go in first so the render's own syncPicked() marks the saved chip as chosen.
+    presetPicked.deckRow = t.deckSize || '';
+    presetPicked.diagramRow = t.diagramKind || '';
+    renderPresets();
+  }
+
   function focusItem(i) {
     const n = items.length, j = ((i % n) + n) % n;
     items.forEach((b, k) => b.setAttribute('tabindex', k === j ? '0' : '-1'));
@@ -396,6 +501,8 @@ export function mountCreate(ctx) {
     about.textContent = `About: ${subject()}`;
     pop.hidden = false;
     trigger.setAttribute('aria-expanded', 'true');
+    applyKind(items[at] ? items[at].dataset.kind : '');
+    loadPresets();
     focusItem(at);
     ctl.backendStates().then(states => {
       for (const b of items) {
@@ -417,7 +524,8 @@ export function mountCreate(ctx) {
     close();
     const picked = STYLE_KINDS.has(kind) || LENGTH_KINDS.has(kind)
       ? await rememberedChoices(ctx.api) : {styles: [], length: ''};
-    createResource(ctx, kind, {topic: subject(), prompt: focusText, styles: picked.styles, length: picked.length});
+    createResource(ctx, kind, {topic: subject(), prompt: focusText, styles: picked.styles, length: picked.length,
+                               deckSize: presetPicked.deckRow, diagramKind: presetPicked.diagramRow});
   }
 
   trigger.addEventListener('click', () => (isOpen() ? close() : open(0)));

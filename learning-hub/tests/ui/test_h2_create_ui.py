@@ -385,6 +385,77 @@ def test_nothing_chosen_reads_exactly_as_it_did_before(harness):
     clean(h)
 
 
+def test_a_deck_offers_its_size_and_a_diagram_its_shape(harness):
+    """The two presets the backend already honours but no view offered: a deck's size and a
+    diagram's shape. Each row shows only for the kind about to be created, and it starts on whatever
+    was saved (nothing saved -> let the tutor decide), so the menu never carries a choice a kind
+    cannot use and never a chosen value the learner did not make."""
+    h, page = open_h2(harness, {'create': {'deck_size': 'deep', 'diagram_kind': 'flow'}})
+    page.click('[data-part="create"]')
+    deck = page.locator('[data-row="deckRow"]')
+    diagram = page.locator('[data-row="diagramRow"]')
+    assert deck.is_hidden() and diagram.is_hidden()
+    page.locator('.lh-create-item[data-kind="flashcards"]').focus()
+    page.wait_for_selector('[data-row="deckRow"]:not([hidden])')
+    assert diagram.is_hidden()
+    assert page.locator('[data-row="deckRow"]').inner_text().startswith('How many')
+    assert page.locator('[data-row="deckRow"] .lh-small').inner_text() == 'How many'
+    # The rows are built from the settings answer, which may land after the menu opens: wait for the
+    # chips themselves before reading them, rather than assuming they arrived with the row.
+    page.wait_for_selector('[data-row="deckRow"] .lh-preset-pick')
+    labels = page.eval_on_selector_all('[data-row="deckRow"] .lh-preset-pick', 'els => els.map(e => e.textContent)')
+    assert labels == ['Let the tutor decide', 'Quick drill', 'Standard set', 'Deep set']
+    pressed = page.locator('[data-row="deckRow"] .lh-preset-pick[aria-pressed="true"]')
+    assert pressed.inner_text() == 'Deep set'  # the remembered size is shown as chosen
+    page.locator('.lh-create-item[data-kind="diagram"]').focus()
+    page.wait_for_selector('[data-row="diagramRow"]:not([hidden])')
+    assert deck.is_hidden()
+    shapes = page.eval_on_selector_all('[data-row="diagramRow"] .lh-preset-pick', 'els => els.map(e => e.textContent)')
+    assert shapes == ['Let the tutor decide', 'Flow', 'Sequence', 'Concept map']
+    assert page.locator('[data-row="diagramRow"] .lh-preset-pick[aria-pressed="true"]').inner_text() == 'Flow'
+    clean(h)
+
+
+def test_choosing_a_deck_size_asks_for_it_and_nothing_chosen_sends_nothing(harness):
+    """A size picked by hand reaches the brief; the row's own default ("Let the tutor decide") sends
+    no key at all, so the request stays exactly the shape it has always been."""
+    h, page = open_h2(harness)
+    page.click('[data-part="create"]')
+    page.locator('.lh-create-item[data-kind="quiz"]').focus()
+    page.wait_for_selector('[data-row="deckRow"] .lh-preset-pick')
+    assert page.locator('[data-row="deckRow"] .lh-preset-pick[aria-pressed="true"]').inner_text() == 'Let the tutor decide'
+    page.locator('[data-row="deckRow"] .lh-preset-pick[data-value="standard"]').click()
+    page.locator('.lh-create-item[data-kind="quiz"]').click()
+    wait_post(page)
+    body = calls(page, 'POST', '/content/create')[0]['body']
+    assert body['deck_size'] == 'standard', body
+    assert 'diagram_kind' not in body and 'styles' not in body and 'length' not in body, body
+    clean(h)
+
+    h2, page2 = open_h2(harness)
+    page2.click('[data-part="create"]')
+    page2.click('.lh-create-item[data-kind="flashcards"]')
+    wait_post(page2)
+    plain = calls(page2, 'POST', '/content/create')[0]['body']
+    assert 'deck_size' not in plain and 'diagram_kind' not in plain, plain
+    assert set(plain) == {'slot', 'kind', 'topic', 'section_id'}, plain
+    clean(h2)
+
+
+def test_choosing_a_diagram_shape_asks_for_it(harness):
+    h, page = open_h2(harness)
+    page.click('[data-part="create"]')
+    page.locator('.lh-create-item[data-kind="diagram"]').focus()
+    page.wait_for_selector('[data-row="diagramRow"] .lh-preset-pick')
+    page.locator('[data-row="diagramRow"] .lh-preset-pick[data-value="concept_map"]').click()
+    page.locator('.lh-create-item[data-kind="diagram"]').click()
+    wait_post(page)
+    body = calls(page, 'POST', '/content/create')[0]['body']
+    assert body['diagram_kind'] == 'concept_map', body
+    assert 'deck_size' not in body, body
+    clean(h)
+
+
 def test_a_retry_asks_the_same_way_it_asked_the_first_time(harness):
     h, page = open_h2(harness, {'behaviour': {'narration': 'fail'}, 'create': {'length': 'long', 'styles': ['story']}})
     choose(page, 'narration')

@@ -9,6 +9,26 @@ const hex = (n, seed) => Number(seed).toString(16).padStart(n, '0').slice(-n);
 let seq = 0;
 const now = () => new Date(Date.UTC(2026, 9, 2, 14, 0, seq)).toISOString().replace(/\.\d+Z$/, 'Z');
 
+/** The three preset tables GET /content/settings publishes (backend/content/generators.py), in the
+ *  shape the Create card reads. Kept in step with the real labels so a test reads what a learner does. */
+export const PRESETS = {
+  image_styles: {
+    'clean-diagram': {label: 'Clean diagram', blurb: 'Plain shapes.', prompt: 'plain white background', negative: 'text', size: 1024},
+    'photo-analogy': {label: 'Everyday photo', blurb: 'A real-world scene.', prompt: 'photograph', negative: '', size: 1024},
+    'labeled-figure': {label: 'Labelled figure', blurb: 'Figure with labels.', prompt: 'labelled figure', negative: '', size: 1328},
+  },
+  deck_sizes: {
+    quick: {label: 'Quick drill', blurb: 'A short warm-up.', counts: {flashcards: 8, quiz: 4}},
+    standard: {label: 'Standard set', blurb: 'The usual pass.', counts: {flashcards: 20, quiz: 10}},
+    deep: {label: 'Deep set', blurb: 'A longer sitting.', counts: {flashcards: 40, quiz: 20}},
+  },
+  diagram_kinds: {
+    flow: {label: 'Flow', blurb: 'One step into the next.'},
+    sequence: {label: 'Sequence', blurb: 'In order.'},
+    concept_map: {label: 'Concept map', blurb: 'Ideas around one.'},
+  },
+};
+
 export const UNAVAILABLE = {
   image: {backend: 'image', backend_state: 'unsupported-platform', detail: 'Local image generation runs on macOS or Linux; this host is win32.', fix: null},
   narration: {backend: 'narration', backend_state: 'unsupported-platform', detail: 'macOS say runs only on a Mac; this host is win32.', fix: 'On the Mac, set narration.engine in data/content/config.json.'},
@@ -117,7 +137,8 @@ export function createHarnessApi(cfg = {}) {
     // them (backend/content/styles.py). The Create card reads this, so a creation started from the
     // tutor chat is asked for exactly the way one started from the Content studio is.
     if (method === 'GET' && path === `${API}/content/settings`) {
-      return {create: JSON.parse(JSON.stringify(cfg.create || {length: '', styles: []}))};
+      return {create: JSON.parse(JSON.stringify(cfg.create || {length: '', styles: []})),
+        generator_presets: JSON.parse(JSON.stringify(cfg.generator_presets || PRESETS))};
     }
     if (method === 'GET' && path === `${API}/courses/${COURSE}/practice`) return {course_id: COURSE, sets: JSON.parse(JSON.stringify(sets)), guide: {state: 'ready', outline: []}};
     if (method === 'POST' && /\/practice\/cards\/c-[0-9a-f]{20}\/review$/.test(path)) return {schedule: {interval_days: 1, due: false}};

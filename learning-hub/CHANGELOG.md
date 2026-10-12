@@ -2,6 +2,12 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.13.2 — 2026-10-12: a deck's size and a diagram's shape, chosen where the deck is asked for
+
+- The composer's **Create** menu now offers the two presets the backend already honoured but no view ever sent. Hovering or arrowing onto **Flashcards** or **Quiz** reveals a **How many** row (Quick drill / Standard set / Deep set / Let the tutor decide); pointing at **Diagram** reveals a **Shape** row (Flow, Sequence, Concept map, Mind map, Contrast, Timeline). A row shows only for the kind about to be created, so the menu never carries a choice that kind cannot use.
+- Nothing chosen sends nothing: the row's own default is "Let the tutor decide" and the request keeps **exactly** the keys it always sent (`slot, kind, topic, section_id`). That is a test, not a promise — `tests/ui/test_h2_create_ui.py` compares the whole body. A chosen size or shape is remembered (`create.deck_size`, `create.diagram_kind`) and sent only for its kind.
+- The rows are one `data-kind` attribute on the dialog and a stylesheet rule, not per-row hidden flags: an earlier attempt toggled them in JavaScript and a late settings answer re-showed a row the learner had already left. The settings answer may land after the menu opens, so the render reads the kind pointed at *now*, never one captured when the load started.
+
 ## 0.13.1 — 2026-10-12: the one file that speaks HTTP stops living in the backend
 
 - The ComfyUI worker and its workflow template moved out of `backend/content/workers/` to `learning-protocol/scripts/learning_media_comfy_worker.py` and `learning_media_comfy_workflow.json`. They are the only two files in this app that open a socket, and the backend is **HTTP-free by construction** — `tests/test_chat_gateway.py::Registration` proves it by refusing `urlopen(`, `requests.post`, `http.client` and the host model list anywhere under `backend/`. Keeping a worker that talks to a renderer inside that package was one `import` away from breaking a promise the app makes on purpose.
