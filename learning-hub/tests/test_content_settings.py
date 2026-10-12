@@ -163,6 +163,9 @@ def test_each_engine_advertises_only_the_controls_it_reads(data):
     # Higgs is a reference-clip engine like Chatterbox, and reads only the sampling temperature.
     assert rows["higgs-mlx-local"]["controls"] == ["temperature"]
     assert rows["higgs-mlx-local"]["languages"] == ["en", "de"]
+    # VoxCPM2 clones a clip like Higgs but reads direction in words, like Qwen3-TTS.
+    assert rows["voxcpm2-mlx-local"]["controls"] == ["instruct"]
+    assert rows["voxcpm2-mlx-local"]["languages"] == ["en", "de"]
     assert [row["engine"] for row in route("GET", ["content", "settings"])["engines"]] == list(api.GUI_ENGINES)
 
 

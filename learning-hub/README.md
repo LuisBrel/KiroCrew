@@ -1,6 +1,6 @@
 # Learning
 
-Version 0.6.0 ([CHANGELOG.md](CHANGELOG.md)).
+Version 0.7.0 ([CHANGELOG.md](CHANGELOG.md)).
 
 Nine course workspaces connected to the Learning Protocol bundled in
 this app (`learning-protocol/`):

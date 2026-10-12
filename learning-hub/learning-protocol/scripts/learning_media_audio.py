@@ -45,11 +45,15 @@ ENGINE_CHATTERBOX = "chatterbox-mlx-local"
 #: Higgs Audio v2 3B (MLX) also clones a reference clip, and additionally needs its own audio
 #: codec directory: the checkpoint and the codec are two separate downloads.
 ENGINE_HIGGS = "higgs-mlx-local"
-ENGINES = (ENGINE_MACOS_SAY, ENGINE_QWEN3_TTS, ENGINE_KOKORO, ENGINE_CHATTERBOX, ENGINE_HIGGS)
+#: VoxCPM2 clones a reference clip too, and *additionally* accepts a written description of how
+#: the voice should sound, which is why it carries the `instruct` control as well.
+ENGINE_VOXCPM = "voxcpm2-mlx-local"
+ENGINES = (ENGINE_MACOS_SAY, ENGINE_QWEN3_TTS, ENGINE_KOKORO, ENGINE_CHATTERBOX, ENGINE_HIGGS,
+           ENGINE_VOXCPM)
 ENGINE = ENGINE_MACOS_SAY  # backward-compatible alias for the original baseline
 DEFAULT_VOICES = {ENGINE_MACOS_SAY: "Samantha", ENGINE_QWEN3_TTS: "Ryan",
                   ENGINE_KOKORO: "af_heart", ENGINE_CHATTERBOX: "house-female",
-                  ENGINE_HIGGS: "house-female"}
+                  ENGINE_HIGGS: "house-female", ENGINE_VOXCPM: "house-female"}
 
 # Host-local Qwen3-TTS engine paths, rooted at $HOME so no personal path is baked
 # into the package (the validator flags a hard-coded /Users/<name> token). Override
@@ -98,6 +102,16 @@ HIGGS_CODEC_ID = "mlx-community/higgs-audio-v2-tokenizer"
 #: The languages this checkpoint was qualified for here (its card advertises more than this).
 HIGGS_LANGUAGES = ("en", "de")
 HIGGS_TIMEOUT = 1800  # seconds: model load + one batched synthesis
+
+# VoxCPM2 shares the MLX runtime interpreter as well; its checkpoint is the 8-bit conversion that
+# keeps the LM layers quantised and the audio decoder at full precision.
+VOXCPM_PYTHON_DEFAULT = str(Path.home() / "Models/runtimes/learning-kokoro-mlx/bin/python")
+VOXCPM_MODEL_DEFAULT = str(Path.home() / "Models/speech/VoxCPM2-8bit")
+VOXCPM_WORKER = Path(__file__).resolve().parent / "learning_media_voxcpm_worker.py"
+VOXCPM_MODEL_ID = "mlx-community/VoxCPM2-8bit"
+#: The languages this checkpoint was qualified for here (its card advertises many more).
+VOXCPM_LANGUAGES = ("en", "de")
+VOXCPM_TIMEOUT = 1800  # seconds: model load + one batched synthesis
 
 
 def run(args, timeout=180):
@@ -149,6 +163,14 @@ def higgs_model():
 
 def higgs_codec():
     return (os.environ.get("LEARNING_HIGGS_CODEC") or "").strip() or HIGGS_CODEC_DEFAULT
+
+
+def voxcpm_python():
+    return (os.environ.get("LEARNING_VOXCPM_PYTHON") or "").strip() or VOXCPM_PYTHON_DEFAULT
+
+
+def voxcpm_model():
+    return (os.environ.get("LEARNING_VOXCPM_MODEL") or "").strip() or VOXCPM_MODEL_DEFAULT
 
 
 def default_voice(engine):
@@ -403,6 +425,50 @@ def _run_higgs_worker(scenes, voice, language, out, reference):
     return summary
 
 
+def _run_voxcpm_worker(scenes, voice, language, out, reference, instruct=""):
+    """Batch-synthesise every scene with VoxCPM2, cloning *reference* and describing the voice.
+
+    VoxCPM2 is the one engine here that takes both a clip and a written description: the clip is
+    the voice, and ``instruct`` (when the caller has one) says how that voice should land. Fails
+    closed with a ValueError when the runtime, the checkpoint or the reference clip is missing.
+    """
+    python, model = voxcpm_python(), voxcpm_model()
+    missing = [path for path in (python, model, str(VOXCPM_WORKER), str(reference))
+               if not Path(path).exists()]
+    if missing:
+        raise ValueError(
+            "VoxCPM2 narration engine unavailable -- missing: " + ", ".join(missing)
+            + ". Set LEARNING_VOXCPM_PYTHON / LEARNING_VOXCPM_MODEL or use engine "
+            + f"'{ENGINE_MACOS_SAY}'."
+        )
+    work = out / "engine"
+    scenes_path = out / "scenes.request.json"
+    scenes_path.write_text(json.dumps(scenes, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    command = [python, str(VOXCPM_WORKER), "--model", model, "--scenes", str(scenes_path),
+               "--out-dir", str(work), "--language", language, "--reference", str(reference)]
+    if (instruct or "").strip():
+        command += ["--instruct", instruct.strip()]
+    try:
+        result = run(command, timeout=VOXCPM_TIMEOUT)
+    except subprocess.CalledProcessError as error:
+        detail = (error.stderr or "").strip().splitlines()
+        raise ValueError(
+            f"VoxCPM2 worker failed (rc={error.returncode}): "
+            + (detail[-1] if detail else "no stderr output")
+        ) from error
+    summary = None
+    for line in (result.stdout or "").splitlines():
+        line = line.strip()
+        if line.startswith("{"):
+            try:
+                summary = json.loads(line)
+            except ValueError:
+                continue
+    if not summary or summary.get("engine") != ENGINE_VOXCPM:
+        raise ValueError("VoxCPM2 worker produced no engine summary on stdout")
+    return summary
+
+
 def synthesize(scenes, voice, language, output_dir, tail_silence=0.6, rate=165, engine=ENGINE_MACOS_SAY,
                reference=None):
     scenes = validate_scenes(scenes)
@@ -435,6 +501,13 @@ def synthesize(scenes, voice, language, output_dir, tail_silence=0.6, rate=165, 
         if not reference or not Path(reference).is_file():
             raise ValueError("Higgs clones a reference clip; pass reference=<a local WAV>")
         rate = None
+    elif engine == ENGINE_VOXCPM:
+        if language not in VOXCPM_LANGUAGES:
+            raise ValueError("The VoxCPM2 engine is qualified for "
+                             + " and ".join(VOXCPM_LANGUAGES) + " selection only")
+        if not reference or not Path(reference).is_file():
+            raise ValueError("VoxCPM2 clones a reference clip; pass reference=<a local WAV>")
+        rate = None
     else:
         if language != "en":
             raise ValueError("The Kokoro engine is qualified for explicit en selection only")
@@ -449,7 +522,7 @@ def synthesize(scenes, voice, language, output_dir, tail_silence=0.6, rate=165, 
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
         raise ValueError("ffmpeg is required; no audio fallback is configured")
-    if engine in (ENGINE_QWEN3_TTS, ENGINE_KOKORO, ENGINE_CHATTERBOX, ENGINE_HIGGS):
+    if engine in (ENGINE_QWEN3_TTS, ENGINE_KOKORO, ENGINE_CHATTERBOX, ENGINE_HIGGS, ENGINE_VOXCPM):
         if engine == ENGINE_QWEN3_TTS:
             engine_python, engine_model, engine_worker = qwen_tts_python(), qwen_tts_model(), QWEN_TTS_WORKER
             engine_label, engine_env = "Qwen3-TTS", "LEARNING_QWEN_TTS_PYTHON / LEARNING_QWEN_TTS_MODEL"
@@ -460,11 +533,15 @@ def synthesize(scenes, voice, language, output_dir, tail_silence=0.6, rate=165, 
             engine_python, engine_model = chatterbox_python(), chatterbox_model()
             engine_worker = CHATTERBOX_WORKER
             engine_label, engine_env = "Chatterbox", "LEARNING_CHATTERBOX_PYTHON / LEARNING_CHATTERBOX_MODEL"
-        else:
+        elif engine == ENGINE_HIGGS:
             engine_python, engine_model = higgs_python(), higgs_model()
             engine_worker = HIGGS_WORKER
             engine_label, engine_env = "Higgs", ("LEARNING_HIGGS_PYTHON / LEARNING_HIGGS_MODEL / "
                                                  "LEARNING_HIGGS_CODEC")
+        else:
+            engine_python, engine_model = voxcpm_python(), voxcpm_model()
+            engine_worker = VOXCPM_WORKER
+            engine_label, engine_env = "VoxCPM2", "LEARNING_VOXCPM_PYTHON / LEARNING_VOXCPM_MODEL"
         needed = [engine_python, engine_model, str(engine_worker)]
         if engine == ENGINE_HIGGS:
             needed.append(higgs_codec())
@@ -484,6 +561,8 @@ def synthesize(scenes, voice, language, output_dir, tail_silence=0.6, rate=165, 
         engine_batch = _run_chatterbox_worker(scenes, voice, language, out, reference)
     elif engine == ENGINE_HIGGS:
         engine_batch = _run_higgs_worker(scenes, voice, language, out, reference)
+    elif engine == ENGINE_VOXCPM:
+        engine_batch = _run_voxcpm_worker(scenes, voice, language, out, reference)
     else:
         engine_batch = None
     cues, cursor = [], 0

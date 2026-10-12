@@ -2,6 +2,14 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.7.0 — 2026-10-12: VoxCPM2 is the fifth voice, and it can be told how to sound
+
+- `voxcpm2-mlx-local` joins the engines the popup offers: VoxCPM2 on MLX, `en` and `de`, at its own 48 kHz, labelled *VoxCPM2*. The checkpoint and its loader were already on this machine, unused; it is now a voice the app can serve.
+- It is the first engine here that takes **both** a voice and a description: the voice is a cloned reference clip from the same `data/content/voices/<language>-<voice>.wav` catalogue Chatterbox and Higgs use, and the written direction is the same `narration.instruct` sentence Qwen3-TTS reads. A delivery preset therefore reaches it as words, and a line that names no preset keeps the configured direction.
+- The port yields one result per generated segment rather than one per call, so the worker joins the segments of a scene in order into the one clip the cues describe, and it reports how many pieces arrived.
+- Its readiness probe reads the runtime, the checkpoint and the worker, so a missing checkpoint shows as *Not installed* with the exact path rather than failing inside a render.
+- Five engines now narrate: macOS `say` (the OS default), Windows SAPI, and the model engines Kokoro-82M, Chatterbox, Qwen3-TTS, Higgs v2 3B and VoxCPM2. The two OS voices still drop a delivery preset and say so; every model engine applies it, in knobs or in words.
+
 ## 0.6.0 — 2026-10-12: Higgs v2 3B is the fourth voice, cloned from the clips we already have
 
 - `higgs-mlx-local` joins the engines the popup offers: Higgs Audio v2 3B on MLX, `en` and `de`, so the expressive checkpoint that was downloaded and proven here is now a voice the app can serve. Its label is *Higgs v2 3B*.

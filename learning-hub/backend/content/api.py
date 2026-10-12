@@ -33,10 +33,12 @@ STYLES = variants.STYLES
 #: engine the host has a worker, a runtime and a checkpoint for. The pipeline's remaining
 #: engines (macOS `say`, Windows SAPI) stay supported but are not advertised, because neither
 #: takes direction.
-GUI_ENGINES = ("kokoro-mlx-local", "chatterbox-mlx-local", "qwen3-tts-local", "higgs-mlx-local")
+GUI_ENGINES = ("kokoro-mlx-local", "chatterbox-mlx-local", "qwen3-tts-local", "higgs-mlx-local",
+               "voxcpm2-mlx-local")
 
 ENGINE_LABELS = {"kokoro-mlx-local": "Kokoro-82M", "chatterbox-mlx-local": "Chatterbox",
-                 "qwen3-tts-local": "Qwen3-TTS", "higgs-mlx-local": "Higgs v2 3B"}
+                 "qwen3-tts-local": "Qwen3-TTS", "higgs-mlx-local": "Higgs v2 3B",
+                 "voxcpm2-mlx-local": "VoxCPM2"}
 
 #: Which languages each engine can narrate, mirroring the qualification checks in
 #: Learning Protocol's ``synthesize`` (Kokoro is English-only; Chatterbox is the
@@ -45,11 +47,13 @@ ENGINE_LABELS = {"kokoro-mlx-local": "Kokoro-82M", "chatterbox-mlx-local": "Chat
 #: GUI renders exactly these, so it can never offer a knob the engine ignores.
 ENGINE_CONTROLS = {"kokoro-mlx-local": ("speed",), "chatterbox-mlx-local": ("speed", "exaggeration", "cfg_weight", "temperature"),
                    "macos-say": ("rate",), "qwen3-tts-local": ("instruct",),
-                   "higgs-mlx-local": ("temperature",), "windows-sapi": ("rate",)}
+                   "higgs-mlx-local": ("temperature",), "voxcpm2-mlx-local": ("instruct",),
+                   "windows-sapi": ("rate",)}
 
 ENGINE_LANGUAGES = {"kokoro-mlx-local": ("en",), "chatterbox-mlx-local": ("en", "de"),
                     "macos-say": ("en", "de"), "qwen3-tts-local": ("en", "de"),
-                    "higgs-mlx-local": ("en", "de"), "windows-sapi": ("en", "de")}
+                    "higgs-mlx-local": ("en", "de"), "voxcpm2-mlx-local": ("en", "de"),
+                    "windows-sapi": ("en", "de")}
 
 #: A preview is an audition, not a rendering: keep the spoken sample short.
 PREVIEW_MAX_CHARS = 300
@@ -76,8 +80,8 @@ def _engine_voices(engine):
         if directory.is_dir():
             voices["en"] = sorted(path.stem for path in directory.glob("*.safetensors")
                                   if audio.KOKORO_VOICE.fullmatch(path.stem))
-    elif engine in (audio.ENGINE_CHATTERBOX, audio.ENGINE_HIGGS):
-        # A Chatterbox or Higgs voice IS a reference clip: the file name carries the language
+    elif engine in (audio.ENGINE_CHATTERBOX, audio.ENGINE_HIGGS, audio.ENGINE_VOXCPM):
+        # A Chatterbox, Higgs or VoxCPM2 voice IS a reference clip: the file name carries the language
         # it was recorded in, so "<lang>-<name>.wav" is both the catalogue and the key.
         directory = config.content_root() / "voices"
         if directory.is_dir():

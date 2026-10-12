@@ -14,7 +14,7 @@ belongs to the owner-configured Learning Protocol worker on that machine.
 
 | Backend | Script kind (tutor writes) | Engine | Outputs |
 |---|---|---|---|
-| `narration` | `narration` `{title?, language, scenes:[{id, narration, pause? 0-3 s, delivery? calm\|warm\|lively}]}` (1-50 scenes) | `macos-say` (default), `qwen3-tts-local`, `kokoro-mlx-local`, `chatterbox-mlx-local`, `higgs-mlx-local` | audio, subtitles, cues |
+| `narration` | `narration` `{title?, language, scenes:[{id, narration, pause? 0-3 s, delivery? calm\|warm\|lively}]}` (1-50 scenes) | `macos-say` (default), `qwen3-tts-local`, `kokoro-mlx-local`, `chatterbox-mlx-local`, `higgs-mlx-local`, `voxcpm2-mlx-local` | audio, subtitles, cues |
 | `podcast` | `podcast` `{title, language, concept?, names?:{A,B}, turns:[{speaker A\|B, text, pause? 0-3 s}]}` (2-80 turns) | narration engine, two configured voices | audio, subtitles, transcript, cues |
 | `image` | `image-brief` `{prompt, alt, negative_prompt?, caption?, size?, seed?}` | Pruna-optimised Qwen-Image in a local venv | image, prompt |
 | `narrated-slides` | `slides` `{title, language, slides:[{id, narration, image?}]}` (1-30) | narration + ffmpeg still-image mux | video, subtitles, audio, manifest |
@@ -67,7 +67,7 @@ File: `<learning-hub app>/data/content/config.json` (app storage; absent = defau
 never shipped, never created by reading). Unknown keys are refused, so a typo shows as
 an `error` row instead of a silent default. Every key, with its default:
 
-- `narration.engine` = `macos-say` (aliases `say`; or `windows-sapi` (alias `sapi`), `qwen3-tts`, `kokoro`, `chatterbox`, `higgs`).
+- `narration.engine` = `macos-say` (aliases `say`; or `windows-sapi` (alias `sapi`), `qwen3-tts`, `kokoro`, `chatterbox`, `higgs`, `voxcpm`).
   On Windows set `windows-sapi`: it uses the built-in System.Speech voices, downloads nothing
   and needs no ffmpeg (narrated slides still need ffmpeg and ffprobe on PATH). List the voices
   with `powershell -NoProfile -Command "Add-Type -AssemblyName System.Speech; (New-Object System.Speech.Synthesis.SpeechSynthesizer).GetInstalledVoices().VoiceInfo.Name"`
@@ -79,7 +79,7 @@ an `error` row instead of a silent default. Every key, with its default:
 - `qwen3-tts` (`qwen3-tts-local`) is the plain-language model engine: `en` and `de`, its nine named
   speakers (`Vivian`, `Serena`, `Ono_Anna`, `Sohee`, `Ryan`, …) are what `narration.voice_en` and
   `voice_de` name, and the style it reads is a sentence, not a number (`narration.instruct` below).
-  The voice-settings popup offers the model engines `kokoro`, `chatterbox`, `qwen3-tts` and `higgs`;
+  The voice-settings popup offers the model engines `kokoro`, `chatterbox`, `qwen3-tts`, `higgs` and `voxcpm2`;
   `macos-say` and `windows-sapi` are set in this file instead, because neither takes direction.
 - `higgs` (`higgs-mlx-local`) is the Higgs Audio v2 3B engine: `en` and `de`, cloned from the same
   `data/content/voices/<language>-<voice>.wav` reference clips Chatterbox uses, and it reads one
@@ -88,6 +88,12 @@ an `error` row instead of a silent default. Every key, with its default:
   (`~/Models/tts/higgs-audio-v2-tokenizer`, which holds `audio_tokenizer/`) -- because the MLX port
   resolves an unset codec by downloading it, which the offline host forbids. The engine is not
   offered when either directory is missing.
+- `voxcpm` (`voxcpm2-mlx-local`) is VoxCPM2: `en` and `de`, 48 kHz output, cloned from the same
++  `data/content/voices/<language>-<voice>.wav` clips, and *also* described in words — it reads the
++  same `narration.instruct` sentence Qwen3-TTS does, so a preset's sentence shapes how the cloned
++  voice lands. Its checkpoint is `~/Models/speech/VoxCPM2-8bit` (LM layers 8-bit, the audio decoder
++  at full precision) driven by the shared MLX runtime (`LEARNING_VOXCPM_PYTHON` /
++  `LEARNING_VOXCPM_MODEL` override both).
 - `narration.instruct` = "Speak like a patient teacher explaining something you enjoy: clear, warm
   and unhurried, with a small lift on the important word." (text, up to 300 characters, may be
   empty). It is the style direction the Qwen3-TTS worker is invoked with (`--instruct`): how to say
@@ -153,11 +159,13 @@ those tools are absent.
    (`~/Models/runtimes/learning-kokoro-mlx/bin/python`, `~/Models/tts/kokoro-82m`)
    exist, and whether `qwen_tts` / `mlx_audio` reach the network when given a local
    folder.
-5. Higgs v2 3B runtime paths: `~/Models/runtimes/learning-kokoro-mlx/bin/python`,
+5. VoxCPM2: `~/Models/speech/VoxCPM2-8bit/config.json` present, and whether the shared MLX
+   runtime's `voxcpm2` loader stays offline when the checkpoint is local.
+6. Higgs v2 3B runtime paths: `~/Models/runtimes/learning-kokoro-mlx/bin/python`,
    `~/Models/tts/higgs-audio-v2-3B-mlx-q6/config.json` **and**
    `~/Models/tts/higgs-audio-v2-tokenizer/audio_tokenizer/config.json` (the codec is a
    separate download). German via a Higgs clone is set up but has not been listened to.
-6. The exact model id of the Pruna-optimised Qwen-Image build (base `Qwen/Qwen-Image`
+7. The exact model id of the Pruna-optimised Qwen-Image build (base `Qwen/Qwen-Image`
    or a `PrunaAI/…` repackage; both unverified), set in `image.model_id`.
 6. The image venv holds `torch`, a `diffusers` with the Qwen-Image pipeline and, for
    `loader: pruna`, `pruna`; that `pruna` supports Apple `mps`.

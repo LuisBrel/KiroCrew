@@ -50,4 +50,6 @@ def worker(engine) -> Path:
         return lp.CHATTERBOX_WORKER
     if engine == lp.ENGINE_HIGGS:
         return lp.HIGGS_WORKER
+    if engine == lp.ENGINE_VOXCPM:
+        return lp.VOXCPM_WORKER
     raise ContentError(f"Engine {engine} has no worker script")

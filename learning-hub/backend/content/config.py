@@ -31,7 +31,9 @@ ENGINE_ALIASES = {"macos-say": "macos-say", "say": "macos-say",
                   "qwen3-tts": "qwen3-tts-local", "qwen3-tts-local": "qwen3-tts-local",
                   "kokoro": "kokoro-mlx-local", "kokoro-mlx-local": "kokoro-mlx-local",
                   "chatterbox": "chatterbox-mlx-local", "chatterbox-mlx-local": "chatterbox-mlx-local",
-                  "higgs": "higgs-mlx-local", "higgs-mlx-local": "higgs-mlx-local"}
+                  "higgs": "higgs-mlx-local", "higgs-mlx-local": "higgs-mlx-local",
+                  "voxcpm": "voxcpm2-mlx-local", "voxcpm2": "voxcpm2-mlx-local",
+                  "voxcpm2-mlx-local": "voxcpm2-mlx-local"}
 DEFAULTS = {
     # `rate` is words-per-minute for the OS voices only; the model engines take a
     # `speed` multiplier instead, and Chatterbox additionally exposes its own delivery
@@ -164,7 +166,7 @@ def _validate(cfg):
     n, p, i, s, j = (cfg[k] for k in ("narration", "podcast", "image", "tools", "jobs"))
     if n["engine"] not in ENGINE_ALIASES:
         raise _bad("narration.engine",
-                   "must be macos-say, windows-sapi, qwen3-tts, kokoro, chatterbox or higgs")
+                   "must be macos-say, windows-sapi, qwen3-tts, kokoro, chatterbox, higgs or voxcpm2")
     n["engine"] = ENGINE_ALIASES[n["engine"]]
     for key in ("voice_en", "voice_de"):
         n[key] = _text(n[key], f"narration.{key}", VOICE)

@@ -703,3 +703,68 @@ def test_a_quiet_worker_summary_adds_no_flags(data, monkeypatch, tmp_path):
     lines = [{"id": "a", "text": "One.", "voice": "house"}]
     result = Narration(run=FakeHiggs()).speak(lines, "en", tmp_path / "job", engine="higgs-mlx-local")
     assert "truncated" not in result and "clipped" not in result
+
+
+# --------------------------------------------------------------------- VoxCPM2
+
+
+class FakeVoxCPM(fakes.FakeRun):
+    """FakeRun plus the VoxCPM2 worker, whose script name matches neither of FakeRun's cases."""
+
+    def __call__(self, args, *, timeout, cwd=None):
+        args = [str(a) for a in args]
+        if any(a.endswith("learning_media_voxcpm_worker.py") for a in args[:3]):
+            self.calls.append(args)
+            folder = Path(args[args.index("--out-dir") + 1])
+            scenes = json.loads(Path(args[args.index("--scenes") + 1]).read_text(encoding="utf-8"))
+            folder.mkdir(parents=True)
+            for index, _scene in enumerate(scenes, 1):
+                fakes.sine_wav(folder / f"scene-{index:03d}.wav", self.tone, rate=48000)
+            return subprocess.CompletedProcess(args, 0, json.dumps({"engine": "voxcpm2-mlx-local"}) + "\n", "")
+        return super().__call__(args, timeout=timeout, cwd=cwd)
+
+    def workers(self):
+        return [c for c in self.calls if any(a.endswith("learning_media_voxcpm_worker.py") for a in c)]
+
+
+def test_the_voxcpm_probe_checks_the_runtime_checkpoint_and_worker(data, monkeypatch):
+    monkeypatch.setattr(narration, "_platform", lambda: "darwin")
+    monkeypatch.setattr(narration, "_exists", lambda path: "VoxCPM2" not in str(path))
+    state, detail, fix, model_id = narration.engine_probe("voxcpm2-mlx-local")
+    assert state == "not-installed" and "VoxCPM2" in detail
+    assert "LEARNING_VOXCPM_PYTHON" in fix and model_id == lp.audio().VOXCPM_MODEL_ID
+
+
+def test_a_voxcpm_voice_is_a_reference_clip_name(data):
+    assert narration.voice_problem("voxcpm2-mlx-local", "house-female") is None
+    assert "VoxCPM2 voice name" in narration.voice_problem("voxcpm2-mlx-local", "af_heart")
+
+
+def test_voxcpm_gets_the_clip_and_the_written_direction_per_group(data, monkeypatch, tmp_path):
+    """VoxCPM2 is the engine that takes both: the resolved clip as the voice, and the preset's
+    own sentence (or the job's direction) as how that voice should sound."""
+    monkeypatch.setattr(config, "_which", lambda name: f"/opt/fake/bin/{name}")
+    voices = data / "content" / "voices"
+    voices.mkdir(parents=True)
+    fakes.sine_wav(voices / "en-house-female.wav", 0.1)
+    run = FakeVoxCPM()
+    lines = [{"id": "a", "text": "One.", "voice": "house-female", "delivery": "calm"},
+             {"id": "b", "text": "Two.", "voice": "house-female"}]
+    result = Narration(run=run).speak(lines, "en", tmp_path / "job", engine="voxcpm2-mlx-local")
+    first, second = run.workers()
+    assert first[first.index("--reference") + 1].endswith("en-house-female.wav")
+    assert first[first.index("--instruct") + 1] == config.DELIVERY_PRESETS["calm"]["instruct"]
+    assert second[second.index("--instruct") + 1] == config.DEFAULTS["narration"]["instruct"]
+    assert "delivery_ignored" not in result
+
+
+def test_a_voxcpm_line_with_no_direction_sends_no_instruct(data, monkeypatch, tmp_path):
+    monkeypatch.setattr(config, "_which", lambda name: f"/opt/fake/bin/{name}")
+    voices = data / "content" / "voices"
+    voices.mkdir(parents=True)
+    fakes.sine_wav(voices / "en-house-female.wav", 0.1)
+    configure(data, narration={"engine": "voxcpm2", "voice_en": "house-female", "instruct": ""})
+    run = FakeVoxCPM()
+    lines = [{"id": "a", "text": "One.", "voice": "house-female"}]
+    Narration(run=run).speak(lines, "en", tmp_path / "job", engine="voxcpm2-mlx-local")
+    assert "--instruct" not in run.workers()[0]
