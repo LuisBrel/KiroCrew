@@ -19,13 +19,15 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
-from content import api, config, fakes, lp, narration, registry, runner  # noqa: E402
+from content import api, config, fakes, lp, narration, registry, runner, scripts  # noqa: E402
 from content.base import ContentError  # noqa: E402
 from content.narration import Narration  # noqa: E402
 
 LP_OUTPUT = ROOT / "learning-protocol" / "output"
 SCENES = [{"id": "intro", "narration": "A limit describes where a function is heading."},
           {"id": "example", "narration": "As x approaches two, x squared approaches four."}]
+HINTED = [{"id": "intro", "narration": SCENES[0]["narration"], "delivery": "calm", "pause": 0.9},
+          {"id": "example", "narration": SCENES[1]["narration"]}]
 REAL = sys.platform == "darwin" and Path(narration.SAY).is_file() and shutil.which("ffmpeg")
 
 
@@ -194,6 +196,237 @@ def test_real_say_and_ffmpeg_narration_on_a_mac(data, tmp_path):
     out = tmp_path / "real"
     Narration().render(spec(scenes=SCENES[:1]), out)
     assert lp.audio().inspect_wav(out / "narration.wav")["duration"] > 0.5
+
+
+# ------------------------------------------------- per-scene delivery hints (pause, preset)
+
+def test_a_script_without_hints_is_stored_exactly_as_before(data):
+    """Backward compatibility: no hints means the same cleaned payload, and so the same sha256."""
+    script = api.save_script("statistics", "narration", {"title": "Mean", "language": "en", "scenes": SCENES})
+    stored = scripts.load("statistics", script["script_id"])
+    assert stored["payload"] == {"title": "Mean", "language": "en",
+                                 "scenes": [{"id": "intro", "narration": SCENES[0]["narration"]},
+                                            {"id": "example", "narration": SCENES[1]["narration"]}]}
+    again = api.save_script("statistics", "narration", {"title": "Mean", "language": "en", "scenes": SCENES})
+    assert again["sha256"] == script["sha256"]
+
+
+def test_scene_hints_are_kept_and_the_sha256_stays_deterministic(data):
+    payload = {"title": "Mean", "language": "en", "scenes": HINTED}
+    first = api.save_script("statistics", "narration", payload)
+    second = api.save_script("statistics", "narration", payload)
+    assert first["sha256"] == second["sha256"]
+    scenes = scripts.load("statistics", first["script_id"])["payload"]["scenes"]
+    assert scenes == [{"id": "intro", "narration": SCENES[0]["narration"], "pause": 0.9, "delivery": "calm"},
+                      {"id": "example", "narration": SCENES[1]["narration"]}]
+
+
+@pytest.mark.parametrize("scene", [
+    {"id": "a", "narration": "x", "pause": 4},
+    {"id": "a", "narration": "x", "pause": -0.5},
+    {"id": "a", "narration": "x", "pause": "1"},
+    {"id": "a", "narration": "x", "pause": True},
+    {"id": "a", "narration": "x", "delivery": "shouty"},
+    {"id": "a", "narration": "x", "delivery": None},
+    {"id": "a", "narration": "x", "mood": "calm"},
+])
+def test_a_bad_scene_hint_is_refused_with_a_labelled_error(data, scene):
+    with pytest.raises(ContentError) as caught:
+        api.save_script("statistics", "narration", {"language": "en", "scenes": [scene]})
+    assert type(caught.value) is ContentError   # never a bare ValueError escaping the validator
+    assert any(word in str(caught.value).lower() for word in ("pause", "delivery", "scene"))
+
+
+@pytest.mark.parametrize("turn", [
+    {"speaker": "A", "text": "x", "pause": 4},
+    {"speaker": "A", "text": "x", "pause": "0.5"},
+    {"speaker": "A", "text": "x", "delivery": "calm"},
+])
+def test_a_bad_turn_hint_is_refused_with_a_labelled_error(data, turn):
+    with pytest.raises(ContentError) as caught:
+        api.save_script("statistics", "podcast", {"title": "t", "language": "en", "turns": [turn, turn]})
+    assert type(caught.value) is ContentError
+    assert any(word in str(caught.value).lower() for word in ("pause", "turn"))
+
+
+def test_a_saved_hinted_script_pads_each_scene_by_its_own_pause(data, mac):
+    """End to end: the hint is frozen in the spec, the pause reaches the padding, and the
+    macOS voice ignores the preset while saying so."""
+    registry.use({"narration": Narration(run=fakes.FakeRun())})
+    script = api.save_script("statistics", "narration", {"title": "Mean", "language": "en", "scenes": HINTED})
+    job = api.request("statistics", script["script_id"], "narration")
+    assert job["status"] == "completed", job
+    folder = data / "content" / "statistics" / job["job_id"]
+    spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
+    assert spec["scenes"][0] == {"id": "intro", "narration": SCENES[0]["narration"],
+                                 "delivery": "calm", "pause": 0.9}
+    assert spec["scenes"][1] == {"id": "example", "narration": SCENES[1]["narration"]}
+    cues = json.loads((folder / "cues.json").read_text(encoding="utf-8"))
+    speech = round(0.8 * narration.SAMPLE_RATE)
+    assert [c["frames"] for c in cues["cues"]] == [speech + round(0.9 * narration.SAMPLE_RATE),
+                                                   speech + round(0.6 * narration.SAMPLE_RATE)]
+    assert cues["total_frames"] == sum(c["frames"] for c in cues["cues"])
+    assert cues["delivery_ignored"] == ["calm"]   # an OS voice has no knob to apply it to
+
+
+def test_a_podcast_turn_pause_reaches_the_same_path(data, mac):
+    configure(data, podcast={"voice_a": "Samantha", "voice_b": "Daniel"})
+    registry.use({"narration": Narration(run=fakes.FakeRun())})
+    script = api.save_script("statistics", "podcast", {
+        "title": "Mean", "language": "en", "names": {"A": "Mia", "B": "Leo"},
+        "turns": [{"speaker": "A", "text": "The mean adds the values.", "pause": 1.5},
+                  {"speaker": "B", "text": "Then divides by how many there are."}]})
+    job = api.request("statistics", script["script_id"], "podcast")
+    assert job["status"] == "completed", job
+    manifest = json.loads((data / "content" / "statistics" / job["job_id"] / "podcast.json")
+                          .read_text(encoding="utf-8"))
+    assert [c["speaker"] for c in manifest["cues"]] == ["A", "B"]
+    speech = round(0.8 * narration.SAMPLE_RATE)
+    assert [c["frames"] for c in manifest["cues"]] == [speech + round(1.5 * narration.SAMPLE_RATE),
+                                                       speech + round(0.6 * narration.SAMPLE_RATE)]
+
+
+def test_each_line_is_padded_by_its_own_pause(data, mac, tmp_path):
+    lines = [{"id": "a", "text": "One.", "voice": "Samantha", "pause": 0.2},
+             {"id": "b", "text": "Two.", "voice": "Samantha"},
+             {"id": "c", "text": "Three.", "voice": "Samantha", "pause": 3}]
+    result = Narration(run=fakes.FakeRun()).speak(lines, "en", tmp_path / "job",
+                                                  engine="macos-say", tail_silence=0.6)
+    speech = round(0.8 * narration.SAMPLE_RATE)
+    assert [c["frames"] for c in result["cues"]] == [speech + round(0.2 * narration.SAMPLE_RATE),
+                                                    speech + round(0.6 * narration.SAMPLE_RATE),
+                                                    speech + round(3 * narration.SAMPLE_RATE)]
+    assert result["total_frames"] == sum(c["frames"] for c in result["cues"])
+
+
+class FakeChatterbox(fakes.FakeRun):
+    """FakeRun plus the Chatterbox worker, whose script name matches neither of its cases."""
+
+    def __call__(self, args, *, timeout, cwd=None):
+        args = [str(a) for a in args]
+        if any(a.endswith("learning_media_chatterbox_worker.py") for a in args[:3]):
+            self.calls.append(args)
+            folder = Path(args[args.index("--out-dir") + 1])
+            scenes = json.loads(Path(args[args.index("--scenes") + 1]).read_text(encoding="utf-8"))
+            assert not folder.exists()
+            folder.mkdir(parents=True)
+            for index, _scene in enumerate(scenes, 1):
+                fakes.sine_wav(folder / f"scene-{index:03d}.wav", self.tone, rate=24000)
+            return subprocess.CompletedProcess(args, 0, json.dumps({"engine": "chatterbox-mlx-local"}) + "\n", "")
+        return super().__call__(args, timeout=timeout, cwd=cwd)
+
+    def workers(self):
+        return [c for c in self.calls if any(a.endswith("learning_media_chatterbox_worker.py") for a in c)]
+
+
+def _knobs(command):
+    """[exaggeration, cfg_weight, temperature, speed] as the worker received them."""
+    return [command[command.index("--exaggeration") + 1], command[command.index("--cfg-weight") + 1],
+            command[command.index("--temperature") + 1], command[command.index("--speed") + 1]]
+
+
+def _preset_knobs(name):
+    values = config.DELIVERY_PRESETS[name]
+    return [str(values["exaggeration"]), str(values["cfg_weight"]), str(values["temperature"]),
+            str(values["speed"])]
+
+
+def test_a_saved_script_drives_the_chatterbox_knobs_per_group(data, monkeypatch, tmp_path):
+    """End to end on the engine that carries the three delivery knobs: a saved script's
+    presets reach the worker, with one run per (voice, delivery) group."""
+    monkeypatch.setattr(narration, "_platform", lambda: "darwin")
+    monkeypatch.setattr(narration, "_exists", lambda path: True)
+    monkeypatch.setattr(config, "_which", lambda name: f"/opt/fake/bin/{name}")
+    voices = data / "content" / "voices"
+    voices.mkdir(parents=True)
+    fakes.sine_wav(voices / "en-house.wav", 0.1)
+    configure(data, narration={"engine": "chatterbox", "voice_en": "house"})
+    run = FakeChatterbox()
+    registry.use({"narration": Narration(run=run)})
+    script = api.save_script("statistics", "narration", {
+        "title": "Mean", "language": "en",
+        "scenes": [{"id": "a", "narration": "One.", "delivery": "warm"},
+                   {"id": "b", "narration": "Two.", "delivery": "lively", "pause": 1.2},
+                   {"id": "c", "narration": "Three."}]})
+    job = api.request("statistics", script["script_id"], "narration")
+    assert job["status"] == "completed", job
+    assert [_knobs(command) for command in run.workers()] == [_preset_knobs("warm"), _preset_knobs("lively"),
+                                                              ["0.5", "0.5", "0.8", "1.0"]]
+    cues = json.loads((data / "content" / "statistics" / job["job_id"] / "cues.json")
+                      .read_text(encoding="utf-8"))
+    speech = round(0.8 * narration.SAMPLE_RATE)
+    assert [c["frames"] for c in cues["cues"]] == [speech + round(0.6 * narration.SAMPLE_RATE),
+                                                  speech + round(1.2 * narration.SAMPLE_RATE),
+                                                  speech + round(0.6 * narration.SAMPLE_RATE)]
+    assert "delivery_ignored" not in cues      # Chatterbox applies the preset, so nothing is dropped
+
+
+def test_each_delivery_group_runs_with_its_own_knobs(data, monkeypatch, tmp_path):
+    monkeypatch.setattr(config, "_which", lambda name: f"/opt/fake/bin/{name}")
+    voices = data / "content" / "voices"
+    voices.mkdir(parents=True)
+    fakes.sine_wav(voices / "en-house.wav", 0.1)
+    run = FakeChatterbox()
+    lines = [{"id": "a", "text": "One.", "voice": "house", "delivery": "calm"},
+             {"id": "b", "text": "Two.", "voice": "house", "delivery": "lively"},
+             {"id": "c", "text": "Three.", "voice": "house"}]
+    Narration(run=run).speak(lines, "en", tmp_path / "job", engine="chatterbox-mlx-local")
+    jobs = run.workers()
+    assert len(jobs) == 3          # one worker run per (voice, delivery) group, first-seen order
+    assert [_knobs(command) for command in jobs] == [_preset_knobs("calm"), _preset_knobs("lively"),
+                                                     ["0.5", "0.5", "0.8", "1.0"]]
+
+
+def test_two_lines_sharing_a_delivery_share_one_worker_run(data, monkeypatch, tmp_path):
+    monkeypatch.setattr(config, "_which", lambda name: f"/opt/fake/bin/{name}")
+    voices = data / "content" / "voices"
+    voices.mkdir(parents=True)
+    fakes.sine_wav(voices / "en-house.wav", 0.1)
+    run = FakeChatterbox()
+    lines = [{"id": "a", "text": "One.", "voice": "house", "delivery": "warm"},
+             {"id": "b", "text": "Two.", "voice": "house", "delivery": "warm"}]
+    Narration(run=run).speak(lines, "en", tmp_path / "job", engine="chatterbox-mlx-local")
+    assert len(run.workers()) == 1
+    request = Path(run.workers()[0][run.workers()[0].index("--scenes") + 1])
+    assert len(json.loads(request.read_text(encoding="utf-8"))) == 2
+
+
+def test_an_os_voice_ignores_a_delivery_and_records_the_drop(data, mac, tmp_path):
+    """macos-say has no delivery knob at all: the preset is dropped and recorded, never refused."""
+    run = fakes.FakeRun()
+    lines = [{"id": "a", "text": "One.", "voice": "Samantha", "delivery": "lively"}]
+    result = Narration(run=run).speak(lines, "en", tmp_path / "job", engine="macos-say")
+    assert result["delivery_ignored"] == ["lively"]
+    says = [c for c in run.calls if c[0] == narration.SAY and "-o" in c]
+    assert len(says) == 1 and not any("exaggeration" in part for part in says[0])
+
+
+def test_a_model_engine_with_no_delivery_knobs_also_records_the_drop(data, monkeypatch, tmp_path):
+    """Qwen3-TTS takes neither speed nor the Chatterbox knobs, so a preset there is dropped too."""
+    monkeypatch.setattr(config, "_which", lambda name: f"/opt/fake/bin/{name}")
+    monkeypatch.setenv("LEARNING_QWEN_TTS_PYTHON", "/opt/qwen/bin/python")
+    monkeypatch.setenv("LEARNING_QWEN_TTS_MODEL", "/opt/qwen/model")
+    run = fakes.FakeRun()
+    lines = [{"id": "a", "text": "One.", "voice": "Ryan", "delivery": "warm"}]
+    result = Narration(run=run).speak(lines, "en", tmp_path / "job", engine="qwen3-tts-local")
+    assert result["delivery_ignored"] == ["warm"]
+    worker = [c for c in run.calls if c[0] == "/opt/qwen/bin/python"]
+    assert len(worker) == 1 and not any(part.startswith("--exaggeration") for part in worker[0])
+
+
+def test_an_unknown_delivery_is_refused_for_every_engine(data, mac, tmp_path):
+    lines = [{"id": "a", "text": "One.", "voice": "Samantha", "delivery": "shouty"}]
+    with pytest.raises(ContentError, match="Line 1 delivery must be one of"):
+        Narration(run=fakes.FakeRun()).speak(lines, "en", tmp_path / "job", engine="macos-say")
+    with pytest.raises(ContentError, match="Line 1 delivery must be one of"):
+        Narration(run=fakes.FakeRun()).speak(lines, "en", tmp_path / "job2", engine="qwen3-tts-local")
+
+
+@pytest.mark.parametrize("pause", [4, -0.5, "1", True, float("inf")])
+def test_a_bad_line_pause_is_refused_by_speak(data, mac, tmp_path, pause):
+    lines = [{"id": "a", "text": "One.", "voice": "Samantha", "pause": pause}]
+    with pytest.raises(ContentError, match="Line 1 pause must be 0-3 seconds"):
+        Narration(run=fakes.FakeRun()).speak(lines, "en", tmp_path / "job", engine="macos-say")
 
 
 

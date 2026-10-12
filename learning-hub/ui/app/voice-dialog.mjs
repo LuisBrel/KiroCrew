@@ -10,6 +10,10 @@
  * Nothing here invents a parameter: the controls are exactly the settings the pipeline
  * honours (engine, the per-language voices, tail silence). The engine ignores the
  * speaking rate, so that control is not shown rather than shown and ignored.
+ *
+ * The delivery presets are the same story: a preset row is a shortcut that WRITES the
+ * sliders (server-supplied ``delivery_presets``, one table, see backend/content/config.py),
+ * never a setting of its own, so the knobs stay the only value anything saves or reads.
  */
 import {h, button, uid} from './dom.mjs';
 import {friendlyError} from './api.mjs';
@@ -30,6 +34,8 @@ const CONTROLS = [
   ['cfg_weight', 'Adherence to the text', 0, 1, 0.05],
   ['temperature', 'Variation', 0.1, 2, 0.05],
 ];
+/** Slider key -> the label it is shown under, so a preset button can say what it writes. */
+const CONTROL_LABELS = Object.fromEntries(CONTROLS.map(([key, label]) => [key, label]));
 const LANGUAGES = [['en', 'English'], ['de', 'German']];
 
 function option(value, label, selected) {
@@ -58,6 +64,11 @@ function labeled(text, control) {
   return h('label', {class: 'lh-voice-row', attrs: {for: id}}, h('span', {class: 'lh-small', text}), control);
 }
 
+/** What one preset would write, in the sliders' own words, for the button's tooltip. */
+function presetWords(values, keys) {
+  return keys.filter(key => key in values).map(key => `${CONTROL_LABELS[key] || key} ${values[key]}`).join(', ');
+}
+
 /** Voices of one engine for one language, as [value, label] pairs. */
 function voiceOptions(engine, language) {
   const list = (engine && engine.voices && engine.voices[language]) || [];
@@ -79,6 +90,7 @@ function ensureVoiceStyles(root) {
 .lh-voice-fields { display: grid; gap: 14px; }
 .lh-voice-row { display: grid; gap: 6px; }
 .lh-voice-engines, .lh-voice-langs, .lh-voice-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.lh-voice-presets { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .lh-voice-engine { display: inline-flex; gap: 6px; align-items: center; }
 .lh-voice-slide { display: grid; gap: 4px; }
 .lh-voice-slidehead { display: flex; gap: 8px; align-items: baseline; }
@@ -99,7 +111,7 @@ export function openVoiceSettings(ctx, {kind = 'narration', onSaved = null} = {}
   const stage = h('div', {class: 'lh-voice-fields'});
   const player = h('audio', {attrs: {controls: '', preload: 'none'}, dataset: {part: 'voice-preview'}});
   player.hidden = true;
-  const data = {settings: null, engines: [], defaults: null, preview: null, poll: null};
+  const data = {settings: null, engines: [], defaults: null, presets: {}, preview: null, poll: null};
   let language = 'en';
   let previewLanguage = 'en';
 
@@ -192,6 +204,27 @@ export function openVoiceSettings(ctx, {kind = 'narration', onSaved = null} = {}
       stage.appendChild(sliderRow(key, label, min, max, step, narration[key]));
     }
 
+    // Delivery presets: one button per server-supplied preset, which WRITES the sliders
+    // above rather than setting anything of its own. Only the knobs this engine reports are
+    // written, so a button can never set a value the engine would ignore, and the sliders
+    // stay the one place the value lives (Save posts exactly those numbers).
+    const controls = (engine && engine.controls) || [];
+    const presetButtons = Object.entries(data.presets)
+      .filter(([, values]) => controls.some(key => key in values))
+      .map(([name, values]) => {
+        const words = presetWords(values, controls);
+        const preset = button(name.charAt(0).toUpperCase() + name.slice(1),
+                              {cls: 'lh-btn', title: `Set the sliders to ${words}`,
+                               onClick: () => applyPreset(values, controls)});
+        preset.dataset.preset = name;
+        return preset;
+      });
+    if (presetButtons.length) {
+      stage.appendChild(labeled('Delivery preset',
+        h('div', {class: 'lh-voice-presets', attrs: {role: 'group', 'aria-label': 'Delivery presets'}},
+          presetButtons)));
+    }
+
     // Audition: renders one line through the engine the settings currently select.
     const line = h('input', {type: 'text', class: 'lh-input', value: PREVIEW_LINE,
                              attrs: {'aria-label': 'Line to audition'}});
@@ -238,6 +271,19 @@ export function openVoiceSettings(ctx, {kind = 'narration', onSaved = null} = {}
     if (!data.settings) return;
     data.settings[section][key] = value;
     if (key === 'engine') { reconcileVoices('narration'); reconcileVoices('podcast'); }
+    render();
+  }
+
+  /** Write a preset's own knob values into the narration settings the sliders show.
+   *
+   *  A preset is a shortcut over the sliders, never a second value: it is applied here and
+   *  then it is gone, and Save posts the knob numbers regardless of how they were chosen.
+   *  *keys* is the chosen engine's control list, so only knobs that engine reads are set.
+   */
+  function applyPreset(values, keys) {
+    if (!data.settings) return;
+    const narration = currentNarration();
+    for (const key of keys) if (key in values) narration[key] = values[key];
     render();
   }
 
@@ -314,6 +360,7 @@ export function openVoiceSettings(ctx, {kind = 'narration', onSaved = null} = {}
       data.settings = seen.settings;
       data.engines = seen.engines || [];
       data.defaults = seen.defaults || null;
+      data.presets = seen.delivery_presets || {};
       render();
     } catch (error) {
       notice.textContent = friendlyError(error, 'The voice settings could not be read.');

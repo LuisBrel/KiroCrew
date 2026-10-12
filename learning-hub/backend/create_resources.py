@@ -192,7 +192,10 @@ def tutor_request(kind, topic, prompt, course, *, scope=None):
                 f'each a few clear sentences. Write it to be HEARD rather than read: short sentences, signpost '
                 f'each scene ("First...", "Now...", "Finally..."), and for the hardest idea in a scene give one '
                 f'everyday picture or analogy before the technical term -- say the idea in plain words first, then '
-                f'name it. Say any list as speech instead of reading it out. Save it with save_content_script '
+                f'name it. Say any list as speech instead of reading it out. Give the delivery some shape: send a '
+                f'delivery preset per scene -- "calm", "warm" or "lively" ("delivery": "warm") -- and, where a '
+                f'breath or a beat helps, a pause after that scene in seconds from 0 to 3 ("pause": 0.8); the same '
+                f'temperature the whole way through is the thing to avoid. Save it with save_content_script '
                 f'(kind "narration", language "{lang}"). ' + made)
     if kind == "podcast":
         return (f'Please write a two-voice podcast script about "{topic}"{focus} from my course sources: host A asks '

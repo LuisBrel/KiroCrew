@@ -153,3 +153,32 @@ def test_each_engine_advertises_only_the_controls_it_reads(data):
     rows = {row["engine"]: row for row in route("GET", ["content", "settings"])["engines"]}
     assert rows["kokoro-mlx-local"]["controls"] == ["speed"]
     assert rows["chatterbox-mlx-local"]["controls"] == ["speed", "exaggeration", "cfg_weight", "temperature"]
+
+
+def test_the_delivery_presets_are_offered_from_the_one_config_table(data):
+    """The popup's preset row reads the one table, and it is the table the pipeline reads."""
+    seen = route("GET", ["content", "settings"])["delivery_presets"]
+    assert seen == config.DELIVERY_PRESETS
+    assert seen["warm"] == {"speed": 1.0, "exaggeration": 0.5, "cfg_weight": 0.5, "temperature": 0.8}
+    for values in seen.values():
+        assert set(values) == {"speed", "exaggeration", "cfg_weight", "temperature"}
+
+
+@pytest.mark.parametrize("name", sorted(config.DELIVERY_PRESETS))
+def test_every_preset_knob_value_passes_the_knobs_own_validation(data, name):
+    """A preset is a convenience over the knobs: its values must be values the knobs accept."""
+    values = config.DELIVERY_PRESETS[name]
+    saved = route("POST", ["content", "settings"], {"narration": dict(values)})["settings"]["narration"]
+    assert {key: saved[key] for key in values} == values
+    assert "preset" not in config.config_path().read_text(encoding="utf-8")
+
+
+def test_a_preset_is_never_a_setting_of_its_own(data):
+    """No second source of truth: a preset name cannot be stored beside the knobs it writes."""
+    with pytest.raises(ValueError):
+        route("POST", ["content", "settings"], {"narration": {"preset": "calm"}})
+    with pytest.raises(ValueError):
+        route("POST", ["content", "settings"], {"narration": {"delivery": "calm"}})
+    with pytest.raises(ValueError):
+        route("POST", ["content", "settings"], {"delivery_presets": {"calm": {"speed": 1}}})
+    assert not config.config_path().exists()

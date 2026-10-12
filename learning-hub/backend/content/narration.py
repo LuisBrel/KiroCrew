@@ -15,11 +15,21 @@ script plus a base64 JSON payload of paths, voice and rate.
 
 ``speak()`` is shared: the podcast backend calls it with two voices and the
 narrated-slides backend with one line per slide.
+
+A line may carry two optional delivery hints: ``pause`` (seconds of silence after that
+line, falling back to the job's ``tail_silence``) and ``delivery`` (a preset name from
+``config.DELIVERY_PRESETS``, whose knob values replace the job-level ones for that group
+of lines). A line with neither is read exactly as it was before the hints existed. The
+engines that read no delivery knob at all (the two OS voices and Qwen3-TTS) ignore a
+preset rather than refuse it, and the drop is recorded in the result; refusing would fail
+an otherwise renderable script (``macos-say`` is the default engine) for a hint the engine
+has no knob to apply.
 """
 from __future__ import annotations
 
 import base64
 import json
+import math
 import os
 import re
 import sys
@@ -65,6 +75,24 @@ SAPI_SPEAK_SCRIPT = (
     "$s.SetOutputToWaveFile([string]$r.out, $f); "
     "$s.Speak([IO.File]::ReadAllText([string]$r.text, [Text.Encoding]::UTF8)) } "
     "finally { $s.Dispose() }")
+
+
+def line_hints(row):
+    """The optional delivery hints of a script scene or a podcast turn.
+
+    ``pause`` is the silence after that line; ``delivery`` names a preset from
+    ``config.DELIVERY_PRESETS``. A row with neither returns an empty map, so the caller can
+    splat the result into a narration line and a script without hints stays byte-for-byte
+    what it was before the hints existed.
+    """
+    return {key: row[key] for key in ("pause", "delivery") if key in row}
+
+
+def _pause_seconds(value, what):
+    """*value* seconds of silence, 0-3, or a labelled ContentError naming the key it came from."""
+    if type(value) not in (int, float) or not math.isfinite(value) or not 0 <= value <= 3:
+        raise ContentError(f"{what} must be 0-3 seconds")
+    return value
 
 
 def _platform():
@@ -288,6 +316,22 @@ class Narration:
         if len({row["id"] for row in lines}) != len(lines):
             raise ContentError("Narration line ids must be unique")
 
+    @staticmethod
+    def _check_hints(lines):
+        """Validate the optional per-line ``pause`` (0-3 s) and ``delivery`` (a preset name).
+
+        A line without them keeps the job's own tail silence and knob values. An unknown
+        preset is refused for every engine, before any engine is chosen, so a bad hint is
+        reported as the labelled ContentError it is rather than as a worker failure.
+        """
+        for index, row in enumerate(lines, 1):
+            if "pause" in row:
+                _pause_seconds(row["pause"], f"Line {index} pause")
+            preset = row.get("delivery")
+            if preset is not None and preset not in config.DELIVERY_PRESETS:
+                raise ContentError(f"Line {index} delivery must be one of "
+                                   + ", ".join(config.DELIVERY_PRESETS))
+
     def _say_voices(self):
         listing = self.run([SAY, "-v", "?"], timeout=60).stdout or ""
         found = {}
@@ -323,9 +367,15 @@ class Narration:
             raise ContentError(f"Windows speech wrote no audio for {Path(text_path).name}")
 
     def _worker_clips(self, engine, lines, language, out, timeout):
-        """Run LP's worker once per voice and batch; returns one source WAV per line."""
+        """Run LP's worker once per (voice, delivery) group and batch; one source WAV per line.
+
+        A line's ``delivery`` names a preset in ``config.DELIVERY_PRESETS``; the group's
+        knobs are that preset's values. A line without a delivery keeps the job-level knobs
+        exactly as before, and each group is passed only the knobs its engine reads.
+        """
         audio = lp.audio()
         cfg = config.load()
+        job_knobs = cfg["narration"]
         if engine == audio.ENGINE_KOKORO and language != "en":
             raise ContentError("The Kokoro engine narrates English only")
         if engine == audio.ENGINE_QWEN3_TTS:
@@ -336,12 +386,13 @@ class Narration:
             python, model, flag = audio.kokoro_python(), audio.kokoro_model(), "--voice"
         sources, groups = [None] * len(lines), {}
         for index, row in enumerate(lines):
-            groups.setdefault(row["voice"], []).append(index)
+            groups.setdefault((row["voice"], row.get("delivery")), []).append(index)
         batch = 0
-        for voice, indexes in groups.items():
+        for (voice, delivery), indexes in groups.items():
             problem = voice_problem(engine, voice)
             if problem:
                 raise ContentError(problem)
+            knobs = config.DELIVERY_PRESETS[delivery] if delivery else job_knobs
             # Chatterbox takes the resolved clip, the other engines take the voice name.
             target = str(reference_for(voice, language)) if engine == audio.ENGINE_CHATTERBOX else voice
             for start in range(0, len(indexes), BATCH):
@@ -355,11 +406,11 @@ class Narration:
                 # takes --speed, and Chatterbox additionally exposes its own delivery knobs.
                 extra = []
                 if engine in (audio.ENGINE_KOKORO, audio.ENGINE_CHATTERBOX):
-                    extra += ["--speed", str(cfg["narration"]["speed"])]
+                    extra += ["--speed", str(knobs["speed"])]
                 if engine == audio.ENGINE_CHATTERBOX:
-                    extra += ["--exaggeration", str(cfg["narration"]["exaggeration"]),
-                              "--cfg-weight", str(cfg["narration"]["cfg_weight"]),
-                              "--temperature", str(cfg["narration"]["temperature"])]
+                    extra += ["--exaggeration", str(knobs["exaggeration"]),
+                              "--cfg-weight", str(knobs["cfg_weight"]),
+                              "--temperature", str(knobs["temperature"])]
                 result = self.run([python, lp.worker(engine), "--model", model, "--scenes", request,
                                    "--out-dir", folder, flag, target, "--language", language, *extra],
                                   timeout=timeout)
@@ -370,9 +421,15 @@ class Narration:
 
     def speak(self, lines, language, out_dir, *, engine, rate=165, tail_silence=0.6,
               stem="line", joined="narration"):
-        """Narrate ``lines`` ([{id, text, voice}]) into *out_dir*; returns the cue list."""
+        """Narrate ``lines`` ([{id, text, voice, pause?, delivery?}]) into *out_dir*.
+
+        Returns the cue list. Each line is followed by its own ``pause`` seconds of silence
+        (the job's ``tail_silence`` when it has none), and a ``delivery`` preset replaces the
+        job-level knobs for the lines that share it.
+        """
         audio = lp.audio()
         self._validate(lines, language)
+        self._check_hints(lines)
         cfg = config.load()
         sapi = engine == ENGINE_SAPI
         ffmpeg = None if sapi else config.find_tool(cfg, "ffmpeg")
@@ -391,14 +448,33 @@ class Narration:
                     raise ContentError(f"Voice {voice!r} is not an installed {language} voice. "
                                        f"{voice_fix(engine)}")
             sources = None
-        elif engine in (audio.ENGINE_QWEN3_TTS, audio.ENGINE_KOKORO):
+        # Chatterbox is in this branch because it is a model engine with an LP worker, exactly
+        # like the other two: `_worker_clips` has always handled it (reference clip, delivery
+        # knobs), but leaving it out here refused every Chatterbox render -- the engine the GUI
+        # offers and the only one that carries German AND the three delivery knobs -- with
+        # "Unknown narration engine". No other engine's behaviour changes.
+        elif engine in (audio.ENGINE_QWEN3_TTS, audio.ENGINE_KOKORO, audio.ENGINE_CHATTERBOX):
             sources = self._worker_clips(engine, lines, language, out, timeout)
         else:
             raise ContentError(f"Unknown narration engine {engine!r}")
-        return self._measure(lines, out, ffmpeg, sources, rate, tail_silence, stem, joined, timeout, sapi=sapi)
+        result = self._measure(lines, out, ffmpeg, sources, rate, tail_silence, stem, joined, timeout, sapi=sapi)
+        # These engines read no delivery knob at all: macOS `say` and Windows SAPI take only a
+        # voice and a words-per-minute rate, and Qwen3-TTS takes neither speed nor the
+        # Chatterbox knobs. A preset on them is therefore ignored rather than refused -- refusing
+        # would fail an otherwise renderable script (macos-say is the default engine) for a hint
+        # the engine cannot use -- and the drop is recorded, so it is never silent. Kokoro stays
+        # out of this list: it reads speed, so a preset on it is partly applied.
+        if engine in (audio.ENGINE_MACOS_SAY, ENGINE_SAPI, audio.ENGINE_QWEN3_TTS):
+            ignored = sorted({row["delivery"] for row in lines if row.get("delivery")})
+            if ignored:
+                result["delivery_ignored"] = ignored
+        return result
 
     def _measure(self, lines, out, ffmpeg, sources, rate, tail_silence, stem, joined, timeout, *, sapi=False):
         """Per-line 48 kHz mono PCM, padded, measured with LP inspect_wav, then joined.
+
+        Each line is padded with its own ``pause`` seconds of silence, or the job's
+        ``tail_silence`` when the line carries none.
 
         With ``sapi`` the engine already writes 48 kHz mono PCM, so padding and joining
         use the stdlib ``wave`` module and ffmpeg is never called.
@@ -407,9 +483,10 @@ class Narration:
         if type(tail_silence) not in (int, float) or not 0 <= tail_silence <= 3:
             raise ContentError("Tail silence must be 0-3 seconds")
         quiet = [ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-n"]
-        pad_frames = round(tail_silence * SAMPLE_RATE)
         cues, cursor = [], 0
         for index, row in enumerate(lines, 1):
+            pad_frames = round(_pause_seconds(row["pause"] if "pause" in row else tail_silence,
+                                              f"Line {index} pause") * SAMPLE_RATE)
             name = f"{stem}-{index:03d}"
             text_path = out / f"{name}.txt"
             text_path.write_text(row["text"], encoding="utf-8", newline="\n")
@@ -481,7 +558,9 @@ class Narration:
     # ----------------------------------------------------------------- render
     def render(self, spec, out_dir):
         out = Path(out_dir)
-        lines = [{"id": scene["id"], "text": scene["narration"], "voice": spec["voice"]}
+        # A scene's optional pause/delivery ride along on its line; a scene with neither
+        # produces the same line it always did.
+        lines = [{"id": scene["id"], "text": scene["narration"], "voice": spec["voice"], **line_hints(scene)}
                  for scene in spec["scenes"]]
         result = self.speak(lines, spec["language"], out, engine=spec["engine"], rate=spec["rate"],
                             tail_silence=spec["tail_silence"], stem="scene", joined="narration")

@@ -88,7 +88,13 @@ def _engine_voices(engine):
 
 def settings():
     """What the voice-settings GUI edits: the effective settings and each engine's
-    readiness plus the voices it can actually offer per language. Never writes."""
+    readiness plus the voices it can actually offer per language. Never writes.
+
+    ``delivery_presets`` is the one table of named delivery presets, offered so the popup
+    can turn a temperature into one click. A preset is a shortcut over the knobs below it,
+    never a setting of its own: choosing one writes the knob values, and the knobs are
+    still the only thing the pipeline reads.
+    """
     cfg = config.load()
     engines = []
     for engine in GUI_ENGINES:
@@ -102,11 +108,17 @@ def settings():
             "engines": engines,
             "defaults": {"narration": dict(config.DEFAULTS["narration"]),
                          "podcast": dict(config.DEFAULTS["podcast"])},
-            "podcast_voices": ["voice_a", "voice_b", "voice_a_de", "voice_b_de"]}
+            "podcast_voices": ["voice_a", "voice_b", "voice_a_de", "voice_b_de"],
+            "delivery_presets": {name: dict(values) for name, values in config.DELIVERY_PRESETS.items()}}
 
 
 def save_settings(patch):
-    """Persist GUI edits (narration + podcast only), refusing anything unknown."""
+    """Persist GUI edits (narration + podcast only), refusing anything unknown.
+
+    A delivery preset is never stored here: the popup applies a preset to the knobs and
+    posts those knob values, so the knobs stay the one saved source of a delivery setting,
+    and a preset name arriving as a setting key is refused like any other unknown key.
+    """
     if not isinstance(patch, dict):
         raise ContentError("settings must be an object")
     allowed = {"narration": tuple(config.DEFAULTS["narration"]), "podcast": tuple(config.DEFAULTS["podcast"])}

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 import secrets
 
@@ -22,6 +23,11 @@ MAX_CHARS = 30000
 COLOR = re.compile(r"#[0-9a-fA-F]{6}")
 BACKEND_KINDS = {"narration": "narration", "podcast": "podcast", "image": "image-brief",
                  "narrated-slides": "slides"}
+#: The one optional delivery hint a podcast turn may carry (a narration scene may also
+#: carry a ``delivery`` preset). Both are optional: a script without them is stored and
+#: rendered exactly as it was before they existed.
+TURN_HINTS = {"pause"}
+SCENE_HINTS = {"pause", "delivery"}
 
 
 def _keys(payload, allowed, required, what):
@@ -53,17 +59,40 @@ def _lines(rows, what, low, high):
     return rows
 
 
+def _pause(value, what):
+    """*value* seconds of silence after a scene or turn, 0-3, or a labelled refusal.
+
+    *what* names the offending key, so a bad hint comes back as a ContentError that
+    says which key of which kind was wrong -- never a bare ValueError.
+    """
+    if type(value) not in (int, float) or not math.isfinite(value) or not 0 <= value <= 3:
+        raise ContentError(f"{what} must be 0-3 seconds")
+    return value
+
+
+def _delivery(value, what):
+    """A delivery preset name from ``config.DELIVERY_PRESETS``, or a labelled refusal."""
+    if value not in config.DELIVERY_PRESETS:
+        raise ContentError(f"{what} must be one of " + ", ".join(config.DELIVERY_PRESETS))
+    return value
+
+
 def narration(payload):
     _keys(payload, {"title", "language", "scenes"}, {"language", "scenes"}, "narration")
     scenes, ids = [], set()
     for row in _lines(payload["scenes"], "scenes", 1, 50):
-        if not isinstance(row, dict) or set(row) != {"id", "narration"}:
-            raise ContentError("Each scene is {id, narration}")
+        if not isinstance(row, dict) or not {"id", "narration"} <= set(row) <= {"id", "narration", *SCENE_HINTS}:
+            raise ContentError("Each scene is {id, narration, pause?, delivery?}")
         check_id(row["id"], SIMPLE_ID, "scene id")
         if row["id"] in ids:
             raise ContentError("Scene ids must be unique")
         ids.add(row["id"])
-        scenes.append({"id": row["id"], "narration": clean_text(row["narration"], "narration")})
+        scene = {"id": row["id"], "narration": clean_text(row["narration"], "narration")}
+        if "pause" in row:
+            scene["pause"] = _pause(row["pause"], "Scene pause")
+        if "delivery" in row:
+            scene["delivery"] = _delivery(row["delivery"], "Scene delivery")
+        scenes.append(scene)
     if sum(len(s["narration"]) for s in scenes) > MAX_CHARS:
         raise ContentError(f"Narration exceeds {MAX_CHARS} characters")
     return {"title": _title(payload), "language": _language(payload), "scenes": scenes}
@@ -77,9 +106,13 @@ def podcast(payload):
     names = {key: clean_text(value, f"name {key}", high=40) for key, value in names.items()}
     turns = []
     for row in _lines(payload["turns"], "turns", 2, 80):
-        if not isinstance(row, dict) or set(row) != {"speaker", "text"} or row["speaker"] not in ("A", "B"):
-            raise ContentError("Each turn is {speaker: A or B, text}")
-        turns.append({"speaker": row["speaker"], "text": clean_text(row["text"], "turn text")})
+        if not isinstance(row, dict) or not {"speaker", "text"} <= set(row) <= {"speaker", "text", *TURN_HINTS} \
+                or row["speaker"] not in ("A", "B"):
+            raise ContentError("Each turn is {speaker: A or B, text, pause?}")
+        turn = {"speaker": row["speaker"], "text": clean_text(row["text"], "turn text")}
+        if "pause" in row:
+            turn["pause"] = _pause(row["pause"], "Turn pause")
+        turns.append(turn)
     if {t["speaker"] for t in turns} != {"A", "B"}:
         raise ContentError("A two-voice podcast needs turns from both A and B")
     if sum(len(t["text"]) for t in turns) > MAX_CHARS:

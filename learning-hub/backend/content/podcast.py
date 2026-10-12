@@ -4,6 +4,9 @@ The script is written by the tutor agent and saved with ``save_script`` (kind
 ``podcast``); this backend never writes words. Each turn is narrated with the
 voice configured for its speaker (``podcast.voice_a`` / ``podcast.voice_b``,
 or the ``_de`` pair for German), through the narration backend's ``speak()``.
+A turn may carry an optional ``pause`` (seconds of silence after it); it travels the
+same path as a narration scene's hints, so a script without one is read exactly as
+it was before.
 """
 from __future__ import annotations
 
@@ -12,7 +15,7 @@ from pathlib import Path
 
 from . import config, registry
 from .base import CANDIDATE_LABEL, ContentError, make_status
-from .narration import ENGINE_SAPI, SAPI_LIST_VOICES, srt, voice_problem
+from .narration import ENGINE_SAPI, SAPI_LIST_VOICES, line_hints, srt, voice_problem
 
 VOICE_FIX = ('Set podcast.voice_a and podcast.voice_b in data/content/config.json to two different '
              'voices (for German also podcast.voice_a_de / voice_b_de). macOS lists them with: say -v "?"')
@@ -65,8 +68,10 @@ class Podcast:
     def render(self, spec, out_dir):
         out = Path(out_dir)
         voices, names = spec["voices"], spec["names"]
+        # A turn's optional pause rides along on its line (see narration.line_hints).
         lines = [{"id": f"turn-{index:03d}", "text": turn["text"], "voice": voices[turn["speaker"]],
-                  "speaker": turn["speaker"]} for index, turn in enumerate(spec["turns"], 1)]
+                  "speaker": turn["speaker"], **line_hints(turn)}
+                 for index, turn in enumerate(spec["turns"], 1)]
         result = registry.get("narration").speak(
             lines, spec["language"], out, engine=spec["engine"], rate=spec["rate"],
             tail_silence=spec["tail_silence"], stem="turn", joined="podcast")

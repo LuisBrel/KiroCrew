@@ -80,8 +80,16 @@ export function jobTitle(job, scripts) {
 
 export function scriptRequest(backend, title) {
   const w = BACKEND_WORDS[backend];
+  /** The narration brief also asks for the two per-scene delivery hints the pipeline reads
+   *  (backend/content/narration.py): a "delivery" preset per scene, and an optional "pause"
+   *  in seconds after it. The same wording is sent by the Create card (create_resources.py). */
+  const heard = ' Write it to be heard: short sentences, signpost each scene, say any list as speech, and give one'
+    + ' everyday picture or analogy for the hardest idea. Give the delivery some shape: send a delivery preset per'
+    + ' scene -- "calm", "warm" or "lively" ("delivery": "warm") -- and, where a breath or a beat helps, a pause'
+    + ' after that scene in seconds from 0 to 3 ("pause": 0.8); the same temperature the whole way through is the'
+    + ' thing to avoid.';
   const extra = backend === 'podcast' ? ' Use two speakers, A and B, and keep it under ten minutes.'
-    : backend === 'narration' ? ' Write it to be heard: short sentences, signpost each scene, say any list as speech, and give one everyday picture or analogy for the hardest idea.'
+    : backend === 'narration' ? heard
     : backend === 'image' ? ' Include alt text that describes the picture.' : backend === 'narrated-slides' ? ' Keep it to at most eight slides.' : '';
   return `Please write ${w.script} about "${title}" from my course sources and save it with save_content_script, so I can make it in the Content studio.${extra}`;
 }

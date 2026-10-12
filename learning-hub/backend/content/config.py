@@ -5,6 +5,11 @@ app updates and never ships in the install candidate. Unknown keys are refused
 rather than ignored, so a typo shows up as an ``error`` row in the GUI instead
 of silently falling back to a default. Reading the settings never creates a
 file or a folder.
+
+``DELIVERY_PRESETS`` is the one place the GUI's named delivery presets are
+defined. A preset is a *shortcut over the knobs*: it names values for the
+narration knobs below, and it is never a second place a value can live, so the
+knobs stay the only thing the pipeline reads.
 """
 from __future__ import annotations
 
@@ -38,6 +43,17 @@ DEFAULTS = {
               "steps": 30, "size": 1024},
     "tools": {"ffmpeg": None, "ffprobe": None},
     "jobs": {"max_concurrent": 1, "timeout": 1800, "deadline": 7200},
+}
+#: Named delivery presets: a preset maps its name to the *knob values* it stands for, so
+#: choosing one writes those knobs rather than being stored beside them. A script scene or
+#: a podcast turn may name one (``"delivery": "warm"``) and the narration backend reads the
+#: preset's values for that group of lines. Every value must stay inside the ranges
+#: ``_validate`` enforces on the matching knob, or a preset could save a file the next read
+#: refuses; ``tests/test_content_settings.py`` holds that check.
+DELIVERY_PRESETS = {
+    "calm": {"speed": 0.95, "exaggeration": 0.35, "cfg_weight": 0.6, "temperature": 0.7},
+    "warm": {"speed": 1.0, "exaggeration": 0.5, "cfg_weight": 0.5, "temperature": 0.8},
+    "lively": {"speed": 1.1, "exaggeration": 0.8, "cfg_weight": 0.4, "temperature": 1.0},
 }
 #: Environment overrides; Qwen3-TTS and Kokoro paths keep Learning Protocol's own
 #: variables (LEARNING_QWEN_TTS_PYTHON/MODEL, LEARNING_KOKORO_PYTHON/MODEL),
