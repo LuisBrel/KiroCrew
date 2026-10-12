@@ -14,7 +14,7 @@ belongs to the owner-configured Learning Protocol worker on that machine.
 
 | Backend | Script kind (tutor writes) | Engine | Outputs |
 |---|---|---|---|
-| `narration` | `narration` `{title?, language, scenes:[{id, narration, pause? 0-3 s, delivery? calm\|warm\|lively}]}` (1-50 scenes) | `macos-say` (default), `qwen3-tts-local`, `kokoro-mlx-local` | audio, subtitles, cues |
+| `narration` | `narration` `{title?, language, scenes:[{id, narration, pause? 0-3 s, delivery? calm\|warm\|lively}]}` (1-50 scenes) | `macos-say` (default), `qwen3-tts-local`, `kokoro-mlx-local`, `chatterbox-mlx-local` | audio, subtitles, cues |
 | `podcast` | `podcast` `{title, language, concept?, names?:{A,B}, turns:[{speaker A\|B, text, pause? 0-3 s}]}` (2-80 turns) | narration engine, two configured voices | audio, subtitles, transcript, cues |
 | `image` | `image-brief` `{prompt, alt, negative_prompt?, caption?, size?, seed?}` | Pruna-optimised Qwen-Image in a local venv | image, prompt |
 | `narrated-slides` | `slides` `{title, language, slides:[{id, narration, image?}]}` (1-30) | narration + ffmpeg still-image mux | video, subtitles, audio, manifest |
@@ -67,12 +67,16 @@ File: `<learning-hub app>/data/content/config.json` (app storage; absent = defau
 never shipped, never created by reading). Unknown keys are refused, so a typo shows as
 an `error` row instead of a silent default. Every key, with its default:
 
-- `narration.engine` = `macos-say` (aliases `say`; or `windows-sapi` (alias `sapi`), `qwen3-tts`, `kokoro`).
+- `narration.engine` = `macos-say` (aliases `say`; or `windows-sapi` (alias `sapi`), `qwen3-tts`, `kokoro`, `chatterbox`).
   On Windows set `windows-sapi`: it uses the built-in System.Speech voices, downloads nothing
   and needs no ffmpeg (narrated slides still need ffmpeg and ffprobe on PATH). List the voices
   with `powershell -NoProfile -Command "Add-Type -AssemblyName System.Speech; (New-Object System.Speech.Synthesis.SpeechSynthesizer).GetInstalledVoices().VoiceInfo.Name"`
   and set `voice_en` (and `podcast.voice_a`/`voice_b`) to two of them, e.g. `Microsoft Zira Desktop`
   and `Microsoft David Desktop`. Image generation stays unsupported on Windows.
+- `chatterbox` (`chatterbox-mlx-local`) is the multilingual model engine: `en` and `de`, and it owns the
+  delivery knobs `narration.speed`, `narration.exaggeration`, `narration.cfg_weight` and
+  `narration.temperature`. The voice-settings popup offers exactly the two model engines, `kokoro` and
+  `chatterbox`; `macos-say`, `windows-sapi` and `qwen3-tts` are set in this file instead.
 - `narration.voice_en` = `Samantha`, `narration.voice_de` = `Anna`
 - `narration.rate` = 165 (80-250), `narration.tail_silence` = 0.6 (0-3 s)
 - `podcast.voice_a`, `podcast.voice_b`, `podcast.voice_a_de`, `podcast.voice_b_de` =
