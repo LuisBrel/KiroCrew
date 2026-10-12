@@ -9,10 +9,16 @@ for another 30 GB download in a format the machine does not have.
 Everything stays on this machine: the endpoint is a local http address, no credential is used, and
 the workflow template, the checkpoint names in it and the request are all files on disk.
 
+It lives here, outside the app's ``backend/`` package, on purpose: the Learning Hub backend is
+HTTP-free by construction (a test in tests/test_chat_gateway.py enforces it), so every call to the
+local renderer sits in this worker and the backend only ever runs it as a subprocess -- the same shape
+as every other engine this app drives.
+
 Usage:
-    <python> -B comfy_image_worker.py --endpoint http://127.0.0.1:8000 \
+    <python> -B learning_media_comfy_worker.py --endpoint http://127.0.0.1:8000 \
         --workflow <template.json> --request <request.json> --out <new image.png> \
         [--timeout 900]
+    <python> -B learning_media_comfy_worker.py --endpoint <url> --probe     # is the server up?
 
 ``--request`` is ``{"prompt":…, "negative_prompt":…, "size":1024, "seed":…, "steps":8, "prefix":…}``.
 Only ``--workflow``'s own placeholders are filled; a template that does not name a value keeps its
@@ -103,11 +109,36 @@ def _http_json(url, payload=None, timeout=30):
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--endpoint", required=True, help="the local ComfyUI base url")
-    parser.add_argument("--workflow", required=True, help="a ComfyUI API workflow template (JSON)")
-    parser.add_argument("--request", required=True, help="the values to fill the template with")
-    parser.add_argument("--out", required=True, help="new PNG file to write")
+    parser.add_argument("--workflow", help="a ComfyUI API workflow template (JSON)")
+    parser.add_argument("--request", help="the values to fill the template with")
+    parser.add_argument("--out", help="new PNG file to write")
     parser.add_argument("--timeout", type=int, default=900, help="seconds to wait for the picture")
+    parser.add_argument("--probe", action="store_true",
+                        help="ask the server what it is and print one JSON line, without rendering")
     args = parser.parse_args(argv)
+
+    if args.probe:
+        # Readiness is a question only the server can answer, so the backend asks through this worker
+        # rather than calling out itself. No model is loaded and no picture is made.
+        if not args.endpoint.startswith(("http://127.0.0.1", "http://localhost", "http://[::1]")):
+            print(f"comfy-worker: --endpoint must be a local address, got {args.endpoint!r}", file=sys.stderr)
+            return 2
+        try:
+            stats = _http_json(f"{args.endpoint.rstrip('/')}/system_stats", timeout=5)
+        except Exception as error:  # noqa: BLE001 - any answer other than a JSON reply means not ready
+            print(f"comfy-worker: nothing answered at {args.endpoint}: {type(error).__name__}: {error}",
+                  file=sys.stderr)
+            return 1
+        system = stats.get("system") if isinstance(stats, dict) else {}
+        devices = stats.get("devices") if isinstance(stats, dict) else []
+        print(json.dumps({"engine": ENGINE, "endpoint": args.endpoint,
+                          "comfyui_version": (system or {}).get("comfyui_version"),
+                          "device": (devices[0].get("name") if devices else None)}))
+        return 0
+    for needed in ("workflow", "request", "out"):
+        if not getattr(args, needed):
+            print(f"comfy-worker: invalid request: --{needed} is required unless --probe is used", file=sys.stderr)
+            return 2
 
     try:
         request = _validate_request(args)

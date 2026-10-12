@@ -57,7 +57,12 @@ class FakeComfy(fakes.FakeRun):
 
     def __call__(self, args, *, timeout, cwd=None):
         args = [str(a) for a in args]
-        if any(a.endswith("comfy_image_worker.py") for a in args[:3]):
+        if any(a.endswith("learning_media_comfy_worker.py") for a in args[:3]) and "--probe" in args:
+            self.calls.append(args)
+            return __import__("subprocess").CompletedProcess(
+                args, 0, json.dumps({"engine": "comfyui", "endpoint": args[args.index("--endpoint") + 1],
+                                     "comfyui_version": "0.37.0", "device": "mps"}) + "\n", "")
+        if any(a.endswith("learning_media_comfy_worker.py") for a in args[:3]):
             self.calls.append(args)
             request = json.loads(Path(args[args.index("--request") + 1]).read_text(encoding="utf-8"))
             Path(args[args.index("--out") + 1]).write_bytes(solid_png(request["size"], request["size"]))
@@ -67,27 +72,48 @@ class FakeComfy(fakes.FakeRun):
         return super().__call__(args, timeout=timeout, cwd=cwd)
 
     def comfy(self):
-        return [c for c in self.calls if any(a.endswith("comfy_image_worker.py") for a in c)]
+        """The render calls only: a readiness probe is not a render."""
+        return [c for c in self.calls if any(a.endswith("learning_media_comfy_worker.py") for a in c)
+                and "--probe" not in c]
+
+
+class FakeProbe(fakes.FakeRun):
+    """FakeRun plus the ComfyUI worker's probe answer: the backend asks through the worker, never itself."""
+
+    def __init__(self, *, version="0.37.0", device="mps", refuse=False):
+        super().__init__()
+        self.version, self.device, self.refuse = version, device, refuse
+
+    def __call__(self, args, *, timeout, cwd=None):
+        args = [str(a) for a in args]
+        if any(a.endswith("learning_media_comfy_worker.py") for a in args[:3]) and "--probe" in args:
+            self.calls.append(args)
+            if self.refuse:
+                return __import__("subprocess").CompletedProcess(args, 1, "", "nothing answered")
+            return __import__("subprocess").CompletedProcess(
+                args, 0, json.dumps({"engine": "comfyui", "endpoint": args[args.index("--endpoint") + 1],
+                                     "comfyui_version": self.version, "device": self.device}) + "\n", "")
+        return super().__call__(args, timeout=timeout, cwd=cwd)
+
+    def probes(self):
+        return [c for c in self.calls if "--probe" in c]
 
 
 def test_the_endpoint_is_what_being_ready_means(data, monkeypatch):
     configure(data, **runtime())
-    monkeypatch.setattr(image_module, "_ask",
-                        lambda url, timeout=5: {"system": {"comfyui_version": "0.37.0"},
-                                                "devices": [{"name": "mps"}]})
-    row = Image().status()
+    monkeypatch.setattr(registry, "get", lambda name: Image(run=FakeProbe()) if name == "image" else Image)
+    row = Image(run=FakeProbe()).status()
     assert row["state"] == "ready" and "0.37.0" in row["detail"] and "127.0.0.1:8000" in row["detail"]
     assert "not verified" not in row["detail"].lower()
     configure(data, **runtime(endpoint=None))
-    row = Image().status()
+    row = Image(run=FakeProbe()).status()
     assert row["state"] == "not-configured" and row["fix"] == ENDPOINT_FIX
     configure(data, **runtime())
-
-    def refuse(url, timeout=5):
-        raise OSError("connection refused")
-    monkeypatch.setattr(image_module, "_ask", refuse)
-    row = Image().status()
+    row = Image(run=FakeProbe(refuse=True)).status()
     assert row["state"] == "not-installed" and "Nothing answered" in row["detail"] and row["fix"] == ENDPOINT_FIX
+    # the readiness question is asked through the worker, and never by the backend itself
+    assert FakeProbe(refuse=True).probes() == []
+    assert Image(run=FakeProbe()).run is not None
 
 
 def test_a_brief_renders_through_comfyui_and_says_so(data, tmp_path, monkeypatch):
@@ -116,7 +142,7 @@ def test_a_wrong_sized_picture_fails_the_job(data, tmp_path):
     class Small(FakeComfy):
         def __call__(self, args, *, timeout, cwd=None):
             result = super().__call__(args, timeout=timeout, cwd=cwd)
-            if any(str(a).endswith("comfy_image_worker.py") for a in args[:3]):
+            if any(str(a).endswith("learning_media_comfy_worker.py") for a in args[:3]) and "--probe" not in args:
                 Path([str(a) for a in args][[str(a) for a in args].index("--out") + 1]).write_bytes(solid_png(64, 64))
             return result
 

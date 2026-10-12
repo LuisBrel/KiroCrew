@@ -20,8 +20,12 @@ from .base import ContentError, make_status, png_size
 
 WORKER = Path(__file__).resolve().parent / "workers" / "qwen_image_worker.py"
 #: The ComfyUI path: the workflow template this app hands to a server that already has the models.
-COMFY_WORKER = Path(__file__).resolve().parent / "workers" / "comfy_image_worker.py"
-COMFY_WORKFLOW = Path(__file__).resolve().parent / "workers" / "comfy_workflow.json"
+#: The ComfyUI worker and its workflow template live under learning-protocol/scripts/, NOT under this
+#: backend package, because they are the only files in this app that speak HTTP and the backend is
+#: HTTP-free by construction (tests/test_chat_gateway.py::Registration enforces it). The backend runs
+#: the worker as a subprocess, exactly like every other engine here.
+COMFY_WORKER = Path(__file__).resolve().parents[2] / "learning-protocol" / "scripts" / "learning_media_comfy_worker.py"
+COMFY_WORKFLOW = Path(__file__).resolve().parents[2] / "learning-protocol" / "scripts" / "learning_media_comfy_workflow.json"
 ENDPOINT_FIX = ("Set image.endpoint in data/content/config.json to the local ComfyUI address (for "
                 "example http://127.0.0.1:8000) and image.loader to comfyui.")
 ENGINE = "qwen-image"
@@ -96,22 +100,22 @@ class Image:
         if not cfg["endpoint"]:
             return row("not-configured", "image.endpoint is not set.", ENDPOINT_FIX)
         if not COMFY_WORKER.is_file() or not COMFY_WORKFLOW.is_file():
-            return row("error", "backend/content/workers/comfy_image_worker.py or comfy_workflow.json is missing.")
+            return row("error", f"{COMFY_WORKER.name} or {COMFY_WORKFLOW.name} is missing from "
+                                "learning-protocol/scripts/.")
+        # The one readiness check in this app that runs a process: a local renderer cannot be probed by
+        # looking at a path, so the worker is asked (and it is the worker that speaks HTTP, not us).
+        python = cfg["python"] or _default_python()
         try:
-            stats = _ask(f"{cfg['endpoint'].rstrip('/')}/system_stats", timeout=4)
-        except Exception as error:  # noqa: BLE001 - any answer other than a JSON reply means not ready
+            result = self.run([python, "-B", str(COMFY_WORKER), "--endpoint", cfg["endpoint"], "--probe"],
+                              timeout=30)
+            stats = runner.last_json(getattr(result, "stdout", "") or "", "comfyui")
+        except Exception as error:  # noqa: BLE001 - no answer means not ready, whatever the reason
             return row("not-installed",
                        f"Nothing answered at {cfg['endpoint']} ({type(error).__name__}).", ENDPOINT_FIX)
-        version = ""
-        if isinstance(stats, dict) and isinstance(stats.get("system"), dict):
-            version = str(stats["system"].get("comfyui_version") or "")
-        devices = ""
-        if isinstance(stats, dict) and isinstance(stats.get("devices"), list) and stats["devices"]:
-            devices = str(stats["devices"][0].get("name") or "")
-        return row("ready", f"comfyui loader, {version or 'a local ComfyUI'} answering at {cfg['endpoint']}"
-                            + (f" on {devices}" if devices else "")
+        return row("ready", f"comfyui loader, {stats.get('comfyui_version') or 'a local ComfyUI'} answering at "
+                            f"{cfg['endpoint']}" + (f" on {stats['device']}" if stats.get("device") else "")
                             + f"; {cfg['size']} px, {cfg['steps']} steps, template "
-                              "comfy_workflow.json (the checkpoint names in it are the operator's).")
+                              f"{COMFY_WORKFLOW.name} (the checkpoint names in it are the operator's).")
 
     def render(self, spec, out_dir):
         out = Path(out_dir)
@@ -197,9 +201,3 @@ def _default_python():
             return candidate
     return sys.executable
 
-
-def _ask(url, timeout=5):
-    """GET one local JSON endpoint; raises whatever urllib raises, for the caller to report."""
-    import urllib.request
-    with urllib.request.urlopen(url, timeout=timeout) as response:
-        return json.loads(response.read().decode("utf-8") or "{}")

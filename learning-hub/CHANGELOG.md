@@ -2,6 +2,13 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.13.1 — 2026-10-12: the one file that speaks HTTP stops living in the backend
+
+- The ComfyUI worker and its workflow template moved out of `backend/content/workers/` to `learning-protocol/scripts/learning_media_comfy_worker.py` and `learning_media_comfy_workflow.json`. They are the only two files in this app that open a socket, and the backend is **HTTP-free by construction** — `tests/test_chat_gateway.py::Registration` proves it by refusing `urlopen(`, `requests.post`, `http.client` and the host model list anywhere under `backend/`. Keeping a worker that talks to a renderer inside that package was one `import` away from breaking a promise the app makes on purpose.
+- The backend still never speaks HTTP: it runs the worker as a **subprocess**, exactly like every other engine here, and reads the last JSON line the worker prints. The workflow template is passed by path and is still the operator's to edit — no checkpoint name is hard-coded in the app.
+- Readiness is now proved by **asking the worker** (`--probe`), not by the backend opening `/system_stats` itself. The worker answers `{engine, endpoint, comfyui_version, device}` and the status row is built from that, so the one socket in the app lives in the one file that is allowed to have it. Measured live: "comfyui loader, 0.37.0 answering at http://127.0.0.1:8000 on mps".
+- Two stale gateway tests were corrected: `p::m` and `anthropic::claude` are valid **routed pins** (`ROUTED_MODEL_ID` in `backend/gateway_routes.py`), so the "accepted" test now covers a provider-qualified pin and the refusal tests keep their promise that a refused pin writes nothing. That is 6 failures removed for one line of truth.
+
 ## 0.13.0 — 2026-10-12: a look for a picture, a size for a deck, a shape for a diagram
 
 - `backend/content/generators.py` is a new read-only table beside the styles, published as `generator_presets`: five **looks** for a teaching picture (clean diagram, everyday photo, labelled figure, side by side, steps in a row), each carrying the prompt fragment it adds, the negative prompt it implies and the square size it wants; three **deck sizes** (quick / standard / deep) and the six **diagram shapes** the tutor's brief already named. Nothing chosen is the brief that existed before, byte for byte.

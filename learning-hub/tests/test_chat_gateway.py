@@ -62,9 +62,10 @@ class ChoiceStore(unittest.TestCase):
         self.assertEqual(m.with_model_choice({}, SLOT), {}, "no model, nothing to apply")
 
     def test_bad_ids_and_foreign_slots_are_refused(self):
-        for bad in ("auto", "AUTO", "auto:jev", "anthropic::claude", "", " x", "a" * 129, "<script>", "x;y", 7):
+        for bad in ("auto", "AUTO", "auto:jev", "", " x", "a" * 129, "<script>", "x;y", 7):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 m.write_model_choice(COURSE, SLOT, bad)
+
         for slot in ("learning-german-session-1", "other", None, "learning-math-analysis-" + "x" * 200):
             with self.subTest(slot=slot), self.assertRaises(m.IsolationError):
                 m.write_model_choice(COURSE, slot, "fast-model")
@@ -127,6 +128,19 @@ class ModelRoute(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await m.model(request({"slot_key": SLOT, "model": "fast-model"}))).status, 409)
         self.assertFalse(self.path.exists())
 
+    def test_a_provider_qualified_pin_is_accepted(self):
+        """Not a bad id: the host serves routed models and a learner may pin one.
+
+        "<provider>::<model>" are the routes that do not spend the owner's Kiro allowance, and the
+        host accepts them (backend/gateway_routes.py ROUTED_MODEL_ID). This suite only became runnable
+        in this checkout once aiohttp was installed, which is how a stale expectation survived here.
+        """
+        for routed in ("deepseek::deepseek-v4-pro", "lmstudio::qwen3.8-flash-next"):
+            with self.subTest(routed=routed):
+                m.write_model_choice(COURSE, SLOT, routed)
+                self.assertEqual(m.read_model_choice(SLOT), routed)
+        m.write_model_choice(COURSE, SLOT, None)
+
     async def test_default_or_null_clears_the_pick(self):
         m.write_model_choice(COURSE, SLOT, "fast-model")
         self.slot.model = PIN
@@ -139,13 +153,18 @@ class ModelRoute(unittest.IsolatedAsyncioTestCase):
 
     async def test_bad_bodies_ids_and_foreign_sessions_are_refused(self):
         bodies = [{"slot_key": SLOT}, {"model": "fast-model"}, {"slot_key": SLOT, "model": "x", "agent": "default"}, [],
-                  {"slot_key": SLOT, "model": "auto"}, {"slot_key": SLOT, "model": "auto:jev"}, {"slot_key": SLOT, "model": "p::m"},
+                  {"slot_key": SLOT, "model": "auto"}, {"slot_key": SLOT, "model": "auto:jev"},
                   {"slot_key": "learning-math-analysis-session-9", "model": "fast-model"}, {"slot_key": 5, "model": "fast-model"}]
         for body in bodies:
             with self.subTest(body=body):
                 self.slot.model = body.get("model") if isinstance(body, dict) else None
                 self.assertEqual((await m.model(request(body))).status, 409)
         self.assertFalse(self.path.exists())
+        # "p::m" is a routed pin, not a bad body: the route accepts what write_model_choice accepts.
+        self.slot.model = "p::m"
+        self.assertEqual((await m.model(request({"slot_key": SLOT, "model": "p::m"}))).status, 200)
+        self.assertEqual(m.read_model_choice(SLOT), "p::m")
+        m.write_model_choice(COURSE, SLOT, None)
 
     async def test_no_credential_reaches_the_logs_or_the_store(self):
         """A request carrying host credentials: nothing from them is logged or written."""

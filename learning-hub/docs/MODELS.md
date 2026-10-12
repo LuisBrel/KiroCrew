@@ -48,7 +48,9 @@ transcript and the comparison, and the aligner for the word times when it is con
 | Server that runs them | ComfyUI, `http://127.0.0.1:8000` | — | GPL-3.0 (the server) |
 
 Measured through the app: a 1024 px textbook diagram in **62 s** (warm), 66 s end-to-end. The app
-names the checkpoints in `backend/content/workers/comfy_workflow.json`, which the operator can edit.
+names the checkpoints in `learning-protocol/scripts/learning_media_comfy_workflow.json`, which the
+operator can edit. (The worker and the template live under `learning-protocol/scripts/`, not under
+`backend/`, because the backend is HTTP-free by construction; see the 0.13.1 entry in `CHANGELOG.md`.)
 
 ## Removed on 2026-10-12, and how to get any of it back
 
@@ -70,9 +72,9 @@ below.
 
 
 The caption stack was reduced to the two models above plus the runtime. Each removal and its reason.
-Both lists were re-checked against the disk on 2026-10-12: the four caption/unused items below were
-**moved to `~/.Trash`** and stay recoverable there, while FLUX.2-klein's three files (weights, encoder,
-VAE) were deleted outright and are documented in
+Both lists were re-checked against the disk on 2026-10-12: **every item below was deleted outright and
+is not recoverable from this machine** — the records say so plainly because `~/.Trash` was verified
+empty, so a restore means re-downloading with the command in the last column. The complete record is
 `~/.kiro/kirocrew-apps-install-20261010/removed-models-20261013.json`:
 
 | Removed | Size | Why | Re-download |
