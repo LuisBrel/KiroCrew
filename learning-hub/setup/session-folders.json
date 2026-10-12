@@ -2,53 +2,27 @@
   "schema": 1,
   "app": "learning-hub",
   "folders": [
-    {
-      "path": "Learning",
-      "default_agent": null
-    },
-    {
-      "path": "Learning/Conductor",
-      "default_agent": "learning-hub-conductor"
-    },
-    {
-      "path": "Learning/Mathematics: Analysis",
-      "default_agent": "learning-hub--math-analysis"
-    },
-    {
-      "path": "Learning/Computer Vision",
-      "default_agent": "learning-hub--computer-vision"
-    },
-    {
-      "path": "Learning/Statistics",
-      "default_agent": "learning-hub--statistics"
-    },
-    {
-      "path": "Learning/Artificial Intelligence",
-      "default_agent": "learning-hub--artificial-intelligence"
-    },
-    {
-      "path": "Learning/German",
-      "default_agent": "learning-hub--german"
-    },
-    {
-      "path": "Learning/Python",
-      "default_agent": "learning-hub--python"
-    },
-    {
-      "path": "Learning/Cloud Computing",
-      "default_agent": "learning-hub--cloud-computing"
-    },
-    {
-      "path": "Learning/Broad Interdisciplinary Knowledge",
-      "default_agent": "learning-hub--interdisciplinary-knowledge"
-    },
-    {
-      "path": "Learning/Communication & Business Practice",
-      "default_agent": "learning-hub--communication-business"
-    },
-    {
-      "path": "Learning/Study Coach",
-      "default_agent": "learning-hub-study-coach"
-    }
+    {"path": "Learning Hub", "default_agent": null},
+    {"path": "Learning Hub/Conductor", "default_agent": "learning-hub-conductor"},
+    {"path": "Learning Hub/Courses", "default_agent": null},
+    {"path": "Learning Hub/Courses/Mathematics: Analysis", "default_agent": "math-analysis"},
+    {"path": "Learning Hub/Courses/Computer Vision", "default_agent": "computer-vision"},
+    {"path": "Learning Hub/Courses/Statistics", "default_agent": "statistics"},
+    {"path": "Learning Hub/Courses/Artificial Intelligence", "default_agent": "artificial-intelligence"},
+    {"path": "Learning Hub/Courses/German", "default_agent": "german"},
+    {"path": "Learning Hub/Courses/Python", "default_agent": "python"},
+    {"path": "Learning Hub/Courses/Cloud Computing", "default_agent": "cloud-computing"},
+    {"path": "Learning Hub/Courses/Broad Interdisciplinary Knowledge", "default_agent": "interdisciplinary-knowledge"},
+    {"path": "Learning Hub/Courses/Communication & Business Practice", "default_agent": "communication-business"},
+    {"path": "Learning Hub/learning-hub-study-coach", "default_agent": "learning-hub-study-coach"},
+    {"path": "Learning Hub/math-analysis", "default_agent": "math-analysis"},
+    {"path": "Learning Hub/computer-vision", "default_agent": "computer-vision"},
+    {"path": "Learning Hub/statistics", "default_agent": "statistics"},
+    {"path": "Learning Hub/artificial-intelligence", "default_agent": "artificial-intelligence"},
+    {"path": "Learning Hub/german", "default_agent": "german"},
+    {"path": "Learning Hub/python", "default_agent": "python"},
+    {"path": "Learning Hub/cloud-computing", "default_agent": "cloud-computing"},
+    {"path": "Learning Hub/interdisciplinary-knowledge", "default_agent": "interdisciplinary-knowledge"},
+    {"path": "Learning Hub/communication-business", "default_agent": "communication-business"}
   ]
 }

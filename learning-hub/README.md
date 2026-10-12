@@ -1,6 +1,6 @@
 # Learning
 
-Version 0.13.2 ([CHANGELOG.md](CHANGELOG.md)).
+Version 0.13.3 ([CHANGELOG.md](CHANGELOG.md)).
 
 The narration engine is Qwen3-TTS with its own speakers (Serena for English and German,
 Serena / Ryan for the two-voice podcast); the OS voice remains the shipped fallback, and Kokoro,

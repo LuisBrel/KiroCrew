@@ -2,6 +2,13 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.13.3 — 2026-10-12: the session-folder tree and three tests that had drifted from the code
+
+- **`setup/session-folders.json` was in the wrong shape.** It declared a `Learning/…` tree with one folder per agent, while `register_course.py` and the conductor both expect the `Learning Hub` tree: a team root, `Conductor`, a `Courses` parent, one folder per course *id* and one per course *title*, plus `learning-hub-study-coach`. Those two never agreed, so seven tests failed on the shipped file (`test_conductor_agent`, `test_mcp_conductor` ×3, `test_register_course` ×3) and the sidebar the app planned was not the one its own registration tool maintained. The file now holds the 22 folders both sides require; `session_folders.py check` and `register_course.py check` both report zero errors.
+- The end-to-end journey counted **8** courses; the catalog has shipped **9** since `cloud-computing` was registered. The assertion now says 9.
+- The journey's request recorder treated a **deliberately aborted** request as a page fault. Walking from Home to Practice while Home's own fetch is still in flight makes Chromium cancel it (`net::ERR_ABORTED`); that is the walk navigating, not the app failing. Real failures — refused connections, TLS, DNS — are still errors.
+- One create-card test read the card's `data-state` the instant the POST returned, when the card is appended `queued` and only shows `waiting` once the server's answer is drawn. It now waits for the state it asserts; the whole UI suite went from a flaky single failure to 314 passing.
+
 ## 0.13.2 — 2026-10-12: a deck's size and a diagram's shape, chosen where the deck is asked for
 
 - The composer's **Create** menu now offers the two presets the backend already honoured but no view ever sent. Hovering or arrowing onto **Flashcards** or **Quiz** reveals a **How many** row (Quick drill / Standard set / Deep set / Let the tutor decide); pointing at **Diagram** reveals a **Shape** row (Flow, Sequence, Concept map, Mind map, Contrast, Timeline). A row shows only for the kind about to be created, so the menu never carries a choice that kind cannot use.

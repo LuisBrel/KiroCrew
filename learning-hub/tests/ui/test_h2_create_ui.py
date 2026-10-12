@@ -349,7 +349,9 @@ def test_a_creation_from_the_tutor_chat_is_asked_for_the_remembered_way(harness)
     body = calls(page, 'POST', '/content/create')[0]['body']
     assert body['styles'] == ['analogy', 'misconception'], body
     assert body['length'] == 'short', body
-    assert card(page, 'narration').get_attribute('data-state') == 'waiting'
+    # Wait for the card to reach 'waiting' rather than reading it the instant the POST returns: the
+    # card is appended 'queued' and only shows 'waiting' once the server's answer is drawn onto it.
+    assert card(page, 'narration', 'waiting').get_attribute('data-state') == 'waiting'
     clean(h)
 
 

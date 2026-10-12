@@ -274,8 +274,18 @@ class Recorder:
         self.base, self.errors, self.requests = base, [], []
         page.on('console', lambda m: m.type == 'error' and self.errors.append(m.text))
         page.on('pageerror', lambda e: self.errors.append(f'pageerror: {e}'))
-        page.on('requestfailed', lambda r: self.errors.append(f'requestfailed: {r.url} {r.failure}'))
+        page.on('requestfailed', self._failed)
         page.on('request', lambda r: self.requests.append(r.url))
+
+    def _failed(self, request):
+        """A request the browser aborted on purpose is not a page fault. When the walk leaves a tab
+        while its own fetch is still running, Chromium cancels it and reports net::ERR_ABORTED --
+        that is this journey navigating, not the app failing. Every other failure (DNS, refused
+        connection, TLS, a 4xx/5xx already recorded by check()) is still an error."""
+        failure = (request.failure or '')
+        if 'ERR_ABORTED' in failure:
+            return
+        self.errors.append(f'requestfailed: {request.url} {failure}')
 
     def non_local(self):
         """Requests that leave this machine's proxy; data:/blob: never touch the network."""
@@ -309,7 +319,9 @@ def test_the_server_runs_on_the_temp_root_with_the_published_guide(stack):
     assert pathlib.Path(stack.roots['reviews']).parent == stack.tmp / 'data'
     assert stack.roots['published_from'] == 'contract'
     status, _, data = stack.call('GET', '/api/courses')
-    assert status == 200 and len(json.loads(data)['courses']) == 8
+    # The catalog is the source of truth: nine courses since cloud-computing was registered. This
+    # used to say eight; it was never updated, so the test only failed once the ninth shipped.
+    assert status == 200 and len(json.loads(data)['courses']) == 9
     outline = stack.json('GET', f'/api/courses/{COURSE}/outline')
     assert outline['state'] == 'ready' and outline['source'] == 'published'
     unsigned = urlopen(Request(f'http://127.0.0.1:{stack.port}/health'), timeout=HTTP_TIMEOUT_S)
