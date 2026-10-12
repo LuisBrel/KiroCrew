@@ -2,6 +2,12 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.8.1 — 2026-10-12: Qwen3-TTS is the engine this app uses now
+
+- The saved setting is `narration.engine = qwen3-tts-local` with **Serena** as the voice for English and German and **Serena / Ryan** as the two-voice podcast pair, so the app speaks with the engine that takes plain-language direction instead of Kokoro.
+- **Nothing was removed**: Kokoro, Chatterbox, Higgs v2 3B and VoxCPM2 stay installed and are one click away in the voice popup, and the OS voice stays the *shipped* fallback so a machine with no model runtime can still narrate. That distinction is now written down beside the default in `docs/CONTENT_GENERATION.md`, because "the fallback" and "what this app uses" are two different things and were previously conflated.
+- Changing only the saved setting, rather than the shipped fallback, is deliberate: the app's test suite encodes the OS baseline for the job, ledger and route contracts, and flipping the fallback moved 65 of them. The value a learner actually hears is the saved one, and that is the value that changed.
+
 ## 0.8.0 — 2026-10-12: Choose how long and how it should teach, before anything is written
 
 - The Content studio's rows gain a **Customize** button: length (Short / Medium / Long), style, and what to focus on, with the brief it will send shown as the length's own sentence. "Ask the tutor now" sends it; "Keep for later" honestly sends nothing and only remembers the choice, so the button's own summary says what the next brief will say.

@@ -19,7 +19,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
-from content import api, base, config, fakes, jobs, registry, runner  # noqa: E402
+from content import api, base, config, fakes, jobs, lp, registry, runner  # noqa: E402
 
 TURNS = [{"speaker": "A", "text": "What is a derivative?"}, {"speaker": "B", "text": "A rate of change."}]
 
@@ -45,6 +45,7 @@ def podcast_script(course="math-analysis"):
 
 
 def ready_podcast(data):
+    """A ready pipeline on the shipped fallback engine, whose voices these job tests can name."""
     configure(data, podcast={"voice_a": "Samantha", "voice_b": "Daniel"})
     registry.use(fakes.fake_backends("ready"))
 

@@ -59,6 +59,7 @@ def spec(**extra):
 
 
 def test_macos_say_off_a_mac_is_unsupported_platform(data, monkeypatch):
+    configure(data, narration={"engine": "macos-say", "voice_en": "Samantha", "voice_de": "Anna"})
     monkeypatch.setattr(narration, "_platform", lambda: "win32")
     row = Narration().status()
     assert row["state"] == "unsupported-platform" and "win32" in row["detail"]
@@ -83,6 +84,7 @@ def test_unset_english_voice_is_not_configured(data, mac):
 
 
 def test_mac_with_say_ffmpeg_and_a_voice_is_ready(data, mac):
+    configure(data, narration={"engine": "macos-say", "voice_en": "Samantha", "voice_de": "Anna"})
     row = Narration().status()
     assert row["state"] == "ready" and "Samantha" in row["detail"] and "Anna" in row["detail"]
 
@@ -252,6 +254,7 @@ def test_a_bad_turn_hint_is_refused_with_a_labelled_error(data, turn):
 def test_a_saved_hinted_script_pads_each_scene_by_its_own_pause(data, mac):
     """End to end: the hint is frozen in the spec, the pause reaches the padding, and the
     macOS voice ignores the preset while saying so."""
+    configure(data, narration={"engine": "macos-say", "voice_en": "Samantha", "voice_de": "Anna"})
     registry.use({"narration": Narration(run=fakes.FakeRun())})
     script = api.save_script("statistics", "narration", {"title": "Mean", "language": "en", "scenes": HINTED})
     job = api.request("statistics", script["script_id"], "narration")
@@ -270,7 +273,8 @@ def test_a_saved_hinted_script_pads_each_scene_by_its_own_pause(data, mac):
 
 
 def test_a_podcast_turn_pause_reaches_the_same_path(data, mac):
-    configure(data, podcast={"voice_a": "Samantha", "voice_b": "Daniel"})
+    configure(data, narration={"engine": "macos-say", "voice_en": "Samantha", "voice_de": "Anna"},
+              podcast={"voice_a": "Samantha", "voice_b": "Daniel"})
     registry.use({"narration": Narration(run=fakes.FakeRun())})
     script = api.save_script("statistics", "podcast", {
         "title": "Mean", "language": "en", "names": {"A": "Mia", "B": "Leo"},

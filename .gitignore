@@ -27,3 +27,6 @@ learning-hub/learning-protocol/output/
 # video-pipeline repository, bundled for Pipeline Studio). A nested checkout is
 # never committed here — a gitlink without a remote would be unresolvable.
 pipeline-studio/engine/
+
+# Build output, screenshots and scratch live here (the app's own storage policy).
+/.build/

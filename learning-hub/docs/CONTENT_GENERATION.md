@@ -68,6 +68,10 @@ never shipped, never created by reading). Unknown keys are refused, so a typo sh
 an `error` row instead of a silent default. Every key, with its default:
 
 - `narration.engine` = `macos-say` (aliases `say`; or `windows-sapi` (alias `sapi`), `qwen3-tts`, `kokoro`, `chatterbox`, `higgs`, `voxcpm`).
+  The value that ships as the fallback is the OS voice, because a machine with no model runtime must
+  still narrate; the value this app actually uses is its saved `data/content/config.json`, and on this
+  host that is `qwen3-tts-local` with `Serena` for both languages and the podcast pairs `Serena` /
+  `Ryan`. Nothing is removed by that choice: all five engines stay installed and switchable in one click.
   On Windows set `windows-sapi`: it uses the built-in System.Speech voices, downloads nothing
   and needs no ffmpeg (narrated slides still need ffmpeg and ffprobe on PATH). List the voices
   with `powershell -NoProfile -Command "Add-Type -AssemblyName System.Speech; (New-Object System.Speech.Synthesis.SpeechSynthesizer).GetInstalledVoices().VoiceInfo.Name"`

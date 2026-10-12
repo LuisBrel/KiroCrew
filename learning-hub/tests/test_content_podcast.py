@@ -44,10 +44,17 @@ def mac(monkeypatch):
     monkeypatch.setattr(config, "_which", lambda name: f"/opt/fake/bin/{name}")
 
 
-def configure(data, **podcast):
+def configure(data, engine="macos-say", **podcast):
+    """A podcast config with the macOS voices these tests exercise. The app's own shipped default
+    is Qwen3-TTS now, so a test about two macOS voices has to name that engine explicitly."""
     path = data / "content" / "config.json"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps({"podcast": podcast}), encoding="utf-8")
+    voices = {"Samantha": "Samantha", "Anna": "Anna", "Daniel": "Daniel", "Markus": "Markus"}
+    path.write_text(json.dumps({"narration": {"engine": engine, "voice_en": "Samantha", "voice_de": "Anna"},
+                                "podcast": {**podcast,
+                                            "voice_a": voices.get(podcast.get("voice_a"), podcast.get("voice_a")),
+                                            "voice_b": voices.get(podcast.get("voice_b"), podcast.get("voice_b"))}}),
+                    encoding="utf-8")
 
 
 @pytest.mark.parametrize("change", [

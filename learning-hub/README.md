@@ -1,6 +1,10 @@
 # Learning
 
-Version 0.8.0 ([CHANGELOG.md](CHANGELOG.md)).
+Version 0.8.1 ([CHANGELOG.md](CHANGELOG.md)).
+
+The narration engine is Qwen3-TTS with its own speakers (Serena for English and German,
+Serena / Ryan for the two-voice podcast); the OS voice remains the shipped fallback, and Kokoro,
+Chatterbox, Higgs and VoxCPM2 stay installed and switchable.
 
 Nine course workspaces connected to the Learning Protocol bundled in
 this app (`learning-protocol/`):

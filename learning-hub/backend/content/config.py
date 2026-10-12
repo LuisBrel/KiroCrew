@@ -38,6 +38,10 @@ DEFAULTS = {
     # `rate` is words-per-minute for the OS voices only; the model engines take a
     # `speed` multiplier instead, and Chatterbox additionally exposes its own delivery
     # controls. They are stored here because they are what the worker is invoked with.
+    # The shipped fallback is the OS voice, because a machine without a model runtime must still be
+    # able to narrate; the *saved* setting is what the app actually uses, and this app's saved
+    # setting is Qwen3-TTS (see README). Nothing here removes an engine: all five stay available.
+    #
     # `instruct` is the plain-language style direction Qwen3-TTS reads (its worker's
     # --instruct): the one control that says *how* to say the words rather than how fast. It may
     # be empty, and an engine that reads no such knob never sees it.
