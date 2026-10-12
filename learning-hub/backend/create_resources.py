@@ -189,8 +189,11 @@ def tutor_request(kind, topic, prompt, course, *, scope=None):
     made = "Learning Hub makes it as soon as you save it, so you do not need to call request_content."
     if kind == "narration":
         return (f'Please write a short narration script about "{topic}"{focus} from my course sources: 3-8 scenes, '
-                f'each a few clear sentences. Save it with save_content_script (kind "narration", language "{lang}"). '
-                + made)
+                f'each a few clear sentences. Write it to be HEARD rather than read: short sentences, signpost '
+                f'each scene ("First...", "Now...", "Finally..."), and for the hardest idea in a scene give one '
+                f'everyday picture or analogy before the technical term -- say the idea in plain words first, then '
+                f'name it. Say any list as speech instead of reading it out. Save it with save_content_script '
+                f'(kind "narration", language "{lang}"). ' + made)
     if kind == "podcast":
         return (f'Please write a two-voice podcast script about "{topic}"{focus} from my course sources: host A asks '
                 'and host B explains, 8-20 turns, under ten minutes, with a name for each host. Save it with '

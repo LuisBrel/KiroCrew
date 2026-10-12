@@ -68,6 +68,27 @@ export function normalizeCreation(raw) {
   };
 }
 
+const TX_CSS_ID = 'lh-tx-css';
+const TX_CSS = `
+.lh-tx-title { margin: 0 0 8px; font-size: 1.02rem; }
+.lh-tx-scene { padding: 10px 0 2px; border-top: 1px solid var(--lh-border); }
+.lh-tx-scene:first-of-type { border-top: 0; padding-top: 2px; }
+.lh-tx-kicker { margin: 0; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--lh-muted, #6b7280); }
+.lh-tx-p { margin: 6px 0 0; max-width: 68ch; }
+.lh-tx-turn { margin: 0 0 6px; }
+.lh-tx-turn strong { margin-right: 6px; }
+`;
+
+/** Inject the transcript styles once, from whichever surface renders first. */
+export function ensureTranscriptStyles(root) {
+  const doc = root && (root.ownerDocument || root);
+  if (!doc || !doc.head || doc.getElementById(TX_CSS_ID)) return;
+  const style = doc.createElement('style');
+  style.id = TX_CSS_ID;
+  style.textContent = TX_CSS;
+  doc.head.appendChild(style);
+}
+
 /** The podcast transcript (B2 transcript.md: "**Name:** words") as speaker turns. */
 export function speakerTurns(transcript, speakers = []) {
   const out = [];
@@ -152,16 +173,45 @@ export function ensureCardStyles(root) {
 
 function fileUrl(c, role) { return contentFileUrl({job_id: c.jobId}, role); }
 
+/** A transcript as readable blocks, for BOTH surfaces that show one.
+ *
+ *  A narration transcript is "<title>\n\n<scene>\n\n<scene>…", one scene per blank line;
+ *  rendered as a flat pre-wrapped text node that is one wall of text with nowhere for the
+ *  eye to rest between ideas. This gives the title its own heading and each scene a
+ *  bordered section with a "Part n of m" kicker, so a reader can see where one idea ends.
+ *  A podcast keeps its speaker turns. Returns null when there is nothing to show.
+ */
+export function transcriptNodes(text, {kind = '', speakers = []} = {}) {
+  const clean = String(text || '').replace(/\r\n/g, '\n').trim();
+  if (!clean) return null;
+  const turns = kind === 'podcast' ? speakerTurns(clean, speakers) : [];
+  if (turns.length) {
+    return turns.map(t => {
+      const idx = (speakers || []).indexOf(t.speaker);
+      return h('p', {class: 'lh-tx-turn', dataset: {speaker: String(idx < 0 ? 0 : idx)}},
+               h('strong', {text: `${t.speaker}:`}), t.text);
+    });
+  }
+  const blocks = clean.split(/\n\s*\n+/).map(b => b.trim()).filter(Boolean);
+  const title = blocks.length > 1 ? blocks[0].split('\n')[0] : '';
+  const scenes = blocks.length > 1 ? blocks.slice(1) : blocks;
+  const nodes = [];
+  if (title) nodes.push(h('h4', {class: 'lh-tx-title', text: title}));
+  scenes.forEach((scene, index) => {
+    nodes.push(h('section', {class: 'lh-tx-scene', dataset: {part: 'scene'}},
+      scenes.length > 1 ? h('p', {class: 'lh-tx-kicker', text: `Part ${index + 1} of ${scenes.length}`}) : null,
+      ...scene.split('\n').map(line => h('p', {class: 'lh-tx-p', text: line}))));
+  });
+  return nodes;
+}
+
 function transcriptToggle(c) {
   const id = uid('lh-mc-tx');
   const box = h('div', {id, class: 'lh-mc-transcript', hidden: true, dataset: {part: 'transcript'}});
-  const turns = c.kind === 'podcast' ? speakerTurns(c.transcript, c.speakers) : [];
-  if (turns.length) {
-    for (const t of turns) {
-      const idx = c.speakers.indexOf(t.speaker);
-      box.appendChild(h('p', {class: 'lh-mc-turn', dataset: {speaker: String(idx < 0 ? 0 : idx)}}, h('strong', {text: `${t.speaker}:`}), t.text));
-    }
-  } else box.textContent = c.transcript || 'There is no transcript for this one.';
+  ensureTranscriptStyles(box);
+  const nodes = transcriptNodes(c.transcript, {kind: c.kind, speakers: c.speakers || []});
+  if (nodes) append(box, nodes);
+  else box.textContent = 'There is no transcript for this one.';
   const toggle = button('Show transcript', {attrs: {'aria-expanded': 'false', 'aria-controls': id}});
   toggle.dataset.part = 'transcript-toggle';
   toggle.addEventListener('click', () => {

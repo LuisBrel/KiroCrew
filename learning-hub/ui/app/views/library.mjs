@@ -7,6 +7,7 @@ import {h, replace, button, uid} from '../dom.mjs';
 import {friendlyError, plainTitle} from '../api.mjs';
 import {ensureC2Styles, keepFocus} from '../quiz.mjs';
 import {normalizeContent, contentFileUrl, jobTitle, CANDIDATE_TEXT} from '../content-studio.mjs';
+import {transcriptNodes, ensureTranscriptStyles} from '../media-cards.mjs';
 
 export const FILTERS = Object.freeze([['all', 'Everything'], ['video', 'Videos'], ['audio', 'Listening'], ['image', 'Images']]);
 const KIND = Object.freeze({narration: 'audio', podcast: 'audio', image: 'image', 'narrated-slides': 'video', video: 'video'});
@@ -44,7 +45,10 @@ function transcript(api, item) {
   const body = h('div', {class: 'lh-transcript', dataset: {part: 'transcript'}, attrs: {'aria-live': 'polite'}});
   const again = button('Try again', {icon: 'retry', onClick: () => load()});
   again.hidden = true;
-  const show = t => { again.hidden = true; body.textContent = t; };
+  // Same blocks as the Create card: a heading, one section per scene, no wall of text.
+  const show = t => { again.hidden = true; ensureTranscriptStyles(body);
+    const nodes = transcriptNodes(t, {kind: item.backend, speakers: item.speakers || []});
+    if (nodes) replace(body, ...nodes); else body.textContent = t; };
   let wanted = false, busy = false;
 
   async function fetch() {

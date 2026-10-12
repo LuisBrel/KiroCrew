@@ -20,6 +20,8 @@ const KIND_WORDS = {
 };
 
 const PREVIEW_LINE = 'This is how your narration will sound before you generate it.';
+/** What the pipeline's defaults are, so a slider can say what "normal" is. */
+const RECOMMENDED = {speed: 1, exaggeration: 0.5, cfg_weight: 0.5, temperature: 0.8, tail_silence: 0.6};
 /** Delivery controls, with the range the backend validates. Only the ones the selected
  *  engine reports are shown, so a knob an engine ignores is never offered. */
 const CONTROLS = [
@@ -34,6 +36,22 @@ function option(value, label, selected) {
   return h('option', {value, text: label, selected: selected === value});
 }
 
+/** A slider that shows its own value and the recommended one, so a number is never hidden.
+ *  A range input is the right control here: the backend validates a range, and dragging
+ *  back to the recommended value is how a bad-sounding setting gets undone. */
+function sliderRow(key, label, min, max, step, current) {
+  const value = Number.isFinite(Number(current)) ? Number(current) : RECOMMENDED[key];
+  const out = h('span', {class: 'lh-voice-value', text: String(value)});
+  const hint = h('span', {class: 'lh-small', text: `recommended ${RECOMMENDED[key]}`});
+  const input = h('input', {type: 'range', class: 'lh-voice-slider', min: String(min), max: String(max),
+                            step: String(step), value: String(value), attrs: {'aria-label': label}});
+  input.addEventListener('input', () => { out.textContent = input.value; });
+  input.addEventListener('change', () => choose('narration', key, Number(input.value)));
+  return h('label', {class: 'lh-voice-row'}, h('span', {class: 'lh-small', text: label}),
+           h('div', {class: 'lh-voice-slide', dataset: {part: `voice-${key}`}},
+             h('div', {class: 'lh-voice-slidehead'}, out, hint), input));
+}
+
 function labeled(text, control) {
   const id = uid('lh-voice');
   control.id = id;
@@ -46,8 +64,33 @@ function voiceOptions(engine, language) {
   return list.map(name => [name, name]);
 }
 
+const VOICE_CSS_ID = 'lh-voice-css';
+
+/** Layout for the popup: centred on the viewport, sliders wide and readable. Injected
+ *  once, the way the other view modules carry their own styles. */
+function ensureVoiceStyles(root) {
+  const doc = root && root.ownerDocument;
+  if (!doc || doc.getElementById(VOICE_CSS_ID)) return;
+  const style = doc.createElement('style');
+  style.id = VOICE_CSS_ID;
+  style.textContent = `
+.lh-voice-dialog { margin: auto; max-width: 640px; width: min(92vw, 640px); }
+.lh-voice-dialog .lh-dlg-body { display: grid; gap: 14px; }
+.lh-voice-fields { display: grid; gap: 14px; }
+.lh-voice-row { display: grid; gap: 6px; }
+.lh-voice-engines, .lh-voice-langs, .lh-voice-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.lh-voice-engine { display: inline-flex; gap: 6px; align-items: center; }
+.lh-voice-slide { display: grid; gap: 4px; }
+.lh-voice-slidehead { display: flex; gap: 8px; align-items: baseline; }
+.lh-voice-value { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 3.2ch; }
+.lh-voice-slider { width: 100%; accent-color: var(--lh-accent, #0a7d55); }
+`;
+  doc.head.appendChild(style);
+}
+
 export function openVoiceSettings(ctx, {kind = 'narration', onSaved = null} = {}) {
   const {api, dialog, toast} = ctx;
+  ensureVoiceStyles(ctx.root || document.body);
   const words = KIND_WORDS[kind] || KIND_WORDS.narration;
   const isPodcast = kind === 'podcast';
   const box = h('div', {class: 'lh-voice'});
@@ -141,17 +184,12 @@ export function openVoiceSettings(ctx, {kind = 'narration', onSaved = null} = {}
           picked => choose('narration', language === 'de' ? 'voice_de' : 'voice_en', picked))));
     }
 
-    const tail = h('input', {type: 'number', class: 'lh-input', min: '0', max: '3', step: '0.1',
-                             value: String(narration.tail_silence ?? 0.6),
-                             onChange: e => choose('narration', 'tail_silence', Number(e.target.value))});
-    stage.appendChild(labeled('Pause after each line (seconds)', tail));
+    stage.appendChild(sliderRow('tail_silence', 'Pause after each line (seconds)', 0, 3, 0.1,
+                                narration.tail_silence));
 
     for (const [key, label, min, max, step] of CONTROLS) {
       if (!(engine && engine.controls || []).includes(key)) continue;
-      const input = h('input', {type: 'number', class: 'lh-input', min: String(min), max: String(max),
-                                step: String(step), value: String(narration[key] ?? ''),
-                                onChange: e => choose('narration', key, Number(e.target.value))});
-      stage.appendChild(labeled(label, input));
+      stage.appendChild(sliderRow(key, label, min, max, step, narration[key]));
     }
 
     // Audition: renders one line through the engine the settings currently select.
@@ -173,9 +211,33 @@ export function openVoiceSettings(ctx, {kind = 'narration', onSaved = null} = {}
     stage.appendChild(h('div', {class: 'lh-voice-actions'}, save));
   }
 
+  /** Point every voice of *section* at a voice the CHOSEN engine actually offers.
+   *
+   *  Engine and voice are one choice: switching from Kokoro to Chatterbox used to leave
+   *  ``voice_en`` at the Kokoro name, so the next preview (and the next render) was refused
+   *  with "not a Chatterbox voice name". The first option wins, except for the two-voice
+   *  podcast, where the second voice takes the first DIFFERENT one the engine offers.
+   */
+  function reconcileVoices(section) {
+    const engine = selectedEngine();
+    if (!data.settings || !engine) return;
+    const pairs = section === 'podcast'
+      ? [['voice_a', 'en'], ['voice_b', 'en'], ['voice_a_de', 'de'], ['voice_b_de', 'de']]
+      : [['voice_en', 'en'], ['voice_de', 'de']];
+    const settings = section === 'podcast' ? currentPodcast() : currentNarration();
+    for (const [key, lang] of pairs) {
+      const options = voiceOptions(engine, lang).map(([name]) => name);
+      if (!options.length) continue;                     // this engine cannot narrate that language
+      if (options.includes(settings[key])) continue;
+      const other = key === 'voice_a' ? settings.voice_b : key === 'voice_b' ? settings.voice_a : null;
+      settings[key] = options.find(name => name !== other) || options[0];
+    }
+  }
+
   function choose(section, key, value) {
     if (!data.settings) return;
     data.settings[section][key] = value;
+    if (key === 'engine') { reconcileVoices('narration'); reconcileVoices('podcast'); }
     render();
   }
 

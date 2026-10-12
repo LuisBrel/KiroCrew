@@ -81,6 +81,7 @@ export function jobTitle(job, scripts) {
 export function scriptRequest(backend, title) {
   const w = BACKEND_WORDS[backend];
   const extra = backend === 'podcast' ? ' Use two speakers, A and B, and keep it under ten minutes.'
+    : backend === 'narration' ? ' Write it to be heard: short sentences, signpost each scene, say any list as speech, and give one everyday picture or analogy for the hardest idea.'
     : backend === 'image' ? ' Include alt text that describes the picture.' : backend === 'narrated-slides' ? ' Keep it to at most eight slides.' : '';
   return `Please write ${w.script} about "${title}" from my course sources and save it with save_content_script, so I can make it in the Content studio.${extra}`;
 }
