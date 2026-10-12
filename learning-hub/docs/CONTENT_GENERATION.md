@@ -112,6 +112,24 @@ an `error` row instead of a silent default. Every key, with its default:
   from the word budget. The tables state what each length cannot do as well as what it can, and
   `tests/test_content_styles.py` refuses any brief that repeats a debunked idea (learning styles, the
   learning pyramid, left/right brain, the goldfish attention span, the Mozart effect, binaural beats).
+- Several styles can be combined: `styles` is a list (up to `styles.MAX_STYLES`, currently three,
+  refused beyond that with a labelled error rather than truncated). A style written for two hosts is
+  dropped for a single voice, duplicates are refused, and the chosen set is canonicalised to the
+  table's own order before it is stored or written into the brief, so the same chips always produce
+  the same words.
+- The choices are remembered in the app's own settings (`create.length`, `create.styles`,
+  `create.focus`) and written back through the same `POST /api/content/settings` the voice popup
+  uses, so they follow the learner between devices rather than living in one browser. Empty means
+  "nothing chosen", and the panel then shows the table's defaults (`style_defaults`: Medium, and one
+  everyday picture before each new term).
+- A focus that is left empty is not a gap: the brief simply asks about the topic of the card, and the
+  panel says so under the field.
+- Engines that read direction as words take it **per scene** (`--instruct` list in the request file
+  for Qwen3-TTS and VoxCPM2), so a lesson whose scenes use calm, warm and lively directions is still
+  ONE worker call and ONE model load per voice. Measured on the app: three presets, 13.1 s of audio
+  in 9.2 s wall (1.4x realtime, one `engine-01` group) where it used to be three loads. Engines whose
+  delivery is a knob (Kokoro speed, Chatterbox's three knobs) still run one call per (voice,
+  delivery), because the knob is a property of the call.
 - A creation accepts optional `style` and `length` keys (`POST /courses/<id>/content/create`); the card
   stores them and the tutor's brief carries both. A style written for two hosts is only offered to a
   podcast and is never stored for a single voice.

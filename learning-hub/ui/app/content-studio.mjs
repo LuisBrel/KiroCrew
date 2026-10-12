@@ -95,11 +95,24 @@ export function scriptRequest(backend, title, picks = {}, tables = {}) {
     : backend === 'image' ? ' Include alt text that describes the picture.' : backend === 'narrated-slides' ? '' : '';
   const scriptKind = {narration: 'narration', podcast: 'podcast', 'narrated-slides': 'slides'}[backend];
   const size = tables.lengths?.[picks.length]?.sentences?.[scriptKind] || '';
-  const style = tables.styles?.[picks.style]?.brief;
-  const method = style && (tables.styles[picks.style].kinds || []).includes(scriptKind) ? `Style: ${style} ` : '';
+  const method = composedStyles(scriptKind, picks, tables);
   const focus = picks.focus ? ` Focus especially on: ${picks.focus}.` : '';
   return `Please write ${w.script} about "${title}" from my course sources and save it with save_content_script, so I can`
     + ` make it in the Content studio. ${size}${method}${focus}${extra}`;
+}
+
+/** The chosen styles as one sentence, using the server's own order, label and briefs.
+ *
+ *  Composed from the published table so the interface never restates a word of it: the same set of
+ *  chips always produces the same sentence, whichever order they were clicked in.
+ */
+export function composedStyles(scriptKind, picks = {}, tables = {}) {
+  const order = tables.defaults?.order || Object.keys(tables.styles || {});
+  const chosen = order.filter(key => (picks.styles || []).includes(key)
+    && (tables.styles?.[key]?.kinds || []).includes(scriptKind));
+  if (!chosen.length) return '';
+  const label = chosen.length === 1 ? (tables.defaults?.label_one || 'Style') : (tables.defaults?.label_many || 'Styles');
+  return `${label}: ` + chosen.map(key => tables.styles[key].brief).join(' ') + ' ';
 }
 
 export function variantRequest(title, style) {
@@ -135,8 +148,25 @@ export function mount(el, ctx) {
   const ids = {head: uid('lh-studio'), styles: uid('lh-styles'), jobs: uid('lh-jobs')};
   let backends = null, backendsError = '', content = new Map(), choice = new Map(), disposed = false, poll = 0, elapsedTick = 0;
   // The learner's pre-generation choices, remembered for this session: what the next brief will say.
-  const picks = {length: 'medium', style: '', focus: ''};
+  const picks = {length: 'medium', styles: [], focus: ''};
   let tables = null, tablesError = '';
+
+  /** Fetch the two tables and the learner's remembered choices once; until it lands the panel and
+   *  the row summary show the table's own defaults, never an invented one. */
+  async function loadTables() {
+    try {
+      const published = await api.get(api.paths.contentSettings());
+      const defaults = published.style_defaults || {};
+      tables = {lengths: published.lengths || {}, styles: published.style_presets || {}, defaults,
+                create: published.create || {}};
+      const saved = tables.create;
+      picks.length = saved.length || defaults.length || 'medium';
+      picks.styles = (saved.styles && saved.styles.length) ? [...saved.styles] : [...(defaults.styles || [])];
+      picks.focus = saved.focus || '';
+      tablesError = '';
+    } catch (error) { tables = null; tablesError = friendlyError(error); }
+    if (!disposed) render();
+  }
   const intro = h('section', {class: 'lh-card', attrs: {'aria-labelledby': ids.head}, dataset: {part: 'studio'}});
   const stylesCard = h('section', {class: 'lh-card', attrs: {'aria-labelledby': ids.styles}, dataset: {part: 'styles'}});
   const jobsCard = h('section', {class: 'lh-card', attrs: {'aria-labelledby': ids.jobs}, dataset: {part: 'jobs'}});
@@ -237,66 +267,82 @@ export function mount(el, ctx) {
 
   /** One line saying what the next brief will ask for, so the choice is never invisible. */
   function picksSummary(kind) {
-    const size = tables?.lengths?.[picks.length]?.label || 'Medium';
-    const chosen = tables?.styles?.[picks.style];
-    const style = chosen && (chosen.kinds || []).includes(kind) ? chosen.label : '';
-    return [size, style, picks.focus ? 'with a focus' : ''].filter(Boolean).join(' · ');
+    const size = tables?.lengths?.[picks.length]?.label;
+    const chosen = usableStyles(kind);
+    const labels = chosen.slice(0, 2).map(key => tables?.styles?.[key]?.label || key).join(' + ');
+    const more = chosen.length > 2 ? ` +${chosen.length - 2}` : '';
+    return [size || 'Medium', (labels + more), picks.focus ? 'with a focus' : ''].filter(Boolean).join(' · ');
+  }
+
+  /** The styles this maker can actually use, in the table's own order. */
+  function usableStyles(kind) {
+    const scriptKind = kind === 'narrated-slides' ? 'slides' : kind;
+    return (picks.styles || []).filter(key => (tables?.styles?.[key]?.kinds || []).includes(scriptKind));
   }
 
   function customizeButton(b) {
-    const button_ = button(`Customize · ${picksSummary(b.words.kind) || 'Medium'}`, {onClick: () => openCustomize(b)});
-    button_.dataset.part = 'customize';
-    return button_;
+    const el = button(`Customize · ${picksSummary(b.words.kind)}`, {onClick: () => openCustomize(b)});
+    el.dataset.part = 'customize';
+    return el;
   }
 
-  /** The pre-generation panel: length, style and what to focus on, then either send it to the tutor
-   *  or keep it for later. Every value comes from the server's table; nothing is invented here, and
-   *  "Keep for later" honestly sends nothing at all -- it only remembers the choice. */
+  /** The pre-generation panel: length, styles (several at once) and what to focus on, then either
+   *  send it to the tutor or keep it. Everything comes from the server's tables, the choices are
+   *  saved back to the app's own settings so they are remembered (and follow the learner between
+   *  devices), and "Keep for later" honestly sends nothing at all. */
   async function openCustomize(b) {
-    if (!tables) {
-      // The settings route publishes both tables; the panel keeps them under the names it uses, so
-      // there is one fetch and no second place the wording could come from.
-      try {
-        const published = await api.get(api.paths.contentSettings());
-        tables = {lengths: published.lengths || {}, styles: published.style_presets || {}};
-        tablesError = '';
-      } catch (error) { tables = null; tablesError = friendlyError(error); }
-    }
+    if (!tables) await loadTables();
     const scriptKind = b.words.kind === 'narrated-slides' ? 'slides' : b.words.kind;
-    const draft = {length: picks.length, style: picks.style, focus: picks.focus};
+    const maxStyles = tables?.defaults?.max_styles || 3;
+    const draft = {length: picks.length, styles: [...(picks.styles || [])], focus: picks.focus};
     const box = h('div', {class: 'lh-customize', dataset: {part: 'customize'}});
-    const chooser = (label, entries, key, allowNone) => {
-      const picks_ = h('div', {class: 'lh-picks'}, entries.map(([value, row]) =>
-        pickButton(row.label, value === draft[key], () => { draft[key] = value; drawBox(); }, row.blurb, row.brief)));
-      if (allowNone) picks_.appendChild(pickButton('None', draft[key] === '', () => { draft[key] = ''; drawBox(); }, 'No style: plain exposition.'));
-      return h('div', {class: 'lh-customize-row'}, h('span', {class: 'lh-small', text: label}), picks_);
+    const toggle = (key) => {
+      const at = draft.styles.indexOf(key);
+      if (at >= 0) draft.styles.splice(at, 1);
+      else if (draft.styles.length < maxStyles) draft.styles.push(key);
+      drawBox();
     };
     const drawBox = () => {
-      const chosen = tables?.styles?.[draft.style];
-      const usable = chosen && (chosen.kinds || []).includes(scriptKind);
-      if (draft.style && !usable) draft.style = '';
+      const usable = key => (tables?.styles?.[key]?.kinds || []).includes(scriptKind);
+      draft.styles = draft.styles.filter(usable);          // a maker that cannot use it must not keep it
+      const lengthPicks = h('div', {class: 'lh-picks'}, Object.entries(tables?.lengths || {}).map(([key, row]) =>
+        pickButton(row.label, key === draft.length, () => { draft.length = key; drawBox(); }, row.blurb,
+                   row.sentences?.[scriptKind])));
+      const stylePicks = h('div', {class: 'lh-picks'}, Object.entries(tables?.styles || {})
+        .filter(([key]) => usable(key))
+        .map(([key, row]) => pickButton(row.label, draft.styles.includes(key), () => toggle(key), row.blurb, row.brief)));
+      // One chip clears the choice, so "no style" is as easy as any style.
+      stylePicks.appendChild(pickButton('None', draft.styles.length === 0,
+                                        () => { draft.styles = []; drawBox(); }, 'No style: plain exposition.'));
+      const full = draft.styles.length >= maxStyles;
       const focus = h('input', {type: 'text', class: 'lh-input', value: draft.focus,
                                 attrs: {maxlength: '500', 'aria-label': 'What should it focus on?',
                                         placeholder: 'What should it focus on?'}});
       focus.dataset.part = 'customize-focus';
       focus.addEventListener('input', () => { draft.focus = focus.value.trim(); });
-      const lengthEntries = Object.entries(tables?.lengths || {});
-      const styleEntries = Object.entries(tables?.styles || {})
-        .filter(([, row]) => (row.kinds || []).includes(scriptKind));
+      const chosen = tables?.styles ? draft.styles.map(key => tables.styles[key]?.label).filter(Boolean) : [];
       replace(box,
         tablesError
           ? h('p', {class: 'lh-small', dataset: {part: 'customize-note'},
                     text: `The choices could not be loaded (${tablesError}), so the brief stays as it was.`})
-          : h('p', {class: 'lh-small', text: 'Before anything is written: how long it should be, how it should teach, and what to focus on.'}),
-        tablesError ? null : chooser('Length', lengthEntries, 'length', false),
-        tablesError ? null : chooser('Style', styleEntries, 'style', true),
-        h('div', {class: 'lh-customize-row'}, h('span', {class: 'lh-small', text: 'Focus'}), focus),
+          : h('p', {class: 'lh-small', text: 'Before anything is written: how long it should be, how it should teach, and what to focus on. Several styles can be combined.'}),
+        tablesError ? null : h('div', {class: 'lh-customize-row'}, h('span', {class: 'lh-small', text: 'Length'}), lengthPicks),
+        tablesError ? null : h('div', {class: 'lh-customize-row'},
+          h('span', {class: 'lh-small', text: `Style${full ? ` (${draft.styles.length} of ${maxStyles} chosen)` : ' (choose up to ' + maxStyles + ')'}`}), stylePicks),
+        h('div', {class: 'lh-customize-row'},
+          h('span', {class: 'lh-small', text: 'Focus'}),
+          h('div', null, focus,
+            h('span', {class: 'lh-small', dataset: {part: 'customize-focus-note'},
+                       text: 'Leave it empty and the brief simply asks about the topic of this card.'}))),
         h('div', {class: 'lh-customize-row'}, h('span', {class: 'lh-small', text: 'Language'}),
           h('span', {class: 'lh-small', dataset: {part: 'customize-language'}, text: languageLabel(b)})),
         h('p', {class: 'lh-small', dataset: {part: 'customize-what'},
-                text: tablesError ? '' : (tables.lengths?.[draft.length]?.sentences?.[scriptKind] || '')}),
+                text: tablesError ? '' : [tables.lengths?.[draft.length]?.sentences?.[scriptKind],
+                                          chosen.length ? `${chosen.length === 1 ? 'Style' : 'Styles'}: ${chosen.join(' + ')}` : '',
+                                          draft.focus ? `Focus: ${draft.focus}` : 'Focus: the topic of this card']
+                  .filter(Boolean).join(' ')}),
         h('p', {class: 'lh-small', dataset: {part: 'customize-note'},
-                text: 'Keep for later sends nothing: the choices are remembered for the next brief.'}));
+                text: 'Keep for later sends nothing: these choices are remembered for the next brief.'}));
     };
     drawBox();
     const handle = ctx.dialog({
@@ -310,17 +356,31 @@ export function mount(el, ctx) {
     });
     const answer = await handle.done;
     if (answer !== 'now' && answer !== 'later') return;        // cancelled: change nothing
-    picks.length = draft.length; picks.style = draft.style; picks.focus = draft.focus;
+    picks.length = draft.length; picks.styles = [...draft.styles]; picks.focus = draft.focus;
+    await rememberPicks();
     if (answer === 'now') {
       await askTutor(ctx, courseId(), scriptRequest(b.backend, focusTitle(), picks, tables || {}));
     }
     render();
   }
 
+  /** Write the choices back to the app's own settings, so they are remembered. A failure here is
+   *  reported and nothing else changes: the brief still goes with what is on screen. */
+  async function rememberPicks() {
+    try {
+      const saved = await api.post(api.paths.contentSettings(),
+                                   {create: {length: picks.length, styles: picks.styles, focus: picks.focus}});
+      if (saved?.settings?.create) picks.saved = true;
+      tablesError = '';
+    } catch (error) {
+      tablesError = friendlyError(error);
+    }
+  }
+
   function pickButton(label, on, pick, blurb, brief) {
     // Never the primary style: a chosen pick is shown by its own pressed state, so the label stays
     // readable whatever the theme does with a primary button.
-    const el = button(label, {title: [blurb, brief].filter(Boolean).join(' — '), onClick: () => { pick(); drawBox(); }});
+    const el = button(label, {title: [blurb, brief].filter(Boolean).join(' — '), onClick: pick});
     el.dataset.pick = label;
     el.setAttribute('aria-pressed', String(on));
     return el;
@@ -405,6 +465,7 @@ export function mount(el, ctx) {
     }
   });
   loadBackends();
+  loadTables();          // the remembered length/styles/focus, shown on the rows once they arrive
   render();
   return () => { disposed = true; win().clearTimeout(poll); win().clearInterval(elapsedTick); off(); };
 }

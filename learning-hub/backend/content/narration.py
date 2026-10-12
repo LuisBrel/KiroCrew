@@ -430,10 +430,17 @@ class Narration:
             python, model, flag = audio.kokoro_python(), audio.kokoro_model(), "--voice"
         sources, groups = [None] * len(lines), {}
         notes = {"truncated": set(), "clipped": set()}
+        # An engine that takes its delivery *per line* is grouped by voice alone: the direction
+        # travels inside the request file, so a lesson with five different presets still costs one
+        # model load instead of five. Engines whose delivery is a knob are grouped by (voice,
+        # delivery) as before, because the knob is a property of the worker call.
+        per_line = engine in (audio.ENGINE_QWEN3_TTS, audio.ENGINE_VOXCPM)
         for index, row in enumerate(lines):
-            groups.setdefault((row["voice"], row.get("delivery")), []).append(index)
+            key = (row["voice"],) if per_line else (row["voice"], row.get("delivery"))
+            groups.setdefault(key, []).append(index)
         batch = 0
-        for (voice, delivery), indexes in groups.items():
+        for group_key, indexes in groups.items():
+            voice, delivery = (group_key[0], None) if per_line else group_key
             problem = voice_problem(engine, voice)
             if problem:
                 raise ContentError(problem)
@@ -446,9 +453,19 @@ class Narration:
                 batch += 1
                 chosen = indexes[start:start + BATCH]
                 request, folder = out / f"engine-{batch:02d}.json", out / f"engine-{batch:02d}"
-                request.write_text(json.dumps([{"id": lines[i]["id"], "narration": lines[i]["text"]}
-                                               for i in chosen], ensure_ascii=False, indent=2) + "\n",
-                                   encoding="utf-8")
+                rows = []
+                for i in chosen:
+                    row = {"id": lines[i]["id"], "narration": lines[i]["text"]}
+                    if per_line:
+                        # The line's own preset sentence, or the job's direction; the worker keeps
+                        # one entry per scene, in the order it was given.
+                        line_delivery = lines[i].get("delivery")
+                        line_knobs = config.DELIVERY_PRESETS[line_delivery] if line_delivery else job_knobs
+                        style = str(line_knobs.get("instruct") or job_knobs.get("instruct") or "").strip()
+                        if style:
+                            row["instruct"] = style
+                    rows.append(row)
+                request.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
                 # Only the parameters this engine actually reads are passed: a model engine
                 # takes --speed, and Chatterbox additionally exposes its own delivery knobs.
                 extra = []
@@ -458,11 +475,7 @@ class Narration:
                     extra += ["--exaggeration", str(knobs["exaggeration"]),
                               "--cfg-weight", str(knobs["cfg_weight"]),
                               "--temperature", str(knobs["temperature"])]
-                if engine == audio.ENGINE_QWEN3_TTS:
-                    # Qwen3-TTS reads direction as words, not numbers: the group's preset carries
-                    # its own sentence ("Speak warmly and encouragingly...") and a line that named
-                    # no preset keeps the job-level direction. An empty one is left off entirely,
-                    # so the worker's own default stands.
+                if engine == audio.ENGINE_QWEN3_TTS and not per_line:
                     style = str(knobs.get("instruct") or job_knobs.get("instruct") or "").strip()
                     if style:
                         extra += ["--instruct", style]
@@ -471,12 +484,6 @@ class Narration:
                     # second local directory the worker must be handed (it cannot resolve it
                     # offline). Everything else in a preset is not a knob this engine has.
                     extra += ["--codec", audio.higgs_codec(), "--temperature", str(knobs["temperature"])]
-                if engine == audio.ENGINE_VOXCPM:
-                    # VoxCPM2 takes the same written direction as Qwen3-TTS, on top of the voice it
-                    # clones: the group's preset sentence, or the job's own direction.
-                    style = str(knobs.get("instruct") or job_knobs.get("instruct") or "").strip()
-                    if style:
-                        extra += ["--instruct", style]
                 result = self.run([python, lp.worker(engine), "--model", model, "--scenes", request,
                                    "--out-dir", folder, flag, target, "--language", language, *extra],
                                   timeout=timeout)

@@ -374,7 +374,7 @@ def test_a_narration_brief_states_the_length_the_learner_chose(data):
     assert "one everyday picture before you name the idea" in brief          # the style's own brief
     assert '"delivery": "warm"' in brief                                     # the heard advice is kept
     stored = listed()[0]
-    assert stored["style"] == "analogy" and stored["length"] == "short"
+    assert stored["styles"] == ["analogy"] and stored["length"] == "short"
 
 
 def test_a_podcast_can_choose_the_two_host_style_and_a_length(data):
@@ -386,14 +386,20 @@ def test_a_podcast_can_choose_the_two_host_style_and_a_length(data):
 
 def test_the_two_host_style_is_never_kept_for_a_single_voice(data):
     row = make("narration", style="two-hosts", length="medium")
-    assert not row["style"], "a two-host style must not be stored for a single voice"
+    assert row["styles"] == [], "a two-host style must not be stored for a single voice"
     assert "Write two hosts" not in row["request_text"]
     assert "Length: 5 to 6 scenes" in row["request_text"]     # the length still applies
 
 
 def test_an_unknown_style_or_length_is_refused_before_anything_is_asked(data):
-    with pytest.raises(ValueError, match="style must be one of"):
+    with pytest.raises(ValueError, match="styles must be one of"):
         make("narration", style="learning-styles")
+    with pytest.raises(ValueError, match="styles must be one of"):
+        make("narration", styles=["learning-styles"])
+    with pytest.raises(ValueError, match="must not repeat"):
+        make("narration", styles=["analogy", "analogy"])
+    with pytest.raises(ValueError, match="at most 3 styles"):
+        make("narration", styles=["analogy", "simpler", "story", "natural"])
     with pytest.raises(ValueError, match="length must be one of"):
         make("narration", length="enormous")
     with pytest.raises(ValueError, match="Unsupported field"):
@@ -410,3 +416,18 @@ def test_the_focus_line_and_the_choices_travel_together(data):
     # Nothing else about the request changed: the save instruction and the maker claim are intact.
     assert 'save_content_script (kind "narration", language "en")' in brief
     assert "Learning Hub makes it as soon as you save it" in brief
+
+
+def test_several_styles_travel_in_one_brief_in_the_tables_own_order(data):
+    """Several methods can be combined; the brief writes them in the table's order, so the same set
+    of chips always produces the same words however they were clicked."""
+    row = make("narration", styles=["misconception", "analogy"], length="medium")
+    brief = row["request_text"]
+    assert "Styles: " in brief
+    analogy = brief.index("Open each segment with one everyday picture")
+    mistake = brief.index("Begin with the wrong idea")
+    assert analogy < mistake, "the table's order decides, not the click order"
+    assert row["styles"] == ["analogy", "misconception"]
+    # and the single-style label stays singular
+    single = make("narration", styles=["analogy"], slot=OTHER_SLOT)
+    assert "Style: " in single["request_text"] and "Styles: " not in single["request_text"]

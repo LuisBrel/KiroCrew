@@ -187,7 +187,7 @@ def dispatch_content(hub, method, parts, payload, query):
             _body(payload)
             return _api().settings()
         if method == "POST":
-            return _api().save_settings(_body(payload, ("narration", "podcast")))
+            return _api().save_settings(_body(payload, ("narration", "podcast", "create")))
     if parts == ["content", "preview"] and method == "POST":
         _no_query(query)
         sample = _api().preview(_body(payload, ("engine", "voice", "language", "text")))

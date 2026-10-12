@@ -415,11 +415,11 @@ def test_qwen3_reads_a_preset_as_a_style_sentence_not_as_knobs(data, monkeypatch
     lines = [{"id": "a", "text": "One.", "voice": "Ryan", "delivery": "warm"}]
     result = Narration(run=run).speak(lines, "en", tmp_path / "job", engine="qwen3-tts-local")
     assert "delivery_ignored" not in result            # the preset was applied, in its own words
-    worker = [c for c in run.calls if c[0] == "/opt/qwen/bin/python"]
-    assert len(worker) == 1
-    command = worker[0]
-    assert command[command.index("--instruct") + 1] == config.DELIVERY_PRESETS["warm"]["instruct"]
-    assert not any(part.startswith("--exaggeration") or part.startswith("--speed") for part in command)
+    rows, calls = _requested_rows(run, "learning_media_qwen_tts_worker.py")
+    assert len(calls) == 1
+    # The direction travels in the request file, one entry per scene, and never as worker knobs.
+    assert rows == [{"id": "a", "narration": "One.", "instruct": config.DELIVERY_PRESETS["warm"]["instruct"]}]
+    assert not any(part.startswith(("--exaggeration", "--speed", "--instruct")) for part in calls[0])
 
 
 def test_a_line_without_a_preset_keeps_the_job_style_direction(data, monkeypatch, tmp_path):
@@ -433,8 +433,8 @@ def test_a_line_without_a_preset_keeps_the_job_style_direction(data, monkeypatch
     lines = [{"id": "a", "text": "One.", "voice": "Serena"}]
     result = Narration(run=run).speak(lines, "en", tmp_path / "job", engine="qwen3-tts-local")
     assert "delivery_ignored" not in result
-    worker = [c for c in run.calls if c[0] == "/opt/qwen/bin/python"]
-    assert worker[0][worker[0].index("--instruct") + 1] == "Speak as a calm documentary narrator."
+    rows, _ = _requested_rows(run, "learning_media_qwen_tts_worker.py")
+    assert rows[0]["instruct"] == "Speak as a calm documentary narrator."
 
 
 def test_an_empty_style_direction_leaves_the_worker_its_own_default(data, monkeypatch, tmp_path):
@@ -446,8 +446,16 @@ def test_an_empty_style_direction_leaves_the_worker_its_own_default(data, monkey
     run = fakes.FakeRun()
     lines = [{"id": "a", "text": "One.", "voice": "Serena"}]
     Narration(run=run).speak(lines, "en", tmp_path / "job", engine="qwen3-tts-local")
-    worker = [c for c in run.calls if c[0] == "/opt/qwen/bin/python"]
-    assert len(worker) == 1 and "--instruct" not in worker[0]
+    rows, calls = _requested_rows(run, "learning_media_qwen_tts_worker.py")
+    assert "instruct" not in rows[0] and len(calls) == 1
+
+
+def _requested_rows(run, suffix):
+    """The scene rows the last worker of this kind was handed, read back from its request file."""
+    calls = [c for c in run.calls if any(str(a).endswith(suffix) for a in c)]
+    assert calls, f"no {suffix} call"
+    row = calls[-1]
+    return json.loads(Path(row[row.index("--scenes") + 1]).read_text(encoding="utf-8")), calls
 
 
 def test_an_unknown_delivery_is_refused_for_every_engine(data, mac, tmp_path):
@@ -755,10 +763,11 @@ def test_voxcpm_gets_the_clip_and_the_written_direction_per_group(data, monkeypa
     lines = [{"id": "a", "text": "One.", "voice": "house-female", "delivery": "calm"},
              {"id": "b", "text": "Two.", "voice": "house-female"}]
     result = Narration(run=run).speak(lines, "en", tmp_path / "job", engine="voxcpm2-mlx-local")
-    first, second = run.workers()
-    assert first[first.index("--reference") + 1].endswith("en-house-female.wav")
-    assert first[first.index("--instruct") + 1] == config.DELIVERY_PRESETS["calm"]["instruct"]
-    assert second[second.index("--instruct") + 1] == config.DEFAULTS["narration"]["instruct"]
+    rows, calls = _requested_rows(run, "learning_media_voxcpm_worker.py")
+    assert len(calls) == 1                     # one call for the voice, not one per delivery
+    assert calls[0][calls[0].index("--reference") + 1].endswith("en-house-female.wav")
+    assert rows[0]["instruct"] == config.DELIVERY_PRESETS["calm"]["instruct"]
+    assert rows[1]["instruct"] == config.DEFAULTS["narration"]["instruct"]
     assert "delivery_ignored" not in result
 
 
@@ -771,4 +780,32 @@ def test_a_voxcpm_line_with_no_direction_sends_no_instruct(data, monkeypatch, tm
     run = FakeVoxCPM()
     lines = [{"id": "a", "text": "One.", "voice": "house-female"}]
     Narration(run=run).speak(lines, "en", tmp_path / "job", engine="voxcpm2-mlx-local")
-    assert "--instruct" not in run.workers()[0]
+    rows, _ = _requested_rows(run, "learning_media_voxcpm_worker.py")
+    assert "instruct" not in rows[0]
+
+
+def test_one_lesson_with_three_presets_costs_one_qwen3_load(data, monkeypatch, tmp_path):
+    """The reason direction travels per scene: three deliveries used to mean three worker calls, and
+    each call pays the model load again. One call per voice keeps the presets and drops the cost."""
+    monkeypatch.setattr(config, "_which", lambda name: f"/opt/fake/bin/{name}")
+    monkeypatch.setenv("LEARNING_QWEN_TTS_PYTHON", "/opt/qwen/bin/python")
+    monkeypatch.setenv("LEARNING_QWEN_TTS_MODEL", "/opt/qwen/model")
+    run = fakes.FakeRun()
+    lines = [{"id": "a", "text": "One.", "voice": "Serena", "delivery": "calm"},
+             {"id": "b", "text": "Two.", "voice": "Serena", "delivery": "warm"},
+             {"id": "c", "text": "Three.", "voice": "Serena", "delivery": "lively"},
+             {"id": "d", "text": "Four.", "voice": "Ryan", "delivery": "lively"}]
+    Narration(run=run).speak(lines, "en", tmp_path / "job", engine="qwen3-tts-local")
+    _, calls = _requested_rows(run, "learning_media_qwen_tts_worker.py")
+    assert len(calls) == 2                     # one per voice, not one per (voice, delivery) pair
+    rows, _ = _requested_rows(run, "learning_media_qwen_tts_worker.py")
+    seen = {}
+    for call in calls:
+        for row in json.loads(Path(call[call.index("--scenes") + 1]).read_text(encoding="utf-8")):
+            seen[row["id"]] = row.get("instruct")
+    assert seen == {"a": config.DELIVERY_PRESETS["calm"]["instruct"],
+                    "b": config.DELIVERY_PRESETS["warm"]["instruct"],
+                    "c": config.DELIVERY_PRESETS["lively"]["instruct"],
+                    "d": config.DELIVERY_PRESETS["lively"]["instruct"]}
+    folders = [str(Path(c[c.index("--out-dir") + 1])) for c in calls]
+    assert len(set(folders)) == 2 and len(rows) >= 1

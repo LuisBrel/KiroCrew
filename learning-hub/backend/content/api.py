@@ -128,7 +128,11 @@ def settings():
             # renders what this table holds, so a style or a length the backend does not know can
             # never be offered, and its wording lives in exactly one place (content/styles.py).
             "style_presets": styles.style_view(),
-            "lengths": styles.length_view()}
+            "lengths": styles.length_view(),
+            # What the panel starts from, and what this learner chose last time (empty = the
+            # defaults above), so the interface never keeps a preference of its own.
+            "style_defaults": styles.defaults_view(),
+            "create": dict(cfg["create"])}
 
 
 def save_settings(patch):
@@ -140,7 +144,8 @@ def save_settings(patch):
     """
     if not isinstance(patch, dict):
         raise ContentError("settings must be an object")
-    allowed = {"narration": tuple(config.DEFAULTS["narration"]), "podcast": tuple(config.DEFAULTS["podcast"])}
+    allowed = {"narration": tuple(config.DEFAULTS["narration"]), "podcast": tuple(config.DEFAULTS["podcast"]),
+               "create": tuple(config.DEFAULTS["create"])}
     trimmed = {}
     for section, values in patch.items():
         if section not in allowed:
@@ -152,7 +157,8 @@ def save_settings(patch):
                 raise ContentError(f"Unknown setting {section}.{key}")
         trimmed[section] = values
     cfg = config.save(trimmed)
-    return {"saved": True, "settings": {"narration": dict(cfg["narration"]), "podcast": dict(cfg["podcast"])}}
+    return {"saved": True, "settings": {"narration": dict(cfg["narration"]),
+                                         "podcast": dict(cfg["podcast"]), "create": dict(cfg["create"])}}
 
 
 def _preview_text(value):

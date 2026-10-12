@@ -47,7 +47,7 @@ KINDS = ("image", "diagram", "narration", "podcast", "video", "flashcards", "qui
 RENDER_BACKEND = {"image": "image", "narration": "narration", "podcast": "podcast", "video": "narrated-slides"}
 SCRIPT_KIND = {"narration": "narration", "podcast": "podcast", "video": "slides"}
 STATES = ("waiting", "queued", "running", "done", "failed", "unavailable")
-CREATE_FIELDS = {"slot", "kind", "topic", "prompt", "section_id", "style", "length"}
+CREATE_FIELDS = {"slot", "kind", "topic", "prompt", "section_id", "style", "styles", "length"}
 VISUAL_FIELDS = {"slot", "text"}
 MAX_TOPIC = 200
 MAX_PROMPT = 500
@@ -182,17 +182,18 @@ def image_brief(topic, prompt):
             "caption": (prompt or topic)[:500]}
 
 
-def tutor_request(kind, topic, prompt, course, *, scope=None, style=None, length=None):
+def tutor_request(kind, topic, prompt, course, *, scope=None, styles_keys=None, length=None):
     """What the Create card sends the tutor when the words come from the tutor's model.
 
-    *style* and *length* are the learner's own pre-generation choices, read from the one table in
-    ``content/styles.py``: the style contributes a method (how the explanation is built) and the
+    *styles_keys* and *length* are the learner's own pre-generation choices, read from the one table in
+    ``content/styles.py``: each style contributes a method (how the explanation is built) and the
     length contributes real counts and the minutes they buy. Both are optional, and a request without
-    them reads exactly as it did before.
+    them reads exactly as it did before -- if nothing is chosen the tutor simply writes about the
+    topic it was given.
     """
     lang = language_for(course)
     focus = _focus(prompt)
-    method = styles.style_line(style, kind)
+    method = styles.style_lines(styles_keys, kind)
     size = styles.length_line(kind, length)
     made = "Learning Hub makes it as soon as you save it, so you do not need to call request_content."
     if kind == "narration":
@@ -230,10 +231,10 @@ def tutor_request(kind, topic, prompt, course, *, scope=None, style=None, length
 
 # ------------------------------------------------------------------ state
 
-def _new(kind, topic, prompt, section_id, *, style=None, length=None):
+def _new(kind, topic, prompt, section_id, *, styles=None, length=None):
     stamp = now_iso()
     return {"creation_id": "cc-" + secrets.token_hex(12), "kind": kind, "topic": topic, "prompt": prompt,
-            "section_id": section_id or None, "style": style, "length": length,
+            "section_id": section_id or None, "styles": list(styles or []), "length": length,
             "created_at": stamp, "updated_at": stamp, "created_ts": time.time(),
             "state": "queued", "waiting_for": None, "backend": RENDER_BACKEND.get(kind), "backend_state": None,
             "detail": "", "fix": None, "script_id": None, "job_id": None, "set_id": None, "scope": None,
@@ -346,15 +347,30 @@ def create(course, payload):
     section_id = body.get("section_id")
     if section_id is not None and (not isinstance(section_id, str) or not SECTION_ID.fullmatch(section_id)):
         raise ValueError("Invalid section id")
-    style = _text(body.get("style"), "style", 40, required=False)
-    if style and style not in styles.STYLE_PRESETS:
-        raise ValueError("style must be one of " + ", ".join(styles.STYLE_PRESETS))
+    chosen = body.get("styles", body.get("style"))
+    if chosen is None:
+        chosen = []
+    elif isinstance(chosen, str):
+        chosen = [chosen] if chosen else []
+    if not isinstance(chosen, list) or any(not isinstance(key, str) for key in chosen):
+        raise ValueError("styles must be a list of style names")
+    unknown = [key for key in chosen if key not in styles.STYLE_PRESETS]
+    if unknown:
+        raise ValueError("styles must be one of " + ", ".join(styles.STYLE_PRESETS))
+    if len(set(chosen)) != len(chosen):
+        raise ValueError("styles must not repeat a style")
+    if len(chosen) > styles.MAX_STYLES:
+        raise ValueError(f"at most {styles.MAX_STYLES} styles can be combined")
+    # A style written for two hosts is not a choice a single voice can use, so it is dropped here
+    # rather than stored and then quietly ignored at render time.
+    # Canonical order (the table's), so the record and the brief agree and the same set of chips
+    # always stores and reads identically, however it was clicked.
+    chosen = [key for key in styles.STYLE_PRESETS
+              if key in chosen and key in styles.style_keys_for(kind)]
     length = _text(body.get("length"), "length", 20, required=False)
     if length and length not in styles.length_keys():
         raise ValueError("length must be one of " + ", ".join(styles.length_keys()))
-    if not styles.style_line(style or "", kind):
-        style = None                        # a two-host style on a single voice is not a choice at all
-    record = _new(kind, topic, prompt, section_id, style=style, length=length)
+    record = _new(kind, topic, prompt, section_id, styles=chosen, length=length)
     if kind in RENDER_BACKEND:
         status = registry.status_of(record["backend"])
         if status["state"] != "ready":
@@ -366,7 +382,7 @@ def create(course, payload):
                 raise ValueError(str(exc)) from None
             _start_job(course, record, script["script_id"])
         else:
-            _wait(record, "script", tutor_request(kind, topic, prompt, course, style=style, length=length))
+            _wait(record, "script", tutor_request(kind, topic, prompt, course, styles_keys=chosen, length=length))
     elif kind == "diagram":
         if _svg_engine() is None:
             _unavailable(record, {"state": "not-installed", "detail": "The diagram engine of the study guide is not "
@@ -573,7 +589,7 @@ def _deck_extras(course, record):
 def view(course, record):
     """The card's view: never the request internals beyond what the card shows or sends."""
     shown = {key: record.get(key) for key in ("creation_id", "kind", "topic", "prompt", "section_id",
-                                              "style", "length", "created_at",
+                                              "styles", "length", "created_at",
                                               "updated_at", "state", "waiting_for", "backend", "backend_state",
                                               "detail", "fix", "job_id", "set_id", "scope", "request_text", "error")}
     shown["course_id"] = course

@@ -68,7 +68,14 @@ def _validate_request(args) -> list:
             raise ValueError(f"scene {identifier!r} needs non-empty narration")
         if len(text) > 2500:
             raise ValueError(f"scene {identifier!r} narration exceeds 2500 characters")
-        clean.append({"id": identifier, "narration": text.strip()})
+        scene = {"id": identifier, "narration": text.strip()}
+        style = row.get("instruct")
+        if style is not None:
+            if not isinstance(style, str) or len(style) > 300:
+                raise ValueError(f"scene {identifier!r} instruct must be text up to 300 characters")
+            if style.strip():
+                scene["instruct"] = style.strip()
+        clean.append(scene)
     return clean
 
 
@@ -126,11 +133,14 @@ def main(argv=None) -> int:
         load_seconds = time.monotonic() - started
 
         started = time.monotonic()
+        # One entry per scene: its own direction when it has one, otherwise the job's. An empty
+        # instruction is kept as an empty string so the list stays aligned with `text`.
+        styles = [scene.get("instruct") or (args.instruct or "") for scene in scenes]
         wavs, sample_rate = model.generate_custom_voice(
             text=[scene["narration"] for scene in scenes],
             speaker=[args.speaker] * len(scenes),
             language=[LANGUAGES[args.language]] * len(scenes),
-            instruct=args.instruct or None,
+            instruct=styles if any(styles) else None,
         )
         generate_seconds = time.monotonic() - started
     except Exception as error:
@@ -178,6 +188,7 @@ def main(argv=None) -> int:
         "model_dir": str(Path(args.model).resolve()),
         "speaker": args.speaker,
         "language": args.language,
+        "scene_instructs": [style for style in styles if style],
         "device": device,
         "sample_rate": int(sample_rate),
         "load_seconds": round(load_seconds, 3),

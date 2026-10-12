@@ -21,6 +21,7 @@ import re
 import shutil
 from pathlib import Path
 
+from . import styles as style_table
 from .base import ContentError
 
 APP_ROOT = Path(__file__).resolve().parents[2]
@@ -51,6 +52,10 @@ DEFAULTS = {
                   "instruct": "Speak like a patient teacher explaining something you enjoy: "
                               "clear, warm and unhurried, with a small lift on the important word."},
     "podcast": {"voice_a": None, "voice_b": None, "voice_a_de": None, "voice_b_de": None},
+    # The pre-generation choices are remembered here rather than in the browser, so the same
+    # choices follow the learner between devices. Empty means "nothing chosen": the panel then
+    # shows the table's own defaults (content/styles.py), which stay the single source of them.
+    "create": {"length": "", "styles": [], "focus": ""},
     "image": {"model_id": None, "python": None, "model_dir": None, "loader": "pruna",
               "steps": 30, "size": 1024},
     "tools": {"ffmpeg": None, "ffprobe": None},
@@ -191,6 +196,32 @@ def _validate(cfg):
     n["instruct"] = instruct.strip()
     for key in p:
         p[key] = _text(p[key], f"podcast.{key}", VOICE)
+    c = cfg["create"]
+    if not isinstance(c, dict):
+        raise _bad("create", "must be an object")
+    length = c.get("length")
+    if length is None:
+        length = ""
+    if not isinstance(length, str) or length not in ("", *style_table.LENGTHS):
+        raise _bad("create.length", "must be empty or one of " + ", ".join(style_table.LENGTHS))
+    chosen = c.get("styles")
+    if chosen is None:
+        chosen = []
+    if not isinstance(chosen, list) or any(not isinstance(key, str) for key in chosen):
+        raise _bad("create.styles", "must be a list of style names")
+    if len(chosen) != len(set(chosen)):
+        raise _bad("create.styles", "must not repeat a style")
+    unknown = [key for key in chosen if key not in style_table.STYLE_PRESETS]
+    if unknown:
+        raise _bad("create.styles", "unknown style " + ", ".join(unknown))
+    if len(chosen) > style_table.MAX_STYLES:
+        raise _bad("create.styles", f"at most {style_table.MAX_STYLES} styles can be combined")
+    focus = c.get("focus")
+    if focus is None:
+        focus = ""
+    if not isinstance(focus, str) or len(focus) > 500:
+        raise _bad("create.focus", "must be text up to 500 characters")
+    c.update(length=length, styles=list(chosen), focus=focus.strip())
     i["model_id"] = _text(i["model_id"], "image.model_id", MODEL_ID)
     i["python"] = _path(i["python"], "image.python")
     i["model_dir"] = _path(i["model_dir"], "image.model_dir")

@@ -2,6 +2,13 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.9.0 — 2026-10-12: Combine the styles, keep them, and stop paying a model load per preset
+
+- Several teaching styles can be chosen at once (up to three, refused beyond that with the reason): the brief reads them in the table's own order, so the same chips always produce the same words however they were clicked, and a style written for two hosts is dropped for a single voice instead of being stored and ignored.
+- The choices are **remembered**: length, styles and focus are written back to the app's own settings, so they follow the learner between devices, and an empty choice means the table's defaults (Medium, and one everyday picture before each new term). An empty focus is not a gap — the brief simply asks about the topic of the card, and the panel says so.
+- Direction now travels **per scene** for the two engines that read it as words (Qwen3-TTS and VoxCPM2), so a lesson whose scenes use calm, warm and lively directions costs **one worker call and one model load per voice** instead of one per preset. Measured on the app: three presets, 13.1 s of audio in 9.2 s wall (1.4x realtime, a single `engine-01` group) where the same shape used to take three loads. Engines whose delivery is a knob (Kokoro, Chatterbox) are unchanged, because the knob belongs to the call.
+- The picker says how many styles may be combined, offers a `None` chip that clears them all, and shows the exact sentence the brief will carry.
+
 ## 0.8.1 — 2026-10-12: Qwen3-TTS is the engine this app uses now
 
 - The saved setting is `narration.engine = qwen3-tts-local` with **Serena** as the voice for English and German and **Serena / Ryan** as the two-voice podcast pair, so the app speaks with the engine that takes plain-language direction instead of Kokoro.

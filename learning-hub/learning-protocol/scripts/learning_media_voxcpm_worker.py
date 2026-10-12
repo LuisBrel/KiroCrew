@@ -82,7 +82,14 @@ def _validate_request(args) -> list:
             raise ValueError("each scene needs a non-empty id")
         if not isinstance(text, str) or not text.strip():
             raise ValueError(f"scene {identifier!r} has no narration text")
-        clean.append({"id": identifier, "narration": text.strip()})
+        scene = {"id": identifier, "narration": text.strip()}
+        style = row.get("instruct")
+        if style is not None:
+            if not isinstance(style, str) or len(style) > 300:
+                raise ValueError(f"scene {identifier!r} instruct must be text up to 300 characters")
+            if style.strip():
+                scene["instruct"] = style.strip()
+        clean.append(scene)
     return clean
 
 
@@ -156,8 +163,10 @@ def main(argv=None) -> int:
         request = {"ref_audio": str(reference)} if reference else {}
         if reference and args.reference_text:
             request["ref_text"] = args.reference_text
-        if style:
-            request["instruct"] = style
+        # The scene's own description wins over the caller's; the batch still costs one model load.
+        scene_style = scene.get("instruct") or style
+        if scene_style:
+            request["instruct"] = scene_style
         request["inference_timesteps"] = args.inference_steps
         try:
             # The port yields one GenerationResult per generated segment; a long line can arrive
@@ -198,6 +207,7 @@ def main(argv=None) -> int:
         "reference_wav": str(reference) if reference else None,
         "reference_sha256": hashlib.sha256(reference.read_bytes()).hexdigest() if reference else None,
         "instruct": style or None,
+        "scene_instructs": [row.get("instruct") for row in scenes if row.get("instruct")],
         "language": args.language,
         "device": "mlx",
         "sample_rate": sample_rate,

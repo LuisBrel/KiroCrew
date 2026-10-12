@@ -263,6 +263,19 @@ STYLE_PRESETS = {
     },
 }
 
+#: How many styles one brief may carry. Three complementary methods (say concrete-first, segment,
+#: then check) compose; more than three stops being a method and becomes a wish list, and the tutor
+#: has to hold all of it in mind while writing. Refused with a labelled error, never truncated
+#: silently.
+MAX_STYLES = 3
+
+#: What a brief gets when the learner has not chosen, and the length it gets for the same reason.
+#: Analogy (concrete before abstract) is the app's own long-standing advice and the one method that
+#: helps an unseen idea land in audio; a learner can add to it or clear it in the panel.
+DEFAULT_LENGTH = "medium"
+DEFAULT_STYLES = ("analogy",)
+
+
 #: The style ids ``variants.link`` accepts -- the seven the tutor engine already proposes.
 VARIANT_KEYS = tuple(key for key, row in STYLE_PRESETS.items() if row.get("variants"))
 
@@ -278,12 +291,38 @@ def style_view():
 
 
 def style_line(key, kind="narration"):
-    """The sentence a chosen style contributes to the tutor's brief, or '' when none was chosen.
+    """The sentence a chosen style contributes to the tutor's brief, or '' when none was chosen."""
+    return style_lines([key], kind)
 
-    A style written for two hosts is only offered to a podcast; every other method survives the
-    change of surface, because it is about how the explanation is built, not who says it.
+
+def style_keys_for(kind):
+    """The style ids that make sense for a *kind*, in the table's own order."""
+    return tuple(key for key, row in STYLE_PRESETS.items()
+                 if kind in (["podcast"] if key == "two-hosts" else ["narration", "podcast"]))
+
+
+def style_lines(keys, kind="narration"):
+    """The sentence(s) a set of chosen styles contributes to the brief, or '' when none applies.
+
+    Several methods may be chosen at once, and they are written in the table's own order rather than
+    the order they were clicked, so the same set always produces the same brief. A style written for
+    two hosts is dropped for a single voice, and duplicates are counted once.
     """
-    row = STYLE_PRESETS.get(key)
-    if not row or (key == "two-hosts" and kind != "podcast"):
+    wanted = []
+    for key in keys or ():
+        if key in STYLE_PRESETS and key in style_keys_for(kind) and key not in wanted:
+            wanted.append(key)
+    chosen = [key for key in STYLE_PRESETS if key in wanted]
+    if not chosen:
         return ""
-    return f"Style: {row['brief']} "
+    label = "Style" if len(chosen) == 1 else "Styles"
+    return f"{label}: " + " ".join(STYLE_PRESETS[key]["brief"] for key in chosen) + " "
+
+
+def defaults_view():
+    """What the panel starts from, published so the interface has no opinion of its own: the default
+    length, the default styles, the cap, the table's own order (so a brief reads the same however the
+    chips were clicked) and the label a combined set is given."""
+    return {"length": DEFAULT_LENGTH, "styles": [key for key in DEFAULT_STYLES if key in STYLE_PRESETS],
+            "max_styles": MAX_STYLES, "order": list(STYLE_PRESETS),
+            "label_one": "Style", "label_many": "Styles"}
