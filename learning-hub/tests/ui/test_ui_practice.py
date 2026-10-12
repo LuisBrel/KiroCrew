@@ -200,11 +200,18 @@ console.log(JSON.stringify({rows: rows.map(r => [r.backend, r.state, r.detail]),
     assert out['url'] == ['/apps/learning-hub/api/content/jobs/cg-' + 'a' * 24 + '/files/audio', 'given.wav']
     assert out['jobs'] == ['failed', None, True]
     assert len(out['styles']) == 7 and len(set(out['labels'])) == 7
-    # The seven styles are exactly B2's (backend/content/variants.py) and B1's (tutor_engine.STYLES).
+    # The seven styles live in ONE table now (backend/content/styles.py), and both the variants
+    # module and the tutor engine take them from it rather than writing the ids out again. This
+    # used to grep a `STYLES = (...)` literal, which silently stopped matching when the table moved.
+    table = (LH / 'backend' / 'content' / 'styles.py').read_text(encoding='utf-8')
+    # Count the table's own entries, not the docstring sentence that names the marker.
+    assert len(re.findall(r'^\s+"variants": True,', table, re.M)) == len(out['styles']) == 7
+    for style in out['styles']:
+        assert f'"{style}":' in table, style
     for py in (LH / 'backend' / 'content' / 'variants.py', LH / 'backend' / 'tutor_engine.py'):
-        m = re.search(r'STYLES\s*=\s*\(([^)]*)\)', py.read_text(encoding='utf-8'))
-        assert m, py
-        assert set(re.findall(r'"([a-z-]+)"', m.group(1))) == set(out['styles']), py
+        source = py.read_text(encoding='utf-8')
+        assert re.search(r'STYLES\s*=\s*styles\.VARIANT_KEYS', source), py
+        assert not re.search(r'STYLES\s*=\s*\(', source), f'{py} writes the ids out again'
     # The five states are exactly B2's (backend/content/base.py STATES).
     base = (LH / 'backend' / 'content' / 'base.py').read_text(encoding='utf-8')
     for state in out['states']:
