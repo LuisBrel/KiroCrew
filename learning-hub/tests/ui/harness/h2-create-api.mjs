@@ -55,7 +55,8 @@ export function createHarnessApi(cfg = {}) {
     seq += 1;
     const v = {creation_id: `cc-${hex(24, seq)}`, kind: body.kind, topic: body.topic, prompt: body.prompt || '', section_id: body.section_id || null,
       created_at: now(), updated_at: now(), state: 'queued', waiting_for: null, backend: null, backend_state: null, detail: '', fix: null,
-      job_id: null, set_id: null, scope: null, request_text: null, error: null, course_id: COURSE};
+      job_id: null, set_id: null, scope: null, request_text: null, error: null, course_id: COURSE,
+      styles: Array.isArray(body.styles) ? body.styles.slice() : [], length: body.length || ''};
     const mode = behaviour[v.kind];
     if (mode === 'unavailable') Object.assign(v, {state: 'unavailable', ...UNAVAILABLE[v.kind], detail: hostile ? HOSTILE : UNAVAILABLE[v.kind].detail});
     else if (mode === 'fail') Object.assign(v, {state: 'failed', error: hostile ? HOSTILE : 'The image worker ran out of memory (rc=1).'});
@@ -111,6 +112,12 @@ export function createHarnessApi(cfg = {}) {
         const kind = b === 'narrated-slides' ? 'video' : b;
         return {backend: b, state: behaviour[kind] === 'unavailable' ? (UNAVAILABLE[kind]?.backend_state || 'not-installed') : 'ready'};
       })};
+    }
+    // The learner's remembered pre-generation choices, the way GET /api/content/settings publishes
+    // them (backend/content/styles.py). The Create card reads this, so a creation started from the
+    // tutor chat is asked for exactly the way one started from the Content studio is.
+    if (method === 'GET' && path === `${API}/content/settings`) {
+      return {create: JSON.parse(JSON.stringify(cfg.create || {length: '', styles: []}))};
     }
     if (method === 'GET' && path === `${API}/courses/${COURSE}/practice`) return {course_id: COURSE, sets: JSON.parse(JSON.stringify(sets)), guide: {state: 'ready', outline: []}};
     if (method === 'POST' && /\/practice\/cards\/c-[0-9a-f]{20}\/review$/.test(path)) return {schedule: {interval_days: 1, due: false}};

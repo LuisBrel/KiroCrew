@@ -334,6 +334,69 @@ def test_inside_the_real_tutor_view_create_mounts_in_the_composer(harness, tmp_p
     assert page.locator('#lh-panel-tutor button[type=submit]').count() == 1
 
 
+# ------------------------------------------------- the remembered pre-generation choices
+
+def wait_post(page, n=1):
+    page.wait_for_function("window.__h2.api.calls.filter(c => c.method === 'POST' && c.path.includes('/content/create')).length >= %d" % n)
+
+
+def test_a_creation_from_the_tutor_chat_is_asked_for_the_remembered_way(harness):
+    """The choices made in the Content studio (or saved last time) reach the tutor's brief even when
+    the learner starts from the composer's Create button: same request, wherever it was started."""
+    h, page = open_h2(harness, {'create': {'length': 'short', 'styles': ['analogy', 'misconception']}})
+    choose(page, 'narration')
+    wait_post(page)
+    body = calls(page, 'POST', '/content/create')[0]['body']
+    assert body['styles'] == ['analogy', 'misconception'], body
+    assert body['length'] == 'short', body
+    assert card(page, 'narration').get_attribute('data-state') == 'waiting'
+    clean(h)
+
+
+def test_a_slide_script_takes_the_length_but_never_a_style(harness):
+    h, page = open_h2(harness, {'create': {'length': 'long', 'styles': ['analogy']}})
+    choose(page, 'video')
+    wait_post(page)
+    body = calls(page, 'POST', '/content/create')[0]['body']
+    assert body['length'] == 'long' and 'styles' not in body, body
+    clean(h)
+
+
+def test_a_kind_with_no_course_words_is_never_given_a_choice(harness):
+    """A diagram is drawn from the topic, so the remembered style and length must not be sent --
+    the request stays exactly the shape it has always been."""
+    h, page = open_h2(harness, {'create': {'length': 'short', 'styles': ['analogy']}})
+    choose(page, 'diagram')
+    wait_post(page)
+    body = calls(page, 'POST', '/content/create')[0]['body']
+    assert 'styles' not in body and 'length' not in body, body
+    assert set(body) == {'slot', 'kind', 'topic', 'section_id'}, body
+    clean(h)
+
+
+def test_nothing_chosen_reads_exactly_as_it_did_before(harness):
+    """The app's own default is applied by the backend, not invented here: with nothing saved the
+    card must send the plain request."""
+    h, page = open_h2(harness, {'create': {'length': '', 'styles': []}})
+    choose(page, 'narration')
+    wait_post(page)
+    body = calls(page, 'POST', '/content/create')[0]['body']
+    assert set(body) == {'slot', 'kind', 'topic', 'section_id'}, body
+    clean(h)
+
+
+def test_a_retry_asks_the_same_way_it_asked_the_first_time(harness):
+    h, page = open_h2(harness, {'behaviour': {'narration': 'fail'}, 'create': {'length': 'long', 'styles': ['story']}})
+    choose(page, 'narration')
+    wait_post(page)
+    c = card(page, 'narration', 'failed')
+    c.locator('[data-part="retry"]').click()
+    wait_post(page, 2)
+    body = calls(page, 'POST', '/content/create')[1]['body']
+    assert body['styles'] == ['story'] and body['length'] == 'long', body
+    clean(h)
+
+
 # ------------------------------------------------------------------ screenshots
 
 ALL = [('image', None), ('diagram', None), ('narration', None), ('podcast', None), ('video', None), ('flashcards', None), ('quiz', None)]

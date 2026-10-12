@@ -2,6 +2,12 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.9.1 — 2026-10-12: The Create button asks the remembered way too
+
+- A creation started from the tutor chat's own **Create** button now carries the same remembered choices as one started from the Content studio: the card reads `create.length` and `create.styles` from the published settings and sends them with the request, so the brief the tutor is given has the length and the methods the learner chose instead of falling back to none. Kinds that are not written words (an image, a diagram, a deck) are untouched and send exactly what they always did.
+- A retry keeps them: the card's own record now says which styles and length it was asked with, so "Try again" asks the same way it asked the first time rather than silently becoming a plain request.
+- Nothing chosen still reads exactly as before — with no saved choice the request is unchanged, and a settings route that cannot answer leaves it unchanged too.
+
 ## 0.9.0 — 2026-10-12: Combine the styles, keep them, and stop paying a model load per preset
 
 - Several teaching styles can be chosen at once (up to three, refused beyond that with the reason): the brief reads them in the table's own order, so the same chips always produce the same words however they were clicked, and a style written for two hosts is dropped for a single voice instead of being stored and ignored.

@@ -19,7 +19,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 # This release (round 2 G8). A version bump changes RELEASE, app.json, every carrier below and the CHANGELOG head.
-RELEASE = "0.9.0"
+RELEASE = "0.9.1"
 # The work the 0.3.2 entry must report, one bullet each: the R24 engine work and the round-2 fixes.
 R2_ITEMS = ("B2S", "G1", "G2", "G4", "G5", "G6", "G7", "G8", "G9", "G11", "R24")
 # The R22 work items the 0.3.1 entry (kept below) reports, one bullet each.
@@ -82,32 +82,43 @@ def _entry_tags(entry: str, pattern: str) -> list:
 
 
 def test_the_release_entry_documents_what_shipped():
-    """This release's own gate. It is not a round-2 release, so it names its own work
-    rather than borrowing the previous entry's item tags: the fourth engine, the codec it
-    needs, its reference-clip voice and its one control must each be visible."""
+    """This release's own gate. It names its own work rather than borrowing the previous
+    entry's words: the composer's Create button, the remembered choices it now sends, the
+    retry that keeps them, and the plain request that is unchanged when nothing is chosen."""
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     entries = re.split(r"^## ", text, flags=re.M)
-    assert len(entries) > 4 and entries[1].startswith(RELEASE + " "), entries[1][:40]
+    assert len(entries) > 5 and entries[1].startswith(RELEASE + " "), entries[1][:40]
     entry = entries[1].lower()
-    for needle in ("styles", "remembered", "per scene", "one model load", "chip"):
+    for needle in ("create", "remembered", "retry", "unchanged"):
         assert needle in entry, f"the {RELEASE} entry does not mention {needle!r}"
+
+
+def test_the_0_9_0_entry_still_documents_its_own_work():
+    """The previous release's gate, kept pinned to the entry it belongs to: combining styles,
+    remembering them, per-scene direction and one model load per voice were 0.9.0's work."""
+    text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    entries = re.split(r"^## ", text, flags=re.M)
+    assert entries[2].startswith("0.9.0 "), entries[2][:40]
+    entry = entries[2].lower()
+    for needle in ("styles", "remembered", "per scene", "one model load", "chip"):
+        assert needle in entry, f"the 0.9.0 entry does not mention {needle!r}"
 
 
 def test_each_older_entry_still_reports_its_own_round():
     """The historical gates, each pinned to the entry it belongs to (0.3.2 and below)."""
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     entries = re.split(r"^## ", text, flags=re.M)
-    assert entries[2].startswith("0.8.1 "), "the 0.8.1 entry follows the new one"
-    assert entries[3].startswith("0.8.0 "), "then the 0.8.0 entry"
-    assert entries[4].startswith("0.7.0 "), "then the 0.7.0 entry"
-    assert entries[5].startswith("0.6.0 "), "then the 0.6.0 entry"
-    assert entries[6].startswith("0.5.0 "), "then the 0.5.0 entry"
-    assert entries[7].startswith("0.4.0 "), "then the 0.4.0 entry"
-    assert entries[8].startswith("0.3.2 "), "then the 0.3.2 entry"
-    assert _entry_tags(entries[8], r"\((R24|R2 (?:G\d+|B2S))\)") == sorted(
+    assert entries[3].startswith("0.8.1 "), "the 0.8.1 entry follows the 0.9.x entries"
+    assert entries[4].startswith("0.8.0 "), "then the 0.8.0 entry"
+    assert entries[5].startswith("0.7.0 "), "then the 0.7.0 entry"
+    assert entries[6].startswith("0.6.0 "), "then the 0.6.0 entry"
+    assert entries[7].startswith("0.5.0 "), "then the 0.5.0 entry"
+    assert entries[8].startswith("0.4.0 "), "then the 0.4.0 entry"
+    assert entries[9].startswith("0.3.2 "), "then the 0.3.2 entry"
+    assert _entry_tags(entries[9], r"\((R24|R2 (?:G\d+|B2S))\)") == sorted(
         "R24" if item == "R24" else "R2 " + item for item in R2_ITEMS)
-    assert entries[9].startswith("0.3.1 "), "then the 0.3.1 entry"
-    assert _entry_tags(entries[9], r"\(R22 (F\d+a?)\)") == sorted(R22_ITEMS)
-    assert entries[10].startswith("0.3.0 "), "then the 0.3.0 entry"
-    assert _entry_tags(entries[10], r"\(R17 (K\d+)\)") == sorted(R17_ITEMS)
-    assert "0.2.0" in [e.split()[0] for e in entries[11:]], "the 0.2.0 entry is kept below"
+    assert entries[10].startswith("0.3.1 "), "then the 0.3.1 entry"
+    assert _entry_tags(entries[10], r"\(R22 (F\d+a?)\)") == sorted(R22_ITEMS)
+    assert entries[11].startswith("0.3.0 "), "then the 0.3.0 entry"
+    assert _entry_tags(entries[11], r"\(R17 (K\d+)\)") == sorted(R17_ITEMS)
+    assert "0.2.0" in [e.split()[0] for e in entries[12:]], "the 0.2.0 entry is kept below"

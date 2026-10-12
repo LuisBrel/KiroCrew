@@ -52,10 +52,34 @@ export const createPaths = Object.freeze({
   list: (id, slot) => `${course(id)}/content/creations/${seg(slot, SAFE_SLOT, 'conversation')}`,
   visual: (id, cid) => `${course(id)}/content/creations/${seg(cid, CREATION_ID, 'creation')}/visual`,
   backends: () => `${API_BASE}/content/backends`,
+  settings: () => `${API_BASE}/content/settings`,
   practice: id => `${course(id)}/practice`,
   cardReview: cardId => `${API_BASE}/practice/cards/${encodeURIComponent(String(cardId))}/review`,
   render: () => `${API_BASE}/render`,
 });
+
+/** Which kinds read which remembered choice. The backend drops a style a kind cannot use (a
+ *  two-host method on a single voice) and reads the length for a slide script as slides, so the
+ *  card asks in the same terms rather than guessing here. */
+const STYLE_KINDS = new Set(['narration', 'podcast']);
+const LENGTH_KINDS = new Set(['narration', 'podcast', 'video']);
+
+/** The learner's remembered pre-generation choices (create.length / create.styles), read from the
+ *  same settings route the Content studio panel writes to, so a creation started from this card
+ *  is asked for the same way as one started from the studio. Read once per page and never fatal:
+ *  a settings route that cannot answer leaves the brief exactly as it was. */
+let choiceCache = null;
+async function rememberedChoices(api) {
+  if (choiceCache) return choiceCache;
+  choiceCache = {styles: [], length: ''};
+  try {
+    const published = await api.get(createPaths.settings());
+    const saved = (published && published.create) || {};
+    choiceCache = {styles: Array.isArray(saved.styles) ? saved.styles.filter(k => typeof k === 'string').slice(0, 3) : [],
+                   length: ['short', 'medium', 'long'].includes(saved.length) ? saved.length : ''};
+  } catch { /* one try only; the defaults stand */ }
+  return choiceCache;
+}
 
 const clip = (v, n) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, n) : '');
 
@@ -99,7 +123,7 @@ function makeController(ctx) {
   const api = ctx.api;
 
   const hooks = {
-    retry: c => createResource(ctx, c.kind, {topic: c.topic, prompt: c.prompt}),
+    retry: c => createResource(ctx, c.kind, {topic: c.topic, prompt: c.prompt, styles: c.styles, length: c.length}),
     openImage: (c, opener) => openImage(c, opener),
     openDeck: (c, opener) => openDeck(c, opener),
     waitNote: c => (notes.get(c.id) === 'filled' ? 'Your request is in the message box. Press Send so your tutor writes it.'
@@ -268,7 +292,7 @@ function makeController(ctx) {
 /* ------------------------------------------------------------------ the contract */
 
 /** Create one resource for this conversation; resolves to its card (already appended). */
-export async function createResource(ctx, kind, {topic = '', prompt = ''} = {}) {
+export async function createResource(ctx, kind, {topic = '', prompt = '', styles = [], length = ''} = {}) {
   if (!ctx) throw new TypeError('createResource needs the tutor ctx');
   ensureCardStyles(ctx.root || ctx.composerSlot || document.body);
   const ctl = controller(ctx);
@@ -282,6 +306,10 @@ export async function createResource(ctx, kind, {topic = '', prompt = ''} = {}) 
   if (!slot || !COURSE_ID.test(String(ctx.courseId || ''))) return fail('Open a conversation with your tutor first, then try again.');
   const body = {slot, kind, topic: subject};
   if (focus) body.prompt = focus;
+  // The remembered choices travel with the request, so the brief the tutor is given carries the
+  // same length and methods the learner chose in the studio -- and the record keeps them.
+  if (STYLE_KINDS.has(kind) && Array.isArray(styles) && styles.length) body.styles = styles.slice(0, 3);
+  if (LENGTH_KINDS.has(kind) && length) body.length = length;
   if (typeof ctx.sectionId === 'string' && SECTION_ID.test(ctx.sectionId)) body.section_id = ctx.sectionId;
   let view;
   ctl.inflight.n += 1;
@@ -383,11 +411,13 @@ export function mountCreate(ctx) {
     trigger.setAttribute('aria-expanded', 'false');
     if (focus) trigger.focus();
   }
-  function choose(kind) {
+  async function choose(kind) {
     const focusText = input.value;
     input.value = '';
     close();
-    createResource(ctx, kind, {topic: subject(), prompt: focusText});
+    const picked = STYLE_KINDS.has(kind) || LENGTH_KINDS.has(kind)
+      ? await rememberedChoices(ctx.api) : {styles: [], length: ''};
+    createResource(ctx, kind, {topic: subject(), prompt: focusText, styles: picked.styles, length: picked.length});
   }
 
   trigger.addEventListener('click', () => (isOpen() ? close() : open(0)));

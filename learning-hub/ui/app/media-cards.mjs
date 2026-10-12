@@ -59,6 +59,10 @@ export function normalizeCreation(raw) {
     language: raw.language === 'de' ? 'de' : 'en', html: typeof raw.html === 'string' ? raw.html : '',
     count: Number.isInteger(raw.count) && raw.count >= 0 ? raw.count : 0, missing: raw.missing === true,
     label: text(raw.label, 300),
+    // The learner's own pre-generation choices, kept so a retry asks the same way it asked the
+    // first time rather than silently falling back to no style and no length.
+    styles: Array.isArray(raw.styles) ? raw.styles.filter(s => typeof s === 'string').slice(0, 3) : [],
+    length: ['short', 'medium', 'long'].includes(raw.length) ? raw.length : '',
     frames: Array.isArray(raw.frames) ? raw.frames.filter(f => f && typeof f === 'object').slice(0, 30).map((f, i) => ({n: i + 1,
       work: typeof f.work_html === 'string' ? f.work_html : '', reason: typeof f.reason_html === 'string' ? f.reason_html : '',
       figure: typeof f.figure_html === 'string' ? f.figure_html : ''})) : [],
