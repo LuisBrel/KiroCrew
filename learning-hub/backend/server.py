@@ -19,7 +19,7 @@ import render_bridge
 import tutor_routes
 from tutor_engine import STAGES
 
-from media import delete_media, list_jobs, list_media, review_media, video_bytes
+from media import delete_media, list_jobs, list_media, review_media, video_bytes, video_file
 from reviews import list_reviews, record_review
 
 MAX_BODY = 128 * 1024
@@ -219,6 +219,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
+        if self.command == "HEAD":  # headers only: a HEAD must never write a body
+            return
         self.wfile.write(data)
 
     def reply(self, value):
@@ -256,7 +258,11 @@ class Handler(BaseHTTPRequestHandler):
                 self.wfile.write(chunk)
 
     def handle_request(self):
-        if self.command == "GET" and self.path == "/health":
+        # A HEAD is routed exactly like the GET it mirrors; only the body is withheld
+        # (reply() and respond() both return before writing one). The signature still
+        # covers the REAL method, so verification below reads self.command.
+        method = "GET" if self.command == "HEAD" else self.command
+        if method == "GET" and self.path == "/health":
             self.respond(200, {"ok": True, "service": "learning-hub"})
             return
         try:
@@ -278,7 +284,7 @@ class Handler(BaseHTTPRequestHandler):
             parts = [unquote(x) for x in urlsplit(self.path).path.split("/") if x]
             if parts and parts[0] == "api": parts.pop(0)
             if not needs_hub(parts):
-                self.reply(dispatch(None, self.command, self.path, payload)); return
+                self.reply(dispatch(None, method, self.path, payload)); return
             hub, config = load_hub()
             if len(parts) >= 3 and parts[0] == "courses" and parts[2] == "video-jobs":
                 cid = course_id(parts[1])
@@ -286,15 +292,15 @@ class Handler(BaseHTTPRequestHandler):
                 if self.command == "POST" and len(parts) == 3:
                     if set(payload) != {"artifact_id"}: raise ValueError("Expected only artifact_id")
                     self.respond(200, media_job(config, cid, "create", payload["artifact_id"])); return
-                if self.command == "GET" and len(parts) == 4:
+                if method == "GET" and len(parts) == 4:
                     self.respond(200, media_job(config, cid, "status", parts[3])); return
                 raise KeyError("Unknown video-job route")
             if parts[0] == "courses" and len(parts) >= 3 and parts[2] == "media":
                 cid = course_id(parts[1])
                 if urlsplit(self.path).query: raise ValueError("Media query parameters are not supported")
-                if self.command == "GET" and len(parts) == 3:
+                if method == "GET" and len(parts) == 3:
                     self.respond(200, list_media(config, cid)); return
-                if self.command == "GET" and len(parts) == 4 and parts[3] == "jobs":
+                if method == "GET" and len(parts) == 4 and parts[3] == "jobs":
                     self.respond(200, list_jobs(config, cid)); return
                 if self.command == "POST" and len(parts) == 5 and parts[4] == "review":
                     # The owner's decision on a candidate video. Field set is
@@ -310,15 +316,16 @@ class Handler(BaseHTTPRequestHandler):
                     # field set is pinned here like every other mutating route.
                     if payload: raise ValueError("Unsupported delete field")
                     self.respond(200, delete_media(config, cid, parts[3])); return
-                if self.command != "GET" or len(parts) != 5 or parts[4] != "video":
+                if method != "GET" or len(parts) != 5 or parts[4] != "video":
                     raise KeyError("Unknown media route")
                 # A registered video is a real file a player may seek, so it goes out
                 # through the same range-capable reply as every other media output
                 # rather than as one unsplittable body.
-                data = video_bytes(config, cid, parts[3])
-                self.reply(content_routes.FileReply("video/mp4", f"video-{parts[3]}.mp4", data=data))
+                handle, size = video_file(config, cid, parts[3])
+                self.reply(content_routes.FileReply("video/mp4", f"video-{parts[3]}.mp4",
+                                                    handle=handle, size=size))
                 return
-            self.respond(200, dispatch(hub, self.command, self.path, payload))
+            self.respond(200, dispatch(hub, method, self.path, payload))
         except study_timer.ActiveTimerError as exc:
             self.respond(409, {"error": str(exc), "status": "blocked",
                                "active_timer": exc.view})
@@ -350,6 +357,7 @@ class Handler(BaseHTTPRequestHandler):
 
     do_GET = handle_request
     do_POST = handle_request
+    do_HEAD = handle_request  # same routing, no body (see handle_request)
 
 
 if __name__ == "__main__":

@@ -40,6 +40,30 @@ class MediaTests(unittest.TestCase):
         self.assertEqual(list_media(self.config,"german"),{"items":[]})
         self.assertNotIn("video",list_media(self.config,"math-analysis")["items"][0])
         with self.assertRaises(KeyError):video_bytes(self.config,"german",self.item["id"])
+    def test_video_file_streams_and_verifies(self):
+        from media import video_file
+        handle, size = video_file(self.config,"math-analysis",self.item["id"])
+        with handle:
+            self.assertEqual(size,len(b"fixture-video"))
+            self.assertEqual(handle.read(),b"fixture-video")   # rewound to the start
+        self.video.write_bytes(b"changed")
+        with self.assertRaises(ValueError): video_file(self.config,"math-analysis",self.item["id"])
+
+    def test_head_answers_headers_and_no_body(self):
+        server=ThreadingHTTPServer(("127.0.0.1",0),Handler)
+        thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+        self.addCleanup(server.server_close);self.addCleanup(server.shutdown)
+        target="/api/courses/math-analysis/media/fraction-division-v1/video"
+        url=f"http://127.0.0.1:{server.server_port}"+target
+        stamp=str(int(time.time()));message=f"{stamp}:HEAD:{target}:{hashlib.sha256(b'').hexdigest()}"
+        signature=stamp+":"+hmac.new(b"fixture",message.encode(),hashlib.sha256).hexdigest()
+        with patch.dict(os.environ,{"KIROCREW_PROXY_SECRET":"fixture"}),patch("server.load_hub",return_value=(object(),self.config)):
+            request=Request(url,method="HEAD",headers={"X-KiroCrew-Proxy":signature})
+            with urlopen(request) as response:
+                self.assertEqual(response.status,200)
+                self.assertEqual(response.headers["Content-Length"],"13")
+                self.assertEqual(response.read(),b"")           # a HEAD carries no body
+
     def test_hash_changed_rejected(self):
         self.video.write_bytes(b"changed")
         with self.assertRaises(ValueError):video_bytes(self.config,"math-analysis",self.item["id"])

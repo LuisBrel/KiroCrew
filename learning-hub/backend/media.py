@@ -28,7 +28,12 @@ def _is_link(path):
     return lp.load("portable_fs").path_is_link(path)
 
 
-def read_file(root, relative, limit):
+def _open_media(root, relative, limit):
+    """An open handle and byte size for one file under *root*, with every path refusal applied.
+
+    Shared by the whole-file reader and the streaming video reader so the containment,
+    symlink and size rules cannot drift apart between them.
+    """
     pure = PurePosixPath(relative)
     if pure.is_absolute() or ".." in pure.parts or "\\" in relative:
         raise ValueError("Invalid media path")
@@ -46,12 +51,21 @@ def read_file(root, relative, limit):
         if _is_link(ancestor):
             raise ValueError("Media symlinks are not allowed")
     if not path.resolve().is_relative_to(root): raise ValueError("Media path escaped root")
-    with os.fdopen(_open_nofollow(path), "rb") as handle:
-        info = os.fstat(handle.fileno())
-        if not stat.S_ISREG(info.st_mode) or info.st_size > limit: raise ValueError("Media size or file type rejected")
+    handle = os.fdopen(_open_nofollow(path), "rb")
+    info = os.fstat(handle.fileno())
+    if not stat.S_ISREG(info.st_mode) or info.st_size > limit:
+        handle.close()
+        raise ValueError("Media size or file type rejected")
+    return handle, info.st_size
+
+
+def read_file(root, relative, limit):
+    """The whole file, refused when it is not one regular file of an allowed size."""
+    handle, _size = _open_media(root, relative, limit)
+    with handle:
         data = handle.read(limit + 1)
-        if len(data) > limit: raise ValueError("Media size rejected")
-        return data
+    if len(data) > limit: raise ValueError("Media size rejected")
+    return data
 
 
 def parse_catalog(raw):
@@ -107,6 +121,34 @@ def list_media(config, course):
             item["review"] = {key: review[key] for key in ("decision", "by", "at") if key in review}
         items.append(item)
     return {"items": items}
+
+
+def video_file(config, course, identifier):
+    """An open handle and byte size for a registered video, digest verified by streaming.
+
+    The same refusals as :func:`video_bytes` -- registered identifier, no symlink anywhere
+    on the path, the size cap, and the recorded sha256 -- but the file is hashed a chunk at
+    a time and rewound, so serving a video never costs the gateway its RAM. The CALLER owns
+    the handle and must close it.
+    """
+    if not ID.fullmatch(identifier): raise ValueError("Invalid video identifier")
+    root, rows = catalog(config, course)
+    item = next((row for row in rows if row["id"] == identifier), None)
+    if item is None: raise KeyError("No video registered in this course")
+    handle, size = _open_media(root, item["video"], MAX_VIDEO)
+    digest = hashlib.sha256()
+    try:
+        while True:
+            chunk = handle.read(1024 * 1024)
+            if not chunk: break
+            digest.update(chunk)
+        if digest.hexdigest() != item["sha256"]:
+            raise ValueError("Video content changed; owner registration must be reviewed")
+        handle.seek(0)
+    except BaseException:
+        handle.close()
+        raise
+    return handle, size
 
 
 def video_bytes(config, course, identifier):
