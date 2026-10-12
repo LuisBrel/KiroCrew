@@ -19,7 +19,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 # This release (round 2 G8). A version bump changes RELEASE, app.json, every carrier below and the CHANGELOG head.
-RELEASE = "0.7.0"
+RELEASE = "0.8.0"
 # The work the 0.3.2 entry must report, one bullet each: the R24 engine work and the round-2 fixes.
 R2_ITEMS = ("B2S", "G1", "G2", "G4", "G5", "G6", "G7", "G8", "G9", "G11", "R24")
 # The R22 work items the 0.3.1 entry (kept below) reports, one bullet each.
@@ -89,7 +89,7 @@ def test_the_release_entry_documents_what_shipped():
     entries = re.split(r"^## ", text, flags=re.M)
     assert len(entries) > 4 and entries[1].startswith(RELEASE + " "), entries[1][:40]
     entry = entries[1].lower()
-    for needle in ("voxcpm2", "48 khz", "instruct", "segments", "delivery preset"):
+    for needle in ("customize", "length", "style", "two hosts", "learning styles"):
         assert needle in entry, f"the {RELEASE} entry does not mention {needle!r}"
 
 
@@ -97,14 +97,15 @@ def test_each_older_entry_still_reports_its_own_round():
     """The historical gates, each pinned to the entry it belongs to (0.3.2 and below)."""
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     entries = re.split(r"^## ", text, flags=re.M)
-    assert entries[2].startswith("0.6.0 "), "the 0.6.0 entry follows the new one"
-    assert entries[3].startswith("0.5.0 "), "then the 0.5.0 entry"
-    assert entries[4].startswith("0.4.0 "), "then the 0.4.0 entry"
-    assert entries[5].startswith("0.3.2 "), "then the 0.3.2 entry"
-    assert _entry_tags(entries[5], r"\((R24|R2 (?:G\d+|B2S))\)") == sorted(
+    assert entries[2].startswith("0.7.0 "), "the 0.7.0 entry follows the new one"
+    assert entries[3].startswith("0.6.0 "), "then the 0.6.0 entry"
+    assert entries[4].startswith("0.5.0 "), "then the 0.5.0 entry"
+    assert entries[5].startswith("0.4.0 "), "then the 0.4.0 entry"
+    assert entries[6].startswith("0.3.2 "), "then the 0.3.2 entry"
+    assert _entry_tags(entries[6], r"\((R24|R2 (?:G\d+|B2S))\)") == sorted(
         "R24" if item == "R24" else "R2 " + item for item in R2_ITEMS)
-    assert entries[6].startswith("0.3.1 "), "then the 0.3.1 entry"
-    assert _entry_tags(entries[6], r"\(R22 (F\d+a?)\)") == sorted(R22_ITEMS)
-    assert entries[7].startswith("0.3.0 "), "then the 0.3.0 entry"
-    assert _entry_tags(entries[7], r"\(R17 (K\d+)\)") == sorted(R17_ITEMS)
-    assert "0.2.0" in [e.split()[0] for e in entries[8:]], "the 0.2.0 entry is kept below"
+    assert entries[7].startswith("0.3.1 "), "then the 0.3.1 entry"
+    assert _entry_tags(entries[7], r"\(R22 (F\d+a?)\)") == sorted(R22_ITEMS)
+    assert entries[8].startswith("0.3.0 "), "then the 0.3.0 entry"
+    assert _entry_tags(entries[8], r"\(R17 (K\d+)\)") == sorted(R17_ITEMS)
+    assert "0.2.0" in [e.split()[0] for e in entries[9:]], "the 0.2.0 entry is kept below"

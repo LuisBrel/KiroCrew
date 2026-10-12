@@ -254,6 +254,13 @@
 .lh-toast { position: fixed; left: 50%; bottom: 24px; z-index: 80; max-width: min(560px, calc(100vw - 32px)); padding: 11px 16px; border-radius: var(--lh-r-md); background: var(--lh-text); color: var(--lh-bg); box-shadow: 0 8px 40px #00000030; font-size: 13px; transform: translate(-50%, 160%); opacity: 0; transition: transform .25s, opacity .25s; pointer-events: none; }
 .lh-toast.show { transform: translate(-50%, 0); opacity: 1; }
 
+/* Customize: the pre-generation choices (length, style, focus) before the tutor writes anything. */
+.lh-customize { display: grid; gap: 14px; }
+.lh-customize-row { display: grid; gap: 6px; }
+.lh-picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.lh-picks .lh-btn[aria-pressed="true"] { border-color: var(--lh-accent); box-shadow: inset 0 0 0 1px var(--lh-accent); font-weight: 600; }
+.lh-customize-dialog { max-width: 680px; width: min(94vw, 680px); }
+
 /* Dialog: native <dialog>, appended inside .lh-app so the tokens inherit.
    ``margin: auto`` is what centres a dialog in the top layer, and the host dashboard's
    ``* { margin: 0 }`` reset takes it away, which pins every dialog to the top-left

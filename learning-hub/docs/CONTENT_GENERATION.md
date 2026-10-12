@@ -100,6 +100,17 @@ an `error` row instead of a silent default. Every key, with its default:
   the words, not how fast. A scene that names a `delivery` preset is given that preset's own
   sentence instead, and a line that names none keeps this one. Engines that read no such control
   never see it.
+- The pre-generation choices are two more read-only tables in `backend/content/styles.py`, published by
+  the same settings route as `style_presets` and `lengths`. A **style** is a method sentence the tutor is
+  given (fifteen named styles; the seven "explain it differently" variant ids among them, each keeping the
+  short clause an existing link was written with), and a **length** is real counts -- Short 3-4 narration
+  scenes or 8-10 podcast turns, Medium 5-6 or 12-16, Long 7-8 or 18-20 -- with the spoken minutes derived
+  from the word budget. The tables state what each length cannot do as well as what it can, and
+  `tests/test_content_styles.py` refuses any brief that repeats a debunked idea (learning styles, the
+  learning pyramid, left/right brain, the goldfish attention span, the Mozart effect, binaural beats).
+- A creation accepts optional `style` and `length` keys (`POST /courses/<id>/content/create`); the card
+  stores them and the tutor's brief carries both. A style written for two hosts is only offered to a
+  podcast and is never stored for a single voice.
 - The delivery presets `calm`, `warm` and `lively` are one table in `backend/content/config.py`,
   published to the popup as `delivery_presets`: each carries the numeric knobs *and* the style
   sentence above. The popup's preset buttons write whichever of those the chosen engine reads

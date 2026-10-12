@@ -78,20 +78,28 @@ export function jobTitle(job, scripts) {
   return s ? `${BACKEND_WORDS[job.backend].title}: ${s.title}` : BACKEND_WORDS[job.backend].title;
 }
 
-export function scriptRequest(backend, title) {
+export function scriptRequest(backend, title, picks = {}, tables = {}) {
   const w = BACKEND_WORDS[backend];
   /** The narration brief also asks for the two per-scene delivery hints the pipeline reads
    *  (backend/content/narration.py): a "delivery" preset per scene, and an optional "pause"
-   *  in seconds after it. The same wording is sent by the Create card (create_resources.py). */
+   *  in seconds after it. The same wording is sent by the Create card (create_resources.py).
+   *  The learner's own pre-generation choices -- length, style, focus -- are composed from the
+   *  server's table (GET /api/content/settings), never restated here, so a style the backend does
+   *  not know can never be named. */
   const heard = ' Write it to be heard: short sentences, signpost each scene, say any list as speech, and give one'
     + ' everyday picture or analogy for the hardest idea. Give the delivery some shape: send a delivery preset per'
     + ' scene -- "calm", "warm" or "lively" ("delivery": "warm") -- and, where a breath or a beat helps, a pause'
     + ' after that scene in seconds from 0 to 3 ("pause": 0.8); the same temperature the whole way through is the'
     + ' thing to avoid.';
-  const extra = backend === 'podcast' ? ' Use two speakers, A and B, and keep it under ten minutes.'
-    : backend === 'narration' ? heard
-    : backend === 'image' ? ' Include alt text that describes the picture.' : backend === 'narrated-slides' ? ' Keep it to at most eight slides.' : '';
-  return `Please write ${w.script} about "${title}" from my course sources and save it with save_content_script, so I can make it in the Content studio.${extra}`;
+  const extra = backend === 'podcast' ? '' : backend === 'narration' ? heard
+    : backend === 'image' ? ' Include alt text that describes the picture.' : backend === 'narrated-slides' ? '' : '';
+  const scriptKind = {narration: 'narration', podcast: 'podcast', 'narrated-slides': 'slides'}[backend];
+  const size = tables.lengths?.[picks.length]?.sentences?.[scriptKind] || '';
+  const style = tables.styles?.[picks.style]?.brief;
+  const method = style && (tables.styles[picks.style].kinds || []).includes(scriptKind) ? `Style: ${style} ` : '';
+  const focus = picks.focus ? ` Focus especially on: ${picks.focus}.` : '';
+  return `Please write ${w.script} about "${title}" from my course sources and save it with save_content_script, so I can`
+    + ` make it in the Content studio. ${size}${method}${focus}${extra}`;
 }
 
 export function variantRequest(title, style) {
@@ -126,6 +134,9 @@ export function mount(el, ctx) {
   const {api, store, navigate} = ctx;
   const ids = {head: uid('lh-studio'), styles: uid('lh-styles'), jobs: uid('lh-jobs')};
   let backends = null, backendsError = '', content = new Map(), choice = new Map(), disposed = false, poll = 0, elapsedTick = 0;
+  // The learner's pre-generation choices, remembered for this session: what the next brief will say.
+  const picks = {length: 'medium', style: '', focus: ''};
+  let tables = null, tablesError = '';
   const intro = h('section', {class: 'lh-card', attrs: {'aria-labelledby': ids.head}, dataset: {part: 'studio'}});
   const stylesCard = h('section', {class: 'lh-card', attrs: {'aria-labelledby': ids.styles}, dataset: {part: 'styles'}});
   const jobsCard = h('section', {class: 'lh-card', attrs: {'aria-labelledby': ids.jobs}, dataset: {part: 'jobs'}});
@@ -210,7 +221,8 @@ export function mount(el, ctx) {
         act.push(voices);
       }
       act.push(reason ? h('span', {class: 'lh-reason', id: reasonId, text: reason}) : null,
-        button(`Ask the tutor for ${b.words.script}`, {icon: 'chat', onClick: () => askTutor(ctx, courseId(), scriptRequest(b.backend, focusTitle()))}));
+        button(`Ask the tutor for ${b.words.script}`, {icon: 'chat', onClick: () => askTutor(ctx, courseId(), scriptRequest(b.backend, focusTitle(), picks, tables || {}))}),
+        customizeButton(b));
     } else {
       act.push(button('Choose a style', {primary: b.state === 'ready', onClick: () => stylesCard.querySelector('button')?.focus()}));
     }
@@ -221,6 +233,103 @@ export function mount(el, ctx) {
         b.state !== 'ready' && b.detail ? h('p', {class: 'lh-small', style: {margin: '4px 0 0'}, dataset: {part: 'detail'}, text: b.detail}) : null,
         b.state !== 'ready' && b.fix ? fixLine(b.fix) : null),
       h('div', {class: 'lh-studio-act'}, act));
+  }
+
+  /** One line saying what the next brief will ask for, so the choice is never invisible. */
+  function picksSummary(kind) {
+    const size = tables?.lengths?.[picks.length]?.label || 'Medium';
+    const chosen = tables?.styles?.[picks.style];
+    const style = chosen && (chosen.kinds || []).includes(kind) ? chosen.label : '';
+    return [size, style, picks.focus ? 'with a focus' : ''].filter(Boolean).join(' · ');
+  }
+
+  function customizeButton(b) {
+    const button_ = button(`Customize · ${picksSummary(b.words.kind) || 'Medium'}`, {onClick: () => openCustomize(b)});
+    button_.dataset.part = 'customize';
+    return button_;
+  }
+
+  /** The pre-generation panel: length, style and what to focus on, then either send it to the tutor
+   *  or keep it for later. Every value comes from the server's table; nothing is invented here, and
+   *  "Keep for later" honestly sends nothing at all -- it only remembers the choice. */
+  async function openCustomize(b) {
+    if (!tables) {
+      // The settings route publishes both tables; the panel keeps them under the names it uses, so
+      // there is one fetch and no second place the wording could come from.
+      try {
+        const published = await api.get(api.paths.contentSettings());
+        tables = {lengths: published.lengths || {}, styles: published.style_presets || {}};
+        tablesError = '';
+      } catch (error) { tables = null; tablesError = friendlyError(error); }
+    }
+    const scriptKind = b.words.kind === 'narrated-slides' ? 'slides' : b.words.kind;
+    const draft = {length: picks.length, style: picks.style, focus: picks.focus};
+    const box = h('div', {class: 'lh-customize', dataset: {part: 'customize'}});
+    const chooser = (label, entries, key, allowNone) => {
+      const picks_ = h('div', {class: 'lh-picks'}, entries.map(([value, row]) =>
+        pickButton(row.label, value === draft[key], () => { draft[key] = value; drawBox(); }, row.blurb, row.brief)));
+      if (allowNone) picks_.appendChild(pickButton('None', draft[key] === '', () => { draft[key] = ''; drawBox(); }, 'No style: plain exposition.'));
+      return h('div', {class: 'lh-customize-row'}, h('span', {class: 'lh-small', text: label}), picks_);
+    };
+    const drawBox = () => {
+      const chosen = tables?.styles?.[draft.style];
+      const usable = chosen && (chosen.kinds || []).includes(scriptKind);
+      if (draft.style && !usable) draft.style = '';
+      const focus = h('input', {type: 'text', class: 'lh-input', value: draft.focus,
+                                attrs: {maxlength: '500', 'aria-label': 'What should it focus on?',
+                                        placeholder: 'What should it focus on?'}});
+      focus.dataset.part = 'customize-focus';
+      focus.addEventListener('input', () => { draft.focus = focus.value.trim(); });
+      const lengthEntries = Object.entries(tables?.lengths || {});
+      const styleEntries = Object.entries(tables?.styles || {})
+        .filter(([, row]) => (row.kinds || []).includes(scriptKind));
+      replace(box,
+        tablesError
+          ? h('p', {class: 'lh-small', dataset: {part: 'customize-note'},
+                    text: `The choices could not be loaded (${tablesError}), so the brief stays as it was.`})
+          : h('p', {class: 'lh-small', text: 'Before anything is written: how long it should be, how it should teach, and what to focus on.'}),
+        tablesError ? null : chooser('Length', lengthEntries, 'length', false),
+        tablesError ? null : chooser('Style', styleEntries, 'style', true),
+        h('div', {class: 'lh-customize-row'}, h('span', {class: 'lh-small', text: 'Focus'}), focus),
+        h('div', {class: 'lh-customize-row'}, h('span', {class: 'lh-small', text: 'Language'}),
+          h('span', {class: 'lh-small', dataset: {part: 'customize-language'}, text: languageLabel(b)})),
+        h('p', {class: 'lh-small', dataset: {part: 'customize-what'},
+                text: tablesError ? '' : (tables.lengths?.[draft.length]?.sentences?.[scriptKind] || '')}),
+        h('p', {class: 'lh-small', dataset: {part: 'customize-note'},
+                text: 'Keep for later sends nothing: the choices are remembered for the next brief.'}));
+    };
+    drawBox();
+    const handle = ctx.dialog({
+      title: `Customize ${b.words.title.toLowerCase()}`,
+      body: box,
+      className: 'lh-customize-dialog',
+      actions: [
+        {label: 'Keep for later', value: 'later'},
+        {label: 'Ask the tutor now', value: 'now', primary: true},
+      ],
+    });
+    const answer = await handle.done;
+    if (answer !== 'now' && answer !== 'later') return;        // cancelled: change nothing
+    picks.length = draft.length; picks.style = draft.style; picks.focus = draft.focus;
+    if (answer === 'now') {
+      await askTutor(ctx, courseId(), scriptRequest(b.backend, focusTitle(), picks, tables || {}));
+    }
+    render();
+  }
+
+  function pickButton(label, on, pick, blurb, brief) {
+    // Never the primary style: a chosen pick is shown by its own pressed state, so the label stays
+    // readable whatever the theme does with a primary button.
+    const el = button(label, {title: [blurb, brief].filter(Boolean).join(' — '), onClick: () => { pick(); drawBox(); }});
+    el.dataset.pick = label;
+    el.setAttribute('aria-pressed', String(on));
+    return el;
+  }
+
+  function languageLabel(b) {
+    const language = courseId() === 'german' ? 'German' : 'English';
+    const voices = b?.words?.kind === 'podcast' ? 'two voices' : 'one voice';
+    return `${voices} · ${language}, from the course`;
   }
 
   function render() { if (!disposed && ready()) keepFocus(el, draw); }

@@ -361,3 +361,52 @@ def test_hostile_topic_and_prompt_stay_plain_text_in_the_view(data):
     view = make("narration", topic=topic, prompt=prompt)
     assert view["topic"] == topic and view["prompt"] == prompt  # the card writes them with textContent
     assert topic in view["request_text"]  # sent as the learner's own chat text, which is shown as text
+
+
+# ------------------------------------------------- the pre-generation choices (style, length)
+
+
+def test_a_narration_brief_states_the_length_the_learner_chose(data):
+    row = make("narration", style="analogy", length="short")
+    assert row["state"] == "waiting" and row["waiting_for"] == "script"
+    brief = row["request_text"]
+    assert "Length: 3 to 4 scenes" in brief and "minutes spoken" in brief
+    assert "one everyday picture before you name the idea" in brief          # the style's own brief
+    assert '"delivery": "warm"' in brief                                     # the heard advice is kept
+    stored = listed()[0]
+    assert stored["style"] == "analogy" and stored["length"] == "short"
+
+
+def test_a_podcast_can_choose_the_two_host_style_and_a_length(data):
+    row = make("podcast", style="two-hosts", length="long")
+    brief = row["request_text"]
+    assert "Length: 18 to 20 turns" in brief
+    assert "Write two hosts who disagree" in brief
+
+
+def test_the_two_host_style_is_never_kept_for_a_single_voice(data):
+    row = make("narration", style="two-hosts", length="medium")
+    assert not row["style"], "a two-host style must not be stored for a single voice"
+    assert "Write two hosts" not in row["request_text"]
+    assert "Length: 5 to 6 scenes" in row["request_text"]     # the length still applies
+
+
+def test_an_unknown_style_or_length_is_refused_before_anything_is_asked(data):
+    with pytest.raises(ValueError, match="style must be one of"):
+        make("narration", style="learning-styles")
+    with pytest.raises(ValueError, match="length must be one of"):
+        make("narration", length="enormous")
+    with pytest.raises(ValueError, match="Unsupported field"):
+        make("narration", tempo="fast")
+    assert listed() == []
+
+
+def test_the_focus_line_and_the_choices_travel_together(data):
+    row = make("narration", prompt="the intuition, not the proof", style="misconception", length="long")
+    brief = row["request_text"]
+    assert "focusing on the intuition, not the proof" in brief
+    assert "Begin with the wrong idea a beginner usually holds" in brief
+    assert "Length: 7 to 8 scenes" in brief
+    # Nothing else about the request changed: the save instruction and the maker claim are intact.
+    assert 'save_content_script (kind "narration", language "en")' in brief
+    assert "Learning Hub makes it as soon as you save it" in brief

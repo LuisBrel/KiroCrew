@@ -22,7 +22,7 @@ import time
 import uuid
 from pathlib import Path
 
-from . import config, jobs, lp, narration, registry, runner, scripts, variants
+from . import config, jobs, lp, narration, registry, runner, scripts, styles, variants
 from .base import BACKENDS, JOB_ID, SCRIPT_ID, ContentError, check_course, check_id
 from .narration import voice_for, voice_problem
 from .podcast import voices_for
@@ -104,7 +104,8 @@ def settings():
     readiness plus the voices it can actually offer per language. Never writes.
 
     ``delivery_presets`` is the one table of named delivery presets, offered so the popup
-    can turn a temperature into one click. A preset is a shortcut over the knobs below it,
+    can turn a temperature into one click; ``style_presets`` and ``lengths`` are the same idea for
+    the choices a learner makes before anything is written. A preset is a shortcut over the knobs below it,
     never a setting of its own: choosing one writes the knob values, and the knobs are
     still the only thing the pipeline reads.
     """
@@ -122,7 +123,12 @@ def settings():
             "defaults": {"narration": dict(config.DEFAULTS["narration"]),
                          "podcast": dict(config.DEFAULTS["podcast"])},
             "podcast_voices": ["voice_a", "voice_b", "voice_a_de", "voice_b_de"],
-            "delivery_presets": {name: dict(values) for name, values in config.DELIVERY_PRESETS.items()}}
+            "delivery_presets": {name: dict(values) for name, values in config.DELIVERY_PRESETS.items()},
+            # The pre-generation choices, published the same way and for the same reason: the GUI
+            # renders what this table holds, so a style or a length the backend does not know can
+            # never be offered, and its wording lives in exactly one place (content/styles.py).
+            "style_presets": styles.style_view(),
+            "lengths": styles.length_view()}
 
 
 def save_settings(patch):

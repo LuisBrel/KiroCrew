@@ -9,10 +9,12 @@ from __future__ import annotations
 
 import threading
 
-from . import config, jobs
+from . import config, jobs, styles
 from .base import ID_PATTERN, ContentError, check_course, check_id, make_status, now_iso
 
-STYLES = ("analogy", "simpler", "step-by-step", "visual", "story", "socratic", "exam-style")
+#: The variant ids, derived from the one style table (content/styles.py) so a style can
+#: never be offered here unless it is also written down there with its own brief.
+STYLES = styles.VARIANT_KEYS
 MAX_LINKS = 5000
 _LOCK = threading.Lock()
 

@@ -39,7 +39,7 @@ import threading
 import time
 
 from content import api as content_api
-from content import config, jobs, registry, scripts
+from content import config, jobs, registry, scripts, styles
 from content.base import ContentError, check_course, now_iso
 
 SCHEMA = "learning-hub.tutor-creations/v1"
@@ -47,7 +47,7 @@ KINDS = ("image", "diagram", "narration", "podcast", "video", "flashcards", "qui
 RENDER_BACKEND = {"image": "image", "narration": "narration", "podcast": "podcast", "video": "narrated-slides"}
 SCRIPT_KIND = {"narration": "narration", "podcast": "podcast", "video": "slides"}
 STATES = ("waiting", "queued", "running", "done", "failed", "unavailable")
-CREATE_FIELDS = {"slot", "kind", "topic", "prompt", "section_id"}
+CREATE_FIELDS = {"slot", "kind", "topic", "prompt", "section_id", "style", "length"}
 VISUAL_FIELDS = {"slot", "text"}
 MAX_TOPIC = 200
 MAX_PROMPT = 500
@@ -182,28 +182,39 @@ def image_brief(topic, prompt):
             "caption": (prompt or topic)[:500]}
 
 
-def tutor_request(kind, topic, prompt, course, *, scope=None):
-    """What the Create card sends the tutor when the words come from the tutor's model."""
+def tutor_request(kind, topic, prompt, course, *, scope=None, style=None, length=None):
+    """What the Create card sends the tutor when the words come from the tutor's model.
+
+    *style* and *length* are the learner's own pre-generation choices, read from the one table in
+    ``content/styles.py``: the style contributes a method (how the explanation is built) and the
+    length contributes real counts and the minutes they buy. Both are optional, and a request without
+    them reads exactly as it did before.
+    """
     lang = language_for(course)
     focus = _focus(prompt)
+    method = styles.style_line(style, kind)
+    size = styles.length_line(kind, length)
     made = "Learning Hub makes it as soon as you save it, so you do not need to call request_content."
     if kind == "narration":
-        return (f'Please write a short narration script about "{topic}"{focus} from my course sources: 3-8 scenes, '
-                f'each a few clear sentences. Write it to be HEARD rather than read: short sentences, signpost '
-                f'each scene ("First...", "Now...", "Finally..."), and for the hardest idea in a scene give one '
-                f'everyday picture or analogy before the technical term -- say the idea in plain words first, then '
-                f'name it. Say any list as speech instead of reading it out. Give the delivery some shape: send a '
-                f'delivery preset per scene -- "calm", "warm" or "lively" ("delivery": "warm") -- and, where a '
-                f'breath or a beat helps, a pause after that scene in seconds from 0 to 3 ("pause": 0.8); the same '
-                f'temperature the whole way through is the thing to avoid. Save it with save_content_script '
+        return (f'Please write a narration script about "{topic}"{focus} from my course sources: one scene per idea, '
+                f'each a few clear sentences. {size}{method}'
+                f'Write it to be HEARD rather than read: short sentences, signpost each scene ("First...", '
+                f'"Now...", "Finally..."), and for the hardest idea in a scene give one everyday picture or analogy '
+                f'before the technical term -- say the idea in plain words first, then name it. Say any list as '
+                f'speech instead of reading it out. Give the delivery some shape: send a delivery preset per scene '
+                f'-- "calm", "warm" or "lively" ("delivery": "warm") -- and, where a breath or a beat helps, a pause '
+                f'after that scene in seconds from 0 to 3 ("pause": 0.8); the same temperature the whole way through '
+                f'is the thing to avoid. Save it with save_content_script '
                 f'(kind "narration", language "{lang}"). ' + made)
     if kind == "podcast":
         return (f'Please write a two-voice podcast script about "{topic}"{focus} from my course sources: host A asks '
-                'and host B explains, 8-20 turns, under ten minutes, with a name for each host. Save it with '
+                f'and host B explains, with a name for each host. {size}{method}'
+                f'Save it with '
                 f'save_content_script (kind "podcast", language "{lang}", names for A and B). ' + made)
     if kind == "video":
-        return (f'Please write a narrated-slides script about "{topic}"{focus} from my course sources: at most eight '
-                'slides, each with one or two sentences of narration (plain colour cards are fine). Save it with '
+        return (f'Please write a narrated-slides script about "{topic}"{focus} from my course sources: '
+                f'one idea per slide with one or two sentences of narration (plain colour cards are fine). '
+                f'{size}{method}Save it with '
                 f'save_content_script (kind "slides", language "{lang}"). ' + made)
     if kind == "diagram":
         return (f'Please draw "{topic}"{focus} as one diagram from my course sources. Reply with a single fenced '
@@ -219,10 +230,11 @@ def tutor_request(kind, topic, prompt, course, *, scope=None):
 
 # ------------------------------------------------------------------ state
 
-def _new(kind, topic, prompt, section_id):
+def _new(kind, topic, prompt, section_id, *, style=None, length=None):
     stamp = now_iso()
     return {"creation_id": "cc-" + secrets.token_hex(12), "kind": kind, "topic": topic, "prompt": prompt,
-            "section_id": section_id or None, "created_at": stamp, "updated_at": stamp, "created_ts": time.time(),
+            "section_id": section_id or None, "style": style, "length": length,
+            "created_at": stamp, "updated_at": stamp, "created_ts": time.time(),
             "state": "queued", "waiting_for": None, "backend": RENDER_BACKEND.get(kind), "backend_state": None,
             "detail": "", "fix": None, "script_id": None, "job_id": None, "set_id": None, "scope": None,
             "visual": None, "request_text": None, "error": None}
@@ -334,7 +346,15 @@ def create(course, payload):
     section_id = body.get("section_id")
     if section_id is not None and (not isinstance(section_id, str) or not SECTION_ID.fullmatch(section_id)):
         raise ValueError("Invalid section id")
-    record = _new(kind, topic, prompt, section_id)
+    style = _text(body.get("style"), "style", 40, required=False)
+    if style and style not in styles.STYLE_PRESETS:
+        raise ValueError("style must be one of " + ", ".join(styles.STYLE_PRESETS))
+    length = _text(body.get("length"), "length", 20, required=False)
+    if length and length not in styles.length_keys():
+        raise ValueError("length must be one of " + ", ".join(styles.length_keys()))
+    if not styles.style_line(style or "", kind):
+        style = None                        # a two-host style on a single voice is not a choice at all
+    record = _new(kind, topic, prompt, section_id, style=style, length=length)
     if kind in RENDER_BACKEND:
         status = registry.status_of(record["backend"])
         if status["state"] != "ready":
@@ -346,7 +366,7 @@ def create(course, payload):
                 raise ValueError(str(exc)) from None
             _start_job(course, record, script["script_id"])
         else:
-            _wait(record, "script", tutor_request(kind, topic, prompt, course))
+            _wait(record, "script", tutor_request(kind, topic, prompt, course, style=style, length=length))
     elif kind == "diagram":
         if _svg_engine() is None:
             _unavailable(record, {"state": "not-installed", "detail": "The diagram engine of the study guide is not "
@@ -552,7 +572,8 @@ def _deck_extras(course, record):
 
 def view(course, record):
     """The card's view: never the request internals beyond what the card shows or sends."""
-    shown = {key: record.get(key) for key in ("creation_id", "kind", "topic", "prompt", "section_id", "created_at",
+    shown = {key: record.get(key) for key in ("creation_id", "kind", "topic", "prompt", "section_id",
+                                              "style", "length", "created_at",
                                               "updated_at", "state", "waiting_for", "backend", "backend_state",
                                               "detail", "fix", "job_id", "set_id", "scope", "request_text", "error")}
     shown["course_id"] = course

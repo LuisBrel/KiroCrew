@@ -2,6 +2,15 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.8.0 — 2026-10-12: Choose how long and how it should teach, before anything is written
+
+- The Content studio's rows gain a **Customize** button: length (Short / Medium / Long), style, and what to focus on, with the brief it will send shown as the length's own sentence. "Ask the tutor now" sends it; "Keep for later" honestly sends nothing and only remembers the choice, so the button's own summary says what the next brief will say.
+- **Length is counts, not vibes**: Short 3-4 narration scenes or 8-10 podcast turns, Medium 5-6 or 12-16, Long 7-8 or 18-20, each with a word budget and the spoken minutes derived from it at 145 words a minute. Each length states what it *cannot* do as well as what it can, and the long one says to split the track with a question rather than make it longer.
+- **Fifteen named styles**, each a method rather than a mood: analogy, simpler words, step by step, as a picture, as a story, with questions, as an exam answer (the seven "explain it differently" ids, unchanged), plus natural, one idea at a time, flag what matters, show me then I try, say it back to me, ask before you tell, fix what I've got wrong, and two hosts debate it — the last one offered to podcasts only.
+- Every style names the evidence behind its wording (concreteness fading, the worked-example effect, self-explanation, retrieval practice, dual coding, segmenting, signalling, narrative chaining, refutation text, argumentation), so a later edit can be checked against the research rather than against taste.
+- **Debunked ideas are refused by test**: no brief may mention learning styles or the meshing hypothesis, the learning pyramid, left/right brain learners, the goldfish attention span, the Mozart effect, or binaural beats. The style is matched to the material, never to a supposed learner type.
+- One source of truth, four consumers fixed: `backend/content/styles.py` now defines the variant ids that `variants.py`, `tutor_engine.py` and the MCP tool had each written out separately, and a test compares the Studio's JavaScript list against the table so the two cannot drift. The tutor brief reads the length and style sentences straight from the published table, so the interface never restates the wording.
+
 ## 0.7.0 — 2026-10-12: VoxCPM2 is the fifth voice, and it can be told how to sound
 
 - `voxcpm2-mlx-local` joins the engines the popup offers: VoxCPM2 on MLX, `en` and `de`, at its own 48 kHz, labelled *VoxCPM2*. The checkpoint and its loader were already on this machine, unused; it is now a voice the app can serve.

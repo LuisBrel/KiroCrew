@@ -19,6 +19,7 @@ misses of the same question (G3). Nothing here certifies mastery.
 """
 from __future__ import annotations
 
+from content import styles
 import hashlib
 import json
 
@@ -311,7 +312,7 @@ def assess_course(hub, course, cfg, moment) -> dict:
 
 # -------------------------------------------------------------- proposals
 
-STYLES = ("analogy", "simpler", "step-by-step", "visual", "story", "socratic", "exam-style")
+STYLES = styles.VARIANT_KEYS          # the one style table, content/styles.py
 _TRIGGERS = ("misconception-fix", "review-now")
 
 

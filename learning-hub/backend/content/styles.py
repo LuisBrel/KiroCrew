@@ -1,0 +1,289 @@
+"""The pre-generation choices a learner makes before the tutor writes anything.
+
+Two read-only tables and nothing else: they shape the *brief* the tutor is given, so there is no
+setting to store and no second source of truth to drift. ``api.settings()`` publishes both, exactly
+the way it publishes ``delivery_presets``, so the GUI can only offer what this module knows.
+
+``STYLE_PRESETS`` is the one place a named writing style is defined. Each entry carries the sentence
+the tutor is given, and that sentence is a *method*, not a mood: it says what to do to the
+explanation (put a concrete case first, stop and ask, work one example then fade) rather than
+claiming that a learner "is" a kind of learner. ``principle`` names the evidence behind the wording
+so a later edit can be checked against the research instead of against taste.
+
+WHAT MUST NEVER APPEAR IN A BRIEF: the visual/auditory/kinaesthetic "learning styles" and the
+meshing hypothesis (no supporting evidence -- Pashler et al. 2008), the "learning pyramid"/Dale's
+cone percentages (fabricated), left-brain/right-brain learners, the goldfish attention span, the
+Mozart effect, and background music or binaural beats (extraneous audio contradicts the coherence
+principle). The style is matched to the material, never to a supposed learner type, and
+``tests/test_content_styles.py`` refuses these terms so the rule cannot rot.
+
+``LENGTHS`` is the one place "how long should this be" is defined, in counts the pipeline will
+actually produce plus the spoken minutes those counts buy. Two honest rules travel with it: a short
+listen repeated on another day beats one long listen (spacing), and a long track should be split by
+a question rather than merely extended (segmenting; mind wandering rises within a sitting).
+"""
+from __future__ import annotations
+
+#: A careful read-aloud pace, not a radio pace; used to turn a word budget into minutes.
+WORDS_PER_MINUTE = 145
+
+#: Per-kind counts per length. A narration scene or a podcast turn is one worker call and one cue,
+#: so these numbers are also what the pipeline produces. The upper bounds stay well inside the
+#: validators (narration 1-50 scenes, podcast 2-80 turns, slides 1-30).
+LENGTHS = {
+    "short": {
+        "label": "Short",
+        "blurb": "One idea, one picture, one question. Two minutes or so.",
+        "narration": {"scenes": (3, 4), "words_per_scene": (60, 80)},
+        "podcast": {"turns": (8, 10), "words_per_turn": (25, 40)},
+        "slides": {"slides": (3, 4), "words_per_slide": (30, 50)},
+        "note": "Builds recognition of one idea; it cannot teach a procedure or shift a belief.",
+    },
+    "medium": {
+        "label": "Medium",
+        "blurb": "A worked pass: the idea, an example, a check. Three to five minutes.",
+        "narration": {"scenes": (5, 6), "words_per_scene": (80, 110)},
+        "podcast": {"turns": (12, 16), "words_per_turn": (30, 50)},
+        "slides": {"slides": (5, 8), "words_per_slide": (30, 60)},
+        "note": "Enough for a procedure with the first steps faded, or one misconception repaired.",
+    },
+    "long": {
+        "label": "Long",
+        "blurb": "Two or three linked ideas and a comparison. Five to eight minutes.",
+        "narration": {"scenes": (7, 8), "words_per_scene": (110, 140)},
+        "podcast": {"turns": (18, 20), "words_per_turn": (40, 60)},
+        "slides": {"slides": (9, 16), "words_per_slide": (30, 70)},
+        "note": "Still one sitting: split it with a question rather than making it longer, and repeat "
+                "it on another day if you want it to last.",
+    },
+}
+
+#: Which table a create kind reads for its counts; the deck kinds have no spoken length.
+LENGTH_KIND = {"narration": "narration", "podcast": "podcast", "video": "slides"}
+
+#: The script kind the tutor actually writes for each create kind, which is what the interface
+#: knows a maker by (a "video" creation is a "slides" script).
+SCRIPT_OF_KIND = {"narration": "narration", "podcast": "podcast", "video": "slides"}
+
+
+def length_keys():
+    return tuple(LENGTHS)
+
+
+def length_view():
+    """The table the GUI renders: what each length means, the counts it produces, and -- crucially --
+    the finished sentence per kind, so the interface composes the brief by picking a string from here
+    rather than by re-stating this module's wording in JavaScript."""
+    return {key: {"label": row["label"], "blurb": row["blurb"], "note": row["note"],
+                  "kinds": {kind: {name: list(pair) for name, pair in counts.items()}
+                            for kind, counts in row.items() if kind in LENGTH_KIND.values()},
+                  "sentences": {SCRIPT_OF_KIND[kind]: length_line(kind, key)
+                                for kind, table in LENGTH_KIND.items() if table in row}}
+            for key, row in LENGTHS.items()}
+
+
+def length_line(kind, key):
+    """The sentence that turns a length into counts the tutor can follow, or '' for no opinion.
+
+    Ranges are written the way a person would say them, and the minutes are derived from the word
+    budget rather than asserted, so the brief cannot promise a length the script cannot deliver.
+    """
+    table = LENGTH_KIND.get(kind)
+    row = LENGTHS.get(key)
+    if not table or not row:
+        return ""
+    counts = row[table]
+    unit, per = {"narration": ("scenes", "words_per_scene"), "podcast": ("turns", "words_per_turn"),
+                 "slides": ("slides", "words_per_slide")}[table]
+    low, high = counts[unit]
+    words_low, words_high = counts[per]
+    minutes = (round(words_low * low / WORDS_PER_MINUTE, 1), round(words_high * high / WORDS_PER_MINUTE, 1))
+    return (f"Length: {low} to {high} {unit}, about {words_low} to {words_high} words each -- roughly "
+            f"{minutes[0]} to {minutes[1]} minutes spoken. {row['note']} ")
+
+
+#: The named writing styles. ``brief`` is the sentence the tutor receives when the style is chosen;
+#: ``ask`` is the shorter clause the "explain it differently" variant has always used, kept verbatim
+#: so an existing link reads exactly as it did; ``principle`` names the evidence behind the wording.
+#: The seven with ``"variants": True`` are the ids ``variants.link`` accepts.
+STYLE_PRESETS = {
+    "analogy": {
+        "label": "With an analogy",
+        "blurb": "A familiar picture before each new term",
+        "ask": "using an everyday analogy",
+        "brief": "Open each segment with one everyday picture before you name the idea: say what it "
+                 "is like in plain words, then give the technical term in the same breath, and say "
+                 "where the comparison stops working. Use a different picture each time; never "
+                 "reuse one analogy for two ideas.",
+        "principle": "Concreteness fading (Fyfe, McNeil, Son & Goldstone 2014) with the analogy's "
+                     "limits made explicit (Gentner).",
+        "variants": True,
+    },
+    "simpler": {
+        "label": "In simpler words",
+        "blurb": "The same idea in the plainest words that stay true",
+        "ask": "in simpler words, as if I were meeting it for the first time",
+        "brief": "Say it in the simplest words that are still correct, as if the listener were "
+                 "meeting it for the first time: no term before it is needed, and every term that "
+                 "must be used is defined in the same breath. Never drop a condition that makes the "
+                 "idea true -- simplify the language, not the meaning.",
+        "principle": "Reduce extraneous processing while keeping the essential processing "
+                     "(Mayer & Moreno 2003).",
+        "variants": True,
+    },
+    "step-by-step": {
+        "label": "Step by step",
+        "blurb": "One small step at a time, in the order you would do it",
+        "ask": "step by step, one small step at a time",
+        "brief": "Give one small step at a time, in the order a person would actually do it, and "
+                 "say why each step is allowed before taking the next. Never merge two steps into "
+                 "one sentence, and say which step the listener is on.",
+        "principle": "Segmenting (Mayer) and explicit guidance before independent practice "
+                     "(Rosenshine 2012).",
+        "variants": True,
+    },
+    "visual": {
+        "label": "As a picture",
+        "blurb": "You picture it while you hear it",
+        "ask": "as a picture or diagram I can see in my head",
+        "brief": "For every idea you name, say what the listener should picture and where it sits "
+                 "in that picture, using position and direction words such as left, above, inside, "
+                 "flowing into. Keep one simple image per segment, and keep the words and the "
+                 "picture describing the same thing at the same moment.",
+        "principle": "Dual coding (Paivio & Csapo 1973) and spatial contiguity (Mayer's multimedia "
+                     "principles).",
+        "variants": True,
+    },
+    "story": {
+        "label": "As a story",
+        "blurb": "One running story to hang the ideas on",
+        "ask": "as a short story",
+        "brief": "Tell it as one continuous story with a person, a problem and what happens next. "
+                 "Keep the technical words but attach each one to something the character does. Do "
+                 "not stop the story to define terms; let the character use them.",
+        "principle": "Narrative chaining improves ordered recall (Bower & Clark 1969), provided the "
+                     "narrative does not add load that does not serve the idea (coherence).",
+        "variants": True,
+    },
+    "socratic": {
+        "label": "With questions",
+        "blurb": "Teaches by asking, one question at a time",
+        "ask": "by asking me questions that lead me to the idea",
+        "brief": "Teach by asking: put one question at a time, then give the answer as if the "
+                 "listener had replied. Let each question follow from the last answer, and make the "
+                 "final question the one that matters most.",
+        "principle": "Questioning that works at the edge of what the learner knows (Rosenshine "
+                     "2012) and elaboration through being questioned (Chi).",
+        "variants": True,
+    },
+    "exam-style": {
+        "label": "As an exam answer",
+        "blurb": "Answers written the way marks are earned",
+        "ask": "as a model exam answer with the key points marked",
+        "brief": "Write it in exam conditions: state the question, then the answer as a strong "
+                 "candidate would write it, then the reason it earns the mark. Cover the same idea "
+                 "twice in different forms, and say which form examiners reward.",
+        "principle": "Practice testing and interleaving (Roediger & Karpicke 2006; desirable "
+                     "difficulties).",
+        "variants": True,
+    },
+    # ---- styles offered before generating that are not "explain it differently" variants ----
+    "natural": {
+        "label": "Natural",
+        "blurb": "Plain, warm exposition: one idea at a time",
+        "brief": "Explain it plainly and warmly, one idea at a time, in the order a learner needs "
+                 "them rather than the order the source lists them. Say clearly when one idea ends "
+                 "before the next begins.",
+        "principle": "Segmenting and coherence: learner-paced steps, and nothing in the audio that "
+                     "does not serve the idea (Mayer & Moreno 2003).",
+    },
+    "one-idea": {
+        "label": "One idea at a time",
+        "blurb": "Short segments, one idea each, no second term yet",
+        "brief": "Give one idea per segment and stop there. Keep each segment to a few short "
+                 "sentences and never introduce a second new term before the first has been used "
+                 "once in plain words.",
+        "principle": "Segmenting: learner-paced small steps beat one continuous stream (Mayer; "
+                     "Mayer & Moreno 2003).",
+    },
+    "flag-what-matters": {
+        "label": "Flag what matters",
+        "blurb": "Says what to keep and what can wait",
+        "brief": "Say plainly which one or two things matter most here and why, repeat the key term "
+                 "unchanged at the start and the end of the segment, and say what can safely be "
+                 "ignored for now.",
+        "principle": "Signalling and coherence (Mayer's multimedia principles).",
+    },
+    "worked-example": {
+        "label": "Show me, then I try",
+        "blurb": "One full worked example, then you finish it",
+        "brief": "For each new method, first walk through one complete worked example out loud, "
+                 "saying every step and why it is taken. Then give a very similar example and stop "
+                 "just before the last step so the listener finishes it. Only after that describe a "
+                 "fresh problem the listener could try alone.",
+        "principle": "The worked-example effect with faded practice (Sweller & Cooper 1985; "
+                     "Rosenshine 2012).",
+    },
+    "self-explanation": {
+        "label": "Say it back to me",
+        "blurb": "Leaves beats for you to explain it yourself",
+        "brief": "After each idea, ask the listener to say in their own words why that is true, and "
+                 "leave a short silence for the answer. Then give one sentence of a model answer "
+                 "and move on. Never answer your own question immediately.",
+        "principle": "Self-explanation improves understanding beyond reading alone (Bisra et al. "
+                     "2018).",
+    },
+    "ask-first": {
+        "label": "Ask before you tell",
+        "blurb": "A question first, then the answer",
+        "brief": "Before explaining anything, ask one short question the listener probably cannot "
+                 "answer yet, pause, then give the answer. At the end of each segment ask one "
+                 "question about what was just said before moving on.",
+        "principle": "Retrieval practice produces more durable retention than restudying (Roediger "
+                     "& Karpicke 2006).",
+    },
+    "misconception": {
+        "label": "Fix what I've got wrong",
+        "blurb": "Names the common mistake, then repairs it",
+        "brief": "Begin with the wrong idea a beginner usually holds, stated fairly and in its "
+                 "strongest form. Say clearly why it fails, using a case where it gives the wrong "
+                 "answer. Then give the correct idea and name what changed.",
+        "principle": "Refutation text: naming the misconception before the correction works "
+                     "(Schroeder & Kucera 2022, g = 0.41).",
+    },
+    "two-hosts": {
+        "label": "Two hosts debate it",
+        "blurb": "Two hosts who disagree and settle it",
+        "brief": "Write two hosts who disagree at the start and settle it by the end. Host A states "
+                 "the common view, Host B pushes back with evidence, and each answers the other's "
+                 "last point instead of reading a script. End with what both now agree on and what "
+                 "is still open.",
+        "principle": "Argumentation and learning by teaching: being questioned and corrected "
+                     "demands retrieval and repair (Chi; Chase et al. 2009).",
+    },
+}
+
+#: The style ids ``variants.link`` accepts -- the seven the tutor engine already proposes.
+VARIANT_KEYS = tuple(key for key, row in STYLE_PRESETS.items() if row.get("variants"))
+
+
+def style_view():
+    """The table the GUI renders: what a learner picks, the one-line reason to pick it, and the same
+    method sentence the tutor would be given -- published so the interface never restates the
+    wording, and so a learner can read what a style actually asks for before choosing it."""
+    return {key: {"label": row["label"], "blurb": row["blurb"], "brief": row["brief"],
+                  "ask": row.get("ask"), "variants": bool(row.get("variants")),
+                  "kinds": ["narration", "podcast"] if key != "two-hosts" else ["podcast"]}
+            for key, row in STYLE_PRESETS.items()}
+
+
+def style_line(key, kind="narration"):
+    """The sentence a chosen style contributes to the tutor's brief, or '' when none was chosen.
+
+    A style written for two hosts is only offered to a podcast; every other method survives the
+    change of surface, because it is about how the explanation is built, not who says it.
+    """
+    row = STYLE_PRESETS.get(key)
+    if not row or (key == "two-hosts" and kind != "podcast"):
+        return ""
+    return f"Style: {row['brief']} "
