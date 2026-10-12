@@ -476,7 +476,7 @@ def test_the_hook_contract_ctx_slots_append_card_and_on_reply_with_offers(harnes
         composer: !!c.composerSlot.closest('[data-part=composer] .lh-composer-bar'), header: !!c.headerSlot.closest('.lh-chat-head'),
         settings: c.settingsSlot.closest('[role=dialog]').getAttribute('aria-label'), frozen: Object.isFrozen(c)}; })()""")
     assert shape == {'keys': sorted(['root', 'win', 'api', 'courseId', 'sectionId', 'sectionTitle', 'session', 'composerSlot', 'headerSlot',
-                                     'settingsSlot', 'appendCard', 'onReply']),
+                                     'settingsSlot', 'appendCard', 'onReply', 'dialog', 'toast']),
                      'session': ['canSend', 'fill', 'send', 'slot', 'state'], 'root': True, 'win': True, 'api': True,
                      'course': 'math-analysis', 'section': 'sec-1-3', 'title': 'Convergence tests', 'slot': SLOT1, 'phase': 'ready',
                      'canSend': True, 'composer': True, 'header': True, 'settings': 'Tutor settings', 'frozen': True}
