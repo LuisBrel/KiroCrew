@@ -21,6 +21,7 @@ import re
 import shutil
 from pathlib import Path
 
+from . import generators as generator_table
 from . import styles as style_table
 from .base import ContentError
 
@@ -56,7 +57,10 @@ DEFAULTS = {
     # The pre-generation choices are remembered here rather than in the browser, so the same
     # choices follow the learner between devices. Empty means "nothing chosen": the panel then
     # shows the table's own defaults (content/styles.py), which stay the single source of them.
-    "create": {"length": "", "styles": [], "focus": ""},
+    "create": {"length": "", "styles": [], "focus": "",
+               # What a generated artifact should look like. Empty means "nothing chosen", which is
+               # the behaviour that existed before content/generators.py did.
+               "image_style": "", "deck_size": "", "diagram_kind": ""},
     "image": {"model_id": None, "python": None, "model_dir": None, "loader": "pruna",
               "steps": 30, "size": 1024,
               # The comfyui loader renders through a ComfyUI server that is already running here
@@ -229,6 +233,15 @@ def _validate(cfg):
         focus = ""
     if not isinstance(focus, str) or len(focus) > 500:
         raise _bad("create.focus", "must be text up to 500 characters")
+    for key, table in (("image_style", generator_table.IMAGE_STYLES),
+                       ("deck_size", generator_table.DECK_SIZES),
+                       ("diagram_kind", generator_table.DIAGRAM_KINDS)):
+        chosen_preset = c.get(key)
+        if chosen_preset is None:
+            chosen_preset = ""
+        if not isinstance(chosen_preset, str) or (chosen_preset and chosen_preset not in table):
+            raise _bad(f"create.{key}", "must be empty or one of " + ", ".join(table))
+        c[key] = chosen_preset
     c.update(length=length, styles=list(chosen), focus=focus.strip())
     i["model_id"] = _text(i["model_id"], "image.model_id", MODEL_ID)
     i["python"] = _path(i["python"], "image.python")

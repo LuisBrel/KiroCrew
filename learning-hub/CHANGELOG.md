@@ -2,6 +2,13 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.13.0 — 2026-10-12: a look for a picture, a size for a deck, a shape for a diagram
+
+- `backend/content/generators.py` is a new read-only table beside the styles, published as `generator_presets`: five **looks** for a teaching picture (clean diagram, everyday photo, labelled figure, side by side, steps in a row), each carrying the prompt fragment it adds, the negative prompt it implies and the square size it wants; three **deck sizes** (quick / standard / deep) and the six **diagram shapes** the tutor's brief already named. Nothing chosen is the brief that existed before, byte for byte.
+- The Studio's Customize dialog gains a **Look** row for the picture maker, and stops showing rows a kind cannot use: a picture now offers Look, Focus and Language, while narration and podcast keep Length and Style. A look is remembered in the settings like the other choices and is written into the brief the tutor is asked for.
+- The app-made image path obeys it too: an image creation with a look saves a brief whose prompt carries it, whose negative prompt adds the look's cautions and whose size is the look's own (measured live: a labelled figure came back 1328x1328 with the style's wording in `prompt.json`).
+- Deck sizes reach the tutor's sentence ("20 questions with model answers and four choices each"), with one honest limit found while testing: a deck with no focus is built from the study guide instead, so a size shapes the brief only when the learner asks for something specific.
+
 ## 0.12.1 — 2026-10-12: the finished card draws itself, and the suite says what it needs
 
 - **A real bug the UI suite had been reporting**: `transcriptToggle` called `append(...)` without importing it, so rendering a *finished* card threw. Nobody saw the error — the card records its render signature *before* drawing, so one failed render left it frozen on "Being made" for the rest of the conversation, with no audio player and no transcript. Fixed both halves: the import, and the order (the signature is now recorded only after the card has actually been drawn, so a future failure cannot freeze a card silently). Seven previously-failing UI tests were this one bug.

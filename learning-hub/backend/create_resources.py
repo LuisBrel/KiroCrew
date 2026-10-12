@@ -39,7 +39,7 @@ import threading
 import time
 
 from content import api as content_api
-from content import config, jobs, registry, scripts, styles
+from content import config, generators, jobs, registry, scripts, styles
 from content.base import ContentError, check_course, now_iso
 
 SCHEMA = "learning-hub.tutor-creations/v1"
@@ -47,7 +47,8 @@ KINDS = ("image", "diagram", "narration", "podcast", "video", "flashcards", "qui
 RENDER_BACKEND = {"image": "image", "narration": "narration", "podcast": "podcast", "video": "narrated-slides"}
 SCRIPT_KIND = {"narration": "narration", "podcast": "podcast", "video": "slides"}
 STATES = ("waiting", "queued", "running", "done", "failed", "unavailable")
-CREATE_FIELDS = {"slot", "kind", "topic", "prompt", "section_id", "style", "styles", "length"}
+CREATE_FIELDS = {"slot", "kind", "topic", "prompt", "section_id", "style", "styles", "length",
+                 "image_style", "deck_size", "diagram_kind"}
 VISUAL_FIELDS = {"slot", "text"}
 MAX_TOPIC = 200
 MAX_PROMPT = 500
@@ -172,17 +173,29 @@ def _focus(prompt):
     return f", focusing on {prompt}" if prompt else ""
 
 
-def image_brief(topic, prompt):
-    """The image-brief script for B2's image backend (content.scripts.image_brief)."""
+def image_brief(topic, prompt, style=""):
+    """The image-brief script for B2's image backend (content.scripts.image_brief).
+
+    *style* is one of ``generators.IMAGE_STYLES``. With no style the brief is exactly the words and the
+    negative prompt this module has always produced, and the size is left to the backend's own setting;
+    with a style the look it stands for is appended and its negative prompt and square size come with it.
+    """
     focus = f" Focus: {prompt}." if prompt else ""
-    return {"prompt": (f"An educational explainer illustration of {topic}.{focus} Clean flat style, clear shapes, "
-                       "high contrast, at most a few short labels.")[:2000],
-            "negative_prompt": "blurry, cluttered, long paragraphs of text, watermark",
-            "alt": f"Explainer picture about {topic}"[:300],
-            "caption": (prompt or topic)[:500]}
+    base = generators.BASE_PROMPT.format(topic=topic, focus=focus)
+    row = generators.IMAGE_STYLES.get(style)
+    negative = generators.BASE_NEGATIVE
+    brief = {"prompt": base[:2000], "negative_prompt": negative,
+             "alt": f"Explainer picture about {topic}"[:300], "caption": (prompt or topic)[:500]}
+    if row:
+        brief["prompt"] = (base + " " + row["prompt"])[:2000]
+        if row["negative"]:
+            brief["negative_prompt"] = (negative + ", " + row["negative"])[:1000]
+        brief["size"] = row["size"]
+    return brief
 
 
-def tutor_request(kind, topic, prompt, course, *, scope=None, styles_keys=None, length=None):
+def tutor_request(kind, topic, prompt, course, *, scope=None, styles_keys=None, length=None,
+                  deck_size_keys=None, diagram_kind=""):
     """What the Create card sends the tutor when the words come from the tutor's model.
 
     *styles_keys* and *length* are the learner's own pre-generation choices, read from the one table in
@@ -218,23 +231,33 @@ def tutor_request(kind, topic, prompt, course, *, scope=None, styles_keys=None, 
                 f'{size}{method}Save it with '
                 f'save_content_script (kind "slides", language "{lang}"). ' + made)
     if kind == "diagram":
-        return (f'Please draw "{topic}"{focus} as one diagram from my course sources. Reply with a single fenced '
-                '```visual block holding one JSON object: {"kind": "flow", "sequence", "concept_map", "mind_map", '
-                '"contrast" or "timeline", "title": "...", "alt_text": "one sentence describing the diagram", '
-                '"nodes": [{"label": "short label", "detail": "one short line"}]} (a timeline uses "events" instead '
-                'of "nodes"). Keep the labels short.')
-    noun = "a deck of 10 flashcards" if kind == "flashcards" else "a short quiz of 5 questions with model answers"
+        shape = (f' Draw it as a "{diagram_kind}".' if diagram_kind else '')
+        return (f'Please draw "{topic}"{focus} as one diagram from my course sources.{shape} Reply with a single '
+                'fenced ```visual block holding one JSON object: {"kind": "flow", "sequence", "concept_map", '
+                '"mind_map", "contrast" or "timeline", "title": "...", "alt_text": "one sentence describing the '
+                'diagram", "nodes": [{"label": "short label", "detail": "one short line"}]} (a timeline uses '
+                '"events" instead of "nodes"). Keep the labels short.')
+    # A deck's size is the one thing worth choosing here, and the table says it in the tutor's own
+    # sentence; with nothing chosen the wording is exactly what this module always sent.
+    want = "flashcards" if kind == "flashcards" else "quiz"
     where = f' (scope "{scope}")' if scope else ""
+    if deck_size_keys:
+        sentence = generators.deck_request(want, deck_size_keys, topic, focus)
+        return (f'{sentence} and save it with save_practice_set (kind "{kind}"{where}), '
+                f'so it opens here in the chat.')
+    noun = "a deck of 10 flashcards" if kind == "flashcards" else "a short quiz of 5 questions with model answers"
     return (f'Please write {noun} on "{topic}"{focus} from my course sources and save it with save_practice_set '
             f'(kind "{kind}"{where}), so it opens here in the chat.')
 
 
 # ------------------------------------------------------------------ state
 
-def _new(kind, topic, prompt, section_id, *, styles=None, length=None):
+def _new(kind, topic, prompt, section_id, *, styles=None, length=None, image_style="", deck_size="",
+         diagram_kind=""):
     stamp = now_iso()
     return {"creation_id": "cc-" + secrets.token_hex(12), "kind": kind, "topic": topic, "prompt": prompt,
             "section_id": section_id or None, "styles": list(styles or []), "length": length,
+            "image_style": image_style, "deck_size": deck_size, "diagram_kind": diagram_kind,
             "created_at": stamp, "updated_at": stamp, "created_ts": time.time(),
             "state": "queued", "waiting_for": None, "backend": RENDER_BACKEND.get(kind), "backend_state": None,
             "detail": "", "fix": None, "script_id": None, "job_id": None, "set_id": None, "scope": None,
@@ -370,19 +393,35 @@ def create(course, payload):
     length = _text(body.get("length"), "length", 20, required=False)
     if length and length not in styles.length_keys():
         raise ValueError("length must be one of " + ", ".join(styles.length_keys()))
-    record = _new(kind, topic, prompt, section_id, styles=chosen, length=length)
+    # The look of a generated artifact: each is validated against its own table, and empty means the
+    # behaviour that existed before the tables did.
+    look = _text(body.get("image_style"), "image_style", 40, required=False)
+    if look and look not in generators.IMAGE_STYLES:
+        raise ValueError("image_style must be one of " + ", ".join(generators.IMAGE_STYLES))
+    deck_size = _text(body.get("deck_size"), "deck_size", 40, required=False)
+    if deck_size and deck_size not in generators.DECK_SIZES:
+        raise ValueError("deck_size must be one of " + ", ".join(generators.DECK_SIZES))
+    diagram_kind = _text(body.get("diagram_kind"), "diagram_kind", 40, required=False)
+    if diagram_kind and diagram_kind not in generators.DIAGRAM_KINDS:
+        raise ValueError("diagram_kind must be one of " + ", ".join(generators.DIAGRAM_KINDS))
+    record = _new(kind, topic, prompt, section_id, styles=chosen, length=length,
+                  image_style=look if kind == "image" else "",
+                  deck_size=deck_size if kind in ("flashcards", "quiz") else "",
+                  diagram_kind=diagram_kind if kind == "diagram" else "")
     if kind in RENDER_BACKEND:
         status = registry.status_of(record["backend"])
         if status["state"] != "ready":
             _unavailable(record, status)
         elif kind == "image":
             try:
-                script = content_api.save_script(course, "image-brief", image_brief(topic, prompt))
+                script = content_api.save_script(course, "image-brief",
+                                                  image_brief(topic, prompt, record.get("image_style") or ""))
             except ContentError as exc:
                 raise ValueError(str(exc)) from None
             _start_job(course, record, script["script_id"])
         else:
-            _wait(record, "script", tutor_request(kind, topic, prompt, course, styles_keys=chosen, length=length))
+            _wait(record, "script", tutor_request(kind, topic, prompt, course, styles_keys=chosen, length=length,
+                                      diagram_kind=record.get("diagram_kind") or ""))
     elif kind == "diagram":
         if _svg_engine() is None:
             _unavailable(record, {"state": "not-installed", "detail": "The diagram engine of the study guide is not "
@@ -395,7 +434,8 @@ def create(course, payload):
         problem = _deck_from_guide(course, record) if not prompt else "focus"
         if problem is not None:
             scope, _ = _guide_scope_safe(course, section_id, topic, kind)
-            _wait(record, "deck", tutor_request(kind, topic, prompt, course, scope=scope))
+            _wait(record, "deck", tutor_request(kind, topic, prompt, course, scope=scope,
+                                                deck_size_keys=record.get("deck_size") or ""))
             record["scope"] = scope
     with _LOCK:
         data = _read(course, slot)
@@ -589,7 +629,8 @@ def _deck_extras(course, record):
 def view(course, record):
     """The card's view: never the request internals beyond what the card shows or sends."""
     shown = {key: record.get(key) for key in ("creation_id", "kind", "topic", "prompt", "section_id",
-                                              "styles", "length", "created_at",
+                                              "styles", "length", "image_style", "deck_size", "diagram_kind",
+                                              "created_at",
                                               "updated_at", "state", "waiting_for", "backend", "backend_state",
                                               "detail", "fix", "job_id", "set_id", "scope", "request_text", "error")}
     shown["course_id"] = course

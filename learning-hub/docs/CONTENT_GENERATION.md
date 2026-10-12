@@ -187,6 +187,24 @@ Example:
   applies to the checkpoint, not to this app. `image.model_id` is a label either way and must look
   like an id (letters, digits, `.`, `_`, `/`, `-`), not a sentence.
 
+## Presets for the things that are generated
+
+One more read-only table beside the styles: `backend/content/generators.py`, published as
+`generator_presets` with `generator_defaults`. A preset is a shortcut that *writes* the thing it stands
+for, never a second place a value lives, and an empty choice is the behaviour that existed before the
+table did (the tests compare the unchosen brief byte for byte).
+
+- **Look** (a picture): five styles for teaching diagrams — clean diagram, everyday photo, labelled
+  figure, side by side, steps in a row — each with the prompt fragment it appends, the negative prompt
+  it adds and the square size it wants. The Studio's image row offers them in its Customize dialog
+  (the row shows Length and Style only where they apply, so a picture shows Look alone).
+- **How many** (a deck): quick / standard / deep, which the tutor is asked for as a sentence
+  ("20 questions with model answers and four choices each"). With no focus the deck is still built from
+  the study guide rather than asked for, so the preset shapes the brief only when a focus exists.
+- **Shape** (a diagram): the six kinds the tutor's own brief already named.
+- All three are remembered in the `create` section of the settings (`create.image_style`,
+  `create.deck_size`, `create.diagram_kind`) and accepted by `POST /courses/<id>/content/create`.
+
 ## Dia: a two-host dialogue in one pass
 
 `dia-mlx-local` is a **dialogue** engine, not a voice: it renders a whole exchange from one script that

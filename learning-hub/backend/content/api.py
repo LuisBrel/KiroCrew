@@ -22,7 +22,7 @@ import time
 import uuid
 from pathlib import Path
 
-from . import captions, config, jobs, lp, narration, registry, runner, scripts, styles, variants
+from . import captions, config, generators, jobs, lp, narration, registry, runner, scripts, styles, variants
 from .base import BACKENDS, JOB_ID, SCRIPT_ID, ContentError, check_course, check_id
 from .narration import voice_for, voice_problem
 from .podcast import voices_for
@@ -133,6 +133,11 @@ def settings():
             # What the panel starts from, and what this learner chose last time (empty = the
             # defaults above), so the interface never keeps a preference of its own.
             "style_defaults": styles.defaults_view(),
+            # What a generated artifact should look like: the look of a picture, the size of a deck and
+            # the shape of a diagram, published the same way and for the same reason.
+            "generator_presets": {"image_styles": generators.image_view(), "deck_sizes": generators.deck_view(),
+                                  "diagram_kinds": generators.diagram_view()},
+            "generator_defaults": generators.defaults_view(),
             "create": dict(cfg["create"]),
             # The caption checker is not a maker, so it is published here rather than in the maker
             # list: the Library asks for it against one finished job.

@@ -431,3 +431,41 @@ def test_several_styles_travel_in_one_brief_in_the_tables_own_order(data):
     # and the single-style label stays singular
     single = make("narration", styles=["analogy"], slot=OTHER_SLOT)
     assert "Style: " in single["request_text"] and "Styles: " not in single["request_text"]
+
+
+def test_a_look_choice_is_stored_and_reaches_the_saved_picture(data):
+    """The image maker is the one kind the app makes itself, so its look has to land in the script."""
+    row = make("image", image_style="labeled-figure")
+    assert row["image_style"] == "labeled-figure" and row["state"] in ("queued", "done"), row
+    saved = scripts.list_scripts(COURSE)
+    brief = [s for s in saved if s["kind"] == "image-brief"][-1]
+    record = scripts.load(COURSE, brief["script_id"])["payload"]
+    assert "each labelled with one or two words" in record["prompt"]
+    assert record["size"] == 1328 and "handwriting" in record["negative_prompt"]
+
+
+def test_the_other_kinds_ignore_a_look_they_cannot_use(data):
+    row = make("narration", image_style="labeled-figure")
+    assert row["image_style"] == "", "a narration has no look to choose"
+    assert "labelled with one or two words" not in row["request_text"]
+
+
+def test_a_deck_size_reaches_the_brief(data):
+    """A deck's size is the one preset these kinds have; the diagram's shape is covered where the
+    diagram brief itself is built (tests/test_content_generators.py), because a diagram waits for the
+    guide's SVG engine rather than for a script."""
+    # With no focus the deck is built from the guide and no tutor is asked, so the preset only has a
+    # brief to shape when the learner asks for something specific.
+    deck = make("quiz", prompt="the edge cases", deck_size="deep")
+    assert "20 questions with model answers and four choices each" in deck["request_text"]
+    assert deck["deck_size"] == "deep"
+    from_guide = make("quiz", slot=OTHER_SLOT, deck_size="deep")
+    assert from_guide["source"] == "guide", "a deck with no focus is still made from the guide"
+
+
+def test_an_unknown_preset_is_refused_before_anything_is_asked(data):
+    for field, value, table in (("image_style", "nope", "image_style"), ("deck_size", "huge", "deck_size"),
+                                ("diagram_kind", "spiral", "diagram_kind")):
+        with pytest.raises(ValueError, match=f"{field} must be one of"):
+            make("image" if field == "image_style" else "quiz", **{field: value})
+    assert listed() == []

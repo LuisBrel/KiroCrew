@@ -96,9 +96,12 @@ export function scriptRequest(backend, title, picks = {}, tables = {}) {
   const scriptKind = {narration: 'narration', podcast: 'podcast', 'narrated-slides': 'slides'}[backend];
   const size = tables.lengths?.[picks.length]?.sentences?.[scriptKind] || '';
   const method = composedStyles(scriptKind, picks, tables);
+  // A picture's look, in the words the server's table uses for it.
+  const look = backend === 'image' ? (tables.generator_presets?.image_styles?.[picks.look]?.prompt || '') : '';
+  const lookLine = look ? ` Draw it like this: ${look}` : '';
   const focus = picks.focus ? ` Focus especially on: ${picks.focus}.` : '';
   return `Please write ${w.script} about "${title}" from my course sources and save it with save_content_script, so I can`
-    + ` make it in the Content studio. ${size}${method}${focus}${extra}`;
+    + ` make it in the Content studio. ${size}${method}${lookLine}${focus}${extra}`;
 }
 
 /** The chosen styles as one sentence, using the server's own order, label and briefs.
@@ -148,7 +151,7 @@ export function mount(el, ctx) {
   const ids = {head: uid('lh-studio'), styles: uid('lh-styles'), jobs: uid('lh-jobs')};
   let backends = null, backendsError = '', content = new Map(), choice = new Map(), disposed = false, poll = 0, elapsedTick = 0;
   // The learner's pre-generation choices, remembered for this session: what the next brief will say.
-  const picks = {length: 'medium', styles: [], focus: ''};
+  const picks = {length: 'medium', styles: [], focus: '', look: ''};
   let tables = null, tablesError = '';
 
   /** Fetch the two tables and the learner's remembered choices once; until it lands the panel and
@@ -158,11 +161,14 @@ export function mount(el, ctx) {
       const published = await api.get(api.paths.contentSettings());
       const defaults = published.style_defaults || {};
       tables = {lengths: published.lengths || {}, styles: published.style_presets || {}, defaults,
+                generator_presets: published.generator_presets || {},
+                generator_defaults: published.generator_defaults || {},
                 create: published.create || {}};
       const saved = tables.create;
       picks.length = saved.length || defaults.length || 'medium';
       picks.styles = (saved.styles && saved.styles.length) ? [...saved.styles] : [...(defaults.styles || [])];
       picks.focus = saved.focus || '';
+      picks.look = saved.image_style || tables.generator_defaults.image_style || '';
       tablesError = '';
     } catch (error) { tables = null; tablesError = friendlyError(error); }
     if (!disposed) render();
@@ -271,7 +277,8 @@ export function mount(el, ctx) {
     const chosen = usableStyles(kind);
     const labels = chosen.slice(0, 2).map(key => tables?.styles?.[key]?.label || key).join(' + ');
     const more = chosen.length > 2 ? ` +${chosen.length - 2}` : '';
-    return [size || 'Medium', (labels + more), picks.focus ? 'with a focus' : ''].filter(Boolean).join(' · ');
+    const look = kind === 'image-brief' ? (tables?.generator_presets?.image_styles?.[picks.look]?.label || '') : '';
+    return [size || 'Medium', (labels + more), look, picks.focus ? 'with a focus' : ''].filter(Boolean).join(' · ');
   }
 
   /** The styles this maker can actually use, in the table's own order. */
@@ -294,7 +301,8 @@ export function mount(el, ctx) {
     if (!tables) await loadTables();
     const scriptKind = b.words.kind === 'narrated-slides' ? 'slides' : b.words.kind;
     const maxStyles = tables?.defaults?.max_styles || 3;
-    const draft = {length: picks.length, styles: [...(picks.styles || [])], focus: picks.focus};
+    const draft = {length: picks.length, styles: [...(picks.styles || [])], focus: picks.focus,
+                   look: picks.look || ''};
     const box = h('div', {class: 'lh-customize', dataset: {part: 'customize'}});
     const toggle = (key) => {
       const at = draft.styles.indexOf(key);
@@ -305,15 +313,34 @@ export function mount(el, ctx) {
     const drawBox = () => {
       const usable = key => (tables?.styles?.[key]?.kinds || []).includes(scriptKind);
       draft.styles = draft.styles.filter(usable);          // a maker that cannot use it must not keep it
-      const lengthPicks = h('div', {class: 'lh-picks'}, Object.entries(tables?.lengths || {}).map(([key, row]) =>
-        pickButton(row.label, key === draft.length, () => { draft.length = key; drawBox(); }, row.blurb,
-                   row.sentences?.[scriptKind])));
-      const stylePicks = h('div', {class: 'lh-picks'}, Object.entries(tables?.styles || {})
-        .filter(([key]) => usable(key))
-        .map(([key, row]) => pickButton(row.label, draft.styles.includes(key), () => toggle(key), row.blurb, row.brief)));
-      // One chip clears the choice, so "no style" is as easy as any style.
-      stylePicks.appendChild(pickButton('None', draft.styles.length === 0,
-                                        () => { draft.styles = []; drawBox(); }, 'No style: plain exposition.'));
+      const lengthRow = Object.values(tables?.lengths || {}).some(row => row.sentences?.[scriptKind])
+        ? h('div', {class: 'lh-customize-row'}, h('span', {class: 'lh-small', text: 'Length'}),
+            h('div', {class: 'lh-picks'}, Object.entries(tables?.lengths || {}).map(([key, row]) =>
+              pickButton(row.label, key === draft.length, () => { draft.length = key; drawBox(); }, row.blurb,
+                         row.sentences?.[scriptKind]))))
+        : null;   // a kind this table says nothing about (a picture) gets no Length row
+      const usableStyles = Object.entries(tables?.styles || {}).filter(([key]) => usable(key));
+      const stylePicks = usableStyles.length
+        ? h('div', {class: 'lh-picks'}, [
+            ...usableStyles.map(([key, row]) => pickButton(row.label, draft.styles.includes(key),
+                                                           () => toggle(key), row.blurb, row.brief)),
+            // One chip clears the choice, so "no style" is as easy as any style.
+            pickButton('None', draft.styles.length === 0, () => { draft.styles = []; drawBox(); },
+                       'No style: plain exposition.'),
+          ])
+        : null;
+      // The look of a picture: the one preset the image maker has, from the server's table. A kind
+      // with no looks simply shows no row, so this never invents a choice.
+      const looks = Object.entries(tables?.generator_presets?.image_styles || {});
+      const lookRow = (scriptKind === 'image-brief' && looks.length)
+        ? h('div', {class: 'lh-customize-row'}, h('span', {class: 'lh-small', text: 'Look'}),
+            h('div', {class: 'lh-picks'}, [
+              ...looks.map(([key, row]) => pickButton(row.label, key === draft.look,
+                                                      () => { draft.look = key; drawBox(); }, row.blurb, row.prompt)),
+              pickButton('None', !draft.look, () => { draft.look = ''; drawBox(); },
+                         'No look: the plain explainer illustration.'),
+            ]))
+        : null;
       const full = draft.styles.length >= maxStyles;
       const focus = h('input', {type: 'text', class: 'lh-input', value: draft.focus,
                                 attrs: {maxlength: '500', 'aria-label': 'What should it focus on?',
@@ -326,9 +353,12 @@ export function mount(el, ctx) {
           ? h('p', {class: 'lh-small', dataset: {part: 'customize-note'},
                     text: `The choices could not be loaded (${tablesError}), so the brief stays as it was.`})
           : h('p', {class: 'lh-small', text: 'Before anything is written: how long it should be, how it should teach, and what to focus on. Several styles can be combined.'}),
-        tablesError ? null : h('div', {class: 'lh-customize-row'}, h('span', {class: 'lh-small', text: 'Length'}), lengthPicks),
-        tablesError ? null : h('div', {class: 'lh-customize-row'},
-          h('span', {class: 'lh-small', text: `Style${full ? ` (${draft.styles.length} of ${maxStyles} chosen)` : ' (choose up to ' + maxStyles + ')'}`}), stylePicks),
+        tablesError ? null : lengthRow,
+        tablesError ? null : (stylePicks
+          ? h('div', {class: 'lh-customize-row'},
+              h('span', {class: 'lh-small', text: `Style${full ? ` (${draft.styles.length} of ${maxStyles} chosen)` : ' (choose up to ' + maxStyles + ')'}`}), stylePicks)
+          : null),
+        lookRow,
         h('div', {class: 'lh-customize-row'},
           h('span', {class: 'lh-small', text: 'Focus'}),
           h('div', null, focus,
@@ -339,6 +369,7 @@ export function mount(el, ctx) {
         h('p', {class: 'lh-small', dataset: {part: 'customize-what'},
                 text: tablesError ? '' : [tables.lengths?.[draft.length]?.sentences?.[scriptKind],
                                           chosen.length ? `${chosen.length === 1 ? 'Style' : 'Styles'}: ${chosen.join(' + ')}` : '',
+                                          draft.look ? `Look: ${tables.generator_presets.image_styles[draft.look]?.label}` : '',
                                           draft.focus ? `Focus: ${draft.focus}` : 'Focus: the topic of this card']
                   .filter(Boolean).join(' ')}),
         h('p', {class: 'lh-small', dataset: {part: 'customize-note'},
@@ -357,6 +388,7 @@ export function mount(el, ctx) {
     const answer = await handle.done;
     if (answer !== 'now' && answer !== 'later') return;        // cancelled: change nothing
     picks.length = draft.length; picks.styles = [...draft.styles]; picks.focus = draft.focus;
+    picks.look = draft.look;
     await rememberPicks();
     if (answer === 'now') {
       await askTutor(ctx, courseId(), scriptRequest(b.backend, focusTitle(), picks, tables || {}));
@@ -369,7 +401,8 @@ export function mount(el, ctx) {
   async function rememberPicks() {
     try {
       const saved = await api.post(api.paths.contentSettings(),
-                                   {create: {length: picks.length, styles: picks.styles, focus: picks.focus}});
+                                   {create: {length: picks.length, styles: picks.styles, focus: picks.focus,
+                                             image_style: picks.look || ''}});
       if (saved?.settings?.create) picks.saved = true;
       tablesError = '';
     } catch (error) {
