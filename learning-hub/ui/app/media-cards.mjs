@@ -10,7 +10,7 @@
  * lh.css's theme variables, so light and dark both work. The step-by-step explainer
  * (R17 K8) is made on this computer from the study guide: one frame per step with
  * Previous / Play / Next, or a static numbered list when motion is reduced. */
-import {h, replace, button, uid} from './dom.mjs';
+import {append, h, replace, button, uid} from './dom.mjs';
 import {contentFileUrl, fixLine} from './content-studio.mjs';
 import {sanitize, ensureStyles as ensureReaderStyles} from './render-client.mjs';
 
@@ -192,7 +192,10 @@ export function transcriptNodes(text, {kind = '', speakers = []} = {}) {
   if (turns.length) {
     return turns.map(t => {
       const idx = (speakers || []).indexOf(t.speaker);
-      return h('p', {class: 'lh-tx-turn', dataset: {speaker: String(idx < 0 ? 0 : idx)}},
+      // Two classes, two owners: `lh-mc-turn` is the card's own contract (its [data-speaker]
+      // colours live in the app stylesheet and the card tests check them), `lh-tx-turn` carries the
+      // shared transcript spacing the Library and the card both use.
+      return h('p', {class: 'lh-mc-turn lh-tx-turn', dataset: {speaker: String(idx < 0 ? 0 : idx)}},
                h('strong', {text: `${t.speaker}:`}), t.text);
     });
   }
@@ -392,7 +395,6 @@ export function creationCard(view, hooks = {}) {
     const sig = JSON.stringify([c.state, c.waitingFor, c.backendState, c.error, c.detail, c.fix, c.jobId, c.setId, c.roles, c.count,
       c.missing, c.html.length, c.title, c.transcript.length, hooks.waitNote ? hooks.waitNote(c) : '', (c.frames || []).length]);
     if (card.sig === sig) { card.creation = c; return card; }
-    card.sig = sig;
     card.creation = c;
     card.dataset.kind = c.kind;
     card.dataset.state = c.state;
@@ -408,6 +410,9 @@ export function creationCard(view, hooks = {}) {
       c.prompt ? h('p', {class: 'lh-mc-small', dataset: {part: 'focus'}, text: `Focus: ${c.prompt}`}) : null,
       body(c, hooks),
       c.state === 'done' && c.jobId ? h('p', {class: 'lh-mc-small', text: 'Candidate: check it against your sources before you rely on it.'}) : null);
+    // The signature is recorded only once the card is actually drawn: setting it first meant one
+    // failed render left the card frozen on its previous body for the rest of the conversation.
+    card.sig = sig;
     return card;
   };
   card.update(view);

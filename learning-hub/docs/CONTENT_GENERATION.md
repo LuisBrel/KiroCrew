@@ -229,6 +229,10 @@ into its job folder and records them as outputs:
 
 ## Tests (from `learning-hub/`)
 
+The suite needs `pytest`, `playwright` and `aiohttp` (see `requirements-dev.txt`; the debate and
+end-to-end UI suites import aiohttp for their local proxy). The app's own `requirements.txt` is
+runtime only.
+
 ```bash
 python -m pytest tests/test_content_core.py tests/test_content_narration.py tests/test_content_podcast.py tests/test_content_image.py tests/test_content_slides.py tests/test_content_variants.py -q -p no:cacheprovider
 python -m pytest tests/test_content_routes.py -q -p no:cacheprovider

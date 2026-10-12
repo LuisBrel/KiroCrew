@@ -133,7 +133,7 @@ def serve(course):
                 continue
             method=request.get("method")
             if method=="initialize":
-                result={"protocolVersion":"2024-11-05","capabilities":{"tools":{}},"serverInfo":{"name":"learning-hub-"+course,"version":"0.12.0"}}
+                result={"protocolVersion":"2024-11-05","capabilities":{"tools":{}},"serverInfo":{"name":"learning-hub-"+course,"version":"0.12.1"}}
             elif method=="ping": result={}
             elif method=="tools/list": result={"tools":TOOLS}
             elif method=="tools/call":

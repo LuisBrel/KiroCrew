@@ -2,6 +2,13 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.12.1 — 2026-10-12: the finished card draws itself, and the suite says what it needs
+
+- **A real bug the UI suite had been reporting**: `transcriptToggle` called `append(...)` without importing it, so rendering a *finished* card threw. Nobody saw the error — the card records its render signature *before* drawing, so one failed render left it frozen on "Being made" for the rest of the conversation, with no audio player and no transcript. Fixed both halves: the import, and the order (the signature is now recorded only after the card has actually been drawn, so a future failure cannot freeze a card silently). Seven previously-failing UI tests were this one bug.
+- The speaker turns in a transcript keep the card's own `lh-mc-turn` class (its `[data-speaker]` colours live in the app stylesheet) alongside the shared `lh-tx-turn` spacing, so a podcast transcript is coloured again and the card contract holds.
+- The "comfortable" reading width is now **capped in pixels as well as characters** (`min(76ch, 640px)`): 76ch alone grows past 640 px when the lesson font grows, which is exactly the case a comfortable measure exists to prevent. The strict "full is wider than wide" check moved to the very-wide-pane test, where the cap actually binds; at a 1440 px pane the pane is what binds, so full can only be never-narrower.
+- `requirements-dev.txt` states what the suite needs (`pytest`, `playwright`, `aiohttp`): the debate and end-to-end UI suites import aiohttp for their local proxy, and without it they fail at collection as if the test were broken.
+
 ## 0.12.0 — 2026-10-12: the image maker draws through the local ComfyUI
 
 - `image.loader = comfyui` is a new way to draw a picture: instead of requiring a diffusers folder and a torch venv, the backend hands a **running local ComfyUI** the workflow in `backend/content/workers/comfy_workflow.json` and fetches the PNG back. `image.endpoint` names the server (local addresses only — the worker refuses anything else), and `image.python` may be any python3 because the worker needs nothing but the standard library.

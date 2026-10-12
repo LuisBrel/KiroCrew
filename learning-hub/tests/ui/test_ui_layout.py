@@ -110,7 +110,10 @@ def test_reading_width_defaults_to_wide_switches_and_persists(harness):
     page.keyboard.press('ArrowRight')
     assert app.get_attribute('data-reading-width') == 'full'
     full = reader_box(page)
-    assert full['width'] > wide['width'] and full['sideBelow'] and content_max(page) == 'none'
+    # At this pane width the 'wide' cap (120ch) does not bind -- the pane itself does -- so full
+    # cannot be *wider* here, only never narrower. The strict relation is asserted at 1920 px, where
+    # the cap does bind (see test_wide_keeps_the_side_column_on_a_very_wide_pane).
+    assert full['width'] >= wide['width'] and full['sideBelow'] and content_max(page) == 'none'
     page.locator('#lh-tab-home').click()
     assert content_max(page) == '1240px', 'only the study view changes width'
     assert_clean(h)
@@ -120,6 +123,12 @@ def test_wide_keeps_the_side_column_on_a_very_wide_pane(harness):
     h, page = boot(harness, viewport=(1920, 1000))
     box = reader_box(page)
     assert box['sideRight'] and box['width'] >= 900
+    # In a pane this wide the reader cap DOES bind, so 'full' must measurably widen it.
+    page.locator('#lh-panel-study [data-part="width"] label', has_text='Full').click()
+    assert page.locator('.lh-app').get_attribute('data-reading-width') == 'full'
+    full = reader_box(page)
+    assert full['width'] > box['width'], (full['width'], box['width'])
+    assert content_max(page) == 'none'
     assert_clean(h)
 
 

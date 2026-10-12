@@ -282,7 +282,9 @@
 /* ===== READING WIDTH AND SIDEBAR INDEX (G3) =====
    data-reading-width on .lh-app (shell.mjs, from the store's reading.width): comfortable | wide | full.
    Wide is the default, also when the attribute is missing. Only the study view changes width. */
-.lh-app[data-reading-width="comfortable"] { --lh-read-measure: 76ch; --lh-content-max: 1240px; }
+/* Comfortable is measured in characters AND capped in pixels: 76ch alone grows past 640 px when
+   the lesson font grows, which is exactly the case a comfortable measure exists to prevent. */
+.lh-app[data-reading-width="comfortable"] { --lh-read-measure: min(76ch, 640px); --lh-content-max: 1240px; }
 .lh-app[data-reading-width="full"] { --lh-read-measure: none; --lh-content-max: none; }
 .lh-shell[data-view="study"] .lh-content { max-width: var(--lh-content-max, 1600px); }
 .lh-app .lh-panel[data-view="study"] .lh-reader { max-width: var(--lh-read-measure, 120ch); }
