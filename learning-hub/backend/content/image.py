@@ -19,6 +19,11 @@ from . import config, runner
 from .base import ContentError, make_status, png_size
 
 WORKER = Path(__file__).resolve().parent / "workers" / "qwen_image_worker.py"
+#: The ComfyUI path: the workflow template this app hands to a server that already has the models.
+COMFY_WORKER = Path(__file__).resolve().parent / "workers" / "comfy_image_worker.py"
+COMFY_WORKFLOW = Path(__file__).resolve().parent / "workers" / "comfy_workflow.json"
+ENDPOINT_FIX = ("Set image.endpoint in data/content/config.json to the local ComfyUI address (for "
+                "example http://127.0.0.1:8000) and image.loader to comfyui.")
 ENGINE = "qwen-image"
 SETUP_FIX = ("On the Mac, set image.model_id, image.python and image.model_dir in "
              "data/content/config.json (the Pruna-optimised Qwen-Image id is not verified by Learning Hub).")
@@ -62,6 +67,8 @@ class Image:
             return row("unsupported-platform",
                        "Not available: image generation is unsupported on this PC. The local image model "
                        f"(torch, diffusers, pruna) runs only on macOS or Linux; this host is {plat}.")
+        if cfg["loader"] == "comfyui":
+            return self._comfy_status(row, cfg)
         if not model_id:
             return row("not-configured", "No image model is configured (image.model_id is unset).", SETUP_FIX)
         for key in ("python", "model_dir"):
@@ -84,10 +91,34 @@ class Image:
         return row("ready", f"{cfg['loader']} loader, configured model {model_id} (id not verified by "
                             f"Learning Hub), {cfg['size']} px, {cfg['steps']} steps.")
 
+    def _comfy_status(self, row, cfg):
+        """Ready when a local ComfyUI answers and the template is here; never loads a model itself."""
+        if not cfg["endpoint"]:
+            return row("not-configured", "image.endpoint is not set.", ENDPOINT_FIX)
+        if not COMFY_WORKER.is_file() or not COMFY_WORKFLOW.is_file():
+            return row("error", "backend/content/workers/comfy_image_worker.py or comfy_workflow.json is missing.")
+        try:
+            stats = _ask(f"{cfg['endpoint'].rstrip('/')}/system_stats", timeout=4)
+        except Exception as error:  # noqa: BLE001 - any answer other than a JSON reply means not ready
+            return row("not-installed",
+                       f"Nothing answered at {cfg['endpoint']} ({type(error).__name__}).", ENDPOINT_FIX)
+        version = ""
+        if isinstance(stats, dict) and isinstance(stats.get("system"), dict):
+            version = str(stats["system"].get("comfyui_version") or "")
+        devices = ""
+        if isinstance(stats, dict) and isinstance(stats.get("devices"), list) and stats["devices"]:
+            devices = str(stats["devices"][0].get("name") or "")
+        return row("ready", f"comfyui loader, {version or 'a local ComfyUI'} answering at {cfg['endpoint']}"
+                            + (f" on {devices}" if devices else "")
+                            + f"; {cfg['size']} px, {cfg['steps']} steps, template "
+                              "comfy_workflow.json (the checkpoint names in it are the operator's).")
+
     def render(self, spec, out_dir):
         out = Path(out_dir)
         cfg = config.load()
         image = cfg["image"]
+        if image["loader"] == "comfyui":
+            return self._render_comfy(spec, out, cfg)
         if not image["python"] or not image["model_dir"]:
             raise ContentError("image.python and image.model_dir must be set")
         request = {"prompt": spec["prompt"], "negative_prompt": spec.get("negative_prompt") or "",
@@ -116,3 +147,59 @@ class Image:
         (out / "prompt.json").write_text(json.dumps(prompt, indent=2, ensure_ascii=False) + "\n",
                                          encoding="utf-8", newline="\n")
         return {"image": "image.png", "prompt": "prompt.json"}
+
+    def _render_comfy(self, spec, out, cfg):
+        """Hand the workflow to the local ComfyUI and fetch the PNG back.
+
+        No model is loaded here and nothing is downloaded: the server owns the checkpoints, and this
+        only fills the template the operator can edit. The receipt says so, and does not claim to have
+        verified which checkpoint the server loaded.
+        """
+        image = cfg["image"]
+        if not image["endpoint"]:
+            raise ContentError("image.endpoint must be set for the comfyui loader")
+        out.mkdir(parents=True, exist_ok=True)
+        python = image["python"] or _default_python()
+        request = {"prompt": spec["prompt"], "negative_prompt": spec.get("negative_prompt") or "",
+                   "size": spec["size"], "steps": spec["steps"], "seed": spec["seed"],
+                   "prefix": f"lh-{spec['seed']}"}
+        request_path = out / "image.request.json"
+        request_path.write_text(json.dumps(request, ensure_ascii=False, indent=2) + "\n",
+                                encoding="utf-8", newline="\n")
+        target = out / "image.png"
+        result = self.run([python, "-B", str(COMFY_WORKER), "--endpoint", image["endpoint"],
+                           "--workflow", str(COMFY_WORKFLOW), "--request", str(request_path),
+                           "--out", str(target), "--timeout", str(cfg["jobs"]["timeout"])],
+                          timeout=cfg["jobs"]["timeout"] + 60)
+        summary = runner.last_json(result.stdout, "comfyui")
+        if not target.is_file():
+            raise ContentError("The ComfyUI worker wrote no image.png")
+        width, height = png_size(target)
+        if (width, height) != (spec["size"], spec["size"]):
+            raise ContentError(f"The image is {width}x{height}, not the requested {spec['size']} px square")
+        prompt = {"schema_version": 1, "kind": "image-brief", "prompt": spec["prompt"],
+                  "negative_prompt": request["negative_prompt"], "alt": spec["alt"],
+                  "caption": spec.get("caption", ""), "model_id": spec["model_id"],
+                  "model_id_verified": False, "loader": "comfyui", "endpoint": summary.get("endpoint"),
+                  "server_file": summary.get("file"), "seed": spec["seed"], "steps": spec["steps"],
+                  "size": spec["size"], "seconds": summary.get("seconds"),
+                  "prompt_sha256": hashlib.sha256(spec["prompt"].encode("utf-8")).hexdigest(),
+                  "review_status": "candidate-check-against-sources"}
+        (out / "prompt.json").write_text(json.dumps(prompt, indent=2, ensure_ascii=False) + "\n",
+                                         encoding="utf-8", newline="\n")
+        return {"image": "image.png", "prompt": "prompt.json"}
+
+
+def _default_python():
+    """A python for the ComfyUI worker, which needs nothing but the standard library."""
+    for candidate in ("/usr/bin/python3", sys.executable):
+        if candidate and Path(candidate).is_file():
+            return candidate
+    return sys.executable
+
+
+def _ask(url, timeout=5):
+    """GET one local JSON endpoint; raises whatever urllib raises, for the caller to report."""
+    import urllib.request
+    with urllib.request.urlopen(url, timeout=timeout) as response:
+        return json.loads(response.read().decode("utf-8") or "{}")

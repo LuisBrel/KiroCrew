@@ -58,7 +58,10 @@ DEFAULTS = {
     # shows the table's own defaults (content/styles.py), which stay the single source of them.
     "create": {"length": "", "styles": [], "focus": ""},
     "image": {"model_id": None, "python": None, "model_dir": None, "loader": "pruna",
-              "steps": 30, "size": 1024},
+              "steps": 30, "size": 1024,
+              # The comfyui loader renders through a ComfyUI server that is already running here
+              # rather than through diffusers: the local address it answers on.
+              "endpoint": None},
     "tools": {"ffmpeg": None, "ffprobe": None},
     # The caption checker: an ASR runtime interpreter, a local recogniser, and optionally a
     # forced aligner that times the words the script meant. Unset means the capability reports
@@ -230,8 +233,14 @@ def _validate(cfg):
     i["model_id"] = _text(i["model_id"], "image.model_id", MODEL_ID)
     i["python"] = _path(i["python"], "image.python")
     i["model_dir"] = _path(i["model_dir"], "image.model_dir")
-    if i["loader"] not in ("pruna", "diffusers"):
-        raise _bad("image.loader", "must be pruna or diffusers")
+    if i["loader"] not in ("pruna", "diffusers", "comfyui"):
+        raise _bad("image.loader", "must be pruna, diffusers or comfyui")
+    if i["loader"] == "comfyui":
+        endpoint = i.get("endpoint")
+        if endpoint is not None and (not isinstance(endpoint, str)
+                                     or not endpoint.startswith(("http://127.0.0.1", "http://localhost"))):
+            raise _bad("image.endpoint", "must be a local http address like http://127.0.0.1:8000")
+        i["endpoint"] = endpoint
     i["steps"] = _int(i["steps"], "image.steps", 1, 200)
     if i["size"] not in IMAGE_SIZES or type(i["size"]) is not int:
         raise _bad("image.size", "must be one of " + ", ".join(map(str, IMAGE_SIZES)))

@@ -2,6 +2,14 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.12.0 — 2026-10-12: the image maker draws through the local ComfyUI
+
+- `image.loader = comfyui` is a new way to draw a picture: instead of requiring a diffusers folder and a torch venv, the backend hands a **running local ComfyUI** the workflow in `backend/content/workers/comfy_workflow.json` and fetches the PNG back. `image.endpoint` names the server (local addresses only — the worker refuses anything else), and `image.python` may be any python3 because the worker needs nothing but the standard library.
+- Readiness is **proved by asking the server**, not by loading a model: `status()` reports the ComfyUI version and device it answered with ("0.37.0 answering at http://127.0.0.1:8000 on mps"), and says *not configured* or *nothing answered* with the exact fix otherwise.
+- The receipt stays honest about the boundary: it records the endpoint, the server's own output file name and the seconds, and keeps `model_id_verified: false`, because the app cannot know which checkpoint a server loaded. The workflow template is the operator's to edit, and its checkpoint names are their own files.
+- Live on this machine: the studio's image maker went from *Needs setup* to **ready** with no download — the Qwen-Image 2.1 int8 + Pruna 8-step LoRA already in the ComfyUI library drew a 1024 px textbook diagram in **62 s** through the app (job `cg-c95030ee8d744fa89bc82b4d`, served as `image/png`).
+- Two worker defects were found and fixed while wiring it: the filled workflow was posted one level too deep (ComfyUI answered `missing_node_type: '#prompt'`), and a refusal printed only the status code instead of ComfyUI's own reason for rejecting a node.
+
 ## 0.11.0 — 2026-10-12: Dia renders both hosts in one pass
 
 - `dia-mlx-local` joins the engines the audio popup offers, labelled **Dia (two hosts)**: a two-host dialogue rendered in **one pass** from the script's own `[S1]`/`[S2]` tags, which is what the turn-taking podcast cannot do. One generation, one performance — the turns overlap instead of being cut together.

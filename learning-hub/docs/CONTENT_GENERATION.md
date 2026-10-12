@@ -16,7 +16,7 @@ belongs to the owner-configured Learning Protocol worker on that machine.
 |---|---|---|---|
 | `narration` | `narration` `{title?, language, scenes:[{id, narration, pause? 0-3 s, delivery? calm\|warm\|lively}]}` (1-50 scenes) | `macos-say` (default), `qwen3-tts-local`, `kokoro-mlx-local`, `chatterbox-mlx-local`, `higgs-mlx-local`, `voxcpm2-mlx-local` | audio, subtitles, cues |
 | `podcast` | `podcast` `{title, language, concept?, names?:{A,B}, turns:[{speaker A\|B, text, pause? 0-3 s}]}` (2-80 turns) | narration engine, two configured voices | audio, subtitles, transcript, cues |
-| `image` | `image-brief` `{prompt, alt, negative_prompt?, caption?, size?, seed?}` | Pruna-optimised Qwen-Image in a local venv | image, prompt |
+| `image` | `image-brief` `{prompt, alt, negative_prompt?, caption?, size?, seed?}` | a local venv (pruna/diffusers) **or** a running local ComfyUI | image, prompt |
 | `narrated-slides` | `slides` `{title, language, slides:[{id, narration, image?}]}` (1-30) | narration + ffmpeg still-image mux | video, subtitles, audio, manifest |
 | `variant` | none (links an existing item) | — | a link with one of 7 styles |
 
@@ -166,6 +166,26 @@ Example:
   "jobs":      {"max_concurrent": 1, "timeout": 1800, "deadline": 7200}
 }
 ```
+
+## The image maker, two ways
+
+`image.loader` chooses how a picture is drawn, and both paths are local and offline:
+
+- `pruna` or `diffusers` — the original path: `image.python` is a venv with torch + diffusers (and
+  pruna for the first), `image.model_dir` holds a diffusers folder with `model_index.json`, and the
+  worker loads it there.
+- **`comfyui`** — the path for a machine whose checkpoints are ComfyUI-format single files: point
+  `image.endpoint` at a local ComfyUI (for example `http://127.0.0.1:8000`) and `image.python` at any
+  python3 (the worker needs only the standard library). The app hands that server the workflow in
+  `backend/content/workers/comfy_workflow.json` — a template the operator can edit, whose checkpoint
+  names are the files their own library holds — fills in the prompt, size, steps and seed, waits for
+  the picture and keeps it. `status()` proves readiness by asking the server for its version, never by
+  loading a model, and the receipt records the endpoint and the server's own file name while it keeps
+  saying `model_id_verified: false`: the app cannot know which checkpoint a server loaded.
+- The shipped template is Qwen-Image 2.1 int8 with Pruna's 8-step LoRA, the pair measured here at
+  ~52-66 s for a 1024 px diagram. **Its weights are `qwen-research` (non-commercial)**; the licence
+  applies to the checkpoint, not to this app. `image.model_id` is a label either way and must look
+  like an id (letters, digits, `.`, `_`, `/`, `-`), not a sentence.
 
 ## Dia: a two-host dialogue in one pass
 
