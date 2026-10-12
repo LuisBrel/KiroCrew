@@ -14,8 +14,8 @@ belongs to the owner-configured Learning Protocol worker on that machine.
 
 | Backend | Script kind (tutor writes) | Engine | Outputs |
 |---|---|---|---|
-| `narration` | `narration` `{title?, language, scenes:[{id, narration}]}` | `macos-say` (default), `qwen3-tts-local`, `kokoro-mlx-local` | audio, subtitles, cues |
-| `podcast` | `podcast` `{title, language, concept?, names?:{A,B}, turns:[{speaker A\|B, text}]}` (2-80 turns) | narration engine, two configured voices | audio, subtitles, transcript, cues |
+| `narration` | `narration` `{title?, language, scenes:[{id, narration, pause? 0-3 s, delivery? calm\|warm\|lively}]}` (1-50 scenes) | `macos-say` (default), `qwen3-tts-local`, `kokoro-mlx-local` | audio, subtitles, cues |
+| `podcast` | `podcast` `{title, language, concept?, names?:{A,B}, turns:[{speaker A\|B, text, pause? 0-3 s}]}` (2-80 turns) | narration engine, two configured voices | audio, subtitles, transcript, cues |
 | `image` | `image-brief` `{prompt, alt, negative_prompt?, caption?, size?, seed?}` | Pruna-optimised Qwen-Image in a local venv | image, prompt |
 | `narrated-slides` | `slides` `{title, language, slides:[{id, narration, image?}]}` (1-30) | narration + ffmpeg still-image mux | video, subtitles, audio, manifest |
 | `variant` | none (links an existing item) | — | a link with one of 7 styles |
