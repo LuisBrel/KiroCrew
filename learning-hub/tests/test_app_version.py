@@ -19,7 +19,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 # This release (round 2 G8). A version bump changes RELEASE, app.json, every carrier below and the CHANGELOG head.
-RELEASE = "0.3.2"
+RELEASE = "0.4.0"
 # The work the 0.3.2 entry must report, one bullet each: the R24 engine work and the round-2 fixes.
 R2_ITEMS = ("B2S", "G1", "G2", "G4", "G5", "G6", "G7", "G8", "G9", "G11", "R24")
 # The R22 work items the 0.3.1 entry (kept below) reports, one bullet each.
@@ -81,14 +81,27 @@ def _entry_tags(entry: str, pattern: str) -> list:
     return sorted(t[0] for t in tags)
 
 
-def test_the_release_entry_has_one_line_per_round_two_item():
+def test_the_release_entry_documents_what_shipped():
+    """This release's own gate. It is not a round-2 release, so it names its own work
+    rather than borrowing the previous entry's item tags: the two engines, the popup,
+    the settings surface and the playback work must each be visible in the entry."""
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     entries = re.split(r"^## ", text, flags=re.M)
     assert len(entries) > 4 and entries[1].startswith(RELEASE + " "), entries[1][:40]
-    assert _entry_tags(entries[1], r"\((R24|R2 (?:G\d+|B2S))\)") == sorted(
+    entry = entries[1].lower()
+    for needle in ("kokoro", "chatterbox", "voice-settings popup", "byte ranges", "aac"):
+        assert needle in entry, f"the {RELEASE} entry does not mention {needle!r}"
+
+
+def test_each_older_entry_still_reports_its_own_round():
+    """The historical gates, each pinned to the entry it belongs to (0.3.2 and below)."""
+    text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    entries = re.split(r"^## ", text, flags=re.M)
+    assert entries[2].startswith("0.3.2 "), "the 0.3.2 entry follows the new one"
+    assert _entry_tags(entries[2], r"\((R24|R2 (?:G\d+|B2S))\)") == sorted(
         "R24" if item == "R24" else "R2 " + item for item in R2_ITEMS)
-    assert entries[2].startswith("0.3.1 "), "the 0.3.1 entry follows directly"
-    assert _entry_tags(entries[2], r"\(R22 (F\d+a?)\)") == sorted(R22_ITEMS)
-    assert entries[3].startswith("0.3.0 "), "then the 0.3.0 entry"
-    assert _entry_tags(entries[3], r"\(R17 (K\d+)\)") == sorted(R17_ITEMS)
-    assert "0.2.0" in [e.split()[0] for e in entries[4:]], "the 0.2.0 entry is kept below"
+    assert entries[3].startswith("0.3.1 "), "then the 0.3.1 entry"
+    assert _entry_tags(entries[3], r"\(R22 (F\d+a?)\)") == sorted(R22_ITEMS)
+    assert entries[4].startswith("0.3.0 "), "then the 0.3.0 entry"
+    assert _entry_tags(entries[4], r"\(R17 (K\d+)\)") == sorted(R17_ITEMS)
+    assert "0.2.0" in [e.split()[0] for e in entries[5:]], "the 0.2.0 entry is kept below"

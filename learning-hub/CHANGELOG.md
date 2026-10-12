@@ -2,6 +2,14 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.4.0 — 2026-10-12: Pick the voices before generating, and serve a compact seekable take
+
+- Two local model engines narrate: Kokoro-82M (MLX, English) and Chatterbox multilingual v3 (MLX, English and German, driven by a reference clip). `chatterbox-mlx-local` joins the engine table with its own worker, runtime paths and readiness probe, and these two are the only engines the settings GUI offers.
+- A voice-settings popup — opened from the narration and podcast rows in the Content studio and from the Tutor settings popover — chooses the engine, the per-language voices, the pause after each line, and the engine's own delivery parameters (speed for both; Chatterbox adds exaggeration, cfg_weight and temperature). Its audition renders one line through the same worker and plays it in place, so a voice is chosen by ear before a job is queued.
+- New settings surface: `GET`/`POST /api/content/settings`, validated and written atomically, plus asynchronous previews (`POST /api/content/previews`, poll, then `GET …/audio`) because a cold model load outlives a proxied request.
+- Playback: content files are served with byte ranges (one range answered exactly with 206 and Content-Range, an unsatisfiable range 416, a multi-range ignored rather than mis-answered), HEAD is answered with headers and no body, the registered-video route is range-capable and streams from a handle instead of holding the file, and narrated audio is served as a compact AAC file — 36 MB becomes 4.6 MB for six minutes — with the PCM master kept beside it in the job folder.
+- The speaking rate applies only to the OS voices; the model engines take a speed multiplier instead, and the GUI shows a control only where the engine reads it.
+
 ## 0.3.2 — 2026-10-08: Cloud Computing in the app, Windows narration, book-to-skill dropped
 
 - Engine work from 2026-10-04/05 that 0.3.1 did not log: Cloud Computing's sections re-checked against verified free public sources through a real intake (IU originals stay listed as not on this PC), the AI course's method-card overlays, and the method-card counts the engine tests pin (R24).
