@@ -5,6 +5,11 @@ this Mac. Nothing here was downloaded; sizes marked *unverified* were not publis
 every speed is either measured on this machine or labelled with whose measurement it is. The
 installed-and-wired story is in [MODELS.md](MODELS.md); this file is the "what else exists" side.
 
+**Licence column is informational, not a constraint.** This install is personal use only and the
+owner has decided licence terms are not a blocker, so no engine is ruled out for licence reasons
+alone. Where a row says "skip", the reason is the one stated beside it — usually a missing
+Apple-Silicon path or absent word timing, not the licence.
+
 ## What is installed and wired
 
 | Role | Artifact | On disk | State |
@@ -33,14 +38,38 @@ Two things this survey settled:
 | `Qwen/Qwen3-ASR-0.6B` | 0.6B | ~1.3 GB | Apache-2.0 | segment | 52 | native | language breadth; no word timing |
 | `nvidia/canary-1b-v2` | 978M | ~3.9 GB | CC-BY-4.0 | word + segment | 25 EU | community MLX | fallback if Parakeet disappoints |
 | `ibm-granite/granite-speech-4.1-2b-plus` | 2B | ~4–5 GB | Apache-2.0 | word via prompt | EN | mlx-audio-swift | one model: ASR + times, EN-centric |
-| `nvidia/canary-1b` | 1B | ~4 GB | **CC-BY-NC-4.0** | word + segment | 4 | no | **skip: non-commercial** |
-| `nyralabs/CrisperWhisper2.0_large` | ~1.5B | ~3 GB | **non-commercial (weights *and* outputs)** | word | EN, DE | no MLX | skip: licence |
+| `nvidia/canary-1b` | 1B | ~4 GB | CC-BY-NC-4.0 | word + segment | 4 | no native MLX | skip: no Metal path (licence fine for personal use) |
+| `nyralabs/CrisperWhisper2.0_large` | ~1.5B | ~3 GB | non-commercial (weights *and* outputs) | word | EN, DE | no MLX | optional: verbatim captions are its strength, but no Metal path |
 | `CohereLabs/cohere-transcribe-03-2026` | 2B | ~4 GB | Apache-2.0 **gated** | no verified word timing | 14 | community | skip: gated, no timing |
 | `distil-whisper/distil-large-v3` | 756M | 1.5 GB | MIT | **unreliable** | EN only | — | skip: EN only, no timing |
 
-**Recommendation:** keep the installed pair. `parakeet-tdt-0.6b-v3` is the one worth a pilot — same
-size class, native punctuation and casing, word times in one pass — but only if a measured run beats
-the current pair, because the aligner's script-exact timing is the harder thing to replace.
+**Recommendation: keep the installed pair.** `parakeet-tdt-0.6b-v3` looked like the one candidate
+worth a pilot — same size class, native punctuation and casing, times in one pass — so it was
+downloaded and measured; the result is below, and it settles the question.
+
+### The Parakeet pilot — run, and did not win
+
+`mlx-community/parakeet-tdt-0.6b-v3` was downloaded (2.3 GB) and run against the same finished job the
+current pair had already captioned (`cg-e5b37a606f2f88bf6cef06ea`, "The new default engine reads this
+line out loud. And this one, after a short pause."). Measured on this machine:
+
+| | Current pair | Parakeet |
+|---|---|---|
+| Model size | 3.2 GB (1.5 + 1.7) | 2.3 GB |
+| Load | 1.084 s | 0.104 s |
+| Transcribe | 1.122 s (whisper) + aligner | 1.842 s |
+| Transcript | exact | **exact — same words** |
+| Timing unit | **whole words** (`The 0.08→0.16`) | **sub-word pieces** (`ne 0.24→0.32`, `w 0.32→0.48`) |
+
+It is a little faster overall and much faster to load, and the words it heard were identical. What it
+does **not** give is the thing the caption check is built on: its aligned tokens are word *pieces*, so
+`The new default` arrives as `The` / `ne` / `w` / `de` / `fa` / `ult` and would have to be merged into
+words before it could drive subtitles or a per-scene comparison. That is real code for a marginal
+speed win, against an aligner that already times the script's own words.
+
+**Verdict: keep the current pair; do not wire Parakeet.** The pilot did its job by settling the
+question with numbers instead of a guess. The download is at
+`~/Models/speech/parakeet-tdt-0.6b-v3` and can be deleted unless a future run wants it.
 
 ## TTS candidates
 
@@ -50,11 +79,11 @@ the current pair, because the aligner's script-exact timing is the harder thing 
 | `Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice` **(installed)** | 4.2 GB | Apache-2.0 | no | **keep for narration** (10 languages, `instruct` control) |
 | `OpenMOSS/MOSS-TTSD` | ~2 GB (8-bit MLX) | Apache-2.0 | yes, 1–5 speakers, ~28 min | strongest permissive challenger; pilot before switching |
 | `microsoft/VibeVoice-1.5B` | ~5 GB | MIT weights | yes, ≤4 speakers | best long-form, but the official code was withdrawn — community forks only |
-| `bosonai/higgs-audio-v3-tts-4b` | ~9 GB | **non-commercial** | yes | skip: licence |
+| `bosonai/higgs-audio-v3-tts-4b` | ~9 GB | non-commercial | yes | best-sounding dialogue model; usable under the personal-use decision, ~9 GB to download |
 | `bosonai/higgs-audio-v2-generation-3B-base` | 11.6 GB bf16 | Higgs Community Licence | yes | installed as MLX q6/q8; licence caveat |
 | `hexgrad/Kokoro-82M` | 0.35 GB | Apache-2.0 | no | fastest fallback |
 | `ResembleAI/chatterbox` | ~1 GB | MIT | no | top MIT narration option (PerTh watermark on outputs) |
-| `coqui/XTTS-v2`, `SWivid/F5-TTS`, `k2-fsa/OmniVoice` | — | **non-commercial** | no | skip: licence |
+| `coqui/XTTS-v2`, `SWivid/F5-TTS`, `k2-fsa/OmniVoice` | — | non-commercial | no | dated or single-voice; nothing to gain over what is installed |
 
 **Recommendation:** Dia for the two-host podcast, Qwen3-TTS for narration — both already installed
 and Apache-2.0. `MOSS-TTSD` is the designated successor to pilot; none of the alternatives is a

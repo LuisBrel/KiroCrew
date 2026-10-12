@@ -15,10 +15,12 @@ reliable published number. The installed-and-wired story is in [MODELS.md](MODEL
 
 Measured here: **1024 px in ~62 s**, **1328 px in ~160 s**.
 
-**Licence note (important).** Qwen-Image **2.1** ships under the **Qwen Research licence —
-non-commercial** (commercial use by request). That covers the base weights *and* every 2.1 distillation
-LoRA below, including Pruna. Qwen-Image **2512** (the 20B line) and **Z-Image** are Apache-2.0 if this
-ever needs a commercial path.
+**Licence note (informational — not a constraint here).** Qwen-Image **2.1** ships under the **Qwen
+Research licence, non-commercial** (commercial use by request), and that covers the base weights *and*
+every 2.1 distillation LoRA below, including Pruna. **This install is personal use only, so the
+owner has decided that is not a blocker** and nothing needs swapping for licence reasons. Qwen-Image
+**2512** (the 20B line) and **Z-Image** are Apache-2.0 and would be the path *if* this ever ships
+commercially — that is the only situation in which the line above would matter.
 
 ## Family comparison (Apple Silicon, 1024 px)
 
