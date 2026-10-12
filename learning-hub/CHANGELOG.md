@@ -2,6 +2,16 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.6.0 — 2026-10-12: Higgs v2 3B is the fourth voice, cloned from the clips we already have
+
+- `higgs-mlx-local` joins the engines the popup offers: Higgs Audio v2 3B on MLX, `en` and `de`, so the expressive checkpoint that was downloaded and proven here is now a voice the app can serve. Its label is *Higgs v2 3B*.
+- A Higgs voice is a reference clip, exactly like Chatterbox: the same `data/content/voices/<language>-<voice>.wav` catalogue (`house-female` for English and German today) drives it, so the two engines share one place to add a voice and the existing clips needed no conversion.
+- The engine's one delivery control is `narration.temperature` (the sampler's own knob), so a `calm`/`warm`/`lively` preset changes how it sounds rather than being dropped, and it is the only slider the popup shows for this engine.
+- The checkpoint and its audio codec are two separate local directories, and the port resolves an unset codec by downloading it — which this offline host forbids. The worker therefore always receives `--codec` explicitly, the readiness probe checks `audio_tokenizer/config.json` as well as the model, and a missing codec shows as *Not installed* with the exact path instead of failing mid-render.
+- The worker caps generation per scene (`max_new_frames`, derived from the text length) and reports the port's own stop reason, so a long line can never truncate without saying so; it also refuses a request whose runtime, checkpoint, codec or reference clip is missing.
+- A scene a worker had to stop at its cap, or scale down, is now named in the job's own cues (`truncated`, `clipped`) rather than only in the worker's log — measured while testing this engine, where one sentence at the `calm` preset's temperature ran to the cap and a `lively` one ended cleanly.
+- Two-voice podcasts gain a third engine that can carry German and English, and the German path is documented as *not yet listened to* rather than assumed good.
+
 ## 0.5.0 — 2026-10-12: Qwen3-TTS joins the voices, with a style direction you can write
 
 - `qwen3-tts-local` becomes the third engine the voice-settings popup offers, so the app serves the voices it already had installed: English and German, its nine named speakers (Vivian, Serena, Ono_Anna, Sohee, Ryan and the rest) read from the checkpoint's own list, and a female voice on both languages without a reference clip.

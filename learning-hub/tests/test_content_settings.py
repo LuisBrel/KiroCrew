@@ -160,6 +160,9 @@ def test_each_engine_advertises_only_the_controls_it_reads(data):
     assert rows["qwen3-tts-local"]["voices"]["en"] == list(lp.audio().QWEN_TTS_SPEAKERS)
     assert rows["qwen3-tts-local"]["voices"]["en"][0] == "Vivian"   # the checkpoint's own order
     assert rows["qwen3-tts-local"]["voices"]["de"] == rows["qwen3-tts-local"]["voices"]["en"]
+    # Higgs is a reference-clip engine like Chatterbox, and reads only the sampling temperature.
+    assert rows["higgs-mlx-local"]["controls"] == ["temperature"]
+    assert rows["higgs-mlx-local"]["languages"] == ["en", "de"]
     assert [row["engine"] for row in route("GET", ["content", "settings"])["engines"]] == list(api.GUI_ENGINES)
 
 

@@ -608,3 +608,98 @@ def test_real_sapi_narration_on_windows(data, tmp_path):
         head = (out / name).read_bytes()[:12]
         assert head[:4] == b"RIFF" and head[8:12] == b"WAVE" and (out / name).stat().st_size > 44
     assert lp.audio().inspect_wav(out / "narration.wav")["duration"] > 0.5
+
+
+# --------------------------------------------------------------------- Higgs Audio v2 3B
+
+
+class FakeHiggs(fakes.FakeRun):
+    """FakeRun plus the Higgs worker, whose script name matches neither of FakeRun's cases."""
+
+    def __call__(self, args, *, timeout, cwd=None):
+        args = [str(a) for a in args]
+        if any(a.endswith("learning_media_higgs_worker.py") for a in args[:3]):
+            self.calls.append(args)
+            folder = Path(args[args.index("--out-dir") + 1])
+            scenes = json.loads(Path(args[args.index("--scenes") + 1]).read_text(encoding="utf-8"))
+            folder.mkdir(parents=True)
+            for index, _scene in enumerate(scenes, 1):
+                fakes.sine_wav(folder / f"scene-{index:03d}.wav", self.tone, rate=24000)
+            return subprocess.CompletedProcess(args, 0, json.dumps({"engine": "higgs-mlx-local"}) + "\n", "")
+        return super().__call__(args, timeout=timeout, cwd=cwd)
+
+    def workers(self):
+        return [c for c in self.calls if any(a.endswith("learning_media_higgs_worker.py") for a in c)]
+
+
+def test_the_higgs_probe_needs_the_codec_as_well_as_the_checkpoint(data, monkeypatch):
+    """The checkpoint and its codec are two downloads: a present model with an absent codec is
+    reported as not installed rather than left to fail inside the worker."""
+    monkeypatch.setattr(narration, "_platform", lambda: "darwin")
+    monkeypatch.setattr(narration, "_exists", lambda path: "audio_tokenizer" not in str(path))
+    state, detail, fix, model_id = narration.engine_probe("higgs-mlx-local")
+    assert state == "not-installed" and "audio_tokenizer" in detail
+    assert "LEARNING_HIGGS_CODEC" in fix and model_id == lp.audio().HIGGS_MODEL_ID
+
+
+def test_a_higgs_voice_is_a_reference_clip_name(data):
+    assert narration.voice_problem("higgs-mlx-local", "house-female") is None
+    assert "Higgs voice name" in narration.voice_problem("higgs-mlx-local", "af_heart")
+    assert narration.voice_problem("higgs-mlx-local", "") == "no voice is set"
+
+
+def test_the_higgs_worker_is_handed_its_codec_and_the_preset_temperature(data, monkeypatch, tmp_path):
+    """Higgs reads the sampling temperature, and its codec must be passed explicitly because the
+    port would otherwise resolve it over the network, which the offline host forbids."""
+    monkeypatch.setattr(config, "_which", lambda name: f"/opt/fake/bin/{name}")
+    voices = data / "content" / "voices"
+    voices.mkdir(parents=True)
+    fakes.sine_wav(voices / "en-house-female.wav", 0.1)
+    monkeypatch.setenv("LEARNING_HIGGS_CODEC", "/opt/higgs/codec")
+    run = FakeHiggs()
+    lines = [{"id": "a", "text": "One.", "voice": "house-female", "delivery": "lively"},
+             {"id": "b", "text": "Two.", "voice": "house-female"}]
+    result = Narration(run=run).speak(lines, "en", tmp_path / "job", engine="higgs-mlx-local")
+    jobs = run.workers()
+    assert len(jobs) == 2                      # one run per group: the preset, then the job knobs
+    first, second = jobs
+    assert first[first.index("--reference") + 1].endswith("en-house-female.wav")
+    assert first[first.index("--codec") + 1] == "/opt/higgs/codec"
+    assert first[first.index("--language") + 1] == "en"
+    assert first[first.index("--temperature") + 1] == str(config.DELIVERY_PRESETS["lively"]["temperature"])
+    assert second[second.index("--temperature") + 1] == str(config.DEFAULTS["narration"]["temperature"])
+    assert "delivery_ignored" not in result    # temperature is a knob Higgs reads
+
+
+def test_a_scene_the_worker_had_to_cut_or_scale_down_is_reported_with_the_cues(data, monkeypatch, tmp_path):
+    """Higgs stops at its own generation cap and says so; that belongs in the job's cues, not
+    only in the worker's log, otherwise a shortened scene would pass silently."""
+    monkeypatch.setattr(config, "_which", lambda name: f"/opt/fake/bin/{name}")
+    voices = data / "content" / "voices"
+    voices.mkdir(parents=True)
+    fakes.sine_wav(voices / "en-house.wav", 0.1)
+
+    class CuttingHiggs(FakeHiggs):
+        def __call__(self, args, *, timeout, cwd=None):
+            result = super().__call__(args, timeout=timeout, cwd=cwd)
+            if any(str(a).endswith("learning_media_higgs_worker.py") for a in args[:3]):
+                self.calls[-1] = list(self.calls[-1])
+                result.stdout = json.dumps({"engine": "higgs-mlx-local", "scenes": [
+                    {"id": "a", "truncated": True, "limiter_applied": True}]}) + "\n"
+            return result
+
+    lines = [{"id": "a", "text": "One.", "voice": "house", "pause": 0.5}]
+    result = Narration(run=CuttingHiggs()).speak(lines, "en", tmp_path / "job", engine="higgs-mlx-local")
+    assert result["truncated"] == ["a"] and result["clipped"] == ["a"]
+
+
+def test_a_quiet_worker_summary_adds_no_flags(data, monkeypatch, tmp_path):
+    """The flags are absent, not empty, when no worker reported anything: an older engine's
+    summary (a scene count rather than a scene list) must not invent one."""
+    monkeypatch.setattr(config, "_which", lambda name: f"/opt/fake/bin/{name}")
+    voices = data / "content" / "voices"
+    voices.mkdir(parents=True)
+    fakes.sine_wav(voices / "en-house.wav", 0.1)
+    lines = [{"id": "a", "text": "One.", "voice": "house"}]
+    result = Narration(run=FakeHiggs()).speak(lines, "en", tmp_path / "job", engine="higgs-mlx-local")
+    assert "truncated" not in result and "clipped" not in result

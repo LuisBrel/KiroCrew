@@ -42,10 +42,14 @@ ENGINE_KOKORO = "kokoro-mlx-local"
 #: speaker: the v3 checkpoint ships no built-in voice, so a "voice" here is the name of a
 #: reference WAV the caller resolves and passes in.
 ENGINE_CHATTERBOX = "chatterbox-mlx-local"
-ENGINES = (ENGINE_MACOS_SAY, ENGINE_QWEN3_TTS, ENGINE_KOKORO, ENGINE_CHATTERBOX)
+#: Higgs Audio v2 3B (MLX) also clones a reference clip, and additionally needs its own audio
+#: codec directory: the checkpoint and the codec are two separate downloads.
+ENGINE_HIGGS = "higgs-mlx-local"
+ENGINES = (ENGINE_MACOS_SAY, ENGINE_QWEN3_TTS, ENGINE_KOKORO, ENGINE_CHATTERBOX, ENGINE_HIGGS)
 ENGINE = ENGINE_MACOS_SAY  # backward-compatible alias for the original baseline
 DEFAULT_VOICES = {ENGINE_MACOS_SAY: "Samantha", ENGINE_QWEN3_TTS: "Ryan",
-                  ENGINE_KOKORO: "af_heart", ENGINE_CHATTERBOX: "house-female"}
+                  ENGINE_KOKORO: "af_heart", ENGINE_CHATTERBOX: "house-female",
+                  ENGINE_HIGGS: "house-female"}
 
 # Host-local Qwen3-TTS engine paths, rooted at $HOME so no personal path is baked
 # into the package (the validator flags a hard-coded /Users/<name> token). Override
@@ -82,6 +86,18 @@ CHATTERBOX_MODEL_ID = "mlx-community/chatterbox-multilingual-v3"
 #: The languages this checkpoint was qualified for here (it advertises more than this).
 CHATTERBOX_LANGUAGES = ("en", "de")
 CHATTERBOX_TIMEOUT = 1800  # seconds: model load + one batched synthesis
+
+# Higgs Audio v2 3B shares the same MLX runtime interpreter (mlx-audio 0.5.0 carries its loader),
+# but its weights and its audio codec are two separate local directories; both must be present.
+HIGGS_PYTHON_DEFAULT = str(Path.home() / "Models/runtimes/learning-kokoro-mlx/bin/python")
+HIGGS_MODEL_DEFAULT = str(Path.home() / "Models/tts/higgs-audio-v2-3B-mlx-q6")
+HIGGS_CODEC_DEFAULT = str(Path.home() / "Models/tts/higgs-audio-v2-tokenizer")
+HIGGS_WORKER = Path(__file__).resolve().parent / "learning_media_higgs_worker.py"
+HIGGS_MODEL_ID = "mlx-community/higgs-audio-v2-3B-mlx-q6"
+HIGGS_CODEC_ID = "mlx-community/higgs-audio-v2-tokenizer"
+#: The languages this checkpoint was qualified for here (its card advertises more than this).
+HIGGS_LANGUAGES = ("en", "de")
+HIGGS_TIMEOUT = 1800  # seconds: model load + one batched synthesis
 
 
 def run(args, timeout=180):
@@ -121,6 +137,18 @@ def chatterbox_python():
 
 def chatterbox_model():
     return (os.environ.get("LEARNING_CHATTERBOX_MODEL") or "").strip() or CHATTERBOX_MODEL_DEFAULT
+
+
+def higgs_python():
+    return (os.environ.get("LEARNING_HIGGS_PYTHON") or "").strip() or HIGGS_PYTHON_DEFAULT
+
+
+def higgs_model():
+    return (os.environ.get("LEARNING_HIGGS_MODEL") or "").strip() or HIGGS_MODEL_DEFAULT
+
+
+def higgs_codec():
+    return (os.environ.get("LEARNING_HIGGS_CODEC") or "").strip() or HIGGS_CODEC_DEFAULT
 
 
 def default_voice(engine):
@@ -331,6 +359,50 @@ def _run_chatterbox_worker(scenes, voice, language, out, reference):
     return summary
 
 
+def _run_higgs_worker(scenes, voice, language, out, reference):
+    """Batch-synthesise every scene with the voice cloned from *reference* by Higgs v2 3B.
+
+    Same shape as the Chatterbox runner, with one difference that matters offline: the codec must
+    be handed over explicitly, because the MLX port would otherwise resolve it through
+    ``snapshot_download`` and fail under ``HF_HUB_OFFLINE=1``. Fails closed with a ValueError when
+    the runtime, the checkpoint, the codec or the reference clip is missing.
+    """
+    python, model, codec = higgs_python(), higgs_model(), higgs_codec()
+    missing = [path for path in (python, model, codec, str(HIGGS_WORKER), str(reference))
+               if not Path(path).exists()]
+    if missing:
+        raise ValueError(
+            "Higgs narration engine unavailable -- missing: " + ", ".join(missing)
+            + ". Set LEARNING_HIGGS_PYTHON / LEARNING_HIGGS_MODEL / LEARNING_HIGGS_CODEC or use "
+            + f"engine '{ENGINE_MACOS_SAY}'."
+        )
+    work = out / "engine"
+    scenes_path = out / "scenes.request.json"
+    scenes_path.write_text(json.dumps(scenes, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    command = [python, str(HIGGS_WORKER), "--model", model, "--codec", codec,
+               "--scenes", str(scenes_path), "--out-dir", str(work),
+               "--reference", str(reference), "--language", language]
+    try:
+        result = run(command, timeout=HIGGS_TIMEOUT)
+    except subprocess.CalledProcessError as error:
+        detail = (error.stderr or "").strip().splitlines()
+        raise ValueError(
+            f"Higgs worker failed (rc={error.returncode}): "
+            + (detail[-1] if detail else "no stderr output")
+        ) from error
+    summary = None
+    for line in (result.stdout or "").splitlines():
+        line = line.strip()
+        if line.startswith("{"):
+            try:
+                summary = json.loads(line)
+            except ValueError:
+                continue
+    if not summary or summary.get("engine") != ENGINE_HIGGS:
+        raise ValueError("Higgs worker produced no engine summary on stdout")
+    return summary
+
+
 def synthesize(scenes, voice, language, output_dir, tail_silence=0.6, rate=165, engine=ENGINE_MACOS_SAY,
                reference=None):
     scenes = validate_scenes(scenes)
@@ -356,6 +428,13 @@ def synthesize(scenes, voice, language, output_dir, tail_silence=0.6, rate=165, 
         if not reference or not Path(reference).is_file():
             raise ValueError("Chatterbox clones a reference clip; pass reference=<a local WAV>")
         rate = None
+    elif engine == ENGINE_HIGGS:
+        if language not in HIGGS_LANGUAGES:
+            raise ValueError("The Higgs engine is qualified for "
+                             + " and ".join(HIGGS_LANGUAGES) + " selection only")
+        if not reference or not Path(reference).is_file():
+            raise ValueError("Higgs clones a reference clip; pass reference=<a local WAV>")
+        rate = None
     else:
         if language != "en":
             raise ValueError("The Kokoro engine is qualified for explicit en selection only")
@@ -370,18 +449,26 @@ def synthesize(scenes, voice, language, output_dir, tail_silence=0.6, rate=165, 
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
         raise ValueError("ffmpeg is required; no audio fallback is configured")
-    if engine in (ENGINE_QWEN3_TTS, ENGINE_KOKORO, ENGINE_CHATTERBOX):
+    if engine in (ENGINE_QWEN3_TTS, ENGINE_KOKORO, ENGINE_CHATTERBOX, ENGINE_HIGGS):
         if engine == ENGINE_QWEN3_TTS:
             engine_python, engine_model, engine_worker = qwen_tts_python(), qwen_tts_model(), QWEN_TTS_WORKER
             engine_label, engine_env = "Qwen3-TTS", "LEARNING_QWEN_TTS_PYTHON / LEARNING_QWEN_TTS_MODEL"
         elif engine == ENGINE_KOKORO:
             engine_python, engine_model, engine_worker = kokoro_python(), kokoro_model(), KOKORO_WORKER
             engine_label, engine_env = "Kokoro", "LEARNING_KOKORO_PYTHON / LEARNING_KOKORO_MODEL"
-        else:
+        elif engine == ENGINE_CHATTERBOX:
             engine_python, engine_model = chatterbox_python(), chatterbox_model()
             engine_worker = CHATTERBOX_WORKER
             engine_label, engine_env = "Chatterbox", "LEARNING_CHATTERBOX_PYTHON / LEARNING_CHATTERBOX_MODEL"
-        missing = [path for path in (engine_python, engine_model, str(engine_worker)) if not Path(path).exists()]
+        else:
+            engine_python, engine_model = higgs_python(), higgs_model()
+            engine_worker = HIGGS_WORKER
+            engine_label, engine_env = "Higgs", ("LEARNING_HIGGS_PYTHON / LEARNING_HIGGS_MODEL / "
+                                                 "LEARNING_HIGGS_CODEC")
+        needed = [engine_python, engine_model, str(engine_worker)]
+        if engine == ENGINE_HIGGS:
+            needed.append(higgs_codec())
+        missing = [path for path in needed if not Path(path).exists()]
         if missing:
             raise ValueError(
                 f"{engine_label} narration engine unavailable — missing: " + ", ".join(missing)
@@ -395,6 +482,8 @@ def synthesize(scenes, voice, language, output_dir, tail_silence=0.6, rate=165, 
         engine_batch = _run_kokoro_worker(scenes, voice, language, out)
     elif engine == ENGINE_CHATTERBOX:
         engine_batch = _run_chatterbox_worker(scenes, voice, language, out, reference)
+    elif engine == ENGINE_HIGGS:
+        engine_batch = _run_higgs_worker(scenes, voice, language, out, reference)
     else:
         engine_batch = None
     cues, cursor = [], 0

@@ -207,6 +207,23 @@ def engine_probe(engine):
                     "Install the runtime and checkpoint on the Mac, or set "
                     "LEARNING_CHATTERBOX_PYTHON / LEARNING_CHATTERBOX_MODEL.", audio.CHATTERBOX_MODEL_ID)
         return "ready", f"{engine} runtime and local checkpoint present", None, audio.CHATTERBOX_MODEL_ID
+    elif engine == audio.ENGINE_HIGGS:
+        if plat != "darwin":
+            return ("unsupported-platform",
+                    f"Higgs MLX runs only on Apple silicon; this host is {plat}.",
+                    None, audio.HIGGS_MODEL_ID)
+        python, model, codec = audio.higgs_python(), audio.higgs_model(), audio.higgs_codec()
+        # The checkpoint and its codec are two separate downloads, so both are probed: the port
+        # refuses to load without the codec and would otherwise reach for the network.
+        needed = (python, str(Path(model) / "config.json"),
+                  str(Path(codec) / "audio_tokenizer" / "config.json"), str(audio.HIGGS_WORKER))
+        missing = [path for path in needed if not _exists(path)]
+        if missing:
+            return ("not-installed", "Missing: " + ", ".join(missing),
+                    "Install the runtime, the checkpoint and its codec on the Mac, or set "
+                    "LEARNING_HIGGS_PYTHON / LEARNING_HIGGS_MODEL / LEARNING_HIGGS_CODEC.",
+                    audio.HIGGS_MODEL_ID)
+        return "ready", f"{engine} runtime, local checkpoint and codec present", None, audio.HIGGS_MODEL_ID
     else:
         return "error", f"Unknown narration engine {engine!r}.", None, None
     missing = [path for path in needed if not _exists(path)]
@@ -227,10 +244,12 @@ def voice_problem(engine, voice):
         return f"{voice} is not a Kokoro voice name like af_heart"
     if engine == audio.ENGINE_CHATTERBOX and not CHATTERBOX_VOICE.fullmatch(voice or ""):
         return f"{voice} is not a Chatterbox voice name like house-female"
+    if engine == audio.ENGINE_HIGGS and not CHATTERBOX_VOICE.fullmatch(voice or ""):
+        return f"{voice} is not a Higgs voice name like house-female"
     return None
 
 
-#: A Chatterbox "voice" is the name of a reference clip under data/content/voices/.
+#: A Chatterbox or Higgs "voice" is the name of a reference clip under data/content/voices/.
 CHATTERBOX_VOICE = re.compile(r"[a-z0-9][a-z0-9-]{0,40}")
 
 
@@ -372,6 +391,11 @@ class Narration:
         A line's ``delivery`` names a preset in ``config.DELIVERY_PRESETS``; the group's
         knobs are that preset's values. A line without a delivery keeps the job-level knobs
         exactly as before, and each group is passed only the knobs its engine reads.
+
+        Returns ``(sources, notes)``: one source WAV per line, plus what the workers reported
+        about their own output -- a scene that hit the engine's generation cap (``truncated``)
+        or one the worker had to scale down (``clipped``). An engine that reports neither
+        leaves the sets empty, so a silent cut can never go unmentioned.
         """
         audio = lp.audio()
         cfg = config.load()
@@ -382,9 +406,12 @@ class Narration:
             python, model, flag = audio.qwen_tts_python(), audio.qwen_tts_model(), "--speaker"
         elif engine == audio.ENGINE_CHATTERBOX:
             python, model, flag = audio.chatterbox_python(), audio.chatterbox_model(), "--reference"
+        elif engine == audio.ENGINE_HIGGS:
+            python, model, flag = audio.higgs_python(), audio.higgs_model(), "--reference"
         else:
             python, model, flag = audio.kokoro_python(), audio.kokoro_model(), "--voice"
         sources, groups = [None] * len(lines), {}
+        notes = {"truncated": set(), "clipped": set()}
         for index, row in enumerate(lines):
             groups.setdefault((row["voice"], row.get("delivery")), []).append(index)
         batch = 0
@@ -393,8 +420,9 @@ class Narration:
             if problem:
                 raise ContentError(problem)
             knobs = config.DELIVERY_PRESETS[delivery] if delivery else job_knobs
-            # Chatterbox takes the resolved clip, the other engines take the voice name.
-            target = str(reference_for(voice, language)) if engine == audio.ENGINE_CHATTERBOX else voice
+            # Chatterbox and Higgs take the resolved clip, the other engines take the voice name.
+            target = (str(reference_for(voice, language))
+                      if engine in (audio.ENGINE_CHATTERBOX, audio.ENGINE_HIGGS) else voice)
             for start in range(0, len(indexes), BATCH):
                 batch += 1
                 chosen = indexes[start:start + BATCH]
@@ -419,13 +447,29 @@ class Narration:
                     style = str(knobs.get("instruct") or job_knobs.get("instruct") or "").strip()
                     if style:
                         extra += ["--instruct", style]
+                if engine == audio.ENGINE_HIGGS:
+                    # Higgs reads the sampling temperature and nothing else, and its codec is a
+                    # second local directory the worker must be handed (it cannot resolve it
+                    # offline). Everything else in a preset is not a knob this engine has.
+                    extra += ["--codec", audio.higgs_codec(), "--temperature", str(knobs["temperature"])]
                 result = self.run([python, lp.worker(engine), "--model", model, "--scenes", request,
                                    "--out-dir", folder, flag, target, "--language", language, *extra],
                                   timeout=timeout)
-                runner.last_json(result.stdout, engine)
+                summary = runner.last_json(result.stdout, engine)
+                # A summary's ``scenes`` is a list on the workers that describe their own output
+                # (a count on some older fakes), so read it defensively rather than assume.
+                rows = summary.get("scenes")
+                if isinstance(rows, list):
+                    for row in rows:
+                        if not isinstance(row, dict):
+                            continue
+                        if row.get("truncated"):
+                            notes["truncated"].add(row.get("id"))
+                        if row.get("limiter_applied"):
+                            notes["clipped"].add(row.get("id"))
                 for k, i in enumerate(chosen, 1):
                     sources[i] = folder / f"scene-{k:03d}.wav"
-        return sources
+        return sources, notes
 
     def speak(self, lines, language, out_dir, *, engine, rate=165, tail_silence=0.6,
               stem="line", joined="narration"):
@@ -446,6 +490,7 @@ class Narration:
         timeout = cfg["jobs"]["timeout"]
         out = Path(out_dir)
         out.mkdir(parents=True, exist_ok=True)
+        notes = {"truncated": set(), "clipped": set()}
         if engine in (audio.ENGINE_MACOS_SAY, ENGINE_SAPI):
             if type(rate) is not int or not 80 <= rate <= 250:
                 raise ContentError("Speech rate must be 80-250 words per minute")
@@ -461,17 +506,25 @@ class Narration:
         # knobs), but leaving it out here refused every Chatterbox render -- the engine the GUI
         # offers and the only one that carries German AND the three delivery knobs -- with
         # "Unknown narration engine". No other engine's behaviour changes.
-        elif engine in (audio.ENGINE_QWEN3_TTS, audio.ENGINE_KOKORO, audio.ENGINE_CHATTERBOX):
-            sources = self._worker_clips(engine, lines, language, out, timeout)
+        elif engine in (audio.ENGINE_QWEN3_TTS, audio.ENGINE_KOKORO, audio.ENGINE_CHATTERBOX,
+                        audio.ENGINE_HIGGS):
+            sources, notes = self._worker_clips(engine, lines, language, out, timeout)
         else:
             raise ContentError(f"Unknown narration engine {engine!r}")
         result = self._measure(lines, out, ffmpeg, sources, rate, tail_silence, stem, joined, timeout, sapi=sapi)
+        # A worker that had to stop at its own generation cap, or scale a clip down, says so in its
+        # summary; that is the learner's business, so it travels with the cues instead of the log.
+        if notes["truncated"]:
+            result["truncated"] = sorted(notes["truncated"])
+        if notes["clipped"]:
+            result["clipped"] = sorted(notes["clipped"])
         # These engines read no delivery knob at all: macOS `say` and Windows SAPI take only a
         # voice and a words-per-minute rate. A preset on them is therefore ignored rather than
         # refused -- refusing would fail an otherwise renderable script (macos-say is the default
         # engine) for a hint the engine cannot use -- and the drop is recorded, so it is never
-        # silent. The model engines stay out of this list: Kokoro reads speed and Qwen3-TTS reads
-        # the preset's own style sentence, so on them a preset is applied, at least in part.
+        # silent. The model engines stay out of this list: Kokoro reads speed, Qwen3-TTS reads the
+        # preset's own style sentence and Higgs reads its temperature, so on them a preset is
+        # applied, at least in part.
         if engine in (audio.ENGINE_MACOS_SAY, ENGINE_SAPI):
             ignored = sorted({row["delivery"] for row in lines if row.get("delivery")})
             if ignored:
