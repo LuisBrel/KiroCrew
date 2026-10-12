@@ -9,6 +9,7 @@ This is the Learning Hub app's change log. The bundled engine keeps its own in `
 - The port yields one result per generated segment rather than one per call, so the worker joins the segments of a scene in order into the one clip the cues describe, and it reports how many pieces arrived.
 - Its readiness probe reads the runtime, the checkpoint and the worker, so a missing checkpoint shows as *Not installed* with the exact path rather than failing inside a render.
 - Five engines now narrate: macOS `say` (the OS default), Windows SAPI, and the model engines Kokoro-82M, Chatterbox, Qwen3-TTS, Higgs v2 3B and VoxCPM2. The two OS voices still drop a delivery preset and say so; every model engine applies it, in knobs or in words.
+- A podcast is now *ready* as soon as **one** complete voice pair exists, instead of demanding the English pair: a German course can be a two-voice podcast with two German voices and no English pair at all (verified end to end in German, 4 turns, Serena and Ryan on Qwen3-TTS). When a language is missing, the status says which of the two reasons it is — the pair was never set, or the chosen engine cannot narrate that language at all (Kokoro narrates English only, for example).
 
 ## 0.6.0 — 2026-10-12: Higgs v2 3B is the fourth voice, cloned from the clips we already have
 

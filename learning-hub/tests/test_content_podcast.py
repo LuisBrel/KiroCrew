@@ -159,3 +159,14 @@ def test_real_two_voice_podcast_on_a_mac(data, tmp_path):
             "voices": {"A": "Samantha", "B": "Daniel"}, "names": {"A": "Mia", "B": "Leo"}, "turns": TURNS[:2]}
     roles = Podcast().render(spec, tmp_path / "real")
     assert (tmp_path / "real" / roles["audio"]).stat().st_size > 1000
+
+
+def test_a_german_only_pair_is_ready_and_says_what_english_is_missing(data):
+    """A German course can be a podcast with two German voices and no English pair: readiness
+    follows any complete pair, and the missing language is named rather than blocking the pill."""
+    registry.use({"narration": fakes.FakeStatus("narration", "ready")})
+    configure(data, voice_a=None, voice_b=None, voice_a_de="Serena", voice_b_de="Ryan")
+    row = Podcast().status()
+    assert row["state"] == "ready"
+    assert "Two German voices: A = Serena, B = Ryan" in row["detail"]
+    assert "podcast.voice_a: no voice is set." in row["detail"]

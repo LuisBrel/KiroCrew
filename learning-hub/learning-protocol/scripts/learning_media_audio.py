@@ -113,6 +113,12 @@ VOXCPM_MODEL_ID = "mlx-community/VoxCPM2-8bit"
 VOXCPM_LANGUAGES = ("en", "de")
 VOXCPM_TIMEOUT = 1800  # seconds: model load + one batched synthesis
 
+#: Which languages each engine narrates here. A caller that has to explain a missing language can
+#: then say whether the engine cannot narrate it at all or the voices were simply left unset.
+ENGINE_LANGUAGES = {ENGINE_MACOS_SAY: ("en", "de"), ENGINE_QWEN3_TTS: ("en", "de"),
+                    ENGINE_KOKORO: ("en",), ENGINE_CHATTERBOX: CHATTERBOX_LANGUAGES,
+                    ENGINE_HIGGS: HIGGS_LANGUAGES, ENGINE_VOXCPM: VOXCPM_LANGUAGES}
+
 
 def run(args, timeout=180):
     return subprocess.run(args, check=True, capture_output=True, text=True, timeout=timeout)

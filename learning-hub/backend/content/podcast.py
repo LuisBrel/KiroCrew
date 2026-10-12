@@ -13,7 +13,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from . import config, registry
+from . import config, lp, registry
 from .base import CANDIDATE_LABEL, ContentError, make_status
 from .narration import ENGINE_SAPI, SAPI_LIST_VOICES, line_hints, srt, voice_problem
 
@@ -22,6 +22,18 @@ VOICE_FIX = ('Set podcast.voice_a and podcast.voice_b in data/content/config.jso
 SAPI_VOICE_FIX = ('Set podcast.voice_a and podcast.voice_b in data/content/config.json to two different '
                   'Windows voices (for German also podcast.voice_a_de / voice_b_de). Windows lists them with: '
                   + SAPI_LIST_VOICES)
+
+
+def _engine_languages(engine):
+    """The languages *engine* narrates on this host, or both when the engine is not one we know.
+
+    An unknown engine (a test double, or one added elsewhere) is treated as able to narrate both,
+    so the caller falls back to the plain "pair not set" wording rather than blaming the engine.
+    """
+    try:
+        return tuple(lp.audio().ENGINE_LANGUAGES.get(engine, ("en", "de")))
+    except Exception:                      # the engine table is data, never a reason to fail here
+        return ("en", "de")
 
 
 def voices_for(cfg, language):
@@ -50,19 +62,35 @@ class Podcast:
             return make_status(self.name, narration["engine"], narration["state"],
                                "Needs narration: " + narration["detail"], narration["fix"], narration["model_id"])
         cfg = config.load()
-        try:
-            pair = voices_for(cfg, "en")
-        except ContentError as exc:
-            return make_status(self.name, narration["engine"], "not-configured", str(exc),
-                               SAPI_VOICE_FIX if narration["engine"] == ENGINE_SAPI else VOICE_FIX,
-                               narration["model_id"])
-        try:
-            german = voices_for(cfg, "de")
-            german_note = f"German pair {german['A']} / {german['B']}"
-        except ContentError:
-            german_note = "no German voice pair set"
+        fix = SAPI_VOICE_FIX if narration["engine"] == ENGINE_SAPI else VOICE_FIX
+        pairs, problems = {}, {}
+        for language in ("en", "de"):
+            try:
+                pairs[language] = voices_for(cfg, language)
+            except ContentError as exc:
+                problems[language] = str(exc)
+        # One complete pair is enough to be usable: a German course can be a podcast with two
+        # German voices and no English pair at all, so readiness must not demand English.
+        if not pairs:
+            return make_status(self.name, narration["engine"], "not-configured", problems["en"],
+                               fix, narration["model_id"])
+        if "en" in pairs:
+            if "de" in pairs:
+                german_note = f"German pair {pairs['de']['A']} / {pairs['de']['B']}"
+            elif "de" not in _engine_languages(narration["engine"]):
+                # The honest reason: this engine cannot narrate German at all, so no pair could fix
+                # it -- which is different from a pair that was simply never set.
+                german_note = (f"{narration['engine']} narrates "
+                               + " and ".join(_engine_languages(narration["engine"]))
+                               + " only, so a German podcast needs an engine that speaks German")
+            else:
+                german_note = "no German voice pair set"
+            detail = f"Two voices: A = {pairs['en']['A']}, B = {pairs['en']['B']}; {german_note}"
+        else:
+            detail = (f"Two German voices: A = {pairs['de']['A']}, B = {pairs['de']['B']}; "
+                      f"{problems['en']}")
         return make_status(self.name, narration["engine"], "ready",
-                           f"Two voices: A = {pair['A']}, B = {pair['B']}; {german_note}.", None,
+                           detail if detail.endswith(".") else detail + ".", None,
                            narration["model_id"])
 
     def render(self, spec, out_dir):
