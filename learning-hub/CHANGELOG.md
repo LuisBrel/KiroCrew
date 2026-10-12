@@ -2,6 +2,15 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.5.0 — 2026-10-12: Qwen3-TTS joins the voices, with a style direction you can write
+
+- `qwen3-tts-local` becomes the third engine the voice-settings popup offers, so the app serves the voices it already had installed: English and German, its nine named speakers (Vivian, Serena, Ono_Anna, Sohee, Ryan and the rest) read from the checkpoint's own list, and a female voice on both languages without a reference clip.
+- The popup gains the control this engine actually reads: a *style direction* — one sentence saying how it should sound, not how fast. It is a text field beside the sliders, shown only for an engine that reads it, and it is saved as `narration.instruct` (empty means the engine's own delivery). The listening line under it is unchanged, so a style can be auditioned before a job is queued.
+- The delivery presets now carry that direction too: `calm`, `warm` and `lively` each ship the sentence an engine with `instruct` should be given ("Speak warmly and encouragingly, like a patient teacher…"), and the preset buttons write it into the style field exactly as they write the knob sliders. An engine without the control never receives the key, so the same table still drives Kokoro and Chatterbox unchanged.
+- A script scene or podcast turn that names a delivery therefore sounds different on Qwen3-TTS as well: the preset's sentence reaches the worker's `--instruct` (or, for a line that names no preset, the configured direction), and a preset on this engine is no longer recorded as `delivery_ignored`. Only the two OS voices still drop a preset, and they still say so.
+- Two-voice podcasts gain a language: Qwen3-TTS narrates English and German with two different speakers, so a course in German can now be a podcast without a reference clip. The turn-taking is unchanged — clips are still rendered per turn and joined.
+- A fresh install starts with a useful default direction ("Speak like a patient teacher explaining something you enjoy…") rather than an empty one, and the default remains editable and may be cleared.
+
 ## 0.4.0 — 2026-10-12: Pick the voices before generating, and serve a compact seekable take
 
 - Two local model engines narrate: Kokoro-82M (MLX, English) and Chatterbox multilingual v3 (MLX, English and German, driven by a reference clip). `chatterbox-mlx-local` joins the engine table with its own worker, runtime paths and readiness probe, and these two are the only engines the settings GUI offers.

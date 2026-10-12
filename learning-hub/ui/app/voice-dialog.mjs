@@ -36,6 +36,8 @@ const CONTROLS = [
 ];
 /** Slider key -> the label it is shown under, so a preset button can say what it writes. */
 const CONTROL_LABELS = Object.fromEntries(CONTROLS.map(([key, label]) => [key, label]));
+/** Controls that are words, not numbers: the label each is shown under. */
+const TEXT_LABELS = {instruct: 'Style direction'};
 const LANGUAGES = [['en', 'English'], ['de', 'German']];
 
 function option(value, label, selected) {
@@ -66,7 +68,10 @@ function labeled(text, control) {
 
 /** What one preset would write, in the sliders' own words, for the button's tooltip. */
 function presetWords(values, keys) {
-  return keys.filter(key => key in values).map(key => `${CONTROL_LABELS[key] || key} ${values[key]}`).join(', ');
+  return keys.filter(key => key in values)
+    .map(key => key in CONTROL_LABELS ? `${CONTROL_LABELS[key]} ${values[key]}`
+                                      : `${TEXT_LABELS[key] || key}: ${values[key]}`)
+    .join('; ');
 }
 
 /** Voices of one engine for one language, as [value, label] pairs. */
@@ -96,6 +101,7 @@ function ensureVoiceStyles(root) {
 .lh-voice-slidehead { display: flex; gap: 8px; align-items: baseline; }
 .lh-voice-value { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 3.2ch; }
 .lh-voice-slider { width: 100%; accent-color: var(--lh-accent, #0a7d55); }
+.lh-voice-style { width: 100%; min-height: 52px; resize: vertical; font: inherit; line-height: 1.4; }
 `;
   doc.head.appendChild(style);
 }
@@ -204,17 +210,31 @@ export function openVoiceSettings(ctx, {kind = 'narration', onSaved = null} = {}
       stage.appendChild(sliderRow(key, label, min, max, step, narration[key]));
     }
 
-    // Delivery presets: one button per server-supplied preset, which WRITES the sliders
-    // above rather than setting anything of its own. Only the knobs this engine reports are
-    // written, so a button can never set a value the engine would ignore, and the sliders
-    // stay the one place the value lives (Save posts exactly those numbers).
+    // A control whose value is a sentence rather than a number (Qwen3-TTS's style direction).
+    // It is rendered for exactly the engines that report it, and the delivery presets below
+    // write into it the same way they write into a slider.
+    if ((engine && engine.controls || []).includes('instruct')) {
+      const style = h('textarea', {class: 'lh-input lh-voice-style',
+                                   attrs: {rows: '2', 'aria-label': 'Style direction',
+                                           placeholder: 'How it should sound: warm, unhurried, one idea at a time'},
+                                   value: narration.instruct || ''});
+      style.dataset.part = 'voice-instruct';
+      style.addEventListener('input', () => { currentNarration().instruct = style.value; });
+      stage.appendChild(labeled('Style direction (how it should sound)', style));
+    }
+
+    // Delivery presets: one button per server-supplied preset, which WRITES the controls
+    // above -- the sliders, and the style field where the engine reads one -- rather than
+    // setting anything of its own. Only the controls this engine reports are written, so a
+    // button can never set a value the engine would ignore, and those controls stay the one
+    // place the value lives (Save posts exactly them).
     const controls = (engine && engine.controls) || [];
     const presetButtons = Object.entries(data.presets)
       .filter(([, values]) => controls.some(key => key in values))
       .map(([name, values]) => {
         const words = presetWords(values, controls);
         const preset = button(name.charAt(0).toUpperCase() + name.slice(1),
-                              {cls: 'lh-btn', title: `Set the sliders to ${words}`,
+                              {cls: 'lh-btn', title: `Apply — ${words}`,
                                onClick: () => applyPreset(values, controls)});
         preset.dataset.preset = name;
         return preset;
@@ -274,11 +294,12 @@ export function openVoiceSettings(ctx, {kind = 'narration', onSaved = null} = {}
     render();
   }
 
-  /** Write a preset's own knob values into the narration settings the sliders show.
+  /** Write a preset's own values into the narration settings the controls show.
    *
-   *  A preset is a shortcut over the sliders, never a second value: it is applied here and
-   *  then it is gone, and Save posts the knob numbers regardless of how they were chosen.
-   *  *keys* is the chosen engine's control list, so only knobs that engine reads are set.
+   *  A preset is a shortcut over those controls, never a second value: it is applied here and
+   *  then it is gone, and Save posts the control values regardless of how they were chosen --
+   *  knob numbers for Kokoro and Chatterbox, the style sentence for Qwen3-TTS. *keys* is the
+   *  chosen engine's control list, so only what that engine reads is set.
    */
   function applyPreset(values, keys) {
     if (!data.settings) return;

@@ -29,13 +29,14 @@ from .podcast import voices_for
 
 STYLES = variants.STYLES
 
-#: The narration engines the voice-settings GUI offers. Narrow on purpose: the
-#: owner asked for exactly these two, so the pipeline's other engines (macOS
-#: `say`, Windows SAPI, Qwen3-TTS) are not advertised in the GUI even though
-#: Learning Protocol still supports them for an existing configuration.
-GUI_ENGINES = ("kokoro-mlx-local", "chatterbox-mlx-local")
+#: The narration engines the voice-settings GUI offers. The owner's list: the two MLX
+#: engines plus Qwen3-TTS, which was already installed and whose worker already reads the
+#: style direction the popup now writes. The pipeline's remaining engines (macOS `say`,
+#: Windows SAPI) stay supported but are not advertised, because neither takes direction.
+GUI_ENGINES = ("kokoro-mlx-local", "chatterbox-mlx-local", "qwen3-tts-local")
 
-ENGINE_LABELS = {"kokoro-mlx-local": "Kokoro-82M", "chatterbox-mlx-local": "Chatterbox"}
+ENGINE_LABELS = {"kokoro-mlx-local": "Kokoro-82M", "chatterbox-mlx-local": "Chatterbox",
+                 "qwen3-tts-local": "Qwen3-TTS"}
 
 #: Which languages each engine can narrate, mirroring the qualification checks in
 #: Learning Protocol's ``synthesize`` (Kokoro is English-only; Chatterbox is the
@@ -43,7 +44,7 @@ ENGINE_LABELS = {"kokoro-mlx-local": "Kokoro-82M", "chatterbox-mlx-local": "Chat
 #: Extra delivery controls an engine actually reads (beyond voice + tail silence). The
 #: GUI renders exactly these, so it can never offer a knob the engine ignores.
 ENGINE_CONTROLS = {"kokoro-mlx-local": ("speed",), "chatterbox-mlx-local": ("speed", "exaggeration", "cfg_weight", "temperature"),
-                   "macos-say": ("rate",), "qwen3-tts-local": (), "windows-sapi": ("rate",)}
+                   "macos-say": ("rate",), "qwen3-tts-local": ("instruct",), "windows-sapi": ("rate",)}
 
 ENGINE_LANGUAGES = {"kokoro-mlx-local": ("en",), "chatterbox-mlx-local": ("en", "de"),
                     "macos-say": ("en", "de"), "qwen3-tts-local": ("en", "de"),
@@ -83,6 +84,13 @@ def _engine_voices(engine):
                 language, _, name = path.stem.partition("-")
                 if name and language in voices:
                     voices[language].append(name)
+    elif engine == audio.ENGINE_QWEN3_TTS:
+        # A Qwen3-TTS voice is one of the checkpoint's own named speakers, offered for every
+        # language it narrates: the speaker and the language are two separate inputs there. The
+        # checkpoint's own order is kept, so the voice a fresh choice lands on is the first the
+        # checkpoint lists (a female one, Vivian) rather than whatever sorts first.
+        speakers = list(audio.QWEN_TTS_SPEAKERS)
+        voices["en"], voices["de"] = list(speakers), list(speakers)
     return voices
 
 

@@ -411,6 +411,14 @@ class Narration:
                     extra += ["--exaggeration", str(knobs["exaggeration"]),
                               "--cfg-weight", str(knobs["cfg_weight"]),
                               "--temperature", str(knobs["temperature"])]
+                if engine == audio.ENGINE_QWEN3_TTS:
+                    # Qwen3-TTS reads direction as words, not numbers: the group's preset carries
+                    # its own sentence ("Speak warmly and encouragingly...") and a line that named
+                    # no preset keeps the job-level direction. An empty one is left off entirely,
+                    # so the worker's own default stands.
+                    style = str(knobs.get("instruct") or job_knobs.get("instruct") or "").strip()
+                    if style:
+                        extra += ["--instruct", style]
                 result = self.run([python, lp.worker(engine), "--model", model, "--scenes", request,
                                    "--out-dir", folder, flag, target, "--language", language, *extra],
                                   timeout=timeout)
@@ -459,12 +467,12 @@ class Narration:
             raise ContentError(f"Unknown narration engine {engine!r}")
         result = self._measure(lines, out, ffmpeg, sources, rate, tail_silence, stem, joined, timeout, sapi=sapi)
         # These engines read no delivery knob at all: macOS `say` and Windows SAPI take only a
-        # voice and a words-per-minute rate, and Qwen3-TTS takes neither speed nor the
-        # Chatterbox knobs. A preset on them is therefore ignored rather than refused -- refusing
-        # would fail an otherwise renderable script (macos-say is the default engine) for a hint
-        # the engine cannot use -- and the drop is recorded, so it is never silent. Kokoro stays
-        # out of this list: it reads speed, so a preset on it is partly applied.
-        if engine in (audio.ENGINE_MACOS_SAY, ENGINE_SAPI, audio.ENGINE_QWEN3_TTS):
+        # voice and a words-per-minute rate. A preset on them is therefore ignored rather than
+        # refused -- refusing would fail an otherwise renderable script (macos-say is the default
+        # engine) for a hint the engine cannot use -- and the drop is recorded, so it is never
+        # silent. The model engines stay out of this list: Kokoro reads speed and Qwen3-TTS reads
+        # the preset's own style sentence, so on them a preset is applied, at least in part.
+        if engine in (audio.ENGINE_MACOS_SAY, ENGINE_SAPI):
             ignored = sorted({row["delivery"] for row in lines if row.get("delivery")})
             if ignored:
                 result["delivery_ignored"] = ignored

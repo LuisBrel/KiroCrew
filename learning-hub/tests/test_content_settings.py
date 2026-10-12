@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 import content_routes  # noqa: E402
 from content import api, config  # noqa: E402
+from content import lp  # noqa: E402
 from content.base import ContentError  # noqa: E402
 
 
@@ -31,7 +32,7 @@ def test_settings_paths_are_content_routes():
     assert content_routes.handles(["content", "preview"]) is True
 
 
-def test_get_settings_reports_effective_values_and_the_two_engines(data):
+def test_get_settings_reports_effective_values_and_the_offered_engines(data):
     seen = route("GET", ["content", "settings"])
     assert seen["settings"]["narration"]["engine"] == config.DEFAULTS["narration"]["engine"]
     assert seen["settings"]["podcast"] == config.DEFAULTS["podcast"]
@@ -153,15 +154,24 @@ def test_each_engine_advertises_only_the_controls_it_reads(data):
     rows = {row["engine"]: row for row in route("GET", ["content", "settings"])["engines"]}
     assert rows["kokoro-mlx-local"]["controls"] == ["speed"]
     assert rows["chatterbox-mlx-local"]["controls"] == ["speed", "exaggeration", "cfg_weight", "temperature"]
+    # Qwen3-TTS takes direction as words, and its speakers are the checkpoint's own list.
+    assert rows["qwen3-tts-local"]["controls"] == ["instruct"]
+    assert rows["qwen3-tts-local"]["languages"] == ["en", "de"]
+    assert rows["qwen3-tts-local"]["voices"]["en"] == list(lp.audio().QWEN_TTS_SPEAKERS)
+    assert rows["qwen3-tts-local"]["voices"]["en"][0] == "Vivian"   # the checkpoint's own order
+    assert rows["qwen3-tts-local"]["voices"]["de"] == rows["qwen3-tts-local"]["voices"]["en"]
+    assert [row["engine"] for row in route("GET", ["content", "settings"])["engines"]] == list(api.GUI_ENGINES)
 
 
 def test_the_delivery_presets_are_offered_from_the_one_config_table(data):
     """The popup's preset row reads the one table, and it is the table the pipeline reads."""
     seen = route("GET", ["content", "settings"])["delivery_presets"]
     assert seen == config.DELIVERY_PRESETS
-    assert seen["warm"] == {"speed": 1.0, "exaggeration": 0.5, "cfg_weight": 0.5, "temperature": 0.8}
+    assert seen["warm"] == {"speed": 1.0, "exaggeration": 0.5, "cfg_weight": 0.5, "temperature": 0.8,
+                            "instruct": config.DELIVERY_PRESETS["warm"]["instruct"]}
     for values in seen.values():
-        assert set(values) == {"speed", "exaggeration", "cfg_weight", "temperature"}
+        assert set(values) == {"speed", "exaggeration", "cfg_weight", "temperature", "instruct"}
+        assert values["instruct"].strip()          # a preset always says how it should sound
 
 
 @pytest.mark.parametrize("name", sorted(config.DELIVERY_PRESETS))

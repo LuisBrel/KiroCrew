@@ -35,9 +35,14 @@ DEFAULTS = {
     # `rate` is words-per-minute for the OS voices only; the model engines take a
     # `speed` multiplier instead, and Chatterbox additionally exposes its own delivery
     # controls. They are stored here because they are what the worker is invoked with.
+    # `instruct` is the plain-language style direction Qwen3-TTS reads (its worker's
+    # --instruct): the one control that says *how* to say the words rather than how fast. It may
+    # be empty, and an engine that reads no such knob never sees it.
     "narration": {"engine": "macos-say", "voice_en": "Samantha", "voice_de": "Anna",
                   "rate": 165, "tail_silence": 0.6, "speed": 1.0,
-                  "exaggeration": 0.5, "cfg_weight": 0.5, "temperature": 0.8},
+                  "exaggeration": 0.5, "cfg_weight": 0.5, "temperature": 0.8,
+                  "instruct": "Speak like a patient teacher explaining something you enjoy: "
+                              "clear, warm and unhurried, with a small lift on the important word."},
     "podcast": {"voice_a": None, "voice_b": None, "voice_a_de": None, "voice_b_de": None},
     "image": {"model_id": None, "python": None, "model_dir": None, "loader": "pruna",
               "steps": 30, "size": 1024},
@@ -47,13 +52,21 @@ DEFAULTS = {
 #: Named delivery presets: a preset maps its name to the *knob values* it stands for, so
 #: choosing one writes those knobs rather than being stored beside them. A script scene or
 #: a podcast turn may name one (``"delivery": "warm"``) and the narration backend reads the
-#: preset's values for that group of lines. Every value must stay inside the ranges
-#: ``_validate`` enforces on the matching knob, or a preset could save a file the next read
-#: refuses; ``tests/test_content_settings.py`` holds that check.
+#: preset's values for that group of lines. A preset may also carry an ``instruct`` string: it is
+#: the same shortcut expressed in the one control Qwen3-TTS reads (plain-language style
+#: direction), and an engine without that control simply never receives the key. Every numeric
+#: value must stay inside the ranges ``_validate`` enforces on the matching knob, or a preset
+#: could save a file the next read refuses; ``tests/test_content_settings.py`` holds that check.
 DELIVERY_PRESETS = {
-    "calm": {"speed": 0.95, "exaggeration": 0.35, "cfg_weight": 0.6, "temperature": 0.7},
-    "warm": {"speed": 1.0, "exaggeration": 0.5, "cfg_weight": 0.5, "temperature": 0.8},
-    "lively": {"speed": 1.1, "exaggeration": 0.8, "cfg_weight": 0.4, "temperature": 1.0},
+    "calm": {"speed": 0.95, "exaggeration": 0.35, "cfg_weight": 0.6, "temperature": 0.7,
+             "instruct": "Speak slowly and calmly, unhurried, with a steady reassuring tone and "
+                         "small pauses between thoughts."},
+    "warm": {"speed": 1.0, "exaggeration": 0.5, "cfg_weight": 0.5, "temperature": 0.8,
+             "instruct": "Speak warmly and encouragingly, like a patient teacher who is glad to "
+                         "explain this and wants it to land."},
+    "lively": {"speed": 1.1, "exaggeration": 0.8, "cfg_weight": 0.4, "temperature": 1.0,
+               "instruct": "Speak with energy and momentum, brighter and a little quicker, lifting "
+                           "the key words as if the idea is exciting."},
 }
 #: Environment overrides; Qwen3-TTS and Kokoro paths keep Learning Protocol's own
 #: variables (LEARNING_QWEN_TTS_PYTHON/MODEL, LEARNING_KOKORO_PYTHON/MODEL),
@@ -162,6 +175,12 @@ def _validate(cfg):
         value = n[key]
         if type(value) not in (int, float) or not math.isfinite(value) or not low <= value <= high:
             raise _bad(f"narration.{key}", f"must be {low}-{high}")
+    # The style direction may be empty (use the engine's own delivery), which is why it is not
+    # put through `_text`: that helper refuses a blank string.
+    instruct = n["instruct"]
+    if not isinstance(instruct, str) or len(instruct) > 300:
+        raise _bad("narration.instruct", "must be text up to 300 characters")
+    n["instruct"] = instruct.strip()
     for key in p:
         p[key] = _text(p[key], f"podcast.{key}", VOICE)
     i["model_id"] = _text(i["model_id"], "image.model_id", MODEL_ID)

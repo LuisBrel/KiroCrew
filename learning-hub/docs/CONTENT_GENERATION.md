@@ -73,10 +73,25 @@ an `error` row instead of a silent default. Every key, with its default:
   with `powershell -NoProfile -Command "Add-Type -AssemblyName System.Speech; (New-Object System.Speech.Synthesis.SpeechSynthesizer).GetInstalledVoices().VoiceInfo.Name"`
   and set `voice_en` (and `podcast.voice_a`/`voice_b`) to two of them, e.g. `Microsoft Zira Desktop`
   and `Microsoft David Desktop`. Image generation stays unsupported on Windows.
-- `chatterbox` (`chatterbox-mlx-local`) is the multilingual model engine: `en` and `de`, and it owns the
+- `chatterbox` (`chatterbox-mlx-local`) is the reference-clip model engine: `en` and `de`, and it owns the
   delivery knobs `narration.speed`, `narration.exaggeration`, `narration.cfg_weight` and
-  `narration.temperature`. The voice-settings popup offers exactly the two model engines, `kokoro` and
-  `chatterbox`; `macos-say`, `windows-sapi` and `qwen3-tts` are set in this file instead.
+  `narration.temperature`.
+- `qwen3-tts` (`qwen3-tts-local`) is the plain-language model engine: `en` and `de`, its nine named
+  speakers (`Vivian`, `Serena`, `Ono_Anna`, `Sohee`, `Ryan`, …) are what `narration.voice_en` and
+  `voice_de` name, and the style it reads is a sentence, not a number (`narration.instruct` below).
+  The voice-settings popup offers the three model engines, `kokoro`, `chatterbox` and `qwen3-tts`;
+  `macos-say` and `windows-sapi` are set in this file instead, because neither takes direction.
+- `narration.instruct` = "Speak like a patient teacher explaining something you enjoy: clear, warm
+  and unhurried, with a small lift on the important word." (text, up to 300 characters, may be
+  empty). It is the style direction the Qwen3-TTS worker is invoked with (`--instruct`): how to say
+  the words, not how fast. A scene that names a `delivery` preset is given that preset's own
+  sentence instead, and a line that names none keeps this one. Engines that read no such control
+  never see it.
+- The delivery presets `calm`, `warm` and `lively` are one table in `backend/content/config.py`,
+  published to the popup as `delivery_presets`: each carries the numeric knobs *and* the style
+  sentence above. The popup's preset buttons write whichever of those the chosen engine reads
+  (speed or the Chatterbox knobs for Kokoro and Chatterbox, the sentence for Qwen3-TTS), so a
+  preset is a shortcut over the controls and never a second place a value lives.
 - `narration.voice_en` = `Samantha`, `narration.voice_de` = `Anna`
 - `narration.rate` = 165 (80-250), `narration.tail_silence` = 0.6 (0-3 s)
 - `podcast.voice_a`, `podcast.voice_b`, `podcast.voice_a_de`, `podcast.voice_b_de` =
