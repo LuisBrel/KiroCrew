@@ -136,13 +136,18 @@ class Podcast:
         ffmpeg = config.find_tool(config.load(), "ffmpeg")
         if not ffmpeg:
             raise ContentError(f"ffmpeg is required for a podcast ({ffmpeg_fix()})")
+        # `-y`, never `-n`: ffmpeg refuses to overwrite an existing file with `-n` and still exits 0,
+        # so a stale podcast.wav left by an earlier attempt would be measured and served as this
+        # dialogue's master. Each target is removed first, so ffmpeg always writes fresh bytes.
         podcast_wav = out / "podcast.wav"
-        runner.run_command([ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-n", "-i", str(source),
+        podcast_wav.unlink(missing_ok=True)
+        runner.run_command([ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-y", "-i", str(source),
                             "-ac", "1", "-ar", str(SAMPLE_RATE), "-c:a", "pcm_s16le", str(podcast_wav)],
                            timeout=600)
         measured = audio.inspect_wav(podcast_wav)
         podcast_m4a = out / "podcast.m4a"
-        runner.run_command([ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-n", "-i", str(podcast_wav),
+        podcast_m4a.unlink(missing_ok=True)
+        runner.run_command([ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-y", "-i", str(podcast_wav),
                             "-c:a", "aac", "-b:a", "96k", str(podcast_m4a)], timeout=600)
         names = spec["names"]
         words = sum(len(turn["text"].split()) for turn in spec["turns"])

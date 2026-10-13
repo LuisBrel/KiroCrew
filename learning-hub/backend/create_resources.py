@@ -516,6 +516,89 @@ def get(course, slot, creation_id, *, now=None):
     raise KeyError("Unknown creation")
 
 
+def _record(course, slot, creation_id):
+    """One creation's stored record -- not the card's view of it.
+
+    ``get`` answers with a view, which has already been shaped for the card and so no longer
+    carries the spec a render needs. This refreshes exactly as the card's own list does, then
+    reads the record behind the view.
+    """
+    check_creation_id(creation_id)
+    list_for_slot(course, slot)          # the same refresh the card's list performs
+    for item in _read(course, slot)["items"]:
+        if item.get("creation_id") == creation_id:
+            return item
+    raise KeyError("Unknown creation")
+
+
+# ------------------------------------------------------------------ the explainer's own video
+
+def video_dir(course, creation_id):
+    """Where one creation's rendered video, its frames and its manifest live.
+
+    Keyed by the creation id alone, the way a job's output files are keyed by the job id: the id
+    is the capability, so a card can be handed a URL for what a render produced without also
+    being told which conversation asked for it.
+    """
+    check_course(course)
+    return _folder(course) / "video" / check_creation_id(creation_id)
+
+
+def video_view(course, record):
+    """What the card may say about the rendered video: what is on disk, and what the manifest says.
+
+    ``None`` when there is no file, so the card offers to make one rather than showing a player
+    over nothing. A manifest that cannot be read does not become an error either: the file is
+    still there and still playable, and only the numbers are missing.
+    """
+    folder = video_dir(course, record["creation_id"])
+    path = folder / "explainer.mp4"
+    if path.is_symlink() or not path.is_file() or path.stat().st_size == 0:
+        return None
+    out = {"file": path.name, "bytes": path.stat().st_size}
+    manifest = folder / "explainer.json"
+    if manifest.is_file() and not manifest.is_symlink():
+        try:
+            data = json.loads(manifest.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, ValueError):
+            data = {}
+        if isinstance(data, dict):
+            for key in ("kind", "steps", "seconds_each", "fps", "width", "height", "duration",
+                        "equations", "engine", "generated_video", "registered_in_video_catalogue",
+                        "review_status"):
+                if key in data:
+                    out[key] = data[key]
+    return out
+
+
+def render_explainer_video(course, slot, creation_id):
+    """Encode a finished explainer's own authored frames into an mp4, in its own folder.
+
+    Only the explainer has frames to encode, and only its own: the render takes the spec the
+    card is already showing, so the file cannot disagree with the picture beside it. Nothing is
+    generated -- see ``explainer_video`` -- and the result is never registered as generated video.
+    """
+    import explainer_video
+    record = _record(course, check_slot(course, slot), creation_id)
+    if record.get("kind") != "explainer" or not isinstance(record.get("explainer"), dict):
+        raise ValueError("Only a step-by-step explainer has frames to render as a video")
+    ok, why = explainer_video.status()
+    if not ok:
+        raise ContentError(why)
+    folder = video_dir(course, creation_id)
+    manifest = explainer_video.render(record["explainer"], folder)
+    return {"creation_id": creation_id, "video": video_view(course, record), "manifest": manifest}
+
+
+def open_video(course, creation_id):
+    """The rendered video, open for streaming; a KeyError (404) when there is nothing to serve."""
+    path = video_dir(course, creation_id) / "explainer.mp4"
+    if path.is_symlink() or not path.is_file() or path.stat().st_size == 0:
+        raise KeyError("This explainer has no rendered video")
+    return {"handle": path.open("rb"), "size": path.stat().st_size,
+            "name": f"explainer-{creation_id}.mp4"}
+
+
 def extract_visual(text):
     """The first fenced ``visual`` / ``lh-visual`` JSON object in a reply, or None."""
     lines = text.replace("\r\n", "\n").split("\n")
@@ -650,4 +733,7 @@ def view(course, record):
     elif record["state"] == "done" and record["kind"] == "explainer" and record.get("explainer"):
         import explainer
         shown.update(explainer.frames_view(record["explainer"]))
+        # Whether the learner has also asked for the file version of these frames, and what the
+        # render's own manifest says about it -- absent, not false, until one exists.
+        shown["video"] = video_view(course, record)
     return shown

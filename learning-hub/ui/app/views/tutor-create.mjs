@@ -14,12 +14,18 @@
  *   POST courses/<id>/content/create {slot, kind, topic, prompt?, section_id?}
  *   GET  courses/<id>/content/creations/<slot>          (re-read when the conversation reopens)
  *   POST courses/<id>/content/creations/<cid>/visual {slot, text}
+ *   POST courses/<id>/content/creations/<cid>/video {slot}   (encode a finished explainer's own
+ *                                                             frames into a file; a few seconds)
+ *   GET  courses/<id>/content/creations/<cid>/video          (the mp4 itself; 404 until rendered)
  * When the words come from the tutor (narration, podcast, video, diagram, a focused deck)
  * the server answers `waiting` with the request to send; it goes to the tutor with
  * ctx.session.send when the tutor is free, else into the message box for the learner to
  * send. Flashcards and quizzes open the shared practice dialogs (quiz.mjs, flashcards.mjs).
  * The step-by-step explainer (R17 K8) needs no maker and no tutor turn: the server answers
- * `done` at once with one rendered frame per step of the section's worked example.
+ * `done` at once with one rendered frame per step of the section's worked example. The learner
+ * can then ask for those frames as a file: the card POSTs to the video route, which
+ * encodes the explainer's own frames here (sips + ffmpeg) and answers with what it made; the
+ * card is re-rendered from that answer, never told it worked from the POST alone.
  * Paths are built here (api.mjs is not this module's). */
 import {h, button, uid, createDialogs} from '../dom.mjs';
 import {icon} from '../icons.mjs';
@@ -52,6 +58,7 @@ export const createPaths = Object.freeze({
   create: id => `${course(id)}/content/create`,
   list: (id, slot) => `${course(id)}/content/creations/${seg(slot, SAFE_SLOT, 'conversation')}`,
   visual: (id, cid) => `${course(id)}/content/creations/${seg(cid, CREATION_ID, 'creation')}/visual`,
+  explainerVideo: (id, cid) => `${course(id)}/content/creations/${seg(cid, CREATION_ID, 'creation')}/video`,
   backends: () => `${API_BASE}/content/backends`,
   settings: () => `${API_BASE}/content/settings`,
   practice: id => `${course(id)}/practice`,
@@ -132,6 +139,7 @@ function makeController(ctx) {
     retry: c => createResource(ctx, c.kind, {topic: c.topic, prompt: c.prompt, styles: c.styles, length: c.length}),
     openImage: (c, opener) => openImage(c, opener),
     openDeck: (c, opener) => openDeck(c, opener),
+    explainerVideo: c => makeExplainerVideo(c),
     feedback: (c, verdict, comment) => recordFeedback(c, verdict, comment),
     waitNote: c => (notes.get(c.id) === 'filled' ? 'Your request is in the message box. Press Send so your tutor writes it.'
       : notes.get(c.id) === 'asking' ? 'Asking your tutor…' : ''),
@@ -200,6 +208,23 @@ function makeController(ctx) {
     } catch (err) {
       if (!disposed) card.update({...card.creation, state: 'failed', error: `The diagram could not be handed to Learning Hub. ${friendlyError(err)}`});
     }
+  }
+
+  /** Encode this explainer's own frames into a file, then re-read the conversation so the card
+   *  is redrawn from the server's own answer. Resolves to `{ok: true}` ONLY when the response
+   *  carried a video -- a 400 (the study guide's SVG engine or ffmpeg is missing) or a video-less
+   *  200 resolves to `{ok: false, message}` for the card to show, so nothing claims a render the
+   *  server did not make. */
+  async function makeExplainerVideo(c) {
+    const slot = slotOf(ctx);
+    if (!slot) return {ok: false, message: 'Open a conversation with your tutor first, then try again.'};
+    let answer;
+    try { answer = await api.post(createPaths.explainerVideo(ctx.courseId, c.id), {slot}); }
+    catch (err) { return {ok: false, message: `The animated version could not be made here. ${friendlyError(err)}`}; }
+    if (!answer || !answer.video) return {ok: false, message: 'The animated version was not made. Learning Hub did not send a video back.'};
+    try { await refresh(); }
+    catch { return {ok: false, message: 'The animated version was made, but this card could not load it just now. Reopen the conversation to see it.'}; }
+    return {ok: true};
   }
 
   function onReply(reply) {

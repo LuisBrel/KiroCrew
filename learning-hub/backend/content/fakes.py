@@ -169,7 +169,12 @@ class FakeRun:
     def _ffmpeg(self, args):
         out = Path(args[-1])
         if "-n" in args and out.exists():
-            raise ContentError(f"ffmpeg failed (rc=1): {out.name} already exists")
+            # Real ffmpeg refuses to overwrite an existing output and STILL exits 0, leaving the old
+            # bytes in place (measured). This double used to raise instead, which is precisely why
+            # the tests could not tell a stale artifact from a fresh one -- and why a caller that
+            # trusted the file passed. It now behaves like the tool it stands in for: it writes
+            # nothing and reports success, so anything that trusts the leftover file fails here.
+            return ""
         if "-f" in args and self._value(args, "-f") == "concat":
             listing = Path(self._value(args, "-i"))
             names = re.findall(r"file '([^']+)'", listing.read_text(encoding="utf-8"))

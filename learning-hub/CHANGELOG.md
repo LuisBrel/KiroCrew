@@ -2,6 +2,44 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.13.10 — 2026-10-13: the animated explainer, decided and built
+
+- **The animation policy is decided, and it is compositing, not scene animation.** `slides.motion`
+  stays **false**: a narrated deck does not move, because camera motion over a still image is the
+  ruling's own banned phrase. Animation ships instead as its own artifact built from the app's own
+  authored frames, in line 7's "composite exact labels/equations, add captions" band. The three
+  routes, why this one, and the two that were not taken are written down in `docs/ANIMATION.md`.
+- **A finished step-by-step explainer can be saved as a real mp4.** New `backend/explainer_video.py`
+  encodes the frames the card is already showing — one per step, held 2.5 s each — through `sips` and
+  `ffmpeg`, into the creation's own folder, with a manifest that says what the file is
+  (`generated_video: false`, `registered_in_video_catalogue: false`, and its own `equations` note).
+  **Nothing is invented and no model is involved**: the road map and each step's caption are what the
+  study guide's own SVG engine drew for that step. This also makes `motion.frames_to_video`
+  reachable — it shipped in 0.13.8 reviewed and tested with **no production caller** — and it honours
+  `tools.ffmpeg` rather than trusting PATH. Route: `POST`/`GET
+  /api/courses/<id>/content/creations/<cid>/video`.
+- **Two rasterisation walls, found by rendering a picture and looking at it.** `sips` ignores an SVG
+  `<style>` block, so the first road map came back as solid black chevrons with *invisible labels*;
+  new `backend/svg_inline.py` folds the engine's own stylesheet into presentation attributes
+  (resolving `var(..., fallback)`, `currentColor` and `rgba()`), leaving the engine as the single
+  source of every value. And `sips` renders no `foreignObject` and no MathML at all (measured) — which
+  is exactly why the exact equations stay in the card and the manifest says so, instead of shipping a
+  video that pretends to show them.
+- **A step can be read, not just played:** `motion.frames_to_video(..., seconds_each=...)` holds every
+  frame for that long, expressed as the input rate plus `fps`, so the file is still an ordinary
+  constant-rate h264 and no frame is copied into dozens of files. The road map also grows a line
+  taller as steps are revealed (194/214/214/234 px for one real worked example), so frames are padded
+  onto one canvas — ffmpeg takes a single size, and refuses a mismatch rather than guessing.
+- **The stale-file bug class is closed everywhere, not just where it was first found.** ffmpeg's `-n`
+  refuses to overwrite an existing output and still exits **0** (measured), so an old file could pass
+  the "did it write it" check and be reported as this render's result. `motion.py` and `slides.py`
+  were fixed in 0.13.9; the **narration and podcast** backends still passed `-n` for their own muxes
+  and are fixed here, with tests that pre-create a stale output and assert it is gone before the
+  encode starts.
+
+**Verified:** 1148 backend tests passed / 16 skipped / 0 failed, and the real encode was run, not
+simulated: four authored frames became a 720×234 H.264 mp4 of 250 frames and exactly 10.000000 s.
+
 ## 0.13.9 — 2026-10-13: the animation policy is written down, and an encode stops trusting a stale file
 
 - **`docs/ANIMATION.md` is new — the document the 0.13.8 note promised and never wrote.** That note

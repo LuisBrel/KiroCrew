@@ -45,6 +45,25 @@ export const DIAGRAM_HTML = '<figure class="lh-visual" data-kind="flow"><div cla
   + '<rect x="314" y="20" width="100" height="46" rx="8" fill="var(--lhv-tint-2)" stroke="currentColor"></rect><text x="364" y="48" text-anchor="middle" fill="currentColor">Limit L</text>'
   + '</svg></div><figcaption>From sequence to limit</figcaption></figure>';
 
+/** The road map the explainer's own SVG engine draws for each step (explainer.road_map). One frame
+ *  per step, revealed line by line; NO equation is baked in -- the exact maths stays in the card as
+ *  MathML answers, which is what the video's manifest says (explainer_video.py). */
+const EXPLAINER_FIGURE = '<figure class="lh-visual" data-kind="road-map"><div class="svg"><svg xmlns="http://www.w3.org/2000/svg" class="lhv lhv-roadmap" role="img" viewBox="0 0 420 60" width="420" height="60">'
+  + '<title>Road map</title><desc>One line per step of the method.</desc>'
+  + '<line x1="10" y1="16" x2="410" y2="16" stroke="currentColor"></line><line x1="10" y1="34" x2="410" y2="34" stroke="currentColor" stroke-dasharray="6 6"></line>'
+  + '<line x1="10" y1="52" x2="410" y2="52" stroke="currentColor" stroke-dasharray="2 6"></line>'
+  + '</svg></div><figcaption>Road map</figcaption></figure>';
+
+/** One frame per step the card walks (media-cards.mjs explainerBody reads figure_html/work_html/
+ *  reason_html), so a card can be offered "the animated version" of frames it is already showing. */
+function explainerFrames(n = 3) {
+  return Array.from({length: n}, (_, i) => ({
+    work_html: `<p class="lh-ex-work">Line ${i + 1}: add the next term.</p>`,
+    reason_html: `<p>Step ${i + 1} of ${n}.</p>`,
+    figure_html: EXPLAINER_FIGURE,
+  }));
+}
+
 const HOSTILE = '<img src=x onerror="window.__pwned=1"><script>window.__pwned=2</script>';
 
 function deckItems(kind, n) {
@@ -82,6 +101,10 @@ export function createHarnessApi(cfg = {}) {
     else if (mode === 'fail') Object.assign(v, {state: 'failed', error: hostile ? HOSTILE : 'The image worker ran out of memory (rc=1).'});
     else if (v.kind === 'image' && mode === 'progress') { steps.set(v.creation_id, ['running', 'done']); }
     else if (v.kind === 'image') finish(v);
+    // The step-by-step explainer needs no maker: the server answers `done` at once, one frame per
+    // step, with no video yet -- the learner can then ask for the frames as a file (the POST route).
+    else if (v.kind === 'explainer') Object.assign(v, {state: 'done', source: 'worked-example', title: 'Worked example: partial sums',
+      frames: explainerFrames(), video: null});
     else if (v.kind === 'flashcards' || v.kind === 'quiz') {
       const n = v.kind === 'quiz' ? 2 : 4;
       const set = {set_id: `ps-${hex(20, seq)}`, kind: v.kind, scope: 'section:s-1-1', source: 'guide', title: `${v.kind} - 1.1 Sequences`, created_at: now(), items: deckItems(v.kind, n)};
@@ -126,6 +149,25 @@ export function createHarnessApi(cfg = {}) {
         html: hostile ? DIAGRAM_HTML.replace('<title>', '<title>' + HOSTILE.replace(/</g, '&lt;')) + '<script>window.__pwned=3</script><svg onload="window.__pwned=4"></svg>' : DIAGRAM_HTML});
       else Object.assign(v, {state: 'failed', waiting_for: null, error: "The tutor's reply had no diagram Learning Hub can read. Ask again from Create."});
       return JSON.parse(JSON.stringify(v));
+    }
+    // The explainer's own authored frames encoded into a file (create_resources.render_explainer_video
+    // -> explainer_video.py). Only an explainer has frames; the answer is the file's view plus the
+    // render's own honest manifest -- the road map and each step's caption, no equation baked in,
+    // never registered as generated video. The GET route below serves the bytes; the card just points
+    // a player at it once this has answered with a file.
+    if (method === 'POST' && (m = path.match(/\/content\/creations\/(cc-[0-9a-f]{24})\/video$/))) {
+      const v = store.find(x => x.creation_id === m[1]);
+      if (!v || v.kind !== 'explainer') { const e = new Error('HTTP 400'); e.status = 400; throw e; }
+      const steps = (v.frames || []).length;
+      const seconds_each = 2.5;
+      const video = {file: 'explainer.mp4', bytes: 40960, kind: 'explainer-road-map', steps, seconds_each,
+        fps: 25, width: 420, height: 60, duration: Math.round(steps * seconds_each * 1e6) / 1e6,
+        equations: 'in the card (MathML); these frames carry the road map and each step\u2019s caption',
+        engine: 'guide_html.svg (the study guide\u2019s own SVG engine; no model)',
+        generated_video: false, registered_in_video_catalogue: false, review_status: 'candidate-requires-watching'};
+      v.video = video;
+      return {creation_id: v.creation_id, video: JSON.parse(JSON.stringify(video)),
+        manifest: {...JSON.parse(JSON.stringify(video)), schema_version: 1, title: v.title || ''}};
     }
     if (method === 'GET' && path === `${API}/content/backends`) {
       return {backends: ['narration', 'podcast', 'image', 'narrated-slides', 'variant'].map(b => {

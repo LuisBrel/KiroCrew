@@ -28,6 +28,13 @@
                                            -> {course_id, slot, items: [creation view]}
     POST /courses/<id>/content/creations/<cid>/visual {slot, text}
                                            -> the diagram creation's view
+    POST /courses/<id>/content/creations/<cid>/video {slot}
+                                           -> the finished explainer encoded from its own authored
+                                              frames into an mp4 under its own folder, with the
+                                              manifest that says what the file is
+    GET  /courses/<id>/content/creations/<cid>/video
+                                           -> a FileReply: the bytes of that mp4; 404 until one
+                                              has been rendered
 
 ``handles(parts)`` tells ``server.dispatch`` whether a path belongs here. None of these
 routes reads the Learning Protocol, so ``hub`` is accepted for the dispatcher shape and
@@ -261,6 +268,18 @@ def dispatch_content(hub, method, parts, payload, query):
             return _creations().list_for_slot(course, parts[4])
         if len(parts) == 6 and parts[3] == "creations" and parts[5] == "visual" and method == "POST":
             return _creations().submit_visual(course, parts[4], payload)
+        # The explainer's own frames, encoded into a file the learner can keep. Rendering is an
+        # explicit POST because it runs sips and ffmpeg; the GET only serves what that produced.
+        if len(parts) == 6 and parts[3] == "creations" and parts[5] == "video":
+            _no_query(query)
+            if method == "POST":
+                body = _body(payload, ("slot",), ("slot",))
+                return _creations().render_explainer_video(course, body["slot"], parts[4])
+            if method == "GET":
+                _body(payload)
+                opened = _creations().open_video(course, parts[4])
+                return FileReply(MEDIA_TYPES[".mp4"], opened["name"], handle=opened["handle"],
+                                 size=opened["size"])
     raise KeyError("Unknown content route")
 
 

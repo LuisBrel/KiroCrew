@@ -78,7 +78,7 @@ def svg_to_png(run, svg_path, out_path, timeout: int = 120) -> Path:
 
 
 def frames_to_video(run, frames, out_path, *, fps: int = FPS, timeout: int = 900,
-                    ffmpeg: str | None = None) -> Path:
+                    ffmpeg: str | None = None, seconds_each: float | None = None) -> Path:
     """A numbered PNG sequence -> one silent mp4, for a diagram animated frame by frame.
 
     The frames must all be the same size: ffmpeg would happily pad a mismatch into a stuttering
@@ -93,6 +93,12 @@ def frames_to_video(run, frames, out_path, *, fps: int = FPS, timeout: int = 900
     An existing file at *out_path* is replaced, never re-used: ffmpeg's ``-n`` refuses to overwrite
     and still exits 0, so the leftover file would satisfy the write check below and be reported as
     this render's video.
+
+    *seconds_each* holds every frame for that long, for a sequence that is meant to be READ rather
+    than to move: a diagram that fills in one authored step at a time would be gone in a blink at
+    25 fps. It is expressed as the input rate (one picture every that many seconds) plus ``fps`` to
+    normalise the stream, so the file is still an ordinary constant-rate h264 and no frame has to be
+    copied into dozens of files on disk.
     """
     frames = [Path(frame) for frame in frames]
     if not frames:
@@ -120,15 +126,21 @@ def frames_to_video(run, frames, out_path, *, fps: int = FPS, timeout: int = 900
     if not ffmpeg:
         raise ContentError("ffmpeg is not on PATH; set tools.ffmpeg in data/content/config.json "
                            "and pass it in.")
+    if seconds_each is not None:
+        if type(seconds_each) not in (int, float) or not 0 < seconds_each <= 60:
+            raise ContentError("seconds_each must be a number of seconds from 0 to 60")
     target = Path(out_path)
     target.parent.mkdir(parents=True, exist_ok=True)
     # `-y` with the target removed first, never `-n`, for the reason in the docstring; svg_to_png
     # replaces its own output the same way.
     if target.exists():
         target.unlink()
+    rate = str(fps) if seconds_each is None else f"{1 / seconds_each:.6f}"
+    # The hold is a rate, so the stream has to be stretched back to `fps` for ordinary players.
+    hold = "" if seconds_each is None else f"fps={fps},"
     run([ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-y",
-         "-framerate", str(fps), "-i", str(frames[0].parent / "frame-%04d.png"),
-         "-vf", f"scale={width}:{height}:flags=lanczos,format=yuv420p",
+         "-framerate", rate, "-i", str(frames[0].parent / "frame-%04d.png"),
+         "-vf", f"{hold}scale={width}:{height}:flags=lanczos,format=yuv420p",
          "-c:v", "libx264", "-crf", "18", "-movflags", "+faststart", str(target)], timeout=timeout)
     if not target.is_file() or target.stat().st_size == 0:
         raise ContentError("ffmpeg wrote no video")

@@ -58,6 +58,25 @@ def spec(**extra):
             "tail_silence": 0.6, "scenes": SCENES, **extra}
 
 
+class _RecordingRun(fakes.FakeRun):
+    """FakeRun that notes, for every ffmpeg call, whether its target already existed on disk.
+
+    A real ffmpeg handed ``-n`` and an existing file prints "already exists", exits 0 and leaves the
+    old bytes in place (measured on this host), so a target still present when the encode starts is
+    exactly the stale-output bug. Every target must be gone by the time ffmpeg is asked to write it.
+    """
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.targets_present = []
+
+    def _ffmpeg(self, args):
+        target = Path(args[-1])
+        if target.exists():
+            self.targets_present.append(target.name)
+        return super()._ffmpeg(args)
+
+
 def test_macos_say_off_a_mac_is_unsupported_platform(data, monkeypatch):
     configure(data, narration={"engine": "macos-say", "voice_en": "Samantha", "voice_de": "Anna"})
     monkeypatch.setattr(narration, "_platform", lambda: "win32")
@@ -140,8 +159,29 @@ def test_render_reuses_lp_helpers_never_synthesize_and_stays_in_the_job_folder(d
     assert (out / "narration.srt").read_text(encoding="utf-8").count(" --> ") == 2
     says = [c for c in run.calls if c[0] == narration.SAY and "-o" in c]
     assert len(says) == 2 and all(c[c.index("-v") + 1] == "Samantha" for c in says)
-    assert all("-n" in c for c in run.calls if c[0].endswith("ffmpeg"))
+    assert all("-y" in c and "-n" not in c for c in run.calls if c[0].endswith("ffmpeg"))
     assert (LP_OUTPUT.exists() and sorted(p.name for p in LP_OUTPUT.iterdir())) == before
+
+
+def test_an_existing_output_is_replaced_not_returned_as_success(data, mac, tmp_path):
+    """ffmpeg's `-n` refuses to overwrite an existing file and STILL exits 0 (measured: rc=0, the old
+    bytes left in place). A stale narration.wav from an earlier attempt would therefore be measured
+    and served as this render's audio. Each ffmpeg target is removed before the encode and ffmpeg is
+    told `-y`, so the render can only report the bytes it just wrote."""
+    run = _RecordingRun()
+    out = tmp_path / "job"
+    out.mkdir()
+    stale_master = b"stale narration master from an earlier attempt"
+    (out / "narration.wav").write_bytes(stale_master)
+    stale_audio = b"stale compressed companion from an earlier attempt"
+    (out / "narration.m4a").write_bytes(stale_audio)
+    roles = Narration(run=run).render(spec(), out)
+    assert roles["audio"] == "narration.m4a"
+    assert run.targets_present == [], \
+        f"an ffmpeg target still existed when the encode started: {run.targets_present}"
+    assert (out / "narration.wav").read_bytes() != stale_master
+    assert (out / "narration.m4a").read_bytes() != stale_audio
+    assert all("-y" in c and "-n" not in c for c in run.calls if c[0].endswith("ffmpeg"))
 
 
 def test_a_voice_not_installed_for_the_language_is_refused(data, mac, tmp_path):

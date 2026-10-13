@@ -605,7 +605,11 @@ class Narration:
         audio = lp.audio()
         if type(tail_silence) not in (int, float) or not 0 <= tail_silence <= 3:
             raise ContentError("Tail silence must be 0-3 seconds")
-        quiet = [ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-n"]
+        # `-y`, never `-n`: ffmpeg refuses to overwrite an existing file with `-n` and still exits 0,
+        # so a stale clip left in the job folder by an earlier attempt would be measured and served as
+        # this render's own audio. Every target below is removed first, so the bytes read back are the
+        # bytes this run just wrote (the same pattern as slides/motion).
+        quiet = [ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-y"]
         cues, cursor = [], 0
         for index, row in enumerate(lines, 1):
             pad_frames = round(_pause_seconds(row["pause"] if "pause" in row else tail_silence,
@@ -623,12 +627,14 @@ class Narration:
                              timeout=180)
                 else:
                     source = sources[index - 1]
+                speech.unlink(missing_ok=True)
                 self.run(quiet + ["-i", source, "-ac", "1", "-ar", str(SAMPLE_RATE), "-c:a", "pcm_s16le",
                                   speech], timeout=timeout)
             measured = self._inspect(speech)
             if sapi:
                 _pcm_write(padded, _pcm_frames(speech) + b"\x00\x00" * pad_frames)
             else:
+                padded.unlink(missing_ok=True)
                 self.run(quiet + ["-i", speech, "-af", f"apad=pad_len={pad_frames}", "-c:a", "pcm_s16le", padded],
                          timeout=timeout)
             final = self._inspect(padded)
@@ -647,6 +653,7 @@ class Narration:
         else:
             listing = out / f"{joined}.concat.txt"
             listing.write_text("".join(f"file '{c['audio_path']}'\n" for c in cues), encoding="utf-8")
+            target.unlink(missing_ok=True)
             self.run(quiet + ["-f", "concat", "-safe", "1", "-i", listing, "-c:a", "pcm_s16le", target],
                      timeout=timeout)
         total = self._inspect(target)
@@ -659,6 +666,7 @@ class Narration:
         served = target
         if not sapi:
             compressed = out / f"{joined}.m4a"
+            compressed.unlink(missing_ok=True)
             self.run(quiet + ["-i", target, "-c:a", "aac", "-b:a", "96k", "-ac", "1", compressed],
                      timeout=timeout)
             if not compressed.is_file() or compressed.stat().st_size == 0:

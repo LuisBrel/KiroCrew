@@ -9,10 +9,14 @@
  * SVG goes through render-client's sanitize first. CSS is one adopted stylesheet over
  * lh.css's theme variables, so light and dark both work. The step-by-step explainer
  * (R17 K8) is made on this computer from the study guide: one frame per step with
- * Previous / Play / Next, or a static numbered list when motion is reduced. */
+ * Previous / Play / Next, or a static numbered list when motion is reduced. Its own frames
+ * can also be encoded into one mp4 -- the card then plays that file, and says
+ * plainly what the file is: the road map and each step's caption, with the exact equations
+ * left in the card. */
 import {append, h, replace, button, uid} from './dom.mjs';
 import {contentFileUrl, fixLine} from './content-studio.mjs';
 import {sanitize, ensureStyles as ensureReaderStyles} from './render-client.mjs';
+import {API_BASE, friendlyError} from './api.mjs';
 
 export const CREATE_KINDS = Object.freeze(['image', 'diagram', 'narration', 'podcast', 'video', 'explainer', 'flashcards', 'quiz']);
 
@@ -40,9 +44,28 @@ export const UNAVAILABLE_WORDS = Object.freeze({
 const STATES = new Set(Object.keys(STATE_WORDS));
 const ROLES = new Set(['audio', 'subtitles', 'transcript', 'image', 'video', 'cues', 'prompt', 'manifest', 'receipt']);
 const CREATION_ID = /^cc-[0-9a-f]{24}$/;
+const COURSE_ID = /^[A-Za-z0-9][A-Za-z0-9._~-]{0,127}$/;
 const JOB_ID = /^cg-[0-9a-f]{24}$/;
 const SET_ID = /^ps-[0-9a-f]{20}$/;
 const text = (v, max = 2000) => (typeof v === 'string' ? v.slice(0, max) : '');
+
+/** The explainer's rendered file as the server answered it (create_resources.video_view):
+ *  null when there is none, else what is on disk plus whatever the render's own manifest
+ *  says. Both halves are checked, so a card can only ever show a file it was told exists. */
+function normalizeExplainerVideo(raw) {
+  if (!raw || typeof raw !== 'object' || typeof raw.file !== 'string' || !raw.file) return null;
+  const whole = v => (Number.isInteger(v) && v >= 0 ? v : null);
+  const size = Number.isFinite(raw.bytes) && raw.bytes >= 0 ? raw.bytes : 0;
+  return {
+    file: text(raw.file, 200), bytes: size,
+    steps: whole(raw.steps), secondsEach: Number.isFinite(raw.seconds_each) ? raw.seconds_each : null,
+    fps: whole(raw.fps), width: whole(raw.width), height: whole(raw.height),
+    duration: Number.isFinite(raw.duration) && raw.duration >= 0 ? raw.duration : null,
+    equations: text(raw.equations, 300), engine: text(raw.engine, 200),
+    generatedVideo: raw.generated_video === true, registeredInCatalogue: raw.registered_in_video_catalogue === true,
+    reviewStatus: text(raw.review_status, 60),
+  };
+}
 
 /** A creation view from the server, with every field the card reads checked. */
 export function normalizeCreation(raw) {
@@ -50,6 +73,7 @@ export function normalizeCreation(raw) {
   const state = STATES.has(raw.state) ? raw.state : 'failed';
   return {
     id: raw.creation_id, kind: raw.kind, state, topic: text(raw.topic, 200) || 'this topic', prompt: text(raw.prompt, 500),
+    courseId: COURSE_ID.test(String(raw.course_id || '')) ? raw.course_id : '',
     createdAt: text(raw.created_at, 40), waitingFor: text(raw.waiting_for, 20), backendState: text(raw.backend_state, 40),
     detail: text(raw.detail, 500), fix: text(raw.fix, 500), error: text(raw.error, 500), requestText: text(raw.request_text, 4000),
     jobId: JOB_ID.test(String(raw.job_id || '')) ? raw.job_id : null, setId: SET_ID.test(String(raw.set_id || '')) ? raw.set_id : null,
@@ -66,6 +90,9 @@ export function normalizeCreation(raw) {
     frames: Array.isArray(raw.frames) ? raw.frames.filter(f => f && typeof f === 'object').slice(0, 30).map((f, i) => ({n: i + 1,
       work: typeof f.work_html === 'string' ? f.work_html : '', reason: typeof f.reason_html === 'string' ? f.reason_html : '',
       figure: typeof f.figure_html === 'string' ? f.figure_html : ''})) : [],
+    // The explainer's own frames encoded into a file, when the learner has asked for it
+    // (create_resources.video_view). Absent, not false, until one has been rendered.
+    video: normalizeExplainerVideo(raw.video),
     questionHtml: typeof raw.question_html === 'string' ? raw.question_html : '', knownsHtml: typeof raw.knowns_html === 'string' ? raw.knowns_html : '',
     answerHtml: typeof raw.answer_html === 'string' ? raw.answer_html : '', tipHtml: typeof raw.tip_html === 'string' ? raw.tip_html : '',
     source: raw.source === 'procedure' ? 'procedure' : 'worked-example',
@@ -256,12 +283,62 @@ function rich(html, part, cls = '') {
 const stepParts = (f, withMap = true) => [withMap ? rich(f.figure, 'road-map', 'lh-mc-ex-map') : null,
   rich(f.work, 'work', 'lh-mc-ex-work'), rich(f.reason, 'why', 'lh-mc-ex-why')];
 
+/** The GET a player may seek: this creation's own rendered video (create_resources.open_video).
+ *  The panel POSTs to this very URL to render it (view.tutor-create.mjs's own builder); the
+ *  card only ever points the player at it, and only when the server said a file is there. */
+function explainerVideoUrl(c) {
+  if (!COURSE_ID.test(String(c.courseId || '')) || !CREATION_ID.test(String(c.id || ''))) return '';
+  return `${API_BASE}/courses/${encodeURIComponent(c.courseId)}/content/creations/${encodeURIComponent(c.id)}/video`;
+}
+
+/** One short, honest line about the file, from the manifest the render wrote: how many steps and
+ *  how long it holds, and the plainly-stated boundary -- the frames are the road map and each
+ *  step's caption, and the exact equations stay in the card (MathML), not baked into a picture. */
+function explainerVideoNote(c) {
+  const v = c.video || {};
+  const steps = Number.isFinite(v.steps) ? v.steps : (Array.isArray(c.frames) ? c.frames.length : 0);
+  const bits = [];
+  if (steps > 0) bits.push(`${steps} step${steps === 1 ? '' : 's'}`);
+  if (Number.isFinite(v.duration) && v.duration > 0) bits.push(`${Math.round(v.duration * 10) / 10} seconds`);
+  const head = bits.length ? `${bits.join(', ')}. ` : '';
+  return `${head}The exact equations stay in the card; these frames carry the road map and each step’s caption.`;
+}
+
+/** The rendered file when the server says one is there, else a button that asks the panel to make
+ *  it. A failed render is a readable line, never a silent no-op; a success re-renders this card
+ *  from the server's own answer (the panel refreshes), so nothing is claimed from the POST alone. */
+function explainerAnimated(c, hooks) {
+  if (c.video) {
+    const src = explainerVideoUrl(c);
+    if (!src) return null;
+    const video = h('video', {attrs: {controls: '', preload: 'none', src,
+      'aria-label': `Animated step-by-step explainer: ${c.topic}`}, dataset: {part: 'explainer-video'}});
+    return h('div', {class: 'lh-mc-ex-anim', dataset: {part: 'animated'}}, video,
+      h('p', {class: 'lh-mc-small', dataset: {part: 'animated-note'}, text: explainerVideoNote(c)}));
+  }
+  if (typeof hooks.explainerVideo !== 'function') return null;
+  const status = h('p', {class: 'lh-mc-small', dataset: {part: 'make-video-status'}, attrs: {'aria-live': 'polite'}});
+  const make = button('Make the animated version', {onClick: async () => {
+    make.disabled = true;
+    status.textContent = 'Making the animated version here on this computer…';
+    let out = null;
+    try { out = await hooks.explainerVideo(c); }
+    catch (err) { out = {ok: false, message: `The animated version could not be made. ${friendlyError(err)}`}; }
+    if (out && out.ok) return;   // the panel refreshed; the card is redrawn with the file
+    make.disabled = false;
+    status.textContent = (out && out.message) || 'The animated version could not be made here.';
+  }});
+  make.dataset.part = 'make-video';
+  return h('div', {class: 'lh-mc-row', dataset: {part: 'make-video-row'}}, make, status);
+}
+
 /** One frame per step with Previous / Play / Next and "Step k of N"; with reduced motion,
  * every step at once as a static numbered list (no player, nothing moves). */
-function explainerBody(c) {
+function explainerBody(c, hooks) {
   const n = Array.isArray(c.frames) ? c.frames.length : 0;
   if (!n) return [h('p', {class: 'lh-mc-reason', text: 'This explainer has no steps to show.'})];
   const doc = document;
+  const animated = explainerAnimated(c, hooks || {});
   const intro = h('p', {class: 'lh-mc-small', dataset: {part: 'source'}, text: c.source === 'procedure'
     ? `The exam procedure from your study guide, in ${n} steps. Made here on this computer.`
     : `A worked example from your study guide, in ${n} steps. Made here on this computer.`});
@@ -272,7 +349,7 @@ function explainerBody(c) {
   if (prefersReducedMotion(doc)) {
     const list = h('ol', {class: 'lh-mc-ex-list', dataset: {part: 'steps-list'}},
       c.frames.map(f => h('li', {dataset: {step: String(f.n)}}, h('p', {class: 'lh-mc-ex-count', text: `Step ${f.n} of ${n}`}), stepParts(f, false))));
-    return [intro, question, knowns, rich(c.frames[n - 1].figure, 'road-map', 'lh-mc-ex-map'), list, answer, tip];
+    return [intro, question, knowns, rich(c.frames[n - 1].figure, 'road-map', 'lh-mc-ex-map'), list, answer, tip, animated];
   }
   const label = h('p', {class: 'lh-mc-ex-count', attrs: {'aria-live': 'polite'}, dataset: {part: 'step-label'}});
   const frames = c.frames.map(f => h('section', {class: 'lh-mc-ex-frame', dataset: {part: 'frame', step: String(f.n)},
@@ -320,7 +397,7 @@ function explainerBody(c) {
     else if (e.key === 'ArrowLeft') { e.preventDefault(); stop(); go(k - 1); }
   });
   go(1);
-  return [intro, question, knowns, stage, h('div', {class: 'lh-mc-row', dataset: {part: 'player'}}, prev, play, next), answer, tip];
+  return [intro, question, knowns, stage, h('div', {class: 'lh-mc-row', dataset: {part: 'player'}}, prev, play, next), answer, tip, animated];
 }
 
 function doneBody(c, hooks) {
@@ -346,7 +423,7 @@ function doneBody(c, hooks) {
     const [toggle, box] = transcriptToggle(c);
     return [h('p', {class: 'lh-mc-small', text: 'Narrated slides (not generated video).'}), video, h('div', {class: 'lh-mc-row'}, toggle), box];
   }
-  if (c.kind === 'explainer') return explainerBody(c);
+  if (c.kind === 'explainer') return explainerBody(c, hooks);
   if (c.kind === 'diagram') {
     const host = h('div', {class: 'lh-mc-diagram', dataset: {part: 'diagram'}});
     host.appendChild(sanitize(c.html, host.ownerDocument || document));
@@ -450,7 +527,8 @@ export function creationCard(view, hooks = {}) {
     const c = raw && raw.id ? raw : normalizeCreation(raw);
     if (!c) return card;
     const sig = JSON.stringify([c.state, c.waitingFor, c.backendState, c.error, c.detail, c.fix, c.jobId, c.setId, c.roles, c.count,
-      c.missing, c.html.length, c.title, c.transcript.length, hooks.waitNote ? hooks.waitNote(c) : '', (c.frames || []).length]);
+      c.missing, c.html.length, c.title, c.transcript.length, hooks.waitNote ? hooks.waitNote(c) : '', (c.frames || []).length,
+      c.video ? [c.video.file, c.video.steps, c.video.duration] : null]);
     if (card.sig === sig) { card.creation = c; return card; }
     card.creation = c;
     card.dataset.kind = c.kind;

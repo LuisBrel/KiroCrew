@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -15,7 +16,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
-from content import api, config, fakes, narration, registry, runner  # noqa: E402
+from content import api, config, fakes, lp, narration, registry, runner  # noqa: E402
 from content.base import CANDIDATE_LABEL, ContentError  # noqa: E402
 from content.narration import Narration  # noqa: E402
 from content.podcast import Podcast  # noqa: E402
@@ -25,6 +26,8 @@ TURNS = [{"speaker": "A", "text": "Why does the chain rule work?"},
          {"speaker": "A", "text": "So the rates compose."}]
 SCRIPT = {"title": "The chain rule", "language": "en", "concept": "chain rule",
           "names": {"A": "Mia", "B": "Leo"}, "turns": TURNS}
+DIALOGUE = {"kind": "podcast", "engine": "dia-mlx-local", "language": "en", "title": "The chain rule",
+            "concept": "chain rule", "names": {"A": "Mia", "B": "Leo"}, "turns": TURNS}
 REAL = sys.platform == "darwin" and Path(narration.SAY).is_file() and shutil.which("ffmpeg")
 
 
@@ -55,6 +58,37 @@ def configure(data, engine="macos-say", **podcast):
                                             "voice_a": voices.get(podcast.get("voice_a"), podcast.get("voice_a")),
                                             "voice_b": voices.get(podcast.get("voice_b"), podcast.get("voice_b"))}}),
                     encoding="utf-8")
+
+
+class _FakeDia(fakes.FakeRun):
+    """FakeRun plus the Dia worker, whose script name it has no fake for.
+
+    A real ffmpeg handed ``-n`` and an existing file prints "already exists", exits 0 and leaves the
+    old bytes in place (measured on this host), so this also records whether each ffmpeg target was
+    still on disk when the encode was asked to start -- a target that is present there is the bug.
+    """
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.targets_present = []
+
+    def __call__(self, args, *, timeout, cwd=None):
+        args = [str(a) for a in args]
+        if any(a.endswith("learning_media_dia_worker.py") for a in args[:3]):
+            self.calls.append(args)
+            folder = Path(args[args.index("--out-dir") + 1])
+            folder.mkdir(parents=True, exist_ok=True)
+            fakes.sine_wav(folder / "scene-001.wav", self.tone, rate=44100)
+            return subprocess.CompletedProcess(
+                args, 0, json.dumps({"engine": "dia-mlx-local", "sample_rate": 44100,
+                                     "load_seconds": 0.1, "generate_seconds": 1.0}) + "\n", "")
+        return super().__call__(args, timeout=timeout, cwd=cwd)
+
+    def _ffmpeg(self, args):
+        target = Path(args[-1])
+        if target.exists():
+            self.targets_present.append(target.name)
+        return super()._ffmpeg(args)
 
 
 @pytest.mark.parametrize("change", [
@@ -128,6 +162,32 @@ def test_each_turn_is_read_by_its_speakers_voice(data, mac):
     manifest = json.loads((folder / "podcast.json").read_text(encoding="utf-8"))
     assert manifest["voices"] == {"A": "Samantha", "B": "Daniel"} and manifest["script_author"] == "tutor-agent"
     assert [c["speaker"] for c in manifest["cues"]] == ["A", "B", "A"]
+
+
+def test_an_existing_dialogue_output_is_replaced_not_returned_as_success(data, mac, monkeypatch, tmp_path):
+    """ffmpeg's `-n` refuses to overwrite an existing file and STILL exits 0 (measured: rc=0, the old
+    bytes left in place), so a stale podcast.wav from an earlier attempt would be measured and served
+    as this dialogue's master. The Dia path removes each target before the encode and passes `-y`."""
+    monkeypatch.setattr(lp.audio(), "dia_python", lambda: sys.executable)
+    monkeypatch.setattr(lp.audio(), "dia_model", lambda: str(tmp_path))
+    run = _FakeDia()
+    # The dialogue path calls the LP runner for the Dia worker and the content runner for ffmpeg.
+    monkeypatch.setattr(lp.audio(), "run", run)
+    monkeypatch.setattr(runner, "run_command", run)
+    out = tmp_path / "job"
+    out.mkdir()
+    stale_master = b"stale dialogue master from an earlier attempt"
+    (out / "podcast.wav").write_bytes(stale_master)
+    stale_audio = b"stale compressed companion from an earlier attempt"
+    (out / "podcast.m4a").write_bytes(stale_audio)
+    roles = Podcast().render(DIALOGUE, out)
+    assert roles["audio"] == "podcast.m4a"
+    assert run.targets_present == [], \
+        f"an ffmpeg target still existed when the encode started: {run.targets_present}"
+    assert (out / "podcast.wav").read_bytes() != stale_master
+    assert (out / "podcast.m4a").read_bytes() != stale_audio
+    encodes = [c for c in run.calls if c[0].endswith("ffmpeg")]
+    assert encodes and all("-y" in c and "-n" not in c for c in encodes), encodes
 
 
 def test_a_fake_narration_also_drives_the_podcast(data):
