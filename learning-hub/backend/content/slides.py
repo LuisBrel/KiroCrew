@@ -94,10 +94,14 @@ class NarratedSlides:
         audio = registry.get("narration").speak(lines, spec["language"], out, engine=spec["engine"],
                                                 rate=spec["rate"], tail_silence=spec["tail_silence"],
                                                 stem="slide", joined="narration")
-        quiet = [ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-n"]
+        # `-y`, never `-n`: ffmpeg refuses to overwrite an existing file with `-n` and still exits 0,
+        # so a previous attempt's clip left in this folder would be handed back as this render's
+        # output -- and the probe below would happily measure it. A re-render replaces.
+        quiet = [ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-y"]
         clips = []
         for index, (slide, cue) in enumerate(zip(slides, audio["cues"]), 1):
             clip = out / f"clip-{index:03d}.mp4"
+            clip.unlink(missing_ok=True)
             # A slide changes only if `slides.motion` says so, and that setting is OFF by default on
             # purpose: VIDEO_MODEL_ONLY.md bans "slideshows or camera motion over a still image" as a
             # substitute for scene animation, so moving a slide is the owner's call to make, not a
@@ -115,6 +119,7 @@ class NarratedSlides:
         listing = out / "clips.concat.txt"
         listing.write_text("".join(f"file '{name}'\n" for name in clips), encoding="utf-8", newline="\n")
         video = out / f"{KIND}.mp4"
+        video.unlink(missing_ok=True)
         self.run(quiet + ["-f", "concat", "-safe", "1", "-i", listing, "-c", "copy",
                           "-movflags", "+faststart", video], timeout=timeout)
         duration = self._probe(ffprobe, video, timeout)

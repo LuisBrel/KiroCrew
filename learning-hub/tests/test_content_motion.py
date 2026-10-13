@@ -5,6 +5,7 @@ input is refused before anything is spawned. The end-to-end render is driven thr
 engine's own tests and, once, by hand in the running app.
 """
 import pathlib
+import shutil
 import sys
 
 import pytest
@@ -31,10 +32,15 @@ class Fake:
 
 # ---------------------------------------------------------------- the camera push
 
-def test_the_push_names_the_output_size_and_ramps_with_the_frame_number():
+def test_the_push_letterboxes_and_ramps_with_the_frame_number():
+    """LETTERBOX, never a cover-crop. Every picture this app makes is square (IMAGE_SIZES are
+    512/768/1024/1328), so "increase" + crop on a doubled canvas would throw away the top and bottom
+    22% of a diagram -- its title, and the labels along the bottom edge. The still path has always
+    letterboxed; a slide that moves must frame the picture the same way."""
     one = motion.zoom_filter(1280, 720, 4.0)
     assert "s=1280x720" in one and "fps=25" in one
-    assert "force_original_aspect_ratio=increase" in one
+    assert "force_original_aspect_ratio=decrease" in one and "pad=" in one
+    assert "force_original_aspect_ratio=increase" not in one and "crop=" not in one
     # the zoom must depend on `on` (the OUTPUT frame), never on a constant
     assert "z='1+" in one and "*on'" in one
     assert one.rstrip().endswith("format=yuv420p")
@@ -94,6 +100,7 @@ def test_a_missing_frame_is_refused_before_anything_is_spawned(tmp_path):
 # ---------------------------------------------------------------- frames -> video
 
 def _png(path, width, height, base):
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(base.solid_png(width, height))
     return path
 
@@ -123,10 +130,25 @@ def test_no_frames_and_a_bad_frame_are_both_refused(tmp_path):
     empty.write_bytes(b"")
     with pytest.raises(motion.ContentError, match="missing or empty"):
         motion.frames_to_video(Fake(), [empty], tmp_path / "out.mp4")
-    notpng = tmp_path / "frame-0002.png"
+    notpng = tmp_path / "frame-0001.png"
     notpng.write_bytes(b"this is not a png at all")
     with pytest.raises(motion.ContentError, match="not a PNG"):
         motion.frames_to_video(Fake(), [notpng], tmp_path / "out.mp4")
+
+
+def test_an_existing_output_is_replaced_not_returned_as_success(tmp_path):
+    """ffmpeg's `-n` refuses to overwrite an existing file and STILL exits 0 (measured: rc=0, the
+    old bytes left in place). A leftover mp4 from an earlier attempt would therefore pass the
+    "did it write a video" check and be handed back as this render's output. The target is removed
+    and ffmpeg told `-y` instead, so an encode that writes nothing is a refusal, not a success."""
+    frames = [_png(tmp_path / f"frame-{n:04d}.png", 320, 180, base) for n in (1, 2)]
+    out = tmp_path / "out.mp4"
+    out.write_bytes(b"a stale clip from an earlier attempt")
+    run = Fake()  # records the command and writes nothing, exactly like a refused encode
+    with pytest.raises(motion.ContentError, match="wrote no video"):
+        motion.frames_to_video(run, frames, out)
+    assert not out.exists(), "the stale output was still there when ffmpeg would have run"
+    assert "-y" in run.calls[0] and "-n" not in run.calls[0], run.calls[0]
 
 
 def test_supported_says_what_this_machine_can_do(monkeypatch):
@@ -134,5 +156,110 @@ def test_supported_says_what_this_machine_can_do(monkeypatch):
     ok, why = motion.supported()
     assert ok is False and "macOS" in why
     monkeypatch.setattr(motion.sys, "platform", "darwin")
-    monkeypatch.setattr(motion.shutil, "which", lambda name: "/usr/bin/sips")
+    monkeypatch.setattr(motion.shutil, "which", lambda name: "/usr/bin/" + name)
     assert motion.supported() == (True, "")
+    # a Mac with sips but no ffmpeg cannot encode anything, and says so
+    monkeypatch.setattr(motion.shutil, "which", lambda name: "/usr/bin/sips" if name == "sips" else None)
+    ok, why = motion.supported()
+    assert ok is False and "ffmpeg" in why
+
+
+def test_a_push_too_slow_to_be_visible_is_refused():
+    """A step that formats as 0.000000 would render a static frame while the manifest claimed a
+    push-in. Refuse it instead of quietly producing a still labelled as movement."""
+    with pytest.raises(motion.ContentError, match="too slow"):
+        motion.zoom_filter(1280, 720, 90000)
+
+
+def test_a_gap_in_the_numbering_is_refused(tmp_path):
+    """ffmpeg reads the whole numbered sequence, so a gap silently shortens the video."""
+    a = _png(tmp_path / "frame-0001.png", 320, 180, base)
+    c = _png(tmp_path / "frame-0003.png", 320, 180, base)
+    with pytest.raises(motion.ContentError, match="no gaps"):
+        motion.frames_to_video(Fake(), [a, c], tmp_path / "out.mp4")
+
+
+def test_a_stale_frame_in_the_directory_is_refused(tmp_path):
+    """A frame nobody listed would still be encoded -- at whatever size it happens to be."""
+    frames = [_png(tmp_path / f"frame-{n:04d}.png", 320, 180, base) for n in (1, 2)]
+    _png(tmp_path / "frame-0003.png", 800, 600, base)
+    with pytest.raises(motion.ContentError, match="stale frames"):
+        motion.frames_to_video(Fake(), frames, tmp_path / "out.mp4")
+
+
+def test_frames_from_two_directories_are_refused(tmp_path):
+    a = _png(tmp_path / "one" / "frame-0001.png", 320, 180, base)
+    b = _png(tmp_path / "two" / "frame-0002.png", 320, 180, base)
+    with pytest.raises(motion.ContentError, match="one directory"):
+        motion.frames_to_video(Fake(), [a, b], tmp_path / "out.mp4")
+
+
+# ---------------------------------------------------------------- the real thing
+
+REAL = sys.platform == "darwin" and shutil.which("ffmpeg")
+
+
+def _striped_png(path, size, top, bottom):
+    """A square PNG whose FIRST row is *top* and LAST row is *bottom*, grey between.
+
+    `base.solid_png` writes one flat colour, which cannot show a crop: this can. Nothing about the
+    picture is special -- it is only unmistakable.
+    """
+    import struct
+    import zlib
+
+    def chunk(tag, data):
+        return (struct.pack(">I", len(data)) + tag + data
+                + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF))
+
+    rows = []
+    for y in range(size):
+        rgb = top if y == 0 else (bottom if y == size - 1 else (128, 128, 128))
+        rows.append(b"\x00" + bytes(rgb) * size)
+    header = struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0)
+    path.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header)
+                     + chunk(b"IDAT", zlib.compress(b"".join(rows), 9)) + chunk(b"IEND", b""))
+    return path
+
+
+def _row_colour(ffmpeg, video, y, x=0):
+    """The colour of one pixel of the first frame, read straight back out of ffmpeg.
+
+    `format=rgb24` comes FIRST because the encoded clip is yuv420p, which needs even dimensions: a
+    one-pixel-tall crop of a yuv frame is refused outright.
+    """
+    import subprocess
+    raw = subprocess.run([ffmpeg, "-v", "error", "-i", str(video), "-vf",
+                          f"format=rgb24,crop=1:1:{x}:{y}", "-frames:v", "1",
+                          "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                         capture_output=True, check=True).stdout
+    return tuple(raw[:3])
+
+
+@pytest.mark.skipif(not REAL, reason="needs a real ffmpeg to encode and re-read a frame")
+def test_a_real_push_keeps_the_whole_picture(tmp_path):
+    """The gate a code review said was missing: a REAL encode, on a picture whose top and bottom rows
+    are unmistakable, proving the push letterboxes instead of cover-cropping.
+
+    This is not theoretical. Every picture this app produces is square, so the earlier
+    `force_original_aspect_ratio=increase` + `crop` scaled a 1024² diagram to 2560² and then cut it
+    to 2560x1440 -- silently discarding the top and bottom 22%, title and bottom labels included,
+    while the manifest still said "slow push-in per slide". Substring assertions on the filter could
+    not see that; only the frame can.
+    """
+    import subprocess
+
+    ffmpeg = shutil.which("ffmpeg")
+    picture = _striped_png(tmp_path / "slide.png", 256, (255, 0, 0), (0, 255, 0))
+    out = tmp_path / "clip.mp4"
+    subprocess.run([ffmpeg, "-y", "-hide_banner", "-loglevel", "error", "-loop", "1",
+                    "-i", str(picture), "-vf", motion.zoom_filter(320, 180, 1.0),
+                    "-t", "1", "-c:v", "libx264", "-pix_fmt", "yuv420p", str(out)], check=True)
+    # The picture's own first and last rows are still in the frame, so nothing was cropped away.
+    # Compared by channel ORDER, not brightness: the encode is yuv420p and dims the colours.
+    # x=160 is the middle of the 320-wide frame, where the picture sits; x=0 is the letterbox bar.
+    top, bottom = _row_colour(ffmpeg, out, 0, x=160), _row_colour(ffmpeg, out, 179, x=160)
+    assert top[0] > top[1] + 30 and top[0] > top[2] + 30, f"the picture's top row is gone: {top}"
+    assert bottom[1] > bottom[0] + 30 and bottom[1] > bottom[2] + 30, f"its bottom row is gone: {bottom}"
+    # and the sides are letterboxed, not stretched to the edge
+    assert _row_colour(ffmpeg, out, 90, x=0) == (0, 0, 0), "expected a letterbox bar down the side"

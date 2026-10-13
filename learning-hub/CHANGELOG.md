@@ -2,6 +2,51 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.13.9 — 2026-10-13: the animation policy is written down, and an encode stops trusting a stale file
+
+- **`docs/ANIMATION.md` is new — the document the 0.13.8 note promised and never wrote.** That note
+  ended "See `docs/` and the walkthrough artefacts"; no such document existed. This one carries the
+  owner's 2026-09-14 ruling quoted verbatim (the hard rule banning "slideshows or camera motion over
+  a still image" as scene animation, line 7's permission that "Code may orchestrate models, edit
+  footage, composite exact labels/equations", and "No accepted model adapter means unavailable, not a
+  silent drawing fallback"), the routes and what each really costs (ffmpeg-only motion: **zero new
+  dependencies**; Manim CE: one pip dependency, MIT; MiniMax H3: already installed; and the rejected
+  Node build chains, browsers in the render path, PyMuPDF/AGPL and Pillow-as-encoder), the verified
+  prototype evidence, the video-model verdict below, and the decision **still waiting on the owner**.
+- **The video-model route was exercised, not asserted.** MiniMax H3 through ComfyUI
+  (`minimax_h3_fl2va_pruned_int8_convrot.safetensors` with its 4-step LoRA, 832×480, 124 frames,
+  fixed seed, a still first frame carrying exact labels and numbers) produced a real 5.167 s H.264
+  file in **564 s**, with an AAC stream that is effectively silent (`mean_volume -91.0 dB`). Verdict:
+  **not usable for teaching a diagram** — the title and `A`/`B`/`C` survived, but `m = 2.5` drifted to
+  `m = 2.4` and `r = 3.14` to `r = 3.13`, a hallucinated arc appeared, and the smallest caption became
+  illegible. The route stays open for the atmospheric and scene inserts the ruling intends it for.
+- **A stale mp4 can no longer pass as a render (ffmpeg's `-n` really does exit 0).** Measured on this
+  host: `ffmpeg -n` refuses to overwrite an existing output, prints "already exists", and returns
+  **rc=0** with the old bytes untouched — so a clip left in the folder by an earlier attempt satisfied
+  "did it write a video" and would have been reported as this render's result. `frames_to_video` now
+  removes its target and passes `-y`, and the narrated-slides backend does the same for each clip and
+  the final concat. Two tests pin it, one of them driving a real encode. The narration and podcast
+  backends keep `-n` for their own muxes: the same trade-off, pinned deliberately by
+  `tests/test_content_narration.py`, and **not** changed here.
+- **The independent review's verdict is recorded, not hidden.** An adversarial read-only review of
+  `motion.py`, `slides.py`, `config.py` and the new tests rated the camera push and the sequence
+  guards sound and returned **no-ship for turning motion on** — consistent with the switch staying off.
+  Its remaining findings are written into `docs/ANIMATION.md`: a flat colour card has nothing to push
+  in on, so with `slides.motion: true` it would encode a static clip while the manifest claimed a push
+  (fix this before choosing option 1); `motion.supported()` resolves ffmpeg from PATH only and demands
+  `sips`, so it disagrees with `slides.status()`/`config.find_tool` and has no caller in the app;
+  `frames_to_video` takes the ffmpeg path as an argument rather than reading `tools.ffmpeg` (no
+  backend calls it yet); `base.png_size` reads 24 header bytes, so a truncated PNG whose header
+  survives is accepted — the property `image.py` has always relied on; and the too-slow-push guard is
+  about the six decimals ffmpeg receives, not about how far the shot actually moves.
+- **One line of the 0.13.8 note was corrected in place, and disclosed here rather than silently:** its
+  "See `docs/` and the walkthrough artefacts" now reads "See `docs/ANIMATION.md` and the walkthrough
+  artefacts". Nothing else in that entry changed.
+
+**Not verified and not claimed:** no animated content kind is registered anywhere, `slides.motion` is
+still false, so nothing in the shipped app moves, and the 900×480 prototype and the H3 clip are route
+evidence, not accepted teaching artefacts.
+
 ## 0.13.8 — 2026-10-13: a motion engine, and the policy switch it must wait on
 
 - **`backend/content/motion.py` is new**: the two pieces an animated explainer needs, and they are
@@ -22,7 +67,7 @@ This is the Learning Hub app's change log. The bundled engine keeps its own in `
 
 **Verified separately, nothing shipped:** 24 authored SVG frames rasterised by `sips` in 0.37 s and
 encoded to a real 900×480 H.264 mp4 by ffmpeg (~1 s for 2 s of motion), with element-level movement
-confirmed frame by frame. See `docs/` and the walkthrough artefacts; this is the evidence the
+confirmed frame by frame. See `docs/ANIMATION.md` and the walkthrough artefacts; this is the evidence the
 question below is waiting on.
 
 ## 0.13.7 — 2026-10-13: the Length chips say how many minutes, and pictures stop being asked for maths

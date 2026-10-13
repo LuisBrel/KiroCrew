@@ -198,3 +198,21 @@ def test_motion_must_be_a_real_boolean(data):
     path.write_text(json.dumps({"slides": {"motion": "yes please"}}), encoding="utf-8")
     with pytest.raises(ContentError):
         config.load()
+
+
+def test_every_slide_encode_replaces_its_target(data, mac):
+    """ffmpeg's `-n` refuses to overwrite and still exits 0 (measured on this host), so a clip left
+    in the job folder by an earlier attempt would be handed back as this render's video and the
+    probe would measure it happily. Every encode here must replace, not re-use."""
+    run = fakes.FakeRun()
+    registry.use({"narration": Narration(run=run), "narrated-slides": NarratedSlides(run=run)})
+    script = api.save_script("computer-vision", "slides", deck())
+    job = api.request("computer-vision", script["script_id"], "narrated-slides")
+    assert job["status"] == "completed", job
+    # This backend's own encodes: the per-slide clips and the concat, both writing an .mp4. The
+    # narration backend's own ffmpeg muxes (writing .wav) are its business, not this test's.
+    encodes = [call for call in run.calls
+               if str(call[0]).endswith("ffmpeg") and str(call[-1]).endswith(".mp4")]
+    assert encodes, run.calls
+    for call in encodes:
+        assert "-y" in call and "-n" not in call, call

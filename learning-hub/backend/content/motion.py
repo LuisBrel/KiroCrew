@@ -19,7 +19,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from .base import ContentError
+from .base import ContentError, png_size
 
 #: A slow, careful pace. A still that moves too fast reads as a lurch, not as a camera.
 FPS = 25
@@ -50,9 +50,15 @@ def zoom_filter(width: int, height: int, seconds: float, *, fps: int = FPS,
         raise ContentError("A frame needs a positive width and height")
     frames = max(1, int(round(max(0.1, seconds) * fps)))
     step = amount / frames
-    return (f"scale={width * 2}:{height * 2}:force_original_aspect_ratio=increase,"
-            f"crop={width * 2}:{height * 2},"
-            f"zoompan=z='1+{step:.6f}*on':d=1:"
+    # Guard the number that actually reaches ffmpeg, not the float it came from: a step of 4.4e-8 is
+    # positive but formats as 0.000000, which would render a static frame while the manifest still
+    # claimed a push-in. A slow shot is refused rather than mislabelled.
+    rendered = f"{step:.6f}"
+    if float(rendered) <= 0:
+        raise ContentError("The push is too slow to be visible; shorten the shot or raise the amount")
+    return (f"scale={width * 2}:{height * 2}:force_original_aspect_ratio=decrease,"
+            f"pad={width * 2}:{height * 2}:(ow-iw)/2:(oh-ih)/2,"
+            f"zoompan=z='1+{rendered}*on':d=1:"
             f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s={width}x{height}:fps={fps},"
             f"format=yuv420p")
 
@@ -72,25 +78,55 @@ def svg_to_png(run, svg_path, out_path, timeout: int = 120) -> Path:
 
 
 def frames_to_video(run, frames, out_path, *, fps: int = FPS, timeout: int = 900,
-                    ffmpeg: str = "ffmpeg") -> Path:
+                    ffmpeg: str | None = None) -> Path:
     """A numbered PNG sequence -> one silent mp4, for a diagram animated frame by frame.
 
     The frames must all be the same size: ffmpeg would happily pad a mismatch into a stuttering
     clip, and a diagram whose parts jump between sizes is worse than one that does not move.
+
+    ffmpeg is handed the PATTERN ``frame-%04d.png``, not a list, so it reads that whole numbered
+    sequence from the directory -- it does not read the list it was given. A gap in the numbering, a
+    stale extra frame, or a frame from a second directory would therefore silently shorten,
+    substitute or lengthen the video instead of failing. Every one of those is checked here, because
+    the alternative is a plausible-looking mp4 that is not the animation that was asked for.
+
+    An existing file at *out_path* is replaced, never re-used: ffmpeg's ``-n`` refuses to overwrite
+    and still exits 0, so the leftover file would satisfy the write check below and be reported as
+    this render's video.
     """
     frames = [Path(frame) for frame in frames]
     if not frames:
         raise ContentError("A video needs at least one frame")
+    parent = frames[0].parent
     for frame in frames:
+        if frame.parent != parent:
+            raise ContentError("Every frame must sit in one directory; ffmpeg reads the numbered "
+                               f"sequence from one place, and {frame.parent} is not {parent}")
         if not frame.is_file() or frame.stat().st_size == 0:
             raise ContentError(f"Frame {frame.name} is missing or empty")
-    sizes = {_png_size(frame) for frame in frames}
+    for index, frame in enumerate(frames, 1):
+        if frame.name != f"frame-{index:04d}.png":
+            raise ContentError(f"The frames must be named frame-0001.png upward with no gaps; "
+                               f"{frame.name} is not frame-{index:04d}.png")
+    on_disk = sorted(parent.glob("frame-*.png"))
+    if len(on_disk) != len(frames):
+        raise ContentError(f"{parent} holds {len(on_disk)} frame-*.png files but {len(frames)} were "
+                           "given; ffmpeg would encode the whole sequence, stale frames and all")
+    sizes = {png_size(frame) for frame in frames}
     if len(sizes) != 1:
         raise ContentError(f"The frames are not all the same size: {sorted(sizes)}")
     width, height = sizes.pop()
+    ffmpeg = ffmpeg or shutil.which("ffmpeg")
+    if not ffmpeg:
+        raise ContentError("ffmpeg is not on PATH; set tools.ffmpeg in data/content/config.json "
+                           "and pass it in.")
     target = Path(out_path)
     target.parent.mkdir(parents=True, exist_ok=True)
-    run([ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-n",
+    # `-y` with the target removed first, never `-n`, for the reason in the docstring; svg_to_png
+    # replaces its own output the same way.
+    if target.exists():
+        target.unlink()
+    run([ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-y",
          "-framerate", str(fps), "-i", str(frames[0].parent / "frame-%04d.png"),
          "-vf", f"scale={width}:{height}:flags=lanczos,format=yuv420p",
          "-c:v", "libx264", "-crf", "18", "-movflags", "+faststart", str(target)], timeout=timeout)
@@ -99,19 +135,12 @@ def frames_to_video(run, frames, out_path, *, fps: int = FPS, timeout: int = 900
     return target
 
 
-def _png_size(path: Path) -> tuple[int, int]:
-    """(width, height) of a PNG, from its own header -- no image library needed."""
-    with open(path, "rb") as handle:
-        header = handle.read(24)
-    if len(header) < 24 or header[:8] != b"\x89PNG\r\n\x1a\n":
-        raise ContentError(f"{path.name} is not a PNG")
-    return (int.from_bytes(header[16:20], "big"), int.from_bytes(header[20:24], "big"))
-
-
 def supported() -> tuple[bool, str]:
     """Whether motion can run here, and the sentence to show when it cannot."""
     if sys.platform != "darwin":
         return False, "Animated SVG frames need macOS sips; elsewhere use PNG frames and ffmpeg."
     if not shutil.which("sips"):
         return False, "sips is missing, so an SVG cannot be turned into frames on this machine."
+    if not shutil.which("ffmpeg"):
+        return False, "ffmpeg is missing, so the frames could not be encoded into a video."
     return True, ""
