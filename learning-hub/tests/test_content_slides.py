@@ -158,3 +158,43 @@ def test_real_ffmpeg_narrated_slides_on_a_mac(data, tmp_path):
             "rate": 165, "tail_silence": 0.3, "slides": [{"id": "s1", "narration": "Hello.", "color": "#123456"}]}
     roles = NarratedSlides().render(spec, tmp_path / "real")
     assert (tmp_path / "real" / roles["video"]).stat().st_size > 1000
+
+
+def test_a_slide_is_still_unless_the_owner_turns_motion_on(data, mac):
+    """VIDEO_MODEL_ONLY.md bans "slideshows or camera motion over a still image" as a substitute for
+    scene animation, so this backend must never move a slide on its own initiative. The default is a
+    fitted still -- exactly the frame it always produced -- and `slides.motion` is the single place
+    the owner can say otherwise. The manifest records which one was used, so a finished artifact never
+    claims more than it is."""
+    path = config.config_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    def render():
+        run = fakes.FakeRun()
+        registry.use({"narration": Narration(run=run), "narrated-slides": NarratedSlides(run=run)})
+        script = api.save_script("computer-vision", "slides", deck())
+        job = api.request("computer-vision", script["script_id"], "narrated-slides")
+        assert job["status"] == "completed", job
+        folder = data / "content" / "computer-vision" / job["job_id"]
+        clip = [c for c in run.calls if "-loop" in c][0]
+        return clip[clip.index("-vf") + 1], json.loads((folder / "slides.json").read_text(encoding="utf-8"))
+
+    view, manifest = render()
+    assert "zoompan" not in view and "pad=" in view, view
+    assert manifest["motion"] == "still"
+    assert manifest["generated_video"] is False
+
+    path.write_text(json.dumps({"slides": {"motion": True}}), encoding="utf-8")
+    view, manifest = render()
+    assert "zoompan" in view, view
+    assert manifest["motion"] == "slow push-in per slide"
+    assert manifest["generated_video"] is False, "moving a slide still does not make it generated video"
+
+
+def test_motion_must_be_a_real_boolean(data):
+    """This knob records a policy decision, so a truthy typo must not switch the route on."""
+    path = config.config_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"slides": {"motion": "yes please"}}), encoding="utf-8")
+    with pytest.raises(ContentError):
+        config.load()

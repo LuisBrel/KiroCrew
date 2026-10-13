@@ -71,6 +71,13 @@ DEFAULTS = {
     # forced aligner that times the words the script meant. Unset means the capability reports
     # not-configured; nothing is downloaded for it.
     "captions": {"python": None, "model_dir": None, "aligner_dir": None},
+    # Whether a narrated SLIDE may move. Off, and it must stay off until the owner says otherwise:
+    # learning-protocol/docs/learning-media/VIDEO_MODEL_ONLY.md bans "slideshows or camera motion
+    # over a still image" as a substitute for scene animation, and a slide that pushes in is exactly
+    # that route. A narrated slide deck was already permitted as its own honest kind (never
+    # registered as generated video); making it move is a separate decision, and this is where it
+    # is recorded. The capability itself lives in content/motion.py either way.
+    "slides": {"motion": False},
     "jobs": {"max_concurrent": 1, "timeout": 1800, "deadline": 7200},
 }
 #: Named delivery presets: a preset maps its name to the *knob values* it stands for, so
@@ -262,6 +269,10 @@ def _validate(cfg):
     for key in ("python", "model_dir", "aligner_dir"):
         cfg["captions"][key] = _path(cfg["captions"][key], f"captions.{key}")
     j["max_concurrent"] = _int(j["max_concurrent"], "jobs.max_concurrent", 1, 4)
+    # A boolean, and deliberately nothing cleverer: this one records a policy decision, so a typo
+    # that reads as truthy must not quietly switch a banned route on.
+    if type(cfg["slides"]["motion"]) is not bool:
+        raise _bad("slides.motion", "must be true or false")
     j["timeout"] = _int(j["timeout"], "jobs.timeout", 30, 86400)
     j["deadline"] = _int(j["deadline"], "jobs.deadline", 60, 172800)
     return cfg

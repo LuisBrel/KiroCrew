@@ -1,0 +1,117 @@
+"""Motion: giving a still frame the movement of a camera, and a set of frames the movement of an idea.
+
+Before this module the app could only hold a picture still in a video. Two things it can do now,
+and they are the same trick -- frames in, an mp4 out -- using tools that are already here:
+
+* ``sips`` rasterises an authored SVG **at its own size** (a macOS system tool, like ffmpeg, so it
+  costs no dependency). ``qlmanage`` also renders SVG but pads the result to a square, which would
+  put a black bar under every diagram, so it is deliberately not used.
+* ``ffmpeg`` does the camera push (``zoompan``) and the encoding.
+
+**Nothing here invents a pixel.** The frames are authored -- the app's own SVG engine writes them --
+and the motion is arithmetic over those frames. That is the whole reason an animated diagram can be
+trusted where a generated video cannot: the labels, the numbers and the shapes are exactly the ones
+that were drawn, frame after frame, and the same input always produces the same file.
+"""
+from __future__ import annotations
+
+import shutil
+import sys
+from pathlib import Path
+
+from .base import ContentError
+
+#: A slow, careful pace. A still that moves too fast reads as a lurch, not as a camera.
+FPS = 25
+#: How far the camera pushes in over one shot. Ten percent is visible and stays comfortable.
+ZOOM_AMOUNT = 0.10
+
+
+def _sips() -> str:
+    """The macOS SVG rasteriser, or a ContentError that says what is missing and why."""
+    if sys.platform != "darwin":
+        raise ContentError("Animating an SVG needs `sips`, which only macOS has; on another platform "
+                           "render the frames to PNG another way and encode them with ffmpeg.")
+    found = shutil.which("sips") or ("/usr/bin/sips" if Path("/usr/bin/sips").is_file() else "")
+    if not found:
+        raise ContentError("Animating an SVG needs `sips`, and this machine has no sips on PATH.")
+    return found
+
+
+def zoom_filter(width: int, height: int, seconds: float, *, fps: int = FPS,
+                amount: float = ZOOM_AMOUNT) -> str:
+    """One slow camera push over a still, as a single ffmpeg filter.
+
+    The still is scaled up **first** and the push is a crop out of that larger copy. Zooming the
+    original would resample the same few pixels and shimmer along every edge -- the classic
+    Ken-Burns artefact -- and doubling is the cheapest scale that hides it.
+    """
+    if width <= 0 or height <= 0:
+        raise ContentError("A frame needs a positive width and height")
+    frames = max(1, int(round(max(0.1, seconds) * fps)))
+    step = amount / frames
+    return (f"scale={width * 2}:{height * 2}:force_original_aspect_ratio=increase,"
+            f"crop={width * 2}:{height * 2},"
+            f"zoompan=z='1+{step:.6f}*on':d=1:"
+            f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s={width}x{height}:fps={fps},"
+            f"format=yuv420p")
+
+
+def svg_to_png(run, svg_path, out_path, timeout: int = 120) -> Path:
+    """Rasterise one authored SVG to a PNG at the SVG's own size. Raises rather than half-writing."""
+    source, target = Path(svg_path), Path(out_path)
+    if not source.is_file():
+        raise ContentError(f"There is no frame to rasterise: {source.name}")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if target.exists():
+        target.unlink()
+    run([_sips(), "-s", "format", "png", str(source), "--out", str(target)], timeout=timeout)
+    if not target.is_file() or target.stat().st_size == 0:
+        raise ContentError(f"sips rendered nothing for {source.name}")
+    return target
+
+
+def frames_to_video(run, frames, out_path, *, fps: int = FPS, timeout: int = 900,
+                    ffmpeg: str = "ffmpeg") -> Path:
+    """A numbered PNG sequence -> one silent mp4, for a diagram animated frame by frame.
+
+    The frames must all be the same size: ffmpeg would happily pad a mismatch into a stuttering
+    clip, and a diagram whose parts jump between sizes is worse than one that does not move.
+    """
+    frames = [Path(frame) for frame in frames]
+    if not frames:
+        raise ContentError("A video needs at least one frame")
+    for frame in frames:
+        if not frame.is_file() or frame.stat().st_size == 0:
+            raise ContentError(f"Frame {frame.name} is missing or empty")
+    sizes = {_png_size(frame) for frame in frames}
+    if len(sizes) != 1:
+        raise ContentError(f"The frames are not all the same size: {sorted(sizes)}")
+    width, height = sizes.pop()
+    target = Path(out_path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    run([ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-n",
+         "-framerate", str(fps), "-i", str(frames[0].parent / "frame-%04d.png"),
+         "-vf", f"scale={width}:{height}:flags=lanczos,format=yuv420p",
+         "-c:v", "libx264", "-crf", "18", "-movflags", "+faststart", str(target)], timeout=timeout)
+    if not target.is_file() or target.stat().st_size == 0:
+        raise ContentError("ffmpeg wrote no video")
+    return target
+
+
+def _png_size(path: Path) -> tuple[int, int]:
+    """(width, height) of a PNG, from its own header -- no image library needed."""
+    with open(path, "rb") as handle:
+        header = handle.read(24)
+    if len(header) < 24 or header[:8] != b"\x89PNG\r\n\x1a\n":
+        raise ContentError(f"{path.name} is not a PNG")
+    return (int.from_bytes(header[16:20], "big"), int.from_bytes(header[20:24], "big"))
+
+
+def supported() -> tuple[bool, str]:
+    """Whether motion can run here, and the sentence to show when it cannot."""
+    if sys.platform != "darwin":
+        return False, "Animated SVG frames need macOS sips; elsewhere use PNG frames and ffmpeg."
+    if not shutil.which("sips"):
+        return False, "sips is missing, so an SVG cannot be turned into frames on this machine."
+    return True, ""

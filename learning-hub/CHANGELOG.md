@@ -2,6 +2,29 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.13.8 — 2026-10-13: a motion engine, and the policy switch it must wait on
+
+- **`backend/content/motion.py` is new**: the two pieces an animated explainer needs, and they are
+  production-ready and tested. `svg_to_png` rasterises an authored SVG **at its own size** with
+  `sips` (a macOS system tool, like ffmpeg, so it costs no dependency — `qlmanage` also renders SVG
+  but pads the result to a square, so it is deliberately not used), and `frames_to_video` turns a
+  numbered PNG sequence into an mp4 through ffmpeg. `zoom_filter` is the slow camera push a still
+  can be given. None of it invents a pixel: the frames are authored and the motion is arithmetic, so
+  the same input always gives the same file.
+- **The camera push is implemented for narrated slides but is OFF, and must stay off until the owner
+  says otherwise.** `learning-protocol/docs/learning-media/VIDEO_MODEL_ONLY.md` (owner decision
+  2026-09-14) bans "slideshows or camera motion over a still image" as a substitute for scene
+  animation — so moving a slide is the owner's decision, not a default a backend may quietly take.
+  `slides.motion` is the one place that decision is recorded, it defaults to false, a test asserts
+  the default still produces the fitted still, and the manifest says `"motion": "still"` or the push
+  it actually used. The validation refuses anything that is not a real boolean, because a truthy typo
+  must not switch a banned route on.
+
+**Verified separately, nothing shipped:** 24 authored SVG frames rasterised by `sips` in 0.37 s and
+encoded to a real 900×480 H.264 mp4 by ffmpeg (~1 s for 2 s of motion), with element-level movement
+confirmed frame by frame. See `docs/` and the walkthrough artefacts; this is the evidence the
+question below is waiting on.
+
 ## 0.13.7 — 2026-10-13: the Length chips say how many minutes, and pictures stop being asked for maths
 
 - **The Length row now carries its own estimate.** Under the chips: *"Short: about 1.2 to 2.2 min ·

@@ -12,13 +12,19 @@ import json
 import math
 from pathlib import Path
 
-from . import config, jobs, registry, runner
+from . import config, jobs, motion, registry, runner
 from .base import ContentError, make_status, solid_png
 from .narration import ffmpeg_fix, srt
 
 KIND = "narrated-slides"
 LABEL = "Narrated slides - not generated video"
 WIDTH, HEIGHT = 1280, 720
+
+
+def _fit() -> str:
+    """The still as it has always been framed: the whole picture, letterboxed, never cropped."""
+    return (f"scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=decrease,"
+            f"pad={WIDTH}:{HEIGHT}:(ow-iw)/2:(oh-ih)/2,format=yuv420p")
 
 
 def hex_rgb(value):
@@ -47,7 +53,9 @@ class NarratedSlides:
                                "Needs narration: " + narration["detail"], narration["fix"])
         return make_status(self.name, self.engine, "ready",
                            f"Still images plus {narration['engine']} narration. {LABEL}; never registered "
-                           "in the video catalogue.")
+                           "in the video catalogue."
+                           + (" Slides will move (a slow camera push)."
+                              if cfg["slides"]["motion"] else ""))
 
     def _image(self, slide, course_id, out, index):
         if "image_job" in slide:
@@ -87,14 +95,21 @@ class NarratedSlides:
                                                 rate=spec["rate"], tail_silence=spec["tail_silence"],
                                                 stem="slide", joined="narration")
         quiet = [ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-n"]
-        fit = (f"scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=decrease,"
-               f"pad={WIDTH}:{HEIGHT}:(ow-iw)/2:(oh-ih)/2,format=yuv420p")
         clips = []
         for index, (slide, cue) in enumerate(zip(slides, audio["cues"]), 1):
             clip = out / f"clip-{index:03d}.mp4"
+            # A slide changes only if `slides.motion` says so, and that setting is OFF by default on
+            # purpose: VIDEO_MODEL_ONLY.md bans "slideshows or camera motion over a still image" as a
+            # substitute for scene animation, so moving a slide is the owner's call to make, not a
+            # default this backend may quietly take. With the setting off the picture is fitted
+            # exactly as it always was.
+            seconds = max(0.5, float(cue["end"]) - float(cue["start"]))
+            view = (motion.zoom_filter(WIDTH, HEIGHT, seconds) if cfg["slides"]["motion"]
+                    else _fit())
             self.run(quiet + ["-loop", "1", "-i", self._image(slide, spec["course_id"], out, index),
-                              "-i", out / cue["audio_path"], "-vf", fit, "-r", "25", "-c:v", "libx264",
-                              "-tune", "stillimage", "-c:a", "aac", "-b:a", "160k", "-shortest", clip],
+                              "-i", out / cue["audio_path"], "-vf",
+                              view, "-c:v", "libx264", "-crf", "18", "-c:a", "aac", "-b:a", "160k",
+                              "-shortest", clip],
                      timeout=timeout)
             clips.append(clip.name)
         listing = out / "clips.concat.txt"
@@ -105,7 +120,9 @@ class NarratedSlides:
         duration = self._probe(ffprobe, video, timeout)
         (out / f"{KIND}.srt").write_text(srt(audio["cues"]), encoding="utf-8", newline="\n")
         manifest = {"schema_version": 1, "kind": KIND, "label": LABEL, "generated_video": False,
-                    "registered_in_video_catalogue": False, "title": spec.get("title", ""),
+                    "registered_in_video_catalogue": False,
+                    "motion": "slow push-in per slide" if cfg["slides"]["motion"] else "still",
+                    "title": spec.get("title", ""),
                     "language": spec["language"], "engine": spec["engine"], "voice": spec["voice"],
                     "duration": duration, "width": WIDTH, "height": HEIGHT,
                     "slides": [{"id": slide["id"], "image": slide.get("image_job") or slide.get("color", "#1f2937"),
