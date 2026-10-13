@@ -213,7 +213,10 @@ class Podcast:
                     # measured `total_duration` the narration backend reports. Same number, two names, so a
                     # reader had to know which backend made the file to find it. Both are kept: nothing
                     # that reads the old key breaks, and `duration` is the same measured value.
-                    "duration": round(float(result.get("total_duration") or 0), 3), **result}
+                    "duration": round(float(result.get("total_duration") or 0), 3),
+                    # ...and the word count the one-pass dialogue manifest already states, so the two
+                    # shapes of the same kind describe themselves the same way.
+                    "words": sum(len(line["text"].split()) for line in lines), **result}
         (out / "podcast.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
                                           encoding="utf-8", newline="\n")
         return {"audio": result["audio"], "subtitles": "podcast.srt", "transcript": "transcript.md",

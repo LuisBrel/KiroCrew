@@ -34,6 +34,25 @@ This is the Learning Hub app's change log. The bundled engine keeps its own in `
 five buttons are covered, including the request each one sends and the scope it uses); and a silent
 deck was rendered for real: two slides, **no audio stream at all**, 300 frames, 12.000000 s.
 
+**An independent adversarial review of this release, the same day, found two defects the tests had
+missed — both fixed here, and both now pinned on the surface that actually shows them.**
+- **A silent deck whose guide card is an ODD number of pixels tall never encoded at all.** The
+  engine's card is 188 px plus 21 per wrapped line, so its height is odd as often as not (6 of 15
+  sampled sentences), and libx264 encodes yuv420p, which refuses an odd dimension outright: the deck
+  failed with "height not divisible by 2" and left a zero-byte mp4 behind. The deck I tested by hand
+  happened to be 188. The canvas is now rounded up to even (one row of the guide's own paper), and the
+  test **finds** an odd-height card rather than hard-coding one, so it cannot go quietly stale.
+- **The Library still called a deck with no voice "Narrated slides", and the row's title said it too.**
+  The first attempt added the switch to the job *view* and asserted there — the one route the badge
+  does not read (the Library reads the listing). The switch now lives on the job RECORD, the listing
+  carries it, and the test asserts what the learner sees: the badge, the title, and that the captions
+  check (which needs audio) is not offered on a deck that has none.
+- Also fixed from the same review: a creation asked for a silent deck could adopt an already-rendered
+  NARRATED job of the same script and report itself done; the deck's own readiness read ffmpeg from
+  PATH while the render uses the configured `tools.ffmpeg` (a false refusal on a machine that sets it);
+  the manifest stated the canvas it ASKED for rather than the frames it got; and a Mac with sips
+  present but not on PATH was refused a deck the rasteriser can draw.
+
 **Honest limits, stated rather than hidden.** A silent deck's frames are the guide engine's own card
 (720 px wide, ~190–300 px tall), not a 16:9 slide — the engine ignores a width hint, and scaling it
 would need a rasteriser trick, so it is left as the engine draws it. And the studio's silent-deck

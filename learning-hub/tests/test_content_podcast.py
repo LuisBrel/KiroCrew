@@ -289,3 +289,6 @@ def test_a_turn_taking_podcast_manifest_states_its_duration_like_the_others(data
     manifest = json.loads((folder / "podcast.json").read_text(encoding="utf-8"))
     assert manifest["duration"] == round(float(manifest["total_duration"]), 3)
     assert manifest["duration"] > 0
+    # and the word count the one-pass dialogue manifest already stated: the two shapes of one kind
+    # must describe themselves the same way, or a reader has to know which engine made the file.
+    assert manifest["words"] == sum(len(turn["text"].split()) for turn in SCRIPT["turns"])

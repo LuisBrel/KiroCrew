@@ -120,6 +120,16 @@ state.jobs.push(
     created_at: NOW, updated_at: NOW, deadline: 0, outputs: {image: 'math-analysis/y/image.png'}, sha256: {}, review: 'reviewed', error: null,
     alt: 'Partial sums shown as bars that close half of the remaining gap each time.', files: {image: {url: '../../../ui/icon.svg'}}});
 
+// A silent deck, only when a test asks for one: it is a different KIND of item in the Library (a deck
+// with no voice at all), and adding it to every fixture run would change counts in the existing specs.
+if (cfg().silentDeck) {
+  state.jobs.push(
+    {job_id: 'cg-' + hex('j3', 24), backend: 'narrated-slides', kind: 'slides', course_id: 'math-analysis', script_id: null,
+      status: 'completed', created_at: NOW, updated_at: NOW, deadline: 0,
+      outputs: {video: 'math-analysis/z/narrated-slides.mp4', manifest: 'math-analysis/z/slides.json'},
+      sha256: {}, review: 'candidate', error: null, silent: true, scope: 'section:s-1-3'});
+}
+
 function err(status, text) { const e = new Error(`HTTP ${status}: ${text}`); e.status = status; throw e; }
 function failing(key) { if ((cfg().fail || []).includes(key)) err(503, 'Fixture failure'); }
 /** Fail the first `failOnce[key]` calls, then answer normally — a transient read (e.g. the

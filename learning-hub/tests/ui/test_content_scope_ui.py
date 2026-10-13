@@ -180,3 +180,27 @@ def test_an_outline_that_cannot_be_read_leaves_one_whole_course_heading(harness)
     h, page = boot_library(harness, {'guide': 'not-available'})
     assert group_titles(page) == ['Whole course']
     assert page.locator('[data-part="items"] li[data-item]').count() == 3
+
+
+def test_the_library_never_badges_a_deck_with_no_voice_as_narrated_slides(harness):
+    """Pinned on the surface that SHOWS the badge, not on the job view.
+
+    The first attempt at this added `silent` to `api.job_view` and asserted there -- and passed while
+    the Library, which reads the LISTING route, still called a deck with no voice "Narrated slides".
+    This asserts what the learner sees, and that the captions check (which needs audio) is not offered
+    on a deck that has none.
+    """
+    h, page = boot_library(harness, {'silentDeck': True})
+    deck = page.locator('li[data-item]', has=page.locator('[data-part="format"]',
+                                                           has_text='Slides (no narration)'))
+    assert deck.count() == 1, page.locator('[data-part="format"]').all_text_contents()
+    assert deck.locator('[data-part="captions"]').count() == 0
+    # ...and the row's own TITLE, which is built from the same backend words: the first fix left it
+    # reading "Narrated slides: <title>" right beside a badge that said otherwise.
+    heading = deck.locator('strong').text_content()
+    assert heading.startswith('Slides without narration'), heading
+    assert 'Narrated slides' not in heading
+    # the podcast beside it keeps both its own badge and its captions control
+    voice = page.locator('li[data-item]', has=page.locator('[data-part="format"]', has_text='Two voices'))
+    assert voice.count() == 1
+    assert voice.locator('[data-part="captions"]').count() == 1

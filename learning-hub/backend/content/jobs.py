@@ -108,7 +108,7 @@ def is_deleted(job_id) -> bool:
     return _lifecycle().get(job_id) == "deleted"
 
 
-def create(course_id, backend, spec, *, deadline_seconds, scope="course"):
+def create(course_id, backend, spec, *, deadline_seconds, scope="course", silent=False):
     job_id = new_id()
     directory = job_dir(course_id, job_id)
     directory.mkdir(parents=True, exist_ok=False)
@@ -120,7 +120,12 @@ def create(course_id, backend, spec, *, deadline_seconds, scope="course"):
            # It lives here rather than on the tutor's script: the script is the tutor's artifact
            # with its own recorded digest, while the part chosen is the app's own request, and a
            # job must stay groupable long after the script and the creation are gone.
-           "outputs": {}, "sha256": {}, "review": "candidate", "error": None, "scope": scope}
+           #
+           # `silent` sits here for the same reason: it is the app's own request, the job record is
+           # what a LISTING reads (job_view alone was not enough -- the Library reads these rows), and
+           # a deck with no voice must never be listed as "Narrated slides".
+           "outputs": {}, "sha256": {}, "review": "candidate", "error": None, "scope": scope,
+           "silent": bool(silent)}
     write_json(directory / "spec.json", spec)
     write_json(directory / "job.json", job)
     _append({"event": "created", "job_id": job_id, "course_id": course_id, "backend": backend,

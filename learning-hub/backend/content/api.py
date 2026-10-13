@@ -576,7 +576,7 @@ def request(course_id, script_id, backend, *, scope=None, silent=False):
         raise ContentError("Another content job is still running; try again when it finishes.")
     job = jobs.create(course_id, backend, build_spec(course_id, backend, record, cfg, silent=silent),
                       deadline_seconds=cfg["jobs"]["deadline"],
-                      scope=_scope_for(record, scope))
+                      scope=_scope_for(record, scope), silent=silent)
     try:
         registry.launcher()(job["job_id"])
     except Exception as exc:  # the job must not sit queued until its deadline
@@ -720,13 +720,6 @@ def job_view(job_id):
     job = jobs.load(job_id)
     shown = jobs.view(job)
     shown["transcript"], shown["transcript_source"] = _transcript(job)
-    # Whether the job was asked for WITHOUT narration. A silent deck is still the slides backend, so
-    # anything that names it by its backend alone would badge a deck with no voice "Narrated slides" --
-    # the artifact's own manifest label says otherwise, and this is what a listing reads to agree.
-    try:
-        shown["silent"] = bool((jobs.read_spec(job) or {}).get("silent"))
-    except (ContentError, KeyError):
-        shown["silent"] = False
     if shown.get("status") == "completed" and shown.get("review") == "rejected":
         shown["label"] = REJECTED_LABEL
     return shown

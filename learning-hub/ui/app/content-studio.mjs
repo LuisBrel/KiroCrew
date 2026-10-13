@@ -101,7 +101,10 @@ export function contentFileUrl(job, role) {
 
 export function jobTitle(job, scripts) {
   const s = scripts.find(x => x.id === job.script_id);
-  return s ? `${BACKEND_WORDS[job.backend].title}: ${s.title}` : BACKEND_WORDS[job.backend].title;
+  // A deck asked for without narration is still the slides backend, so naming it by the backend (which
+  // has been doing that for the badge as well) would call a file with no voice "Narrated slides".
+  const title = job && job.silent ? 'Slides without narration' : BACKEND_WORDS[job.backend].title;
+  return s ? `${title}: ${s.title}` : title;
 }
 
 export function scriptRequest(backend, title, picks = {}, tables = {}) {

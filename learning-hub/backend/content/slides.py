@@ -21,6 +21,8 @@ from __future__ import annotations
 import json
 import math
 import re
+import shutil
+import sys
 from pathlib import Path
 
 from . import config, jobs, motion, registry, runner
@@ -233,16 +235,28 @@ class NarratedSlides:
             raise ContentError("The study guide's SVG engine is not installed with this copy of "
                                "Learning Hub, so the slides' own words cannot be drawn; nothing here "
                                "invents a frame.")
-        ready, why = motion.supported()
-        if not ready:
-            raise ContentError(why)
+        # What a silent deck actually needs, asked directly rather than through `motion.supported()`:
+        # that answers for the camera push and reads ffmpeg from PATH only, while this render uses the
+        # app's own configured tool -- so it would refuse a deck on a machine whose ffmpeg is configured
+        # in `tools.ffmpeg` instead of sitting on PATH (measured), and its sentence is about frames
+        # moving rather than about a deck. Each missing piece is named here instead.
+        # Asked exactly as the rasteriser asks it (`motion._sips` falls back to /usr/bin/sips), so a
+        # Mac with the tool present but not on PATH is not refused a deck it could draw.
+        sips = shutil.which("sips") or ("/usr/bin/sips" if Path("/usr/bin/sips").is_file() else "")
+        if sys.platform != "darwin" or not sips:
+            raise ContentError("A silent deck draws each slide with sips, the macOS rasteriser, and "
+                               + ("this is not macOS." if sys.platform != "darwin"
+                                  else "this machine has no sips on PATH."))
         ffprobe = config.find_tool(cfg, "ffprobe")
         if not ffprobe:
             raise ContentError(f"ffprobe is required to measure the finished deck ({ffmpeg_fix()})")
         # The app's own configured tool, not merely whatever is first on PATH: `tools.ffmpeg` exists
-        # so a machine can name the binary it wants. None still falls back to PATH inside
-        # frames_to_video, exactly as it does for the explainer's frames.
+        # so a machine can name the binary it wants, and asking PATH alone refused decks on a machine
+        # whose ffmpeg is configured instead (measured).
         ffmpeg = config.find_tool(cfg, "ffmpeg")
+        if not ffmpeg:
+            raise ContentError("A silent deck needs ffmpeg to encode its frames; it is not on PATH and "
+                               f"tools.ffmpeg is not set ({ffmpeg_fix()})")
         timeout = cfg["jobs"]["timeout"]
 
         out = Path(out_dir)
@@ -268,6 +282,12 @@ class NarratedSlides:
         # (svg_inline.fitted), anchored to the top left, so the rasteriser is never asked to pad or
         # to resize anything.
         canvas = (max(width for width, _ in sizes), max(height for _, height in sizes))
+        # An even canvas, because the encode is yuv420p and libx264 refuses an odd dimension outright:
+        # the engine's card is 188 px plus 21 per wrapped line, so its height is odd as often as not
+        # (measured: 6 of 15 sampled sentences), and an odd deck failed to encode at all -- "height not
+        # divisible by 2", with a zero-byte mp4 left behind. Rounding UP costs one row of the guide's
+        # own paper at the bottom and nothing else.
+        canvas = ((canvas[0] + 1) // 2 * 2, (canvas[1] + 1) // 2 * 2)
 
         frames = []
         for index, raw in enumerate(svgs, 1):
@@ -278,6 +298,14 @@ class NarratedSlides:
             sheet = out / f"frame-{index:04d}.svg"
             sheet.write_text(fitted, encoding="utf-8", newline="\n")
             frames.append(motion.svg_to_png(self.run, sheet, out / f"frame-{index:04d}.png"))
+        # The canvas is what the frames were fitted to; this is what they actually came out as. The
+        # manifest states the measurement, not the request, so a rasteriser that disagreed with the
+        # picture could not put a number in the manifest that no frame has.
+        measured = {motion.png_size(frame) for frame in frames}
+        if len(measured) != 1:
+            raise ContentError(f"The frames came out at more than one size ({sorted(measured)}); ffmpeg "
+                               "takes the set at a single size and would refuse it.")
+        width, height = measured.pop()
         video = motion.frames_to_video(self.run, frames, out / f"{KIND}.mp4",
                                        seconds_each=SILENT_SECONDS, ffmpeg=ffmpeg)
         # The duration is the finished file's own, measured with ffprobe through the same probe the
@@ -293,7 +321,7 @@ class NarratedSlides:
                     "engine": f"{getattr(engine, '__name__', 'guide_html.svg')} (the study guide's own "
                               "SVG engine; no model)",
                     "seconds_each": SILENT_SECONDS, "fps": motion.FPS,
-                    "width": canvas[0], "height": canvas[1], "duration": duration,
+                    "width": width, "height": height, "duration": duration,
                     "file": video.name,
                     "slides": [{"id": slide.get("id"), "text": slide_words(slide),
                                 "frame": f"frame-{index:04d}.png", "seconds": SILENT_SECONDS}

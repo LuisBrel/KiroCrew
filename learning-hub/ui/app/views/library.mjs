@@ -244,7 +244,9 @@ export function entry(api, courseId, item, opts = {}) {
         : item.silent ? 'Slides (no narration)' : (FORMAT[item.backend] || 'Audio')}), reviewPill(item.reviewed));
   // Owner-only, and only for generated content: media items already have a delete in Owner tools.
   // A finished audio job can be listened back to: the captions check is offered where it applies.
-  if (item.source === 'content' && ctx && onChecked && (item.kind === 'audio' || item.kind === 'video')) {
+  // A silent deck has no audio at all, so the check can only ever refuse: it is not offered there.
+  const hasVoice = item.kind === 'audio' || (item.kind === 'video' && !item.silent);
+  if (item.source === 'content' && ctx && onChecked && hasVoice) {
     head.appendChild(captionsButton(api, courseId, item, ctx, onChecked));
   }
   if (item.source === 'content' && ctx && onDeleted) head.appendChild(deleteButton(api, courseId, item, ctx, onDeleted, media));

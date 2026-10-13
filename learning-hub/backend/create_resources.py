@@ -340,7 +340,11 @@ def _start_job(course, record, script_id):
     """Start (or adopt) B2's job for one saved script; never fakes a start."""
     record["script_id"] = script_id
     for job in jobs.list_jobs(course):
-        if job.get("script_id") == script_id and job.get("backend") == record["backend"]:
+        # `silent` is part of the identity: without it a creation asked for a silent deck adopted an
+        # already-rendered NARRATED job of the same script and reported itself done, pointing at a file
+        # with a voice in it -- and the other way round.
+        if job.get("script_id") == script_id and job.get("backend") == record["backend"] \
+                and bool(job.get("silent")) == bool(record.get("silent")):
             record["job_id"] = job["job_id"]
             return _from_job(record, job)
     try:

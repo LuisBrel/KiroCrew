@@ -28,7 +28,7 @@ import create_resources as cr  # noqa: E402
 import render_bridge  # noqa: E402
 from content import api, base, config, fakes, jobs, motion, registry, runner, scripts  # noqa: E402
 from content.base import ContentError  # noqa: E402
-from content.slides import KIND, LABEL, SILENT_LABEL, SILENT_SECONDS, NarratedSlides  # noqa: E402
+from content.slides import KIND, LABEL, SILENT_LABEL, SILENT_SECONDS, NarratedSlides, frame_spec  # noqa: E402
 
 COURSE = "computer-vision"
 DECK = {"title": "Edges and Gradients", "language": "en",
@@ -65,6 +65,11 @@ def drawable(monkeypatch, *, missing=()):
     monkeypatch.setattr(motion.sys, "platform", "darwin")
     monkeypatch.setattr(motion.shutil, "which", on_path)
     monkeypatch.setattr(config, "_which", configured)
+    # The silent deck asks for itself rather than through motion.supported(): the rasteriser question
+    # in slides' own namespace, the encoder through config's resolver. Both are driven from here.
+    import content.slides as slides_module
+    monkeypatch.setattr(slides_module.sys, "platform", "darwin")
+    monkeypatch.setattr(slides_module.shutil, "which", on_path)
 
 
 def _done(stdout):
@@ -235,8 +240,10 @@ def test_a_missing_svg_engine_is_refused_with_a_sentence_naming_it(data, tmp_pat
 
 
 @pytest.mark.parametrize("missing, sentence", [
-    (("sips",), "sips is missing"),
-    (("ffmpeg",), "ffmpeg is missing")])
+    # The encoder is asked for the way the app resolves it (`tools.ffmpeg`, then PATH), so the refusal
+    # names that. sips is not here: a Mac without sips on PATH but with /usr/bin/sips is NOT refused,
+    # because the rasteriser itself falls back to that path -- the case below covers it.
+    (("ffmpeg",), "needs ffmpeg to encode its frames")])
 def test_a_missing_rasteriser_or_encoder_is_refused_before_anything_is_written(data, tmp_path, monkeypatch,
                                                                                missing, sentence):
     drawable(monkeypatch, missing=missing)
@@ -279,7 +286,7 @@ def test_frames_that_do_not_come_back_one_size_are_refused_never_padded(data, tm
     drawable(monkeypatch)
     out = tmp_path / "silent"
     run = FakeRun(taller="frame-0002.svg")
-    with pytest.raises(ContentError, match="not all the same size"):
+    with pytest.raises(ContentError, match="more than one size"):
         NarratedSlides(run=run).render(silent_spec(data), out)
     assert not (out / f"{KIND}.mp4").exists()
     assert run.tools() == ["sips", "sips"], run.calls
@@ -444,5 +451,88 @@ def test_a_listing_can_tell_a_silent_deck_from_a_narrated_one(data):
                                    deadline_seconds=60)
     assert content_api.job_view(narrated["job_id"])["silent"] is False
     silent = content_jobs.create("math-analysis", "narrated-slides",
-                                 {"kind": "slides", "silent": True}, deadline_seconds=60)
+                                 {"kind": "slides", "silent": True}, deadline_seconds=60, silent=True)
     assert content_api.job_view(silent["job_id"])["silent"] is True
+
+
+def test_the_listing_carries_the_switch_not_only_the_job_view(creations):
+    """The Library reads the LISTING route, and a listing reads the JOB RECORD.
+
+    The first attempt at this put `silent` on `job_view` alone and tested there -- and passed while
+    the Library, reading this route, still badged a deck with no voice "Narrated slides". So the
+    switch lives on the record, and this asserts the route the badge actually reads.
+    """
+    made = make("video", silent=True)
+    api.save_script("math-analysis", "slides", SLIDES_SCRIPT)
+    silent_job = listed()[0]["job_id"]
+    narrated = make("video")
+    assert narrated["silent"] is None
+    api.save_script("math-analysis", "slides", {**SLIDES_SCRIPT, "title": "The narrated one"})
+    narrated_job = api.request("math-analysis",
+                               [s for s in scripts.list_scripts("math-analysis")
+                                if s["title"] == "The narrated one"][0]["script_id"],
+                               "narrated-slides")["job_id"]
+    rows = {row["job_id"]: row for row in api.list_content("math-analysis")["jobs"]}
+    assert rows[silent_job]["silent"] is True
+    assert rows[narrated_job]["silent"] is False
+    assert api.job_view(silent_job)["silent"] is True
+
+
+def test_a_silent_creation_never_adopts_a_narrated_render_of_the_same_script(creations):
+    """A render is identified by the script AND the switch. Without the switch in that match, a
+    creation asked for a silent deck adopted an already-rendered narrated job and reported itself
+    done while pointing at a file with a voice in it -- and the other way round."""
+    made = make("video", silent=True)
+    script = api.save_script("math-analysis", "slides", SLIDES_SCRIPT)
+    narrated = api.request("math-analysis", script["script_id"], "narrated-slides")
+    assert narrated["started"] is True
+    assert jobs.read_spec(jobs.load(narrated["job_id"])).get("silent") is None
+    shown = listed()[0]                       # the creation now claims a script and starts its own job
+    assert shown["job_id"] != narrated["job_id"], "it adopted the narrated render"
+    assert jobs.read_spec(jobs.load(shown["job_id"])).get("silent") is True
+    assert api.job_view(shown["job_id"])["silent"] is True
+
+
+def test_a_mac_whose_sips_is_not_on_path_still_makes_the_deck(data, tmp_path, monkeypatch):
+    """The rasteriser falls back to /usr/bin/sips, so the deck's own check must agree with it: asking
+    PATH alone would refuse a deck this Mac can draw."""
+    drawable(monkeypatch, missing=("sips",))
+    assert pathlib.Path("/usr/bin/sips").is_file(), "this test is about the machine that HAS the fallback"
+    run = FakeRun()
+    NarratedSlides(run=run).render(silent_spec(data), tmp_path / "fallback")
+    assert run.calls, "the deck was refused even though sips could be run"
+
+
+@pytest.mark.skipif(not REAL, reason="needs macOS sips, a real ffmpeg and ffprobe")
+def test_a_card_whose_own_height_is_odd_still_encodes(data, tmp_path):
+    """The engine's card is 188 px plus 21 per wrapped line, so its height is odd as often as not --
+    and libx264 encodes yuv420p, which refuses an odd dimension outright (measured: 720x587 failed with
+    "height not divisible by 2" and left a zero-byte mp4, while the same deck narrated was fine).
+
+    The failing text is FOUND rather than hard-coded, by walking the engine's own card height, so this
+    test cannot go quietly stale when the engine's font metrics change.
+    """
+    engine = render_bridge.load_engines().get("svg")
+    assert engine is not None, "this test is about the guide engine's own card"
+    odd_text = None
+    for words in range(4, 60):
+        text = " ".join(["terms"] * words)
+        card = engine.render(frame_spec("Limits", {"id": "s1", "narration": text}, 1, 1))
+        height = int(re.search(r'height="(\d+)"', card).group(1))
+        if height % 2:
+            odd_text, odd_height = text, height
+            break
+    assert odd_text, "no odd-height card was found to test with"
+    # The premise, stated so the test cannot pass by finding an even card: this deck's own card is odd,
+    # so WITHOUT the rounding the canvas would have been odd and the encode refused.
+
+    assert odd_height % 2 == 1
+    out = tmp_path / "odd"
+    roles = NarratedSlides().render(silent_spec(data, deck={"title": "Limits", "language": "en", "slides": [{"id": "s1", "narration": odd_text}]}), out)
+    video = out / roles["video"]
+    assert video.is_file() and video.stat().st_size > 0, "an odd-height deck left no video behind"
+    manifest = json.loads((out / "slides.json").read_text(encoding="utf-8"))
+    assert manifest["height"] % 2 == 0, "the canvas is not even, so the encode would be refused"
+    assert manifest["height"] >= 188
+    frame = base.png_size(out / "frame-0001.png")
+    assert frame == (manifest["width"], manifest["height"]), "the manifest states a size no frame has"
