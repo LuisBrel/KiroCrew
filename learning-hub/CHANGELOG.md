@@ -53,6 +53,21 @@ missed — both fixed here, and both now pinned on the surface that actually sho
   the manifest stated the canvas it ASKED for rather than the frames it got; and a Mac with sips
   present but not on PATH was refused a deck the rasteriser can draw.
 
+**A measured engine bake-off, the same day, found that the popup was offering a control that does
+nothing** — thirty-nine real renders, one fixed exchange per engine, twice (every turn `calm`, every
+turn `lively`), each take probed for duration, words per second, levels and median pitch. Chatterbox's
+`speed` is inert on the installed MLX port (identical durations, sizes and pitch at 0.70 / 1.00 /
+1.30, and the port's own documentation says it ignores it), so it is **no longer offered** in the voice
+popup even though the worker still receives it. The bake-off also settled where "the tones were not
+vivid enough" comes from: the app is not at fault (the preset sentence really does arrive per turn, and
+a blunt explicit job-level direction *is* obeyed, 1.26× faster/slower on the same lines), but
+`qwen3-tts-local` **re-draws the performance** rather than changing tempo — one turn varied 2.3× across
+three identical runs — and the only engine here whose preset is a real knob is Kokoro, whose two usable
+voices share a pitch family (0.0 semitones apart) and narrate English only. Nothing installed both
+varies pace per turn and keeps two distinct hosts, so no default was changed: that trade-off is the
+owner's. The numbers are in `docs/MEDIA_WRITING_RULES.md`. Also: the one-pass Dia route now says in its
+manifest that per-turn presets and pauses are **not applied** to it, instead of dropping them silently.
+
 **Honest limits, stated rather than hidden.** A silent deck's frames are the guide engine's own card
 (720 px wide, ~190–300 px tall), not a 16:9 slide — the engine ignores a width hint, and scaling it
 would need a rasteriser trick, so it is left as the engine draws it. And the studio's silent-deck

@@ -153,7 +153,10 @@ def test_delivery_out_of_range_is_refused(data, payload):
 def test_each_engine_advertises_only_the_controls_it_reads(data):
     rows = {row["engine"]: row for row in route("GET", ["content", "settings"])["engines"]}
     assert rows["kokoro-mlx-local"]["controls"] == ["speed"]
-    assert rows["chatterbox-mlx-local"]["controls"] == ["speed", "exaggeration", "cfg_weight", "temperature"]
+    # Chatterbox's `speed` is NOT here: the app passes it to the worker, which accepts it, but the
+    # installed MLX port ignores it -- measured flat at 0.70 / 1.00 / 1.30 (identical durations, sizes
+    # and pitch). Offering a knob that changes nothing is the thing this test exists to prevent.
+    assert rows["chatterbox-mlx-local"]["controls"] == ["exaggeration", "cfg_weight", "temperature"]
     # Qwen3-TTS takes direction as words, and its speakers are the checkpoint's own list.
     assert rows["qwen3-tts-local"]["controls"] == ["instruct"]
     assert rows["qwen3-tts-local"]["languages"] == ["en", "de"]

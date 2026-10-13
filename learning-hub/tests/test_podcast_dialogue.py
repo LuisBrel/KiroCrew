@@ -132,3 +132,23 @@ def test_dia_refuses_a_language_it_cannot_speak(data, monkeypatch, tmp_path):
     monkeypatch.setattr(lp.audio(), "dia_model", lambda: str(tmp_path))
     with pytest.raises(ContentError, match="English only"):
         spec_for("de")
+
+
+def test_the_one_pass_route_says_that_turn_presets_are_not_applied(data, monkeypatch, tmp_path):
+    """Dia renders the whole exchange in one pass, so a turn's own `delivery` and `pause` never reach
+    it. Dropping them silently is the one thing the app does not do, so the manifest says so -- the
+    way it already says that turn times are not measured."""
+    monkeypatch.setattr(lp.audio(), "dia_python", lambda: sys.executable)
+    monkeypatch.setattr(lp.audio(), "dia_model", lambda: str(tmp_path))
+    _record, spec = spec_for()
+    spec["turns"] = [{"speaker": "A", "text": "What is an edge?", "delivery": "calm", "pause": 0.8},
+                     {"speaker": "B", "text": "Where brightness changes quickly.", "delivery": "lively"}]
+    run = FakeDia()
+    monkeypatch.setattr(lp.audio(), "run", run)
+    monkeypatch.setattr(runner, "run_command", run)
+    registry.use({"narration": Narration(run=run), "podcast": podcast.Podcast()})
+    out = tmp_path / "job"
+    registry.get("podcast").render(spec, out)
+    manifest = json.loads((out / "podcast.json").read_text(encoding="utf-8"))
+    assert "not applied" in manifest["turn_delivery"], manifest["turn_delivery"]
+    assert "one pass" in manifest["turn_delivery"]

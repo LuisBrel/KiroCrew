@@ -156,6 +156,12 @@ class Podcast:
                     "one_pass_dialogue": True,
                     "turn_times": "not measured: one generation renders the whole exchange; run the "
                                   "caption check for word times",
+                    # The one-pass route hands the whole exchange over as text, so a turn's own
+                    # `delivery` and `pause` never reach it. The narrator's ordinary path applies both
+                    # (narration.line_hints), so a script written for that path renders differently
+                    # here -- and the manifest says so rather than letting a listener wonder.
+                    "turn_delivery": "not applied: Dia renders the whole exchange in one pass; turn "
+                                     "presets and pauses are honoured on the turn-taking engines",
                     "review_status": "candidate-requires-listening",
                     "audio": podcast_m4a.name, "master": podcast_wav.name,
                     "duration": measured["duration"], "words": words,

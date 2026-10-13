@@ -109,6 +109,38 @@ aloud check, the closing question). That is where our rules deliberately part co
 commonly repeated details of its internal structure and its ten-to-twenty-minute length are **not**
 documented by Google, so nothing here rests on them.
 
+## What the installed engines can actually do with a preset (measured 2026-10-14)
+
+The rules above ask for a delivery preset per turn and a pause after every question. Whether that
+reaches the learner is the *engine's* business, so it was measured: one fixed four-turn exchange,
+rendered twice (every turn `calm`, then every turn `lively`), through the app's own podcast path, on
+each engine this machine has, with every take probed for duration, words per second, levels, per-turn
+SHA-256 and median pitch. Thirty-nine renders.
+
+| engine | two hosts on this machine? | the preset changed… | identical repeats differ by |
+| --- | --- | --- | --- |
+| `qwen3-tts-local` (the configured one) | yes, 9 speakers | a **re-drawn performance**, not a tempo: per-turn durations moved either way (one turn 7.12 s → 4.56 s), and the preset sentence really does arrive per turn | **2.3×** on one turn across three identical runs (7.52 / 17.04 / 7.92 s) |
+| `kokoro-mlx-local` | yes, but both usable voices are ~199 Hz apart by **0.0 semitones** | genuinely, as a knob: `speed` 0.95 → 1.1 is −9…−10 % per turn, and the sweep 0.70 / 1.00 / 1.30 is exactly proportional | to the millisecond (identical durations and sizes) |
+| `chatterbox-mlx-local` | **no** as installed (one reference clip per language, so the app refuses "the same voice") | nothing: **`speed` is inert** — 0.70 / 1.00 / 1.30 gave identical durations, sizes and pitch, and the installed port's own documentation says it ignores it | identical |
+| `higgs-mlx-local`, `voxcpm2-mlx-local` | **no** as installed (same one-clip reason) | with a measurement fixture, mixed and unstable | ±0.3–3.4 s per turn |
+| `dia-mlx-local` (one pass) | yes, but not separately measurable (one mixed stream) | nothing: the preset sits inside its own noise, which is why the manifest now says turn delivery is not applied | 1.46 s spread on identical requests |
+
+Two conclusions the app should act on, and one it should not:
+
+- **The app is not the problem.** The preset sentence reaches `qwen3-tts-local` per turn (it is in the
+  worker's own request file), and every turn's audio differs between runs. The engine **re-draws the
+  performance** instead of changing tempo, which is why "the tones were not vivid enough" is partly an
+  engine property rather than a prompt defect. A blunt, explicit job-level instruction *is* followed
+  (fast 26.88 s vs slow 39.68 s for the same lines, 1.48×), so prose works when it is unmistakable.
+- **Pace is a Kokoro-only promise on this machine**, and Kokoro's two usable voices are the same
+  family at the same pitch — so a two-host episode on Kokoro would give the learner two hosts who
+  sound alike. Nothing installed both varies pace per turn *and* keeps two distinct hosts. Which of
+  those matters more is the owner's call, not the app's: hence no default was changed.
+- Not acted on: Chatterbox's inert `speed` **is** acted on — the popup no longer offers a knob the
+  engine ignores (the worker still receives it, so a port that starts honouring it needs no change
+  here). And the one-pass Dia route now says in its manifest that per-turn presets and pauses are not
+  applied, instead of dropping them silently.
+
 ## The honest position on "search the internet"
 
 The owner's third question -- shouldn't the explainer use the course, or search? -- has two answers,

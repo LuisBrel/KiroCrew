@@ -45,7 +45,11 @@ ENGINE_LABELS = {"kokoro-mlx-local": "Kokoro-82M", "chatterbox-mlx-local": "Chat
 #: multilingual one that carries German).
 #: Extra delivery controls an engine actually reads (beyond voice + tail silence). The
 #: GUI renders exactly these, so it can never offer a knob the engine ignores.
-ENGINE_CONTROLS = {"kokoro-mlx-local": ("speed",), "chatterbox-mlx-local": ("speed", "exaggeration", "cfg_weight", "temperature"),
+#: What each engine actually reads. Chatterbox's `speed` is deliberately NOT listed: the app passes it
+#: through to the worker, which accepts it, but the installed MLX port ignores it -- measured flat at
+#: 0.70 / 1.00 / 1.30 (identical durations, identical file sizes, identical median pitch), while its
+#: own port documentation says so. A control that changes nothing is worse than no control.
+ENGINE_CONTROLS = {"kokoro-mlx-local": ("speed",), "chatterbox-mlx-local": ("exaggeration", "cfg_weight", "temperature"),
                    "macos-say": ("rate",), "qwen3-tts-local": ("instruct",),
                    "higgs-mlx-local": ("temperature",), "voxcpm2-mlx-local": ("instruct",),
                    # Dia's two speakers come from the script's tags, so it exposes no voice control.
