@@ -29,7 +29,8 @@ one:
 
 > No accepted model adapter means unavailable, not a silent drawing fallback. Poor model output
 > means reject, simplify the shot or retry a permitted model. It does not authorize switching back
-> to drawing.
+> to drawing. Provider spending, downloads and publication retain their existing authorization
+> boundaries.
 
 ## Where each route sits against that ruling
 
