@@ -70,6 +70,29 @@ def length_keys():
     return tuple(LENGTHS)
 
 
+#: The count unit and the per-unit word budget for each table a length speaks in.
+_UNITS = {"narration": ("scenes", "words_per_scene"), "podcast": ("turns", "words_per_turn"),
+          "slides": ("slides", "words_per_slide")}
+
+
+def minutes_for(kind, key):
+    """The spoken minutes a length buys for *kind* as ``(low, high)``, or ``()`` when it says nothing.
+
+    Derived from the word budget rather than asserted, and shared with ``length_line`` below, so the
+    estimate the picker SHOWS and the sentence the tutor is GIVEN can never disagree about the same
+    choice -- the failure mode when an interface rounds its own copy of a number.
+    """
+    table = LENGTH_KIND.get(kind)
+    row = LENGTHS.get(key)
+    if not table or not row:
+        return ()
+    unit, per = _UNITS[table]
+    low, high = row[table][unit]
+    words_low, words_high = row[table][per]
+    return (round(words_low * low / WORDS_PER_MINUTE, 1),
+            round(words_high * high / WORDS_PER_MINUTE, 1))
+
+
 def length_view():
     """The table the GUI renders: what each length means, the counts it produces, and -- crucially --
     the finished sentence per kind, so the interface composes the brief by picking a string from here
@@ -77,6 +100,10 @@ def length_view():
     return {key: {"label": row["label"], "blurb": row["blurb"], "note": row["note"],
                   "kinds": {kind: {name: list(pair) for name, pair in counts.items()}
                             for kind, counts in row.items() if kind in LENGTH_KIND.values()},
+                  # The minutes, keyed by the SCRIPT kind the interface works in, so a chip can say
+                  # "about 3-5 minutes" from the server's own numbers rather than computing its own.
+                  "minutes": {SCRIPT_OF_KIND[kind]: list(m)
+                              for kind in LENGTH_KIND if (m := minutes_for(kind, key))},
                   "sentences": {SCRIPT_OF_KIND[kind]: length_line(kind, key)
                                 for kind, table in LENGTH_KIND.items() if table in row}}
             for key, row in LENGTHS.items()}
@@ -93,11 +120,10 @@ def length_line(kind, key):
     if not table or not row:
         return ""
     counts = row[table]
-    unit, per = {"narration": ("scenes", "words_per_scene"), "podcast": ("turns", "words_per_turn"),
-                 "slides": ("slides", "words_per_slide")}[table]
+    unit, per = _UNITS[table]
     low, high = counts[unit]
     words_low, words_high = counts[per]
-    minutes = (round(words_low * low / WORDS_PER_MINUTE, 1), round(words_high * high / WORDS_PER_MINUTE, 1))
+    minutes = minutes_for(kind, key)
     return (f"Length: {low} to {high} {unit}, about {words_low} to {words_high} words each -- roughly "
             f"{minutes[0]} to {minutes[1]} minutes spoken. {row['note']} ")
 

@@ -121,3 +121,23 @@ def test_the_ui_style_list_still_matches_the_table():
     assert list(found) == list(styles.VARIANT_KEYS)
     for key, ask in found.items():
         assert ask == styles.STYLE_PRESETS[key]["ask"], key
+
+
+def test_the_minutes_the_picker_shows_are_the_minutes_the_brief_promises():
+    """One derivation, two readers. The estimate under the Length chips and the sentence the tutor is
+    handed are computed by the same function, so the interface can never round its own copy of the
+    number and promise a length the script cannot deliver."""
+    for key in styles.LENGTHS:
+        for kind in styles.LENGTH_KIND:
+            minutes = styles.minutes_for(kind, key)
+            if not minutes:
+                continue
+            line = styles.length_line(kind, key)
+            assert f"roughly {minutes[0]} to {minutes[1]} minutes spoken" in line, (kind, key, line)
+    view = styles.length_view()
+    # keyed by the SCRIPT kind the interface works in (a "video" is written as slides)
+    assert view["medium"]["minutes"]["narration"] == list(styles.minutes_for("narration", "medium"))
+    assert view["long"]["minutes"]["slides"] == list(styles.minutes_for("video", "long"))
+    assert view["short"]["minutes"]["podcast"] == list(styles.minutes_for("podcast", "short"))
+    assert styles.minutes_for("narration", "nonsense") == ()
+    assert styles.minutes_for("image", "medium") == ()

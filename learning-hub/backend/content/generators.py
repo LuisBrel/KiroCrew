@@ -24,9 +24,10 @@ from __future__ import annotations
 #: itself (the caption, the alt text, the transcript).
 BASE_PROMPT = ("An educational explainer illustration of {topic}.{focus} Clean flat style, clear "
                "shapes, high contrast, plain white background, simple and uncluttered. No text, "
-               "letters, numbers or labels anywhere in the picture.")
+               "letters, numbers, labels or mathematical notation anywhere in the picture.")
 BASE_NEGATIVE = ("text, letters, words, numbers, captions, labels, subtitles, writing, handwriting, "
-                 "signature, watermark, gibberish text, blurry, cluttered, long paragraphs of text")
+                 "signature, watermark, formula, equation, mathematical notation, symbols, gibberish "
+                 "text, blurry, cluttered, long paragraphs of text")
 
 #: What a picture can look like. ``size`` must be one of ``config.IMAGE_SIZES``.
 IMAGE_STYLES = {

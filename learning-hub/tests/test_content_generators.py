@@ -39,11 +39,12 @@ def test_nothing_chosen_is_the_brief_that_existed_before():
     plain = cr.image_brief("Limits", "the intuition")
     assert plain == {"prompt": "An educational explainer illustration of Limits. Focus: the intuition. "
                                "Clean flat style, clear shapes, high contrast, plain white background, "
-                               "simple and uncluttered. No text, letters, numbers or labels anywhere in "
-                               "the picture.",
+                               "simple and uncluttered. No text, letters, numbers, labels or "
+                               "mathematical notation anywhere in the picture.",
                      "negative_prompt": "text, letters, words, numbers, captions, labels, subtitles, "
-                                        "writing, handwriting, signature, watermark, gibberish text, "
-                                        "blurry, cluttered, long paragraphs of text",
+                                        "writing, handwriting, signature, watermark, formula, equation, "
+                                        "mathematical notation, symbols, gibberish text, blurry, "
+                                        "cluttered, long paragraphs of text",
                      "alt": "Explainer picture about Limits", "caption": "the intuition"}
     assert "size" not in plain, "with no look chosen the backend's own size stands"
     assert cr.tutor_request("quiz", "Limits", "", "math-analysis").startswith("Please write a short quiz of 5 questions")

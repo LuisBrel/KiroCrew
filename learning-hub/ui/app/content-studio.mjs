@@ -351,9 +351,17 @@ export function mount(el, ctx) {
       draft.styles = draft.styles.filter(usable);          // a maker that cannot use it must not keep it
       const lengthRow = Object.values(tables?.lengths || {}).some(row => row.sentences?.[scriptKind])
         ? h('div', {class: 'lh-customize-row'}, h('span', {class: 'lh-small', text: 'Length'}),
-            h('div', {class: 'lh-picks'}, Object.entries(tables?.lengths || {}).map(([key, row]) =>
-              pickButton(row.label, key === draft.length, () => { draft.length = key; drawBox(); }, row.blurb,
-                         row.sentences?.[scriptKind]))))
+            h('div', null,
+              h('div', {class: 'lh-picks'}, Object.entries(tables?.lengths || {}).map(([key, row]) =>
+                pickButton(row.label, key === draft.length, () => { draft.length = key; drawBox(); }, row.blurb,
+                           row.sentences?.[scriptKind]))),
+              // How long each choice actually is, in minutes, from the server's own word budget -- so
+              // the estimate shown here and the sentence the tutor is handed cannot disagree.
+              h('span', {class: 'lh-small', dataset: {part: 'length-minutes'},
+                         text: Object.entries(tables?.lengths || {}).map(([, row]) => {
+                           const m = row.minutes?.[scriptKind];
+                           return m && m.length === 2 ? `${row.label}: about ${m[0]} to ${m[1]} min` : '';
+                         }).filter(Boolean).join(' · ')})))
         : null;   // a kind this table says nothing about (a picture) gets no Length row
       // Only what the picker OFFERS. The always-on methods are already in every brief, and the rest
       // are kept for existing "explain it differently" links -- showing all fifteen asked a learner

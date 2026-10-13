@@ -2,6 +2,25 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.13.7 — 2026-10-13: the Length chips say how many minutes, and pictures stop being asked for maths
+
+- **The Length row now carries its own estimate.** Under the chips: *"Short: about 1.2 to 2.2 min ·
+  Medium: about 2.8 to 4.6 min · Long: about 5.3 to 7.7 min"*, in the minutes of the kind being made (a
+  podcast is not a narration). The numbers come from the server's own word budget through a shared
+  `styles.minutes_for`, the same function `length_line` uses, so the estimate the picker SHOWS and the
+  sentence the tutor is GIVEN cannot disagree about the same choice — a test holds them together.
+- **A picture is no longer asked for mathematical notation.** A diffusion model cannot draw a formula;
+  it draws confident nonsense, which is worse than nothing. Every look now forbids "letters, numbers,
+  labels or mathematical notation" and names `formula, equation, mathematical notation, symbols` in its
+  negative prompt. Maths belongs in text, where the app renders real MathML — which it already does.
+
+**Nothing was broken in the maths path.** The `a_n → L` on the owner's screenshot was the *test
+harness's* placeholder image (`installMediaStandIns` draws it into a canvas), not a render. Maths is
+genuinely rendered everywhere it appears: `POST /render` turns LaTeX into MathML, and the built study
+guides carry **hundreds** of `<math>` elements — the Mathematics guide alone has 1850, including the
+epsilon definition `∀ε > 0 ∃N ∈ ℕ ∀n ≥ N : |aₙ − L| < ε` with its own symbols glossary, plotted graphs,
+and per-formula "Meaning" cards.
+
 ## 0.13.6 — 2026-10-13: pick the model where you ask, judge what came back, and fewer pills
 
 - **The Create menu can choose the model.** The tutor bar has always been able to switch it, but a
