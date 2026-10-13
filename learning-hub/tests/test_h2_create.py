@@ -440,14 +440,15 @@ def test_a_look_choice_is_stored_and_reaches_the_saved_picture(data):
     saved = scripts.list_scripts(COURSE)
     brief = [s for s in saved if s["kind"] == "image-brief"][-1]
     record = scripts.load(COURSE, brief["script_id"])["payload"]
-    assert "each labelled with one or two words" in record["prompt"]
+    assert "plain filled dot" in record["prompt"]
+    assert "no glyphs or symbols" in record["prompt"]
     assert record["size"] == 1328 and "handwriting" in record["negative_prompt"]
 
 
 def test_the_other_kinds_ignore_a_look_they_cannot_use(data):
     row = make("narration", image_style="labeled-figure")
     assert row["image_style"] == "", "a narration has no look to choose"
-    assert "labelled with one or two words" not in row["request_text"]
+    assert "pointer lines" not in row["request_text"]
 
 
 def test_a_deck_size_reaches_the_brief(data):

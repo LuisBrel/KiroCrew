@@ -15,7 +15,7 @@ export const PRESETS = {
   image_styles: {
     'clean-diagram': {label: 'Clean diagram', blurb: 'Plain shapes.', prompt: 'plain white background', negative: 'text', size: 1024},
     'photo-analogy': {label: 'Everyday photo', blurb: 'A real-world scene.', prompt: 'photograph', negative: '', size: 1024},
-    'labeled-figure': {label: 'Labelled figure', blurb: 'Figure with labels.', prompt: 'labelled figure', negative: '', size: 1328},
+    'labeled-figure': {label: 'Pointed figure', blurb: 'Pointer lines to its parts.', prompt: 'pointer lines, no words', negative: '', size: 1328},
   },
   deck_sizes: {
     quick: {label: 'Quick drill', blurb: 'A short warm-up.', counts: {flashcards: 8, quiz: 4}},

@@ -98,7 +98,9 @@ export function createDialogs(root) {
     const list = actions || [{label: 'Close', value: null}];
     if (list.length) {
       inner.appendChild(h('div', {class: 'lh-dlg-actions'}, list.map(a => h('button', {
-        type: 'button', class: `lh-btn${a.primary ? ' primary' : ''}`, text: a.label,
+        // `danger` paints a destructive action red, so the one button that loses work cannot be
+        // mistaken for the safe one. It composes with `primary` (danger wins, rules further down).
+        type: 'button', class: `lh-btn${a.primary ? ' primary' : ''}${a.danger ? ' danger' : ''}`, text: a.label,
         dataset: a.value === null || a.value === undefined ? {close: ''} : {value: String(a.value)},
         onClick: () => close(a.value === undefined ? null : a.value)}))));
     }

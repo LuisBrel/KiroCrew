@@ -38,8 +38,12 @@ def test_nothing_chosen_is_the_brief_that_existed_before():
     """The promise the whole module rests on: an empty choice changes nothing at all."""
     plain = cr.image_brief("Limits", "the intuition")
     assert plain == {"prompt": "An educational explainer illustration of Limits. Focus: the intuition. "
-                               "Clean flat style, clear shapes, high contrast, at most a few short labels.",
-                     "negative_prompt": "blurry, cluttered, long paragraphs of text, watermark",
+                               "Clean flat style, clear shapes, high contrast, plain white background, "
+                               "simple and uncluttered. No text, letters, numbers or labels anywhere in "
+                               "the picture.",
+                     "negative_prompt": "text, letters, words, numbers, captions, labels, subtitles, "
+                                        "writing, handwriting, signature, watermark, gibberish text, "
+                                        "blurry, cluttered, long paragraphs of text",
                      "alt": "Explainer picture about Limits", "caption": "the intuition"}
     assert "size" not in plain, "with no look chosen the backend's own size stands"
     assert cr.tutor_request("quiz", "Limits", "", "math-analysis").startswith("Please write a short quiz of 5 questions")
@@ -55,6 +59,20 @@ def test_a_chosen_look_reaches_the_picture_brief():
     assert "handwriting" in brief["negative_prompt"]
     assert brief["size"] == 1328
     assert brief["alt"] == "Explainer picture about Limits", "the alt text is about the topic, not the look"
+
+
+def test_no_look_asks_the_model_to_draw_words():
+    """A diffusion model renders letters as confident gibberish -- it looks like information and is
+    not -- so no look may *ask* for text. Every picture is drawn to be looked at, and each word a
+    learner reads is real text the app writes itself (the caption, the alt text, the transcript).
+
+    Naming text in the negative prompt is the fix, not the bug, so this checks the *asking* side.
+    """
+    for key, row in generators.IMAGE_STYLES.items():
+        ask = (generators.BASE_PROMPT + " " + row["prompt"]).lower()
+        assert "no text" in ask or "no words" in ask, f"{key} does not forbid words in the picture"
+        for banned in ("labelled with", "numbered 1", "caption under", "short labels", "readable text"):
+            assert banned not in ask, f"{key} still asks the model to draw words: {banned!r}"
 
 
 def test_a_chosen_deck_size_and_diagram_shape_reach_the_tutor():

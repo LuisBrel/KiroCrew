@@ -200,6 +200,7 @@
 .lh-app .lh-btn.primary { background: var(--lh-accent); border-color: var(--lh-accent); color: var(--lh-on-accent); }
 .lh-app .lh-btn.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--lh-accent) 88%, var(--lh-text)); }
 .lh-app .lh-btn.danger { background: var(--lh-danger); border-color: var(--lh-danger); color: var(--lh-card); }
+.lh-app .lh-btn.danger:hover:not(:disabled) { background: color-mix(in srgb, var(--lh-danger) 88%, var(--lh-text)); border-color: var(--lh-danger); }
 .lh-app .lh-btn:disabled { color: var(--lh-muted); background: var(--lh-bg); box-shadow: none; }
 .lh-app .lh-btn[aria-pressed="true"] { background: var(--lh-soft); border-color: var(--lh-accent); color: var(--lh-accent); }
 .lh-app .lh-icon-btn { display: inline-grid; place-items: center; width: 40px; min-height: 40px; padding: 6px; border: 1px solid transparent; border-radius: var(--lh-r); background: transparent; color: var(--lh-muted); flex: none; }

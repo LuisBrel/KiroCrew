@@ -115,7 +115,8 @@ function captionsButton(api, courseId, item, ctx, onChecked) {
 }
 
 function deleteButton(api, courseId, item, ctx, onDeleted, player) {
-  const el = button('Delete…', {attrs: {'aria-haspopup': 'dialog'}, onClick: () => remove()});
+  // Red: the one control on a finished card that throws work away should not look like the others.
+  const el = button('Delete…', {cls: 'danger', attrs: {'aria-haspopup': 'dialog'}, onClick: () => remove()});
   el.dataset.part = 'delete';                                           // targetable, like lh's other parts
   async function remove() {
     if (el.disabled) return;                                            // one shot: a double POST would 404
@@ -123,7 +124,7 @@ function deleteButton(api, courseId, item, ctx, onDeleted, player) {
       title: `Delete "${item.title}"?`,
       description: 'This item moves to a recoverable trash folder and leaves the Library. '
         + 'You can restore it from that folder later — your script stays, so you can make it again.',
-      actions: [{label: 'Keep it', value: null}, {label: 'Delete', value: 'delete', primary: true}],
+      actions: [{label: 'Keep it', value: null}, {label: 'Delete', value: 'delete', danger: true}],
       initialFocus: '.lh-dlg-actions [data-close]',
     });
     if (await handle.done !== 'delete') return;

@@ -231,14 +231,20 @@ export function mount(el, ctx) {
     if (now) { content.set(id, {...now, jobs: now.jobs.map(j => byId.get(j.job_id) || j)}); render(); }
   }
 
-  function row(b, scripts) {
+  function row(b, scripts, used) {
     const [label, tone] = STATE_WORDS[b.state];
     const reasonId = uid('lh-why');
-    const mine = b.words.kind ? scripts.filter(s => s.kind === b.words.kind) : [];
+    const ofKind = b.words.kind ? scripts.filter(s => s.kind === b.words.kind) : [];
+    // A script already made into an artifact leaves this picker: it is for what you can still make.
+    // The artifact keeps its own script -- the job's heading names it and its transcript holds the
+    // words -- so nothing is lost, and the list stays short. A script whose only attempt *failed*
+    // stays offered, because that one still needs making.
+    const mine = ofKind.filter(s => !used.has(s.id));
     const picked = choice.get(b.backend) && mine.some(s => s.id === choice.get(b.backend)) ? choice.get(b.backend) : (mine[0]?.id || '');
     let reason = '';
     if (b.state !== 'ready') reason = b.detail || 'This maker is not ready yet.';
-    else if (b.words.kind && !mine.length) reason = `There is no ${b.words.script.replace(/^an? /, '')} yet. Ask your tutor to write one.`;
+    else if (b.words.kind && !ofKind.length) reason = `There is no ${b.words.script.replace(/^an? /, '')} yet. Ask your tutor to write one.`;
+    else if (b.words.kind && !mine.length) reason = `Everything the tutor has written for this is made already. Ask your tutor for another ${b.words.script.replace(/^an? /, '')}.`;
     const act = [];
     if (b.words.kind) {
       if (mine.length > 1) {
@@ -353,6 +359,13 @@ export function mount(el, ctx) {
           ? h('p', {class: 'lh-small', dataset: {part: 'customize-note'},
                     text: `The choices could not be loaded (${tablesError}), so the brief stays as it was.`})
           : h('p', {class: 'lh-small', text: 'Before anything is written: how long it should be, how it should teach, and what to focus on. Several styles can be combined.'}),
+        // Say what every brief already carries, so a learner never picks a chip to *get* something
+        // they already have -- and never worries they missed one. Kept beside `heard`, the string
+        // that actually asks for it, so the claim and the wording live together.
+        tablesError ? null : (scriptKind === 'narration'
+          ? h('p', {class: 'lh-small', dataset: {part: 'customize-included'},
+                    text: 'Already in every narration brief: signposting for each scene, one everyday picture for the hardest idea, and delivery variety. The styles below add to that; none of them is needed for a good script.'})
+          : null),
         tablesError ? null : lengthRow,
         tablesError ? null : (stylePicks
           ? h('div', {class: 'lh-customize-row'},
@@ -438,8 +451,11 @@ export function mount(el, ctx) {
     } else if (!backends) {
       replace(intro, head, h('div', {class: 'lh-skeleton', attrs: {role: 'status', 'aria-label': 'Checking the content makers'}}, h('span'), h('span'), h('span')));
     } else {
+      // Scripts that already became an artifact, so the pickers below only offer what is still
+      // unmade. A failed job does not count as "made" (see row()).
+      const madeFrom = new Set(c.jobs.filter(j => j.status !== 'failed').map(j => j.script_id).filter(Boolean));
       replace(intro, head, c.state === 'unavailable' ? h('p', {class: 'lh-small', text: 'Your saved scripts could not load just now, so Generate waits for them.'}) : null,
-        h('ul', {class: 'lh-studio', dataset: {part: 'backends'}}, backends.map(b => row(b, c.state === 'ready' ? c.scripts : []))));
+        h('ul', {class: 'lh-studio', dataset: {part: 'backends'}}, backends.map(b => row(b, c.state === 'ready' ? c.scripts : [], madeFrom))));
     }
     const variant = backends?.find(b => b.backend === 'variant');
     const title = focusTitle();

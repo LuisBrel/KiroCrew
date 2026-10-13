@@ -19,7 +19,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 # This release. A version bump changes RELEASE, app.json, every carrier below and the CHANGELOG head.
-RELEASE = "0.13.3"
+RELEASE = "0.13.4"
 # The work the 0.3.2 entry must report, one bullet each: the R24 engine work and the round-2 fixes.
 R2_ITEMS = ("B2S", "G1", "G2", "G4", "G5", "G6", "G7", "G8", "G9", "G11", "R24")
 # The R22 work items the 0.3.1 entry (kept below) reports, one bullet each.
@@ -95,13 +95,13 @@ def _entry(entries, version):
 
 def test_the_release_entry_documents_what_shipped():
     """This release's own gate. It names its own work rather than borrowing the previous entry's
-    words: the session-folder tree being put back into the shape register_course.py and the conductor
-    both require, and the three tests that had drifted from the code they check."""
+    words: pictures that are never asked to spell, a transcript that stops where the talking stops,
+    and a script picker that offers only what can still be made."""
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     entries = re.split(r"^## ", text, flags=re.M)
     assert len(entries) > 5 and entries[1].startswith(RELEASE + " "), entries[1][:40]
     entry = _entry(entries, RELEASE).lower()
-    for needle in ("session-folders.json", "22 folders", "9", "err_aborted", "queued"):
+    for needle in ("gibberish", "pointed figure", "transcript", "danger", "sohee"):
         assert needle in entry, f"the {RELEASE} entry does not mention {needle!r}"
 
 
@@ -110,6 +110,7 @@ def test_each_older_release_still_documents_its_own_work():
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     entries = re.split(r"^## ", text, flags=re.M)
     gates = {
+        "0.13.3": ("session-folders.json", "22 folders", "9", "err_aborted", "queued"),
         "0.13.2": ("how many", "shape", "let the tutor decide", "deck_size", "diagram_kind"),
         "0.13.1": ("http-free", "learning-protocol/scripts", "probe", "subprocess", "urlopen("),
         "0.13.0": ("look", "deck sizes", "diagram", "labelled figure", "nothing chosen"),

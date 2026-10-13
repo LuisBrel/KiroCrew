@@ -217,7 +217,7 @@ def serve():
             method = request.get("method")
             if method == "initialize":
                 result = {"protocolVersion": "2024-11-05", "capabilities": {"tools": {}},
-                          "serverInfo": {"name": "learning-hub-conductor", "version": "0.13.3"}}
+                          "serverInfo": {"name": "learning-hub-conductor", "version": "0.13.4"}}
             elif method == "ping":
                 result = {}
             elif method == "tools/list":

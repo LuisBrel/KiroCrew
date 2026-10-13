@@ -96,12 +96,18 @@ export function ensureTranscriptStyles(root) {
 /** The podcast transcript (B2 transcript.md: "**Name:** words") as speaker turns. */
 export function speakerTurns(transcript, speakers = []) {
   const out = [];
+  // A transcript ends with a "---" rule followed by the artifact's own notes (its candidate
+  // caveat, and how the audio was made). Those lines are not spoken, so nothing after the rule
+  // may be folded into the last speaker's turn -- doing that made the closing note read as if
+  // the last host had said it.
+  let body = true;
   for (const raw of String(transcript || '').replace(/\r\n/g, '\n').split('\n')) {
     const line = raw.trim();
-    if (!line || line.startsWith('#') || line === '---' || /^Concept:/i.test(line)) continue;
+    if (line === '---') { body = false; continue; }
+    if (!line || line.startsWith('#') || /^Concept:/i.test(line)) continue;
     const m = line.match(/^\*\*([^*]{1,40}):\*\*\s*(.*)$/) || line.match(/^([^:]{1,40}):\s+(.*)$/);
     if (m && (!speakers.length || speakers.includes(m[1].trim()))) out.push({speaker: m[1].trim(), text: m[2]});
-    else if (out.length && !/^AI-written script/i.test(line)) out[out.length - 1].text += ` ${line}`;
+    else if (body && out.length && !/^AI-written script/i.test(line)) out[out.length - 1].text += ` ${line}`;
   }
   return out;
 }

@@ -2,6 +2,34 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.13.4 — 2026-10-13: no words drawn into pictures, transcripts that stop where the talking stops
+
+- **Pictures are no longer asked to contain text.** A diffusion model renders letters as confident
+  gibberish, which looks like information and is not — the "labelled figure" that came back reading
+  *"A biome sliding Atgari"* was the honest output of asking a renderer to spell. Every look now
+  forbids text in the picture and adds the words to its negative prompt, the look formerly called
+  **Labelled figure** is a **Pointed figure** whose pointer lines end in plain dots, and every word a
+  learner reads is real text the app writes itself (the caption, the alt text, the transcript). A
+  test refuses any look that *asks* for text, so the rule cannot rot back in.
+- **A podcast transcript stops where the talking stops.** The closing note ("one-pass dialogue … per-turn
+  times are not measured") was appended as a bare paragraph after the `---` rule, and the transcript
+  parser folded anything that was not a new speaker line into the *last* speaker's turn — so the note
+  read as if the second host had said it, microphones and all. The parser now treats everything after
+  the `---` rule as notes, never as speech, and the dialogue renderer no longer writes the engine's
+  workings into the transcript at all (they stay in `podcast.json`, where they belong).
+- **The script picker offers what you can still make.** A script that already became an artifact no
+  longer appears in the Content studio dropdown; the artifact keeps it, with the job's own heading
+  naming the script and the transcript holding its words. A script whose only attempt *failed* stays
+  offered, and when everything written has been made the reason says so instead of claiming no script
+  exists.
+- **Delete is red**, on the Library card and on the confirm button that does the deleting, so the one
+  control that throws work away cannot be mistaken for the safe one. The confirm dialog gained a
+  `danger` action for this; "Keep it" still takes the initial focus.
+- **The default narration voice is Sohee** (this machine's saved setting; German stays Serena).
+- The Customize panel now says plainly what every narration brief already carries — signposting, one
+  everyday picture for the hardest idea, delivery variety — so nobody picks a chip to get something
+  they already have. Defaults were already published and pre-selected (`medium`, `analogy`).
+
 ## 0.13.3 — 2026-10-12: the session-folder tree and three tests that had drifted from the code
 
 - **`setup/session-folders.json` was in the wrong shape.** It declared a `Learning/…` tree with one folder per agent, while `register_course.py` and the conductor both expect the `Learning Hub` tree: a team root, `Conductor`, a `Courses` parent, one folder per course *id* and one per course *title*, plus `learning-hub-study-coach`. Those two never agreed, so seven tests failed on the shipped file (`test_conductor_agent`, `test_mcp_conductor` ×3, `test_register_course` ×3) and the sidebar the app planned was not the one its own registration tool maintained. The file now holds the 22 folders both sides require; `session_folders.py check` and `register_course.py check` both report zero errors.

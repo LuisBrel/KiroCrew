@@ -18,9 +18,15 @@ from __future__ import annotations
 
 #: The base wording every picture gets, style or not. Kept here (not inline at the call site) so the
 #: "nothing chosen" case and the styled case are visibly built from the same sentence.
+#: No style asks the model to draw words. A diffusion model renders letters as confident gibberish,
+#: which is worse than no label at all -- it looks like information and is not. The pictures are
+#: therefore drawn to be *looked at*, and every word a learner reads is real text the app renders
+#: itself (the caption, the alt text, the transcript).
 BASE_PROMPT = ("An educational explainer illustration of {topic}.{focus} Clean flat style, clear "
-               "shapes, high contrast, at most a few short labels.")
-BASE_NEGATIVE = "blurry, cluttered, long paragraphs of text, watermark"
+               "shapes, high contrast, plain white background, simple and uncluttered. No text, "
+               "letters, numbers or labels anywhere in the picture.")
+BASE_NEGATIVE = ("text, letters, words, numbers, captions, labels, subtitles, writing, handwriting, "
+                 "signature, watermark, gibberish text, blurry, cluttered, long paragraphs of text")
 
 #: What a picture can look like. ``size`` must be one of ``config.IMAGE_SIZES``.
 IMAGE_STYLES = {
@@ -28,41 +34,50 @@ IMAGE_STYLES = {
         "label": "Clean diagram",
         "blurb": "Flat shapes with arrows and a few short labels",
         "prompt": ("Draw it as a clean flat educational diagram: a few simple shapes joined by arrows, "
-                   "high contrast, at most three short labels, plain background."),
-        "negative": "",
+                   "thin dark outlines, high contrast on a plain white background, no words at all -- "
+                   "position and colour carry the meaning."),
+        "negative": "text, letters, numbers, labels, watermark",
         "size": 1024,
     },
     "photo-analogy": {
         "label": "Everyday photo",
         "blurb": "A real scene standing in for the idea",
         "prompt": ("Show it as one clear everyday photograph: a single subject, uncluttered "
-                   "background, soft natural light, no readable text."),
-        "negative": "text, labels, charts, collage, multiple panels, watermark",
+                   "background, soft natural light, no text or writing anywhere."),
+        "negative": "text, letters, words, numbers, labels, charts, collage, multiple panels, watermark",
         "size": 1024,
     },
     "labeled-figure": {
-        "label": "Labelled figure",
-        "blurb": "One object with short pointer labels",
-        "prompt": ("Draw a textbook figure: one central object on a white background, straight pointer "
-                   "lines to at most four parts, each labelled with one or two words, plenty of white "
-                   "space."),
-        "negative": "handwriting, long labels, watermark",
+        # Was "Labelled figure", and asked for one or two words per part. The words came back as
+        # confident nonsense, so the parts are now told apart by position and colour and the app
+        # names them in the caption it writes itself.
+        "label": "Pointed figure",
+        "blurb": "One object, pointer lines to its parts",
+        "prompt": ("Draw a textbook figure on a plain white background: one central object, a few "
+                   "straight thin pointer lines to clearly separated parts, the parts told apart by "
+                   "position and colour, plenty of white space. Every pointer line ends in a small "
+                   "plain filled dot: no letters, no words, no numbers, no glyphs or symbols "
+                   "anywhere, either on the lines or beside them."),
+        "negative": ("handwriting, text, letters, numbers, labels, captions, glyphs, symbols, "
+                     "lettering, annotation, watermark"),
         "size": 1328,
     },
     "side-by-side": {
         "label": "Side by side",
         "blurb": "Two panels compared, same style and scale",
         "prompt": ("Draw a two-panel comparison, left and right, the same style and scale in both, one "
-                   "short caption under each, no arrows crossing between the panels."),
-        "negative": "more than two panels, watermark",
+                   "difference told with shape and colour, no arrows crossing between the panels, no "
+                   "words anywhere."),
+        "negative": "more than two panels, text, letters, numbers, labels, watermark",
         "size": 1328,
     },
     "step-strip": {
         "label": "Steps in a row",
         "blurb": "Three or four ordered frames of one process",
         "prompt": ("Draw three or four equally sized frames in a row, each one step of the same "
-                   "process, left to right, numbered 1 to 4 with one short label each."),
-        "negative": "more than four frames, dense text, watermark",
+                   "process, left to right, the same style and scale in every frame, the order shown "
+                   "by an arrow between them, no words or numbers anywhere."),
+        "negative": "more than four frames, text, letters, numbers, labels, dense text, watermark",
         "size": 1328,
     },
 }

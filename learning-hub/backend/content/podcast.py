@@ -168,9 +168,10 @@ class Podcast:
             transcript += [f"Concept: {spec['concept']}", ""]
         transcript += [f"**{names[turn['speaker']]}:** {' '.join(turn['text'].split())}\n"
                        for turn in spec["turns"]]
-        transcript += ["---", "",
-                       "One-pass dialogue from Dia's own [S1]/[S2] tags, so the turns overlap in a single "
-                       "performance and per-turn times are not measured here.", CANDIDATE_LABEL, ""]
+        # Only the spoken words and the artifact's own caveat go in the transcript a learner reads.
+        # How the audio was rendered (one pass, no per-turn times) is this file's business and is
+        # already recorded honestly in podcast.json -- a reader does not need the engine's diary.
+        transcript += ["---", "", CANDIDATE_LABEL, ""]
         (out / "transcript.md").write_text("\n".join(transcript), encoding="utf-8", newline="\n")
         return {"audio": podcast_m4a.name, "subtitles": "podcast.srt", "transcript": "transcript.md",
                 "cues": "podcast.json"}
