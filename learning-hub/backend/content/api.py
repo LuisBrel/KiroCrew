@@ -55,6 +55,29 @@ ENGINE_CONTROLS = {"kokoro-mlx-local": ("speed",), "chatterbox-mlx-local": ("exa
                    # Dia's two speakers come from the script's tags, so it exposes no voice control.
                    "dia-mlx-local": (), "windows-sapi": ("rate",)}
 
+#: What the app has MEASURED about each engine's delivery, in one sentence a learner can act on
+#: (docs/MEDIA_WRITING_RULES.md records the renders behind this). A delivery preset is written for the
+#: ear, and whether the engine obeys it is not obvious from the control it exposes: Kokoro's speed is a
+#: real scalar, qwen3-tts reads a style sentence and re-draws its pacing between takes, and the
+#: installed Chatterbox runtime ignores speed outright. Saying so in the voice dialog is the honest
+#: thing to do -- the alternative is a promise the learner only discovers in the audio.
+ENGINE_DELIVERY_NOTE = {
+    "kokoro-mlx-local": "Measured here: a speed multiplier, and a delivery preset really does change "
+                        "its pace (0.95 to 1.1 is about ten percent a turn).",
+    "qwen3-tts-local": "Measured here: it reads a style direction, not a pace request -- what the "
+                       "script says and where it pauses shape the delivery, and its pacing varies "
+                       "between takes.",
+    "chatterbox-mlx-local": "Measured here: its own delivery knobs work; the speed setting of the "
+                            "installed runtime is ignored, so it is not offered.",
+    "higgs-mlx-local": "Measured here: temperature only; a delivery preset's other knobs do not reach it.",
+    "voxcpm2-mlx-local": "Measured here: a style direction only, and the preset's sentence lands less "
+                         "predictably than on the other engines.",
+    "dia-mlx-local": "Dia renders the whole exchange in one pass, so per-turn presets and pauses are "
+                     "not applied to it at all.",
+    "macos-say": "The system voice reads no delivery preset; the rate is the whole control.",
+    "windows-sapi": "The system voice reads no delivery preset; the rate is the whole control.",
+}
+
 ENGINE_LANGUAGES = {"kokoro-mlx-local": ("en",), "chatterbox-mlx-local": ("en", "de"),
                     "macos-say": ("en", "de"), "qwen3-tts-local": ("en", "de"),
                     "higgs-mlx-local": ("en", "de"), "voxcpm2-mlx-local": ("en", "de"),
@@ -162,6 +185,7 @@ def settings():
                         "state": state, "detail": detail, "fix": fix, "model_id": model_id,
                         "languages": list(ENGINE_LANGUAGES.get(engine, ())),
                         "controls": list(ENGINE_CONTROLS.get(engine, ())),
+                        "delivery_note": ENGINE_DELIVERY_NOTE.get(engine, ""),
                         "voices": _engine_voices(engine)})
     return {"settings": {"narration": dict(cfg["narration"]), "podcast": dict(cfg["podcast"])},
             "engines": engines,

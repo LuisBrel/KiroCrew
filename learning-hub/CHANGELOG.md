@@ -68,6 +68,18 @@ varies pace per turn and keeps two distinct hosts, so no default was changed: th
 owner's. The numbers are in `docs/MEDIA_WRITING_RULES.md`. Also: the one-pass Dia route now says in its
 manifest that per-turn presets and pauses are **not applied** to it, instead of dropping them silently.
 
+**The popup now says what each engine's delivery actually does, and the brief itself was tested in a
+blind A/B.** The voice dialog shows one measured line per engine (the settings route's new
+`delivery_note`), because a preset that promises a pace the engine cannot give is a promise the learner
+only discovers in the audio. And the same writer — the tutor's own system prompt, verbatim — given the
+same topic, length and course material produced **0 of 14 turns with a delivery preset under the old
+brief against 12 of 16 under the new one**, plus the roadmap, the aloud check and the closing question
+the old brief never asked for; both takes are kept in
+`~/Desktop/lh-walkthrough/76-two-host-{OLD,NEW}-brief.*`. That test also caught a half-followed rule:
+the brief said "A states it" of the wrong model and the writer let B name it, so the rule now says **A
+has to say the wrong thing in A's own words** before B answers — a host who only asks a naive question
+has not stated one — with the shape spelled out.
+
 **Honest limits, stated rather than hidden.** A silent deck's frames are the guide engine's own card
 (720 px wide, ~190–300 px tall), not a 16:9 slide — the engine ignores a width hint, and scaling it
 would need a rasteriser trick, so it is left as the engine draws it. And the studio's silent-deck

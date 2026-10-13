@@ -109,6 +109,44 @@ aloud check, the closing question). That is where our rules deliberately part co
 commonly repeated details of its internal structure and its ten-to-twenty-minute length are **not**
 documented by Google, so nothing here rests on them.
 
+## What the rules changed, in a blind A/B (2026-10-14)
+
+The obvious way to check a prompt change is to try it. One writer — the course tutor's own system
+prompt, taken verbatim from `agents/math-analysis.json` — was handed the app's **old** podcast brief and
+its **new** one, for the same topic ("Series: Definition and Convergence", section `s-1-2`), the same
+length choice, and the same course material, with no commentary about which was which and no permission
+to prefer either. Both scripts were then validated by the app's own `scripts.podcast()` and rendered
+through the app's own path (the live engine, Serena and Ryan). Both takes are kept for listening in
+`~/Desktop/lh-walkthrough/76-two-host-OLD-brief.*` and `76-two-host-NEW-brief.*`.
+
+| what was asked for | old brief | new brief |
+| --- | --- | --- |
+| a delivery preset on any turn | **0 of 14** | **12 of 16** |
+| a pause on any turn | **0 of 14** | **5 of 16** |
+| a roadmap naming the one question | no | **yes** |
+| an aloud check ("say it back") | no | **yes** ("Let me say it back: …") |
+| closes with a question to answer out loud | no | **yes** |
+| a counterexample for the wrong model | yes (the harmonic series) | **yes** ("its terms do shrink to zero, yet its partial sums grow past every bound") |
+| a forbidden framing ("convince me", "not hard", hype) | none | none |
+| spoken length | 4:22 | 5:54 |
+
+Two honest readings of that table:
+
+- **The rules arrive.** The same writer, given only the new brief, produced the roadmap, the aloud
+  check, the closing question and per-turn delivery and pauses; the old brief produced none of them.
+  Neither brief produced a forbidden framing, so the "convince me it is not heavy maths" the owner heard
+  was the model's own invention rather than something the old brief asked for — which is exactly why the
+  new one names it as forbidden instead of leaving it to chance.
+- **One rule was only half-followed, and the rule was tightened because of it.** The brief said "A
+  states it" of the wrong model; the writer put the naive *question* in A's mouth and let B name the
+  wrong model ("it is the most common wrong model"). A model that only asks a question has not stated
+  one, so the rule now says **A has to SAY the wrong thing in A's own words before B answers it** and
+  gives examples of the shape. That is the whole point of testing a prompt against a real model.
+
+What this does **not** prove: it is one sample from one writer, and it is not the app's tutor — the
+tutor also carries tools, the resume state and the learner's own history. The app's own generated prose
+still needs one real tutor turn to be seen (the owner's credits, not spent unasked).
+
 ## What the installed engines can actually do with a preset (measured 2026-10-14)
 
 The rules above ask for a delivery preset per turn and a pause after every question. Whether that

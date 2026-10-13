@@ -355,8 +355,10 @@ KIND_RULES = {
         "episode answers. One idea per segment, each segment under about two minutes, with a signpost "
         "sentence as each one starts. Introduce every idea in this order: name it, say why it matters, "
         "define it plainly, walk one worked example, and only then give the notation. Include at least "
-        "one wrong model: A states it, B takes it seriously, breaks it with a specific counterexample, "
-        "and gives the reason the right version is true. Include at least one aloud check where A says "
+        "one wrong model, and A has to SAY the wrong thing in A's own words before B answers it -- "
+        '"so the sum must settle", "that is the same thing surely" -- because a host who only asks a '
+        "naive question has not stated one; B then takes it seriously, breaks it with a specific "
+        "counterexample, and gives the reason the right version is true. Include at least one aloud check where A says "
         "the idea back in their own words before you move on. Give turns a delivery preset where the "
         'mood changes -- "delivery": "lively" on the turns that build, "calm" where the idea needs care '
         '-- and a pause in seconds from 0 to 3 after a question or before a reveal ("pause": 0.8); one '

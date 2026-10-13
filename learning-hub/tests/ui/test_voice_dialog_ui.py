@@ -107,3 +107,15 @@ def test_a_failed_preview_shows_the_sentence_the_record_carries(harness):
     assert preview(page, 'EN').is_enabled()
     assert page.locator(PLAYER).evaluate('a => a.hidden') is True
     clean(h)
+
+
+def test_the_dialog_says_what_the_chosen_engines_delivery_actually_does(harness):
+    """Measured, not advertised (docs/MEDIA_WRITING_RULES.md): the popup says what each engine's
+    delivery actually does, because a preset that promises a pace the engine cannot give is a promise
+    the learner would only discover in the audio."""
+    h, page = open_voice(harness)
+    note = page.locator('[data-part="engine-note"]')
+    assert note.count() == 1
+    assert 'not a pace request' in note.text_content()
+    page.locator('.lh-voice-engines label', has_text='Kokoro').click()
+    page.wait_for_function("document.querySelector('[data-part=engine-note]').textContent.includes('speed multiplier')")

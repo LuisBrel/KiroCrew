@@ -168,9 +168,17 @@ export function openVoiceSettings(ctx, {kind = 'narration', onSaved = null} = {}
       radio.disabled = row.state !== 'ready';
       enginesRow.appendChild(h('label', {class: 'lh-voice-engine', attrs: {for: id}},
         radio, h('span', {text: row.label || row.engine}),
-        h('span', {class: 'lh-small', text: row.state === 'ready' ? row.languages.join(' / ') : row.state})));
+        h('span', {class: 'lh-small', dataset: {part: 'engine-state'},
+                   text: row.state === 'ready' ? row.languages.join(' / ') : row.state})));
     }
     stage.appendChild(labeled('Engine', enginesRow));
+    // What the app has MEASURED about the selected engine's delivery, beside the engine itself: a
+    // slider that changes nothing is worse than no slider, and a preset that promises a pace the
+    // engine cannot give is a promise the learner would only discover in the audio. The words come
+    // from the settings route (`engine.delivery_note`), so there is one source for them.
+    if (engine && engine.delivery_note) {
+      stage.appendChild(h('p', {class: 'lh-small', dataset: {part: 'engine-note'}, text: engine.delivery_note}));
+    }
     if (engine && engine.state !== 'ready') {
       detail.hidden = false;
       detail.textContent = [engine.detail, engine.fix].filter(Boolean).join(' ');

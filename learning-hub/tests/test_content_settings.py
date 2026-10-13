@@ -334,3 +334,18 @@ def test_a_worker_that_exits_non_zero_is_plain_for_the_learner_and_keeps_its_rea
     assert state["error"] == ("The kokoro-mlx-local engine could not narrate this line on this "
                               "computer. Pick another voice or engine.")
     assert "IncompleteSnapshotError" in state["diagnostic"]
+
+
+def test_every_engine_the_popup_offers_says_what_its_delivery_actually_does(data):
+    """The voice dialog shows this line beside the engine, so it must exist for every engine offered --
+    a control whose effect the learner only discovers in the audio is the thing being avoided. The
+    words come from the renders recorded in docs/MEDIA_WRITING_RULES.md."""
+    rows = {row["engine"]: row for row in route("GET", ["content", "settings"])["engines"]}
+    for engine in api.GUI_ENGINES:
+        note = rows[engine].get("delivery_note")
+        assert isinstance(note, str) and len(note) > 40, (engine, note)
+        assert "Measured here" in note or "not applied" in note or "reads no delivery preset" in note
+    # the three findings that changed behaviour or copy are stated plainly
+    assert "speed setting of the installed runtime is ignored" in rows["chatterbox-mlx-local"]["delivery_note"]
+    assert "not a pace request" in rows["qwen3-tts-local"]["delivery_note"]
+    assert "not applied" in rows["dia-mlx-local"]["delivery_note"]

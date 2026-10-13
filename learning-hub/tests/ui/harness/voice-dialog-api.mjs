@@ -19,14 +19,17 @@ export const PREVIEW_ID = 'pv-1a2b3c4d';
 export const ENGINES = [
   {engine: 'qwen3-tts-local', label: 'Qwen3-TTS', state: 'ready', detail: '', fix: null,
    model_id: 'Qwen3-TTS-12Hz-1.7B-CustomVoice', languages: ['en', 'de'], controls: ['instruct'],
+   delivery_note: 'Measured here: it reads a style direction, not a pace request.',
    voices: {en: ['Vivian', 'Serena'], de: ['Vivian', 'Serena']}},
   {engine: 'kokoro-mlx-local', label: 'Kokoro-82M', state: 'ready', detail: '', fix: null,
    model_id: 'Kokoro-82M', languages: ['en'], controls: ['speed'],
+   delivery_note: 'Measured here: a speed multiplier, and a delivery preset really does change its pace.',
    voices: {en: ['af_heart', 'am_michael'], de: []}},
   // Copied from the live app: dia narrates English but offers no single voice (it takes two
   // speakers in one pass), so a Preview for it could only ever fail.
   {engine: 'dia-mlx-local', label: 'Dia (two hosts)', state: 'ready', detail: '', fix: null,
-   model_id: 'Dia-1.6B', languages: ['en'], controls: [], voices: {en: [], de: []}},
+   model_id: 'Dia-1.6B', languages: ['en'], controls: [], voices: {en: [], de: []},
+   delivery_note: 'Dia renders the whole exchange in one pass, so per-turn presets are not applied to it.'},
 ];
 
 export const DEFAULT_SETTINGS = {
