@@ -273,11 +273,49 @@ MAX_STYLES = 3
 #: Analogy (concrete before abstract) is the app's own long-standing advice and the one method that
 #: helps an unseen idea land in audio; a learner can add to it or clear it in the panel.
 DEFAULT_LENGTH = "medium"
-DEFAULT_STYLES = ("analogy",)
+#: Nothing is picked for the learner. The three always-on methods are already in every brief, and a
+#: chip shown as chosen would claim a choice they never made (and cannot remove). "analogy" used to
+#: sit here -- it is baseline now, so pre-selecting it only ever produced a duplicate.
+DEFAULT_STYLES = ()
 
 
 #: The style ids ``variants.link`` accepts -- the seven the tutor engine already proposes.
 VARIANT_KEYS = tuple(key for key, row in STYLE_PRESETS.items() if row.get("variants"))
+
+
+#: What the picker OFFERS, in the table's own order. Everything else in ``STYLE_PRESETS`` stays
+#: reachable, so cutting a row from here removes a *choice* and never a method: the seven rows carrying
+#: ``variants`` are ids an existing "explain it differently" link already names, and ``ALWAYS_ON``
+#: travels in every brief without being chosen at all. The list is short on purpose -- fifteen chips
+#: asked a learner to design their own lesson before they had seen one, and several taught the same
+#: thing under two names (step-by-step and one-idea-at-a-time are both segmenting).
+PICKER = ("simpler", "visual", "story", "worked-example", "self-explanation", "ask-first", "two-hosts")
+
+#: The methods every brief already carries, so nobody has to choose them and nobody can omit them.
+#: Three is the ceiling: an always-on sentence lengthens every brief and can fight the style beside it.
+#: These three earn it because each is the best-replicated rule in its family -- segmenting (Rey et al.
+#: 2019), signalling the key point (Schneider et al. 2018) and one concrete analogy for the hardest
+#: idea (Alfieri et al. 2013) -- and because they contradict neither each other nor any chip below.
+ALWAYS_ON = ("one-idea", "flag-what-matters", "analogy")
+
+
+def style_kinds(key):
+    """Which kinds a style can be used for: a two-host method is podcast-only, everything else speaks."""
+    return ["podcast"] if key == "two-hosts" else ["narration", "podcast"]
+
+
+def always_lines(kind="narration"):
+    """The sentences EVERY brief carries without being asked, or '' when none applies to *kind*.
+
+    Deliberately not part of ``style_lines``: that one answers "what did the learner choose" and pins
+    an unknown choice to '', so folding the baseline into it would make ``style_line("nonsense")``
+    non-empty and quietly change what that function means. This answers a different question -- "what
+    is always true of this brief" -- and the two can never be mistaken for each other.
+    """
+    keys = [key for key in ALWAYS_ON if key in STYLE_PRESETS and kind in style_kinds(key)]
+    if not keys:
+        return ""
+    return "Always: " + " ".join(STYLE_PRESETS[key]["brief"] for key in keys) + " "
 
 
 def style_view():
@@ -286,7 +324,11 @@ def style_view():
     wording, and so a learner can read what a style actually asks for before choosing it."""
     return {key: {"label": row["label"], "blurb": row["blurb"], "brief": row["brief"],
                   "ask": row.get("ask"), "variants": bool(row.get("variants")),
-                  "kinds": ["narration", "podcast"] if key != "two-hosts" else ["podcast"]}
+                  "kinds": style_kinds(key),
+                  # `picker` is what the Customize row offers; `always` is what every brief already
+                  # carries without being chosen. A row may be neither: it stays in the table only
+                  # because an existing "explain it differently" link already names it.
+                  "picker": key in PICKER, "always": key in ALWAYS_ON}
             for key, row in STYLE_PRESETS.items()}
 
 
@@ -298,7 +340,7 @@ def style_line(key, kind="narration"):
 def style_keys_for(kind):
     """The style ids that make sense for a *kind*, in the table's own order."""
     return tuple(key for key, row in STYLE_PRESETS.items()
-                 if kind in (["podcast"] if key == "two-hosts" else ["narration", "podcast"]))
+                 if kind in style_kinds(key))
 
 
 def style_lines(keys, kind="narration"):
@@ -310,7 +352,11 @@ def style_lines(keys, kind="narration"):
     """
     wanted = []
     for key in keys or ():
-        if key in STYLE_PRESETS and key in style_keys_for(kind) and key not in wanted:
+        # An always-on method is already in the brief (``always_lines``), so choosing it asks for
+        # nothing new: keeping it here would say the same sentence twice. It stays a valid choice --
+        # the record still stores it, and an old link still names it -- it is simply not repeated.
+        if (key in STYLE_PRESETS and key in style_keys_for(kind) and key not in wanted
+                and key not in ALWAYS_ON):
             wanted.append(key)
     chosen = [key for key in STYLE_PRESETS if key in wanted]
     if not chosen:

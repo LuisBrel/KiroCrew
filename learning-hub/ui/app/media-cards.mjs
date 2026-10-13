@@ -392,6 +392,57 @@ function body(c, hooks) {
 }
 
 /** One card element. `card.update(view)` re-renders it in place; `card.creation` is the last view. */
+/** What the learner said about one finished artifact, kept so a re-render of the card does not lose
+ *  it. The server is the record (data/content/feedback.json); this is only the row's own memory of
+ *  what it last sent. */
+const FEEDBACK = new Map();
+
+/** Like / not-for-me a finished artifact, with the reason in the learner's own words.
+ *
+ *  Everything generated can be judged, and the judgements are recorded against the artifact's own id
+ *  so that months later an agent can read the whole set and work out what actually taught well. That
+ *  is the only way the scripts, the briefs and the styles get better with evidence instead of taste.
+ *
+ *  The row is absent when the surface gave no way to record it (`hooks.feedback`), so nothing
+ *  pretends to save something it cannot.
+ */
+function feedbackRow(c, hooks) {
+  if (typeof hooks.feedback !== 'function') return null;
+  const key = c.id || c.jobId || '';
+  if (!key) return null;
+  const current = () => FEEDBACK.get(key) || {verdict: '', comment: ''};
+  const note = h('input', {type: 'text', class: 'lh-input', dataset: {part: 'feedback-note'},
+    attrs: {maxlength: '1000', placeholder: 'Why? (optional)',
+            'aria-label': `Why do you feel that way about "${c.title || c.topic}"?`}});
+  note.value = current().comment;
+  const status = h('span', {class: 'lh-small', dataset: {part: 'feedback-status'}, attrs: {'aria-live': 'polite'}});
+  /** Send one verdict (or clear it, when the same button is pressed twice). */
+  async function send(verdict) {
+    const comment = note.value.trim();
+    status.textContent = 'Saving…';
+    try {
+      await hooks.feedback(c, verdict, comment);
+      FEEDBACK.set(key, {verdict, comment});
+      for (const [btn, value] of [[like, 'like'], [dislike, 'dislike']])
+        btn.setAttribute('aria-pressed', String(verdict === value));
+      status.textContent = verdict ? 'Saved.' : 'Cleared.';
+    } catch (err) { status.textContent = 'That could not be saved just now.'; }
+  }
+  const verdictButton = (value, label, part) => {
+    const b = button(label, {cls: 'lh-fb',
+      attrs: {'aria-pressed': String(current().verdict === value)},
+      onClick: () => send(current().verdict === value ? '' : value)});
+    b.dataset.part = part;
+    return b;
+  };
+  const like = verdictButton('like', '👍 Like it', 'feedback-like');
+  const dislike = verdictButton('dislike', '👎 Not for me', 'feedback-dislike');
+  const save = button('Save note', {onClick: () => send(current().verdict)});
+  save.dataset.part = 'feedback-save';
+  return h('div', {class: 'lh-mc-row', dataset: {part: 'feedback'}},
+    h('span', {class: 'lh-mc-small', text: 'Was this any good?'}), like, dislike, note, save, status);
+}
+
 export function creationCard(view, hooks = {}) {
   const card = h('article', {class: 'lh-mc', attrs: {'aria-labelledby': uid('lh-mc-h')}});
   const headId = card.getAttribute('aria-labelledby');
@@ -415,7 +466,8 @@ export function creationCard(view, hooks = {}) {
         h('span', {class: `lh-mc-pill ${tone}`, attrs: {role: 'status'}, dataset: {part: 'state'}, text: word})),
       c.prompt ? h('p', {class: 'lh-mc-small', dataset: {part: 'focus'}, text: `Focus: ${c.prompt}`}) : null,
       body(c, hooks),
-      c.state === 'done' && c.jobId ? h('p', {class: 'lh-mc-small', text: 'Candidate: check it against your sources before you rely on it.'}) : null);
+      c.state === 'done' && c.jobId ? h('p', {class: 'lh-mc-small', text: 'Candidate: check it against your sources before you rely on it.'}) : null,
+      c.state === 'done' ? feedbackRow(c, hooks) : null);
     // The signature is recorded only once the card is actually drawn: setting it first meant one
     // failed render left the card frozen on its previous body for the rest of the conversation.
     card.sig = sig;

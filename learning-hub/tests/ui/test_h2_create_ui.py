@@ -458,6 +458,61 @@ def test_choosing_a_diagram_shape_asks_for_it(harness):
     clean(h)
 
 
+def test_a_finished_artifact_can_be_judged_and_the_reason_is_stored(harness):
+    """Everything generated can be liked or disliked, with the reason in the learner's own words, and
+    it is stored against the artifact's OWN id -- which is what makes it readable later by an agent
+    working out what actually taught well. A card still being made carries no such row."""
+    h, page = open_h2(harness)
+    choose(page, 'image')
+    card(page, 'image', 'done')
+    assert page.locator('.lh-mc[data-kind="image"] [data-part="feedback"]').count() == 1
+    like = page.locator('[data-part="feedback-like"]')
+    assert like.get_attribute('aria-pressed') == 'false'
+    like.click()
+    page.wait_for_function('window.__h2.api.feedback.length === 1')
+    sent = page.evaluate('window.__h2.api.feedback[0]')
+    assert sent['kind'] == 'image' and sent['verdict'] == 'like', sent
+    assert sent['course_id'] == 'math-analysis' and sent['target_id'].startswith('cg-'), sent
+    page.wait_for_function("document.querySelector('[data-part=feedback-like]').getAttribute('aria-pressed') === 'true'")
+
+    # The reason travels with the verdict, and pressing the same button again takes the judgement back.
+    page.locator('[data-part="feedback-note"]').fill('the picture had no labels')
+    page.locator('[data-part="feedback-save"]').click()
+    page.wait_for_function('window.__h2.api.feedback.length === 2')
+    assert page.evaluate('window.__h2.api.feedback[1]')['comment'] == 'the picture had no labels'
+    like.click()
+    page.wait_for_function('window.__h2.api.feedback.length === 3')
+    assert page.evaluate('window.__h2.api.feedback[2]')['verdict'] == ''
+    clean(h)
+
+
+def test_the_menu_can_choose_which_model_writes_the_script(harness):
+    """The tutor bar has always been able to switch the model; this menu could not, so a learner
+    asking for a script had no way to say *who writes it* without leaving the menu they were in. The
+    row reads the session's OWN model state, so the composer's picker and this one are one switch,
+    and the list is every model KiroCrew offers plus the course default. It is the composer's own
+    listbox, never a native select: the tutor panel is required to carry no select at all."""
+    h, page = open_h2(harness)
+    page.click('[data-part="create"]')
+    page.wait_for_selector('[data-part="create-model-row"]:not([hidden])')
+    assert page.locator('[data-part="create-model-pop"] select').count() == 0
+    page.locator('[data-part="create-model"]').click()
+    page.wait_for_selector('[data-part="create-model-pop"]:not([hidden])')
+    opts = page.evaluate("Array.from(document.querySelectorAll('[data-part=create-model-list] [role=option]'))"
+                         ".map(o => [o.dataset.value, o.textContent])")
+    assert opts[0][1].startswith('Course default (Auto'), opts
+    ids = [o[0] for o in opts]
+    assert 'qwen::qwen3.8-flash-next' in ids and 'deepseek::deepseek-flash' in ids, ids
+    # The live model is what the row shows -- not the course default, which is what a fresh session
+    # would be on.
+    selected = page.evaluate("document.querySelector('[data-part=create-model-list] [aria-selected=true]').dataset.value")
+    assert selected == 'qwen::qwen3.8-flash-next', selected
+    page.locator('[data-part="create-model-list"] [data-value="deepseek::deepseek-flash"]').click()
+    page.wait_for_function('window.__h2.modelPicks.length === 1')
+    assert page.evaluate('window.__h2.modelPicks') == ['deepseek::deepseek-flash']
+    clean(h)
+
+
 def test_a_retry_asks_the_same_way_it_asked_the_first_time(harness):
     h, page = open_h2(harness, {'behaviour': {'narration': 'fail'}, 'create': {'length': 'long', 'styles': ['story']}})
     choose(page, 'narration')

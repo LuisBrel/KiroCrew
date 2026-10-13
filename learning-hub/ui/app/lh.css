@@ -19,17 +19,20 @@
   --lh-focus: #1f5a8a;
   --lh-soft: color-mix(in srgb, var(--lh-accent) 7%, var(--lh-card));
   --lh-hover: color-mix(in srgb, var(--lh-accent) 4%, var(--lh-card));
-  --lh-shadow: 0 2px 3px #18251c05, 0 14px 40px #18251c08;
+  --lh-shadow: 0 1px 2px #18251c0d, 0 14px 34px #18251c1a;
+  --lh-shadow-btn: 0 1px 2px #18251c0d, 0 2px 6px #18251c0f;
+  --lh-shadow-btn-hover: 0 2px 4px #18251c14, 0 6px 16px #18251c1c;
+  --lh-shadow-dialog: 0 4px 10px #18251c12, 0 28px 70px #18251c2e;
   --lh-backdrop: rgba(20, 31, 25, .46);
   --lh-code-bg: #f0f2ec;
   --lh-serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
   --lh-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --lh-mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
-  --lh-r-sm: 6px;
-  --lh-r: 8px;
-  --lh-r-md: 12px;
-  --lh-r-card: 15px;
-  --lh-r-dialog: 18px;
+  --lh-r-sm: 9px;
+  --lh-r: 12px;
+  --lh-r-md: 16px;
+  --lh-r-card: 20px;
+  --lh-r-dialog: 24px;
   --lh-r-pill: 30px;
   --lh-sidebar-w: 268px;
   --lh-embed-offset: 0px;
@@ -48,7 +51,12 @@
   --lh-success: #b1d7b9;
   --lh-warning: #e7c18b;
   --lh-focus: #ffd479;
-  --lh-shadow: 0 10px 32px #0000001a;
+  /* Dark surfaces sit on a near-black page, so the light shadows read as nothing:
+     same geometry, deeper black, and the button lift needs more spread to show. */
+  --lh-shadow: 0 1px 2px #00000059, 0 14px 36px #00000066;
+  --lh-shadow-btn: 0 1px 2px #0000004d, 0 2px 6px #00000059;
+  --lh-shadow-btn-hover: 0 2px 6px #00000059, 0 8px 20px #00000073;
+  --lh-shadow-dialog: 0 6px 16px #00000066, 0 30px 80px #000000a6;
   --lh-backdrop: rgba(0, 0, 0, .6);
   --lh-code-bg: #141a17;
   color-scheme: dark;
@@ -91,7 +99,7 @@
 .lh-kicker { margin: 0; font-size: 10px; line-height: 1.6; font-weight: 700; text-transform: uppercase; letter-spacing: 1.4px; color: var(--lh-muted); }
 .lh-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; }
 .lh-between { justify-content: space-between; }
-.lh-app .lh-skip { position: fixed; left: 12px; top: 12px; z-index: 400; transform: translateY(-180%); padding: 10px 14px; border-radius: var(--lh-r); background: var(--lh-accent); color: var(--lh-on-accent); font-weight: 650; text-decoration: none; }
+.lh-app .lh-skip { position: fixed; left: 12px; top: 12px; z-index: 400; transform: translateY(-180%); padding: 10px 14px; border-radius: var(--lh-r); background: var(--lh-accent); color: var(--lh-on-accent); font-weight: 650; text-decoration: none; box-shadow: var(--lh-shadow-btn); }
 .lh-app .lh-skip:focus { transform: none; }
 /* ===== SHELL ===== */
 .lh-shell { display: grid; grid-template-columns: var(--lh-sidebar-w) minmax(0, 1fr); align-items: start; min-height: 100svh; }
@@ -101,7 +109,7 @@
   padding: 24px 16px 18px; border-right: 1px solid var(--lh-border); background: var(--lh-card); z-index: 15;
 }
 .lh-brand-row { display: flex; gap: 11px; align-items: center; }
-.lh-brand-mark { display: grid; place-items: center; width: 39px; height: 42px; flex: none; border: 1px solid var(--lh-border); border-radius: 11px; background: var(--lh-soft); color: var(--lh-accent); }
+.lh-brand-mark { display: grid; place-items: center; width: 39px; height: 42px; flex: none; border: 1px solid var(--lh-border); border-radius: var(--lh-r-md); background: var(--lh-soft); color: var(--lh-accent); }
 .lh-brand-mark .lh-icon { width: 22px; height: 22px; }
 .lh-brand { font: 650 17px/1.3 var(--lh-sans); letter-spacing: -.4px; }
 .lh-course-box { display: grid; gap: 6px; padding: 12px; border: 1px solid var(--lh-border); border-radius: var(--lh-r-md); background: var(--lh-bg); }
@@ -152,15 +160,15 @@
 .lh-breadcrumb li + li::before { content: '\203A'; margin-right: 6px; }
 .lh-breadcrumb [aria-current] { color: var(--lh-text); font-weight: 550; }
 .lh-top-tools { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-.lh-search { display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 12px; border: 1px solid var(--lh-border); border-radius: var(--lh-r); background: var(--lh-card); color: var(--lh-muted); }
+.lh-search { display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 12px; border: 1px solid var(--lh-border); border-radius: var(--lh-r); background: var(--lh-card); color: var(--lh-muted); box-shadow: var(--lh-shadow-btn); }
 .lh-search:focus-within { outline: 2px solid var(--lh-focus); outline-offset: 2px; }
 .lh-search input { width: 200px; min-width: 0; border: 0; background: transparent; color: var(--lh-text); font-size: 13px; outline: none; }
 .lh-search input::placeholder { color: var(--lh-muted); opacity: 1; }
-.lh-seg { display: inline-flex; margin: 0; padding: 3px; border: 1px solid var(--lh-border); border-radius: var(--lh-r); background: var(--lh-card); }
+.lh-seg { display: inline-flex; margin: 0; padding: 3px; border: 1px solid var(--lh-border); border-radius: var(--lh-r); background: var(--lh-card); box-shadow: var(--lh-shadow-btn); }
 .lh-seg input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
 .lh-seg label { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: var(--lh-r-sm); font-size: 12px; font-weight: 600; color: var(--lh-muted); cursor: pointer; }
 .lh-seg label .lh-icon { width: 14px; height: 14px; }
-.lh-seg input:checked + label { background: var(--lh-accent); color: var(--lh-on-accent); }
+.lh-seg input:checked + label { background: var(--lh-accent); color: var(--lh-on-accent); box-shadow: var(--lh-shadow-btn); }
 .lh-seg input:focus-visible + label { outline: 2px solid var(--lh-focus); outline-offset: 1px; }
 
 .lh-content { width: 100%; max-width: 1240px; min-width: 0; margin: 0 auto; padding: 28px 32px 48px; outline: none; }
@@ -193,18 +201,21 @@
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px;
   padding: 8px 13px; border: 1px solid var(--lh-border); border-radius: var(--lh-r);
   background: var(--lh-card); color: var(--lh-text); font: 600 12px/1.5 var(--lh-sans); text-align: center;
-  box-shadow: 0 1px 2px #10271a08; transition: background .16s, border-color .16s, box-shadow .16s;
+  box-shadow: var(--lh-shadow-btn); transition: background .16s, border-color .16s, box-shadow .16s;
 }
 .lh-app .lh-btn .lh-icon { width: 15px; height: 15px; }
-.lh-app .lh-btn:hover:not(:disabled) { background: var(--lh-hover); border-color: color-mix(in srgb, var(--lh-accent) 45%, var(--lh-border)); }
+.lh-app .lh-btn:hover:not(:disabled) { background: var(--lh-hover); border-color: color-mix(in srgb, var(--lh-accent) 45%, var(--lh-border)); box-shadow: var(--lh-shadow-btn-hover); }
 .lh-app .lh-btn.primary { background: var(--lh-accent); border-color: var(--lh-accent); color: var(--lh-on-accent); }
 .lh-app .lh-btn.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--lh-accent) 88%, var(--lh-text)); }
 .lh-app .lh-btn.danger { background: var(--lh-danger); border-color: var(--lh-danger); color: var(--lh-card); }
 .lh-app .lh-btn.danger:hover:not(:disabled) { background: color-mix(in srgb, var(--lh-danger) 88%, var(--lh-text)); border-color: var(--lh-danger); }
 .lh-app .lh-btn:disabled { color: var(--lh-muted); background: var(--lh-bg); box-shadow: none; }
-.lh-app .lh-btn[aria-pressed="true"] { background: var(--lh-soft); border-color: var(--lh-accent); color: var(--lh-accent); }
-.lh-app .lh-icon-btn { display: inline-grid; place-items: center; width: 40px; min-height: 40px; padding: 6px; border: 1px solid transparent; border-radius: var(--lh-r); background: transparent; color: var(--lh-muted); flex: none; }
-.lh-app .lh-icon-btn:hover { background: var(--lh-soft); color: var(--lh-accent); }
+.lh-app .lh-btn[aria-pressed="true"] { background: var(--lh-soft); border-color: var(--lh-accent); color: var(--lh-accent); box-shadow: var(--lh-shadow-btn); }
+/* Icon-only buttons are ghosts: they carry the shadow only once they read as a surface
+   (hover, open, pressed), so a transparent 40px box never shows a floating smudge. */
+.lh-app .lh-icon-btn { display: inline-grid; place-items: center; width: 40px; min-height: 40px; padding: 6px; border: 1px solid transparent; border-radius: var(--lh-r); background: transparent; color: var(--lh-muted); flex: none; transition: background .16s, color .16s, box-shadow .16s; }
+.lh-app .lh-icon-btn:hover { background: var(--lh-soft); color: var(--lh-accent); box-shadow: var(--lh-shadow-btn); }
+.lh-app .lh-icon-btn[aria-expanded="true"], .lh-app .lh-icon-btn[aria-pressed="true"] { background: var(--lh-soft); color: var(--lh-accent); box-shadow: var(--lh-shadow-btn); }
 
 .lh-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border: 1px solid var(--lh-border); border-radius: var(--lh-r-sm); font-size: 11px; line-height: 1.5; font-weight: 600; color: var(--lh-muted); white-space: nowrap; }
 .lh-tone-accent { color: var(--lh-accent); background: var(--lh-soft); border-color: transparent; }
@@ -212,17 +223,17 @@
 .lh-tone-warning { color: var(--lh-warning); background: color-mix(in srgb, var(--lh-warning) 9%, var(--lh-card)); border-color: color-mix(in srgb, var(--lh-warning) 24%, var(--lh-card)); }
 .lh-tone-danger { color: var(--lh-danger); background: color-mix(in srgb, var(--lh-danger) 8%, var(--lh-card)); border-color: color-mix(in srgb, var(--lh-danger) 22%, var(--lh-card)); }
 
-.lh-bar { display: block; height: 6px; border-radius: 6px; background: color-mix(in srgb, var(--lh-border) 70%, var(--lh-card)); overflow: hidden; }
+.lh-bar { display: block; height: 6px; border-radius: var(--lh-r-pill); background: color-mix(in srgb, var(--lh-border) 70%, var(--lh-card)); overflow: hidden; }
 .lh-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--lh-accent); }
 .lh-bar-sm { height: 4px; }
 .lh-bar-lg { height: 10px; }
 
-.lh-banner { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 20px; padding: 14px 16px; border: 1px solid var(--lh-border); border-left: 3px solid var(--lh-accent); border-radius: 9px; background: var(--lh-soft); font-size: 13px; }
+.lh-banner { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 20px; padding: 14px 16px; border: 1px solid var(--lh-border); border-left: 3px solid var(--lh-accent); border-radius: var(--lh-r-md); background: var(--lh-soft); font-size: 13px; }
 .lh-banner.error { border-left-color: var(--lh-danger); background: color-mix(in srgb, var(--lh-danger) 6%, var(--lh-card)); }
 .lh-banner.error > .lh-icon { color: var(--lh-danger); }
 .lh-banner h2 { margin: 0 0 4px; font-size: 15px; }
 .lh-banner p { margin: 0 0 10px; }
-.lh-empty { display: grid; justify-items: center; gap: 8px; padding: 36px 24px; border: 1px dashed var(--lh-border); border-radius: 11px; background: var(--lh-bg); text-align: center; }
+.lh-empty { display: grid; justify-items: center; gap: 8px; padding: 36px 24px; border: 1px dashed var(--lh-border); border-radius: var(--lh-r-md); background: var(--lh-bg); text-align: center; }
 .lh-empty h2 { margin: 0; font-size: 17px; }
 .lh-skeleton { display: grid; gap: 12px; }
 .lh-skeleton span { display: block; height: 14px; border-radius: 4px; background: var(--lh-border); animation: lh-pulse 1.8s ease-in-out infinite; }
@@ -239,7 +250,7 @@
   display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; width: 100%; padding: 10px 12px;
   border: 1px solid transparent; border-radius: var(--lh-r); background: transparent; color: var(--lh-text); text-align: left;
 }
-.lh-app .lh-unit-row:hover { background: var(--lh-hover); border-color: var(--lh-border); }
+.lh-app .lh-unit-row:hover { background: var(--lh-hover); border-color: var(--lh-border); box-shadow: var(--lh-shadow-btn); }
 .lh-unit-row .lh-bar { grid-column: 1 / -1; }
 .lh-weak { display: grid; gap: 10px; margin: 0 0 14px; padding: 0; list-style: none; }
 .lh-weak li { padding: 12px 14px; border: 1px solid var(--lh-border); border-left: 4px solid var(--lh-warning); border-radius: var(--lh-r); background: var(--lh-bg); }
@@ -259,27 +270,36 @@
 .lh-customize { display: grid; gap: 14px; }
 .lh-customize-row { display: grid; gap: 6px; }
 .lh-picks { display: flex; flex-wrap: wrap; gap: 8px; }
-.lh-picks .lh-btn[aria-pressed="true"] { border-color: var(--lh-accent); box-shadow: inset 0 0 0 1px var(--lh-accent); font-weight: 600; }
+.lh-picks .lh-btn[aria-pressed="true"] { border-color: var(--lh-accent); box-shadow: inset 0 0 0 1px var(--lh-accent), var(--lh-shadow-btn); font-weight: 600; }
 .lh-customize-dialog { max-width: 680px; width: min(94vw, 680px); }
 
 /* Dialog: native <dialog>, appended inside .lh-app so the tokens inherit.
    ``margin: auto`` is what centres a dialog in the top layer, and the host dashboard's
    ``* { margin: 0 }`` reset takes it away, which pins every dialog to the top-left
    corner; a class selector outranks that ``*`` rule, so state it here. */
-.lh-dialog { width: min(560px, calc(100vw - 32px)); max-height: 88svh; margin: auto; padding: 0; border: 1px solid var(--lh-border); border-radius: var(--lh-r-dialog); background: var(--lh-card); color: var(--lh-text); box-shadow: 0 24px 100px #00000033; overflow: auto; overscroll-behavior: contain; }
+.lh-dialog { width: min(560px, calc(100vw - 32px)); max-height: 88svh; margin: auto; padding: 0; border: 1px solid var(--lh-border); border-radius: var(--lh-r-dialog); background: var(--lh-card); color: var(--lh-text); box-shadow: var(--lh-shadow-dialog); overflow: auto; overscroll-behavior: contain; }
 .lh-dialog::backdrop { background: var(--lh-backdrop, rgba(20, 31, 25, .5)); backdrop-filter: blur(4px); }
 .lh-dlg-body { padding: 26px 28px 22px; }
 .lh-dlg-body h2 { margin: 2px 0 10px; font: 400 25px/1.3 var(--lh-serif); letter-spacing: -.3px; }
 .lh-dlg-body h2:focus { outline: 0; }
 .lh-dlg-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; align-items: center; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--lh-border); }
 .lh-label { display: block; margin: 14px 0 6px; font-size: 12px; font-weight: 600; }
-.lh-app .lh-input { width: 100%; min-width: 0; min-height: 42px; padding: 10px 12px; border: 1px solid var(--lh-border); border-radius: var(--lh-r); background: var(--lh-bg); color: var(--lh-text); font: 14px/1.5 var(--lh-sans); }
-.lh-app .lh-input:focus { border-color: var(--lh-accent); box-shadow: 0 0 0 3px var(--lh-soft); }
+.lh-app .lh-input { width: 100%; min-width: 0; min-height: 42px; padding: 10px 12px; border: 1px solid var(--lh-border); border-radius: var(--lh-r); background: var(--lh-bg); color: var(--lh-text); font: 14px/1.5 var(--lh-sans); box-shadow: var(--lh-shadow-btn); }
+.lh-app .lh-input:focus { border-color: var(--lh-accent); box-shadow: 0 0 0 3px var(--lh-soft), var(--lh-shadow-btn); }
 .lh-choices { display: grid; gap: 6px; max-height: 50svh; overflow: auto; margin: 12px 0 0; padding: 0; list-style: none; }
 .lh-app .lh-choice { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; width: 100%; padding: 10px 12px; border: 1px solid var(--lh-border); border-radius: var(--lh-r); background: var(--lh-bg); color: var(--lh-text); text-align: left; }
-.lh-app .lh-choice:hover { border-color: var(--lh-accent); }
-.lh-app .lh-choice[aria-current="true"] { border-color: var(--lh-accent); background: var(--lh-soft); }
+.lh-app .lh-choice:hover { border-color: var(--lh-accent); box-shadow: var(--lh-shadow-btn); }
+.lh-app .lh-choice[aria-current="true"] { border-color: var(--lh-accent); background: var(--lh-soft); box-shadow: var(--lh-shadow-btn); }
 .lh-choice .lh-bar { grid-column: 1 / -1; }
+
+/* Pick buttons and popovers live in their own modules (composer.mjs, tutor-create.mjs,
+   quiz.mjs), whose sheets are appended after this one — a same-specificity rule here would
+   lose. Their corner radius already comes from the tokens above; these rules only carry the
+   same soft shadow, one specificity step up, so the pill/chip pickers match every other button. */
+.lh-app .lh-composer .lh-model-btn:hover:not(:disabled),
+.lh-app .lh-composer .lh-model-menu[data-open] .lh-model-btn,
+.lh-app .lh-preset-picks .lh-preset-pick:hover,
+.lh-app .lh-preset-picks .lh-preset-pick[aria-pressed="true"] { box-shadow: var(--lh-shadow-btn); }
 /* ===== READING WIDTH AND SIDEBAR INDEX (G3) =====
    data-reading-width on .lh-app (shell.mjs, from the store's reading.width): comfortable | wide | full.
    Wide is the default, also when the attribute is missing. Only the study view changes width. */

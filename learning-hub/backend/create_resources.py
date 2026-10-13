@@ -208,13 +208,15 @@ def tutor_request(kind, topic, prompt, course, *, scope=None, styles_keys=None, 
     focus = _focus(prompt)
     method = styles.style_lines(styles_keys, kind)
     size = styles.length_line(kind, length)
+    # What every brief carries without being chosen (content/styles.py ALWAYS_ON). Two of these used to
+    # be written out again inside the narration sentence below, which is how a learner could pick
+    # "Flag what matters" and be told the same thing twice.
+    always = styles.always_lines(kind)
     made = "Learning Hub makes it as soon as you save it, so you do not need to call request_content."
     if kind == "narration":
         return (f'Please write a narration script about "{topic}"{focus} from my course sources: one scene per idea, '
-                f'each a few clear sentences. {size}{method}'
-                f'Write it to be HEARD rather than read: short sentences, signpost each scene ("First...", '
-                f'"Now...", "Finally..."), and for the hardest idea in a scene give one everyday picture or analogy '
-                f'before the technical term -- say the idea in plain words first, then name it. Say any list as '
+                f'each a few clear sentences. {size}{always}{method}'
+                f'Write it to be HEARD rather than read: short sentences, and say any list as '
                 f'speech instead of reading it out. Give the delivery some shape: send a delivery preset per scene '
                 f'-- "calm", "warm" or "lively" ("delivery": "warm") -- and, where a breath or a beat helps, a pause '
                 f'after that scene in seconds from 0 to 3 ("pause": 0.8); the same temperature the whole way through '
@@ -222,13 +224,13 @@ def tutor_request(kind, topic, prompt, course, *, scope=None, styles_keys=None, 
                 f'(kind "narration", language "{lang}"). ' + made)
     if kind == "podcast":
         return (f'Please write a two-voice podcast script about "{topic}"{focus} from my course sources: host A asks '
-                f'and host B explains, with a name for each host. {size}{method}'
+                f'and host B explains, with a name for each host. {size}{always}{method}'
                 f'Save it with '
                 f'save_content_script (kind "podcast", language "{lang}", names for A and B). ' + made)
     if kind == "video":
         return (f'Please write a narrated-slides script about "{topic}"{focus} from my course sources: '
                 f'one idea per slide with one or two sentences of narration (plain colour cards are fine). '
-                f'{size}{method}Save it with '
+                f'{size}{always}{method}Save it with '
                 f'save_content_script (kind "slides", language "{lang}"). ' + made)
     if kind == "diagram":
         shape = (f' Draw it as a "{diagram_kind}".' if diagram_kind else '')

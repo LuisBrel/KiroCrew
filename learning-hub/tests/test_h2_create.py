@@ -421,16 +421,31 @@ def test_the_focus_line_and_the_choices_travel_together(data):
 def test_several_styles_travel_in_one_brief_in_the_tables_own_order(data):
     """Several methods can be combined; the brief writes them in the table's order, so the same set
     of chips always produces the same words however they were clicked."""
-    row = make("narration", styles=["misconception", "analogy"], length="medium")
+    # Two styles that are NOT always-on, so the plural label is testing the learner's own set.
+    row = make("narration", styles=["misconception", "simpler"], length="medium")
     brief = row["request_text"]
     assert "Styles: " in brief
-    analogy = brief.index("Open each segment with one everyday picture")
+    simpler = brief.index("Say it in the simplest words")
     mistake = brief.index("Begin with the wrong idea")
-    assert analogy < mistake, "the table's order decides, not the click order"
-    assert row["styles"] == ["analogy", "misconception"]
+    assert simpler < mistake, "the table's order decides, not the click order"
+    # ...and the RECORD is normalised to that same order, so a re-read of the card can never produce
+    # a different sentence than the one the tutor was actually sent.
+    assert row["styles"] == ["simpler", "misconception"]
     # and the single-style label stays singular
-    single = make("narration", styles=["analogy"], slot=OTHER_SLOT)
+    single = make("narration", styles=["simpler"], slot=OTHER_SLOT)
     assert "Style: " in single["request_text"] and "Styles: " not in single["request_text"]
+
+
+def test_an_always_on_method_is_stated_once_even_when_it_is_chosen(data):
+    """Three methods travel in every brief without being chosen (content/styles.py ALWAYS_ON), and two
+    of them used to be written out again inside the narration sentence -- which is how a learner could
+    tick "With an analogy" and be told the same thing twice. Choosing one now adds nothing: the brief
+    says it once, in the always-on block, and the learner's own block carries only what is left."""
+    row = make("narration", styles=["analogy", "simpler"], length="medium")
+    brief = row["request_text"]
+    assert brief.count("Open each segment with one everyday picture") == 1, brief
+    assert brief.count("Say plainly which one or two things matter most") == 1, brief
+    assert "Style: " in brief and "Styles: " not in brief, brief   # analogy was already the baseline
 
 
 def test_a_look_choice_is_stored_and_reaches_the_saved_picture(data):

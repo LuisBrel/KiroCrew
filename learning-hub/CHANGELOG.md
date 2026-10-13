@@ -2,6 +2,31 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.13.6 — 2026-10-13: pick the model where you ask, judge what came back, and fewer pills
+
+- **The Create menu can choose the model.** The tutor bar has always been able to switch it, but a
+  learner asking for a script had no way to say *who writes it* without leaving the menu they were in —
+  and the script is what the audio and the slides are made from. The row reads the session's own model
+  state (`loadModels`/`setModel`/`subscribe`), so the composer's picker and this one are one switch, and
+  it offers every model KiroCrew lists beside the course default. It is the composer's own listbox, not
+  a `<select>`: the tutor panel is required to carry no select at all.
+- **Everything generated can be judged, with a reason.** Each finished card carries Like / Not-for-me
+  and a note, stored against the artifact's own id (`data/content/feedback.json`, `POST/GET
+  /content/feedback`) so that later an agent can read the whole set and work out what actually taught
+  well. Pressing the same button again takes the judgement back, and a cleared row is deleted rather
+  than left as an empty husk.
+- **Fewer pills, same teaching.** The picker goes from fifteen chips to **six** (seven on a podcast,
+  which also gets *Two hosts debate it*) plus None. Nothing was deleted: the styles that left the row
+  are either kept for an existing "explain it differently" link or promoted —
+  **One idea at a time**, **Flag what matters** and **With an analogy** are now *always-on*, written into
+  every brief without being chosen. That also removes a real duplication: the narration brief used to
+  spell out signposting and the one analogy in its own words *as well as* offering them as chips, so
+  picking one said it twice. Choosing an always-on method now adds nothing and the brief says it once.
+  Nothing is pre-selected any more: a chip shown as chosen would claim a choice the learner never made.
+- **Rounder corners and real shadows** across buttons, inputs, cards, dialogs and popovers, on a single
+  token scale with its own dark-mode values. Focus rings, `:disabled`, forced-colours and print are
+  untouched — a shadow is never the only thing marking a control.
+
 ## 0.13.5 — 2026-10-13: a narration no longer advertises a picture's Look
 
 - Found by screenshotting the panel rather than by a test: **"Customize narration" announced

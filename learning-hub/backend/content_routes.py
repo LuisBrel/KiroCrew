@@ -11,6 +11,9 @@
                                               as text/vtt (SRT converted at serve time)
     POST /content/jobs/<job_id>/review     {decision: accept|reject}
                                            -> the job view, review reviewed|rejected
+    GET  /content/feedback                 -> {entries: [judgement, ...]}, newest first
+    POST /content/feedback                 {course_id, kind, target_id, title, verdict, comment}
+                                           -> the stored judgement, or {removed: true, target_id}
     GET  /courses/<id>/content             -> {course_id, jobs, scripts, variants}
     POST /courses/<id>/content/jobs        {script_id, backend}
                                            -> the job view + "started": true, or
@@ -206,6 +209,17 @@ def dispatch_content(hub, method, parts, payload, query):
         _body(payload)
         sample = _api().preview_audio(parts[2])
         return FileReply(sample["content_type"], sample["name"], data=sample["data"])
+    # What the learner thought of each artifact, and why: one app-level list the improvement
+    # agents read whole. POST records or replaces one judgement; a cleared one (no verdict, no
+    # comment) removes the row. content.feedback owns every field rule.
+    if parts == ["content", "feedback"]:
+        _no_query(query)
+        if method == "GET":
+            _body(payload)
+            return _feedback().list_all()
+        if method == "POST":
+            return _feedback().record(_body(payload, ("course_id", "kind", "target_id", "title",
+                                                      "verdict", "comment")))
     if len(parts) >= 3 and parts[:2] == ["content", "jobs"]:
         _no_query(query)
         if len(parts) == 3 and method == "GET":
@@ -254,6 +268,12 @@ def _captions():
     # Imported on use, like _api(): a broken module can only fail its own routes.
     from content import captions
     return captions
+
+
+def _feedback():
+    # Imported on use, like _api(): a broken module can only fail its own routes.
+    from content import feedback
+    return feedback
 
 
 def _creations():

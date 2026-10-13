@@ -28,6 +28,7 @@ import {CREATE_KINDS, KIND_WORDS, creationCard, normalizeCreation, ensureCardSty
 import {sanitize} from '../render-client.mjs';
 import {ensureC2Styles, normalizeSets, openQuiz} from '../quiz.mjs';
 import {openFlashcards} from '../flashcards.mjs';
+import {createModelMenu} from '../composer.mjs';
 
 export {CREATE_KINDS};
 export const POLL_MS = 3000;
@@ -131,9 +132,24 @@ function makeController(ctx) {
     retry: c => createResource(ctx, c.kind, {topic: c.topic, prompt: c.prompt, styles: c.styles, length: c.length}),
     openImage: (c, opener) => openImage(c, opener),
     openDeck: (c, opener) => openDeck(c, opener),
+    feedback: (c, verdict, comment) => recordFeedback(c, verdict, comment),
     waitNote: c => (notes.get(c.id) === 'filled' ? 'Your request is in the message box. Press Send so your tutor writes it.'
       : notes.get(c.id) === 'asking' ? 'Asking your tutor…' : ''),
   };
+
+  /** Record how this artifact landed, and why, against the artifact's own id.
+   *
+   *  App-level rather than per-course on purpose: the whole point is to read every judgement together
+   *  later and work out what actually taught well, so an agent can improve the scripts, the briefs and
+   *  the styles with evidence. A judgment is the learner's own words, so it is sent as written. */
+  async function recordFeedback(c, verdict, comment) {
+    const target = c.jobId || c.setId || c.id || '';
+    if (!CREATE_KINDS.includes(c.kind) || !target) return;
+    await ctx.api.post(`${API_BASE}/content/feedback`, {
+      course_id: ctx.courseId, kind: c.kind, target_id: target,
+      title: String(c.title || c.topic || '').slice(0, 300), verdict, comment,
+    });
+  }
 
   function dialog() {
     if (typeof ctx.dialog === 'function') return ctx.dialog;
@@ -412,9 +428,25 @@ export function mountCreate(ctx) {
   const deckRow = makePresetRow('How many', 'deckRow', 'deck_size', 'lh-deck');
   const diagramRow = makePresetRow('Shape', 'diagramRow', 'diagram_kind', 'lh-diagram');
   presets.append(deckRow.root, diagramRow.root);
+
+  // ---- who writes it ---------------------------------------------------------
+  // The tutor bar has always been able to switch the model, but this menu could not, so a learner
+  // asking for a script had no way to say *who writes it* without leaving the menu they were in --
+  // and the script is the thing the audio and the slides are made from. This reads the session's OWN
+  // model state (loadModels / setModel / subscribe) instead of keeping a second list, so there is one
+  // switch and one truth; the composer's picker moves with it, because it is the same switch.
+  // The composer's own listbox, not a native <select>: the tutor panel is required to carry no select
+  // at all (tests/ui/test_h1_composer.py), and this picker already has the gate the job needs when
+  // KiroCrew is busy or the model list cannot be read.
+  const modelMenu = createModelMenu({kicker: 'Model', part: 'create-model',
+    label: 'The model that writes the script',
+    onOpen: () => { if (ctx.session && typeof ctx.session.loadModels === 'function') ctx.session.loadModels(); },
+    onPick: id => ctx.session.setModel(id || null).then(() => renderModel())});
+  const modelRow = h('div', {hidden: true, dataset: {part: 'create-model-row'}},
+    h('span', {class: 'lh-small', text: 'Model'}), modelMenu.el);
   const pop = h('div', {id: ids.pop, class: 'lh-create-pop', hidden: true, attrs: {role: 'dialog', 'aria-labelledby': ids.head}, dataset: {part: 'create-menu'}},
     h('h3', {id: ids.head, text: 'Create something to study with'}), about,
-    h('label', {attrs: {for: ids.input}, text: 'Narrow it down (optional)'}), input, menu, presets);
+    h('label', {attrs: {for: ids.input}, text: 'Narrow it down (optional)'}), input, modelRow, menu, presets);
   const wrap = h('div', {class: 'lh-create'}, trigger, pop);
   slotEl.appendChild(wrap);
 
@@ -491,6 +523,35 @@ export function mountCreate(ctx) {
     renderPresets();
   }
 
+  /** The live session's own model state, or null when this copy has no session to ask. */
+  function sessionState() {
+    const s = ctx.session;
+    if (!s || typeof s.state !== 'function') return null;
+    try { return s.state(); } catch { return null; }
+  }
+
+  /** Fill the Model row from the session -- never from a list of our own. Hidden entirely when the
+   *  session cannot report a model, which is the same honesty the tutor bar's picker uses. */
+  function renderModel() {
+    const s = sessionState();
+    if (!s || !s.model || !Array.isArray(s.models)) { modelRow.hidden = true; return; }
+    modelRow.hidden = false;
+    const def = s.models.find(m => m.id === s.defaultModel) || {};
+    const items = [{id: '', short: 'Course default',
+                    label: `Course default (${def.label || s.defaultModel || 'the course’s own'})`}]
+      .concat(s.models.filter(m => m.id !== s.defaultModel)
+        .map(m => ({id: m.id, label: m.label || m.id, note: m.note || ''})));
+    const value = s.model === s.defaultModel ? '' : s.model;
+    if (value && !items.some(m => m.id === value)) items.push({id: value, label: value});
+    const busy = typeof ctx.session.busy === 'function' ? !!ctx.session.busy() : false;
+    modelMenu.update({items, value, state: s.modelsState,
+      disabled: !!s.modelBusy || busy,
+      reason: busy ? 'Wait for the tutor to finish, then change it.' : '',
+      note: s.modelBusy ? 'Switching…'
+        : s.modelsState === 'loading' ? 'Loading the models KiroCrew offers…'
+          : s.modelsState === 'error' ? 'The model list could not be loaded.' : ''});
+  }
+
   function focusItem(i) {
     const n = items.length, j = ((i % n) + n) % n;
     items.forEach((b, k) => b.setAttribute('tabindex', k === j ? '0' : '-1'));
@@ -503,6 +564,8 @@ export function mountCreate(ctx) {
     trigger.setAttribute('aria-expanded', 'true');
     applyKind(items[at] ? items[at].dataset.kind : '');
     loadPresets();
+    if (ctx.session && typeof ctx.session.loadModels === 'function') ctx.session.loadModels();
+    renderModel();
     focusItem(at);
     ctl.backendStates().then(states => {
       for (const b of items) {
@@ -550,8 +613,13 @@ export function mountCreate(ctx) {
   doc.addEventListener('pointerdown', outside, true);
 
   ctl.restore();
+  // The session is the one source of truth for the model: whatever switches it (this row, the
+  // composer's picker, another tab's turn finishing) the row redraws from the same state.
+  const offSession = ctx.session && typeof ctx.session.subscribe === 'function'
+    ? ctx.session.subscribe(() => { if (isOpen()) renderModel(); }) : null;
   return {
     destroy() {
+      if (typeof offSession === 'function') offSession();
       doc.removeEventListener('pointerdown', outside, true);
       wrap.remove();
       ctl.dispose();

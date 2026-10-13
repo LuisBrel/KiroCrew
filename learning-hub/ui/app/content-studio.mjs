@@ -86,22 +86,24 @@ export function scriptRequest(backend, title, picks = {}, tables = {}) {
    *  The learner's own pre-generation choices -- length, style, focus -- are composed from the
    *  server's table (GET /api/content/settings), never restated here, so a style the backend does
    *  not know can never be named. */
-  const heard = ' Write it to be heard: short sentences, signpost each scene, say any list as speech, and give one'
-    + ' everyday picture or analogy for the hardest idea. Give the delivery some shape: send a delivery preset per'
-    + ' scene -- "calm", "warm" or "lively" ("delivery": "warm") -- and, where a breath or a beat helps, a pause'
-    + ' after that scene in seconds from 0 to 3 ("pause": 0.8); the same temperature the whole way through is the'
-    + ' thing to avoid.';
+  // Signposting and the one analogy used to be written out here as well; they are now the always-on
+  // methods in `composedAlways`, so this says only what is left: heard-not-read and delivery shape.
+  const heard = ' Write it to be heard: short sentences, and say any list as speech. Give the delivery some shape:'
+    + ' send a delivery preset per scene -- "calm", "warm" or "lively" ("delivery": "warm") -- and, where a breath'
+    + ' or a beat helps, a pause after that scene in seconds from 0 to 3 ("pause": 0.8); the same temperature the'
+    + ' whole way through is the thing to avoid.';
   const extra = backend === 'podcast' ? '' : backend === 'narration' ? heard
     : backend === 'image' ? ' Include alt text that describes the picture.' : backend === 'narrated-slides' ? '' : '';
   const scriptKind = {narration: 'narration', podcast: 'podcast', 'narrated-slides': 'slides'}[backend];
   const size = tables.lengths?.[picks.length]?.sentences?.[scriptKind] || '';
   const method = composedStyles(scriptKind, picks, tables);
+  const always = composedAlways(scriptKind, tables);
   // A picture's look, in the words the server's table uses for it.
   const look = backend === 'image' ? (tables.generator_presets?.image_styles?.[picks.look]?.prompt || '') : '';
   const lookLine = look ? ` Draw it like this: ${look}` : '';
   const focus = picks.focus ? ` Focus especially on: ${picks.focus}.` : '';
   return `Please write ${w.script} about "${title}" from my course sources and save it with save_content_script, so I can`
-    + ` make it in the Content studio. ${size}${method}${lookLine}${focus}${extra}`;
+    + ` make it in the Content studio. ${size}${always}${method}${lookLine}${focus}${extra}`;
 }
 
 /** The chosen styles as one sentence, using the server's own order, label and briefs.
@@ -112,10 +114,25 @@ export function scriptRequest(backend, title, picks = {}, tables = {}) {
 export function composedStyles(scriptKind, picks = {}, tables = {}) {
   const order = tables.defaults?.order || Object.keys(tables.styles || {});
   const chosen = order.filter(key => (picks.styles || []).includes(key)
-    && (tables.styles?.[key]?.kinds || []).includes(scriptKind));
+    && (tables.styles?.[key]?.kinds || []).includes(scriptKind)
+    // An always-on method is already in the brief (composedAlways), so choosing it adds nothing and
+    // saying it twice would be worse than not saying it.
+    && !tables.styles?.[key]?.always);
   if (!chosen.length) return '';
   const label = chosen.length === 1 ? (tables.defaults?.label_one || 'Style') : (tables.defaults?.label_many || 'Styles');
   return `${label}: ` + chosen.map(key => tables.styles[key].brief).join(' ') + ' ';
+}
+
+/** The methods every brief carries without being chosen, as one sentence, from the server's table.
+ *
+ *  Built from `tables.styles[key].always` rather than a list of our own, so the words and the claim
+ *  stay in one place, and in the table's own order so the same brief is produced every time.
+ */
+export function composedAlways(scriptKind, tables = {}) {
+  const keys = Object.keys(tables.styles || {}).filter(key => tables.styles[key]?.always
+    && (tables.styles[key]?.kinds || []).includes(scriptKind));
+  if (!keys.length) return '';
+  return 'Always: ' + keys.map(key => tables.styles[key].brief).join(' ') + ' ';
 }
 
 /** The one-line "what will be asked" under the Customize panel, as a pure function so it can be
@@ -338,7 +355,11 @@ export function mount(el, ctx) {
               pickButton(row.label, key === draft.length, () => { draft.length = key; drawBox(); }, row.blurb,
                          row.sentences?.[scriptKind]))))
         : null;   // a kind this table says nothing about (a picture) gets no Length row
-      const usableStyles = Object.entries(tables?.styles || {}).filter(([key]) => usable(key));
+      // Only what the picker OFFERS. The always-on methods are already in every brief, and the rest
+      // are kept for existing "explain it differently" links -- showing all fifteen asked a learner
+      // to design their own lesson before they had seen one.
+      const usableStyles = Object.entries(tables?.styles || {})
+        .filter(([key, row]) => usable(key) && row.picker !== false);
       const stylePicks = usableStyles.length
         ? h('div', {class: 'lh-picks'}, [
             ...usableStyles.map(([key, row]) => pickButton(row.label, draft.styles.includes(key),
@@ -366,7 +387,12 @@ export function mount(el, ctx) {
                                         placeholder: 'What should it focus on?'}});
       focus.dataset.part = 'customize-focus';
       focus.addEventListener('input', () => { draft.focus = focus.value.trim(); });
-      const chosen = tables?.styles ? draft.styles.map(key => tables.styles[key]?.label).filter(Boolean) : [];
+      // Only what actually travels as a choice. An always-on method is in every brief already, so
+      // listing it here would promise the learner a style they did not ask for and cannot remove.
+      const chosen = tables?.styles
+        ? draft.styles.filter(key => !tables.styles[key]?.always)
+          .map(key => tables.styles[key]?.label).filter(Boolean)
+        : [];
       replace(box,
         tablesError
           ? h('p', {class: 'lh-small', dataset: {part: 'customize-note'},

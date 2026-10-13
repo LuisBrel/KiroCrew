@@ -56,7 +56,7 @@ function deckItems(kind, n) {
 export function createHarnessApi(cfg = {}) {
   const behaviour = {image: 'done', diagram: 'tutor', narration: 'tutor', podcast: 'tutor', video: 'tutor', flashcards: 'done', quiz: 'done', ...(cfg.behaviour || {})};
   const hostile = !!cfg.hostile;
-  const calls = [], store = [], sets = [];
+  const calls = [], store = [], sets = [], feedback = [];
   const steps = new Map(); // creation id -> remaining states to step through on each list read
   for (const v of cfg.saved || []) store.push(JSON.parse(JSON.stringify(v)));
 
@@ -142,11 +142,17 @@ export function createHarnessApi(cfg = {}) {
     }
     if (method === 'GET' && path === `${API}/courses/${COURSE}/practice`) return {course_id: COURSE, sets: JSON.parse(JSON.stringify(sets)), guide: {state: 'ready', outline: []}};
     if (method === 'POST' && /\/practice\/cards\/c-[0-9a-f]{20}\/review$/.test(path)) return {schedule: {interval_days: 1, due: false}};
+    // What the learner thought of a finished artifact (backend/content/feedback.py). The harness only
+    // records it, so a test can assert what the row actually sent.
+    if (method === 'POST' && path === `${API}/content/feedback`) {
+      feedback.push(JSON.parse(JSON.stringify(body)));
+      return body.verdict || body.comment ? {...body, created_at: now(), updated_at: now()} : {removed: true, target_id: body.target_id};
+    }
     if (method === 'POST' && path === `${API}/render`) return {html: `<p>${String(body.text).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</p>`, engine: 'escaped'};
     const e = new Error('HTTP 404: Unknown route'); e.status = 404; throw e;
   }
 
-  return {get: p => answer('GET', p), post: (p, b) => answer('POST', p, b), calls, store, sets, tutorSaved};
+  return {get: p => answer('GET', p), post: (p, b) => answer('POST', p, b), calls, store, sets, feedback, tutorSaved};
 }
 
 /* ----- media stand-ins: the harness answers the content file route without a network ----- */
@@ -189,10 +195,22 @@ export function installMediaStandIns(record) {
 /** The hook ctx tutor.mjs builds for one open conversation, with a fake chat session. */
 export function fakeCtx({api, root, log, composerSlot, canSend = true, sectionTitle = '1.1 Sequences', sectionId = 's-1-1', pollMs = 120}) {
   const sent = [], filled = [], listeners = new Set();
+  const sessionListeners = new Set(), modelPicks = [];
   const box = composerSlot.ownerDocument.getElementById('h2-box');
   const session = {
     slot: SLOT,
-    state: () => ({slot: SLOT, phase: 'ready'}),
+    // The model state the Create menu's own Model row reads. Deliberately shaped like chat.mjs's
+    // session state, so the row is exercised here rather than only in the running app.
+    state: () => ({slot: SLOT, phase: 'ready', model: 'qwen::qwen3.8-flash-next', defaultModel: 'auto',
+                   modelsState: 'ready', modelBusy: false,
+                   models: [{id: 'auto', label: 'Auto (Kiro)'},
+                            {id: 'qwen::qwen3.8-flash-next', label: 'Qwen 3.8 Flash Next'},
+                            {id: 'deepseek::deepseek-flash', label: 'DeepSeek Flash'},
+                            {id: 'openrouter::deepseek/deepseek-v4-flash', label: 'DeepSeek V4 Flash'}]}),
+    busy: () => false,
+    loadModels: async () => true,
+    setModel: async id => { modelPicks.push(id); return true; },
+    subscribe: fn => { sessionListeners.add(fn); return () => sessionListeners.delete(fn); },
     canSend: () => canSend,
     fill: text => { filled.push(text); if (box) box.value = text; },
     send: async text => { sent.push(text); api.tutorSaved(text); return true; },
@@ -203,5 +221,6 @@ export function fakeCtx({api, root, log, composerSlot, canSend = true, sectionTi
     appendCard: el => { const li = document.createElement('li'); li.className = 'lh-msg tutor h2-card-row'; li.appendChild(el); log.appendChild(li); },
     onReply: fn => { listeners.add(fn); return () => listeners.delete(fn); },
   };
-  return {ctx, sent, filled, reply: text => { for (const fn of Array.from(listeners)) fn({text, render: {}, el: null}); }, listeners};
+  return {ctx, sent, filled, modelPicks,
+    reply: text => { for (const fn of Array.from(listeners)) fn({text, render: {}, el: null}); }, listeners};
 }
