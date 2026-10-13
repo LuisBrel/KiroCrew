@@ -2,6 +2,11 @@
 
 Version 0.13.12 ([CHANGELOG.md](CHANGELOG.md)).
 
+Where to read next: [docs/README.md](docs/README.md) indexes this app's own documentation — how
+generation works, how it asks the tutor for teaching audio, the animation policy, the models, the
+guides, the GUI and the install boundary — so a question can be answered by the right file instead of
+by whichever one happens to be open.
+
 The narration engine is Qwen3-TTS with its own speakers (Serena for English and German,
 Serena / Ryan for the two-voice podcast); the OS voice remains the shipped fallback, and Kokoro,
 Chatterbox, Higgs and VoxCPM2 stay installed and switchable.
