@@ -899,3 +899,27 @@ def test_screenshots(harness, shots_dir, theme):
     for p in shots:
         assert p.stat().st_size > 10000, p
     assert_clean(h)
+
+
+def test_customize_summary_names_only_what_the_kind_can_use(run_node):
+    """The Customize panel's "what will be asked" line, pulled out as a pure function *because*
+    nothing could check it inside the DOM: a narration's own summary used to announce
+    "Look: Pointed figure" -- a choice seeded from the remembered setting that reaches no narration
+    brief at all. Each clause now appears only where the chosen kind can use it."""
+    out = run_node(DOM_SHIM + imports(('s', 'ui/app/content-studio.mjs')) + r"""
+const tables = {lengths: {medium: {sentences: {narration: 'Length: 5 to 6 scenes.'}}},
+  styles: {analogy: {label: 'With an analogy'}},
+  generator_presets: {image_styles: {'labeled-figure': {label: 'Pointed figure'}}},
+  defaults: {order: ['analogy'], label_one: 'Style', label_many: 'Styles'}};
+console.log(JSON.stringify({
+  narration: s.customizeSummary({scriptKind: 'narration', length: 'medium', chosen: ['With an analogy'],
+                                 look: 'labeled-figure', focus: '', tables}),
+  image: s.customizeSummary({scriptKind: 'image-brief', length: 'medium', chosen: [], look: 'labeled-figure',
+                             focus: 'the band', tables}),
+  bare: s.customizeSummary({scriptKind: 'narration', tables}),
+}));
+""")
+    assert 'Look:' not in out['narration'], out['narration']
+    assert 'Style: With an analogy' in out['narration'] and 'Focus: the topic of this card' in out['narration']
+    assert out['image'] == 'Look: Pointed figure Focus: the band', out['image']
+    assert out['bare'] == 'Focus: the topic of this card'

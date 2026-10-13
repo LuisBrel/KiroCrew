@@ -2,6 +2,17 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.13.5 — 2026-10-13: a narration no longer advertises a picture's Look
+
+- Found by screenshotting the panel rather than by a test: **"Customize narration" announced
+  "Look: Pointed figure"** in its own summary. No narration has a look — the Look row is shown only
+  for a picture — but the summary read `draft.look`, which is seeded from the *remembered* setting
+  whatever the kind is, so a stale picture setting leaked into a narration's description of what it
+  was about to ask for. The line is now gated to the kind that can use it.
+- The summary is a **pure function** now (`customizeSummary`), with a test of its own. It was built
+  inline in the DOM before, which is exactly why nothing caught this: the Customize panel exists only
+  in the running app, and a claim that lives only in the DOM is a claim nothing checks.
+
 ## 0.13.4 — 2026-10-13: no words drawn into pictures, transcripts that stop where the talking stops
 
 - **Pictures are no longer asked to contain text.** A diffusion model renders letters as confident

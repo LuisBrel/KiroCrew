@@ -118,6 +118,19 @@ export function composedStyles(scriptKind, picks = {}, tables = {}) {
   return `${label}: ` + chosen.map(key => tables.styles[key].brief).join(' ') + ' ';
 }
 
+/** The one-line "what will be asked" under the Customize panel, as a pure function so it can be
+ *  tested: the panel itself only exists in the running app, and a claim that lives only in the DOM
+ *  is a claim nothing checks. Each clause appears only where the chosen kind can use it — that gate
+ *  is the fix for a narration's summary, which used to announce a picture's Look. */
+export function customizeSummary({scriptKind, length = '', chosen = [], look = '', focus = '', tables = {}}) {
+  const lengthLine = tables.lengths?.[length]?.sentences?.[scriptKind] || '';
+  const styleLine = chosen.length ? `${chosen.length === 1 ? 'Style' : 'Styles'}: ${chosen.join(' + ')}` : '';
+  const lookLine = (look && scriptKind === 'image-brief')
+    ? `Look: ${tables.generator_presets?.image_styles?.[look]?.label || ''}` : '';
+  const focusLine = focus ? `Focus: ${focus}` : 'Focus: the topic of this card';
+  return [lengthLine, styleLine, lookLine, focusLine].filter(Boolean).join(' ');
+}
+
 export function variantRequest(title, style) {
   return `Please explain "${title}" again, ${style.ask}. Use my course sources, save it as a teaching artifact, and link it to the original explanation as an "explain it differently" variant (style: ${style.id}).`;
 }
@@ -380,11 +393,8 @@ export function mount(el, ctx) {
         h('div', {class: 'lh-customize-row'}, h('span', {class: 'lh-small', text: 'Language'}),
           h('span', {class: 'lh-small', dataset: {part: 'customize-language'}, text: languageLabel(b)})),
         h('p', {class: 'lh-small', dataset: {part: 'customize-what'},
-                text: tablesError ? '' : [tables.lengths?.[draft.length]?.sentences?.[scriptKind],
-                                          chosen.length ? `${chosen.length === 1 ? 'Style' : 'Styles'}: ${chosen.join(' + ')}` : '',
-                                          draft.look ? `Look: ${tables.generator_presets.image_styles[draft.look]?.label}` : '',
-                                          draft.focus ? `Focus: ${draft.focus}` : 'Focus: the topic of this card']
-                  .filter(Boolean).join(' ')}),
+                text: tablesError ? '' : customizeSummary({scriptKind, length: draft.length, chosen,
+                                                          look: draft.look, focus: draft.focus, tables})}),
         h('p', {class: 'lh-small', dataset: {part: 'customize-note'},
                 text: 'Keep for later sends nothing: these choices are remembered for the next brief.'}));
     };
