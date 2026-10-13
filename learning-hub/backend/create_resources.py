@@ -11,6 +11,9 @@ Every kind runs through what already exists, unedited:
   conversation's own model: the card sends ``request_text`` to the tutor, the tutor saves
   the script with its ``save_content_script`` tool, and the next refresh here claims that
   script and starts B2's ``narration`` / ``podcast`` / ``narrated-slides`` job.
+  A video may also be asked for *silently* (``silent``): the deck is then the slides' own
+  words, one frame each, with no audio at all. That field belongs to the video kind alone,
+  so another kind carrying it is refused rather than quietly ignored.
 * diagram -- the tutor replies with one fenced ``visual`` spec; ``submit_visual`` keeps
   the spec and draws it with A4's SVG engine through ``render_bridge.render_text``.
 * flashcards, quiz -- with no focus, ``practice.save_set(..., source="guide")`` builds the
@@ -48,7 +51,7 @@ RENDER_BACKEND = {"image": "image", "narration": "narration", "podcast": "podcas
 SCRIPT_KIND = {"narration": "narration", "podcast": "podcast", "video": "slides"}
 STATES = ("waiting", "queued", "running", "done", "failed", "unavailable")
 CREATE_FIELDS = {"slot", "kind", "topic", "prompt", "section_id", "style", "styles", "length",
-                 "image_style", "deck_size", "diagram_kind", "scope"}
+                 "image_style", "deck_size", "diagram_kind", "scope", "silent"}
 VISUAL_FIELDS = {"slot", "text"}
 MAX_TOPIC = 200
 MAX_PROMPT = 500
@@ -222,7 +225,7 @@ def image_brief(topic, prompt, style=""):
 
 
 def tutor_request(kind, topic, prompt, course, *, scope=None, styles_keys=None, length=None,
-                  deck_size_keys=None, diagram_kind="", scope_label=None):
+                  deck_size_keys=None, diagram_kind="", scope_label=None, silent=False):
     """What the Create card sends the tutor when the words come from the tutor's model.
 
     *styles_keys* and *length* are the learner's own pre-generation choices, read from the one table in
@@ -261,6 +264,14 @@ def tutor_request(kind, topic, prompt, course, *, scope=None, styles_keys=None, 
                 f'Save it with '
                 f'save_content_script (kind "podcast", language "{lang}", names for A and B). ' + made)
     if kind == "video":
+        if silent:
+            # A silent deck's words are READ on the slide, not spoken. Asking for a "narrated slides"
+            # script would invite a voice-over written for the ear -- "listen for", "as I said" -- in a
+            # deck that has no voice at all, so this one asks for slide text.
+            return (f'Please write a slide script about "{topic}"{focus}{part}, using my course sources: '
+                    f'one idea per slide, one or two short sentences each, written to be READ on the '
+                    f'slide rather than spoken aloud. {size}{always}{method}Save it with '
+                    f'save_content_script (kind "slides", language "{lang}"). ' + made)
         return (f'Please write a narrated-slides script about "{topic}"{focus}{part}, using my course sources: '
                 f'one idea per slide with one or two sentences of narration (plain colour cards are fine). '
                 f'{size}{always}{method}Save it with '
@@ -288,18 +299,23 @@ def tutor_request(kind, topic, prompt, course, *, scope=None, styles_keys=None, 
 # ------------------------------------------------------------------ state
 
 def _new(kind, topic, prompt, section_id, *, styles=None, length=None, image_style="", deck_size="",
-         diagram_kind="", scope="course", scope_label=""):
+         diagram_kind="", scope="course", scope_label="", silent=None):
     stamp = now_iso()
-    return {"creation_id": "cc-" + secrets.token_hex(12), "kind": kind, "topic": topic, "prompt": prompt,
-            "section_id": section_id or None, "styles": list(styles or []), "length": length,
-            "image_style": image_style, "deck_size": deck_size, "diagram_kind": diagram_kind,
-            "created_at": stamp, "updated_at": stamp, "created_ts": time.time(),
-            "state": "queued", "waiting_for": None, "backend": RENDER_BACKEND.get(kind), "backend_state": None,
-            "detail": "", "fix": None, "script_id": None, "job_id": None, "set_id": None,
-            # Which part of the course this is about, and the same thing in the words the learner
-            # chose from: the Library groups by it, and a card can say it without re-reading the guide.
-            "scope": scope, "scope_label": scope_label,
-            "visual": None, "request_text": None, "error": None}
+    record = {"creation_id": "cc-" + secrets.token_hex(12), "kind": kind, "topic": topic, "prompt": prompt,
+              "section_id": section_id or None, "styles": list(styles or []), "length": length,
+              "image_style": image_style, "deck_size": deck_size, "diagram_kind": diagram_kind,
+              "created_at": stamp, "updated_at": stamp, "created_ts": time.time(),
+              "state": "queued", "waiting_for": None, "backend": RENDER_BACKEND.get(kind), "backend_state": None,
+              "detail": "", "fix": None, "script_id": None, "job_id": None, "set_id": None,
+              # Which part of the course this is about, and the same thing in the words the learner
+              # chose from: the Library groups by it, and a card can say it without re-reading the guide.
+              "scope": scope, "scope_label": scope_label,
+              "visual": None, "request_text": None, "error": None}
+    # Only a creation that actually carries the choice records it, so one that does not is byte for
+    # byte the record this module wrote before the field existed.
+    if silent is not None:
+        record["silent"] = silent
+    return record
 
 
 def _unavailable(record, status):
@@ -331,7 +347,8 @@ def _start_job(course, record, script_id):
         # The part of the course the learner chose travels with the job, so the Library can group
         # the finished audio/slides under it even after this creation is gone.
         started = content_api.request(course, script_id, record["backend"],
-                                      scope=record.get("scope") or "course")
+                                      scope=record.get("scope") or "course",
+                                      silent=bool(record.get("silent")))
     except ContentError as exc:
         record.update(state="failed", error=str(exc)[:500])
         return record
@@ -445,6 +462,16 @@ def create(course, payload):
     diagram_kind = _text(body.get("diagram_kind"), "diagram_kind", 40, required=False)
     if diagram_kind and diagram_kind not in generators.DIAGRAM_KINDS:
         raise ValueError("diagram_kind must be one of " + ", ".join(generators.DIAGRAM_KINDS))
+    # A silent creation is a video whose narration is switched off: the slides' own words are drawn
+    # as frames instead of being spoken. The field belongs to that kind alone, so another kind
+    # carrying it is refused rather than quietly ignored -- a silent picture or a silent quiz is not
+    # a thing, and a learner who asked for one should be told so in one plain sentence.
+    silent = body.get("silent")
+    if silent is not None and type(silent) is not bool:
+        raise ValueError("silent must be true or false")
+    if silent is not None and kind != "video":
+        raise ValueError("Only a video can be made without narration; a silent picture or a silent "
+                         "quiz is not a thing.")
     # Which part of the course this content is about. The learner's own choice from the guide's
     # outline, defaulting to the whole course; validated against this course's outline rather than
     # trusted, so a brief can never name a unit that does not exist.
@@ -456,7 +483,7 @@ def create(course, payload):
                   image_style=look if kind == "image" else "",
                   deck_size=deck_size if kind in ("flashcards", "quiz") else "",
                   diagram_kind=diagram_kind if kind == "diagram" else "",
-                  scope=scope, scope_label=scope_label or "")
+                  scope=scope, scope_label=scope_label or "", silent=silent)
     if kind in RENDER_BACKEND:
         status = registry.status_of(record["backend"])
         if status["state"] != "ready":
@@ -471,7 +498,8 @@ def create(course, payload):
         else:
             _wait(record, "script", tutor_request(kind, topic, prompt, course, styles_keys=chosen, length=length,
                                       diagram_kind=record.get("diagram_kind") or "",
-                                      scope=scope, scope_label=scope_label))
+                                      scope=scope, scope_label=scope_label,
+                                      silent=bool(record.get("silent"))))
     elif kind == "diagram":
         if _svg_engine() is None:
             _unavailable(record, {"state": "not-installed", "detail": "The diagram engine of the study guide is not "
@@ -770,7 +798,7 @@ def view(course, record):
     """The card's view: never the request internals beyond what the card shows or sends."""
     shown = {key: record.get(key) for key in ("creation_id", "kind", "topic", "prompt", "section_id",
                                               "styles", "length", "image_style", "deck_size", "diagram_kind",
-                                              "scope", "scope_label", "created_at",
+                                              "silent", "scope", "scope_label", "created_at",
                                               "updated_at", "state", "waiting_for", "backend", "backend_state",
                                               "detail", "fix", "job_id", "set_id", "request_text", "error")}
     shown["course_id"] = course

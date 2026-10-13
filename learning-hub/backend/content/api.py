@@ -493,7 +493,7 @@ def _image_ref(course_id, job_id):
     return {"image_job": job_id, "image_sha256": job["sha256"]["image"]}
 
 
-def build_spec(course_id, backend, record, cfg):
+def build_spec(course_id, backend, record, cfg, silent=False):
     """Everything a render needs, frozen at request time (later config edits do not change a job)."""
     payload = record["payload"]
     spec = {"kind": backend, "course_id": course_id, "script_id": record["script_id"],
@@ -531,22 +531,37 @@ def build_spec(course_id, backend, record, cfg):
             slides.append({"id": slide["id"], "narration": slide["narration"], **source})
         spec.update(_voice_spec(cfg, payload), slides=slides, voice=voice_for(cfg, payload["language"]),
                     generated_video=False)
+        # A silent deck's own switch rides on the spec only when it is ON, so a job asked for a
+        # narrated deck is exactly the spec it was before this route existed.
+        if silent:
+            spec["silent"] = True
     return spec
 
 
-def request(course_id, script_id, backend, *, scope=None):
+def request(course_id, script_id, backend, *, scope=None, silent=False):
     """Start one job from a saved script, only when the backend is ready.
 
     *scope* is the part of the course this was asked for, in ``practice``'s own vocabulary. The
     caller owns it (the learnable choice is made on the creation, not by the tutor), and it is
     recorded on the JOB -- not on the tutor's script, whose digest and identity belong to what the
     tutor wrote. A job with no scope of its own reads as the whole course.
+
+    *silent* is the narrated-slides backend's own switch: the deck's slides are drawn as frames
+    carrying their own words and no narration is spoken, so the job has neither a track nor
+    subtitles. It travels to the job spec the way *scope* travels to the job record, and it is
+    refused for a backend that has nothing to switch off -- a silent picture or a silent quiz is
+    not a thing.
     """
     check_course(course_id)
     if backend not in BACKENDS:
         raise ContentError(f"Unknown content backend {backend!r}; choose one of {', '.join(BACKENDS)}")
     if backend == "variant":
         raise ContentError("Variants are written by the tutor and linked with link_variant; nothing renders them.")
+    if type(silent) is not bool:
+        raise ContentError("silent must be true or false")
+    if silent and backend != "narrated-slides":
+        raise ContentError("Only narrated-slides renders a deck's own words instead of speaking them; "
+                           f"a silent {backend} is not a thing.")
     check_id(script_id, SCRIPT_ID, "script id")
     record = scripts.load(course_id, script_id)
     wanted = scripts.BACKEND_KINDS[backend]
@@ -559,7 +574,7 @@ def request(course_id, script_id, backend, *, scope=None):
     cfg = config.load()
     if jobs.active_count() >= cfg["jobs"]["max_concurrent"]:
         raise ContentError("Another content job is still running; try again when it finishes.")
-    job = jobs.create(course_id, backend, build_spec(course_id, backend, record, cfg),
+    job = jobs.create(course_id, backend, build_spec(course_id, backend, record, cfg, silent=silent),
                       deadline_seconds=cfg["jobs"]["deadline"],
                       scope=_scope_for(record, scope))
     try:

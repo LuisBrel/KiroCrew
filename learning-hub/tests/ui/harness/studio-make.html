@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<title>Learning Hub · Content studio makes harness</title>
+<link rel="stylesheet" href="../../../ui/app/lh.css">
+<style>body{margin:0} #app{min-height:100vh;padding:20px;box-sizing:border-box;background:var(--lh-bg);color:var(--lh-text)}</style>
+</head>
+<body>
+<div id="app" class="lh-app"></div>
+<script type="module">
+// Configure with window.__lhHarness = {theme, unit, section, guide, kinds, bind} before load.
+// Mounts the REAL ui/app/content-studio.mjs with the app-shaped ctx (real store + api) and a
+// STAND-IN chat session in chat.mjs's own shape: the "make something to study with" block must read
+// that session's slot and post the tutor's own creation body -- never a slot of its own invention --
+// and its lines must follow the route's answer, never a claim of their own.
+import {createApi} from '../../../ui/app/api.mjs';
+import {createStore} from '../../../ui/app/store.mjs';
+import {createDialogs, createToaster} from '../../../ui/app/dom.mjs';
+
+const cfg = window.__lhHarness || {};
+const COURSE = 'math-analysis';
+const SLOT = 'learning-math-analysis-tutor-1';
+const app = document.getElementById('app');
+app.dataset.theme = cfg.theme === 'dark' ? 'dark' : 'light';
+const hex = (n, seed) => Number(seed).toString(16).padStart(n, '0').slice(-n);
+
+// The guide's own unit/section tree (GET courses/<id>/content/scope), the ids a creation's scope
+// really carries. `guide: null` is the route that cannot answer at all.
+const GUIDE = {course_id: COURSE, state: 'ready', detail: '', fix: null, units: [
+  {id: 'u1', label: 'Sequences and Series', sections: [
+    {id: 's-1-1', label: '1.1 Sequences: Convergence and Monotony'},
+    {id: 's-1-2', label: '1.2 Series: Definition and Convergence'}]},
+  {id: 'u2', label: 'Functions and Inverse Functions', sections: [
+    {id: 's-2-1', label: '2.1 Functions and Their Properties'}]},
+]};
+
+// The app's own outline, whose section ids are the SHELL's (sec-1-2), not the guide's: the lookup
+// must fall back to the title the way quiz.mjs's scopesFor does, and never name a part the guide
+// cannot place.
+const OUTLINE = {units: [{id: 'unit-1', title: 'Sequences and series', sections: [
+  {id: 'sec-1-2', title: 'Series: Definition and Convergence'},
+  {id: 'sec-1-3', title: 'Convergence tests'}]}]};
+
+const calls = [], creates = [];
+let seq = 0;
+const httpError = (status, text) => Object.assign(new Error(`HTTP ${status}: ${text}`), {status});
+
+/** The creation route's own answer for one body (backend/create_resources.py create()), in the
+ *  shape and states it really answers with. A kind the guide cannot build and the tutor has to
+ *  write waits; the two decks are saved from the guide at once. */
+function creation(body) {
+  const over = (cfg.kinds || {})[body.kind] || {};
+  seq += 1;
+  const state = over.state || (body.kind === 'diagram' || body.kind === 'video' ? 'waiting' : 'done');
+  const base = {creation_id: 'cc-' + hex(24, seq), kind: body.kind, topic: body.topic,
+                scope: body.scope || null, state, silent: body.silent === undefined ? undefined : body.silent};
+  if (state === 'waiting') {
+    return {...base, waiting_for: body.kind === 'diagram' ? 'visual' : 'script',
+            request_text: body.kind === 'diagram'
+              ? `Please draw "${body.topic}" as one mind map and save it so I can make it in the Content studio.`
+              : `Please write a slide script about "${body.topic}" and save it so I can make it in the Content studio.`};
+  }
+  if (state === 'failed') return {...base, error: over.error || 'The maker stopped before the end.'};
+  if (state === 'unavailable') {
+    return {...base, backend_state: over.backend_state || 'not-installed',
+            detail: over.detail || 'ffmpeg and ffprobe not on PATH; they mux and check the slides.',
+            fix: over.fix === undefined ? 'brew install ffmpeg' : over.fix};
+  }
+  return {...base, set_id: over.set_id || 'ps-' + hex(20, seq), count: 4, source: 'guide'};
+}
+
+async function answer(method, path, body) {
+  calls.push({method, path, body: body === undefined ? undefined : JSON.parse(JSON.stringify(body))});
+  if (method === 'GET' && path === '/apps/learning-hub/api/content/backends') {
+    return {backends: ['narration', 'podcast', 'image', 'narrated-slides', 'variant'].map(b => ({backend: b, state: 'ready'}))};
+  }
+  if (method === 'GET' && path === '/apps/learning-hub/api/content/settings') return {create: {}, generator_presets: {}};
+  if (method === 'GET' && path === `/apps/learning-hub/api/courses/${COURSE}/content`) {
+    return {course_id: COURSE, jobs: [], scripts: [], variants: []};
+  }
+  if (method === 'GET' && path === `/apps/learning-hub/api/courses/${COURSE}/content/scope`) {
+    const guide = cfg.guide === undefined ? GUIDE : cfg.guide;
+    if (!guide) throw httpError(404, 'Unknown route');
+    return JSON.parse(JSON.stringify(guide));
+  }
+  if (method === 'POST' && path === `/apps/learning-hub/api/courses/${COURSE}/content/create`) {
+    creates.push(JSON.parse(JSON.stringify(body)));
+    return JSON.parse(JSON.stringify(creation(body)));
+  }
+  throw httpError(404, 'Unknown route');
+}
+const api = createApi({get: path => answer('GET', path), post: (path, body) => answer('POST', path, body)}, {timeoutMs: 0});
+
+const store = createStore({
+  route: {course: COURSE, unit: cfg.unit === undefined ? 'unit-1' : cfg.unit,
+          section: cfg.section === undefined ? 'sec-1-2' : cfg.section, view: 'studio'},
+  courses: {state: 'ready', list: [{id: COURSE, title: 'Mathematics: Analysis'}], error: ''},
+  course: {id: COURSE, state: 'ready', detail: {}, outline: OUTLINE, error: ''},
+  theme: {pref: 'auto', theme: app.dataset.theme},
+});
+
+/* A chat.mjs-shaped session: the slot lives in its state (read after the one-time bind the app's own
+ * Tutor does when it opens), and a waiting creation's request goes out through send (or the box). */
+const listeners = new Set();
+const sends = [], drafts = [], binds = [];
+let bound = cfg.bind !== 'late';
+const emit = () => { for (const fn of Array.from(listeners)) fn(state); };
+const state = {phase: 'idle', slot: null, model: null, defaultModel: null, models: [], modelsState: 'idle', modelBusy: false};
+const sync = () => { state.phase = bound ? 'ready' : 'idle'; state.slot = bound ? SLOT : null; };
+sync();
+const session = {
+  state: () => state,
+  busy: () => false,
+  bind: async () => { binds.push(true); bound = true; sync(); emit(); return true; },
+  loadModels: async () => true,
+  setModel: async () => true,
+  subscribe: fn => { listeners.add(fn); return () => listeners.delete(fn); },
+  canSend: () => bound,
+  send: async text => { sends.push(text); return true; },
+  setDraft: text => { drafts.push(text); },
+};
+
+const el = document.createElement('div');
+app.appendChild(el);
+const ctx = Object.freeze({
+  api, store, navigate: () => {}, render: async text => document.createTextNode(String(text)),
+  dialog: createDialogs(app), toast: createToaster(app, {win: window}),
+  chatSession: () => (cfg.session === 'absent' ? null : session),
+});
+const {mount} = await import('../../../ui/app/content-studio.mjs');
+window.__studio = {api, store, session, state, calls, creates, sends, drafts, binds, ctx, handle: mount(el, ctx)};
+window.__lhReady = true;
+</script>
+</body>
+</html>

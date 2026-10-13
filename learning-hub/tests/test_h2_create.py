@@ -594,3 +594,28 @@ def test_a_job_with_no_part_of_its_own_reads_as_the_whole_course(data):
     listed(OTHER_SLOT)                             # the creation claims the script and starts the job
     stored = route("GET", ["courses", COURSE, "content"])["jobs"][0]
     assert stored["scope"] == "course", stored
+
+
+def test_a_silent_deck_asks_for_slide_text_not_a_voice_over(data):
+    """A silent deck has no voice at all, so the tutor must be asked for words to READ on the slide.
+    Asking for a "narrated slides" script invites "listen for" and "as I said" into a deck nobody
+    speaks, which is exactly the sort of thing this release is about not doing."""
+    silent = make("video", slot=SLOT, silent=True)
+    assert silent["silent"] is True
+    assert "write a slide script" in silent["request_text"]
+    assert "written to be READ on the slide rather than spoken aloud" in silent["request_text"]
+    narrated = make("video", slot=OTHER_SLOT)
+    assert narrated["silent"] is None
+    assert "write a narrated-slides script" in narrated["request_text"]
+
+
+def test_silent_belongs_to_the_video_kind_alone(data):
+    """A silent picture or a silent quiz is not a thing: refused in words, and nothing is left behind."""
+    with pytest.raises(ValueError, match="Only a video can be made without narration"):
+        make("quiz", slot=SLOT, silent=True)
+    with pytest.raises(ValueError, match="Only a video can be made without narration"):
+        make("flashcards", slot=SLOT, silent=False)
+    # and a value that is not a boolean at all is refused before the kind is even considered
+    with pytest.raises(ValueError, match="silent must be true or false"):
+        make("video", slot=SLOT, silent="yes")
+    assert listed() == []

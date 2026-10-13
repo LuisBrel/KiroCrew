@@ -5,11 +5,22 @@ nothing here writes to Learning Protocol's media catalogue or its ``output/``
 folder, and every manifest says ``generated_video: false`` (R13 ruling on the
 owner's 2026-09-14 video-model-only rule, A4 D1). Slide images come from
 completed image jobs of the same course, or are a plain colour card.
+
+A deck may also be asked for **silently** (``spec["silent"]``), which is the other half of
+this backend: the narration is not spoken and no slide image is used either. Each slide
+becomes ONE frame drawn by the study guide's own SVG engine and carrying that slide's own
+words -- ``svg_inline`` folds the engine's stylesheet into presentation attributes so ``sips``
+can rasterise the picture, and ``motion.frames_to_video`` holds every frame for
+``SILENT_SECONDS``. Nothing is invented: the words are the script's and the picture is the
+engine's. So a silent deck is written without audio at all -- no ``narration.wav`` and no
+``.srt`` -- the manifest says ``"audio": null``, and its ``duration`` is measured back off the
+finished file rather than derived from the hold. Nothing on the narrated path changes.
 """
 from __future__ import annotations
 
 import json
 import math
+import re
 from pathlib import Path
 
 from . import config, jobs, motion, registry, runner
@@ -18,7 +29,20 @@ from .narration import ffmpeg_fix, srt
 
 KIND = "narrated-slides"
 LABEL = "Narrated slides - not generated video"
+#: What a silent deck says it is. "Narrated" would be a plain lie about a deck with no voice at
+#: all: its words are read on the slide, so the label names that instead.
+SILENT_LABEL = "Slide deck, no narration - not generated video"
 WIDTH, HEIGHT = 1280, 720
+#: How long each slide of a silent deck is held. A silent deck has nothing spoken, so there are
+#: no cue times to take a duration from -- no audio track decides how long a slide stays on
+#: screen. Six seconds is the pace that is left: long enough to read a sentence or two, short
+#: enough to keep the deck moving. The manifest records the hold each frame was given.
+SILENT_SECONDS = 6.0
+
+_SVG_ROOT = re.compile(r"<svg\b[^>]*>")
+# Either quote style, like the explainer's own frames: the engine writes double quotes today, and
+# an SVG that used single quotes is still one this module must be able to size.
+_SIDE = re.compile(r"""\b(width|height)=["']([^"']+)["']""")
 
 
 def _fit() -> str:
@@ -29,6 +53,53 @@ def _fit() -> str:
 
 def hex_rgb(value):
     return tuple(int(value[i:i + 2], 16) for i in (1, 3, 5))
+
+
+def _engine():
+    """The study guide's own SVG engine, or None when this copy of the app has none."""
+    try:
+        import render_bridge
+        return render_bridge.load_engines().get("svg")
+    except Exception:  # noqa: BLE001 - an engine that will not load is simply absent
+        return None
+
+
+def _side(root: str, name: str) -> int:
+    """The root ``<svg>`` element's own ``width``/``height`` in whole pixels; refuse anything else.
+
+    The canvas is measured from the frames themselves rather than assumed, exactly as the
+    explainer's own frames are: a size that cannot be read exactly is refused instead of guessed
+    at, and the rasteriser is never asked to resize anything either.
+    """
+    value = dict(_SIDE.findall(root)).get(name, "")
+    try:
+        number = float(value)
+    except ValueError:
+        number = -1.0
+    if number <= 0 or number != int(number):
+        raise ContentError(f"The engine drew a frame with no whole-pixel {name} ({value!r}); "
+                           "a frame that cannot be sized exactly is refused rather than guessed at.")
+    return int(number)
+
+
+def slide_words(slide) -> str:
+    """The slide's own words: the script's ``narration``, which is what that slide says."""
+    return " ".join(str(slide.get("narration") or slide.get("text") or "").split())
+
+
+def frame_spec(title, slide, index, count):
+    """The visual spec of frame *index*: the deck's own title above the slide's own words.
+
+    Drawn by the study guide's own SVG engine, in its own title-with-one-card shape, so a silent
+    slide is the same picture vocabulary as every other diagram this app makes and the words
+    inside it are the slide's own rather than a caption written around them.
+    """
+    text = slide_words(slide)
+    return {"kind": "concept_map",
+            "root": str(title or "").strip() or f"Slide {index} of {count}",
+            "title": f"Slide {index} of {count}",
+            "alt_text": text,
+            "nodes": [{"label": text or f"Slide {index}"}]}
 
 
 class NarratedSlides:
@@ -83,6 +154,8 @@ class NarratedSlides:
         return duration
 
     def render(self, spec, out_dir):
+        if spec.get("silent"):
+            return self._silent(spec, out_dir)
         out = Path(out_dir)
         cfg = config.load()
         ffmpeg, ffprobe = config.find_tool(cfg, "ffmpeg"), config.find_tool(cfg, "ffprobe")
@@ -138,3 +211,94 @@ class NarratedSlides:
                                          encoding="utf-8", newline="\n")
         return {"video": f"{KIND}.mp4", "subtitles": f"{KIND}.srt", "audio": "narration.wav",
                 "manifest": "slides.json"}
+
+    def _silent(self, spec, out_dir):
+        """The deck's own words as frames, held ``SILENT_SECONDS`` each, in one silent mp4.
+
+        Refusals come first and before anything that could write a frame: a deck with no slides, a
+        copy of the app with no study-guide SVG engine, and a machine without the tools this needs.
+        A frame whose size cannot be read exactly is refused rather than guessed at, and a set of
+        frames that does not come back one size is refused by the encoder itself (its own message
+        names the sizes) rather than padded into a stuttering clip.
+        """
+        import svg_inline   # backend/svg_inline.py, the same restyling the explainer's frames use
+
+        cfg = config.load()
+        slides = spec.get("slides")
+        slides = slides if isinstance(slides, list) else []
+        if not slides:
+            raise ContentError("This deck has no slides, so there is no word to draw.")
+        engine = _engine()
+        if engine is None:
+            raise ContentError("The study guide's SVG engine is not installed with this copy of "
+                               "Learning Hub, so the slides' own words cannot be drawn; nothing here "
+                               "invents a frame.")
+        ready, why = motion.supported()
+        if not ready:
+            raise ContentError(why)
+        ffprobe = config.find_tool(cfg, "ffprobe")
+        if not ffprobe:
+            raise ContentError(f"ffprobe is required to measure the finished deck ({ffmpeg_fix()})")
+        # The app's own configured tool, not merely whatever is first on PATH: `tools.ffmpeg` exists
+        # so a machine can name the binary it wants. None still falls back to PATH inside
+        # frames_to_video, exactly as it does for the explainer's frames.
+        ffmpeg = config.find_tool(cfg, "ffmpeg")
+        timeout = cfg["jobs"]["timeout"]
+
+        out = Path(out_dir)
+        out.mkdir(parents=True, exist_ok=True)
+        # frames_to_video is handed the PATTERN frame-%04d.png and reads the whole numbered sequence
+        # from this folder, so a frame left behind by an earlier attempt would be encoded as part of
+        # this one.
+        for stale in (*out.glob("frame-*.svg"), *out.glob("frame-*.png")):
+            stale.unlink()
+
+        title = str(spec.get("title") or "")
+        svgs, sizes = [], []
+        for index, slide in enumerate(slides, 1):
+            svg = engine.render(frame_spec(title, slide, index, len(slides)))
+            root = _SVG_ROOT.search(svg)
+            if root is None:
+                raise ContentError("The engine drew something that is not an SVG, so slide "
+                                   f"{index} cannot be rasterised.")
+            svgs.append(svg)
+            sizes.append((_side(root.group(0), "width"), _side(root.group(0), "height")))
+        # One canvas for the whole set, exactly as the explainer's frames get one: ffmpeg takes every
+        # frame at a single size and the tallest slide sizes it. The canvas is grown INSIDE the SVG
+        # (svg_inline.fitted), anchored to the top left, so the rasteriser is never asked to pad or
+        # to resize anything.
+        canvas = (max(width for width, _ in sizes), max(height for _, height in sizes))
+
+        frames = []
+        for index, raw in enumerate(svgs, 1):
+            # Fit first, style second: the background plate is sized from the picture's own numbers,
+            # so it has to be sized after the canvas is fixed -- otherwise the last strip of a taller
+            # frame would be left transparent, which the encode turns black.
+            fitted = svg_inline.rasterisable(svg_inline.fitted(raw, *canvas))
+            sheet = out / f"frame-{index:04d}.svg"
+            sheet.write_text(fitted, encoding="utf-8", newline="\n")
+            frames.append(motion.svg_to_png(self.run, sheet, out / f"frame-{index:04d}.png"))
+        video = motion.frames_to_video(self.run, frames, out / f"{KIND}.mp4",
+                                       seconds_each=SILENT_SECONDS, ffmpeg=ffmpeg)
+        # The duration is the finished file's own, measured with ffprobe through the same probe the
+        # narrated path uses. The number the slides and the hold imply is what the file was ASKED
+        # for, not what it holds, so it is never the number written down.
+        duration = self._probe(ffprobe, video, timeout)
+        manifest = {"schema_version": 1, "kind": KIND, "label": SILENT_LABEL, "silent": True,
+                    "generated_video": False, "registered_in_video_catalogue": False,
+                    "title": title, "language": spec.get("language", ""),
+                    # Nothing was spoken, so no narration.wav and no .srt exist beside this file and
+                    # the manifest says so rather than leaving the field out for a reader to fill in.
+                    "audio": None,
+                    "engine": f"{getattr(engine, '__name__', 'guide_html.svg')} (the study guide's own "
+                              "SVG engine; no model)",
+                    "seconds_each": SILENT_SECONDS, "fps": motion.FPS,
+                    "width": canvas[0], "height": canvas[1], "duration": duration,
+                    "file": video.name,
+                    "slides": [{"id": slide.get("id"), "text": slide_words(slide),
+                                "frame": f"frame-{index:04d}.png", "seconds": SILENT_SECONDS}
+                               for index, slide in enumerate(slides, 1)],
+                    "review_status": "candidate-requires-watching"}
+        (out / "slides.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
+                                         encoding="utf-8", newline="\n")
+        return {"video": f"{KIND}.mp4", "manifest": "slides.json"}

@@ -17,7 +17,7 @@ belongs to the owner-configured Learning Protocol worker on that machine.
 | `narration` | `narration` `{title?, language, scenes:[{id, narration, pause? 0-3 s, delivery? calm\|warm\|lively}]}` (1-50 scenes) | `macos-say` (default), `qwen3-tts-local`, `kokoro-mlx-local`, `chatterbox-mlx-local`, `higgs-mlx-local`, `voxcpm2-mlx-local` | audio, subtitles, cues |
 | `podcast` | `podcast` `{title, language, concept?, names?:{A,B}, turns:[{speaker A\|B, text, pause? 0-3 s}]}` (2-80 turns) | narration engine, two configured voices | audio, subtitles, transcript, cues |
 | `image` | `image-brief` `{prompt, alt, negative_prompt?, caption?, size?, seed?}` | a local venv (pruna/diffusers) **or** a running local ComfyUI | image, prompt |
-| `narrated-slides` | `slides` `{title, language, slides:[{id, narration, image?}]}` (1-30) | narration + ffmpeg still-image mux | video, subtitles, audio, manifest |
+| `narrated-slides` | `slides` `{title, language, slides:[{id, narration, image?}]}` (1-30) | narration + ffmpeg still-image mux; **silent** (see below) draws each slide's own words with the guide's SVG engine and encodes them with ffmpeg | video, subtitles, audio, manifest — or **video, manifest** when silent |
 | `variant` | none (links an existing item) | — | a link with one of 7 styles |
 
 Every job also writes a `receipt`. The 7 "Explain it differently" styles are analogy,
@@ -40,6 +40,18 @@ Rules the code enforces:
   a hard timeout; the image worker sets both before any import and loads local files
   only.
 - Narrated slides are their own kind and are never registered as generated video.
+- **A slide deck can be asked for without narration** (`POST …/content/create {kind: "video",
+  silent: true}`, offered in the Content studio). A silent deck cannot simply drop the audio: the
+  words ARE the audio in a narrated deck, so a silent one draws each slide's own text as its own
+  frame with the study guide's SVG engine and holds every frame `SILENT_SECONDS` long enough to
+  read (`content/motion.frames_to_video(..., seconds_each=…)`). Its manifest says `"audio": null`,
+  `"silent": true`, and still `"generated_video": false`; nothing else about the kind changes, and a
+  deck asked for without `silent` renders exactly as it always did. The frames stay in the job
+  folder, so the deck can also be read one picture at a time.
+  Two things about the frames are the engine's, not the deck's, and are left as the engine drew
+  them: they are its own card size (720 px wide, ~190–300 px tall — it ignores a width hint), and
+  each carries the engine's own one-line note under the picture. Scaling the card or stripping the
+  note would mean editing the engine's output, which this app does not do.
 - An image model id is never assumed: unset means `not-configured`, and receipts record
   `model_id_verified: false`.
 - One active job at a time by default. A completed job is labelled "Candidate - check it

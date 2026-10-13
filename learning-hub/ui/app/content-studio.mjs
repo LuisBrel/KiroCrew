@@ -2,17 +2,24 @@
  * explainer, narrated slides, explain it differently) with its state pill, the reason
  * in plain words and the exact fix to copy. Generate stays disabled unless the maker is
  * ready, and everything it makes is a candidate until the owner reviews it.
+ * Above them, "Make something to study with" starts study material directly from the part of
+ * the course the learner is on -- flashcards, a quiz, a mind map, a concept map, a slide deck
+ * without narration -- through the tutor's own creation route (POST
+ * courses/<id>/content/create, backend/create_resources.py, the route the tutor chat's Create
+ * menu already posts to), with the scope the practice vocabulary names. Nothing is claimed as
+ * made unless that route's own answer says so.
  * Above the makers, the Model row says which model writes the script: it reads the open
  * course's own chat session (ctx.chatSession, chat.mjs's registry -- the very session the
  * tutor bar's picker switches) and stays hidden when that session cannot report a model,
  * rather than offering a list of our own.
  * Routes (F7): GET /content/backends, GET /courses/<id>/content,
- * POST /courses/<id>/content/jobs {script_id, backend}, GET /content/jobs/<jid>. */
+ * POST /courses/<id>/content/jobs {script_id, backend}, GET /content/jobs/<jid>,
+ * GET /courses/<id>/content/scope, POST /courses/<id>/content/create. */
 import {h, replace, button, uid} from './dom.mjs';
 import {openVoiceSettings} from './voice-dialog.mjs';
 import {API_BASE, friendlyError, plainTitle} from './api.mjs';
 import {createModelMenu} from './composer.mjs';
-import {ensureC2Styles, askTutor, keepFocus} from './quiz.mjs';
+import {ensureC2Styles, askTutor, keepFocus, isScope, normTitle} from './quiz.mjs';
 
 import {formatClock} from './timer.mjs';
 
@@ -69,6 +76,20 @@ export function normalizeContent(raw) {
     .map(s => ({id: s.script_id, kind: text(s.kind), title: plainTitle(s.title, 'Untitled script'), createdAt: text(s.created_at)}));
   const variants = (Array.isArray(raw?.variants) ? raw.variants : []).filter(v => v && STYLES.some(s => s.id === v.style));
   return {jobs, scripts, variants};
+}
+
+/** The guide's own unit/section tree (GET courses/<id>/content/scope) as the makes lookup reads it:
+ *  the practice scopes ('u1', 's-1-3'), with the guide's own label for each. Ids the scope
+ *  vocabulary would refuse are dropped rather than offered, so nothing here can name a part the
+ *  create route would then refuse. */
+export function normalizeScopeParts(raw) {
+  const units = Array.isArray(raw?.units) ? raw.units : [];
+  return units.filter(u => u && typeof u.id === 'string' && isScope(`unit:${u.id}`)).map(unit => ({
+    id: unit.id, label: text(unit.label),
+    sections: (Array.isArray(unit.sections) ? unit.sections : [])
+      .filter(s => s && typeof s.id === 'string' && isScope(`section:${s.id}`))
+      .map(s => ({id: s.id, label: text(s.label)})),
+  }));
 }
 
 /** Where a job's file is served. A server-supplied URL wins; otherwise the content file route. */
@@ -157,6 +178,71 @@ export function variantRequest(title, style) {
   return `Please explain "${title}" again, ${style.ask}. Use my course sources, save it as a teaching artifact, and link it to the original explanation as an "explain it differently" variant (style: ${style.id}).`;
 }
 
+/* ----- make study material from the part of the course you are reading ----------------------- */
+/** The five things the studio starts from that part, in the one shape
+ *  POST courses/<id>/content/create already takes (backend/create_resources.py). Three are kinds
+ *  the tutor chat's Create menu already offers (flashcards, quiz, diagram -- twice, as a mind map
+ *  and a concept map); the fifth is the slide deck with no narration (`kind: "video"` with
+ *  `silent: true`, the route's own flag, refused for any other kind). None of them carries a
+ *  prompt: with no focus the guide builds the deck from itself, which is exactly the "about what I
+ *  am reading now" case, and the two the tutor has to write are asked about the topic as it is. */
+export const MAKE_KINDS = Object.freeze([
+  {id: 'flashcards', label: 'Flashcards', kind: 'flashcards',
+   what: 'A deck of cards from the study guide, ready to review.'},
+  {id: 'quiz', label: 'Quiz', kind: 'quiz',
+   what: 'Questions from the study guide, with the answers.'},
+  {id: 'mind-map', label: 'Mind map', kind: 'diagram', diagram_kind: 'mind_map',
+   what: 'Your tutor sketches one idea with its branches, and the study guide draws it.'},
+  {id: 'concept-map', label: 'Concept map', kind: 'diagram', diagram_kind: 'concept_map',
+   what: 'Your tutor sketches how the ideas connect, and the study guide draws it.'},
+  {id: 'silent-slides', label: 'Slides without narration', kind: 'video', silent: true,
+   what: 'Slides from a script your tutor writes, with no voice-over.'},
+]);
+
+/** One make's request body: the conversation's slot, the kind, the topic, whatever the kind can
+ *  use, and the part of the course only when the guide really lists it. An absent scope IS the
+ *  whole course, so that request carries no scope field at all rather than the word "course". */
+export function makeBody(make, {slot, topic, scope = ''} = {}) {
+  const body = {slot, kind: make.kind, topic};
+  if (make.diagram_kind) body.diagram_kind = make.diagram_kind;
+  if (make.silent) body.silent = true;
+  if (scope) body.scope = scope;
+  return body;
+}
+
+const CREATION_ID = /^cc-[0-9a-f]{24}$/;
+const MAKE_STATES = new Set(['waiting', 'queued', 'running', 'done', 'failed', 'unavailable']);
+
+/** The creation route's answer, read the way the tutor's own card reads it: a creation id that
+ *  could be one of ours and a state the route can answer. Anything else reads as nothing, so a
+ *  page that answered with something else can never be reported as made. */
+export function readMakeAnswer(raw) {
+  if (!raw || typeof raw !== 'object' || !CREATION_ID.test(String(raw.creation_id || '')) || !MAKE_STATES.has(raw.state)) return null;
+  return {id: raw.creation_id, state: raw.state, kind: text(raw.kind), topic: text(raw.topic),
+    jobId: text(raw.job_id), setId: text(raw.set_id), drawn: typeof raw.html === 'string' && !!raw.html,
+    requestText: text(raw.request_text), detail: text(raw.detail), fix: text(raw.fix), error: text(raw.error)};
+}
+
+/** What one make reads, in the learner's own words, from that answer and nothing else. A state
+ *  that does not say something was made is never written as if it had: `done` is the only word for
+ *  ready, `queued`/`running` the two for being made, and a failure says what stopped it. */
+export function makeOutcome(make, view) {
+  const name = make.label;
+  if (!view) return {tone: 'failed', text: `${name} was not started: Learning Hub answered, but not in a shape this studio can read, so nothing is claimed.`};
+  if (view.state === 'unavailable') return {tone: 'failed', text: `${name} is not ready on this computer, so nothing was started.${view.detail ? ` ${view.detail}` : ''}`, fix: view.fix};
+  if (view.state === 'failed') return {tone: 'failed', text: `${name} was not made. ${view.error || 'Learning Hub did not say why.'}`};
+  if (view.state === 'done') return {tone: 'done', text: `${name}: made. ${whereMade(view)}`};
+  return {tone: 'started', text: `${name}: started. It is being made; you can keep studying meanwhile.`};
+}
+
+/** Where a finished thing is, in the app's own words -- one place, so the line and the toast agree. */
+export function whereMade(view) {
+  if (view.setId) return 'Open it in Practice, under "Your saved sets", or press Play on your tutor\'s card.';
+  if (view.drawn) return 'Open your tutor conversation to see it.';
+  if (view.jobId) return 'It is in the Library, and under "Made for this course" below.';
+  return 'It is with your tutor.';
+}
+
 /** Copy to the clipboard; false when the browser refuses (U34: never claim a copy that did not happen). */
 export async function copyText(value, win = window) {
   try {
@@ -183,11 +269,17 @@ export function fixLine(fix, win = window) {
 export function mount(el, ctx) {
   ensureC2Styles(el);
   const {api, store, navigate} = ctx;
-  const ids = {head: uid('lh-studio'), styles: uid('lh-styles'), jobs: uid('lh-jobs')};
+  const ids = {head: uid('lh-studio'), makes: uid('lh-makes'), styles: uid('lh-styles'), jobs: uid('lh-jobs')};
   let backends = null, backendsError = '', content = new Map(), choice = new Map(), disposed = false, poll = 0, elapsedTick = 0;
   // The learner's pre-generation choices, remembered for this session: what the next brief will say.
   const picks = {length: 'medium', styles: [], focus: '', look: ''};
   let tables = null, tablesError = '';
+  // The guide's own unit/section tree, asked once per course: it is what decides whether the open
+  // route names a part of the course the guide can actually make something from. Until it answers
+  // (and if it never does) nothing is named and nothing but the whole course is offered.
+  let parts = null;
+  // One make at a time per button, and what each button's own line reads.
+  const busyMake = new Set(), making = new Map();
 
   /** Fetch the two tables and the learner's remembered choices once; until it lands the panel and
    *  the row summary show the table's own defaults, never an invented one. */
@@ -209,9 +301,10 @@ export function mount(el, ctx) {
     if (!disposed) render();
   }
   const intro = h('section', {class: 'lh-card', attrs: {'aria-labelledby': ids.head}, dataset: {part: 'studio'}});
+  const makesCard = h('section', {class: 'lh-card', attrs: {'aria-labelledby': ids.makes}, dataset: {part: 'makes'}});
   const stylesCard = h('section', {class: 'lh-card', attrs: {'aria-labelledby': ids.styles}, dataset: {part: 'styles'}});
   const jobsCard = h('section', {class: 'lh-card', attrs: {'aria-labelledby': ids.jobs}, dataset: {part: 'jobs'}});
-  el.appendChild(h('div', {class: 'lh-stack lh-studio-view'}, intro, stylesCard, jobsCard));
+  el.appendChild(h('div', {class: 'lh-stack lh-studio-view'}, intro, makesCard, stylesCard, jobsCard));
 
   const courseId = () => store.get().course.id;
   const win = () => el.ownerDocument.defaultView || window;
@@ -294,6 +387,169 @@ export function mount(el, ctx) {
     try { content.set(id, {state: 'ready', ...normalizeContent(await api.get(api.paths.content(id)))}); }
     catch { content.set(id, {...(content.get(id) || {jobs: [], scripts: [], variants: []}), state: 'unavailable'}); }
     render();
+  }
+
+  // ---- make something to study with, from the part you are reading ---------------------------
+  // The tutor chat's Create menu has offered these kinds since R16; the studio never did, so a
+  // learner working here had to go back to a chat message to get a deck, a mind map or a slide
+  // deck out of the section in front of them. The request is the tutor's own (same route, same
+  // body), the scope is the practice vocabulary the Library groups by, and the answer decides
+  // every word shown: a maker that is not on this computer, or a kind that needs the tutor's
+  // words, reads as exactly that.
+
+  const scopeUrl = id => `${API_BASE}/courses/${encodeURIComponent(id)}/content/scope`;
+  const createUrl = id => `${API_BASE}/courses/${encodeURIComponent(id)}/content/create`;
+  //: The conversation slot rule the create route checks (backend/create_resources.check_slot).
+  const SAFE_SLOT = /^[A-Za-z0-9][A-Za-z0-9._:~@-]{0,199}$/;
+
+  /** The guide's own tree (GET courses/<id>/content/scope), in the shape the lookup below reads. */
+  async function loadParts() {
+    const id = courseId();
+    if (!id) return;
+    let next;
+    try {
+      const raw = await api.get(scopeUrl(id));
+      next = {course: id, state: raw?.state === 'ready' ? 'ready' : 'unavailable', detail: text(raw?.detail),
+              units: raw?.state === 'ready' ? normalizeScopeParts(raw) : []};
+    } catch {
+      next = {course: id, state: 'unavailable', detail: '', units: []};
+    }
+    if (disposed || courseId() !== id) return;
+    parts = next;
+    render();
+  }
+
+  /** The shell's own section, so the guide can be matched by title when its ids differ from the
+   *  outline's (quiz.mjs's scopesFor does the same, id first and title second). */
+  function shellSection() {
+    const s = store.get();
+    for (const u of s.course.outline?.units || []) {
+      if (u.id !== s.route.unit) continue;
+      return u.sections.find(x => x.id === s.route.section) || null;
+    }
+    return null;
+  }
+
+  /** The part of the course the makes will come from: the section being read, when the guide
+   *  really lists it -- otherwise nothing at all, which IS the whole course. A section the guide
+   *  cannot place is never named, because the create route refuses a part of the course that is
+   *  not there (backend/create_resources.py scope_lines) and a line the learner read would then
+   *  have been a promise nothing kept. */
+  function partNow() {
+    const s = store.get();
+    const id = typeof s.route.section === 'string' ? s.route.section : '';
+    if (!id || !parts || parts.state !== 'ready' || parts.course !== s.course.id) return null;
+    const shell = shellSection();
+    for (const unit of parts.units) {
+      const hit = unit.sections.find(x => x.id === id)
+        || (shell?.title ? unit.sections.find(x => normTitle(x.label) === normTitle(shell.title)) : null);
+      if (hit && isScope(`section:${hit.id}`)) return {scope: `section:${hit.id}`, label: hit.label || shell?.title || 'this section'};
+    }
+    return null;
+  }
+
+  /** What the makes are about: the guide's own name for the part when there is one, else the
+   *  app's own name for where the learner is (focusTitle: the section, the unit, or the course). */
+  const topicNow = part => (part ? part.label : focusTitle());
+
+  /** The conversation this course's creations belong to: the slot chat.mjs's session holds, read
+   *  exactly as the tutor's own card reads it (views/tutor-create.mjs slotOf). A session that has
+   *  never been needed is opened once -- the same one-time bind the Tutor does when it is opened --
+   *  and with no slot nothing is started: a slot is never invented here. */
+  async function slotNow() {
+    const s = sessionNow();
+    if (!s) return '';
+    const held = () => { try { return typeof s.state === 'function' ? s.state() : null; } catch { return null; } };
+    let slot = held()?.slot;
+    if ((typeof slot !== 'string' || !slot) && typeof s.bind === 'function') {
+      try { await s.bind(); } catch { /* reported as no slot below */ }
+      slot = held()?.slot;
+    }
+    return typeof slot === 'string' && SAFE_SLOT.test(slot) ? slot : '';
+  }
+
+  /** A waiting creation's own request, handed to the course's conversation the way the tutor's own
+   *  card hands it over: sent when the session can send, else left in the message box for the
+   *  learner to press Send. Never reported as sent when it was not. */
+  async function handOver(requestText) {
+    const s = sessionNow();
+    if (!s || !requestText) return {sent: false, filled: false};
+    let sent = false;
+    try {
+      if (typeof s.canSend === 'function' && s.canSend() && typeof s.send === 'function') sent = (await s.send(requestText)) !== false;
+    } catch { sent = false; }
+    let filled = false;
+    if (!sent && typeof s.setDraft === 'function') { try { s.setDraft(requestText); filled = true; } catch { filled = false; } }
+    return {sent, filled};
+  }
+
+  /** One button's own line, and the same words as the toast, so what is read and what is announced
+   *  cannot disagree. */
+  function say(make, tone, words, fix = '') {
+    making.set(make.id, {tone, words, fix});
+    ctx.toast(words);
+  }
+
+  /** Start one make. Nothing is claimed until the route's answer says so; a kind that waits for
+   *  the tutor's own words hands its request over and says where the answer will arrive. */
+  async function startMake(make) {
+    if (busyMake.has(make.id)) return;
+    busyMake.add(make.id);
+    making.set(make.id, {tone: 'busy', words: `${make.label}: starting…`, fix: ''});
+    render();
+    try {
+      const slot = await slotNow();
+      if (!slot) {
+        say(make, 'failed', `${make.label} was not started: this course's tutor conversation is not open yet. Open the Tutor once, then try again.`);
+        return;
+      }
+      const part = partNow();
+      const view = readMakeAnswer(await api.post(createUrl(courseId()), makeBody(make, {slot, topic: topicNow(part), scope: part ? part.scope : ''})));
+      if (view && view.state === 'waiting') {
+        const hand = await handOver(view.requestText);
+        say(make, 'started', hand.sent
+          ? `${make.label}: started. Your request went to your tutor, and the answer arrives in your tutor conversation.`
+          : hand.filled
+            ? `${make.label}: started, but your tutor still has to write it. The request is in the tutor's message box — open the Tutor and press Send.`
+            : `${make.label}: started, and waiting for your tutor. Open the Tutor and ask for it there.`);
+        return;
+      }
+      const outcome = makeOutcome(make, view);
+      say(make, outcome.tone, outcome.text, outcome.fix);
+      if (view?.jobId) loadContent(courseId(), {quiet: true});   // the job shows under "Made for this course"
+    } catch (err) {
+      say(make, 'failed', `${make.label} was not started. ${friendlyError(err)}`);
+    } finally {
+      busyMake.delete(make.id);
+      render();
+    }
+  }
+
+  /** The block itself: the part of the course in one line, then the five, each with what it makes,
+   *  its own button and (once pressed) its own honest line. */
+  function drawMakes() {
+    const part = partNow();
+    const outlineNote = parts?.state === 'unavailable' ? (parts.detail || 'The course outline is not available.') : '';
+    const rows = MAKE_KINDS.map(make => {
+      const state = making.get(make.id);
+      const start = button(make.label, {attrs: {'aria-describedby': `${ids.makes}-${make.id}`}, onClick: () => startMake(make)});
+      start.dataset.part = 'make';
+      start.dataset.make = make.id;
+      start.disabled = busyMake.has(make.id);
+      return h('li', {class: 'lh-studio-row', dataset: {make: make.id, part: 'make-item'}},
+        h('div', null,
+          h('p', {class: 'lh-small', id: `${ids.makes}-${make.id}`, style: {margin: '0'}, text: make.what}),
+          state ? h('p', {class: 'lh-reason', dataset: {part: 'make-status', state: state.tone},
+                          attrs: {role: 'status', 'aria-live': 'polite'}, text: state.words}) : null,
+          state && state.fix ? fixLine(state.fix) : null),
+        h('div', {class: 'lh-studio-act'}, start));
+    });
+    replace(makesCard,
+      h('h2', {id: ids.makes, text: 'Make something to study with'}),
+      h('p', {class: 'lh-small', dataset: {part: 'make-scope'},
+              text: part ? `From the section ${part.label}, the part you are reading.` : 'From the whole course.'}),
+      h('p', {class: 'lh-small', dataset: {part: 'make-note'}, hidden: !outlineNote, text: outlineNote}),
+      h('ul', {class: 'lh-studio', dataset: {part: 'make-list'}}, rows));
   }
 
   async function generate(row, scriptId) {
@@ -586,6 +842,7 @@ export function mount(el, ctx) {
           j.status === 'failed' ? h('p', {class: 'lh-small', text: 'It stopped before the end. Check the maker above, then generate it again.'}) : null,
           j.status === 'completed' ? button('Open in Library', {icon: 'library', onClick: () => navigate({view: 'library'})}) : null);
       })) : h('p', {class: 'lh-small', text: 'Nothing made yet. Generated items appear here and in the Library.'}));
+    drawMakes();
     schedule();
   }
 
@@ -619,11 +876,14 @@ export function mount(el, ctx) {
   const off = store.subscribe((s, prev) => {
     if (s.course !== prev.course || s.route !== prev.route) {
       if (s.route.view === 'studio' && prev.route.view !== 'studio') { loadBackends(); if (s.course.id) loadContent(s.course.id, {quiet: true}); }
+      // Another course: its guide is a different tree, so nothing about the last one is kept.
+      if (s.course.id !== prev.course.id) { parts = null; loadParts(); }
       render();
     }
   });
   loadBackends();
   loadTables();          // the remembered length/styles/focus, shown on the rows once they arrive
+  loadParts();           // which part of the course the makes can come from
   render();
   return () => { disposed = true; win().clearTimeout(poll); win().clearInterval(elapsedTick); off();
     if (offSession) offSession(); modelMenu.destroy(); };

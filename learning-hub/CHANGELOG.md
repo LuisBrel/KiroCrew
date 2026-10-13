@@ -2,6 +2,39 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.13.12 — 2026-10-14: the Content studio can make the study material you actually need
+
+- **The Content studio can make five kinds of material from the part of the course you are reading.**
+  Flashcards and a quiz are built **from the study guide itself** for that section or unit, so they
+  arrive with **no tutor turn** and nothing to wait for (measured on the bundled Analysis guide: a
+  section gives 2 quiz questions and 6 flashcards, a unit gives 8 and 17). A mind map and a concept
+  map are sketched by the tutor and drawn by the guide's own engine; **slides without narration** are
+  the new one (below). One line says which part it will come from — the section you are on, or the
+  whole course when you are not reading one — and everything started there lands in the Library under
+  that same part, so a section's material sits together.
+- **A slide deck can be asked for without narration** (`POST …/content/create {kind: "video",
+  silent: true}`). Switching the audio off is not enough on its own: in a narrated deck the words
+  ARE the audio, so a silent deck would say nothing at all. Instead each slide's own text becomes its
+  own frame, drawn by the study guide's SVG engine, and every frame is held six seconds — long enough
+  to read — before being encoded with no audio track at all. Its manifest says `"audio": null` and
+  `"silent": true` (and still `"generated_video": false`, never in the video catalogue), its duration
+  is **measured** back off the file rather than derived, and the frames stay in the job folder, so the
+  same deck can also be read one picture at a time. A deck asked for without `silent` renders exactly
+  as it always did, byte for byte.
+- **`silent` is refused anywhere it does not mean something**: it belongs to the video kind alone, and
+  a picture or a quiz carrying it is refused with that sentence rather than quietly ignored.
+
+**Verified:** 1226 backend tests passed / 16 skipped / 0 failed; 341 UI tests passed (the studio's
+five buttons are covered, including the request each one sends and the scope it uses); and a silent
+deck was rendered for real: two slides, **no audio stream at all**, 300 frames, 12.000000 s.
+
+**Honest limits, stated rather than hidden.** A silent deck's frames are the guide engine's own card
+(720 px wide, ~190–300 px tall), not a 16:9 slide — the engine ignores a width hint, and scaling it
+would need a rasteriser trick, so it is left as the engine draws it. And the studio's silent-deck
+button is gated by the same backend row as the narrated one, which asks for a ready narration engine
+even though a silent deck needs none; on this machine the engine is installed, so it does not bite,
+but a machine without TTS would be refused a deck it could actually make.
+
 ## 0.13.11 — 2026-10-13: teaching audio that teaches, a real choice of what to make it from, and previews that work
 
 - **The two-host podcast is a lesson again, not an argument.** The owner's first complaint was an episode
