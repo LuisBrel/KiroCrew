@@ -147,6 +147,37 @@ What this does **not** prove: it is one sample from one writer, and it is not th
 tutor also carries tools, the resume state and the learner's own history. The app's own generated prose
 still needs one real tutor turn to be seen (the owner's credits, not spent unasked).
 
+### The same test for the single voice (2026-10-14)
+
+The narration brief was put through the identical A/B: the tutor's system prompt verbatim, the old brief
+(0.13.10) and the new one, the same section, both validated and rendered (`~/Desktop/lh-walkthrough/77-*`).
+The result is **subtler than the podcast's, and for a good reason**.
+
+| what was asked for | old brief | new brief |
+| --- | --- | --- |
+| a delivery preset per scene / a pause per scene | 6 of 6 / 6 of 6 | 6 of 6 / 6 of 6 (the old brief asked for these too) |
+| names its sources aloud | **none** | **"Your guide, section 1.2, Series: Definition and Convergence", plus the two textbooks the guide cites (×4)** |
+| says where the course is silent | once | not needed: it stayed inside the guide |
+| a signpost per scene | yes | yes |
+| closes with a question to answer out loud | **no** | **yes** |
+| concrete numbers (the guide's own `1 + 1/4 + 1/16 = 4/3`) | no | **yes** |
+
+**Why this one is less dramatic, which is itself the finding: the course tutor's own system prompt
+(`agents/math-analysis.json`) already demands grounding** — "Use search_course_sources/read_course_source
+for evidence", "never invent page citations". So the narration rules mostly *restate* a duty the agent
+prompt already carried, and the old brief's script partly honoured it. The podcast rules added things no
+system prompt had: the two-host shape, the Learner Stand-In, the forbidden framings, per-turn delivery —
+which is why that A/B moved so much more. The lesson for the next prompt change: **put in the brief only
+what the agent prompt does not already say**, or the brief grows without changing the output.
+
+Two honest caveats about both A/Bs: the briefs I built for the test differ by one more thing than the
+rules — the old one carries an explicit length line ("Length: 5 to 6 scenes, about 80 to 110 words each")
+that the new one I assembled did not, so the word counts are not a controlled comparison (the structural
+markers are: no length line asks for a source list, a signpost or a closing question). And my first pass
+at the markers said the old script named its sources and the new one did not — the regex looked for "the
+guide"/"the course" and the new script says "Your guide, section 1.2" and names two textbooks by title.
+The table above is the corrected reading, made by reading both scripts.
+
 ## What the installed engines can actually do with a preset (measured 2026-10-14)
 
 The rules above ask for a delivery preset per turn and a pause after every question. Whether that
