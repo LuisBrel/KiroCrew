@@ -94,7 +94,7 @@ export function createHarnessApi(cfg = {}) {
     seq += 1;
     const v = {creation_id: `cc-${hex(24, seq)}`, kind: body.kind, topic: body.topic, prompt: body.prompt || '', section_id: body.section_id || null,
       created_at: now(), updated_at: now(), state: 'queued', waiting_for: null, backend: null, backend_state: null, detail: '', fix: null,
-      job_id: null, set_id: null, scope: null, request_text: null, error: null, course_id: COURSE,
+      job_id: null, set_id: null, scope: body.scope || null, request_text: null, error: null, course_id: COURSE,
       styles: Array.isArray(body.styles) ? body.styles.slice() : [], length: body.length || ''};
     const mode = behaviour[v.kind];
     if (mode === 'unavailable') Object.assign(v, {state: 'unavailable', ...UNAVAILABLE[v.kind], detail: hostile ? HOSTILE : UNAVAILABLE[v.kind].detail});
@@ -182,6 +182,13 @@ export function createHarnessApi(cfg = {}) {
       return {create: JSON.parse(JSON.stringify(cfg.create || {length: '', styles: []})),
         generator_presets: JSON.parse(JSON.stringify(cfg.generator_presets || PRESETS))};
     }
+    // The guide's own unit/section tree, which the Create menu asks "which part of the course is
+    // this from?" with (GET courses/<id>/content/scope, backend/content/api.py content_scope).
+    // Only a test that asks for it gets an answer: without cfg.scope the route answers 404,
+    // which is the "outline is not available here" path the picker must handle honestly.
+    if (method === 'GET' && path === `${API}/courses/${COURSE}/content/scope` && cfg.scope) {
+      return JSON.parse(JSON.stringify({course_id: COURSE, detail: '', fix: null, units: [], ...cfg.scope}));
+    }
     if (method === 'GET' && path === `${API}/courses/${COURSE}/practice`) return {course_id: COURSE, sets: JSON.parse(JSON.stringify(sets)), guide: {state: 'ready', outline: []}};
     if (method === 'POST' && /\/practice\/cards\/c-[0-9a-f]{20}\/review$/.test(path)) return {schedule: {interval_days: 1, due: false}};
     // What the learner thought of a finished artifact (backend/content/feedback.py). The harness only
@@ -235,7 +242,7 @@ export function installMediaStandIns(record) {
 }
 
 /** The hook ctx tutor.mjs builds for one open conversation, with a fake chat session. */
-export function fakeCtx({api, root, log, composerSlot, canSend = true, sectionTitle = '1.1 Sequences', sectionId = 's-1-1', pollMs = 120}) {
+export function fakeCtx({api, root, log, composerSlot, canSend = true, sectionTitle = '1.1 Sequences', sectionId = 's-1-1', pollMs = 120, switchModel = true}) {
   const sent = [], filled = [], listeners = new Set();
   const sessionListeners = new Set(), modelPicks = [];
   const box = composerSlot.ownerDocument.getElementById('h2-box');
@@ -250,8 +257,12 @@ export function fakeCtx({api, root, log, composerSlot, canSend = true, sectionTi
                             {id: 'deepseek::deepseek-flash', label: 'DeepSeek Flash'},
                             {id: 'openrouter::deepseek/deepseek-v4-flash', label: 'DeepSeek V4 Flash'}]}),
     busy: () => false,
-    loadModels: async () => true,
-    setModel: async id => { modelPicks.push(id); return true; },
+    // `switchModel: false` models the session tutor.mjs used to hand this card -- the model STATE
+    // without the switch -- which is what made the row a live-looking dead control in the app.
+    ...(switchModel ? {
+      loadModels: async () => true,
+      setModel: async id => { modelPicks.push(id); return true; },
+    } : {}),
     subscribe: fn => { sessionListeners.add(fn); return () => sessionListeners.delete(fn); },
     canSend: () => canSend,
     fill: text => { filled.push(text); if (box) box.value = text; },

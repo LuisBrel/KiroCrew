@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<title>Learning Hub · voice-settings harness</title>
+<link rel="stylesheet" href="../../../ui/app/lh.css">
+<style>
+  /* Harness layout only: a stand-in for the studio page that opens the popup. */
+  #app { min-height: 100vh; padding: 16px; }
+  .vd-host { max-width: 820px; margin: 0 auto; display: grid; gap: 12px; }
+</style>
+</head>
+<body style="margin:0">
+<div id="app" class="lh-app">
+  <section class="lh-card vd-host" aria-label="Content studio">
+    <h2>Content studio</h2>
+    <p class="lh-small">The voice-settings popup is opened the way the studio opens it: with the api, a dialog host and a toaster.</p>
+    <p><button type="button" class="lh-btn primary" id="vd-open" data-part="voice-settings">Voice settings</button></p>
+  </section>
+</div>
+<script type="module">
+// Configure with window.__lhHarness = {theme, kind, preview, engines, settings} before load.
+import {createApi} from '../../../ui/app/api.mjs';
+import {createDialogs, createToaster} from '../../../ui/app/dom.mjs';
+import {createHarnessApi, installMediaStandIns} from './voice-dialog-api.mjs';
+const cfg = window.__lhHarness || {};
+const media = [];
+installMediaStandIns(media);
+const root = document.getElementById('app');
+root.dataset.theme = cfg.theme === 'dark' ? 'dark' : 'light';
+const transport = createHarnessApi(cfg);
+const api = createApi(transport, {timeoutMs: 0});
+const dialog = createDialogs(root);
+const toast = createToaster(root, {win: window});
+const ctx = {api, dialog, toast, root};
+const mod = await import('../../../ui/app/voice-dialog.mjs');
+const open = () => mod.openVoiceSettings(ctx, {kind: cfg.kind || 'narration'});
+window.__vd = {api: transport, media, mod, ctx, handle: open()};
+document.getElementById('vd-open').addEventListener('click', () => { window.__vd.handle = open(); });
+window.__lhReady = true;
+</script>
+</body>
+</html>

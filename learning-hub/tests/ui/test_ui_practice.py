@@ -564,7 +564,9 @@ def test_attempts_can_be_confirmed_and_the_degree_plan_opens(harness):
 
 def test_library_plays_with_tracks_and_transcripts_and_loads_nothing_early(harness):
     h, page = open_view(harness, 'library')
-    items = page.locator('[data-part="items"] > li')
+    # The library groups what was made by the part of the course it came from, so an item is a
+    # li[data-item] inside its group rather than a direct child of the items container.
+    items = page.locator('[data-part="items"] li[data-item]')
     assert items.count() == 3
     pod = page.locator('[data-kind="audio"]')
     audio = pod.locator('audio')

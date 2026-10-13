@@ -2,11 +2,16 @@
  * explainer, narrated slides, explain it differently) with its state pill, the reason
  * in plain words and the exact fix to copy. Generate stays disabled unless the maker is
  * ready, and everything it makes is a candidate until the owner reviews it.
+ * Above the makers, the Model row says which model writes the script: it reads the open
+ * course's own chat session (ctx.chatSession, chat.mjs's registry -- the very session the
+ * tutor bar's picker switches) and stays hidden when that session cannot report a model,
+ * rather than offering a list of our own.
  * Routes (F7): GET /content/backends, GET /courses/<id>/content,
  * POST /courses/<id>/content/jobs {script_id, backend}, GET /content/jobs/<jid>. */
 import {h, replace, button, uid} from './dom.mjs';
 import {openVoiceSettings} from './voice-dialog.mjs';
 import {API_BASE, friendlyError, plainTitle} from './api.mjs';
+import {createModelMenu} from './composer.mjs';
 import {ensureC2Styles, askTutor, keepFocus} from './quiz.mjs';
 
 import {formatClock} from './timer.mjs';
@@ -211,6 +216,63 @@ export function mount(el, ctx) {
   const courseId = () => store.get().course.id;
   const win = () => el.ownerDocument.defaultView || window;
   const ready = () => store.get().course.state === 'ready' && store.get().course.id === store.get().route.course;
+
+  // ---- who writes the script ---------------------------------------------------------------
+  // The tutor's own Create menu can say which model writes the script; the Studio starts the very
+  // same request ("Ask the tutor for a narration script") but had no way to say it, so a learner
+  // working from here had to go back to a chat message. This reads the session's OWN model state --
+  // ctx.chatSession, chat.mjs's per-course session (main.mjs hands it in; the tutor bar's picker
+  // switches that same one) -- so there is ONE switch and ONE list, never a second copy of either.
+  // With a session that cannot report a model the row stays hidden, exactly as the tutor's own
+  // Model row does: an invented list would be worse than no row.
+  const modelMenu = createModelMenu({kicker: 'Model', part: 'studio-model', label: 'The model that writes the script',
+    onOpen: () => { const s = sessionNow(); if (s && typeof s.loadModels === 'function') s.loadModels(); },
+    onPick: id => { const s = sessionNow(); if (s && typeof s.setModel === 'function') Promise.resolve(s.setModel(id || null)).then(renderModel); }});
+  const modelRow = h('div', {hidden: true, dataset: {part: 'studio-model-row'}},
+    h('span', {class: 'lh-small', text: 'Model'}), modelMenu.el);
+  let session = null, offSession = null;
+
+  /** The chat session that writes this course's scripts: the app's own per-course session, or null
+   *  when this copy of the app has none to ask (the row is hidden, never guessed at). */
+  function sessionNow() {
+    if (typeof ctx.chatSession !== 'function') return null;
+    try { return ctx.chatSession(courseId()) || null; } catch { return null; }
+  }
+
+  /** The live session's own model state, or null when there is no session to ask. */
+  function sessionState() {
+    if (!session || typeof session.state !== 'function') return null;
+    try { return session.state(); } catch { return null; }
+  }
+
+  /** Fill the Model row from the session -- never from a list of our own. Hidden entirely when the
+   *  session cannot report a model, which is the same honesty the tutor bar's picker uses. */
+  function renderModel() {
+    const s = sessionState();
+    if (!s || !s.model || !Array.isArray(s.models)) { modelRow.hidden = true; return; }
+    modelRow.hidden = false;
+    const def = s.models.find(m => m.id === s.defaultModel) || {};
+    const items = [{id: '', short: 'Course default', label: `Course default (${def.label || s.defaultModel || 'the course’s own'})`}]
+      .concat(s.models.filter(m => m.id !== s.defaultModel).map(m => ({id: m.id, label: m.label || m.id, note: m.note || ''})));
+    const value = s.model === s.defaultModel ? '' : s.model;
+    if (value && !items.some(m => m.id === value)) items.push({id: value, label: value});
+    const busy = typeof session.busy === 'function' ? !!session.busy() : false;
+    modelMenu.update({items, value, state: s.modelsState, disabled: !!s.modelBusy || busy,
+      reason: s.modelBusy ? 'Switching the model…' : busy ? 'Wait for the tutor to finish, then change it.' : '',
+      note: s.modelBusy ? 'Switching…' : s.modelsState === 'loading' ? 'Loading the models KiroCrew offers…'
+        : s.modelsState === 'error' ? 'The model list could not be loaded.' : ''});
+  }
+
+  /** Follow the open course's session. The switch lives there, so a change made anywhere (the tutor
+   *  bar, the Create menu, this row) redraws from the one state. */
+  function bindSession() {
+    const next = sessionNow();
+    if (next === session) return;
+    if (offSession) { offSession(); offSession = null; }
+    session = next;
+    offSession = session && typeof session.subscribe === 'function' ? session.subscribe(renderModel) : null;
+  }
+
   function focusTitle() {
     const s = store.get();
     for (const u of s.course.outline?.units || []) {
@@ -485,6 +547,7 @@ export function mount(el, ctx) {
   function render() { if (!disposed && ready()) keepFocus(el, draw); }
   function draw() {
     if (disposed || !ready()) return;
+    bindSession();
     const c = content.get(courseId());
     if (!c) { loadContent(courseId()); return; }
     const head = [h('h2', {id: ids.head, text: 'Content studio'}),
@@ -498,7 +561,9 @@ export function mount(el, ctx) {
       // Scripts that already became an artifact, so the pickers below only offer what is still
       // unmade. A failed job does not count as "made" (see row()).
       const madeFrom = new Set(c.jobs.filter(j => j.status !== 'failed').map(j => j.script_id).filter(Boolean));
-      replace(intro, head, c.state === 'unavailable' ? h('p', {class: 'lh-small', text: 'Your saved scripts could not load just now, so Generate waits for them.'}) : null,
+      renderModel();
+      replace(intro, head, modelRow,
+        c.state === 'unavailable' ? h('p', {class: 'lh-small', text: 'Your saved scripts could not load just now, so Generate waits for them.'}) : null,
         h('ul', {class: 'lh-studio', dataset: {part: 'backends'}}, backends.map(b => row(b, c.state === 'ready' ? c.scripts : [], madeFrom))));
     }
     const variant = backends?.find(b => b.backend === 'variant');
@@ -560,5 +625,6 @@ export function mount(el, ctx) {
   loadBackends();
   loadTables();          // the remembered length/styles/focus, shown on the rows once they arrive
   render();
-  return () => { disposed = true; win().clearTimeout(poll); win().clearInterval(elapsedTick); off(); };
+  return () => { disposed = true; win().clearTimeout(poll); win().clearInterval(elapsedTick); off();
+    if (offSession) offSession(); modelMenu.destroy(); };
 }

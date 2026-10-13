@@ -477,7 +477,13 @@ def test_the_hook_contract_ctx_slots_append_card_and_on_reply_with_offers(harnes
         settings: c.settingsSlot.closest('[role=dialog]').getAttribute('aria-label'), frozen: Object.isFrozen(c)}; })()""")
     assert shape == {'keys': sorted(['root', 'win', 'api', 'courseId', 'sectionId', 'sectionTitle', 'session', 'composerSlot', 'headerSlot',
                                      'settingsSlot', 'appendCard', 'onReply', 'dialog', 'toast']),
-                     'session': ['canSend', 'fill', 'send', 'slot', 'state'], 'root': True, 'win': True, 'api': True,
+                     # The session the Create card is handed: the conversation controls, plus the whole
+                     # model part (state, list, switch, subscription, busy) because that card shows the
+                     # live model and lets the learner change it -- a session with only `state` rendered
+                     # the row and made its switch do nothing (fixed 2026-10-13, and pinned by
+                     # tests/ui/test_h2_create_ui.py::test_a_session_that_cannot_switch_the_model_hides_the_row).
+                     'session': ['busy', 'canSend', 'fill', 'loadModels', 'send', 'setModel', 'slot',
+                                 'state', 'subscribe'], 'root': True, 'win': True, 'api': True,
                      'course': 'math-analysis', 'section': 'sec-1-3', 'title': 'Convergence tests', 'slot': SLOT1, 'phase': 'ready',
                      'canSend': True, 'composer': True, 'header': True, 'settings': 'Tutor settings', 'frozen': True}
     assert page.locator(f'{P} [data-part="composer-slot"] [data-fake="create"]').count() == 1

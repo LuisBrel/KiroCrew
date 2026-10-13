@@ -394,6 +394,15 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       canSend: () => life.alive && mine.canSend(),
       fill: text => { if (life.alive) fill(String(text ?? '')); },
       send: text => (life.alive ? sendText(text) : Promise.resolve(false)),
+      // The Create card's own rows: it shows the live model and lets the learner change it, so this
+      // has to carry the whole model part of the session -- `state()` for the current model, the
+      // list and the switch itself. Without them the row still RENDERS the current model and its
+      // switch does nothing at all, which is worse than not offering it: a dead control that looks
+      // live. Same object the composer's own picker uses, so there is one model state, not two.
+      loadModels: () => mine.loadModels(),
+      setModel: id => mine.setModel(id),
+      subscribe: fn => mine.subscribe(fn),
+      busy: () => life.alive && typeof mine.busy === 'function' ? !!mine.busy() : false,
       get slot() { return life.alive ? mine.state().slot : conversation; },
     });
     return Object.freeze({

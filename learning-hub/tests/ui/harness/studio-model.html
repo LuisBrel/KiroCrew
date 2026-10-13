@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<title>Learning Hub · Content studio model harness</title>
+<link rel="stylesheet" href="../../../ui/app/lh.css">
+<style>body{margin:0} #app{min-height:100vh;padding:20px;box-sizing:border-box;background:var(--lh-bg);color:var(--lh-text)}</style>
+</head>
+<body>
+<div id="app" class="lh-app"></div>
+<script type="module">
+// Configure with window.__lhHarness = {theme, models, model, defaultModel, slowSwitch, session} before load.
+// Mounts the REAL ui/app/content-studio.mjs with the app-shaped ctx (real store + api) and a STAND-IN
+// chat session in chat.mjs's own shape: the row must read that session and never a list of its own.
+import {createApi} from '../../../ui/app/api.mjs';
+import {createStore} from '../../../ui/app/store.mjs';
+import {createDialogs, createToaster} from '../../../ui/app/dom.mjs';
+
+const cfg = window.__lhHarness || {};
+const COURSE = 'math-analysis';
+const app = document.getElementById('app');
+app.dataset.theme = cfg.theme === 'dark' ? 'dark' : 'light';
+
+const calls = [];
+const httpError = (status, text) => Object.assign(new Error(`HTTP ${status}: ${text}`), {status});
+async function answer(method, path, body) {
+  calls.push({method, path, body: body === undefined ? undefined : JSON.parse(JSON.stringify(body))});
+  if (method === 'GET' && path === '/apps/learning-hub/api/content/backends') {
+    return {backends: ['narration', 'podcast', 'image', 'narrated-slides', 'variant'].map(b => ({backend: b, state: 'ready'}))};
+  }
+  if (method === 'GET' && path === '/apps/learning-hub/api/content/settings') return {create: {}, generator_presets: {}};
+  if (method === 'GET' && path === `/apps/learning-hub/api/courses/${COURSE}/content`) {
+    return {course_id: COURSE, jobs: [], scripts: [], variants: []};
+  }
+  throw httpError(404, 'Unknown route');
+}
+const api = createApi({get: path => answer('GET', path), post: (path, body) => answer('POST', path, body)}, {timeoutMs: 0});
+
+const store = createStore({
+  route: {course: COURSE, unit: null, section: null, view: 'studio'},
+  courses: {state: 'ready', list: [{id: COURSE, title: 'Mathematics: Analysis'}], error: ''},
+  course: {id: COURSE, state: 'ready', detail: {}, outline: {units: [], source: 'empty'}, error: ''},
+  theme: {pref: 'auto', theme: app.dataset.theme},
+});
+
+/* A chat.mjs-shaped session: exactly the model surface the Studio's row reads and switches
+ * (state/busy/loadModels/setModel/subscribe). Nothing else of the tutor is needed here. */
+const listeners = new Set();
+const emit = () => { for (const fn of Array.from(listeners)) fn(state); };
+const picks = [], loads = [];
+const state = {
+  phase: 'ready', slot: 'learning-math-analysis-tutor-1',
+  model: cfg.model || null, defaultModel: cfg.defaultModel || null,
+  models: Array.isArray(cfg.models) ? cfg.models.slice() : [],
+  modelsState: Array.isArray(cfg.models) ? 'ready' : 'idle', modelBusy: false,
+};
+let release = null;
+const session = {
+  state: () => state,
+  busy: () => false,
+  loadModels: async () => { loads.push(true); return true; },
+  subscribe: fn => { listeners.add(fn); return () => listeners.delete(fn); },
+  setModel: async id => {
+    picks.push(id);
+    state.modelBusy = true; emit();
+    if (cfg.slowSwitch) await new Promise(r => { release = r; });
+    state.model = id || state.defaultModel; state.modelBusy = false; emit();
+    return true;
+  },
+};
+
+const el = document.createElement('div');
+app.appendChild(el);
+const ctx = Object.freeze({
+  api, store, navigate: () => {}, render: async text => document.createTextNode(String(text)),
+  dialog: createDialogs(app), toast: createToaster(app, {win: window}),
+  chatSession: () => (cfg.session === 'absent' ? null : session),
+});
+const {mount} = await import('../../../ui/app/content-studio.mjs');
+window.__studio = {api, store, session, state, picks, loads, calls, ctx, handle: mount(el, ctx),
+  release: () => { const r = release; release = null; if (r) r(); }};
+window.__lhReady = true;
+</script>
+</body>
+</html>

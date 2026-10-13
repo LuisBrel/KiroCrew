@@ -108,7 +108,7 @@ def is_deleted(job_id) -> bool:
     return _lifecycle().get(job_id) == "deleted"
 
 
-def create(course_id, backend, spec, *, deadline_seconds):
+def create(course_id, backend, spec, *, deadline_seconds, scope="course"):
     job_id = new_id()
     directory = job_dir(course_id, job_id)
     directory.mkdir(parents=True, exist_ok=False)
@@ -116,7 +116,11 @@ def create(course_id, backend, spec, *, deadline_seconds):
     job = {"job_id": job_id, "backend": backend, "kind": spec.get("kind", backend),
            "course_id": course_id, "script_id": spec.get("script_id"), "status": "queued",
            "created_at": created, "updated_at": created, "deadline": time.time() + deadline_seconds,
-           "outputs": {}, "sha256": {}, "review": "candidate", "error": None}
+           # Which part of the course this was asked for, supplied by whoever started the job.
+           # It lives here rather than on the tutor's script: the script is the tutor's artifact
+           # with its own recorded digest, while the part chosen is the app's own request, and a
+           # job must stay groupable long after the script and the creation are gone.
+           "outputs": {}, "sha256": {}, "review": "candidate", "error": None, "scope": scope}
     write_json(directory / "spec.json", spec)
     write_json(directory / "job.json", job)
     _append({"event": "created", "job_id": job_id, "course_id": course_id, "backend": backend,

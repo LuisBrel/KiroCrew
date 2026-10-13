@@ -2,6 +2,60 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.13.11 — 2026-10-13: teaching audio that teaches, a real choice of what to make it from, and previews that work
+
+- **The two-host podcast is a lesson again, not an argument.** The owner's first complaint was an episode
+  that had come out as "convince me it is not heavy maths": the `two-hosts` chip asked for two hosts who
+  disagree, and a brief that says nothing else leaves the tutor to invent a framing. Host A is now the
+  **Learner Stand-In** -- the beginner's authentic question and the common **wrong model**, never a
+  sceptic, never an argument about whether the subject is worth learning -- and the chip asks them to
+  push back on the *idea* and to agree wherever the course is unambiguous.
+- **Both kinds are told how to be vivid, and where the delivery goes.** Second person, concrete verbs,
+  one vivid line per segment, a delivery preset where the mood changes and a pause after every question
+  and before every reveal; `"convince me"`, hype words and apologising for the subject are named as
+  forbidden. A podcast **turn** can now carry a delivery preset at all: the schema rejected one even
+  though the render path had always been able to apply it, so a two-host episode could only ever be one
+  temperature. `mcp/course.py`'s tool description says so now, because that is where the tutor reads it.
+- **The single voice must ground every sentence in the course.** It was never told to: the narration
+  brief now requires a short source list first, every definition, number and claim traced back to it, the
+  source named aloud at least once per scene, "never invent", a plain sentence when the course is silent
+  -- and **no internet**, so it cannot cite what it cannot see. The evidence, what in it is inference
+  rather than measurement, what NotebookLM actually does and where a lesson must differ, and the honest
+  position on "shouldn't it search?" are all recorded in `docs/MEDIA_WRITING_RULES.md`.
+- **You choose which part of the course the content comes from.** The Create popup now asks -- the whole
+  course, a unit, or a section -- from the guide's own outline (`GET /courses/<id>/content/scope`), and
+  the choice names the part in the tutor's brief in words ("from section ... (in the unit ...)") rather
+  than as a machine id it would have to look up. The choice rides on the **job** as well as the creation,
+  so the Library can group finished audio and slides under the part they came from long after the
+  creation is gone; a job with no part of its own reads as the whole course, never as an error.
+- **The preview bug is fixed: every advertised engine can be auditioned.** Higgs and VoxCPM2 previews
+  never worked, in any language, on either route: the preview built its own worker command line and that
+  copy ran both engines on the **Kokoro** runtime with a Kokoro flag, so the learner was shown the
+  worker's argparse error. The audition now renders through the narration backend itself -- the same call
+  a real render makes, with the learner's own saved knobs -- so there is no second command line left to
+  drift. Measured live on the installed app afterwards: Kokoro (en), Chatterbox (en+de), Qwen3-TTS
+  (en+de), Higgs (en+de) and VoxCPM2 (en+de) all return real WAV, and **zero** failures.
+- **An audition no longer offers a voice it cannot render.** Kokoro's loader resolves a voice through its
+  own cached copy of the voice pack, not through the model directory, and the app runs engines offline:
+  measured on this machine the directory held **54** voices while that cache held **2**, so 52 offered
+  voices could only fail -- with the hub's "snapshot is incomplete" text read out to the learner. The
+  list is now what the loader can actually open (2 here), and a machine whose loader reads the directory
+  keeps the whole list. Dia narrates English but has no single voice at all, so its Audition is disabled
+  with the reason instead of failing on the press.
+- **A failed audition says something a person can act on.** A non-zero worker exit is the machine's
+  complaint, not a sentence: the learner gets "The <engine> engine could not narrate this line on this
+  computer. Pick another voice or engine." and the raw text is kept in the record beside it. The voice
+  popup's own four sentences were dead code (`friendlyError` was called with a fallback it never
+  accepted), so every failure read as the generic server line; the fallback is now real.
+
+**Verified:** 1199 backend tests passed / 16 skipped / 0 failed; 330 UI tests passed, including the voice
+popup's first test coverage (engines listed honestly, a preview offered only where a voice exists, the
+ready and failed flows); and the preview matrix above was run live against the installed app.
+
+**Found and reported, not fixed:** the engine's own voice cache is incomplete and completing it needs one
+networked download, which is the owner's call -- the app now offers only what it can serve instead of
+promising voices the engine cannot open.
+
 ## 0.13.10 — 2026-10-13: the animated explainer, decided and built
 
 - **The animation policy is decided, and it is compositing, not scene animation.** `slides.motion`

@@ -3,9 +3,10 @@
  *
  * The narration and two-voice podcast rows open this before a job is queued, so the
  * choice is made with the ear rather than after the render. Only the engines the
- * server advertises are offered (Kokoro and Chatterbox), and each one tells the dialog
- * which languages it can actually narrate -- Kokoro is English-only, Chatterbox carries
- * German -- so a language a voice cannot speak is never offered.
+ * server advertises are offered -- today Kokoro, Chatterbox, Qwen3-TTS, Higgs, VoxCPM2
+ * and Dia -- and each one tells the dialog which languages it can actually narrate
+ * (Kokoro is English-only, Dia takes two speakers in one pass), so a language a voice
+ * cannot speak is never offered, and an audition is only offered where a voice exists.
  *
  * Nothing here invents a parameter: the controls are exactly the settings the pipeline
  * honours (engine, the per-language voices, tail silence). The engine ignores the
@@ -251,8 +252,15 @@ export function openVoiceSettings(ctx, {kind = 'narration', onSaved = null} = {}
     const previewButtons = h('div', {class: 'lh-voice-langs'});
     for (const [code] of LANGUAGES) {
       const supported = engine ? engine.languages.includes(code) : false;
-      const tab = button(`Preview ${code.toUpperCase()}`, {cls: 'lh-btn', primary: previewLanguage === code});
-      tab.disabled = !supported;
+      // A voice has to exist for that language as well as the engine claiming it. Dia narrates
+      // English but offers no single voice at all (it takes two speakers in one pass), so an
+      // enabled Preview for it could only ever fail -- the button says why instead.
+      const usable = supported && voiceOptions(engine, code).length > 0;
+      const tab = button(`Preview ${code.toUpperCase()}`, {cls: 'lh-btn', primary: previewLanguage === code,
+        title: usable ? '' : (supported
+          ? `No ${code.toUpperCase()} voice for this engine, so there is nothing to audition`
+          : `${engine ? engine.label : 'This engine'} cannot narrate ${code.toUpperCase()}`)});
+      tab.disabled = !usable;
       tab.addEventListener('click', () => { previewLanguage = code; startPreview(line.value, code, tab); });
       previewButtons.appendChild(tab);
     }

@@ -200,6 +200,42 @@ def test_a_fake_narration_also_drives_the_podcast(data):
     assert [line["voice"] for line in fake.spoken[0]] == ["Samantha", "Daniel", "Samantha"]
 
 
+def test_a_turn_carries_a_delivery_preset_all_the_way_to_the_engine(data, mac, tmp_path):
+    """A turn may carry the same delivery preset a narration scene carries, and the render takes
+    it to the engine per turn -- so a two-host episode can change temperature as it goes instead
+    of reading every turn at one temperature. ``narration.line_hints`` already splats both hints
+    onto a turn's own line; the turn schema is what used to refuse the preset outright."""
+    script = {"title": "The chain rule", "language": "en", "names": {"A": "Mia", "B": "Leo"},
+              "turns": [{"speaker": "A", "text": TURNS[0]["text"], "delivery": "lively"},
+                        {"speaker": "B", "text": TURNS[1]["text"]}]}
+    saved = api.save_script("math-analysis", "podcast", script)
+    stored = json.loads((data / "content" / "math-analysis" / "scripts" / f"{saved['script_id']}.json")
+                        .read_text(encoding="utf-8"))
+    assert stored["payload"]["turns"] == script["turns"]     # kept intact, and the bare turn stays bare
+
+    # A preset the one table does not know is refused, labelled, before any engine is chosen.
+    with pytest.raises(ContentError) as caught:
+        api.save_script("math-analysis", "podcast", {**script, "turns": [
+            {"speaker": "A", "text": "x", "delivery": "shouty"}, {"speaker": "B", "text": "y"}]})
+    assert "Turn delivery must be one of" in str(caught.value)
+
+    # Kokoro reads a preset as its own knob (--speed), so the hint shows up in the worker call.
+    # macOS `say` ignores presets on purpose (it has no such knob), so it could not show this.
+    spec = {"title": script["title"], "language": "en", "engine": "kokoro-mlx-local", "rate": 165,
+            "tail_silence": 0.6, "voices": {"A": "af_heart", "B": "am_michael"},
+            "names": script["names"], "concept": "", "turns": stored["payload"]["turns"]}
+    run = fakes.FakeRun()
+    registry.use({"narration": Narration(run=run)})
+    out = tmp_path / "episode"
+    out.mkdir()
+    Podcast().render(spec, out)
+    speeds = {}
+    for call in (c for c in run.calls if "kokoro_worker" in " ".join(c)):
+        for row in json.loads(Path(call[call.index("--scenes") + 1]).read_text(encoding="utf-8")):
+            speeds[row["id"]] = call[call.index("--speed") + 1]      # the group's own knobs
+    assert speeds == {"turn-001": "1.1", "turn-002": "1.0"}, speeds  # the lively turn, then the job's
+
+
 def test_german_needs_its_own_voice_pair(data):
     configure(data, voice_a="Samantha", voice_b="Daniel")
     registry.use({"narration": fakes.FakeStatus("narration", "ready")})

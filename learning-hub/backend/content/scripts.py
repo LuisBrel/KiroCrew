@@ -5,6 +5,12 @@ Kinds: ``narration`` (scenes), ``podcast`` (two speakers' turns), ``image-brief`
 these words; they never write them. Unknown keys are refused, matching the
 strict argument checks of the MCP tools. Stored at
 ``data/content/<course>/scripts/<script_id>.json``.
+
+Narration, podcast and slides scripts may also carry an optional ``scope``: the
+part of the course the words came from (``course``, ``unit:u<n>`` or
+``section:s-<n>`` -- ``practice.check_scope``'s one vocabulary). An image brief
+carries none, and a script without a scope stays byte for byte the script it was
+before the field existed and reads as the whole course.
 """
 from __future__ import annotations
 
@@ -23,10 +29,13 @@ MAX_CHARS = 30000
 COLOR = re.compile(r"#[0-9a-fA-F]{6}")
 BACKEND_KINDS = {"narration": "narration", "podcast": "podcast", "image": "image-brief",
                  "narrated-slides": "slides"}
-#: The one optional delivery hint a podcast turn may carry (a narration scene may also
-#: carry a ``delivery`` preset). Both are optional: a script without them is stored and
-#: rendered exactly as it was before they existed.
-TURN_HINTS = {"pause"}
+#: The optional delivery hints a podcast turn may carry: ``pause`` seconds of silence after
+#: the turn, and a ``delivery`` preset from ``config.DELIVERY_PRESETS`` -- the same two a
+#: narration scene carries, because the render path already applies them the same way
+#: (``narration.line_hints`` splats both onto the turn's own narration line). Both are
+#: optional: a script without them is stored and rendered exactly as it was before they
+#: existed.
+TURN_HINTS = {"pause", "delivery"}
 SCENE_HINTS = {"pause", "delivery"}
 
 
@@ -78,7 +87,7 @@ def _delivery(value, what):
 
 
 def narration(payload):
-    _keys(payload, {"title", "language", "scenes"}, {"language", "scenes"}, "narration")
+    _keys(payload, {"title", "language", "scenes", "scope"}, {"language", "scenes"}, "narration")
     scenes, ids = [], set()
     for row in _lines(payload["scenes"], "scenes", 1, 50):
         if not isinstance(row, dict) or not {"id", "narration"} <= set(row) <= {"id", "narration", *SCENE_HINTS}:
@@ -95,11 +104,12 @@ def narration(payload):
         scenes.append(scene)
     if sum(len(s["narration"]) for s in scenes) > MAX_CHARS:
         raise ContentError(f"Narration exceeds {MAX_CHARS} characters")
-    return {"title": _title(payload), "language": _language(payload), "scenes": scenes}
+    return _with_scope({"title": _title(payload), "language": _language(payload), "scenes": scenes}, payload)
 
 
 def podcast(payload):
-    _keys(payload, {"title", "language", "concept", "names", "turns"}, {"title", "language", "turns"}, "podcast")
+    _keys(payload, {"title", "language", "concept", "names", "turns", "scope"},
+          {"title", "language", "turns"}, "podcast")
     names = payload.get("names", {"A": "Host A", "B": "Host B"})
     if not isinstance(names, dict) or set(names) != {"A", "B"}:
         raise ContentError("names must map A and B to display names")
@@ -108,19 +118,24 @@ def podcast(payload):
     for row in _lines(payload["turns"], "turns", 2, 80):
         if not isinstance(row, dict) or not {"speaker", "text"} <= set(row) <= {"speaker", "text", *TURN_HINTS} \
                 or row["speaker"] not in ("A", "B"):
-            raise ContentError("Each turn is {speaker: A or B, text, pause?}")
+            raise ContentError("Each turn is {speaker: A or B, text, pause?, delivery?}")
         turn = {"speaker": row["speaker"], "text": clean_text(row["text"], "turn text")}
         if "pause" in row:
             turn["pause"] = _pause(row["pause"], "Turn pause")
+        # A turn's delivery preset, exactly as a narration scene carries one: the render path
+        # already passes it to the engine per turn (narration.line_hints), so a two-host
+        # episode can change temperature between its turns instead of one flat reading.
+        if "delivery" in row:
+            turn["delivery"] = _delivery(row["delivery"], "Turn delivery")
         turns.append(turn)
     if {t["speaker"] for t in turns} != {"A", "B"}:
         raise ContentError("A two-voice podcast needs turns from both A and B")
     if sum(len(t["text"]) for t in turns) > MAX_CHARS:
         raise ContentError(f"The script exceeds {MAX_CHARS} characters")
     concept = payload.get("concept")
-    return {"title": _title(payload, required=True), "language": _language(payload),
-            "concept": "" if concept is None else clean_text(concept, "concept", high=300),
-            "names": names, "turns": turns}
+    return _with_scope({"title": _title(payload, required=True), "language": _language(payload),
+                        "concept": "" if concept is None else clean_text(concept, "concept", high=300),
+                        "names": names, "turns": turns}, payload)
 
 
 def image_brief(payload):
@@ -139,7 +154,7 @@ def image_brief(payload):
 
 
 def slides(payload):
-    _keys(payload, {"title", "language", "slides"}, {"title", "language", "slides"}, "slides")
+    _keys(payload, {"title", "language", "slides", "scope"}, {"title", "language", "slides"}, "slides")
     rows, ids = [], set()
     for row in _lines(payload["slides"], "slides", 1, 30):
         if not isinstance(row, dict) or not {"id", "narration"} <= set(row) <= {"id", "narration", "image"}:
@@ -160,10 +175,29 @@ def slides(payload):
         rows.append({"id": row["id"], "narration": clean_text(row["narration"], "slide narration"), "image": image})
     if sum(len(r["narration"]) for r in rows) > MAX_CHARS:
         raise ContentError(f"Slide narration exceeds {MAX_CHARS} characters")
-    return {"title": _title(payload, required=True), "language": _language(payload), "slides": rows}
+    return _with_scope({"title": _title(payload, required=True), "language": _language(payload),
+                        "slides": rows}, payload)
 
 
 KINDS = {"narration": narration, "podcast": podcast, "image-brief": image_brief, "slides": slides}
+
+
+def _with_scope(clean, payload):
+    """Carry the optional part-of-the-course scope on a cleaned script, untouched when absent.
+
+    The vocabulary is ``practice.check_scope``'s -- ``course``, ``unit:u<n>`` or
+    ``section:s-<n>`` -- never a second one, so the part a creation was asked for can be
+    grouped the same way afterwards. A script that carries none keeps exactly the payload
+    (and so the sha256) it had before the field existed, and reads as the whole course.
+    """
+    if "scope" not in payload:
+        return clean
+    import practice
+    try:
+        clean["scope"] = practice.check_scope(payload["scope"])
+    except ValueError as exc:   # a labelled refusal, never a bare ValueError from the validator
+        raise ContentError(str(exc)) from None
+    return clean
 
 
 def _folder(course_id):
@@ -195,9 +229,13 @@ def save(course_id, kind, payload):
 
 def summary(record):
     payload = record["payload"]
+    # The part of the course the script was written for; a script written before the field
+    # existed (or one that never carries it) reads as the whole course.
+    scope = payload.get("scope")
     return {"script_id": record["script_id"], "course_id": record["course_id"], "kind": record["kind"],
             "title": payload.get("title") or payload.get("alt", ""), "language": payload.get("language"),
-            "created_at": record["created_at"], "sha256": record["sha256"]}
+            "created_at": record["created_at"], "sha256": record["sha256"],
+            "scope": scope if isinstance(scope, str) and scope else "course"}
 
 
 def load(course_id, script_id):

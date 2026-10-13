@@ -2,9 +2,13 @@
  * (narration, two-voice podcasts, image explainers, narrated slides) come with captions
  * (<track>) and a transcript; older generated videos come from the media catalogue.
  * Media elements use preload="none", so nothing downloads until the learner presses play.
- * Routes: GET /courses/<id>/content (F7), GET /courses/<id>/media, GET .../media/<vid>/video. */
+ * What was made is grouped by the part of the course it came from (GET .../content/scope
+ * orders the headings; every job row carries its own scope), so "everything for Unit 1" is
+ * one heading rather than a hunt.
+ * Routes: GET /courses/<id>/content (F7), GET /courses/<id>/content/scope, GET /courses/<id>/media,
+ * GET .../media/<vid>/video. */
 import {h, replace, button, uid} from '../dom.mjs';
-import {friendlyError, plainTitle} from '../api.mjs';
+import {API_BASE, friendlyError, plainTitle} from '../api.mjs';
 import {ensureC2Styles, keepFocus} from '../quiz.mjs';
 import {normalizeContent, contentFileUrl, jobTitle, CANDIDATE_TEXT} from '../content-studio.mjs';
 import {transcriptNodes, ensureTranscriptStyles} from '../media-cards.mjs';
@@ -12,6 +16,58 @@ import {transcriptNodes, ensureTranscriptStyles} from '../media-cards.mjs';
 export const FILTERS = Object.freeze([['all', 'Everything'], ['video', 'Videos'], ['audio', 'Listening'], ['image', 'Images']]);
 const KIND = Object.freeze({narration: 'audio', podcast: 'audio', image: 'image', 'narrated-slides': 'video', video: 'video'});
 const MEDIA_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+/** Which part of the course a creation came from (GET courses/<id>/content/scope). The one
+ *  vocabulary the scripts carry: 'course', 'unit:u<n>' or 'section:s-<n>'. */
+const scopeUrl = id => `${API_BASE}/courses/${encodeURIComponent(id)}/content/scope`;
+
+/** The guide's own unit/section tree, in the shape the grouping reads; never fatal.
+ *
+ *  Named apart from api.mjs's ``normalizeOutline`` on purpose: that one is the study outline the
+ *  sidebar walks (ids like ``unit-1``), while these ids are the guide's own practice scopes
+ *  (``u1``, ``s-1-1``) -- the ones a script actually carries. */
+export function normalizeScopeOutline(raw) {
+  const units = Array.isArray(raw?.units) ? raw.units : [];
+  return units.map(unit => ({
+    id: typeof unit?.id === 'string' ? unit.id : '',
+    label: typeof unit?.label === 'string' ? unit.label : '',
+    sections: (Array.isArray(unit?.sections) ? unit.sections : [])
+      .filter(s => s && typeof s.id === 'string')
+      .map(s => ({id: s.id, label: typeof s.label === 'string' ? s.label : ''})),
+  })).filter(unit => unit.id);
+}
+
+/** What was made, grouped by the part of the course it came from.
+ *
+ *  Group order is the guide's own: the whole course first (everything that names no part, an
+ *  older script, or a part the guide no longer lists), then each unit and, inside it, its
+ *  sections, in the order the guide publishes them. An item is never dropped for naming a part
+ *  the guide cannot place: it falls back under "Whole course". */
+export function groupItems(items, outline) {
+  const known = new Set();
+  for (const unit of outline) {
+    known.add(`unit:${unit.id}`);
+    for (const section of unit.sections) known.add(`section:${section.id}`);
+  }
+  const byScope = new Map(), rest = [];
+  for (const item of items) {
+    const scope = typeof item.scope === 'string' ? item.scope : '';
+    if (scope && scope !== 'course' && known.has(scope)) {
+      if (!byScope.has(scope)) byScope.set(scope, []);
+      byScope.get(scope).push(item);
+    } else rest.push(item);
+  }
+  const groups = [];
+  if (rest.length) groups.push({scope: 'course', label: 'Whole course', items: rest});
+  for (const unit of outline) {
+    const own = byScope.get(`unit:${unit.id}`) || [];
+    if (own.length) groups.push({scope: `unit:${unit.id}`, label: unit.label, items: own});
+    for (const section of unit.sections) {
+      const rows = byScope.get(`section:${section.id}`) || [];
+      if (rows.length) groups.push({scope: `section:${section.id}`, label: section.label, items: rows});
+    }
+  }
+  return groups;
+}
 
 export function normalizeMedia(raw, courseId) {
   const rows = Array.isArray(raw?.items) ? raw.items : [];
@@ -24,6 +80,9 @@ export function itemFromJob(job, scripts) {
   const script = scripts.find(s => s.id === job.script_id);
   return {key: job.job_id, source: 'content', backend: job.backend, kind: KIND[job.backend] || 'audio', title: jobTitle(job, scripts),
     reviewed: job.reviewed, language: script?.language || job.language || 'en', job,
+    // Which part of the course it was made from, carried on the job row itself (content.api).
+    // A job with none, or an older one, is the whole course.
+    scope: typeof job.scope === 'string' ? job.scope : 'course',
     transcript: typeof job.transcript === 'string' ? job.transcript.trim() : '', alt: typeof job.alt === 'string' ? job.alt : ''};
 }
 
@@ -83,6 +142,28 @@ function transcript(api, item) {
 }
 
 const FORMAT = Object.freeze({narration: 'Audio', podcast: 'Two voices', image: 'Picture', 'narrated-slides': 'Narrated slides'});
+
+/** The group headings' own few rules: the item cards keep the styles they always had (`.lh-lib`),
+ *  so only the new "which part this is" heading needs any. */
+const SCOPE_CSS = `
+.lh-app .lh-lib-group { margin: 0 0 16px; }
+.lh-app .lh-lib-group + .lh-lib-group { padding-top: 4px; }
+.lh-app .lh-lib-group-title { margin: 0 0 8px; font-size: .95rem; font-weight: 650; color: var(--lh-text); }
+.lh-app .lh-lib-group-title::after { content: ""; display: block; height: 1px; margin-top: 6px; background: var(--lh-border); }
+`;
+const SCOPE_STYLED = new WeakSet();
+function ensureScopeStyles(root) {
+  const doc = root.ownerDocument || document;
+  if (SCOPE_STYLED.has(doc)) return;
+  SCOPE_STYLED.add(doc);
+  try {
+    const sheet = new doc.defaultView.CSSStyleSheet();
+    sheet.replaceSync(SCOPE_CSS);
+    doc.adoptedStyleSheets = [...doc.adoptedStyleSheets, sheet];
+  } catch {
+    doc.head.appendChild(h('style', {dataset: {lhLibraryGroups: 'learning-hub'}, text: SCOPE_CSS}));
+  }
+}
 
 /** The owner's recoverable delete of one content item: confirm in the GUI, then move it to
  *  the trash. The player is paused BEFORE the request and its source released after success,
@@ -173,6 +254,7 @@ export function entry(api, courseId, item, opts = {}) {
 
 export function mount(el, ctx) {
   ensureC2Styles(el);
+  ensureScopeStyles(el);
   const {api, store, navigate} = ctx;
   const head = uid('lh-lib');
   const cache = new Map();
@@ -183,12 +265,16 @@ export function mount(el, ctx) {
   async function load(id) {
     cache.set(id, {state: 'loading', items: cache.get(id)?.items || []});
     render();
-    const [content, media] = await Promise.allSettled([api.get(api.paths.content(id)), api.get(api.paths.media(id))]);
+    const [content, media, scope] = await Promise.allSettled([api.get(api.paths.content(id)), api.get(api.paths.media(id)),
+                                                              api.get(scopeUrl(id))]);
     const c = content.status === 'fulfilled' ? normalizeContent(content.value) : {jobs: [], scripts: []};
     const items = c.jobs.filter(j => j.status === 'completed' && !j.rejected).map(j => itemFromJob(j, c.scripts))
       .concat(media.status === 'fulfilled' ? normalizeMedia(media.value, id).map(m => ({key: `m-${m.id}`, source: 'media', kind: 'video', ...m})) : []);
     const failed = content.status === 'rejected' && media.status === 'rejected';
-    cache.set(id, {state: failed ? 'error' : 'ready', items, error: failed ? friendlyError(content.reason) : '',
+    // The outline the groups are ordered by. It is a grouping hint, never a gate: a route that
+    // cannot answer leaves one "Whole course" group rather than hiding anything.
+    const outline = scope.status === 'fulfilled' ? normalizeScopeOutline(scope.value) : [];
+    cache.set(id, {state: failed ? 'error' : 'ready', items, outline, error: failed ? friendlyError(content.reason) : '',
       partial: content.status === 'rejected' || media.status === 'rejected'});
     render();
   }
@@ -208,13 +294,16 @@ export function mount(el, ctx) {
       return;
     }
     const shown = c.items.filter(i => filter === 'all' || i.kind === filter);
+    const groups = groupItems(shown, c.outline || []);
     replace(card, top,
       h('div', {class: 'lh-row', attrs: {role: 'group', 'aria-label': 'Show'}, dataset: {part: 'filters'}}, FILTERS.map(([key, label]) =>
         button(label, {attrs: {'aria-pressed': String(filter === key)}, onClick: () => { filter = key; render(); }}))),
       c.partial ? h('p', {class: 'lh-small', text: 'Part of the library could not load just now. What did load is shown below.'}) : null,
-      shown.length ? h('ul', {class: 'lh-lib', style: {'margin-top': '14px'}, dataset: {part: 'items'}},
-        shown.map(i => entry(api, s.course.id, i, {ctx, onDeleted: () => load(s.course.id),
-                                                    onChecked: () => load(s.course.id)})))
+      shown.length ? h('div', {style: {'margin-top': '14px'}, dataset: {part: 'items'}},
+        groups.map(g => h('section', {class: 'lh-lib-group', dataset: {part: 'group', scope: g.scope}},
+          h('h3', {class: 'lh-lib-group-title', dataset: {part: 'group-title'}, text: g.label}),
+          h('ul', {class: 'lh-lib'}, g.items.map(i => entry(api, s.course.id, i, {ctx, onDeleted: () => load(s.course.id),
+                                                                                  onChecked: () => load(s.course.id)}))))))
         : h('div', {class: 'lh-empty', style: {'margin-top': '14px'}, dataset: {state: 'empty'}},
           h('h3', {text: c.items.length ? 'Nothing of this kind yet' : 'Nothing here yet'}),
           h('p', {text: 'Make narration, a podcast, a picture or narrated slides in the Content studio.'}),

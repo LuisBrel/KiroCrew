@@ -48,7 +48,7 @@ RENDER_BACKEND = {"image": "image", "narration": "narration", "podcast": "podcas
 SCRIPT_KIND = {"narration": "narration", "podcast": "podcast", "video": "slides"}
 STATES = ("waiting", "queued", "running", "done", "failed", "unavailable")
 CREATE_FIELDS = {"slot", "kind", "topic", "prompt", "section_id", "style", "styles", "length",
-                 "image_style", "deck_size", "diagram_kind"}
+                 "image_style", "deck_size", "diagram_kind", "scope"}
 VISUAL_FIELDS = {"slot", "text"}
 MAX_TOPIC = 200
 MAX_PROMPT = 500
@@ -169,6 +169,33 @@ def language_for(course):
     return "de" if course == "german" else "en"
 
 
+def scope_lines(course, scope):
+    """``(label, problem)`` for one part of a course: the words a brief can use, or why it cannot.
+
+    The vocabulary is ``practice.py``'s own (``course``, ``unit:u1``, ``section:s-1-2``) so that a
+    choice made here and a practice set built from the guide name the same part of the course. A
+    scope that is well formed but absent from this course's own outline is refused rather than sent
+    to the tutor as a part that does not exist: a brief that says "Unit 9" when there are three
+    units is worse than asking again.
+    """
+    import practice
+    scope = practice.check_scope(scope)
+    if scope == "course":
+        return "the whole course", None
+    guide = practice.list_sets(course).get("guide") or {}
+    if guide.get("state") != "ready":
+        return None, guide.get("detail") or "The study guide for this course is not built yet."
+    level, ident = scope.split(":", 1)
+    for unit in guide.get("outline") or []:
+        title = str(unit.get("title") or unit.get("id") or "").strip()
+        if level == "unit" and unit.get("id") == ident:
+            return f'the unit "{title}"', None
+        for section in unit.get("sections") or []:
+            if level == "section" and section.get("id") == ident:
+                return (f'section "{section.get("title") or ident}" (in the unit "{title}")'), None
+    return None, f"This course's guide has no {level} {ident!r}."
+
+
 def _focus(prompt):
     return f", focusing on {prompt}" if prompt else ""
 
@@ -195,7 +222,7 @@ def image_brief(topic, prompt, style=""):
 
 
 def tutor_request(kind, topic, prompt, course, *, scope=None, styles_keys=None, length=None,
-                  deck_size_keys=None, diagram_kind=""):
+                  deck_size_keys=None, diagram_kind="", scope_label=None):
     """What the Create card sends the tutor when the words come from the tutor's model.
 
     *styles_keys* and *length* are the learner's own pre-generation choices, read from the one table in
@@ -206,6 +233,13 @@ def tutor_request(kind, topic, prompt, course, *, scope=None, styles_keys=None, 
     """
     lang = language_for(course)
     focus = _focus(prompt)
+    # Which part of the course this is about, in the learner's own words. "the whole course" is left
+    # out deliberately: a sentence saying so adds nothing when the topic is already named.
+    part = (f' from {scope_label}' if scope_label and scope_label != "the whole course" else "")
+    # How this kind of script has to be written (styles.KIND_RULES): the two-host shape, the source
+    # grounding, the vividness. Empty for a kind that has no rules of its own, so the sentence below
+    # reads exactly as it always did for those.
+    rules = styles.kind_rules(kind)
     method = styles.style_lines(styles_keys, kind)
     size = styles.length_line(kind, length)
     # What every brief carries without being chosen (content/styles.py ALWAYS_ON). Two of these used to
@@ -214,8 +248,7 @@ def tutor_request(kind, topic, prompt, course, *, scope=None, styles_keys=None, 
     always = styles.always_lines(kind)
     made = "Learning Hub makes it as soon as you save it, so you do not need to call request_content."
     if kind == "narration":
-        return (f'Please write a narration script about "{topic}"{focus} from my course sources: one scene per idea, '
-                f'each a few clear sentences. {size}{always}{method}'
+        return (f'Please write a narration script about "{topic}"{focus}{part}. {size}{always}{method}{rules}'
                 f'Write it to be HEARD rather than read: short sentences, and say any list as '
                 f'speech instead of reading it out. Give the delivery some shape: send a delivery preset per scene '
                 f'-- "calm", "warm" or "lively" ("delivery": "warm") -- and, where a breath or a beat helps, a pause '
@@ -223,18 +256,18 @@ def tutor_request(kind, topic, prompt, course, *, scope=None, styles_keys=None, 
                 f'is the thing to avoid. Save it with save_content_script '
                 f'(kind "narration", language "{lang}"). ' + made)
     if kind == "podcast":
-        return (f'Please write a two-voice podcast script about "{topic}"{focus} from my course sources: host A asks '
-                f'and host B explains, with a name for each host. {size}{always}{method}'
+        return (f'Please write a two-voice podcast script about "{topic}"{focus}{part}, with a name for each host. '
+                f'{size}{always}{method}{rules}'
                 f'Save it with '
                 f'save_content_script (kind "podcast", language "{lang}", names for A and B). ' + made)
     if kind == "video":
-        return (f'Please write a narrated-slides script about "{topic}"{focus} from my course sources: '
+        return (f'Please write a narrated-slides script about "{topic}"{focus}{part}, using my course sources: '
                 f'one idea per slide with one or two sentences of narration (plain colour cards are fine). '
                 f'{size}{always}{method}Save it with '
                 f'save_content_script (kind "slides", language "{lang}"). ' + made)
     if kind == "diagram":
         shape = (f' Draw it as a "{diagram_kind}".' if diagram_kind else '')
-        return (f'Please draw "{topic}"{focus} as one diagram from my course sources.{shape} Reply with a single '
+        return (f'Please draw "{topic}"{focus}{part} as one diagram, using my course sources.{shape} Reply with a single '
                 'fenced ```visual block holding one JSON object: {"kind": "flow", "sequence", "concept_map", '
                 '"mind_map", "contrast" or "timeline", "title": "...", "alt_text": "one sentence describing the '
                 'diagram", "nodes": [{"label": "short label", "detail": "one short line"}]} (a timeline uses '
@@ -255,14 +288,17 @@ def tutor_request(kind, topic, prompt, course, *, scope=None, styles_keys=None, 
 # ------------------------------------------------------------------ state
 
 def _new(kind, topic, prompt, section_id, *, styles=None, length=None, image_style="", deck_size="",
-         diagram_kind=""):
+         diagram_kind="", scope="course", scope_label=""):
     stamp = now_iso()
     return {"creation_id": "cc-" + secrets.token_hex(12), "kind": kind, "topic": topic, "prompt": prompt,
             "section_id": section_id or None, "styles": list(styles or []), "length": length,
             "image_style": image_style, "deck_size": deck_size, "diagram_kind": diagram_kind,
             "created_at": stamp, "updated_at": stamp, "created_ts": time.time(),
             "state": "queued", "waiting_for": None, "backend": RENDER_BACKEND.get(kind), "backend_state": None,
-            "detail": "", "fix": None, "script_id": None, "job_id": None, "set_id": None, "scope": None,
+            "detail": "", "fix": None, "script_id": None, "job_id": None, "set_id": None,
+            # Which part of the course this is about, and the same thing in the words the learner
+            # chose from: the Library groups by it, and a card can say it without re-reading the guide.
+            "scope": scope, "scope_label": scope_label,
             "visual": None, "request_text": None, "error": None}
 
 
@@ -292,7 +328,10 @@ def _start_job(course, record, script_id):
             record["job_id"] = job["job_id"]
             return _from_job(record, job)
     try:
-        started = content_api.request(course, script_id, record["backend"])
+        # The part of the course the learner chose travels with the job, so the Library can group
+        # the finished audio/slides under it even after this creation is gone.
+        started = content_api.request(course, script_id, record["backend"],
+                                      scope=record.get("scope") or "course")
     except ContentError as exc:
         record.update(state="failed", error=str(exc)[:500])
         return record
@@ -406,10 +445,18 @@ def create(course, payload):
     diagram_kind = _text(body.get("diagram_kind"), "diagram_kind", 40, required=False)
     if diagram_kind and diagram_kind not in generators.DIAGRAM_KINDS:
         raise ValueError("diagram_kind must be one of " + ", ".join(generators.DIAGRAM_KINDS))
+    # Which part of the course this content is about. The learner's own choice from the guide's
+    # outline, defaulting to the whole course; validated against this course's outline rather than
+    # trusted, so a brief can never name a unit that does not exist.
+    scope = _text(body.get("scope"), "scope", 40, required=False) or "course"
+    scope_label, scope_problem = scope_lines(course, scope)
+    if scope_problem:
+        raise ValueError(scope_problem)
     record = _new(kind, topic, prompt, section_id, styles=chosen, length=length,
                   image_style=look if kind == "image" else "",
                   deck_size=deck_size if kind in ("flashcards", "quiz") else "",
-                  diagram_kind=diagram_kind if kind == "diagram" else "")
+                  diagram_kind=diagram_kind if kind == "diagram" else "",
+                  scope=scope, scope_label=scope_label or "")
     if kind in RENDER_BACKEND:
         status = registry.status_of(record["backend"])
         if status["state"] != "ready":
@@ -423,22 +470,30 @@ def create(course, payload):
             _start_job(course, record, script["script_id"])
         else:
             _wait(record, "script", tutor_request(kind, topic, prompt, course, styles_keys=chosen, length=length,
-                                      diagram_kind=record.get("diagram_kind") or ""))
+                                      diagram_kind=record.get("diagram_kind") or "",
+                                      scope=scope, scope_label=scope_label))
     elif kind == "diagram":
         if _svg_engine() is None:
             _unavailable(record, {"state": "not-installed", "detail": "The diagram engine of the study guide is not "
                                   "available in this copy of Learning Hub.", "fix": None})
         else:
-            _wait(record, "visual", tutor_request(kind, topic, prompt, course))
+            _wait(record, "visual", tutor_request(kind, topic, prompt, course,
+                                                  scope=scope, scope_label=scope_label))
     elif kind == "explainer":
         _explain(course, record)
     else:
         problem = _deck_from_guide(course, record) if not prompt else "focus"
         if problem is not None:
-            scope, _ = _guide_scope_safe(course, section_id, topic, kind)
-            _wait(record, "deck", tutor_request(kind, topic, prompt, course, scope=scope,
+            # A deck is saved under a practice scope, so a chosen part of the course wins over the
+            # one derived from the topic -- and the derived one still fills in when nothing was chosen.
+            derived, _ = _guide_scope_safe(course, section_id, topic, kind)
+            deck_scope = scope if scope != "course" else derived
+            label, _ = scope_lines(course, deck_scope) if deck_scope else (scope_label, None)
+            _wait(record, "deck", tutor_request(kind, topic, prompt, course, scope=deck_scope,
+                                                scope_label=label,
                                                 deck_size_keys=record.get("deck_size") or ""))
-            record["scope"] = scope
+            record["scope"] = deck_scope
+            record["scope_label"] = label or scope_label or ""
     with _LOCK:
         data = _read(course, slot)
         if len(data["items"]) >= MAX_PER_SLOT:
@@ -715,9 +770,9 @@ def view(course, record):
     """The card's view: never the request internals beyond what the card shows or sends."""
     shown = {key: record.get(key) for key in ("creation_id", "kind", "topic", "prompt", "section_id",
                                               "styles", "length", "image_style", "deck_size", "diagram_kind",
-                                              "created_at",
+                                              "scope", "scope_label", "created_at",
                                               "updated_at", "state", "waiting_for", "backend", "backend_state",
-                                              "detail", "fix", "job_id", "set_id", "scope", "request_text", "error")}
+                                              "detail", "fix", "job_id", "set_id", "request_text", "error")}
     shown["course_id"] = course
     if record["state"] == "done" and record.get("job_id"):
         shown.update(_job_extras(record))

@@ -141,3 +141,57 @@ def test_the_minutes_the_picker_shows_are_the_minutes_the_brief_promises():
     assert view["short"]["minutes"]["podcast"] == list(styles.minutes_for("podcast", "short"))
     assert styles.minutes_for("narration", "nonsense") == ()
     assert styles.minutes_for("image", "medium") == ()
+
+
+# ---------------------------------------------------------------- how each kind must be written
+# The owner's own complaints, pinned: the two-host episode had come out as an argument about whether
+# the subject was hard to learn, both kinds were too flat to listen to, and the single voice explained
+# without ever saying where any of it came from. The evidence behind these rules, and what in them is
+# inference rather than evidence, is recorded in docs/MEDIA_WRITING_RULES.md.
+
+def test_the_two_host_rules_replace_a_sceptic_with_a_learner_stand_in():
+    rules = styles.kind_rules("podcast")
+    assert "Learner Stand-In" in rules
+    # The framing that produced "convince me it is not heavy maths" is named and forbidden.
+    assert 'Never: "convince me"' in rules
+    assert "never argues about whether the subject is worth learning" in rules
+    # And the teaching move that makes the dialogue worth listening to is stated, not implied.
+    assert "wrong model" in rules and "counterexample" in rules
+    assert "two to four sentences" in rules
+
+
+def test_the_single_voice_rules_ground_every_claim_in_a_source_it_can_name():
+    rules = styles.kind_rules("narration")
+    assert "Ground every sentence in my course sources" in rules
+    assert "list the sources" in rules            # the source map comes first
+    assert "trace back to it" in rules            # every claim
+    assert "never invent" in rules                # including numbers and notation
+    assert "you have no internet" in rules        # it must not cite what it cannot see
+    assert "outside the course" in rules          # and must say when the course is silent
+
+
+def test_each_kind_is_told_to_be_vivid_and_where_its_delivery_goes():
+    """Flat is the other complaint: the rules ask for the second person, concrete verbs and one vivid
+    line per segment, and -- now that a podcast turn can carry one -- for a delivery preset per turn."""
+    for kind in ("podcast", "narration"):
+        rules = styles.kind_rules(kind)
+        assert "second person" in rules, kind
+        assert "concrete verbs" in rules, kind
+        assert "one vivid line" in rules, kind
+        assert "answer out loud" in rules, kind
+    assert '"delivery"' in styles.kind_rules("podcast")
+    assert "one temperature for the whole episode" in styles.kind_rules("podcast")
+
+
+def test_a_kind_with_no_writing_rules_of_its_own_gets_none():
+    """A slide script and a diagram cannot be grounded the way a narration can, so they are not told to
+    be: an empty answer here is what keeps the sentence for those kinds exactly as it always was."""
+    for kind in ("video", "slides", "diagram", "image", "quiz", "flashcards", "explainer", "nonsense"):
+        assert styles.kind_rules(kind) == "", kind
+
+
+def test_the_two_host_chip_is_a_challenge_not_a_debate_about_the_subject():
+    row = styles.STYLE_PRESETS["two-hosts"]
+    assert "debate" not in row["label"].lower()
+    assert "worth learning" in row["brief"]
+    assert "wherever the course is unambiguous" in row["brief"]

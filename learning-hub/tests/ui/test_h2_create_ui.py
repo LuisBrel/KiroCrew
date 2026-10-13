@@ -580,3 +580,21 @@ def test_h2_screenshots(harness, shots_dir, theme):
     bg = page.evaluate("getComputedStyle(document.querySelector('.lh-mc')).backgroundColor")
     assert bg != 'rgba(0, 0, 0, 0)'
     clean(h)
+
+
+def test_a_session_that_cannot_switch_the_model_hides_the_row(harness):
+    """The row must never be a control that looks live and does nothing.
+
+    It shipped reading the model STATE alone: `tutor.mjs` handed this card a session carrying
+    `state()` and not `setModel`/`loadModels`, so on the running app the row showed the current model
+    and picking another silently did nothing. Every UI test passed anyway, because the harness stubbed
+    the switch. This case is the one that fails when the row is drawn from a session that cannot
+    switch, so the pair (this test, and tutor.mjs passing the methods) is what pins it.
+    """
+    h, page = open_h2(harness, config={'switchModel': False})
+    page.click('[data-part="create"]')
+    page.wait_for_selector('[data-part="create-menu"]:not([hidden])')
+    assert page.locator('[data-part="create-model-row"]:not([hidden])').count() == 0
+    # The control itself is built either way; what matters is that the learner cannot see or reach it.
+    assert page.locator('[data-part="create-model"]').is_visible() is False
+    clean(h)

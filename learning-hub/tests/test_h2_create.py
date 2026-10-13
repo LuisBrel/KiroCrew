@@ -381,7 +381,11 @@ def test_a_podcast_can_choose_the_two_host_style_and_a_length(data):
     row = make("podcast", style="two-hosts", length="long")
     brief = row["request_text"]
     assert "Length: 18 to 20 turns" in brief
-    assert "Write two hosts who disagree" in brief
+    # The chip's own sentence was rewritten on 2026-10-13: it used to ask for a debate, which is what
+    # produced "convince me it is not heavy maths". It now asks them to push back on each other about
+    # the idea, and only where the course leaves room to.
+    assert "Write the two hosts pushing back on each other on purpose" in brief
+    assert "never about whether the subject is worth learning" in brief
 
 
 def test_the_two_host_style_is_never_kept_for_a_single_voice(data):
@@ -485,3 +489,108 @@ def test_an_unknown_preset_is_refused_before_anything_is_asked(data):
         with pytest.raises(ValueError, match=f"{field} must be one of"):
             make("image" if field == "image_style" else "quiz", **{field: value})
     assert listed() == []
+
+
+# ---------------------------------------------------------------- which part of the course
+
+def test_a_creation_records_which_part_of_the_course_it_is_about(data):
+    """The learner picks a part of the course in practice.py's own scope vocabulary; the record keeps
+    the id AND the words, and the tutor's brief names that part rather than a bare id it would have
+    to look up. The Library groups by the same two fields."""
+    made = make("podcast", scope="unit:u1")
+    assert made["scope"] == "unit:u1"
+    assert "Sequences and Series" in made["scope_label"], made["scope_label"]
+    assert f'from {made["scope_label"]}' in made["request_text"], made["request_text"]
+
+
+def test_a_section_scope_names_its_unit_as_well(data):
+    """A section id alone means nothing to a tutor reading its own brief, so the label carries the
+    section's title and the unit it sits in, both taken from the guide's own outline."""
+    made = make("narration", scope="section:s-1-2")
+    assert made["scope"] == "section:s-1-2"
+    assert "Series: Definition and Convergence" in made["scope_label"], made["scope_label"]
+    assert "Sequences and Series" in made["scope_label"], made["scope_label"]
+    assert made["scope_label"] in made["request_text"]
+
+
+def test_the_whole_course_is_the_default_and_is_left_out_of_the_brief(data):
+    """Nothing chosen means the whole course -- and the sentence does not say so, because naming the
+    part is only worth the words when it narrows anything."""
+    made = make("narration")
+    assert made["scope"] == "course"
+    assert made["scope_label"] == "the whole course"
+    assert "the whole course" not in made["request_text"], made["request_text"]
+
+
+def test_a_part_of_the_course_that_does_not_exist_is_refused(data):
+    """'unit:u9' is well formed and absent from this course's guide: refused with words a learner can
+    act on, rather than sent to the tutor as a part of the course that is not there. A refused
+    creation leaves nothing behind."""
+    with pytest.raises(ValueError, match="no unit 'u9'"):
+        make("narration", scope="unit:u9")
+    with pytest.raises(ValueError, match="no section 's-9-9'"):
+        make("podcast", scope="section:s-9-9")
+    with pytest.raises(ValueError, match="scope must be"):
+        make("narration", scope="everything")
+    assert listed() == []
+
+
+def test_a_deck_still_names_the_scope_the_tutor_must_save_it_under(data):
+    """A deck is saved under a practice scope, so the brief must carry the raw id there -- the words
+    the learner chose are for reading, the id is what the tool is called with."""
+    deck = make("quiz", prompt="the edge cases", scope="section:s-1-2")
+    assert 'save_practice_set (kind "quiz" (scope "section:s-1-2"))' in deck["request_text"], \
+        deck["request_text"]
+    assert deck["scope"] == "section:s-1-2"
+
+
+def test_the_briefs_carry_the_rules_that_answer_the_owners_complaints(data):
+    """The rules live in one place (content/styles.KIND_RULES) and must actually reach the tutor: a
+    rule that stays in the table changes nothing about what gets written."""
+    podcast = make("podcast", slot=SLOT)["request_text"]
+    assert "Learner Stand-In" in podcast and 'Never: "convince me"' in podcast
+    assert "wrong model" in podcast and "counterexample" in podcast
+    narration = make("narration", slot=OTHER_SLOT)["request_text"]
+    assert "Ground every sentence in my course sources" in narration
+    assert "never invent" in narration and "you have no internet" in narration
+
+
+def test_a_kind_without_its_own_rules_is_asked_exactly_as_before(data):
+    """A slide script and a diagram get no source-map or two-host rules: their sentences are what they
+    always were, plus the part of the course when the learner chose one."""
+    slides = make("video", slot=SLOT)["request_text"]
+    assert "Learner Stand-In" not in slides and "Source Map" not in slides
+    assert "one idea per slide" in slides
+    picture = make("diagram", slot=OTHER_SLOT)["request_text"]
+    assert "Learner Stand-In" not in picture and "never invent" not in picture
+    assert "as one diagram" in picture
+
+
+def test_the_chosen_part_of_the_course_travels_with_the_job(data):
+    """The Library groups finished audio by the part it came from, and the creation that asked is
+    gone by then -- so the choice has to ride on the JOB. It does not go on the tutor's script: that
+    artifact has its own recorded digest, and the part chosen is the app's request, not the tutor's
+    content."""
+    made = make("narration", slot=SLOT, scope="section:s-1-2")
+    assert made["scope"] == "section:s-1-2"
+    tutor_saves("narration")                      # the tutor writes the script the creation waits for
+    listed_here = listed()
+    assert listed_here[0]["state"] in ("done", "running", "queued"), listed_here[0]
+    jobs_here = route("GET", ["courses", COURSE, "content"])["jobs"]
+    assert jobs_here, "the script must have started a job"
+    assert jobs_here[0]["scope"] == "section:s-1-2", jobs_here[0]
+    # and the script the tutor wrote keeps exactly the digest it was saved with
+    script = jobs_here[0]["script_id"]
+    saved = scripts.load(COURSE, script)
+    assert saved["payload"].get("scope") in (None, "course"), \
+        "the tutor's own script must not be rewritten by the app"
+    assert saved["sha256"] == scripts.summary(saved)["sha256"]
+
+
+def test_a_job_with_no_part_of_its_own_reads_as_the_whole_course(data):
+    """Older jobs and jobs started without a choice stay whole-course, never an error."""
+    make("narration", slot=OTHER_SLOT)             # no scope chosen
+    tutor_saves("narration")
+    listed(OTHER_SLOT)                             # the creation claims the script and starts the job
+    stored = route("GET", ["courses", COURSE, "content"])["jobs"][0]
+    assert stored["scope"] == "course", stored

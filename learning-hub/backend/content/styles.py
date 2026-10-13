@@ -278,12 +278,17 @@ STYLE_PRESETS = {
                      "(Schroeder & Kucera 2022, g = 0.41).",
     },
     "two-hosts": {
-        "label": "Two hosts debate it",
-        "blurb": "Two hosts who disagree and settle it",
-        "brief": "Write two hosts who disagree at the start and settle it by the end. Host A states "
-                 "the common view, Host B pushes back with evidence, and each answers the other's "
-                 "last point instead of reading a script. End with what both now agree on and what "
-                 "is still open.",
+        "label": "Two hosts push back on each other",
+        "blurb": "Two hosts test each idea against a challenge and settle it",
+        # The disagreement is about the idea and only where the course leaves room for it: an argument
+        # the sources do not support is worse than no argument, and an argument about whether the
+        # subject is worth learning is the framing that produced "convince me it is not heavy maths".
+        "brief": "Write the two hosts pushing back on each other on purpose: Host A states the common "
+                 "view or the tempting shortcut, Host B answers with what the course actually says, and "
+                 "each replies to the other's last point instead of reading a script. Keep the "
+                 "disagreement about the idea, never about whether the subject is worth learning, and "
+                 "let them agree wherever the course is unambiguous. End with what both now agree on "
+                 "and what is still open.",
         "principle": "Argumentation and learning by teaching: being questioned and corrected "
                      "demands retrieval and repair (Chi; Chase et al. 2009).",
     },
@@ -328,6 +333,57 @@ ALWAYS_ON = ("one-idea", "flag-what-matters", "analogy")
 def style_kinds(key):
     """Which kinds a style can be used for: a two-host method is podcast-only, everything else speaks."""
     return ["podcast"] if key == "two-hosts" else ["narration", "podcast"]
+
+
+#: How a script of each kind has to be written, in the words the tutor is given. These are not
+#: choices: every brief of that kind carries them, because they are the difference between teaching
+#: audio and a conversation that only sounds like teaching. Researched 2026-10-13; the evidence, and
+#: what is inference rather than evidence, is recorded in docs/MEDIA_WRITING_RULES.md.
+#:
+#: Two complaints put them here. The two-host episode came out as an argument about whether the
+#: subject was hard to learn -- "convince me it is not heavy maths" -- which teaches nothing, so the
+#: questioner is now a stand-in for a beginner rather than a sceptic, and that framing is named as
+#: forbidden. And both kinds were too flat to listen to: the vividness rules (second person, concrete
+#: verbs, one contrast or surprise per segment) plus a delivery preset per turn are what give the
+#: voices somewhere to go, now that a podcast turn can carry one.
+KIND_RULES = {
+    "podcast": (
+        "Write it as a teaching conversation, not a debate and not a pitch. Host A is the Learner "
+        "Stand-In: A asks the authentic question a beginner really has and says the common wrong model "
+        "out loud, and never argues about whether the subject is worth learning; Host B explains, in "
+        "turns of two to four sentences. Open with a two-line roadmap that names the one question this "
+        "episode answers. One idea per segment, each segment under about two minutes, with a signpost "
+        "sentence as each one starts. Introduce every idea in this order: name it, say why it matters, "
+        "define it plainly, walk one worked example, and only then give the notation. Include at least "
+        "one wrong model: A states it, B takes it seriously, breaks it with a specific counterexample, "
+        "and gives the reason the right version is true. Include at least one aloud check where A says "
+        "the idea back in their own words before you move on. Give turns a delivery preset where the "
+        'mood changes -- "delivery": "lively" on the turns that build, "calm" where the idea needs care '
+        '-- and a pause in seconds from 0 to 3 after a question or before a reveal ("pause": 0.8); one '
+        "temperature for the whole episode is the thing to avoid. Speak in the second person, use "
+        "concrete verbs, and put one vivid line in every segment -- a contrast, a concrete number, or a "
+        "surprise. Close with one line of takeaway and one question for the listener to answer out "
+        'loud. Never: "convince me", "why this is not hard", hype words (insane, mind-blowing, '
+        "game-changing, unlock), or an apology for the subject being difficult."
+    ),
+    "narration": (
+        "Ground every sentence in my course sources. First list the sources you will use -- three to "
+        "six short bullets naming the guide section and the claim it contributes -- and then write only "
+        "from that list: every definition, notation, number and claim must trace back to it. Name the "
+        "source aloud at least once per scene, and never invent a definition, a number, or a claim that "
+        "the course says something it does not. Where the course does not cover a part, say so plainly "
+        "and label anything you add as outside the course; you have no internet, so never cite a source "
+        "you cannot see. One idea per scene, each scene under about two minutes, each opening with a "
+        "signpost and closing with one sentence of summary. Speak in the second person with concrete "
+        "verbs, and put one vivid line in every scene -- a contrast, a concrete number, or a surprise. "
+        "End with one question the listener should answer out loud, not with a thank-you."
+    ),
+}
+
+
+def kind_rules(kind):
+    """The sentences every brief of *kind* carries: how that kind of script has to be written."""
+    return KIND_RULES.get(kind, "")
 
 
 def always_lines(kind="narration"):

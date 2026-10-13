@@ -154,7 +154,17 @@ export function classify(err) {
 }
 
 /** A sentence a learner can act on; never a raw server string, id or status code. */
-export function friendlyError(err) { return MESSAGES[classify(err).kind] || MESSAGES.server; }
+/** The learner-facing sentence for *err*, or *fallback* when there is nothing specific to say.
+ *
+ * A classified kind -- offline, timeout, not-found, denied, bad-id -- knows more than the call site
+ * does, so it wins. `server` is the one that only says "something went wrong", and there the
+ * caller's own sentence for what it was doing is the more useful thing to show. A caller that passes
+ * no fallback gets exactly the sentence it got before, which is every caller but the voice popup's.
+ */
+export function friendlyError(err, fallback) {
+  const kind = classify(err).kind;
+  return kind === 'server' ? (fallback || MESSAGES.server) : MESSAGES[kind];
+}
 
 /** Wrap the host transport ({get(path), post(path, body)}) with a timeout and error
  * classification, so no request can leave a view on a skeleton forever (U1). */

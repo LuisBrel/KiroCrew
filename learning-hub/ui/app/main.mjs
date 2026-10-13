@@ -3,6 +3,7 @@
  * `api` is the host transport: {get(path), post(path, body)} returning parsed JSON. */
 import {createStore, findSection} from './store.mjs';
 import {createApi, normalizeCourses, normalizeOutline, outlineFromTopics, friendlyError} from './api.mjs';
+import {chatSession} from './chat.mjs';
 import {createRouter} from './router.mjs';
 import {createTheme} from './theme.mjs';
 import {createDialogs, createToaster, h} from './dom.mjs';
@@ -99,7 +100,14 @@ export function mountLearningHub(el, {api: transport, host = false, win = window
     } else tidyRoute();
   });
 
-  const ctx = Object.freeze({api, store, navigate: router.navigate, render, dialog, toast});
+  /** The app's ONE chat session per course, from chat.mjs's own registry (views/tutor.mjs builds it
+   *  today, and quiz.mjs's askTutor hands a request to it). Handing the same one to every view means a
+   *  view that switches the model switches the tutor's -- nothing is copied. chat.mjs keeps the FIRST
+   *  caller's options, so these are the ones its own view-facing handoff already uses
+   *  (quiz.mjs askTutor: the window and localStorage), which keeps what any view builds unchanged. */
+  const sessionFor = courseId => chatSession(api, courseId, {win, storage: safeStorage(win)});
+
+  const ctx = Object.freeze({api, store, navigate: router.navigate, render, dialog, toast, chatSession: sessionFor});
   const actions = {
     retryCourses: () => loadCourses(),
     retryCourse: () => loadCourse(store.get().route.course),

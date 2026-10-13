@@ -2,7 +2,7 @@
 
 ``list_backends()``, ``request(course_id, script_id, backend)``,
 ``job_status(job_id)``, ``list_content(course_id=None)``,
-``save_script(course_id, kind, payload)`` and
+``content_scope(course_id)``, ``save_script(course_id, kind, payload)`` and
 ``link_variant(course_id, original_id, variant_id, style)``.
 
 Bad input raises ``ContentError`` (a ValueError). A backend that is not ready
@@ -81,6 +81,17 @@ def _engine_voices(engine):
         if directory.is_dir():
             voices["en"] = sorted(path.stem for path in directory.glob("*.safetensors")
                                   if audio.KOKORO_VOICE.fullmatch(path.stem))
+            # Kokoro's loader resolves a voice through its OWN cached copy of the voice pack, not
+            # through the model directory, and the app runs engines offline (`HF_HUB_OFFLINE=1`).
+            # Measured on this machine: the model directory holds 54 voices while that cache holds
+            # 2, so offering all 54 meant 52 of them could only fail -- with the hub's own
+            # "snapshot is incomplete" error, which is exactly the sort of message a learner should
+            # never have to read. The list is therefore what the loader can actually open: the
+            # cached set, when there is one to read. A machine whose loader reads the directory
+            # (no such cache) keeps the whole list, so nothing regresses.
+            cached = _cached_voice_packs("kokoro")
+            if cached:
+                voices["en"] = [name for name in voices["en"] if name in cached]
     elif engine in (audio.ENGINE_CHATTERBOX, audio.ENGINE_HIGGS, audio.ENGINE_VOXCPM):
         # A Chatterbox, Higgs or VoxCPM2 voice IS a reference clip: the file name carries the language
         # it was recorded in, so "<lang>-<name>.wav" is both the catalogue and the key.
@@ -98,6 +109,35 @@ def _engine_voices(engine):
         speakers = list(audio.QWEN_TTS_SPEAKERS)
         voices["en"], voices["de"] = list(speakers), list(speakers)
     return voices
+
+
+def _cached_voice_packs(hint):
+    """Names of the voice files an engine's loader has cached locally, or an empty set.
+
+    A pure file read, like every other probe here: the hub cache is where a loader that downloads
+    voice packs looks first, and it honours ``HF_HOME``/``HF_HUB_CACHE`` when the operator moved it.
+    *hint* keeps the search to the snapshot whose repository name carries that engine's name, so a
+    cache full of unrelated models is never mistaken for one of ours.
+    """
+    root = os.environ.get("HF_HUB_CACHE") or os.environ.get("HUGGINGFACE_HUB_CACHE")
+    if not root:
+        home = os.environ.get("HF_HOME")
+        root = str(Path(home) / "hub") if home else str(Path.home() / ".cache" / "huggingface" / "hub")
+    found = set()
+    try:
+        # The cache spells a repository the way its owner did (``models--prince-canuma--Kokoro-82M``),
+        # so the match is case-insensitive: matching on case would silently find nothing and put the
+        # whole unusable list back.
+        for repo in Path(root).glob("models--*"):
+            if hint.lower() not in repo.name.lower():
+                continue
+            for snapshot in (repo / "snapshots").iterdir() if (repo / "snapshots").is_dir() else ():
+                for voice in (snapshot / "voices").glob("*.safetensors") \
+                        if (snapshot / "voices").is_dir() else ():
+                    found.add(voice.stem)
+    except OSError:
+        return set()
+    return found
 
 
 def settings():
@@ -181,8 +221,7 @@ def _preview_text(value):
 
 
 def _preview_engine_and_voice(payload):
-    """(audio_module, engine, language, text, voice) for a preview request, or a ContentError."""
-    audio = lp.audio()
+    """(engine, language, text, voice) for a preview request, or a ContentError."""
     engine = config.ENGINE_ALIASES.get(str(payload.get("engine") or "").strip(), "")
     if engine not in GUI_ENGINES:
         raise ContentError("preview.engine must be " + " or ".join(GUI_ENGINES))
@@ -197,38 +236,37 @@ def _preview_engine_and_voice(payload):
     state = narration.engine_probe(engine)
     if state[0] != "ready":
         raise ContentError(state[2] or state[1] or f"The {engine} engine is not ready")
-    return audio, engine, language, text, voice
+    return engine, language, text, voice
 
 
-def _render_line(audio, engine, language, text, voice):
-    """Render ONE line with the engine's own worker into a scratch folder; return the WAV."""
-    if engine == audio.ENGINE_QWEN3_TTS:
-        python, model, flag = audio.qwen_tts_python(), audio.qwen_tts_model(), "--speaker"
-    elif engine == audio.ENGINE_CHATTERBOX:
-        python, model, flag = audio.chatterbox_python(), audio.chatterbox_model(), "--reference"
-    else:
-        python, model, flag = audio.kokoro_python(), audio.kokoro_model(), "--voice"
-    if engine == audio.ENGINE_CHATTERBOX:
-        voice = str(narration.reference_for(voice, language))
-    timeout = config.load()["jobs"]["timeout"]
+def _render_line(engine, language, text, voice):
+    """Render ONE line the way a real job would, into a scratch folder; return the WAV.
+
+    This used to build its own command line for the engine workers, and that copy of the pipeline
+    fell behind the pipeline: a preview of Higgs or VoxCPM2 ran on the **Kokoro** runtime with a
+    Kokoro flag and could never succeed, on any route, in any language (measured: both engines
+    narrate fine through the pipeline while every preview of them failed with the worker's own
+    argparse error, which is the error the learner was shown). The audition now goes through the
+    narration backend itself -- the same call a job makes, with the learner's own saved knobs and
+    delivery -- so there is no second command line left to drift, and a preview refuses exactly what
+    a render refuses.
+    """
+    cfg = config.load()
     root = config.content_root() / PREVIEW_ROOT
     root.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="line-", dir=root))
     try:
-        request = work / "request.json"
-        request.write_text(json.dumps([{"id": "preview", "narration": text}], ensure_ascii=False) + "\n",
-                           encoding="utf-8")
-        folder = work / "out"
-        result = runner.run_command([python, lp.worker(engine), "--model", model, "--scenes", request,
-                                     "--out-dir", folder, flag, voice, "--language", language],
-                                    timeout=timeout)
-        summary = runner.last_json(result.stdout, engine)
-        clip = folder / "scene-001.wav"
-        if not clip.is_file():
+        spoken = narration.Narration().speak([{"id": "preview", "text": text, "voice": voice}],
+                                            language, work, engine=engine,
+                                            rate=cfg["narration"]["rate"], tail_silence=0,
+                                            stem="preview", joined="preview")
+        cue = next((row for row in spoken.get("cues") or [] if isinstance(row, dict)), None)
+        clip = work / str((cue or {}).get("audio_path") or "preview.wav")
+        if not clip.is_file() or clip.stat().st_size == 0:
             raise ContentError("The engine returned no audio for the preview")
         return {"content_type": "audio/wav", "name": "preview.wav", "data": clip.read_bytes(),
                 "engine": engine, "voice": voice, "language": language,
-                "seconds": summary.get("seconds"), "model_id": summary.get("model_id")}
+                "seconds": (cue or {}).get("seconds"), "model_id": (cue or {}).get("model_id")}
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
@@ -245,12 +283,8 @@ def preview(payload):
     """
     if not isinstance(payload, dict):
         raise ContentError("preview must be an object")
-    audio, engine, language, text, voice = _preview_engine_and_voice(payload)
-    if engine == audio.ENGINE_QWEN3_TTS:
-        python, model, flag = audio.qwen_tts_python(), audio.qwen_tts_model(), "--speaker"
-    else:
-        python, model, flag = audio.kokoro_python(), audio.kokoro_model(), "--voice"
-    return _render_line(audio, engine, language, text, voice)
+    engine, language, text, voice = _preview_engine_and_voice(payload)
+    return _render_line(engine, language, text, voice)
 
 
 def _preview_root():
@@ -293,22 +327,47 @@ def _prune_previews(root):
 
 
 def _render_preview_worker(directory, engine, voice, language, text):
-    """Render one queued preview on its own thread and record the outcome."""
-    audio = lp.audio()
-    with _PREVIEW_LOCK:
-        try:
-            sample = _render_line(audio, engine, language, text, voice)
-            (directory / "sample.wav").write_bytes(sample["data"])
-            _write_preview_state(directory, state="ready", seconds=sample.get("seconds"), error=None)
-        except Exception as exc:  # recorded on the preview; the GUI polls the state
-            _write_preview_state(directory, state="failed", error=str(exc)[:300] or type(exc).__name__)
+    """Render one queued preview on its own thread and record the outcome.
+
+    Every step is inside the try and every failure writes a terminal state, because the popup polls
+    the record until it says something: a record left ``running`` is one the learner waits on for two
+    minutes and then gives up on (and the two steps that used to sit outside the try -- loading the
+    audio module and writing the state -- are exactly the kind that can leave it there). An
+    unexpected crash records a sentence for the learner AND the raw reason beside it, so the fault is
+    still diagnosable without a traceback being read out to somebody who just wanted to hear a voice.
+    """
+    try:
+        sample = _render_line(engine, language, text, voice)
+        (directory / "sample.wav").write_bytes(sample["data"])
+        _write_preview_state(directory, state="ready", seconds=sample.get("seconds"),
+                             model_id=sample.get("model_id"), error=None, diagnostic=None)
+    except ContentError as exc:
+        # A sentence the backend wrote for a person: this engine cannot narrate that language, the
+        # voice is not installed here, the model is missing. It is the answer, so it is what is shown.
+        #
+        # The one exception is a worker that exited non-zero: that message is the worker's own
+        # machine-readable complaint (a traceback line, a hub error, a missing file), not a sentence
+        # written for a learner -- so it becomes the diagnostic and a plain line is shown instead.
+        text = str(exc)[:500]
+        if text.startswith("python failed") or "\n" in text:
+            _write_preview_state(directory, state="failed",
+                                 error=f"The {engine} engine could not narrate this line on this "
+                                       "computer. Pick another voice or engine.",
+                                 diagnostic=text)
+        else:
+            _write_preview_state(directory, state="failed",
+                                 error=text[:300] or "The preview could not be made.")
+    except Exception as exc:  # noqa: BLE001 - a failure here must not look like a broken engine
+        _write_preview_state(directory, state="failed",
+                             error=f"The {engine} preview could not be made on this computer.",
+                             diagnostic=f"{type(exc).__name__}: {exc}"[:500])
 
 
 def start_preview(payload):
     """Queue one audition and return its record at once; the GUI polls preview_status()."""
     if not isinstance(payload, dict):
         raise ContentError("preview must be an object")
-    _audio, engine, language, text, voice = _preview_engine_and_voice(payload)
+    engine, language, text, voice = _preview_engine_and_voice(payload)
     root = _preview_root()
     _prune_previews(root)
     ident = "pv-" + os.urandom(4).hex()
@@ -365,11 +424,59 @@ def job_status(job_id):
     return jobs.status(job_id)
 
 
+def _scope_for(record, scope):
+    """The part of the course a job is for: the caller's choice, else the script's, else the whole course.
+
+    Validated here rather than trusted: a job that carried a made-up part would be grouped under a
+    heading the guide does not have.
+    """
+    import practice
+    if scope is None:
+        scope = (record.get("payload") or {}).get("scope") or "course"
+    try:
+        return practice.check_scope(scope)
+    except ValueError as exc:
+        raise ContentError(str(exc)) from None
+
 def list_content(course_id=None):
     if course_id is not None:
         check_course(course_id)
-    return {"course_id": course_id, "jobs": jobs.list_jobs(course_id),
-            "scripts": scripts.list_scripts(course_id), "variants": variants.list_links(course_id)}
+    script_rows = scripts.list_scripts(course_id)
+    scopes = {row["script_id"]: row.get("scope") or "course" for row in script_rows}
+    rows = jobs.list_jobs(course_id)
+    for row in rows:
+        # The part of the course a job was made from, read from the script it rendered: the
+        # job can be grouped long after its creation (and that creation's own record) is gone.
+        # A job with no script left, or one whose script carries none, is the whole course --
+        # never an error.
+        row["scope"] = (row.get("scope") or scopes.get(row.get("script_id")) or "course")
+    return {"course_id": course_id, "jobs": rows, "scripts": script_rows,
+            "variants": variants.list_links(course_id)}
+
+
+def content_scope(course_id):
+    """The parts of the course a creation can come from: the guide's own unit/section tree.
+
+    One row per unit and, inside it, one per section the guide publishes, in the guide's
+    own order, each with the plain title a picker can show. A course whose guide is simply
+    not built is an answer, not an error: ``state: "unavailable"`` with the guide's own
+    plain detail and no units, so the picker can offer only the whole course and say why.
+    The guide publishes no ``fix`` of its own, so that field is ``None``.
+    """
+    check_course(course_id)
+    import practice
+    listing = practice.list_sets(course_id)
+    guide = listing.get("guide") if isinstance(listing, dict) else None
+    guide = guide if isinstance(guide, dict) else {}
+    if guide.get("state") != "ready":
+        return {"course_id": course_id, "state": "unavailable",
+                "detail": guide.get("detail") or "This course's study guide is not ready.",
+                "fix": guide.get("fix"), "units": []}
+    units = [{"id": unit.get("id"), "label": unit.get("title") or unit.get("id") or "",
+              "sections": [{"id": section.get("id"), "label": section.get("title") or section.get("id") or ""}
+                           for section in (unit.get("sections") or [])]}
+             for unit in (guide.get("outline") or [])]
+    return {"course_id": course_id, "state": "ready", "detail": "", "fix": None, "units": units}
 
 
 def _voice_spec(cfg, payload):
@@ -427,8 +534,14 @@ def build_spec(course_id, backend, record, cfg):
     return spec
 
 
-def request(course_id, script_id, backend):
-    """Start one job from a saved script, only when the backend is ready."""
+def request(course_id, script_id, backend, *, scope=None):
+    """Start one job from a saved script, only when the backend is ready.
+
+    *scope* is the part of the course this was asked for, in ``practice``'s own vocabulary. The
+    caller owns it (the learnable choice is made on the creation, not by the tutor), and it is
+    recorded on the JOB -- not on the tutor's script, whose digest and identity belong to what the
+    tutor wrote. A job with no scope of its own reads as the whole course.
+    """
     check_course(course_id)
     if backend not in BACKENDS:
         raise ContentError(f"Unknown content backend {backend!r}; choose one of {', '.join(BACKENDS)}")
@@ -447,7 +560,8 @@ def request(course_id, script_id, backend):
     if jobs.active_count() >= cfg["jobs"]["max_concurrent"]:
         raise ContentError("Another content job is still running; try again when it finishes.")
     job = jobs.create(course_id, backend, build_spec(course_id, backend, record, cfg),
-                      deadline_seconds=cfg["jobs"]["deadline"])
+                      deadline_seconds=cfg["jobs"]["deadline"],
+                      scope=_scope_for(record, scope))
     try:
         registry.launcher()(job["job_id"])
     except Exception as exc:  # the job must not sit queued until its deadline

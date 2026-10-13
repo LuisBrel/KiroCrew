@@ -222,8 +222,11 @@ function backends() {
   return Object.entries(BACKENDS).map(([backend, b]) => ({backend, model_id: null, checked_at: NOW, ...b, ...(over[backend] || {})}));
 }
 let polls = 0;
-/** C1: the course list carries jobs without transcripts; the job view adds them. */
-function listJob(j) { const {transcript, ...rest} = j; return rest; }
+/** C1: the course list carries jobs without transcripts; the job view adds them.
+ *
+ *  Each row also carries the part of the course its script came from (content.api.list_content):
+ *  'course' unless a test said otherwise with window.__lhPractice.jobScopes, keyed by job id. */
+function listJob(j) { const {transcript, ...rest} = j; return {...rest, scope: (cfg().jobScopes || {})[j.job_id] || 'course'}; }
 function jobView(j) { return {...j, transcript: j.transcript || null, transcript_source: j.transcript ? 'file' : null}; }
 
 const C = `^${API}/courses/([^/?]+)`;
@@ -270,6 +273,17 @@ export const routes = [
   {method: 'GET', pattern: new RegExp(`^${API}/degree$`), handle: () => ({title: 'B.Sc. plan', semesters: [{semester: 1, courses: [{id: 'math-analysis', title: 'Mathematics: Analysis'}, {id: 'stats-101', title: 'Statistics'}]}]})},
   {method: 'GET', pattern: new RegExp(`^${API}/content/backends$`), handle: () => { failing('backends'); return {backends: backends()}; }},
   {method: 'GET', pattern: new RegExp(`${C}/content$`), handle: m => { failing('content'); const id = dec(m[1]); return {course_id: id, jobs: state.jobs.filter(j => j.course_id === id).map(listJob), scripts: id === 'math-analysis' ? SCRIPTS : [], variants: []}; }},
+  // The guide's own unit/section tree (backend/content/api.py content_scope): what the Create
+  // menu asks its "which part of the course" question with, and the order the Library's group
+  // headings follow. A course whose guide is not built answers "unavailable" with no units.
+  {method: 'GET', pattern: new RegExp(`${C}/content/scope$`), handle: m => {
+    failing('scope');
+    const id = dec(m[1]);
+    const ready = id === 'math-analysis' && (cfg().guide || 'ready') === 'ready';
+    if (!ready) return {course_id: id, state: 'unavailable', detail: 'This course has no study_package.json in the configured Learning Protocol catalog.', fix: null, units: []};
+    return {course_id: id, state: 'ready', detail: '', fix: null,
+      units: GUIDE.map(unit => ({id: unit.id, label: unit.title, sections: unit.sections.map(s => ({id: s.id, label: s.title}))}))};
+  }},
   {method: 'POST', pattern: new RegExp(`${C}/content/jobs$`), handle: (m, body) => {
     state.posts.push({path: 'content/jobs', body});
     const b = backends().find(x => x.backend === body.backend);

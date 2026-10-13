@@ -198,3 +198,136 @@ def test_a_preset_is_never_a_setting_of_its_own(data):
     with pytest.raises(ValueError):
         route("POST", ["content", "settings"], {"delivery_presets": {"calm": {"speed": 1}}})
     assert not config.config_path().exists()
+
+
+# ---------------------------------------------------------------- the audition (owner-reported bug)
+# "fix this error on the preview voices": previewing Higgs or VoxCPM2 always failed, on both routes
+# and in both languages, because the preview built its OWN worker command line and that copy ran both
+# engines on the Kokoro runtime with a Kokoro flag -- the learner was shown the worker's argparse
+# error. The audition now goes through the narration backend, the same call a render makes.
+
+def _ready(monkeypatch):
+    """Every engine advertised as ready with a usable voice, so the test is about the preview path
+    rather than about which engines this particular machine has installed."""
+    monkeypatch.setattr(api.narration, "engine_probe", lambda engine: ("ready", "", None, None))
+    # api.py imported the name directly, so that is the one the route calls
+    monkeypatch.setattr(api, "voice_problem", lambda engine, voice: None)
+
+
+def test_a_preview_renders_through_the_narration_backend_for_that_engine(data, monkeypatch):
+    _ready(monkeypatch)
+    seen = []
+
+    class FakeNarration:
+        def speak(self, lines, language, out_dir, **kwargs):
+            seen.append({"engine": kwargs.get("engine"), "language": language,
+                         "voice": lines[0]["voice"], "text": lines[0]["text"], **kwargs})
+            clip = Path(out_dir) / "preview-001.wav"
+            clip.write_bytes(b"RIFF....WAVE")
+            return {"cues": [{"id": "preview", "audio_path": clip.name, "seconds": 0.5}]}
+
+    monkeypatch.setattr(api.narration, "Narration", lambda *a, **k: FakeNarration())
+    for engine in ("kokoro-mlx-local", "chatterbox-mlx-local", "qwen3-tts-local",
+                   "higgs-mlx-local", "voxcpm2-mlx-local"):
+        answer = route("POST", ["content", "preview"],
+                       {"engine": engine, "voice": "SomeVoice", "language": "en", "text": "A short line."})
+        try:
+            assert answer.content_type == "audio/wav" and answer.body() == b"RIFF....WAVE"
+        finally:
+            answer.close()
+    assert [row["engine"] for row in seen] == ["kokoro-mlx-local", "chatterbox-mlx-local",
+                                              "qwen3-tts-local", "higgs-mlx-local", "voxcpm2-mlx-local"]
+    # and the preview carries the learner's own saved delivery rather than a second set of defaults
+    assert all(row["tail_silence"] == 0 for row in seen)
+    assert all(isinstance(row["rate"], int) for row in seen)
+
+
+def test_a_preview_refusal_keeps_the_sentence_the_backend_wrote(data, monkeypatch):
+    """A refusal is an answer, not a crash: what the learner sees is the backend's own sentence."""
+    _ready(monkeypatch)
+    sentence = "Dia takes its two speakers in one pass; it cannot narrate a single audition line."
+
+    class Refusing:
+        def speak(self, lines, language, out_dir, **kwargs):
+            raise ContentError(sentence)
+
+    monkeypatch.setattr(api.narration, "Narration", lambda *a, **k: Refusing())
+    with pytest.raises(ContentError) as caught:
+        route("POST", ["content", "preview"],
+              {"engine": "higgs-mlx-local", "voice": "SomeVoice", "language": "en", "text": "A line."})
+    assert str(caught.value) == sentence
+
+
+def test_an_unexpected_preview_failure_is_plain_for_the_learner_and_keeps_its_reason(data, monkeypatch):
+    """Two things the record must always do: say something a learner can read, and reach a terminal
+    state -- the popup polls it, so a record left `running` is two minutes of waiting for nothing."""
+    _ready(monkeypatch)
+
+    def boom(*args, **kwargs):
+        raise RuntimeError("worker exploded")
+
+    monkeypatch.setattr(api, "_render_line", boom)
+    root = config.content_root() / api.PREVIEW_ROOT
+    directory = root / "pv-01234567"
+    directory.mkdir(parents=True)
+    api._render_preview_worker(directory, "higgs-mlx-local", "SomeVoice", "en", "A line.")
+    state = json.loads((directory / "state.json").read_text(encoding="utf-8"))
+    assert state["state"] == "failed"
+    assert state["error"] == "The higgs-mlx-local preview could not be made on this computer."
+    assert "worker exploded" not in state["error"]
+    assert "RuntimeError: worker exploded" in state["diagnostic"]
+
+
+def test_kokoro_offers_only_the_voices_its_own_loader_can_open(data, tmp_path, monkeypatch):
+    """Measured on this machine: the model directory held 54 Kokoro voices while the engine's own
+    cached copy held 2, so 52 offered voices could only fail -- with the hub's "snapshot is
+    incomplete" text. The offer now matches what the loader can open, and a machine with no such
+    cache keeps the whole directory."""
+    import re
+    model = tmp_path / "kokoro-82m"
+    (model / "voices").mkdir(parents=True)
+    for name in ("af_heart", "af_bella", "af_alloy"):
+        (model / "voices" / f"{name}.safetensors").write_bytes(b"x")
+
+    class FakeAudio:
+        ENGINE_KOKORO = "kokoro-mlx-local"
+        KOKORO_VOICE = re.compile(r"[a-z]{2}_[a-z]+")
+
+        @staticmethod
+        def kokoro_model():
+            return str(model)
+
+    monkeypatch.setattr(api.lp, "audio", lambda: FakeAudio())
+    cache = tmp_path / "hub"
+    (cache / "models--prince-canuma--Kokoro-82M" / "snapshots" / "abc" / "voices").mkdir(parents=True)
+    for name in ("af_heart", "af_bella"):
+        (cache / "models--prince-canuma--Kokoro-82M" / "snapshots" / "abc" / "voices"
+         / f"{name}.safetensors").write_bytes(b"x")
+    monkeypatch.setenv("HF_HUB_CACHE", str(cache))
+    assert api._engine_voices("kokoro-mlx-local")["en"] == ["af_bella", "af_heart"]
+
+    # A machine whose loader reads the model directory (no cache to read) keeps every voice.
+    monkeypatch.setenv("HF_HUB_CACHE", str(tmp_path / "nowhere"))
+    assert api._engine_voices("kokoro-mlx-local")["en"] == ["af_alloy", "af_bella", "af_heart"]
+
+
+def test_a_worker_that_exits_non_zero_is_plain_for_the_learner_and_keeps_its_reason(data, monkeypatch):
+    """A worker's own complaint is a diagnostic, not a sentence for a learner: what is shown names
+    the engine and says what to try, and the raw text stays in the record beside it."""
+    _ready(monkeypatch)
+    raw = ("python failed (rc=1): kokoro-worker: generation failed for 'preview': "
+           "IncompleteSnapshotError: The cached snapshot for 'prince-canuma/Kokoro-82M' is incomplete")
+
+    def die(*args, **kwargs):
+        raise ContentError(raw)
+
+    monkeypatch.setattr(api, "_render_line", die)
+    directory = config.content_root() / api.PREVIEW_ROOT / "pv-89abcdef"
+    directory.mkdir(parents=True)
+    api._render_preview_worker(directory, "kokoro-mlx-local", "af_alloy", "en", "A line.")
+    state = json.loads((directory / "state.json").read_text(encoding="utf-8"))
+    assert state["state"] == "failed"
+    assert "IncompleteSnapshotError" not in state["error"]
+    assert state["error"] == ("The kokoro-mlx-local engine could not narrate this line on this "
+                              "computer. Pick another voice or engine.")
+    assert "IncompleteSnapshotError" in state["diagnostic"]

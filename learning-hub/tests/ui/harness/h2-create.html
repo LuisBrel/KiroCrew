@@ -39,7 +39,7 @@ const root = document.getElementById('app');
 root.dataset.theme = cfg.theme === 'dark' ? 'dark' : 'light';
 const api = createHarnessApi(cfg);
 const made = fakeCtx({api, root, log: document.getElementById('h2-log'), composerSlot: document.getElementById('h2-composer-slot'),
-  canSend: cfg.canSend !== false});
+  canSend: cfg.canSend !== false, switchModel: cfg.switchModel !== false});
 const mod = await import('../../../ui/app/views/tutor-create.mjs');
 window.__h2 = {api, media, mod, ...made};
 if (!cfg.noMount) window.__h2.handle = mod.mountCreate(made.ctx);

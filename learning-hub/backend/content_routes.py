@@ -15,6 +15,12 @@
     POST /content/feedback                 {course_id, kind, target_id, title, verdict, comment}
                                            -> the stored judgement, or {removed: true, target_id}
     GET  /courses/<id>/content             -> {course_id, jobs, scripts, variants}
+                                           (each job row also carries "scope": the part of the
+                                            course its script came from, "course" when it has none)
+    GET  /courses/<id>/content/scope       -> {course_id, state: ready|unavailable, detail, fix,
+                                               units: [{id, label, sections: [{id, label}]}]}
+                                              the guide's own unit/section tree, or an "unavailable"
+                                              answer (never an error) when the guide is not built
     POST /courses/<id>/content/jobs        {script_id, backend}
                                            -> the job view + "started": true, or
                                               {"started": false, backend, state, detail, fix}
@@ -244,6 +250,13 @@ def dispatch_content(hub, method, parts, payload, query):
         if len(parts) == 3 and method == "GET":
             _body(payload)
             return _api().list_content(course)
+        # Which part of the course content can come from: the guide's own unit/section tree, so
+        # the Create picker and the Library group by the same vocabulary the practice scopes use.
+        # A course whose guide is not built answers "unavailable" with the guide's own plain
+        # detail and no units: a state, never an error.
+        if len(parts) == 4 and parts[3] == "scope" and method == "GET":
+            _body(payload)
+            return _api().content_scope(course)
         if len(parts) == 4 and parts[3] == "jobs" and method == "POST":
             body = _body(payload, JOB_FIELDS, JOB_FIELDS)
             started = _api().request(course, body["script_id"], body["backend"])
