@@ -208,7 +208,12 @@ class Podcast:
         (out / "transcript.md").write_text("\n".join(transcript), encoding="utf-8", newline="\n")
         manifest = {"schema_version": 1, "kind": "podcast", "title": spec["title"], "language": spec["language"],
                     "engine": spec["engine"], "voices": voices, "names": names, "script_author": "tutor-agent",
-                    "review_status": "candidate-requires-listening", **result}
+                    "review_status": "candidate-requires-listening",
+                    # Every other manifest calls this `duration`; a turn-taking podcast carried only the
+                    # measured `total_duration` the narration backend reports. Same number, two names, so a
+                    # reader had to know which backend made the file to find it. Both are kept: nothing
+                    # that reads the old key breaks, and `duration` is the same measured value.
+                    "duration": round(float(result.get("total_duration") or 0), 3), **result}
         (out / "podcast.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
                                           encoding="utf-8", newline="\n")
         return {"audio": result["audio"], "subtitles": "podcast.srt", "transcript": "transcript.md",

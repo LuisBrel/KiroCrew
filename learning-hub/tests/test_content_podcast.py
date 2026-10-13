@@ -273,3 +273,19 @@ def test_a_german_only_pair_is_ready_and_says_what_english_is_missing(data):
     assert row["state"] == "ready"
     assert "Two German voices: A = Serena, B = Ryan" in row["detail"]
     assert "podcast.voice_a: no voice is set." in row["detail"]
+
+
+def test_a_turn_taking_podcast_manifest_states_its_duration_like_the_others(data, mac):
+    """Every other manifest in the app calls the length of the file `duration`; this one carried only
+    the narration backend's `total_duration`. A reader should not have to know which backend made the
+    file to find the one number it wants, so both are present and they are the same measured value."""
+    configure(data, voice_a="Samantha", voice_b="Daniel")
+    run = fakes.FakeRun()
+    registry.use({"narration": Narration(run=run)})
+    script = api.save_script("math-analysis", "podcast", SCRIPT)
+    job = api.request("math-analysis", script["script_id"], "podcast")
+    assert job["status"] == "completed", job
+    folder = data / "content" / "math-analysis" / job["job_id"]
+    manifest = json.loads((folder / "podcast.json").read_text(encoding="utf-8"))
+    assert manifest["duration"] == round(float(manifest["total_duration"]), 3)
+    assert manifest["duration"] > 0

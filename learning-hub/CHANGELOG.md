@@ -23,6 +23,12 @@ This is the Learning Hub app's change log. The bundled engine keeps its own in `
   as it always did, byte for byte.
 - **`silent` is refused anywhere it does not mean something**: it belongs to the video kind alone, and
   a picture or a quiz carrying it is refused with that sentence rather than quietly ignored.
+- **Nothing in the app calls a deck with no voice "Narrated slides".** The Library badges an item by
+  its backend's name, and a silent deck's backend is still `narrated-slides`, so the job view now says
+  which one it was and the badge reads "Slides (no narration)"; the artifact's own manifest label says
+  the same thing. And a turn-taking podcast manifest now states its `duration` like every other
+  manifest does — it carried only the narration backend's `total_duration`, the same measured number
+  under a name a reader had to know the backend to find.
 
 **Verified:** 1226 backend tests passed / 16 skipped / 0 failed; 341 UI tests passed (the studio's
 five buttons are covered, including the request each one sends and the scope it uses); and a silent

@@ -78,7 +78,10 @@ export function normalizeMedia(raw, courseId) {
 /** One library entry from a completed content job. */
 export function itemFromJob(job, scripts) {
   const script = scripts.find(s => s.id === job.script_id);
-  return {key: job.job_id, source: 'content', backend: job.backend, kind: KIND[job.backend] || 'audio', title: jobTitle(job, scripts),
+  // A deck asked for without narration is the slides backend but not a narrated slideshow: the badge
+  // follows the job's own answer (backend/content/api.py:job_view), not its backend's name.
+  return {key: job.job_id, source: 'content', backend: job.backend, kind: KIND[job.backend] || 'audio',
+    silent: job.silent === true, title: jobTitle(job, scripts),
     reviewed: job.reviewed, language: script?.language || job.language || 'en', job,
     // Which part of the course it was made from, carried on the job row itself (content.api).
     // A job with none, or an older one, is the whole course.
@@ -236,7 +239,9 @@ export function entry(api, courseId, item, opts = {}) {
     player = [media, transcript(api, item)];
   }
   const head = h('div', {class: 'lh-row'}, h('strong', {text: item.title}),
-    h('span', {class: 'lh-badge', text: item.source === 'media' ? 'Video' : (FORMAT[item.backend] || 'Audio')}), reviewPill(item.reviewed));
+    h('span', {class: 'lh-badge', dataset: {part: 'format'},
+      text: item.source === 'media' ? 'Video'
+        : item.silent ? 'Slides (no narration)' : (FORMAT[item.backend] || 'Audio')}), reviewPill(item.reviewed));
   // Owner-only, and only for generated content: media items already have a delete in Owner tools.
   // A finished audio job can be listened back to: the captions check is offered where it applies.
   if (item.source === 'content' && ctx && onChecked && (item.kind === 'audio' || item.kind === 'video')) {

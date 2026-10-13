@@ -433,3 +433,16 @@ def test_a_two_slide_deck_becomes_a_real_silent_mp4(data, tmp_path):
                                  timeout=300)
     held = int(json.loads(counted.stdout)["streams"][0]["nb_read_frames"])
     assert abs(held - len(DECK["slides"]) * SILENT_SECONDS * motion.FPS) <= 2, held
+
+
+def test_a_listing_can_tell_a_silent_deck_from_a_narrated_one(data):
+    """The Library badges an item by its backend's name, and a silent deck's backend is still
+    `narrated-slides` -- so the job view has to say which one it was, or a deck with no voice is
+    labelled "Narrated slides"."""
+    from content import api as content_api, jobs as content_jobs
+    narrated = content_jobs.create("math-analysis", "narrated-slides", {"kind": "slides"},
+                                   deadline_seconds=60)
+    assert content_api.job_view(narrated["job_id"])["silent"] is False
+    silent = content_jobs.create("math-analysis", "narrated-slides",
+                                 {"kind": "slides", "silent": True}, deadline_seconds=60)
+    assert content_api.job_view(silent["job_id"])["silent"] is True
