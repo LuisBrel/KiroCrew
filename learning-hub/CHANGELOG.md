@@ -33,6 +33,11 @@ This is the Learning Hub app's change log. The bundled engine keeps its own in `
   the three reference-clip engines cannot voice a second host at all, and Kokoro's second voice is not
   in the local snapshot. Pitch movement is the only quality proxy used here -- it is not a verdict on
   how an engine sounds.
+- **A dangling path in `docs/CONTENT_GENERATION.md` now names the file that exists.** The ComfyUI
+  section pointed at `backend/content/workers/comfy_workflow.json`, which has never been in the repo;
+  the shipped template is `learning-protocol/scripts/learning_media_comfy_workflow.json`, which is what
+  `backend/content/image.py` and `docs/MODELS.md` already said. Found by a final read-only audit across
+  every path this app's own documentation names.
 
 **Verified:** 1237 backend tests passed / 16 skipped / 0 failed; 344 UI tests passed. The Create fix
 is pinned on the surface that shows it (the request the menu posts), and the new gate was checked

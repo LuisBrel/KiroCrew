@@ -189,11 +189,12 @@ Example:
 - **`comfyui`** — the path for a machine whose checkpoints are ComfyUI-format single files: point
   `image.endpoint` at a local ComfyUI (for example `http://127.0.0.1:8000`) and `image.python` at any
   python3 (the worker needs only the standard library). The app hands that server the workflow in
-  `backend/content/workers/comfy_workflow.json` — a template the operator can edit, whose checkpoint
-  names are the files their own library holds — fills in the prompt, size, steps and seed, waits for
-  the picture and keeps it. `status()` proves readiness by asking the server for its version, never by
-  loading a model, and the receipt records the endpoint and the server's own file name while it keeps
-  saying `model_id_verified: false`: the app cannot know which checkpoint a server loaded.
+  `learning-protocol/scripts/learning_media_comfy_workflow.json` — a template the operator can edit,
+  whose checkpoint names are the files their own library holds — fills in the prompt, size, steps and
+  seed, waits for the picture and keeps it. `status()` proves readiness by asking the server for its
+  version, never by loading a model, and the receipt records the endpoint and the server's own file
+  name while it keeps saying `model_id_verified: false`: the app cannot know which checkpoint a server
+  loaded.
 - The shipped template is Qwen-Image 2.1 int8 with Pruna's 8-step LoRA, the pair measured here at
   ~52-66 s for a 1024 px diagram. **Its weights are `qwen-research` (non-commercial)**; the licence
   applies to the checkpoint, not to this app. `image.model_id` is a label either way and must look
