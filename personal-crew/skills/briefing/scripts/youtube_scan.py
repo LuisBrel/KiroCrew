@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """YouTube channel scan — one command, the whole chain.
 
-    resolve @handle -> channel id -> channel feed -> diff against saved state
-      -> (optional) transcript -> bullet highlights -> description links
+    resolve @handle -> channel id -> channel uploads (Data API, feed fallback)
+      -> diff against saved state -> (optional) transcript -> bullet highlights
+      -> description links
 
 This replaces the retired world-updates desk's four-step ``scan-channel`` flow. It is read-only
-apart from the state file you name explicitly, and it uses no API key and no
-cookies.
+apart from the state file you name explicitly, and it reads through the Data
+API (gapi's read-only grant; the channel feed stays the fallback) — no API key
+of its own, no cookies.
 
 Examples
 --------

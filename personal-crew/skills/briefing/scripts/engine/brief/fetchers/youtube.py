@@ -1,16 +1,25 @@
-"""YouTube channel-feed fetcher.
+"""YouTube channel fetcher.
 
-Reads a channel's public Atom feed (no API key, no cookies):
+Two read paths, tried in this order (2026-10-14):
+
+1. the YouTube **Data API** through the Keychain-backed ``gapi`` CLI — since
+   2026-10-13 the public Atom feed answers 404 to every request, so the API is
+   the primary route. The channel's uploads playlist is ``UU<channel id>`` (the
+   ``UC`` prefix swapped) and the listing carries the title, the publish time
+   and the full description. Only gapi's existing read-only Google grant is
+   used; this fetcher holds no credential of its own.
+2. the channel's public **Atom feed**, kept as the fallback so a host without
+   gapi still fetches what it can:
 
     https://www.youtube.com/feeds/videos.xml?channel_id=UC...
 
-Each entry already carries the title, the full description (where creators
-usually put the source links), and the publish time. Optionally it can pull the
-video transcript via ``yt-dlp`` and reduce it to bullet highlights.
+Either path carries the title, the full description (where creators usually
+put the source links), and the publish time. Optionally it can pull the video
+transcript via ``yt-dlp`` and reduce it to bullet highlights.
 
 Everything here is untrusted content: it goes through the quarantine pipeline
 before ranking, exactly like every other source (SI-1). Nothing is written to
-disk and no credentials are used.
+disk, and the Data API path uses only gapi's existing read-only grant.
 
 Accepts a channel id (``UC...``), an ``@handle``, or a full channel URL; the
 handle form is resolved to a channel id by reading the public channel page.
@@ -18,7 +27,10 @@ handle form is resolved to a channel id by reading the public channel page.
 
 from __future__ import annotations
 
+import asyncio
+import json
 import re
+import time
 import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
@@ -58,6 +70,29 @@ _META_ID_RE = re.compile(r'<meta itemprop="identifier" content="(UC[A-Za-z0-9_-]
 _CHANNEL_ID_RE = re.compile(r'"(?:externalId|channelId)":"(UC[A-Za-z0-9_-]{20,})"')
 _URL_RE = re.compile(r"https?://[^\s<>\"')]+")
 _CHANNEL_ID_STRICT = re.compile(r"^UC[A-Za-z0-9_-]{20,}$")
+
+#: Bound for one gapi call (the Data API listing).
+_GAPI_TIMEOUT = 60
+
+#: Pause between two transcript fetches in one run. yt-dlp's caption
+#: downloads are rate-limited (HTTP 429 after a few back to back, seen
+#: 2026-10-13), so a run spaces them instead of hammering: the cost is
+#: seconds, and a burst makes every later fetch in the run fail.
+TRANSCRIPT_PAUSE_S = 15.0
+
+#: Pause before the single retry a rate-limited (HTTP 429) caption fetch
+#: gets; a second 429 marks the host limited for this process (below).
+_RATE_LIMIT_RETRY_S = 60
+
+#: True once YouTube has answered 429 twice to a caption download in this
+#: process: the limiter is per-host and rolling, so every later attempt in
+#: the same run would only burn the same refusal. Next run starts clear.
+_RATE_LIMITED = False
+
+
+def rate_limited() -> bool:
+    """True when this process has already been 429ed; later fetches would too."""
+    return _RATE_LIMITED
 
 
 def _iso(value: str | None) -> str | None:
@@ -114,6 +149,109 @@ def links_from_description(description: str) -> list[tuple[str, str]]:
         label = url.split("//", 1)[-1].split("/", 1)[0]
         out.append((label, url))
     return out
+
+
+def _gapi_exe() -> str | None:
+    """The ``gapi`` CLI (Keychain-backed read-only Google API), or None."""
+    import shutil
+
+    found = shutil.which("gapi")
+    if found:
+        return found
+    fallback = Path.home() / ".local" / "bin" / "gapi"
+    return str(fallback) if fallback.exists() else None
+
+
+def _gapi_json(method: str, params: dict[str, Any]) -> dict[str, Any]:
+    """One read-only GET through gapi (``service.version.method``); {} on failure.
+
+    Never raises: a missing CLI, a refused call or a non-JSON answer all leave
+    the caller free to take the feed fallback.
+    """
+    exe = _gapi_exe()
+    if not exe:
+        return {}
+    parts = method.split(".", 2)  # "service.version.method" (the method may carry dots)
+    if len(parts) != 3:
+        return {}
+    service, version, name = parts
+    try:
+        done = subprocess.run(
+            [exe, "raw", service, version, name, "--params", json.dumps(params)],
+            capture_output=True, text=True, timeout=_GAPI_TIMEOUT,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return {}
+    if done.returncode != 0:
+        return {}
+    try:
+        data = json.loads(done.stdout or "{}")
+    except ValueError:
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def uploads_from_data_api(channel_id: str, channel_label: str, max_items: int = 10) -> list[FetchedItem]:
+    """Latest uploads for a channel through the Data API (``gapi``), newest first.
+
+    The item shape matches ``_parse_feed`` so the pipeline, health tracking and
+    the artifact renderer cannot tell the two routes apart. Returns [] when
+    gapi is unavailable or refuses, so the caller can fall back to the Atom
+    feed. Never raises.
+    """
+    if not is_channel_id(channel_id):
+        return []
+    try:
+        data = _gapi_json("youtube.v3.playlistItems.list", {
+            "part": "snippet,contentDetails",
+            "playlistId": "UU" + channel_id[2:],
+            "maxResults": max(1, min(int(max_items), 50)),
+        })
+    except Exception:  # noqa: BLE001 - a broken client must fall back, not crash the run
+        return []
+    items: list[FetchedItem] = []
+    for entry in (data.get("items") or [])[:max_items]:
+        if not isinstance(entry, dict):
+            continue
+        snippet = entry.get("snippet") if isinstance(entry.get("snippet"), dict) else {}
+        details = entry.get("contentDetails") if isinstance(entry.get("contentDetails"), dict) else {}
+        resource = snippet.get("resourceId") if isinstance(snippet.get("resourceId"), dict) else {}
+        video_id = str(details.get("videoId") or resource.get("videoId") or "")
+        if not video_id:
+            continue
+        title = strip_html(str(snippet.get("title") or ""))
+        description = strip_html(str(snippet.get("description") or ""))
+        href = f"https://www.youtube.com/watch?v={video_id}"
+        channel_name = str(snippet.get("videoOwnerChannelTitle")
+                           or snippet.get("channelTitle") or channel_label)
+        published = _iso(str(details.get("videoPublishedAt") or snippet.get("publishedAt") or ""))
+        entry_links = links_from_description(description)
+        body = title
+        if description:
+            body += f"\n\n{description}"
+        items.append(
+            FetchedItem(
+                source_type="youtube",
+                source_ref=href,
+                title=title,
+                text=body,
+                links=entry_links or [(channel_name, href)],
+                raw={
+                    "provider": "youtube",
+                    "channel_id": channel_id,
+                    "channel_name": channel_name,
+                    "video_id": video_id,
+                    "published_at": published,
+                    "description": description,
+                    "curated_anchor": "youtube",
+                    "feed_url": href,
+                    "feed_entry_id": video_id,
+                    "feed_verified": True,
+                    "via": "data_api",
+                },
+            )
+        )
+    return items
 
 
 def resolve_channel_id(target: str, *, client: Any | None = None) -> str | None:
@@ -218,32 +356,52 @@ def transcripts_available() -> bool:
 def fetch_transcript(video_id: str, langs: Iterable[str] = ("en",), timeout: int = 60) -> str | None:
     """Fetch a video transcript as plain text via yt-dlp (no cookies).
 
-    Returns ``None`` when yt-dlp is missing or the video has no captions.
+    Returns ``None`` when yt-dlp is missing, the video has no captions, or
+    YouTube rate-limits the download (HTTP 429). A 429 gets ONE paced retry
+    (the host-side pipeline uses the same pattern); a second one marks the
+    host limited for this process, so the run stops burning refusals.
     """
-    if not video_id:
+    global _RATE_LIMITED
+
+    if not video_id or _RATE_LIMITED:
         return None
     import shutil
 
     exe = shutil.which("yt-dlp")
     if not exe:
         return None
-    with tempfile.TemporaryDirectory(prefix="brief-yt-") as tmp:
-        cmd = [
-            exe, "--skip-download", "--write-auto-sub", "--write-sub",
-            "--sub-langs", ",".join(langs), "--sub-format", "vtt",
-            "--extractor-args", "youtube:player_client=android",
-            "-o", str(Path(tmp) / "%(id)s.%(ext)s"),
-            f"https://www.youtube.com/watch?v={video_id}",
-        ]
-        try:
-            subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
-        except (subprocess.SubprocessError, OSError):
+    cmd = [
+        exe, "--skip-download", "--write-auto-sub", "--write-sub",
+        "--sub-langs", ",".join(langs), "--sub-format", "vtt",
+        "--extractor-args", "youtube:player_client=android",
+    ]
+
+    def attempt() -> tuple[str | None, str]:
+        """(vtt text, stderr-tail): text None when no caption landed."""
+        with tempfile.TemporaryDirectory(prefix="brief-yt-") as tmp:
+            try:
+                done = subprocess.run(
+                    cmd + ["-o", str(Path(tmp) / "%(id)s.%(ext)s"),
+                           f"https://www.youtube.com/watch?v={video_id}"],
+                    capture_output=True, text=True, timeout=timeout)
+            except (subprocess.SubprocessError, OSError):
+                return None, ""
+            vtts = list(Path(tmp).glob("*.vtt"))
+            if not vtts:
+                return None, " ".join((done.stderr or "").strip().splitlines()[-2:])
+            chosen = pick_caption_file(vtts, tuple(langs))
+            return chosen.read_text(encoding="utf-8", errors="ignore"), ""
+
+    text, stderr = attempt()
+    if text is None and "429" in stderr:
+        time.sleep(_RATE_LIMIT_RETRY_S)
+        text, stderr = attempt()
+        if text is None and "429" in stderr:
+            _RATE_LIMITED = True
             return None
-        vtts = list(Path(tmp).glob("*.vtt"))
-        if not vtts:
-            return None
-        chosen = pick_caption_file(vtts, tuple(langs))
-        return _vtt_to_text(chosen.read_text(encoding="utf-8", errors="ignore"))
+    if text is None:
+        return None
+    return _vtt_to_text(text)
 
 
 def pick_caption_file(paths: list[Path], langs: tuple[str, ...]) -> Path:
@@ -367,12 +525,18 @@ async def fetch_youtube_live(
     transcript_langs: Iterable[str] = ("en",),
     keywords: Iterable[str] | None = None,
     on_channel: Callable[[str, str | None, str], None] | None = None,
+    transcript_pause_s: float | None = None,
 ) -> list[FetchedItem]:
     """Fetch the latest items from each configured YouTube channel.
 
     ``channels`` may contain channel ids, ``@handles``, or channel URLs; handles
-    are resolved to ids first. Transcripts are opt-in and capped per channel;
-    their takeaways are ranked by ``keywords`` (the interests.yaml topics).
+    are resolved to ids first. Each channel is read through the Data API
+    (``gapi``) first and falls back to its public Atom feed when that is
+    unavailable — see the module docstring for why both routes exist.
+    Transcripts are opt-in and capped per channel; their takeaways are ranked by
+    ``keywords`` (the interests.yaml topics), and consecutive fetches are spaced
+    by ``transcript_pause_s`` (default ``TRANSCRIPT_PAUSE_S``) because yt-dlp's
+    caption downloads are rate-limited.
 
     ``on_channel(target, channel_id, outcome)`` is called once per channel with
     ``outcome`` ``"ok"`` or ``"error:<reason>"``, so the caller can cache a
@@ -382,6 +546,7 @@ async def fetch_youtube_live(
 
     langs = tuple(transcript_langs)
     terms = list(keywords or [])
+    pause = TRANSCRIPT_PAUSE_S if transcript_pause_s is None else float(transcript_pause_s)
     out: list[FetchedItem] = []
     async with httpx.AsyncClient(follow_redirects=True, timeout=30, headers=dict(_CONSENT_HEADERS)) as client:
         def report(target: str, channel_id: str | None, outcome: str) -> None:
@@ -396,18 +561,26 @@ async def fetch_youtube_live(
             if not channel_id:
                 report(target, None, "error:unresolved")
                 continue
-            try:
-                resp = await client.get(FEED_URL.format(channel_id=channel_id))
-                if resp.status_code != 200:
-                    report(target, channel_id, f"error:http_{resp.status_code}")
+            # Data API first; the feed is the fallback (module docstring).
+            items = await asyncio.to_thread(
+                uploads_from_data_api, channel_id, channel_id, max_items)
+            if not items:
+                try:
+                    resp = await client.get(FEED_URL.format(channel_id=channel_id))
+                    if resp.status_code != 200:
+                        report(target, channel_id, f"error:http_{resp.status_code}")
+                        continue
+                    items = _parse_feed(resp.content, channel_id, max_items)
+                except Exception as exc:
+                    report(target, channel_id, f"error:{type(exc).__name__}")
                     continue
-                items = _parse_feed(resp.content, channel_id, max_items)
-            except Exception as exc:
-                report(target, channel_id, f"error:{type(exc).__name__}")
-                continue
             report(target, channel_id, "ok")
             if fetch_transcripts and transcript_limit > 0:
-                for item in items[:transcript_limit]:
+                for index, item in enumerate(items[:transcript_limit]):
+                    if rate_limited():
+                        break
+                    if index and pause > 0:
+                        await asyncio.sleep(pause)
                     vid = str((item.raw or {}).get("video_id") or "")
                     text = fetch_transcript(vid, langs=langs) if vid else None
                     if text:

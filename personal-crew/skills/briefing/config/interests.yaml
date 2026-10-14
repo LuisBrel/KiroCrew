@@ -220,8 +220,9 @@ feeds:
       - "llm"
       - "reasoning"
   youtube:
-    # Public channel Atom feeds — no API key, no cookies. transcripts: true
-    # pulls captions via yt-dlp for the newest transcript_limit videos per
+    # Read through the Data API (gapi); the channel Atom feed is the fallback
+    # (YouTube's feed endpoint has answered 404 since 2026-10-13). transcripts:
+    # true pulls captions via yt-dlp for the newest transcript_limit videos per
     # channel and adds bullet highlights to the item body.
     # The CHANNEL LIST is not here (round 13): it is the user's file
     # <app>/data/briefing/youtube-channels.json, seeded once from the youtube
@@ -230,9 +231,10 @@ feeds:
     enabled: true
     max_items: 20
     transcripts: true
-    # captions are pulled for this many newest videos per channel;
-    # raise it (and `channels`) as the watch list grows.
-    transcript_limit: 10
+    # captions are pulled for this many newest videos per channel; kept low on
+    # purpose — yt-dlp's caption downloads are rate-limited (HTTP 429). Raise
+    # it (and `channels`) as the watch list grows.
+    transcript_limit: 1
     # caption languages tried, in preference order (yt-dlp --sub-langs);
     # Spanish added so Spanish-language channels get takeaways too.
     transcript_langs:

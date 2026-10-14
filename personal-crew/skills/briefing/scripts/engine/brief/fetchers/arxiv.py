@@ -157,7 +157,7 @@ async def fetch_arxiv_live(
         "sortOrder": "descending",
     }
     url = f"{ARXIV_API_URL}?{urlencode(params)}"
-    async with httpx.AsyncClient(timeout=30) as client:
+    async with httpx.AsyncClient(timeout=45) as client:
         try:
             resp = await client.get(url)
             resp.raise_for_status()
@@ -165,6 +165,13 @@ async def fetch_arxiv_live(
         except Exception as api_exc:  # noqa: BLE001 - any API failure falls back to RSS
             try:
                 return await _fetch_arxiv_rss(client, cats, max_results)
-            except Exception:
+            except Exception as rss_exc:
+                # Name BOTH causes: on 2026-10-14 the morning run recorded
+                # only the API ReadTimeout while the RSS leg's real
+                # failure went unnamed.
+                api_exc.add_note(
+                    "the arXiv RSS fallback also failed: "
+                    f"{type(rss_exc).__name__}: {rss_exc}"
+                )
                 raise api_exc from None
         return items

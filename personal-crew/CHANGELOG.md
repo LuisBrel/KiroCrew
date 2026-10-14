@@ -3,6 +3,12 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.3.4 — 2026-10-14: YouTube is read again — through the Data API
+
+- The YouTube source works again. YouTube's public Atom feed (`feeds/videos.xml`) has answered 404 to every channel since 2026-10-13, so `fetchers/youtube.py` reads each channel's uploads through the **Data API** via the Keychain-backed `gapi` CLI; the Atom feed stays as the fallback, and the item shape is unchanged so the pipeline, source health and the artifact renderer cannot tell the two routes apart. (The daily brief PDF in `personal-crew-ops/brief-pdf/` was already rebuilt on this route on 2026-10-13.)
+- Caption fetches are bounded, paced and 429-aware: a run pulls captions for the newest `transcript_limit` video(s) per channel (`interests.yaml` → 1; the artifact renderer's `--transcript-limit` default → 2), pauses 15 s between fetches, gives a rate-limited (HTTP 429) fetch one paced 60 s retry, and stops attempting captions for the rest of the run once a second 429 lands — the limiter is per-host and rolling, so next run starts clear. The host-side pipeline in `personal-crew-ops/brief-pdf/` already used the retry pattern.
+- The artifact footer and description, the fetchers docstring and `youtube_scan.py` now say what the brief actually does (Data API first, channel feed as fallback). arXiv's live fetch gets a 45 s timeout and names both causes when the RSS fallback fails too.
+
 ## 0.3.3 — 2026-10-12: local curation wakes up; the morning gets an ops kit
 
 - The briefing curator now actually runs: the empty-ORCH_MODEL gap is filled by a launcher outside the app tree (`personal-crew-ops/run-brief.sh`); "why it matters" lines come from the live local LM Studio model instead of deterministic fallbacks.

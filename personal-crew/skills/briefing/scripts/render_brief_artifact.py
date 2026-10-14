@@ -53,9 +53,11 @@ from engine.brief.curate import LocalCurator  # noqa: E402
 from engine.brief.textutil import strip_html  # noqa: E402
 from engine.brief.fetchers.rss import fetch_rss_live  # noqa: E402
 from engine.brief.fetchers.youtube import (  # noqa: E402
+    TRANSCRIPT_PAUSE_S,
     extract_highlights,
     fetch_transcript,
     fetch_youtube_live,
+    rate_limited,
 )
 from engine.brief.interests import topic_keywords, transcript_langs  # noqa: E402
 
@@ -368,6 +370,7 @@ async def _youtube_rows(channels: list[str], limit: int, curator: LocalCurator |
     items = await fetch_youtube_live(list(channels), max_items=limit, fetch_transcripts=False)
     rows = []
     curated_used = False
+    fetched = 0
     # transcript_limit is per channel, as in live.py and interests.yaml; it was
     # global here, so a second channel never got a transcript.
     per_channel: dict[str, int] = {}
@@ -375,12 +378,22 @@ async def _youtube_rows(channels: list[str], limit: int, curator: LocalCurator |
         raw = item.raw or {}
         takeaways: list[str] = []
         channel_key = str(raw.get("channel_id") or raw.get("channel_name") or "")
-        wants_transcript = per_channel.get(channel_key, 0) < transcript_limit
+        # Once captions 429 twice in this process, stop asking for the rest of
+        # the run (fetchers/youtube.py holds the flag); the rows stay, with
+        # description-only content.
+        wants_transcript = (per_channel.get(channel_key, 0) < transcript_limit
+                            and not rate_limited())
         print(f"[youtube] {index + 1}/{len(items)} "
               f"{'transcript+curate' if wants_transcript else 'feed-only'}", flush=True)
         if wants_transcript:
             per_channel[channel_key] = per_channel.get(channel_key, 0) + 1
             vid = str(raw.get("video_id") or "")
+            if fetched and TRANSCRIPT_PAUSE_S > 0:
+                # Space caption downloads: yt-dlp's subtitle endpoint
+                # rate-limits back-to-back fetches with HTTP 429 (see
+                # fetchers/youtube.py).
+                await asyncio.sleep(TRANSCRIPT_PAUSE_S)
+            fetched += 1
             text = fetch_transcript(vid, langs=langs) if vid else None
             if text:
                 if curator is not None and curator.configured:
@@ -811,7 +824,8 @@ def _render(news: list[dict], youtube: list[dict], brief: dict, *, generated: st
         + _filters_html(news) +
         '</header>\n<main>' + "\n".join(sections) + '</main>\n'
         '<footer class="footer">Generated ' + _esc(generated) + ' from ' + origin + ' · news and weather via the brief '
-        'engine · YouTube via channel Atom feeds (no API key, no cookies).</footer>\n'
+        'engine · YouTube via the Data API through gapi, with the channel feed as fallback.'
+        '</footer>\n'
         '</div></div>\n<script>' + _SCRIPT + '</script>\n</body></html>\n'
     )
 
@@ -862,7 +876,8 @@ def _publish(html_text: str, *, artifact_dir: Path) -> Path:
         "Daily brief, 15-second layout: a one-line verdict and counts, then fixed sections (Needs "
         "attention, News, Local, Economy, Weather, YouTube, Changes, Leads), one row per item with "
         "source, age, link and why it matters, detail collapsed; light and dark. News is latest-only "
-        "and page-verified. YouTube scans channel Atom feeds (no API key, no cookies) and curates "
+        "and page-verified. YouTube is read through the Data API via gapi (channel Atom feed as "
+        "fallback) and curates "
         "takeaways from captions. Playback is link-out only (the dashboard strips iframe)."
     )
     meta.setdefault("events", []).append(
@@ -880,7 +895,10 @@ def main(argv: list[str] | None = None) -> int:
                     help="comma-separated; defaults to the enabled channels in data/briefing/youtube-channels.json")
     ap.add_argument("--yt-limit", type=int, default=12)
     ap.add_argument("--no-transcripts", action="store_true")
-    ap.add_argument("--transcript-limit", type=int, default=10)
+    ap.add_argument("--transcript-limit", type=int, default=2,
+                    help="captions are pulled for this many newest videos per "
+                         "channel; kept low because yt-dlp's caption downloads "
+                         "are rate-limited")
     ap.add_argument("--no-curate", action="store_true", help="skip the local model entirely")
     # 1500 s covers a full slate (12 news + 12 videos); observed ~21 min.
     ap.add_argument("--time-budget", type=float, default=1500.0,
