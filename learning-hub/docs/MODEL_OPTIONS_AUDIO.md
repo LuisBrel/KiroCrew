@@ -113,8 +113,10 @@ app calls them, because the answer decided a setting. Every engine below was giv
 teaching paragraph** and the **same four-turn two-host exchange**, through the app's own
 `narration.Narration.speak()` and `podcast.Podcast.render()` on a temporary app data root, with
 `HF_HUB_OFFLINE=1` / `TRANSFORMERS_OFFLINE=1` and the app's default knobs. Nothing was downloaded and
-no cloud model was called. Full method, takes and per-take sha256: the two `REPORT.md` files under
-`/tmp/lh-voice-quality/` and `/tmp/lh-dia-test/` (scratch, not shipped).
+no cloud model was called. Full method, takes and per-take sha256: the two comparison reports and
+their `measurements.json`, kept with this install's walkthrough artefacts at
+`~/Desktop/lh-walkthrough/79-voice-engine-comparison.md` and `80-dia-comparison.md` (scratch takes
+themselves are not kept).
 
 ### One voice — the same paragraph
 
