@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased - manifest fix: the page is mounted again (2026-10-13)
+
+No code, engine or tool change (`engine/` and `engine.bundle` untouched, still e84f421);
+version stays 2.2.0.
+
+- `app.json` `ui` now carries `"entry": "dist/page.mjs"` beside the page that already named
+  the same bundle as `ui.pages[0].entryPoint`. KiroCrew's dashboard mounts an app page from
+  `manifest.ui.entry` only -- `ui.pages[].entryPoint` is validated (path traversal is
+  rejected) but no host surface imports it, and the app's declared route
+  (`/pipeline-studio`) is not a dashboard route either. Without `ui.entry` the app host took
+  the "agents and skills but no visual interface" branch, so opening Pipeline Studio showed
+  a placeholder and the studio page never ran, while the backend and every asset stayed
+  healthy. Fixed on the live install and in this source: the served URL
+  (`/apps/pipeline-studio/ui/dist/page.mjs`) already answered HTTP 200.
+- `SHA256SUMS.txt` re-listed for `app.json` (the manifest is read per dashboard request, so
+  the fix needed no gateway restart).
+
 ## Unreleased - round-2 audit fixes (2026-10-08)
 
 No tool granted or removed (the `mcpTools` declaration now names the tools the agents

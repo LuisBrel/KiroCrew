@@ -108,6 +108,7 @@
     ]
   },
   "ui": {
+    "entry": "dist/page.mjs",
     "pages": [
       {
         "route": "/pipeline-studio",

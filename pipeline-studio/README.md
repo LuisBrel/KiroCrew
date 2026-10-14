@@ -541,6 +541,7 @@ other versioned home — which is why it landed in the app workspace repository.
 
 ## Known non-conformances
 
-- The page names its bundle as `ui.pages[].entryPoint: "dist/page.mjs"` rather
-  than the App Kit `ui.entry` + `ui/dist/…` shape the other packages here use.
-  It installed and ran as it stands; normalising it is a separate change.
+- Normalised on 2026-10-13: `ui.entry` now also names `dist/page.mjs`, the bundle
+  `ui.pages[0].entryPoint` always pointed at. The App Kit mount reads `ui.entry`
+  alone, so the page had been falling through to the app host's "no visual
+  interface" placeholder while the backend stayed healthy.
