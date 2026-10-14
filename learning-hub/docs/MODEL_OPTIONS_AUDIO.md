@@ -166,8 +166,11 @@ Two candidates were measured and did **not** win:
 Two limits on all of the above, stated so they are not mistaken for more than they are:
 
 - **Pitch movement is a proxy for expressiveness, not a quality verdict.** Nobody listened to these
-  takes programmatically; whether an engine *sounds* good is a listening call, and the takes are kept
-  so it can be made by ear.
+  takes programmatically; whether an engine *sounds* good is a listening call. The /tmp comparison
+  takes were scratch and are not kept, so the same single line was re-rendered afterwards **through
+  the app's own preview route** and kept for the ear at
+  `~/Desktop/lh-walkthrough/81-preview-<engine>.m4a` (five model engines; `macos-say` is not offered by
+  that route, and Dia's preview is refused with the reason it has no single voice).
 - **The engine choice is machine-wide.** There is no separate `podcast.engine`, so selecting Dia for
   podcasts also selects it for single-voice narration, which Dia refuses by design. A per-kind engine
   setting would be the change if Dia ever wins on a listening test.
