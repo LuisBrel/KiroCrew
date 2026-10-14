@@ -15,6 +15,7 @@ that were drawn, frame after frame, and the same input always produces the same 
 """
 from __future__ import annotations
 
+import math
 import shutil
 import sys
 from pathlib import Path
@@ -48,7 +49,19 @@ def zoom_filter(width: int, height: int, seconds: float, *, fps: int = FPS,
     """
     if width <= 0 or height <= 0:
         raise ContentError("A frame needs a positive width and height")
-    frames = max(1, int(round(max(0.1, seconds) * fps)))
+    # Every number below becomes part of a filter expression, so refuse the ones that are not
+    # real, positive, finite numbers instead of coercing them. `max(0.1, seconds)` used to turn a
+    # zero, negative or NaN duration into a fast 0.1-second push while the manifest still said
+    # "slow push-in per slide" -- the same mislabelling this module already refuses when the push
+    # is too slow. A caller that hands us a string raised a bare TypeError past the ContentError
+    # its own GUI catches, so the contract is checked here, once, for every caller.
+    if isinstance(seconds, bool) or not isinstance(seconds, (int, float)) or not math.isfinite(seconds) or seconds <= 0:
+        raise ContentError("A camera push needs a positive, finite number of seconds")
+    if isinstance(fps, bool) or not isinstance(fps, int) or fps <= 0:
+        raise ContentError("A camera push needs a positive, whole frame rate")
+    if isinstance(amount, bool) or not isinstance(amount, (int, float)) or not math.isfinite(amount) or amount <= 0:
+        raise ContentError("A camera push needs a positive, finite zoom amount")
+    frames = max(1, int(round(seconds * fps)))
     step = amount / frames
     # Guard the number that actually reaches ffmpeg, not the float it came from: a step of 4.4e-8 is
     # positive but formats as 0.000000, which would render a static frame while the manifest still

@@ -2,6 +2,42 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.13.13 — 2026-10-14: the brief names the part you chose, and a camera push refuses what it cannot do
+
+- **Every brief names the part you chose, not a placeholder.** A creation's subject sentence was taken
+  from the section you had open, so from the course-level tutor tab -- where no section is open -- it
+  fell back to the literal `about "this topic"` while the menu right above it named the real part. An
+  open section still wins when there is one; when there is not, the brief now carries the guide's own
+  title for the part the picker shows (`about "1.2 Series: Definition and Convergence"`). Only a part
+  the guide really lists can name one, so the picker cannot put an invented name into a brief.
+- **A camera push refuses a duration that is not a positive, finite number of seconds.** `zoom_filter`
+  fed `max(0.1, seconds)` straight into the filter, so a zero, negative or NaN duration became a fast
+  0.1-second push while the manifest still read `"slow push-in per slide"` -- the same mislabelling the
+  module already refused when a push was too *slow* -- and a non-numeric duration escaped as a bare
+  `TypeError` past the `ContentError` the GUI renders. `seconds`, `fps` and `amount` are each now
+  refused by name. An independent adversarial review of 0.13.12's motion module raised this. Its other
+  two suspicions -- the `frame-%04d.png` numbering and the ffmpeg filter quoting -- were checked against
+  real ffmpeg and are correct as written, so the review is reported as it came back, not as a rewrite.
+- **A real tutor turn, recorded rather than claimed.** The 0.13.12 notes said the app's own generated
+  prose had not been observed. It now has been: on this machine a routed model, DeepSeek Flash, wrote
+  and saved a 15-turn two-host podcast script for the Analysis course's dividing-fractions topic, and
+  the app rendered it -- a real 4 m 54 s AAC file. The turn only completes **unattended** once the
+  host's tool-approval mode for that tutor session is `trust`: at the default per-tool prompt and with
+  nobody to answer it, the session's own read and write tools are declined after three minutes. That is
+  a host setting, not one this app owns, and it is written down here so the next unattended run is not
+  a surprise.
+- **The measured listening comparison behind the default voice, written into
+  `docs/MODEL_OPTIONS_AUDIO.md`.** Every engine this machine can run was given the same 65-word
+  teaching paragraph and the same four-turn exchange. `qwen3-tts-local` (the saved setting) is the only
+  engine that yields two *distinct* podcast hosts and reads a style direction, so it stays the choice;
+  the three reference-clip engines cannot voice a second host at all, and Kokoro's second voice is not
+  in the local snapshot. Pitch movement is the only quality proxy used here -- it is not a verdict on
+  how an engine sounds.
+
+**Verified:** 1237 backend tests passed / 16 skipped / 0 failed; 344 UI tests passed. The Create fix
+is pinned on the surface that shows it (the request the menu posts), and the new gate was checked
+against the old code, where it fails. The motion module's own suite is 17 passed, two of them new.
+
 ## 0.13.12 — 2026-10-14: the Content studio can make the study material you actually need
 
 - **The Content studio can make five kinds of material from the part of the course you are reading.**

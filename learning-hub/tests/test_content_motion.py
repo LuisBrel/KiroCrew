@@ -56,6 +56,24 @@ def test_a_frame_with_no_size_is_refused():
         motion.zoom_filter(0, 720, 3.0)
 
 
+def test_a_nonpositive_or_nonnumeric_duration_is_refused():
+    """A zero, negative, NaN or non-numeric duration used to reach the filter as a silent 0.1 s
+    push -- the manifest would still read "slow push-in per slide" -- or as a bare TypeError that
+    escaped the ContentError the GUI renders. Every one of them is now refused by name."""
+    for bad in (0, -5, 0.0, float("nan"), float("inf"), "4", None, True):
+        with pytest.raises(motion.ContentError):
+            motion.zoom_filter(1280, 720, bad)
+
+
+def test_a_zero_frame_rate_or_zoom_amount_is_refused():
+    """`fps=0` reached ffmpeg as a literal `fps=0`, which real ffmpeg rejects; refuse it here so
+    the failure names the knob instead of surfacing as an encode exit code."""
+    with pytest.raises(motion.ContentError):
+        motion.zoom_filter(1280, 720, 3.0, fps=0)
+    with pytest.raises(motion.ContentError):
+        motion.zoom_filter(1280, 720, 3.0, amount=0)
+
+
 # ---------------------------------------------------------------- rasterising an authored SVG
 
 def test_an_svg_is_rasterised_by_sips_at_its_own_size(tmp_path, monkeypatch):

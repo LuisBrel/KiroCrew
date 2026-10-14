@@ -105,3 +105,67 @@ One measured run at q6: load 1.05 s, generate 2.72 s, real-time factor **0.325**
 limiter applied. **The default is q6** (`higgs-mlx-local`, `MODEL_ID` in the worker); q8 costs 1.4 GB
 more for the same engine contract. The choice is a listening call, not a wiring one — both work
 through the same worker, and the clips above are the evidence to settle it by ear.
+
+## Which engine actually gets used, measured (2026-10-14)
+
+The survey above asks what *could* run. This section asks what this machine's engines *do* when the
+app calls them, because the answer decided a setting. Every engine below was given the **same 65-word
+teaching paragraph** and the **same four-turn two-host exchange**, through the app's own
+`narration.Narration.speak()` and `podcast.Podcast.render()` on a temporary app data root, with
+`HF_HUB_OFFLINE=1` / `TRANSFORMERS_OFFLINE=1` and the app's default knobs. Nothing was downloaded and
+no cloud model was called. Full method, takes and per-take sha256: the two `REPORT.md` files under
+`/tmp/lh-voice-quality/` and `/tmp/lh-dia-test/` (scratch, not shipped).
+
+### One voice — the same paragraph
+
+| Engine | Voice | Seconds | Words/s | Mean dBFS | F0 median | F0 range |
+|---|---|---|---|---|---|---|
+| `macos-say` | Samantha | 21.17 | 3.07 | **−16.0** | 174.6 | 5.21 st |
+| `qwen3-tts-local` | Serena | 28.52 | 2.28 | −26.5 | 239.9 | 9.00 st |
+| `qwen3-tts-local` | Ryan | 34.28 | **1.90** | −22.5 | 150.3 | 9.60 st |
+| `kokoro-mlx-local` | af_heart | 23.55 | 2.76 | −26.3 | 196.0 | 7.40 st |
+| `chatterbox-mlx-local` | house-female | 22.86 | 2.84 | −25.2 | 201.7 | **9.80 st** |
+| `higgs-mlx-local` | house-female | 25.16 | 2.58 | −27.6 | 185.0 | 7.95 st |
+| `voxcpm2-mlx-local` | house-female | 20.76 | **3.13** | −20.8 | 210.1 | 6.90 st |
+
+### Two hosts — the same four turns
+
+| Engine | A / B | Seconds | Mean dBFS | A median | B median | **Host gap** |
+|---|---|---|---|---|---|---|
+| `macos-say` | Samantha / Daniel | 15.05 | −18.0 | 183.4 | 120.0 | **−7.35 st** |
+| `qwen3-tts-local` | Serena / Ryan | 17.44 | −23.8 | 228.5 | 178.9 | **−4.24 st** |
+| `kokoro-mlx-local` | af_heart / af_bella | 17.57 | −27.3 | 197.7 | 203.5 | +0.50 st |
+| `dia-mlx-local` | S1 / S2 (one pass) | 9.64 | **−16.3** | 136–228 Hz | 171–253 Hz | +2.60 st, ranges overlap |
+
+Three engines could not voice a second host at all on this machine, and said so rather than
+substituting: Chatterbox, Higgs and VoxCPM2 have exactly **one reference clip per language**, so a
+second voice is `No en reference clip called 'house-male'`. Kokoro's second voice is not in the local
+Hugging Face snapshot (`voices/am_michael.safetensors` is missing), and its two available female
+voices are 0.5 semitones apart — one voice by pitch.
+
+### What the numbers decided
+
+**The saved engine, `qwen3-tts-local`, stays.** It is the only engine that is both (a) able to voice
+**two distinct hosts** — a 4.24-semitone gap, with the two hosts' pitch ranges not overlapping — and
+(b) able to read a **style direction** at all, so the stored "speak like a patient teacher" sentence
+does something. It is also the only engine offering a real male/female choice (150 Hz vs 240 Hz) in
+both English and German.
+
+Two candidates were measured and did **not** win:
+
+- **Kokoro** is faster and its pace knob is real, but its two voices are one voice by pitch and it is
+  English-only. The owner excluded it by name.
+- **Dia** (`dia-mlx-local`) is the one-pass two-host model and fits the podcast path — but on the same
+  exchange it produced **2.60 semitones** between hosts *with fully overlapping pitch ranges*, spoke
+  the dialogue as one unbroken stream with **no pause ≥ 0.3 s** where Qwen made five, ran ~7 dB hot
+  and tripped its own limiter, and publishes **no per-turn boundaries**, so the app's per-turn cues
+  (and the captions that read them) have nothing to read. It also cannot narrate one voice at all.
+
+Two limits on all of the above, stated so they are not mistaken for more than they are:
+
+- **Pitch movement is a proxy for expressiveness, not a quality verdict.** Nobody listened to these
+  takes programmatically; whether an engine *sounds* good is a listening call, and the takes are kept
+  so it can be made by ear.
+- **The engine choice is machine-wide.** There is no separate `podcast.engine`, so selecting Dia for
+  podcasts also selects it for single-voice narration, which Dia refuses by design. A per-kind engine
+  setting would be the change if Dia ever wins on a listening test.

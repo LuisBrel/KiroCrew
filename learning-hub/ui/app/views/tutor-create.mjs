@@ -526,7 +526,12 @@ export function mountCreate(ctx) {
   const wrap = h('div', {class: 'lh-create'}, trigger, pop);
   slotEl.appendChild(wrap);
 
-  const subject = () => clip(ctx.sectionTitle, MAX_TOPIC) || 'this topic';
+  // The subject is the ONE thing the learner names before anything is made, so it must never fall
+  // back to the literal "this topic" while the menu is telling them a real section. The open
+  // section still wins (that is the section they are reading); when the tutor has no open section
+  // -- the course-level tab -- the picker's own choice is the only name there is, and it is the one
+  // the menu already showed beside "This will come from:".
+  const subject = () => clip(ctx.sectionTitle, MAX_TOPIC) || clip(partName(part.picked), MAX_TOPIC) || 'this topic';
 
   // ---- the optional presets -------------------------------------------------
   const PRESET_KINDS = {deckRow: ['flashcards', 'quiz'], diagramRow: ['diagram']};
@@ -615,6 +620,19 @@ export function mountCreate(ctx) {
       for (const section of unit.sections) if (`section:${section.id}` === value) return `the section ${section.label}`;
     }
     return 'the whole course';
+  }
+
+  /** The guide's own label for one part, or '' for the whole course or an unknown value. `partWords`
+   *  phrases this for a sentence ("the section 1.2 ..."); the brief needs the bare label, because it
+   *  is quoted inside `about "..."`. Only a value the guide really lists can name a part, so the
+   *  picker can never put a fabricated name into the brief. */
+  function partName(value) {
+    if (!value || value === 'course') return '';
+    for (const unit of part.units) {
+      if (`unit:${unit.id}` === value) return unit.label;
+      for (const section of unit.sections) if (`section:${section.id}` === value) return section.label;
+    }
+    return '';
   }
 
   /** The part the open section suggests, when the guide really lists it; the whole course otherwise. */

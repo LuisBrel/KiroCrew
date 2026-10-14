@@ -119,6 +119,25 @@ def test_choosing_the_whole_course_leaves_the_request_exactly_as_it_was(harness)
                             'section_id': 's-1-1'}]
 
 
+def test_a_chosen_section_names_the_topic_even_with_no_open_section(harness):
+    """The tutor's own section wins when one is open; with none open (the course-level tab) the
+    picker's choice is the only name there is, so it must reach the brief as the guide's title.
+
+    Before this, the subject came only from the open route, so a chosen unit or section produced a
+    brief that opened `about "this topic"` while the menu right above it named the real part.
+    """
+    h, page = open_menu(harness, OUTLINE)
+    page.wait_for_function("document.querySelectorAll('[data-part=\"create-scope-choice\"]').length > 1")
+    page.evaluate("() => { window.__h2.ctx.sectionTitle = ''; window.__h2.ctx.sectionId = null; }")
+    page.locator('[data-part="create-scope-choice"][data-value="section:s-1-2"]').click()
+    assert page.locator('[data-part="create-scope-chosen"]').inner_text() == (
+        'This will come from: the section 1.2 Series: Definition and Convergence.')
+    page.click('.lh-create-item[data-kind="podcast"]')
+    assert posts(page) == [{'slot': 'learning-math-analysis-tutor-1', 'kind': 'podcast',
+                            'topic': '1.2 Series: Definition and Convergence', 'scope': 'section:s-1-2'}]
+    assert h.app_errors() == []
+
+
 def test_an_outline_that_cannot_be_read_says_so_and_covers_the_whole_course(harness):
     """No scope route at all (the harness answers 404): one short line, one choice, and the
     creation covers the whole course rather than pretending to know a part."""

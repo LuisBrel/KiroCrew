@@ -19,7 +19,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 # This release. A version bump changes RELEASE, app.json, every carrier below and the CHANGELOG head.
-RELEASE = "0.13.12"
+RELEASE = "0.13.13"
 # The work the 0.3.2 entry must report, one bullet each: the R24 engine work and the round-2 fixes.
 R2_ITEMS = ("B2S", "G1", "G2", "G4", "G5", "G6", "G7", "G8", "G9", "G11", "R24")
 # The R22 work items the 0.3.1 entry (kept below) reports, one bullet each.
@@ -95,13 +95,13 @@ def _entry(entries, version):
 
 def test_the_release_entry_documents_what_shipped():
     """This release's own gate. It names its own work rather than borrowing the previous entry's
-    words: the animation policy written down at last, and the stale encode it stopped trusting."""
+    words: the Create brief that names the part you chose, and the camera push that refuses a
+    duration it cannot honour."""
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     entries = re.split(r"^## ", text, flags=re.M)
     assert len(entries) > 5 and entries[1].startswith(RELEASE + " "), entries[1][:40]
     entry = _entry(entries, RELEASE).lower()
-    for needle in ("slides without narration", "silent", "no tutor turn", "measured",
-                   "the video kind alone"):
+    for needle in ("names the part", "camera push", "refused by name", "tutor turn", "qwen3-tts-local"):
         assert needle in entry, f"the {RELEASE} entry does not mention {needle!r}"
 
 
@@ -110,6 +110,7 @@ def test_each_older_release_still_documents_its_own_work():
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     entries = re.split(r"^## ", text, flags=re.M)
     gates = {
+        "0.13.12": ("slides without narration", "silent", "no tutor turn", "measured", "the video kind alone"),
         "0.13.11": ("learner stand-in", "docs/media_writing_rules.md", "the whole course", "kokoro", "argparse"),
         "0.13.10": ("docs/animation.md", "explainer_video.py", "svg_inline", "seconds_each", "stale"),
         "0.13.9": ("docs/animation.md", "rc=0", "video-model", "the owner", "stale"),
