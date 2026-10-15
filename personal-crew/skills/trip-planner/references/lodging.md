@@ -2,21 +2,32 @@
 
 ## The kinds of stay, and what each is actually for
 
-Four products, priced four different ways. Sorting them by the headline number
-compares nothing, so the basis is stated before anything is compared.
+Ten kinds, priced four different ways. Sorting them by the headline number compares
+nothing, so the **basis** — and the code this engine files the kind under — is stated
+before anything is compared. A listing site's own product names are not these codes:
+Airbnb's "Room in …" is `private-room`, its "Entire place" is `apartment`, and a
+Booking.com "Hotel" card is `hotel` only if it really is one.
 
-| Kind | Priced | Best for | The trap |
+| Kind (the code the engine uses) | Priced | Best for | The trap |
 |---|---|---|---|
-| Hotel room | per room, per night | one or two travellers, short stays, no kitchen, a desk to work at, a late arrival | the nightly rate hides city tax and breakfast; a "double" may be two twins |
-| Hostel — dorm bed | **per person**, per night | solo and small budgets, meeting people, a bed for one night | it is a shared room by definition: noise, lockers, a shared bathroom; the saving is real and so is that |
-| Hostel — private room | per room, per night | a couple who want the price without the hotel, or a family room | cheap private rooms in a hostel are still a hostel: shared bathroom, curfew, thin walls |
-| Apartment / entire home | per stay, often + cleaning and service fees | three or more people, stays of four nights or more, self-catering, a base for day trips | cleaning and service fees do not amortise over a short stay; minimum-stay rules; a key handover to arrange |
-| Private room in a home (Airbnb-style) | per night, + fees | solo or a couple, when a local host is part of the point | you share the home; house rules bind; the host's schedule is a real constraint |
-| Aparthotel, guesthouse, B&B, homestay, camping | mixed — read the listing | specific trips: a kitchenette without a whole flat, breakfast included, a village stay, a summer night | the same fee and minimum-stay traps as above, plus seasonal opening dates |
+| Hotel room (`hotel`) | per room, per night | one or two travellers, short stays, no kitchen, a desk to work at, a late arrival | the nightly rate hides city tax and breakfast; a "double" may be two twins |
+| Hostel — dorm bed (`hostel`) | **per person**, per night | solo and small budgets, meeting people, a bed for one night | it is a shared room by definition: noise, lockers, a shared bathroom; the saving is real and so is that |
+| Hostel — private room (`hostel-private`) | per room, per night | a couple who want the price without the hotel, or a family room | cheap private rooms in a hostel are still a hostel: shared bathroom, curfew, thin walls |
+| Private room in a home, Airbnb-style (`private-room`) | per night, + fees | solo or a couple, when a local host is part of the point | you share the home; house rules bind; the host's schedule is a real constraint |
+| Apartment / entire home (`apartment`) | per stay, often + cleaning and service fees | three or more people, stays of four nights or more, self-catering, a base for day trips | cleaning and service fees do not amortise over a short stay; minimum-stay rules; a key handover to arrange |
+| Aparthotel, guesthouse, B&B, homestay, camping (`aparthotel`, `guesthouse`, `b&b`, `homestay`, `camping`) | mixed — read the listing | specific trips: a kitchenette without a whole flat, breakfast included, a village stay, a summer night | the same fee and minimum-stay traps as above, plus seasonal opening dates |
 
-Two defaults to hold on to: a **hostel is treated as a shared room** unless the
-listing says it is private, and a **listing with no stated basis is not compared at
-all** — it is recorded as unknown and re-read.
+**Three defaults to hold on to.** A candidate counts as a **room to itself unless its
+kind starts shared**: `hostel`, `camping` and `homestay` are the three that do, so a
+dorm bed and a tent pitch are never silently compared as though they were a private
+room, and a listing that says otherwise (a private twin in a hostel, a private pitch)
+moves itself. Everything else — `hotel`, `hostel-private`, `private-room`,
+`apartment`, `aparthotel`, `guesthouse`, `b&b` — starts private. A **listing with no
+stated basis is not compared at all**: it is recorded as unknown and re-read. And a
+kind this engine does not have is not a comparison — the codes above are exactly the
+set in `skills/trip-planner/scripts/tripdesk/stay.py`, and
+`tests/test_trip_lodging_parity.py` fails if this table and that tuple ever disagree,
+in either direction.
 
 A nightly rate is not a price. The comparable number is the whole stay, for this
 party, with the terms that decide whether it can still be changed — recorded with

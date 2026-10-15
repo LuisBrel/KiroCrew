@@ -60,6 +60,18 @@ class CandidateTests(unittest.TestCase):
         self.assertFalse(dorm["private"])
         self.assertTrue(private["private"])
 
+    def test_a_private_room_is_a_room_to_itself(self) -> None:
+        room = stay.candidate("private-room", "Room in a home", price=price(60), basis="per_night",
+                              nights=3, party=2)
+        self.assertTrue(room["private"])
+        for kind in stay.SHARED_ROOM_KINDS:
+            with self.subTest(kind=kind):
+                cand = stay.candidate(kind, "Shared", price=price(30), basis="per_night", nights=3, party=2)
+                self.assertFalse(cand["private"], f"{kind} must start shared, not private")
+        stated = stay.candidate("hostel", "Private twin", price=price(70), basis="per_night",
+                                nights=3, party=2, private=True)
+        self.assertTrue(stated["private"], "a listing that says private is private")
+
 
 class EffectiveCostTests(unittest.TestCase):
     def test_every_basis_lands_on_the_same_footing(self) -> None:
@@ -127,6 +139,17 @@ class VerdictTests(unittest.TestCase):
         result = stay.verdict(self.build())
         self.assertEqual(result["choice"]["name"], "Dorm bed")
         self.assertTrue(any("shared room means a shared room" in note for note in result["notes"]))
+
+    def test_a_private_room_in_a_home_competes_with_a_hotel_room(self) -> None:
+        comparison = stay.compare([
+            stay.candidate("hostel", "Dorm bed", price=price(25), basis="per_person_per_night", nights=4, party=2),
+            stay.candidate("private-room", "Room in a home", price=price(45), basis="per_night", nights=4, party=2),
+            stay.candidate("hotel", "Hotel", price=price(120), basis="per_night", nights=4, party=2),
+        ])
+        result = stay.verdict(comparison, preferences={"private": True})
+        self.assertEqual(result["choice"]["kind"], "private-room")
+        self.assertEqual(result["choice"]["effective"]["total"], 180.0)
+        self.assertEqual([row["kind"] for row in result["disqualified"]], ["hostel"])
 
     def test_a_private_room_rules_the_dorm_out_and_says_what_it_cost(self) -> None:
         result = stay.verdict(self.build(), preferences={"private": True})

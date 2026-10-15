@@ -15,8 +15,8 @@ gives up and what the kitchen is worth against the food line.
 
 from __future__ import annotations
 
-KINDS = ("hotel", "hostel", "hostel-private", "apartment", "aparthotel", "guesthouse",
-         "b&b", "homestay", "camping")
+KINDS = ("hotel", "hostel", "hostel-private", "private-room", "apartment", "aparthotel",
+         "guesthouse", "b&b", "homestay", "camping")
 BASES = ("per_stay", "per_person", "per_night", "per_person_per_night")
 SHARED_ROOM_KINDS = ("hostel", "camping", "homestay")
 

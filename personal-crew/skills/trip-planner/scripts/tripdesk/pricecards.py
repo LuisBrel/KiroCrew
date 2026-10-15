@@ -75,6 +75,12 @@ def build(slug: str, request: dict, skeleton: dict, plan: dict, options: dict | 
             f"## Lodging — {stop.get('place')}",
             f"- Search: {stop.get('place')}, {nights} night{'s' if nights != 1 else ''}, {party}",
             "- Where: the property's own site, or a platform for the shortlist",
+            "- Price the kinds you would accept, not one of them, and say which each figure is"
+            " for: a dorm bed (`hostel`, per person per night), a private room in a hostel"
+            " (`hostel-private`) or in someone's home (`private-room`), a hotel room (`hotel`, per"
+            " room per night), an apartment (`apartment`, per stay, plus cleaning and service"
+            " fees), or one of the rest (`aparthotel`, `guesthouse`, `b&b`, `homestay`,"
+            " `camping`) — a card from an unfiltered search may not be the kind you asked for",
             "- Read: the total for the stay, whether taxes and fees are included, the cancellation deadline, and the room/bedding for the party",
             "- Watch out: a sponsored row is not a ranking result, and a per-night figure is not the stay total",
             "",
