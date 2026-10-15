@@ -135,8 +135,10 @@ maintains and reports back.
 The offline surface is `trip.py`: `init`, `profile`, `skeleton`, `check`, `status`,
 `sources`, `compare`, `passmath`, `stay`, `rules`, `pricecards`, `advance`, `clock`,
 `render`, `fetch`, `media`, `retention`, `export`, `record`. `compare` ranks the shortlist and
-records the choice with its reason; `stay` compares somewhere to sleep across kinds;
-`advance` records a finished stage; `clock`
+records the choice with its reason; `stay` compares somewhere to sleep across kinds — a
+private room, a dorm bed, an apartment, a hotel room — and writes the ranking it printed
+to `stays.json`, which the artifact's **Where to sleep** table reads back; `advance`
+records a finished stage; `clock`
 reports the run against its limit and writes a labelled `PARTIAL.md` when the limit
 is passed; `pricecards` prepares the searches this plan could not run itself, for the
 user to read and to hand back as `owner-read`; `fetch` records the two keyless

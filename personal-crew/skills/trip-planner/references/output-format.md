@@ -42,6 +42,16 @@ One self-contained HTML file (`trip.html`):
 | Widths | phone-readable at narrow widths; nothing that only works on a desktop |
 | Print | a print stylesheet, so the same file hands out on paper |
 
+Its sections, in the order they are written: **Route** (the schematic diagram, the
+nights per stop and the leg table), **Images** (only images with a licence and a credit),
+**Options compared** (the shortlist, each total with its terms and its sources), **Where
+to sleep** (from `stays.json`, when a comparison was run: every kind compared, its total
+for this party over these nights, what each one has, the verdict and what was ruled out —
+a private room against a dorm bed against a hotel room is the decision a traveller
+actually makes), then one printed card per **day**, the **Budget**, **Why this plan**,
+and **Sources & evidence**. A section with nothing to say is left out rather than
+printed empty.
+
 ## 3. The day cards, offline
 
 Each day is a card that works with no network, and carries that day's facts:

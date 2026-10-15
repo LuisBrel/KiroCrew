@@ -74,6 +74,15 @@ def _ids(entry: dict) -> list[str]:
     return [str(x) for x in (found if isinstance(found, list) else [found])]
 
 
+def _read_json(path: Path) -> dict:
+    """A workspace file that may not exist yet, read without assuming it does."""
+    try:
+        loaded = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return loaded if isinstance(loaded, dict) else {}
+
+
 def _item(item: dict, records: dict[str, dict]) -> str:
     bits = []
     if item.get("start"):
@@ -175,6 +184,42 @@ def render(slug: str) -> dict:
             )
         out.append(f'<table><tr><th>Option</th><th>Total</th><th>Terms</th><th>Sources</th></tr>{"".join(rows)}</table>')
 
+    # Somewhere to sleep was compared across kinds, so the delivered plan carries the
+    # comparison rather than only the number it settled on: a private room against a
+    # dorm bed against a hotel room is the decision a traveller actually makes.
+    stays = _read_json(data["dir"] / "stays.json")
+    if stays.get("candidates"):
+        out.append("<h2>Where to sleep</h2>")
+        nights, party = _esc(stays.get("nights")), _esc(stays.get("party"))
+        out.append(f'<p class="meta">{nights} night(s) for {party} · '
+                   f'{_esc(stays.get("currency"))} · compared on {_esc(stays.get("as_of"))}</p>')
+        rows = []
+        for cand in stays["candidates"]:
+            # The same words the reference uses: the flag is about the room, not the kind.
+            has = ["room to itself" if cand.get("private") else "shared room"]
+            if cand.get("kitchen"):
+                has.append("kitchen")
+            rows.append(
+                f'<tr><td>{_esc(cand.get("kind"))}</td><td>{_esc(cand.get("name"))}'
+                f'<div class="meta">{_esc(cand.get("cancellation") or "terms not read")}</div></td>'
+                f'<td>{_esc(cand.get("total"))}<div class="meta">{_esc(cand.get("per_person_per_night"))} per person per night</div></td>'
+                f'<td>{_esc(", ".join(has))}</td>'
+                f'<td>{", ".join(_link(r, records) for r in (cand.get("evidence") or [])) or "—"}</td></tr>'
+            )
+        out.append(f'<table><tr><th>Kind</th><th>Stay</th><th>Total for the stay</th><th>What it has</th>'
+                   f'<th>Sources</th></tr>{"".join(rows)}</table>')
+        choice = stays.get("choice") or {}
+        if choice:
+            out.append(f'<p><b>{_esc(choice.get("kind"))} — {_esc(choice.get("name"))}</b>: '
+                       f'{_esc(stays.get("why"))}</p>')
+        for note in stays.get("notes") or []:
+            out.append(f'<p class="meta">{_esc(note)}</p>')
+        for gone in stays.get("disqualified") or []:
+            out.append(f'<p class="meta">ruled out: {_esc(gone.get("name"))} ({_esc(gone.get("kind"))}) — '
+                       f'{_esc(gone.get("why"))}</p>')
+        if not choice:
+            out.append('<p class="meta">nothing satisfied the stated preferences — no stay is chosen</p>')
+
     for day in plan.get("days") or []:
         alternate = day.get("weather_alternate") or {}
         swap = alternate.get("swaps_with")
@@ -259,6 +304,26 @@ def render(slug: str) -> dict:
             provenance.append(
                 f"- a cheaper option was available: {cheaper.get('summary')} "
                 f"({cheaper.get('total')} {chosen.get('currency')}) — it was not taken")
+        provenance.append("")
+    stay_choice = stays.get("choice") or {}
+    if stay_choice:
+        effective = stay_choice.get("effective") or {}
+        provenance += ["## Where to sleep", "",
+                       f"- **{stay_choice.get('kind')} — {stay_choice.get('name')}** — "
+                       f"{effective.get('total')} {stays.get('currency')} for {stays.get('nights')} "
+                       f"night(s), {stays.get('party')} traveller(s)",
+                       f"- because: {stays.get('why')}"]
+        for gone in stays.get("disqualified") or []:
+            provenance.append(f"- ruled out: {gone.get('name')} ({gone.get('kind')}) — {gone.get('why')}")
+        cheapest = (stays.get("candidates") or [{}])[0]
+        preferences = ", ".join(stays.get("preferences") or {})
+        if cheapest.get("name") and cheapest.get("name") != stay_choice.get("name"):
+            provenance.append(
+                f"- the cheapest of the {len(stays.get('candidates') or [])} compared was not taken: "
+                f"{cheapest.get('kind')} — {cheapest.get('name')} ({cheapest.get('total')} "
+                f"{stays.get('currency')}); the stated preferences were: {preferences or 'none'}")
+        elif not preferences:
+            provenance.append("- no preferences were stated, so the cheapest of them was taken")
         provenance.append("")
     if plan.get("pitch"):
         provenance += ["## Why this plan", ""]

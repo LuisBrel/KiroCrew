@@ -99,5 +99,76 @@ class ArtifactTests(unittest.TestCase):
         self.assertFalse(Path(payload["artifact"]).is_absolute())
 
 
+class WhereToSleepTests(unittest.TestCase):
+    """The stay comparison has to reach the page, not only the terminal that ran it."""
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        tripfix.build(self.root)
+        self.dir = self.root / "data" / "trips" / SLUG
+        self.env = {**os.environ, "TRIPDESK_DATA_DIR": str(self.root / "data"),
+                    "PYTHONDONTWRITEBYTECODE": "1"}
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def _render(self) -> str:
+        from render_trip_artifact import render
+
+        render(SLUG)
+        return (self.dir / "trip.html").read_text(encoding="utf-8")
+
+    def _compare(self) -> None:
+        as_of = "2026-10-15"
+        candidates = self.root / "candidates.json"
+        candidates.write_text(json.dumps({
+            "nights": 4, "party": 2, "currency": "EUR", "preferences": {"private": True},
+            "candidates": [
+                {"kind": "hostel", "name": "Dorm bed", "basis": "per_person_per_night",
+                 "price": {"amount": 20, "currency": "EUR", "as_of": as_of}},
+                {"kind": "private-room", "name": "Room in a home", "basis": "per_night",
+                 "price": {"amount": 45, "currency": "EUR", "as_of": as_of}},
+                {"kind": "hotel", "name": "Hotel", "basis": "per_night",
+                 "price": {"amount": 120, "currency": "EUR", "as_of": as_of}},
+            ],
+        }), encoding="utf-8")
+        result = subprocess.run(
+            [sys.executable, "-B", str(SCRIPTS / "trip.py"), "stay", SLUG, "--candidates", str(candidates)],
+            capture_output=True, text=True, env=self.env, cwd=str(APP),
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_a_plan_without_a_stay_comparison_has_no_section(self) -> None:
+        self.assertNotIn("Where to sleep", self._render())
+
+    def test_the_comparison_is_written_to_the_workspace(self) -> None:
+        self._compare()
+        written = json.loads((self.dir / "stays.json").read_text(encoding="utf-8"))
+        self.assertEqual(written["nights"], 4)
+        self.assertEqual(written["choice"]["kind"], "private-room")
+        # Ranked cheapest first: the dorm is the cheapest and was still ruled out.
+        self.assertEqual([row["kind"] for row in written["candidates"]], ["hostel", "private-room", "hotel"])
+        self.assertEqual(written["disqualified"][0]["kind"], "hostel")
+
+    def test_the_page_carries_every_kind_compared_and_the_choice(self) -> None:
+        self._compare()
+        html = self._render()
+        self.assertIn("Where to sleep", html)
+        # The stay's whole total for this party, not its nightly rate.
+        for phrase in ("private-room", "hostel", "hotel", "Room in a home", "180.0", "22.5",
+                       "ruled out", "shared room", "20 cheaper"):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, html)
+
+    def test_the_provenance_note_names_the_stay_and_what_it_beat(self) -> None:
+        self._compare()
+        self._render()
+        note = (self.dir / "PROVENANCE.md").read_text(encoding="utf-8")
+        self.assertIn("## Where to sleep", note)
+        self.assertIn("Room in a home", note)
+        self.assertIn("the cheapest of the 3 compared was not taken", note)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

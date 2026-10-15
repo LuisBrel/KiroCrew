@@ -13,6 +13,7 @@ data/trips/<slug>/
 ├── options.json        the compared shortlist
 ├── plan.json           days, variants, legs, budget and the pitch
 ├── pricecards.md       prepared searches the owner runs themselves
+├── stays.json          the ranked stays, and which one was taken
 ├── PROVENANCE.md       the trip's own provenance note
 ├── trip.html           the artifact
 └── media/              licensed images, with attribution
@@ -34,6 +35,7 @@ that owns it.
 | `options.json` | `alternatives[]`: an `id`, a `total`, and evidence ids | shortlist step | 2–4 alternatives, each with a total price (amount, currency, `as_of`, terms, `total_included`) and at least one resolvable evidence id |
 | `plan.json` | `days[]` (`date`, `variants{chill, balanced, active}` with `items[]`, `weather_alternate`); `legs[]` (`from`, `to`, `tz_offset`, `arrival_date`, price); `budget{total, unknown_spend}`; `pitch[]` (`sentence` + evidence ids) | compose step | all three variants present with items; every day has a weather alternate, and anything it swaps with is a day in the plan; every item cites an existing evidence id; every inter-city leg has a zone offset and an arrival date; the budget has a total and a non-empty unknown-spend line; every pitch sentence cites an id |
 | `pricecards.md` | prepared searches for sites that forbid automation: the site, what to look up, what to record — so the owner reads the price themselves | research step | each card names the site and the number to capture. Judgement; `check` does not open it |
+| `stays.json` | the lodging comparison: every candidate with its kind and basis, the totals for this party over these nights, the verdict, what the preferences ruled out and what the cheaper option gave up | `trip.py stay <slug> --candidates file.json` (`references/lodging.md`) | a candidate without a basis is refused rather than compared; the file is what the plan's **Where to sleep** table and its lodging budget line both come from. Judgement; `check` does not open it |
 | `PROVENANCE.md` | the trip's provenance note: what was read and when, what is `owner-read`, what is blocked, what stays unknown | compose step | every claim maps to an id in `sources.jsonl`. Judgement; `check` does not open it |
 | `trip.html` | the rendered artifact — self-contained (`references/output-format.md`) | render step (`trip.py render`) | sources and read dates carried inline. Judgement; `check` does not open it |
 | `media/` | licensed images with their attribution | research step | every image carries its licence and attribution. `check` does not open it |

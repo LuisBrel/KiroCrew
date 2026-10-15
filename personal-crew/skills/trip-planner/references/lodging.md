@@ -152,3 +152,11 @@ not a best, and the cancellation terms are read before anything is paid.
 This file compares, prices and prepares the exact request text. It never books,
 holds, pays or guarantees, and it never handles payment details; the click is the
 traveller's.
+
+Every run of `stay` leaves its ranking behind as `stays.json` in the trip's own
+directory, so the comparison is not a number that scrolls out of a terminal: the
+rendered plan prints a **Where to sleep** table from it — each kind, its total for
+this party over these nights, per person per night, and the terms — followed by the
+verdict and what the option that was not taken would have cost. `PROVENANCE.md`
+carries the same choice and reason next to the route choice. Re-running `stay`
+rewrites the file; nothing else reads it, and `check` does not require it.

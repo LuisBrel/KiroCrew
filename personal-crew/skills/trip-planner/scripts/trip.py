@@ -318,7 +318,36 @@ def cmd_stay(args) -> int:
     except stay_mod.StayError as exc:
         _emit({"ok": False, "error": str(exc)})
         return 1
+    import datetime as _dt
+
+    # The comparison is left behind, not only printed: the rendered plan and its
+    # provenance both read it back, so which kind of stay was taken and what it beat
+    # survives the terminal that produced it.
+    stays = {
+        "slug": args.slug,
+        "as_of": _dt.datetime.now(_dt.UTC).date().isoformat(),
+        "currency": comparison["currency"],
+        "nights": comparison["nights"],
+        "party": comparison["party"],
+        "spread": comparison["spread"],
+        "preferences": payload.get("preferences") or {},
+        "candidates": [
+            {"rank": row["rank"], "kind": row["kind"], "name": row["name"],
+             "total": row["effective"]["total"], "per_person": row["effective"]["per_person"],
+             "per_night": row["effective"]["per_night"],
+             "per_person_per_night": row["effective"]["per_person_per_night"],
+             "private": row["private"], "kitchen": row["kitchen"],
+             "cancellation": row["cancellation"], "url": row["url"],
+             "evidence": list(row["evidence"] or [])}
+            for row in comparison["rows"]
+        ],
+        "choice": result["choice"], "why": result["why"], "notes": result["notes"],
+        "disqualified": result["disqualified"], "caveat": result["caveat"],
+    }
+    written = workspace.dir_for(args.slug) / "stays.json"
+    written.write_text(json.dumps(stays, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     _emit({"ok": True,
+           "stays": "data/trips/" + args.slug + "/stays.json",
            "comparison": {k: comparison[k] for k in ("currency", "nights", "party", "spread")},
            "table": [
                {"rank": row["rank"], "kind": row["kind"], "name": row["name"],
