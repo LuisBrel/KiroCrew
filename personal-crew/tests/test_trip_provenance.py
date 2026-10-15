@@ -170,6 +170,30 @@ class ProvenanceTests(unittest.TestCase):
         errors = workspace.check(SLUG)["errors"]
         self.assertTrue(any("as_of is in the future" in e for e in errors), errors)
 
+    def test_an_evidence_stamp_in_the_future_is_an_error(self) -> None:
+        """Prices and profile entries refused it; the spine — the odd one out — did not:
+        a line "read in 2031" passed a green gate as a fresh fact."""
+        spine = self.root / "data" / "trips" / SLUG / "sources.jsonl"
+        log = evidence.EvidenceLog(spine)
+        log.add(claim="a venue read in 2031", url="https://example.org/v", source="a page",
+                kind="fetched", fact="venue", retrieved_at="2031-01-01T00:00:00+00:00")
+        log.save()
+        result = workspace.check(SLUG)
+        self.assertFalse(result["ok"])
+        self.assertTrue(any("retrieved_at is in the future" in e for e in result["errors"]),
+                        result["errors"])
+        self.assertFalse([w for w in result["warnings"] if "past its 14-day bound" in w],
+                         "a future stamp is not a stale one")
+
+    def test_an_evidence_stamp_nobody_can_parse_is_an_error(self) -> None:
+        spine = self.root / "data" / "trips" / SLUG / "sources.jsonl"
+        log = evidence.EvidenceLog(spine)
+        log.add(claim="a fact with a nonsense stamp", url="https://example.org/x", source="a page",
+                kind="fetched", retrieved_at="the day before yesterday")
+        log.save()
+        errors = workspace.check(SLUG)["errors"]
+        self.assertTrue(any("retrieved_at is not a date" in e for e in errors), errors)
+
     def test_a_price_with_no_scope_is_flagged_rather_than_silent(self) -> None:
         log = evidence.EvidenceLog(self.root / "data" / "trips" / SLUG / "sources.jsonl")
         log.add(claim="a fare with no scope", url="https://air.example/fare", source="airline",

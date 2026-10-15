@@ -14,6 +14,11 @@ data/trips/<slug>/
 ├── plan.json           days, variants, legs, budget and the pitch
 ├── pricecards.md       prepared searches the owner runs themselves
 ├── stays.json          the ranked stays, and which one was taken
+├── render.json         what the last render produced, and the gate's verdict
+├── history.jsonl       one line per stage the run recorded (append-only)
+├── sources.jsonl.lock  the spine's write lock — empty, expected, not corruption
+├── PARTIAL.md          written only when a run passed its wall-clock limit
+├── superseded-<stamp>/  a trip started over with `init --force`
 ├── PROVENANCE.md       the trip's own provenance note
 ├── trip.html           the artifact
 └── media/              licensed images, with attribution
@@ -38,6 +43,8 @@ that owns it.
 | `stays.json` | the lodging comparison: every candidate with its kind and basis, the totals for this party over these nights, the verdict, what the preferences ruled out and what the cheaper option gave up | `trip.py stay <slug> --candidates file.json` (`references/lodging.md`) | a candidate without a basis is refused rather than compared; the file is what the plan's **Where to sleep** table and its lodging budget line both come from. Judgement; `check` does not open it |
 | `PROVENANCE.md` | the trip's provenance note: what was read and when, what is `owner-read`, what is blocked, what stays unknown | compose step | every claim maps to an id in `sources.jsonl`. Judgement; `check` does not open it |
 | `trip.html` | the rendered artifact — self-contained (`references/output-format.md`) | render step (`trip.py render`) | sources and read dates carried inline. Judgement; `check` does not open it |
+| `render.json` | what the render produced and what the gate said: `check_ok`, `check_errors`, `pages_driven`, `degradation`, `blocked`, `images`, `unreadable` counts | render step | the verdict travels with the page; a host reads this instead of parsing the artifact. `check` does not open it |
+| `history.jsonl` | one line per recorded stage (`advance`), append-only, with the note and the time | run steps (`trip.py advance`) | the clock and `PARTIAL.md` report `stages_done` from it, de-duplicated |
 | `media/` | licensed images with their attribution, one record per image name | research step (`trip.py media`) | every image carries its licence and attribution; the file itself must exist, be inside this folder (a file elsewhere is copied in), and be small enough to inline — 8 MB. `check` does not open it |
 
 ## `sources.jsonl`, the citation spine
@@ -109,8 +116,8 @@ truth, and the watcher has no opinion of its own.
 | Key | Meaning |
 |---|---|
 | `departure_date` | the date the T-48 h and T-24 h checkpoints count back from |
-| `options[]` | what to re-check: `id`, `label`, `url`, and the `fields` that matter (a price, an availability line) |
-| `options[].lane` | `http` (default) or `browser`. Use `browser` for a page that renders its prices client-side or answers a plain fetch with a challenge, with `site` naming the pack whose recipe reads it — the travel packs are `google-flights`, `skyscanner`, `booking`, `airbnb` and `sj`, and `references/sites/README.md` indexes every pack |
+| `options[]` | what to re-check: `id`, `label`, `url`, and the `fields` that matter — the watcher compares prices today (`"fields": ["price"]`); a phrase the page must still contain goes in `require_text` |
+| `options[].lane` | `http` (default) or `browser`. Use `browser` for a page that renders its prices client-side or answers a plain fetch with a challenge, with `site` naming the pack whose recipe reads it. Four packs have a watcher lane — `google-flights`, `skyscanner`, `booking`, `airbnb`; `vendor-skills/ego-browser/references/sites/README.md` indexes every pack, and `sj` is a pack the watcher has no extractor for (the page it serves without a session states no price — probed 2026-10-15 — and the SJ monitor's own script is the working precedent for that site) |
 | `options[].site` | the site pack the browser lane reads through; required when `lane` is `browser` |
 | `options[].wait_ms` | how long the browser waits for the client-rendered page, 1000–30000 ms |
 | `options[].require_text` | a string the page must still contain, so a silent redesign reads as unreadable rather than as unchanged |
@@ -135,8 +142,7 @@ once, not ten times.
 **A challenging page is watched through the browser lane, not skipped.** The plain
 lane is a keyless fetch: right for a server-rendered page, useless for a
 client-rendered one (Google Flights) or one that answers a plain fetch with a
-challenge (Booking.com). Those use `"lane": "browser"` with the site's pack, which is
-how the SJ monitor in this workspace already reads its operator's site. Measured on
+challenge (Booking.com). Those use `"lane": "browser"` with the site's pack. Measured on
 the acceptance trip: with the plain lane both sources reported `blocked` on every
 run; with the browser lane both read a price (€174 and €356) and nothing was
 invented. The browser lane's marker check is what stops a mismatch: the flight

@@ -109,6 +109,9 @@ def clock(started_at: str | None, *, limit_minutes: int = DEFAULT_LIMIT_MINUTES,
         "started_at": started.isoformat(),
         "elapsed_minutes": round(elapsed, 1),
         "remaining_minutes": round(limit_minutes - elapsed, 1),
+        # Compared raw: a run that has used a fraction more than its limit is over it. The
+        # earlier contradiction came from a *limit of zero* ("0.0 minutes of 0"), which the
+        # CLI now refuses — there is no such thing as a run allowed no time at all.
         "over_limit": (not ahead) and elapsed > limit_minutes,
         "limit_minutes": limit_minutes,
         "stages_done": done,

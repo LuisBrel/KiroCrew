@@ -64,7 +64,10 @@ def _read(path: Path, default=None):
         # other reader rejects: a budget line of `NaN` passed the gate and the page printed
         # "nan EUR".
         loaded = json.loads(path.read_text(encoding="utf-8"), parse_constant=_no_non_finite)
-    except ValueError:
+    except (OSError, ValueError):
+        # `OSError` too: a file that exists but cannot be *read* (a permission change, an
+        # ACL, a sync fault) raised `PermissionError` straight out of the gate, so `check`
+        # printed a stack trace instead of its verdict.
         return default
     # Every workspace file is an object. A hand-edited or half-written list used to reach
     # the checker as a `list` and die inside it with an AttributeError, which is a
@@ -86,8 +89,10 @@ def unreadable_files(slug: str) -> list[str]:
         if not path.is_file():
             continue
         try:
-            loaded = json.loads(path.read_text(encoding="utf-8"))
-        except ValueError:
+            # The same reader as `_read`: plain `json.loads` accepted a `NaN` that `_read`
+            # refuses, so a file the gate could not read was not on this list either.
+            loaded = json.loads(path.read_text(encoding="utf-8"), parse_constant=_no_non_finite)
+        except (OSError, ValueError):
             out.append(name)
             continue
         if not isinstance(loaded, dict):
@@ -184,7 +189,8 @@ def check(slug: str) -> dict:
 
     request = data["request"]
     if not isinstance(request, dict):
-        errors.append("request.json is missing or unreadable")
+        errors.append("request.json is present but not readable as an intake"
+                      if "request.json" in unreadable_files(slug) else "request.json is missing")
     else:
         for key in REQUIRED_REQUEST:
             if request.get(key) in (None, "", [], {}):
@@ -202,15 +208,31 @@ def check(slug: str) -> dict:
         for key in ("amount", "currency", "basis"):
             if budget.get(key) in (None, ""):
                 errors.append(f"request.json: budget.{key} is missing")
-        if request.get("date_kind") == "fixed" and not (request.get("date_start") and request.get("date_end")):
+        date_kind = request.get("date_kind")
+        if date_kind not in ("fixed", "window"):
+            # An unknown value used to fall through both branches: `"date_kind": "someday"`
+            # passed with no dates at all and the page printed an empty range as fact.
+            errors.append(f"request.json: date_kind must be fixed or window, got {date_kind!r}")
+        elif date_kind == "fixed" and not (request.get("date_start") and request.get("date_end")):
             errors.append("request.json: fixed dates need date_start and date_end")
-        if request.get("date_kind") == "window" and not (request.get("window_earliest") and request.get("window_latest")):
+        elif date_kind == "window" and not (request.get("window_earliest") and request.get("window_latest")):
             errors.append("request.json: a window needs window_earliest and window_latest")
+        # Presence is not a date: `date_start: "2026-13-45"` passed and the page published
+        # it in the header. Every downstream price, rule window and calendar claim hangs on
+        # these two fields.
+        for key in ("date_start", "date_end", "window_earliest", "window_latest"):
+            value = request.get(key)
+            if value in (None, ""):
+                continue
+            try:
+                datetime.strptime(str(value)[:10], "%Y-%m-%d")
+            except ValueError:
+                errors.append(f"request.json: {key} must be an ISO date (YYYY-MM-DD), got {value!r}")
 
     if not data["profile"]:
         broken = "profile.json" in unreadable_files(slug)
-        errors.append("profile.json exists but is not readable JSON — repair it or re-record it"
-                      if broken else "profile.json is missing")
+        errors.append("profile.json is present but not readable as a destination profile — "
+                      "repair it or re-record it" if broken else "profile.json is missing")
         completion = {"missing": list(profile_mod.REQUIRED_CATEGORIES), "undated": [], "stale": {},
                       "stale_critical": [], "unknown": [], "unparsable": [], "dated_in_the_future": []}
     else:
@@ -238,7 +260,8 @@ def check(slug: str) -> dict:
                 warnings.append(f"profile: {name} is {age} days old — label it in the plan")
 
     if not data["skeleton"]:
-        errors.append("skeleton.json is missing")
+        errors.append("skeleton.json is present but not readable as a skeleton"
+                      if "skeleton.json" in unreadable_files(slug) else "skeleton.json is missing")
     else:
         errors.extend(f"skeleton: {p}" for p in skeleton_mod.validate(data["skeleton"]))
 
@@ -262,6 +285,20 @@ def check(slug: str) -> dict:
             errors.append(f"{where}: no url and no source — it cannot be cited")
         if not record.get("retrieved_at"):
             errors.append(f"{where}: no retrieved_at")
+        else:
+            # The references are flat about this ("a stamp dated in the future is an error
+            # rather than a fresh read"), and the spine was the one place that never asked:
+            # a line read "in 2031" passed a green gate as a fresh fact.
+            try:
+                read_at = datetime.fromisoformat(str(record["retrieved_at"]).replace("Z", "+00:00"))
+            except ValueError:
+                errors.append(f"{where}: retrieved_at is not a date — {record['retrieved_at']!r}")
+            else:
+                if read_at.tzinfo is None:
+                    read_at = read_at.replace(tzinfo=UTC)
+                if read_at > datetime.now(UTC) + timedelta(minutes=5):
+                    errors.append(f"{where}: retrieved_at is in the future "
+                                  f"({record['retrieved_at']}) — a read that has not happened")
         price = record.get("price")
         if price:
             if record.get("status") != "read":
@@ -283,7 +320,15 @@ def check(slug: str) -> dict:
                 warnings.append(f"{where}: owner-read price is past 72 h — ask for a fresh read")
         else:
             fact = str(record.get("fact") or "").lower()
-            if fact in ("venue", "advisory", "background") and not is_fresh(record, fact):
+            # A stamp in the future is an error above; saying it is "past its bound" as well
+            # would send the writer to re-read a fact instead of to fix the date.
+            ahead = False
+            try:
+                read_at = datetime.fromisoformat(str(record.get("retrieved_at") or "").replace("Z", "+00:00"))
+                ahead = read_at.replace(tzinfo=read_at.tzinfo or UTC) > datetime.now(UTC) + timedelta(minutes=5)
+            except ValueError:
+                ahead = False
+            if fact in ("venue", "advisory", "background") and not ahead and not is_fresh(record, fact):
                 bound_days = FRESHNESS_HOURS[fact] // 24
                 warnings.append(
                     f"{where}: this {fact} fact is past its {bound_days}-day bound — re-read it or label it")
@@ -306,7 +351,9 @@ def check(slug: str) -> dict:
     options = data["options"]
     alternatives = _list(_dict(options).get("alternatives"))
     if not isinstance(options, dict) or not alternatives:
-        errors.append("options.json: no alternatives recorded")
+        errors.append("options.json is present but not readable as a shortlist"
+                      if "options.json" in unreadable_files(slug)
+                      else "options.json: no alternatives recorded")
     elif not all(isinstance(alt, dict) for alt in alternatives):
         errors.append("options.json: every alternative must be an object")
     elif len(alternatives) < 2:
@@ -327,7 +374,8 @@ def check(slug: str) -> dict:
 
     plan = data["plan"]
     if not isinstance(plan, dict):
-        errors.append("plan.json is missing or unreadable")
+        errors.append("plan.json is present but not readable as a plan"
+                      if "plan.json" in unreadable_files(slug) else "plan.json is missing")
     else:
         days = plan.get("days")
         if _wrong_type(days, list, "plan: days", errors):
@@ -403,6 +451,14 @@ def check(slug: str) -> dict:
             for key in ("amount", "currency"):
                 if budget_total.get(key) in (None, ""):
                     errors.append(f"plan: the budget total is missing {key}")
+            # The line branch has always refused a non-number; the total — the number every
+            # other line is read against — was checked for presence only, so prose (and a
+            # boolean) passed and the page printed it as a sum of the lines.
+            amount = budget_total.get("amount")
+            if not isinstance(amount, (int, float)) or isinstance(amount, bool):
+                errors.append("plan: the budget total amount must be a number")
+            elif isinstance(amount, float) and not math.isfinite(amount):
+                errors.append("plan: the budget total amount is not a finite number")
         chosen = plan.get("chosen")
         if _wrong_type(chosen, dict, "plan: chosen", errors):
             chosen = {}

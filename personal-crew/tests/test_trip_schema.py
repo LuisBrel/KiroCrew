@@ -12,6 +12,7 @@ from pathlib import Path
 
 APP = Path(__file__).resolve().parents[1]
 CLI = APP / "skills" / "trip-planner" / "scripts" / "trip.py"
+SLUG = "kyoto-and-tokyo-2027-03"
 sys.path.insert(0, str(APP / "skills" / "trip-planner" / "scripts"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -132,8 +133,6 @@ class SchemaTests(unittest.TestCase):
         self.assertGreaterEqual(result["counts"]["evidence"], 4)
 
 
-if __name__ == "__main__":
-    unittest.main(verbosity=2)
 class BudgetMoneyTests(unittest.TestCase):
     """The plan's own headline number was the one money figure the gate never checked."""
 
@@ -226,6 +225,97 @@ class ShapeFuzzTests(unittest.TestCase):
 
 
 class WrongTypeFileTests(unittest.TestCase):
+    """A file that exists but cannot be read is named, never a stack trace."""
+
+    def test_an_unreadable_workspace_file_is_named_by_the_gate(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tripfix.build(root)
+            target = root / "data" / "trips" / SLUG / "plan.json"
+            target.chmod(0o000)
+            env = {**os.environ, "TRIPDESK_DATA_DIR": str(root / "data"), "PYTHONDONTWRITEBYTECODE": "1"}
+            try:
+                result = subprocess.run([sys.executable, "-B", str(CLI), "check", SLUG],
+                                        capture_output=True, text=True, env=env, cwd=str(APP))
+            finally:
+                target.chmod(0o644)
+            self.assertNotIn("Traceback", result.stderr, result.stderr)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            errors = json.loads(result.stdout)["errors"]
+            self.assertTrue(any("plan.json is present but not readable" in e for e in errors), errors)
+
+    def test_a_wrong_typed_file_is_named_as_corrupt_not_missing(self) -> None:
+        for name, stat in (("skeleton.json", "a skeleton"), ("options.json", "a shortlist"),
+                           ("plan.json", "a plan"), ("request.json", "an intake")):
+            with self.subTest(name=name):
+                with tempfile.TemporaryDirectory() as tmp:
+                    root = Path(tmp)
+                    tripfix.build(root)
+                    (root / "data" / "trips" / SLUG / name).write_text("[]", encoding="utf-8")
+                    errors = workspace.check(SLUG)["errors"]
+                    self.assertTrue(any(f"{name} is present but not readable as {stat}" in e for e in errors),
+                                    errors)
+                    self.assertFalse(any(f"{name} is missing" in e for e in errors), errors)
+
+    def test_a_nan_in_a_workspace_file_is_named_as_corrupt(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tripfix.build(root)
+            (root / "data" / "trips" / SLUG / "profile.json").write_text('{"categories": NaN}',
+                                                                        encoding="utf-8")
+            errors = workspace.check(SLUG)["errors"]
+            self.assertTrue(any("profile.json is present but not readable" in e for e in errors), errors)
+
+
+class DateFieldTests(unittest.TestCase):
+    """Presence is not a date, and a `date_kind` nobody knows skips the date rule."""
+
+    def _mutate(self, root: Path, fn) -> dict:
+        path = root / "data" / "trips" / SLUG / "request.json"
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        fn(payload)
+        path.write_text(json.dumps(payload), encoding="utf-8")
+        return workspace.check(SLUG)
+
+    def test_a_date_that_is_not_a_date_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tripfix.build(root)
+            result = self._mutate(root, lambda req: req.update({"date_start": "2026-13-45",
+                                                                "date_end": "2027-13-99"}))
+            self.assertFalse(result["ok"])
+            self.assertTrue(any("date_start must be an ISO date" in e for e in result["errors"]),
+                            result["errors"])
+
+    def test_a_date_kind_nobody_knows_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tripfix.build(root)
+
+            def strip_dates(req):
+                req["date_kind"] = "someday"
+                for key in ("date_start", "date_end", "window_earliest", "window_latest"):
+                    req.pop(key, None)
+
+            result = self._mutate(root, strip_dates)
+            self.assertFalse(result["ok"], "a trip with no dates must not pass the gate")
+            self.assertTrue(any("date_kind must be fixed or window" in e for e in result["errors"]),
+                            result["errors"])
+
+
+class TotalAmountTests(unittest.TestCase):
+    def test_the_budget_total_amount_must_be_a_number(self) -> None:
+        for wrong in ("about 2900, mostly quoted", True):
+            with self.subTest(amount=wrong):
+                with tempfile.TemporaryDirectory() as tmp:
+                    root = Path(tmp)
+                    tripfix.build(root)
+                    path = root / "data" / "trips" / SLUG / "plan.json"
+                    payload = json.loads(path.read_text(encoding="utf-8"))
+                    payload["budget"]["total"]["amount"] = wrong
+                    path.write_text(json.dumps(payload), encoding="utf-8")
+                    errors = workspace.check(SLUG)["errors"]
+                    self.assertTrue(any("budget total amount must be a number" in e for e in errors), errors)
     """A hand-edited workspace file of the wrong type is a named refusal, not a traceback."""
 
     def test_a_workspace_file_that_is_a_list_does_not_crash_the_gate(self) -> None:
@@ -244,3 +334,7 @@ class WrongTypeFileTests(unittest.TestCase):
                     self.assertNotIn("Traceback", checked.stderr, f"{name}: {checked.stderr}")
                     self.assertEqual(checked.returncode, 1, checked.stdout + checked.stderr)
                     self.assertFalse(json.loads(checked.stdout)["ok"])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

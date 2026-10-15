@@ -183,7 +183,7 @@ class CliTests(unittest.TestCase):
         result = self.run_cli("check", SLUG)
         self.assertEqual(result.returncode, 1)
         errors = json.loads(result.stdout)["errors"]
-        self.assertTrue(any("not readable JSON" in e for e in errors), errors)
+        self.assertTrue(any("not readable as a destination profile" in e for e in errors), errors)
         self.assertFalse(any("profile.json is missing" in e for e in errors), errors)
 
     def test_passmath_with_no_offers_refuses_instead_of_ranking_nothing(self) -> None:

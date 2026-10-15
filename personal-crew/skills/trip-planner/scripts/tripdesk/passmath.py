@@ -13,6 +13,8 @@ case the plan says so and the decision moves to flexibility.
 
 from __future__ import annotations
 
+from datetime import datetime
+
 CLOSE_MARGIN_ABS = 20.0
 CLOSE_MARGIN_PCT = 0.05
 
@@ -32,6 +34,10 @@ def _money(item: dict, label: str) -> tuple[float, str, str]:
         raise PassMathError(f"{label}: no currency")
     if not as_of:
         raise PassMathError(f"{label}: no as_of — a verdict needs dated prices")
+    try:
+        datetime.strptime(str(as_of)[:10], "%Y-%m-%d")
+    except ValueError:
+        raise PassMathError(f"{label}: as_of must be an ISO date (YYYY-MM-DD), got {as_of!r}") from None
     if not (price.get("source") or item.get("source")):
         raise PassMathError(f"{label}: no source — an unattributed price cannot decide anything")
     return float(amount), str(currency), str(as_of)

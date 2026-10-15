@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
+import json
+import os
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 APP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(APP / "skills" / "trip-planner" / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import tripfix  # noqa: E402
 from tripdesk import rules as rules_mod  # noqa: E402
 
 
@@ -100,6 +105,46 @@ class RuleDateFormatTests(unittest.TestCase):
         rule_set = {"key": "xx.entry", "versions": [{"value": "a rule", "source": "authority",
                                                      "valid_from": "not-a-date"}]}
         self.assertIsNone(rules_mod.resolve(rule_set, "2026-11-01"))
+
+
+class RulePayloadTests(unittest.TestCase):
+    """The dates the rules are resolved against must be dates, and there must be some."""
+
+    def _rules_file(self, root: Path, payload: dict) -> Path:
+        path = root / "rules.json"
+        path.write_text(json.dumps(payload), encoding="utf-8")
+        return path
+
+    def test_a_dates_string_is_refused_rather_than_split_into_characters(self) -> None:
+        """`"2027-03-21"` was iterated per character, so ten "dates" were reported green."""
+        import subprocess
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tripfix.build(root)
+            path = self._rules_file(root, {"rules": {"entry": [{"value": "x", "source": "s"}]},
+                                           "dates": "2027-03-21"})
+            env = {**os.environ, "TRIPDESK_DATA_DIR": str(root / "data"), "PYTHONDONTWRITEBYTECODE": "1"}
+            result = subprocess.run([sys.executable, "-B", str(APP / "skills" / "trip-planner" / "scripts" / "trip.py"),
+                                     "rules", "kyoto-and-tokyo-2027-03", "--rules", str(path)],
+                                    capture_output=True, text=True, env=env, cwd=str(APP))
+            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self.assertIn("dates must be a list", json.loads(result.stdout)["error"])
+
+    def test_no_dates_is_refused_rather_than_green(self) -> None:
+        """The mirror of `{"rules": {}}`, which is already a refusal."""
+        import subprocess
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tripfix.build(root)
+            path = self._rules_file(root, {"rules": {"entry": [{"value": "x", "source": "s"}]}})
+            env = {**os.environ, "TRIPDESK_DATA_DIR": str(root / "data"), "PYTHONDONTWRITEBYTECODE": "1"}
+            result = subprocess.run([sys.executable, "-B", str(APP / "skills" / "trip-planner" / "scripts" / "trip.py"),
+                                     "rules", "kyoto-and-tokyo-2027-03", "--rules", str(path)],
+                                    capture_output=True, text=True, env=env, cwd=str(APP))
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn("names no dates", json.loads(result.stdout)["error"])
 
 
 if __name__ == "__main__":

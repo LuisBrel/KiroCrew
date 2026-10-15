@@ -126,7 +126,7 @@ def cmd_init(args) -> int:
     WORKSHELF = (
         "request.json", "profile.json", "skeleton.json", "options.json", "plan.json",
         "sources.jsonl", "stays.json", "pricecards.md", "PROVENANCE.md", "trip.html",
-        "render.json", "history.jsonl", "PARTIAL.md", "watch.json",
+        "render.json", "history.jsonl", "PARTIAL.md", "watch.json", "sources.jsonl.lock",
     )
     existing = [name for name in WORKSHELF if (base / name).is_file()]
     if existing and not args.force:
@@ -277,6 +277,22 @@ def cmd_rules(args) -> int:
     if not _require_workspace(args.slug):
         return 2
     payload = _load_json(args.rules)
+    if "dates" in payload and not _shape(payload["dates"], expect=list, what="dates", where=args.rules,
+                                         slug=args.slug):
+        return 2
+    # A string here was iterated per character: `"dates": "2027-03-21"` produced ten "dates"
+    # ("2", "0", "2", "7", …) and answered `ok: true`.
+    for index, stamp in enumerate(payload.get("dates") or []):
+        if not isinstance(stamp, str) or not rules_mod.is_iso_day(stamp):
+            _emit({"ok": False, "slug": args.slug,
+                   "error": f"{args.rules}: dates[{index}] must be an ISO date (YYYY-MM-DD), got {stamp!r}"})
+            return 2
+    if not (payload.get("dates") or []):
+        # A green verdict over zero evaluated dates is the mirror of `{"rules": {}}`, which
+        # is refused: the command exists to say whether a date is covered.
+        _emit({"ok": False, "slug": args.slug,
+               "error": "the rules file names no dates — nothing to resolve the rules against"})
+        return 1
     rule_map = payload.get("rules")
     if not _shape(rule_map, expect=dict, what="rules", where=args.rules, slug=args.slug):
         return 2
@@ -369,6 +385,12 @@ def cmd_clock(args) -> int:
     import datetime as _dt
 
     if not _require_workspace(args.slug):
+        return 2
+    if args.limit_minutes < 1:
+        # A limit of zero or less is not a limit: it wrote a PARTIAL.md reading
+        # "0.0 minutes of 0" beside `over_limit: true`.
+        _emit({"ok": False, "slug": args.slug,
+               "error": f"--limit-minutes must be at least one minute, got {args.limit_minutes}"})
         return 2
     data = workspace.load(args.slug)
     history = workspace.dir_for(args.slug) / "history.jsonl"
@@ -690,7 +712,7 @@ def cmd_render(args) -> int:
     if not _require_workspace(args.slug):
         return 2
     try:
-        _emit(render(args.slug))
+        _emit(render(args.slug, declared=list(getattr(args, "degradation", None) or [])))
     except RenderError as exc:
         _emit({"ok": False, "slug": args.slug, "error": str(exc)})
         return 2
@@ -750,6 +772,14 @@ def build_parser() -> argparse.ArgumentParser:
     ):
         cmd = sub.add_parser(name, help=help_text)
         cmd.add_argument("slug")
+        if name == "render":
+            # A degradation the workspace cannot show: whether Ego Lite is installed and
+            # connected is a fact about the host, so the agent that knows declares it and the
+            # page and `render.json` carry it. The other two labels are derived from files.
+            cmd.add_argument("--degradation", action="append",
+                             choices=("browser-unavailable", "heuristic-only", "partial"),
+                             help="a degradation to record on the page and in render.json: "
+                                  "browser-unavailable means Ego Lite is not installed or connected")
         cmd.set_defaults(func=func)
 
     pm = sub.add_parser("passmath", help="pass versus point-to-point")
@@ -774,7 +804,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     clock = sub.add_parser("clock", help="elapsed time against the run limit")
     clock.add_argument("slug")
-    clock.add_argument("--limit-minutes", dest="limit_minutes", type=int, default=limits.DEFAULT_LIMIT_MINUTES)
+    clock.add_argument("--limit-minutes", dest="limit_minutes", type=int,
+                       default=limits.DEFAULT_LIMIT_MINUTES,
+                       help="the run's wall-clock window in minutes, at least 1")
     clock.add_argument("--new-run", action="store_true",
                        help="this is a new run: start the window now and keep any earlier PARTIAL.md under a dated name")
     clock.add_argument("--started-at", dest="started_at",

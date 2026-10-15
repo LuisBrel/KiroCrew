@@ -195,7 +195,11 @@ class ClockTests(unittest.TestCase):
                                       capture_output=True, text=True, env=env, cwd=str(APP))
 
             self.assertEqual(run("advance", SLUG, "--stage", "intake").returncode, 0)
-            clocked = run("clock", SLUG, "--limit-minutes", "0")
+            request_path = root / "data" / "trips" / SLUG / "request.json"
+            request = json.loads(request_path.read_text(encoding="utf-8"))
+            request["run_started_at"] = (datetime.now(UTC) - timedelta(minutes=2)).replace(microsecond=0).isoformat()
+            request_path.write_text(json.dumps(request), encoding="utf-8")
+            clocked = run("clock", SLUG, "--limit-minutes", "1")
             self.assertEqual(clocked.returncode, 1, clocked.stdout + clocked.stderr)
             payload = json.loads(clocked.stdout)
             self.assertTrue(payload["over_limit"])

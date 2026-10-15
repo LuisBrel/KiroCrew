@@ -73,7 +73,7 @@ what is done to salads, and which foods are risky raw. "The locals drink it" is 
 |---|---|
 | Climate normals for the dates | layers, rain shell, UV protection, footwear for wet ground |
 | The walking the plan demands | one broken-in pair, and how many walking days decide a second |
-| A formal venue | one outfit; the venue's own dress code is the source (`sops/venue-verification.md`) |
+| A formal venue | one outfit; the venue's own dress code is the source ([the shared contract](../../../sops/venue-verification.md)) |
 | Laundry availability | the ratio of nights to items, and whether a bag can be halved |
 | The baggage allowance already priced | bag size and weight — the allowance was a line in the cost, so the bag must match it (`references/transport-and-passes.md`) |
 

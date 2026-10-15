@@ -15,6 +15,8 @@ gives up and what the kitchen is worth against the food line.
 
 from __future__ import annotations
 
+from datetime import datetime
+
 KINDS = ("hotel", "hostel", "hostel-private", "private-room", "apartment", "aparthotel",
          "guesthouse", "b&b", "homestay", "camping")
 BASES = ("per_stay", "per_person", "per_night", "per_person_per_night")
@@ -43,8 +45,15 @@ def candidate(kind: str, name: str, *, price: dict, basis: str, nights: int, par
     currency = (price or {}).get("currency")
     if amount is None or not currency:
         raise StayError(f"{name}: a price needs an amount and a currency")
-    if not (price or {}).get("as_of"):
+    as_of = (price or {}).get("as_of")
+    if not as_of:
         raise StayError(f"{name}: a price needs as_of (the day it was read)")
+    try:
+        datetime.strptime(str(as_of)[:10], "%Y-%m-%d")
+    except ValueError:
+        # An unparseable date used to be accepted and then dropped from `stays.json`
+        # entirely, so the comparison lost the day it was priced on without saying so.
+        raise StayError(f"{name}: as_of must be an ISO date (YYYY-MM-DD), got {as_of!r}") from None
     for label, item in (("fee", fees), ("deposit", deposit)):
         if item and item.get("currency") and item["currency"] != currency:
             raise StayError(f"{name}: the {label} is in {item['currency']}, the price in {currency}")

@@ -169,6 +169,9 @@ def _item(item: dict, records: dict[str, dict]) -> str:
         money = f'{cost.get("amount")} {cost.get("currency") or "(no currency recorded)"}'
         bits.append(f"{_esc(money)}{read}".strip())
     address = f' — {_esc(item["address"])}' if item.get("address") else ""
+    # "the opening times verified, with the day they were read": the field was required by
+    # the output contract and read by nothing, so a venue's hours never reached the card.
+    hours = _esc(item.get("hours")) if item.get("hours") else ""
     # Coordinates sit with the stop they belong to, and only when the plan really has
     # them: the card is read at a venue with no signal, where a wrong pin is worse than
     # none. `render_route_svg` stays schematic and invents nothing either.
@@ -188,6 +191,7 @@ def _item(item: dict, records: dict[str, dict]) -> str:
     evidence = ", ".join(_link(rid, records) for rid in _ids(item))
     return (
         f'<li><b>{_esc(item.get("name"))}</b>{address}{flags}'
+        f'{f"<div class=\"meta\">hours: {hours}</div>" if hours else ""}'
         f'{where}'
         f'<div class="meta">{" · ".join(bits)}</div>'
         + (f'<div class="meta">booking — {book_bits}</div>' if book_bits else "")
@@ -196,7 +200,7 @@ def _item(item: dict, records: dict[str, dict]) -> str:
     )
 
 
-def render(slug: str) -> dict:
+def render(slug: str, *, declared: list[str] | None = None) -> dict:
     base = workspace.dir_for(slug)
     if not (base / "request.json").is_file():
         # Writing the page would otherwise fail later and less clearly: the artifact's
@@ -248,6 +252,44 @@ def render(slug: str) -> dict:
     if unknown_categories:
         out.append(f'<p class="warn">Could not confirm: {_esc(", ".join(sorted(unknown_categories)))}</p>')
 
+    # The degradation labels, derived from the workspace rather than declared: the docs say
+    # these may never be silent, and nothing in the engine could see them before. Each is a
+    # fact about the files — no page driven, a page classified without a model, an earlier
+    # run stopped at its limit — and each is printed at the top and written to render.json.
+    cards = sorted((data["dir"] / "cards").glob("*.json")) if (data["dir"] / "cards").is_dir() else []
+    # Two of the three labels are derived from files, because the files prove them:
+    # `heuristic-only` from a card's own trust, `partial` from a PARTIAL.md. The third —
+    # `browser-unavailable` — is a fact about the host (is Ego Lite installed and
+    # connected?), not about the workspace, so it is *declared* by the agent that knows
+    # (`render --degradation browser-unavailable`) rather than inferred. An inference from
+    # "no card was built" would have printed "no page was driven" over a plan whose pages
+    # were read through the browser lane without the pipeline — a false claim on the page.
+    DECLARED_GLOSS = {
+        "browser-unavailable": "browser-unavailable — Ego Lite is not installed or not connected: "
+                               "keyless sources and price cards only",
+        "heuristic-only": "heuristic-only — content classification ran without a local model",
+        "partial": "partial — a destination or a source the routes could not reach",
+    }
+    degradation: list[str] = [DECLARED_GLOSS.get(label, label) for label in (declared or [])]
+    heuristic_only = 0
+    for path in cards:
+        card = _read_json(path)
+        if _as_dict(card).get("trust") == "heuristic-only":
+            heuristic_only += 1
+    if heuristic_only:
+        degradation.append(f"heuristic-only — {heuristic_only} page(s) were classified without "
+                           "a local model, so the content classification is weaker")
+    if not cards:
+        # A fact, not a label: the plan carries no quarantined page, so its claims come from
+        # keyless reads, the owner's own reads or the agent's own records.
+        degradation.append("no page in this plan went through the quarantine pipeline — its "
+                           "claims are keyless reads, the owner's reads and the agent's records")
+    if (data["dir"] / "PARTIAL.md").is_file():
+        degradation.append("partial — an earlier run stopped at its wall-clock limit; read "
+                           "PARTIAL.md for the stages it did not reach")
+    for label in degradation:
+        out.append(f'<p class="warn">{_esc(label)}</p>')
+
     # The page is what gets opened, and `render` used to publish a plan the gate refuses —
     # a missing variant simply absent, no notice anywhere. The verdict travels with it now:
     # a refused plan is still rendered (a partial page is useful) and says so at the top.
@@ -262,7 +304,9 @@ def render(slug: str) -> dict:
                    + "</ul>")
 
     out.append("<h2>Route</h2>")
-    out.append(f"<figure>{route_svg(skeleton, title=_esc(request.get('destination', '')))}</figure>")
+    # No `_esc` here: `route_svg` escapes its own caption, and escaping twice printed
+    # `A&amp;B &quot;x&quot;` for a destination named `A&B "x"`.
+    out.append(f"<figure>{route_svg(skeleton, title=str(request.get('destination') or ''))}</figure>")
     skeleton_stops = [s for s in _as_list(skeleton.get("stops")) if isinstance(s, dict)]
     if skeleton_stops:
         rows = "".join(
@@ -276,7 +320,9 @@ def render(slug: str) -> dict:
             f'<tr><td>{_esc(l.get("from"))} → {_esc(l.get("to"))}</td><td>{_esc(l.get("mode"))}</td>'
             f'<td>{_esc(l.get("depart"))}</td><td>{_esc(l.get("arrive"))}</td><td>{_esc(l.get("arrival_date"))} {_esc(l.get("tz_offset"))}</td>'
             f'<td>{_esc(_as_dict(l.get("price")).get("amount"))} {_esc(_as_dict(l.get("price")).get("currency"))}'
-            f'{" · " + _esc(_as_dict(l.get("price")).get("terms")) if _as_dict(l.get("price")).get("terms") else ""}</td></tr>'
+            f'{" · " + _esc(_as_dict(l.get("price")).get("terms")) if _as_dict(l.get("price")).get("terms") else ""}'
+            f'<div class="meta">{("read " + _esc(str(_as_dict(l.get("price")).get("as_of"))[:10])) if _as_dict(l.get("price")).get("as_of") else "no read date"}'
+            f'{(" · " + ", ".join(_link(r, records) for r in _ids(l))) if _ids(l) else ""}</div></td></tr>'
             for l in [x for x in _as_list(plan.get("legs")) if isinstance(x, dict)]
         )
         out.append(f'<table><tr><th>Leg</th><th>Mode</th><th>Departs</th><th>Arrives</th><th>Arrival date · zone</th><th>Total</th></tr>{rows}</table>')
@@ -360,7 +406,9 @@ def render(slug: str) -> dict:
             rows.append(
                 f'<tr><td>{_esc(cand.get("kind"))}</td><td>{_esc(cand.get("name"))}'
                 f'<div class="meta">{_esc(cand.get("cancellation") or "terms not read")}</div></td>'
-                f'<td>{_esc(cand.get("total"))}<div class="meta">{_esc(cand.get("per_person_per_night"))} per person per night</div></td>'
+                f'<td>{_esc(cand.get("total"))} {_esc(stays.get("currency"))}'
+                f'<div class="meta">{_esc(cand.get("per_person_per_night"))} {_esc(stays.get("currency"))}'
+                f' per person per night</div></td>'
                 f'<td>{_esc(", ".join(has))}</td>'
                 f'<td>{", ".join(_link(r, records) for r in (cand.get("evidence") or [])) or "—"}</td></tr>'
             )
@@ -394,7 +442,7 @@ def render(slug: str) -> dict:
         out.append(f'<p class="meta">{note} — {_esc(alternate.get("reason"))}. Hard end {_esc(day.get("hard_end"))}.</p>')
         card_facts = []
         if emergency:
-            card_facts.append(f'Emergency numbers {_esc(emergency)}')
+            card_facts.append(f"Emergency numbers {emergency}")
         card_facts.append("booking reference ____")
         out.append(f'<p class="meta">{_esc(" · ".join(card_facts))}</p>')
         for variant in ("balanced", "chill", "active"):
@@ -425,10 +473,11 @@ def render(slug: str) -> dict:
                 rows += (f'<div class="meta">a sum of the lines above, read '
                          f'{_esc(dates[-1] if dates else "on no recorded day")}'
                          f'{" — partly an estimate" if any(line.get("estimate") for line in budget_lines) else ""}</div>')
+            currency = raw_total.get("currency") or ""
             if raw_total.get("per_person") is not None:
-                rows += f'<div class="meta">{_esc(raw_total.get("per_person"))} per person</div>'
+                rows += f'<div class="meta">{_esc(raw_total.get("per_person"))} {_esc(currency)} per person</div>'
             if raw_total.get("per_day") is not None:
-                rows += f'<div class="meta">{_esc(raw_total.get("per_day"))} per day</div>'
+                rows += f'<div class="meta">{_esc(raw_total.get("per_day"))} {_esc(currency)} per day</div>'
             rows += "</th></tr>"
         elif raw_total:
             # The checker refuses this shape; the renderer still must not die on it.
@@ -547,6 +596,8 @@ def render(slug: str) -> dict:
             if item.get("unverified")
         ),
         "images": len(images),
+        "pages_driven": len(cards),
+        "degradation": degradation,
         "check_ok": verdict["ok"],
         "check_errors": verdict["errors"],
         "provenance": f"data/trips/{slug}/PROVENANCE.md",

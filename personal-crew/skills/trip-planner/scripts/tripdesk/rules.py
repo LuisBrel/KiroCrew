@@ -34,7 +34,7 @@ def rule(key: str, versions: list[dict]) -> dict:
             stamp = version.get(edge)
             if stamp in (None, ""):
                 continue
-            if not _is_iso_day(stamp):
+            if not is_iso_day(stamp):
                 # A date nobody can parse becomes a version that covers every date, which is
                 # the one failure this module exists to prevent: "01/11/2026" is not a
                 # valid_to, it is a rule that silently covers the whole trip.
@@ -42,7 +42,8 @@ def rule(key: str, versions: list[dict]) -> dict:
     return {"key": key, "versions": versions}
 
 
-def _is_iso_day(value) -> bool:
+def is_iso_day(value) -> bool:
+    """Whether a value is an ISO `YYYY-MM-DD` date — the only shape a rule window takes."""
     try:
         datetime.strptime(str(value or "").strip()[:10], "%Y-%m-%d")
     except ValueError:

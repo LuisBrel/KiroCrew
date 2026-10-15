@@ -196,6 +196,15 @@ model, so content classification is weaker and labelled. `partial` — a destina
 or a source the routes cannot reach: state which part is out of reach and what is
 missing, and plan around it. None of these may be silent.
 
+Two of the three are *derived* by `render` and always printed at the top of the page
+and written to `render.json`: `heuristic-only` from a card whose own trust says so (and
+how many), and `partial` when a `PARTIAL.md` is in the workspace. The third is about the
+host, not the workspace — whether Ego Lite is installed and connected cannot be read out
+of the files — so the agent that knows declares it:
+`trip.py render <slug> --degradation browser-unavailable`. `render.json` also carries
+`pages_driven` (how many pages went through the quarantine pipeline) and a sentence when
+none did, so a reader can tell keyless reads from driven pages.
+
 ## Working mode
 
 If the session sets one (Teach me, Build with me, Execute and report), follow it.
