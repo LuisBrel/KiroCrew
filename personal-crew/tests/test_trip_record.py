@@ -56,8 +56,11 @@ class RecordTests(unittest.TestCase):
     def test_the_price_the_owner_read_is_recorded_as_owner_read(self) -> None:
         result = self.run_cli(
             "record", SLUG,
-            "--claim", "the fare the owner read in their own browser, logged in",
-            "--url", "https://example.org/owner-looked-here",
+            # A fact the fixture does not already carry: re-recording the same claim from
+            # the same URL for the same amount on the same day is one line, by rule (the
+            # case below), so this test would otherwise be asserting against the fixture's.
+            "--claim", "the member fare the owner read in their own browser, logged in",
+            "--url", "https://example.org/owner-looked-here-today",
             "--kind", "owner-read",
             "--price-amount", "1198", "--price-currency", "EUR",
             "--price-as-of", "2026-10-15T20:00:00+00:00",
@@ -70,6 +73,23 @@ class RecordTests(unittest.TestCase):
         self.assertEqual(record["price"]["amount"], 1198.0)
         self.assertEqual(record["price"]["currency"], "EUR")
         self.assertEqual(record["price"]["total_included"], ["taxes", "1 bag"])
+
+    def test_the_same_fact_read_twice_the_same_day_is_one_line(self) -> None:
+        args = ("record", SLUG, "--claim", "a fare two readers would both see",
+                "--url", "https://example.org/twice", "--price-amount", "50",
+                "--price-currency", "EUR", "--price-as-of", "2026-10-15T09:00:00+00:00",
+                "--price-includes", "taxes")
+        self.assertEqual(self.run_cli(*args).returncode, 0)
+        after_first = len(self.records())
+        later = list(args)
+        later[later.index("2026-10-15T09:00:00+00:00")] = "2026-10-15T21:00:00+00:00"
+        self.assertEqual(self.run_cli(*later).returncode, 0)
+        self.assertEqual(len(self.records()), after_first, "the same fact the same day is one line")
+        # A different amount is a different fact, and does get its own line.
+        changed = list(args)
+        changed[changed.index("50")] = "60"
+        self.assertEqual(self.run_cli(*changed).returncode, 0)
+        self.assertEqual(len(self.records()), after_first + 1)
 
     def test_a_price_without_a_date_is_refused_before_anything_is_written(self) -> None:
         result = self.run_cli("record", SLUG, "--claim", "a fare", "--url", "https://example.org/f",

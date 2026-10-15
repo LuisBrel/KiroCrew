@@ -114,12 +114,14 @@ class EvidenceLog:
             # second line was silently swallowed and the caller got the first one back.
             same_price = (existing_price.get("amount"), existing_price.get("currency")) == (
                 (price or {}).get("amount"), (price or {}).get("currency"))
-            # A caller that names a read day gets that day compared, so a genuine re-read
-            # is a new line rather than the old one wearing the old date. A caller that
-            # does not name one is re-running the same step, which is one line by design.
-            given_day = (price or {}).get("as_of") or retrieved_at
-            existing_day = existing_price.get("as_of") or existing.get("retrieved_at")
-            same_day = True if given_day is None else existing_day == given_day
+            # Compared by *day*, not by instant: "the same claim from the same URL, read the
+            # same day for the same amount, is one line" is the rule, and comparing the full
+            # timestamp made a same-day rebuild append a second copy of every line. A read
+            # on a later day is genuinely a new line. A caller that names no day at all is
+            # re-running the same step, which is one line by design.
+            given_day = str((price or {}).get("as_of") or retrieved_at or "")[:10]
+            existing_day = str(existing_price.get("as_of") or existing.get("retrieved_at") or "")[:10]
+            same_day = True if not given_day else existing_day == given_day
             if (
                 existing.get("claim") == claim.strip()
                 and existing.get("url") == (url or None)
@@ -130,7 +132,10 @@ class EvidenceLog:
                 return existing
 
         record = {
-            "id": f"src_{len(self._records) + 1:04d}",
+            # The next free id, not the next position: a spine with a line removed (a
+            # duplicate, a mis-recorded fact) used to hand the *existing* id to the next
+            # line, and two different facts would cite the same number.
+            "id": f"src_{max([int(r['id'][4:]) for r in self._records] or [0]) + 1:04d}",
             "claim": claim.strip(),
             "url": url or None,
             "source": source.strip(),
