@@ -6,8 +6,12 @@
     python3 skills/trip-planner/scripts/trip.py passmath <slug> --offers <file.json>
     python3 skills/trip-planner/scripts/trip.py rules <slug> --rules <file.json>
 
-Exit codes: 0 ok · 1 refused (a gate failed) · 2 usage or bad input.
-Nothing here goes online, and nothing here books anything.
+Exit codes: 0 ok · 1 refused (a gate failed) · 2 usage or bad input — including a slug
+with no trip workspace, which is never reported as success.
+Nothing here books, holds, pays or guarantees anything. Exactly one command goes online,
+and only to a keyless public endpoint: `fetch` (holidays, climate normals, reference
+rates, a Wikivoyage summary, OpenStreetMap points of interest), each URL guarded,
+byte-capped and bounded by a wall-clock deadline.
 """
 
 from __future__ import annotations

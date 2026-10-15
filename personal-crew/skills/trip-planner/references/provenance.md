@@ -33,9 +33,12 @@ for that, and `trip.py check` enforces the mechanical parts of it.
    number — logged-in, member rates, real baggage — and it must stay distinguishable.
 4. **Freshness is per fact type, and the tighter bound wins**: fetched price 24 h,
    owner-read price 72 h, advisory 7 days, venue facts 14 days, background 30 days.
-   Past the bound: re-check or label. Never silently reuse.
+   Past the bound: re-check or label. Never silently reuse. A line says which it is
+   (`record --fact venue|advisory|background`), which is what lets `check` apply the
+   bound; a stamp dated ahead of today is refused rather than counted as fresh.
 5. **Total cost, not headline.** A price line carries what it includes; a fare quoted
-   without bags, seats and transfers is labelled as not comparable.
+   without bags, seats and transfers is labelled as not comparable — and `check` warns
+   when a price line in the spine says nothing about what it covers.
 6. **Currency and date, always.** A number with no currency is not a price. A
    converted figure shows the rate and its date, and the original stays visible.
 

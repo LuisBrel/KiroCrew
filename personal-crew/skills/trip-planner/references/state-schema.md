@@ -60,12 +60,15 @@ all — that is what makes the artifact's appendix complete rather than decorati
 | `trust` | `classified` · `heuristic-only` · `not-applicable` |
 | `status` | `read` · `blocked` · `unavailable` · `partial` |
 | `valid_from`, `valid_to` | optional; for rules that change on a date |
+| `fact` | optional, and what makes the other halves of the freshness rule real: `price` (the 24 h / 72 h bounds follow `kind`), `venue` (14 days), `advisory` (7 days) or `background` (30 days). A line that declares one is warned when it is past its bound; a stamp dated in the future is an error. `record --fact venue` and the `fetch` writes set it |
 | `price` | requires `as_of` and `currency`; a status other than `read` may not carry one |
 
 The log refuses the wrong set, an empty claim, a claim with no link and no source, a
 price with no date or no currency, and any price on a blocked read. `check` adds the
-freshness warnings: a fetched price past 24 h, an owner-read price past 72 h, a
-blocked read the plan must show as blocked, and evidence lines nobody cited.
+freshness warnings: a fetched price past 24 h, an owner-read price past 72 h, a declared
+venue / advisory / background fact past its bound, a price that does not say what it
+includes ("label it as not comparable"), a blocked read the plan must show as blocked,
+and evidence lines nobody cited.
 
 ## What the checker enforces, and what it cannot
 
@@ -77,7 +80,18 @@ refused, **2** usage or bad input. It enforces:
 - days with all three variants and a weather alternate;
 - legs with time zone offsets and arrival dates;
 - every required profile category present, sourced and dated;
-- a budget total and an unknown-spend line.
+- a budget total (an object with an amount and a currency) and an unknown-spend line, and
+  a number on every budget line, all in the total's currency;
+- a shortlist of **2 to 4** alternatives, with a recorded choice and a reason once there
+  are two — a shortlist of one is a decision already taken, and `compare` refuses to rank
+  it;
+- the **search envelope** (`tripdesk/limits.py`): at most 6 stops, 4 alternatives, 3
+  transport modes, 6 date windows (`request.window_candidates`) and 5 lodging candidates
+  per stop (`request.lodging_candidates`). The ceiling is enforced rather than advised, so
+  a run cannot quietly turn into an all-day sweep;
+- declared fact types past their bound: a line that says it is a `venue` fact (14 days),
+  an `advisory` (7 days) or `background` (30 days) is warned when it is older, and a
+  stamp dated in the future is an error rather than a fresh read.
 
 It cannot enforce whether a fact is **true**. It cannot tell that hours were omitted
 or invented, that a venue is open, or that a number came from the page it claims. A
@@ -96,7 +110,7 @@ truth, and the watcher has no opinion of its own.
 |---|---|
 | `departure_date` | the date the T-48 h and T-24 h checkpoints count back from |
 | `options[]` | what to re-check: `id`, `label`, `url`, and the `fields` that matter (a price, an availability line) |
-| `options[].lane` | `http` (default) or `browser`. Use `browser` for a page that renders its prices client-side or answers a plain fetch with a challenge, with `site` naming the pack whose recipe reads it (`google-flights`, `skyscanner`, `booking`) |
+| `options[].lane` | `http` (default) or `browser`. Use `browser` for a page that renders its prices client-side or answers a plain fetch with a challenge, with `site` naming the pack whose recipe reads it — the travel packs are `google-flights`, `skyscanner`, `booking`, `airbnb` and `sj`, and `references/sites/README.md` indexes every pack |
 | `options[].site` | the site pack the browser lane reads through; required when `lane` is `browser` |
 | `options[].wait_ms` | how long the browser waits for the client-rendered page, 1000–30000 ms |
 | `options[].require_text` | a string the page must still contain, so a silent redesign reads as unreadable rather than as unchanged |
