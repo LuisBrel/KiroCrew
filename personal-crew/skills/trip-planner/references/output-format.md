@@ -56,6 +56,12 @@ Each day is a card that works with no network, and carries that day's facts:
 
 ## 4. The PDF
 
+Images are inline: an image enters the page only when `media` holds its licence,
+source page and (for an attribution licence) its author, and it is embedded as a
+base64 data URI with that credit printed under it. Nothing is fetched at read time,
+so a phone in airplane mode shows the same page — and a picture with no recorded
+licence is simply not there.
+
 `trip.py render <slug>` builds the artifact and the day cards. The PDF is built
 host-side from the same HTML: the app itself ships no browser and installs nothing,
 so the render is the host's job and the HTML stays the single source of the artifact.

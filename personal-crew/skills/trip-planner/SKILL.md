@@ -119,10 +119,19 @@ maintains and reports back.
 
 The offline surface is `trip.py`: `init`, `profile`, `skeleton`, `check`, `status`,
 `sources`, `passmath`, `rules`, `pricecards`, `advance`, `clock`, `render`,
-`export`. `advance` records a finished stage; `clock` reports the run against its
-limit and writes a labelled `PARTIAL.md` when the limit is passed; `pricecards`
-prepares the searches this plan could not run itself, for the user to read and to
-hand back as `owner-read`.
+`fetch`, `media`, `retention`, `export`. `advance` records a finished stage; `clock`
+reports the run against its limit and writes a labelled `PARTIAL.md` when the limit
+is passed; `pricecards` prepares the searches this plan could not run itself, for the
+user to read and to hand back as `owner-read`; `fetch` records the two keyless
+worldwide facts a plan must not guess (`--what holidays`, `--what climate`); `media`
+records an image's licence beside it; and `retention` reports only.
+
+**Images and retention, both absolute.** An image enters the plan only through
+`media`, which refuses a file with no licence, no source page, or an attribution
+licence with nobody named; the artifact inlines it as a data URI with its credit, so
+the page still needs no network at read time. Retention keeps the last 10 trips and
+about 50 MB of media per trip — and `retention` only *reports* what exceeds that:
+nothing is deleted, and an upcoming trip is never a candidate.
 
 ## Degradation, named
 

@@ -80,6 +80,27 @@ it was observed, and the hour the party walks to the backup.
 
 ## What happens to a no-show record
 
+## Provisions — the shop, the snacks, the water
+
+Eating out every meal is a budget decision, and the plan states it as one: the food
+line in `references/budget.md` carries the cook-or-eat-out switch, and this section
+is what sits behind the "cook" half of it.
+
+- **The arrival-day shop.** The first afternoon's supermarket run buys breakfast,
+  water, fruit and something for the room. Price it from the store's own online
+  basket where one is readable, and say which store by name and address.
+- **A list, not a feeling.** For a self-catering stay or a picnic day: breakfast
+  items, one or two easy dinners, water, and the local fruit or snack worth buying
+  there rather than at home. Quantities for the actual party and the actual nights.
+- **Active days.** Walking, hiking and beach days need water and food carried: state
+  litres per person and where the refill points are, because a two-euro bottle at a
+  viewpoint is the quietest way a budget slips.
+- **Pharmacy and basics.** Sunscreen, rehydration salts and any pharmacy item the
+  seasonal-hazard line makes relevant. If the profile recorded `seasonal_hazards` as
+  unknown, say the list may be incomplete rather than implying it is complete.
+- **Dietary and religious needs** carry through to the shop as well as the
+  restaurant, in the user's own words.
+
 | Where | What the record does |
 |---|---|
 | At the venue | it stands against the name the booking was held under, and the venue's own stated no-show terms apply |

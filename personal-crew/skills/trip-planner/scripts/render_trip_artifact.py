@@ -16,12 +16,14 @@ Day cards are the same page: a print stylesheet turns each day into its own shee
 
 from __future__ import annotations
 
+import base64
 import html
 import json
+import mimetypes
 from pathlib import Path
 
 from render_route_svg import route_svg
-from tripdesk import paths, workspace
+from tripdesk import media, paths, workspace
 
 LABEL_UNVERIFIED = "⚠ unverified — call first"
 CSS = """
@@ -144,6 +146,21 @@ def render(slug: str) -> dict:
         )
         out.append(f'<table><tr><th>Leg</th><th>Mode</th><th>Departs</th><th>Arrives</th><th>Arrival date · zone</th><th>Total</th></tr>{rows}</table>')
 
+    images = media.licensed_images(paths.data_dir(), slug)
+    if images:
+        out.append("<h2>Images</h2>")
+        for name, record in sorted(images.items()):
+            raw = (data["dir"] / "media" / name).read_bytes()
+            mime = mimetypes.guess_type(name)[0] or "image/png"
+            credit = " — ".join(x for x in (record.get("title"), record.get("author"), record.get("licence")) if x)
+            out.append(
+                f'<figure><img alt="{_esc(record.get("title") or name)}" '
+                f'src="data:{mime};base64,{base64.b64encode(raw).decode("ascii")}" style="max-width:100%">'
+                f'<figcaption class="meta">{_esc(credit)} · '
+                f'<a href="{_esc(record.get("source_url"))}">source</a> · '
+                f'read {_esc(str(record.get("retrieved_at"))[:10])}</figcaption></figure>'
+            )
+
     if options.get("alternatives"):
         out.append("<h2>Options compared</h2>")
         rows = []
@@ -246,6 +263,7 @@ def render(slug: str) -> dict:
             for item in (variant or {}).get("items") or []
             if item.get("unverified")
         ),
+        "images": len(images),
     }
     (data["dir"] / "render.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     return result

@@ -22,13 +22,16 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 from tripdesk import evidence as evidence_mod  # noqa: E402
+from tripdesk import fetch as fetch_mod  # noqa: E402
 from tripdesk import limits  # noqa: E402
+from tripdesk import media as media_mod  # noqa: E402
 from tripdesk import passmath  # noqa: E402
 from tripdesk import pricecards as pricecards_mod  # noqa: E402
 from tripdesk import profile as profile_mod  # noqa: E402
 from tripdesk import rules as rules_mod  # noqa: E402
 from tripdesk import skeleton as skeleton_mod  # noqa: E402
 from tripdesk import workspace  # noqa: E402
+from tripdesk import paths  # noqa: E402
 
 
 def _emit(data) -> None:
@@ -186,6 +189,64 @@ def cmd_clock(args) -> int:
     return 1 if result["over_limit"] else 0
 
 
+def cmd_fetch(args) -> int:
+    data = workspace.load(args.slug)
+    log = data["evidence"]
+    try:
+        if args.what == "holidays":
+            url = fetch_mod.HOLIDAYS.format(year=args.year, country=args.country.upper())
+            items = fetch_mod.holidays(args.country, args.year)
+            months = list(args.month or [])
+            picked = [i for i in items if not months or int(str(i["date"])[5:7]) in months]
+            claim = (
+                f"{len(picked)} public holidays recorded for {args.country.upper()} in {args.year}"
+                + (f" in month(s) {', '.join(str(m) for m in months)}" if months else "")
+                + ": " + "; ".join(f"{i['date']} {i['name']}" for i in picked[:10])
+                + ". A national list does not settle a city's shop or museum hours: check the official authority when a closure matters."
+            )
+            record = log.add(claim=claim, url=url,
+                             source="date.nager.at public-holidays endpoint (keyless, not the authority)",
+                             kind="fetched")
+            log.save()
+            _emit({"ok": True, "slug": args.slug, "what": "holidays", "recorded": record["id"],
+                   "count": len(picked), "sample": picked[:5], "url": url})
+            return 0
+        normals = fetch_mod.climate_normals(args.lat, args.lon, args.start, args.end)
+        summary = fetch_mod.month_summary(normals, args.month)
+        url = fetch_mod.CLIMATE.format(lat=args.lat, lon=args.lon, start=args.start, end=args.end)
+        units = normals.get("units") or {}
+        claim = (
+            f"Climate normals at {args.lat},{args.lon} over {args.start}–{args.end}: month {args.month} "
+            f"mean temperature {summary['mean_temperature']} {units.get('temperature_2m_mean') or ''}, "
+            f"precipitation total {summary['precipitation_total']} {units.get('precipitation_sum') or ''} "
+            f"across {summary['samples']} sample(s). A normal, not a forecast."
+        )
+        record = log.add(claim=claim, url=url, source="open-meteo archive endpoint (keyless)", kind="fetched")
+        log.save()
+        _emit({"ok": True, "slug": args.slug, "what": "climate", "recorded": record["id"],
+               "summary": summary, "units": units, "url": url})
+        return 0
+    except fetch_mod.FetchError as exc:
+        _emit({"ok": False, "slug": args.slug, "what": args.what, "error": str(exc)})
+        return 1
+
+
+def cmd_media(args) -> int:
+    entry = media_mod.record(
+        args.slug, args.file, licence=args.licence, source_url=args.source_url,
+        author=args.author, title=args.title,
+    )
+    target = media_mod.append(paths.data_dir(), args.slug, entry)
+    _emit({"slug": args.slug, "recorded": entry,
+           "file": str(target.relative_to(paths.data_dir().parent))})
+    return 0
+
+
+def cmd_retention(args) -> int:
+    _emit(media_mod.retention_report(paths.data_dir(), keep_trips=args.keep))
+    return 0
+
+
 def cmd_render(args) -> int:
     try:
         from render_trip_artifact import render  # noqa: PLC0415
@@ -274,6 +335,31 @@ def build_parser() -> argparse.ArgumentParser:
     clock.add_argument("slug")
     clock.add_argument("--limit-minutes", dest="limit_minutes", type=int, default=limits.DEFAULT_LIMIT_MINUTES)
     clock.set_defaults(func=cmd_clock)
+
+    fetch_cmd = sub.add_parser("fetch", help="record keyless facts: public holidays, climate normals")
+    fetch_cmd.add_argument("slug")
+    fetch_cmd.add_argument("--what", required=True, choices=("holidays", "climate"))
+    fetch_cmd.add_argument("--country", default="PT")
+    fetch_cmd.add_argument("--year", type=int, default=2027)
+    fetch_cmd.add_argument("--month", type=int, default=1)
+    fetch_cmd.add_argument("--lat", type=float, default=0.0)
+    fetch_cmd.add_argument("--lon", type=float, default=0.0)
+    fetch_cmd.add_argument("--start", default="2015-01-01")
+    fetch_cmd.add_argument("--end", default="2024-12-31")
+    fetch_cmd.set_defaults(func=cmd_fetch)
+
+    media_cmd = sub.add_parser("media", help="record an image's licence beside it")
+    media_cmd.add_argument("slug")
+    media_cmd.add_argument("--file", required=True)
+    media_cmd.add_argument("--licence", required=True)
+    media_cmd.add_argument("--source-url", dest="source_url", required=True)
+    media_cmd.add_argument("--author")
+    media_cmd.add_argument("--title")
+    media_cmd.set_defaults(func=cmd_media)
+
+    retention = sub.add_parser("retention", help="what exceeds the keep-window or the media cap (report only)")
+    retention.add_argument("--keep", type=int, default=media_mod.KEEP_TRIPS)
+    retention.set_defaults(func=cmd_retention)
 
     export = sub.add_parser("export", help="copy the workspace somewhere safe")
     export.add_argument("slug")
