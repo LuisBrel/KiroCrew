@@ -62,6 +62,29 @@ def _read(path: Path, default=None):
     return loaded if isinstance(loaded, dict) else default
 
 
+def unreadable_files(slug: str) -> list[str]:
+    """Workspace files that exist but cannot be read as the object they are.
+
+    `_read` returns the default for both "absent" and "corrupt", and the gate reported the
+    second as the first: an unreadable `profile.json` came back as "profile.json is
+    missing", which points a repairer at `init` instead of at the file that is broken.
+    """
+    base = dir_for(slug)
+    out = []
+    for name in JSON_FILES:
+        path = base / name
+        if not path.is_file():
+            continue
+        try:
+            loaded = json.loads(path.read_text(encoding="utf-8"))
+        except ValueError:
+            out.append(name)
+            continue
+        if not isinstance(loaded, dict):
+            out.append(name)
+    return out
+
+
 def write(slug: str, name: str, data) -> Path:
     if name not in JSON_FILES:
         raise ValueError(f"{name} is not a workspace file")
@@ -126,7 +149,9 @@ def check(slug: str) -> dict:
             errors.append("request.json: a window needs window_earliest and window_latest")
 
     if not data["profile"]:
-        errors.append("profile.json is missing")
+        broken = "profile.json" in unreadable_files(slug)
+        errors.append("profile.json exists but is not readable JSON — repair it or re-record it"
+                      if broken else "profile.json is missing")
         completion = {"missing": list(profile_mod.REQUIRED_CATEGORIES), "undated": [], "stale": {},
                       "stale_critical": [], "unknown": [], "unparsable": [], "dated_in_the_future": []}
     else:
@@ -142,6 +167,8 @@ def check(slug: str) -> dict:
                 f"profile: {name} is dated in the future — a read that has not happened is not "
                 "a fresh read")
         for name in completion["stale_critical"]:
+            if name in (completion.get("dated_in_the_future") or []):
+                continue  # already reported, and there is no age to print for it
             errors.append(
                 f"profile: {name} is past its bound ({completion['stale'].get(name)} days) — re-read it, it decides what the traveller can do"
             )
@@ -320,6 +347,15 @@ def check(slug: str) -> dict:
     unused = sorted(known_ids - referenced)
     if unused:
         warnings.append(f"{len(unused)} evidence line(s) are not referenced: {', '.join(unused[:5])}")
+
+    if (dir_for(slug) / "PARTIAL.md").is_file():
+        # A partial record left by an earlier run is not this plan's state, and nothing used
+        # to say so: `retention` reported it, and a reader saw "stopped at its limit" over a
+        # plan that had since finished.
+        warnings.append(
+            "a PARTIAL.md is in the workspace — some earlier run stopped at its wall-clock "
+            "limit; `trip.py clock <slug> --new-run` starts a fresh window and keeps the old "
+            "record as PARTIAL-<date>.md")
 
     return {
         "slug": slug,

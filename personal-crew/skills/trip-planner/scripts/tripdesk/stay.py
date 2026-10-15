@@ -100,6 +100,16 @@ def compare(candidates: list[dict], *, currency: str | None = None) -> dict:
         currencies.add(currency)
     if len(currencies) != 1:
         raise StayError(f"mixed currencies {sorted(currencies)} — convert deliberately and record the rate")
+    # One stay, one length, one party. `effective()` prices each candidate with its own
+    # nights and party, so a 7-night flat ranked inside a 4-night comparison is not a
+    # cheaper stay — it is a different stay, and the per-night column said so while the
+    # header, `stays.json` and the page kept the first candidate's numbers.
+    nights = {int(c["nights"]) for c in candidates}
+    party = {int(c["party"]) for c in candidates}
+    if len(nights) != 1 or len(party) != 1:
+        raise StayError(
+            f"candidates disagree about the stay they price ({sorted(nights)} night(s), "
+            f"party {sorted(party)}) — price them for the same stay or compare them one at a time")
     rows = []
     for cand in candidates:
         rows.append({**{k: cand[k] for k in ("kind", "name", "private", "kitchen", "url", "evidence")},
@@ -107,8 +117,8 @@ def compare(candidates: list[dict], *, currency: str | None = None) -> dict:
     rows.sort(key=lambda row: row["effective"]["total"])
     for index, row in enumerate(rows, 1):
         row["rank"] = index
-    return {"currency": list(currencies)[0], "nights": candidates[0]["nights"],
-            "party": candidates[0]["party"], "rows": rows,
+    return {"currency": list(currencies)[0], "nights": next(iter(nights)),
+            "party": next(iter(party)), "rows": rows,
             "spread": round(rows[-1]["effective"]["total"] - rows[0]["effective"]["total"], 2)}
 
 

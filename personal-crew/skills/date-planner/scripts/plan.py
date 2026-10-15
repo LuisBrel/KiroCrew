@@ -139,7 +139,7 @@ RULES = {
                "downstream can be checked, so every other rule is skipped.",
     "VERIFY001": "A stop has no verification source or date. GATE 2 has no "
                  "override: an unverified venue is either dropped or labelled "
-                 "'unverified — call first' in the output.",
+               "'⚠ unverified — call first' in the output.",
     "VERIFY002": "Verification is over %d days old. Hours change, and places "
                  "close. Re-check." % VERIFY_STALE_DAYS,
     "VERIFY003": "A booked stop has no reservation lead time recorded. 'Book "
@@ -534,7 +534,7 @@ def check_plan(plan):
             if s.get("unverified_ok"):
                 _f(findings, "VERIFY001", "WARN", where,
                    "unverified, and marked as such — it must be labelled "
-                   "'unverified - call first' in the output")
+                   "'⚠ unverified — call first' in the output")
             else:
                 _f(findings, "VERIFY001", "ERROR", where,
                    "no verification source or date (Gate 2 has no override)")

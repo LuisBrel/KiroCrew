@@ -1,6 +1,6 @@
 ---
 name: venue-verification
-description: The one copy of the venue-verification contract shared by the date-planner and trip-planner skills — the five facts, the source ladder, the recording rule, the unverified label and the no-override rule. Both skills link here; neither restates it.
+description: The venue-verification contract shared by the date-planner and trip-planner skills — the five facts, the source ladder, the recording rule, the unverified label and the no-override rule. Both skills link here, and each keeps its own craft (worked examples, error codes, adapter ladders) rather than a second set of rules; the label wording is repeated where a plan prints it, and a test asserts every copy matches this file character for character.
 ---
 
 # Venue verification — the shared contract
@@ -84,6 +84,11 @@ No unverified item may be the anchor of a day, and no itinerary may depend on on
 State it and produce a **call list**: venue, phone, what to ask, and what changes if
 the answer is no. A labelled list of ideas is an acceptable output. A confident
 timeline built on unchecked facts is not.
+
+Two strings, both exact. Per venue, on the venue's own line: `⚠ unverified — call
+first`. When *every* venue in a plan is unverified, the banner over the list is `⚠
+every venue unverified — call first`. Both are the label in §4 with the same glyph and
+the same em dash; neither is paraphrased, abbreviated or hyphenated.
 
 ## 6. What this contract does not cover
 

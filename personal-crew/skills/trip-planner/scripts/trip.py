@@ -89,17 +89,30 @@ def _require_workspace(slug: str) -> bool:
 def cmd_init(args) -> int:
     import datetime as _dt
 
+    now = _dt.datetime.now(_dt.UTC).replace(microsecond=0).isoformat()
     request = _load_json(args.file) if args.file else {}
     request.setdefault("slug", args.slug)
-    # The run clock reads this. Nothing used to write it, so the declared wall-clock
-    # limit could never be exceeded and no PARTIAL.md was ever produced.
-    request.setdefault("created_at", _dt.datetime.now(_dt.UTC).replace(microsecond=0).isoformat())
+    # `created_at` is the trip's first stamp; `run_started_at` is the window the clock
+    # measures, which `clock --new-run` restarts. Nothing used to write either, so the
+    # declared wall-clock limit could never be exceeded and no PARTIAL.md was produced —
+    # and once one field was written, every *resumed* run measured from the trip's first
+    # minute and was told it had overrun.
+    request.setdefault("created_at", now)
+    request.setdefault("run_started_at", now)
     if args.destination:
         request.setdefault("destination", args.destination)
     if args.route_shape:
         request.setdefault("route_shape", args.route_shape)
-    existing = [name for name in ("request.json", "profile.json", "skeleton.json")
-                if (workspace.dir_for(args.slug) / name).is_file()]
+    base = workspace.dir_for(args.slug)
+    # Every file a trip can hold, not just the three `init` writes: `--force` used to leave
+    # `plan.json`, `options.json`, `sources.jsonl` and the artifact from the previous trip,
+    # and `check` then passed a workspace describing two different journeys at once.
+    WORKSHELF = (
+        "request.json", "profile.json", "skeleton.json", "options.json", "plan.json",
+        "sources.jsonl", "stays.json", "pricecards.md", "PROVENANCE.md", "trip.html",
+        "render.json", "history.jsonl", "PARTIAL.md", "watch.json",
+    )
+    existing = [name for name in WORKSHELF if (base / name).is_file()]
     if existing and not args.force:
         # `init` writes the intake, an empty profile and an empty skeleton. Run against a
         # trip already under way it would replace a sourced profile with `unknown`.
@@ -108,11 +121,23 @@ def cmd_init(args) -> int:
                         f"re-run with `--force` to start it over, or change it with "
                         f"`profile set` / `skeleton set`"})
         return 2
-    workspace.dir_for(args.slug).mkdir(parents=True, exist_ok=True)
+    moved_to = None
+    if existing:
+        # Starting over means starting over — and nothing is deleted to do it. The previous
+        # trip's files are kept together under the trip directory, which is the only way a
+        # reader can still tell what the workspace was before.
+        stamp = now.replace(":", "").replace("-", "")[:15]
+        target = base / f"superseded-{stamp}"
+        target.mkdir(parents=True, exist_ok=True)
+        for name in existing:
+            (base / name).rename(target / name)
+        moved_to = f"data/trips/{args.slug}/superseded-{stamp}"
+    base.mkdir(parents=True, exist_ok=True)
     workspace.write(args.slug, "request.json", request)
     workspace.write(args.slug, "profile.json", profile_mod.empty(request.get("destination", args.slug), args.country or []))
     workspace.write(args.slug, "skeleton.json", skeleton_mod.empty(args.route_shape, "", ""))
-    _emit({"created": args.slug, "dir": str(workspace.dir_for(args.slug))})
+    _emit({"created": args.slug, "dir": str(base), "started": moved_to is not None,
+           **({"superseded": moved_to, "moved": existing} if moved_to else {})})
     return 0
 
 
@@ -197,6 +222,13 @@ def cmd_passmath(args) -> int:
     payload = _load_json(args.offers)
     legs = payload.get("legs") or []
     offers = payload.get("offers") or []
+    if not offers:
+        # `ranked(legs, [])` returns an empty list, and an empty list used to be reported as
+        # `ok: true` — the transport arithmetic said it had run and passed when the file
+        # named nothing to compare.
+        _emit({"ok": False, "slug": args.slug,
+               "error": "the offers file names no offers — nothing to compare a pass against"})
+        return 1
     try:
         result = passmath.assess(legs, offers[0]) if len(offers) == 1 else {"ranked": passmath.ranked(legs, offers)}
     except passmath.PassMathError as exc:
@@ -246,27 +278,47 @@ def cmd_advance(args) -> int:
                        "at": _dt.datetime.now(_dt.UTC).replace(microsecond=0).isoformat()})
     with history.open("a", encoding="utf-8") as handle:
         handle.write(line + "\n")
-    done = [json.loads(l)["stage"] for l in history.read_text(encoding="utf-8").splitlines() if l.strip()]
+    # A resume re-runs a stage, and the log is append-only by design — but the *report* of
+    # what finished is a set: "Stages finished: intake, intake" is not progress.
+    done = list(dict.fromkeys(
+        json.loads(l)["stage"] for l in history.read_text(encoding="utf-8").splitlines() if l.strip()))
     _emit({"slug": args.slug, "stages_done": done,
            "stages_remaining": [s for s in limits.STAGES if s not in done]})
     return 0
 
 
 def cmd_clock(args) -> int:
+    import datetime as _dt
+
     if not _require_workspace(args.slug):
         return 2
     data = workspace.load(args.slug)
-    started = (data["request"] or {}).get("created_at")
     history = workspace.dir_for(args.slug) / "history.jsonl"
-    done = [
+    done = list(dict.fromkeys(
         json.loads(line)["stage"]
         for line in (history.read_text(encoding="utf-8").splitlines() if history.is_file() else [])
         if line.strip()
-    ]
+    ))
+    request = data["request"] or {}
+    partial = workspace.dir_for(args.slug) / "PARTIAL.md"
+    superseded = None
+    if args.new_run:
+        # A resumed run measures its own window. The previous window's partial plan is kept
+        # under a dated name: it was true when it was written, and it is not this run's.
+        now = _dt.datetime.now(_dt.UTC).replace(microsecond=0)
+        request = {**request, "run_started_at": now.isoformat()}
+        workspace.write(args.slug, "request.json", request)
+        if partial.is_file():
+            stamp = now.isoformat().replace(":", "").replace("-", "")[:15]
+            kept = partial.with_name(f"PARTIAL-{stamp}.md")
+            partial.rename(kept)
+            superseded = f"data/trips/{args.slug}/{kept.name}"
+    started = args.started_at or request.get("run_started_at") or request.get("created_at")
     result = limits.clock(started, limit_minutes=args.limit_minutes, stages_done=done)
+    if superseded:
+        result["previous_partial_kept"] = superseded
     if result["over_limit"]:
-        target = workspace.dir_for(args.slug) / "PARTIAL.md"
-        target.write_text(limits.partial_plan(args.slug, result), encoding="utf-8")
+        partial.write_text(limits.partial_plan(args.slug, result), encoding="utf-8")
         result["partial_plan"] = f"data/trips/{args.slug}/PARTIAL.md"
     _emit(result)
     return 1 if result["over_limit"] else 0
@@ -340,11 +392,14 @@ def cmd_fetch(args) -> int:
                    "count": len(picked), "sample": picked[:5], "url": url})
             return 0
         normals = fetch_mod.climate_normals(args.lat, args.lon, args.start, args.end)
-        summary = fetch_mod.month_summary(normals, args.month)
+        # Climate normals default to the month the trip ends in: the point of the number is
+        # the weather the traveller will meet.
+        month = args.month or int(str(args.end)[5:7])
+        summary = fetch_mod.month_summary(normals, month)
         url = fetch_mod.CLIMATE.format(lat=args.lat, lon=args.lon, start=args.start, end=args.end)
         units = normals.get("units") or {}
         claim = (
-            f"Climate normals at {args.lat},{args.lon} over {args.start}–{args.end}: month {args.month} "
+            f"Climate normals at {args.lat},{args.lon} over {args.start}–{args.end}: month {month} "
             f"mean temperature {summary['mean_temperature']} {units.get('temperature_2m_mean') or ''}, "
             f"precipitation total {summary['precipitation_total']} {units.get('precipitation_sum') or ''} "
             f"across {summary['samples']} sample(s). A normal, not a forecast."
@@ -391,14 +446,22 @@ def cmd_stay(args) -> int:
     if not candidates:
         print("the candidates file has no candidates", file=sys.stderr)
         return 2
+    for key in ("nights", "party"):
+        if not payload.get(key):
+            # A missing `nights` used to default to 1, so every per-night figure in the
+            # comparison was the whole stay divided by one night.
+            _emit({"ok": False, "slug": args.slug,
+                   "error": f"the candidates file must state {key} — every candidate is priced "
+                            "for one stay of one length for one party"})
+            return 2
     try:
         built = []
         for item in candidates:
             built.append(stay_mod.candidate(
                 item.get("kind", "hotel"), str(item.get("name") or "unnamed"),
                 price=item.get("price") or {}, basis=item.get("basis", ""),
-                nights=item.get("nights", payload.get("nights", 1)),
-                party=item.get("party", payload.get("party", 1)),
+                nights=item.get("nights", payload["nights"]),
+                party=item.get("party", payload["party"]),
                 fees=item.get("fees"), deposit=item.get("deposit"),
                 kitchen=bool(item.get("kitchen")), min_nights=item.get("min_nights"),
                 cancellation=item.get("cancellation"), private=item.get("private"),
@@ -623,6 +686,10 @@ def build_parser() -> argparse.ArgumentParser:
     clock = sub.add_parser("clock", help="elapsed time against the run limit")
     clock.add_argument("slug")
     clock.add_argument("--limit-minutes", dest="limit_minutes", type=int, default=limits.DEFAULT_LIMIT_MINUTES)
+    clock.add_argument("--new-run", action="store_true",
+                       help="this is a new run: start the window now and keep any earlier PARTIAL.md under a dated name")
+    clock.add_argument("--started-at", dest="started_at",
+                       help="judge this window instead of the recorded one (ISO timestamp)")
     clock.set_defaults(func=cmd_clock)
 
     fetch_cmd = sub.add_parser("fetch", help="record keyless facts: holidays, climate, fx, guide context, POIs")
@@ -630,7 +697,9 @@ def build_parser() -> argparse.ArgumentParser:
     fetch_cmd.add_argument("--what", required=True, choices=("holidays", "climate", "fx", "wikivoyage", "pois"))
     fetch_cmd.add_argument("--country", default="PT")
     fetch_cmd.add_argument("--year", type=int, default=2027)
-    fetch_cmd.add_argument("--month", type=int, default=1)
+    fetch_cmd.add_argument("--month", type=int, default=None,
+                           help="holidays: filter to this month (default: the whole year); "
+                                "climate: the month to summarise (default: the month --end falls in)")
     fetch_cmd.add_argument("--lat", type=float, default=0.0)
     fetch_cmd.add_argument("--lon", type=float, default=0.0)
     fetch_cmd.add_argument("--start", default="2015-01-01")

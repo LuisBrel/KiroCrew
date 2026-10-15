@@ -120,6 +120,36 @@ class CompareTests(unittest.TestCase):
         with self.assertRaises(stay.StayError):
             stay.compare(built)
 
+    def test_candidates_that_price_a_different_stay_are_refused(self) -> None:
+        """A 7-night flat ranked inside a 4-night comparison is a different stay, not a
+        cheaper one — and the header carried the first candidate's nights either way."""
+        with self.assertRaises(stay.StayError) as caught:
+            stay.compare([
+                stay.candidate("apartment", "Four nights", price=price(400), basis="per_stay", nights=4, party=2),
+                stay.candidate("apartment", "Seven nights", price=price(700), basis="per_stay", nights=7, party=2),
+            ])
+        self.assertIn("disagree about the stay", str(caught.exception))
+        with self.assertRaises(stay.StayError):
+            stay.compare([
+                stay.candidate("hotel", "For two", price=price(400), basis="per_stay", nights=4, party=2),
+                stay.candidate("hotel", "For three", price=price(420), basis="per_stay", nights=4, party=3),
+            ])
+
+    def test_a_candidates_file_without_nights_or_party_is_refused(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tripfix.build(root)
+            candidates = root / "no-nights.json"
+            candidates.write_text(json.dumps({
+                "party": 2, "currency": "EUR",
+                "candidates": [{"kind": "hotel", "name": "H", "basis": "per_stay", "price": price(400)}],
+            }), encoding="utf-8")
+            env = {**os.environ, "TRIPDESK_DATA_DIR": str(root / "data"), "PYTHONDONTWRITEBYTECODE": "1"}
+            result = subprocess.run([sys.executable, "-B", str(CLI), "stay", SLUG, "--candidates", str(candidates)],
+                                    capture_output=True, text=True, env=env, cwd=str(APP))
+            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self.assertIn("must state nights", json.loads(result.stdout)["error"])
+
     def test_nothing_to_compare_is_refused(self) -> None:
         with self.assertRaises(stay.StayError):
             stay.compare([])

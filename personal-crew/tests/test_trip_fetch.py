@@ -147,12 +147,54 @@ class BoundsTests(unittest.TestCase):
         self.assertTrue("still arriving" in str(caught.exception) or "timed out" in str(caught.exception),
                         str(caught.exception))
 
+    def test_a_stalled_read_is_ended_by_the_deadline_not_by_the_server(self) -> None:
+        """`read(n)` blocks until n bytes or EOF, and a socket receiving one byte at a time
+        never trips urllib's per-recv timeout: measured, `timeout=1` returned after 60.7 s —
+        when the *server* gave up."""
+        import time
+
+        url = self._server(b"x" * 100_000, delay=0.6)   # 1 byte every 600 ms would be 10 hours
+        start = time.monotonic()
+        with self.assertRaises(fetch.FetchError):
+            fetch._default_opener(url, timeout=1, validate=lambda _url: None)
+        self.assertLess(time.monotonic() - start, 10.0, "the deadline must end the read")
+
     def test_the_guard_refuses_a_scheme_or_a_shortener_before_any_request(self) -> None:
         for url in ("file:///etc/passwd", "gopher://example.org/x", "https://bit.ly/abc"):
             with self.subTest(url=url):
                 with self.assertRaises(fetch.FetchError) as caught:
                     fetch.validate_url(url)
                 self.assertIn("URL guard", str(caught.exception))
+
+
+class HolidayYearTests(unittest.TestCase):
+    """A holidays fetch used to be filtered to January and still claim the year."""
+
+    PAYLOAD = json.dumps([
+        {"date": "2027-01-01", "localName": "Ano Novo", "name": "New Year", "global": True, "counties": None},
+        {"date": "2027-03-26", "localName": "Sexta-feira Santa", "name": "Good Friday", "global": True, "counties": None},
+        {"date": "2027-10-05", "localName": "Implantação da República", "name": "Republic Day", "global": True, "counties": None},
+    ]).encode("utf-8")
+
+    def test_the_whole_year_comes_back_when_no_month_is_asked_for(self) -> None:
+        items = fetch.holidays("PT", 2027, opener=lambda url: (200, self.PAYLOAD), sleep=lambda _s: None)
+        self.assertEqual(len(items), 3)
+        months = sorted({str(item["date"])[5:7] for item in items})
+        self.assertEqual(months, ["01", "03", "10"])
+
+    def test_the_cli_defaults_to_the_whole_year_and_filters_only_when_asked(self) -> None:
+        """The default used to be 1, so every holidays fetch was silently January's."""
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location(
+            "trip_cli_probe", APP / "skills" / "trip-planner" / "scripts" / "trip.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        parser = module.build_parser()
+        subparser = next(action for action in parser._actions
+                         if isinstance(action.choices, dict) and "fetch" in action.choices)
+        month = next(action for action in subparser.choices["fetch"]._actions if action.dest == "month")
+        self.assertIsNone(month.default, "no month means the whole year")
 
 
 if __name__ == "__main__":

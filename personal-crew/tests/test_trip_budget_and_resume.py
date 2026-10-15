@@ -114,7 +114,8 @@ class ClockTests(unittest.TestCase):
             self.assertEqual(run("init", "slow-trip", "--destination", "Portugal").returncode, 0)
             request_path = root / "data" / "trips" / "slow-trip" / "request.json"
             request = json.loads(request_path.read_text(encoding="utf-8"))
-            request["created_at"] = (datetime.now(UTC) - timedelta(minutes=90)).replace(microsecond=0).isoformat()
+            # The clock measures the run's window, which is `run_started_at`.
+            request["run_started_at"] = (datetime.now(UTC) - timedelta(minutes=90)).replace(microsecond=0).isoformat()
             request_path.write_text(json.dumps(request), encoding="utf-8")
 
             clocked = run("clock", "slow-trip")
@@ -124,6 +125,46 @@ class ClockTests(unittest.TestCase):
             partial = root / "data" / "trips" / "slow-trip" / "PARTIAL.md"
             self.assertTrue(partial.is_file(), "an over-limit run must leave a labelled partial plan")
             self.assertIn("labelled partial plan", partial.read_text(encoding="utf-8"))
+
+    def test_a_new_run_starts_a_fresh_window_and_keeps_the_old_partial(self) -> None:
+        """A resumed run used to measure from the trip's first minute and be told it had
+        overrun: a complete plan was advertised as a stopped partial one."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tripfix.build(root)
+            env = {**os.environ, "TRIPDESK_DATA_DIR": str(root / "data"), "PYTHONDONTWRITEBYTECODE": "1"}
+
+            def run(*args: str) -> subprocess.CompletedProcess:
+                return subprocess.run([sys.executable, "-B", str(CLI), *args],
+                                      capture_output=True, text=True, env=env, cwd=str(APP))
+
+            request_path = root / "data" / "trips" / SLUG / "request.json"
+            request = json.loads(request_path.read_text(encoding="utf-8"))
+            request["run_started_at"] = (datetime.now(UTC) - timedelta(minutes=90)).replace(microsecond=0).isoformat()
+            request_path.write_text(json.dumps(request), encoding="utf-8")
+            stale = run("clock", SLUG)
+            self.assertEqual(stale.returncode, 1)
+            partial = root / "data" / "trips" / SLUG / "PARTIAL.md"
+            self.assertTrue(partial.is_file())
+
+            fresh = run("clock", SLUG, "--new-run")
+            self.assertEqual(fresh.returncode, 0, fresh.stdout + fresh.stderr)
+            payload = json.loads(fresh.stdout)
+            self.assertFalse(payload["over_limit"], "a new run has its own window")
+            self.assertLessEqual(payload["elapsed_minutes"], 1.0)
+            self.assertFalse(partial.is_file(), "the old record is moved aside, not left as this run's")
+            kept = sorted((root / "data" / "trips" / SLUG).glob("PARTIAL-*.md"))
+            self.assertEqual(len(kept), 1, "the previous partial plan is kept under a dated name")
+            self.assertIn("PARTIAL-", payload["previous_partial_kept"])
+
+    def test_the_checker_says_a_partial_record_is_in_the_workspace(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tripfix.build(root)
+            (root / "data" / "trips" / SLUG / "PARTIAL.md").write_text("stopped at its limit\n", encoding="utf-8")
+            result = workspace.check(SLUG)
+            self.assertTrue(result["ok"], "a stale record is news, not a failure")
+            self.assertTrue(any("PARTIAL.md is in the workspace" in w for w in result["warnings"]))
 
     def test_the_partial_plan_names_what_finished_and_what_did_not(self) -> None:
         start = (datetime.now(UTC) - timedelta(minutes=90)).isoformat()

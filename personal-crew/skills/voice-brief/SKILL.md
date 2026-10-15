@@ -11,10 +11,10 @@ The deterministic gatherer renders a <=30-second spoken script and maintains the
 continuity state ("since your last brief"). It reads local stores only; zero
 model tokens.
 
-**It needs `scripts/voice_brief.py`.** The gatherer is Luis's own host script.
-Personal Crew does not ship it, so this skill works only once the script has been
-copied into its `scripts/` folder. Every run goes through the launcher beside it,
-which stops when the gatherer is missing. Run it from this skill's folder:
+**It needs `scripts/voice_brief.py`.** The gatherer ships with this skill (it is
+Luis's own script, kept here). A host that keeps a separate copy may replace it;
+either way every run goes through the launcher beside it, which stops when the
+gatherer is missing rather than inventing a brief. Run it from this skill's folder:
 
 ```
 python3 scripts/run_voice_brief.py

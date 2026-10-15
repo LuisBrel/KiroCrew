@@ -153,6 +153,47 @@ class CliTests(unittest.TestCase):
         request = json.loads((self.root / "data" / "trips" / "trip-one" / "request.json").read_text(encoding="utf-8"))
         self.assertEqual(request["destination"], "Somewhere else")
 
+    def test_force_really_starts_the_trip_over(self) -> None:
+        """`--force` rewrote three files and left the plan, options and spine of the old trip."""
+        tripfix.build(self.root)
+        tripped = self.root / "data" / "trips" / SLUG
+        new_request = self.root / "new-request.json"
+        new_request.write_text(json.dumps({
+            "slug": SLUG, "destination": "Portugal", "departure": "Barcelona",
+            "date_kind": "fixed", "date_start": "2027-05-10", "date_end": "2027-05-17",
+            "party": [{"label": "adult 1"}], "budget": {"amount": 1000, "currency": "EUR", "basis": "per_person"},
+            "destination_kind": "fixed", "route_shape": "single_base", "vibe": "balanced",
+        }), encoding="utf-8")
+        result = self.run_cli("init", SLUG, "--force", "--file", str(new_request))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertTrue(payload["started"])
+        for name in ("plan.json", "options.json", "sources.jsonl"):
+            with self.subTest(name=name):
+                self.assertFalse((tripped / name).is_file(), f"{name} belonged to the previous trip")
+        superseded = tripped / payload["superseded"].split("/")[-1]
+        self.assertTrue(superseded.is_dir(), "nothing is deleted: the old trip is kept together")
+        self.assertTrue((superseded / "plan.json").is_file())
+        # And the new trip does not pass a gate it has not earned.
+        self.assertEqual(self.run_cli("check", SLUG).returncode, 1)
+
+    def test_a_corrupt_workspace_file_is_named_as_corrupt_not_missing(self) -> None:
+        tripfix.build(self.root)
+        (self.root / "data" / "trips" / SLUG / "profile.json").write_text("{ not json", encoding="utf-8")
+        result = self.run_cli("check", SLUG)
+        self.assertEqual(result.returncode, 1)
+        errors = json.loads(result.stdout)["errors"]
+        self.assertTrue(any("not readable JSON" in e for e in errors), errors)
+        self.assertFalse(any("profile.json is missing" in e for e in errors), errors)
+
+    def test_passmath_with_no_offers_refuses_instead_of_ranking_nothing(self) -> None:
+        tripfix.build(self.root)
+        payload = self.root / "legs-only.json"
+        payload.write_text(json.dumps({"legs": [], "offers": []}), encoding="utf-8")
+        result = self.run_cli("passmath", SLUG, "--offers", str(payload))
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("names no offers", json.loads(result.stdout)["error"])
+
     def test_a_command_for_a_trip_that_does_not_exist_refuses_and_leaves_nothing(self) -> None:
         commands = [
             ("status", "no-such-trip"),

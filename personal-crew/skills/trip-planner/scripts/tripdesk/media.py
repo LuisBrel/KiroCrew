@@ -159,6 +159,20 @@ def missing_images(app_data: Path, slug: str) -> list[dict]:
     ]
 
 
+def unlicensed_images(app_data: Path, slug: str) -> list[dict]:
+    """Recorded images whose file is present but whose licence is not recorded.
+
+    `licensed_images` skips them, which is right — and was silent, so a picture the plan
+    had already counted on disappeared from the page with nothing said.
+    """
+    media_dir = Path(app_data) / "trips" / slug / "media"
+    return [
+        entry for entry in load(app_data, slug)
+        if str(entry.get("file") or "") and not entry.get("licence")
+        and (media_dir / str(entry["file"])).is_file()
+    ]
+
+
 def dir_size(path: Path) -> int:
     if not path.is_dir():
         return 0

@@ -27,7 +27,7 @@
   "configuration": [
     "Enroll the iCloud app-specific password and the Google OAuth client in the macOS Keychain (see each skill's setup section); there is no file fallback",
     "The briefing engine imports the bundled lib/agent-core and lib/sloplib (no agents checkout); its interpreter needs PyYAML, httpx, feedparser and pydantic-settings",
-    "The voice brief needs skills/voice-brief/scripts/voice_brief.py, copied in from the host; this package does not ship it, and without it the skill stops with a message",
+    "The voice brief's gatherer ships in this package at skills/voice-brief/scripts/voice_brief.py; a host that keeps its own copy may replace it, and without a working gatherer the skill stops with a message rather than inventing a brief",
     "ego-browser needs the Ego Lite app (macOS); run vendor-skills/ego-browser/tools/preflight_ego_browser.py before browser work, and install Ego Lite only with Luis's yes. Its LinkedIn drafting, linting and records need no browser and run on any OS",
     "personal-protocol/lifeos-engine is sealed: its MANIFEST.sha256 must verify; run its own preflight before use",
     "crons/ is source only: google_workspace_triage and the research radar are not registered and must not be, because Luis wants no scheduled calls to Google, Apple or other external services (see crons/README.md)",

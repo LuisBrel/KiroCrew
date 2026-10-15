@@ -110,8 +110,13 @@ def _default_opener(url: str, timeout: int = TIMEOUT,
         deadline = time.monotonic() + timeout
         chunks: list[bytes] = []
         total = 0
+        # `read(n)` blocks until n bytes arrive or the connection closes, and a socket that
+        # receives one byte every 600 ms never trips urllib's per-recv timeout — measured:
+        # `timeout=1` returned after 60.7 s, when the server itself gave up. `read1` returns
+        # what is available, so the deadline below is checked while the answer arrives.
+        reader = getattr(response, "read1", None) or response.read
         while True:
-            chunk = response.read(CHUNK)
+            chunk = reader(CHUNK)
             if not chunk:
                 break
             total += len(chunk)

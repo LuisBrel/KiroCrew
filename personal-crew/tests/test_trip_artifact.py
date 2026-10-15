@@ -250,6 +250,32 @@ class HostileContentTests(unittest.TestCase):
         }) + "\n", encoding="utf-8")
         html = self._render()
         self.assertNotIn("data:image/png;base64,", html)
+        # ...and the dropped picture is named rather than vanishing: a plan that had counted
+        # on an image should say why it is not there.
+        self.assertIn("Images recorded, not shown", html)
+        self.assertIn("states no licence", html)
+
+    def test_a_workspace_the_checker_refuses_is_not_rendered(self) -> None:
+        # A `request.json` that is a list used to publish a page whose header read
+        # "from · window → · 0 travellers · budget ()".
+        (self.dir / "request.json").write_text("[1, 2, 3]", encoding="utf-8")
+        from render_trip_artifact import RenderError, render
+
+        with self.assertRaises(RenderError) as caught:
+            render(SLUG)
+        self.assertIn("not readable JSON", str(caught.exception))
+
+    def test_a_future_dated_category_is_not_also_reported_as_an_age(self) -> None:
+        from tripdesk import workspace
+
+        profile_path = self.dir / "profile.json"
+        payload = json.loads(profile_path.read_text(encoding="utf-8"))
+        for item in payload["categories"].values():
+            item["retrieved_at"] = "2027-06-01T00:00:00+00:00"
+        profile_path.write_text(json.dumps(payload), encoding="utf-8")
+        errors = workspace.check(SLUG)["errors"]
+        self.assertTrue(any("dated in the future" in e for e in errors), errors)
+        self.assertFalse([e for e in errors if "None days" in e], errors)
 
 
 class DayCardFactsTests(unittest.TestCase):

@@ -141,11 +141,15 @@ The offline surface is `trip.py`: `init`, `profile`, `skeleton`, `check`, `statu
 `sources`, `compare`, `passmath`, `stay`, `rules`, `pricecards`, `advance`, `clock`,
 `render`, `fetch`, `media`, `retention`, `export`, `record`. `compare` ranks the shortlist and
 records the choice with its reason; `stay` compares somewhere to sleep across kinds — a
-private room, a dorm bed, an apartment, a hotel room — and writes the ranking it printed
-to `stays.json`, which the artifact's **Where to sleep** table reads back; `advance`
+private room, a dorm bed, an apartment, a hotel room — for **one stay of one length for
+one party**, refusing a file whose candidates disagree — and writes the ranking it
+printed to `stays.json`, which the artifact's **Where to sleep** table reads back; `advance`
 records a finished stage; `clock`
 reports the run against its limit and writes a labelled `PARTIAL.md` when the limit
-is passed; `pricecards` prepares the searches this plan could not run itself, for the
+is passed — the limit is a *run's* window, stamped by `init` and restarted with
+`clock --new-run`, which keeps the previous run's record as `PARTIAL-<date>.md` instead
+of leaving it standing as this run's state (`check` warns when one is in the workspace);
+`pricecards` prepares the searches this plan could not run itself, for the
 user to read and to hand back as `owner-read`; `fetch` records the keyless world-wide
 facts a plan must not guess — `--what holidays`, `--what climate`, and also `fx`,
 `wikivoyage` and `pois` (every endpoint keyless, verified reachable, and each fetch

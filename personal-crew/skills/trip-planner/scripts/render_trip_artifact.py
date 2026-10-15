@@ -161,6 +161,13 @@ def render(slug: str) -> dict:
         # Writing the page would otherwise fail later and less clearly: the artifact's
         # first line is the destination and the dates, and there is nowhere to put it.
         raise RenderError(f"no trip workspace for {slug!r} — `trip.py init {slug}` creates one")
+    if _read_json(base / "request.json") == {}:
+        # The file is there and cannot be read as the intake: `check` refuses this workspace,
+        # and the renderer used to publish a page for it — an artifact whose header read
+        # "from · window → · 0 travellers · budget ()".
+        raise RenderError(
+            "request.json exists but is not readable JSON — check refuses this workspace, so "
+            "there is nothing to render")
     data = workspace.load(slug)
     request = data["request"] or {}
     profile = data["profile"] or {}
@@ -234,6 +241,15 @@ def render(slug: str) -> dict:
             credit = " — ".join(x for x in (entry.get("title"), entry.get("author"), entry.get("licence")) if x)
             out.append(f'<p class="meta">{_esc(entry.get("file"))} — {_esc(credit or "no credit recorded")} · '
                        f'the file is not in media/ any more, so the plan does not show it</p>')
+    unlicensed = media.unlicensed_images(paths.data_dir(), slug)
+    if unlicensed:
+        # An image whose file is present but whose licence is not recorded is not inlined —
+        # and that used to happen in silence, so a credited picture simply was not there.
+        if not missing_media:
+            out.append("<h2>Images recorded, not shown</h2>")
+        for entry in unlicensed:
+            out.append(f'<p class="meta">{_esc(entry.get("file"))} — the recorded line states no '
+                       f'licence, so it is not published; record one with `trip.py media`</p>')
 
     if options.get("alternatives"):
         out.append("<h2>Options compared</h2>")

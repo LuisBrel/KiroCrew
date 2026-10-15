@@ -44,7 +44,8 @@ guessing romantic intent.
 2. **Verification:** every named venue needs current existence, address,
    weekday/date hours, last entry or kitchen close, reservation reality, price,
    and relevant accessibility/dietary evidence. Record source and retrieval
-   date. Drop unknown venues or label them inline `unverified — call first`.
+   date. Drop unknown venues or label them inline `⚠ unverified — call first` (the
+   exact string the shared contract defines; it is not to be paraphrased).
 
    That gate is a **shared contract**, defined once in
    [`../../sops/venue-verification.md`](../../sops/venue-verification.md) — the five

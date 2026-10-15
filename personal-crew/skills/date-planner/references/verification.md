@@ -365,7 +365,10 @@ answer is to try, or to drop the venue.
 
 ## 8. The unverified label
 
-**Exact wording, copy it character for character:**
+**Exact wording, defined in the shared contract
+([§4](../../../sops/venue-verification.md)) and reproduced here because a plan has to
+print it — a test asserts every copy in this tree matches that file character for
+character:**
 
 ```
 ⚠ unverified — call first
@@ -379,9 +382,10 @@ Where it goes — **both places, every time**:
 2. **In the `Unverified` row of the fallback block**, with the phone number or
    the page to check, plus the specific fallback if the venue is shut.
 
-If the medium cannot render `⚠` (a plain ASCII terminal, an SMS), drop the
-symbol and keep the words: `unverified - call first`. The words are the
-load-bearing part. Never substitute a different phrase.
+If the medium cannot render `⚠` (a plain ASCII terminal, an SMS), drop the glyph
+and keep the rest of the string exactly as the contract writes it — `unverified — call
+first`, em dash included. Never substitute a different phrase, a hyphen, or an
+abbreviation: a reader looking for the label must find the same one every time.
 
 **The rule with no exceptions: an unverified venue is never presented as
 verified.** No implied hours, no "open late", no confident time you did not read
