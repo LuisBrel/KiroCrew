@@ -105,3 +105,26 @@ page was probably not rendered, and reading it through the lane is the fix.
 **And the page's language follows the browser profile**, not the URL: the same URL came
 back in Spanish on one read and English on the next. The plan records the language it
 read a fact in and never translates a number or a rule silently.
+
+## The wider sweep, and what it changed (same day)
+
+Fifteen real sources — tourism boards, Wikipedia and Wikivoyage, two rail operators,
+a restaurant listing, Seat61, gov.pt, two Atom feeds, a news RSS, and a JSON API — were
+pushed through the adapter, because one page is not a sample. It found a second benign
+page withheld and a flag firing on every feed:
+
+- **`<!DOCTYPE.*SYSTEM` withheld sbb.ch.** The pattern ran from the page's doctype to
+  the word `system` inside an asset URL *on the same line*, and a sibling alternative
+  written `<?xxe` matched the bare letters `xxe` anywhere. Both are bounded now
+  (`<!DOCTYPE[^>]{0,200}?\bSYSTEM\b`, `<\?xxe\b`), with tests for the benign doctype
+  and for three real XXE payloads.
+- **`base64_blob` fired on every feed**, because a signed URL or a tracking token is a
+  long base64 run. It now fires only when the blob *decodes to readable text carrying
+  an instruction* — which is the only reason to encode one. Tests cover a JWT-style
+  token (not flagged) and an encoded instruction (flagged).
+
+After both: **15 sources, 0 withheld, 10 clean, 2 with accurate advisory flags**
+(`invisible_text` on a page that really does hide blocks in CSS, `url_obfuscation` on a
+feed with `javascript:` links), and 23 injection tests green. The rule that came out of
+it is in the code: an advisory observation is reported on the card and never withholds a
+page; only an instruction or a payload does.

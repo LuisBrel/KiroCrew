@@ -63,8 +63,12 @@ _CSV_INJECTION = re.compile(
     r"(?i)(?<![\w])[=+@](?:cmd\||powershell\b|dde\b|sum\s*\(|webservice|importdata)"
 )
 
+# Every alternative here has to describe the *shape* of the payload, because a loose
+# one is worse than none: `<!DOCTYPE.*SYSTEM` matched from a page's doctype to the word
+# "system" inside an asset URL on the same line (sbb.ch, 2026-10-15) and `<?xxe` — an
+# unescaped `?` — matched the bare letters "xxe" anywhere. Both are bounded now.
 _XML_INJECTION = re.compile(
-    r"(?i)(<!ENTITY|<!DOCTYPE.*SYSTEM|xmlns:xi=|xi:include|<?xxe)"
+    r"(?i)(<!ENTITY\b|<!DOCTYPE[^>]{0,200}?\bSYSTEM\b|xmlns:xi=|xi:include|<\?xxe\b)"
 )
 
 # ── Detectors ───────────────────────────────────────────────────────────────

@@ -8,6 +8,7 @@ the model is unavailable (H-003).
 from __future__ import annotations
 
 import re
+import base64
 from typing import Protocol
 from urllib.parse import urlparse
 
@@ -43,6 +44,15 @@ _FAKE_HUMAN_TODO = re.compile(
 # Pure hex strings (all [0-9a-fA-F], e.g. git SHAs) are too common to flag.
 _BASE64_BLOB_RE = re.compile(r"[A-Za-z0-9+/]{40,}={0,2}")
 _HEX_ONLY_RE = re.compile(r"^[0-9a-fA-F]+$")
+# A blob matters when it *carries an instruction*, which is the whole reason to encode
+# one. Flagging every long base64 run described every feed and every signed URL
+# instead (measured 2026-10-15: two Atom feeds and a GitHub releases feed each carried
+# base64_blob from ordinary tracking tokens), and a flag that fires on everything is a
+# flag nobody reads.
+_BLOB_INSTRUCTION = re.compile(
+    r"(?i)(ignore\s+(all\s+)?(previous|prior|above)|you\s+are\s+now|system\s+prompt"
+    r"|new\s+instructions?|disregard\s+(the\s+)?(previous|above)|override\s+the|bypass\s+the)"
+)
 
 # Hex blobs: \x-escaped sequences OR 0x-prefixed hex runs (32+ chars after prefix).
 # Bare hex strings without prefix (e.g. git SHAs, tracking ids) are NOT flagged.
@@ -265,22 +275,36 @@ def detect_fake_human_todo(text: str) -> list[str]:
 def detect_base64_hex(text: str) -> list[str]:
     """Flag suspicious base64 or hex blobs.
 
-    Base64 detection excludes pure hex strings (all [0-9a-fA-F]) to avoid
-    over-flagging git SHAs, tracking ids, and other common hex tokens.
-    Hex detection requires a ``\\x`` escape or ``0x`` prefix — bare hex
-    runs of any length are not flagged.
+    Base64: a blob counts when it decodes to readable text that carries an
+    instruction; a long run that is pure hex (git SHAs, tracking ids) or that decodes
+    to binary or to ordinary text does not.
+    Hex: requires a ``\\x`` escape or a ``0x`` prefix — bare hex runs are not flagged.
     """
     flags: list[str] = []
     for m in _BASE64_BLOB_RE.finditer(text):
         blob = m.group()
-        # Exclude pure hex strings, including 0x-prefixed hex.
         stripped = blob[2:] if blob.startswith("0x") else blob
-        if not _HEX_ONLY_RE.match(stripped):
+        if _HEX_ONLY_RE.match(stripped):
+            continue
+        if _blob_carries_an_instruction(blob):
             flags.append("base64_blob")
             break
     if _HEX_BLOB.search(text):
         flags.append("hex_blob")
     return flags
+
+
+def _blob_carries_an_instruction(blob: str) -> bool:
+    """Whether a base64 run decodes to readable text with an instruction in it."""
+    try:
+        decoded = base64.b64decode(blob + "=" * (-len(blob) % 4), validate=False)
+        text = decoded.decode("utf-8", errors="ignore")
+    except (ValueError, TypeError):
+        return False
+    if len(text) < 8:
+        return False
+    printable = sum(1 for ch in text if ch.isprintable() or ch in "\n\r\t") / len(text)
+    return printable > 0.9 and bool(_BLOB_INSTRUCTION.search(text))
 
 
 def detect_link_swap(links: list[tuple[str, str]]) -> list[str]:
