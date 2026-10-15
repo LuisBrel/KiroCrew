@@ -359,6 +359,38 @@ def cmd_compare(args) -> int:
     return 0
 
 
+def cmd_record(args) -> int:
+    """Record one evidence line — the only way a price the owner read enters the plan."""
+    price = None
+    if args.price_amount is not None:
+        if not (args.price_currency and args.price_as_of):
+            print("a price needs --price-currency and --price-as-of", file=sys.stderr)
+            return 2
+        price = {
+            "amount": args.price_amount,
+            "currency": args.price_currency,
+            "as_of": args.price_as_of,
+            "terms": args.price_terms or "not read",
+            "total_included": [part.strip() for part in (args.price_includes or "").split(",") if part.strip()],
+        }
+        if not price["total_included"]:
+            print("a price must state what it includes (--price-includes \"taxes,bag\")", file=sys.stderr)
+            return 2
+    log = evidence_mod.EvidenceLog(workspace.dir_for(args.slug) / "sources.jsonl")
+    try:
+        record = log.add(
+            claim=args.claim, url=args.url, source=args.source or "", kind=args.kind,
+            trust=args.trust, retrieved_at=args.retrieved_at, status=args.status, price=price,
+        )
+    except evidence_mod.EvidenceError as exc:
+        _emit({"ok": False, "error": str(exc)})
+        return 1
+    log.save()
+    _emit({"ok": True, "id": record["id"], "kind": record["kind"], "status": record["status"],
+           "has_price": bool(price), "url": record["url"]})
+    return 0
+
+
 def cmd_render(args) -> int:
     try:
         from render_trip_artifact import render  # noqa: PLC0415
@@ -490,6 +522,23 @@ def build_parser() -> argparse.ArgumentParser:
     compare.add_argument("--choose", help="the alternative id to record as chosen")
     compare.add_argument("--why", help="why this one, in your own words (required with --choose)")
     compare.set_defaults(func=cmd_compare)
+
+    record = sub.add_parser("record", help="record one evidence line (a price you read, a rule, a fact)")
+    record.add_argument("slug")
+    record.add_argument("--claim", required=True)
+    record.add_argument("--source", default="")
+    record.add_argument("--url")
+    record.add_argument("--kind", default="fetched", choices=evidence_mod.KINDS)
+    record.add_argument("--trust", default="not-applicable", choices=evidence_mod.TRUST)
+    record.add_argument("--status", default="read", choices=evidence_mod.STATUS)
+    record.add_argument("--retrieved-at", dest="retrieved_at")
+    record.add_argument("--price-amount", dest="price_amount", type=float)
+    record.add_argument("--price-currency", dest="price_currency")
+    record.add_argument("--price-as-of", dest="price_as_of")
+    record.add_argument("--price-terms", dest="price_terms")
+    record.add_argument("--price-includes", dest="price_includes",
+                        help="comma-separated: what the price covers")
+    record.set_defaults(func=cmd_record)
 
     export = sub.add_parser("export", help="copy the workspace somewhere safe")
     export.add_argument("slug")
