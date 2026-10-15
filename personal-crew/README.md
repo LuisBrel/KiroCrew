@@ -49,6 +49,13 @@ advertised there.
 
 ## Setup
 
+0. **Install, and restart the gateway.** This package is source until it is installed:
+   `POST http://localhost:5476/api/apps/install` with `{"source": "<path to this folder>"}`
+   (or the dashboard's App Store → install from a local path), then
+   `POST /api/apps/personal-crew/enable`. The gateway keeps serving the previous build
+   until it is restarted, so a skill added here — like `trip-planner` — is not registered
+   anywhere until then. The trust setting in the note above is required first: an
+   untrusted app's route hooks do not run.
 1. **iCloud.** Enroll the two Keychain items in `skills/apple/references/setup.md` →
    "One-time setup", then import the signed Shortcuts bridge for Notes and app
    Reminders.

@@ -184,6 +184,10 @@ profile with `unknown`: pass `--force` to mean it.
 `trips/` directory if the copy is to be checked in place: with `--to <dir>` pointing
 anywhere else, `<dir>/<slug>/check` cannot be run until the copy is placed under a `trips/`.
 
+**Source-only until installed.** Nothing above runs from this folder alone: the app is
+installed and the gateway restarted first (`README.md` → Setup step 0). Until then, every
+command here is exercised from a checkout and nothing is registered with KiroCrew.
+
 ## Degradation, named
 
 `browser-unavailable` — Ego Lite is not installed or not connected: keyless sources
