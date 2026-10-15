@@ -42,19 +42,56 @@ def _emit(data) -> None:
 
 def _load_json(path: str) -> dict:
     try:
-        return json.loads(Path(path).read_text(encoding="utf-8"))
+        loaded = json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         print(f"cannot read {path}: {exc}", file=sys.stderr)
         raise SystemExit(2)
+    if not isinstance(loaded, dict):
+        # A JSON array or a bare string is readable and still not an answer: every file
+        # these commands take is an object with named fields.
+        print(f"cannot use {path}: expected a JSON object, found {type(loaded).__name__}", file=sys.stderr)
+        raise SystemExit(2)
+    return loaded
+
+
+def _require_workspace(slug: str) -> bool:
+    """A trip exists once its intake does. Every command that reads or writes one checks.
+
+    Without this, a command run against a slug nobody created reports success — an empty
+    status, a written evidence line — and `mkdir` politely creates a phantom trip that
+    the next command then treats as real. The check is deliberately about `request.json`,
+    the first artifact of a trip, so a half-created directory is not mistaken for one.
+    """
+    base = workspace.dir_for(slug)
+    if base.is_dir() and (base / "request.json").is_file():
+        return True
+    _emit({"ok": False, "slug": slug,
+           "error": f"no trip workspace for {slug!r} — `trip.py init {slug}` creates one"})
+    return False
 
 
 def cmd_init(args) -> int:
+    import datetime as _dt
+
     request = _load_json(args.file) if args.file else {}
     request.setdefault("slug", args.slug)
+    # The run clock reads this. Nothing used to write it, so the declared wall-clock
+    # limit could never be exceeded and no PARTIAL.md was ever produced.
+    request.setdefault("created_at", _dt.datetime.now(_dt.UTC).replace(microsecond=0).isoformat())
     if args.destination:
         request.setdefault("destination", args.destination)
     if args.route_shape:
         request.setdefault("route_shape", args.route_shape)
+    existing = [name for name in ("request.json", "profile.json", "skeleton.json")
+                if (workspace.dir_for(args.slug) / name).is_file()]
+    if existing and not args.force:
+        # `init` writes the intake, an empty profile and an empty skeleton. Run against a
+        # trip already under way it would replace a sourced profile with `unknown`.
+        _emit({"ok": False, "slug": args.slug,
+               "error": f"{args.slug} already exists ({', '.join(existing)}) — "
+                        f"re-run with `--force` to start it over, or change it with "
+                        f"`profile set` / `skeleton set`"})
+        return 2
     workspace.dir_for(args.slug).mkdir(parents=True, exist_ok=True)
     workspace.write(args.slug, "request.json", request)
     workspace.write(args.slug, "profile.json", profile_mod.empty(request.get("destination", args.slug), args.country or []))
@@ -64,6 +101,8 @@ def cmd_init(args) -> int:
 
 
 def cmd_profile(args) -> int:
+    if not _require_workspace(args.slug):
+        return 2
     data = workspace.load(args.slug)
     if args.action == "show":
         result = profile_mod.completeness(data["profile"] or {})
@@ -89,6 +128,8 @@ def cmd_profile(args) -> int:
 
 
 def cmd_skeleton(args) -> int:
+    if not _require_workspace(args.slug):
+        return 2
     if args.action == "set":
         if not args.file:
             print("skeleton set needs --file", file=sys.stderr)
@@ -107,11 +148,15 @@ def cmd_check(args) -> int:
 
 
 def cmd_status(args) -> int:
+    if not _require_workspace(args.slug):
+        return 2
     _emit(workspace.status(args.slug))
     return 0
 
 
 def cmd_sources(args) -> int:
+    if not _require_workspace(args.slug):
+        return 2
     log = evidence_mod.EvidenceLog(workspace.dir_for(args.slug) / "sources.jsonl")
     records = log.all()
     _emit(
@@ -127,6 +172,8 @@ def cmd_sources(args) -> int:
 
 
 def cmd_passmath(args) -> int:
+    if not _require_workspace(args.slug):
+        return 2
     payload = _load_json(args.offers)
     legs = payload.get("legs") or []
     offers = payload.get("offers") or []
@@ -140,6 +187,8 @@ def cmd_passmath(args) -> int:
 
 
 def cmd_rules(args) -> int:
+    if not _require_workspace(args.slug):
+        return 2
     payload = _load_json(args.rules)
     sets = [rules_mod.rule(key, versions) for key, versions in (payload.get("rules") or {}).items()]
     result = rules_mod.timeline(sets, payload.get("dates") or [])
@@ -148,6 +197,8 @@ def cmd_rules(args) -> int:
 
 
 def cmd_pricecards(args) -> int:
+    if not _require_workspace(args.slug):
+        return 2
     data = workspace.load(args.slug)
     text = pricecards_mod.build(args.slug, data["request"] or {}, data["skeleton"] or {},
                                 data["plan"] or {}, data["options"] or {})
@@ -161,6 +212,8 @@ def cmd_pricecards(args) -> int:
 def cmd_advance(args) -> int:
     import datetime as _dt
 
+    if not _require_workspace(args.slug):
+        return 2
     data = workspace.load(args.slug)
     history = workspace.dir_for(args.slug) / "history.jsonl"
     line = json.dumps({"stage": args.stage, "note": args.note,
@@ -174,6 +227,8 @@ def cmd_advance(args) -> int:
 
 
 def cmd_clock(args) -> int:
+    if not _require_workspace(args.slug):
+        return 2
     data = workspace.load(args.slug)
     started = (data["request"] or {}).get("created_at")
     history = workspace.dir_for(args.slug) / "history.jsonl"
@@ -192,6 +247,8 @@ def cmd_clock(args) -> int:
 
 
 def cmd_fetch(args) -> int:
+    if not _require_workspace(args.slug):
+        return 2
     data = workspace.load(args.slug)
     log = data["evidence"]
     try:
@@ -204,7 +261,8 @@ def cmd_fetch(args) -> int:
                 + ". Published daily rates, not a card or ATM rate: the spread is still unknown spend."
             )
             url = fetch_mod.FX.format(base=args.base.upper(), symbols=",".join(symbols))
-            record = log.add(claim=claim, url=url, source="published reference rates (keyless)", kind="fetched")
+            record = log.add(claim=claim, url=url, source="published reference rates (keyless)",
+                             kind="fetched", fact="background")
             log.save()
             _emit({"ok": True, "slug": args.slug, "what": "fx", "recorded": record["id"],
                    "date": table["date"], "rates": table["rates"], "url": url})
@@ -216,7 +274,8 @@ def cmd_fetch(args) -> int:
                 f" [{summary['licence']}]"
             )
             record = log.add(claim=claim, url=summary["url"] or fetch_mod.WIKIVOYAGE.format(lang="en", title=args.title),
-                             source="Wikivoyage summary endpoint (keyless, CC BY-SA)", kind="fetched")
+                             source="Wikivoyage summary endpoint (keyless, CC BY-SA)", kind="fetched",
+                             fact="background")
             log.save()
             _emit({"ok": True, "slug": args.slug, "what": "wikivoyage", "recorded": record["id"],
                    "title": summary["title"], "url": summary["url"]})
@@ -230,7 +289,8 @@ def cmd_fetch(args) -> int:
                 + ". © OpenStreetMap contributors (ODbL). Existence only — no hours, no price, no booking."
             )
             url = fetch_mod.OVERPASS.format(query="(query recorded in the claim)")
-            record = log.add(claim=claim, url=url, source="OpenStreetMap via Overpass (keyless, ODbL)", kind="fetched")
+            record = log.add(claim=claim, url=url, source="OpenStreetMap via Overpass (keyless, ODbL)",
+                             kind="fetched", fact="background")
             log.save()
             _emit({"ok": True, "slug": args.slug, "what": "pois", "recorded": record["id"],
                    "count": len(found), "sample": found[:5]})
@@ -248,7 +308,7 @@ def cmd_fetch(args) -> int:
             )
             record = log.add(claim=claim, url=url,
                              source="date.nager.at public-holidays endpoint (keyless, not the authority)",
-                             kind="fetched")
+                             kind="fetched", fact="background")
             log.save()
             _emit({"ok": True, "slug": args.slug, "what": "holidays", "recorded": record["id"],
                    "count": len(picked), "sample": picked[:5], "url": url})
@@ -263,7 +323,8 @@ def cmd_fetch(args) -> int:
             f"precipitation total {summary['precipitation_total']} {units.get('precipitation_sum') or ''} "
             f"across {summary['samples']} sample(s). A normal, not a forecast."
         )
-        record = log.add(claim=claim, url=url, source="open-meteo archive endpoint (keyless)", kind="fetched")
+        record = log.add(claim=claim, url=url, source="open-meteo archive endpoint (keyless)",
+                         kind="fetched", fact="background")
         log.save()
         _emit({"ok": True, "slug": args.slug, "what": "climate", "recorded": record["id"],
                "summary": summary, "units": units, "url": url})
@@ -274,11 +335,17 @@ def cmd_fetch(args) -> int:
 
 
 def cmd_media(args) -> int:
-    entry = media_mod.record(
-        args.slug, args.file, licence=args.licence, source_url=args.source_url,
-        author=args.author, title=args.title,
-    )
-    target = media_mod.append(paths.data_dir(), args.slug, entry)
+    if not _require_workspace(args.slug):
+        return 2
+    try:
+        entry = media_mod.record_image(
+            paths.data_dir(), args.slug, args.file, licence=args.licence,
+            source_url=args.source_url, author=args.author, title=args.title,
+        )
+    except media_mod.LicenceError as exc:
+        _emit({"ok": False, "slug": args.slug, "error": str(exc)})
+        return 2
+    target = media_mod.path_for(paths.data_dir(), args.slug)
     _emit({"slug": args.slug, "recorded": entry,
            "file": str(target.relative_to(paths.data_dir().parent))})
     return 0
@@ -291,6 +358,8 @@ def cmd_retention(args) -> int:
 
 def cmd_stay(args) -> int:
     """Compare stays across types from a candidates file, and say which to take."""
+    if not _require_workspace(args.slug):
+        return 2
     payload = _load_json(args.candidates)
     candidates = payload.get("candidates") or []
     if not candidates:
@@ -390,6 +459,8 @@ def cmd_compare(args) -> int:
 
 def cmd_record(args) -> int:
     """Record one evidence line — the only way a price the owner read enters the plan."""
+    if not _require_workspace(args.slug):
+        return 2
     price = None
     if args.price_amount is not None:
         if not (args.price_currency and args.price_as_of):
@@ -410,6 +481,7 @@ def cmd_record(args) -> int:
         record = log.add(
             claim=args.claim, url=args.url, source=args.source or "", kind=args.kind,
             trust=args.trust, retrieved_at=args.retrieved_at, status=args.status, price=price,
+            fact=args.fact,
         )
     except evidence_mod.EvidenceError as exc:
         _emit({"ok": False, "error": str(exc)})
@@ -422,11 +494,17 @@ def cmd_record(args) -> int:
 
 def cmd_render(args) -> int:
     try:
-        from render_trip_artifact import render  # noqa: PLC0415
+        from render_trip_artifact import RenderError, render  # noqa: PLC0415
     except ImportError:
         print("the artifact renderer is not in this build", file=sys.stderr)
         return 2
-    _emit(render(args.slug))
+    if not _require_workspace(args.slug):
+        return 2
+    try:
+        _emit(render(args.slug))
+    except RenderError as exc:
+        _emit({"ok": False, "slug": args.slug, "error": str(exc)})
+        return 2
     return 0
 
 
@@ -434,8 +512,7 @@ def cmd_export(args) -> int:
     import shutil
 
     source = workspace.dir_for(args.slug)
-    if not source.is_dir():
-        print(f"no workspace for {args.slug}", file=sys.stderr)
+    if not _require_workspace(args.slug):
         return 2
     target = Path(args.to).expanduser() / args.slug
     shutil.copytree(source, target, dirs_exist_ok=True)
@@ -453,6 +530,8 @@ def build_parser() -> argparse.ArgumentParser:
     init.add_argument("--country", action="append")
     init.add_argument("--route-shape", default="multi_city")
     init.add_argument("--file", help="a request.json to seed the intake")
+    init.add_argument("--force", action="store_true",
+                      help="start the trip over even though it already has an intake, profile or skeleton")
     init.set_defaults(func=cmd_init)
 
     prof = sub.add_parser("profile", help="read or set the destination profile")
@@ -558,6 +637,9 @@ def build_parser() -> argparse.ArgumentParser:
     record.add_argument("--source", default="")
     record.add_argument("--url")
     record.add_argument("--kind", default="fetched", choices=evidence_mod.KINDS)
+    record.add_argument("--fact", default=None, choices=evidence_mod.FACT_TYPES,
+                        help="what the line is about: venue (14 d), advisory (7 d) or background (30 d); "
+                             "a price carries its own 24 h / 72 h bound")
     record.add_argument("--trust", default="not-applicable", choices=evidence_mod.TRUST)
     record.add_argument("--status", default="read", choices=evidence_mod.STATUS)
     record.add_argument("--retrieved-at", dest="retrieved_at")

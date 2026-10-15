@@ -27,7 +27,7 @@ from pathlib import Path
 from . import profile as profile_mod
 from . import skeleton as skeleton_mod
 from .limits import envelope_problems
-from .evidence import EvidenceLog, is_fresh
+from .evidence import FRESHNESS_HOURS, EvidenceLog, is_fresh
 from .paths import trip_dir
 
 JSON_FILES = ("request.json", "profile.json", "skeleton.json", "options.json", "plan.json")
@@ -161,10 +161,21 @@ def check(slug: str) -> dict:
             for key in ("currency", "as_of"):
                 if not price.get(key):
                     errors.append(f"{where}: price is missing {key}")
+            if not price.get("total_included"):
+                # provenance.md rule 5: a price line carries what it includes, or it is
+                # labelled as not comparable. The comparison tables are held to this, and
+                # so is the spine the tables are built from.
+                warnings.append(f"{where}: the price does not say what it includes — label it as not comparable")
             if record.get("kind") == "fetched" and not is_fresh(record, "price-fetched"):
                 warnings.append(f"{where}: fetched price is past 24 h — re-read or label it")
             if record.get("kind") == "owner-read" and not is_fresh(record, "price-owner-read"):
                 warnings.append(f"{where}: owner-read price is past 72 h — ask for a fresh read")
+        else:
+            fact = str(record.get("fact") or "").lower()
+            if fact in ("venue", "advisory", "background") and not is_fresh(record, fact):
+                bound_days = FRESHNESS_HOURS[fact] // 24
+                warnings.append(
+                    f"{where}: this {fact} fact is past its {bound_days}-day bound — re-read it or label it")
         if record.get("status") == "blocked":
             warnings.append(f"{where}: blocked read ({record.get('source')}) — the plan must show it as blocked")
 
@@ -184,6 +195,13 @@ def check(slug: str) -> dict:
     options = data["options"]
     if not isinstance(options, dict) or not options.get("alternatives"):
         errors.append("options.json: no alternatives recorded")
+    elif len(options["alternatives"]) < 2:
+        # Two to four alternatives is the checkpoint the intake promises: one option is a
+        # decision already taken, and `compare` refuses to rank it.
+        errors.append(
+            "options.json: a shortlist of one is not a choice — record 2 to 4 alternatives "
+            "(references/intake.md)"
+        )
     else:
         for index, alt in enumerate(options["alternatives"]):
             where = f"option {alt.get('id') or index}"

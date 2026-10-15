@@ -74,6 +74,36 @@ class ProvenanceTests(unittest.TestCase):
                 self.assertTrue(price.get("terms"))
                 self.assertTrue(price.get("total_included"))
 
+    def test_the_checker_applies_the_bound_each_fact_type_declares(self) -> None:
+        """The bounds existed for advisories, venue facts and background, and nothing used them."""
+        log = evidence.EvidenceLog(self.root / "data" / "trips" / SLUG / "sources.jsonl")
+        log.add(claim="FCDO advisory for Japan", url="https://gov.example/jp", source="FCDO",
+                kind="official-doc", retrieved_at="2025-09-01T00:00:00+00:00", fact="advisory")
+        log.add(claim="Museum hours, Tue–Sun 09:30", url="https://museum.example", source="museum page",
+                kind="fetched", retrieved_at=(datetime.now(UTC) - timedelta(days=20)).isoformat(), fact="venue")
+        log.add(claim="Guide context for Kyoto", url="https://guide.example", source="guide",
+                kind="fetched", retrieved_at=(datetime.now(UTC) - timedelta(days=5)).isoformat(), fact="background")
+        log.save()
+        warnings = workspace.check(SLUG)["warnings"]
+        self.assertTrue(any("advisory fact is past its 7-day bound" in w for w in warnings), warnings)
+        self.assertTrue(any("venue fact is past its 14-day bound" in w for w in warnings), warnings)
+        self.assertFalse(any("background fact is past" in w for w in warnings),
+                         "a five-day-old background fact is inside its thirty days")
+
+    def test_an_unknown_fact_type_is_refused(self) -> None:
+        log = evidence.EvidenceLog(self.root / "data" / "trips" / SLUG / "sources.jsonl")
+        with self.assertRaises(evidence.EvidenceError):
+            log.add(claim="x", url="https://example.org", source="someone", kind="fetched", fact="rumour")
+
+    def test_a_price_with_no_scope_is_flagged_rather_than_silent(self) -> None:
+        log = evidence.EvidenceLog(self.root / "data" / "trips" / SLUG / "sources.jsonl")
+        log.add(claim="a fare with no scope", url="https://air.example/fare", source="airline",
+                kind="owner-read", price={"amount": 118, "currency": "EUR", "as_of": "2026-10-15"})
+        log.save()
+        result = workspace.check(SLUG)
+        self.assertTrue(any("does not say what it includes" in w for w in result["warnings"]), result["warnings"])
+        self.assertTrue(result["ok"], "a scope that is missing is labelled, not fatal")
+
     def test_an_estimate_is_labelled_and_gives_its_basis(self) -> None:
         budget = (workspace.load(SLUG)["plan"] or {})["budget"]
         estimates = [line for line in budget["lines"] if line.get("estimate")]

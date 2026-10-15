@@ -149,10 +149,22 @@ it was read.
 
 **Images and retention, both absolute.** An image enters the plan only through
 `media`, which refuses a file with no licence, no source page, or an attribution
-licence with nobody named; the artifact inlines it as a data URI with its credit, so
-the page still needs no network at read time. Retention keeps the last 10 trips and
-about 50 MB of media per trip — and `retention` only *reports* what exceeds that:
-nothing is deleted, and an upcoming trip is never a candidate.
+licence with nobody named. It also refuses a file that is not there, one over 8 MB
+(too large to inline in a page that must read offline), and a second file whose name
+already exists in `media/` with different bytes; a file from anywhere else is copied
+into the trip's own `media/` folder and recorded there by name, never as a path, and
+recording the same image again replaces its one record rather than leaving two
+licences to fight. The artifact inlines it as a data URI with its credit, so the page
+still needs no network at read time. Retention keeps the last 10 trips and about 50 MB
+of media per trip — and `retention` only *reports* what exceeds that: nothing is
+deleted, and an upcoming trip is never a candidate.
+
+**A trip exists once its intake does.** Every command that reads or writes one — the
+whole surface above except `init` and `retention` — refuses a slug with no workspace
+(`ok: false` and exit 2) rather than reporting an empty success, and creates nothing on
+its way out. `init` in turn refuses to start over a trip that already has an intake,
+profile or skeleton, because it would replace a sourced profile with `unknown`: pass
+`--force` to mean it.
 
 ## Degradation, named
 

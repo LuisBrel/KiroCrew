@@ -83,6 +83,48 @@ class ClockTests(unittest.TestCase):
         self.assertFalse(result["over_limit"])
         self.assertIn("cannot judge", result["note"])
 
+    def test_init_stamps_the_run_so_the_clock_has_a_start(self) -> None:
+        """Nothing used to write `created_at`, so the declared limit could never bite."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            env = {**os.environ, "TRIPDESK_DATA_DIR": str(root / "data"), "PYTHONDONTWRITEBYTECODE": "1"}
+
+            def run(*args: str) -> subprocess.CompletedProcess:
+                return subprocess.run([sys.executable, "-B", str(CLI), *args],
+                                      capture_output=True, text=True, env=env, cwd=str(APP))
+
+            self.assertEqual(run("init", "fresh-trip", "--destination", "Portugal").returncode, 0)
+            request = json.loads((root / "data" / "trips" / "fresh-trip" / "request.json").read_text(encoding="utf-8"))
+            self.assertTrue(request.get("created_at"), "init must stamp the run")
+            clocked = run("clock", "fresh-trip")
+            self.assertEqual(clocked.returncode, 0, clocked.stdout + clocked.stderr)
+            payload = json.loads(clocked.stdout)
+            self.assertEqual(payload["started_at"], request["created_at"])
+            self.assertFalse(payload["over_limit"])
+
+    def test_a_real_run_past_its_limit_writes_the_labelled_partial_plan(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            env = {**os.environ, "TRIPDESK_DATA_DIR": str(root / "data"), "PYTHONDONTWRITEBYTECODE": "1"}
+
+            def run(*args: str) -> subprocess.CompletedProcess:
+                return subprocess.run([sys.executable, "-B", str(CLI), *args],
+                                      capture_output=True, text=True, env=env, cwd=str(APP))
+
+            self.assertEqual(run("init", "slow-trip", "--destination", "Portugal").returncode, 0)
+            request_path = root / "data" / "trips" / "slow-trip" / "request.json"
+            request = json.loads(request_path.read_text(encoding="utf-8"))
+            request["created_at"] = (datetime.now(UTC) - timedelta(minutes=90)).replace(microsecond=0).isoformat()
+            request_path.write_text(json.dumps(request), encoding="utf-8")
+
+            clocked = run("clock", "slow-trip")
+            self.assertEqual(clocked.returncode, 1, clocked.stdout + clocked.stderr)
+            payload = json.loads(clocked.stdout)
+            self.assertTrue(payload["over_limit"])
+            partial = root / "data" / "trips" / "slow-trip" / "PARTIAL.md"
+            self.assertTrue(partial.is_file(), "an over-limit run must leave a labelled partial plan")
+            self.assertIn("labelled partial plan", partial.read_text(encoding="utf-8"))
+
     def test_the_partial_plan_names_what_finished_and_what_did_not(self) -> None:
         start = (datetime.now(UTC) - timedelta(minutes=90)).isoformat()
         result = limits.clock(start, limit_minutes=60, stages_done=["intake"])

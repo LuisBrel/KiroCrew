@@ -21,6 +21,10 @@ KEEP_TRIPS = 10
 MEDIA_CAP_BYTES = 50 * 1024 * 1024
 LICENCES = ("CC0", "CC-BY", "CC-BY-SA", "public-domain", "vendor-permission", "own-work")
 ATTRIBUTION_FILE = "attribution.jsonl"
+# The artifact inlines an image as a data URI, so the page carries the file's bytes: an
+# 8 MiB image is already a 10 MiB source file, and a page that size stops being readable
+# offline on a phone. The cap is per image; the report in this module covers the total.
+MAX_IMAGE_BYTES = 8 * 1024 * 1024
 
 
 class LicenceError(ValueError):
@@ -49,6 +53,54 @@ def record(slug: str, filename: str, *, licence: str, source_url: str, author: s
 
 def path_for(app_data: Path, slug: str) -> Path:
     return Path(app_data) / "trips" / slug / "media" / ATTRIBUTION_FILE
+
+
+def admit(app_data: Path, slug: str, filename: str) -> str:
+    """Bring an image into the trip's own `media/` folder; return the name to record.
+
+    A record is a promise that the artifact can inline the file, so the file has to be
+    there: the named file must exist, be small enough to inline, and end up inside
+    `<trip>/media/` under its own name. A file elsewhere is copied in rather than
+    recorded as an absolute path the renderer would silently drop — which is what used
+    to happen, and it turned a `recorded` line into an image that never appeared.
+    """
+    source = Path(filename).expanduser()
+    if not source.is_file():
+        raise LicenceError(f"no such image file: {source}")
+    size = source.stat().st_size
+    if size > MAX_IMAGE_BYTES:
+        raise LicenceError(
+            f"{source.name} is {size} bytes, over the {MAX_IMAGE_BYTES} byte cap for an image "
+            "that is inlined in a self-contained page — resize it before recording it")
+    target_dir = Path(app_data) / "trips" / slug / "media"
+    target_dir.mkdir(parents=True, exist_ok=True)
+    target = target_dir / source.name
+    if source.resolve() != target.resolve():
+        if target.is_file() and target.read_bytes() != source.read_bytes():
+            raise LicenceError(
+                f"{target.name} is already in media/ with different content — rename the file "
+                "before recording it, or the credit would describe the wrong image")
+        target.write_bytes(source.read_bytes())
+    return target.name
+
+
+def record_image(app_data: Path, slug: str, filename: str, *, licence: str, source_url: str,
+                 author: str | None = None, title: str | None = None,
+                 retrieved_at: str | None = None) -> dict:
+    """Admit the file, then keep exactly one record per image name.
+
+    Re-recording the same image replaces its earlier line: two lines would leave the
+    licence of an image to whichever happened to be written last.
+    """
+    name = admit(app_data, slug, filename)
+    entry = record(slug, name, licence=licence, source_url=source_url, author=author,
+                   title=title, retrieved_at=retrieved_at)
+    existing = [row for row in load(app_data, slug) if str(row.get("file") or "") != name]
+    target = path_for(app_data, slug)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in existing + [entry]),
+                      encoding="utf-8")
+    return entry
 
 
 def load(app_data: Path, slug: str) -> list[dict]:

@@ -139,6 +139,25 @@ class CliTests(unittest.TestCase):
         self.assertIn("opt-mars", error)
         self.assertIn("opt-tokyo-kyoto", error)
 
+    def test_a_shortlist_of_one_fails_the_check(self) -> None:
+        """Two to four alternatives is the checkpoint; `compare` refuses to rank one, so
+        the gate must not pass one either."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tripfix.build(root)
+            options = root / "data" / "trips" / SLUG / "options.json"
+            payload = json.loads(options.read_text(encoding="utf-8"))
+            payload["alternatives"] = payload["alternatives"][:1]
+            options.write_text(json.dumps(payload), encoding="utf-8")
+            env = {**os.environ, "TRIPDESK_DATA_DIR": str(root / "data"), "PYTHONDONTWRITEBYTECODE": "1"}
+            result = subprocess.run(
+                [sys.executable, "-B", str(CLI), "check", SLUG],
+                capture_output=True, text=True, env=env, cwd=str(APP),
+            )
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            payload = json.loads(result.stdout)
+            self.assertTrue(any("shortlist of one is not a choice" in e for e in payload["errors"]), payload["errors"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

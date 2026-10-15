@@ -25,6 +25,10 @@ from pathlib import Path
 from render_route_svg import route_svg
 from tripdesk import media, paths, workspace
 
+
+class RenderError(RuntimeError):
+    """A workspace the artifact cannot be built from — said plainly, never a traceback."""
+
 LABEL_UNVERIFIED = "⚠ unverified — call first"
 CSS = """
 :root{color-scheme:light dark;--ink:#1c1c1e;--dim:#5a5a60;--line:#d8d8dd;--bg:#fbfbfd;--card:#fff;--accent:#2f6f4f;--warn:#8a5a00}
@@ -93,12 +97,20 @@ def _item(item: dict, records: dict[str, dict]) -> str:
     if cost.get("amount") is not None:
         bits.append(f'{_esc(cost.get("amount"))} {_esc(cost.get("currency", ""))}'.strip())
     address = f' — {_esc(item["address"])}' if item.get("address") else ""
+    # Coordinates sit with the stop they belong to, and only when the plan really has
+    # them: the card is read at a venue with no signal, where a wrong pin is worse than
+    # none. `render_route_svg` stays schematic and invents nothing either.
+    spot = item.get("coordinates") if isinstance(item.get("coordinates"), dict) else None
+    where = ""
+    if spot and spot.get("lat") is not None and spot.get("lon") is not None:
+        where = f'<div class="meta">{_esc(spot.get("lat"))}, {_esc(spot.get("lon"))}</div>'
     flags = f' <span class="warn">{LABEL_UNVERIFIED}</span>' if item.get("unverified") else ""
     booking = item.get("booking") or {}
     book_bits = " · ".join(f"{k}: {_esc(v)}" for k, v in booking.items() if v)
     evidence = ", ".join(_link(rid, records) for rid in _ids(item))
     return (
         f'<li><b>{_esc(item.get("name"))}</b>{address}{flags}'
+        f'{where}'
         f'<div class="meta">{" · ".join(bits)}</div>'
         + (f'<div class="meta">booking — {book_bits}</div>' if book_bits else "")
         + (f'<div class="meta">source: {evidence}</div>' if evidence else "")
@@ -107,6 +119,11 @@ def _item(item: dict, records: dict[str, dict]) -> str:
 
 
 def render(slug: str) -> dict:
+    base = workspace.dir_for(slug)
+    if not (base / "request.json").is_file():
+        # Writing the page would otherwise fail later and less clearly: the artifact's
+        # first line is the destination and the dates, and there is nowhere to put it.
+        raise RenderError(f"no trip workspace for {slug!r} — `trip.py init {slug}` creates one")
     data = workspace.load(slug)
     request = data["request"] or {}
     profile = data["profile"] or {}
@@ -220,6 +237,9 @@ def render(slug: str) -> dict:
         if not choice:
             out.append('<p class="meta">nothing satisfied the stated preferences — no stay is chosen</p>')
 
+    # The profile's emergency numbers belong on the card itself: the card is what gets
+    # carried to a venue with no signal, and the appendix is not where anyone looks then.
+    emergency = ((profile.get("categories") or {}).get("emergency_numbers") or {}).get("value")
     for day in plan.get("days") or []:
         alternate = day.get("weather_alternate") or {}
         swap = alternate.get("swaps_with")
@@ -229,6 +249,11 @@ def render(slug: str) -> dict:
         out.append(f'<h2>{_esc(day.get("date"))} · {_esc(day.get("place"))}</h2>')
         note = f'If the weather turns: swap with {_esc(swap)}' if swap else "Indoor day: the weather does not change it"
         out.append(f'<p class="meta">{note} — {_esc(alternate.get("reason"))}. Hard end {_esc(day.get("hard_end"))}.</p>')
+        card_facts = []
+        if emergency:
+            card_facts.append(f'Emergency numbers {_esc(emergency)}')
+        card_facts.append("booking reference ____")
+        out.append(f'<p class="meta">{_esc(" · ".join(card_facts))}</p>')
         for variant in ("balanced", "chill", "active"):
             items = ((day.get("variants") or {}).get(variant) or {}).get("items") or []
             if not items:

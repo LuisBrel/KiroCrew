@@ -170,5 +170,41 @@ class WhereToSleepTests(unittest.TestCase):
         self.assertIn("the cheapest of the 3 compared was not taken", note)
 
 
+class DayCardFactsTests(unittest.TestCase):
+    """The card is what is carried to a venue with no signal (`references/output-format.md` §3)."""
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        tripfix.build(self.root)
+        self.plan_path = self.root / "data" / "trips" / SLUG / "plan.json"
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def _cards(self) -> list[str]:
+        from render_trip_artifact import render
+
+        render(SLUG)
+        html = (self.root / "data" / "trips" / SLUG / "trip.html").read_text(encoding="utf-8")
+        return re.findall(r'<section class="daycard">(.*?)</section>', html, re.S)
+
+    def test_every_day_card_carries_the_emergency_numbers_and_a_booking_placeholder(self) -> None:
+        cards = self._cards()
+        self.assertTrue(cards)
+        for card in cards:
+            with self.subTest(card=card[:40]):
+                self.assertIn("Emergency numbers", card)
+                self.assertIn("booking reference ____", card)
+
+    def test_coordinates_are_printed_only_when_the_plan_really_has_them(self) -> None:
+        for card in self._cards():
+            self.assertNotIn("35.0116", card, "nothing in the plan carries coordinates")
+        plan = json.loads(self.plan_path.read_text(encoding="utf-8"))
+        plan["days"][0]["variants"]["balanced"]["items"][0]["coordinates"] = {"lat": 35.0116, "lon": 135.7681}
+        self.plan_path.write_text(json.dumps(plan), encoding="utf-8")
+        self.assertIn("35.0116, 135.7681", self._cards()[0])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

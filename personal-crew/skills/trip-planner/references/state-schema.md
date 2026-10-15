@@ -38,7 +38,7 @@ that owns it.
 | `stays.json` | the lodging comparison: every candidate with its kind and basis, the totals for this party over these nights, the verdict, what the preferences ruled out and what the cheaper option gave up | `trip.py stay <slug> --candidates file.json` (`references/lodging.md`) | a candidate without a basis is refused rather than compared; the file is what the plan's **Where to sleep** table and its lodging budget line both come from. Judgement; `check` does not open it |
 | `PROVENANCE.md` | the trip's provenance note: what was read and when, what is `owner-read`, what is blocked, what stays unknown | compose step | every claim maps to an id in `sources.jsonl`. Judgement; `check` does not open it |
 | `trip.html` | the rendered artifact — self-contained (`references/output-format.md`) | render step (`trip.py render`) | sources and read dates carried inline. Judgement; `check` does not open it |
-| `media/` | licensed images with their attribution | research step | every image carries its licence and attribution. `check` does not open it |
+| `media/` | licensed images with their attribution, one record per image name | research step (`trip.py media`) | every image carries its licence and attribution; the file itself must exist, be inside this folder (a file elsewhere is copied in), and be small enough to inline — 8 MB. `check` does not open it |
 
 ## `sources.jsonl`, the citation spine
 

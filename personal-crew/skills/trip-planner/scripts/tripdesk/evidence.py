@@ -20,6 +20,11 @@ from pathlib import Path
 KINDS = ("fetched", "owner-read", "official-doc")
 TRUST = ("classified", "heuristic-only", "not-applicable")
 STATUS = ("read", "blocked", "unavailable", "partial")
+# What a line is *about*, which decides how long it stays usable. A price carries its own
+# bounds by how it was read; a declared fact type is what lets `check` apply the advisory,
+# venue and background bounds — without it those three numbers existed and nothing used
+# them, so an advisory read a year ago passed a green check.
+FACT_TYPES = ("price", "venue", "advisory", "background")
 
 # The tighter bound wins per fact type (sops/venue-verification.md §3).
 FRESHNESS_HOURS = {
@@ -78,6 +83,7 @@ class EvidenceLog:
         valid_from: str | None = None,
         valid_to: str | None = None,
         price: dict | None = None,
+        fact: str | None = None,
         extra: dict | None = None,
     ) -> dict:
         if kind not in KINDS:
@@ -96,6 +102,8 @@ class EvidenceLog:
             raise EvidenceError("a price needs as_of (the day it was read)")
         if price and not price.get("currency"):
             raise EvidenceError("a price needs a currency")
+        if fact is not None and fact not in FACT_TYPES:
+            raise EvidenceError(f"fact must be one of {FACT_TYPES}, got {fact!r}")
 
         # Re-running a build must not duplicate the citation spine: the same claim
         # from the same URL, read the same day for the same amount, is one line.
@@ -125,6 +133,8 @@ class EvidenceLog:
         }
         if price:
             record["price"] = price
+        if fact:
+            record["fact"] = fact
         if extra:
             record.update(extra)
         self._records.append(record)

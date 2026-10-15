@@ -140,6 +140,54 @@ class CliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertIn("unknown category", result.stderr)
 
+    def test_init_refuses_to_replace_a_trip_already_under_way(self) -> None:
+        first = self.run_cli("init", "trip-one", "--destination", "Portugal", "--country", "PT")
+        self.assertEqual(first.returncode, 0, first.stderr)
+        again = self.run_cli("init", "trip-one", "--destination", "Somewhere else")
+        self.assertEqual(again.returncode, 2, again.stdout + again.stderr)
+        self.assertIn("already exists", json.loads(again.stdout)["error"])
+        request = json.loads((self.root / "data" / "trips" / "trip-one" / "request.json").read_text(encoding="utf-8"))
+        self.assertEqual(request["destination"], "Portugal", "a refused init must change nothing")
+        forced = self.run_cli("init", "trip-one", "--destination", "Somewhere else", "--force")
+        self.assertEqual(forced.returncode, 0, forced.stdout + forced.stderr)
+        request = json.loads((self.root / "data" / "trips" / "trip-one" / "request.json").read_text(encoding="utf-8"))
+        self.assertEqual(request["destination"], "Somewhere else")
+
+    def test_a_command_for_a_trip_that_does_not_exist_refuses_and_leaves_nothing(self) -> None:
+        commands = [
+            ("status", "no-such-trip"),
+            ("sources", "no-such-trip"),
+            ("pricecards", "no-such-trip"),
+            ("clock", "no-such-trip"),
+            ("render", "no-such-trip"),
+            ("profile", "show", "no-such-trip"),
+            ("skeleton", "show", "no-such-trip"),
+            ("export", "no-such-trip", "--to", str(self.root / "out")),
+            ("record", "no-such-trip", "--claim", "a price", "--source", "a page"),
+            ("advance", "no-such-trip", "--stage", "research"),
+            ("fetch", "no-such-trip", "--what", "fx"),
+            ("media", "no-such-trip", "--file", str(self.root / "x.png"), "--licence", "own-work",
+             "--source-url", "https://example.org"),
+        ]
+        for command in commands:
+            with self.subTest(command=command[0]):
+                result = self.run_cli(*command)
+                self.assertEqual(result.returncode, 2, f"{command}: {result.stdout}{result.stderr}")
+                self.assertNotIn("Traceback", result.stderr, f"{command} crashed: {result.stderr}")
+                self.assertFalse(json.loads(result.stdout)["ok"], command)
+        self.assertFalse(
+            (self.root / "data" / "trips" / "no-such-trip").exists(),
+            "a refusal must not leave a phantom trip behind for the next command to trust",
+        )
+
+    def test_a_json_file_that_is_not_an_object_is_a_usage_error(self) -> None:
+        tripfix.build(self.root)
+        not_an_object = self.root / "array.json"
+        not_an_object.write_text('["a", "list"]', encoding="utf-8")
+        result = self.run_cli("stay", SLUG, "--candidates", str(not_an_object))
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn("expected a JSON object", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
