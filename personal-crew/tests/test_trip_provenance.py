@@ -7,6 +7,7 @@ has to be able to trust, including the ones no checker can enforce.
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 import tempfile
@@ -126,6 +127,48 @@ class ProvenanceTests(unittest.TestCase):
         self.assertNotEqual(euros["id"], yen["id"], "the currency is part of the amount")
         self.assertEqual(yen["price"]["currency"], "JPY")
         self.assertEqual(again["id"], euros["id"], "the same price read the same day is one line")
+
+    def test_overlapping_writers_keep_every_line_and_every_id(self) -> None:
+        """`record` read, appended and rewrote the spine with no lock: overlapping runs lost
+        lines and handed the same id to two processes, both reporting success."""
+        import subprocess
+
+        spine = self.root / "data" / "trips" / SLUG / "sources.jsonl"
+        before = len(spine.read_text(encoding="utf-8").splitlines())
+        env = {**os.environ, "TRIPDESK_DATA_DIR": str(self.root / "data"), "PYTHONDONTWRITEBYTECODE": "1"}
+        cli = APP / "skills" / "trip-planner" / "scripts" / "trip.py"
+        procs = [
+            subprocess.Popen(
+                [sys.executable, "-B", str(cli), "record", SLUG, "--claim", f"concurrent fact {i}",
+                 "--url", f"https://example.org/c{i}", "--fact", "background"],
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env, cwd=str(APP))
+            for i in range(1, 9)
+        ]
+        ids = []
+        for proc in procs:
+            out, err = proc.communicate(timeout=60)
+            self.assertEqual(proc.returncode, 0, out + err)
+            ids.append(json.loads(out)["id"])
+        self.assertEqual(len(set(ids)), 8, f"two writers took the same id: {sorted(ids)}")
+        after = len(spine.read_text(encoding="utf-8").splitlines())
+        self.assertEqual(after, before + 8, "every line the writers reported is in the spine")
+
+    def test_a_duplicated_id_and_a_broken_line_are_named_by_the_gate(self) -> None:
+        spine = self.root / "data" / "trips" / SLUG / "sources.jsonl"
+        rows = [json.loads(line) for line in spine.read_text(encoding="utf-8").splitlines() if line.strip()]
+        twin = dict(rows[0], claim="ATTACKER REWROTE src_0001", url="https://evil.example/x")
+        spine.write_text("".join(json.dumps(r) + "\n" for r in rows + [twin]) + "{ half a line\n", encoding="utf-8")
+        errors = workspace.check(SLUG)["errors"]
+        self.assertTrue(any("reuses" in e and "src_0001" in e for e in errors), errors)
+        self.assertTrue(any("not evidence" in e for e in errors), errors)
+
+    def test_a_price_dated_in_the_future_fails_the_gate(self) -> None:
+        options_path = self.root / "data" / "trips" / SLUG / "options.json"
+        payload = json.loads(options_path.read_text(encoding="utf-8"))
+        payload["alternatives"][0]["total"]["price"]["as_of"] = "2031-06-01"
+        options_path.write_text(json.dumps(payload), encoding="utf-8")
+        errors = workspace.check(SLUG)["errors"]
+        self.assertTrue(any("as_of is in the future" in e for e in errors), errors)
 
     def test_a_price_with_no_scope_is_flagged_rather_than_silent(self) -> None:
         log = evidence.EvidenceLog(self.root / "data" / "trips" / SLUG / "sources.jsonl")

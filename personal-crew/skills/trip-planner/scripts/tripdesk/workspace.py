@@ -22,6 +22,8 @@ What it refuses (an error, not a warning):
 from __future__ import annotations
 
 import json
+import math
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from . import profile as profile_mod
@@ -45,6 +47,11 @@ REQUIRED_REQUEST = (
 REQUIRED_PRICE = ("amount", "currency", "as_of", "terms", "total_included")
 
 
+def _no_non_finite(name: str):
+    """`json.loads` accepts NaN and Infinity; every other JSON reader rejects them."""
+    raise ValueError(f"{name} is not a number JSON can carry")
+
+
 def dir_for(slug: str) -> Path:
     return trip_dir(slug)
 
@@ -53,7 +60,10 @@ def _read(path: Path, default=None):
     if not path.is_file():
         return default
     try:
-        loaded = json.loads(path.read_text(encoding="utf-8"))
+        # `parse_constant` refuses NaN and Infinity, which Python's json writes and every
+        # other reader rejects: a budget line of `NaN` passed the gate and the page printed
+        # "nan EUR".
+        loaded = json.loads(path.read_text(encoding="utf-8"), parse_constant=_no_non_finite)
     except ValueError:
         return default
     # Every workspace file is an object. A hand-edited or half-written list used to reach
@@ -124,6 +134,20 @@ def _check_price(price: dict | None, where: str, errors: list[str]) -> None:
     for key in REQUIRED_PRICE:
         if price.get(key) in (None, ""):
             errors.append(f"{where}: price is missing {key}")
+    # A price read on a day that has not happened is the same defect as a profile entry read
+    # in the future, and this field is the one the page prints: it used to pass, and the
+    # artifact said a fare was read in 2031.
+    stamp = str(price.get("as_of") or "")
+    if stamp:
+        try:
+            read_at = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+        except ValueError:
+            errors.append(f"{where}: price as_of is not a date — {stamp!r}")
+        else:
+            if read_at.tzinfo is None:
+                read_at = read_at.replace(tzinfo=UTC)
+            if read_at > datetime.now(UTC) + timedelta(minutes=5):
+                errors.append(f"{where}: price as_of is in the future ({stamp}) — a read that has not happened")
 
 
 def check(slug: str) -> dict:
@@ -186,6 +210,17 @@ def check(slug: str) -> dict:
     errors.extend(envelope_problems(data["request"], data["options"], data["skeleton"]))
 
     log: EvidenceLog = data["evidence"]
+    if log.broken:
+        errors.append(
+            f"sources.jsonl has {len(log.broken)} line(s) that are not evidence "
+            f"(lines {', '.join(str(n) for n in log.broken[:5])}) — repair the spine before trusting it")
+    duplicates = log.duplicate_ids()
+    if duplicates:
+        # Two lines with one id mean a citation resolves to whichever the reader kept, and
+        # the appendix — the section that is complete by construction — is short a line.
+        errors.append(
+            f"sources.jsonl reuses {len(duplicates)} id(s): {', '.join(duplicates[:5])} — every "
+            "fact needs its own line")
     for record in log.all():
         where = f"evidence {record.get('id')}"
         if not record.get("url") and not record.get("source"):
@@ -199,6 +234,9 @@ def check(slug: str) -> dict:
             for key in ("currency", "as_of"):
                 if not price.get(key):
                     errors.append(f"{where}: price is missing {key}")
+            for key, value in price.items():
+                if isinstance(value, float) and not math.isfinite(value):
+                    errors.append(f"{where}: price {key} is not a finite number")
             if not price.get("total_included"):
                 # provenance.md rule 5: a price line carries what it includes, or it is
                 # labelled as not comparable. The comparison tables are held to this, and
@@ -324,6 +362,8 @@ def check(slug: str) -> dict:
             # amount used to pass, and printed in the artifact as a bare currency code.
             if not isinstance(line.get("amount"), (int, float)) or isinstance(line.get("amount"), bool):
                 errors.append(f"{where}: no amount — a budget line is a number with a label")
+            elif isinstance(line["amount"], float) and not math.isfinite(line["amount"]):
+                errors.append(f"{where}: the amount is not a finite number")
             total_currency = budget_total.get("currency") if isinstance(budget_total, dict) else None
             if total_currency and line.get("currency") and line["currency"] != total_currency:
                 # budget.md: never mix currencies in one total. A JPY line inside a EUR

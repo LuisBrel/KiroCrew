@@ -112,12 +112,30 @@ def _date_of(entry: dict, records: dict[str, dict]) -> str:
 
 
 def _read_json(path: Path) -> dict:
-    """A workspace file that may not exist yet, read without assuming it does."""
+    """A workspace file that may not exist yet — `{}` when absent, `None` when unreadable.
+
+    The two are different, and treating them as one is how a payload with no licence, a
+    comparison with an unreadable file or an intake that is a list each disappear in
+    silence from a page that says nothing is missing.
+    """
     try:
         loaded = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except FileNotFoundError:
         return {}
-    return loaded if isinstance(loaded, dict) else {}
+    except (OSError, ValueError):
+        return None
+    # A list or a string is readable and is not the object the page needs: treat it like an
+    # unreadable file, because "the intake is a list" and "the intake is missing" lead a
+    # person to the same repair.
+    return loaded if isinstance(loaded, dict) else None
+
+
+def _required_json(path: Path, what: str) -> dict:
+    """A file the page cannot be built without: unreadable is a refusal, not an empty section."""
+    loaded = _read_json(path)
+    if loaded is None:
+        raise RenderError(f"{path.name} exists but is not readable JSON — repair it or {what}")
+    return loaded
 
 
 def _item(item: dict, records: dict[str, dict]) -> str:
@@ -128,8 +146,11 @@ def _item(item: dict, records: dict[str, dict]) -> str:
         bits.append(f'{_esc(item["minutes"])} min')
     cost = item.get("cost") or {}
     if cost.get("amount") is not None:
-        # output-format §7: no number without the day it was read.
-        read = f' (read {_esc(cost.get("as_of"))})' if cost.get("as_of") else ""
+        # output-format §7: no number without the day it was read — and the day is the one
+        # the cited record carries, not the plan's own copy of it, which nothing checks and
+        # which printed `read 1999-01-01` beside a record read today.
+        written = _date_of(item, records) or str(cost.get("as_of") or "")[:10]
+        read = f" (read {_esc(written)})" if written else ""
         bits.append(f'{_esc(cost.get("amount"))} {_esc(cost.get("currency", ""))}{read}'.strip())
     address = f' — {_esc(item["address"])}' if item.get("address") else ""
     # Coordinates sit with the stop they belong to, and only when the plan really has
@@ -161,20 +182,24 @@ def render(slug: str) -> dict:
         # Writing the page would otherwise fail later and less clearly: the artifact's
         # first line is the destination and the dates, and there is nowhere to put it.
         raise RenderError(f"no trip workspace for {slug!r} — `trip.py init {slug}` creates one")
-    if _read_json(base / "request.json") == {}:
-        # The file is there and cannot be read as the intake: `check` refuses this workspace,
+    if not _read_json(base / "request.json"):
+        # The file is there and cannot be read as an intake: `check` refuses this workspace,
         # and the renderer used to publish a page for it — an artifact whose header read
         # "from · window → · 0 travellers · budget ()".
         raise RenderError(
-            "request.json exists but is not readable JSON — check refuses this workspace, so "
-            "there is nothing to render")
+            "request.json exists but is not a readable intake — check refuses this workspace, "
+            "so there is nothing to render")
     data = workspace.load(slug)
     request = data["request"] or {}
     profile = data["profile"] or {}
     skeleton = data["skeleton"] or {}
     options = data["options"] or {}
     plan = data["plan"] or {}
-    records = {r["id"]: r for r in data["evidence"].all()}
+    # First record wins for an id: the appendix used to keep the last, so a duplicated id
+    # pointed the plan's citations at a claim that was not the one it was composed from.
+    records: dict[str, dict] = {}
+    for record in data["evidence"].all():
+        records.setdefault(record["id"], record)
 
     parties = request.get("party") or []
     budget_request = request.get("budget") or {}
@@ -257,9 +282,10 @@ def render(slug: str) -> dict:
         for alt in options["alternatives"]:
             total = (alt.get("total") or {}).get("price") or {}
             included = ", ".join(total.get("total_included") or [])
+            as_of = _date_of(alt.get("total") or {}, records) or str(total.get("as_of") or "")[:10]
             rows.append(
                 f'<tr><td>{_esc(alt.get("summary"))}</td>'
-                f'<td>{_esc(total.get("amount"))} {_esc(total.get("currency"))}<div class="meta">as of {_esc(total.get("as_of"))}</div></td>'
+                f'<td>{_esc(total.get("amount"))} {_esc(total.get("currency"))}<div class="meta">as of {_esc(as_of or "no read date")}</div></td>'
                 f'<td>{_esc(total.get("terms"))}<div class="meta">{_esc(included)}</div></td>'
                 f'<td>{", ".join(_link(r, records) for r in _ids(alt))}</td></tr>'
             )
@@ -269,7 +295,16 @@ def render(slug: str) -> dict:
     # comparison rather than only the number it settled on: a private room against a
     # dorm bed against a hotel room is the decision a traveller actually makes.
     stays = _read_json(data["dir"] / "stays.json")
-    if stays.get("candidates"):
+    if stays is None:
+        # A truncated comparison used to remove the whole section in silence, leaving a plan
+        # that looked cheaper for having lost its alternatives.
+        raise RenderError(
+            "stays.json exists but is not readable JSON — repair it or re-run `trip.py stay`")
+    candidates = stays.get("candidates")
+    if candidates and not (isinstance(candidates, list) and all(isinstance(c, dict) for c in candidates)):
+        raise RenderError(
+            "stays.json is not a candidate list — repair it or re-run `trip.py stay`")
+    if candidates:
         out.append("<h2>Where to sleep</h2>")
         nights, party = _esc(stays.get("nights")), _esc(stays.get("party"))
         out.append(f'<p class="meta">{nights} night(s) for {party} · '
@@ -337,6 +372,13 @@ def render(slug: str) -> dict:
         raw_total = budget.get("total")
         if isinstance(raw_total, dict):
             rows += f'<tr><th>Total</th><th>{_esc(raw_total.get("amount"))} {_esc(raw_total.get("currency"))}'
+            # The total is a sum of the lines above, so its date is theirs: the newest day
+            # any of them was read, or "estimate" when the number is partly a guess.
+            dates = sorted(d for d in (_date_of(line, records) for line in budget.get("lines") or []) if d)
+            if budget.get("lines"):
+                rows += (f'<div class="meta">a sum of the lines above, read '
+                         f'{_esc(dates[-1] if dates else "on no recorded day")}'
+                         f'{" — partly an estimate" if any(line.get("estimate") for line in budget["lines"]) else ""}</div>')
             if raw_total.get("per_person") is not None:
                 rows += f'<div class="meta">{_esc(raw_total.get("per_person"))} per person</div>'
             if raw_total.get("per_day") is not None:

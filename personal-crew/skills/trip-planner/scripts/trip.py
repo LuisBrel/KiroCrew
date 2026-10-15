@@ -267,6 +267,33 @@ def cmd_pricecards(args) -> int:
     return 0
 
 
+def _stages_done(history: Path) -> tuple[list[str], list[int]]:
+    """The stages the run has finished, and any line of the log that is not a stage.
+
+    The log is append-only and a host tool can write to it; a `null` or a list used to come
+    back as `TypeError: 'NoneType' object is not subscriptable` from `advance` and `clock`.
+    A broken line is named by number instead, and the readable ones still count.
+    """
+    done: list[str] = []
+    broken: list[int] = []
+    if not history.is_file():
+        return done, broken
+    for number, line in enumerate(history.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            entry = json.loads(line)
+        except ValueError:
+            broken.append(number)
+            continue
+        stage = entry.get("stage") if isinstance(entry, dict) else None
+        if stage and stage not in done:
+            done.append(str(stage))
+        elif not stage:
+            broken.append(number)
+    return done, broken
+
+
 def cmd_advance(args) -> int:
     import datetime as _dt
 
@@ -274,16 +301,17 @@ def cmd_advance(args) -> int:
         return 2
     data = workspace.load(args.slug)
     history = workspace.dir_for(args.slug) / "history.jsonl"
+    # Read before writing: a command that refuses must not have changed the state it refused.
+    done, broken = _stages_done(history)
     line = json.dumps({"stage": args.stage, "note": args.note,
                        "at": _dt.datetime.now(_dt.UTC).replace(microsecond=0).isoformat()})
     with history.open("a", encoding="utf-8") as handle:
         handle.write(line + "\n")
     # A resume re-runs a stage, and the log is append-only by design — but the *report* of
     # what finished is a set: "Stages finished: intake, intake" is not progress.
-    done = list(dict.fromkeys(
-        json.loads(l)["stage"] for l in history.read_text(encoding="utf-8").splitlines() if l.strip()))
     _emit({"slug": args.slug, "stages_done": done,
-           "stages_remaining": [s for s in limits.STAGES if s not in done]})
+           "stages_remaining": [s for s in limits.STAGES if s not in done],
+           **({"history_lines_not_stages": broken} if broken else {})})
     return 0
 
 
@@ -294,11 +322,7 @@ def cmd_clock(args) -> int:
         return 2
     data = workspace.load(args.slug)
     history = workspace.dir_for(args.slug) / "history.jsonl"
-    done = list(dict.fromkeys(
-        json.loads(line)["stage"]
-        for line in (history.read_text(encoding="utf-8").splitlines() if history.is_file() else [])
-        if line.strip()
-    ))
+    done, broken = _stages_done(history)
     request = data["request"] or {}
     partial = workspace.dir_for(args.slug) / "PARTIAL.md"
     superseded = None
@@ -315,6 +339,8 @@ def cmd_clock(args) -> int:
             superseded = f"data/trips/{args.slug}/{kept.name}"
     started = args.started_at or request.get("run_started_at") or request.get("created_at")
     result = limits.clock(started, limit_minutes=args.limit_minutes, stages_done=done)
+    if broken:
+        result["history_lines_not_stages"] = broken
     if superseded:
         result["previous_partial_kept"] = superseded
     if result["over_limit"]:
@@ -339,9 +365,8 @@ def cmd_fetch(args) -> int:
                 + ". Published daily rates, not a card or ATM rate: the spread is still unknown spend."
             )
             url = fetch_mod.FX.format(base=args.base.upper(), symbols=",".join(symbols))
-            record = log.add(claim=claim, url=url, source="published reference rates (keyless)",
+            record = log.commit(claim=claim, url=url, source="published reference rates (keyless)",
                              kind="fetched", fact="background")
-            log.save()
             _emit({"ok": True, "slug": args.slug, "what": "fx", "recorded": record["id"],
                    "date": table["date"], "rates": table["rates"], "url": url})
             return 0
@@ -351,10 +376,9 @@ def cmd_fetch(args) -> int:
                 f"Guide context for {summary['title']}: {summary['extract'][:400]}"
                 f" [{summary['licence']}]"
             )
-            record = log.add(claim=claim, url=summary["url"] or fetch_mod.WIKIVOYAGE.format(lang="en", title=args.title),
+            record = log.commit(claim=claim, url=summary["url"] or fetch_mod.WIKIVOYAGE.format(lang="en", title=args.title),
                              source="Wikivoyage summary endpoint (keyless, CC BY-SA)", kind="fetched",
                              fact="background")
-            log.save()
             _emit({"ok": True, "slug": args.slug, "what": "wikivoyage", "recorded": record["id"],
                    "title": summary["title"], "url": summary["url"]})
             return 0
@@ -367,9 +391,8 @@ def cmd_fetch(args) -> int:
                 + ". © OpenStreetMap contributors (ODbL). Existence only — no hours, no price, no booking."
             )
             url = fetch_mod.OVERPASS.format(query="(query recorded in the claim)")
-            record = log.add(claim=claim, url=url, source="OpenStreetMap via Overpass (keyless, ODbL)",
+            record = log.commit(claim=claim, url=url, source="OpenStreetMap via Overpass (keyless, ODbL)",
                              kind="fetched", fact="background")
-            log.save()
             _emit({"ok": True, "slug": args.slug, "what": "pois", "recorded": record["id"],
                    "count": len(found), "sample": found[:5]})
             return 0
@@ -384,10 +407,9 @@ def cmd_fetch(args) -> int:
                 + ": " + "; ".join(f"{i['date']} {i['name']}" for i in picked[:10])
                 + ". A national list does not settle a city's shop or museum hours: check the official authority when a closure matters."
             )
-            record = log.add(claim=claim, url=url,
+            record = log.commit(claim=claim, url=url,
                              source="date.nager.at public-holidays endpoint (keyless, not the authority)",
                              kind="fetched", fact="background")
-            log.save()
             _emit({"ok": True, "slug": args.slug, "what": "holidays", "recorded": record["id"],
                    "count": len(picked), "sample": picked[:5], "url": url})
             return 0
@@ -404,9 +426,8 @@ def cmd_fetch(args) -> int:
             f"precipitation total {summary['precipitation_total']} {units.get('precipitation_sum') or ''} "
             f"across {summary['samples']} sample(s). A normal, not a forecast."
         )
-        record = log.add(claim=claim, url=url, source="open-meteo archive endpoint (keyless)",
+        record = log.commit(claim=claim, url=url, source="open-meteo archive endpoint (keyless)",
                          kind="fetched", fact="background")
-        log.save()
         _emit({"ok": True, "slug": args.slug, "what": "climate", "recorded": record["id"],
                "summary": summary, "units": units, "url": url})
         return 0
@@ -578,7 +599,9 @@ def cmd_record(args) -> int:
             return 2
     log = evidence_mod.EvidenceLog(workspace.dir_for(args.slug) / "sources.jsonl")
     try:
-        record = log.add(
+        # `commit`, not `add` + `save`: another command (a host tool, a second session) may
+        # be writing the same spine, and this one reads it, allocates an id and writes it.
+        record = log.commit(
             claim=args.claim, url=args.url, source=args.source or "", kind=args.kind,
             trust=args.trust, retrieved_at=args.retrieved_at, status=args.status, price=price,
             fact=args.fact,
@@ -586,7 +609,6 @@ def cmd_record(args) -> int:
     except evidence_mod.EvidenceError as exc:
         _emit({"ok": False, "error": str(exc)})
         return 1
-    log.save()
     _emit({"ok": True, "id": record["id"], "kind": record["kind"], "status": record["status"],
            "has_price": bool(price), "url": record["url"]})
     return 0

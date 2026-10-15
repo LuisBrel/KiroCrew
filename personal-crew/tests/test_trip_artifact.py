@@ -215,12 +215,15 @@ class HostileContentTests(unittest.TestCase):
         self.assertIn("not linkable", html)
         self.assertIn("javascript:alert", html, "the source is still named, just not clickable")
 
-    def test_a_number_on_a_card_carries_the_day_it_was_read(self) -> None:
+    def test_a_number_on_a_card_carries_the_record_s_read_date_not_the_plan_s_claim(self) -> None:
+        """The plan's own `as_of` is unchecked; the record's read date is the fact."""
         plan = json.loads((self.dir / "plan.json").read_text(encoding="utf-8"))
         plan["days"][0]["variants"]["balanced"]["items"][0]["cost"] = {
             "amount": 7.5, "currency": "EUR", "as_of": "2031-07-04"}
         (self.dir / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
-        self.assertIn("read 2031-07-04", self._render())
+        html = self._render()
+        self.assertIn("read 2026-10-15", html, "the day the cited record was read")
+        self.assertNotIn("read 2031-07-04", html, "a week that has not happened is not a read date")
 
     def test_a_budget_total_of_the_wrong_type_does_not_crash_the_renderer(self) -> None:
         plan = json.loads((self.dir / "plan.json").read_text(encoding="utf-8"))
@@ -263,7 +266,32 @@ class HostileContentTests(unittest.TestCase):
 
         with self.assertRaises(RenderError) as caught:
             render(SLUG)
-        self.assertIn("not readable JSON", str(caught.exception))
+        self.assertIn("not a readable intake", str(caught.exception))
+
+    def test_a_hostile_stays_json_is_refused_by_name(self) -> None:
+        # `stays.json` is in no gate (`check` does not open it), so a hand-edited key used to
+        # take the whole artifact down with `AttributeError: 'str' object has no attribute 'get'`.
+        from render_trip_artifact import RenderError, render
+
+        for payload in ('{"candidates": {"Airbnb": 1}}', '{"candidates": ["a string"]}', "{ half a line"):
+            with self.subTest(payload=payload):
+                (self.dir / "stays.json").write_text(payload, encoding="utf-8")
+                with self.assertRaises(RenderError) as caught:
+                    render(SLUG)
+                self.assertIn("stays.json", str(caught.exception))
+
+    def test_an_unreadable_comparison_is_not_quietly_dropped(self) -> None:
+        from render_trip_artifact import RenderError, render
+
+        (self.dir / "stays.json").write_text('{"candidates": []}', encoding="utf-8")
+        render(SLUG)
+        (self.dir / "stays.json").write_text("{ truncated", encoding="utf-8")
+        with self.assertRaises(RenderError):
+            render(SLUG)
+
+    def test_the_budget_total_carries_the_dates_of_its_lines(self) -> None:
+        html = self._render()
+        self.assertIn("a sum of the lines above", html)
 
     def test_a_future_dated_category_is_not_also_reported_as_an_age(self) -> None:
         from tripdesk import workspace

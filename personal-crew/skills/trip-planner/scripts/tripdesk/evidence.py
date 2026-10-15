@@ -13,9 +13,38 @@ Two things this module refuses on purpose:
 
 from __future__ import annotations
 
+import contextlib
+import fcntl
 import json
+import os
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+
+
+def _no_non_finite(name: str):
+    """`json.loads` accepts NaN and Infinity; every other JSON reader rejects them."""
+    raise ValueError(f"{name} is not a number JSON can carry")
+
+
+@contextlib.contextmanager
+def _spine_lock(path: Path):
+    """One writer at a time for a whole read-modify-write cycle on the spine.
+
+    The lock is advisory and per-file-description, so it is taken once, around the read
+    *and* the write: two `record` calls used to read the same 19 lines, allocate the same
+    next id and each write its own 20 lines — one fact silently gone and both processes
+    reporting success. A filesystem without `flock` still gets the atomic rename.
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    handle = open(str(path) + ".lock", "w", encoding="utf-8")
+    try:
+        try:
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+        except OSError:
+            pass
+        yield
+    finally:
+        handle.close()
 
 KINDS = ("fetched", "owner-read", "official-doc")
 TRUST = ("classified", "heuristic-only", "not-applicable")
@@ -50,11 +79,24 @@ class EvidenceLog:
     def __init__(self, path: Path) -> None:
         self.path = Path(path)
         self._records: list[dict] = []
+        self.broken: list[int] = []
         if self.path.is_file():
-            for line in self.path.read_text(encoding="utf-8").splitlines():
+            for number, line in enumerate(self.path.read_text(encoding="utf-8").splitlines(), 1):
                 line = line.strip()
-                if line:
-                    self._records.append(json.loads(line))
+                if not line:
+                    continue
+                try:
+                    loaded = json.loads(line, parse_constant=_no_non_finite)
+                except ValueError:
+                    # One half-written tail used to take the whole spine with it, as an
+                    # exit-2 usage error naming a character offset. The readable lines are
+                    # still readable; the broken one is reported by number instead.
+                    self.broken.append(number)
+                    continue
+                if isinstance(loaded, dict) and loaded.get("id"):
+                    self._records.append(loaded)
+                else:
+                    self.broken.append(number)
 
     # ---------------------------------------------------------------- reading
     def all(self) -> list[dict]:
@@ -68,6 +110,17 @@ class EvidenceLog:
 
     def sources(self) -> list[str]:
         return sorted({r["url"] for r in self._records if r.get("url")})
+
+    def duplicate_ids(self) -> list[str]:
+        """Ids that appear more than once — a citation that resolves to the wrong claim."""
+        seen: set[str] = set()
+        twice: list[str] = []
+        for record in self._records:
+            rid = str(record.get("id"))
+            if rid in seen and rid not in twice:
+                twice.append(rid)
+            seen.add(rid)
+        return twice
 
     # ---------------------------------------------------------------- writing
     def add(
@@ -173,9 +226,34 @@ class EvidenceLog:
         )
 
     def save(self) -> None:
+        """Write the spine whole and atomically. The caller owns the lock (see `commit`).
+
+        A temp file plus `os.replace` means an interrupted write cannot leave a half-line
+        behind for the next reader to choke on.
+        """
         self.path.parent.mkdir(parents=True, exist_ok=True)
         body = "\n".join(json.dumps(r, ensure_ascii=False) for r in self._records)
-        self.path.write_text(body + ("\n" if body else ""), encoding="utf-8")
+        payload = body + ("\n" if body else "")
+        temp = self.path.with_suffix(self.path.suffix + ".tmp")
+        temp.write_text(payload, encoding="utf-8")
+        os.replace(temp, self.path)
+
+    def commit(self, **fields) -> dict:
+        """Add one line to the spine and write it, under one lock over the whole cycle.
+
+        This is the safe path for a command that runs while another might: it takes the
+        spine's lock, re-reads the file *inside* the lock, allocates the next free id from
+        what is actually there, and writes — so two overlapping `record` calls cannot both
+        take `src_0020`, and neither can lose the other's line. `add` + `save` remain for
+        callers that are single-threaded by construction (the fixture, a test).
+        """
+        with _spine_lock(self.path):
+            fresh = EvidenceLog(self.path)
+            record = fresh.add(**fields)
+            fresh.save()
+            self._records = fresh.all()
+            self.broken = list(fresh.broken)
+            return record
 
 
 def is_fresh(record: dict, fact_type: str, now: datetime | None = None) -> bool:
