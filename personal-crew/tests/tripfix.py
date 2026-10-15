@@ -1,0 +1,223 @@
+"""A complete, valid Trip Desk workspace for tests — and helpers to break it.
+
+Every mutation helper breaks exactly one invariant, so a test can assert that the
+checker names that invariant and nothing else. The fixture is deliberately a
+multi-city trip with two days and two compared options: it exercises the parts a
+single-city fixture would leave untested.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+from datetime import UTC, datetime
+from pathlib import Path
+
+APP = Path(__file__).resolve().parents[1]
+SCRIPTS = APP / "skills" / "trip-planner" / "scripts"
+if str(SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS))
+
+TODAY = datetime.now(UTC).replace(microsecond=0).isoformat()
+
+
+def use_temp_data(root: Path) -> None:
+    """Point the engine's data root at a temp directory.
+
+    `paths.data_dir()` reads this per call, so setting it is enough — no module
+    reloading, and an already-imported module cannot hold a stale root.
+    """
+    os.environ["TRIPDESK_DATA_DIR"] = str(Path(root) / "data")
+
+
+def _profile() -> dict:
+    from tripdesk import profile as profile_mod
+
+    prof = profile_mod.empty("Japan", ["JP"])
+    for name in profile_mod.REQUIRED_CATEGORIES:
+        profile_mod.set_category(prof, name, profile_mod.entry(f"{name} value", source="official source", url="https://example.org/x"))
+    return prof
+
+
+def build(root: Path, slug: str = "kyoto-and-tokyo-2027-03") -> str:
+    """Write a complete workspace that passes `check`."""
+    use_temp_data(root)
+    from tripdesk import skeleton as skeleton_mod
+    from tripdesk import workspace
+    from tripdesk.evidence import EvidenceLog
+
+    request = {
+        "slug": slug,
+        "created_at": TODAY,
+        "departure": "Barcelona",
+        "date_kind": "fixed",
+        "date_start": "2027-03-21",
+        "date_end": "2027-03-28",
+        "party": [{"label": "adult 1", "age": 39}],
+        "budget": {"amount": 3200, "currency": "EUR", "basis": "per_person"},
+        "destination_kind": "fixed",
+        "destination": "Japan",
+        "route_shape": "multi_city",
+        "vibe": "balanced",
+    }
+    workspace.write(slug, "request.json", request)
+    workspace.write(slug, "profile.json", _profile())
+
+    skel = skeleton_mod.empty("multi_city", "Tokyo", "Osaka")
+    skel["stops"] = [skeleton_mod.stop("Tokyo", 4, tz="Asia/Tokyo"), skeleton_mod.stop("Kyoto", 3, tz="Asia/Tokyo")]
+    skel["legs"] = [skeleton_mod.leg("Tokyo", "Kyoto", mode="rail", minutes=140, tz_offset="+09:00")]
+    workspace.write(slug, "skeleton.json", skel)
+
+    log = EvidenceLog(workspace.dir_for(slug) / "sources.jsonl")
+    flight = log.add(
+        claim="Barcelona to Tokyo, one stop, two adults",
+        url="https://example.org/flight",
+        source="airline",
+        kind="fetched",
+        price={"amount": 1240, "currency": "EUR", "as_of": TODAY, "terms": "non-refundable", "total_included": ["taxes", "1 bag"]},
+    )
+    rail = log.add(
+        claim="Tokyo to Kyoto, reserved seat",
+        url="https://example.org/rail",
+        source="rail operator",
+        kind="fetched",
+        price={"amount": 94, "currency": "EUR", "as_of": TODAY, "terms": "refundable before departure", "total_included": ["seat"]},
+    )
+    venue = log.add(
+        claim="Casa Kyoto opens Thursday to Sunday, kitchen closes 21:30",
+        url="https://example.org/venue",
+        source="venue's own site",
+        kind="fetched",
+    )
+    owner_read = log.owner_read(
+        claim="the fare the owner read in their own browser, logged in",
+        url="https://example.org/owner-looked-here",
+        source="owner's browser",
+        price={"amount": 1198, "currency": "EUR", "as_of": TODAY, "terms": "member rate", "total_included": ["taxes", "1 bag"]},
+    )
+    blocked = log.blocked(url="https://example.org/blocked", source="booking.com", reason="bot check")
+    log.save()
+
+    options = {
+        "alternatives": [
+            {
+                "id": "opt-tokyo-kyoto",
+                "summary": "Tokyo 4, Kyoto 3, rail between",
+                "total": {"price": {"amount": 2860, "currency": "EUR", "as_of": TODAY, "terms": "refundable hotel rate", "total_included": ["flight", "rail", "7 nights", "food estimate"]}},
+                "evidence": [flight["id"], rail["id"]],
+            },
+            {
+                "id": "opt-kyoto-only",
+                "summary": "Kyoto only, day trips",
+                "total": {"price": {"amount": 2440, "currency": "EUR", "as_of": TODAY, "terms": "refundable hotel rate", "total_included": ["flight", "7 nights", "food estimate"]}},
+                "evidence": [flight["id"]],
+            },
+        ]
+    }
+    workspace.write(slug, "options.json", options)
+
+    def day(date: str, name: str, swap: str | None) -> dict:
+        def variant(kind: str) -> dict:
+            item = {
+                "name": f"{name} ({kind})",
+                "kind": "dinner",
+                "address": "Rua Y 2",
+                "start": "19:30",
+                "minutes": 90,
+                "cost": {"amount": 58, "currency": "EUR", "as_of": TODAY},
+                "evidence": [venue["id"]],
+                "booking": {"route": "phone", "language": "Japanese", "no_show": "100% on the day"},
+            }
+            if kind == "chill":
+                item["unverified"] = True      # exercises the label end to end
+            return {"items": [item]}
+
+        alternate = {"swaps_with": swap, "reason": "rain: the indoor day moves here"} if swap else {"indoor_only": True, "reason": "nothing outdoors"}
+        return {"date": date, "place": name, "hard_end": "22:30", "variants": {k: variant(k) for k in ("chill", "balanced", "active")}, "weather_alternate": alternate}
+
+    plan = {
+        "days": [
+            day("2027-03-22", "Tokyo", "2027-03-23"),
+            day("2027-03-23", "Tokyo", "2027-03-22"),
+            day("2027-03-25", "Kyoto", "2027-03-26"),
+            day("2027-03-26", "Kyoto", "2027-03-25"),
+        ],
+        "legs": [
+            {
+                "from": "Tokyo",
+                "to": "Kyoto",
+                "mode": "rail",
+                "depart": "2027-03-25T09:03+09:00",
+                "arrive": "2027-03-25T11:23+09:00",
+                "arrival_date": "2027-03-25",
+                "tz_offset": "+09:00",
+                "price": {"amount": 94, "currency": "EUR", "as_of": TODAY, "terms": "refundable", "total_included": ["seat"]},
+            }
+        ],
+        "budget": {
+            "lines": [{"category": "flights", "amount": 1240, "currency": "EUR"}, {"category": "lodging", "amount": 980, "currency": "EUR"}],
+            "total": {"amount": 2860, "currency": "EUR", "per_person": 2860, "per_day": 409},
+            "unknown_spend": "card FX spread and ATM fees are not knowable from here",
+        },
+        "pitch": [
+            {"sentence": "Tokyo first, because the flight lands there and the rail pass maths favours the westbound direction.", "evidence": [flight["id"]]},
+            {"sentence": "Seven nights, four in Tokyo and three in Kyoto.", "evidence": [rail["id"]]},
+            {"sentence": "The fare the owner read in their own browser is the better number for this route.", "evidence": [owner_read["id"]]},
+        ],
+    }
+    workspace.write(slug, "plan.json", plan)
+    return slug
+
+
+# --------------------------------------------------------------- break it on purpose
+
+
+def _mutate(root: Path, slug: str, name: str, fn) -> None:
+    use_temp_data(root)
+    from tripdesk import workspace
+
+    path = workspace.dir_for(slug) / name
+    data = json.loads(path.read_text(encoding="utf-8"))
+    fn(data)
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def drop_request_field(root: Path, slug: str, key: str) -> None:
+    _mutate(root, slug, "request.json", lambda d: d.pop(key, None))
+
+
+def drop_profile_category(root: Path, slug: str, name: str) -> None:
+    _mutate(root, slug, "profile.json", lambda d: d["categories"].pop(name, None))
+
+
+def make_profile_stale(root: Path, slug: str, name: str, retrieved_at: str = "2020-01-01T00:00:00+00:00") -> None:
+    _mutate(root, slug, "profile.json", lambda d: d["categories"][name].update({"retrieved_at": retrieved_at}))
+
+
+def drop_day_variant(root: Path, slug: str, index: int, variant: str) -> None:
+    _mutate(root, slug, "plan.json", lambda d: d["days"][index]["variants"].pop(variant, None))
+
+
+def drop_weather_alternate(root: Path, slug: str, index: int) -> None:
+    _mutate(root, slug, "plan.json", lambda d: d["days"][index].pop("weather_alternate", None))
+
+
+def drop_leg_fields(root: Path, slug: str, key: str) -> None:
+    _mutate(root, slug, "plan.json", lambda d: d["legs"][0].pop(key, None))
+
+
+def drop_unknown_spend(root: Path, slug: str) -> None:
+    _mutate(root, slug, "plan.json", lambda d: d["budget"].pop("unknown_spend", None))
+
+
+def break_item_evidence(root: Path, slug: str) -> None:
+    _mutate(root, slug, "plan.json", lambda d: d["days"][0]["variants"]["chill"]["items"][0].update({"evidence": ["src_9999"]}))
+
+
+def drop_option_total_terms(root: Path, slug: str, index: int = 0) -> None:
+    _mutate(root, slug, "options.json", lambda d: d["alternatives"][index]["total"]["price"].pop("terms", None))
+
+
+def undate_a_price(root: Path, slug: str) -> None:
+    _mutate(root, slug, "options.json", lambda d: d["alternatives"][0]["total"]["price"].pop("as_of", None))

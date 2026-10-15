@@ -1,0 +1,247 @@
+"""Render one trip workspace as a single self-contained HTML page.
+
+Properties that are requirements, not preferences:
+
+* **Everything inline.** No stylesheet link, no image tag, no font, no script. The
+  page opens from a phone with no network and looks the same; a test asserts it.
+* **Every fact carries its link and its read date**, inline, and the closing
+  Sources & evidence section is generated from `sources.jsonl` so it cannot drift
+  from what the plan actually used.
+* **Owner-read stays visibly separate from fetched**, and a blocked source is shown
+  as blocked — never as an empty section.
+* **The unverified label is printed where the venue is**, not in a footnote.
+
+Day cards are the same page: a print stylesheet turns each day into its own sheet.
+"""
+
+from __future__ import annotations
+
+import html
+import json
+from pathlib import Path
+
+from render_route_svg import route_svg
+from tripdesk import workspace
+
+LABEL_UNVERIFIED = "⚠ unverified — call first"
+CSS = """
+:root{color-scheme:light dark;--ink:#1c1c1e;--dim:#5a5a60;--line:#d8d8dd;--bg:#fbfbfd;--card:#fff;--accent:#2f6f4f;--warn:#8a5a00}
+@media (prefers-color-scheme:dark){:root{--ink:#e9e9ee;--dim:#a0a0a8;--line:#3a3a42;--bg:#131316;--card:#1b1b20;--warn:#e0b060}}
+*{box-sizing:border-box}
+body{margin:0;padding:24px;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+main{max-width:920px;margin:0 auto}
+h1{font-size:1.6rem;margin:0 0 4px}
+h2{font-size:1.15rem;margin:28px 0 8px;border-bottom:1px solid var(--line);padding-bottom:6px}
+h3{font-size:1rem;margin:18px 0 6px}
+.meta{color:var(--dim);font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:.94rem}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:600}
+.warn{color:var(--warn);font-weight:600}
+.blocked{color:var(--warn)}
+a{color:var(--accent)}
+ul{margin:6px 0 6px 1.1rem;padding:0}
+.variant{border-left:3px solid var(--line);padding-left:10px;margin:8px 0}
+.variant>b{display:block;font-size:.86rem;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
+figure{margin:10px 0}
+@media print{body{background:#fff;color:#000;padding:0}main{max-width:none}h2{page-break-after:avoid}.card,.variant{page-break-inside:avoid}.daycard{page-break-before:always}}
+"""
+
+
+def _esc(value) -> str:
+    return html.escape(str(value if value is not None else ""), quote=True)
+
+
+def _link(rid: str, records: dict[str, dict]) -> str:
+    rec = records.get(rid)
+    if not rec:
+        return f'<span class="warn">{_esc(rid)} (missing)</span>'
+    url = rec.get("url") or ""
+    when = str(rec.get("retrieved_at") or "")[:10]
+    kind = rec.get("kind")
+    tag = f'{_esc(kind)} · {_esc(when)}'
+    if rec.get("status") == "blocked":
+        return f'<span class="blocked">blocked · {_esc(url)}</span>'
+    label = f"{_esc(url)}" if url else _esc(rec.get("source"))
+    return f'<a href="{_esc(url)}">{label}</a> <span class="meta">({tag})</span>' if url else f"{label} <span class=\"meta\">({tag})</span>"
+
+
+def _ids(entry: dict) -> list[str]:
+    found = (entry or {}).get("evidence") or []
+    return [str(x) for x in (found if isinstance(found, list) else [found])]
+
+
+def _item(item: dict, records: dict[str, dict]) -> str:
+    bits = []
+    if item.get("start"):
+        bits.append(_esc(item["start"]))
+    if item.get("minutes"):
+        bits.append(f'{_esc(item["minutes"])} min')
+    cost = item.get("cost") or {}
+    if cost.get("amount") is not None:
+        bits.append(f'{_esc(cost.get("amount"))} {_esc(cost.get("currency", ""))}'.strip())
+    address = f' — {_esc(item["address"])}' if item.get("address") else ""
+    flags = f' <span class="warn">{LABEL_UNVERIFIED}</span>' if item.get("unverified") else ""
+    booking = item.get("booking") or {}
+    book_bits = " · ".join(f"{k}: {_esc(v)}" for k, v in booking.items() if v)
+    evidence = ", ".join(_link(rid, records) for rid in _ids(item))
+    return (
+        f'<li><b>{_esc(item.get("name"))}</b>{address}{flags}'
+        f'<div class="meta">{" · ".join(bits)}</div>'
+        + (f'<div class="meta">booking — {book_bits}</div>' if book_bits else "")
+        + (f'<div class="meta">source: {evidence}</div>' if evidence else "")
+        + "</li>"
+    )
+
+
+def render(slug: str) -> dict:
+    data = workspace.load(slug)
+    request = data["request"] or {}
+    profile = data["profile"] or {}
+    skeleton = data["skeleton"] or {}
+    options = data["options"] or {}
+    plan = data["plan"] or {}
+    records = {r["id"]: r for r in data["evidence"].all()}
+
+    parties = request.get("party") or []
+    budget_request = request.get("budget") or {}
+    date_line = (
+        f'{_esc(request.get("date_start"))} → {_esc(request.get("date_end"))}'
+        if request.get("date_kind") == "fixed"
+        else f'window {_esc(request.get("window_earliest"))} → {_esc(request.get("window_latest"))}'
+    )
+
+    out: list[str] = []
+    out.append(
+        f'<h1>{_esc(request.get("destination", slug))}</h1>'
+        f'<p class="meta">from {_esc(request.get("departure"))} · {date_line} · '
+        f'{len(parties)} traveller{"s" if len(parties) != 1 else ""} · '
+        f'budget {_esc(budget_request.get("amount"))} {_esc(budget_request.get("currency"))} '
+        f'({_esc(budget_request.get("basis"))})</p>'
+    )
+
+    unknown_categories = [name for name, item in (profile.get("categories") or {}).items() if str((item or {}).get("value", "")).lower() == "unknown"]
+    if unknown_categories:
+        out.append(f'<p class="warn">Could not confirm: {_esc(", ".join(sorted(unknown_categories)))}</p>')
+
+    out.append("<h2>Route</h2>")
+    out.append(f"<figure>{route_svg(skeleton, title=_esc(request.get('destination', '')))}</figure>")
+    if skeleton.get("stops"):
+        rows = "".join(
+            f'<tr><td>{_esc(s.get("place"))}</td><td>{_esc(s.get("nights"))}</td><td>{_esc((s.get("tz") or ""))}</td></tr>'
+            for s in skeleton["stops"]
+        )
+        out.append(f'<table><tr><th>Stop</th><th>Nights</th><th>Zone</th></tr>{rows}</table>')
+
+    if plan.get("legs"):
+        rows = "".join(
+            f'<tr><td>{_esc(l.get("from"))} → {_esc(l.get("to"))}</td><td>{_esc(l.get("mode"))}</td>'
+            f'<td>{_esc(l.get("depart"))}</td><td>{_esc(l.get("arrive"))}</td><td>{_esc(l.get("arrival_date"))} {_esc(l.get("tz_offset"))}</td>'
+            f'<td>{_esc((l.get("price") or {}).get("amount"))} {_esc((l.get("price") or {}).get("currency"))}'
+            f'{" · " + _esc((l.get("price") or {}).get("terms")) if (l.get("price") or {}).get("terms") else ""}</td></tr>'
+            for l in plan["legs"]
+        )
+        out.append(f'<table><tr><th>Leg</th><th>Mode</th><th>Departs</th><th>Arrives</th><th>Arrival date · zone</th><th>Total</th></tr>{rows}</table>')
+
+    if options.get("alternatives"):
+        out.append("<h2>Options compared</h2>")
+        rows = []
+        for alt in options["alternatives"]:
+            total = (alt.get("total") or {}).get("price") or {}
+            included = ", ".join(total.get("total_included") or [])
+            rows.append(
+                f'<tr><td>{_esc(alt.get("summary"))}</td>'
+                f'<td>{_esc(total.get("amount"))} {_esc(total.get("currency"))}<div class="meta">as of {_esc(total.get("as_of"))}</div></td>'
+                f'<td>{_esc(total.get("terms"))}<div class="meta">{_esc(included)}</div></td>'
+                f'<td>{", ".join(_link(r, records) for r in _ids(alt))}</td></tr>'
+            )
+        out.append(f'<table><tr><th>Option</th><th>Total</th><th>Terms</th><th>Sources</th></tr>{"".join(rows)}</table>')
+
+    for day in plan.get("days") or []:
+        alternate = day.get("weather_alternate") or {}
+        swap = alternate.get("swaps_with")
+        out.append(f'<h2>{_esc(day.get("date"))} · {_esc(day.get("place"))}</h2>')
+        note = f'If the weather turns: swap with {_esc(swap)}' if swap else "Indoor day: the weather does not change it"
+        out.append(f'<p class="meta">{note} — {_esc(alternate.get("reason"))}. Hard end {_esc(day.get("hard_end"))}.</p>')
+        for variant in ("balanced", "chill", "active"):
+            items = ((day.get("variants") or {}).get(variant) or {}).get("items") or []
+            if not items:
+                continue
+            out.append(f'<div class="variant daycard"><b>{variant}</b><ul>{"".join(_item(i, records) for i in items)}</ul></div>')
+
+    budget = plan.get("budget") or {}
+    if budget:
+        out.append("<h2>Budget</h2>")
+        rows = "".join(
+            f'<tr><td>{_esc(line.get("category"))}</td><td>{_esc(line.get("amount"))} {_esc(line.get("currency"))}</td></tr>'
+            for line in budget.get("lines") or []
+        )
+        total = budget.get("total") or {}
+        rows += f'<tr><th>Total</th><th>{_esc(total.get("amount"))} {_esc(total.get("currency"))}'
+        if total.get("per_person") is not None:
+            rows += f'<div class="meta">{_esc(total.get("per_person"))} per person</div>'
+        if total.get("per_day") is not None:
+            rows += f'<div class="meta">{_esc(total.get("per_day"))} per day</div>'
+        rows += "</th></tr>"
+        out.append(f"<table>{rows}</table>")
+        out.append(f'<p class="meta">Not knowable from here: {_esc(budget.get("unknown_spend"))}</p>')
+
+    if plan.get("pitch"):
+        out.append("<h2>Why this plan</h2>")
+        for entry in plan["pitch"]:
+            links = ", ".join(_link(r, records) for r in _ids(entry))
+            out.append(f'<p>{_esc(entry.get("sentence"))} <span class="meta">[{links}]</span></p>')
+
+    emergency = ((profile.get("categories") or {}).get("emergency_numbers") or {}).get("value")
+    out.append("<h2>Sources &amp; evidence</h2>")
+    if emergency:
+        out.append(f'<p class="meta">Emergency numbers: {_esc(emergency)}</p>')
+    for kind in ("official-doc", "fetched", "owner-read"):
+        group = [r for r in records.values() if r.get("kind") == kind]
+        if not group:
+            continue
+        label = {"official-doc": "Official documents", "fetched": "Read while planning", "owner-read": "Read by the owner in their own browser"}[kind]
+        out.append(f"<h3>{label}</h3>")
+        rows = []
+        for rec in sorted(group, key=lambda r: r["id"]):
+            status = f'<span class="blocked">{_esc(rec.get("status"))}</span>' if rec.get("status") != "read" else "read"
+            rows.append(
+                f'<tr><td>{_esc(rec["id"])}</td><td>{_esc(rec.get("claim"))}</td>'
+                f'<td>{_link(rec["id"], records)}</td><td>{status}</td><td>{_esc(str(rec.get("trust")))}</td></tr>'
+            )
+        out.append(f'<table><tr><th>id</th><th>Claim</th><th>Source</th><th>Status</th><th>Trust</th></tr>{"".join(rows)}</table>')
+
+    title = f'{request.get("destination", slug)} — trip plan'
+    page = (
+        "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
+        '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        f"<title>{_esc(title)}</title>\n<style>{CSS}</style>\n</head>\n<body>\n<main>\n"
+        + "\n".join(out)
+        + "\n</main>\n</body>\n</html>\n"
+    )
+    target = data["dir"] / "trip.html"
+    target.write_text(page, encoding="utf-8")
+    result = {
+        "slug": slug,
+        "artifact": str(target),
+        "bytes": len(page.encode("utf-8")),
+        "days": len(plan.get("days") or []),
+        "evidence_lines": len(records),
+        "blocked": [r["id"] for r in records.values() if r.get("status") == "blocked"],
+        "unverified_items": sum(
+            1
+            for day in plan.get("days") or []
+            for variant in (day.get("variants") or {}).values()
+            for item in (variant or {}).get("items") or []
+            if item.get("unverified")
+        ),
+    }
+    (data["dir"] / "render.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    return result
+
+
+if __name__ == "__main__":
+    import sys
+
+    print(json.dumps(render(sys.argv[1]), indent=2))

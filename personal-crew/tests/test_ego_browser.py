@@ -374,7 +374,9 @@ class PreflightLookupTests(unittest.TestCase):
         self.assertEqual(key(""), ())
 
     def test_linkedin_records_are_reported_and_old_locations_warned(self) -> None:
-        app = Path(self.home.name) / "app"
+        # macOS temp dirs are symlinked (/var -> /private/var) and the module resolves
+        # the paths it reports, so the expectation has to be resolved too.
+        app = (Path(self.home.name) / "app").resolve()
         skill = app / "vendor-skills" / "ego-browser"
         skill.mkdir(parents=True)
         (app / "app.json").write_text("{}", encoding="utf-8")

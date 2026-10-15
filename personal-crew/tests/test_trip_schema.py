@@ -1,0 +1,112 @@
+"""The checker: a complete plan passes, and every single hole is caught by name."""
+
+from __future__ import annotations
+
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+APP = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(APP / "skills" / "trip-planner" / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import tripfix  # noqa: E402
+from tripdesk import workspace  # noqa: E402
+
+
+class SchemaTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def build(self) -> str:
+        return tripfix.build(self.root)
+
+    def check(self) -> dict:
+        return workspace.check("kyoto-and-tokyo-2027-03")
+
+    def assert_fails_with(self, needle: str) -> None:
+        result = self.check()
+        self.assertFalse(result["ok"], f"expected a failure mentioning {needle!r}; got {result['errors']}")
+        self.assertTrue(
+            any(needle in e for e in result["errors"]),
+            f"no error mentioned {needle!r}; errors were {result['errors']}",
+        )
+
+    def test_a_complete_workspace_passes(self) -> None:
+        self.build()
+        result = self.check()
+        self.assertTrue(result["ok"], result["errors"])
+        self.assertEqual(result["counts"]["days"], 4)
+        self.assertEqual(result["counts"]["alternatives"], 2)
+        self.assertIn("not that any fact is true", result["note"])
+        self.assertTrue(any("blocked read" in w for w in result["warnings"]))
+
+    def test_a_missing_intake_field_fails(self) -> None:
+        slug = self.build()
+        tripfix.drop_request_field(self.root, slug, "budget")
+        self.assert_fails_with("request.json: budget is missing")
+
+    def test_a_missing_profile_category_fails(self) -> None:
+        slug = self.build()
+        tripfix.drop_profile_category(self.root, slug, "entry")
+        self.assert_fails_with("required category entry is missing")
+
+    def test_a_stale_money_rule_fails(self) -> None:
+        slug = self.build()
+        tripfix.make_profile_stale(self.root, slug, "fx")
+        self.assert_fails_with("profile: fx is past its bound")
+
+    def test_a_day_without_all_three_variants_fails(self) -> None:
+        slug = self.build()
+        tripfix.drop_day_variant(self.root, slug, 0, "active")
+        self.assert_fails_with("no active variant")
+
+    def test_a_day_without_a_weather_alternate_fails(self) -> None:
+        slug = self.build()
+        tripfix.drop_weather_alternate(self.root, slug, 1)
+        self.assert_fails_with("no weather alternate")
+
+    def test_a_leg_without_a_zone_offset_fails(self) -> None:
+        slug = self.build()
+        tripfix.drop_leg_fields(self.root, slug, "tz_offset")
+        self.assert_fails_with("no time zone offset")
+
+    def test_a_leg_without_an_arrival_date_fails(self) -> None:
+        slug = self.build()
+        tripfix.drop_leg_fields(self.root, slug, "arrival_date")
+        self.assert_fails_with("no arrival date")
+
+    def test_a_budget_without_an_unknown_spend_line_fails(self) -> None:
+        slug = self.build()
+        tripfix.drop_unknown_spend(self.root, slug)
+        self.assert_fails_with("unknown_spend")
+
+    def test_an_item_pointing_at_a_missing_evidence_id_fails(self) -> None:
+        slug = self.build()
+        tripfix.break_item_evidence(self.root, slug)
+        self.assert_fails_with("src_9999 does not exist")
+
+    def test_an_option_price_without_terms_fails(self) -> None:
+        slug = self.build()
+        tripfix.drop_option_total_terms(self.root, slug)
+        self.assert_fails_with("price is missing terms")
+
+    def test_a_price_without_a_date_fails(self) -> None:
+        slug = self.build()
+        tripfix.undate_a_price(self.root, slug)
+        self.assert_fails_with("price is missing as_of")
+
+    def test_the_checker_names_the_slug_and_counts(self) -> None:
+        self.build()
+        result = self.check()
+        self.assertEqual(result["slug"], "kyoto-and-tokyo-2027-03")
+        self.assertGreaterEqual(result["counts"]["evidence"], 4)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

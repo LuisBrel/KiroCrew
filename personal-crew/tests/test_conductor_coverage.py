@@ -20,6 +20,8 @@ import unittest
 from pathlib import Path
 
 APP = Path(__file__).resolve().parents[1]
+if str(APP) not in sys.path:      # the runner's cwd is the app; pytest's is the repo root
+    sys.path.insert(0, str(APP))
 CONFIGURE = APP / "backend" / "configure.py"
 AGENT = json.loads((APP / "agents" / "personal-crew-conductor.json").read_text(encoding="utf-8"))
 SKILL_DIR = APP / "skills" / "personal-crew"
@@ -223,3 +225,7 @@ class EveryActionRunsAsTheConductorWouldRunIt(unittest.TestCase):
         from backend.panel import Panel  # noqa: PLC0415
         row = next(s for s in Panel(self.root).skills.list()["skills"] if s["key"] == "skills/personal-crew")
         self.assertFalse(any(f["editable"] for f in row["files"]), row)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

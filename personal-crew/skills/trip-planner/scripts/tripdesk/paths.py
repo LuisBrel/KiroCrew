@@ -17,6 +17,7 @@ A missing `lib/` fails with a message naming the path, never a silent guess.
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -24,10 +25,9 @@ SCRIPTS_DIR = Path(__file__).resolve().parent
 SKILL_ROOT = SCRIPTS_DIR.parents[1]
 APP_ROOT = SKILL_ROOT.parents[1]
 LIB_ROOT = APP_ROOT / "lib"
-DATA_DIR = APP_ROOT / "data"
-TRIPS_DIR = DATA_DIR / "trips"
 
 REQUIRED_LIBS = ("agent-core", "sloplib")
+ENV_DATA_DIR = "TRIPDESK_DATA_DIR"
 
 
 def app_root() -> Path:
@@ -51,11 +51,27 @@ def use_agent_core() -> Path:
     return root
 
 
+def data_dir() -> Path:
+    """The app's data root.
+
+    Resolved per call, not at import: the override is read late so a test run can
+    never write into the installed app's data/ even when a module was imported
+    earlier in the same process (the same affordance the LinkedIn desk has with
+    LINKEDIN_DESK_STATE, made lazy for exactly this reason).
+    """
+    override = os.environ.get(ENV_DATA_DIR)
+    return Path(override) if override else (APP_ROOT / "data")
+
+
+def trips_dir() -> Path:
+    return data_dir() / "trips"
+
+
 def trip_dir(slug: str) -> Path:
     """The workspace for one trip. Refuses a slug that could escape data/trips/."""
     if not slug or "/" in slug or "\\" in slug or slug.startswith("."):
         raise ValueError(f"bad trip slug: {slug!r}")
-    return TRIPS_DIR / slug
+    return trips_dir() / slug
 
 
 def cards_dir(slug: str) -> Path:

@@ -1,0 +1,237 @@
+#!/usr/bin/env python3
+"""Trip Desk CLI — the skill's offline gate.
+
+    python3 skills/trip-planner/scripts/trip.py check <slug>
+    python3 skills/trip-planner/scripts/trip.py profile set <slug> --category entry --value "..." --source "..."
+    python3 skills/trip-planner/scripts/trip.py passmath <slug> --offers <file.json>
+    python3 skills/trip-planner/scripts/trip.py rules <slug> --rules <file.json>
+
+Exit codes: 0 ok · 1 refused (a gate failed) · 2 usage or bad input.
+Nothing here goes online, and nothing here books anything.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+
+from tripdesk import evidence as evidence_mod  # noqa: E402
+from tripdesk import passmath  # noqa: E402
+from tripdesk import profile as profile_mod  # noqa: E402
+from tripdesk import rules as rules_mod  # noqa: E402
+from tripdesk import skeleton as skeleton_mod  # noqa: E402
+from tripdesk import workspace  # noqa: E402
+
+
+def _emit(data) -> None:
+    print(json.dumps(data, ensure_ascii=False, indent=2))
+
+
+def _load_json(path: str) -> dict:
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        print(f"cannot read {path}: {exc}", file=sys.stderr)
+        raise SystemExit(2)
+
+
+def cmd_init(args) -> int:
+    request = _load_json(args.file) if args.file else {}
+    request.setdefault("slug", args.slug)
+    if args.destination:
+        request.setdefault("destination", args.destination)
+    if args.route_shape:
+        request.setdefault("route_shape", args.route_shape)
+    workspace.dir_for(args.slug).mkdir(parents=True, exist_ok=True)
+    workspace.write(args.slug, "request.json", request)
+    workspace.write(args.slug, "profile.json", profile_mod.empty(request.get("destination", args.slug), args.country or []))
+    workspace.write(args.slug, "skeleton.json", skeleton_mod.empty(args.route_shape, "", ""))
+    _emit({"created": args.slug, "dir": str(workspace.dir_for(args.slug))})
+    return 0
+
+
+def cmd_profile(args) -> int:
+    data = workspace.load(args.slug)
+    if args.action == "show":
+        result = profile_mod.completeness(data["profile"] or {})
+        _emit(result)
+        return 0 if result["ok"] else 1
+    if not (args.category and args.value):
+        print("profile set needs --category and --value", file=sys.stderr)
+        return 2
+    item = profile_mod.entry(
+        args.value,
+        source=args.source,
+        url=args.url,
+        reason=args.reason,
+        retrieved_at=args.retrieved_at,
+        valid_from=args.valid_from,
+        valid_to=args.valid_to,
+    )
+    profile = data["profile"] or profile_mod.empty(args.slug)
+    profile_mod.set_category(profile, args.category, item)
+    workspace.write(args.slug, "profile.json", profile)
+    _emit({"set": args.category, "value": item["value"]})
+    return 0
+
+
+def cmd_skeleton(args) -> int:
+    if args.action == "set":
+        if not args.file:
+            print("skeleton set needs --file", file=sys.stderr)
+            return 2
+        workspace.write(args.slug, "skeleton.json", _load_json(args.file))
+    data = workspace.load(args.slug)["skeleton"] or {}
+    problems = skeleton_mod.validate(data)
+    _emit({"summary": skeleton_mod.summary(data), "problems": problems})
+    return 0 if not problems else 1
+
+
+def cmd_check(args) -> int:
+    result = workspace.check(args.slug)
+    _emit(result)
+    return 0 if result["ok"] else 1
+
+
+def cmd_status(args) -> int:
+    _emit(workspace.status(args.slug))
+    return 0
+
+
+def cmd_sources(args) -> int:
+    log = evidence_mod.EvidenceLog(workspace.dir_for(args.slug) / "sources.jsonl")
+    records = log.all()
+    _emit(
+        {
+            "count": len(records),
+            "by_kind": {k: sum(1 for r in records if r.get("kind") == k) for k in evidence_mod.KINDS},
+            "blocked": [r["id"] for r in records if r.get("status") == "blocked"],
+            "urls": log.sources(),
+            "records": records,
+        }
+    )
+    return 0
+
+
+def cmd_passmath(args) -> int:
+    payload = _load_json(args.offers)
+    legs = payload.get("legs") or []
+    offers = payload.get("offers") or []
+    try:
+        result = passmath.assess(legs, offers[0]) if len(offers) == 1 else {"ranked": passmath.ranked(legs, offers)}
+    except passmath.PassMathError as exc:
+        _emit({"ok": False, "error": str(exc)})
+        return 1
+    _emit({"ok": True, **result})
+    return 0
+
+
+def cmd_rules(args) -> int:
+    payload = _load_json(args.rules)
+    sets = [rules_mod.rule(key, versions) for key, versions in (payload.get("rules") or {}).items()]
+    result = rules_mod.timeline(sets, payload.get("dates") or [])
+    _emit(result)
+    return 0 if result["ok"] else 1
+
+
+def cmd_render(args) -> int:
+    try:
+        from render_trip_artifact import render  # noqa: PLC0415
+    except ImportError:
+        print("the artifact renderer is not in this build", file=sys.stderr)
+        return 2
+    _emit(render(args.slug))
+    return 0
+
+
+def cmd_export(args) -> int:
+    import shutil
+
+    source = workspace.dir_for(args.slug)
+    if not source.is_dir():
+        print(f"no workspace for {args.slug}", file=sys.stderr)
+        return 2
+    target = Path(args.to).expanduser() / args.slug
+    shutil.copytree(source, target, dirs_exist_ok=True)
+    _emit({"exported": str(target), "from": str(source)})
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="trip.py", description="Trip Desk workspace gate")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    init = sub.add_parser("init", help="create a trip workspace")
+    init.add_argument("slug")
+    init.add_argument("--destination")
+    init.add_argument("--country", action="append")
+    init.add_argument("--route-shape", default="multi_city")
+    init.add_argument("--file", help="a request.json to seed the intake")
+    init.set_defaults(func=cmd_init)
+
+    prof = sub.add_parser("profile", help="read or set the destination profile")
+    prof.add_argument("action", choices=("show", "set"))
+    prof.add_argument("slug")
+    prof.add_argument("--category")
+    prof.add_argument("--value")
+    prof.add_argument("--source", default="")
+    prof.add_argument("--url")
+    prof.add_argument("--reason")
+    prof.add_argument("--retrieved-at", dest="retrieved_at")
+    prof.add_argument("--valid-from", dest="valid_from")
+    prof.add_argument("--valid-to", dest="valid_to")
+    prof.set_defaults(func=cmd_profile)
+
+    skel = sub.add_parser("skeleton", help="read, set or validate the route skeleton")
+    skel.add_argument("action", choices=("show", "set"))
+    skel.add_argument("slug")
+    skel.add_argument("--file")
+    skel.set_defaults(func=cmd_skeleton)
+
+    for name, func, help_text in (
+        ("check", cmd_check, "run the end-to-end gate"),
+        ("status", cmd_status, "what the workspace holds"),
+        ("sources", cmd_sources, "every evidence line, with its URL"),
+        ("render", cmd_render, "build the HTML artifact and day cards"),
+    ):
+        cmd = sub.add_parser(name, help=help_text)
+        cmd.add_argument("slug")
+        cmd.set_defaults(func=func)
+
+    pm = sub.add_parser("passmath", help="pass versus point-to-point")
+    pm.add_argument("slug")
+    pm.add_argument("--offers", required=True)
+    pm.set_defaults(func=cmd_passmath)
+
+    rules_cmd = sub.add_parser("rules", help="what applies on each travel date")
+    rules_cmd.add_argument("slug")
+    rules_cmd.add_argument("--rules", required=True)
+    rules_cmd.set_defaults(func=cmd_rules)
+
+    export = sub.add_parser("export", help="copy the workspace somewhere safe")
+    export.add_argument("slug")
+    export.add_argument("--to", required=True)
+    export.set_defaults(func=cmd_export)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    try:
+        return int(args.func(args))
+    except KeyError as exc:
+        print(f"unknown category or field: {exc}", file=sys.stderr)
+        return 2
+    except ValueError as exc:
+        print(f"refused: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

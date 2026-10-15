@@ -1,11 +1,11 @@
 # Personal Crew
 
-Version 0.3.3 ([CHANGELOG.md](CHANGELOG.md)).
+Version 0.3.4 ([CHANGELOG.md](CHANGELOG.md)).
 
 A KiroCrew App Kit package that installs Luis's personal-assistant skills, two
 agents (`personal-assistant`, which routes to the skills, and
 `personal-crew-conductor`, which explains and configures the app), and the
-mail-triage SOP the skills share. It has a dashboard page (`ui/`) whose routes run
+mail-triage and venue-verification SOPs the skills share. It has a dashboard page (`ui/`) whose routes run
 in-gateway through `backend.hooks` (`backend/routes.py`); it has no MCP server and
 no spawn capability, and it registers no cron. The page's routes write files (the
 brief's sources and channels, your own skills' text, parameters), so they answer
@@ -23,6 +23,7 @@ skill and the source of two host crons, which are not registered.
 | `skills/google-workspace` | Gmail, Drive, Docs, Sheets, Slides, Calendar, Tasks, Contacts, Forms and YouTube through the `gapi` CLI: the API fallback, since the browser-first path is ego-browser's site packs | macOS only: OAuth secrets live in the Keychain |
 | `skills/briefing` | Morning, afternoon and night briefs from a data-driven section registry; bundled news engine | Portable source; the engine imports the app's `lib/` (below) |
 | `skills/date-planner` | Dates and outings with verified venues, timing, budget and a weather fallback | Portable |
+| `skills/trip-planner` | Holiday and trip planning for any country or region: intake, a destination profile with a coverage gate, a priced route shortlist, nights per stop, transport and fares with pass-versus-point-to-point arithmetic, lodging, day shapes with chill/balanced/active variants, food and reservation reality, events, entry and money mechanics, a total-cost budget with an explicit unknown-spend line, and a rendered plan whose every claim carries a source and a read date. It prepares, and it never books. | Portable source; reading live fares and pages needs the ego-browser site packs |
 | `skills/voice-brief` | The spoken "Wanda" status brief for the voice agent | Needs `scripts/voice_brief.py`, copied in from the host (this package does not ship it); without it `scripts/run_voice_brief.py` says the brief is unavailable and stops |
 | `skills/personal-protocol` | Routes Protocol, LifeOS-engine and knowledge-library work to the bundled tree below | — |
 | `personal-protocol/` | Bundled source: the Buzz Protocol runtime (`protocol/`, launch paths retired), the sealed LifeOS engine (`lifeos-engine/`), the knowledge library (`knowledge/`) and the sealed release trail (`releases/`) | Engine preflight and tests run from source; see its README |
@@ -35,6 +36,7 @@ skill and the source of two host crons, which are not registered.
 | `backend/` | The page's routes (`backend.hooks.routes`, dashboard user only) and `configure.py`, the same validated writes as a CLI | Inside the KiroCrew gateway; a gateway restart loads it |
 | `setup/session-folders`, `setup/session-folders.json` | First-run skill that adds the Personal team folders to the session sidebar (creates only) | Any host |
 | `sops/mail-triage.md` | The one copy of the mail rules shared by `apple` and `google-workspace` | — |
+| `sops/venue-verification.md` | The one copy of the venue-verification contract (five facts, source ladder, recording rule, unverified label, no override) shared by `date-planner` and `trip-planner` | — |
 | `github-public-skills/i-have-adhd` | Third-party output policy for an ADHD reader (MIT, `ayghri/i-have-adhd`). Its front matter says `always: true`, so it loads in every session once installed; provenance and local changes are in its `UPSTREAM.md` | — |
 | `vendor-skills/ego-browser` | Browser-automation adapter for the Ego Lite browser (vendor-managed; skill text `MIT` per citrolabs/ego-lite, installer-delivered). `SKILL.md` is a local router (preflight, authorization and secrets rules, hard timeouts, bounded retries, error table); the vendor text is verbatim in `references/vendor-SKILL.md`, and `tools/refresh_ego_browser.py` imports an upgrade. See its `UPSTREAM.md`. It is also the home of all LinkedIn work (research, drafting, linting, publishing, comments): the desk is in `references/linkedin/` and `tools/linkedin/`, its private records in the app's `data/linkedin/` (kept across app updates). Its site packs (`references/sites/`, `tools/sites/`) are the browser-first path for Gmail, Google Workspace, Google Scholar, arXiv, YouTube and any other site: one pack per site, T0/T1/T2 approvals. Its "post for me" switch (`tools/autopost.py`, `references/autopost.md`) is OFF by default; only Luis turns it on, at a terminal, for named actions and at most 24 h, and even then a post needs his request and his yes on the exact draft | Browser: macOS (the Ego Lite app). LinkedIn drafting, linting and records: any OS; the formatter `tools/linkedin/format_post.py` (bold, italics, line breaks, lengths, readback check) runs anywhere |
 | `crons/google_workspace_triage.py` | Google inbox, calendar and health brief through the bundled `gapi`. **Source only, not registered on any host** (owner decision 2026-10-01); see [`crons/README.md`](crons/README.md) | macOS: the Keychain-backed `gapi` |

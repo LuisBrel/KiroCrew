@@ -1,0 +1,272 @@
+"""The trip workspace on disk, and the checker that gates it.
+
+`check` is deliberately literal. It can prove a plan is *complete, cited and
+labelled*; it cannot prove a single fact is true. Its own output says so, because a
+green check being mistaken for verification is the one failure mode that costs a
+traveller money.
+
+What it refuses (an error, not a warning):
+
+* an intake missing the fields that decide the search;
+* a destination profile with a missing category, an undated entry, or a stale
+  entry-rule / money / FX category;
+* a skeleton that breaks the nights, travel-day, open-jaw or arrival-day rules;
+* an evidence line with no link or no read date, or a price with no currency or no
+  `as_of`;
+* an option with no total price, no terms, or no resolvable evidence;
+* a day with no chill/active variant or no weather alternate, an item with no
+  evidence id, an inter-city leg with no time zone offset or arrival date, and a
+  budget with no unknown-spend line.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from . import profile as profile_mod
+from . import skeleton as skeleton_mod
+from .evidence import EvidenceLog, is_fresh
+from .paths import trip_dir
+
+JSON_FILES = ("request.json", "profile.json", "skeleton.json", "options.json", "plan.json")
+VARIANT_KEYS = ("chill", "balanced", "active")
+REQUIRED_REQUEST = (
+    "departure",
+    "date_kind",
+    "party",
+    "budget",
+    "destination_kind",
+    "destination",
+    "route_shape",
+    "vibe",
+)
+REQUIRED_PRICE = ("amount", "currency", "as_of", "terms", "total_included")
+
+
+def dir_for(slug: str) -> Path:
+    return trip_dir(slug)
+
+
+def _read(path: Path, default=None):
+    if not path.is_file():
+        return default
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except ValueError:
+        return default
+
+
+def write(slug: str, name: str, data) -> Path:
+    if name not in JSON_FILES:
+        raise ValueError(f"{name} is not a workspace file")
+    target = dir_for(slug) / name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return target
+
+
+def load(slug: str) -> dict:
+    base = dir_for(slug)
+    return {
+        "slug": slug,
+        "dir": base,
+        "request": _read(base / "request.json"),
+        "profile": _read(base / "profile.json"),
+        "skeleton": _read(base / "skeleton.json"),
+        "options": _read(base / "options.json"),
+        "plan": _read(base / "plan.json"),
+        "evidence": EvidenceLog(base / "sources.jsonl"),
+    }
+
+
+def _ids(entry: dict | None) -> list[str]:
+    if not isinstance(entry, dict):
+        return []
+    found = entry.get("evidence") or entry.get("sources") or []
+    if isinstance(found, str):
+        return [found]
+    return [str(x) for x in found]
+
+
+def _check_price(price: dict | None, where: str, errors: list[str]) -> None:
+    if not isinstance(price, dict):
+        errors.append(f"{where}: no price")
+        return
+    for key in REQUIRED_PRICE:
+        if price.get(key) in (None, ""):
+            errors.append(f"{where}: price is missing {key}")
+
+
+def check(slug: str) -> dict:
+    """Return {ok, errors, warnings, counts}. `ok` means complete, cited, labelled."""
+    data = load(slug)
+    errors: list[str] = []
+    warnings: list[str] = []
+
+    request = data["request"]
+    if not isinstance(request, dict):
+        errors.append("request.json is missing or unreadable")
+    else:
+        for key in REQUIRED_REQUEST:
+            if request.get(key) in (None, "", [], {}):
+                errors.append(f"request.json: {key} is missing")
+        budget = request.get("budget") or {}
+        for key in ("amount", "currency", "basis"):
+            if budget.get(key) in (None, ""):
+                errors.append(f"request.json: budget.{key} is missing")
+        if request.get("date_kind") == "fixed" and not (request.get("date_start") and request.get("date_end")):
+            errors.append("request.json: fixed dates need date_start and date_end")
+        if request.get("date_kind") == "window" and not (request.get("window_earliest") and request.get("window_latest")):
+            errors.append("request.json: a window needs window_earliest and window_latest")
+
+    if not data["profile"]:
+        errors.append("profile.json is missing")
+        completion = {"missing": list(profile_mod.REQUIRED_CATEGORIES), "undated": [], "stale": {}, "stale_critical": [], "unknown": []}
+    else:
+        completion = profile_mod.completeness(data["profile"])
+        for name in completion["missing"]:
+            errors.append(f"profile: required category {name} is missing")
+        for name in completion["undated"]:
+            errors.append(f"profile: {name} has no source or no read date")
+        for name in completion["stale_critical"]:
+            errors.append(
+                f"profile: {name} is past its bound ({completion['stale'].get(name)} days) — re-read it, it decides what the traveller can do"
+            )
+        for name in completion["unknown"]:
+            warnings.append(f"profile: {name} is recorded as unknown — the plan must label it")
+        for name, age in completion["stale"].items():
+            if name not in completion["stale_critical"]:
+                warnings.append(f"profile: {name} is {age} days old — label it in the plan")
+
+    if not data["skeleton"]:
+        errors.append("skeleton.json is missing")
+    else:
+        errors.extend(f"skeleton: {p}" for p in skeleton_mod.validate(data["skeleton"]))
+
+    log: EvidenceLog = data["evidence"]
+    for record in log.all():
+        where = f"evidence {record.get('id')}"
+        if not record.get("url") and not record.get("source"):
+            errors.append(f"{where}: no url and no source — it cannot be cited")
+        if not record.get("retrieved_at"):
+            errors.append(f"{where}: no retrieved_at")
+        price = record.get("price")
+        if price:
+            if record.get("status") != "read":
+                errors.append(f"{where}: a {record.get('status')} source cannot carry a price")
+            for key in ("currency", "as_of"):
+                if not price.get(key):
+                    errors.append(f"{where}: price is missing {key}")
+            if record.get("kind") == "fetched" and not is_fresh(record, "price-fetched"):
+                warnings.append(f"{where}: fetched price is past 24 h — re-read or label it")
+            if record.get("kind") == "owner-read" and not is_fresh(record, "price-owner-read"):
+                warnings.append(f"{where}: owner-read price is past 72 h — ask for a fresh read")
+        if record.get("status") == "blocked":
+            warnings.append(f"{where}: blocked read ({record.get('source')}) — the plan must show it as blocked")
+
+    known_ids = {r["id"] for r in log.all()}
+    referenced: set[str] = set()
+
+    def resolve(entry: dict | None, where: str) -> None:
+        ids = _ids(entry)
+        if not ids:
+            errors.append(f"{where}: no evidence id")
+            return
+        for rid in ids:
+            referenced.add(rid)
+            if rid not in known_ids:
+                errors.append(f"{where}: evidence id {rid} does not exist")
+
+    options = data["options"]
+    if not isinstance(options, dict) or not options.get("alternatives"):
+        errors.append("options.json: no alternatives recorded")
+    else:
+        for index, alt in enumerate(options["alternatives"]):
+            where = f"option {alt.get('id') or index}"
+            total = alt.get("total")
+            if not total:
+                errors.append(f"{where}: no total cost")
+            _check_price((total or {}).get("price") if isinstance(total, dict) else total, where, errors)
+            resolve(alt, where)
+
+    plan = data["plan"]
+    if not isinstance(plan, dict):
+        errors.append("plan.json is missing or unreadable")
+    else:
+        days = plan.get("days") or []
+        if not days:
+            errors.append("plan: no days")
+        dates = {str(d.get("date")) for d in days}
+        for day in days:
+            where = f"day {day.get('date')}"
+            variants = day.get("variants") or {}
+            for key in VARIANT_KEYS:
+                if not (variants.get(key) or {}).get("items"):
+                    errors.append(f"{where}: no {key} variant")
+            alternate = day.get("weather_alternate")
+            if not alternate:
+                errors.append(f"{where}: no weather alternate")
+            else:
+                swap = alternate.get("swaps_with")
+                if swap and str(swap) not in dates:
+                    errors.append(f"{where}: weather alternate swaps with {swap}, which is not a day in the plan")
+            for key in VARIANT_KEYS:
+                for item in (variants.get(key) or {}).get("items") or []:
+                    name = item.get("name", "?")
+                    resolve(item, f"{where}/{key}/{name}")
+                    cost = item.get("cost")
+                    if cost and not (cost.get("currency") and cost.get("as_of")):
+                        errors.append(f"{where}/{key}/{name}: cost needs currency and as_of")
+                    if item.get("unverified"):
+                        warnings.append(f"{where}/{key}/{name}: unverified — the artifact must carry the label")
+        for leg in plan.get("legs") or []:
+            where = f"leg {leg.get('from')} -> {leg.get('to')}"
+            if not leg.get("tz_offset"):
+                errors.append(f"{where}: no time zone offset")
+            if not leg.get("arrival_date"):
+                errors.append(f"{where}: no arrival date (an overnight leg lands on a different day)")
+            if leg.get("price"):
+                _check_price(leg["price"], where, errors)
+        budget = plan.get("budget") or {}
+        if not budget.get("total"):
+            errors.append("plan: budget has no total")
+        if not str(budget.get("unknown_spend") or "").strip():
+            errors.append("plan: budget has no unknown_spend line — state what cannot be known")
+        for index, pitch_entry in enumerate(plan.get("pitch") or []):
+            where = f"pitch {index + 1}"
+            if not str(pitch_entry.get("sentence") or "").strip():
+                errors.append(f"{where}: empty sentence")
+            resolve(pitch_entry, where)
+
+    unused = sorted(known_ids - referenced)
+    if unused:
+        warnings.append(f"{len(unused)} evidence line(s) are not referenced: {', '.join(unused[:5])}")
+
+    return {
+        "slug": slug,
+        "ok": not errors,
+        "errors": errors,
+        "warnings": warnings,
+        "counts": {
+            "evidence": len(known_ids),
+            "alternatives": len((options or {}).get("alternatives") or []),
+            "days": len((plan or {}).get("days") or []),
+            "nights": skeleton_mod.nights_total(data["skeleton"] or {}),
+        },
+        "note": "ok means complete, cited and labelled — not that any fact is true.",
+    }
+
+
+def status(slug: str) -> dict:
+    data = load(slug)
+    base = data["dir"]
+    return {
+        "slug": slug,
+        "dir": str(base),
+        "files": {name: (base / name).is_file() for name in JSON_FILES},
+        "profile_ok": bool(data["profile"]) and profile_mod.completeness(data["profile"])["ok"],
+        "skeleton": skeleton_mod.summary(data["skeleton"] or {}),
+        "evidence": len(data["evidence"].all()),
+        "cards": len(list((base / "cards").glob("*.json"))) if (base / "cards").is_dir() else 0,
+    }

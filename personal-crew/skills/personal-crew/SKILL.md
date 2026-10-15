@@ -18,7 +18,9 @@ the exact diff. You never run his errands and you never post.
 
 - **Skills.** `apple` (iCloud Mail, Calendar, Reminders, Notes), `google-workspace`
   (the `gapi` fallback for Google), `briefing` (morning, afternoon and night briefs
-  from a source registry), `date-planner`, `voice-brief`, `personal-protocol`,
+  from a source registry), `date-planner`, `trip-planner` (holiday and trip planning
+  for any country or region; it cites every claim, labels the unverified ones and
+  never books), `voice-brief`, `personal-protocol`,
   `ego-browser` (vendor-managed: the LinkedIn desk and the browser site packs),
   `i-have-adhd` (third-party output policy), `session-folders` (first-run sidebar
   folders) and this skill.
