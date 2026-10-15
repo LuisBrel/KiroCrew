@@ -59,7 +59,7 @@ Each day is a card that works with no network, and carries that day's facts:
 - the day's stops, in order;
 - addresses **in local script**;
 - coordinates;
-- the opening times **verified**, with the day they were read;
+- the opening times **verified**, with the day they were read — the item's `hours`, printed whenever the plan has them (a venue whose hours were never read carries the unverified label instead, per the shared contract);
 - the booking reference **placeholder** (a field the owner fills in), never an
   invented reference;
 - the emergency numbers for the destination.
