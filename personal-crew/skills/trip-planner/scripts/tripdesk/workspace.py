@@ -233,6 +233,19 @@ def check(slug: str) -> dict:
             errors.append("plan: budget has no total")
         if not str(budget.get("unknown_spend") or "").strip():
             errors.append("plan: budget has no unknown_spend line — state what cannot be known")
+        for index, line in enumerate(budget.get("lines") or []):
+            where = f"budget line {index + 1} ({line.get('category')})"
+            if not line.get("category"):
+                errors.append(f"{where}: no category")
+            if not line.get("currency"):
+                errors.append(f"{where}: no currency")
+            ids = _ids(line)
+            if ids:
+                resolve(line, where)
+            elif not line.get("estimate"):
+                errors.append(f"{where}: needs evidence ids, or estimate: true with a basis")
+            elif not str(line.get("basis") or "").strip():
+                errors.append(f"{where}: an estimate needs a basis")
         for index, pitch_entry in enumerate(plan.get("pitch") or []):
             where = f"pitch {index + 1}"
             if not str(pitch_entry.get("sentence") or "").strip():

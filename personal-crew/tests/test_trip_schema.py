@@ -86,6 +86,16 @@ class SchemaTests(unittest.TestCase):
         tripfix.drop_unknown_spend(self.root, slug)
         self.assert_fails_with("unknown_spend")
 
+    def test_a_budget_line_without_provenance_fails(self) -> None:
+        slug = self.build()
+        tripfix.unprovenance_a_budget_line(self.root, slug)
+        self.assert_fails_with("needs evidence ids, or estimate: true with a basis")
+
+    def test_a_budget_line_without_a_currency_fails(self) -> None:
+        slug = self.build()
+        tripfix.drop_budget_line_currency(self.root, slug)
+        self.assert_fails_with("no currency")
+
     def test_an_item_pointing_at_a_missing_evidence_id_fails(self) -> None:
         slug = self.build()
         tripfix.break_item_evidence(self.root, slug)

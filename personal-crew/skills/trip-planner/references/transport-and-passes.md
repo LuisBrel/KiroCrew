@@ -58,3 +58,21 @@ only shows up when the surface legs are priced too.
 It does not book, hold or pay, and it does not carry a card. It also does not
 recommend a hidden-city or throwaway-ticketing trick: those breach the airline's own
 conditions and can strand a traveller and their bags.
+
+## Reading a live fare
+
+The browser lane is the `ego-browser` skill and its site packs; read the pack before
+driving the site, because each one records what the probe actually found:
+
+| Site | Pack | Builder |
+|---|---|---|
+| Google Flights | `vendor-skills/ego-browser/references/sites/google-flights.md` | `google_flights_search <from> <to> <date> [ret=<date>]` |
+| Skyscanner | `vendor-skills/ego-browser/references/sites/skyscanner.md` | `skyscanner_search <from> <to> <date> [ret=<date>] [adults=N]` |
+| SJ (Swedish rail) | `vendor-skills/ego-browser/references/sites/sj.md` | `sj_journey "<from>" "<to>" <date>` |
+
+Two quirks change the numbers if they are ignored: **Google Flights does not take
+travellers in the URL** — run the pack's `passengers` action first, or the fare you
+read is for one adult; **Skyscanner does**, so a group quote there and a group quote
+on Google Flights are comparable only once both count the same travellers. A site
+that blocks the read is recorded as blocked, and the fallback is an owner-read price
+the user supplies — never a guess, never a snippet.

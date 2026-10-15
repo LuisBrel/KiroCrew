@@ -432,6 +432,88 @@ def github_search(query: str, kind: str = "repositories") -> str:
     return GITHUB + "/search?" + _query({"q": _text(query, "query", 200), "type": kind})
 
 
+# --- Travel: flights, comparison search, lodging ----------------------------------------
+
+GOOGLE_FLIGHTS = "https://www.google.com/travel/flights"
+SKYSCANNER = "https://www.skyscanner.net"
+BOOKING = "https://www.booking.com"
+IATA = re.compile(r"[A-Z]{3}")
+ISO_DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
+CUR = re.compile(r"[A-Z]{3}")
+
+
+def _iso_to_sky(date: str) -> str:
+    """Skyscanner's path form: YYYY-MM-DD -> YYMMDD."""
+    _check(date, ISO_DAY, "date (YYYY-MM-DD)")
+    return date[2:4] + date[5:7] + date[8:10]
+
+
+def google_flights_search(origin: str, destination: str, depart: str, ret: str | None = None,
+                          currency: str = "EUR") -> str:
+    """Google Flights natural-language search.
+
+    Travellers are deliberately absent from the URL: probed 2026-10-15, adding
+    "for 2 adults" to the query left the traveller control reading 1 passenger and
+    the prices on the one-adult round trip. Apply them in the page (the pack's
+    `passengers` action) before reading any total.
+    """
+    _check(depart, ISO_DAY, "depart (YYYY-MM-DD)")
+    if ret is not None:
+        _check(ret, ISO_DAY, "ret (YYYY-MM-DD)")
+        if ret < depart:
+            raise ValueError("ret must not be before depart")
+    _check(currency, CUR, "currency")
+    origin_code = _check(_text(origin, "origin", 40).upper(), IATA, "origin (IATA code)")
+    dest_code = _check(_text(destination, "destination", 40).upper(), IATA, "destination (IATA code)")
+    phrase = f"Flights from {origin_code} to {dest_code} on {depart}"
+    if ret:
+        phrase += f" through {ret}"
+    return GOOGLE_FLIGHTS + "?" + _query({"q": phrase, "curr": currency, "hl": "en"})
+
+
+def skyscanner_search(origin: str, destination: str, depart: str, ret: str | None = None,
+                      adults: int = 1, currency: str = "EUR", market: str = "ES",
+                      locale: str = "en-GB") -> str:
+    """Skyscanner search. Travellers and dates ARE URL state here (verified 2026-10-15).
+
+    The `.net` host redirects to the reader's market domain and carries a session
+    handoff in the query; the pack's recipe reads the final URL rather than
+    re-navigating.
+    """
+    origin_code = _check(_text(origin, "origin", 40).upper(), IATA, "origin (IATA code)")
+    dest_code = _check(_text(destination, "destination", 40).upper(), IATA, "destination (IATA code)")
+    path = f"/transport/flights/{origin_code.lower()}/{dest_code.lower()}/{_iso_to_sky(depart)}"
+    if ret:
+        if ret < depart:
+            raise ValueError("ret must not be before depart")
+        path += f"/{_iso_to_sky(ret)}"
+    if not 1 <= int(adults) <= 9:
+        raise ValueError("adults must be 1-9")
+    _check(currency, CUR, "currency")
+    return SKYSCANNER + path + "/?" + _query({
+        "adultsv2": int(adults), "cabinclass": "economy", "currency": currency,
+        "locale": locale, "market": market,
+    })
+
+
+def booking_search(destination: str, checkin: str, checkout: str, adults: int = 2,
+                   rooms: int = 1, children: int = 0, currency: str = "EUR",
+                   lang: str = "en-us") -> str:
+    """Booking.com search-results page — no account, no login (verified 2026-10-15)."""
+    _check(checkin, ISO_DAY, "checkin (YYYY-MM-DD)")
+    _check(checkout, ISO_DAY, "checkout (YYYY-MM-DD)")
+    if checkout <= checkin:
+        raise ValueError("checkout must be after checkin")
+    _check(currency, CUR, "currency")
+    if int(adults) < 1 or int(children) < 0 or int(rooms) < 1:
+        raise ValueError("adults >= 1, children >= 0, rooms >= 1")
+    return BOOKING + "/searchresults.html?" + _query({
+        "ss": _text(destination, "destination", 120), "checkin": checkin, "checkout": checkout,
+        "group_adults": int(adults), "no_rooms": int(rooms), "group_children": int(children),
+        "selected_currency": currency, "lang": lang,
+    })
+
+
 BUILDERS = {name: fn for name, fn in sorted(globals().items())
             if inspect.isfunction(fn) and not name.startswith("_") and fn.__module__ == __name__
             and name not in ("main", "arxiv_id")}

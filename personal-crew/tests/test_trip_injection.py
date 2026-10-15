@@ -164,6 +164,22 @@ class EvidenceTests(unittest.TestCase):
             self.assertEqual(rec["kind"], "owner-read")
             self.assertNotEqual(rec["kind"], "fetched")
 
+    def test_re_running_a_build_does_not_duplicate_a_line(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "sources.jsonl"
+            log = evidence.EvidenceLog(path)
+            first = log.add(claim="same claim", url="https://example.org/x", source="s", kind="fetched",
+                            price={"amount": 10, "currency": "EUR", "as_of": "2026-10-15"})
+            again = log.add(claim="same claim", url="https://example.org/x", source="s", kind="fetched",
+                            price={"amount": 10, "currency": "EUR", "as_of": "2026-10-15"})
+            self.assertEqual(first["id"], again["id"])
+            self.assertEqual(len(log.all()), 1)
+            # a different amount is a different line: the page changed
+            third = log.add(claim="same claim", url="https://example.org/x", source="s", kind="fetched",
+                            price={"amount": 11, "currency": "EUR", "as_of": "2026-10-15"})
+            self.assertEqual(len(log.all()), 2)
+            self.assertNotEqual(third["id"], first["id"])
+
     def test_freshness_bounds_are_per_fact_type(self) -> None:
         from datetime import UTC, datetime, timedelta
 

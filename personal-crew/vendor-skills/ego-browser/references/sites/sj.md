@@ -4,6 +4,14 @@ Browser recipes for **SJ**, Sweden's national rail operator, at `www.sj.se`. Rea
 nothing in this pack submits, buys, reserves or changes a setting. Booking a ticket is
 a T2 action with its own gate and is deliberately not covered here.
 
+**Terms line, read 2026-10-15 — NOT VERIFIED.** SJ publishes its travel and purchase
+terms at `https://www.sj.se/en/about-sj/terms-and-conditions`, but a website-use
+clause about automated access was not found in this pass, so this pack records the
+gap rather than a claim. One related signal, deliberately not treated as a verdict:
+SJ publicly stopped a third-party ticket tool in 2026, so this is a site with a
+demonstrated interest in how its pages are reached. Read the terms at that URL and
+record the finding here before reusing this pack as a template for another operator.
+
 ## Before you start
 
 - Build links with `python3 tools/sites/urls.py sj_journey "<from>" "<to>" YYYY-MM-DD`.

@@ -83,3 +83,33 @@ green check means the plan is complete, cited and labelled — never that it is
 correct. Two consequences worth stating plainly: a stale-but-present date passes, and
 `pricecards.md`, `PROVENANCE.md`, `trip.html` and `media/` are outside the checker
 entirely, so their quality is the writer's judgement and nobody else's.
+
+## `watch.json`, the pre-departure watch
+
+Optional. Written by the user, or by the planner with the user's yes, and read by a
+host-side watcher that lives outside this app: a trip workspace is the source of
+truth, and the watcher has no opinion of its own.
+
+| Key | Meaning |
+|---|---|
+| `departure_date` | the date the T-48 h and T-24 h checkpoints count back from |
+| `options[]` | what to re-check: `id`, `label`, `url`, and the `fields` that matter (a price, an availability line) |
+| `options[].require_text` | a string the page must still contain, so a silent redesign reads as unreadable rather than as unchanged |
+| `alert.price_delta` / `alert.price_delta_percent` | the move worth a message; below it, nothing is sent |
+| `interval_minutes` | how often a run may check |
+
+Rules the watcher must keep, matching this file's provenance rules: it records only
+what the page states, in the currency it states; it never converts; a page it cannot
+read is recorded as `blocked` with the reason and produces **no number and no alert**;
+a failed run keeps the last good values; and it messages only on a real change or a
+checkpoint. Its own state is not part of this workspace — it keeps its last values,
+history and incident bundles beside itself, so an app update can never touch them.
+
+**A watch URL must be readable without a browser.** The watcher is a keyless fetch,
+so a client-rendered page (Google Flights) or a bot-mitigated one (Booking.com
+answers a plain fetch with a challenge) will report `blocked` on every run and can
+never tell you the price moved. Point a watch at a source that serves the number in
+the HTML — an operator's own fare page, a price feed, a server-rendered search — or
+leave it out of the watch and re-read it yourself. Measured once, on the acceptance
+trip: both of those two sources blocked on the first run, correctly and without
+inventing anything.

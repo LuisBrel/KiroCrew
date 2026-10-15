@@ -97,6 +97,20 @@ class EvidenceLog:
         if price and not price.get("currency"):
             raise EvidenceError("a price needs a currency")
 
+        # Re-running a build must not duplicate the citation spine: the same claim
+        # from the same URL, read the same day for the same amount, is one line.
+        for existing in self._records:
+            same_price = (existing.get("price") or {}).get("amount") == (price or {}).get("amount")
+            same_day = (existing.get("price") or {}).get("as_of") == (price or {}).get("as_of")
+            if (
+                existing.get("claim") == claim.strip()
+                and existing.get("url") == (url or None)
+                and existing.get("kind") == kind
+                and same_price
+                and same_day
+            ):
+                return existing
+
         record = {
             "id": f"src_{len(self._records) + 1:04d}",
             "claim": claim.strip(),

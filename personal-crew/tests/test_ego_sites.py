@@ -127,6 +127,12 @@ class UrlBuilderTests(unittest.TestCase):
         (URLS.github_search, ("ego lite",), {}, "https://github.com/search?q=ego%20lite&type=repositories"),
         (URLS.github_search, ("state:open",), {"kind": "issues"},
          "https://github.com/search?q=state%3Aopen&type=issues"),
+        (URLS.google_flights_search, ("BCN", "LIS", "2027-03-21"), {"ret": "2027-03-28"},
+         "https://www.google.com/travel/flights?q=Flights%20from%20BCN%20to%20LIS%20on%202027-03-21%20through%202027-03-28&curr=EUR&hl=en"),
+        (URLS.skyscanner_search, ("BCN", "LIS", "2027-03-21"), {"ret": "2027-03-28", "adults": 2},
+         "https://www.skyscanner.net/transport/flights/bcn/lis/270321/270328/?adultsv2=2&cabinclass=economy&currency=EUR&locale=en-GB&market=ES"),
+        (URLS.booking_search, ("Lisbon", "2027-03-21", "2027-03-28"), {"adults": 2},
+         "https://www.booking.com/searchresults.html?ss=Lisbon&checkin=2027-03-21&checkout=2027-03-28&group_adults=2&no_rooms=1&group_children=0&selected_currency=EUR&lang=en-us"),
     ]
 
     REFUSED = [
@@ -166,6 +172,11 @@ class UrlBuilderTests(unittest.TestCase):
         (URLS.github_repo, ("owner", "../etc"), {}),
         (URLS.github_search, ("q",), {"kind": "code"}),
         (URLS.github_search, ("x" * 201,), {}),
+        (URLS.google_flights_search, ("BCN", "LIS", "21/03/2027"), {}),
+        (URLS.google_flights_search, ("BCN", "LIS", "2027-03-28"), {"ret": "2027-03-21"}),
+        (URLS.skyscanner_search, ("BCN", "LISN", "2027-03-21"), {}),
+        (URLS.skyscanner_search, ("BCN", "LIS", "2027-03-21"), {"adults": 0}),
+        (URLS.booking_search, ("Lisbon", "2027-03-28", "2027-03-21"), {}),
     ]
 
     def test_golden(self) -> None:
@@ -215,7 +226,7 @@ class TierTableTests(unittest.TestCase):
     def test_table_shape(self) -> None:
         self.assertEqual(set(TABLE["tiers"]), {"T0", "T1", "T2"})
         self.assertEqual(set(TABLE["sites"]), {p.stem for p in packs()})
-        self.assertEqual(sum(len(a) for a in TABLE["sites"].values()), 134)
+        self.assertEqual(sum(len(a) for a in TABLE["sites"].values()), 138)
 
     def test_outbound_and_destructive_actions_are_t2(self) -> None:
         for action in self.MUST_BE_T2:

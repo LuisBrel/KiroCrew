@@ -21,7 +21,7 @@ import json
 from pathlib import Path
 
 from render_route_svg import route_svg
-from tripdesk import workspace
+from tripdesk import paths, workspace
 
 LABEL_UNVERIFIED = "⚠ unverified — call first"
 CSS = """
@@ -161,6 +161,9 @@ def render(slug: str) -> dict:
     for day in plan.get("days") or []:
         alternate = day.get("weather_alternate") or {}
         swap = alternate.get("swaps_with")
+        # One day is one printed card: the sheet break belongs to the day, not to each
+        # variant, or a seven-day trip prints twenty-one sheets.
+        out.append('<section class="daycard">')
         out.append(f'<h2>{_esc(day.get("date"))} · {_esc(day.get("place"))}</h2>')
         note = f'If the weather turns: swap with {_esc(swap)}' if swap else "Indoor day: the weather does not change it"
         out.append(f'<p class="meta">{note} — {_esc(alternate.get("reason"))}. Hard end {_esc(day.get("hard_end"))}.</p>')
@@ -168,7 +171,8 @@ def render(slug: str) -> dict:
             items = ((day.get("variants") or {}).get(variant) or {}).get("items") or []
             if not items:
                 continue
-            out.append(f'<div class="variant daycard"><b>{variant}</b><ul>{"".join(_item(i, records) for i in items)}</ul></div>')
+            out.append(f'<div class="variant"><b>{variant}</b><ul>{"".join(_item(i, records) for i in items)}</ul></div>')
+        out.append("</section>")
 
     budget = plan.get("budget") or {}
     if budget:
@@ -222,9 +226,15 @@ def render(slug: str) -> dict:
     )
     target = data["dir"] / "trip.html"
     target.write_text(page, encoding="utf-8")
+    # The artifact path is reported relative to the app root: a workspace file must
+    # never carry the machine's own layout.
+    try:
+        relative = target.relative_to(paths.data_dir().parent)
+    except ValueError:
+        relative = Path("data") / "trips" / slug / "trip.html"
     result = {
         "slug": slug,
-        "artifact": str(target),
+        "artifact": str(relative),
         "bytes": len(page.encode("utf-8")),
         "days": len(plan.get("days") or []),
         "evidence_lines": len(records),

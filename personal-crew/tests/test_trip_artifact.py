@@ -37,7 +37,9 @@ class ArtifactTests(unittest.TestCase):
 
     def test_it_writes_the_page_and_reports_counts(self) -> None:
         self.assertEqual(self.result["slug"], SLUG)
-        self.assertTrue(Path(self.result["artifact"]).is_file())
+        # The reported path is relative to the app root and must never be absolute.
+        self.assertFalse(Path(self.result["artifact"]).is_absolute())
+        self.assertTrue((self.root / self.result["artifact"]).is_file())
         self.assertEqual(self.result["days"], 4)
         self.assertGreater(self.result["bytes"], 2000)
         self.assertTrue(self.result["blocked"])
@@ -93,7 +95,8 @@ class ArtifactTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         payload = json.loads(result.stdout)
         self.assertEqual(payload["days"], 4)
-        self.assertTrue(Path(payload["artifact"]).is_file())
+        self.assertTrue((self.root / payload["artifact"]).is_file())
+        self.assertFalse(Path(payload["artifact"]).is_absolute())
 
 
 if __name__ == "__main__":

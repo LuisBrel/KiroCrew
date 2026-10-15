@@ -81,6 +81,17 @@ A flagged listing is recorded as a finding and contributes nothing to the plan.
 
 ## Never booked here
 
+## Reading a live price
+
+Booking.com is the only lodging site this app has a verified pack for
+(`vendor-skills/ego-browser/references/sites/booking.md`, builder
+`booking_search <destination> <checkin> <checkout> [adults=N] [rooms=N]`): destination,
+dates and occupancy are all URL state there. The pack's probe found 25 live cards and
+one detail the plan must keep: a card can be **sponsored** ("…it may be ranked higher
+in your search results. It will pay us a higher commission…"), so a sponsored row is
+labelled as such and never presented as a ranking result. Read the price from the
+card, never from a page-wide pattern, and state whether it includes city tax.
+
 This file compares, prices and prepares the exact request text. It never books,
 holds, pays or guarantees, and it never handles payment details; the click is the
 traveller's.

@@ -156,7 +156,16 @@ def build(root: Path, slug: str = "kyoto-and-tokyo-2027-03") -> str:
             }
         ],
         "budget": {
-            "lines": [{"category": "flights", "amount": 1240, "currency": "EUR"}, {"category": "lodging", "amount": 980, "currency": "EUR"}],
+            "lines": [
+                {"category": "flights", "amount": 1240, "currency": "EUR", "evidence": [flight["id"]]},
+                {
+                    "category": "lodging",
+                    "amount": 980,
+                    "currency": "EUR",
+                    "estimate": True,
+                    "basis": "seven nights at the mid-point of the rates read for the two cities",
+                },
+            ],
             "total": {"amount": 2860, "currency": "EUR", "per_person": 2860, "per_day": 409},
             "unknown_spend": "card FX spread and ATM fees are not knowable from here",
         },
@@ -209,6 +218,21 @@ def drop_leg_fields(root: Path, slug: str, key: str) -> None:
 
 def drop_unknown_spend(root: Path, slug: str) -> None:
     _mutate(root, slug, "plan.json", lambda d: d["budget"].pop("unknown_spend", None))
+
+
+def unprovenance_a_budget_line(root: Path, slug: str, index: int = 1) -> None:
+    """Strip a budget line's evidence and its estimate flag: an unsourced number."""
+    def strip(data: dict) -> None:
+        line = data["budget"]["lines"][index]
+        line.pop("evidence", None)
+        line.pop("estimate", None)
+        line.pop("basis", None)
+
+    _mutate(root, slug, "plan.json", strip)
+
+
+def drop_budget_line_currency(root: Path, slug: str, index: int = 0) -> None:
+    _mutate(root, slug, "plan.json", lambda d: d["budget"]["lines"][index].pop("currency", None))
 
 
 def break_item_evidence(root: Path, slug: str) -> None:

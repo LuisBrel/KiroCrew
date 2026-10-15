@@ -41,8 +41,9 @@ def leg(
     }
 
 
-def empty(shape: str, entry: str, exit_: str) -> dict:
-    return {"shape": shape, "entry": entry, "exit": exit_, "stops": [], "legs": []}
+def empty(shape: str, entry: str, exit_: str, origin: str | None = None) -> dict:
+    """A skeleton. `origin` is home, which is not a stop but may start a leg."""
+    return {"shape": shape, "entry": entry, "exit": exit_, "origin": origin, "stops": [], "legs": []}
 
 
 def nights_total(skeleton: dict) -> int:
@@ -86,8 +87,10 @@ def validate(skeleton: dict) -> list[str]:
             problems.append(f"leg {item.get('from')} -> {item.get('to')} lands on an anchor: nothing timed after a long transfer")
 
     places = [str(s.get("place")) for s in stops]
+    origin = skeleton.get("origin")
     for item in legs:
-        if str(item.get("from")) not in places or str(item.get("to")) not in places:
+        starts_at_origin = origin is not None and str(item.get("from")) == str(origin)
+        if (not starts_at_origin and str(item.get("from")) not in places) or str(item.get("to")) not in places:
             problems.append(f"leg {item.get('from')} -> {item.get('to')} names a place that is not a stop")
 
     for index, item in enumerate(stops):

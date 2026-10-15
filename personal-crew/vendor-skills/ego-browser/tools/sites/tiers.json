@@ -138,6 +138,16 @@
    "pulls-view": "T0",
    "search-repos": "T0"
   },
+  "google-flights": {
+   "search": "T0",
+   "passengers": "T0"
+  },
+  "skyscanner": {
+   "search": "T0"
+  },
+  "booking": {
+   "search": "T0"
+  },
   "generic-site": {
    "open": "T0",
    "read-extract": "T0",

@@ -26,3 +26,7 @@ Tools, all offline:
 - `tools/autopost.py`: the "post for me" switch, default OFF (`references/autopost.md`).
 - `tools/sites/lint_pack.py --all`: checks every pack (tiers, recipes, calls in `references/api.md`, the index rows).
 - `tools/sites/new_pack.py`: scaffolds a new pack, its tier entry and its index row, then lints.
+| Any other site | `references/sites/generic-site.md` | the site's own API, RSS or a plain fetch |
+| Google Flights | `references/sites/google-flights.md` | none offered: the page is the source |
+| Skyscanner | `references/sites/skyscanner.md` | none offered: read the page |
+| Booking.com | `references/sites/booking.md` | none offered: no public API without a partner contract |

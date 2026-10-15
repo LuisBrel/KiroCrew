@@ -77,6 +77,18 @@ class SkeletonTests(unittest.TestCase):
         skel["legs"][0]["to"] = "Nara"
         self.assertTrue(any("not a stop" in p for p in sk.validate(skel)))
 
+    def test_an_inbound_leg_may_start_at_the_declared_origin(self) -> None:
+        skel = two_city()
+        skel["origin"] = "Barcelona"
+        skel["legs"].insert(1, sk.leg("Barcelona", "Tokyo", mode="air", minutes=900, tz_offset="+01:00 → +09:00"))
+        self.assertEqual([p for p in sk.validate(skel) if "not a stop" in p], [])
+
+    def test_a_leg_from_an_undeclared_place_is_still_refused(self) -> None:
+        skel = two_city()
+        skel["origin"] = "Barcelona"
+        skel["legs"].append(sk.leg("Madrid", "Kyoto", mode="air", minutes=60, tz_offset="+01:00"))
+        self.assertTrue(any("Madrid -> Kyoto" in p for p in sk.validate(skel)))
+
     def test_summary_counts_nights_and_travel_days(self) -> None:
         skel = two_city(leg_minutes=200)
         summary = sk.summary(skel)
