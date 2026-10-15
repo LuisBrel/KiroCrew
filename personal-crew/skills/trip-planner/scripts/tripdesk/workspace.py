@@ -127,13 +127,20 @@ def check(slug: str) -> dict:
 
     if not data["profile"]:
         errors.append("profile.json is missing")
-        completion = {"missing": list(profile_mod.REQUIRED_CATEGORIES), "undated": [], "stale": {}, "stale_critical": [], "unknown": []}
+        completion = {"missing": list(profile_mod.REQUIRED_CATEGORIES), "undated": [], "stale": {},
+                      "stale_critical": [], "unknown": [], "unparsable": [], "dated_in_the_future": []}
     else:
         completion = profile_mod.completeness(data["profile"])
         for name in completion["missing"]:
             errors.append(f"profile: required category {name} is missing")
         for name in completion["undated"]:
             errors.append(f"profile: {name} has no source or no read date")
+        for name in completion.get("unparsable") or []:
+            errors.append(f"profile: {name} has a read date nobody can parse — re-read it")
+        for name in completion.get("dated_in_the_future") or []:
+            errors.append(
+                f"profile: {name} is dated in the future — a read that has not happened is not "
+                "a fresh read")
         for name in completion["stale_critical"]:
             errors.append(
                 f"profile: {name} is past its bound ({completion['stale'].get(name)} days) — re-read it, it decides what the traveller can do"
@@ -254,8 +261,16 @@ def check(slug: str) -> dict:
             if leg.get("price"):
                 _check_price(leg["price"], where, errors)
         budget = plan.get("budget") or {}
-        if not budget.get("total"):
-            errors.append("plan: budget has no total")
+        budget_total = budget.get("total")
+        # _check_price is applied to option totals and leg prices; the headline total of
+        # the whole plan was checked for truthiness alone, so a string passed the gate and
+        # then crashed the renderer, and a currency-less total printed as a bare number.
+        if not isinstance(budget_total, dict) or not budget_total:
+            errors.append("plan: the budget total must be an object with an amount and a currency")
+        else:
+            for key in ("amount", "currency"):
+                if budget_total.get(key) in (None, ""):
+                    errors.append(f"plan: the budget total is missing {key}")
         alternatives = (options or {}).get("alternatives") or []
         chosen = plan.get("chosen")
         if len(alternatives) >= 2 and not chosen:
@@ -278,6 +293,17 @@ def check(slug: str) -> dict:
                 errors.append(f"{where}: no category")
             if not line.get("currency"):
                 errors.append(f"{where}: no currency")
+            # One number per line, and the number is the point: a line with a label and no
+            # amount used to pass, and printed in the artifact as a bare currency code.
+            if not isinstance(line.get("amount"), (int, float)) or isinstance(line.get("amount"), bool):
+                errors.append(f"{where}: no amount — a budget line is a number with a label")
+            total_currency = budget_total.get("currency") if isinstance(budget_total, dict) else None
+            if total_currency and line.get("currency") and line["currency"] != total_currency:
+                # budget.md: never mix currencies in one total. A JPY line inside a EUR
+                # total adds yen to euros and reports a number that means nothing.
+                errors.append(
+                    f"{where}: {line['currency']} inside a {total_currency} total — convert it and "
+                    "record the rate, or state the line in the trip's own currency")
             ids = _ids(line)
             if ids:
                 resolve(line, where)

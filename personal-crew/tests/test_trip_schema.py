@@ -134,6 +134,44 @@ class SchemaTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+class BudgetMoneyTests(unittest.TestCase):
+    """The plan's own headline number was the one money figure the gate never checked."""
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        tripfix.build(self.root)
+        self.plan_path = self.root / "data" / "trips" / SLUG / "plan.json"
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def _mutate(self, fn) -> None:
+        payload = json.loads(self.plan_path.read_text(encoding="utf-8"))
+        fn(payload["budget"])
+        self.plan_path.write_text(json.dumps(payload), encoding="utf-8")
+
+    def test_the_total_must_be_an_object_with_an_amount_and_a_currency(self) -> None:
+        self._mutate(lambda budget: budget.__setitem__("total", "about 2900, mostly quoted"))
+        errors = workspace.check(SLUG)["errors"]
+        self.assertTrue(any("budget total must be an object" in e for e in errors), errors)
+        self._mutate(lambda budget: budget.__setitem__("total", {"amount": 2900}))
+        errors = workspace.check(SLUG)["errors"]
+        self.assertTrue(any("budget total is missing currency" in e for e in errors), errors)
+
+    def test_a_budget_line_needs_a_number(self) -> None:
+        self._mutate(lambda budget: budget["lines"].append(
+            {"category": "contingency", "currency": "EUR", "estimate": True, "basis": "10% band"}))
+        errors = workspace.check(SLUG)["errors"]
+        self.assertTrue(any("no amount" in e for e in errors), errors)
+
+    def test_a_line_in_another_currency_cannot_sit_inside_the_total(self) -> None:
+        self._mutate(lambda budget: budget["lines"].append(
+            {"category": "souvenir", "currency": "JPY", "amount": 500, "estimate": True, "basis": "a guess"}))
+        errors = workspace.check(SLUG)["errors"]
+        self.assertTrue(any("inside a EUR total" in e for e in errors), errors)
+
+
 class WrongTypeFileTests(unittest.TestCase):
     """A hand-edited workspace file of the wrong type is a named refusal, not a traceback."""
 

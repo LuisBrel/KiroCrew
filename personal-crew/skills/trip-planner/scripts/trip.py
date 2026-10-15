@@ -206,7 +206,13 @@ def cmd_rules(args) -> int:
     if not _require_workspace(args.slug):
         return 2
     payload = _load_json(args.rules)
-    sets = [rules_mod.rule(key, versions) for key, versions in (payload.get("rules") or {}).items()]
+    try:
+        sets = [rules_mod.rule(key, versions) for key, versions in (payload.get("rules") or {}).items()]
+    except rules_mod.RuleError as exc:
+        # A malformed rule set used to raise out of the command as a traceback, which is
+        # the one thing this CLI promises never to do.
+        _emit({"ok": False, "slug": args.slug, "error": str(exc)})
+        return 2
     result = rules_mod.timeline(sets, payload.get("dates") or [])
     _emit(result)
     return 0 if result["ok"] else 1

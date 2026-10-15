@@ -74,5 +74,33 @@ class RuleTests(unittest.TestCase):
         self.assertEqual(result["gaps"], {"x": ["2026-12-31"]})
 
 
+class RuleDateFormatTests(unittest.TestCase):
+    """A date nobody can parse used to become a version that covered every date."""
+
+    def test_a_non_iso_valid_from_or_valid_to_is_refused(self) -> None:
+        for edge in ("valid_from", "valid_to"):
+            with self.subTest(edge=edge):
+                with self.assertRaises(rules_mod.RuleError) as caught:
+                    rules_mod.rule("xx.entry", [{"value": "a rule", "source": "authority", edge: "01/11/2026"}])
+                self.assertIn(edge, str(caught.exception))
+
+    def test_an_instant_shaped_window_resolves_by_its_date(self) -> None:
+        # "2026-11-01T00:00:00+09:00" compared as a string sorts *before* "2026-11-01", so
+        # the changeover day used to report the version that was no longer in force.
+        rule_set = rules_mod.rule("jp.tax_refund", [
+            {"value": "exempt at the point of sale", "source": "notice", "valid_to": "2026-11-01T00:00:00+09:00"},
+            {"value": "refund method: reclaim at departure", "source": "notice",
+             "valid_from": "2026-11-01T00:00:00+09:00"},
+        ])
+        changeover = rules_mod.resolve(rule_set, "2026-11-01")
+        self.assertEqual(changeover["value"], "refund method: reclaim at departure")
+        self.assertEqual(rules_mod.resolve(rule_set, "2026-10-31")["value"], "exempt at the point of sale")
+
+    def test_a_rule_window_nobody_can_parse_is_a_gap_not_a_match(self) -> None:
+        rule_set = {"key": "xx.entry", "versions": [{"value": "a rule", "source": "authority",
+                                                     "valid_from": "not-a-date"}]}
+        self.assertIsNone(rules_mod.resolve(rule_set, "2026-11-01"))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

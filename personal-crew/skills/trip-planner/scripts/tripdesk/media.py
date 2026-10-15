@@ -17,6 +17,8 @@ import json
 from datetime import UTC, datetime
 from pathlib import Path
 
+from .paths import trip_dir
+
 KEEP_TRIPS = 10
 MEDIA_CAP_BYTES = 50 * 1024 * 1024
 LICENCES = ("CC0", "CC-BY", "CC-BY-SA", "public-domain", "vendor-permission", "own-work")
@@ -52,7 +54,13 @@ def record(slug: str, filename: str, *, licence: str, source_url: str, author: s
 
 
 def path_for(app_data: Path, slug: str) -> Path:
-    return Path(app_data) / "trips" / slug / "media" / ATTRIBUTION_FILE
+    """The attribution file, with the slug checked the way every other path is.
+
+    `paths.trip_dir` refuses a slug containing a separator or a leading dot; building this
+    path by hand skipped that guard, so any caller that was not the CLI — which now checks
+    the workspace first — could write outside the app's data root.
+    """
+    return Path(app_data) / "trips" / trip_dir(slug).name / "media" / ATTRIBUTION_FILE
 
 
 def admit(app_data: Path, slug: str, filename: str) -> str:

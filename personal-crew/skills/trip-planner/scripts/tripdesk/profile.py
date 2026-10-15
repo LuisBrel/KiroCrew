@@ -165,7 +165,25 @@ def stale(profile: dict, now: datetime | None = None) -> dict[str, float]:
 
 def stale_critical(profile: dict, now: datetime | None = None) -> list[str]:
     ages = stale(profile, now=now)
-    return [n for n in CRITICAL if ages.get(n, 0) > TTL_DAYS[n]]
+    ahead = set(future_categories(profile, now=now))
+    return sorted({n for n in CRITICAL if ages.get(n, 0) > TTL_DAYS[n] or n in ahead})
+
+
+def future_categories(profile: dict, now: datetime | None = None) -> list[str]:
+    """Categories dated ahead of today. A read that has not happened is not a fresh read.
+
+    Computed as an age, a future stamp is negative and every TTL comparison is
+    `age > ttl`, so a profile read "next year" passed fx, entry, passport and tax-refund
+    freshness without a word — the four categories that decide what a traveller may do.
+    """
+    now = now or datetime.now(UTC)
+    cats = profile.get("categories") or {}
+    out = set()
+    for name, item in cats.items():
+        read_at = _parse_stamp((item or {}).get("retrieved_at"))
+        if read_at and read_at > now + timedelta(minutes=5):
+            out.add(name)
+    return sorted(out)
 
 
 def unparsable(profile: dict) -> list[str]:
@@ -181,6 +199,7 @@ def completeness(profile: dict, now: datetime | None = None) -> dict:
     """The coverage gate: everything `check` needs, in one dict."""
     stale_all = stale(profile, now=now)
     bad_stamps = unparsable(profile)
+    ahead = future_categories(profile, now=now)
     # `inf` is the internal marker for an unparseable stamp; it never leaves this
     # function, because `Infinity` is not JSON and every caller here is a machine.
     ages = {name: age for name, age in stale_all.items() if math.isfinite(age)}
@@ -190,7 +209,9 @@ def completeness(profile: dict, now: datetime | None = None) -> dict:
         "unknown": unknown(profile),
         "undated": undated(profile),
         "unparsable": bad_stamps,
+        "dated_in_the_future": ahead,
         "stale": ages,
         "stale_critical": stale_critical(profile, now=now),
-        "ok": not (missing(profile) or undated(profile) or bad_stamps or stale_critical(profile, now=now)),
+        "ok": not (missing(profile) or undated(profile) or bad_stamps or ahead
+                   or stale_critical(profile, now=now)),
     }

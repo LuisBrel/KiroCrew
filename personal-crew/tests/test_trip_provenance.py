@@ -6,6 +6,7 @@ has to be able to trust, including the ones no checker can enforce.
 
 from __future__ import annotations
 
+import json
 import re
 import sys
 import tempfile
@@ -94,6 +95,37 @@ class ProvenanceTests(unittest.TestCase):
         log = evidence.EvidenceLog(self.root / "data" / "trips" / SLUG / "sources.jsonl")
         with self.assertRaises(evidence.EvidenceError):
             log.add(claim="x", url="https://example.org", source="someone", kind="fetched", fact="rumour")
+
+    def test_a_fact_read_in_the_future_is_not_a_fresh_fact(self) -> None:
+        """Every bound is a difference, so a stamp ahead of today passed all of them."""
+        now = datetime(2026, 10, 15, 12, 0, tzinfo=UTC)
+        ahead = {"retrieved_at": (now + timedelta(days=365)).isoformat()}
+        self.assertFalse(evidence.is_fresh(ahead, "advisory", now=now))
+        self.assertFalse(evidence.is_fresh({"retrieved_at": "2099-01-01T00:00:00+00:00"}, "price-fetched", now=now))
+        self.assertTrue(evidence.is_fresh({"retrieved_at": (now - timedelta(hours=5)).isoformat()},
+                                         "advisory", now=now))
+
+    def test_a_profile_dated_in_the_future_fails_the_coverage_gate(self) -> None:
+        profile_path = self.root / "data" / "trips" / SLUG / "profile.json"
+        payload = json.loads(profile_path.read_text(encoding="utf-8"))
+        for item in payload["categories"].values():
+            item["retrieved_at"] = "2027-06-01T00:00:00+00:00"
+        profile_path.write_text(json.dumps(payload), encoding="utf-8")
+        result = workspace.check(SLUG)
+        self.assertFalse(result["ok"])
+        self.assertTrue(any("dated in the future" in e for e in result["errors"]), result["errors"])
+
+    def test_two_prices_in_two_currencies_are_two_lines(self) -> None:
+        log = evidence.EvidenceLog(self.root / "data" / "trips" / SLUG / "sources.jsonl")
+        euros = log.add(claim="a fare", url="https://air.example/fare", source="airline", kind="fetched",
+                        price={"amount": 100, "currency": "EUR", "as_of": "2026-10-15"})
+        yen = log.add(claim="a fare", url="https://air.example/fare", source="airline", kind="fetched",
+                      price={"amount": 100, "currency": "JPY", "as_of": "2026-10-15"})
+        again = log.add(claim="a fare", url="https://air.example/fare", source="airline", kind="fetched",
+                        price={"amount": 100, "currency": "EUR", "as_of": "2026-10-15"})
+        self.assertNotEqual(euros["id"], yen["id"], "the currency is part of the amount")
+        self.assertEqual(yen["price"]["currency"], "JPY")
+        self.assertEqual(again["id"], euros["id"], "the same price read the same day is one line")
 
     def test_a_price_with_no_scope_is_flagged_rather_than_silent(self) -> None:
         log = evidence.EvidenceLog(self.root / "data" / "trips" / SLUG / "sources.jsonl")

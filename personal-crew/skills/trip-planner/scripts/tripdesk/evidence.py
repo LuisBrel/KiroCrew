@@ -108,8 +108,18 @@ class EvidenceLog:
         # Re-running a build must not duplicate the citation spine: the same claim
         # from the same URL, read the same day for the same amount, is one line.
         for existing in self._records:
-            same_price = (existing.get("price") or {}).get("amount") == (price or {}).get("amount")
-            same_day = (existing.get("price") or {}).get("as_of") == (price or {}).get("as_of")
+            existing_price = existing.get("price") or {}
+            # The currency is part of "the same amount": 100 EUR and 100 JPY are two
+            # different prices, and 100,000 VND is not a typo of 100 USD. Without it the
+            # second line was silently swallowed and the caller got the first one back.
+            same_price = (existing_price.get("amount"), existing_price.get("currency")) == (
+                (price or {}).get("amount"), (price or {}).get("currency"))
+            # A caller that names a read day gets that day compared, so a genuine re-read
+            # is a new line rather than the old one wearing the old date. A caller that
+            # does not name one is re-running the same step, which is one line by design.
+            given_day = (price or {}).get("as_of") or retrieved_at
+            existing_day = existing_price.get("as_of") or existing.get("retrieved_at")
+            same_day = True if given_day is None else existing_day == given_day
             if (
                 existing.get("claim") == claim.strip()
                 and existing.get("url") == (url or None)
@@ -179,6 +189,11 @@ def is_fresh(record: dict, fact_type: str, now: datetime | None = None) -> bool:
     if read_at.tzinfo is None:
         read_at = read_at.replace(tzinfo=UTC)
     now = now or datetime.now(UTC)
+    if read_at > now + timedelta(minutes=5):
+        # A stamp ahead of today is not a fresh fact, it is a stamp nobody can trust: every
+        # bound in FRESHNESS_HOURS is a difference, so a date in the future passed all of
+        # them — and a profile read "in 2027" sailed through the fx and entry TTLs.
+        return False
     return (now - read_at) <= timedelta(hours=hours)
 
 
@@ -191,8 +206,29 @@ def resolve_rule(rule: dict, on_date: str) -> dict | None:
     """
     if rule.get("valid_from") is None and rule.get("valid_to") is None:
         return rule
-    if rule.get("valid_from") and on_date < rule["valid_from"]:
+    # Compared as dates, not as strings: `"2026-11-01T00:00:00+09:00"` and `"01/11/2026"`
+    # both sort differently from `"2026-11-01"`, and the day a rule changes is exactly the
+    # day a plan must not get wrong.
+    valid_from = _iso_day(rule.get("valid_from"))
+    valid_to = _iso_day(rule.get("valid_to"))
+    on = _iso_day(on_date)
+    if on is None or (rule.get("valid_from") and valid_from is None) or (rule.get("valid_to") and valid_to is None):
         return None
-    if rule.get("valid_to") and on_date >= rule["valid_to"]:
+    if valid_from and on < valid_from:
+        return None
+    if valid_to and on >= valid_to:
         return None
     return rule
+
+
+def _iso_day(value) -> str | None:
+    """The date part of an ISO date or datetime, or None when it is not one."""
+    text = str(value or "").strip()
+    if not text:
+        return None
+    head = text[:10]
+    try:
+        datetime.strptime(head, "%Y-%m-%d")
+    except ValueError:
+        return None
+    return head

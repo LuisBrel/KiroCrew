@@ -66,6 +66,21 @@ def assess(legs: list[dict], offer: dict) -> dict:
     reservation_fee = offer.get("seat_reservation_fee") or {}
     reservation_needed = set(offer.get("seat_reservation_required") or [])
 
+    # A fee is money like anything else here. It used to be added as a bare number, so a
+    # 800 JPY reservation fee on a EUR pass was charged as 800 EUR — per reserved leg,
+    # which is enough to flip the verdict this module exists to produce.
+    reservation_total = 0.0
+    if reservation_fee:
+        # The documented shape is flat (`{amount, currency, as_of, source}`); a nested
+        # `price` is accepted too, because that is how every other amount in this file
+        # arrives and a caller should not have to remember which one is which.
+        fee = reservation_fee if "price" in reservation_fee else {"price": reservation_fee}
+        fee_amount, fee_currency, _ = _money(fee, "seat reservation fee")
+        if fee_currency != pass_currency:
+            raise PassMathError(
+                f"the seat reservation fee is in {fee_currency} and the pass in {pass_currency}"
+                " — convert deliberately and record the rate")
+        reservation_total = fee_amount
     pass_total = pass_amount
     covered, bought_separately = [], []
     for leg in legs:
@@ -81,7 +96,7 @@ def assess(legs: list[dict], offer: dict) -> dict:
         if lid in supplements:
             pass_total += float(supplements[lid])
         if lid in reservation_needed and reservation_fee:
-            pass_total += float(reservation_fee.get("amount") or 0)
+            pass_total += reservation_total
 
     difference = point_to_point - pass_total
     floor = max(CLOSE_MARGIN_ABS, min(point_to_point, pass_total) * CLOSE_MARGIN_PCT)

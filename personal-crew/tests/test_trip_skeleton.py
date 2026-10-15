@@ -98,5 +98,34 @@ class SkeletonTests(unittest.TestCase):
         self.assertFalse(sk.summary(two_city(leg_minutes=140, kyoto_nights=2))["usable"])
 
 
+class LongArrivalTests(unittest.TestCase):
+    """The nights rule follows the journey that got there, not the last leg written."""
+
+    def _skeleton(self) -> dict:
+        skel = sk.empty("multi_city", "Lisbon", "Lisbon")
+        skel["stops"] = [
+            {"place": "Lisbon", "nights": 2, "tz": "Europe/Lisbon", "arrival_day_light": True},
+            {"place": "Sintra", "nights": 2, "tz": "Europe/Lisbon"},
+            {"place": "Lisbon", "nights": 2, "tz": "Europe/Lisbon"},
+        ]
+        skel["legs"] = [
+            {"from": "home", "to": "Lisbon", "mode": "air", "minutes": 1000, "tz_offset": "+00:00", "travel_day": True},
+            {"from": "Lisbon", "to": "Sintra", "mode": "rail", "minutes": 40, "tz_offset": "+00:00"},
+            {"from": "Sintra", "to": "Lisbon", "mode": "rail", "minutes": 40, "tz_offset": "+00:00"},
+        ]
+        return skel
+
+    def test_a_long_arrival_is_not_masked_by_a_later_short_hop_into_the_same_place(self) -> None:
+        problems = sk.validate(self._skeleton())
+        self.assertTrue(any("Lisbon has 2 night(s); 3 needed" in p for p in problems), problems)
+
+    def test_the_same_place_reached_by_a_short_hop_only_keeps_two_nights(self) -> None:
+        skel = self._skeleton()
+        skel["legs"][0]["minutes"] = 100
+        skel["legs"][0]["travel_day"] = False
+        problems = [p for p in sk.validate(skel) if "Lisbon has" in p]
+        self.assertEqual(problems, [])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

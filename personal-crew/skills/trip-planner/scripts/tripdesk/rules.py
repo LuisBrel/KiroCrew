@@ -11,6 +11,8 @@ An uncovered date is reported, never papered over with the nearest version.
 
 from __future__ import annotations
 
+from datetime import datetime
+
 from .evidence import resolve_rule
 
 
@@ -28,7 +30,24 @@ def rule(key: str, versions: list[dict]) -> dict:
             raise RuleError(f"rule {key}: a version without a value")
         if not version.get("source"):
             raise RuleError(f"rule {key}: a version without a source")
+        for edge in ("valid_from", "valid_to"):
+            stamp = version.get(edge)
+            if stamp in (None, ""):
+                continue
+            if not _is_iso_day(stamp):
+                # A date nobody can parse becomes a version that covers every date, which is
+                # the one failure this module exists to prevent: "01/11/2026" is not a
+                # valid_to, it is a rule that silently covers the whole trip.
+                raise RuleError(f"rule {key}: {edge} must be an ISO date (YYYY-MM-DD), got {stamp!r}")
     return {"key": key, "versions": versions}
+
+
+def _is_iso_day(value) -> bool:
+    try:
+        datetime.strptime(str(value or "").strip()[:10], "%Y-%m-%d")
+    except ValueError:
+        return False
+    return True
 
 
 def resolve(rule_set: dict, on_date: str) -> dict | None:

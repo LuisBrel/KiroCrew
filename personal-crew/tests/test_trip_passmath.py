@@ -103,5 +103,34 @@ class PassMathTests(unittest.TestCase):
         self.assertEqual([r["offer"] for r in results], ["cheap", "dear"])
 
 
+class FeeCurrencyTests(unittest.TestCase):
+    """A reservation fee is money. It used to be added as a bare number."""
+
+    def _legs(self) -> list[dict]:
+        return [leg("l1", 100), leg("l2", 100)]
+
+    def test_a_fee_in_another_currency_is_refused_rather_than_added(self) -> None:
+        offer_with_fee = offer("pass", 40, covers=["l1", "l2"], seat_reservation_required=["l1"],
+                               seat_reservation_fee={"amount": 800, "currency": "JPY",
+                                                     "as_of": AS_OF, "source": "operator"})
+        with self.assertRaises(passmath.PassMathError) as caught:
+            passmath.assess(self._legs(), offer_with_fee)
+        self.assertIn("seat reservation fee is in JPY", str(caught.exception))
+
+    def test_a_fee_in_the_pass_currency_is_counted_once_per_reserved_leg(self) -> None:
+        offer_with_fee = offer("pass", 40, covers=["l1", "l2"], seat_reservation_required=["l1"],
+                               seat_reservation_fee={"amount": 5, "currency": "EUR",
+                                                     "as_of": AS_OF, "source": "operator"})
+        result = passmath.assess(self._legs(), offer_with_fee)
+        self.assertEqual(result["pass_total"], 45.0)
+        self.assertEqual(result["verdict"], "pass wins")
+
+    def test_a_fee_with_no_currency_is_refused_like_every_other_amount(self) -> None:
+        offer_with_fee = offer("pass", 40, covers=["l1", "l2"], seat_reservation_required=["l1"],
+                               seat_reservation_fee={"amount": 5, "as_of": AS_OF, "source": "operator"})
+        with self.assertRaises(passmath.PassMathError):
+            passmath.assess(self._legs(), offer_with_fee)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -133,6 +133,14 @@ class AdmitTests(unittest.TestCase):
         self.assertEqual(rows[0]["file"], "photo.png")
         self.assertFalse(Path(rows[0]["file"]).is_absolute(), "a record holds a name, never a host path")
 
+    def test_a_slug_that_climbs_out_of_the_data_root_is_refused(self) -> None:
+        """`media` built its own path, so it skipped the slug guard every other file uses."""
+        for slug in ("../../escaped", "a/b", ".hidden"):
+            with self.subTest(slug=slug):
+                with self.assertRaises(ValueError):
+                    media.append(self.data, slug, {"file": "x.png"})
+        self.assertFalse((self.root / "escaped").exists())
+
     def test_a_same_named_file_with_different_bytes_is_refused(self) -> None:
         media.record_image(self.data, SLUG, str(self._outside()), licence="CC0",
                            source_url="https://commons.example/view")
