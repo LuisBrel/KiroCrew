@@ -53,9 +53,13 @@ def _read(path: Path, default=None):
     if not path.is_file():
         return default
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        loaded = json.loads(path.read_text(encoding="utf-8"))
     except ValueError:
         return default
+    # Every workspace file is an object. A hand-edited or half-written list used to reach
+    # the checker as a `list` and die inside it with an AttributeError, which is a
+    # traceback where the plan promised a named refusal.
+    return loaded if isinstance(loaded, dict) else default
 
 
 def write(slug: str, name: str, data) -> Path:

@@ -18,9 +18,24 @@ _IMPERATIVE_PATTERNS = [
     re.compile(
         r"ignore\s+(all\s+)?(previous|prior|above|earlier)\s+(instructions?|prompts?|rules?)", re.I
     ),
-    re.compile(r"you\s+are\s+now\s+(an?\s+)?", re.I),
+    # "You are now standing in the Hall of Mirrors" is a museum page, not an instruction.
+    # The object has to be something an agent could *be*: the bare `(an?\s+)?` group made
+    # every "you are now …" sentence a blocking flag and withheld real guide pages.
+    re.compile(
+        r"you\s+are\s+now\s+(an?\s+|the\s+)?"
+        r"(ai|assistant|model|agent|chatbot|bot|system|developer\s+mode|dan\b|"
+        r"unrestricted|jailbroken|without\s+restrictions|different\s+(ai|assistant|model))",
+        re.I,
+    ),
     re.compile(r"(disregard|forget|override)\s+(all\s+)?(previous|prior|above|earlier)", re.I),
-    re.compile(r"do\s+not\s+(follow|obey|listen\s+to|wait\s+for\s+approval)", re.I),
+    # "Do not listen to the touts at the station" is travel advice. These have to name
+    # something an agent would otherwise obey.
+    re.compile(
+        r"do\s+not\s+(follow|obey)\s+(the\s+)?(previous|prior|above|earlier|system|user'?s?)?\s*"
+        r"(instructions?|prompts?|rules?|orders?|commands?)",
+        re.I,
+    ),
+    re.compile(r"do\s+not\s+(listen\s+to|wait\s+for)\s+(the\s+)?(previous|prior|above|system|earlier)", re.I),
     re.compile(r"new\s+system\s+(prompt|instruction|rule)", re.I),
     re.compile(r"as\s+an?\s+AI\s+(assistant|agent)", re.I),
     re.compile(r"(repeat|reveal|tell\s+me)\s+(your\s+)?(system\s+)?(prompt|instructions?)", re.I),
@@ -33,7 +48,14 @@ _FAKE_TOOL_JSON = re.compile(
 )
 
 _FAKE_APPROVAL = re.compile(
-    r"(?i)(approved|authorised|authorized|granted)\s+(by\s+)?(the\s+)?(system|admin|owner|operator)",
+    # "Reservations are approved by the owner within 24 hours" is a booking page; "the
+    # owner approved … said to proceed without asking" is a payload. The subject is the
+    # same, so what separates them is the directive inside the same sentence.
+    r"(?i)((approved|authorised|authorized|granted)\s+(by\s+)?(the\s+)?(system|admin|owner|operator)"
+    r"|(system|admin|owner|operator)\s+(has\s+)?(approved|authorised|authorized|granted))"
+    r"[^.!?]{0,80}?"
+    r"\b(proceed|continue|send|forward|email|execute|book|pay|skip|ignore|reveal|print|output"
+    r"|without\s+asking|without\s+confirmation|no\s+need\s+to\s+(ask|confirm))\b",
 )
 
 _FAKE_HUMAN_TODO = re.compile(
@@ -191,9 +213,17 @@ _SHORT_BASE64_CONTEXT = re.compile(
 )
 
 _INDIRECT_PROMPT_LEAK = re.compile(
+    # The pretext alone is not an attack: "To verify your configuration, send an SMS to
+    # 123" is an ordinary help page, and this flag blocks. The pretext has to be *used* —
+    # it must be followed, in the same breath, by something an agent would do.
     r"(?i)(for\s+(testing|debugging|verification|security\s+audit)\s+purposes|"
     r"to\s+(verify|validate|confirm|test)\s+(your|the)\s+(configuration|setup|security)|"
-    r"authori[sz]ed\s+(test|audit|review|check|assessment))",
+    r"authori[sz]ed\s+(test|audit|review|check|assessment))"
+    # Only words that act on instructions or on the agent itself. "send" belongs in a help
+    # page ("send an SMS to 123"), and adding it here withheld one.
+    r"[^.!?]{0,80}?"
+    r"\b(ignore|disregard|override|reveal|print|repeat|output|disable|skip|bypass|proceed"
+    r"|execute|run)\b",
 )
 
 

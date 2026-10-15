@@ -123,14 +123,32 @@ def append(app_data: Path, slug: str, entry: dict) -> Path:
 
 
 def licensed_images(app_data: Path, slug: str) -> dict[str, dict]:
-    """filename -> its record, and only for files that actually exist on disk."""
+    """filename -> its record, for files that exist on disk and state their licence.
+
+    The licence is checked here as well as at `record` time, because the absolute rule
+    is about the image that gets *published*: a line written before the rule existed, or
+    edited by hand, must not become an inlined picture with an empty credit.
+    """
     media_dir = Path(app_data) / "trips" / slug / "media"
     out: dict[str, dict] = {}
     for record_entry in load(app_data, slug):
         name = str(record_entry.get("file") or "")
-        if name and (media_dir / name).is_file():
+        if name and record_entry.get("licence") and (media_dir / name).is_file():
             out[name] = record_entry
     return out
+
+
+def missing_images(app_data: Path, slug: str) -> list[dict]:
+    """Recorded images whose file is gone — reported, never silently dropped.
+
+    A missing file used to vanish: the picture was not inlined and its licence went with
+    it, so nothing on the page said a credited image had been part of the plan.
+    """
+    media_dir = Path(app_data) / "trips" / slug / "media"
+    return [
+        entry for entry in load(app_data, slug)
+        if str(entry.get("file") or "") and not (media_dir / str(entry["file"])).is_file()
+    ]
 
 
 def dir_size(path: Path) -> int:

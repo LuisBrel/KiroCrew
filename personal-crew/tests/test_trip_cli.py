@@ -188,6 +188,30 @@ class CliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
         self.assertIn("expected a JSON object", result.stderr)
 
+    def test_nan_is_refused_at_the_door_and_never_printed(self) -> None:
+        """`NaN` is what Python writes and no strict JSON reader accepts."""
+        tripfix.build(self.root)
+        refused = self.run_cli("record", SLUG, "--claim", "a fare", "--url", "https://e.org/a",
+                               "--kind", "owner-read", "--price-amount", "nan",
+                               "--price-currency", "EUR", "--price-as-of", "2026-10-15")
+        self.assertEqual(refused.returncode, 2, refused.stdout + refused.stderr)
+        self.assertIn("finite", json.loads(refused.stdout)["error"])
+        in_file = self.root / "nan.json"
+        in_file.write_text('{"legs": [], "offers": [{"name": "p", "price": {"amount": NaN}}]}', encoding="utf-8")
+        result = self.run_cli("passmath", SLUG, "--offers", str(in_file))
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn("not a number JSON can carry", result.stderr)
+
+    def test_a_read_date_nobody_can_parse_is_refused_not_becoming_infinity(self) -> None:
+        tripfix.build(self.root)
+        result = self.run_cli("profile", "set", SLUG, "--category", "currency", "--value", "Euro",
+                              "--source", "a note", "--retrieved-at", "2027-01-05 (from the page)")
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn("ISO", json.loads(result.stdout)["error"])
+        shown = self.run_cli("profile", "show", SLUG)
+        self.assertEqual(shown.returncode, 0, shown.stdout + shown.stderr)
+        self.assertNotIn("Infinity", shown.stdout)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

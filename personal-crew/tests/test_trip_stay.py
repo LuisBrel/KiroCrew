@@ -177,6 +177,11 @@ class VerdictTests(unittest.TestCase):
         result = stay.verdict(self.build(), preferences={"kitchen": True, "max_per_night": 10})
         self.assertIsNone(result["choice"])
         self.assertIn("nothing satisfied", result["reason"])
+        # The same shape the chosen path returns, so a caller never reads a missing key.
+        for key in ("why", "notes", "caveat", "disqualified", "rows", "eligible"):
+            with self.subTest(key=key):
+                self.assertIn(key, result)
+        self.assertEqual(result["eligible"], 0)
 
     def test_the_caveat_says_a_cheapest_is_not_a_best(self) -> None:
         self.assertIn("not a best", stay.verdict(self.build())["caveat"])
@@ -213,6 +218,26 @@ class CliTests(unittest.TestCase):
                                      capture_output=True, text=True, env=env, cwd=str(APP))
             self.assertEqual(refused.returncode, 1)
             self.assertIn("basis", json.loads(refused.stdout)["error"])
+
+    def test_nothing_eligible_is_a_gate_refusal_not_a_crash(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tripfix.build(root)
+            candidates = root / "candidates.json"
+            candidates.write_text(json.dumps({
+                "nights": 4, "party": 2, "currency": "EUR", "preferences": {"kitchen": True},
+                "candidates": [{"kind": "hostel", "name": "Dorm", "basis": "per_stay", "price": price(310)}],
+            }), encoding="utf-8")
+            env = {**os.environ, "TRIPDESK_DATA_DIR": str(root / "data"), "PYTHONDONTWRITEBYTECODE": "1"}
+            result = subprocess.run([sys.executable, "-B", str(CLI), "stay", SLUG, "--candidates", str(candidates)],
+                                    capture_output=True, text=True, env=env, cwd=str(APP))
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
+            payload = json.loads(result.stdout)
+            self.assertFalse(payload["ok"])
+            self.assertIn("nothing satisfied", payload["error"])
+            written = json.loads((root / "data" / "trips" / SLUG / "stays.json").read_text(encoding="utf-8"))
+            self.assertIsNone(written["choice"])
 
 
 if __name__ == "__main__":

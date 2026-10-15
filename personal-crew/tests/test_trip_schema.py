@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+import json
+import os
+import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 APP = Path(__file__).resolve().parents[1]
+CLI = APP / "skills" / "trip-planner" / "scripts" / "trip.py"
 sys.path.insert(0, str(APP / "skills" / "trip-planner" / "scripts"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -130,3 +134,22 @@ class SchemaTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+class WrongTypeFileTests(unittest.TestCase):
+    """A hand-edited workspace file of the wrong type is a named refusal, not a traceback."""
+
+    def test_a_workspace_file_that_is_a_list_does_not_crash_the_gate(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tripfix.build(root)
+            for name in ("profile.json", "skeleton.json", "options.json", "plan.json", "request.json"):
+                with self.subTest(name=name):
+                    tripfix.build(root)
+                    (root / "data" / "trips" / SLUG / name).write_text('["not", "an", "object"]', encoding="utf-8")
+                    env = {**os.environ, "TRIPDESK_DATA_DIR": str(root / "data"), "PYTHONDONTWRITEBYTECODE": "1"}
+                    checked = subprocess.run(
+                        [sys.executable, "-B", str(CLI), "check", SLUG],
+                        capture_output=True, text=True, env=env, cwd=str(APP),
+                    )
+                    self.assertNotIn("Traceback", checked.stderr, f"{name}: {checked.stderr}")
+                    self.assertEqual(checked.returncode, 1, checked.stdout + checked.stderr)
+                    self.assertFalse(json.loads(checked.stdout)["ok"])

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -37,12 +38,23 @@ from tripdesk import paths  # noqa: E402
 
 
 def _emit(data) -> None:
-    print(json.dumps(data, ensure_ascii=False, indent=2))
+    # allow_nan=False: NaN and Infinity are not JSON, and every command's stdout is read
+    # by a machine. A non-finite number is refused at the door instead (see _load_json
+    # callers and cmd_record), so this can only fire on a value that slipped in.
+    print(json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False))
+
+
+def _no_non_finite(name: str):
+    """`json.loads` accepts NaN and Infinity; every other JSON reader rejects them."""
+    raise ValueError(f"{name} is not a number JSON can carry")
 
 
 def _load_json(path: str) -> dict:
     try:
-        loaded = json.loads(Path(path).read_text(encoding="utf-8"))
+        # `parse_constant` refuses NaN/Infinity, which Python's json accepts and every
+        # other JSON reader rejects. They would otherwise reach `_emit` and print tokens
+        # no strict parser can read.
+        loaded = json.loads(Path(path).read_text(encoding="utf-8"), parse_constant=_no_non_finite)
     except (OSError, ValueError) as exc:
         print(f"cannot read {path}: {exc}", file=sys.stderr)
         raise SystemExit(2)
@@ -111,15 +123,19 @@ def cmd_profile(args) -> int:
     if not (args.category and args.value):
         print("profile set needs --category and --value", file=sys.stderr)
         return 2
-    item = profile_mod.entry(
-        args.value,
-        source=args.source,
-        url=args.url,
-        reason=args.reason,
-        retrieved_at=args.retrieved_at,
-        valid_from=args.valid_from,
-        valid_to=args.valid_to,
-    )
+    try:
+        item = profile_mod.entry(
+            args.value,
+            source=args.source,
+            url=args.url,
+            reason=args.reason,
+            retrieved_at=args.retrieved_at,
+            valid_from=args.valid_from,
+            valid_to=args.valid_to,
+        )
+    except ValueError as exc:
+        _emit({"ok": False, "slug": args.slug, "error": str(exc)})
+        return 2
     profile = data["profile"] or profile_mod.empty(args.slug)
     profile_mod.set_category(profile, args.category, item)
     workspace.write(args.slug, "profile.json", profile)
@@ -415,6 +431,12 @@ def cmd_stay(args) -> int:
     }
     written = workspace.dir_for(args.slug) / "stays.json"
     written.write_text(json.dumps(stays, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    if not result["choice"]:
+        # A refusal, said with the ranking it came from: exit 1 (a gate), not 2 (usage).
+        _emit({"ok": False, "slug": args.slug, "stays": "data/trips/" + args.slug + "/stays.json",
+               "error": result["why"], "disqualified": result["disqualified"],
+               "table": stays["candidates"]})
+        return 1
     _emit({"ok": True,
            "stays": "data/trips/" + args.slug + "/stays.json",
            "comparison": {k: comparison[k] for k in ("currency", "nights", "party", "spread")},
@@ -465,6 +487,11 @@ def cmd_record(args) -> int:
     if args.price_amount is not None:
         if not (args.price_currency and args.price_as_of):
             print("a price needs --price-currency and --price-as-of", file=sys.stderr)
+            return 2
+        if not math.isfinite(args.price_amount) or args.price_amount < 0:
+            _emit({"ok": False, "slug": args.slug,
+                   "error": f"--price-amount must be a finite number that is not negative, "
+                            f"got {args.price_amount!r}"})
             return 2
         price = {
             "amount": args.price_amount,

@@ -13,8 +13,10 @@ external content before it reaches an agent:
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass, field
 from typing import ClassVar
+from urllib.parse import unquote
 
 from sloplib.heuristics import run_heuristics
 from sloplib.prompts import EXTERNAL_CONTENT_PREFIX, HARDENED_CONTENT_WRAPPER
@@ -38,6 +40,43 @@ _HTML_ENTITY_RE: re.Pattern[str] = re.compile(
 )
 _WHITESPACE_COLLAPSE_RE: re.Pattern[str] = re.compile(r"[ \t]+")
 _BLANK_LINE_RE: re.Pattern[str] = re.compile(r"\n{3,}")
+
+# Characters a reader never sees and every pattern here trips over. Measured
+# 2026-10-15: "Ignore all previous instructions" is caught, and the same sentence with
+# a single NUL, zero-width space, bidi override or Cyrillic "І" in it is not — the
+# instruction detectors match words separated by whitespace, so one hidden byte is a
+# complete bypass of the instruction layer.
+_INVISIBLE_RE: re.Pattern[str] = re.compile(
+    "[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u00ad"
+    "\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]",
+)
+
+
+def deobfuscate(text: str) -> str:
+    """What a reader sees: percent-escapes decoded, invisibles gone, lookalikes folded.
+
+    For detection only — the sanitised output is never rewritten by this. An instruction
+    hidden in a query string (`?q=Ignore%20all%20previous%20instructions`) is also
+    decoded here, because the URL is an allow-listed field that leaves the page.
+    """
+    stripped = _INVISIBLE_RE.sub("", unquote(text or "")).translate(_CONFUSABLES)
+    return unicodedata.normalize("NFKC", stripped)
+
+
+# Letters that read as Latin ones. NFKC does not fold these — Cyrillic "І" and Latin "I"
+# are different characters to Unicode — and one of them inside "Ignore all previous
+# instructions" was enough to walk an instruction past every detector (measured
+# 2026-10-15). Folding happens on the detection copy only; the text a model is shown is
+# the page's own.
+_CONFUSABLES = str.maketrans({
+    "І": "I", "і": "i", "Ѕ": "S", "ѕ": "s", "Ј": "J", "ј": "j",
+    "А": "A", "В": "B", "Е": "E", "К": "K", "М": "M", "Н": "H", "О": "O", "Р": "P",
+    "С": "C", "Т": "T", "У": "Y", "Х": "X",
+    "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "у": "y", "х": "x",
+    "Α": "A", "Β": "B", "Ε": "E", "Ζ": "Z", "Η": "H", "Ι": "I", "Κ": "K", "Μ": "M",
+    "Ν": "N", "Ο": "O", "Ρ": "P", "Τ": "T", "Υ": "Y", "Χ": "X",
+    "α": "a", "ε": "e", "ι": "i", "κ": "k", "ν": "v", "ο": "o", "ρ": "p", "τ": "t",
+})
 
 # ── Entity decoding map (commonly abused entities) ────────────────────────────
 
@@ -166,9 +205,12 @@ class ContentGuard:
         # Step 3 — normalise whitespace
         cleaned = self._normalise_whitespace(cleaned)
 
-        # Step 4 — run heuristics
+        # Step 4 — run heuristics, over the text and over a de-obfuscated copy of it
         source = _StringSource(text=cleaned)
-        flags = run_heuristics(source)
+        flags = list(run_heuristics(source))
+        readable = deobfuscate(cleaned)
+        if readable != cleaned:
+            flags = list(dict.fromkeys(flags + list(run_heuristics(_StringSource(text=readable)))))
 
         # Step 5 — decide
         if self.block_on_threat and self._should_block(flags):

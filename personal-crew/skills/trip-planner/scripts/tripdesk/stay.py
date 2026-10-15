@@ -154,8 +154,14 @@ def verdict(comparison: dict, *, preferences: dict | None = None,
             disqualified.append({"name": row["name"], "kind": row["kind"], "why": why})
 
     if not eligible:
-        return {"choice": None, "reason": "nothing satisfied the stated preferences",
-                "disqualified": disqualified, "rows": rows}
+        # The same shape the chosen path returns. A caller reads `why`, `notes` and
+        # `caveat` whether or not anything qualified; a missing key here was a KeyError
+        # in the CLI and, worse, a plan that kept showing its previous shortlist.
+        return {"choice": None, "why": "nothing satisfied the stated preferences",
+                "reason": "nothing satisfied the stated preferences",
+                "eligible": 0, "disqualified": disqualified, "rows": rows,
+                "notes": ["every candidate was ruled out — relax a preference, or price a stay that meets it"],
+                "caveat": "a cheapest is not a best: read the notes, and read the cancellation terms before paying"}
 
     cheapest = eligible[0]
     overall_cheapest = rows[0]

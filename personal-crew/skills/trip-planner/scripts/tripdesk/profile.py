@@ -14,7 +14,17 @@ Two distinctions matter, and they are the opposite of each other:
 
 from __future__ import annotations
 
+import math
 from datetime import UTC, datetime, timedelta
+
+
+def _parse_stamp(value) -> datetime | None:
+    """An ISO date or datetime, or nothing. A stamp nobody can read is not a date."""
+    try:
+        stamp = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return None
+    return stamp.replace(tzinfo=UTC) if stamp.tzinfo is None else stamp
 
 REQUIRED_CATEGORIES: tuple[str, ...] = (
     "currency",
@@ -89,6 +99,11 @@ def entry(
         raise ValueError("an unknown entry must carry a reason")
     if not source or not source.strip():
         raise ValueError("a category entry needs a source")
+    if retrieved_at is not None and _parse_stamp(retrieved_at) is None:
+        # An unparseable stamp used to become `inf` days old inside the gate: it looked
+        # stale in Python and printed as `Infinity`, which is not JSON. Refuse it here,
+        # where the writer can still fix it.
+        raise ValueError(f"retrieved_at must be an ISO date or datetime, got {retrieved_at!r}")
     return {
         "value": str(value).strip(),
         "source": source.strip(),
@@ -138,13 +153,10 @@ def stale(profile: dict, now: datetime | None = None) -> dict[str, float]:
         stamp = item.get("retrieved_at")
         if not stamp:
             continue
-        try:
-            read_at = datetime.fromisoformat(str(stamp).replace("Z", "+00:00"))
-        except ValueError:
+        read_at = _parse_stamp(stamp)
+        if read_at is None:
             out[name] = float("inf")
             continue
-        if read_at.tzinfo is None:
-            read_at = read_at.replace(tzinfo=UTC)
         age = (now - read_at).total_seconds() / 86400.0
         if age > ttl:
             out[name] = round(age, 1)
@@ -156,15 +168,29 @@ def stale_critical(profile: dict, now: datetime | None = None) -> list[str]:
     return [n for n in CRITICAL if ages.get(n, 0) > TTL_DAYS[n]]
 
 
+def unparsable(profile: dict) -> list[str]:
+    """Categories whose read date cannot be parsed — named, never an `Infinity`."""
+    cats = profile.get("categories") or {}
+    return sorted(
+        name for name, item in cats.items()
+        if (item or {}).get("retrieved_at") and _parse_stamp(item.get("retrieved_at")) is None
+    )
+
+
 def completeness(profile: dict, now: datetime | None = None) -> dict:
     """The coverage gate: everything `check` needs, in one dict."""
     stale_all = stale(profile, now=now)
+    bad_stamps = unparsable(profile)
+    # `inf` is the internal marker for an unparseable stamp; it never leaves this
+    # function, because `Infinity` is not JSON and every caller here is a machine.
+    ages = {name: age for name, age in stale_all.items() if math.isfinite(age)}
     return {
         "destination": profile.get("destination"),
         "missing": missing(profile),
         "unknown": unknown(profile),
         "undated": undated(profile),
-        "stale": stale_all,
+        "unparsable": bad_stamps,
+        "stale": ages,
         "stale_critical": stale_critical(profile, now=now),
-        "ok": not (missing(profile) or undated(profile) or stale_critical(profile, now=now)),
+        "ok": not (missing(profile) or undated(profile) or bad_stamps or stale_critical(profile, now=now)),
     }

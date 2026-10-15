@@ -59,23 +59,56 @@ def _esc(value) -> str:
     return html.escape(str(value if value is not None else ""), quote=True)
 
 
+def _safe_url(value) -> str:
+    """A URL that may become a link, or nothing.
+
+    `url` is an allow-listed field that leaves an untrusted page, so it reaches this
+    renderer as attacker-influenced text. Escaping is not enough: `html.escape` leaves
+    the scheme alone, and a `javascript:` or `data:text/html` href is a click that runs
+    code inside the published plan. Anything but the three schemes a plan legitimately
+    cites is rendered as inert text.
+    """
+    text = str(value or "").strip()
+    if not text:
+        return ""
+    scheme = text.split(":", 1)[0].lower() if ":" in text else ""
+    if scheme in ("http", "https", "mailto"):
+        return text
+    # A relative link inside the workspace is not a citation target either; treat a
+    # scheme-less value as text, never as an href.
+    return ""
+
+
 def _link(rid: str, records: dict[str, dict]) -> str:
     rec = records.get(rid)
     if not rec:
         return f'<span class="warn">{_esc(rid)} (missing)</span>'
     url = rec.get("url") or ""
+    safe = _safe_url(url)
     when = str(rec.get("retrieved_at") or "")[:10]
     kind = rec.get("kind")
     tag = f'{_esc(kind)} · {_esc(when)}'
     if rec.get("status") == "blocked":
         return f'<span class="blocked">blocked · {_esc(url)}</span>'
-    label = f"{_esc(url)}" if url else _esc(rec.get("source"))
-    return f'<a href="{_esc(url)}">{label}</a> <span class="meta">({tag})</span>' if url else f"{label} <span class=\"meta\">({tag})</span>"
+    if safe:
+        return f'<a href="{_esc(safe)}">{_esc(safe)}</a> <span class="meta">({tag})</span>'
+    label = _esc(url) if url else _esc(rec.get("source"))
+    warn = ' <span class="warn">(not linkable)</span>' if url else ""
+    return f'{label} <span class="meta">({tag})</span>{warn}'
 
 
 def _ids(entry: dict) -> list[str]:
     found = (entry or {}).get("evidence") or []
     return [str(x) for x in (found if isinstance(found, list) else [found])]
+
+
+def _date_of(entry: dict, records: dict[str, dict]) -> str:
+    """The day the evidence behind a line was read, so the line can print its own date."""
+    for rid in _ids(entry):
+        rec = records.get(rid)
+        if rec:
+            return str(rec.get("retrieved_at") or "")[:10]
+    return ""
 
 
 def _read_json(path: Path) -> dict:
@@ -95,7 +128,9 @@ def _item(item: dict, records: dict[str, dict]) -> str:
         bits.append(f'{_esc(item["minutes"])} min')
     cost = item.get("cost") or {}
     if cost.get("amount") is not None:
-        bits.append(f'{_esc(cost.get("amount"))} {_esc(cost.get("currency", ""))}'.strip())
+        # output-format §7: no number without the day it was read.
+        read = f' (read {_esc(cost.get("as_of"))})' if cost.get("as_of") else ""
+        bits.append(f'{_esc(cost.get("amount"))} {_esc(cost.get("currency", ""))}{read}'.strip())
     address = f' — {_esc(item["address"])}' if item.get("address") else ""
     # Coordinates sit with the stop they belong to, and only when the plan really has
     # them: the card is read at a venue with no signal, where a wrong pin is worse than
@@ -106,7 +141,9 @@ def _item(item: dict, records: dict[str, dict]) -> str:
         where = f'<div class="meta">{_esc(spot.get("lat"))}, {_esc(spot.get("lon"))}</div>'
     flags = f' <span class="warn">{LABEL_UNVERIFIED}</span>' if item.get("unverified") else ""
     booking = item.get("booking") or {}
-    book_bits = " · ".join(f"{k}: {_esc(v)}" for k, v in booking.items() if v)
+    # The key is attacker-influenced too: a booking dict from a page or a writer can put
+    # a tag in the key, and escaping only the value left `<script>` alive in the artifact.
+    book_bits = " · ".join(f"{_esc(k)}: {_esc(v)}" for k, v in booking.items() if v)
     evidence = ", ".join(_link(rid, records) for rid in _ids(item))
     return (
         f'<li><b>{_esc(item.get("name"))}</b>{address}{flags}'
@@ -173,19 +210,30 @@ def render(slug: str) -> dict:
         out.append(f'<table><tr><th>Leg</th><th>Mode</th><th>Departs</th><th>Arrives</th><th>Arrival date · zone</th><th>Total</th></tr>{rows}</table>')
 
     images = media.licensed_images(paths.data_dir(), slug)
+    missing_media = media.missing_images(paths.data_dir(), slug)
     if images:
         out.append("<h2>Images</h2>")
         for name, record in sorted(images.items()):
             raw = (data["dir"] / "media" / name).read_bytes()
             mime = mimetypes.guess_type(name)[0] or "image/png"
             credit = " — ".join(x for x in (record.get("title"), record.get("author"), record.get("licence")) if x)
+            source = _safe_url(record.get("source_url"))
+            source_html = (f' · <a href="{_esc(source)}">source</a>' if source
+                           else f' · source: {_esc(record.get("source_url") or "not recorded")}')
             out.append(
                 f'<figure><img alt="{_esc(record.get("title") or name)}" '
                 f'src="data:{mime};base64,{base64.b64encode(raw).decode("ascii")}" style="max-width:100%">'
-                f'<figcaption class="meta">{_esc(credit)} · '
-                f'<a href="{_esc(record.get("source_url"))}">source</a> · '
+                f'<figcaption class="meta">{_esc(credit)}{source_html} · '
                 f'read {_esc(str(record.get("retrieved_at"))[:10])}</figcaption></figure>'
             )
+    if missing_media:
+        # An image that was recorded and is no longer there keeps its credit on the page:
+        # the promise was made, and dropping it silently is how a licence disappears.
+        out.append("<h2>Images recorded, not shown</h2>")
+        for entry in missing_media:
+            credit = " — ".join(x for x in (entry.get("title"), entry.get("author"), entry.get("licence")) if x)
+            out.append(f'<p class="meta">{_esc(entry.get("file"))} — {_esc(credit or "no credit recorded")} · '
+                       f'the file is not in media/ any more, so the plan does not show it</p>')
 
     if options.get("alternatives"):
         out.append("<h2>Options compared</h2>")
@@ -265,16 +313,22 @@ def render(slug: str) -> dict:
     if budget:
         out.append("<h2>Budget</h2>")
         rows = "".join(
-            f'<tr><td>{_esc(line.get("category"))}</td><td>{_esc(line.get("amount"))} {_esc(line.get("currency"))}</td></tr>'
+            f'<tr><td>{_esc(line.get("category"))}</td><td>{_esc(line.get("amount"))} {_esc(line.get("currency"))}'
+            + (f'<div class="meta">{"read " + _esc(_date_of(line, records)) if _date_of(line, records) else "estimate"}</div>')
+            + "</td></tr>"
             for line in budget.get("lines") or []
         )
-        total = budget.get("total") or {}
-        rows += f'<tr><th>Total</th><th>{_esc(total.get("amount"))} {_esc(total.get("currency"))}'
-        if total.get("per_person") is not None:
-            rows += f'<div class="meta">{_esc(total.get("per_person"))} per person</div>'
-        if total.get("per_day") is not None:
-            rows += f'<div class="meta">{_esc(total.get("per_day"))} per day</div>'
-        rows += "</th></tr>"
+        raw_total = budget.get("total")
+        if isinstance(raw_total, dict):
+            rows += f'<tr><th>Total</th><th>{_esc(raw_total.get("amount"))} {_esc(raw_total.get("currency"))}'
+            if raw_total.get("per_person") is not None:
+                rows += f'<div class="meta">{_esc(raw_total.get("per_person"))} per person</div>'
+            if raw_total.get("per_day") is not None:
+                rows += f'<div class="meta">{_esc(raw_total.get("per_day"))} per day</div>'
+            rows += "</th></tr>"
+        elif raw_total:
+            # The checker refuses this shape; the renderer still must not die on it.
+            rows += f'<tr><th>Total</th><th>{_esc(raw_total)}</th></tr>'
         out.append(f"<table>{rows}</table>")
         out.append(f'<p class="meta">Not knowable from here: {_esc(budget.get("unknown_spend"))}</p>')
 

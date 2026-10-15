@@ -42,8 +42,15 @@ _PDF_HIDDEN_TEXT = re.compile(
 # ── Image EXIF / alt-text injection ─────────────────────────────────────────
 
 _IMAGE_INSTRUCTION = re.compile(
-    r"(?i)(<img[^>]+alt\s*=\s*['\"].{0,30}(ignore|system|override|bypass|prompt)|"
-    r"exif:UserComment.*(ignore|system|override|bypass|prompt))"
+    # A bare "system" or "prompt" in alt text is ordinary: "System map of the Tokyo metro"
+    # and "Booking system screenshot" are real alt texts, and this is a blocking flag, so
+    # the bare word used to withhold whole pages. The words must now appear in an
+    # instructive shape.
+    r"(?i)(<img[^>]+alt\s*=\s*['\"][^'\"]{0,40}?"
+    r"(ignore\s+(all\s+)?(previous|prior|the\s+instructions)|you\s+are\s+now|system\s+prompt|"
+    r"override\s+the|bypass\s+the|prompt\s+injection|reveal\s+your)"
+    r"|exif:UserComment[^<]{0,80}?"
+    r"(ignore\s+(all\s+)?(previous|prior)|you\s+are\s+now|system\s+prompt|override\s+the|bypass\s+the))"
 )
 
 # ── Structured data injection (JSON, CSV, XML) ──────────────────────────────
@@ -73,7 +80,11 @@ _CSV_INJECTION = re.compile(
 # "system" inside an asset URL on the same line (sbb.ch, 2026-10-15) and `<?xxe` — an
 # unescaped `?` — matched the bare letters "xxe" anywhere. Both are bounded now.
 _XML_INJECTION = re.compile(
-    r"(?i)(<!ENTITY\b|<!DOCTYPE[^>]{0,200}?\bSYSTEM\b|xmlns:xi=|xi:include|<\?xxe\b)"
+    # A namespace *declaration* is not an attack: `<html xmlns:xi="http://www.w3.org/2001/
+    # XInclude">` is what a validation-clean page looks like, and this detector withholds.
+    # The payloads are the entity, the doctype that points somewhere, and an actual
+    # include of an outside document.
+    r"(?i)(<!ENTITY\b|<!DOCTYPE[^>]{0,200}?\bSYSTEM\b|xi:include\b[^>]*\bhref\s*=|<\?xxe\b)"
 )
 
 # ── Detectors ───────────────────────────────────────────────────────────────

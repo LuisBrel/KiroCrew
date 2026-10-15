@@ -170,6 +170,88 @@ class WhereToSleepTests(unittest.TestCase):
         self.assertIn("the cheapest of the 3 compared was not taken", note)
 
 
+class HostileContentTests(unittest.TestCase):
+    """The page is published and it asserts it is script-free — so prove it with hostile data.
+
+    `url` is an allow-listed field that leaves an untrusted page, and a booking dict can
+    come from a writer or a page: both are attacker-influenced by the time they reach the
+    renderer.
+    """
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        tripfix.build(self.root)
+        self.dir = self.root / "data" / "trips" / SLUG
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def _render(self) -> str:
+        from render_trip_artifact import render
+
+        render(SLUG)
+        return (self.dir / "trip.html").read_text(encoding="utf-8")
+
+    def test_a_hostile_booking_key_cannot_put_a_tag_in_the_page(self) -> None:
+        plan = json.loads((self.dir / "plan.json").read_text(encoding="utf-8"))
+        plan["days"][0]["variants"]["balanced"]["items"][0]["booking"] = {
+            "<script>alert(9)</script>": "ok",
+            "<img src=x onerror=alert(1)>": "v",
+        }
+        (self.dir / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
+        html = self._render()
+        self.assertNotIn("<script", html)
+        self.assertNotIn("<img ", html)
+        self.assertIn("&lt;script&gt;alert(9)&lt;/script&gt;", html)
+
+    def test_a_javascript_url_is_shown_as_text_not_as_a_link(self) -> None:
+        log = self.dir / "sources.jsonl"
+        rows = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines() if line.strip()]
+        rows[0]["url"] = "javascript:alert(document.domain)"
+        log.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+        html = self._render()
+        self.assertNotIn('href="javascript:', html)
+        self.assertIn("not linkable", html)
+        self.assertIn("javascript:alert", html, "the source is still named, just not clickable")
+
+    def test_a_number_on_a_card_carries_the_day_it_was_read(self) -> None:
+        plan = json.loads((self.dir / "plan.json").read_text(encoding="utf-8"))
+        plan["days"][0]["variants"]["balanced"]["items"][0]["cost"] = {
+            "amount": 7.5, "currency": "EUR", "as_of": "2031-07-04"}
+        (self.dir / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
+        self.assertIn("read 2031-07-04", self._render())
+
+    def test_a_budget_total_of_the_wrong_type_does_not_crash_the_renderer(self) -> None:
+        plan = json.loads((self.dir / "plan.json").read_text(encoding="utf-8"))
+        plan["budget"]["total"] = "about 2900, mostly quoted"
+        (self.dir / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
+        html = self._render()
+        self.assertIn("about 2900, mostly quoted", html)
+
+    def test_a_recorded_image_whose_file_is_gone_keeps_its_credit_on_the_page(self) -> None:
+        media_dir = self.dir / "media"
+        media_dir.mkdir(parents=True, exist_ok=True)
+        media_dir.joinpath("attribution.jsonl").write_text(json.dumps({
+            "file": "gone.png", "licence": "CC-BY", "author": "A. Person",
+            "source_url": "https://example.org/g", "retrieved_at": "2026-10-15T00:00:00+00:00",
+        }) + "\n", encoding="utf-8")
+        html = self._render()
+        self.assertIn("Images recorded, not shown", html)
+        self.assertIn("gone.png", html)
+        self.assertIn("A. Person", html)
+
+    def test_an_image_with_no_recorded_licence_is_never_embedded(self) -> None:
+        media_dir = self.dir / "media"
+        media_dir.mkdir(parents=True, exist_ok=True)
+        media_dir.joinpath("a.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+        media_dir.joinpath("attribution.jsonl").write_text(json.dumps({
+            "file": "a.png", "source_url": "https://example.org/a", "retrieved_at": "2026-10-15T00:00:00+00:00",
+        }) + "\n", encoding="utf-8")
+        html = self._render()
+        self.assertNotIn("data:image/png;base64,", html)
+
+
 class DayCardFactsTests(unittest.TestCase):
     """The card is what is carried to a venue with no signal (`references/output-format.md` §3)."""
 
