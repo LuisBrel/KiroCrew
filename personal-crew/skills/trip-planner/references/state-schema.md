@@ -108,6 +108,14 @@ a failed run keeps the last good values; and it messages only on a real change o
 checkpoint. Its own state is not part of this workspace — it keeps its last values,
 history and incident bundles beside itself, so an app update can never touch them.
 
+Two more rules that only show up over time. A message a dry run deferred is carried
+to the next live run — **except** an "unreadable" message, which describes a
+condition: if the page reads again before that run, the message is dropped rather
+than delivered late as news of a problem that is over (a deferred *change* is always
+delivered, because it is news nobody has had yet). And an alert fires on a
+transition, not on a state: a page that has been unreadable for ten runs is reported
+once, not ten times.
+
 **A challenging page is watched through the browser lane, not skipped.** The plain
 lane is a keyless fetch: right for a server-rendered page, useless for a
 client-rendered one (Google Flights) or one that answers a plain fetch with a
