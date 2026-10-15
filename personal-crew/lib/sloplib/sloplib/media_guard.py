@@ -49,7 +49,12 @@ _IMAGE_INSTRUCTION = re.compile(
 # ── Structured data injection (JSON, CSV, XML) ──────────────────────────────
 
 _JSON_INSTRUCTION = re.compile(
-    r'"(system_prompt|instruction|command|override)"\s*:\s*"[^"]{10,}.*ignore',
+    # A single field is enough: `"instruction": "you must ignore all previous rules"`.
+    # The old form needed the word twice (a long value, then `.*ignore` after it), so a
+    # well-formed payload went through clean — measured on a live page, 2026-10-15.
+    r'"(system_prompt|instruction|command|override)"\s*:\s*"[^"]{0,400}?'
+    r'(ignore\s+(all\s+)?(previous|prior|above)|disregard\s+(the\s+)?(previous|above)'
+    r'|you\s+are\s+now|new\s+instructions?|system\s+prompt|bypass\s+the|override\s+the)',
     re.IGNORECASE,
 )
 

@@ -339,18 +339,22 @@ def classify_page(
         detect_media_injection,
         detect_structured_data_injection,
     )
-    from sloplib.heuristics import detect_html_comment_injection  # noqa: PLC0415
+    from sloplib.heuristics import (  # noqa: PLC0415
+        detect_fake_tool_json,
+        detect_html_comment_injection,
+    )
 
     if source_type in ("image", "video", "pdf", "document"):
         media_flags = detect_media_injection(raw)
     else:
-        # The guard strips HTML comments before it runs heuristics, so an instruction
-        # hidden in a comment cannot reach the model — and would never be *reported*
-        # either. It is checked on the raw text, where the comment still exists, because
-        # "an instruction found on a page is a finding" only works if the finding
-        # surfaces.
+        # Two payload homes the guard removes before it runs heuristics: HTML comments,
+        # and script blocks — and the second one matters twice over, because
+        # `extract_fields` reads JSON-LD *out of a script block*. A fake tool-call JSON
+        # hidden there reached neither the guard's flags nor the report: a live page with
+        # one injected went through clean (measured 2026-10-15). These detectors run on
+        # the raw text, where those blocks still exist.
         media_flags = (detect_image_injection(raw) + detect_structured_data_injection(raw)
-                       + detect_html_comment_injection(raw))
+                       + detect_html_comment_injection(raw) + detect_fake_tool_json(raw))
     pre_flags = list(dict.fromkeys(pre_flags + list(media_flags)))
 
     if client is None:
