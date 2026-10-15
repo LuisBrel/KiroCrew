@@ -56,6 +56,22 @@ def _text(value, what: str, limit: int = 2000) -> str:
     return value
 
 
+def _path_text(value, what: str, limit: int = 80) -> str:
+    """A free-text value that becomes one path segment.
+
+    `quote()` is not validation: it leaves `.` and `..` alone, so a station called ".."
+    produced `/choose-journey/../../2026-01-01`, which a browser resolves to a different
+    page entirely — and an empty value produced a double slash. Both are refused, because
+    the pack promises a link to the page it names.
+    """
+    text = _text(value, what, limit).strip()
+    if not text:
+        raise ValueError(f"{what} must not be empty")
+    if text in (".", ".."):
+        raise ValueError(f"{what} must not be a path segment like {text!r}")
+    return quote(text, safe="")
+
+
 def _account(account) -> int:
     n = int(account)
     if not 0 <= n <= 9:
@@ -230,7 +246,7 @@ def contacts_url(view: str = "home", value: str = "", account: int = 0) -> str:
     if view == "home":
         return base + "/"
     if view == "search":
-        return base + "/search/" + quote(_text(value, "query", 300), safe="")
+        return base + "/search/" + _path_text(value, "query", 300)
     if view == "person":
         return base + "/person/" + _check(value, re.compile(r"[A-Za-z0-9_-]{6,64}"), "contact id")
     if view in ("new", "frequent", "directory", "trash", "merge"):
@@ -317,9 +333,14 @@ def arxiv_listing(category: str, when: str = "new", skip: int = 0, show: int = 5
     _check(category, ARXIV_CAT, "arXiv category")
     _check(when, ARXIV_LISTS, "listing (new, YYYY or YYYY-MM)")
     url = f"{ARXIV}/list/{category}/{when}"
-    if when != "new" and (skip or show != 50):
-        if str(show) not in ARXIV_SIZES or int(skip) < 0:
-            raise ValueError("show must be 25, 50, 100 or 200 and skip >= 0")
+    # Validated whenever either is passed, not only for a dated listing: `show=7` on the
+    # default `new` was accepted and silently dropped, so a caller asking for 200 results
+    # got 50 with no signal — while the same bad value was refused for a year listing.
+    if skip or show != 50:
+        if str(show) not in ARXIV_SIZES:
+            raise ValueError("show must be 25, 50, 100 or 200")
+        if int(skip) < 0:
+            raise ValueError("skip must be >= 0")
         url += "?" + _query({"skip": str(int(skip)), "show": str(show)})
     return url
 
@@ -398,8 +419,8 @@ def sj_journey(origin: str, destination: str, date: str) -> str:
     """SJ journey search for one date (travellers are app state, not URL state)."""
     _check(date, SJ_DATE, "date (YYYY-MM-DD)")
     return (f"{SJ}/en/search-journey/choose-journey/"
-            + quote(_text(origin, "origin", 80), safe="") + "/"
-            + quote(_text(destination, "destination", 80), safe="") + f"/{date}")
+            + _path_text(origin, "origin") + "/"
+            + _path_text(destination, "destination") + f"/{date}")
 
 
 # --- GitHub ----------------------------------------------------------------------------
@@ -441,6 +462,9 @@ AIRBNB = "https://www.airbnb.com"
 IATA = re.compile(r"[A-Z]{3}")
 ISO_DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
 CUR = re.compile(r"[A-Z]{3}")
+# A language tag, not free text: `lang` was the one Booking parameter that reached the
+# query unvalidated while every other builder checks its arguments.
+LANG = re.compile(r"[a-z]{2}(?:-[a-z]{2})?")
 # Verified on 2026-10-15 by reading the filtered pages: 203 returns hostels and 201
 # returns apartments. Other Booking property-type ids exist but were not verified here.
 BOOKING_PROPERTY_TYPES = {"hostels": "203", "apartments": "201"}
@@ -514,8 +538,15 @@ def booking_search(destination: str, checkin: str, checkout: str, adults: int = 
     if checkout <= checkin:
         raise ValueError("checkout must be after checkin")
     _check(currency, CUR, "currency")
-    if int(adults) < 1 or int(children) < 0 or int(rooms) < 1:
-        raise ValueError("adults >= 1, children >= 0, rooms >= 1")
+    _check(lang, LANG, "lang (e.g. en-us)")
+    # Bounded at both ends, like the Skyscanner and Airbnb builders: a nonsense occupancy
+    # reached the live search page instead of refusing.
+    if not 1 <= int(adults) <= 30:
+        raise ValueError("adults must be 1-30")
+    if not 0 <= int(children) <= 20:
+        raise ValueError("children must be 0-20")
+    if not 1 <= int(rooms) <= 10:
+        raise ValueError("rooms must be 1-10")
     query = {
         "ss": _text(destination, "destination", 120), "checkin": checkin, "checkout": checkout,
         "group_adults": int(adults), "no_rooms": int(rooms), "group_children": int(children),

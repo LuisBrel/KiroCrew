@@ -186,6 +186,22 @@ class UrlBuilderTests(unittest.TestCase):
         (URLS.booking_search, ("Lisbon", "2027-03-21", "2027-03-25"), {"property_type": "castles"}),
         (URLS.airbnb_search, ("Lisbon", "Portugal", "2027-03-25", "2027-03-21"), {}),
         (URLS.airbnb_search, ("", "Portugal", "2027-03-21", "2027-03-25"), {}),
+        # A path segment of ".." resolves away from the page the pack documents, and an
+        # empty one becomes a double slash: quote() is not validation.
+        (URLS.sj_journey, ("..", "Narvik", "2026-01-01"), {}),
+        (URLS.sj_journey, ("Stockholm", "..", "2026-01-01"), {}),
+        (URLS.sj_journey, ("", "Narvik", "2026-01-01"), {}),
+        (URLS.contacts_url, ("search", ".."), {}),
+        (URLS.contacts_url, ("search", ""), {}),
+        # Occupancy is bounded at both ends, like the other travel builders.
+        (URLS.booking_search, ("Lisbon", "2027-03-21", "2027-03-28"), {"adults": 0}),
+        (URLS.booking_search, ("Lisbon", "2027-03-21", "2027-03-28"), {"adults": 10 ** 9}),
+        (URLS.booking_search, ("Lisbon", "2027-03-21", "2027-03-28"), {"children": 999999}),
+        (URLS.booking_search, ("Lisbon", "2027-03-21", "2027-03-28"), {"rooms": 99}),
+        (URLS.booking_search, ("Lisbon", "2027-03-21", "2027-03-28"), {"lang": "en-us&x=1"}),
+        # `show` is validated whenever it is passed, not only for a dated listing.
+        (URLS.arxiv_listing, ("cs.AI", "new"), {"show": 7}),
+        (URLS.arxiv_listing, ("cs.AI", "new"), {"skip": -1}),
     ]
 
     def test_golden(self) -> None:

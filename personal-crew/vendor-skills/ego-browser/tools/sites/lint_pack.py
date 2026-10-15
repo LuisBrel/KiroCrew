@@ -18,6 +18,7 @@ Each action is a `### <site>.<action> - <title>` heading under `## Actions`, fol
   P008 T2 has an Approval: and one // GATE line in its recipe
   P016 every pack has a row in references/sites/README.md (--all)
   P017 the index names only packs that exist (--all)
+  P018 the index's rows are a real table: one row per pack, no duplicate site (--all)
 
 references/sites/common.md (shared rules) and README.md (the index) are not packs: they
 get P010-P012 and P015 only.
@@ -242,6 +243,50 @@ def main(argv=None) -> int:
             for name in sorted(set(re.findall(r"references/sites/([a-z0-9-]+[.]md)", index))):
                 if not (SITES_DIR / name).is_file():
                     findings.append(Finding("README.md", 0, "P017", f"index names references/sites/{name}, which does not exist"))
+            # A row that is not inside the table is not an index row: the four travel packs
+            # (and a duplicate "Any other site") sat below the table, after the tools list,
+            # where markdown renders them as pipe text inside a bullet — so the index did
+            # not actually list them and P016's substring test passed anyway.
+            rows = [line for line in index.splitlines() if line.startswith("| ")]
+            lines = index.splitlines()
+            # The table block: from the first line starting with `|` to the last one before
+            # any other content. A row after that block is not a table row.
+            table_lines = [i for i, line in enumerate(lines) if line.lstrip().startswith("|")]
+            if table_lines:
+                block_end = table_lines[0]
+                for i in range(table_lines[0], len(lines)):
+                    # A blank line ends a table in CommonMark's table extension, so the
+                    # block is the run of consecutive table lines and nothing else.
+                    if lines[i].lstrip().startswith("|"):
+                        block_end = i
+                    else:
+                        break
+                strays = [i for i in table_lines if i > block_end]
+                if strays:
+                    findings.append(Finding(
+                        "README.md", 0, "P018",
+                        f"{len(strays)} index row(s) sit below the table, where markdown does not render "
+                        "them as rows"))
+            seen: dict[str, int] = {}
+            for row in rows:
+                cells = [cell.strip() for cell in row.strip("|").split("|")]
+                if len(cells) < 2 or set(cells[0]) <= set("- :"):
+                    continue
+                site, pack = cells[0], cells[1]
+                if site in ("Site", ""):
+                    continue
+                if site in seen:
+                    findings.append(Finding("README.md", 0, "P018",
+                                            f"the index lists {site!r} twice"))
+                seen[site] = seen.get(site, 0) + 1
+                match = re.search(r"references/sites/([a-z0-9-]+[.]md)", pack)
+                if match and not (SITES_DIR / match.group(1)).is_file():
+                    findings.append(Finding("README.md", 0, "P018",
+                                            f"the row for {site!r} points at a pack that does not exist"))
+            for line in index.splitlines():
+                if line.startswith("| ") and not line.rstrip().endswith("|"):
+                    findings.append(Finding("README.md", 0, "P018",
+                                            f"malformed index row: {line[:60]!r}"))
     for finding in findings:
         print(finding)
     actions = sum(len(v) for v in json.loads(TABLE_PATH.read_text(encoding="utf-8"))["sites"].values())

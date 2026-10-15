@@ -16,6 +16,10 @@ skill's `gapi` CLI is the fallback, or the path when he asks for the API.
 | SJ (Swedish rail, sj.se) | `references/sites/sj.md` | none offered: browse the site |
 | GitHub | `references/sites/github.md` | `gh` CLI (in a session) |
 | LinkedIn | the desk, not a sites pack: `references/linkedin/desk.md` (browser steps: `references/linkedin/browser-ops.md`) | none: the desk's own gates |
+| Google Flights | `references/sites/google-flights.md` | none offered: the page is the source |
+| Skyscanner | `references/sites/skyscanner.md` | none offered: read the page |
+| Booking.com | `references/sites/booking.md` | none offered: no public API without a partner contract |
+| Airbnb | `references/sites/airbnb.md` | none offered: read the page |
 | Any other site | `references/sites/generic-site.md` | the site's own API, RSS or a plain fetch |
 
 Tools, all offline:
@@ -26,8 +30,3 @@ Tools, all offline:
 - `tools/autopost.py`: the "post for me" switch, default OFF (`references/autopost.md`).
 - `tools/sites/lint_pack.py --all`: checks every pack (tiers, recipes, calls in `references/api.md`, the index rows).
 - `tools/sites/new_pack.py`: scaffolds a new pack, its tier entry and its index row, then lints.
-| Any other site | `references/sites/generic-site.md` | the site's own API, RSS or a plain fetch |
-| Google Flights | `references/sites/google-flights.md` | none offered: the page is the source |
-| Skyscanner | `references/sites/skyscanner.md` | none offered: read the page |
-| Booking.com | `references/sites/booking.md` | none offered: no public API without a partner contract |
-| Airbnb | `references/sites/airbnb.md` | none offered: read the page |
