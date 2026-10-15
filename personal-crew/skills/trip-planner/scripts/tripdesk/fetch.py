@@ -46,6 +46,12 @@ SLOW_TIMEOUT = 60          # Overpass is slow by design, not by failure
 MAX_RETRIES = 2
 INTER_REQUEST_DELAY = 2.5
 RETRY_STATUSES = {429, 502, 503, 504}
+# No endpoint here answers with more than a few hundred kilobytes. A cap turns "this
+# server sent 20 MB into memory and then `json.loads`" into a refusal, and the deadline
+# turns "this server is dripping one byte every 600 ms" into one too — urllib's timeout
+# is per socket read, not a wall clock, so `timeout=1` once returned after 2.4 s.
+MAX_BYTES = 8 * 1024 * 1024
+CHUNK = 64 * 1024
 
 
 class FetchError(RuntimeError):
@@ -57,10 +63,64 @@ def user_agent_for(url: str) -> str:
     return OVERPASS_UA if "overpass" in url else UA
 
 
-def _default_opener(url: str, timeout: int = TIMEOUT) -> tuple[int, bytes]:
+def validate_url(url: str) -> None:
+    """Refuse a URL the guard will not fetch, with the reason it gave.
+
+    The guard is the app's own (`lib/sloplib`): syntax, scheme against an allow-list, DNS
+    answers that must all be globally routable, and a per-domain rate limit. `fetch` did
+    not use it, so the documented "URLGuard validates every URL" was not true on this
+    path.
+    """
+    from .paths import use_agent_core  # noqa: PLC0415
+
+    use_agent_core()
+    from sloplib.url_guard import URLGuard  # noqa: PLC0415
+
+    verdict = URLGuard().validate(url)
+    if not verdict.allowed:
+        raise FetchError(f"{url}: refused by the URL guard — {verdict.reason}")
+
+
+class _GuardedRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """A redirect target is validated like any other URL, never followed on trust."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: ANN001, ARG002
+        from .paths import use_agent_core  # noqa: PLC0415
+
+        use_agent_core()
+        from sloplib.url_guard import URLGuard  # noqa: PLC0415
+
+        verdict = URLGuard().validate_redirect(req.full_url, newurl)
+        if not verdict.allowed:
+            raise FetchError(f"redirect to {newurl} refused by the URL guard — {verdict.reason}")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _default_opener(url: str, timeout: int = TIMEOUT,
+                    validate: Callable[[str], None] | None = None) -> tuple[int, bytes]:
+    # `validate` is injectable so the size cap and the deadline can be exercised against a
+    # local server: the real guard refuses loopback, which is the point of it.
+    (validate or validate_url)(url)
     request = urllib.request.Request(url, headers={"User-Agent": user_agent_for(url)})
-    with urllib.request.urlopen(request, timeout=timeout) as response:
-        return response.status, response.read()
+    opener = urllib.request.build_opener(_GuardedRedirectHandler)
+    with opener.open(request, timeout=timeout) as response:
+        declared = response.headers.get("Content-Length")
+        if declared and declared.isdigit() and int(declared) > MAX_BYTES:
+            raise FetchError(f"{url}: {declared} bytes declared, over the {MAX_BYTES} byte cap")
+        deadline = time.monotonic() + timeout
+        chunks: list[bytes] = []
+        total = 0
+        while True:
+            chunk = response.read(CHUNK)
+            if not chunk:
+                break
+            total += len(chunk)
+            if total > MAX_BYTES:
+                raise FetchError(f"{url}: answer passed the {MAX_BYTES} byte cap — refused rather than buffered")
+            if time.monotonic() > deadline:
+                raise FetchError(f"{url}: still arriving after {timeout}s — a read is not a wall clock")
+            chunks.append(chunk)
+        return response.status, b"".join(chunks)
 
 
 def get_json(url: str, *, opener: Callable[[str], tuple[int, bytes]] | None = None,

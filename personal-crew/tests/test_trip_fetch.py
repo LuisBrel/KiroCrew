@@ -98,5 +98,62 @@ class ClimateTests(unittest.TestCase):
             fetch.climate_normals(38.7, -9.1, "2015-01-01", "2016-12-31", opener=opener, sleep=lambda _s: None)
 
 
+class BoundsTests(unittest.TestCase):
+    """A fetch is bounded in bytes and in wall-clock time, not only per socket read."""
+
+    def _server(self, body: bytes, delay: float = 0.0):
+        import http.server
+        import threading
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):  # noqa: N802 - http.server's own spelling
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                import time
+
+                try:
+                    for index in range(0, len(body), 4096):
+                        self.wfile.write(body[index:index + 4096])
+                        if delay:
+                            time.sleep(delay)
+                except (BrokenPipeError, ConnectionResetError):
+                    pass  # the client gave up, which is the behaviour under test
+
+            def log_message(self, *args):  # keep the test output clean
+                return
+
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.shutdown)
+        return f"http://127.0.0.1:{server.server_address[1]}/x"
+
+    def test_an_answer_over_the_byte_cap_is_refused_instead_of_buffered(self) -> None:
+        url = self._server(b"x" * (fetch.MAX_BYTES + 1024))
+        with self.assertRaises(fetch.FetchError) as caught:
+            fetch._default_opener(url, timeout=30, validate=lambda _url: None)
+        self.assertIn("cap", str(caught.exception))
+
+    def test_an_answer_that_keeps_dribbling_past_the_deadline_is_refused(self) -> None:
+        # urllib's timeout is per socket read, so a slow drip used to outlast every
+        # declared timeout: `timeout=1` once returned after 2.4 s.
+        # 64 chunks with a pause each: the whole answer takes ~3 s against a 1 s deadline,
+        # and every individual socket read is fast — which is exactly the hole urllib's
+        # per-read timeout leaves open.
+        url = self._server(b"y" * (256 * 1024), delay=0.05)
+        with self.assertRaises(fetch.FetchError) as caught:
+            fetch._default_opener(url, timeout=1, validate=lambda _url: None)
+        self.assertTrue("still arriving" in str(caught.exception) or "timed out" in str(caught.exception),
+                        str(caught.exception))
+
+    def test_the_guard_refuses_a_scheme_or_a_shortener_before_any_request(self) -> None:
+        for url in ("file:///etc/passwd", "gopher://example.org/x", "https://bit.ly/abc"):
+            with self.subTest(url=url):
+                with self.assertRaises(fetch.FetchError) as caught:
+                    fetch.validate_url(url)
+                self.assertIn("URL guard", str(caught.exception))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
