@@ -41,6 +41,11 @@ EXCLUDED = (
     # Generated test and validation output: dated records of one run.
     "research-studio/reports/",
     "_sources/apple-protocol-dormant/kit/docs/reports/",
+    # Model-bakeoff and image-test scratch: logs and one-off runners, git-ignored, never
+    # shipped. They print the model directories they ran from, which is the point of a log.
+    ".build/bakeoff/",
+    ".build/image-test/",
+    ".build/image-sweep/",
 )
 # Any path segment that marks vendored third-party text.
 EXCLUDED_SEGMENTS = ("github-public-skills", "node_modules", ".venv", ".venv-tests312", "__pycache__", ".git")
@@ -57,6 +62,10 @@ ALLOWED = {
     "apple-engineering-control/library/scripts/kitlib.py": ("'/private/tmp'",),
     "_sources/apple-protocol-dormant/kit/app-kit/scripts/kitlib.py": ("'/private/tmp'",),
     "learning-hub/prepare_install.py": ("/tmp -> /private/tmp",),
+    # Dated validation records: the walkthrough directory those runs were made in.
+    "learning-hub/CHANGELOG.md": ("~/Desktop/lh-walkthrough/",),
+    "learning-hub/docs/MEDIA_WRITING_RULES.md": ("~/Desktop/lh-walkthrough/",),
+    "learning-hub/docs/MODEL_OPTIONS_AUDIO.md": ("~/Desktop/lh-walkthrough/",),
     # Negative mentions: the text says this path is NOT read any more.
     "personal-crew/lib/agent-core/README.md": ("~/Desktop/STUDIO_CREDENTIALS/credentials.env",),
     "personal-crew/lib/agent-core/core/config.py": ("~/Desktop/STUDIO_CREDENTIALS/credentials.env",),
