@@ -1,4 +1,4 @@
-"""Keyless fetchers: two facts a trip needs that no page has to be driven for.
+"""Keyless fetchers: the facts a trip needs that no page has to be driven for.
 
 Public holidays and climate normals both have free, keyless, worldwide endpoints, and
 both are the kind of fact a plan must not guess:
@@ -6,6 +6,11 @@ both are the kind of fact a plan must not guess:
 * a holiday decides whether a museum, a market or a pharmacy is open, and which week
   is expensive;
 * a monthly normal decides whether the walking city works in that month at all.
+
+Three more join them, each verified reachable without a key on 2026-10-15: exchange
+rates (the ECB's published daily reference set), a Wikivoyage summary for a place, and
+OpenStreetMap points of interest through Overpass — the last one carrying ODbL
+attribution, because that is the licence the data ships under.
 
 The discipline is the app's own (the briefing fetchers set it): a browser-like
 User-Agent, a hard timeout, at most two retries, spacing between requests, and a stop
@@ -16,36 +21,52 @@ a failure is reported rather than swallowed.
 from __future__ import annotations
 
 import json
+import math
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from typing import Any, Callable
 
 HOLIDAYS = "https://date.nager.at/api/v3/PublicHolidays/{year}/{country}"
 CLIMATE = ("https://archive-api.open-meteo.com/v1/archive?latitude={lat}&longitude={lon}"
            "&start_date={start}&end_date={end}&monthly=temperature_2m_mean,precipitation_sum&timezone=auto")
+FX = "https://api.frankfurter.app/latest?from={base}&to={symbols}"
+WIKIVOYAGE = "https://{lang}.wikivoyage.org/api/rest_v1/page/summary/{title}"
+OVERPASS = "https://overpass-api.de/api/interpreter?data={query}"
+POI_QUERY = '[out:json][timeout:25];node["{key}"="{value}"]({south},{west},{north},{east});out {limit};'
 UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/120.0 Safari/537.36")
+# Overpass answers HTTP 406 to a browser-like agent (measured 2026-10-15): it wants a
+# caller that identifies itself. A page fetch wants the opposite. So the agent is
+# chosen per endpoint rather than set once.
+OVERPASS_UA = "personal-crew-tripdesk/0.1 (personal trip planning; one request per trip)"
 TIMEOUT = 30
+SLOW_TIMEOUT = 60          # Overpass is slow by design, not by failure
 MAX_RETRIES = 2
 INTER_REQUEST_DELAY = 2.5
-RETRY_STATUSES = {429, 503}
+RETRY_STATUSES = {429, 502, 503, 504}
 
 
 class FetchError(RuntimeError):
     """A read that failed, with the reason kept intact."""
 
 
-def _default_opener(url: str) -> tuple[int, bytes]:
-    request = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+def user_agent_for(url: str) -> str:
+    """The agent this endpoint will accept."""
+    return OVERPASS_UA if "overpass" in url else UA
+
+
+def _default_opener(url: str, timeout: int = TIMEOUT) -> tuple[int, bytes]:
+    request = urllib.request.Request(url, headers={"User-Agent": user_agent_for(url)})
+    with urllib.request.urlopen(request, timeout=timeout) as response:
         return response.status, response.read()
 
 
 def get_json(url: str, *, opener: Callable[[str], tuple[int, bytes]] | None = None,
-             sleep: Callable[[float], None] = time.sleep) -> Any:
+             sleep: Callable[[float], None] = time.sleep, timeout: int = TIMEOUT) -> Any:
     """Fetch and parse JSON, retrying a rate-limit twice and then stopping."""
-    opener = opener or _default_opener
+    opener = opener or (lambda target: _default_opener(target, timeout))
     attempts = 0
     while True:
         attempts += 1
@@ -56,6 +77,12 @@ def get_json(url: str, *, opener: Callable[[str], tuple[int, bytes]] | None = No
                 sleep(INTER_REQUEST_DELAY)
                 continue
             raise FetchError(f"HTTP {exc.code} from {url}") from exc
+        except TimeoutError as exc:
+            # A slow read is worth one more try; a service that stays silent is not.
+            if attempts <= MAX_RETRIES:
+                sleep(INTER_REQUEST_DELAY)
+                continue
+            raise FetchError(f"timed out after {attempts} attempts: {url}") from exc
         except Exception as exc:  # noqa: BLE001 - the caller decides what to do
             raise FetchError(f"{type(exc).__name__} from {url}: {exc}") from exc
         if status in RETRY_STATUSES:
@@ -119,3 +146,74 @@ def month_summary(normals: dict, month: int) -> dict:
         "mean_temperature": round(sum(warm) / len(warm), 1) if warm else None,
         "precipitation_total": round(sum(wet), 1) if wet else None,
     }
+
+
+def fx_rates(base: str = "EUR", symbols: tuple[str, ...] = ("USD",), *, opener=None,
+             sleep=time.sleep) -> dict:
+    """Published reference rates for one day, with the date the publisher states."""
+    if not base or len(base) != 3:
+        raise FetchError(f"bad base currency: {base!r}")
+    wanted = [s.upper() for s in symbols if s]
+    if not wanted:
+        raise FetchError("no target currencies asked for")
+    payload = get_json(FX.format(base=base.upper(), symbols=",".join(wanted)), opener=opener, sleep=sleep)
+    if not isinstance(payload, dict) or "rates" not in payload:
+        raise FetchError("the rates endpoint did not return a rate table")
+    return {"base": payload.get("base"), "date": payload.get("date"), "rates": payload.get("rates") or {}}
+
+
+def wikivoyage_summary(title: str, *, lang: str = "en", opener=None, sleep=time.sleep) -> dict:
+    """The travel-guide summary of a place: context, never a source for a price or an hour."""
+    if not str(title or "").strip():
+        raise FetchError("a summary needs a title")
+    payload = get_json(
+        WIKIVOYAGE.format(lang=lang, title=urllib.parse.quote(str(title).strip().replace(" ", "_"), safe="")),
+        opener=opener, sleep=sleep,
+    )
+    if not isinstance(payload, dict) or not payload.get("extract"):
+        raise FetchError("the summary endpoint returned no extract")
+    return {
+        "title": payload.get("title"),
+        "extract": payload.get("extract"),
+        "url": ((payload.get("content_urls") or {}).get("desktop") or {}).get("page"),
+        "licence": "Wikivoyage text is CC BY-SA — attribute it, and never use it for a price or an hour",
+    }
+
+
+def _bbox(latitude: float, longitude: float, radius_m: int) -> tuple[float, float, float, float]:
+    dlat = radius_m / 111_320.0
+    dlon = radius_m / (111_320.0 * max(math.cos(math.radians(latitude)), 0.01))
+    return latitude - dlat, longitude - dlon, latitude + dlat, longitude + dlon
+
+
+def pois(latitude: float, longitude: float, *, radius_m: int = 800, key: str = "tourism",
+         value: str = "museum", limit: int = 20, opener=None, sleep=time.sleep) -> list[dict]:
+    """Points of interest near a coordinate, from OpenStreetMap via Overpass.
+
+    ODbL: the records come back with their licence and the attribution the data
+    requires, so a plan cannot print a POI without it.
+    """
+    if not (1 <= int(limit) <= 100):
+        raise FetchError("limit must be 1-100: Overpass is a shared service")
+    if not (1 <= int(radius_m) <= 5000):
+        raise FetchError("radius must be 1-5000 m")
+    south, west, north, east = _bbox(float(latitude), float(longitude), int(radius_m))
+    query = POI_QUERY.format(key=key, value=value, south=south, west=west, north=north, east=east, limit=int(limit))
+    payload = get_json(OVERPASS.format(query=urllib.parse.quote(query)), opener=opener, sleep=sleep,
+                       timeout=SLOW_TIMEOUT)
+    if not isinstance(payload, dict) or "elements" not in payload:
+        raise FetchError("Overpass did not return elements")
+    out = []
+    for element in payload["elements"][: int(limit)]:
+        tags = element.get("tags") or {}
+        name = tags.get("name") or tags.get("name:en")
+        if not name:
+            continue
+        out.append({
+            "name": name,
+            "kind": f"{tags.get('tourism') or tags.get('amenity') or key}",
+            "latitude": element.get("lat"),
+            "longitude": element.get("lon"),
+            "attribution": "© OpenStreetMap contributors (ODbL)",
+        })
+    return out

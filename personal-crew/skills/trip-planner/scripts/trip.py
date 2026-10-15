@@ -193,10 +193,50 @@ def cmd_fetch(args) -> int:
     data = workspace.load(args.slug)
     log = data["evidence"]
     try:
+        if args.what == "fx":
+            symbols = tuple(s.strip().upper() for s in (args.symbols or "USD").split(",") if s.strip())
+            table = fetch_mod.fx_rates(args.base, symbols)
+            claim = (
+                f"Reference rates published for {table['date']}: {table['base']} → "
+                + ", ".join(f"1 {table['base']} = {rate} {code}" for code, rate in table["rates"].items())
+                + ". Published daily rates, not a card or ATM rate: the spread is still unknown spend."
+            )
+            url = fetch_mod.FX.format(base=args.base.upper(), symbols=",".join(symbols))
+            record = log.add(claim=claim, url=url, source="published reference rates (keyless)", kind="fetched")
+            log.save()
+            _emit({"ok": True, "slug": args.slug, "what": "fx", "recorded": record["id"],
+                   "date": table["date"], "rates": table["rates"], "url": url})
+            return 0
+        if args.what == "wikivoyage":
+            summary = fetch_mod.wikivoyage_summary(args.title)
+            claim = (
+                f"Guide context for {summary['title']}: {summary['extract'][:400]}"
+                f" [{summary['licence']}]"
+            )
+            record = log.add(claim=claim, url=summary["url"] or fetch_mod.WIKIVOYAGE.format(lang="en", title=args.title),
+                             source="Wikivoyage summary endpoint (keyless, CC BY-SA)", kind="fetched")
+            log.save()
+            _emit({"ok": True, "slug": args.slug, "what": "wikivoyage", "recorded": record["id"],
+                   "title": summary["title"], "url": summary["url"]})
+            return 0
+        if args.what == "pois":
+            found = fetch_mod.pois(args.lat, args.lon, radius_m=args.radius, key=args.key,
+                                   value=args.value, limit=args.limit)
+            claim = (
+                f"{len(found)} {args.value} within {args.radius} m of {args.lat},{args.lon} in OpenStreetMap: "
+                + "; ".join(f"{p['name']} ({p['kind']})" for p in found[:10])
+                + ". © OpenStreetMap contributors (ODbL). Existence only — no hours, no price, no booking."
+            )
+            url = fetch_mod.OVERPASS.format(query="(query recorded in the claim)")
+            record = log.add(claim=claim, url=url, source="OpenStreetMap via Overpass (keyless, ODbL)", kind="fetched")
+            log.save()
+            _emit({"ok": True, "slug": args.slug, "what": "pois", "recorded": record["id"],
+                   "count": len(found), "sample": found[:5]})
+            return 0
         if args.what == "holidays":
             url = fetch_mod.HOLIDAYS.format(year=args.year, country=args.country.upper())
             items = fetch_mod.holidays(args.country, args.year)
-            months = list(args.month or [])
+            months = [args.month] if args.month else []
             picked = [i for i in items if not months or int(str(i["date"])[5:7]) in months]
             claim = (
                 f"{len(picked)} public holidays recorded for {args.country.upper()} in {args.year}"
@@ -336,9 +376,9 @@ def build_parser() -> argparse.ArgumentParser:
     clock.add_argument("--limit-minutes", dest="limit_minutes", type=int, default=limits.DEFAULT_LIMIT_MINUTES)
     clock.set_defaults(func=cmd_clock)
 
-    fetch_cmd = sub.add_parser("fetch", help="record keyless facts: public holidays, climate normals")
+    fetch_cmd = sub.add_parser("fetch", help="record keyless facts: holidays, climate, fx, guide context, POIs")
     fetch_cmd.add_argument("slug")
-    fetch_cmd.add_argument("--what", required=True, choices=("holidays", "climate"))
+    fetch_cmd.add_argument("--what", required=True, choices=("holidays", "climate", "fx", "wikivoyage", "pois"))
     fetch_cmd.add_argument("--country", default="PT")
     fetch_cmd.add_argument("--year", type=int, default=2027)
     fetch_cmd.add_argument("--month", type=int, default=1)
@@ -346,6 +386,13 @@ def build_parser() -> argparse.ArgumentParser:
     fetch_cmd.add_argument("--lon", type=float, default=0.0)
     fetch_cmd.add_argument("--start", default="2015-01-01")
     fetch_cmd.add_argument("--end", default="2024-12-31")
+    fetch_cmd.add_argument("--base", default="EUR")
+    fetch_cmd.add_argument("--symbols", default="USD")
+    fetch_cmd.add_argument("--title", default="")
+    fetch_cmd.add_argument("--radius", type=int, default=800)
+    fetch_cmd.add_argument("--key", default="tourism")
+    fetch_cmd.add_argument("--value", default="museum")
+    fetch_cmd.add_argument("--limit", type=int, default=20)
     fetch_cmd.set_defaults(func=cmd_fetch)
 
     media_cmd = sub.add_parser("media", help="record an image's licence beside it")
