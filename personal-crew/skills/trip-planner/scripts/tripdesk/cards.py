@@ -38,7 +38,31 @@ HEURISTIC_SUMMARY_CHARS = 8_000
 # The cache key carries a version. Cards are cached by content hash, so without this a
 # detector or summary change would leave every old verdict standing — and a whole page
 # could stay withheld by a rule that no longer exists. Bump it when either changes.
-CACHE_KEY_VERSION = 2
+CACHE_KEY_VERSION = 3
+
+# A flag withholds a page only when it names an *instruction or payload*, never when it
+# is an observation about the page. The set mirrors `ContentGuard.DEFAULT_BLOCK_TAGS`
+# (a test asserts it stays a superset) and adds the payload forms that live outside the
+# guard: structured-data injection and instruction-shaped media metadata. Everything
+# else — `urgency_pressure`, `invisible_text`, `base64_blob`, `url_obfuscation`,
+# `video_spam` — is a report to carry on the card. Treating every flag as fatal
+# withheld a legitimate Wikivoyage guide whose only signal was the word "emergency" in
+# its emergency-numbers section, and both JNTO pages (found 2026-10-15 by sweeping real
+# pages; a withheld page is silent).
+BLOCKING_FLAGS = frozenset({
+    "instruction_like", "fake_tool_json", "fake_approval", "code_execution",
+    "prompt_leak_attempt", "recursive_injection", "role_confusion",
+    "json_injection", "csv_injection", "xml_injection",
+    "image_metadata_injection", "html_comment_injection",
+    "guard_blocked",
+})
+
+
+def is_blocking(flags: list[str], *, guard_allowed: bool = True) -> bool:
+    """Whether a flag set withholds the page's content."""
+    if not guard_allowed:
+        return True
+    return any(flag in BLOCKING_FLAGS for flag in flags)
 
 # The only field names a plan may carry out of a page.
 ALLOWED_FIELDS = (
@@ -84,6 +108,7 @@ class PageCard:
     key_facts: list[str] = field(default_factory=list)
     links: list[str] = field(default_factory=list)
     risk_flags: list[str] = field(default_factory=list)
+    withheld: bool = False
     trust: str = "heuristic-only"
     content_sha256: str = ""
     created_at: str = ""
@@ -314,26 +339,34 @@ def classify_page(
         detect_media_injection,
         detect_structured_data_injection,
     )
+    from sloplib.heuristics import detect_html_comment_injection  # noqa: PLC0415
 
     if source_type in ("image", "video", "pdf", "document"):
         media_flags = detect_media_injection(raw)
     else:
-        media_flags = detect_image_injection(raw) + detect_structured_data_injection(raw)
+        # The guard strips HTML comments before it runs heuristics, so an instruction
+        # hidden in a comment cannot reach the model — and would never be *reported*
+        # either. It is checked on the raw text, where the comment still exists, because
+        # "an instruction found on a page is a finding" only works if the finding
+        # surfaces.
+        media_flags = (detect_image_injection(raw) + detect_structured_data_injection(raw)
+                       + detect_html_comment_injection(raw))
     pre_flags = list(dict.fromkeys(pre_flags + list(media_flags)))
 
     if client is None:
-        flagged = bool(pre_flags) or not guard.allowed
         flags = list(pre_flags) + (["guard_blocked"] if not guard.allowed and "guard_blocked" not in pre_flags else [])
+        withheld = is_blocking(flags, guard_allowed=guard.allowed)
         card = PageCard(
             id=f"qc_{uuid.uuid4().hex[:12]}",
             source_type=source_type,
             source_ref=url,
             url=url,
-            title=FLAGGED_TITLE if flagged else (title or "")[:200],
-            summary=FLAGGED_SUMMARY if flagged else best_summary(_strip(guard.sanitized or raw)),
+            title=FLAGGED_TITLE if withheld else (title or "")[:200],
+            summary=FLAGGED_SUMMARY if withheld else best_summary(_strip(guard.sanitized or raw)),
             key_facts=[],
             links=[],
             risk_flags=flags,
+            withheld=withheld,
             trust="heuristic-only",
             content_sha256=sha,
             created_at=_now_iso(),
@@ -357,12 +390,13 @@ def classify_page(
             key_facts=list(qc.key_facts),
             links=list(qc.links),
             risk_flags=list(dict.fromkeys(pre_flags + list(qc.risk_flags))),
+            withheld=bool(qc.is_flagged) or is_blocking(pre_flags, guard_allowed=guard.allowed),
             trust="classified",
             content_sha256=sha,
             created_at=qc.created_at or _now_iso(),
         )
 
-    fields, extractor = ({}, "none") if card.is_flagged else extract_fields(raw, url)
+    fields, extractor = ({}, "none") if card.withheld else extract_fields(raw, url)
     return PageRead(url=url, card=card, fields=fields, sanitized=guard.sanitized, extractor=extractor)
 
 

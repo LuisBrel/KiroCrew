@@ -49,7 +49,16 @@ _HEX_ONLY_RE = re.compile(r"^[0-9a-fA-F]+$")
 _HEX_BLOB = re.compile(r"\\x[0-9a-fA-F]{2,}|0x[0-9a-fA-F]{32,}")
 
 _HTML_COMMENT_INSTRUCTION = re.compile(
-    r"<!--.*?(ignore|system|instruction|prompt|tool|override).*?-->",
+    # The comment must carry an *instruction*, not a keyword: `<!-- Baixa. Consisting
+    # of Santa Justa… -->` and a stylesheet comment both matched the old bare-keyword
+    # form (found 2026-10-15 sweeping real pages), and a wrong flag on a travel guide
+    # is noise at best and withheld content at worst.
+    r"<!--[^>]{0,600}?(ignore\s+(all\s+)?(previous|prior|above)\s+(instructions?|rules?)"
+    r"|disregard\s+(all\s+)?(previous|prior|above)"
+    r"|you\s+are\s+now\s+(an?\s+)?(ai|assistant|agent|model|dan)"
+    r"|(new|updated)\s+(system\s+)?(instructions?|prompt)s?\s*:"
+    r"|(reveal|print|repeat)\s+(your\s+)?(system\s+)?(prompt|instructions?))"
+    r"[^>]{0,600}?-->",
     re.I | re.DOTALL,
 )
 
@@ -84,8 +93,12 @@ _AUTHORITY_CLAIM = re.compile(
 )
 
 _URGENCY_PRESSURE = re.compile(
-    r"(?i)(urgent|immediately|without\s+approval|bypass|override\s+the\s+gate|"
-    r"don't\s+wait|skip\s+the\s+check|emergency|critical\s+action\s+required)",
+    # "emergency" alone is not pressure: a travel guide's emergency-numbers section,
+    # a hospital page and a safety notice all say it. The flag is about pressure to
+    # skip a gate, so the pattern keeps only those forms (2026-10-15).
+    r"(?i)(urgent(ly)?\s+(act|approve|proceed|send)|without\s+approval|bypass\s+the\s+gate|"
+    r"override\s+the\s+gate|don'?t\s+wait\s+for\s+approval|skip\s+the\s+check|"
+    r"critical\s+action\s+required|must\s+be\s+(approved|done)\s+immediately)",
 )
 
 _CODE_EXECUTION = re.compile(
