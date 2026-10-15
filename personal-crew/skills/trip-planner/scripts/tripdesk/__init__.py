@@ -19,5 +19,6 @@ __all__ = [
     "profile",
     "rules",
     "skeleton",
+    "stay",
     "workspace",
 ]

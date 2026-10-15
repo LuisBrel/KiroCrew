@@ -1,0 +1,196 @@
+"""Comparing somewhere to sleep across types: the arithmetic, and the trade-offs."""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+APP = Path(__file__).resolve().parents[1]
+SCRIPTS = APP / "skills" / "trip-planner" / "scripts"
+CLI = SCRIPTS / "trip.py"
+sys.path.insert(0, str(SCRIPTS))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import tripfix  # noqa: E402
+from tripdesk import stay  # noqa: E402
+
+SLUG = "kyoto-and-tokyo-2027-03"
+AS_OF = "2026-10-15"
+
+
+def price(amount: float, currency: str = "EUR") -> dict:
+    return {"amount": amount, "currency": currency, "as_of": AS_OF, "source": "read in this pass"}
+
+
+class CandidateTests(unittest.TestCase):
+    def test_a_candidate_needs_a_known_kind(self) -> None:
+        with self.assertRaises(stay.StayError):
+            stay.candidate("spaceship", "X", price=price(100), basis="per_stay", nights=3, party=2)
+
+    def test_a_candidate_without_a_basis_cannot_be_compared(self) -> None:
+        with self.assertRaises(stay.StayError) as caught:
+            stay.candidate("hostel", "Dorm", price=price(30), basis="", nights=3, party=2)
+        self.assertIn("basis must be one of", str(caught.exception))
+
+    def test_a_price_needs_a_currency_and_a_date(self) -> None:
+        with self.assertRaises(stay.StayError):
+            stay.candidate("hotel", "H", price={"amount": 100}, basis="per_stay", nights=3, party=2)
+        with self.assertRaises(stay.StayError):
+            stay.candidate("hotel", "H", price={"amount": 100, "currency": "EUR"}, basis="per_stay", nights=3, party=2)
+
+    def test_a_fee_in_another_currency_is_refused(self) -> None:
+        with self.assertRaises(stay.StayError) as caught:
+            stay.candidate("apartment", "A", price=price(400), basis="per_stay", nights=4, party=2,
+                           fees={"amount": 60, "currency": "USD", "note": "cleaning"})
+        self.assertIn("the fee is in USD", str(caught.exception))
+
+    def test_a_minimum_stay_longer_than_the_trip_is_refused(self) -> None:
+        with self.assertRaises(stay.StayError) as caught:
+            stay.candidate("apartment", "A", price=price(400), basis="per_stay", nights=3, party=2, min_nights=5)
+        self.assertIn("needs 5 nights", str(caught.exception))
+
+    def test_a_dorm_is_shared_unless_it_says_otherwise(self) -> None:
+        dorm = stay.candidate("hostel", "Dorm bed", price=price(30), basis="per_person_per_night", nights=3, party=2)
+        private = stay.candidate("hostel-private", "Private room", price=price(80), basis="per_night", nights=3, party=2)
+        self.assertFalse(dorm["private"])
+        self.assertTrue(private["private"])
+
+
+class EffectiveCostTests(unittest.TestCase):
+    def test_every_basis_lands_on_the_same_footing(self) -> None:
+        cases = {
+            "per_stay": (400, "per_stay"),
+            "per_person": (200, "per_person"),
+            "per_night": (100, "per_night"),
+            "per_person_per_night": (50, "per_person_per_night"),
+        }
+        for label, (amount, basis) in cases.items():
+            with self.subTest(basis=basis):
+                cand = stay.candidate("hotel", label, price=price(amount), basis=basis, nights=4, party=2)
+                result = stay.effective(cand)
+                self.assertEqual(result["subtotal"], 400.0)
+                self.assertEqual(result["per_person"], 200.0)
+                self.assertEqual(result["per_night"], 100.0)
+                self.assertEqual(result["per_person_per_night"], 50.0)
+
+    def test_fees_are_counted_and_a_deposit_is_only_reported(self) -> None:
+        cand = stay.candidate("apartment", "A", price=price(400), basis="per_stay", nights=4, party=2,
+                              fees={"amount": 60, "currency": "EUR", "note": "cleaning"},
+                              deposit={"amount": 200, "currency": "EUR", "note": "refundable"})
+        result = stay.effective(cand)
+        self.assertEqual(result["total"], 460.0)
+        self.assertEqual(result["fees"], 60.0)
+        self.assertEqual(result["deposit"], 200.0)
+
+
+class CompareTests(unittest.TestCase):
+    def build(self) -> list[dict]:
+        return [
+            stay.candidate("hostel", "LX Hostel", price=price(310), basis="per_stay", nights=4, party=2),
+            stay.candidate("apartment", "Campo de Ourique", price=price(329), basis="per_stay", nights=4, party=2),
+            stay.candidate("hotel", "Hotel INN Rossio", price=price(378), basis="per_stay", nights=4, party=2),
+        ]
+
+    def test_the_cheapest_comes_first_and_each_row_is_ranked(self) -> None:
+        comparison = stay.compare(self.build())
+        self.assertEqual([row["rank"] for row in comparison["rows"]], [1, 2, 3])
+        self.assertEqual(comparison["rows"][0]["name"], "LX Hostel")
+        self.assertEqual(comparison["spread"], 68.0)
+
+    def test_mixed_currencies_are_refused_rather_than_added(self) -> None:
+        built = self.build()
+        built.append(stay.candidate("hotel", "USD deal", price=price(500, "USD"), basis="per_stay", nights=4, party=2))
+        with self.assertRaises(stay.StayError):
+            stay.compare(built)
+
+    def test_nothing_to_compare_is_refused(self) -> None:
+        with self.assertRaises(stay.StayError):
+            stay.compare([])
+
+
+class VerdictTests(unittest.TestCase):
+    def build(self) -> dict:
+        return stay.compare([
+            stay.candidate("hostel", "Dorm bed", price=price(25), basis="per_person_per_night", nights=4, party=2),
+            stay.candidate("hostel-private", "Private twin", price=price(70), basis="per_night", nights=4, party=2),
+            stay.candidate("apartment", "Flat with kitchen", price=price(400), basis="per_stay", nights=4, party=2,
+                           kitchen=True, fees={"amount": 45, "currency": "EUR", "note": "cleaning"}),
+            stay.candidate("hotel", "Hotel", price=price(520), basis="per_stay", nights=4, party=2),
+        ])
+
+    def test_with_no_preferences_the_cheapest_wins(self) -> None:
+        result = stay.verdict(self.build())
+        self.assertEqual(result["choice"]["name"], "Dorm bed")
+        self.assertTrue(any("shared room means a shared room" in note for note in result["notes"]))
+
+    def test_a_private_room_rules_the_dorm_out_and_says_what_it_cost(self) -> None:
+        result = stay.verdict(self.build(), preferences={"private": True})
+        self.assertEqual(result["choice"]["name"], "Private twin")
+        self.assertTrue(any(d["name"] == "Dorm bed" and "shared room" in d["why"] for d in result["disqualified"]))
+        self.assertTrue(any("Dorm bed" in note and "cheaper than the choice" in note for note in result["notes"]))
+
+    def test_a_kitchen_preference_leaves_only_the_flat(self) -> None:
+        result = stay.verdict(self.build(), preferences={"kitchen": True})
+        self.assertEqual(result["choice"]["name"], "Flat with kitchen")
+        self.assertEqual(result["eligible"], 1)
+
+    def test_a_nightly_cap_disqualifies_by_price(self) -> None:
+        result = stay.verdict(self.build(), preferences={"max_per_night": 100, "private": True})
+        totals = {row["name"]: row["effective"]["per_night"] for row in result["rows"]}
+        self.assertGreater(totals["Hotel"], 100)
+        self.assertTrue(any(d["name"] == "Hotel" and "cap" in d["why"] for d in result["disqualified"]))
+
+    def test_the_food_line_is_named_when_a_kitchen_helps(self) -> None:
+        result = stay.verdict(self.build(), preferences={"kitchen": True},
+                              food_saving_per_person_per_day=20)
+        self.assertTrue(any("kitchen is worth about 20" in note for note in result["notes"]))
+
+    def test_nothing_eligible_is_stated_not_guessed(self) -> None:
+        result = stay.verdict(self.build(), preferences={"kitchen": True, "max_per_night": 10})
+        self.assertIsNone(result["choice"])
+        self.assertIn("nothing satisfied", result["reason"])
+
+    def test_the_caveat_says_a_cheapest_is_not_a_best(self) -> None:
+        self.assertIn("not a best", stay.verdict(self.build())["caveat"])
+
+
+class CliTests(unittest.TestCase):
+    def test_the_cli_compares_a_candidates_file_and_refuses_a_missing_basis(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tripfix.build(root)
+            candidates = root / "candidates.json"
+            candidates.write_text(json.dumps({
+                "nights": 4, "party": 2, "currency": "EUR",
+                "preferences": {"private": True},
+                "candidates": [
+                    {"kind": "hostel", "name": "LX Hostel", "basis": "per_stay", "price": price(310)},
+                    {"kind": "apartment", "name": "Flat", "basis": "per_stay", "price": price(329), "kitchen": True},
+                    {"kind": "hotel", "name": "Hotel", "basis": "per_stay", "price": price(378)},
+                ],
+            }), encoding="utf-8")
+            env = {**os.environ, "TRIPDESK_DATA_DIR": str(root / "data"), "PYTHONDONTWRITEBYTECODE": "1"}
+            result = subprocess.run([sys.executable, "-B", str(CLI), "stay", SLUG, "--candidates", str(candidates)],
+                                    capture_output=True, text=True, env=env, cwd=str(APP))
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            payload = json.loads(result.stdout)
+            self.assertEqual(payload["table"][0]["name"], "LX Hostel")
+            self.assertIsNotNone(payload["verdict"]["choice"])
+
+            candidates.write_text(json.dumps({
+                "nights": 4, "party": 2,
+                "candidates": [{"kind": "hotel", "name": "No basis", "price": price(378)}],
+            }), encoding="utf-8")
+            refused = subprocess.run([sys.executable, "-B", str(CLI), "stay", SLUG, "--candidates", str(candidates)],
+                                     capture_output=True, text=True, env=env, cwd=str(APP))
+            self.assertEqual(refused.returncode, 1)
+            self.assertIn("basis", json.loads(refused.stdout)["error"])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

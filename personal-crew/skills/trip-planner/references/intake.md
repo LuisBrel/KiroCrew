@@ -16,7 +16,8 @@ stated out loud, never assumed silently.
 | Must-haves and deal-breakers | filters that can eliminate a destination | none |
 | Mobility, dietary, accessibility needs | which venues and modes are viable | none — and if the user has needs, ask rather than infer |
 | Nationality and passport expiry | entry rules and the 6-month validity traps | ask; never assume a passport |
-| Transport preference and lodging type | what gets searched first | any; rail before air under 4 h door to door |
+| Transport preference | what gets searched first | any; rail before air under 4 h door to door |
+| **Kind of stay** | which search runs and how the prices are compared: hotel room, hostel bed, hostel private room, apartment or entire home, private room in a home, aparthotel, guesthouse, B&B, homestay, camping. Ask for a preference *and* a fallback, plus two things that decide it — privacy and a kitchen | any; the comparison then states what the cheapest choice gives up |
 | Cooking vs eating out | the food line in the budget | mixed |
 
 ## What the intake is not for

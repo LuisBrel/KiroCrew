@@ -30,6 +30,7 @@ from tripdesk import pricecards as pricecards_mod  # noqa: E402
 from tripdesk import profile as profile_mod  # noqa: E402
 from tripdesk import rules as rules_mod  # noqa: E402
 from tripdesk import skeleton as skeleton_mod  # noqa: E402
+from tripdesk import stay as stay_mod  # noqa: E402
 from tripdesk import workspace  # noqa: E402
 from tripdesk import paths  # noqa: E402
 
@@ -287,6 +288,49 @@ def cmd_retention(args) -> int:
     return 0
 
 
+def cmd_stay(args) -> int:
+    """Compare stays across types from a candidates file, and say which to take."""
+    payload = _load_json(args.candidates)
+    candidates = payload.get("candidates") or []
+    if not candidates:
+        print("the candidates file has no candidates", file=sys.stderr)
+        return 2
+    try:
+        built = []
+        for item in candidates:
+            built.append(stay_mod.candidate(
+                item.get("kind", "hotel"), str(item.get("name") or "unnamed"),
+                price=item.get("price") or {}, basis=item.get("basis", ""),
+                nights=item.get("nights", payload.get("nights", 1)),
+                party=item.get("party", payload.get("party", 1)),
+                fees=item.get("fees"), deposit=item.get("deposit"),
+                kitchen=bool(item.get("kitchen")), min_nights=item.get("min_nights"),
+                cancellation=item.get("cancellation"), private=item.get("private"),
+                url=item.get("url"), evidence=item.get("evidence"),
+            ))
+        comparison = stay_mod.compare(built, currency=payload.get("currency"))
+        result = stay_mod.verdict(
+            comparison,
+            preferences=payload.get("preferences"),
+            food_saving_per_person_per_day=payload.get("food_saving_per_person_per_day"),
+        )
+    except stay_mod.StayError as exc:
+        _emit({"ok": False, "error": str(exc)})
+        return 1
+    _emit({"ok": True,
+           "comparison": {k: comparison[k] for k in ("currency", "nights", "party", "spread")},
+           "table": [
+               {"rank": row["rank"], "kind": row["kind"], "name": row["name"],
+                "total": row["effective"]["total"], "per_person": row["effective"]["per_person"],
+                "per_night": row["effective"]["per_night"], "private": row["private"],
+                "kitchen": row["kitchen"], "cancellation": row["cancellation"]}
+               for row in comparison["rows"]
+           ],
+           "verdict": {k: result[k] for k in ("choice", "why", "notes", "caveat")},
+           "disqualified": result["disqualified"]})
+    return 0
+
+
 def cmd_render(args) -> int:
     try:
         from render_trip_artifact import render  # noqa: PLC0415
@@ -407,6 +451,11 @@ def build_parser() -> argparse.ArgumentParser:
     retention = sub.add_parser("retention", help="what exceeds the keep-window or the media cap (report only)")
     retention.add_argument("--keep", type=int, default=media_mod.KEEP_TRIPS)
     retention.set_defaults(func=cmd_retention)
+
+    stay = sub.add_parser("stay", help="compare stays across types and say which to take")
+    stay.add_argument("slug")
+    stay.add_argument("--candidates", required=True, help="a JSON file of candidate stays")
+    stay.set_defaults(func=cmd_stay)
 
     export = sub.add_parser("export", help="copy the workspace somewhere safe")
     export.add_argument("slug")

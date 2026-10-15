@@ -1,5 +1,23 @@
 # Lodging — the total for the stay, and the terms that come with it
 
+## The kinds of stay, and what each is actually for
+
+Four products, priced four different ways. Sorting them by the headline number
+compares nothing, so the basis is stated before anything is compared.
+
+| Kind | Priced | Best for | The trap |
+|---|---|---|---|
+| Hotel room | per room, per night | one or two travellers, short stays, no kitchen, a desk to work at, a late arrival | the nightly rate hides city tax and breakfast; a "double" may be two twins |
+| Hostel — dorm bed | **per person**, per night | solo and small budgets, meeting people, a bed for one night | it is a shared room by definition: noise, lockers, a shared bathroom; the saving is real and so is that |
+| Hostel — private room | per room, per night | a couple who want the price without the hotel, or a family room | cheap private rooms in a hostel are still a hostel: shared bathroom, curfew, thin walls |
+| Apartment / entire home | per stay, often + cleaning and service fees | three or more people, stays of four nights or more, self-catering, a base for day trips | cleaning and service fees do not amortise over a short stay; minimum-stay rules; a key handover to arrange |
+| Private room in a home (Airbnb-style) | per night, + fees | solo or a couple, when a local host is part of the point | you share the home; house rules bind; the host's schedule is a real constraint |
+| Aparthotel, guesthouse, B&B, homestay, camping | mixed — read the listing | specific trips: a kitchenette without a whole flat, breakfast included, a village stay, a summer night | the same fee and minimum-stay traps as above, plus seasonal opening dates |
+
+Two defaults to hold on to: a **hostel is treated as a shared room** unless the
+listing says it is private, and a **listing with no stated basis is not compared at
+all** — it is recorded as unknown and re-read.
+
 A nightly rate is not a price. The comparable number is the whole stay, for this
 party, with the terms that decide whether it can still be changed — recorded with
 its currency, its scope and the day it was read.
@@ -91,6 +109,34 @@ one detail the plan must keep: a card can be **sponsored** ("…it may be ranked
 in your search results. It will pay us a higher commission…"), so a sponsored row is
 labelled as such and never presented as a ranking result. Read the price from the
 card, never from a page-wide pattern, and state whether it includes city tax.
+
+**Ask for the kind you actually want.** Booking takes a property-type filter, and the
+two ids verified here are `property_type=hostels` and `property_type=apartments`
+(`booking_search … property_type=hostels`). An unverified id is refused rather than
+guessed, because a filter the site ignores silently returns the unfiltered search and
+the plan would claim it had compared hostels when it had not. Airbnb has its own pack
+(`vendor-skills/ego-browser/references/sites/airbnb.md`, builder
+`airbnb_search <city> <country> <checkin> <checkout> [adults=N]`) whose cards state a
+**total for the stay** — and whose cleaning and service fees appear later in the flow,
+so the card total is not the full cost and must not be compared as if it were.
+
+## Comparing across types
+
+Once every candidate states its basis, the comparison is arithmetic:
+
+```bash
+python3 skills/trip-planner/scripts/trip.py stay <slug> --candidates candidates.json
+```
+
+The file carries `nights`, `party`, `currency`, optional `preferences`
+(`private`, `kitchen`, `max_per_night`) and a `food_saving_per_person_per_day`, and
+each candidate carries its kind, basis, price, fees, deposit, kitchen and minimum
+stay. The command puts all of them on one footing (total for this party over these
+nights, per person, per night), ranks them, rules out what the preferences exclude,
+and says which to take **and what the cheaper option gives up** — including what a
+kitchen is worth against the food line. It refuses mixed currencies and any candidate
+whose basis or price date is missing, and it always prints the caveat: a cheapest is
+not a best, and the cancellation terms are read before anything is paid.
 
 This file compares, prices and prepares the exact request text. It never books,
 holds, pays or guarantees, and it never handles payment details; the click is the

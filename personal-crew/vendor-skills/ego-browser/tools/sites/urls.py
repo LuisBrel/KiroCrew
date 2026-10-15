@@ -437,9 +437,13 @@ def github_search(query: str, kind: str = "repositories") -> str:
 GOOGLE_FLIGHTS = "https://www.google.com/travel/flights"
 SKYSCANNER = "https://www.skyscanner.net"
 BOOKING = "https://www.booking.com"
+AIRBNB = "https://www.airbnb.com"
 IATA = re.compile(r"[A-Z]{3}")
 ISO_DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
 CUR = re.compile(r"[A-Z]{3}")
+# Verified on 2026-10-15 by reading the filtered pages: 203 returns hostels and 201
+# returns apartments. Other Booking property-type ids exist but were not verified here.
+BOOKING_PROPERTY_TYPES = {"hostels": "203", "apartments": "201"}
 
 
 def _iso_to_sky(date: str) -> str:
@@ -498,8 +502,13 @@ def skyscanner_search(origin: str, destination: str, depart: str, ret: str | Non
 
 def booking_search(destination: str, checkin: str, checkout: str, adults: int = 2,
                    rooms: int = 1, children: int = 0, currency: str = "EUR",
-                   lang: str = "en-us") -> str:
-    """Booking.com search-results page — no account, no login (verified 2026-10-15)."""
+                   lang: str = "en-us", property_type: str | None = None) -> str:
+    """Booking.com search-results page — no account, no login (verified 2026-10-15).
+
+    `property_type` narrows to a kind of stay: `hostels` or `apartments` (the two ids
+    verified here). Anything else is refused rather than guessed, because an invented
+    filter id silently returns the unfiltered search.
+    """
     _check(checkin, ISO_DAY, "checkin (YYYY-MM-DD)")
     _check(checkout, ISO_DAY, "checkout (YYYY-MM-DD)")
     if checkout <= checkin:
@@ -507,11 +516,40 @@ def booking_search(destination: str, checkin: str, checkout: str, adults: int = 
     _check(currency, CUR, "currency")
     if int(adults) < 1 or int(children) < 0 or int(rooms) < 1:
         raise ValueError("adults >= 1, children >= 0, rooms >= 1")
-    return BOOKING + "/searchresults.html?" + _query({
+    query = {
         "ss": _text(destination, "destination", 120), "checkin": checkin, "checkout": checkout,
         "group_adults": int(adults), "no_rooms": int(rooms), "group_children": int(children),
         "selected_currency": currency, "lang": lang,
-    })
+    }
+    if property_type is not None:
+        if property_type not in BOOKING_PROPERTY_TYPES:
+            raise ValueError(
+                f"property_type must be one of {', '.join(sorted(BOOKING_PROPERTY_TYPES))} "
+                f"or omitted; {property_type!r} is not a verified filter")
+        query["nflt"] = "ht_id=" + BOOKING_PROPERTY_TYPES[property_type]
+    return BOOKING + "/searchresults.html?" + _query(query)
+
+
+def airbnb_search(city: str, country: str, checkin: str, checkout: str, adults: int = 1) -> str:
+    """Airbnb homes search for a city (verified 2026-10-15: the path is City--Country).
+
+    The page states a total for the stay on each card, and the cleaning and service
+    fees are separate from what the card shows — read them before comparing.
+    """
+    _check(checkin, ISO_DAY, "checkin (YYYY-MM-DD)")
+    _check(checkout, ISO_DAY, "checkout (YYYY-MM-DD)")
+    if checkout <= checkin:
+        raise ValueError("checkout must be after checkin")
+    if not 1 <= int(adults) <= 16:
+        raise ValueError("adults must be 1-16")
+    def slug(value: str, label: str) -> str:
+        text = _text(value, label, 80).strip()
+        if not text:
+            raise ValueError(f"{label} must not be empty")
+        return quote(text.replace(" ", "-"), safe="-")
+
+    return (f"{AIRBNB}/s/{slug(city, 'city')}--{slug(country, 'country')}/homes?"
+            + _query({"checkin": checkin, "checkout": checkout, "adults": int(adults)}))
 
 
 BUILDERS = {name: fn for name, fn in sorted(globals().items())

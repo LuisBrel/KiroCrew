@@ -30,3 +30,4 @@ Tools, all offline:
 | Google Flights | `references/sites/google-flights.md` | none offered: the page is the source |
 | Skyscanner | `references/sites/skyscanner.md` | none offered: read the page |
 | Booking.com | `references/sites/booking.md` | none offered: no public API without a partner contract |
+| Airbnb | `references/sites/airbnb.md` | none offered: read the page |

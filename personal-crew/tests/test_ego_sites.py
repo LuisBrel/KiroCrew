@@ -133,6 +133,12 @@ class UrlBuilderTests(unittest.TestCase):
          "https://www.skyscanner.net/transport/flights/bcn/lis/270321/270328/?adultsv2=2&cabinclass=economy&currency=EUR&locale=en-GB&market=ES"),
         (URLS.booking_search, ("Lisbon", "2027-03-21", "2027-03-28"), {"adults": 2},
          "https://www.booking.com/searchresults.html?ss=Lisbon&checkin=2027-03-21&checkout=2027-03-28&group_adults=2&no_rooms=1&group_children=0&selected_currency=EUR&lang=en-us"),
+        (URLS.booking_search, ("Lisbon", "2027-03-21", "2027-03-25"), {"adults": 2, "property_type": "hostels"},
+         "https://www.booking.com/searchresults.html?ss=Lisbon&checkin=2027-03-21&checkout=2027-03-25&group_adults=2&no_rooms=1&group_children=0&selected_currency=EUR&lang=en-us&nflt=ht_id%3D203"),
+        (URLS.booking_search, ("Lisbon", "2027-03-21", "2027-03-25"), {"adults": 2, "property_type": "apartments"},
+         "https://www.booking.com/searchresults.html?ss=Lisbon&checkin=2027-03-21&checkout=2027-03-25&group_adults=2&no_rooms=1&group_children=0&selected_currency=EUR&lang=en-us&nflt=ht_id%3D201"),
+        (URLS.airbnb_search, ("Lisbon", "Portugal", "2027-03-21", "2027-03-25"), {"adults": 2},
+         "https://www.airbnb.com/s/Lisbon--Portugal/homes?checkin=2027-03-21&checkout=2027-03-25&adults=2"),
     ]
 
     REFUSED = [
@@ -177,6 +183,9 @@ class UrlBuilderTests(unittest.TestCase):
         (URLS.skyscanner_search, ("BCN", "LISN", "2027-03-21"), {}),
         (URLS.skyscanner_search, ("BCN", "LIS", "2027-03-21"), {"adults": 0}),
         (URLS.booking_search, ("Lisbon", "2027-03-28", "2027-03-21"), {}),
+        (URLS.booking_search, ("Lisbon", "2027-03-21", "2027-03-25"), {"property_type": "castles"}),
+        (URLS.airbnb_search, ("Lisbon", "Portugal", "2027-03-25", "2027-03-21"), {}),
+        (URLS.airbnb_search, ("", "Portugal", "2027-03-21", "2027-03-25"), {}),
     ]
 
     def test_golden(self) -> None:
@@ -226,7 +235,7 @@ class TierTableTests(unittest.TestCase):
     def test_table_shape(self) -> None:
         self.assertEqual(set(TABLE["tiers"]), {"T0", "T1", "T2"})
         self.assertEqual(set(TABLE["sites"]), {p.stem for p in packs()})
-        self.assertEqual(sum(len(a) for a in TABLE["sites"].values()), 138)
+        self.assertEqual(sum(len(a) for a in TABLE["sites"].values()), 139)
 
     def test_outbound_and_destructive_actions_are_t2(self) -> None:
         for action in self.MUST_BE_T2:

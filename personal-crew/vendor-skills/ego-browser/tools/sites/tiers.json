@@ -148,6 +148,9 @@
   "booking": {
    "search": "T0"
   },
+  "airbnb": {
+   "search": "T0"
+  },
   "generic-site": {
    "open": "T0",
    "read-extract": "T0",
