@@ -134,14 +134,16 @@ maintains and reports back.
 
 The offline surface is `trip.py`: `init`, `profile`, `skeleton`, `check`, `status`,
 `sources`, `compare`, `passmath`, `stay`, `rules`, `pricecards`, `advance`, `clock`,
-`render`, `fetch`, `media`, `retention`, `export`. `compare` ranks the shortlist and
+`render`, `fetch`, `media`, `retention`, `export`, `record`. `compare` ranks the shortlist and
 records the choice with its reason; `stay` compares somewhere to sleep across kinds;
 `advance` records a finished stage; `clock`
 reports the run against its limit and writes a labelled `PARTIAL.md` when the limit
 is passed; `pricecards` prepares the searches this plan could not run itself, for the
 user to read and to hand back as `owner-read`; `fetch` records the two keyless
 worldwide facts a plan must not guess (`--what holidays`, `--what climate`); `media`
-records an image's licence beside it; and `retention` reports only.
+records an image's licence beside it; `retention` reports only; and `record` writes one
+evidence line by hand — a price you read, a rule, a fact — with its source and the day
+it was read.
 
 **Images and retention, both absolute.** An image enters the plan only through
 `media`, which refuses a file with no licence, no source page, or an attribution
