@@ -68,6 +68,19 @@ so the render is the host's job and the HTML stays the single source of the arti
 If the renderer is not in the build, the command says so rather than substituting a
 different output.
 
+**Where a finished plan goes.** Four places, and they are separate on purpose:
+
+| Destination | How | What it is |
+|---|---|---|
+| the workspace page | `data/trips/<slug>/trip.html` | the artifact itself: one self-contained file, readable offline |
+| the print edition | the host-side PDF builder | the same page, with a cover and a footer, for paper or a phone |
+| the dashboard library | a host-side publisher through the **local dashboard API** (the app's own `kirocrew token` CLI, one fresh token per request, loopback only) | one artifact slug per trip, `trip-<slug>`, updated in place: re-publishing adds no duplicate, and the library keeps the history |
+| the notification centre | **not this skill's to post** | that route is MCP-only by design (the agent's `send_notification` tool), so a host script cannot and should not reach it; the artifact above is what makes the plan findable from the phone |
+
+The publisher builds its text from the workspace through this skill's own engine, so
+the published artifact cannot disagree with the plan on disk. It is run by the host,
+never by the app: the app has no cron and makes no scheduled call.
+
 ## 5. The closing sections, in order
 
 1. **The pitch.** What was researched, what is recommended and why, what was

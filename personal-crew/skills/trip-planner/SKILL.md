@@ -101,6 +101,16 @@ and a `Sources & evidence` appendix generated from `sources.jsonl`
 researched, what is recommended and why, what was rejected, and what could not be
 verified. Every sentence in it maps to an evidence id.
 
+**Delivery, and who does which part.** The plan page is the artifact
+(`data/trips/<slug>/trip.html`); the print edition is built host-side from the same
+file; a host-side publisher puts the plan in the dashboard artifact library under one
+slug per trip (`trip-<slug>`), updated in place. The **notification-centre entry is
+yours to post**, with `send_notification({title, body, url})` and nothing else's: that
+route is MCP-only by design because it needs a verifiable agent identity, so a host
+script cannot reach it and this skill must not pretend otherwise. Post one entry when
+a plan is finished or materially re-planned — the trip, its dates, and the artifact
+page — and never from inside a loop.
+
 ## Fan-out and state
 
 Discovery may fan out **one agent per independent domain** — transport, lodging,
