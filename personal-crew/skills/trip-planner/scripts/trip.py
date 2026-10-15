@@ -70,6 +70,22 @@ def _load_json(path: str) -> dict:
     return loaded
 
 
+def _shape(value, *, expect: type, what: str, where: str) -> bool:
+    """Whether a payload's part has the shape the code below will use.
+
+    A file with the wrong shape inside it used to reach the module that consumes it and die
+    there: `{"stops": ["Tokyo"]}` raised `AttributeError: 'str' object has no attribute
+    'get'` out of `skeleton.validate`, and `skeleton set` had already written the payload to
+    the workspace — so every later `check` crashed the same way and the trip could only be
+    repaired by hand.
+    """
+    if isinstance(value, expect):
+        return True
+    _emit({"ok": False, "slug": None,
+           "error": f"{where}: {what} must be {'an object' if expect is dict else 'a list'}"})
+    return False
+
+
 def _require_workspace(slug: str) -> bool:
     """A trip exists once its intake does. Every command that reads or writes one checks.
 
@@ -179,7 +195,16 @@ def cmd_skeleton(args) -> int:
         if not args.file:
             print("skeleton set needs --file", file=sys.stderr)
             return 2
-        workspace.write(args.slug, "skeleton.json", _load_json(args.file))
+        payload = _load_json(args.file)
+        for key in ("stops", "legs"):
+            if key in payload and not _shape(payload[key], expect=list, what=key, where=args.file):
+                return 2
+            for index, entry in enumerate(payload.get(key) or []):
+                if not _shape(entry, expect=dict, what=f"{key}[{index}]", where=args.file):
+                    return 2
+        # Nothing is written until the payload can be used: a bad `skeleton set` used to
+        # leave the workspace uncheckable and unrenderable.
+        workspace.write(args.slug, "skeleton.json", payload)
     data = workspace.load(args.slug)["skeleton"] or {}
     problems = skeleton_mod.validate(data)
     _emit({"summary": skeleton_mod.summary(data), "problems": problems})
@@ -220,6 +245,16 @@ def cmd_passmath(args) -> int:
     if not _require_workspace(args.slug):
         return 2
     payload = _load_json(args.offers)
+    for key in ("legs", "offers"):
+        if key in payload and not _shape(payload[key], expect=list, what=key, where=args.offers):
+            return 2
+        for index, entry in enumerate(payload.get(key) or []):
+            if not _shape(entry, expect=dict, what=f"{key}[{index}]", where=args.offers):
+                return 2
+            for money in ("price", "fare"):
+                if money in entry and not _shape(entry[money], expect=dict,
+                                                what=f"{key}[{index}].{money}", where=args.offers):
+                    return 2
     legs = payload.get("legs") or []
     offers = payload.get("offers") or []
     if not offers:
@@ -242,8 +277,23 @@ def cmd_rules(args) -> int:
     if not _require_workspace(args.slug):
         return 2
     payload = _load_json(args.rules)
+    rule_map = payload.get("rules")
+    if not _shape(rule_map, expect=dict, what="rules", where=args.rules):
+        return 2
+    if not rule_map:
+        # `{"rules": {}}` used to answer `ok: true` — a green verdict about no rules at all,
+        # on the one check that decides whether an entry or tax-refund rule applies.
+        _emit({"ok": False, "slug": args.slug,
+               "error": "the rules file names no rules — nothing to resolve against the travel dates"})
+        return 1
+    for key, versions in rule_map.items():
+        if not _shape(versions, expect=list, what=f"rules.{key}", where=args.rules):
+            return 2
+        for index, version in enumerate(versions):
+            if not _shape(version, expect=dict, what=f"rules.{key}[{index}]", where=args.rules):
+                return 2
     try:
-        sets = [rules_mod.rule(key, versions) for key, versions in (payload.get("rules") or {}).items()]
+        sets = [rules_mod.rule(key, versions) for key, versions in rule_map.items()]
     except rules_mod.RuleError as exc:
         # A malformed rule set used to raise out of the command as a traceback, which is
         # the one thing this CLI promises never to do.
@@ -475,6 +525,23 @@ def cmd_stay(args) -> int:
                    "error": f"the candidates file must state {key} — every candidate is priced "
                             "for one stay of one length for one party"})
             return 2
+    for index, item in enumerate(candidates):
+        if not _shape(item, expect=dict, what=f"candidates[{index}]", where=args.candidates):
+            return 2
+        for money in ("price", "fees", "deposit"):
+            if money in item and not _shape(item[money], expect=dict,
+                                            what=f"candidates[{index}].{money}", where=args.candidates):
+                return 2
+        # The citation is checked where it is written. `check` does not open `stays.json`
+        # (documented), so an id that does not exist used to reach the page as nine
+        # "(missing)" spans under a green gate.
+        known = {record["id"] for record in workspace.load(args.slug)["evidence"].all()}
+        for rid in item.get("evidence") or []:
+            if rid not in known:
+                _emit({"ok": False, "slug": args.slug,
+                       "error": f"candidates[{index}] cites {rid!r}, which is not in sources.jsonl "
+                                "— record it first (`trip.py record`) or fix the id"})
+                return 2
     try:
         built = []
         for item in candidates:

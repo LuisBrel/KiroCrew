@@ -40,17 +40,19 @@ def envelope_problems(request: dict | None, options: dict | None, skeleton: dict
     skeleton = skeleton or {}
     problems: list[str] = []
 
-    stops = _count((skeleton or {}).get("stops"))
+    stops = _count((skeleton if isinstance(skeleton, dict) else {}).get("stops"))
     if stops > MAX_STOPS:
         problems.append(f"envelope: {stops} stops exceeds the {MAX_STOPS} the search covers")
 
-    alternatives = _count((options or {}).get("alternatives"))
+    alternatives = _count((options if isinstance(options, dict) else {}).get("alternatives"))
     if alternatives > MAX_ALTERNATIVES:
         problems.append(f"envelope: {alternatives} alternatives exceeds {MAX_ALTERNATIVES}")
 
+    skeleton = skeleton if isinstance(skeleton, dict) else {}
+    legs = skeleton.get("legs")
     modes = {
         str(leg.get("mode"))
-        for leg in (skeleton or {}).get("legs") or []
+        for leg in (legs if isinstance(legs, list) else [])
         if isinstance(leg, dict) and leg.get("mode")
     }
     if len(modes) > MAX_TRANSPORT_MODES:
@@ -96,22 +98,29 @@ def clock(started_at: str | None, *, limit_minutes: int = DEFAULT_LIMIT_MINUTES,
             "note": "no started_at recorded — the clock cannot judge this run",
         }
     elapsed = (now - started).total_seconds() / 60.0
+    ahead = elapsed < 0
+    if ahead:
+        # A stamp in the future is not a run that has already overrun. The clock used to
+        # report `over_limit: true` with `elapsed: 0.0` and write a PARTIAL.md saying the run
+        # stopped at its limit — a document that contradicted its own JSON.
+        elapsed = 0.0
     done = list(stages_done or [])
     result = {
         "started_at": started.isoformat(),
         "elapsed_minutes": round(elapsed, 1),
         "remaining_minutes": round(limit_minutes - elapsed, 1),
-        "over_limit": elapsed > limit_minutes,
+        "over_limit": (not ahead) and elapsed > limit_minutes,
         "limit_minutes": limit_minutes,
         "stages_done": done,
         "stages_remaining": [s for s in STAGES if s not in done],
     }
-    if elapsed < 0:
-        # A start stamp in the future is a data error, not a run that began early:
-        # report zero elapsed and say what to fix rather than showing a negative clock.
+    if ahead:
+        # A start stamp in the future is a data error, not a run that began early: report
+        # zero elapsed, no overrun, and say what to fix rather than showing a negative clock.
         result["elapsed_minutes"] = 0.0
         result["remaining_minutes"] = float(limit_minutes)
-        result["note"] = "started_at is in the future — the clock was reset to zero; correct the stamp"
+        result["note"] = ("started_at is in the future — the clock cannot judge this run; "
+                          "correct the stamp with `clock --new-run`")
     return result
 
 

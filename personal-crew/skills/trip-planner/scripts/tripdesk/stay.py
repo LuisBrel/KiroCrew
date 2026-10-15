@@ -50,6 +50,12 @@ def candidate(kind: str, name: str, *, price: dict, basis: str, nights: int, par
             raise StayError(f"{name}: the {label} is in {item['currency']}, the price in {currency}")
     if min_nights is not None and int(min_nights) > int(nights):
         raise StayError(f"{name}: needs {min_nights} nights, this stay is {nights}")
+    if evidence is not None and not isinstance(evidence, list):
+        # A bare string used to be stored as-is and then iterated per character: the page
+        # printed "s (missing), r (missing), …" and the gate did not notice.
+        raise StayError(f"{name}: evidence must be a list of evidence ids")
+    if evidence and not all(isinstance(item, str) for item in evidence):
+        raise StayError(f"{name}: every evidence id must be text")
     if private is None:
         # A dorm is shared unless the candidate says otherwise; a hotel room is not.
         private = kind not in SHARED_ROOM_KINDS

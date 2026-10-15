@@ -124,7 +124,33 @@ def _ids(entry: dict | None) -> list[str]:
     found = entry.get("evidence") or entry.get("sources") or []
     if isinstance(found, str):
         return [found]
+    if not isinstance(found, list):
+        # A number, a dict or a bool where a list of ids belongs: no ids, not a crash.
+        return []
     return [str(x) for x in found]
+
+
+def _dict(value) -> dict:
+    """A value used as an object, or `{}` — and the caller reports the type it was not.
+
+    A workspace file is a thing a person edits by hand and a host tool writes, so a wrong
+    type is the normal way it goes wrong. 6,312 single-fault mutations of a passing
+    workspace produced 1,849 Python tracebacks before these guards existed — a stack trace
+    where the CLI promises a named refusal.
+    """
+    return value if isinstance(value, dict) else {}
+
+
+def _list(value) -> list:
+    return value if isinstance(value, list) else []
+
+
+def _wrong_type(value, expected: type, where: str, errors: list[str]) -> bool:
+    """Report a value of the wrong shape, once, with the shape it should have."""
+    if value is None or isinstance(value, expected):
+        return False
+    errors.append(f"{where} must be {'an object' if expected is dict else 'a list'}")
+    return True
 
 
 def _check_price(price: dict | None, where: str, errors: list[str]) -> None:
@@ -163,7 +189,16 @@ def check(slug: str) -> dict:
         for key in REQUIRED_REQUEST:
             if request.get(key) in (None, "", [], {}):
                 errors.append(f"request.json: {key} is missing")
-        budget = request.get("budget") or {}
+        party = request.get("party")
+        # A number here killed the renderer with `object of type 'int' has no len()`, and a
+        # string printed its *character count* as the party size ("20 travellers" for three).
+        if not isinstance(party, list) or not party:
+            errors.append("request.json: party must be a non-empty list of travellers")
+        elif not all(isinstance(person, dict) for person in party):
+            errors.append("request.json: every traveller in party must be an object")
+        budget = _dict(request.get("budget"))
+        if _wrong_type(request.get("budget"), dict, "request.json: budget", errors):
+            pass
         for key in ("amount", "currency", "basis"):
             if budget.get(key) in (None, ""):
                 errors.append(f"request.json: budget.{key} is missing")
@@ -269,9 +304,12 @@ def check(slug: str) -> dict:
                 errors.append(f"{where}: evidence id {rid} does not exist")
 
     options = data["options"]
-    if not isinstance(options, dict) or not options.get("alternatives"):
+    alternatives = _list(_dict(options).get("alternatives"))
+    if not isinstance(options, dict) or not alternatives:
         errors.append("options.json: no alternatives recorded")
-    elif len(options["alternatives"]) < 2:
+    elif not all(isinstance(alt, dict) for alt in alternatives):
+        errors.append("options.json: every alternative must be an object")
+    elif len(alternatives) < 2:
         # Two to four alternatives is the checkpoint the intake promises: one option is a
         # decision already taken, and `compare` refuses to rank it.
         errors.append(
@@ -279,7 +317,7 @@ def check(slug: str) -> dict:
             "(references/intake.md)"
         )
     else:
-        for index, alt in enumerate(options["alternatives"]):
+        for index, alt in enumerate(alternatives):
             where = f"option {alt.get('id') or index}"
             total = alt.get("total")
             if not total:
@@ -291,17 +329,29 @@ def check(slug: str) -> dict:
     if not isinstance(plan, dict):
         errors.append("plan.json is missing or unreadable")
     else:
-        days = plan.get("days") or []
+        days = plan.get("days")
+        if _wrong_type(days, list, "plan: days", errors):
+            days = []
+        days = _list(days)
         if not days:
             errors.append("plan: no days")
+        if not all(isinstance(day, dict) for day in days):
+            errors.append("plan: every day must be an object")
+            days = [day for day in days if isinstance(day, dict)]
         dates = {str(d.get("date")) for d in days}
         for day in days:
             where = f"day {day.get('date')}"
-            variants = day.get("variants") or {}
+            variants = day.get("variants")
+            if _wrong_type(variants, dict, f"{where}: variants", errors):
+                variants = {}
+            variants = _dict(variants)
             for key in VARIANT_KEYS:
-                if not (variants.get(key) or {}).get("items"):
+                if not _list(_dict(variants.get(key)).get("items")):
                     errors.append(f"{where}: no {key} variant")
             alternate = day.get("weather_alternate")
+            if _wrong_type(alternate, dict, f"{where}: weather_alternate", errors):
+                alternate = {}
+            alternate = _dict(alternate)
             if not alternate:
                 errors.append(f"{where}: no weather alternate")
             else:
@@ -309,15 +359,29 @@ def check(slug: str) -> dict:
                 if swap and str(swap) not in dates:
                     errors.append(f"{where}: weather alternate swaps with {swap}, which is not a day in the plan")
             for key in VARIANT_KEYS:
-                for item in (variants.get(key) or {}).get("items") or []:
+                for item in _list(_dict(variants.get(key)).get("items")):
+                    if not isinstance(item, dict):
+                        errors.append(f"{where}/{key}: every item must be an object")
+                        continue
                     name = item.get("name", "?")
                     resolve(item, f"{where}/{key}/{name}")
                     cost = item.get("cost")
+                    if _wrong_type(cost, dict, f"{where}/{key}/{name}: cost", errors):
+                        cost = {}
+                    cost = _dict(cost)
                     if cost and not (cost.get("currency") and cost.get("as_of")):
                         errors.append(f"{where}/{key}/{name}: cost needs currency and as_of")
+                    if not isinstance(item.get("booking", {}), dict):
+                        errors.append(f"{where}/{key}/{name}: booking must be an object, not prose")
                     if item.get("unverified"):
                         warnings.append(f"{where}/{key}/{name}: unverified — the artifact must carry the label")
-        for leg in plan.get("legs") or []:
+        legs = plan.get("legs")
+        if _wrong_type(legs, list, "plan: legs", errors):
+            legs = []
+        for leg in _list(legs):
+            if not isinstance(leg, dict):
+                errors.append("plan: every leg must be an object")
+                continue
             where = f"leg {leg.get('from')} -> {leg.get('to')}"
             if not leg.get("tz_offset"):
                 errors.append(f"{where}: no time zone offset")
@@ -325,7 +389,10 @@ def check(slug: str) -> dict:
                 errors.append(f"{where}: no arrival date (an overnight leg lands on a different day)")
             if leg.get("price"):
                 _check_price(leg["price"], where, errors)
-        budget = plan.get("budget") or {}
+        budget = plan.get("budget")
+        if _wrong_type(budget, dict, "plan: budget", errors):
+            budget = {}
+        budget = _dict(budget)
         budget_total = budget.get("total")
         # _check_price is applied to option totals and leg prices; the headline total of
         # the whole plan was checked for truthiness alone, so a string passed the gate and
@@ -336,15 +403,19 @@ def check(slug: str) -> dict:
             for key in ("amount", "currency"):
                 if budget_total.get(key) in (None, ""):
                     errors.append(f"plan: the budget total is missing {key}")
-        alternatives = (options or {}).get("alternatives") or []
         chosen = plan.get("chosen")
+        if _wrong_type(chosen, dict, "plan: chosen", errors):
+            chosen = {}
+        chosen = _dict(chosen)
         if len(alternatives) >= 2 and not chosen:
             errors.append(
                 "plan: no chosen alternative is recorded — a shortlist is a checkpoint, not "
                 "decoration (trip.py compare <slug> --choose <id> --why \"...\")")
         if chosen:
-            known = {alt.get("id") for alt in alternatives}
-            if chosen.get("id") not in known:
+            # Ids are stringified: a list where an id belongs is unhashable, and building a
+            # set of them raised `TypeError: unhashable type: 'list'` out of the gate.
+            known = {str(alt.get("id")) for alt in alternatives if isinstance(alt, dict)}
+            if str(chosen.get("id")) not in known:
                 errors.append(f"plan: the chosen alternative {chosen.get('id')!r} is not in options.json")
             if not str(chosen.get("why") or "").strip():
                 errors.append("plan: the chosen alternative says nothing about why")
@@ -352,7 +423,13 @@ def check(slug: str) -> dict:
                 errors.append("plan: the chosen alternative has no total recorded")
         if not str(budget.get("unknown_spend") or "").strip():
             errors.append("plan: budget has no unknown_spend line — state what cannot be known")
-        for index, line in enumerate(budget.get("lines") or []):
+        lines = budget.get("lines")
+        if _wrong_type(lines, list, "plan: budget lines", errors):
+            lines = []
+        for index, line in enumerate(_list(lines)):
+            if not isinstance(line, dict):
+                errors.append(f"budget line {index + 1}: must be an object")
+                continue
             where = f"budget line {index + 1} ({line.get('category')})"
             if not line.get("category"):
                 errors.append(f"{where}: no category")
@@ -378,7 +455,10 @@ def check(slug: str) -> dict:
                 errors.append(f"{where}: needs evidence ids, or estimate: true with a basis")
             elif not str(line.get("basis") or "").strip():
                 errors.append(f"{where}: an estimate needs a basis")
-        for index, pitch_entry in enumerate(plan.get("pitch") or []):
+        for index, pitch_entry in enumerate(_list(plan.get("pitch"))):
+            if not isinstance(pitch_entry, dict):
+                errors.append(f"pitch {index + 1}: must be an object")
+                continue
             where = f"pitch {index + 1}"
             if not str(pitch_entry.get("sentence") or "").strip():
                 errors.append(f"{where}: empty sentence")
@@ -404,8 +484,8 @@ def check(slug: str) -> dict:
         "warnings": warnings,
         "counts": {
             "evidence": len(known_ids),
-            "alternatives": len((options or {}).get("alternatives") or []),
-            "days": len((plan or {}).get("days") or []),
+            "alternatives": len(_list(_dict(options).get("alternatives"))),
+            "days": len(_list(_dict(plan).get("days"))),
             "nights": skeleton_mod.nights_total(data["skeleton"] or {}),
         },
         "note": "ok means complete, cited and labelled — not that any fact is true.",

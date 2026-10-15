@@ -172,6 +172,59 @@ class BudgetMoneyTests(unittest.TestCase):
         self.assertTrue(any("inside a EUR total" in e for e in errors), errors)
 
 
+class ShapeFuzzTests(unittest.TestCase):
+    """A workspace file is hand-edited, so a wrong type is the normal way it goes wrong.
+
+    A mutation sweep over a passing workspace — every node, each replaced by a wrong-typed
+    value — produced 1,849 Python tracebacks and 182 cases where `check` said ok and `render`
+    raised. This is a bounded version of that sweep: it must stay at zero.
+    """
+
+    WRONG = [["x"], "text", 7, True, None, [], {}]
+
+    def _nodes(self, value, path=()) -> list[tuple[tuple, object]]:
+        out = []
+        if isinstance(value, dict):
+            for key, item in value.items():
+                out.append((path, key))
+                out.extend(self._nodes(item, path + (key,)))
+        elif isinstance(value, list):
+            for index, item in enumerate(value):
+                out.append((path, index))
+                out.extend(self._nodes(item, path + (index,)))
+        return out
+
+    def _get(self, doc, path):
+        for step in path:
+            doc = doc[step]
+        return doc
+
+    def test_no_wrong_typed_value_makes_the_gate_or_the_renderer_raise(self) -> None:
+        from render_trip_artifact import RenderError, render
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ("request.json", "skeleton.json", "options.json"):
+                tripfix.build(root)
+                tripped = root / "data" / "trips" / SLUG / name
+                original = json.loads(tripped.read_text(encoding="utf-8"))
+                for path, key in self._nodes(original)[:5]:
+                    for wrong in self.WRONG:
+                        with self.subTest(file=name, path=path, key=key, wrong=wrong):
+                            tripfix.build(root)
+                            doc = json.loads(tripped.read_text(encoding="utf-8"))
+                            self._get(doc, path)[key] = wrong
+                            tripped.write_text(json.dumps(doc), encoding="utf-8")
+                            checked = workspace.check(SLUG)          # must not raise
+                            try:
+                                render(SLUG)
+                            except RenderError:
+                                pass                                  # a named refusal is allowed
+                            except Exception as exc:                   # noqa: BLE001
+                                self.fail(f"render raised {type(exc).__name__} on {name} {path}[{key}]={wrong!r}")
+                            self.assertIsInstance(checked["ok"], bool)
+
+
 class WrongTypeFileTests(unittest.TestCase):
     """A hand-edited workspace file of the wrong type is a named refusal, not a traceback."""
 

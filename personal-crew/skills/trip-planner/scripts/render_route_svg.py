@@ -38,7 +38,9 @@ def _project(stops: list[dict]) -> tuple[list[tuple[float, float]], bool]:
 
 
 def route_svg(skeleton: dict, *, title: str = "Route") -> str:
-    stops = [s for s in (skeleton.get("stops") or []) if s.get("place")]
+    raw_stops = skeleton.get("stops") if isinstance(skeleton, dict) else None
+    stops = [s for s in (raw_stops if isinstance(raw_stops, list) else [])
+             if isinstance(s, dict) and s.get("place")]
     if not stops:
         return '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="no stops yet" width="1" height="1"></svg>'
     points, from_coords = _project(stops)
@@ -46,7 +48,10 @@ def route_svg(skeleton: dict, *, title: str = "Route") -> str:
     dots, labels = [], []
     for (x, y), stop in zip(points, stops):
         dots.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="7" fill="#2f6f4f" stroke="#fff" stroke-width="2"/>')
-        nights = int(stop.get("nights") or 0)
+        try:
+            nights = int(stop.get("nights") or 0)
+        except (TypeError, ValueError):
+            nights = 0
         labels.append(
             f'<text x="{x:.1f}" y="{y - 16:.1f}" text-anchor="middle" font-size="14" fill="currentColor">'
             f"{_esc(str(stop['place']))}</text>"

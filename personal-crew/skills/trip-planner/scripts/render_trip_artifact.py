@@ -59,6 +59,15 @@ def _esc(value) -> str:
     return html.escape(str(value if value is not None else ""), quote=True)
 
 
+def _as_dict(value) -> dict:
+    """A value used as an object, or `{}`. A hand-edited file is the normal way this goes wrong."""
+    return value if isinstance(value, dict) else {}
+
+
+def _as_list(value) -> list:
+    return value if isinstance(value, list) else []
+
+
 def _safe_url(value) -> str:
     """A URL that may become a link, or nothing.
 
@@ -97,9 +106,13 @@ def _link(rid: str, records: dict[str, dict]) -> str:
     return f'{label} <span class="meta">({tag})</span>{warn}'
 
 
-def _ids(entry: dict) -> list[str]:
-    found = (entry or {}).get("evidence") or []
-    return [str(x) for x in (found if isinstance(found, list) else [found])]
+def _ids(entry) -> list[str]:
+    found = _as_dict(entry).get("evidence") or []
+    if isinstance(found, str):
+        return [found]
+    if not isinstance(found, list):
+        return []
+    return [str(x) for x in found]
 
 
 def _date_of(entry: dict, records: dict[str, dict]) -> str:
@@ -144,14 +157,17 @@ def _item(item: dict, records: dict[str, dict]) -> str:
         bits.append(_esc(item["start"]))
     if item.get("minutes"):
         bits.append(f'{_esc(item["minutes"])} min')
-    cost = item.get("cost") or {}
+    cost = _as_dict(item.get("cost"))
     if cost.get("amount") is not None:
         # output-format §7: no number without the day it was read — and the day is the one
         # the cited record carries, not the plan's own copy of it, which nothing checks and
         # which printed `read 1999-01-01` beside a record read today.
         written = _date_of(item, records) or str(cost.get("as_of") or "")[:10]
         read = f" (read {_esc(written)})" if written else ""
-        bits.append(f'{_esc(cost.get("amount"))} {_esc(cost.get("currency", ""))}{read}'.strip())
+        # A number with no currency is not a price: say so rather than printing a bare
+        # figure the gate has already refused.
+        money = f'{cost.get("amount")} {cost.get("currency") or "(no currency recorded)"}'
+        bits.append(f"{_esc(money)}{read}".strip())
     address = f' — {_esc(item["address"])}' if item.get("address") else ""
     # Coordinates sit with the stop they belong to, and only when the plan really has
     # them: the card is read at a venue with no signal, where a wrong pin is worse than
@@ -161,7 +177,11 @@ def _item(item: dict, records: dict[str, dict]) -> str:
     if spot and spot.get("lat") is not None and spot.get("lon") is not None:
         where = f'<div class="meta">{_esc(spot.get("lat"))}, {_esc(spot.get("lon"))}</div>'
     flags = f' <span class="warn">{LABEL_UNVERIFIED}</span>' if item.get("unverified") else ""
-    booking = item.get("booking") or {}
+    # A booking written as prose ("call Casa Kyoto on the day, in Japanese") is a plausible
+    # authoring shape, and it took the whole artifact down with
+    # `'str' object has no attribute 'items'`.
+    raw_booking = item.get("booking")
+    booking = raw_booking if isinstance(raw_booking, dict) else ({"note": str(raw_booking)} if raw_booking else {})
     # The key is attacker-influenced too: a booking dict from a page or a writer can put
     # a tag in the key, and escaping only the value left `<script>` alive in the artifact.
     book_bits = " · ".join(f"{_esc(k)}: {_esc(v)}" for k, v in booking.items() if v)
@@ -190,19 +210,22 @@ def render(slug: str) -> dict:
             "request.json exists but is not a readable intake — check refuses this workspace, "
             "so there is nothing to render")
     data = workspace.load(slug)
-    request = data["request"] or {}
-    profile = data["profile"] or {}
-    skeleton = data["skeleton"] or {}
-    options = data["options"] or {}
-    plan = data["plan"] or {}
+    # `or {}` keeps a non-empty list or string, so a single wrong-typed top-level value used
+    # to reach the first `.get()` and end the render in a traceback. Everything the page
+    # reads is coerced here; the gate names the type it should have been.
+    request = _as_dict(data["request"])
+    profile = _as_dict(data["profile"])
+    skeleton = _as_dict(data["skeleton"])
+    options = _as_dict(data["options"])
+    plan = _as_dict(data["plan"])
     # First record wins for an id: the appendix used to keep the last, so a duplicated id
     # pointed the plan's citations at a claim that was not the one it was composed from.
     records: dict[str, dict] = {}
     for record in data["evidence"].all():
         records.setdefault(record["id"], record)
 
-    parties = request.get("party") or []
-    budget_request = request.get("budget") or {}
+    parties = request.get("party") if isinstance(request.get("party"), list) else []
+    budget_request = _as_dict(request.get("budget"))
     date_line = (
         f'{_esc(request.get("date_start"))} → {_esc(request.get("date_end"))}'
         if request.get("date_kind") == "fixed"
@@ -213,31 +236,48 @@ def render(slug: str) -> dict:
     out.append(
         f'<h1>{_esc(request.get("destination", slug))}</h1>'
         f'<p class="meta">from {_esc(request.get("departure"))} · {date_line} · '
-        f'{len(parties)} traveller{"s" if len(parties) != 1 else ""} · '
+        # A party the intake did not record as a list is not zero travellers: the page says
+        # so and the gate's banner above gives the reason.
+        f'{(str(len(parties)) + " traveller" + ("" if len(parties) == 1 else "s")) if parties else "party not recorded"} · '
         f'budget {_esc(budget_request.get("amount"))} {_esc(budget_request.get("currency"))} '
         f'({_esc(budget_request.get("basis"))})</p>'
     )
 
-    unknown_categories = [name for name, item in (profile.get("categories") or {}).items() if str((item or {}).get("value", "")).lower() == "unknown"]
+    unknown_categories = [name for name, item in _as_dict(profile.get("categories")).items()
+                          if str(_as_dict(item).get("value", "")).lower() == "unknown"]
     if unknown_categories:
         out.append(f'<p class="warn">Could not confirm: {_esc(", ".join(sorted(unknown_categories)))}</p>')
 
+    # The page is what gets opened, and `render` used to publish a plan the gate refuses —
+    # a missing variant simply absent, no notice anywhere. The verdict travels with it now:
+    # a refused plan is still rendered (a partial page is useful) and says so at the top.
+    verdict = workspace.check(slug)
+    if not verdict["ok"]:
+        errors = verdict["errors"]
+        out.append(f'<p class="warn">This plan does not pass its own gate — {len(errors)} '
+                   f'problem(s). It is published because it is still the best available record, '
+                   f'not because it is finished.</p><ul>'
+                   + "".join(f'<li class="warn">{_esc(e)}</li>' for e in errors[:12])
+                   + (f'<li class="warn">… and {len(errors) - 12} more</li>' if len(errors) > 12 else "")
+                   + "</ul>")
+
     out.append("<h2>Route</h2>")
     out.append(f"<figure>{route_svg(skeleton, title=_esc(request.get('destination', '')))}</figure>")
-    if skeleton.get("stops"):
+    skeleton_stops = [s for s in _as_list(skeleton.get("stops")) if isinstance(s, dict)]
+    if skeleton_stops:
         rows = "".join(
             f'<tr><td>{_esc(s.get("place"))}</td><td>{_esc(s.get("nights"))}</td><td>{_esc((s.get("tz") or ""))}</td></tr>'
-            for s in skeleton["stops"]
+            for s in skeleton_stops
         )
         out.append(f'<table><tr><th>Stop</th><th>Nights</th><th>Zone</th></tr>{rows}</table>')
 
-    if plan.get("legs"):
+    if _as_list(plan.get("legs")):
         rows = "".join(
             f'<tr><td>{_esc(l.get("from"))} → {_esc(l.get("to"))}</td><td>{_esc(l.get("mode"))}</td>'
             f'<td>{_esc(l.get("depart"))}</td><td>{_esc(l.get("arrive"))}</td><td>{_esc(l.get("arrival_date"))} {_esc(l.get("tz_offset"))}</td>'
-            f'<td>{_esc((l.get("price") or {}).get("amount"))} {_esc((l.get("price") or {}).get("currency"))}'
-            f'{" · " + _esc((l.get("price") or {}).get("terms")) if (l.get("price") or {}).get("terms") else ""}</td></tr>'
-            for l in plan["legs"]
+            f'<td>{_esc(_as_dict(l.get("price")).get("amount"))} {_esc(_as_dict(l.get("price")).get("currency"))}'
+            f'{" · " + _esc(_as_dict(l.get("price")).get("terms")) if _as_dict(l.get("price")).get("terms") else ""}</td></tr>'
+            for l in [x for x in _as_list(plan.get("legs")) if isinstance(x, dict)]
         )
         out.append(f'<table><tr><th>Leg</th><th>Mode</th><th>Departs</th><th>Arrives</th><th>Arrival date · zone</th><th>Total</th></tr>{rows}</table>')
 
@@ -279,10 +319,12 @@ def render(slug: str) -> dict:
     if options.get("alternatives"):
         out.append("<h2>Options compared</h2>")
         rows = []
-        for alt in options["alternatives"]:
-            total = (alt.get("total") or {}).get("price") or {}
-            included = ", ".join(total.get("total_included") or [])
-            as_of = _date_of(alt.get("total") or {}, records) or str(total.get("as_of") or "")[:10]
+        for alt in [a for a in _as_list(options.get("alternatives")) if isinstance(a, dict)]:
+            if not isinstance(alt, dict):
+                continue
+            total = _as_dict(_as_dict(alt.get("total")).get("price"))
+            included = ", ".join(str(x) for x in _as_list(total.get("total_included")))
+            as_of = _date_of(_as_dict(alt.get("total")), records) or str(total.get("as_of") or "")[:10]
             rows.append(
                 f'<tr><td>{_esc(alt.get("summary"))}</td>'
                 f'<td>{_esc(total.get("amount"))} {_esc(total.get("currency"))}<div class="meta">as of {_esc(as_of or "no read date")}</div></td>'
@@ -310,7 +352,7 @@ def render(slug: str) -> dict:
         out.append(f'<p class="meta">{nights} night(s) for {party} · '
                    f'{_esc(stays.get("currency"))} · compared on {_esc(stays.get("as_of"))}</p>')
         rows = []
-        for cand in stays["candidates"]:
+        for cand in [c for c in _as_list(stays.get("candidates")) if isinstance(c, dict)]:
             # The same words the reference uses: the flag is about the room, not the kind.
             has = ["room to itself" if cand.get("private") else "shared room"]
             if cand.get("kitchen"):
@@ -328,9 +370,9 @@ def render(slug: str) -> dict:
         if choice:
             out.append(f'<p><b>{_esc(choice.get("kind"))} — {_esc(choice.get("name"))}</b>: '
                        f'{_esc(stays.get("why"))}</p>')
-        for note in stays.get("notes") or []:
+        for note in _as_list(stays.get("notes")):
             out.append(f'<p class="meta">{_esc(note)}</p>')
-        for gone in stays.get("disqualified") or []:
+        for gone in [g for g in _as_list(stays.get("disqualified")) if isinstance(g, dict)]:
             out.append(f'<p class="meta">ruled out: {_esc(gone.get("name"))} ({_esc(gone.get("kind"))}) — '
                        f'{_esc(gone.get("why"))}</p>')
         if not choice:
@@ -338,9 +380,11 @@ def render(slug: str) -> dict:
 
     # The profile's emergency numbers belong on the card itself: the card is what gets
     # carried to a venue with no signal, and the appendix is not where anyone looks then.
-    emergency = ((profile.get("categories") or {}).get("emergency_numbers") or {}).get("value")
-    for day in plan.get("days") or []:
-        alternate = day.get("weather_alternate") or {}
+    emergency = _as_dict(_as_dict(profile.get("categories")).get("emergency_numbers")).get("value")
+    for day in _as_list(plan.get("days")):
+        if not isinstance(day, dict):
+            continue
+        alternate = _as_dict(day.get("weather_alternate"))
         swap = alternate.get("swaps_with")
         # One day is one printed card: the sheet break belongs to the day, not to each
         # variant, or a seven-day trip prints twenty-one sheets.
@@ -354,31 +398,33 @@ def render(slug: str) -> dict:
         card_facts.append("booking reference ____")
         out.append(f'<p class="meta">{_esc(" · ".join(card_facts))}</p>')
         for variant in ("balanced", "chill", "active"):
-            items = ((day.get("variants") or {}).get(variant) or {}).get("items") or []
+            variant_body = _as_dict(_as_dict(day.get("variants")).get(variant))
+            items = [i for i in _as_list(variant_body.get("items")) if isinstance(i, dict)]
             if not items:
                 continue
             out.append(f'<div class="variant"><b>{variant}</b><ul>{"".join(_item(i, records) for i in items)}</ul></div>')
         out.append("</section>")
 
-    budget = plan.get("budget") or {}
+    budget = _as_dict(plan.get("budget"))
     if budget:
         out.append("<h2>Budget</h2>")
         rows = "".join(
             f'<tr><td>{_esc(line.get("category"))}</td><td>{_esc(line.get("amount"))} {_esc(line.get("currency"))}'
             + (f'<div class="meta">{"read " + _esc(_date_of(line, records)) if _date_of(line, records) else "estimate"}</div>')
             + "</td></tr>"
-            for line in budget.get("lines") or []
+            for line in [x for x in _as_list(budget.get("lines")) if isinstance(x, dict)]
         )
         raw_total = budget.get("total")
         if isinstance(raw_total, dict):
             rows += f'<tr><th>Total</th><th>{_esc(raw_total.get("amount"))} {_esc(raw_total.get("currency"))}'
             # The total is a sum of the lines above, so its date is theirs: the newest day
             # any of them was read, or "estimate" when the number is partly a guess.
-            dates = sorted(d for d in (_date_of(line, records) for line in budget.get("lines") or []) if d)
-            if budget.get("lines"):
+            budget_lines = [line for line in _as_list(budget.get("lines")) if isinstance(line, dict)]
+            dates = sorted(d for d in (_date_of(line, records) for line in budget_lines) if d)
+            if budget_lines:
                 rows += (f'<div class="meta">a sum of the lines above, read '
                          f'{_esc(dates[-1] if dates else "on no recorded day")}'
-                         f'{" — partly an estimate" if any(line.get("estimate") for line in budget["lines"]) else ""}</div>')
+                         f'{" — partly an estimate" if any(line.get("estimate") for line in budget_lines) else ""}</div>')
             if raw_total.get("per_person") is not None:
                 rows += f'<div class="meta">{_esc(raw_total.get("per_person"))} per person</div>'
             if raw_total.get("per_day") is not None:
@@ -390,13 +436,13 @@ def render(slug: str) -> dict:
         out.append(f"<table>{rows}</table>")
         out.append(f'<p class="meta">Not knowable from here: {_esc(budget.get("unknown_spend"))}</p>')
 
-    if plan.get("pitch"):
+    if _as_list(plan.get("pitch")):
         out.append("<h2>Why this plan</h2>")
-        for entry in plan["pitch"]:
+        for entry in [e for e in _as_list(plan.get("pitch")) if isinstance(e, dict)]:
             links = ", ".join(_link(r, records) for r in _ids(entry))
             out.append(f'<p>{_esc(entry.get("sentence"))} <span class="meta">[{links}]</span></p>')
 
-    emergency = ((profile.get("categories") or {}).get("emergency_numbers") or {}).get("value")
+    emergency = _as_dict(_as_dict(profile.get("categories")).get("emergency_numbers")).get("value")
     out.append("<h2>Sources &amp; evidence</h2>")
     if emergency:
         out.append(f'<p class="meta">Emergency numbers: {_esc(emergency)}</p>')
@@ -430,14 +476,15 @@ def render(slug: str) -> dict:
     # grounds. Every line of it cites an evidence id, as the artifact's does.
     provenance = [f"# Provenance — {request.get('destination', slug)}", "",
                   f"{request.get('date_start')} → {request.get('date_end')} · from "
-                  f"{request.get('departure')} · {len(parties)} traveller(s)", ""]
-    chosen = plan.get("chosen") or {}
+                  f"{request.get('departure')} · "
+                  f"{str(len(parties)) + ' traveller(s)' if parties else 'party not recorded'}", ""]
+    chosen = _as_dict(plan.get("chosen"))
     if chosen:
         provenance += ["## What was chosen, and why", "",
                        f"- **{chosen.get('summary') or chosen.get('id')}** — {chosen.get('total')} "
                        f"{chosen.get('currency')}",
                        f"- because: {chosen.get('why')}"]
-        for cheaper in chosen.get("cheaper_than_chosen") or []:
+        for cheaper in [c for c in _as_list(chosen.get("cheaper_than_chosen")) if isinstance(c, dict)]:
             provenance.append(
                 f"- a cheaper option was available: {cheaper.get('summary')} "
                 f"({cheaper.get('total')} {chosen.get('currency')}) — it was not taken")
@@ -462,9 +509,9 @@ def render(slug: str) -> dict:
         elif not preferences:
             provenance.append("- no preferences were stated, so the cheapest of them was taken")
         provenance.append("")
-    if plan.get("pitch"):
+    if _as_list(plan.get("pitch")):
         provenance += ["## Why this plan", ""]
-        for entry in plan["pitch"]:
+        for entry in [e for e in _as_list(plan.get("pitch")) if isinstance(e, dict)]:
             provenance.append(f"- {entry.get('sentence')} [{' '.join(_ids(entry))}]")
         provenance.append("")
     provenance += ["## Sources", "",
@@ -475,7 +522,7 @@ def render(slug: str) -> dict:
                           f"{record.get('url') or record.get('source')} "
                           f"[{str(record.get('retrieved_at'))[:10]}]")
     provenance += ["", "## What is not known", "",
-                   "- " + str((plan.get("budget") or {}).get("unknown_spend") or "nothing was recorded"),
+                   "- " + str(_as_dict(plan.get("budget")).get("unknown_spend") or "nothing was recorded"),
                    "- the check proves the plan is complete, cited and labelled, never that a fact is true",
                    ""]
     (data["dir"] / "PROVENANCE.md").write_text("\n".join(provenance), encoding="utf-8")
@@ -489,17 +536,19 @@ def render(slug: str) -> dict:
         "slug": slug,
         "artifact": str(relative),
         "bytes": len(page.encode("utf-8")),
-        "days": len(plan.get("days") or []),
+        "days": len(_as_list(plan.get("days"))),
         "evidence_lines": len(records),
         "blocked": [r["id"] for r in records.values() if r.get("status") == "blocked"],
         "unverified_items": sum(
             1
-            for day in plan.get("days") or []
-            for variant in (day.get("variants") or {}).values()
-            for item in (variant or {}).get("items") or []
+            for day in [d for d in _as_list(plan.get("days")) if isinstance(d, dict)]
+            for variant in _as_dict(day.get("variants")).values()
+            for item in [i for i in _as_list(_as_dict(variant).get("items")) if isinstance(i, dict)]
             if item.get("unverified")
         ),
         "images": len(images),
+        "check_ok": verdict["ok"],
+        "check_errors": verdict["errors"],
         "provenance": f"data/trips/{slug}/PROVENANCE.md",
     }
     (data["dir"] / "render.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")

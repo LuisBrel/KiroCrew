@@ -123,24 +123,44 @@ def set_category(profile: dict, name: str, value: dict) -> dict:
     return profile
 
 
+def _categories(profile: dict) -> dict:
+    """The category map as an object. A list or a string here is `{}`, not a crash."""
+    cats = (profile or {}).get("categories")
+    return cats if isinstance(cats, dict) else {}
+
+
 def missing(profile: dict) -> list[str]:
-    cats = profile.get("categories") or {}
-    return [name for name in REQUIRED_CATEGORIES if name not in cats or not (cats[name] or {}).get("value")]
+    cats = _categories(profile)
+    out = []
+    for name in REQUIRED_CATEGORIES:
+        item = cats.get(name)
+        if not isinstance(item, dict) or not item.get("value"):
+            out.append(name)
+    return out
 
 
 def unknown(profile: dict) -> list[str]:
-    cats = profile.get("categories") or {}
-    return [n for n in REQUIRED_CATEGORIES if str((cats.get(n) or {}).get("value", "")).strip().lower() == "unknown"]
+    cats = _categories(profile)
+    out = []
+    for name in REQUIRED_CATEGORIES:
+        item = cats.get(name)
+        value = item.get("value", "") if isinstance(item, dict) else ""
+        if str(value).strip().lower() == "unknown":
+            out.append(name)
+    return out
 
 
 def undated(profile: dict) -> list[str]:
     """Entries with no source or no read date — a claim nobody can check."""
-    cats = profile.get("categories") or {}
-    return [
-        n
-        for n in REQUIRED_CATEGORIES
-        if n in cats and (not (cats[n] or {}).get("source") or not (cats[n] or {}).get("retrieved_at"))
-    ]
+    cats = _categories(profile)
+    out = []
+    for name in REQUIRED_CATEGORIES:
+        item = cats.get(name)
+        if name not in cats:
+            continue
+        if not isinstance(item, dict) or not item.get("source") or not item.get("retrieved_at"):
+            out.append(name)
+    return out
 
 
 def stale(profile: dict, now: datetime | None = None) -> dict[str, float]:
@@ -148,8 +168,11 @@ def stale(profile: dict, now: datetime | None = None) -> dict[str, float]:
     now = now or datetime.now(UTC)
     cats = profile.get("categories") or {}
     out: dict[str, float] = {}
+    if not isinstance(cats, dict):
+        return out
     for name, ttl in TTL_DAYS.items():
-        item = cats.get(name) or {}
+        item = cats.get(name)
+        item = item if isinstance(item, dict) else {}
         stamp = item.get("retrieved_at")
         if not stamp:
             continue
@@ -179,8 +202,10 @@ def future_categories(profile: dict, now: datetime | None = None) -> list[str]:
     now = now or datetime.now(UTC)
     cats = profile.get("categories") or {}
     out = set()
+    if not isinstance(cats, dict):
+        return out
     for name, item in cats.items():
-        read_at = _parse_stamp((item or {}).get("retrieved_at"))
+        read_at = _parse_stamp((item or {}).get("retrieved_at") if isinstance(item, dict) else None)
         if read_at and read_at > now + timedelta(minutes=5):
             out.add(name)
     return sorted(out)
@@ -188,11 +213,15 @@ def future_categories(profile: dict, now: datetime | None = None) -> list[str]:
 
 def unparsable(profile: dict) -> list[str]:
     """Categories whose read date cannot be parsed — named, never an `Infinity`."""
-    cats = profile.get("categories") or {}
-    return sorted(
-        name for name, item in cats.items()
-        if (item or {}).get("retrieved_at") and _parse_stamp(item.get("retrieved_at")) is None
-    )
+    cats = profile.get("categories")
+    if not isinstance(cats, dict):
+        return []
+    out = []
+    for name, item in cats.items():
+        stamp = item.get("retrieved_at") if isinstance(item, dict) else None
+        if stamp and _parse_stamp(stamp) is None:
+            out.append(name)
+    return sorted(out)
 
 
 def completeness(profile: dict, now: datetime | None = None) -> dict:

@@ -83,6 +83,15 @@ class ClockTests(unittest.TestCase):
         self.assertFalse(result["over_limit"])
         self.assertIn("cannot judge", result["note"])
 
+    def test_a_stamp_in_the_future_does_not_claim_a_run_overran(self) -> None:
+        """It used to report `over_limit: true` with `elapsed: 0.0` — and `clock` wrote a
+        PARTIAL.md saying the run stopped at its limit, contradicting its own JSON."""
+        ahead = (datetime.now(UTC) + timedelta(minutes=10)).isoformat()
+        result = limits.clock(ahead, limit_minutes=-10_000)
+        self.assertEqual(result["elapsed_minutes"], 0.0)
+        self.assertFalse(result["over_limit"])
+        self.assertIn("future", result["note"])
+
     def test_init_stamps_the_run_so_the_clock_has_a_start(self) -> None:
         """Nothing used to write `created_at`, so the declared limit could never bite."""
         with tempfile.TemporaryDirectory() as tmp:

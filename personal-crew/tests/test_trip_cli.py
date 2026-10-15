@@ -194,6 +194,41 @@ class CliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn("names no offers", json.loads(result.stdout)["error"])
 
+    def test_rules_with_no_rules_refuses_instead_of_passing(self) -> None:
+        tripfix.build(self.root)
+        payload = self.root / "no-rules.json"
+        payload.write_text(json.dumps({"rules": {}, "dates": ["2026-11-01"]}), encoding="utf-8")
+        result = self.run_cli("rules", SLUG, "--rules", str(payload))
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("names no rules", json.loads(result.stdout)["error"])
+
+    def test_a_wrong_shaped_payload_refuses_before_writing_anything(self) -> None:
+        tripfix.build(self.root)
+        before = (self.root / "data" / "trips" / SLUG / "skeleton.json").read_text(encoding="utf-8")
+        payload = self.root / "bad-skeleton.json"
+        payload.write_text(json.dumps({"shape": "multi_city", "stops": ["Tokyo", "Kyoto"], "legs": []}),
+                           encoding="utf-8")
+        result = self.run_cli("skeleton", "set", SLUG, "--file", str(payload))
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn("must be an object", json.loads(result.stdout)["error"])
+        self.assertEqual((self.root / "data" / "trips" / SLUG / "skeleton.json").read_text(encoding="utf-8"),
+                         before, "a refused payload is not written")
+        # and the workspace still checks
+        self.assertEqual(self.run_cli("check", SLUG).returncode, 0)
+
+    def test_a_candidate_citing_an_id_that_does_not_exist_is_refused(self) -> None:
+        tripfix.build(self.root)
+        candidates = self.root / "bad-evidence.json"
+        candidates.write_text(json.dumps({
+            "nights": 4, "party": 2, "currency": "EUR",
+            "candidates": [{"kind": "hotel", "name": "H", "basis": "per_stay",
+                            "price": {"amount": 300, "currency": "EUR", "as_of": "2026-10-15"},
+                            "evidence": ["src_9999"]}],
+        }), encoding="utf-8")
+        result = self.run_cli("stay", SLUG, "--candidates", str(candidates))
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn("src_9999", json.loads(result.stdout)["error"])
+
     def test_a_command_for_a_trip_that_does_not_exist_refuses_and_leaves_nothing(self) -> None:
         commands = [
             ("status", "no-such-trip"),

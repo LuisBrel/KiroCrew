@@ -180,6 +180,10 @@ trip with no intake is a plan that does not pass. `init` in turn refuses to star
 trip that already has an intake, profile or skeleton, because it would replace a sourced
 profile with `unknown`: pass `--force` to mean it.
 
+`export --to <dir>` copies the whole trip to `<dir>/<slug>`, so `<dir>` is the data root's
+`trips/` directory if the copy is to be checked in place: with `--to <dir>` pointing
+anywhere else, `<dir>/<slug>/check` cannot be run until the copy is placed under a `trips/`.
+
 ## Degradation, named
 
 `browser-unavailable` — Ego Lite is not installed or not connected: keyless sources

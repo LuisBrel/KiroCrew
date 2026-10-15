@@ -293,6 +293,44 @@ class HostileContentTests(unittest.TestCase):
         html = self._render()
         self.assertIn("a sum of the lines above", html)
 
+    def test_a_booking_written_as_prose_still_renders(self) -> None:
+        """`booking: "call them on the day"` used to end the render with an AttributeError."""
+        plan = json.loads((self.dir / "plan.json").read_text(encoding="utf-8"))
+        plan["days"][0]["variants"]["balanced"]["items"][0]["booking"] = "call Casa Kyoto on the day"
+        (self.dir / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
+        self.assertIn("call Casa Kyoto on the day", self._render())
+
+    def test_a_party_that_is_not_a_list_is_not_counted(self) -> None:
+        for wrong in (2, "2 adults and a child"):
+            with self.subTest(party=wrong):
+                tripfix.build(self.root)
+                request = json.loads((self.dir / "request.json").read_text(encoding="utf-8"))
+                request["party"] = wrong
+                (self.dir / "request.json").write_text(json.dumps(request), encoding="utf-8")
+                html = self._render()
+                self.assertIn("party not recorded", html, "no count is better than a wrong one")
+                self.assertNotIn("20 travellers", html, "a string's length is not a party size")
+
+    def test_the_page_carries_the_gate_s_verdict_when_it_refuses(self) -> None:
+        from tripdesk import workspace
+
+        plan = json.loads((self.dir / "plan.json").read_text(encoding="utf-8"))
+        del plan["days"][0]["variants"]["chill"]
+        (self.dir / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
+        self.assertFalse(workspace.check(SLUG)["ok"], "the gate refuses this workspace")
+        html = self._render()
+        self.assertIn("does not pass its own gate", html)
+        self.assertIn("no chill variant", html)
+        rendered = json.loads((self.dir / "render.json").read_text(encoding="utf-8"))
+        self.assertFalse(rendered["check_ok"])
+        self.assertTrue(rendered["check_errors"])
+
+    def test_a_cost_with_no_currency_is_labelled(self) -> None:
+        plan = json.loads((self.dir / "plan.json").read_text(encoding="utf-8"))
+        plan["days"][0]["variants"]["balanced"]["items"][0]["cost"] = {"amount": 58, "as_of": "2026-10-15"}
+        (self.dir / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
+        self.assertIn("(no currency recorded)", self._render())
+
     def test_a_future_dated_category_is_not_also_reported_as_an_age(self) -> None:
         from tripdesk import workspace
 
