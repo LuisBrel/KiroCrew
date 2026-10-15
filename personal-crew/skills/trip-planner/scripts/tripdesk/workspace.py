@@ -26,6 +26,7 @@ from pathlib import Path
 
 from . import profile as profile_mod
 from . import skeleton as skeleton_mod
+from .limits import envelope_problems
 from .evidence import EvidenceLog, is_fresh
 from .paths import trip_dir
 
@@ -143,6 +144,8 @@ def check(slug: str) -> dict:
         errors.append("skeleton.json is missing")
     else:
         errors.extend(f"skeleton: {p}" for p in skeleton_mod.validate(data["skeleton"]))
+
+    errors.extend(envelope_problems(data["request"], data["options"], data["skeleton"]))
 
     log: EvidenceLog = data["evidence"]
     for record in log.all():

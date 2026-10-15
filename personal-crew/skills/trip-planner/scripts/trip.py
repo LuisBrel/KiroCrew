@@ -22,7 +22,9 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 from tripdesk import evidence as evidence_mod  # noqa: E402
+from tripdesk import limits  # noqa: E402
 from tripdesk import passmath  # noqa: E402
+from tripdesk import pricecards as pricecards_mod  # noqa: E402
 from tripdesk import profile as profile_mod  # noqa: E402
 from tripdesk import rules as rules_mod  # noqa: E402
 from tripdesk import skeleton as skeleton_mod  # noqa: E402
@@ -140,6 +142,50 @@ def cmd_rules(args) -> int:
     return 0 if result["ok"] else 1
 
 
+def cmd_pricecards(args) -> int:
+    data = workspace.load(args.slug)
+    text = pricecards_mod.build(args.slug, data["request"] or {}, data["skeleton"] or {},
+                                data["plan"] or {}, data["options"] or {})
+    target = workspace.dir_for(args.slug) / "pricecards.md"
+    target.write_text(text, encoding="utf-8")
+    _emit({"slug": args.slug, "pricecards": "data/trips/" + args.slug + "/pricecards.md",
+           "cards": text.count("\n## "), "bytes": len(text.encode("utf-8"))})
+    return 0
+
+
+def cmd_advance(args) -> int:
+    import datetime as _dt
+
+    data = workspace.load(args.slug)
+    history = workspace.dir_for(args.slug) / "history.jsonl"
+    line = json.dumps({"stage": args.stage, "note": args.note,
+                       "at": _dt.datetime.now(_dt.UTC).replace(microsecond=0).isoformat()})
+    with history.open("a", encoding="utf-8") as handle:
+        handle.write(line + "\n")
+    done = [json.loads(l)["stage"] for l in history.read_text(encoding="utf-8").splitlines() if l.strip()]
+    _emit({"slug": args.slug, "stages_done": done,
+           "stages_remaining": [s for s in limits.STAGES if s not in done]})
+    return 0
+
+
+def cmd_clock(args) -> int:
+    data = workspace.load(args.slug)
+    started = (data["request"] or {}).get("created_at")
+    history = workspace.dir_for(args.slug) / "history.jsonl"
+    done = [
+        json.loads(line)["stage"]
+        for line in (history.read_text(encoding="utf-8").splitlines() if history.is_file() else [])
+        if line.strip()
+    ]
+    result = limits.clock(started, limit_minutes=args.limit_minutes, stages_done=done)
+    if result["over_limit"]:
+        target = workspace.dir_for(args.slug) / "PARTIAL.md"
+        target.write_text(limits.partial_plan(args.slug, result), encoding="utf-8")
+        result["partial_plan"] = f"data/trips/{args.slug}/PARTIAL.md"
+    _emit(result)
+    return 1 if result["over_limit"] else 0
+
+
 def cmd_render(args) -> int:
     try:
         from render_trip_artifact import render  # noqa: PLC0415
@@ -213,6 +259,21 @@ def build_parser() -> argparse.ArgumentParser:
     rules_cmd.add_argument("slug")
     rules_cmd.add_argument("--rules", required=True)
     rules_cmd.set_defaults(func=cmd_rules)
+
+    cards = sub.add_parser("pricecards", help="prepare the searches the plan could not run itself")
+    cards.add_argument("slug")
+    cards.set_defaults(func=cmd_pricecards)
+
+    advance = sub.add_parser("advance", help="record a finished stage")
+    advance.add_argument("slug")
+    advance.add_argument("--stage", required=True, choices=limits.STAGES)
+    advance.add_argument("--note", default="")
+    advance.set_defaults(func=cmd_advance)
+
+    clock = sub.add_parser("clock", help="elapsed time against the run limit")
+    clock.add_argument("slug")
+    clock.add_argument("--limit-minutes", dest="limit_minutes", type=int, default=limits.DEFAULT_LIMIT_MINUTES)
+    clock.set_defaults(func=cmd_clock)
 
     export = sub.add_parser("export", help="copy the workspace somewhere safe")
     export.add_argument("slug")

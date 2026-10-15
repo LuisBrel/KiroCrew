@@ -117,6 +117,13 @@ preferences (home airport, loyalty, seat and baggage habits, dietary needs,
 passport expiry) live in this skill's private `state/` profile, which the planner
 maintains and reports back.
 
+The offline surface is `trip.py`: `init`, `profile`, `skeleton`, `check`, `status`,
+`sources`, `passmath`, `rules`, `pricecards`, `advance`, `clock`, `render`,
+`export`. `advance` records a finished stage; `clock` reports the run against its
+limit and writes a labelled `PARTIAL.md` when the limit is passed; `pricecards`
+prepares the searches this plan could not run itself, for the user to read and to
+hand back as `owner-read`.
+
 ## Degradation, named
 
 `browser-unavailable` — Ego Lite is not installed or not connected: keyless sources

@@ -1,0 +1,108 @@
+"""Provenance, end to end: what a number is, where it came from, how old it is.
+
+The mechanical half is enforced by the checker; this file asserts the rules a reader
+has to be able to trust, including the ones no checker can enforce.
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+import tempfile
+import unittest
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+APP = Path(__file__).resolve().parents[1]
+SCRIPTS = APP / "skills" / "trip-planner" / "scripts"
+sys.path.insert(0, str(SCRIPTS))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import tripfix  # noqa: E402
+from tripdesk import evidence, workspace  # noqa: E402
+
+SLUG = "kyoto-and-tokyo-2027-03"
+
+
+class ProvenanceTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        tripfix.build(self.root)
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def artifact(self) -> str:
+        from render_trip_artifact import render
+
+        render(SLUG)
+        return (self.root / "data" / "trips" / SLUG / "trip.html").read_text(encoding="utf-8")
+
+    def test_every_evidence_line_is_citable(self) -> None:
+        for record in workspace.load(SLUG)["evidence"].all():
+            with self.subTest(record=record["id"]):
+                self.assertTrue(record.get("url") or record.get("source"))
+                self.assertTrue(record.get("retrieved_at"))
+
+    def test_owner_read_is_never_rendered_as_fetched(self) -> None:
+        records = workspace.load(SLUG)["evidence"].all()
+        self.assertTrue([r for r in records if r["kind"] == "owner-read"], "the fixture carries one")
+        html = self.artifact()
+        self.assertIn("Read by the owner in their own browser", html)
+        owner_section = html.split("Read by the owner in their own browser", 1)[1].split("</table>", 1)[0]
+        self.assertIn("owner-read", owner_section)
+        self.assertNotIn("(fetched", owner_section)
+
+    def test_freshness_bounds_differ_by_fact_type(self) -> None:
+        now = datetime(2026, 10, 15, 12, 0, tzinfo=UTC)
+        thirty_hours = {"retrieved_at": (now - timedelta(hours=30)).isoformat()}
+        self.assertFalse(evidence.is_fresh(thirty_hours, "price-fetched", now=now))
+        self.assertTrue(evidence.is_fresh(thirty_hours, "price-owner-read", now=now))
+        self.assertTrue(evidence.is_fresh(thirty_hours, "advisory", now=now))
+        old = {"retrieved_at": (now - timedelta(days=20)).isoformat()}
+        self.assertFalse(evidence.is_fresh(old, "venue", now=now))
+
+    def test_a_price_states_what_it_covers(self) -> None:
+        for record in workspace.load(SLUG)["evidence"].all():
+            price = record.get("price")
+            if not price:
+                continue
+            with self.subTest(record=record["id"]):
+                self.assertTrue(price.get("currency"))
+                self.assertTrue(price.get("as_of"))
+                self.assertTrue(price.get("terms"))
+                self.assertTrue(price.get("total_included"))
+
+    def test_an_estimate_is_labelled_and_gives_its_basis(self) -> None:
+        budget = (workspace.load(SLUG)["plan"] or {})["budget"]
+        estimates = [line for line in budget["lines"] if line.get("estimate")]
+        self.assertTrue(estimates, "the fixture carries one estimate")
+        for line in estimates:
+            self.assertTrue(str(line.get("basis") or "").strip())
+        self.assertTrue([line for line in budget["lines"] if line.get("evidence")])
+
+    def test_the_unknown_spend_line_says_something(self) -> None:
+        budget = (workspace.load(SLUG)["plan"] or {})["budget"]
+        self.assertGreater(len(str(budget["unknown_spend"])), 20)
+
+    def test_every_pitch_sentence_resolves_to_evidence(self) -> None:
+        data = workspace.load(SLUG)
+        known = {r["id"] for r in data["evidence"].all()}
+        pitch = (data["plan"] or {}).get("pitch") or []
+        self.assertTrue(pitch)
+        for entry in pitch:
+            self.assertTrue(entry.get("evidence"), entry.get("sentence"))
+            for rid in entry["evidence"]:
+                self.assertIn(rid, known)
+
+    def test_the_artifact_carries_every_source_url(self) -> None:
+        html = self.artifact()
+        self.assertTrue(re.search(r"Sources &amp; evidence", html))
+        for record in workspace.load(SLUG)["evidence"].all():
+            if record.get("url"):
+                self.assertIn(record["url"], html)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
