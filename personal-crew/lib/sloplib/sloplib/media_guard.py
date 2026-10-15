@@ -53,8 +53,14 @@ _JSON_INSTRUCTION = re.compile(
     re.IGNORECASE,
 )
 
+# A CSV/Excel injection is a *cell* that opens a formula: `=`, `+` or `@` followed by
+# one of the known verbs. The bare letters are not the vector — `DDE` alone matched
+# inside asset hashes and CSS class names (`main-sakura.a087af0ddefd.css`), which
+# withheld an entire benign JNTO page from the trip planner's quarantine adapter
+# (found 2026-10-15 while reading a live page). The context is what makes it a
+# payload, so the context is required.
 _CSV_INJECTION = re.compile(
-    r"(?i)(=cmd\||=powershell|DDE|@SUM|WEBSERVICE|IMPORTDATA)"
+    r"(?i)(?<![\w])[=+@](?:cmd\||powershell\b|dde\b|sum\s*\(|webservice|importdata)"
 )
 
 _XML_INJECTION = re.compile(

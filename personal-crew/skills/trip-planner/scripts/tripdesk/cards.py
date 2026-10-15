@@ -31,6 +31,14 @@ FLAGGED_TITLE = "[flagged content]"
 FLAGGED_SUMMARY = "Content withheld because quarantine risk flags were raised."
 SUMMARY_WORDS = 120
 MAX_PAGE_CHARS = 60_000
+# A heuristic-only card carries a bounded sample of the page's own text. The window is
+# deliberately large — an article's worth — because a tag-stripped page begins with its
+# navigation, and a small window would describe the menu and miss the substance.
+HEURISTIC_SUMMARY_CHARS = 8_000
+# The cache key carries a version. Cards are cached by content hash, so without this a
+# detector or summary change would leave every old verdict standing — and a whole page
+# could stay withheld by a rule that no longer exists. Bump it when either changes.
+CACHE_KEY_VERSION = 2
 
 # The only field names a plan may carry out of a page.
 ALLOWED_FIELDS = (
@@ -59,8 +67,8 @@ def normalise(text: str | None) -> str:
 
 
 def content_hash(text: str | None) -> str:
-    """SHA-256 of the normalised page text — the cache key."""
-    return hashlib.sha256(normalise(text).encode("utf-8")).hexdigest()
+    """SHA-256 of the normalised page text plus the cache-key version — the cache key."""
+    return hashlib.sha256(f"{CACHE_KEY_VERSION}:{normalise(text)}".encode("utf-8")).hexdigest()
 
 
 @dataclass
@@ -111,6 +119,61 @@ def _now_iso() -> str:
 
 def _strip(text: str) -> str:
     return normalise(_TAG_RE.sub(" ", text))
+
+
+def best_summary(sanitized: str, limit: int = HEURISTIC_SUMMARY_CHARS) -> str:
+    """The substance of a page rather than its navigation.
+
+    A page's opening 2000 characters are usually a cookie banner and a menu, so a
+    card built by cutting the front would describe the chrome and miss the fact the
+    page exists for. The longest blocks are taken first instead, which is still a
+    bounded, deterministic slice of the same sanitized text — no model, no rewrite.
+
+    What this cannot do, and does not pretend to: a tag-stripped page arrives as one
+    long run of text, so the slice is still its opening — and a page's opening is often
+    its menu. The window is therefore generous (an article's worth) and labelled for
+    what it is: a bounded sample. When a card reads like navigation, the honest move is
+    to read the page itself, or to let the model-backed classifier build `key_facts`.
+    """
+    text = strip_guard_markers(sanitized)
+    blocks = [block.strip() for block in re.split(r"\n\s*\n", text) if len(block.strip()) > 40]
+    if not blocks:
+        return normalise(text)[:limit]
+    blocks.sort(key=len, reverse=True)
+    out: list[str] = []
+    total = 0
+    for block in blocks:
+        text = normalise(block)
+        if total + len(text) > limit:
+            text = text[: max(0, limit - total)]
+        if text:
+            out.append(text)
+            total += len(text)
+        if total >= limit:
+            break
+    return " ".join(out)[:limit]
+
+
+def strip_guard_markers(text: str) -> str:
+    """Remove the guard's own boundary text from a card's substance.
+
+    That prefix and those markers exist for the *model's* prompt, not as page content.
+    Counting them as the longest block produced cards whose summary was the warning
+    about untrusted content rather than the content itself. The markers stay in
+    `PageRead.sanitized`, which is what a model is shown.
+    """
+    try:
+        from sloplib.prompts import EXTERNAL_CONTENT_PREFIX  # noqa: PLC0415
+    except ImportError:  # pragma: no cover - lib is on the path once cards are used
+        EXTERNAL_CONTENT_PREFIX = ""
+    out = text or ""
+    if EXTERNAL_CONTENT_PREFIX:
+        # The caller may already have collapsed the prefix's own newline, so compare on
+        # normalised whitespace rather than on the literal string.
+        prefix = normalise(EXTERNAL_CONTENT_PREFIX)
+        flat = normalise(out)
+        out = flat[len(prefix):] if flat.startswith(prefix) else out.replace(EXTERNAL_CONTENT_PREFIX, " ")
+    return re.sub(r"─── EXTERNAL CONTENT (?:BEGIN \([^)]*\)|END) ───", " ", out)
 
 
 def _first_ldjson(raw: str) -> dict | None:
@@ -267,7 +330,7 @@ def classify_page(
             source_ref=url,
             url=url,
             title=FLAGGED_TITLE if flagged else (title or "")[:200],
-            summary=FLAGGED_SUMMARY if flagged else normalise(guard.sanitized or raw)[:2000],
+            summary=FLAGGED_SUMMARY if flagged else best_summary(_strip(guard.sanitized or raw)),
             key_facts=[],
             links=[],
             risk_flags=flags,

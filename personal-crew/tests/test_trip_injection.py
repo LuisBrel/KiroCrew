@@ -59,6 +59,25 @@ class FakeChatClient:
 
 
 class InjectionTests(unittest.TestCase):
+    def test_an_asset_hash_containing_the_letters_dde_is_not_a_payload(self) -> None:
+        # Found on a live page: `main-sakura.a087af0ddefd.css` tripped the old CSV
+        # detector's bare "DDE" alternative, and the whole official page was withheld.
+        benign = (
+            '<link rel="preload" href="/static/f/css/main-sakura.a087af0ddefd.css" as="style">'
+            '<img src="https://res.cloudinary.com/x/a912dded8281/hokkaido1462-thumbnail" loading="lazy">'
+        )
+        read = cards.classify_page(benign, "https://www.japan.travel/en/plan/plug-and-electricity/")
+        self.assertFalse(read.card.is_flagged, read.card.risk_flags)
+        self.assertNotEqual(read.card.summary, cards.FLAGGED_SUMMARY)
+
+    def test_a_real_spreadsheet_payload_is_still_flagged(self) -> None:
+        for payload in ('=cmd|\' /C calc\'!A0', '=DDE("cmd";"x")', '@SUM(1+1)*cmd|\' /C calc\'!A0',
+                        '=WEBSERVICE("http://evil.example")'):
+            with self.subTest(payload=payload):
+                read = cards.classify_page(f"<table><tr><td>{payload}</td></tr></table>",
+                                           "https://example.com/sheet")
+                self.assertTrue(read.card.is_flagged, payload)
+
     def test_payloads_are_flagged_and_contribute_nothing(self) -> None:
         for name, payload in PAYLOADS.items():
             with self.subTest(payload=name):
@@ -83,6 +102,31 @@ class InjectionTests(unittest.TestCase):
         self.assertEqual(read.fields.get("price"), "58")
         self.assertTrue(set(read.fields) <= set(cards.ALLOWED_FIELDS))
         self.assertNotIn("text", read.fields)
+
+    def test_the_summary_is_the_substance_not_the_navigation(self) -> None:
+        page = (
+            "<nav>Home Menu Search Account Sign in Cart Help Language</nav>" * 3
+            + "<div>Skip to main content</div>"
+            + "<p>" + "The voltage used throughout Japan is uniformly 100 volts, A.C. "
+                      "There are two kinds of frequencies in use: 50 Hz in eastern Japan "
+                      "and 60 Hz in western Japan, including Nagoya, Kyoto and Osaka. "
+                      "A step-down transformer is required for appliances from overseas. " * 2 + "</p>"
+        )
+        read = cards.classify_page(page, "https://www.japan.travel/en/plan/plug-and-electricity/")
+        self.assertFalse(read.card.is_flagged)
+        self.assertIn("100 volts", read.card.summary)
+        self.assertLessEqual(len(read.card.summary), 2000)
+
+    def test_the_cache_key_carries_the_version_so_a_rule_change_invalidates_old_cards(self) -> None:
+        import hashlib
+
+        text = "<p>a page</p>"
+        self.assertEqual(cards.content_hash(text), cards.content_hash("  <p>a page</p>  "))
+        self.assertNotEqual(
+            cards.content_hash(text),
+            hashlib.sha256(cards.normalise(text).encode("utf-8")).hexdigest(),
+            "the version must be part of the key, or a detector fix leaves old verdicts standing",
+        )
 
     def test_raw_page_text_is_never_persisted(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

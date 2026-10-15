@@ -80,3 +80,28 @@ useful to read and unsafe to obey.
   the plan has.
 - These rules bound what a page can do to the plan. They say nothing about whether a
   fact is true.
+
+## Two things measured on live pages, 2026-10-15
+
+**A false positive withheld a whole official page.** The structured-data detector's
+CSV rule looked for the bare letters `DDE` anywhere in a page, and `DDE` appears inside
+asset hashes and class names — `main-sakura.a087af0ddefd.css` tripped it and the JNTO
+plug-and-voltage page came back as `[flagged content]`, contributing nothing. A payload
+is a *cell that opens a formula* (`=`, `+` or `@` immediately before `cmd|`,
+`powershell`, `dde`, `sum(`, `webservice`, `importdata`), so the detector now requires
+that context (`lib/sloplib/sloplib/media_guard.py`), with a test for the benign hash and
+tests for four real payloads. The general lesson: a flag means *look*, and a detector
+loose enough to fire on a hash is worse than no detector, because the withheld content
+is silent.
+
+**A keyless fetch can return navigation and nothing else.** The same JNTO page fetched
+without a browser gave about 2,900 characters — menus, a language switcher, footer
+links — because its article body is client-rendered. The browser lane returned the
+article itself, and the card then carried `100 volts`, `50 hertz`, `60 hertz`, the
+step-down-transformer note and the Shinkansen outlet sentence. So the lane choice is a
+*content* decision too, not only a price one: when a card reads like navigation, the
+page was probably not rendered, and reading it through the lane is the fix.
+
+**And the page's language follows the browser profile**, not the URL: the same URL came
+back in Spanish on one read and English on the next. The plan records the language it
+read a fact in and never translates a number or a rule silently.
