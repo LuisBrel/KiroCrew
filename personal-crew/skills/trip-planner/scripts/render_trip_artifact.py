@@ -243,6 +243,40 @@ def render(slug: str) -> dict:
     )
     target = data["dir"] / "trip.html"
     target.write_text(page, encoding="utf-8")
+    # The pitch also ships as its own file: the plan is what you travel on, this is what
+    # you read afterwards to see what was considered, what was rejected and on what
+    # grounds. Every line of it cites an evidence id, as the artifact's does.
+    provenance = [f"# Provenance — {request.get('destination', slug)}", "",
+                  f"{request.get('date_start')} → {request.get('date_end')} · from "
+                  f"{request.get('departure')} · {len(parties)} traveller(s)", ""]
+    chosen = plan.get("chosen") or {}
+    if chosen:
+        provenance += ["## What was chosen, and why", "",
+                       f"- **{chosen.get('summary') or chosen.get('id')}** — {chosen.get('total')} "
+                       f"{chosen.get('currency')}",
+                       f"- because: {chosen.get('why')}"]
+        for cheaper in chosen.get("cheaper_than_chosen") or []:
+            provenance.append(
+                f"- a cheaper option was available: {cheaper.get('summary')} "
+                f"({cheaper.get('total')} {chosen.get('currency')}) — it was not taken")
+        provenance.append("")
+    if plan.get("pitch"):
+        provenance += ["## Why this plan", ""]
+        for entry in plan["pitch"]:
+            provenance.append(f"- {entry.get('sentence')} [{' '.join(_ids(entry))}]")
+        provenance.append("")
+    provenance += ["## Sources", "",
+                   f"{len(records)} line(s), each with the day it was read:", ""]
+    for record in sorted(records.values(), key=lambda r: r["id"]):
+        status = "" if record.get("status") == "read" else f" **[{record.get('status')}]**"
+        provenance.append(f"- `{record['id']}` ({record.get('kind')}) {record.get('claim')}{status} — "
+                          f"{record.get('url') or record.get('source')} "
+                          f"[{str(record.get('retrieved_at'))[:10]}]")
+    provenance += ["", "## What is not known", "",
+                   "- " + str((plan.get("budget") or {}).get("unknown_spend") or "nothing was recorded"),
+                   "- the check proves the plan is complete, cited and labelled, never that a fact is true",
+                   ""]
+    (data["dir"] / "PROVENANCE.md").write_text("\n".join(provenance), encoding="utf-8")
     # The artifact path is reported relative to the app root: a workspace file must
     # never carry the machine's own layout.
     try:
@@ -264,6 +298,7 @@ def render(slug: str) -> dict:
             if item.get("unverified")
         ),
         "images": len(images),
+        "provenance": f"data/trips/{slug}/PROVENANCE.md",
     }
     (data["dir"] / "render.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     return result

@@ -22,6 +22,7 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 from tripdesk import evidence as evidence_mod  # noqa: E402
+from tripdesk import compare as compare_mod  # noqa: E402
 from tripdesk import fetch as fetch_mod  # noqa: E402
 from tripdesk import limits  # noqa: E402
 from tripdesk import media as media_mod  # noqa: E402
@@ -331,6 +332,33 @@ def cmd_stay(args) -> int:
     return 0
 
 
+def cmd_compare(args) -> int:
+    """Rank the shortlist, and record which alternative was chosen — with a reason."""
+    import datetime as _dt
+
+    data = workspace.load(args.slug)
+    alternatives = (data["options"] or {}).get("alternatives") or []
+    party = len((data["request"] or {}).get("party") or []) or 1
+    nights = skeleton_mod.nights_total(data["skeleton"] or {}) or 1
+    try:
+        ranking = compare_mod.rank(alternatives, party=party, nights=nights)
+        if args.choose:
+            plan = compare_mod.record(
+                data["plan"] or {}, ranking, args.choose, args.why or "",
+                at=_dt.datetime.now(_dt.UTC).replace(microsecond=0).isoformat())
+            workspace.write(args.slug, "plan.json", plan)
+    except compare_mod.CompareError as exc:
+        _emit({"ok": False, "error": str(exc)})
+        return 1
+    chosen = (workspace.load(args.slug)["plan"] or {}).get("chosen")
+    _emit({"ok": True, "party": ranking["party"], "nights": ranking["nights"],
+           "currency": ranking["currency"], "spread": ranking["spread"],
+           "table": [{k: row[k] for k in ("rank", "id", "summary", "total", "per_person", "per_day", "terms")}
+                     for row in ranking["rows"]],
+           "chosen": chosen})
+    return 0
+
+
 def cmd_render(args) -> int:
     try:
         from render_trip_artifact import render  # noqa: PLC0415
@@ -456,6 +484,12 @@ def build_parser() -> argparse.ArgumentParser:
     stay.add_argument("slug")
     stay.add_argument("--candidates", required=True, help="a JSON file of candidate stays")
     stay.set_defaults(func=cmd_stay)
+
+    compare = sub.add_parser("compare", help="rank the shortlist and record the choice")
+    compare.add_argument("slug")
+    compare.add_argument("--choose", help="the alternative id to record as chosen")
+    compare.add_argument("--why", help="why this one, in your own words (required with --choose)")
+    compare.set_defaults(func=cmd_compare)
 
     export = sub.add_parser("export", help="copy the workspace somewhere safe")
     export.add_argument("slug")

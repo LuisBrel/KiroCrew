@@ -234,6 +234,20 @@ def check(slug: str) -> dict:
         budget = plan.get("budget") or {}
         if not budget.get("total"):
             errors.append("plan: budget has no total")
+        alternatives = (options or {}).get("alternatives") or []
+        chosen = plan.get("chosen")
+        if len(alternatives) >= 2 and not chosen:
+            errors.append(
+                "plan: no chosen alternative is recorded — a shortlist is a checkpoint, not "
+                "decoration (trip.py compare <slug> --choose <id> --why \"...\")")
+        if chosen:
+            known = {alt.get("id") for alt in alternatives}
+            if chosen.get("id") not in known:
+                errors.append(f"plan: the chosen alternative {chosen.get('id')!r} is not in options.json")
+            if not str(chosen.get("why") or "").strip():
+                errors.append("plan: the chosen alternative says nothing about why")
+            if not chosen.get("total"):
+                errors.append("plan: the chosen alternative has no total recorded")
         if not str(budget.get("unknown_spend") or "").strip():
             errors.append("plan: budget has no unknown_spend line — state what cannot be known")
         for index, line in enumerate(budget.get("lines") or []):

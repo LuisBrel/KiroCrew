@@ -101,6 +101,11 @@ and a `Sources & evidence` appendix generated from `sources.jsonl`
 researched, what is recommended and why, what was rejected, and what could not be
 verified. Every sentence in it maps to an evidence id.
 
+The same pitch also ships as `PROVENANCE.md` beside the plan, with the **recorded
+choice** and the cheaper option it gave up. A shortlist never chosen between fails
+`check`: two to four alternatives exist so that one is picked and the reason written
+down (`trip.py compare <slug> --choose <id> --why "…"`).
+
 **Delivery, and who does which part.** The plan page is the artifact
 (`data/trips/<slug>/trip.html`); the print edition is built host-side from the same
 file; a host-side publisher puts the plan in the dashboard artifact library under one
@@ -128,8 +133,10 @@ passport expiry) live in this skill's private `state/` profile, which the planne
 maintains and reports back.
 
 The offline surface is `trip.py`: `init`, `profile`, `skeleton`, `check`, `status`,
-`sources`, `passmath`, `rules`, `pricecards`, `advance`, `clock`, `render`,
-`fetch`, `media`, `retention`, `export`. `advance` records a finished stage; `clock`
+`sources`, `compare`, `passmath`, `stay`, `rules`, `pricecards`, `advance`, `clock`,
+`render`, `fetch`, `media`, `retention`, `export`. `compare` ranks the shortlist and
+records the choice with its reason; `stay` compares somewhere to sleep across kinds;
+`advance` records a finished stage; `clock`
 reports the run against its limit and writes a labelled `PARTIAL.md` when the limit
 is passed; `pricecards` prepares the searches this plan could not run itself, for the
 user to read and to hand back as `owner-read`; `fetch` records the two keyless

@@ -169,6 +169,15 @@ def build(root: Path, slug: str = "kyoto-and-tokyo-2027-03") -> str:
             "total": {"amount": 2860, "currency": "EUR", "per_person": 2860, "per_day": 409},
             "unknown_spend": "card FX spread and ATM fees are not knowable from here",
         },
+        "chosen": {
+            "id": "opt-tokyo-kyoto",
+            "summary": "Tokyo 4, Kyoto 3, rail between",
+            "total": 2860,
+            "currency": "EUR",
+            "why": "two cities, and the rail leg is what the plan is built around",
+            "at": TODAY,
+            "cheaper_than_chosen": [],
+        },
         "pitch": [
             {"sentence": "Tokyo first, because the flight lands there and the rail pass maths favours the westbound direction.", "evidence": [flight["id"]]},
             {"sentence": "Seven nights, four in Tokyo and three in Kyoto.", "evidence": [rail["id"]]},
@@ -218,6 +227,14 @@ def drop_leg_fields(root: Path, slug: str, key: str) -> None:
 
 def drop_unknown_spend(root: Path, slug: str) -> None:
     _mutate(root, slug, "plan.json", lambda d: d["budget"].pop("unknown_spend", None))
+
+
+def drop_chosen(root: Path, slug: str) -> None:
+    _mutate(root, slug, "plan.json", lambda d: d.pop("chosen", None))
+
+
+def blank_chosen_why(root: Path, slug: str) -> None:
+    _mutate(root, slug, "plan.json", lambda d: d["chosen"].update({"why": ""}))
 
 
 def unprovenance_a_budget_line(root: Path, slug: str, index: int = 1) -> None:

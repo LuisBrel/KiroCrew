@@ -96,6 +96,16 @@ class SchemaTests(unittest.TestCase):
         tripfix.drop_budget_line_currency(self.root, slug)
         self.assert_fails_with("no currency")
 
+    def test_a_shortlist_with_no_recorded_choice_fails(self) -> None:
+        slug = self.build()
+        tripfix.drop_chosen(self.root, slug)
+        self.assert_fails_with("no chosen alternative is recorded")
+
+    def test_a_chosen_alternative_with_no_reason_fails(self) -> None:
+        slug = self.build()
+        tripfix.blank_chosen_why(self.root, slug)
+        self.assert_fails_with("says nothing about why")
+
     def test_an_item_pointing_at_a_missing_evidence_id_fails(self) -> None:
         slug = self.build()
         tripfix.break_item_evidence(self.root, slug)
