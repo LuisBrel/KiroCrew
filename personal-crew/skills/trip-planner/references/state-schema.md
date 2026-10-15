@@ -94,6 +94,9 @@ truth, and the watcher has no opinion of its own.
 |---|---|
 | `departure_date` | the date the T-48 h and T-24 h checkpoints count back from |
 | `options[]` | what to re-check: `id`, `label`, `url`, and the `fields` that matter (a price, an availability line) |
+| `options[].lane` | `http` (default) or `browser`. Use `browser` for a page that renders its prices client-side or answers a plain fetch with a challenge, with `site` naming the pack whose recipe reads it (`google-flights`, `skyscanner`, `booking`) |
+| `options[].site` | the site pack the browser lane reads through; required when `lane` is `browser` |
+| `options[].wait_ms` | how long the browser waits for the client-rendered page, 1000–30000 ms |
 | `options[].require_text` | a string the page must still contain, so a silent redesign reads as unreadable rather than as unchanged |
 | `alert.price_delta` / `alert.price_delta_percent` | the move worth a message; below it, nothing is sent |
 | `interval_minutes` | how often a run may check |
@@ -105,11 +108,13 @@ a failed run keeps the last good values; and it messages only on a real change o
 checkpoint. Its own state is not part of this workspace — it keeps its last values,
 history and incident bundles beside itself, so an app update can never touch them.
 
-**A watch URL must be readable without a browser.** The watcher is a keyless fetch,
-so a client-rendered page (Google Flights) or a bot-mitigated one (Booking.com
-answers a plain fetch with a challenge) will report `blocked` on every run and can
-never tell you the price moved. Point a watch at a source that serves the number in
-the HTML — an operator's own fare page, a price feed, a server-rendered search — or
-leave it out of the watch and re-read it yourself. Measured once, on the acceptance
-trip: both of those two sources blocked on the first run, correctly and without
-inventing anything.
+**A challenging page is watched through the browser lane, not skipped.** The plain
+lane is a keyless fetch: right for a server-rendered page, useless for a
+client-rendered one (Google Flights) or one that answers a plain fetch with a
+challenge (Booking.com). Those use `"lane": "browser"` with the site's pack, which is
+how the SJ monitor in this workspace already reads its operator's site. Measured on
+the acceptance trip: with the plain lane both sources reported `blocked` on every
+run; with the browser lane both read a price (€174 and €356) and nothing was
+invented. The browser lane's marker check is what stops a mismatch: the flight
+option requires the page to still say `taxes + fees for 2 adults`, so a one-adult
+price can never be compared against a two-adult plan.
