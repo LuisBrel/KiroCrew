@@ -70,7 +70,7 @@ def _load_json(path: str) -> dict:
     return loaded
 
 
-def _shape(value, *, expect: type, what: str, where: str) -> bool:
+def _shape(value, *, expect: type, what: str, where: str, slug: str | None = None) -> bool:
     """Whether a payload's part has the shape the code below will use.
 
     A file with the wrong shape inside it used to reach the module that consumes it and die
@@ -81,7 +81,7 @@ def _shape(value, *, expect: type, what: str, where: str) -> bool:
     """
     if isinstance(value, expect):
         return True
-    _emit({"ok": False, "slug": None,
+    _emit({"ok": False, "slug": slug,
            "error": f"{where}: {what} must be {'an object' if expect is dict else 'a list'}"})
     return False
 
@@ -197,10 +197,10 @@ def cmd_skeleton(args) -> int:
             return 2
         payload = _load_json(args.file)
         for key in ("stops", "legs"):
-            if key in payload and not _shape(payload[key], expect=list, what=key, where=args.file):
+            if key in payload and not _shape(payload[key], expect=list, what=key, where=args.file, slug=args.slug):
                 return 2
             for index, entry in enumerate(payload.get(key) or []):
-                if not _shape(entry, expect=dict, what=f"{key}[{index}]", where=args.file):
+                if not _shape(entry, expect=dict, what=f"{key}[{index}]", where=args.file, slug=args.slug):
                     return 2
         # Nothing is written until the payload can be used: a bad `skeleton set` used to
         # leave the workspace uncheckable and unrenderable.
@@ -246,14 +246,14 @@ def cmd_passmath(args) -> int:
         return 2
     payload = _load_json(args.offers)
     for key in ("legs", "offers"):
-        if key in payload and not _shape(payload[key], expect=list, what=key, where=args.offers):
+        if key in payload and not _shape(payload[key], expect=list, what=key, where=args.offers, slug=args.slug):
             return 2
         for index, entry in enumerate(payload.get(key) or []):
-            if not _shape(entry, expect=dict, what=f"{key}[{index}]", where=args.offers):
+            if not _shape(entry, expect=dict, what=f"{key}[{index}]", where=args.offers, slug=args.slug):
                 return 2
             for money in ("price", "fare"):
                 if money in entry and not _shape(entry[money], expect=dict,
-                                                what=f"{key}[{index}].{money}", where=args.offers):
+                                                what=f"{key}[{index}].{money}", where=args.offers, slug=args.slug):
                     return 2
     legs = payload.get("legs") or []
     offers = payload.get("offers") or []
@@ -278,7 +278,7 @@ def cmd_rules(args) -> int:
         return 2
     payload = _load_json(args.rules)
     rule_map = payload.get("rules")
-    if not _shape(rule_map, expect=dict, what="rules", where=args.rules):
+    if not _shape(rule_map, expect=dict, what="rules", where=args.rules, slug=args.slug):
         return 2
     if not rule_map:
         # `{"rules": {}}` used to answer `ok: true` — a green verdict about no rules at all,
@@ -287,10 +287,10 @@ def cmd_rules(args) -> int:
                "error": "the rules file names no rules — nothing to resolve against the travel dates"})
         return 1
     for key, versions in rule_map.items():
-        if not _shape(versions, expect=list, what=f"rules.{key}", where=args.rules):
+        if not _shape(versions, expect=list, what=f"rules.{key}", where=args.rules, slug=args.slug):
             return 2
         for index, version in enumerate(versions):
-            if not _shape(version, expect=dict, what=f"rules.{key}[{index}]", where=args.rules):
+            if not _shape(version, expect=dict, what=f"rules.{key}[{index}]", where=args.rules, slug=args.slug):
                 return 2
     try:
         sets = [rules_mod.rule(key, versions) for key, versions in rule_map.items()]
@@ -526,11 +526,11 @@ def cmd_stay(args) -> int:
                             "for one stay of one length for one party"})
             return 2
     for index, item in enumerate(candidates):
-        if not _shape(item, expect=dict, what=f"candidates[{index}]", where=args.candidates):
+        if not _shape(item, expect=dict, what=f"candidates[{index}]", where=args.candidates, slug=args.slug):
             return 2
         for money in ("price", "fees", "deposit"):
             if money in item and not _shape(item[money], expect=dict,
-                                            what=f"candidates[{index}].{money}", where=args.candidates):
+                                            what=f"candidates[{index}].{money}", where=args.candidates, slug=args.slug):
                 return 2
         # The citation is checked where it is written. `check` does not open `stays.json`
         # (documented), so an id that does not exist used to reach the page as nine
