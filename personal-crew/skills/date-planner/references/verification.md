@@ -6,6 +6,15 @@ after ideation and before anything is composed or shown, and again whenever a
 stop is added or swapped. Gate 2 has no override — not for a small plan, not for
 a hurry, not for a famous place.
 
+**The contract is shared and lives once.** The five facts, the source ladder, the
+recording rule (source + retrieval date, both required), the unverified label and the
+no-override rule are defined in
+[`../../../sops/venue-verification.md`](../../../sops/venue-verification.md), which
+`trip-planner` also links. Read it first; what follows is date-planner's craft —
+worked examples, the adapter ladder and the error codes (VERIFY001/003, TIME003/004/007,
+META004) that make those rules usable on an evening. The five facts keep the same
+numbering there, so §1, §5 and §6 below still read correctly.
+
 ---
 
 ## 1. The failure this gate prevents

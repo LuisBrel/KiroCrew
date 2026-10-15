@@ -45,6 +45,12 @@ guessing romantic intent.
    weekday/date hours, last entry or kitchen close, reservation reality, price,
    and relevant accessibility/dietary evidence. Record source and retrieval
    date. Drop unknown venues or label them inline `unverified — call first`.
+
+   That gate is a **shared contract**, defined once in
+   [`../../sops/venue-verification.md`](../../sops/venue-verification.md) — the five
+   facts, the source ladder, the recording rule, the unverified label and the
+   no-override rule, which `trip-planner` is bound by too. This skill's own craft
+   and error codes stay in `references/verification.md`.
 3. **Timing and money:** verify travel at the planned time, buffers, return
    service, weather alternatives, and full spend including tips and transit.
    Run the checker and require exit 0:

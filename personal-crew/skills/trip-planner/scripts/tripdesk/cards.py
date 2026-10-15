@@ -1,0 +1,363 @@
+"""Per-page quarantine for Trip Desk — SI-1/SI-2 reused, never forked.
+
+The rule this module exists to enforce: **raw page text never reaches the plan.**
+Every page a trip reads becomes one `QuarantineCard`; only card fields and the
+extracted, allow-listed fields move forward. A page that raises a risk flag
+contributes nothing but the flag — its fields are dropped even when the extractor
+found a price, because a page trying to instruct the agent is not a source.
+
+Three deliberate properties:
+
+* one card **per page**, not per item, so a hundred-item listing is one model call;
+* a content-hash cache, so a re-render or a resume never re-classifies a page;
+* `trust` is `classified` only when a model actually looked. With no model it is
+  `heuristic-only`, which is weaker and says so.
+
+Raw text is never written to disk: the cache holds cards and allow-listed fields.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import uuid
+from dataclasses import asdict, dataclass, field
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any, Iterable
+
+FLAGGED_TITLE = "[flagged content]"
+FLAGGED_SUMMARY = "Content withheld because quarantine risk flags were raised."
+SUMMARY_WORDS = 120
+MAX_PAGE_CHARS = 60_000
+
+# The only field names a plan may carry out of a page.
+ALLOWED_FIELDS = (
+    "name",
+    "address",
+    "price",
+    "currency",
+    "hours",
+    "url",
+    "note",
+)
+
+_TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.I | re.S)
+_H1_RE = re.compile(r"<h1[^>]*>(.*?)</h1>", re.I | re.S)
+_TAG_RE = re.compile(r"<[^>]+>")
+_LDJSON_RE = re.compile(
+    r'<script[^>]+type=["\']application/ld\+json["\'][^>]*>(.*?)</script>', re.I | re.S
+)
+_TIME_RANGE_RE = re.compile(r"\b\d{1,2}:\d{2}\s*(?:[–—-]|to)\s*\d{1,2}:\d{2}\b")
+_PRICE_RE = re.compile(r"(?P<sym>¥|€|\$)\s?(?P<num>\d[\d.,]*)|\b(?P<code>JPY|EUR|USD|SEK|GBP|CHF)\s?(?P<num2>\d[\d.,]*)", re.I)
+_SYMBOL_CURRENCY = {"¥": "JPY", "€": "EUR"}  # "$" is ambiguous on purpose
+
+
+def normalise(text: str | None) -> str:
+    return " ".join((text or "").split())
+
+
+def content_hash(text: str | None) -> str:
+    """SHA-256 of the normalised page text — the cache key."""
+    return hashlib.sha256(normalise(text).encode("utf-8")).hexdigest()
+
+
+@dataclass
+class PageCard:
+    """A QuarantineCard-shaped record for one page, plus Trip Desk's own fields."""
+
+    id: str
+    source_type: str
+    source_ref: str
+    url: str
+    title: str
+    summary: str
+    key_facts: list[str] = field(default_factory=list)
+    links: list[str] = field(default_factory=list)
+    risk_flags: list[str] = field(default_factory=list)
+    trust: str = "heuristic-only"
+    content_sha256: str = ""
+    created_at: str = ""
+    cache_hit: bool = False
+
+    @property
+    def is_flagged(self) -> bool:
+        return bool(self.risk_flags)
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "PageCard":
+        known = {k: v for k, v in data.items() if k in cls.__dataclass_fields__}
+        return cls(**known)
+
+
+@dataclass
+class PageRead:
+    """What one page gave us. `fields` is empty whenever the card is flagged."""
+
+    url: str
+    card: PageCard
+    fields: dict[str, Any] = field(default_factory=dict)
+    sanitized: str | None = None  # bounded, for this call only; never persisted
+    extractor: str = "none"
+
+
+def _now_iso() -> str:
+    return datetime.now(UTC).replace(microsecond=0).isoformat()
+
+
+def _strip(text: str) -> str:
+    return normalise(_TAG_RE.sub(" ", text))
+
+
+def _first_ldjson(raw: str) -> dict | None:
+    for match in _LDJSON_RE.finditer(raw or ""):
+        try:
+            data = json.loads(match.group(1).strip())
+        except (ValueError, TypeError):
+            continue
+        if isinstance(data, list):
+            data = next((d for d in data if isinstance(d, dict)), None)
+        if isinstance(data, dict):
+            return data
+    return None
+
+
+def _price_from_ld(data: dict) -> tuple[str, str] | None:
+    offers = data.get("offers")
+    if isinstance(offers, list):
+        offers = next((o for o in offers if isinstance(o, dict)), None)
+    if not isinstance(offers, dict):
+        return None
+    amount = offers.get("price") or offers.get("lowPrice")
+    currency = offers.get("priceCurrency")
+    if amount is None:
+        return None
+    return str(amount), (str(currency) if currency else "")
+
+
+def _address_from_ld(data: dict) -> str | None:
+    address = data.get("address")
+    if isinstance(address, str):
+        return address
+    if isinstance(address, dict):
+        parts = [address.get("streetAddress"), address.get("addressLocality"), address.get("addressCountry")]
+        joined = ", ".join(p for p in parts if p)
+        return joined or None
+    return None
+
+
+def _hours_from_ld(data: dict) -> str | None:
+    hours = data.get("openingHours") or data.get("openingHoursSpecification")
+    if isinstance(hours, str):
+        return hours
+    if isinstance(hours, list):
+        return "; ".join(str(h) for h in hours[:3] if h)
+    if isinstance(hours, dict):
+        return str(hours.get("opens") or "") + "-" + str(hours.get("closes") or "")
+    return None
+
+
+def extract_fields(raw_text: str, url: str) -> tuple[dict[str, Any], str]:
+    """Pull only allow-listed fields. Returns (fields, extractor_used).
+
+    Structured data (schema.org JSON-LD) is preferred; a plain-text fallback reads
+    a title, a time range and a price. No conversion, no inference, no totals — a
+    price is what the page said, in the currency it said it in, or it is absent.
+    """
+    raw = raw_text or ""
+    fields: dict[str, Any] = {"url": url}
+    extractor = "none"
+
+    ld = _first_ldjson(raw)
+    if ld:
+        extractor = "json-ld"
+        if ld.get("name"):
+            fields["name"] = normalise(str(ld["name"]))[:200]
+        address = _address_from_ld(ld)
+        if address:
+            fields["address"] = normalise(address)[:200]
+        price = _price_from_ld(ld)
+        if price:
+            fields["price"] = price[0]
+            if price[1]:
+                fields["currency"] = price[1].upper()
+        hours = _hours_from_ld(ld)
+        if hours:
+            fields["hours"] = normalise(hours)[:200]
+        ld_text = normalise(json.dumps(ld))[:4000]
+    else:
+        ld_text = ""
+
+    title = _TITLE_RE.search(raw) or _H1_RE.search(raw)
+    if title and "name" not in fields:
+        fields["name"] = _strip(title.group(1))[:200]
+        extractor = extractor if extractor != "none" else "html"
+
+    haystack = _strip(raw)
+    if "hours" not in fields:
+        found = _TIME_RANGE_RE.search(haystack)
+        if found:
+            fields["hours"] = found.group(0)
+            extractor = extractor if extractor != "none" else "text"
+    if "price" not in fields:
+        found = _PRICE_RE.search(haystack) or _PRICE_RE.search(ld_text)
+        if found:
+            fields["price"] = found.group("num") or found.group("num2")
+            currency = found.group("code") or _SYMBOL_CURRENCY.get(found.group("sym") or "")
+            if currency:
+                fields["currency"] = currency.upper()
+            else:
+                fields["note"] = "currency ambiguous on the page — verify before quoting"
+            extractor = extractor if extractor != "none" else "text"
+
+    return {k: v for k, v in fields.items() if k in ALLOWED_FIELDS and v not in (None, "")}, extractor
+
+
+def classify_page(
+    raw_text: str,
+    url: str,
+    *,
+    client: Any = None,
+    source_type: str = "web",
+    title: str = "",
+) -> PageRead:
+    """Guard → heuristics → (optional) tool-less classifier → card.
+
+    With no client the card is `heuristic-only`: weaker, and labelled as such. A
+    flagged card keeps no display text and no extracted fields.
+    """
+    from .paths import use_agent_core  # noqa: PLC0415 - only needs lib when used
+
+    use_agent_core()
+    from quarantine.card import QuarantineCard  # noqa: PLC0415
+    from quarantine.heuristics import SimpleSource, run_heuristics  # noqa: PLC0415
+    from sloplib.sanitizer import ContentGuard  # noqa: PLC0415
+
+    sha = content_hash(raw_text)
+    raw = (raw_text or "")[:MAX_PAGE_CHARS]
+    guard = ContentGuard(max_length=MAX_PAGE_CHARS).sanitize(raw, source_url=url)
+    pre_flags = list(dict.fromkeys(list(guard.flags)))
+    # Media channels: the full detector set for a media source type, and only the
+    # instruction-shaped detectors for a web page. The video spam patterns
+    # ("limited time offer", "click here to win") fire on ordinary booking copy, so
+    # running them on web pages would flag legitimate hotel and airline pages and
+    # silently drop their data.
+    from sloplib.media_guard import (  # noqa: PLC0415
+        detect_image_injection,
+        detect_media_injection,
+        detect_structured_data_injection,
+    )
+
+    if source_type in ("image", "video", "pdf", "document"):
+        media_flags = detect_media_injection(raw)
+    else:
+        media_flags = detect_image_injection(raw) + detect_structured_data_injection(raw)
+    pre_flags = list(dict.fromkeys(pre_flags + list(media_flags)))
+
+    if client is None:
+        flagged = bool(pre_flags) or not guard.allowed
+        flags = list(pre_flags) + (["guard_blocked"] if not guard.allowed and "guard_blocked" not in pre_flags else [])
+        card = PageCard(
+            id=f"qc_{uuid.uuid4().hex[:12]}",
+            source_type=source_type,
+            source_ref=url,
+            url=url,
+            title=FLAGGED_TITLE if flagged else (title or "")[:200],
+            summary=FLAGGED_SUMMARY if flagged else normalise(guard.sanitized or raw)[:2000],
+            key_facts=[],
+            links=[],
+            risk_flags=flags,
+            trust="heuristic-only",
+            content_sha256=sha,
+            created_at=_now_iso(),
+        )
+    else:
+        from quarantine.quar import run_quarantine  # noqa: PLC0415
+
+        qc: QuarantineCard = run_quarantine(
+            client=client,
+            source=SimpleSource(text=guard.sanitized or raw, links=[]),
+            source_type=source_type,
+            source_ref=url,
+        )
+        card = PageCard(
+            id=qc.id,
+            source_type=qc.source_type,
+            source_ref=url,
+            url=url,
+            title=qc.title or FLAGGED_TITLE,
+            summary=qc.summary,
+            key_facts=list(qc.key_facts),
+            links=list(qc.links),
+            risk_flags=list(dict.fromkeys(pre_flags + list(qc.risk_flags))),
+            trust="classified",
+            content_sha256=sha,
+            created_at=qc.created_at or _now_iso(),
+        )
+
+    fields, extractor = ({}, "none") if card.is_flagged else extract_fields(raw, url)
+    return PageRead(url=url, card=card, fields=fields, sanitized=guard.sanitized, extractor=extractor)
+
+
+def classify_pages(
+    pages: Iterable[dict],
+    *,
+    client: Any = None,
+    cache_dir: Path | None = None,
+    finalist_ids: Iterable[str] | None = None,
+) -> list[PageRead]:
+    """Classify many pages, one card each, cached by content hash.
+
+    Only pages whose `id` is in `finalist_ids` (when given) get a model call; the
+    rest are heuristic-only and labelled, which is what keeps a real trip run
+    affordable. A cache hit short-circuits everything.
+    """
+    finalists = set(finalist_ids) if finalist_ids is not None else None
+    out: list[PageRead] = []
+    for page in pages:
+        pid = str(page.get("id") or page.get("url") or "")
+        sha = content_hash(page.get("text"))
+        if cache_dir is not None:
+            cached = Path(cache_dir) / f"{sha}.json"
+            if cached.is_file():
+                try:
+                    blob = json.loads(cached.read_text(encoding="utf-8"))
+                except ValueError:
+                    blob = None
+                if blob and blob.get("card"):
+                    card = PageCard.from_dict(blob["card"])
+                    card.cache_hit = True
+                    out.append(
+                        PageRead(
+                            url=card.url,
+                            card=card,
+                            fields=blob.get("fields", {}),
+                            sanitized=None,
+                            extractor=blob.get("extractor", "cache"),
+                        )
+                    )
+                    continue
+        use_client = client if (finalists is None or pid in finalists) else None
+        read = classify_page(
+            page.get("text", ""),
+            page.get("url", ""),
+            client=use_client,
+            source_type=page.get("source_type", "web"),
+            title=page.get("title", ""),
+        )
+        if cache_dir is not None:
+            target = Path(cache_dir)
+            target.mkdir(parents=True, exist_ok=True)
+            (target / f"{sha}.json").write_text(
+                json.dumps(
+                    {"card": read.card.to_dict(), "fields": read.fields, "extractor": read.extractor},
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+        out.append(read)
+    return out

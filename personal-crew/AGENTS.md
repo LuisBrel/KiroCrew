@@ -25,6 +25,10 @@
   the canonical source.
 - The mail rules live once, in `sops/mail-triage.md`. Do not paste them back into
   a skill.
+- The venue-verification contract ("the five facts", the source ladder, the recording
+  rule, the unverified label, no override) lives once, in
+  `sops/venue-verification.md`. `date-planner` and `trip-planner` both link it; do not
+  restate it inside a skill.
 - Do not add credentials, MCP servers, spawn capability, or backend routes beyond
   `backend/routes.py` without an explicit request and a reviewed manifest. `crons/` is host-schedule source only: do
   not declare it in `app.json` (`permissions.cron` stays false), and do not

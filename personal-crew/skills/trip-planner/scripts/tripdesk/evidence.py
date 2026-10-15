@@ -1,0 +1,174 @@
+"""Evidence lines: the citation spine of a trip plan.
+
+Every claim a plan makes is one line in `sources.jsonl`, and every line carries a
+URL and the day it was read. A claim with no link cannot be written — that is what
+makes the artifact's "Sources & evidence" section complete by construction.
+
+Two things this module refuses on purpose:
+
+* a claim with no `url` and no `source` (there is nothing to cite);
+* a `blocked` or `unavailable` fetch carrying a price. A page we could not read
+  never becomes a number.
+"""
+
+from __future__ import annotations
+
+import json
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+KINDS = ("fetched", "owner-read", "official-doc")
+TRUST = ("classified", "heuristic-only", "not-applicable")
+STATUS = ("read", "blocked", "unavailable", "partial")
+
+# The tighter bound wins per fact type (sops/venue-verification.md §3).
+FRESHNESS_HOURS = {
+    "price-fetched": 24,
+    "price-owner-read": 72,
+    "advisory": 168,
+    "venue": 336,
+    "background": 720,
+}
+
+
+def _now_iso() -> str:
+    return datetime.now(UTC).replace(microsecond=0).isoformat()
+
+
+class EvidenceError(ValueError):
+    """A record that cannot be cited, or a price with no readable source."""
+
+
+class EvidenceLog:
+    """Append-only `sources.jsonl` for one trip."""
+
+    def __init__(self, path: Path) -> None:
+        self.path = Path(path)
+        self._records: list[dict] = []
+        if self.path.is_file():
+            for line in self.path.read_text(encoding="utf-8").splitlines():
+                line = line.strip()
+                if line:
+                    self._records.append(json.loads(line))
+
+    # ---------------------------------------------------------------- reading
+    def all(self) -> list[dict]:
+        return list(self._records)
+
+    def get(self, rid: str) -> dict:
+        for rec in self._records:
+            if rec["id"] == rid:
+                return rec
+        raise EvidenceError(f"unknown evidence id: {rid}")
+
+    def sources(self) -> list[str]:
+        return sorted({r["url"] for r in self._records if r.get("url")})
+
+    # ---------------------------------------------------------------- writing
+    def add(
+        self,
+        *,
+        claim: str,
+        url: str | None,
+        source: str,
+        kind: str,
+        trust: str = "not-applicable",
+        retrieved_at: str | None = None,
+        status: str = "read",
+        valid_from: str | None = None,
+        valid_to: str | None = None,
+        price: dict | None = None,
+        extra: dict | None = None,
+    ) -> dict:
+        if kind not in KINDS:
+            raise EvidenceError(f"kind must be one of {KINDS}, got {kind!r}")
+        if trust not in TRUST:
+            raise EvidenceError(f"trust must be one of {TRUST}, got {trust!r}")
+        if status not in STATUS:
+            raise EvidenceError(f"status must be one of {STATUS}, got {status!r}")
+        if not claim.strip():
+            raise EvidenceError("a claim needs text")
+        if not (url or source).strip():
+            raise EvidenceError("a claim needs a url or a source to be citable")
+        if status != "read" and price:
+            raise EvidenceError(f"a {status} source cannot carry a price")
+        if price and not price.get("as_of"):
+            raise EvidenceError("a price needs as_of (the day it was read)")
+        if price and not price.get("currency"):
+            raise EvidenceError("a price needs a currency")
+
+        record = {
+            "id": f"src_{len(self._records) + 1:04d}",
+            "claim": claim.strip(),
+            "url": url or None,
+            "source": source.strip(),
+            "kind": kind,
+            "trust": trust,
+            "status": status,
+            "retrieved_at": retrieved_at or _now_iso(),
+            "valid_from": valid_from,
+            "valid_to": valid_to,
+        }
+        if price:
+            record["price"] = price
+        if extra:
+            record.update(extra)
+        self._records.append(record)
+        return record
+
+    def blocked(self, *, url: str, source: str, reason: str) -> dict:
+        """Record a page we could not read. Never a price, never a guess."""
+        return self.add(
+            claim=f"could not read: {reason}",
+            url=url,
+            source=source,
+            kind="fetched",
+            trust="not-applicable",
+            status="blocked",
+        )
+
+    def owner_read(self, *, claim: str, url: str, source: str, price: dict | None = None) -> dict:
+        """A number the owner read in their own browser. Always distinguishable."""
+        return self.add(
+            claim=claim, url=url, source=source, kind="owner-read", trust="not-applicable", price=price
+        )
+
+    def save(self) -> None:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        body = "\n".join(json.dumps(r, ensure_ascii=False) for r in self._records)
+        self.path.write_text(body + ("\n" if body else ""), encoding="utf-8")
+
+
+def is_fresh(record: dict, fact_type: str, now: datetime | None = None) -> bool:
+    """Whether a fact of this type is still inside its freshness bound."""
+    hours = FRESHNESS_HOURS.get(fact_type)
+    if hours is None:
+        raise EvidenceError(f"unknown fact type: {fact_type!r}")
+    stamp = (record.get("price") or {}).get("as_of") if fact_type.startswith("price") else None
+    stamp = stamp or record.get("retrieved_at")
+    if not stamp:
+        return False
+    try:
+        read_at = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    if read_at.tzinfo is None:
+        read_at = read_at.replace(tzinfo=UTC)
+    now = now or datetime.now(UTC)
+    return (now - read_at) <= timedelta(hours=hours)
+
+
+def resolve_rule(rule: dict, on_date: str) -> dict | None:
+    """The version of a rule that applies on a date (effective-dated rules).
+
+    A rule is a dict with `valid_from` / `valid_to` (either may be None, meaning
+    open-ended). Returns the matching version, or None when the date is outside
+    every version — an unmatched date is a gap to report, never a silent fallback.
+    """
+    if rule.get("valid_from") is None and rule.get("valid_to") is None:
+        return rule
+    if rule.get("valid_from") and on_date < rule["valid_from"]:
+        return None
+    if rule.get("valid_to") and on_date >= rule["valid_to"]:
+        return None
+    return rule

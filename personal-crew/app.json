@@ -48,7 +48,7 @@
     "vendor-skills/ego-browser",
     "setup/session-folders"
   ],
-  "sops": ["sops/mail-triage.md"],
+  "sops": ["sops/mail-triage.md", "sops/venue-verification.md"],
   "ui": {
     "entry": "index.mjs",
     "pages": [

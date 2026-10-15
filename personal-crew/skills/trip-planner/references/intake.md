@@ -1,0 +1,51 @@
+# Intake — the only thing that blocks the first step
+
+Ask **once**, in one compact message, and only for what is genuinely missing. Every
+field below is optional at first contact and defaulted afterwards, but a default is
+stated out loud, never assumed silently.
+
+| Field | What it decides | Default when unanswered |
+|---|---|---|
+| Departure point(s) | which routes are searched at all | the profile's home city; state it |
+| Dates: fixed range, or a window with `must arrive by` / `must return by` | whether we price a grid of dates or one | a window centred on the user's stated month |
+| Duration (nights) | the skeleton's budget of nights | derived from the budget and the region |
+| Party: count and ages per traveller | fares, lodging capacity, child pricing, pace | 2 adults, stated as assumed |
+| Budget: amount and basis (total or per person) | which shortlist survives | none — a plan without a budget cannot rank options |
+| Destination: fixed, free, or a named region | whether discovery is a research stage or a lookup | free, if the user said "anywhere" |
+| Vibe (chill / balanced / active) and pace | day shapes and how many stops a day | balanced |
+| Must-haves and deal-breakers | filters that can eliminate a destination | none |
+| Mobility, dietary, accessibility needs | which venues and modes are viable | none — and if the user has needs, ask rather than infer |
+| Nationality and passport expiry | entry rules and the 6-month validity traps | ask; never assume a passport |
+| Transport preference and lodging type | what gets searched first | any; rail before air under 4 h door to door |
+| Cooking vs eating out | the food line in the budget | mixed |
+
+## What the intake is not for
+
+It is not a questionnaire to send. It is the smallest set of answers that changes the
+plan. If the user has already given half of it, ask for the rest in one line.
+
+## Three-shaped destinations
+
+- **Fixed** — one place, day trips only. The skeleton is short; the value is in the days.
+- **Free** — make a shortlist of 3–4 candidate destinations, each with a costed,
+  dated reason to go and a costed reason against, and stop for the user's pick. Do
+  not pick for them and do not present a single option.
+- **Region** — the region is the unit (a country, a coastline, an island group);
+  choose the entry and exit points inside it as part of the skeleton.
+
+## The two checkpoints
+
+1. **After intake**: repeat back departure, dates, party, budget and constraints in
+   one short block, and say what you will do next. This is where a misread budget or
+   a wrong month gets caught for free.
+2. **After the shortlist**: 2–4 alternatives, each with total cost, nights, and the
+   one trade-off that decides between them — then stop and wait.
+
+Everything else runs without stopping. A trip plan that asks twelve questions before
+showing anything is worse than one that shows a skeleton and a cost band.
+
+## Assumptions are content
+
+An unanswered field becomes an explicit assumption in the plan, marked as one, with
+what changes if it is wrong ("assumed 2 adults; a third adult adds ≈ €430 to the
+total and rules out the two-room apartment"). An unmarked assumption is a defect.
