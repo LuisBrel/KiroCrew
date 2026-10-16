@@ -85,7 +85,7 @@ different output.
 | the workspace page | `data/trips/<slug>/trip.html` | the artifact itself: one self-contained file, readable offline |
 | the print edition | the host-side PDF builder | the same page, with a cover and a footer, for paper or a phone |
 | the dashboard library | a host-side publisher through the **local dashboard API** (the app's own `kirocrew token` CLI, one fresh token per request, loopback only) | one artifact slug per trip, `trip-<slug>`, updated in place: re-publishing adds no duplicate, and the library keeps the history |
-| the notification centre | **not this skill's to post** | that route is MCP-only by design (the agent's `send_notification` tool), so a host script cannot and should not reach it; the artifact above is what makes the plan findable from the phone |
+| the notification centre | the agent's own `send_notification` tool (`@kirocrew-core`), which this agent holds for exactly this | one entry per finished plan, posted by the agent itself. The route behind the tool (`POST /api/notifications/agent`) is internal-secret-guarded and validates the calling session, so a host script cannot and should not reach it; the artifact above is what makes the plan findable from the phone |
 
 The publisher builds its text from the workspace through this skill's own engine, so
 the published artifact cannot disagree with the plan on disk. It is run by the host,

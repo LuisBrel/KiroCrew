@@ -115,11 +115,14 @@ down (`trip.py compare <slug> --choose <id> --why "…"`).
 (`data/trips/<slug>/trip.html`); the print edition is built host-side from the same
 file; a host-side publisher puts the plan in the dashboard artifact library under one
 slug per trip (`trip-<slug>`), updated in place. The **notification-centre entry is
-yours to post**, with `send_notification({title, body, url})` and nothing else's: that
-route is MCP-only by design because it needs a verifiable agent identity, so a host
-script cannot reach it and this skill must not pretend otherwise. Post one entry when
-a plan is finished or materially re-planned — the trip, its dates, and the artifact
-page — and never from inside a loop.
+yours to post**, with `send_notification({title, body, url})` — the host
+`@kirocrew-core` tool this agent holds for exactly this — and nothing else's. The
+route behind that tool (`POST /api/notifications/agent`) is guarded by the gateway's
+internal secret and vets the calling session, so a host script cannot reach it and
+this skill must not pretend otherwise. Post one entry when a plan is finished or
+materially re-planned — the trip, its dates, and the artifact page — and never from
+inside a loop. If the tool is not mounted, say exactly that and stop; never
+substitute a note to yourself.
 
 ## Fan-out and state
 

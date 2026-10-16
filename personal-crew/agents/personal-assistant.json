@@ -27,7 +27,8 @@
     "glob",
     "web_search",
     "web_fetch",
-    "thinking"
+    "thinking",
+    "@kirocrew-core/send_notification"
   ],
   "mcpServers": {}
 }

@@ -62,7 +62,7 @@
   "permissions": {
     "api": ["/api/apps/personal-crew"],
     "events": [],
-    "mcpTools": ["execute_bash", "fs_read", "grep", "glob", "web_search", "web_fetch"],
+    "mcpTools": ["execute_bash", "fs_read", "grep", "glob", "web_search", "web_fetch", "send_notification"],
     "storage": false,
     "cron": false,
     "memory": "",
