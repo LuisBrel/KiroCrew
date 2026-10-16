@@ -222,7 +222,10 @@ class HostileContentTests(unittest.TestCase):
             "amount": 7.5, "currency": "EUR", "as_of": "2031-07-04"}
         (self.dir / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
         html = self._render()
-        self.assertIn("read 2026-10-15", html, "the day the cited record was read")
+        # The fixture stamps its records with the day it runs (`tripfix.TODAY`), so the
+        # expected date is that one. A literal date here made the test expire at the next
+        # UTC midnight: it asserted the day the test was written, not the fixture's day.
+        self.assertIn(f"read {tripfix.TODAY[:10]}", html, "the day the cited record was read")
         self.assertNotIn("read 2031-07-04", html, "a week that has not happened is not a read date")
 
     def test_a_budget_total_of_the_wrong_type_does_not_crash_the_renderer(self) -> None:
