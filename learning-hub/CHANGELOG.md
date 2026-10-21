@@ -2,6 +2,26 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.13.14 — 2026-10-21: a refused tutor says why, and an unprepared install says so first
+
+- **A refused tutor call shows the server's own reason.** Every 409 from the gateway rendered as the
+  same "the tutor is not ready yet" sentence, so an unprepared install, a stale session and an
+  oversized checkpoint were indistinguishable -- and the install fault read as "the conductor has not
+  set the tutor up". `tutorError` now appends the reason the server sent (from a parsed body or the
+  JSON inside a transport message), flattened and capped at 240 characters; when the server sent no
+  reason the previous sentence is unchanged. No reason is invented, and no HTML is produced.
+- **`/health` reports whether this tree is a prepared install.** Admission requires exactly what
+  `prepare_install.py` writes (namespaced agent name, absolute course MCP launch, every sibling
+  server disabled). Installing the portable source directory directly leaves all three unprepared,
+  and the tutor then refuses before any model turn. `tutor_install` in `/health` names each differing
+  file; it reads only, never repairs, and the backend still answers 200 because it is healthy.
+- **Why this mattered here.** On this machine the installed app was a byte-identical copy of the
+  portable source (a later update replaced the prepared candidate), so all nine courses failed
+  admission with `Course native mode name does not match its registered member`, and the ten
+  `learning-hub:*` MCP servers were quarantined because their launch argument was the relative
+  `mcp/course.py`. Rebuilding from `prepare_install.py` restored both; the app now reports
+  `tutor_install.ready: true` and every course server probes `ok`.
+
 ## 0.13.13 — 2026-10-14: the brief names the part you chose, and a camera push refuses what it cannot do
 
 - **Every brief names the part you chose, not a placeholder.** A creation's subject sentence was taken

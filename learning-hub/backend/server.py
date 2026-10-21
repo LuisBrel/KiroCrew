@@ -12,6 +12,7 @@ from pathlib import Path
 from urllib.parse import urlsplit, unquote, parse_qs
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from service import load_hub, course_view, course_id, call, ConfigurationError, media_job, course_outline
+from install_state import readiness as install_readiness
 from study_routes import dispatch_study
 import study_timer
 import content_routes
@@ -263,7 +264,11 @@ class Handler(BaseHTTPRequestHandler):
         # covers the REAL method, so verification below reads self.command.
         method = "GET" if self.command == "HEAD" else self.command
         if method == "GET" and self.path == "/health":
-            self.respond(200, {"ok": True, "service": "learning-hub"})
+            # The host reads this to decide the backend is alive; the app's own tutor
+            # install state rides along so an unprepared tree is visible without a
+            # model turn (see install_state.py). Still 200: the backend is healthy.
+            self.respond(200, {"ok": True, "service": "learning-hub",
+                               "tutor_install": install_readiness(Path(__file__).resolve().parents[1])})
             return
         try:
             length = int(self.headers.get("Content-Length", "0"))

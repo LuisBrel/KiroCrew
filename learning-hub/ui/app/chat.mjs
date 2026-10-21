@@ -161,10 +161,38 @@ export function approvalFrom(data) {
     toolKind: str(info.tool_kind), requestId: str(info.request_id), requestMid: str(info.request_mid)};
 }
 
-/** A plain sentence for a tutor failure; a 409 from the gateway means "not set up". */
+/** The server's own sentence for a refused request, from whichever shape the transport
+ * used: a parsed body (err.error/detail, body.error, cause.error) or a message that
+ * embeds the JSON. Flattened and capped so a traceback can never take over the panel;
+ * '' when there is nothing specific to quote (never invented). */
+export function serverReason(err) {
+  const text = v => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '');
+  const raw = err && err.cause ? err.cause : err;
+  const direct = [err?.error, err?.detail, raw?.error, raw?.detail,
+    raw?.body?.error, raw?.response?.error, raw?.cause?.error].map(text).find(Boolean);
+  if (direct) return direct.slice(0, 240);
+  for (const message of [raw?.message, err?.message]) {
+    const s = text(message);
+    const start = s.indexOf('{');
+    if (start < 0) continue;
+    try {
+      const body = JSON.parse(s.slice(start));
+      const reason = text(body && body.error);
+      if (reason) return reason.slice(0, 240);
+    } catch { /* not the JSON body, try the next one */ }
+  }
+  return '';
+}
+
+/** A plain sentence for a tutor failure; a 409 from the gateway means "not set up", and
+ * the reason it sent is appended when it sent one. Every distinct blocker (unresolved
+ * install, stale session, oversized checkpoint) used to read as the same sentence, which
+ * is what makes an install fault look like a conductor problem. */
 export function tutorError(err) {
   if (Number(err?.status ?? err?.cause?.status) === 409) {
-    return 'The tutor for this course is not ready yet. Ask the Learning Hub conductor in KiroCrew to set it up, then try again.';
+    const base = 'The tutor for this course is not ready yet. Ask the Learning Hub conductor in KiroCrew to set it up, then try again.';
+    const reason = serverReason(err);
+    return reason ? `${base} (${reason})` : base;
   }
   return friendlyError(err);
 }
