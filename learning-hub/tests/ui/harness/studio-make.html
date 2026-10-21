@@ -106,7 +106,7 @@ const store = createStore({
 /* A chat.mjs-shaped session: the slot lives in its state (read after the one-time bind the app's own
  * Tutor does when it opens), and a waiting creation's request goes out through send (or the box). */
 const listeners = new Set();
-const sends = [], drafts = [], binds = [];
+const sends = [], drafts = [], binds = [], approvals = [];
 let bound = cfg.bind !== 'late';
 const emit = () => { for (const fn of Array.from(listeners)) fn(state); };
 const state = {phase: 'idle', slot: null, model: null, defaultModel: null, models: [], modelsState: 'idle', modelBusy: false};
@@ -122,6 +122,7 @@ const session = {
   canSend: () => bound,
   send: async text => { sends.push(text); return true; },
   setDraft: text => { drafts.push(text); },
+  decideApproval: async decision => { approvals.push(decision); state.approval = null; emit(); return true; },
 };
 
 const el = document.createElement('div');
@@ -132,7 +133,7 @@ const ctx = Object.freeze({
   chatSession: () => (cfg.session === 'absent' ? null : session),
 });
 const {mount} = await import('../../../ui/app/content-studio.mjs');
-window.__studio = {api, store, session, state, calls, creates, sends, drafts, binds, ctx, handle: mount(el, ctx)};
+window.__studio = {api, store, session, state, calls, creates, sends, drafts, binds, approvals, emit, ctx, handle: mount(el, ctx)};
 window.__lhReady = true;
 </script>
 </body>

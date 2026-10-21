@@ -787,6 +787,32 @@ export function mount(el, ctx) {
     prompt.dataset.part = 'studio-script-prompt';
     const statusLine = h('p', {class: 'lh-small', dataset: {part: 'studio-script-status'},
       attrs: {role: 'status', 'aria-live': 'polite'}});
+    // A tutor turn can stop on the host's own tool-approval gate (resume_learning,
+    // search_course_sources, save_content_script). Without this the flow looks stalled for three
+    // minutes and the host then declines the tools. The approval is answered HERE, on the same
+    // session the Tutor view answers, so the learner never has to leave the flow.
+    const approvalText = h('span', {class: 'lh-small'});
+    const approvalApprove = button('Approve', {primary: true, onClick: () => decideApproval('approved')});
+    const approvalDeny = button('Decline', {onClick: () => decideApproval('denied')});
+    const approvalBox = h('div', {class: 'lh-banner', hidden: true, dataset: {part: 'studio-script-approval'},
+      attrs: {role: 'alert'}},
+      h('div', {class: 'lh-stack'}, approvalText, h('div', {class: 'lh-row'}, approvalApprove, approvalDeny)));
+    async function decideApproval(decision) {
+      const s = sessionNow();
+      if (!s || typeof s.decideApproval !== 'function') return;
+      approvalApprove.disabled = approvalDeny.disabled = true;
+      try { await s.decideApproval(decision); } catch { /* the status line reports the next state */ }
+      paintApproval();
+    }
+    function paintApproval() {
+      const a = sessionState()?.approval;
+      approvalBox.hidden = !a;
+      if (!a) return;
+      const input = typeof a.toolInput === 'string' ? a.toolInput.replace(/\s+/g, ' ').trim() : '';
+      approvalText.textContent = `Your tutor is waiting for your approval to use ${a.tool || 'a tool'}.`
+        + (input ? ` ${input.slice(0, 160)}` : '');
+      approvalApprove.disabled = approvalDeny.disabled = false;
+    }
     const titleEl = h('h3');
     const textEl = h('pre', {dataset: {part: 'studio-script-text'},
       style: {whiteSpace: 'pre-wrap', margin: '0', font: 'inherit', maxHeight: '42svh', overflow: 'auto'}});
@@ -879,6 +905,16 @@ export function mount(el, ctx) {
       if (state.pending) return;
       state.pending = true; state.script = null; previewBox.hidden = true; drawWrite();
       setStatus('Your tutor is writing…');
+      // The session is bound only when the Tutor (or an earlier create) opened it. A fresh page
+      // that lands straight in the studio has no slot to send to -- bind once, exactly as the
+      // Tutor does, before deciding a request cannot go out.
+      const slot = await slotNow();
+      if (state.closed) return;
+      if (!slot) {
+        state.pending = false; drawWrite();
+        setStatus("Nothing was sent: this course's tutor conversation is not open. Open the Tutor once, then write the script here.");
+        return;
+      }
       // Snapshot BEFORE anything goes out: only an id that was not here can be the new script.
       const seen = await scriptIds(kind);
       if (state.closed) return;
@@ -914,8 +950,15 @@ export function mount(el, ctx) {
     async function sendChange() {
       const note = changeArea.value.trim();
       if (!note || state.pending || !state.script) return;
-      const current = state.script;
       state.pending = true; drawWrite();
+      const slot = await slotNow();
+      if (state.closed) return;
+      if (!slot) {
+        state.pending = false; drawWrite();
+        setStatus("Nothing was sent: this course's tutor conversation is not open. Open the Tutor once, then ask for the change here.");
+        return;
+      }
+      const current = state.script;
       setStatus('Your tutor is rewriting it…');
       const seen = await scriptIds(kind);
       if (state.closed) return;
@@ -973,6 +1016,7 @@ export function mount(el, ctx) {
         h('div', {class: 'lh-row'}, writeBtn,
           h('span', {class: 'lh-small', dataset: {part: 'studio-script-picks'},
                      text: `Length and style: ${picksSummary(kind)}. Change them with Customize on this maker.`})),
+        approvalBox,
         statusLine,
         previewBox),
       actions: [{label: 'Close', value: null}],
@@ -982,11 +1026,14 @@ export function mount(el, ctx) {
     // open scrolled to whatever the dialog focused.
     const bodyEl = handle.dialog.querySelector('.lh-dlg-body');
     if (bodyEl) bodyEl.scrollTop = 0;
+    paintApproval();
+    const approvalTimer = win().setInterval(paintApproval, 1200);
     // Closing the dialog must also wake a poll that is waiting, so a closed flow leaves nothing
     // ticking and cannot paint into a dialog that is gone.
     handle.done.then(() => {
       state.closed = true;
       win().clearTimeout(timer);
+      win().clearInterval(approvalTimer);
       if (wake) { const resume = wake; wake = null; resume(); }
     });
     drawWrite();

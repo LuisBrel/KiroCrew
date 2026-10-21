@@ -16,6 +16,12 @@ This is the Learning Hub app's change log. The bundled engine keeps its own in `
   `GET courses/<id>/content/scripts/<sid>` returns the script with its payload, bound to its own
   course and bounded by the existing script reader; the preview is plain text (text nodes), never
   markup, and the job is only started from an id the route actually returned.
+- **The studio opens and approves the tutor it needs.** Landing straight on the studio used to leave
+  the request in the tutor's draft box because the course's chat session had never been bound; the
+  flow now binds once, exactly as the Tutor does, before deciding a request cannot go out. When the
+  host's per-tool approval gate stops the turn, the dialog shows the tool and the request and answers
+  it on the same session (Approve / Decline) instead of waiting three minutes for the host to decline
+  the whole batch.
 - **The guide's cards are laid out by the app that shows them.** The Study reader had the guide's
   fragments but not the rules for them: "Watch out" cards stacked their labels and drew ✗/✓ twice,
   the Symbols legend put every symbol on its own line, formula cards lost their title/expression

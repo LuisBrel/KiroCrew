@@ -154,6 +154,41 @@ def test_the_write_action_opens_a_scope_and_brief_dialog(harness):
     clean(h)
 
 
+def test_a_pending_tool_approval_is_answered_in_the_dialog(harness):
+    """The tutor's own tool gate can stop the write. The dialog asks here, on the same session,
+    instead of leaving the flow stalled until the host declines the tools."""
+    h, page = open_studio(harness, {'section': 's-1-2'})
+    page.locator('[data-part="studio-write"][data-backend="narration"]').click()
+    dialog = page.locator('dialog[data-part="studio-script-dialog"]')
+    dialog.wait_for(timeout=10000)
+    box = dialog.locator('[data-part="studio-script-approval"]')
+    assert box.is_hidden()
+    page.evaluate("""() => { window.__studio.state.approval = {tool: 'save_content_script',
+      toolInput: '{\"kind\":\"narration\"}'}; window.__studio.emit(); }""")
+    box.wait_for(timeout=5000)
+    assert 'save_content_script' in box.inner_text()
+    assert 'narration' in box.inner_text()
+    box.get_by_role('button', name='Approve').click()
+    page.wait_for_function('window.__studio.approvals.length === 1', timeout=5000)
+    assert page.evaluate('window.__studio.approvals[0]') == 'approved'
+    assert box.is_hidden()
+    clean(h)
+
+
+def test_a_fresh_page_binds_the_tutor_before_sending(harness):
+    """Landing straight on the studio must not leave the request in a draft box: the flow binds
+    the course's session once (the same bind the Tutor does), then sends."""
+    h, page = open_studio(harness, {'section': 's-1-2', 'bind': 'late'})
+    page.locator('[data-part="studio-write"][data-backend="narration"]').click()
+    dialog = page.locator('dialog[data-part="studio-script-dialog"]')
+    dialog.wait_for(timeout=10000)
+    dialog.locator('[data-part="studio-script-write"]').click()
+    page.wait_for_function('window.__studio.binds.length === 1', timeout=10000)
+    page.wait_for_function('window.__studio.sends.length === 1', timeout=10000)
+    assert page.evaluate('window.__studio.drafts.length') == 0
+    clean(h)
+
+
 def test_the_tutor_writes_it_the_preview_shows_it_and_approve_posts_the_job(harness):
     """The request carries the scope words plus the learner's brief verbatim; only a NEW script id
     is read and shown; Approve posts POST content/jobs with that id and closes the dialog."""
