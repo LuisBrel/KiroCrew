@@ -294,6 +294,17 @@ export const routes = [
     return {course_id: id, state: 'ready', detail: '', fix: null,
       units: GUIDE.map(unit => ({id: unit.id, label: unit.title, sections: unit.sections.map(s => ({id: s.id, label: s.title}))}))};
   }},
+  // One saved script WITH its words (backend/content/api.py read_script), so the studio can show
+  // what the tutor wrote before anything is rendered.
+  {method: 'GET', pattern: new RegExp(`^${C}/content/scripts/(cs-[0-9a-f]{24})$`), handle: m => {
+    const sid = m[m.length - 1];
+    const row = SCRIPTS.find(s => s.script_id === sid);
+    if (!row) err(400, 'Unknown script for this course');
+    const scenes = row.kind === 'narration' ? {scenes: [
+      {id: 's1', narration: 'A series converges when its partial sums settle on one number.'},
+      {id: 's2', narration: 'The harmonic series shows that small terms alone are not enough.'}]} : {};
+    return {...row, scope: 'course', payload: {title: row.title, language: row.language, ...scenes}};
+  }},
   {method: 'POST', pattern: new RegExp(`${C}/content/jobs$`), handle: (m, body) => {
     state.posts.push({path: 'content/jobs', body});
     const b = backends().find(x => x.backend === body.backend);

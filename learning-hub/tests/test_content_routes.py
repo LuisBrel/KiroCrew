@@ -79,6 +79,26 @@ def test_a_ready_job_is_served_back_by_its_own_routes(data):
     assert [s["script_id"] for s in listing["scripts"]] and listing["variants"] == []
 
 
+def test_a_saved_script_is_read_back_with_its_words(data):
+    """The studio previews the tutor's words before anything is rendered."""
+    made = script()
+    row = route("GET", ["courses", COURSE, "content", "scripts", made["script_id"]])
+    assert row["script_id"] == made["script_id"] and row["course_id"] == COURSE
+    assert row["kind"] == "podcast" and row["title"] == "Limits"
+    assert row["scope"] == "course" and row["sha256"] == made["sha256"]
+    assert row["payload"]["turns"] == TURNS
+
+
+def test_a_script_read_is_bound_to_its_own_course(data):
+    made = script()
+    with pytest.raises(ValueError):
+        route("GET", ["courses", "german", "content", "scripts", made["script_id"]])
+    with pytest.raises(ValueError):
+        route("GET", ["courses", COURSE, "content", "scripts", "cs-" + "0" * 24])
+    with pytest.raises(ValueError):
+        route("GET", ["courses", COURSE, "content", "scripts", "../../etc/passwd"])
+
+
 @pytest.mark.parametrize("payload", [
     {"script_id": "cs-" + "0" * 24},                                              # missing backend
     {"script_id": "cs-" + "0" * 24, "backend": "podcast", "course_id": "german"},  # second course

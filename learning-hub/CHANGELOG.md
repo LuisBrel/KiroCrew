@@ -2,6 +2,32 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.14.0 — 2026-10-21: one write-review-approve flow in the studio, and guide cards that read correctly
+
+- **The Content studio has no script dropdown any more.** Each ready maker has one action. It opens a
+  dialog where you choose the part of the course (whole course, a unit, a section — the guide's own
+  ids), say in your own words what it should cover, and the tutor writes the script with the model the
+  studio's Model row already names. Nothing is queued until you read the words and press
+  **Approve & generate**; **Ask for a change** sends the revision and shows the rewritten script. The
+  separate "Ask the tutor for a narration" button is gone — it was the same request with no review
+  step. A script the tutor already saved but that was never rendered is still reachable: the dialog
+  offers it as "Review it" instead of a selector.
+- **The studio can show a saved script's words.** New read-only route
+  `GET courses/<id>/content/scripts/<sid>` returns the script with its payload, bound to its own
+  course and bounded by the existing script reader; the preview is plain text (text nodes), never
+  markup, and the job is only started from an id the route actually returned.
+- **The guide's cards are laid out by the app that shows them.** The Study reader had the guide's
+  fragments but not the rules for them: "Watch out" cards stacked their labels and drew ✗/✓ twice,
+  the Symbols legend put every symbol on its own line, formula cards lost their title/expression
+  spacing, and a practice Type chip broke into a stacked label and value. The reader now carries the
+  guide's own layout (trap grid, two-column symbols, formula card, one-line tag chips) scoped to
+  `.lh-reader`.
+- **Practice cards can ask the tutor.** Every `section.practice` question in the reader gets one
+  secondary **Ask the tutor** button that names the item and its type, quotes the question, and asks
+  for a hint or the first step — explicitly not the answer. It fills the tutor's message box; nothing
+  is sent until the learner presses Send. The question type chip is unchanged: it is the guide's own
+  `Type` tag and appears whenever the source supplies one.
+
 ## 0.13.14 — 2026-10-21: a refused tutor says why, and an unprepared install says so first
 
 - **A refused tutor call shows the server's own reason.** Every 409 from the gateway rendered as the

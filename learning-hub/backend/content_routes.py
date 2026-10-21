@@ -21,6 +21,10 @@
                                                units: [{id, label, sections: [{id, label}]}]}
                                               the guide's own unit/section tree, or an "unavailable"
                                               answer (never an error) when the guide is not built
+    GET  /courses/<id>/content/scripts/<sid> -> one saved script with its words ({script_id,
+                                               course_id, kind, title, created_at, scope, payload}),
+                                               so the studio can show what the tutor wrote before
+                                               anything is rendered
     POST /courses/<id>/content/jobs        {script_id, backend}
                                            -> the job view + "started": true, or
                                               {"started": false, backend, state, detail, fix}
@@ -257,6 +261,11 @@ def dispatch_content(hub, method, parts, payload, query):
         if len(parts) == 4 and parts[3] == "scope" and method == "GET":
             _body(payload)
             return _api().content_scope(course)
+        # The words the tutor saved, for the studio's own review step. Read-only, bounded by
+        # content.scripts.MAX_PAYLOAD_BYTES, and the id must be this course's own script.
+        if len(parts) == 5 and parts[3] == "scripts" and method == "GET":
+            _body(payload)
+            return _api().read_script(course, parts[4])
         if len(parts) == 4 and parts[3] == "jobs" and method == "POST":
             body = _body(payload, JOB_FIELDS, JOB_FIELDS)
             started = _api().request(course, body["script_id"], body["backend"])

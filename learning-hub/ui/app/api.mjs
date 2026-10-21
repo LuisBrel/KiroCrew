@@ -98,6 +98,7 @@ export const paths = Object.freeze({
   contentPreviewAudio: previewId => `${API_BASE}/content/previews/${seg(previewId)}/audio`,
   contentJobs: id => `${course(id)}/content/jobs`,
   contentJob: jobId => `${API_BASE}/content/jobs/${seg(jobId)}`,
+  contentScript: (id, scriptId) => `${course(id)}/content/scripts/${seg(scriptId)}`,
   contentJobDelete: (id, jobId) => `${course(id)}/content/jobs/${seg(jobId)}/delete`,
   contentJobCaptions: (id, jobId) => `${course(id)}/content/jobs/${seg(jobId)}/captions`,
   content: id => `${course(id)}/content`,

@@ -426,7 +426,8 @@ def test_journey_course_study_tutor_quiz_weak_spots_studio(stack, browser):
         assert [(t['title'], t['label']) for t in weak] == [(SECTION_TITLE, 'weak')]
         check('see weak spots', rec, stack)
 
-        # 6. Content studio: one row per fake backend in its state; only ready ones generate.
+        # 6. Content studio: one row per fake backend in its state; only a ready one offers the
+        # write flow, and nothing is made until the tutor's saved script is reviewed and approved.
         page.locator('#lh-tab-studio').click()
         page.wait_for_selector('#lh-panel-studio [data-part="backends"] > li', timeout=WAIT_MS)
         rows = page.locator('[data-part="backends"] > li')
@@ -439,6 +440,13 @@ def test_journey_course_study_tutor_quiz_weak_spots_studio(stack, browser):
         generate = page.locator('button[data-backend="narration"]')
         assert generate.is_enabled()
         generate.click()
+        page.wait_for_selector('[data-part="studio-script-dialog"]', timeout=WAIT_MS)
+        page.locator('[data-part="studio-script-earlier"] button', has_text='Review it').click()
+        preview = page.locator('[data-part="studio-script-text"]')
+        preview.wait_for(timeout=WAIT_MS)
+        assert 'partial sums settle' in preview.inner_text()
+        assert not forwarded(stack, 'POST', rf'/api/courses/{COURSE}/content/jobs')
+        page.locator('[data-part="studio-script-approve"]').click()
         job = page.locator('[data-part="job-list"] > li').first
         job.locator('.lh-badge', has_text='Made · not reviewed yet').wait_for(timeout=WAIT_MS)
         assert 'Candidate' in job.inner_text()

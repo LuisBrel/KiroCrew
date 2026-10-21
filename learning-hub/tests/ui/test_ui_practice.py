@@ -648,6 +648,14 @@ def test_studio_rows_pills_reasons_fixes_and_generate_m1_m2_u50(harness):
     gen = page.locator('button[data-backend="narration"]')
     assert gen.is_enabled()
     gen.click()
+    # One flow now: the dialog writes (or reuses) a script and nothing is queued before approval.
+    page.wait_for_selector('[data-part="studio-script-dialog"]')
+    assert page.locator('[data-part="studio-script-prompt"]').count() == 1
+    assert not posts(page, 'content/jobs')
+    page.locator('[data-part="studio-script-earlier"] button', has_text='Review it').click()
+    page.wait_for_selector('[data-part="studio-script-text"]')
+    assert 'partial sums' in page.locator('[data-part="studio-script-text"]').inner_text()
+    page.locator('[data-part="studio-script-approve"]').click()
     page.wait_for_function("window.__lhPracticeState.posts.some(p => p.path === 'content/jobs')")
     body = posts(page, 'content/jobs')[-1]['body']
     assert body['backend'] == 'narration' and re.fullmatch(r'cs-[0-9a-f]{24}', body['script_id'])
@@ -678,9 +686,15 @@ def test_studio_every_state_has_its_pill_and_only_ready_generates(harness, state
     assert row.get_attribute('data-state') == state
     assert row.locator('[data-part="pill"]').inner_text() == STATE_PILLS[state]
     gen = page.locator('button[data-backend="image"]')
-    assert gen.is_disabled()  # ready, but no image brief yet: the reason says so
-    reason = page.locator('#' + gen.get_attribute('aria-describedby')).inner_text()
-    assert reason == ('There is no image brief yet. Ask your tutor to write one.' if state == 'ready' else f'Image maker is {state}')
+    # A ready maker writes its own brief in the dialog; a maker that is not ready keeps its reason.
+    assert gen.is_disabled() == (state != 'ready')
+    if state == 'ready':
+        gen.click()
+        page.wait_for_selector('[data-part="studio-script-dialog"]')
+        assert page.locator('[data-part="studio-script-prompt"]').count() == 1
+    else:
+        reason = page.locator('#' + gen.get_attribute('aria-describedby')).inner_text()
+        assert reason == f'Image maker is {state}'
     assert (row.locator('[data-part="fix"]').count() == 1) == (state != 'ready')
     assert_clean(h)
 

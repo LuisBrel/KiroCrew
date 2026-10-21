@@ -443,6 +443,22 @@ def save_script(course_id, kind, payload):
     return scripts.save(course_id, kind, payload)
 
 
+def read_script(course_id, script_id):
+    """One saved script with its words, for the studio's review step.
+
+    ``scripts.load`` validates the id format, the course binding and the kind, and reads
+    the file through the bounded JSON reader, so this adds no new trust surface.
+    """
+    record = scripts.load(course_id, script_id)
+    payload = record.get("payload") if isinstance(record.get("payload"), dict) else {}
+    scope = payload.get("scope")
+    return {"script_id": record["script_id"], "course_id": record["course_id"],
+            "kind": record["kind"], "title": payload.get("title") or payload.get("alt", ""),
+            "created_at": record["created_at"], "sha256": record["sha256"],
+            "scope": scope if isinstance(scope, str) and scope else "course",
+            "payload": payload}
+
+
 def link_variant(course_id, original_id, variant_id, style):
     return variants.link(course_id, original_id, variant_id, style)
 

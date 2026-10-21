@@ -1,7 +1,10 @@
 /** Content studio: one row per content maker (narration, two-voice podcast, image
  * explainer, narrated slides, explain it differently) with its state pill, the reason
- * in plain words and the exact fix to copy. Generate stays disabled unless the maker is
- * ready, and everything it makes is a candidate until the owner reviews it.
+ * in plain words and the exact fix to copy. A maker that is not ready keeps its action
+ * disabled; a ready one has ONE flow -- choose the part of the course and write a short
+ * brief, the tutor writes the script, the script is shown as plain text, and only
+ * "Approve & generate" queues the job. Everything it makes is a candidate until the
+ * owner reviews it.
  * Above them, "Make something to study with" starts study material directly from the part of
  * the course the learner is on -- flashcards, a quiz, a mind map, a concept map, a slide deck
  * without narration -- through the tutor's own creation route (POST
@@ -13,8 +16,8 @@
  * tutor bar's picker switches) and stays hidden when that session cannot report a model,
  * rather than offering a list of our own.
  * Routes (F7): GET /content/backends, GET /courses/<id>/content,
- * POST /courses/<id>/content/jobs {script_id, backend}, GET /content/jobs/<jid>,
- * GET /courses/<id>/content/scope, POST /courses/<id>/content/create. */
+ * GET /courses/<id>/content/scripts/<sid>, POST /courses/<id>/content/jobs {script_id, backend},
+ * GET /content/jobs/<jid>, GET /courses/<id>/content/scope, POST /courses/<id>/content/create. */
 import {h, replace, button, uid} from './dom.mjs';
 import {openVoiceSettings} from './voice-dialog.mjs';
 import {API_BASE, friendlyError, plainTitle} from './api.mjs';
@@ -133,6 +136,78 @@ export function scriptRequest(backend, title, picks = {}, tables = {}) {
   const focus = picks.focus ? ` Focus especially on: ${picks.focus}.` : '';
   return `Please write ${w.script} about "${title}" from my course sources and save it with save_content_script, so I can`
     + ` make it in the Content studio. ${size}${always}${method}${lookLine}${focus}${extra}`;
+}
+
+/** The part of the course in the tutor's own words: nothing for the whole course, because a
+ *  sentence saying so adds nothing when the topic is already named. */
+export function scopeWords(scope, label = '') {
+  const name = text(label);
+  if (String(scope).startsWith('unit:')) return name ? `Only use the unit ${name}.` : '';
+  if (String(scope).startsWith('section:')) return name ? `Only use the section ${name} of this course.` : '';
+  return '';
+}
+
+/** The ONE request the studio hands the tutor: the maker's own brief plus the chosen part of the
+ *  course plus the learner's words, verbatim. Composed here so the scope sentence and the brief
+ *  cannot drift apart, and so a test can read exactly what would be sent. */
+export function scriptBrief(backend, {title = '', scope = 'course', label = '', brief = ''} = {}, picks = {}, tables = {}) {
+  return [scriptRequest(backend, title, picks, tables).trim(), scopeWords(scope, label), text(brief)]
+    .filter(Boolean).join(' ');
+}
+
+/** A saved script's words as speaker-labelled plain text, so the studio can show what the tutor
+ *  wrote before anything is rendered. PURE and exported for the node-level test: it never touches
+ *  the DOM, and every returned string is plain text (shown as a text node, never as markup).
+ *  Shapes are the ones save_content_script accepts (mcp/course.py): narration scenes, podcast
+ *  turns, slides, and the image brief's fields. */
+export function scriptPreview(kind, payload) {
+  const body = payload && typeof payload === 'object' ? payload : {};
+  const one = v => (typeof v === 'string' ? v.trim() : '');
+  const blank = s => !s || !s.trim();
+  if (kind === 'narration') {
+    const scenes = Array.isArray(body.scenes) ? body.scenes : [];
+    const lines = scenes.map((scene, i) => {
+      const row = scene && typeof scene === 'object' ? scene : {};
+      const words = one(row.narration) || one(row.text) || one(row.words);
+      if (!words) return '';
+      const speaker = one(row.speaker) || 'Narrator';
+      return `Scene ${i + 1}\n${speaker}: ${words}`;
+    }).filter(line => !blank(line));
+    if (lines.length) return lines.join('\n\n');
+    return one(body.text) || one(body.narration);
+  }
+  if (kind === 'podcast') {
+    const turns = Array.isArray(body.turns) ? body.turns : [];
+    const names = body.names && typeof body.names === 'object' ? body.names : {};
+    return turns.map(turn => {
+      const row = turn && typeof turn === 'object' ? turn : {};
+      const words = one(row.text) || one(row.speech);
+      if (!words) return '';
+      const who = one(row.speaker).toUpperCase();
+      const speaker = (who === 'A' || who === 'B')
+        ? (one(names[who]) || (who === 'A' ? 'Host A' : 'Host B'))
+        : (one(row.speaker) || one(row.name) || 'Host');
+      return `${speaker}: ${words}`;
+    }).filter(line => !blank(line)).join('\n\n');
+  }
+  if (kind === 'slides') {
+    const slides = Array.isArray(body.slides) ? body.slides : [];
+    return slides.map((slide, i) => {
+      const row = slide && typeof slide === 'object' ? slide : {};
+      const title = one(row.title);
+      const words = one(row.narration) || one(row.text) || (Array.isArray(row.bullets) ? row.bullets.map(one).filter(Boolean).join('\n') : '');
+      if (!title && !words) return '';
+      return [`Slide ${i + 1}${title ? ` — ${title}` : ''}`, words].filter(Boolean).join('\n');
+    }).filter(line => !blank(line)).join('\n\n');
+  }
+  if (kind === 'image-brief') {
+    return [['Caption', body.caption], ['Alt text', body.alt], ['Picture', body.prompt], ['Avoid', body.negative_prompt]]
+      .filter(([, value]) => !blank(one(value)))
+      .map(([label, value]) => `${label}: ${one(value)}`).join('\n\n');
+  }
+  // A kind this build does not know: show its own text fields, labelled, rather than nothing.
+  return Object.entries(body).filter(([, value]) => typeof value === 'string' && value.trim())
+    .map(([key, value]) => `${key}: ${value.trim()}`).join('\n\n');
 }
 
 /** The chosen styles as one sentence, using the server's own order, label and briefs.
@@ -273,7 +348,7 @@ export function mount(el, ctx) {
   ensureC2Styles(el);
   const {api, store, navigate} = ctx;
   const ids = {head: uid('lh-studio'), makes: uid('lh-makes'), styles: uid('lh-styles'), jobs: uid('lh-jobs')};
-  let backends = null, backendsError = '', content = new Map(), choice = new Map(), disposed = false, poll = 0, elapsedTick = 0;
+  let backends = null, backendsError = '', content = new Map(), disposed = false, poll = 0, elapsedTick = 0;
   // The learner's pre-generation choices, remembered for this session: what the next brief will say.
   const picks = {length: 'medium', styles: [], focus: '', look: ''};
   let tables = null, tablesError = '';
@@ -315,8 +390,8 @@ export function mount(el, ctx) {
 
   // ---- who writes the script ---------------------------------------------------------------
   // The tutor's own Create menu can say which model writes the script; the Studio starts the very
-  // same request ("Ask the tutor for a narration script") but had no way to say it, so a learner
-  // working from here had to go back to a chat message. This reads the session's OWN model state --
+  // same request (the script bridge below) but had no way to say it, so a learner working from
+  // here had to go back to a chat message. This reads the session's OWN model state --
   // ctx.chatSession, chat.mjs's per-course session (main.mjs hands it in; the tutor bar's picker
   // switches that same one) -- so there is ONE switch and ONE list, never a second copy of either.
   // With a session that cannot report a model the row stays hidden, exactly as the tutor's own
@@ -555,18 +630,22 @@ export function mount(el, ctx) {
       h('ul', {class: 'lh-studio', dataset: {part: 'make-list'}}, rows));
   }
 
+  /** Queue one approved script. True only when the job route took it: the caller (the script
+   *  dialog) closes only then, so a refused job never looks approved. */
   async function generate(row, scriptId) {
     const id = courseId();
     try {
       const out = await api.post(api.paths.contentJobs(id), {script_id: scriptId, backend: row.backend});
-      if (out && out.started === false) { ctx.toast(out.detail || `${row.words.title} is not ready yet.`); loadBackends(); return; }
+      if (out && out.started === false) { ctx.toast(out.detail || `${row.words.title} is not ready yet.`); loadBackends(); return false; }
       const job = normalizeJob(out);
       const c = content.get(id) || {jobs: [], scripts: [], variants: []};
       if (job) content.set(id, {...c, jobs: [job, ...c.jobs.filter(j => j.job_id !== job.job_id)]});
       // Say WHERE the progress is: the count under "Made for this course" ticks while it runs.
       ctx.toast(`${row.words.title}: started. Watch it in "Made for this course"; you can keep studying meanwhile.`);
+      await loadContent(id, {quiet: true});
       render();
-    } catch (err) { ctx.toast(`${row.words.title} could not start. ${friendlyError(err)}`); }
+      return true;
+    } catch (err) { ctx.toast(`${row.words.title} could not start. ${friendlyError(err)}`); return false; }
   }
 
   /** Poll unfinished jobs while the studio is open (fixes the old "never appears" U50). */
@@ -582,40 +661,33 @@ export function mount(el, ctx) {
     if (now) { content.set(id, {...now, jobs: now.jobs.map(j => byId.get(j.job_id) || j)}); render(); }
   }
 
-  function row(b, scripts, used) {
+  function row(b) {
     const [label, tone] = STATE_WORDS[b.state];
     const reasonId = uid('lh-why');
-    const ofKind = b.words.kind ? scripts.filter(s => s.kind === b.words.kind) : [];
-    // A script already made into an artifact leaves this picker: it is for what you can still make.
-    // The artifact keeps its own script -- the job's heading names it and its transcript holds the
-    // words -- so nothing is lost, and the list stays short. A script whose only attempt *failed*
-    // stays offered, because that one still needs making.
-    const mine = ofKind.filter(s => !used.has(s.id));
-    const picked = choice.get(b.backend) && mine.some(s => s.id === choice.get(b.backend)) ? choice.get(b.backend) : (mine[0]?.id || '');
-    let reason = '';
-    if (b.state !== 'ready') reason = b.detail || 'This maker is not ready yet.';
-    else if (b.words.kind && !ofKind.length) reason = `There is no ${b.words.script.replace(/^an? /, '')} yet. Ask your tutor to write one.`;
-    else if (b.words.kind && !mine.length) reason = `Everything the tutor has written for this is made already. Ask your tutor for another ${b.words.script.replace(/^an? /, '')}.`;
+    // A maker that is not ready says why and keeps its fix; a ready one now has ONE flow: write the
+    // script with the tutor, read it, then approve it. No saved-script dropdown and no second
+    // "ask the tutor" button, so there is only one way anything gets made from here.
+    const reason = b.state !== 'ready' ? (b.detail || 'This maker is not ready yet.') : '';
+    // No tutor session at all: the write action cannot go anywhere, so it is disabled with what to
+    // do -- never a slot, model or request invented here.
+    const gate = reason || (sessionNow() ? '' : "Open the Tutor once to start this course's tutor conversation, then write the script here.");
     const act = [];
     if (b.words.kind) {
-      if (mine.length > 1) {
-        const sel = uid('lh-script');
-        act.push(h('label', {class: 'lh-small', attrs: {for: sel}, text: 'Script'}),
-          h('select', {class: 'lh-select', id: sel, onChange: e => { choice.set(b.backend, e.target.value); }}, mine.map(s => h('option', {value: s.id, text: s.title, selected: s.id === picked}))));
-      } else if (mine.length === 1) act.push(h('span', {class: 'lh-small', text: `Script: ${mine[0].title}`}));
-      const gen = button('Generate', {primary: !reason, attrs: {'aria-describedby': reason ? reasonId : null}, onClick: () => generate(b, choice.get(b.backend) || picked)});
-      gen.disabled = !!reason;
-      gen.dataset.backend = b.backend;
-      act.push(gen);
+      const write = button('Write & make', {primary: !gate, attrs: {'aria-describedby': gate ? reasonId : null},
+        onClick: () => openScriptFlow(b)});
+      write.disabled = !!gate;
+      write.dataset.backend = b.backend;
+      write.dataset.part = 'studio-write';
+      act.push(write);
       // Choose the voices before the job is queued, with an audition to hear them.
       if (b.words.kind === 'narration' || b.words.kind === 'podcast') {
         const voices = button('Voice settings', {onClick: () => openVoiceSettings(ctx, {kind: b.words.kind, onSaved: () => loadBackends()})});
         voices.dataset.part = 'voice-settings';
         act.push(voices);
       }
-      act.push(reason ? h('span', {class: 'lh-reason', id: reasonId, text: reason}) : null,
-        button(`Ask the tutor for ${b.words.script}`, {icon: 'chat', onClick: () => askTutor(ctx, courseId(), scriptRequest(b.backend, focusTitle(), picks, tables || {}))}),
-        customizeButton(b));
+      // Length, styles and focus stay reachable, but they feed the ONE bridge above: the panel's
+      // primary action opens this same script flow instead of sending a request by itself.
+      act.push(gate ? h('span', {class: 'lh-reason', id: reasonId, text: gate}) : null, customizeButton(b));
     } else {
       act.push(button('Choose a style', {primary: b.state === 'ready', onClick: () => stylesCard.querySelector('button')?.focus()}));
     }
@@ -626,6 +698,298 @@ export function mount(el, ctx) {
         b.state !== 'ready' && b.detail ? h('p', {class: 'lh-small', style: {margin: '4px 0 0'}, dataset: {part: 'detail'}, text: b.detail}) : null,
         b.state !== 'ready' && b.fix ? fixLine(b.fix) : null),
       h('div', {class: 'lh-studio-act'}, act));
+  }
+
+  // ---- one bridge from a brief to an approved script -----------------------------------------
+  // There is no saved-script dropdown any more. A ready maker opens this dialog: choose the part
+  // of the course, say in your own words what it should cover, and the tutor writes it. The words
+  // appear here as plain text; only "Approve & generate" queues a job, and nothing is claimed as
+  // written unless a NEW script id really appears in GET courses/<id>/content.
+  const SCRIPT_POLL_MS = 2000, SCRIPT_POLL_TRIES = 60;
+
+  /** The script ids the studio already knows for one kind. A content list that has not loaded is
+   *  read once first, so an older script can never be mistaken for the one the tutor just wrote. */
+  async function scriptIds(kind) {
+    let c = content.get(courseId());
+    if (!c || c.state !== 'ready') {
+      try {
+        c = {state: 'ready', ...normalizeContent(await api.get(api.paths.content(courseId())))};
+        content.set(courseId(), c);
+      } catch { c = c || {state: 'unavailable', jobs: [], scripts: [], variants: []}; }
+    }
+    return new Set((c.scripts || []).filter(s => s.kind === kind).map(s => s.id));
+  }
+
+  /** Saved scripts of *kind* that no job has rendered yet, newest first. The dropdown is gone,
+   *  but a script the tutor already wrote must not become unreachable: the dialog offers the
+   *  newest one for review instead of silently ignoring it. */
+  function unrenderedScripts(kind) {
+    const c = content.get(courseId());
+    const used = new Set((c?.jobs || []).map(j => j.script_id));
+    return (c?.scripts || []).filter(s => s.kind === kind && !used.has(s.id))
+      .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  }
+
+  /** Poll GET courses/<id>/content every 2s (at most ~120s) for a script of this kind whose id
+   *  was not in *seen*. Stops as soon as the dialog closes, and never invents a script. */
+  async function waitForNewScript(kind, seen, isClosed, sleep) {
+    for (let i = 0; i < SCRIPT_POLL_TRIES; i++) {
+      await sleep(SCRIPT_POLL_MS);
+      if (isClosed() || disposed) return null;
+      let fresh;
+      try { fresh = normalizeContent(await api.get(api.paths.content(courseId()))); }
+      catch { continue; }
+      if (isClosed() || disposed) return null;
+      content.set(courseId(), {state: 'ready', ...fresh});
+      const hit = fresh.scripts.filter(s => s.kind === kind && !seen.has(s.id))
+        .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+      if (hit.length) return hit[0];
+    }
+    return null;
+  }
+
+  /** One saved script's words, read from the route that serves them. Null when the answer is not
+   *  the script that was asked for, so a mismatched answer is never shown as if it were. */
+  async function readScript(row, kind) {
+    try {
+      const raw = await api.get(api.paths.contentScript(courseId(), row.id));
+      if (!raw || String(raw.script_id || '') !== row.id) return null;
+      const got = text(raw.kind) || kind;
+      if (got !== kind) return null;
+      const payload = raw.payload && typeof raw.payload === 'object' ? raw.payload : {};
+      return {id: row.id, kind: got, title: plainTitle(text(raw.title) || row.title, 'Untitled script'),
+              payload, words: scriptPreview(got, payload)};
+    } catch { return null; }
+  }
+
+  /** The whole flow, in one dialog: scope + brief -> the tutor writes -> preview -> approve, or
+   *  ask for a change and poll for the rewrite. */
+  async function openScriptFlow(b) {
+    if (!tables) await loadTables();
+    const kind = b.words.kind;
+    const start = partNow();
+    const state = {scope: start?.scope || 'course', label: start?.label || '', script: null,
+                   pending: false, closed: false};
+    const topic = () => (state.scope === 'course' ? focusTitle() : (state.label || focusTitle()));
+
+    // The part of the course is ONE line until the learner asks to change it: the guide can have
+    // twenty-odd sections, and showing every one up front buried the brief and the button.
+    const scopeBox = h('div', {class: 'lh-stack', hidden: true, dataset: {part: 'studio-script-scopes'},
+      style: {marginTop: '6px'}});
+    const scopeSummary = h('span', {class: 'lh-small', dataset: {part: 'studio-script-scope-summary'}});
+    const scopeToggle = button('Change', {onClick: () => {
+      scopeBox.hidden = !scopeBox.hidden;
+      if (!scopeBox.hidden) scopeBox.scrollIntoView?.({block: 'nearest'});
+    }});
+    const promptId = uid('lh-script-prompt');
+    const prompt = h('textarea', {id: promptId, class: 'lh-input', rows: 3, value: picks.focus || '',
+      attrs: {maxlength: '1000', placeholder: 'Say what it should cover, or what to focus on.'}});
+    prompt.dataset.part = 'studio-script-prompt';
+    const statusLine = h('p', {class: 'lh-small', dataset: {part: 'studio-script-status'},
+      attrs: {role: 'status', 'aria-live': 'polite'}});
+    const titleEl = h('h3');
+    const textEl = h('pre', {dataset: {part: 'studio-script-text'},
+      style: {whiteSpace: 'pre-wrap', margin: '0', font: 'inherit', maxHeight: '42svh', overflow: 'auto'}});
+    const changeId = uid('lh-script-change');
+    const changeArea = h('textarea', {id: changeId, class: 'lh-input', rows: 2,
+      attrs: {maxlength: '1000', placeholder: 'What should the tutor change?'}});
+    changeArea.dataset.part = 'studio-script-change';
+    const changeRow = h('div', {hidden: true, dataset: {part: 'studio-script-change-row'}},
+      h('label', {class: 'lh-small', attrs: {for: changeId}, text: 'What should change?'}), changeArea);
+    // An earlier saved script is still reachable without a selector: one button naming it.
+    const earlier = unrenderedScripts(kind)[0];
+    const earlierBox = h('div', {class: 'lh-row', hidden: !earlier, dataset: {part: 'studio-script-earlier'}},
+      earlier ? h('span', {class: 'lh-small', text: `Your tutor already wrote "${earlier.title}".`}) : null,
+      earlier ? button('Review it', {onClick: () => useEarlier(earlier)}) : null,
+      earlier ? h('span', {class: 'lh-small', text: 'Or write a new one below.'}) : null);
+
+    async function useEarlier(row) {
+      if (state.pending) return;
+      setStatus('Reading the script your tutor saved…');
+      const script = await readScript(row, kind);
+      if (state.closed) return;
+      if (!script) { setStatus('That saved script could not be read. Write a new one below.'); return; }
+      state.script = script;
+      paintScript();
+      setStatus('This is what your tutor wrote. Nothing is made until you approve it.');
+    }
+
+    const previewBox = h('div', {hidden: true, dataset: {part: 'studio-script-preview'}},
+      titleEl,
+      h('p', {class: 'lh-small', text: 'This is what your tutor wrote. Nothing is made until you approve it.'}),
+      textEl, changeRow);
+    const writeBtn = button('Write the script', {primary: true, onClick: () => writeScript()});
+    writeBtn.dataset.part = 'studio-script-write';
+    const approveBtn = button('Approve & generate', {primary: true, onClick: () => approve()});
+    approveBtn.dataset.part = 'studio-script-approve';
+    const changeBtn = button('Ask for a change', {onClick: () => { changeRow.hidden = false; changeArea.focus(); }});
+    changeBtn.dataset.part = 'studio-script-change-open';
+    const sendChangeBtn = button('Send the change', {primary: true, onClick: () => sendChange()});
+    sendChangeBtn.dataset.part = 'studio-script-change-send';
+    changeRow.appendChild(h('div', {class: 'lh-row'}, sendChangeBtn));
+    previewBox.appendChild(h('div', {class: 'lh-row'}, approveBtn, changeBtn));
+
+    const setStatus = words => { statusLine.textContent = words; };
+    const drawWrite = () => { writeBtn.disabled = state.pending; sendChangeBtn.disabled = state.pending; };
+    const paintScript = () => {
+      const script = state.script;
+      if (!script) { previewBox.hidden = true; return; }
+      previewBox.hidden = false;
+      titleEl.textContent = script.title;
+      textEl.textContent = script.words || 'The tutor saved this script, but it has no words this studio can read.';
+      changeRow.hidden = true;
+      changeArea.value = '';
+    };
+
+    /** The scope chips: the whole course, then the guide's own units and sections. Every value is
+     *  a practice scope string, so the brief and the practice vocabulary name the same part. */
+    const drawScopes = () => {
+      const chips = [];
+      const pick = (label, scope, name) => {
+        const el = button(label, {onClick: () => {
+          state.scope = scope; state.label = name; drawScopes(); scopeBox.hidden = true;
+        }});
+        el.dataset.part = 'studio-script-scope';
+        el.dataset.scope = scope;
+        el.setAttribute('aria-pressed', String(state.scope === scope));
+        chips.push(el);
+        return el;
+      };
+      chips.push(pick('The whole course', 'course', ''));
+      for (const unit of parts?.units || []) {
+        const whole = pick('Whole unit', `unit:${unit.id}`, unit.label);
+        chips.push(h('div', {class: 'lh-stack', style: {marginTop: '10px'}},
+          h('div', {class: 'lh-row'},
+            h('span', {class: 'lh-small', style: {fontWeight: '650'}, text: `Unit · ${unit.label}`}),
+            whole),
+          h('div', {class: 'lh-picks'}, unit.sections.map(section => pick(section.label, `section:${section.id}`, section.label)))));
+      }
+      replace(scopeBox, chips);
+      scopeSummary.textContent = state.scope === 'course' ? 'The whole course' : (state.label || 'The whole course');
+    };
+    drawScopes();
+
+    let timer = 0, wake = null;
+    const sleep = ms => new Promise(resolve => {
+      wake = resolve;
+      timer = win().setTimeout(() => { wake = null; resolve(); }, ms);
+    });
+
+    async function writeScript() {
+      if (state.pending) return;
+      state.pending = true; state.script = null; previewBox.hidden = true; drawWrite();
+      setStatus('Your tutor is writing…');
+      // Snapshot BEFORE anything goes out: only an id that was not here can be the new script.
+      const seen = await scriptIds(kind);
+      if (state.closed) return;
+      const request = scriptBrief(b.backend, {title: topic(), scope: state.scope, label: state.label,
+                                              brief: prompt.value}, picks, tables || {});
+      const hand = await handOver(request);
+      if (state.closed) return;
+      if (!hand.sent && !hand.filled) {
+        state.pending = false; drawWrite();
+        setStatus("Nothing was sent: this course's tutor conversation is not open. Open the Tutor and press Send.");
+        return;
+      }
+      setStatus(hand.sent ? 'Sent — waiting for the tutor. Your tutor is writing…'
+        : 'Not sent yet: open the Tutor and press Send — the request is in its message box. Your tutor is writing…');
+      const found = await waitForNewScript(kind, seen, () => state.closed, sleep);
+      if (state.closed) return;
+      state.pending = false; drawWrite();
+      if (!found) {
+        setStatus('No new script has appeared yet. If your tutor is still writing, leave this open; otherwise open the Tutor and press Send.');
+        return;
+      }
+      const script = await readScript(found, kind);
+      if (state.closed) return;
+      if (!script) {
+        setStatus('The tutor saved a script, but its words could not be read. Open the Tutor and ask it to save it again.');
+        return;
+      }
+      state.script = script;
+      paintScript();
+      setStatus('Your tutor has written it. Read it, then approve it or ask for a change.');
+    }
+
+    async function sendChange() {
+      const note = changeArea.value.trim();
+      if (!note || state.pending || !state.script) return;
+      const current = state.script;
+      state.pending = true; drawWrite();
+      setStatus('Your tutor is rewriting it…');
+      const seen = await scriptIds(kind);
+      if (state.closed) return;
+      const request = `Please revise the ${b.words.script.replace(/^an? /, '')} you saved for "${current.title}". ${note}`
+        + ` Then save the revised script with save_content_script (kind "${kind}"), so I can approve it in the Content studio.`;
+      const hand = await handOver(request);
+      if (state.closed) return;
+      if (!hand.sent && !hand.filled) {
+        state.pending = false; drawWrite();
+        setStatus("Nothing was sent: this course's tutor conversation is not open. Open the Tutor and press Send.");
+        return;
+      }
+      setStatus(hand.sent ? 'Sent — waiting for the tutor. Your tutor is rewriting it…'
+        : 'Not sent yet: open the Tutor and press Send — the request is in its message box. Your tutor is rewriting it…');
+      const found = await waitForNewScript(kind, seen, () => state.closed, sleep);
+      if (state.closed) return;
+      state.pending = false; drawWrite();
+      if (!found) {
+        setStatus('No new script has appeared yet. If your tutor is still writing, leave this open; otherwise open the Tutor and press Send.');
+        return;
+      }
+      const script = await readScript(found, kind);
+      if (state.closed) return;
+      if (!script) {
+        setStatus('The tutor saved a script, but its words could not be read. Open the Tutor and ask it to save it again.');
+        return;
+      }
+      state.script = script;
+      paintScript();
+      setStatus('Your tutor has rewritten it. Read it, then approve it or ask for another change.');
+    }
+
+    async function approve() {
+      if (!state.script || state.pending) return;
+      const script = state.script;
+      const ok = await generate(b, script.id);
+      if (ok && !state.closed) handle.close('made');
+    }
+
+    const handle = ctx.dialog({
+      title: `Write ${b.words.script}`,
+      className: 'lh-script-dialog',
+      body: h('div', {class: 'lh-stack'},
+        h('p', {class: 'lh-small', text: `Your tutor writes ${b.words.script} from your course sources. You read it here before anything is made.`}),
+        h('div', {class: 'lh-customize-row'},
+          h('span', {class: 'lh-small', text: 'Part of the course'}),
+          h('div', null,
+            h('div', {class: 'lh-row'}, scopeSummary, scopeToggle),
+            scopeBox,
+            h('span', {class: 'lh-small', dataset: {part: 'studio-script-scope-note'},
+                       text: start ? `The section you are reading: ${start.label}.` : 'No part of the guide is selected, so this starts as the whole course.'}))),
+        h('label', {class: 'lh-small', attrs: {for: promptId}, text: 'What should it cover or focus on?'}),
+        prompt,
+        earlierBox,
+        h('div', {class: 'lh-row'}, writeBtn,
+          h('span', {class: 'lh-small', dataset: {part: 'studio-script-picks'},
+                     text: `Length and style: ${picksSummary(kind)}. Change them with Customize on this maker.`})),
+        statusLine,
+        previewBox),
+      actions: [{label: 'Close', value: null}],
+    });
+    handle.dialog.dataset.part = 'studio-script-dialog';
+    // Start at the top: the flow reads scope -> brief -> write, and a taller guide can otherwise
+    // open scrolled to whatever the dialog focused.
+    const bodyEl = handle.dialog.querySelector('.lh-dlg-body');
+    if (bodyEl) bodyEl.scrollTop = 0;
+    // Closing the dialog must also wake a poll that is waiting, so a closed flow leaves nothing
+    // ticking and cannot paint into a dialog that is gone.
+    handle.done.then(() => {
+      state.closed = true;
+      win().clearTimeout(timer);
+      if (wake) { const resume = wake; wake = null; resume(); }
+    });
+    drawWrite();
   }
 
   /** One line saying what the next brief will ask for, so the choice is never invisible. */
@@ -650,17 +1014,12 @@ export function mount(el, ctx) {
     return el;
   }
 
-  /** The pre-generation panel: length, styles (several at once) and what to focus on, then either
-   *  send it to the tutor or keep it. Everything comes from the server's tables, the choices are
-   *  saved back to the app's own settings so they are remembered (and follow the learner between
-   *  devices), and "Keep for later" honestly sends nothing at all. */
-  async function openCustomize(b) {
-    if (!tables) await loadTables();
+  /** Paint the pre-generation choices -- length, styles (several at once), the picture's look and
+   *  what to focus on -- into *box*. The draft is edited in place; everything comes from the
+   *  server's tables, so no choice here can name something the backend does not know. */
+  function paintCustomize(box, b, draft) {
     const scriptKind = b.words.kind === 'narrated-slides' ? 'slides' : b.words.kind;
     const maxStyles = tables?.defaults?.max_styles || 3;
-    const draft = {length: picks.length, styles: [...(picks.styles || [])], focus: picks.focus,
-                   look: picks.look || ''};
-    const box = h('div', {class: 'lh-customize', dataset: {part: 'customize'}});
     const toggle = (key) => {
       const at = draft.styles.indexOf(key);
       if (at >= 0) draft.styles.splice(at, 1);
@@ -754,23 +1113,32 @@ export function mount(el, ctx) {
                 text: 'Keep for later sends nothing: these choices are remembered for the next brief.'}));
     };
     drawBox();
+  }
+
+  /** The Customize dialog. Its primary action keeps the flow honest: it saves the choices and
+   *  opens the one script bridge (write -> read -> approve), rather than sending a brief that
+   *  would produce a script nobody reviewed. */
+  async function openCustomize(b) {
+    if (!tables) await loadTables();
+    const draft = {length: picks.length, styles: [...(picks.styles || [])], focus: picks.focus,
+                   look: picks.look || ''};
+    const box = h('div', {class: 'lh-customize', dataset: {part: 'customize'}});
+    paintCustomize(box, b, draft);
     const handle = ctx.dialog({
       title: `Customize ${b.words.title.toLowerCase()}`,
       body: box,
       className: 'lh-customize-dialog',
       actions: [
         {label: 'Keep for later', value: 'later'},
-        {label: 'Ask the tutor now', value: 'now', primary: true},
+        {label: 'Write the script', value: 'write', primary: true},
       ],
     });
     const answer = await handle.done;
-    if (answer !== 'now' && answer !== 'later') return;        // cancelled: change nothing
+    if (answer !== 'write' && answer !== 'later') return;      // cancelled: change nothing
     picks.length = draft.length; picks.styles = [...draft.styles]; picks.focus = draft.focus;
     picks.look = draft.look;
     await rememberPicks();
-    if (answer === 'now') {
-      await askTutor(ctx, courseId(), scriptRequest(b.backend, focusTitle(), picks, tables || {}));
-    }
+    if (answer === 'write') openScriptFlow(b);
     render();
   }
 
@@ -817,13 +1185,10 @@ export function mount(el, ctx) {
     } else if (!backends) {
       replace(intro, head, h('div', {class: 'lh-skeleton', attrs: {role: 'status', 'aria-label': 'Checking the content makers'}}, h('span'), h('span'), h('span')));
     } else {
-      // Scripts that already became an artifact, so the pickers below only offer what is still
-      // unmade. A failed job does not count as "made" (see row()).
-      const madeFrom = new Set(c.jobs.filter(j => j.status !== 'failed').map(j => j.script_id).filter(Boolean));
       renderModel();
       replace(intro, head, modelRow,
-        c.state === 'unavailable' ? h('p', {class: 'lh-small', text: 'Your saved scripts could not load just now, so Generate waits for them.'}) : null,
-        h('ul', {class: 'lh-studio', dataset: {part: 'backends'}}, backends.map(b => row(b, c.state === 'ready' ? c.scripts : [], madeFrom))));
+        c.state === 'unavailable' ? h('p', {class: 'lh-small', text: 'Your saved scripts could not load just now. You can still write a new script with your tutor here.'}) : null,
+        h('ul', {class: 'lh-studio', dataset: {part: 'backends'}}, backends.map(b => row(b))));
     }
     const variant = backends?.find(b => b.backend === 'variant');
     const title = focusTitle();

@@ -10,10 +10,48 @@ import {findSection, READING_WIDTHS, DEFAULT_READING_WIDTH, setReadingWidth} fro
 import {friendlyError} from '../api.mjs';
 import {sanitize, ensureStyles} from '../render-client.mjs';
 import {openGuide} from '../guide.mjs';
+import {askTutor} from '../quiz.mjs';
 
 const DONE_KEY = 'learning-hub:study-done:v1:';
 const CACHE_MAX = 40;
 const PRIORITY = [[/^high|critical|foundational/i, 'High priority', 'danger'], [/^med/i, 'Medium priority', 'warning'], [/^low/i, 'Lower priority', '']];
+
+/* ----- practice cards: ask the tutor about this one (never the answer) ----- */
+const ASK_CHARS = 300;
+const flat = v => String(v ?? '').replace(/\s+/g, ' ').trim();
+
+/** The item id a practice card names: the guide's own qid, else the card's data-atom. */
+export function practiceItemId(qa) {
+  const qid = flat(qa?.querySelector?.('.qid')?.textContent || '');
+  return qid || flat(qa?.getAttribute?.('data-atom') || '');
+}
+
+/** The card's own Type tag ("explain"), when the guide printed one. */
+export function practiceType(qa) {
+  for (const tag of (qa?.querySelectorAll?.('.tags .tag') || [])) {
+    if (/^type$/i.test(flat(tag.querySelector('.k')?.textContent || ''))) return flat(tag.querySelector('.v')?.textContent || '');
+  }
+  return '';
+}
+
+/** The button's own name, so the item id stays in the label when the guide prints one. */
+export function practiceAskLabel(qa) {
+  const id = practiceItemId(qa);
+  return id ? `Ask the tutor about ${id}` : 'Ask the tutor about this question';
+}
+
+/** The tutor request for one practice card, built when the learner clicks it: names the
+ * item, quotes the question (bounded) and asks for a hint or first step, never the answer. */
+export function practiceAskText(qa, title) {
+  const id = practiceItemId(qa);
+  const question = flat(qa?.querySelector?.('.q')?.textContent || '');
+  const quoted = question.length > ASK_CHARS ? `${question.slice(0, ASK_CHARS - 1).trimEnd()}…` : question;
+  const type = practiceType(qa);
+  const where = flat(title) || 'this section';
+  const head = id ? `Practice item "${id}" in "${where}"` : `Practice item in "${where}"`;
+  const asks = 'Please give me a hint or the first step, and check my thinking after — do not give me the answer yet.';
+  return `${head}${quoted ? `: "${quoted}"` : ''}\n${type ? `This is ${/^[aeiou]/i.test(type) ? 'an' : 'a'} '${type}' question. ` : ''}${asks}`;
+}
 
 function safeStorage(win) { try { return win.localStorage || null; } catch { return null; } }
 
@@ -47,7 +85,7 @@ export function neighbours(outline, sectionId) {
 /** Plain text to read aloud: the lesson without hidden answers, math sources or drawings. */
 export function listenText(root) {
   const copy = root.cloneNode(true);
-  copy.querySelectorAll('details, annotation, svg, .lh-vh, header.lh, script, style').forEach(n => n.remove());
+  copy.querySelectorAll('details, annotation, svg, .lh-vh, header.lh, script, style, [data-part="practice-ask"]').forEach(n => n.remove());
   copy.querySelectorAll('p, li, h4, h5, dt, dd, tr').forEach(n => n.append('. '));
   return copy.textContent.replace(/\s+/g, ' ').replace(/(\.\s*){2,}/g, '. ').trim();
 }
@@ -216,10 +254,26 @@ export function mount(el, ctx, {win = window} = {}) {
     status.replaceChildren();
     reader.replaceChildren(sanitize(result.html, el.ownerDocument));
     reader.dataset.source = result.source || '';
+    addPracticeAsk(hit);
     replace(meta, priorityBadge(result.section?.priority),
       h('span', {class: 'lh-badge', text: `Section ${hit.sectionIndex + 1} of ${hit.unit.sections.length}`}),
       result.source === 'contract' ? h('span', {class: 'lh-badge', attrs: {title: 'Shown from the course contract until the reading guide is published'}, text: 'Draft reading view'}) : null);
     listen.disabled = !speech;
+  }
+
+  /** One secondary "Ask the tutor" per practice question card, after its Answer fold.
+   * Added to the live reader only: the sanitized fragment (and the guide file) stay as served. */
+  function addPracticeAsk(hit) {
+    const title = hit?.section?.title || '';
+    for (const qa of reader.querySelectorAll('section.practice .qa')) {
+      if (qa.querySelector('[data-part="practice-ask"]')) continue;   // already added
+      const ask = button('Ask the tutor', {icon: 'chat',
+        attrs: {'data-part': 'practice-ask', 'aria-label': practiceAskLabel(qa)},
+        onClick: () => askTutor(ctx, store.get().course.id, practiceAskText(qa, title))});
+      const row = h('div', {class: 'lh-row', style: {'margin-top': '8px'}}, ask);
+      const fold = qa.querySelector('details.answer');
+      if (fold) fold.after(row); else qa.appendChild(row);
+    }
   }
 
   async function probeNarration() {
