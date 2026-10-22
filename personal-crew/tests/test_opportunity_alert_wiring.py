@@ -28,6 +28,16 @@ class OpportunityAlertWiringTests(unittest.TestCase):
         self.assertIn("@kirocrew-core/send_message", AGENT["tools"])
         self.assertIn("@kirocrew-core/send_notification", AGENT["tools"])
         self.assertIn("event-only", AGENT["prompt"].lower())
+        for trigger in (
+            "presence",
+            "price_direction",
+            "price_delta_percent",
+            "price_delta_amount",
+            "max_price",
+            "notify_on_first",
+        ):
+            self.assertIn(trigger, AGENT["prompt"])
+        self.assertIn("never invent trigger names", AGENT["prompt"].lower())
 
     def test_skill_states_the_hard_boundaries(self) -> None:
         text = " ".join(SKILL.read_text(encoding="utf-8").split()).lower()
