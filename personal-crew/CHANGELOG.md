@@ -33,7 +33,7 @@ consolidation round reports, not here.
   `send_message` for one-off iMessage delivery as well as `send_notification` for
   the dashboard centre, and the manifest declares both. The generic cron scans
   `data/alerts/`, so adding another watch does not add another scheduler entry.
-- Verification: 23 focused engine tests plus 4 wiring tests cover validation,
+- Verification: 24 focused engine tests plus 4 wiring tests cover validation,
   transitions, price targets, currency refusal, failed delivery, recovery,
   checkpoints, installation, due scheduling and iMessage-to-dashboard fallback.
   Live installation and
