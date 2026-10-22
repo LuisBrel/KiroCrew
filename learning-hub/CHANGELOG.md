@@ -2,6 +2,21 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.15.0 — 2026-10-22: choose the model that writes each script
+
+- **The creation dialog names and changes the writer.** The studio's Model row switched the course
+  conversation, but it sat above the makers and the dialog itself never showed which model would
+  write the script, so a creation silently inherited Qwen Flash whenever that was the course default.
+  The "Write …" dialog now carries the same host-served model list at the point of use: it reads
+  **"This script will be written by <model>"**, lets you pick any model KiroCrew serves (course
+  default, account models, `qwen::`, `deepseek::`, `openrouter::`), and switches the course
+  conversation's model before the request leaves. The choice persists per conversation, and the
+  preview says **"Written by <model>"**, so a rewrite on a different model is unambiguous.
+- **Opening the dialog loads what is needed to choose.** It performs the same one-time bind the Tutor
+  does, then loads the host's model list. A model switch that is still in flight is awaited before
+  the script request is sent, so a fast click cannot send under the previous model. If the list
+  cannot be read, the row says so and the current model is used — never an invented list.
+
 ## 0.14.0 — 2026-10-21: one write-review-approve flow in the studio, and guide cards that read correctly
 
 - **The Content studio has no script dropdown any more.** Each ready maker has one action. It opens a
@@ -22,6 +37,12 @@ This is the Learning Hub app's change log. The bundled engine keeps its own in `
   host's per-tool approval gate stops the turn, the dialog shows the tool and the request and answers
   it on the same session (Approve / Decline) instead of waiting three minutes for the host to decline
   the whole batch.
+- **A course tutor is its own course server, not the KiroCrew control plane.** The ACP runtime mounts
+  the managed servers for every agent, so a tutor spec that listed only `@learning-hub:<course>` was
+  still handed 110 host tools (`spawn_run`, `cron_*`, `computer_*`, `browser`, `task_run`, ...) at
+  runtime. Every course template now carries a `managedToolPolicy.exclude` with the host-plane tool
+  names, which the managed servers honour, leaving the tutor its own course tools. A regression test
+  pins the exclusion and proves the course tools are not hidden.
 - **The guide's cards are laid out by the app that shows them.** The Study reader had the guide's
   fragments but not the rules for them: "Watch out" cards stacked their labels and drew ✗/✓ twice,
   the Symbols legend put every symbol on its own line, formula cards lost their title/expression

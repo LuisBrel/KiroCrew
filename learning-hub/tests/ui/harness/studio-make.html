@@ -106,18 +106,24 @@ const store = createStore({
 /* A chat.mjs-shaped session: the slot lives in its state (read after the one-time bind the app's own
  * Tutor does when it opens), and a waiting creation's request goes out through send (or the box). */
 const listeners = new Set();
-const sends = [], drafts = [], binds = [], approvals = [];
+const sends = [], drafts = [], binds = [], approvals = [], picks = [];
 let bound = cfg.bind !== 'late';
 const emit = () => { for (const fn of Array.from(listeners)) fn(state); };
-const state = {phase: 'idle', slot: null, model: null, defaultModel: null, models: [], modelsState: 'idle', modelBusy: false};
+const DEFAULT_MODEL = 'qwen::qwen3.8-flash-next';
+const MODELS = [
+  {id: DEFAULT_MODEL, label: 'Qwen 3.8 Flash Next', note: 'Local'},
+  {id: 'openrouter::deepseek/deepseek-v4-flash', label: 'DeepSeek V4 Flash (OpenRouter)', note: 'Routed'},
+];
+const state = {phase: 'idle', slot: null, model: DEFAULT_MODEL, defaultModel: DEFAULT_MODEL,
+  models: MODELS, modelsState: 'ready', modelBusy: false};
 const sync = () => { state.phase = bound ? 'ready' : 'idle'; state.slot = bound ? SLOT : null; };
 sync();
 const session = {
   state: () => state,
   busy: () => false,
   bind: async () => { binds.push(true); bound = true; sync(); emit(); return true; },
-  loadModels: async () => true,
-  setModel: async () => true,
+  loadModels: async () => { state.modelsState = 'ready'; emit(); return true; },
+  setModel: async id => { picks.push(id); state.model = id || DEFAULT_MODEL; emit(); return true; },
   subscribe: fn => { listeners.add(fn); return () => listeners.delete(fn); },
   canSend: () => bound,
   send: async text => { sends.push(text); return true; },
@@ -133,7 +139,7 @@ const ctx = Object.freeze({
   chatSession: () => (cfg.session === 'absent' ? null : session),
 });
 const {mount} = await import('../../../ui/app/content-studio.mjs');
-window.__studio = {api, store, session, state, calls, creates, sends, drafts, binds, approvals, emit, ctx, handle: mount(el, ctx)};
+window.__studio = {api, store, session, state, calls, creates, sends, drafts, binds, approvals, picks, emit, ctx, handle: mount(el, ctx)};
 window.__lhReady = true;
 </script>
 </body>

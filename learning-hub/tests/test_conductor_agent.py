@@ -273,7 +273,9 @@ def test_default_candidate_keeps_every_tutor_on_its_own_course_server(real_sourc
         spec = json.loads((c.dest / "agents" / f"{course}.json").read_text())
         assert source["tools"] == source["allowedTools"] == ["@learning-hub:" + course]
         assert spec["tools"] == spec["allowedTools"] == ["@learning-hub:" + course]
-        assert "local_knowledge_search" not in json.dumps(spec) and spec["prompt"] == source["prompt"]
+        assert "local_knowledge_search" not in spec["tools"] + spec["allowedTools"]
+        assert "local_knowledge_search" in spec["managedToolPolicy"]["exclude"]
+        assert spec["prompt"] == source["prompt"]
     manifest = json.loads((c.dest / "app.json").read_text())
     assert manifest["permissions"]["mcpTools"] == MANIFEST["permissions"]["mcpTools"]
     receipt = json.loads((c.dest / "install-candidate-provenance.json").read_text())
@@ -288,6 +290,7 @@ def test_opted_in_candidate_adds_only_the_read_only_knowledge_search(real_source
         spec = json.loads((c.dest / "agents" / f"{course}.json").read_text())
         expected = ["@learning-hub:" + course, "@kirocrew-core/local_knowledge_search"]
         assert spec["tools"] == spec["allowedTools"] == expected
+        assert "local_knowledge_search" not in spec["managedToolPolicy"]["exclude"]
         assert spec["prompt"] == agent(course)["prompt"] + c.m.KNOWLEDGE_PROMPT
         assert "never course evidence" in spec["prompt"]
     for name in ("learning-hub-conductor", "learning-hub-study-coach"):

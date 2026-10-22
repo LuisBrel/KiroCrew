@@ -76,6 +76,29 @@ def test_each_agent_maps_the_skills_it_needs():
     assert {"course-tutor", "learning-protocol"} <= set(_leaves(specs["learning-hub-study-coach"]))
 
 
+def test_every_tutor_excludes_the_host_control_plane():
+    """A course tutor is its own course server, not the KiroCrew control plane.
+
+    The ACP runtime mounts the managed servers for every agent; without a
+    ``managedToolPolicy.exclude`` a tutor was handed 110 host tools (spawn_run,
+    cron_*, computer_*, browser, ...) while its spec still looked confined to
+    ``@learning-hub:<course>``. The exclusion is what the managed servers honour.
+    """
+    dangerous = {"spawn_run", "cron_add", "task_run", "computer_click", "browser",
+                 "select_crew", "deploy_artifact", "send_message"}
+    for course in TUTORS:
+        spec = json.loads((ROOT / f"agents/{course}.json").read_text(encoding="utf-8"))
+        policy = spec.get("managedToolPolicy")
+        assert isinstance(policy, dict), course
+        excluded = policy.get("exclude")
+        assert isinstance(excluded, list) and len(excluded) >= 100, course
+        assert all(isinstance(name, str) for name in excluded), course
+        assert dangerous <= set(excluded), course
+        # The course's own tools are NOT hidden: only the host plane is.
+        assert not any(name.startswith("learning-hub") for name in excluded), course
+        assert spec["tools"] == [f"@learning-hub:{course}"]
+
+
 @pytest.fixture
 def preparer(monkeypatch):
     service = types.ModuleType("backend.service")

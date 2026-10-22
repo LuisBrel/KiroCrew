@@ -418,15 +418,30 @@ export function mount(el, ctx) {
 
   /** Fill the Model row from the session -- never from a list of our own. Hidden entirely when the
    *  session cannot report a model, which is the same honesty the tutor bar's picker uses. */
-  function renderModel() {
-    const s = sessionState();
-    if (!s || !s.model || !Array.isArray(s.models)) { modelRow.hidden = true; return; }
-    modelRow.hidden = false;
+  function modelItems(s) {
     const def = s.models.find(m => m.id === s.defaultModel) || {};
     const items = [{id: '', short: 'Course default', label: `Course default (${def.label || s.defaultModel || 'the course’s own'})`}]
       .concat(s.models.filter(m => m.id !== s.defaultModel).map(m => ({id: m.id, label: m.label || m.id, note: m.note || ''})));
     const value = s.model === s.defaultModel ? '' : s.model;
     if (value && !items.some(m => m.id === value)) items.push({id: value, label: value});
+    return {items, value};
+  }
+
+  /** A readable name for the session's current model (or the course default). */
+  function modelLabel(s, id = s?.model) {
+    if (!s) return '';
+    if (!id || id === s.defaultModel) {
+      const def = (s.models || []).find(m => m.id === s.defaultModel) || {};
+      return def.label || s.defaultModel || 'the course default';
+    }
+    return ((s.models || []).find(m => m.id === id) || {}).label || id;
+  }
+
+  function renderModel() {
+    const s = sessionState();
+    if (!s || !s.model || !Array.isArray(s.models)) { modelRow.hidden = true; return; }
+    modelRow.hidden = false;
+    const {items, value} = modelItems(s);
     const busy = typeof session.busy === 'function' ? !!session.busy() : false;
     modelMenu.update({items, value, state: s.modelsState, disabled: !!s.modelBusy || busy,
       reason: s.modelBusy ? 'Switching the model…' : busy ? 'Wait for the tutor to finish, then change it.' : '',
@@ -813,7 +828,45 @@ export function mount(el, ctx) {
         + (input ? ` ${input.slice(0, 160)}` : '');
       approvalApprove.disabled = approvalDeny.disabled = false;
     }
+    // ---- which model writes THIS script -----------------------------------------------------
+    // The top Model row is the course conversation's switch; this is the same switch at the point
+    // of use, so a creation never silently inherits "Qwen Flash because it was the default". The
+    // list comes from the host through the session -- never a copy composed here.
+    const flowModelMenu = createModelMenu({kicker: 'Model', part: 'studio-script-model',
+      label: 'The model that writes this script',
+      onOpen: () => { const s = sessionNow(); if (s && typeof s.loadModels === 'function') s.loadModels().then(paintModel); },
+      onPick: id => { const s = sessionNow(); if (s && typeof s.setModel === 'function') Promise.resolve(s.setModel(id || null)).then(paintModel).catch(() => paintModel()); }});
+    const flowModelNote = h('span', {class: 'lh-small', dataset: {part: 'studio-script-model-note'}});
+    const flowModelRow = h('div', {class: 'lh-customize-row', hidden: true, dataset: {part: 'studio-script-model-row'}},
+      h('span', {class: 'lh-small', text: 'Written by'}), h('div', null, flowModelMenu.el, flowModelNote));
+
+    /** Paint the dialog's model picker from the live session state. */
+    function paintModel() {
+      const s = sessionState();
+      if (!s || !s.model || !Array.isArray(s.models)) { flowModelRow.hidden = true; return; }
+      flowModelRow.hidden = false;
+      const {items, value} = modelItems(s);
+      const busy = typeof session.busy === 'function' ? !!session.busy() : false;
+      flowModelMenu.update({items, value, state: s.modelsState, disabled: !!s.modelBusy || busy || state.pending,
+        reason: s.modelBusy ? 'Switching the model…' : busy ? 'Wait for the tutor to finish, then change it.' : '',
+        note: s.modelBusy ? 'Switching…' : s.modelsState === 'loading' ? 'Loading the models KiroCrew offers…'
+          : s.modelsState === 'error' ? 'The model list could not be loaded; the current model will be used.' : ''});
+      flowModelNote.textContent = s.modelBusy ? 'Switching…'
+        : `This script will be written by ${modelLabel(s)}.`;
+    }
+
+    /** Wait until a model switch has settled, so the request cannot race the switch. */
+    async function settleModel() {
+      for (let i = 0; i < 40; i++) {
+        const st = sessionState() || {};
+        if (!st.modelBusy) return true;
+        await new Promise(resolve => win().setTimeout(resolve, 250));
+        if (state.closed) return false;
+      }
+      return false;
+    }
     const titleEl = h('h3');
+    const metaEl = h('p', {class: 'lh-small', dataset: {part: 'studio-script-meta'}});
     const textEl = h('pre', {dataset: {part: 'studio-script-text'},
       style: {whiteSpace: 'pre-wrap', margin: '0', font: 'inherit', maxHeight: '42svh', overflow: 'auto'}});
     const changeId = uid('lh-script-change');
@@ -842,6 +895,7 @@ export function mount(el, ctx) {
 
     const previewBox = h('div', {hidden: true, dataset: {part: 'studio-script-preview'}},
       titleEl,
+      metaEl,
       h('p', {class: 'lh-small', text: 'This is what your tutor wrote. Nothing is made until you approve it.'}),
       textEl, changeRow);
     const writeBtn = button('Write the script', {primary: true, onClick: () => writeScript()});
@@ -856,12 +910,13 @@ export function mount(el, ctx) {
     previewBox.appendChild(h('div', {class: 'lh-row'}, approveBtn, changeBtn));
 
     const setStatus = words => { statusLine.textContent = words; };
-    const drawWrite = () => { writeBtn.disabled = state.pending; sendChangeBtn.disabled = state.pending; };
+    const drawWrite = () => { writeBtn.disabled = state.pending; sendChangeBtn.disabled = state.pending; paintModel(); };
     const paintScript = () => {
       const script = state.script;
       if (!script) { previewBox.hidden = true; return; }
       previewBox.hidden = false;
       titleEl.textContent = script.title;
+      metaEl.textContent = state.writtenBy ? `Written by ${state.writtenBy}.` : '';
       textEl.textContent = script.words || 'The tutor saved this script, but it has no words this studio can read.';
       changeRow.hidden = true;
       changeArea.value = '';
@@ -915,6 +970,11 @@ export function mount(el, ctx) {
         setStatus("Nothing was sent: this course's tutor conversation is not open. Open the Tutor once, then write the script here.");
         return;
       }
+      if (!(await settleModel())) {
+        state.pending = false; drawWrite();
+        setStatus('The model switch has not finished. Wait a moment, then write the script again.');
+        return;
+      }
       // Snapshot BEFORE anything goes out: only an id that was not here can be the new script.
       const seen = await scriptIds(kind);
       if (state.closed) return;
@@ -943,6 +1003,7 @@ export function mount(el, ctx) {
         return;
       }
       state.script = script;
+      state.writtenBy = modelLabel(sessionState());
       paintScript();
       setStatus('Your tutor has written it. Read it, then approve it or ask for a change.');
     }
@@ -956,6 +1017,11 @@ export function mount(el, ctx) {
       if (!slot) {
         state.pending = false; drawWrite();
         setStatus("Nothing was sent: this course's tutor conversation is not open. Open the Tutor once, then ask for the change here.");
+        return;
+      }
+      if (!(await settleModel())) {
+        state.pending = false; drawWrite();
+        setStatus('The model switch has not finished. Wait a moment, then ask for the change again.');
         return;
       }
       const current = state.script;
@@ -987,6 +1053,7 @@ export function mount(el, ctx) {
         return;
       }
       state.script = script;
+      state.writtenBy = modelLabel(sessionState());
       paintScript();
       setStatus('Your tutor has rewritten it. Read it, then approve it or ask for another change.');
     }
@@ -1010,6 +1077,7 @@ export function mount(el, ctx) {
             scopeBox,
             h('span', {class: 'lh-small', dataset: {part: 'studio-script-scope-note'},
                        text: start ? `The section you are reading: ${start.label}.` : 'No part of the guide is selected, so this starts as the whole course.'}))),
+        flowModelRow,
         h('label', {class: 'lh-small', attrs: {for: promptId}, text: 'What should it cover or focus on?'}),
         prompt,
         earlierBox,
@@ -1026,7 +1094,17 @@ export function mount(el, ctx) {
     // open scrolled to whatever the dialog focused.
     const bodyEl = handle.dialog.querySelector('.lh-dlg-body');
     if (bodyEl) bodyEl.scrollTop = 0;
+    paintModel();
     paintApproval();
+    // The picker needs the course conversation's own model list. Binding here is the same one-time
+    // bind the Tutor does, so the dialog can offer a choice even when the learner never opened it.
+    (async () => {
+      const slot = await slotNow();
+      if (state.closed || !slot) return;
+      const s = sessionNow();
+      if (s && typeof s.loadModels === 'function') { try { await s.loadModels(); } catch { /* the note says so */ } }
+      if (!state.closed) paintModel();
+    })();
     const approvalTimer = win().setInterval(paintApproval, 1200);
     // Closing the dialog must also wake a poll that is waiting, so a closed flow leaves nothing
     // ticking and cannot paint into a dialog that is gone.

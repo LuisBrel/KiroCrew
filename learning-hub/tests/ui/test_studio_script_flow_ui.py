@@ -175,6 +175,30 @@ def test_a_pending_tool_approval_is_answered_in_the_dialog(harness):
     clean(h)
 
 
+def test_the_dialog_chooses_the_model_that_writes_the_script(harness):
+    """The creation names and changes the writer at the point of use — not a hidden Qwen default."""
+    h, page = open_studio(harness, {'section': 's-1-2'})
+    page.locator('[data-part="studio-write"][data-backend="narration"]').click()
+    dialog = page.locator('dialog[data-part="studio-script-dialog"]')
+    dialog.wait_for(timeout=10000)
+    row = dialog.locator('[data-part="studio-script-model-row"]')
+    row.wait_for(timeout=10000)
+    assert 'Qwen 3.8 Flash Next' in row.inner_text()
+    assert 'Written by' in row.inner_text()
+    # The same host list the tutor bar uses: open it, pick the routed model.
+    dialog.locator('[data-part="studio-script-model"]').click()
+    option = dialog.locator('[data-part="studio-script-model-list"] [role="option"]',
+                            has_text='DeepSeek V4 Flash (OpenRouter)')
+    option.click()
+    page.wait_for_function('window.__studio.picks.length === 1', timeout=5000)
+    assert page.evaluate('window.__studio.picks[0]') == 'openrouter::deepseek/deepseek-v4-flash'
+    page.wait_for_function(
+        "document.querySelector('[data-part=\"studio-script-model-row\"]').textContent.includes('DeepSeek V4 Flash')",
+        timeout=5000)
+    # And the preview names the model that wrote the script, once one arrives.
+    clean(h)
+
+
 def test_a_fresh_page_binds_the_tutor_before_sending(harness):
     """Landing straight on the studio must not leave the request in a draft box: the flow binds
     the course's session once (the same bind the Tutor does), then sends."""

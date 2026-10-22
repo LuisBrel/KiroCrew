@@ -279,6 +279,11 @@ def prepare(source_root, destination, installed_root, ambient_path, python_comma
         if tutor_knowledge_search:
             spec["tools"] = spec["allowedTools"] = ["@" + own, KNOWLEDGE_TOOL]
             spec["prompt"] = spec.get("prompt", "") + KNOWLEDGE_PROMPT
+            # The host-plane exclusion keeps every tutor off the control plane. The one tool the
+            # opt-in genuinely grants is lifted out of it, or the grant would be hidden as well.
+            policy = spec.get("managedToolPolicy")
+            if isinstance(policy, dict) and isinstance(policy.get("exclude"), list):
+                policy["exclude"] = [name for name in policy["exclude"] if name != KNOWLEDGE_TOOL.rsplit("/", 1)[-1]]
         spec["mcpServers"] = {"learning-hub:" + c: {**launch, "disabled": True}
                               for c, launch in launches.items() if c != course}
         spec["mcpServers"]["learning-hub:" + CONDUCTOR_SERVER] = {**conductor_launch, "disabled": True}
