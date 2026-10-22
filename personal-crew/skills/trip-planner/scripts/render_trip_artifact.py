@@ -51,7 +51,36 @@ ul{margin:6px 0 6px 1.1rem;padding:0}
 .variant{border-left:3px solid var(--line);padding-left:10px;margin:8px 0}
 .variant>b{display:block;font-size:.86rem;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
 figure{margin:10px 0}
-@media print{body{background:#fff;color:#000;padding:0}main{max-width:none}h2{page-break-after:avoid}.card,.variant{page-break-inside:avoid}.daycard{page-break-before:always}}
+.decision-intro{max-width:720px}
+.plan-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0 22px}
+.plan-card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0;box-shadow:0 8px 24px rgba(0,0,0,.05)}
+.plan-card.selected{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 24%,transparent),0 10px 28px rgba(0,0,0,.07)}
+.plan-card h3{margin:8px 0 4px;font-size:1.12rem;line-height:1.3}
+.plan-card .route-svg{overflow:hidden;border-radius:10px;background:color-mix(in srgb,var(--accent) 6%,var(--card));padding:2px 4px}
+.plan-card .route-svg svg{display:block;max-height:170px}
+.kicker{font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.selected-tag{position:absolute;right:12px;top:12px;border-radius:999px;background:var(--accent);color:#fff;padding:3px 9px;font-size:.72rem;font-weight:700}
+.price{font-size:1.35rem;font-weight:750;margin:7px 0 1px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}
+.pill{border:1px solid var(--line);border-radius:999px;padding:3px 8px;font-size:.78rem;background:color-mix(in srgb,var(--bg) 75%,var(--card))}
+.best-for{border-left:3px solid var(--accent);padding-left:9px}
+.plan-card h4{margin:14px 0 5px;font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+.plan-card ul{padding-left:1rem}
+.plan-card li{margin:5px 0}
+.tradeoffs{border-top:1px solid var(--line);margin-top:12px;padding-top:8px}
+.plan-card details{border-top:1px solid var(--line);margin-top:12px;padding-top:9px}
+.plan-card summary{cursor:pointer;color:var(--accent);font-weight:650}
+.coverage-help{max-width:760px}
+.coverage-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.coverage-item{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card)}
+.coverage-item b{display:block}
+.status{display:inline-block;border-radius:999px;padding:2px 8px;font-size:.73rem;font-weight:700;margin-top:5px}
+.status.checked{background:#dff1e6;color:#205d3d}
+.status.blocked{background:#fae9c5;color:#714800}
+.status.not_applicable{background:#e8e8ee;color:#4f4f5a}
+@media(max-width:860px){.plan-grid{grid-template-columns:1fr}.coverage-grid{grid-template-columns:1fr}}
+@media(prefers-color-scheme:dark){.status.checked{background:#173c29;color:#a8e7c1}.status.blocked{background:#4a350e;color:#ffe0a0}.status.not_applicable{background:#303038;color:#d0d0d8}}
+@media print{body{background:#fff;color:#000;padding:0}main{max-width:none}h2{page-break-after:avoid}.card,.variant,.plan-card{page-break-inside:avoid}.daycard{page-break-before:always}.plan-grid{grid-template-columns:1fr}.plan-card details{display:block}}
 """
 
 
@@ -122,6 +151,149 @@ def _date_of(entry: dict, records: dict[str, dict]) -> str:
         if rec:
             return str(rec.get("retrieved_at") or "")[:10]
     return ""
+
+
+def _route_chips(route: dict) -> str:
+    stops = [s for s in _as_list(route.get("stops")) if isinstance(s, dict)]
+    bits = []
+    for stop in stops:
+        place = str(stop.get("place") or "").strip()
+        if place:
+            bits.append(f'<span class="pill">{_esc(place)} · {_esc(stop.get("nights"))}n</span>')
+    return "".join(bits)
+
+
+def _decision_board(
+    alternatives: list[dict],
+    records: dict[str, dict],
+    chosen: dict,
+    fallback_route: dict,
+) -> str:
+    cards = []
+    chosen_id = str(chosen.get("id") or "")
+    for index, alt in enumerate(alternatives, 1):
+        if not isinstance(alt, dict):
+            continue
+        alt_id = str(alt.get("id") or "")
+        route = _as_dict(alt.get("route"))
+        if not route and alt_id == chosen_id:
+            route = fallback_route
+        total = _as_dict(_as_dict(alt.get("total")).get("price"))
+        nights = sum(
+            int(stop.get("nights") or 0)
+            for stop in _as_list(route.get("stops"))
+            if isinstance(stop, dict)
+        )
+        per_day = ""
+        if nights and isinstance(total.get("amount"), (int, float)):
+            per_day = f' · {round(float(total["amount"]) / nights):,} {_esc(total.get("currency"))}/night'
+        label = str(alt.get("label") or f"Plan {chr(64 + index)}")
+        best_for = str(alt.get("best_for") or "")
+        highlights = [h for h in _as_list(alt.get("highlights")) if isinstance(h, dict)]
+        providers = [p for p in _as_list(alt.get("providers")) if isinstance(p, dict)]
+        tradeoffs = [str(t).strip() for t in _as_list(alt.get("tradeoffs")) if str(t).strip()]
+        selected = alt_id == chosen_id
+        cards.append(
+            f'<article class="plan-card{" selected" if selected else ""}" data-plan-id="{_esc(alt_id)}">'
+            + ('<span class="selected-tag">Selected</span>' if selected else "")
+            + f'<div class="kicker">Plan {chr(64 + index)}</div>'
+            f'<h3>{_esc(label)}</h3>'
+            f'<p class="meta">{_esc(alt.get("summary"))}</p>'
+            + (f'<p class="best-for"><b>Best for</b> — {_esc(best_for)}</p>' if best_for else "")
+            + f'<div class="price">{_esc(total.get("amount"))} {_esc(total.get("currency"))}</div>'
+            f'<div class="meta">{nights} nights{per_day}</div>'
+            f'<div class="pills">{_route_chips(route) or "<span class=\'pill\'>Route not recorded</span>"}</div>'
+            f'<div class="route-svg">{route_svg(route, title=label)}</div>'
+            '<h4>Researched highlights</h4><ul>'
+            + "".join(
+                f'<li><b>{_esc(item.get("name"))}</b>'
+                f'{(" · " + _esc(item.get("area"))) if item.get("area") else ""}'
+                f'<div class="meta">{_esc(item.get("why"))}</div>'
+                f'<div class="meta">{", ".join(_link(r, records) for r in _ids(item))}</div></li>'
+                for item in highlights[:6]
+            )
+            + '</ul>'
+            + ('<div class="tradeoffs"><h4>Tradeoffs</h4><ul>'
+               + "".join(f"<li>{_esc(item)}</li>" for item in tradeoffs[:4])
+               + "</ul></div>" if tradeoffs else "")
+            + ('<details><summary>Providers and sources</summary><ul>'
+               + "".join(
+                   f'<li><b>{_esc(p.get("category"))}</b> · {_esc(p.get("name"))}'
+                   f'<div class="meta">{_esc(p.get("what"))}</div>'
+                   f'<div class="meta">{", ".join(_link(r, records) for r in _ids(p))}</div></li>'
+                   for p in providers[:8]
+               )
+               + "</ul></details>")
+            + "</article>"
+        )
+    return (
+        '<section class="decision-board" aria-labelledby="decision-title">'
+        '<h2 id="decision-title">Choose the shape of the trip</h2>'
+        '<p class="decision-intro meta">Each plan is a complete route with its own cities, '
+        'nights, activities and service providers. Prices are dated research, not bookings; '
+        'open a card’s sources before deciding.</p>'
+        f'<div class="plan-grid">{"".join(cards)}</div></section>'
+    )
+
+
+def _research_coverage(plan: dict, records: dict[str, dict]) -> str:
+    research = _as_dict(plan.get("research"))
+    coverage = _as_dict(research.get("coverage"))
+    if not coverage:
+        return ""
+    labels = {
+        "getting_there": "Getting there",
+        "intercity_transport": "Between cities",
+        "lodging": "Lodging",
+        "activities": "Things to do",
+        "events": "Events and tickets",
+        "food": "Food and reservations",
+        "local_transport": "Local transport",
+        "entry_and_money": "Entry and money",
+        "safety_health_access": "Safety, health and access",
+        "availability_booking": "Availability and booking",
+    }
+    cards = []
+    for key, label in labels.items():
+        entry = _as_dict(coverage.get(key))
+        if not entry:
+            continue
+        status = str(entry.get("status") or "unknown")
+        status_class = status if status in ("checked", "blocked", "not_applicable") else "blocked"
+        gaps = [str(g) for g in _as_list(entry.get("gaps")) if str(g).strip()]
+        sources = ", ".join(_link(r, records) for r in _ids(entry))
+        reason = str(entry.get("why") or "")
+        cards.append(
+            f'<div class="coverage-item"><b>{_esc(label)}</b>'
+            f'<span class="status {status_class}">{_esc(status.replace("_", " "))}</span>'
+            + (f'<div class="meta">{_esc(reason)}</div>' if reason else "")
+            + (f'<div class="meta">{sources}</div>' if sources else "")
+            + (f'<div class="warn">{" · ".join(_esc(g) for g in gaps)}</div>' if gaps else "")
+            + "</div>"
+        )
+    providers = [p for p in _as_list(research.get("providers")) if isinstance(p, dict)]
+    provider_html = ""
+    if providers:
+        provider_html = (
+            "<h3>Providers considered</h3><table><tr><th>Category</th><th>Provider</th>"
+            "<th>What was checked</th><th>Source</th></tr>"
+            + "".join(
+                f'<tr><td>{_esc(p.get("category"))}</td><td>{_esc(p.get("name"))}</td>'
+                f'<td>{_esc(p.get("what"))}</td>'
+                f'<td>{", ".join(_link(r, records) for r in _ids(p))}</td></tr>'
+                for p in providers
+            )
+            + "</table>"
+        )
+    notes = str(research.get("scan_notes") or "")
+    return (
+        '<section class="research-coverage"><h2>Research coverage</h2>'
+        '<p class="coverage-help meta">This page records what each research lane reached and '
+        'what it did not. “Checked” means sources were read, not that every result was found; '
+        'blocked lanes stay visible so a gap cannot disappear.</p>'
+        + (f'<p>{_esc(notes)}</p>' if notes else "")
+        + f'<div class="coverage-grid">{"".join(cards)}</div>{provider_html}</section>'
+    )
 
 
 def _read_json(path: Path) -> dict:
@@ -303,7 +475,14 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
                    + (f'<li class="warn">… and {len(errors) - 12} more</li>' if len(errors) > 12 else "")
                    + "</ul>")
 
-    out.append("<h2>Route</h2>")
+    comparison = _as_dict(options.get("comparison"))
+    alternatives = [a for a in _as_list(options.get("alternatives")) if isinstance(a, dict)]
+    chosen = _as_dict(plan.get("chosen"))
+    if comparison.get("mode") == "full_routes" and alternatives:
+        out.append(_decision_board(alternatives, records, chosen, skeleton))
+    out.append(_research_coverage(plan, records))
+
+    out.append("<h2>Selected route in detail</h2>")
     # No `_esc` here: `route_svg` escapes its own caption, and escaping twice printed
     # `A&amp;B &quot;x&quot;` for a destination named `A&B "x"`.
     out.append(f"<figure>{route_svg(skeleton, title=str(request.get('destination') or ''))}</figure>")
@@ -538,6 +717,38 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
                 f"- a cheaper option was available: {cheaper.get('summary')} "
                 f"({cheaper.get('total')} {chosen.get('currency')}) — it was not taken")
         provenance.append("")
+    if comparison.get("mode") == "full_routes" and alternatives:
+        provenance += ["## Alternative trip shapes", ""]
+        for alt in alternatives:
+            route = _as_dict(alt.get("route"))
+            route_text = " → ".join(
+                f"{stop.get('place')} {stop.get('nights')}n"
+                for stop in _as_list(route.get("stops"))
+                if isinstance(stop, dict)
+            )
+            total = _as_dict(_as_dict(alt.get("total")).get("price"))
+            provenance.append(
+                f"- **{alt.get('label') or alt.get('id')}** — {route_text or 'route not recorded'} — "
+                f"{total.get('amount')} {total.get('currency')}: {alt.get('best_for') or alt.get('summary')}"
+            )
+            for tradeoff in _as_list(alt.get("tradeoffs")):
+                if str(tradeoff).strip():
+                    provenance.append(f"  - tradeoff: {tradeoff}")
+        provenance.append("")
+    research = _as_dict(plan.get("research"))
+    coverage = _as_dict(research.get("coverage"))
+    if coverage:
+        provenance += ["## Research coverage", ""]
+        for category, entry in sorted(coverage.items()):
+            entry = _as_dict(entry)
+            gaps = [str(g) for g in _as_list(entry.get("gaps")) if str(g).strip()]
+            provenance.append(
+                f"- **{category}** — {entry.get('status') or 'unknown'}"
+                + (f"; gaps: {'; '.join(gaps)}" if gaps else "")
+            )
+        if research.get("scan_notes"):
+            provenance += ["", str(research.get("scan_notes"))]
+        provenance.append("")
     stay_choice = stays.get("choice") or {}
     if stay_choice:
         effective = stay_choice.get("effective") or {}
@@ -586,6 +797,7 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
         "artifact": str(relative),
         "bytes": len(page.encode("utf-8")),
         "days": len(_as_list(plan.get("days"))),
+        "plans": len(alternatives) if comparison.get("mode") == "full_routes" else None,
         "evidence_lines": len(records),
         "blocked": [r["id"] for r in records.values() if r.get("status") == "blocked"],
         "unverified_items": sum(
@@ -600,6 +812,7 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
         "degradation": degradation,
         "check_ok": verdict["ok"],
         "check_errors": verdict["errors"],
+        "research_categories": len(_as_dict(_as_dict(plan.get("research")).get("coverage"))),
         "provenance": f"data/trips/{slug}/PROVENANCE.md",
     }
     (data["dir"] / "render.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")

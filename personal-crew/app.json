@@ -1,8 +1,8 @@
 {
   "name": "personal-crew",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "displayName": "Personal Crew",
-  "description": "Personal-assistant skills for Luis: iCloud and Google Workspace accounts, daily briefings, date planning, end-to-end trip planning for any country or region (Trip Desk: intake, a destination profile with a coverage gate, a priced route shortlist, nights per stop, transport and fares, lodging, day shapes with chill and active variants, food and reservation reality, events, entry and money mechanics, a total-cost budget, and a plan whose every claim carries a source and a read date), LinkedIn posts and the spoken voice brief, with confirm-gated writes, a shared mail-triage SOP and a shared venue-verification SOP, and the bundled personal-protocol tree (Buzz Protocol runtime, sealed LifeOS engine, knowledge library), plus the vendor-managed ego-browser adapter (also the home of the LinkedIn desk and the browser-first site packs), the third-party i-have-adhd output skill and the source of two host crons, which are not registered.",
+  "description": "Personal-assistant skills for Luis: iCloud and Google Workspace accounts, daily briefings, date planning, and end-to-end trip planning for any country or region (Trip Desk: three complete route hypotheses by default, each with cities, nights, researched highlights, service providers and costs; a ten-lane research-coverage gate; and a self-contained visual decision board), reusable opportunity watches for tickets, events, availability and deals, LinkedIn posts and the spoken voice brief, with confirm-gated writes, shared mail-triage and venue-verification SOPs, the bundled personal-protocol tree, the vendor-managed ego-browser adapter, and the third-party i-have-adhd output skill.",
   "author": "luisbrel",
   "minKiroCrewVersion": "0.8.0",
   "tags": ["personal", "assistant", "mail", "calendar", "briefing", "linkedin"],
@@ -11,9 +11,12 @@
     "Gmail, Google Workspace, Google Scholar, arXiv and YouTube in the browser through ego-browser site packs (one pack per site, T0/T1/T2 approvals), with the Keychain-backed gapi CLI as the fallback for Google",
     "Morning, afternoon and night briefs from a data-driven section registry, plus GitHub trending by stars gained and releases, YouTube channel transcripts reduced to the news in them, and a topic source finder (Discover mode) that never adds a source without your yes",
     "Date and outing plans with verified venues, timing, budget and a weather fallback",
+    "Trip Desk full comparison: three complete routes by default, with cities, nights, researched activities, service providers, prices, tradeoffs and a self-contained visual decision board plus a ten-lane research-coverage gate",
+    "Opportunity Watch: reusable ticket, event, availability and deal watches with transition-only alerts, clean channel-specific formatting, source provenance and a zero-model script cron",
+    "Native iMessage delivery through KiroCrew's owner-DM channel: one compact message plus dashboard notification, with failed sends kept pending instead of silently lost",
     "LinkedIn research, drafting, linting and publishing with a gate at every step, as the LinkedIn section of the ego-browser skill",
     "Bundles personal-protocol: the Buzz Protocol runtime (launch paths retired), the sealed LifeOS engine and the knowledge library",
-    "Keeps two host crons as source only (Google inbox triage, Protocol research radar): neither is registered, by owner decision, and the app registers no cron; a read-only Apple canary runs only by hand",
+    "Keeps the older Google triage and Protocol radar sources unregistered; the one registered app cron is the deterministic opportunity-watch scanner",
     "Vendor-managed ego-browser adapter for the Ego Lite browser under vendor-skills/, behind a local router with a preflight, hard timeouts and an upgrade refresh tool; it posts only when Luis asks, after his yes on the exact draft",
     "Third-party i-have-adhd output skill (MIT, ayghri/i-have-adhd) under github-public-skills/, always-on once installed",
     "Writes are gated, not all previewed: the apple scripts refuse every write without --confirm; gapi previews its sends, deletes, shares (drive share --user and --anyone), invitations (cal create --attendees, a notifying cal update), ratings, uploads, sheets update and non-GET raw calls unless --confirm, while its other writes (for example tasks add, docs create, cal create without attendees) run at once and need Luis's yes before they are run. The full list is in skills/google-workspace/SKILL.md (Write-path gates); --confirm and --approved are execution latches, never approval",
@@ -22,7 +25,8 @@
   ],
   "useCases": [
     "Triage an inbox, prepare a reply, check the day's calendar and capture reminders or notes.",
-    "Get a morning brief, plan a Saturday, or draft and publish a LinkedIn post."
+    "Get a morning brief, plan a Saturday, or draft and publish a LinkedIn post.",
+    "Watch a ticket, event, availability or deal source and receive one clean iMessage only when the useful condition actually changes."
   ],
   "configuration": [
     "Enroll the iCloud app-specific password and the Google OAuth client in the macOS Keychain (see each skill's setup section); there is no file fallback",
@@ -30,7 +34,8 @@
     "The voice brief's gatherer ships in this package at skills/voice-brief/scripts/voice_brief.py; a host that keeps its own copy may replace it, and without a working gatherer the skill stops with a message rather than inventing a brief",
     "ego-browser needs the Ego Lite app (macOS); run vendor-skills/ego-browser/tools/preflight_ego_browser.py before browser work, and install Ego Lite only with Luis's yes. Its LinkedIn drafting, linting and records need no browser and run on any OS",
     "personal-protocol/lifeos-engine is sealed: its MANIFEST.sha256 must verify; run its own preflight before use",
-    "crons/ is source only: google_workspace_triage and the research radar are not registered and must not be, because Luis wants no scheduled calls to Google, Apple or other external services (see crons/README.md)",
+    "The opportunity-watch script cron scans enabled watch files every 30 minutes without a model call; it sends nothing on a quiet check. The older Google triage and research-radar sources remain unregistered (see crons/README.md)",
+    "iMessage delivery uses KiroCrew's configured direct owner handle; the app never stores or addresses a phone number, email or group chat",
     "Private state stays in each skill's state/ folder and is never committed",
     "YouTube transcripts need yt-dlp on PATH",
     "The dashboard page's routes run inside the gateway (backend.hooks); after installing or updating the app, restart the gateway (or disable and re-enable the app from the dashboard) so the page and its routes load. It writes only inside this app's skills/ and data/ folders"
@@ -41,6 +46,7 @@
     "skills/briefing",
     "skills/date-planner",
     "skills/google-workspace",
+    "skills/opportunity-watch",
     "skills/personal-crew",
     "skills/personal-protocol",
   "skills/trip-planner",
@@ -59,12 +65,23 @@
   "backend": {
     "hooks": {"routes": "backend.routes:register_routes"}
   },
+  "crons": [
+    {
+      "name": "opportunity-watch",
+      "every": 1800,
+      "message": "{}",
+      "script": "crons/opportunity_watch.py:main",
+      "silent": true,
+      "persistent_session": false,
+      "enabled": true
+    }
+  ],
   "permissions": {
     "api": ["/api/apps/personal-crew"],
     "events": [],
-    "mcpTools": ["execute_bash", "fs_read", "grep", "glob", "web_search", "web_fetch", "send_notification"],
+    "mcpTools": ["execute_bash", "fs_read", "grep", "glob", "web_search", "web_fetch", "send_notification", "send_message"],
     "storage": false,
-    "cron": false,
+    "cron": true,
     "memory": "",
     "network": true,
     "spawn": false

@@ -3,6 +3,19 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.5.0 — 2026-10-22: Opportunity Watch and complete trip comparison
+
+- **New `opportunity-watch` skill and zero-model script cron.** A watch can track a travel fare, ticket release, event announcement, restock/availability phrase or saved deal filter. It stores one explicit source and threshold per target, compares only against the last good reading, and alerts only on a transition. The cron scans enabled watches every 30 minutes without spending a model turn; an empty app sends nothing.
+- **Native owner-DM iMessage delivery.** `personal-assistant` now holds `send_message`; watch delivery uses `session: "imessage"`, so KiroCrew resolves the already-configured direct owner instead of the app storing a phone number or group chat. Failed gateway sends leave the alert pending for the next run. A dashboard fallback is recorded as degraded rather than reported as a phone delivery.
+- **Clean messages by use case.** Ticket, travel, event, availability, deal and general templates lead with the decision, keep the source's currency, state the threshold crossed, include one action link and exact next step, and finish with check time plus the no-booking boundary. Digests are capped at 1,400 characters.
+- **Failures cannot become fake opportunities.** A blocked, stale or format-mismatched read produces no price and no deal alert. Two consecutive failed automatic checks produce one watch-health message. Manual browser observations expire after six hours by default, and routine checks are silent.
+
+- **Three complete plans by default for country, region and full-holiday planning.** Each alternative now carries its own route, cities and nights, researched highlights, transport/lodging/activity providers, best-for statement and tradeoffs. The old two-total shortlist still loads and passes unchanged.
+- **A visual decision board in the HTML artifact.** Responsive plan cards show the city/night route diagram, total cost and per-night figure, selected plan, highlights, provider disclosure and tradeoffs. The chosen plan then expands into the existing full day-by-day itinerary. The page remains self-contained, offline-readable, script-free and phone-friendly.
+- **Research coverage is an explicit ten-lane gate.** `getting_there`, `intercity_transport`, `lodging`, `activities`, `events`, `food`, `local_transport`, `entry_and_money`, `safety_health_access` and `availability_booking` are recorded as checked, blocked or not applicable. Checked lanes cite evidence; blocked lanes state the gap; a missing lane fails `trip.py check`.
+- **“Scan the internet” is bounded and testable.** The skill does not claim every result was found. It uses official sources first, keeps discovery lists as leads, records blocked pages, and displays the coverage matrix in the artifact and `PROVENANCE.md`.
+- **Regression cover:** eleven focused tests exercise three-route validation, route differentiation, provider/highlight evidence, blocked-lane visibility, decision-board rendering, script-free offline output and legacy two-plan compatibility.
+
 ## 0.4.0 — 2026-10-15: Trip Desk — trip planning for any country, with a citation spine
 
 - **New skill `trip-planner` (Trip Desk).** Intake → a destination profile with a coverage gate → a route skeleton (nights per stop, travel days absorbed, open jaw) → a priced shortlist of 2–4 alternatives → day shapes with chill, balanced and active variants plus a weather swap → a budget whose every line is sourced or explicitly an estimate → a self-contained artifact, a PDF and a citation appendix. It works for any city, region or country: every country fact is runtime data with a source and a read date, and a missing category fails the check rather than disappearing.

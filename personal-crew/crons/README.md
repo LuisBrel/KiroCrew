@@ -1,10 +1,16 @@
 # Personal Crew crons
 
-Host schedules that belong to Personal Crew, kept here as **source only**.
-**Neither job is registered, and neither may be:** Luis does not want anything
-calling Google, Apple or other external services on a schedule (owner decision,
-2026-10-01). `app.json` declares no cron and `permissions.cron` is false. Each module is deterministic and zero-LLM, exposes `main(ctx)`, runs a
-script from this app and posts a compact summary through `ctx.notify`.
+Host schedules that belong to Personal Crew. The app registers exactly one
+deterministic zero-model job, `opportunity-watch`, which scans enabled watch files
+every 30 minutes. It performs no external request when there is no enabled watch,
+sends nothing on a quiet check, and keeps a failed delivery pending for the next
+run.
+
+The older Google triage and Protocol research-radar jobs remain **source only and
+unregistered**. Luis's 2026-10-01 decision against routine scheduled calls to
+Google, Apple and other services still applies to them. Each module is
+deterministic and zero-LLM, exposes `main(ctx)`, runs from this app and may send a
+compact summary through `ctx.notify`.
 
 They moved here from the agents repository's `crons/` on 2026-10-01. Every path
 is resolved from the module's own location, so the same file works in the
@@ -12,16 +18,17 @@ kirocrew_apps checkout and in the installed app (`~/.kiro/crew/apps/personal-cre
 
 | Module | Job | Schedule | Writes |
 |---|---|---|---|
+| `opportunity_watch.py` | Reads `../data/watches/*/watch.json`, checks due public sources or manual browser observations, and sends only transition/health alerts to the native iMessage owner DM plus dashboard | every 30 min (registered by `app.json`) | private watch state under `../data/watches/<slug>/`; no booking or purchase |
 | `google_workspace_triage.py` | Google inbox, today's calendar and health, through `../skills/google-workspace/scripts/gapi.py`. **Source only, not registered** | none | notification only (read-only) |
 | `protocol_research_radar.py` | Protocol research discovery scan. **Source only, not registered on any host** (see below) | none | `../data/radar/YYYY-MM-DD.md` and `latest.md` |
 | `protocol-research-breakthrough-radar/bin/run-scan.sh` | The one fixed launcher the radar cron calls; drives `../personal-protocol/lifeos-engine` | — | `../data/protocol-research-breakthrough-radar/` (`state/`, `exports/`) |
 
 ## Boundary
 
-- None of these is a model capability. Registering one under
-  `~/.kiro/crew/crons/` would be a separate host step, and Luis has said no: do
-  not add a `crons.json` entry or a loader for either job, and do not run either
-  on a timer of any kind.
+- None of these is a model capability. The opportunity job is declared in
+  `app.json` as a script cron and runs in the gateway without a model turn. The
+  Google triage and radar are not registered; do not add a `crons.json` entry for
+  either and do not run either on a timer.
 - All are read-only or write only into the app's git-ignored `data/` folder,
   which a KiroCrew app update keeps. No secret is printed;
   `google_workspace_triage.py` reaches Gmail and Calendar only through the
@@ -32,6 +39,15 @@ kirocrew_apps checkout and in the installed app (`~/.kiro/crew/apps/personal-cre
   before any paper is downloaded, archived, or treated as canonical knowledge.
 - A run by hand (`python3 -B crons/<module>.py` from the app root) calls Google
   or the radar's services, so make one only when Luis asks for that run.
+
+## Opportunity watch delivery
+
+`opportunity_watch.py` calls `ctx.notify(message, session="imessage", title=...)`.
+That route lets KiroCrew resolve the configured direct owner and never exposes a
+recipient in app source. The receipt's `delivered_to` is recorded under
+`../data/watches/<slug>/state/delivery.json`; `notification` means the dashboard
+fallback took the message and the phone leg did not. A raised send error leaves the
+alert pending, so the next run retries without inventing a delivery success.
 
 ## Runtime prerequisites for a run by hand (learned 2026-09-28)
 

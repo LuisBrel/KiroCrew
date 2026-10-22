@@ -14,7 +14,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = json.loads((ROOT / "app.json").read_text(encoding="utf-8"))
 # linkedin was merged into ego-browser on 2026-10-01 (round 9) and is no longer a skill name.
-SKILL_NAMES = {"apple", "briefing", "date-planner", "ego-browser", "google-workspace", "i-have-adhd", "personal-protocol", "trip-planner", "voice-brief",
+SKILL_NAMES = {"apple", "briefing", "date-planner", "ego-browser", "google-workspace", "i-have-adhd", "opportunity-watch", "personal-protocol", "trip-planner", "voice-brief",
                "session-folders",  # session-folders: W's setup skill (setup/session-folders), round 13
                "personal-crew"}  # personal-crew: the conductor's own skill (skills/personal-crew), r15 G6
 MAX_TEXT_BYTES = 2 * 1024 * 1024
@@ -88,10 +88,14 @@ class ManifestTests(unittest.TestCase):
             self.assertTrue(set(agent["skills"]) <= SKILL_NAMES, agent["skills"])
             self.assertEqual(agent.get("mcpServers"), {})
 
-    def test_no_schedule_or_spawn_authority_and_honest_platform(self) -> None:
-        self.assertNotIn("crons", MANIFEST)
+    def test_only_the_watch_script_is_scheduled_and_spawn_stays_off(self) -> None:
+        jobs = MANIFEST.get("crons") or []
+        self.assertEqual([job.get("name") for job in jobs], ["opportunity-watch"])
+        self.assertEqual(jobs[0].get("script"), "crons/opportunity_watch.py:main")
+        self.assertTrue(jobs[0].get("silent"))
+        self.assertNotIn("agent", jobs[0])
         self.assertNotIn("mcpServers", MANIFEST)
-        self.assertFalse(MANIFEST["permissions"]["cron"])
+        self.assertTrue(MANIFEST["permissions"]["cron"])
         self.assertFalse(MANIFEST["permissions"]["spawn"])
         # apple (and the Keychain-backed gapi) only work on macOS.
         self.assertEqual(MANIFEST["platform"]["os"], ["macos"])

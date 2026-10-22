@@ -26,9 +26,10 @@ Days        Mon 12 Arrive, light: no anchor.
 ```
 
 The summary leads with dates, party and **budget basis** (total or per person, and
-what the total covers), then the skeleton with nights per stop, then the shortlist
-with **TOTAL costs**, then the days. Shortlist options are 2–4 alternatives, each
-with total cost, nights and the one trade-off that separates them.
+what the total covers), then the three complete route hypotheses with nights and
+**TOTAL costs**, then the recommended route's days. A country or full holiday uses
+three plans by default; 2–4 are allowed only when the user explicitly chooses that
+count. Each plan names its cities, nights, researched highlights and tradeoffs.
 
 ## 2. The artifact
 
@@ -41,10 +42,16 @@ One self-contained HTML file (`trip.html`):
 | Theme | light and dark, following the reader's preference |
 | Widths | phone-readable at narrow widths; nothing that only works on a desktop |
 | Print | a print stylesheet, so the same file hands out on paper |
+| Decision board | three responsive cards on desktop and one column on phone; no script or remote UI; the chosen card is visibly marked |
+| Full alternatives | every shortlisted plan shows its own route, total, best-for statement, researched highlights and providers |
+| Coverage | checked, blocked and not-applicable research lanes remain visible; no empty gap |
 
-Its sections, in the order they are written: **Route** (the schematic diagram, the
+Its sections, in the order they are written: **Choose the shape of the trip** (for a
+full comparison: three visual plan cards, each with a route diagram, nights, total,
+highlights and provider disclosure), **Research coverage** (the ten-lane matrix with
+checked and blocked lanes), **Selected route in detail** (the schematic diagram, the
 nights per stop and the leg table), **Images** (only images with a licence and a credit),
-**Options compared** (the shortlist, each total with its terms and its sources), **Where
+**Options compared** (the compact total/terms table), **Where
 to sleep** (from `stays.json`, when a comparison was run: every kind compared, its total
 for this party over these nights, what each one has, the verdict and what was ruled out —
 a private room against a dorm bed against a hotel room is the decision a traveller
@@ -86,10 +93,12 @@ different output.
 | the print edition | the host-side PDF builder | the same page, with a cover and a footer, for paper or a phone |
 | the dashboard library | a host-side publisher through the **local dashboard API** (the app's own `kirocrew token` CLI, one fresh token per request, loopback only) | one artifact slug per trip, `trip-<slug>`, updated in place: re-publishing adds no duplicate, and the library keeps the history |
 | the notification centre | the agent's own `send_notification` tool (`@kirocrew-core`), which this agent holds for exactly this | one entry per finished plan, posted by the agent itself. The route behind the tool (`POST /api/notifications/agent`) is internal-secret-guarded and validates the calling session, so a host script cannot and should not reach it; the artifact above is what makes the plan findable from the phone |
+| an active opportunity watch | the separate `opportunity-watch` skill and its zero-model script cron | transition-only owner-DM iMessage and dashboard alerts for a stated fare, ticket-release, availability or deal condition; never a second booking authority |
 
 The publisher builds its text from the workspace through this skill's own engine, so
 the published artifact cannot disagree with the plan on disk. It is run by the host,
-never by the app: the app has no cron and makes no scheduled call.
+never by the app. Opportunity watches are the only scheduled app work; they read
+their own watch files and do not poll trip workspaces implicitly.
 
 ## 5. The closing sections, in order
 

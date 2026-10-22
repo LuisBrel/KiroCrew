@@ -28,6 +28,7 @@ composing; this file is the router and the gate contract, not the manual.
 | Getting around a city, airport transfers, driving | [`references/getting-around.md`](references/getting-around.md) |
 | Flights, rail, coach, ferry; passes vs point-to-point | [`references/transport-and-passes.md`](references/transport-and-passes.md) |
 | How many nights, in what order, where to fly in and out | [`references/route-skeleton.md`](references/route-skeleton.md) |
+| Which route shapes and research lanes must be compared | [`references/research-coverage.md`](references/research-coverage.md) |
 | Best dates, season, and rules that change on a date | [`references/when-to-go.md`](references/when-to-go.md) |
 | Holidays, school breaks, festivals, the closed-on-Monday trap | [`references/calendar-and-crowds.md`](references/calendar-and-crowds.md) |
 | Shaping one day; the chill, balanced and active variants | [`references/days.md`](references/days.md) |
@@ -43,10 +44,14 @@ composing; this file is the router and the gate contract, not the manual.
 | The workspace on disk and what the checker enforces | [`references/state-schema.md`](references/state-schema.md) |
 | Venue facts (hours, address, price, booking, constraints) | [`../../sops/venue-verification.md`](../../sops/venue-verification.md) |
 | Driving a website, a search box, a booking page | the `ego-browser` skill and its site packs |
+| A continuing watch for a fare drop, ticket release or availability | the `opportunity-watch` skill |
 
-Standard run: **Intake → Profile → Skeleton → Shortlist → Research → Compose →
-Check → Present.** Two checkpoints stop for the user: the intake confirmation, and
-the choice from a priced shortlist of 2–4 alternatives.
+Standard run: **Intake → Profile → Three route hypotheses → Shortlist → Research →
+Compose → Check → Present.** Two checkpoints stop for the user: the intake
+confirmation, and the choice from a priced shortlist. For a country, region or full
+holiday, the default shortlist is **three complete plans**, not three cosmetic
+totals: each carries a route, cities and nights, activities, providers and tradeoffs.
+Use two or four only when the user explicitly asks for that count.
 
 ## Non-negotiable gates
 
@@ -86,6 +91,12 @@ the choice from a priced shortlist of 2–4 alternatives.
 
    A green check is not proof the facts are right — it proves the plan is complete,
    cited and labelled. Say so when presenting.
+8. **A full comparison covers every research lane.** `getting_there`,
+   `intercity_transport`, `lodging`, `activities`, `events`, `food`,
+   `local_transport`, `entry_and_money`, `safety_health_access` and
+   `availability_booking` each carry `checked`, `blocked` or `not_applicable`.
+   Checked lanes cite sources; blocked lanes state the gap. A missing lane fails the
+   gate (`references/research-coverage.md`).
 
 ## Uncertainty that must be visible
 
@@ -98,9 +109,10 @@ from here.
 
 ## Output contract
 
-One screen first: departure and dates, the skeleton with nights per stop, the
-shortlist with total costs, then the days. Then the artifact — self-contained HTML,
-no remote assets, print stylesheet, offline day cards — plus a PDF, a notification,
+One screen first: departure and dates, the three route hypotheses with nights and
+total costs, then the recommended route's days. Then the artifact — self-contained
+HTML, no remote assets, print stylesheet, offline day cards — with a visual decision
+board comparing all routes, highlights and providers, a research-coverage matrix,
 and a `Sources & evidence` appendix generated from `sources.jsonl`
 (`scripts/trip.py sources <slug>`). The pitch is the last section: what was
 researched, what is recommended and why, what was rejected, and what could not be
@@ -123,6 +135,13 @@ this skill must not pretend otherwise. Post one entry when a plan is finished or
 materially re-planned — the trip, its dates, and the artifact page — and never from
 inside a loop. If the tool is not mounted, say exactly that and stop; never
 substitute a note to yourself.
+
+**An active watch is a separate resource.** A trip plan can recommend what is
+worth monitoring, but it does not silently start a poller. When the owner asks,
+create an `opportunity-watch` with a maximum price, release phrase or observation
+field, show the exact source and threshold, and keep delivery in that skill. The
+trip workspace remains the plan; the watch keeps its own last-good values and
+pending alerts under `data/watches/`.
 
 ## Fan-out and state
 

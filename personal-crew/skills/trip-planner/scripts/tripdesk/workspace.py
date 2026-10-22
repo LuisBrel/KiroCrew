@@ -28,6 +28,7 @@ from pathlib import Path
 
 from . import profile as profile_mod
 from . import skeleton as skeleton_mod
+from . import full_comparison
 from .limits import envelope_problems
 from .evidence import FRESHNESS_HOURS, EvidenceLog, is_fresh
 from .paths import trip_dir
@@ -520,6 +521,8 @@ def check(slug: str) -> dict:
                 errors.append(f"{where}: empty sentence")
             resolve(pitch_entry, where)
 
+    errors.extend(full_comparison.problems(options, plan, request, known_ids))
+
     unused = sorted(known_ids - referenced)
     if unused:
         warnings.append(f"{len(unused)} evidence line(s) are not referenced: {', '.join(unused[:5])}")
@@ -543,6 +546,7 @@ def check(slug: str) -> dict:
             "alternatives": len(_list(_dict(options).get("alternatives"))),
             "days": len(_list(_dict(plan).get("days"))),
             "nights": skeleton_mod.nights_total(data["skeleton"] or {}),
+            "comparison_mode": _dict(_dict(options).get("comparison")).get("mode", "totals"),
         },
         "note": "ok means complete, cited and labelled — not that any fact is true.",
     }

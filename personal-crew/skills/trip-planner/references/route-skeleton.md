@@ -16,6 +16,12 @@ Three shapes, priced and compared rather than assumed:
 
 Then the stops, in order, with the entry and exit points named.
 
+For a country-scale trip, keep **three route hypotheses in parallel** until each has
+nights, a total and enough researched highlights to judge. They must differ in at
+least the city order or nights, not only in wording. Preserve each one under
+`options.json` `alternatives[].route`; the artifact compares them visually before
+expanding the chosen route into days.
+
 ## Nights, and the minimums that stop a bad trip
 
 | Situation | Rule |

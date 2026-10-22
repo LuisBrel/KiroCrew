@@ -1,6 +1,6 @@
 # Personal Crew
 
-Version 0.4.0 ([CHANGELOG.md](CHANGELOG.md)).
+Version 0.5.0 ([CHANGELOG.md](CHANGELOG.md)).
 
 A KiroCrew App Kit package that installs Luis's personal-assistant skills, two
 agents (`personal-assistant`, which routes to the skills, and
@@ -23,7 +23,8 @@ skill and the source of two host crons, which are not registered.
 | `skills/google-workspace` | Gmail, Drive, Docs, Sheets, Slides, Calendar, Tasks, Contacts, Forms and YouTube through the `gapi` CLI: the API fallback, since the browser-first path is ego-browser's site packs | macOS only: OAuth secrets live in the Keychain |
 | `skills/briefing` | Morning, afternoon and night briefs from a data-driven section registry; bundled news engine | Portable source; the engine imports the app's `lib/` (below) |
 | `skills/date-planner` | Dates and outings with verified venues, timing, budget and a weather fallback | Portable |
-| `skills/trip-planner` | Holiday and trip planning for any country or region: intake, a destination profile with a coverage gate, a priced route shortlist, nights per stop, transport and fares with pass-versus-point-to-point arithmetic, lodging, day shapes with chill/balanced/active variants, food and reservation reality, events, entry and money mechanics, a total-cost budget with an explicit unknown-spend line, and a rendered plan whose every claim carries a source and a read date. It prepares, and it never books. | Portable source; reading live fares and pages needs the ego-browser site packs |
+| `skills/trip-planner` | Holiday and trip planning for any country or region: three complete route hypotheses by default, each with cities, nights, researched highlights, providers and costs; a ten-lane research-coverage gate; transport, lodging, events, food and reservation reality; day shapes with chill/balanced/active variants; and a self-contained visual decision board whose every claim carries a source and a read date. It prepares, and it never books. | Portable source; reading live fares and pages needs the ego-browser site packs |
+| `skills/opportunity-watch` | Reusable watches for tickets, events, availability, restocks and good deals. A watch compares the last good reading with the current one, alerts only on a real transition, keeps failed sends pending and renders compact messages for iMessage or the dashboard. A zero-model app cron runs every 30 minutes and stays silent on a quiet check. | Deterministic HTTP and four browser site packs; browser-first observations can be recorded by `personal-assistant` |
 | `skills/voice-brief` | The spoken "Wanda" status brief for the voice agent | Ships `scripts/voice_brief.py` (the gatherer); a host may replace it with its own copy, and without a working gatherer `scripts/run_voice_brief.py` says the brief is unavailable and stops |
 | `skills/personal-protocol` | Routes Protocol, LifeOS-engine and knowledge-library work to the bundled tree below | — |
 | `personal-protocol/` | Bundled source: the Buzz Protocol runtime (`protocol/`, launch paths retired), the sealed LifeOS engine (`lifeos-engine/`), the knowledge library (`knowledge/`) and the sealed release trail (`releases/`) | Engine preflight and tests run from source; see its README |
@@ -69,9 +70,12 @@ advertised there.
    the environment or the Keychain, never from a file. The engine needs `PyYAML`,
    `httpx`, `feedparser` and `pydantic-settings` in the interpreter that runs it;
    this package installs nothing.
-4. **Crons.** `crons/` holds two host schedules as source only. Neither is
-   registered, and neither should be: Luis does not want anything calling Google,
-   Apple or other external services on a schedule (2026-10-01).
+4. **Crons.** The app registers one deterministic `opportunity-watch` script job,
+   every 30 minutes. It scans `data/watches/*/watch.json`; with no enabled watch it
+   sends nothing. The older Google triage and Protocol radar remain source-only and
+   unregistered, because neither may call Google, Apple or another external service
+   on a schedule. `crons/README.md` records both boundaries and how to inspect the
+   active watch job.
    [`crons/README.md`](crons/README.md) records what each would need.
 5. **Apple canary.** `sh skills/apple/scripts/apple-readonly-canary.sh` prints
    counts and status flags only; set `PYTHON` to choose the interpreter.

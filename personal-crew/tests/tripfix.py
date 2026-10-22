@@ -188,6 +188,160 @@ def build(root: Path, slug: str = "kyoto-and-tokyo-2027-03") -> str:
     return slug
 
 
+def add_full_comparison(root: Path, slug: str = "kyoto-and-tokyo-2027-03") -> None:
+    """Turn the fixture into the 0.5 full-route comparison used by the decision board."""
+    use_temp_data(root)
+    from tripdesk import workspace
+
+    data = workspace.load(slug)
+    ids = [record["id"] for record in data["evidence"].all()]
+    flight, rail, venue = ids[0], ids[1], ids[2]
+    options = data["options"]
+    base_total = {
+        "currency": "EUR",
+        "as_of": TODAY,
+        "terms": "refundable hotel rate; fare conditions read",
+        "total_included": ["flight", "rail where shown", "lodging", "food estimate"],
+    }
+
+    def route(shape: str, entry: str, exit_: str, stops: list[tuple[str, int]], legs: list[dict]) -> dict:
+        return {
+            "shape": shape,
+            "origin": "Barcelona",
+            "entry": entry,
+            "exit": exit_,
+            "departure_day_is_last_night": False,
+            "stops": [
+                {"place": place, "nights": nights, "arrival_day_light": index == 0, "tz": "Asia/Tokyo"}
+                for index, (place, nights) in enumerate(stops)
+            ],
+            "legs": legs,
+        }
+
+    def highlight(name: str, category: str, area: str, why: str) -> dict:
+        return {
+            "name": name,
+            "category": category,
+            "area": area,
+            "why": why,
+            "evidence": [venue],
+        }
+
+    def providers(activity: str) -> list[dict]:
+        return [
+            {"category": "transport", "name": "Airline", "url": "https://example.org/flight",
+             "what": "fare and baggage", "evidence": [flight]},
+            {"category": "lodging", "name": "Casa Kyoto", "url": "https://example.org/venue",
+             "what": "room rate and cancellation terms", "evidence": [venue]},
+            {"category": "activity", "name": activity, "url": "https://example.org/venue",
+             "what": "hours and booking route", "evidence": [venue]},
+        ]
+
+    alternatives = [
+        {
+            "id": "opt-tokyo-kyoto",
+            "label": "Classic first trip",
+            "summary": "Tokyo then Kyoto by rail",
+            "best_for": "A first visit that wants both the capital and the old capital.",
+            "total": {"price": {**base_total, "amount": 2860}},
+            "evidence": [flight, rail],
+            "route": route(
+                "multi_city", "Tokyo", "Osaka",
+                [("Tokyo", 4), ("Kyoto", 3)],
+                [{"from": "Tokyo", "to": "Kyoto", "mode": "rail", "minutes": 140,
+                  "tz_offset": "+09:00", "travel_day": False, "arrival_anchor": False}],
+            ),
+            "highlights": [
+                highlight("Senso-ji at opening", "culture", "Asakusa", "A quieter first morning before the shopping streets fill."),
+                highlight("Tokyo neighbourhood food walk", "food", "Yanaka", "Small-scale streets and a low-commitment evening."),
+                highlight("Fushimi Inari early", "outdoors", "Kyoto", "The shrine works best before the first tour groups."),
+            ],
+            "providers": providers("Guided shrine walk"),
+            "tradeoffs": ["One hotel change", "The cheapest flight has a long connection"],
+        },
+        {
+            "id": "opt-kyoto-slow",
+            "label": "One-base slow trip",
+            "summary": "Kyoto for the full week, with Nara and Osaka as day trips",
+            "best_for": "A calmer trip with no hotel changes and more room for food and craft.",
+            "total": {"price": {**base_total, "amount": 2490, "total_included": ["flight", "7 nights", "food estimate"]}},
+            "evidence": [flight, venue],
+            "route": route(
+                "single_base", "Kyoto", "Kyoto",
+                [("Kyoto", 7)],
+                [{"from": "Barcelona", "to": "Kyoto", "mode": "air", "minutes": 1050,
+                  "tz_offset": "+01:00 → +09:00", "travel_day": True, "arrival_anchor": False}],
+            ),
+            "highlights": [
+                highlight("Nishiki market and knife shops", "food", "Kyoto", "A compact food and craft half-day."),
+                highlight("Nara deer park and Todai-ji", "day trip", "Nara", "A full but low-planning day outside the city."),
+                highlight("Philosopher’s Path", "walk", "Kyoto", "A flexible morning with an easy early exit."),
+            ],
+            "providers": providers("Kyoto craft workshop"),
+            "tradeoffs": ["No Tokyo", "Day trips add rail cost and early starts"],
+        },
+        {
+            "id": "opt-tokyo-osaka",
+            "label": "City contrast",
+            "summary": "Tokyo then Osaka, with Kyoto as a day trip",
+            "best_for": "Nightlife, food variety and a deliberately faster urban pace.",
+            "total": {"price": {**base_total, "amount": 3010}},
+            "evidence": [flight, rail, venue],
+            "route": route(
+                "open_jaw", "Tokyo", "Osaka",
+                [("Tokyo", 3), ("Osaka", 4)],
+                [{"from": "Tokyo", "to": "Osaka", "mode": "rail", "minutes": 155,
+                  "tz_offset": "+09:00", "travel_day": False, "arrival_anchor": False}],
+            ),
+            "highlights": [
+                highlight("Kuromon market breakfast", "food", "Osaka", "A lively morning with no timed entry."),
+                highlight("Osaka food and neon walk", "food", "Dotonbori", "An evening that stays flexible."),
+                highlight("Kyoto east-side day", "culture", "Kyoto", "A focused day trip with two nearby anchors."),
+            ],
+            "providers": providers("Osaka food tour"),
+            "tradeoffs": ["Fastest pace", "Three bases make luggage handling worse"],
+        },
+    ]
+    options["comparison"] = {
+        "mode": "full_routes",
+        "minimum_plans": 3,
+        "question": "Which shape of Japan trip fits best?",
+    }
+    options["alternatives"] = alternatives
+    workspace.write(slug, "options.json", options)
+
+    plan = data["plan"]
+    plan["research"] = {
+        "required": True,
+        "scan_notes": "Seven lanes were checked; events were blocked by the venue calendar, so the plan keeps that gap visible.",
+        "coverage": {
+            "getting_there": {"status": "checked", "evidence": [flight]},
+            "intercity_transport": {"status": "checked", "evidence": [rail]},
+            "lodging": {"status": "checked", "evidence": [venue]},
+            "activities": {"status": "checked", "evidence": [venue]},
+            "events": {"status": "blocked", "gaps": ["The venue calendar requires a browser session we did not read."]},
+            "food": {"status": "checked", "evidence": [venue]},
+            "local_transport": {"status": "checked", "evidence": [rail]},
+            "entry_and_money": {"status": "checked", "evidence": [flight]},
+            "safety_health_access": {"status": "checked", "evidence": [venue]},
+            "availability_booking": {"status": "checked", "evidence": [venue]},
+        },
+        "providers": providers("Local guide"),
+    }
+    plan["chosen"] = {
+        "id": "opt-tokyo-kyoto",
+        "summary": "Tokyo then Kyoto by rail",
+        "total": 2860,
+        "currency": "EUR",
+        "why": "The two-city route covers the traveller's strongest interests with one manageable transfer.",
+        "at": TODAY,
+        "cheaper_than_chosen": [
+            {"id": "opt-kyoto-slow", "summary": "One-base slow trip", "total": 2490}
+        ],
+    }
+    workspace.write(slug, "plan.json", plan)
+
+
 # --------------------------------------------------------------- break it on purpose
 
 

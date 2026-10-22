@@ -39,8 +39,10 @@ plan. If the user has already given half of it, ask for the rest in one line.
 1. **After intake**: repeat back departure, dates, party, budget and constraints in
    one short block, and say what you will do next. This is where a misread budget or
    a wrong month gets caught for free.
-2. **After the shortlist**: 2–4 alternatives, each with total cost, nights, and the
-   one trade-off that decides between them — then stop and wait.
+2. **After the shortlist**: for a country, region or full holiday, show three
+   complete plans by default, each with its route, cities and nights, total cost,
+   researched highlights and the tradeoffs that decide between them — then stop and
+   wait. Two or four are explicit alternatives, not silent defaults.
 
 Everything else runs without stopping. A trip plan that asks twelve questions before
 showing anything is worse than one that shows a skeleton and a cost band.

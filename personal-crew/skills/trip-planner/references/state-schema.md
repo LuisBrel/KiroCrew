@@ -37,8 +37,8 @@ that owns it.
 | `skeleton.json` | `shape` (`single_base` · `multi_city` · `open_jaw`), `entry`, `exit`, `stops[{place, nights, arrival_day_light, tz}]`, `legs[{from, to, mode, minutes, tz_offset, travel_day, arrival_anchor}]` | skeleton step (`references/route-skeleton.md`) | shape and stop count agree; the first stop's arrival day is light; every leg has a time zone offset and names real stops; 2 nights per stop, 3 after a leg of 120 min or more; a leg of 180 min or more is marked a travel day and carries no anchor; the last night is not the departure day |
 | `sources.jsonl` | one evidence line per claim — see below | research and compose steps (`tripdesk/evidence.py`) | see below |
 | `cards/<sha>.json` | one page's card plus its allow-listed fields, keyed by the SHA-256 of the normalised page text | quarantine pipeline (`tripdesk/cards.py`) | one card per page; no raw page text on disk; a flagged card carries no fields |
-| `options.json` | `alternatives[]`: an `id`, a `total`, and evidence ids | shortlist step | 2–4 alternatives, each with a total price (amount, currency, `as_of`, terms, `total_included`) and at least one resolvable evidence id |
-| `plan.json` | `days[]` (`date`, `variants{chill, balanced, active}` with `items[]`, `weather_alternate`); an item carries `name`, `address`, `hours` (the verified opening times), `coordinates`, `start`, `minutes`, `cost{amount, currency, as_of}`, `booking`, `unverified` and its evidence ids; `legs[]` (`from`, `to`, `tz_offset`, `arrival_date`, price); `budget{total, unknown_spend}`; `pitch[]` (`sentence` + evidence ids) | compose step | all three variants present with items; every day has a weather alternate, and anything it swaps with is a day in the plan; every item cites an existing evidence id; every inter-city leg has a zone offset and an arrival date; the budget has a total and a non-empty unknown-spend line; every pitch sentence cites an id |
+| `options.json` | `alternatives[]`: an `id`, label, total and evidence ids. In `comparison.mode: full_routes`, each also carries `route`, `highlights[]`, `providers[]`, `best_for` and `tradeoffs[]` | shortlist step | legacy: 2–4 priced alternatives. Full comparison: at least three complete plans, at least two genuinely different city/nights routes, three highlighted activities and transport/lodging/activity providers per plan |
+| `plan.json` | `days[]` as above; `legs[]`; `budget{total, unknown_spend}`; `pitch[]`; and, for full comparison, `research{scan_notes, coverage, providers}` | compose step | all three day variants; cited items and pitch; budget completeness; plus all ten research lanes recorded as checked, blocked or not_applicable with sources or gaps |
 | `pricecards.md` | prepared searches for sites that forbid automation: the site, what to look up, what to record — so the owner reads the price themselves | research step | each card names the site and the number to capture. Judgement; `check` does not open it |
 | `stays.json` | the lodging comparison: every candidate with its kind and basis, the totals for this party over these nights, the verdict, what the preferences ruled out and what the cheaper option gave up | `trip.py stay <slug> --candidates file.json` (`references/lodging.md`) | a candidate without a basis is refused rather than compared; the file is what the plan's **Where to sleep** table and its lodging budget line both come from. Judgement; `check` does not open it |
 | `PROVENANCE.md` | the trip's provenance note: what was read and when, what is `owner-read`, what is blocked, what stays unknown | compose step | every claim maps to an id in `sources.jsonl`. Judgement; `check` does not open it |
@@ -92,6 +92,9 @@ refused, **2** usage or bad input. It enforces:
 - a shortlist of **2 to 4** alternatives, with a recorded choice and a reason once there
   are two — a shortlist of one is a decision already taken, and `compare` refuses to rank
   it;
+- in `comparison.mode: full_routes`, at least three complete plans, two materially
+  different route signatures, per-plan highlights and providers, and all ten research
+  lanes recorded;
 - the **search envelope** (`tripdesk/limits.py`): at most 6 stops, 4 alternatives, 3
   transport modes, 6 date windows (`request.window_candidates`) and 5 lodging candidates
   per stop (`request.lodging_candidates`). The ceiling is enforced rather than advised, so
@@ -107,16 +110,20 @@ correct. Two consequences worth stating plainly: a stale-but-present date passes
 `pricecards.md`, `PROVENANCE.md`, `trip.html` and `media/` are outside the checker
 entirely, so their quality is the writer's judgement and nobody else's.
 
-## `watch.json`, the pre-departure watch
+## `watch.json`, legacy trip-watch notes
 
-Optional. Written by the user, or by the planner with the user's yes, and read by a
-host-side watcher that lives outside this app: a trip workspace is the source of
-truth, and the watcher has no opinion of its own.
+Optional legacy notes from the first Trip Desk acceptance run. They are not an
+active schedule and the shipped app does not poll them. A real ongoing watch is
+created through the separate `opportunity-watch` skill under
+`data/watches/<slug>/watch.json`; that engine keeps its own last-good values,
+pending alerts and delivery state. Use a trip watch note as the source of the
+proposed URLs, labels, party size and thresholds, then show the generic watch
+config to the owner before saving it.
 
 | Key | Meaning |
 |---|---|
 | `departure_date` | the date the T-48 h and T-24 h checkpoints count back from |
-| `options[]` | what to re-check: `id`, `label`, `url`, and the `fields` that matter — the watcher compares prices today (`"fields": ["price"]`); a phrase the page must still contain goes in `require_text` |
+| `options[]` | what the old prototype re-checked: `id`, `label`, `url`, and the `fields` that mattered — prices (`"fields": ["price"]`) or a `require_text` marker |
 | `options[].lane` | `http` (default) or `browser`. Use `browser` for a page that renders its prices client-side or answers a plain fetch with a challenge, with `site` naming the pack whose recipe reads it. Four packs have a watcher lane — `google-flights`, `skyscanner`, `booking`, `airbnb`; `vendor-skills/ego-browser/references/sites/README.md` indexes every pack, and `sj` is a pack the watcher has no extractor for (the page it serves without a session states no price — probed 2026-10-15 — and the SJ monitor's own script is the working precedent for that site) |
 | `options[].site` | the site pack the browser lane reads through; required when `lane` is `browser` |
 | `options[].wait_ms` | how long the browser waits for the client-rendered page, 1000–30000 ms |
@@ -124,7 +131,7 @@ truth, and the watcher has no opinion of its own.
 | `alert.price_delta` / `alert.price_delta_percent` | the move worth a message; below it, nothing is sent |
 | `interval_minutes` | how often a run may check |
 
-Rules the watcher must keep, matching this file's provenance rules: it records only
+The generic watcher keeps this file's provenance rules: it records only
 what the page states, in the currency it states; it never converts; a page it cannot
 read is recorded as `blocked` with the reason and produces **no number and no alert**;
 a failed run keeps the last good values; and it messages only on a real change or a
