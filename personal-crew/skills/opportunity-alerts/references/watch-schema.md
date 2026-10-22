@@ -2,7 +2,7 @@
 
 One watch is one JSON object. The app stores it at
 `data/alerts/<slug>/watch.json`; state stays separately under
-`state/<slug>/` and survives app updates.
+`data/alerts/_state/<slug>/` and survives app updates.
 
 ## Minimal example: event tickets
 

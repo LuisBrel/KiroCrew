@@ -357,6 +357,12 @@ class OutputTests(Base):
 
 
 class InstallAndDueTests(Base):
+    def test_default_state_root_is_in_preserved_app_data(self) -> None:
+        self.assertEqual(
+            OA.default_state_root(self.app),
+            self.app / "data" / "alerts" / "_state",
+        )
+
     def test_install_validates_and_writes_only_the_watch(self) -> None:
         source = self.root / "incoming.json"
         payload = self.watch()

@@ -16,7 +16,7 @@ kirocrew_apps checkout and in the installed app (`~/.kiro/crew/apps/personal-cre
 | `google_workspace_triage.py` | Google inbox, today's calendar and health, through `../skills/google-workspace/scripts/gapi.py`. **Source only, not registered** | none | notification only (read-only) |
 | `protocol_research_radar.py` | Protocol research discovery scan. **Source only, not registered on any host** (see below) | none | `../data/radar/YYYY-MM-DD.md` and `latest.md` |
 | `protocol-research-breakthrough-radar/bin/run-scan.sh` | The one fixed launcher the radar cron calls; drives `../personal-protocol/lifeos-engine` | — | `../data/protocol-research-breakthrough-radar/` (`state/`, `exports/`) |
-| `opportunity_watch.py` | Checks due public watches under `../data/alerts/`, sends event-only alerts to the owner's iMessage (native route, then signed bridge) and finally the dashboard bell | one generic host job, every 5 min | `../skills/opportunity-alerts/state/<slug>/` |
+| `opportunity_watch.py` | Checks due public watches under `../data/alerts/`, sends event-only alerts to the owner's iMessage (native route, then signed bridge) and finally the dashboard bell | one generic host job, every 5 min | `../data/alerts/_state/<slug>/` |
 
 ## Boundary
 

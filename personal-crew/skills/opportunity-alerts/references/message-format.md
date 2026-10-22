@@ -17,6 +17,9 @@ Checked 22 Oct · 17:42
 No booking was made.
 ```
 
+Watch state lives under `data/alerts/_state/`, not under the installed skill
+tree, because an app update replaces `skills/` but preserves `data/`.
+
 Keep the order:
 
 1. One outcome line with a category emoji.

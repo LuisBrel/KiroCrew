@@ -189,9 +189,9 @@ def _error_notice_due(errors: list[dict[str, str]], state_root: pathlib.Path,
 
 def main(ctx: Any) -> None:
     app_root = _app_root()
-    state_root = app_root / "skills" / "opportunity-alerts" / "state"
     try:
         alerts = _load_alerts(app_root)
+        state_root = alerts.default_state_root(app_root)
         summary = alerts.run_due(
             app_root=app_root,
             state_root=state_root,

@@ -996,6 +996,11 @@ def watch_path(app_root: pathlib.Path, slug: str) -> pathlib.Path:
     return pathlib.Path(app_root) / "data" / "alerts" / slug / "watch.json"
 
 
+def default_state_root(app_root: pathlib.Path) -> pathlib.Path:
+    """State belongs under data/, the only app tree an update preserves."""
+    return pathlib.Path(app_root) / "data" / "alerts" / "_state"
+
+
 def state_path(state_root: pathlib.Path, slug: str) -> pathlib.Path:
     if not _SLUG_RE.fullmatch(slug):
         raise WatchError("slug must be lowercase kebab-case, 2-64 characters")
@@ -1330,7 +1335,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="opportunity_alerts.py", description=__doc__)
     parser.add_argument("--app-root", type=pathlib.Path, default=DEFAULT_APP_ROOT)
     parser.add_argument("--state-root", type=pathlib.Path,
-                        help="default: <app-root>/skills/opportunity-alerts/state")
+                        help="default: <app-root>/data/alerts/_state")
     sub = parser.add_subparsers(dest="command", required=True)
     validate = sub.add_parser("validate")
     validate.add_argument("--watch", type=pathlib.Path, required=True)
@@ -1353,7 +1358,7 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     app_root = args.app_root.resolve()
-    state_root = args.state_root or app_root / "skills" / "opportunity-alerts" / "state"
+    state_root = args.state_root or default_state_root(app_root)
     try:
         if args.command == "validate":
             raw = json.loads(args.watch.read_text(encoding="utf-8"))
