@@ -195,6 +195,14 @@ def test_the_dialog_chooses_the_model_that_writes_the_script(harness):
     page.wait_for_function(
         "document.querySelector('[data-part=\"studio-script-model-row\"]').textContent.includes('DeepSeek V4 Flash')",
         timeout=5000)
+    # And the course default is reachable back: choosing it clears the per-conversation pick.
+    dialog.locator('[data-part="studio-script-model"]').click()
+    dialog.locator('[data-part="studio-script-model-list"] [role="option"][data-value=""]').click()
+    page.wait_for_function('window.__studio.picks.length === 2', timeout=5000)
+    assert page.evaluate('window.__studio.picks[1]') is None
+    page.wait_for_function(
+        "document.querySelector('[data-part=\"studio-script-model-row\"]').textContent.includes('Qwen 3.8 Flash Next')",
+        timeout=5000)
     # And the preview names the model that wrote the script, once one arrives.
     clean(h)
 

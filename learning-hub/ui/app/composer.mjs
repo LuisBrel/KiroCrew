@@ -192,7 +192,9 @@ export function createModelMenu({onOpen, onPick, label = 'Tutor model', kicker =
   }
   function pick(id) {
     close(true);
-    if (id && id !== value && onPick) onPick(id);
+    // '' is the course-default option, not "nothing": ignoring it made the default
+    // unreachable once a concrete model had been chosen. onOpen callers map '' to null.
+    if (typeof id === 'string' && id !== value && onPick) onPick(id);
   }
 
   const want = () => { if (onOpen) onOpen(); };

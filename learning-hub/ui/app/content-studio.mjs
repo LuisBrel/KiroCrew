@@ -832,10 +832,20 @@ export function mount(el, ctx) {
     // The top Model row is the course conversation's switch; this is the same switch at the point
     // of use, so a creation never silently inherits "Qwen Flash because it was the default". The
     // list comes from the host through the session -- never a copy composed here.
+    // One switch at a time: the host resets the session per switch, and a second pick while
+    // the first is still being recorded could leave the saved choice different from the slot.
+    let switching = false;
     const flowModelMenu = createModelMenu({kicker: 'Model', part: 'studio-script-model',
       label: 'The model that writes this script',
       onOpen: () => { const s = sessionNow(); if (s && typeof s.loadModels === 'function') s.loadModels().then(paintModel); },
-      onPick: id => { const s = sessionNow(); if (s && typeof s.setModel === 'function') Promise.resolve(s.setModel(id || null)).then(paintModel).catch(() => paintModel()); }});
+      onPick: id => {
+        if (switching) return;
+        const s = sessionNow();
+        if (!s || typeof s.setModel !== 'function') return;
+        switching = true; paintModel();
+        Promise.resolve(s.setModel(id || null)).catch(() => null)
+          .finally(() => { switching = false; paintModel(); });
+      }});
     const flowModelNote = h('span', {class: 'lh-small', dataset: {part: 'studio-script-model-note'}});
     const flowModelRow = h('div', {class: 'lh-customize-row', hidden: true, dataset: {part: 'studio-script-model-row'}},
       h('span', {class: 'lh-small', text: 'Written by'}), h('div', null, flowModelMenu.el, flowModelNote));
@@ -847,11 +857,11 @@ export function mount(el, ctx) {
       flowModelRow.hidden = false;
       const {items, value} = modelItems(s);
       const busy = typeof session.busy === 'function' ? !!session.busy() : false;
-      flowModelMenu.update({items, value, state: s.modelsState, disabled: !!s.modelBusy || busy || state.pending,
-        reason: s.modelBusy ? 'Switching the model…' : busy ? 'Wait for the tutor to finish, then change it.' : '',
-        note: s.modelBusy ? 'Switching…' : s.modelsState === 'loading' ? 'Loading the models KiroCrew offers…'
+      flowModelMenu.update({items, value, state: s.modelsState, disabled: !!s.modelBusy || busy || state.pending || switching,
+        reason: s.modelBusy || switching ? 'Switching the model…' : busy ? 'Wait for the tutor to finish, then change it.' : '',
+        note: s.modelBusy || switching ? 'Switching…' : s.modelsState === 'loading' ? 'Loading the models KiroCrew offers…'
           : s.modelsState === 'error' ? 'The model list could not be loaded; the current model will be used.' : ''});
-      flowModelNote.textContent = s.modelBusy ? 'Switching…'
+      flowModelNote.textContent = s.modelBusy || switching ? 'Switching…'
         : `This script will be written by ${modelLabel(s)}.`;
     }
 
@@ -859,7 +869,7 @@ export function mount(el, ctx) {
     async function settleModel() {
       for (let i = 0; i < 40; i++) {
         const st = sessionState() || {};
-        if (!st.modelBusy) return true;
+        if (!st.modelBusy && !switching) return true;
         await new Promise(resolve => win().setTimeout(resolve, 250));
         if (state.closed) return false;
       }
