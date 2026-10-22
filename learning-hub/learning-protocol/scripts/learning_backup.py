@@ -122,8 +122,8 @@ def snapshot(config_path=CONFIG, output_root=OUTPUT, name=None):
     clean = {key: config[key] for key in FIELDS}
     protocol = safe_path(clean["protocol_root"])
     state = safe_path(clean["state_root"])
-    if state != protocol / "output/learner-workspaces/learning-hub" or not (protocol / "scripts/state_store.py").is_file():
-        raise ValueError("Configured state root is not the Learning Protocol workspace")
+    if not state.is_absolute() or not state.is_dir() or not (protocol / "scripts/state_store.py").is_file():
+        raise ValueError("Configured state root is not a usable Learning Protocol workspace")
     if not isinstance(clean["learner_id"], str) or not clean["learner_id"]:
         raise ValueError("Missing learner identity")
     destination = safe_path(output_root) / "backups"

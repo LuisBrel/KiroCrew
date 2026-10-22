@@ -303,6 +303,8 @@ def test_ask_for_a_change_sends_a_revision_and_previews_the_next_new_script(harn
     assert 'Please revise the narration script you saved for "First draft".' in revision
     assert 'Make the second scene simpler, and name the theorem.' in revision
     assert 'save_content_script' in revision
+    modes = [c for c in page.evaluate('window.__studio.calls') if c['path'] == '/api/chat/mode']
+    assert len(modes) == 1, 'trust is armed once per conversation, not on every hand-over'
     # The old preview stays until a genuinely new id is saved.
     page.wait_for_timeout(2500)
     assert 'First draft.' in dialog.locator('[data-part="studio-script-text"]').text_content()

@@ -68,6 +68,23 @@ def read_file(root, relative, limit):
     return data
 
 
+def media_root(config):
+    """Where the older explainer media lives.
+
+    The app may run with a state root outside the protocol tree (macOS TCC and
+    the host's managed-app-data rule both make that necessary), so media is
+    derived from that state root unless the config names one explicitly.
+    """
+    given = config.get("media_root")
+    if isinstance(given, str) and given.strip():
+        return Path(given).expanduser().absolute()
+    state = config.get("state_root")
+    if isinstance(state, str) and state.strip():
+        return Path(state).expanduser().absolute() / "media-explainers"
+    # Older callers/tests carry only protocol_root: keep their legacy location.
+    return Path(config["protocol_root"]).expanduser().absolute() / "output/media-explainers"
+
+
 def parse_catalog(raw):
     """The registered-video catalogue, refused by name when the JSON is damaged.
 
@@ -79,7 +96,7 @@ def parse_catalog(raw):
 
 
 def catalog(config, course):
-    root = Path(config["protocol_root"]) / "output/media-explainers"
+    root = media_root(config)
     if not (root / "catalog.json").exists(): return root, []
     data = parse_catalog(read_file(root, "catalog.json", 128 * 1024))
     # A catalogue that is valid JSON but not an object used to reach .get() and
@@ -172,7 +189,7 @@ def list_jobs(config, course):
     failed instead of rendering forever. Only the state travels: job messages
     embed absolute paths, and no learner- or operator-facing surface needs them.
     """
-    root = Path(config["protocol_root"]) / "output/media-explainers/_jobs"
+    root = media_root(config) / "_jobs"
     if not root.is_dir():
         return {"items": []}
     now = time.time()

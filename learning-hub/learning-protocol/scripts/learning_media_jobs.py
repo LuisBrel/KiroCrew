@@ -51,8 +51,10 @@ def roots(config,course):
     root=checked(config["protocol_root"])
     if course not in course_ids(root):raise ValueError("Unknown course")
     state=checked(config["state_root"])
-    if state!=root/"output/learner-workspaces/learning-hub":raise ValueError("Video jobs require the canonical course state root")
-    return root,state,checked(root/"output/media-explainers")
+    if not state.is_dir():raise ValueError("Video jobs require the configured course state root")
+    given=config.get("media_root")
+    media=checked(Path(given) if isinstance(given,str) and given else state/"media-explainers")
+    return root,state,media
 
 def status_path(config,course,identifier):
     if not isinstance(identifier,str) or not JOB.fullmatch(identifier):raise ValueError("Invalid video job")

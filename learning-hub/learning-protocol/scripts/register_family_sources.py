@@ -15,10 +15,10 @@ def build_plan(protocol_root: Path, state_root: Path, learner_id: str) -> dict:
     root = Path(protocol_root).resolve(strict=True)
     if root != Path(__file__).resolve().parents[1]:
         raise ValueError("Use the owning canonical Learning Protocol checkout")
-    state = Path(state_root).expanduser().absolute()
-    expected = root / "output/learner-workspaces/learning-hub"
-    if state.resolve() != expected or state != expected:
-        raise ValueError("State root must be the canonical Learning Hub state root")
+    raw_state = Path(state_root).expanduser()
+    if not raw_state.is_absolute():
+        raise ValueError("State root must be an absolute path")
+    state = raw_state.absolute()
     if not isinstance(learner_id, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", learner_id):
         raise ValueError("Invalid learner identity")
     sources=[]

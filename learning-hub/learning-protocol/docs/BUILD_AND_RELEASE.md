@@ -146,7 +146,7 @@ remaining missing support instead of filling it with boilerplate.
 A successful guide build does not modify learner state or register its sources. After reviewing the generated contract, the owner can make a large JSON guide retrievable without raising tutor extraction limits:
 
 ```sh
-python scripts/register_learning_contract.py --course german --source /absolute/protocol/input/german/study_package.json --protocol-root /absolute/protocol --state-root /absolute/protocol/output/learner-workspaces/learning-hub
+python scripts/register_learning_contract.py --course german --source /absolute/protocol/input/german/study_package.json --protocol-root /absolute/protocol --state-root "/absolute/state-dir" 
 ```
 
 Use the configured protocol and state roots. This owner-only command preserves every JSON field in deterministic UTF-8 parts of at most 1 MiB, with JSON pointers and the original SHA256. Complete subtrees stay together; only oversized strings use ordered character-offset fragments. Parts are authored-unverified, not official source certification. All files are validated before one curriculum transaction; progress, attempts and other records remain unchanged. The 100-source capacity includes unrelated registrations. A later edition replaces only helper-managed records for the same exact original source path; older files remain as evidence and unrelated sources are preserved. Builds never run this mutation automatically.

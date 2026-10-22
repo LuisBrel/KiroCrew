@@ -136,14 +136,12 @@ for each update; never overwrite an earlier candidate.
 
 Use `configure.py --protocol-root <installed app>/learning-protocol
 --state-root <private state directory> --learner-id <id>` with actual owner
-values, not the literal placeholders. `protocol_root` and `state_root` must stay
-outside macOS-protected folders (`~/Desktop`, `~/Documents`, `~/Downloads`): the
-gateway-spawned backend runs under KiroCrew's TCC identity, and opening a module
-or state file under those paths can block its first hub call in `open()`. A
-supported layout is the installed runtime plus
-`~/Library/Application Support/LearningHub/learner-state`; keep it out of
-`~/.kiro/crew/apps/<app>/data/`, which the host refuses as a tutor project
-resource (managed member state). It refuses a protocol missing either
+values, not the literal placeholders. `state_root` must stay outside
+macOS-protected folders (`~/Desktop`, `~/Documents`, `~/Downloads`) and outside
+`~/.kiro/crew/`: the gateway-spawned backend runs under KiroCrew's TCC identity,
+and the host refuses managed app data as a tutor project resource. The supported
+layout is the installed `learning-protocol/` runtime as `protocol_root` plus
+`~/Library/Application Support/LearningHub/learner-state` as `state_root`. It refuses a protocol missing either
 new course before initializing course records, verifies learner identity before
 publishing its binding, and seeds starter artifacts idempotently. Configuration
 and learner data remain private and outside replaceable app code. Existing source

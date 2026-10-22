@@ -84,7 +84,7 @@ KopfSprung (Aion Learning Forge) package and the existing agents repo at
 - Existing agents-repo skills (desk-based: research, coding, etc.) + learning skills
 - KopfSprung skills (role-based: `professor-math`, `mastery-tutor`, `verification-engine`, …)
 
-**Decision:** **Keep Learning Protocol skills in their own project folder** (`~/Desktop/agents/learning-protocol/skills/`, 44 skills) registered as a custom skill path in the host application. The `domains/` manifests group those flat skills into a shared core and subject packs without duplicating files. No ID collisions with existing desks (verified). Do not merge the project skills into shared desks — they are coupled to the assistant manifest and learner runtime. The former product, Python package, assistant IDs, and schema IDs remain `KopfSprung`/`kopfsprung` for compatibility.
+**Decision:** **Keep Learning Protocol skills in their own project folder** (`<kirocrew_apps>/learning-hub/learning-protocol/skills/`, 44 skills) registered as a custom skill path in the host application. The `domains/` manifests group those flat skills into a shared core and subject packs without duplicating files. No ID collisions with existing desks (verified). Do not merge the project skills into shared desks — they are coupled to the assistant manifest and learner runtime. The former product, Python package, assistant IDs, and schema IDs remain `KopfSprung`/`kopfsprung` for compatibility.
 
 **Namespace rule going forward:** new learning/pedagogy skills go under KopfSprung; new research/coding tooling skills go under the desks. If a capability genuinely belongs to both, the KopfSprung skill is the pedagogical wrapper and the desk skill is the raw tool.
 

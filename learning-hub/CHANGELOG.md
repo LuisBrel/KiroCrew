@@ -24,8 +24,9 @@ This is the Learning Hub app's change log. The bundled engine keeps its own in `
   auto-approved and still show the approval card.
 - **The studio arms the host's own per-slot trust before writing.** `POST /api/chat/mode`
   (`{"mode":"trust","slot":…}`) is now declared in the app's API permissions and called once per
-  conversation before a creation request, so the turn is not left waiting for a human. The tutor's
-  tool surface is still only its course server, and read-only bash remains allowlisted.
+  conversation before a creation request, so the turn is not left waiting for a human. The app
+  grants no shell or host-control tool; the tutor's manifest still names only its course server, and
+  any bash attempt stays behind the host's read-only command allowlist.
 - **The protocol runtime and learner state may live outside the protocol tree.** `configure.py`
   no longer requires state under `output/`; the supported host layout is the installed
   `learning-protocol` runtime plus a state directory under

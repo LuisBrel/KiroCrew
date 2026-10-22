@@ -12,7 +12,7 @@ Read-only inspection: 2026-09-14. No updater, source integration, cleanup or res
 
 The installed desktop bundle `/Applications/KiroCrew.app` reports version **0.7.0**. Its shipped `Contents/Resources/app-update.yml` points at `https://updates.crew.kiro.dev/feed/stable/`. The source default is the official `https://updates.crew.kiro.dev/feed`; `autoInstallOnAppQuit` is false. Runtime preference/feed overrides were not established by this file inspection. Do not assume the official feed serves the user's custom fork.
 
-The installed `~/.kiro/crew/apps/learning-hub/app.json` reports **0.1.0**, requiring KiroCrew 0.7.0. Its configured canonical curriculum root is `~/Desktop/agents/learning-protocol`; learner state is `~/Desktop/agents/learning-protocol/output/learner-workspaces/learning-hub`.
+The installed `~/.kiro/crew/apps/learning-hub/app.json` reports **0.15.0**. Its configured curriculum root is the installed `<app>/learning-protocol` runtime; learner state lives outside the app tree at `~/Library/Application Support/LearningHub/learner-state` (the host refuses app-data as a tutor project resource).
 
 ## What survives by separation—and what Git does not save
 

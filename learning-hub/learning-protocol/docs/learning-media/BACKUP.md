@@ -1,6 +1,6 @@
 # Learning-only local backups
 
-The owner command `python3 scripts/learning_backup.py` creates a new private ZIP under this checkout's ignored `output/backups/`. It does not register a tutor tool, restore files, change configuration, or upload anything. Run it through the owning repository session runner. Source selection reads only the installed Learning Hub's `~/.kiro/crew/apps/learning-hub/data/config.json`; the configured state root must equal `<protocol_root>/output/learner-workspaces/learning-hub`.
+The owner command `python3 scripts/learning_backup.py` creates a new private ZIP under this checkout's ignored `output/backups/`. It does not register a tutor tool, restore files, change configuration, or upload anything. Run it through the owning repository session runner. Source selection reads only the installed Learning Hub's `~/.kiro/crew/apps/learning-hub/data/config.json`; the configured state root is the app's learner workspace (the supported layout is `~/Library/Application Support/LearningHub/learner-state`; an explicit state root inside the protocol tree is still accepted).
 
 ## Coverage and consistency
 
