@@ -110,6 +110,12 @@ figure{margin:10px 0}
 .booking-facts{display:grid;gap:4px;margin-top:6px}
 .booking-facts div{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:7px}
 .booking-facts b{color:var(--dim);font-size:.82em;text-transform:uppercase;letter-spacing:.04em}
+.booking-facts span,.prose-block,.stay-choice,.unknown-spend{overflow-wrap:break-word}
+.prose-block{max-width:74ch;text-wrap:pretty}
+.stay-choice{margin:10px 0;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.stay-choice p:last-child,.unknown-spend p:last-child{margin-bottom:0}
+.unknown-spend{margin:10px 0;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.unknown-spend>b{display:block;margin-bottom:6px;color:var(--warn)}
 .table-wrap{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch}
 .responsive-table tbody,.responsive-table tr,.responsive-table td{min-width:0}
 .options-table,.stay-table{table-layout:fixed}
@@ -129,8 +135,9 @@ figure{margin:10px 0}
 .evidence-table th:nth-child(4){width:20%}
 @media(max-width:860px){.plan-grid{grid-template-columns:1fr}.coverage-grid{grid-template-columns:1fr}.city-grid{grid-template-columns:1fr}.travel-brief{grid-template-columns:1fr}.evidence-table{min-width:760px}.table-wrap table:not(.options-table):not(.stay-table):not(.evidence-table){min-width:520px}}
 @media(max-width:700px){.responsive-table{display:block;width:100%;min-width:0;table-layout:auto}.responsive-table tr{display:block;border:1px solid var(--line);border-radius:12px;background:var(--card);margin:10px 0;padding:8px 12px}.responsive-table tr:first-child{display:none}.responsive-table td{display:grid;grid-template-columns:minmax(88px,30%) minmax(0,1fr);gap:12px;border-bottom:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere}.responsive-table td:last-child{border-bottom:0;padding-bottom:2px}.responsive-table td::before{content:attr(data-label);color:var(--dim);font-size:.76rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase}.responsive-table td>.cell-value{grid-column:2;min-width:0}.responsive-table td>.cell-value .meta{margin-top:3px}}
+@media(max-width:520px){.booking-facts div{grid-template-columns:1fr}.reason-card{grid-template-columns:1fr}.reason-index{font-size:.78rem}}
 @media(prefers-color-scheme:dark){.status.checked{background:#173c29;color:#a8e7c1}.status.blocked{background:#4a350e;color:#ffe0a0}.status.not_applicable{background:#303038;color:#d0d0d8}}
-@media print{body{background:#fff;color:#000;padding:0}main{max-width:none}h2{page-break-after:avoid}.card,.variant,.plan-card{page-break-inside:avoid}.daycard{page-break-before:always}.plan-grid{grid-template-columns:1fr}.plan-card details{display:block}}
+@media print{:root{color-scheme:light;--ink:#000;--dim:#333;--line:#aaa;--bg:#fff;--card:#fff;--accent:#000;--warn:#000}body{background:#fff;color:#000;padding:0}main{max-width:none}h2{page-break-after:avoid}.card,.variant,.plan-card,.reason-card,.coverage-item,.unknown-spend{page-break-inside:avoid}.daycard{page-break-before:always}.plan-grid{grid-template-columns:1fr}.plan-card details{display:block}.table-wrap{overflow:visible}.options-table,.stay-table{display:block;width:100%;min-width:0;table-layout:auto}.options-table tbody,.options-table tr,.options-table td,.stay-table tbody,.stay-table tr,.stay-table td{display:block;min-width:0}.options-table tr,.stay-table tr{border:1px solid #aaa;border-radius:8px;margin:8px 0;padding:8px 10px;page-break-inside:avoid}.options-table tr:first-child,.stay-table tr:first-child{display:none}.options-table td,.stay-table td{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;border-bottom:1px solid #ccc;padding:6px 0}.options-table td:last-child,.stay-table td:last-child{border-bottom:0}.options-table td::before,.stay-table td::before{content:attr(data-label);font-weight:700;color:#333}}
 """
 
 
@@ -254,16 +261,74 @@ def _travel_brief(request: dict) -> str:
     )
 
 
-def _prose_blocks(text: object) -> list[str]:
-    """Split authored prose on sentence boundaries without changing its words."""
-    normalised = " ".join(str(text or "").split())
-    if not normalised:
-        return []
-    return [
+_PROSE_ABBREVIATIONS = (
+    "e.g.", "i.e.", "etc.", "vs.", "mr.", "mrs.", "ms.", "dr.", "prof.",
+    "st.", "no.", "u.s.", "u.k.", "u.n.",
+)
+
+
+def _split_long_prose(block: str, limit: int) -> list[str]:
+    """Break an over-long sentence at punctuation while preserving every word."""
+    if len(block) <= limit:
+        return [block]
+    pieces = [
         part.strip()
-        for part in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9“⚠])", normalised)
+        for part in re.split(r"(?<=[;:])\s+", block)
         if part.strip()
     ]
+    if len(pieces) > 1:
+        split: list[str] = []
+        for piece in pieces:
+            split.extend(_split_long_prose(piece, limit))
+        return split
+    if len(pieces) == 1 and len(block) > limit + 80:
+        pieces = [
+            part.strip()
+            for part in re.split(r"(?<=,)\s+", block)
+            if part.strip()
+        ]
+    packed: list[str] = []
+    current = ""
+    for piece in pieces:
+        combined = f"{current} {piece}".strip()
+        if current and len(combined) > limit:
+            packed.append(current)
+            current = piece
+        else:
+            current = combined
+    if current:
+        packed.append(current)
+    return packed
+
+
+def _prose_blocks(text: object, *, limit: int = 300) -> list[str]:
+    """Turn authored prose into bounded, readable blocks without changing its words."""
+    paragraphs = [
+        " ".join(line.split())
+        for line in str(text or "").splitlines()
+        if line.strip()
+    ]
+    blocks: list[str] = []
+    for paragraph in paragraphs:
+        sentences: list[str] = []
+        for part in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9“⚠])", paragraph):
+            part = part.strip()
+            if not part:
+                continue
+            if sentences and sentences[-1].casefold().endswith(_PROSE_ABBREVIATIONS):
+                sentences[-1] = f"{sentences[-1]} {part}"
+            else:
+                sentences.append(part)
+        for sentence in sentences:
+            blocks.extend(_split_long_prose(sentence, limit))
+    return blocks
+
+
+def _prose_html(text: object, class_name: str = "prose-block") -> str:
+    return "".join(
+        f'<p class="{_esc(class_name)}">{_esc(block)}</p>'
+        for block in _prose_blocks(text)
+    )
 
 
 def _decision_board(
@@ -318,7 +383,7 @@ def _decision_board(
             + (f'<div class="tag-stack">{"".join(tags)}</div>' if tags else "")
             + f'<div class="kicker">Plan {chr(64 + index)}</div>'
             f'<h3>{_esc(label)}</h3>'
-            f'<p class="meta">{_esc(alt.get("summary"))}</p>'
+            f'<div class="plan-summary">{_prose_html(alt.get("summary"), "prose-block meta")}</div>'
             + (f'<p class="best-for"><b>Best for</b> — {_esc(best_for)}</p>' if best_for else "")
             + f'<div class="price">{_esc(total.get("amount"))} {_esc(total.get("currency"))}</div>'
             f'<div class="meta">{nights} nights{per_day}</div>'
@@ -328,7 +393,7 @@ def _decision_board(
             + "".join(
                 f'<li><b>{_esc(item.get("name"))}</b>'
                 f'{(" · " + _esc(item.get("area"))) if item.get("area") else ""}'
-                f'<div class="meta">{_esc(item.get("why"))}</div>'
+                f'{_prose_html(item.get("why"), "meta prose-block")}'
                 f'<div class="meta">{", ".join(_link(r, records) for r in _ids(item))}</div></li>'
                 for item in highlights[:6]
             )
@@ -339,7 +404,7 @@ def _decision_board(
             + ('<details><summary>Providers and sources</summary><ul>'
                + "".join(
                    f'<li><b>{_esc(p.get("category"))}</b> · {_esc(p.get("name"))}'
-                   f'<div class="meta">{_esc(p.get("what"))}</div>'
+                   f'{_prose_html(p.get("what"), "meta prose-block")}'
                    f'<div class="meta">{", ".join(_link(r, records) for r in _ids(p))}</div></li>'
                    for p in providers[:8]
                )
@@ -386,9 +451,9 @@ def _research_coverage(plan: dict, records: dict[str, dict]) -> str:
         cards.append(
             f'<div class="coverage-item"><b>{_esc(label)}</b>'
             f'<span class="status {status_class}">{_esc(status.replace("_", " "))}</span>'
-            + (f'<div class="meta">{_esc(reason)}</div>' if reason else "")
+            + _prose_html(reason, "meta prose-block")
             + (f'<div class="meta">{sources}</div>' if sources else "")
-            + (f'<div class="warn">{" · ".join(_esc(g) for g in gaps)}</div>' if gaps else "")
+            + (f'<ul class="warn">{"".join(f"<li>{_esc(g)}</li>" for g in gaps)}</ul>' if gaps else "")
             + "</div>"
         )
     providers = [p for p in _as_list(research.get("providers")) if isinstance(p, dict)]
@@ -400,7 +465,7 @@ def _research_coverage(plan: dict, records: dict[str, dict]) -> str:
             "<th>What was checked</th><th>Source</th></tr>"
             + "".join(
                 f'<tr><td>{_esc(p.get("category"))}</td><td>{_esc(p.get("name"))}</td>'
-                f'<td>{_esc(p.get("what"))}</td>'
+                f'<td>{_prose_html(p.get("what"), "prose-block")}</td>'
                 f'<td>{", ".join(_link(r, records) for r in _ids(p))}</td></tr>'
                 for p in providers
             )
@@ -413,7 +478,7 @@ def _research_coverage(plan: dict, records: dict[str, dict]) -> str:
         note_html = (
             f'<details class="research-log" open><summary>Research log · '
             f'{len(note_blocks)} finding{"s" if len(note_blocks) != 1 else ""}</summary><ul>'
-            + "".join(f"<li>{_esc(note)}</li>" for note in note_blocks)
+            + "".join(f'<li class="prose-block">{_esc(note)}</li>' for note in note_blocks)
             + "</ul></details>"
         )
     return (
@@ -449,6 +514,11 @@ def _stay_group_html(group: dict, records: dict[str, dict]) -> str:
             safe = _safe_url(cand.get(key))
             if safe:
                 links.append(f'<a href="{_esc(safe)}">{label}</a>')
+        image = _as_dict(cand.get("image"))
+        image_url = _safe_url(image.get("url") or image.get("source_url"))
+        if image_url:
+            links.append(f'<a href="{_esc(image_url)}">Photo and listing</a>')
+        image_credit = str(image.get("credit") or "").strip()
         evidence = ", ".join(_link(rid, records) for rid in _as_list(cand.get("evidence")))
         rows.append(
             f'<tr><td data-label="Type"><div class="cell-value">{_esc(cand.get("kind"))}<div class="meta">'
@@ -464,19 +534,25 @@ def _stay_group_html(group: dict, records: dict[str, dict]) -> str:
             f'{_esc(", ".join(features) or "features not read")}</div></td>'
             f'<td data-label="Links and sources"><div class="cell-value">'
             f'{" · ".join(links) or "no public link"}'
+            f'{f"<div class=meta>{_esc(image_credit)}</div>" if image_credit else ""}'
             f'<div class="meta">{evidence}</div></div></td></tr>'
         )
     choice = _as_dict(group.get("choice"))
     choice_line = ""
     if choice:
         choice_line = (
-            f'<p><b>Best fit — {_esc(choice.get("kind"))}: {_esc(choice.get("name"))}</b>. '
-            f'{_esc(group.get("why"))}</p>'
+            f'<div class="stay-choice"><p><b>Best fit — '
+            f'{_esc(choice.get("kind"))}: {_esc(choice.get("name"))}</b></p>'
+            f'{_prose_html(group.get("why"))}</div>'
         )
-    notes = "".join(f'<p class="meta">{_esc(note)}</p>' for note in _as_list(group.get("notes")))
+    notes = "".join(
+        _prose_html(note, "meta prose-block")
+        for note in _as_list(group.get("notes"))
+    )
     ruled_out = "".join(
-        f'<p class="meta">Ruled out: {_esc(item.get("name"))} ({_esc(item.get("kind"))}) — '
-        f'{_esc(item.get("why"))}</p>'
+        f'<div class="stay-choice"><p class="meta"><b>Ruled out: '
+        f'{_esc(item.get("name"))} ({_esc(item.get("kind"))})</b></p>'
+        f'{_prose_html(item.get("why"), "meta prose-block")}</div>'
         for item in _as_list(group.get("disqualified"))
         if isinstance(item, dict)
     )
@@ -624,11 +700,12 @@ def _city_gallery(
                 entry_stay = stay_line(
                     entry_city, plan_label=f'{entry["plan"]} stay:'
                 )
+                entry_pitch = _prose_html(entry_city.get("pitch"))
                 plan_notes.append(
                     f'<div class="city-plan-note"><b>{_esc(entry["plan"])} · '
                     f'{_esc(entry_city.get("nights"))} night(s)</b> '
-                    f'{_esc(entry_city.get("hook"))} — '
-                    f'{_esc(entry_city.get("pitch"))}'
+                    f'<p>{_esc(entry_city.get("hook"))}</p>'
+                    f'{entry_pitch}'
                     f'<div class="meta"><b>Best for</b> — {_esc(entry_city.get("best_for"))}</div>'
                     f'{entry_stay}</div>'
                 )
@@ -638,7 +715,7 @@ def _city_gallery(
         )
         activities = "".join(
             f'<li><b>{_esc(activity.get("name"))}</b>'
-            f'<div class="meta">{_esc(activity.get("why"))}</div>'
+            f'{_prose_html(activity.get("why"), "meta prose-block")}'
             + (
                 f'<div class="meta"><a href="{_esc(_safe_url(activity.get("url")))}">Open activity</a></div>'
                 if _safe_url(activity.get("url")) else ""
@@ -653,7 +730,7 @@ def _city_gallery(
             if len(entries) == 1 else f"{_esc(name)} · route options"
         )
         pitch_line = (
-            f'<p>{_esc(city.get("pitch"))}</p>'
+            _prose_html(city.get("pitch"))
             if len(entries) == 1 else ""
         )
         cards.append(
@@ -1045,6 +1122,13 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
             has = ["room to itself" if cand.get("private") else "shared room"]
             if cand.get("kitchen"):
                 has.append("kitchen")
+            image = _as_dict(cand.get("image"))
+            image_url = _safe_url(image.get("url") or image.get("source_url"))
+            image_link = (
+                f'<a href="{_esc(image_url)}">Photo and listing</a>'
+                if image_url else ""
+            )
+            image_credit = str(image.get("credit") or "").strip()
             rows.append(
                 f'<tr><td data-label="Kind"><div class="cell-value">'
                 f'{_esc(cand.get("kind"))}</div></td>'
@@ -1057,7 +1141,9 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
                 f'<td data-label="What it has"><div class="cell-value">'
                 f'{_esc(", ".join(has))}</div></td>'
                 f'<td data-label="Sources"><div class="cell-value">'
-                f'{", ".join(_link(r, records) for r in (cand.get("evidence") or [])) or "—"}'
+                f'{image_link + (" · " if image_link and _as_list(cand.get("evidence")) else "")}'
+                f'{", ".join(_link(r, records) for r in (cand.get("evidence") or [])) or ("" if image_link else "—")}'
+                f'{f"<div class=meta>{_esc(image_credit)}</div>" if image_credit else ""}'
                 f'</div></td></tr>'
             )
         out.append(
@@ -1134,7 +1220,11 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
             # The checker refuses this shape; the renderer still must not die on it.
             rows += f'<tr><th>Total</th><th>{_esc(raw_total)}</th></tr>'
         out.append(f'<div class="table-wrap"><table>{rows}</table></div>')
-        out.append(f'<p class="meta">Not knowable from here: {_esc(budget.get("unknown_spend"))}</p>')
+        out.append(
+            '<div class="unknown-spend"><b>Not knowable from here</b>'
+            + _prose_html(budget.get("unknown_spend"), "meta prose-block")
+            + "</div>"
+        )
 
     if _as_list(plan.get("pitch")):
         out.append("<h2>Why this plan</h2>")
@@ -1143,7 +1233,7 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
         for index, entry in enumerate(reasons, 1):
             links = ", ".join(_link(r, records) for r in _ids(entry))
             sentences = "".join(
-                f"<p>{_esc(sentence)}</p>"
+                f'<p class="prose-block">{_esc(sentence)}</p>'
                 for sentence in _prose_blocks(entry.get("sentence"))
             )
             out.append(

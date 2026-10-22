@@ -136,7 +136,12 @@ class WhereToSleepTests(unittest.TestCase):
                 {"kind": "hostel", "name": "Dorm bed", "basis": "per_person_per_night",
                  "price": {"amount": 20, "currency": "EUR", "as_of": as_of}},
                 {"kind": "private-room", "name": "Room in a home", "basis": "per_night",
-                 "price": {"amount": 45, "currency": "EUR", "as_of": as_of}},
+                 "price": {"amount": 45, "currency": "EUR", "as_of": as_of},
+                 "image": {
+                     "url": "https://example.org/room-photo",
+                     "alt": "Room in a home",
+                     "credit": "Listing photo",
+                 }},
                 {"kind": "hotel", "name": "Hotel", "basis": "per_night",
                  "price": {"amount": 120, "currency": "EUR", "as_of": as_of}},
             ],
@@ -155,6 +160,7 @@ class WhereToSleepTests(unittest.TestCase):
         written = json.loads((self.dir / "stays.json").read_text(encoding="utf-8"))
         self.assertEqual(written["nights"], 4)
         self.assertEqual(written["choice"]["kind"], "private-room")
+        self.assertEqual(written["choice"]["image"]["url"], "https://example.org/room-photo")
         # Ranked cheapest first: the dorm is the cheapest and was still ruled out.
         self.assertEqual([row["kind"] for row in written["candidates"]], ["hostel", "private-room", "hotel"])
         self.assertEqual(written["disqualified"][0]["kind"], "hostel")
@@ -165,9 +171,16 @@ class WhereToSleepTests(unittest.TestCase):
         self.assertIn("Where to sleep", html)
         # The stay's whole total for this party, not its nightly rate.
         for phrase in ("private-room", "hostel", "hotel", "Room in a home", "180.0", "22.5",
-                       "ruled out", "shared room", "20 cheaper"):
+                       "ruled out", "shared room", "20 cheaper", "Photo and listing"):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, html)
+
+    def test_a_candidate_photo_is_a_link_not_a_remote_image(self) -> None:
+        self._compare()
+        html = self._render()
+        self.assertIn('href="https://example.org/room-photo"', html)
+        self.assertNotIn('src="https://example.org/room-photo"', html)
+        self.assertIn("Listing photo", html)
 
     def test_the_provenance_note_names_the_stay_and_what_it_beat(self) -> None:
         self._compare()
@@ -389,6 +402,36 @@ class DayCardFactsTests(unittest.TestCase):
         plan["days"][0]["variants"]["balanced"]["items"][0]["coordinates"] = {"lat": 35.0116, "lon": 135.7681}
         self.plan_path.write_text(json.dumps(plan), encoding="utf-8")
         self.assertIn("35.0116, 135.7681", self._cards()[0])
+
+
+class ProseFormattingTests(unittest.TestCase):
+    def test_long_prose_is_bounded_without_losing_words(self) -> None:
+        from render_trip_artifact import _prose_blocks
+
+        text = (
+            "Ten lanes were worked on today: flights and lodging were read live; "
+            "rail and pass products came from the operator; entry and money came "
+            "from the ministry; and venues came from their own pages. "
+            "This is a bounded sweep, not the whole internet."
+        )
+        blocks = _prose_blocks(text, limit=90)
+        self.assertGreater(len(blocks), 3)
+        self.assertEqual(" ".join(blocks), text)
+        self.assertLessEqual(max(map(len, blocks)), 90)
+        self.assertTrue(any(block.startswith("This is a bounded sweep") for block in blocks))
+
+    def test_common_abbreviations_do_not_become_sentence_breaks(self) -> None:
+        from render_trip_artifact import _prose_blocks
+
+        text = "The source is in the U.S. Entry rules are separate."
+        self.assertEqual(_prose_blocks(text), [text])
+
+    def test_print_turns_dense_option_tables_into_cards(self) -> None:
+        from render_trip_artifact import CSS
+
+        self.assertIn(".options-table td::before", CSS)
+        self.assertIn(".stay-table td::before", CSS)
+        self.assertIn("grid-template-columns:120px minmax(0,1fr)", CSS)
 
 
 if __name__ == "__main__":

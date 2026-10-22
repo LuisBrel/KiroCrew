@@ -35,7 +35,8 @@ def candidate(kind: str, name: str, *, price: dict, basis: str, nights: int, par
               room_type: str | None = None, beds: str | None = None,
               distance: str | None = None, included: list[str] | None = None,
               rating: str | float | None = None, book_url: str | None = None,
-              terms_url: str | None = None, price_complete: bool | None = None) -> dict:
+              terms_url: str | None = None, price_complete: bool | None = None,
+              image: dict | None = None) -> dict:
     """One stay, with everything needed to compare it to a different kind of stay."""
     if kind not in KINDS:
         raise StayError(f"kind must be one of {KINDS}, got {kind!r}")
@@ -81,7 +82,7 @@ def candidate(kind: str, name: str, *, price: dict, basis: str, nights: int, par
         "provider": provider, "room_type": room_type, "beds": beds,
         "distance": distance, "included": list(included or []),
         "rating": rating, "book_url": book_url, "terms_url": terms_url,
-        "price_complete": price_complete,
+        "price_complete": price_complete, "image": dict(image or {}),
     }
 
 
@@ -138,7 +139,7 @@ def compare(candidates: list[dict], *, currency: str | None = None) -> dict:
         rows.append({**{k: cand[k] for k in (
                            "kind", "name", "private", "kitchen", "url", "evidence",
                            "provider", "room_type", "beds", "distance", "included",
-                           "rating", "book_url", "terms_url", "price_complete")},
+                           "rating", "book_url", "terms_url", "price_complete", "image")},
                      "effective": effective(cand), "cancellation": cand.get("cancellation")})
     rows.sort(key=lambda row: row["effective"]["total"])
     for index, row in enumerate(rows, 1):
@@ -232,6 +233,7 @@ def verdict(comparison: dict, *, preferences: dict | None = None,
                    "included": cheapest.get("included"), "rating": cheapest.get("rating"),
                    "book_url": cheapest.get("book_url"), "terms_url": cheapest.get("terms_url"),
                    "price_complete": cheapest.get("price_complete"),
+                   "image": cheapest.get("image") or {},
                    "effective": cheapest["effective"], "evidence": cheapest["evidence"],
                    "cancellation": cheapest.get("cancellation")},
         "why": "the cheapest that satisfies the stated preferences",

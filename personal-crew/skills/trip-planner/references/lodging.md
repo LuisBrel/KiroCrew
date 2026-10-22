@@ -151,6 +151,11 @@ command refuses mixed currencies and any candidate whose basis or price date is
 missing, and it always prints the caveat: a cheapest is not a best, and the
 cancellation terms are read before anything is paid.
 
+A candidate may also carry `image: {"url": "https://…", "alt": "…", "credit": "…"}`.
+Use it for the public listing or property gallery so the reader can see what the
+room actually looks like. The artifact links to that page; it never hotlinks the
+remote photo. The URL must be public HTTP(S), and alt text is mandatory.
+
 This file compares, prices and prepares the exact request text. It never books,
 holds, pays or guarantees, and it never handles payment details; the click is the
 traveller's.
@@ -160,7 +165,8 @@ city/date block. Each block carries its own `city`, `checkin`, `checkout`, `nigh
 `party`, `currency`, preferences and candidates. The CLI writes one `stays.json` with
 all city comparisons, and the artifact prints a separate table and verdict for every
 city. Use `book_url` for the property/search result and `terms_url` for the written
-cancellation page; a platform homepage is not an actionable accommodation link.
+cancellation page; a platform homepage is not an actionable accommodation link. The
+optional candidate `image` link belongs to the same disclosure.
 
 Every run of `stay` leaves its ranking behind as `stays.json` in the trip's own
 directory, so the comparison is not a number that scrolls out of a terminal: the

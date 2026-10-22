@@ -40,14 +40,14 @@ One self-contained HTML file (`trip.html`):
 | Self-contained | no CDN, no remote asset, no remote font — nothing that needs a network to render |
 | Styling | inline CSS |
 | Theme | light and dark, following the reader's preference |
-| Widths | phone-readable at narrow widths; wide comparison rows become labelled cards on phones, while desktop and print keep their tables |
+| Widths | phone-readable at narrow widths; wide option/stay rows become labelled cards on phones and in the print edition, while wide desktop screens keep tables |
 | Print | a print stylesheet, so the same file hands out on paper |
 | Decision board | three responsive cards on desktop and one column on phone; no script or remote UI; the chosen card is visibly marked |
 | Full alternatives | every shortlisted plan shows its own route, total, best-for statement, researched highlights and providers |
 | City gallery | one card per unique stop with a hook, plan-specific pitch, known-for cues, at least two activity links, and a licensed image or credited source link |
-| Accommodation shortlist | per-city hotel/hostel/private-room/apartment/Airbnb/guesthouse types compared on the total for the same party and nights, with terms and public links |
-| Rationale | numbered decision cards keep the reason together and put evidence links in a separate source footer |
-| Research notes | a bounded research-log list, never one large paragraph |
+| Accommodation shortlist | per-city hotel/hostel/private-room/apartment/Airbnb/guesthouse types compared on the total for the same party and nights, with terms, public links and an optional link to the listing photo/source |
+| Rationale | numbered decision cards keep the reason together, bound long prose into readable blocks and put evidence links in a separate source footer |
+| Research notes | a bounded, scan-first research-log list, never one large paragraph |
 | Coverage | checked, blocked and not-applicable research lanes remain visible; no empty gap |
 
 Its sections, in the order they are written: **Choose the shape of the trip** (for a

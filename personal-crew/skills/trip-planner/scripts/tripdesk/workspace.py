@@ -597,6 +597,18 @@ def check(slug: str) -> dict:
                         value = candidate.get(key)
                         if value and not str(value).startswith(("http://", "https://")):
                             errors.append(f"{candidate_where}: {key} must be public http(s)")
+                    if candidate.get("image"):
+                        image = _dict(candidate.get("image"))
+                        if not isinstance(candidate.get("image"), dict):
+                            errors.append(f"{candidate_where}: image must be an object")
+                        elif not str(image.get("url") or image.get("source_url") or "").startswith(
+                            ("http://", "https://")
+                        ):
+                            errors.append(
+                                f"{candidate_where}: image needs a public http(s) listing link"
+                            )
+                        elif not str(image.get("alt") or "").strip():
+                            errors.append(f"{candidate_where}: image needs alt text")
                 choice = _dict(group.get("choice"))
                 if choice:
                     resolve(choice, f"{group_where}/choice")

@@ -6,10 +6,12 @@ consolidation round reports, not here.
 ## 0.6.2 — 2026-10-22: structured, readable trip narrative
 
 - **Long rationale paragraphs become numbered decision cards.** Each reason keeps its full sentence, evidence links and read date, but the sources sit in a separate footer instead of interrupting the prose.
-- **Research coverage has a bounded research log.** Long scan notes are split into readable sentences; the duplicated lodging summary in the Japan workspace was removed.
+- **Long prose is bounded everywhere it appears.** Research notes, plan summaries, coverage reasons and gaps, stay decisions, ruled-out choices and unknown-spend caveats split at sentence or safe clause boundaries. Abbreviations such as “e.g.” and “U.S.” are not mistaken for sentence ends.
+- **Research coverage has a bounded research log.** Long scan notes become a scan-first finding list; the duplicated lodging summary in the Japan workspace was removed.
 - **Day-card booking details use named facts.** Route, language and no-show terms appear as separate labelled lines, followed by source links.
 - **The dashboard artifact carries the complete comparison.** It now includes city hooks/pitches, known-for cues, activity links, image sources, stay totals, fee completeness, cancellation terms, booking/terms links and evidence ids.
-- **Mobile remains scannable.** Rationale cards, research notes and booking facts wrap cleanly at phone width without page-level horizontal overflow.
+- **Accommodation cards can link to their listing photo.** An optional `image` object carries a public listing link, alt text and credit; the page links out instead of hotlinking an unlicensed remote image.
+- **Mobile and print remain scannable.** Rationale cards, research notes and booking facts wrap cleanly at phone width without page-level horizontal overflow. Print turns the dense options and stay tables into labelled cards, keeps the evidence table compact, and forces a light colour scheme.
 
 ## 0.6.1 — 2026-10-22: distinct-plan gate and phone-readable comparisons
 

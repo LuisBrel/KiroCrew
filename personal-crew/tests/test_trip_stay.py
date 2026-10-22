@@ -72,6 +72,20 @@ class CandidateTests(unittest.TestCase):
                                 nights=3, party=2, private=True)
         self.assertTrue(stated["private"], "a listing that says private is private")
 
+    def test_a_candidate_keeps_its_listing_photo_link(self) -> None:
+        image = {
+            "url": "https://example.org/listing",
+            "alt": "Private room with a desk",
+            "credit": "Listing photo",
+        }
+        room = stay.candidate(
+            "private-room", "Room in a home", price=price(60), basis="per_night",
+            nights=3, party=2, image=image,
+        )
+        self.assertEqual(room["image"], image)
+        result = stay.verdict(stay.compare([room]))
+        self.assertEqual(result["choice"]["image"], image)
+
 
 class EffectiveCostTests(unittest.TestCase):
     def test_every_basis_lands_on_the_same_footing(self) -> None:

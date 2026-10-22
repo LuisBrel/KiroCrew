@@ -564,7 +564,7 @@ def _compare_stay_group(group: dict, *, known_ids: set[str], where: str) -> dict
             beds=item.get("beds"), distance=item.get("distance"),
             included=item.get("included"), rating=item.get("rating"),
             book_url=item.get("book_url"), terms_url=item.get("terms_url"),
-            price_complete=item.get("price_complete"),
+            price_complete=item.get("price_complete"), image=item.get("image"),
         ))
     comparison = stay_mod.compare(built, currency=group.get("currency"))
     result = stay_mod.verdict(
@@ -593,6 +593,7 @@ def _compare_stay_group(group: dict, *, known_ids: set[str], where: str) -> dict
              "cancellation": row["cancellation"], "url": row["url"],
              "book_url": row.get("book_url"), "terms_url": row.get("terms_url"),
              "price_complete": row.get("price_complete"),
+             "image": row.get("image") or {},
              "evidence": list(row["evidence"] or [])}
             for row in comparison["rows"]
         ],
@@ -693,7 +694,7 @@ def cmd_stay(args) -> int:
                 beds=item.get("beds"), distance=item.get("distance"),
                 included=item.get("included"), rating=item.get("rating"),
                 book_url=item.get("book_url"), terms_url=item.get("terms_url"),
-                price_complete=item.get("price_complete"),
+                price_complete=item.get("price_complete"), image=item.get("image"),
             ))
         comparison = stay_mod.compare(built, currency=payload.get("currency"))
         result = stay_mod.verdict(
@@ -729,6 +730,7 @@ def cmd_stay(args) -> int:
              "cancellation": row["cancellation"], "url": row["url"],
              "book_url": row.get("book_url"), "terms_url": row.get("terms_url"),
              "price_complete": row.get("price_complete"),
+             "image": row.get("image") or {},
              "evidence": list(row["evidence"] or [])}
             for row in comparison["rows"]
         ],
