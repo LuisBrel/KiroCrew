@@ -207,6 +207,16 @@ def test_the_dialog_chooses_the_model_that_writes_the_script(harness):
     clean(h)
 
 
+def test_an_unreadable_model_list_says_so_on_the_row(harness):
+    """The warning must be visible without opening the picker."""
+    h, page = open_studio(harness, {'section': 's-1-2', 'modelsState': 'unavailable'})
+    page.locator('[data-part="studio-write"][data-backend="narration"]').click()
+    row = page.locator('[data-part="studio-script-model-row"]')
+    row.wait_for(timeout=20000)
+    assert 'could not be loaded; the current model will be used' in row.inner_text()
+    clean(h)
+
+
 def test_a_fresh_page_binds_the_tutor_before_sending(harness):
     """Landing straight on the studio must not leave the request in a draft box: the flow binds
     the course's session once (the same bind the Tutor does), then sends."""

@@ -894,8 +894,10 @@ export function mount(el, ctx) {
         reason: s.modelBusy || switching ? 'Switching the model…' : busy ? 'Wait for the tutor to finish, then change it.' : '',
         note: s.modelBusy || switching ? 'Switching…' : s.modelsState === 'loading' ? 'Loading the models KiroCrew offers…'
           : s.modelsState === 'error' || s.modelsState === 'unavailable' ? 'The model list could not be loaded; the current model will be used.' : ''});
+      const listFailed = s.modelsState === 'error' || s.modelsState === 'unavailable';
       flowModelNote.textContent = s.modelBusy || switching ? 'Switching…'
-        : `This script will be written by ${modelLabel(s)}.`;
+        : `This script will be written by ${modelLabel(s)}.`
+          + (listFailed ? ' The model list could not be loaded; the current model will be used.' : '');
     }
 
     /** Wait until a model switch has settled, so the request cannot race the switch. */
