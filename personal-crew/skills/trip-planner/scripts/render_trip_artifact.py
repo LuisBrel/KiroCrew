@@ -1114,7 +1114,7 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
             )
         out.append(
             '<div class="table-wrap"><table class="evidence-table">'
-            f'<tr><th>id</th><th>Claim</th><th>Source</th><th>Status · trust</th></tr>'
+            f'<tr><th>id</th><th>Claim</th><th>Source</th><th>Status</th></tr>'
             f'{"".join(rows)}</table></div>'
         )
 

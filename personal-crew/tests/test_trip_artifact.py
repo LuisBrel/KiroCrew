@@ -59,6 +59,8 @@ class ArtifactTests(unittest.TestCase):
         self.assertIn("example.org/rail", self.html)
         self.assertIn("example.org/venue", self.html)
         self.assertIn("as of", self.html)
+        self.assertIn("<th>Status</th>", self.html)
+        self.assertNotIn("<th>Status · trust</th>", self.html)
 
     def test_owner_read_is_visibly_separate_from_fetched(self) -> None:
         self.assertIn("Read by the owner in their own browser", self.html)

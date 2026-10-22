@@ -9,6 +9,8 @@ consolidation round reports, not here.
   copies, and the signature includes entry, exit, city order and nights.
 - **Wide comparisons become cards on phones.** Options and accommodation rows keep
   their labelled fields, totals, terms and links without a cropped horizontal table.
+- **Print evidence stays readable.** The source appendix keeps its status and trust
+  values inside the page instead of clipping the final column.
 - **Destination and brief coverage is explicit.** Portugal, Madeira and a
   Portugal-Spain route use the same pipeline; intake now documents how destination,
   dates, budget, party, pace, stay preferences and deal-breakers change the plan.
