@@ -107,6 +107,70 @@ def _validate_alternative(
     else:
         errors.extend(f"{where}: route: {problem}" for problem in skeleton_mod.validate(route))
 
+    stops = {
+        str(stop.get("place") or ""): int(stop.get("nights") or 0)
+        for stop in _list((route or {}).get("stops"))
+        if isinstance(stop, dict)
+    }
+    cities = _list(alt.get("cities"))
+    if not cities:
+        errors.append(f"{where}: no city cards")
+    seen_cities: set[str] = set()
+    for city_index, raw in enumerate(cities):
+        if not isinstance(raw, dict):
+            errors.append(f"{where}: city {city_index + 1} must be an object")
+            continue
+        name = str(raw.get("name") or "").strip()
+        city_where = f"{where}/city {name or city_index + 1}"
+        if not name:
+            errors.append(f"{city_where}: no name")
+            continue
+        if name in seen_cities:
+            errors.append(f"{city_where}: city appears twice")
+        seen_cities.add(name)
+        if name not in stops:
+            errors.append(f"{city_where}: city is not a stop in this plan's route")
+        elif raw.get("nights") is not None and int(raw.get("nights") or 0) != stops[name]:
+            errors.append(
+                f"{city_where}: states {raw.get('nights')} nights, route says {stops[name]}"
+            )
+        for key in ("hook", "pitch", "best_for"):
+            if not str(raw.get(key) or "").strip():
+                errors.append(f"{city_where}: no {key}")
+        known_for = [str(item).strip() for item in _list(raw.get("known_for")) if str(item).strip()]
+        if len(known_for) < 3:
+            errors.append(f"{city_where}: record at least three things it is known for")
+        activities = _list(raw.get("activities"))
+        if len(activities) < 2:
+            errors.append(f"{city_where}: record at least two activity links or checks")
+        for activity_index, activity in enumerate(activities):
+            if not isinstance(activity, dict):
+                errors.append(f"{city_where}/activity {activity_index + 1}: must be an object")
+                continue
+            activity_where = f"{city_where}/activity {activity.get('name') or activity_index + 1}"
+            for key in ("name", "why"):
+                if not str(activity.get(key) or "").strip():
+                    errors.append(f"{activity_where}: no {key}")
+            if activity.get("url") and not str(activity["url"]).startswith(("http://", "https://")):
+                errors.append(f"{activity_where}: url must be public http(s)")
+            _resolve_ids(activity, activity_where, known_ids, errors)
+        image = raw.get("image")
+        image_where = f"{city_where}/image"
+        if not isinstance(image, dict):
+            errors.append(f"{image_where}: record a licensed file or a public image/source link")
+        else:
+            if not str(image.get("alt") or "").strip():
+                errors.append(f"{image_where}: no alt text")
+            if not image.get("file") and not image.get("source_url"):
+                errors.append(f"{image_where}: needs an embedded file or a source link")
+            if image.get("file") and "/" in str(image["file"]):
+                errors.append(f"{image_where}: file must be a name inside the trip's media/")
+            if image.get("source_url") and not str(image["source_url"]).startswith(("http://", "https://")):
+                errors.append(f"{image_where}: source_url must be public http(s)")
+    missing_cities = set(stops) - seen_cities
+    if missing_cities:
+        errors.append(f"{where}: city cards missing for {', '.join(sorted(missing_cities))}")
+
     highlights = _list(alt.get("highlights"))
     if len(highlights) < 3:
         errors.append(f"{where}: record at least three researched highlights")

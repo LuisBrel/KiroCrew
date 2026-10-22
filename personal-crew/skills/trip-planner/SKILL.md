@@ -32,6 +32,7 @@ composing; this file is the router and the gate contract, not the manual.
 | Best dates, season, and rules that change on a date | [`references/when-to-go.md`](references/when-to-go.md) |
 | Holidays, school breaks, festivals, the closed-on-Monday trap | [`references/calendar-and-crowds.md`](references/calendar-and-crowds.md) |
 | Shaping one day; the chill, balanced and active variants | [`references/days.md`](references/days.md) |
+| City hooks, plan-specific pitches and image links | [`references/city-cards.md`](references/city-cards.md) |
 | Somewhere to sleep, compared honestly | [`references/lodging.md`](references/lodging.md) |
 | Where to eat, and the reservation reality | [`references/food-and-reservations.md`](references/food-and-reservations.md) |
 | What is on while we are there | [`references/events.md`](references/events.md) |
@@ -52,6 +53,11 @@ confirmation, and the choice from a priced shortlist. For a country, region or f
 holiday, the default shortlist is **three complete plans**, not three cosmetic
 totals: each carries a route, cities and nights, activities, providers and tradeoffs.
 Use two or four only when the user explicitly asks for that count.
+
+This contract is destination-agnostic. “Country”, “city”, “island”, “region” and
+“multi-country route” use the same model. Changing the destination, dates, budget,
+pace, stay type or deal-breakers changes the research inputs and may re-rank the
+plans; no destination-specific branch belongs in the engine.
 
 For an ongoing fare or availability alert after the plan exists, use
 `opportunity-alerts`. The trip workspace remains the source of the page and the
@@ -117,7 +123,9 @@ from here.
 One screen first: departure and dates, the three route hypotheses with nights and
 total costs, then the recommended route's days. Then the artifact — self-contained
 HTML, no remote assets, print stylesheet, offline day cards — with a visual decision
-board comparing all routes, highlights and providers, a research-coverage matrix,
+board comparing all routes, a city gallery with a researched hook/pitch and licensed
+image or source link, per-city accommodation shortlists across stay types, a
+research-coverage matrix,
 and a `Sources & evidence` appendix generated from `sources.jsonl`
 (`scripts/trip.py sources <slug>`). The pitch is the last section: what was
 researched, what is recommended and why, what was rejected, and what could not be

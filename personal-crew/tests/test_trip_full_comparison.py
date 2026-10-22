@@ -39,6 +39,22 @@ class FullComparisonGateTests(unittest.TestCase):
         self.assertEqual(len({full_comparison.route_signature(a["route"])
                               for a in options["alternatives"]}), 3)
 
+    def test_every_route_stop_needs_a_city_card_with_visual_and_pitch(self) -> None:
+        path = self.dir / "options.json"
+        options = json.loads(path.read_text(encoding="utf-8"))
+        options["alternatives"][0]["cities"].pop()
+        path.write_text(json.dumps(options), encoding="utf-8")
+        errors = workspace.check(SLUG)["errors"]
+        self.assertTrue(any("city cards missing for Kyoto" in e for e in errors), errors)
+
+    def test_a_city_card_needs_a_picture_or_source_link(self) -> None:
+        path = self.dir / "options.json"
+        options = json.loads(path.read_text(encoding="utf-8"))
+        options["alternatives"][0]["cities"][0]["image"] = {"alt": "Tokyo"}
+        path.write_text(json.dumps(options), encoding="utf-8")
+        errors = workspace.check(SLUG)["errors"]
+        self.assertTrue(any("embedded file or a source link" in e for e in errors), errors)
+
     def test_compare_ranks_all_three(self) -> None:
         options = json.loads((self.dir / "options.json").read_text(encoding="utf-8"))
         ranking = compare.rank(options["alternatives"], party=1, nights=7)
@@ -106,6 +122,94 @@ class DecisionBoardRenderTests(unittest.TestCase):
             self.assertIn(phrase, self.html)
         self.assertGreaterEqual(self.html.count("<svg"), 4,
                                 "one detailed route plus one diagram per plan")
+
+    def test_city_gallery_is_destination_agnostic_and_has_hooks_and_links(self) -> None:
+        for phrase in ("Cities in play", "Neon scale beside quiet lanes",
+                       "Temples, craft and old streets", "Food-first and informal",
+                       "Things to do and source links", "View city photo"):
+            self.assertIn(phrase, self.html)
+        self.assertEqual(self.html.count('class="city-card"'), 3)
+        self.assertEqual(self.result["cities"], 3)
+
+    def test_the_cheapest_plan_is_labelled_without_implying_it_is_best(self) -> None:
+        self.assertIn("Lowest total", self.html)
+        card = self.html.split('data-plan-id="opt-kyoto-slow"', 1)[1].split("</article>", 1)[0]
+        self.assertIn("Lowest total", card)
+
+    def test_a_city_shared_by_two_plans_keeps_each_plans_pitch(self) -> None:
+        card = self.html.split('data-city="Tokyo"', 1)[1].split("</article>", 1)[0]
+        self.assertIn("Plan A · 4 night(s)", card)
+        self.assertIn("Plan C · 3 night(s)", card)
+        self.assertIn("Neon scale beside quiet lanes", card)
+        self.assertIn("Fast first city energy", card)
+
+    def test_a_shared_city_uses_the_stay_window_for_each_plan(self) -> None:
+        trip_dir = self.root / "data" / "trips" / SLUG
+        stays_path = trip_dir / "stays.json"
+        stays_path.write_text(json.dumps({
+            "schema": 2,
+            "stays": [
+                {
+                    "city": "Tokyo", "checkin": "2027-03-21", "checkout": "2027-03-25",
+                    "nights": 4, "party": 2, "currency": "EUR",
+                    "choice": {
+                        "kind": "apartment", "name": "Four-night flat",
+                        "url": "https://example.org/stay-four", "price_complete": True,
+                        "effective": {"total": 400},
+                    },
+                    "candidates": [{
+                        "kind": "apartment", "name": "Four-night flat",
+                        "provider": "Example", "total": 400, "book_url": "https://example.org/stay-four",
+                        "cancellation": "free cancellation", "price_complete": True,
+                    }],
+                },
+                {
+                    "city": "Tokyo", "checkin": "2027-03-21", "checkout": "2027-03-24",
+                    "nights": 3, "party": 2, "currency": "EUR",
+                    "choice": {
+                        "kind": "hotel", "name": "Three-night hotel",
+                        "url": "https://example.org/stay-three", "price_complete": True,
+                        "effective": {"total": 300},
+                    },
+                    "candidates": [{
+                        "kind": "hotel", "name": "Three-night hotel",
+                        "provider": "Example", "total": 300, "book_url": "https://example.org/stay-three",
+                        "cancellation": "free cancellation", "price_complete": True,
+                    }],
+                },
+            ],
+        }), encoding="utf-8")
+        from render_trip_artifact import render
+
+        render(SLUG)
+        html = (trip_dir / "trip.html").read_text(encoding="utf-8")
+        card = html.split('data-city="Tokyo"', 1)[1].split("</article>", 1)[0]
+        plan_a = card.split("Plan A · 4 night(s)", 1)[1].split("</div></div>", 1)[0]
+        plan_c = card.split("Plan C · 3 night(s)", 1)[1].split("</div></div>", 1)[0]
+        self.assertIn("Four-night flat", plan_a)
+        self.assertNotIn("Three-night hotel", plan_a)
+        self.assertIn("Three-night hotel", plan_c)
+
+    def test_optional_parameters_are_visible_and_change_the_same_generic_plan(self) -> None:
+        request_path = self.root / "data" / "trips" / SLUG / "request.json"
+        request = json.loads(request_path.read_text(encoding="utf-8"))
+        request["parameters"] = {
+            "pace": "balanced, one anchor per day",
+            "interests": ["food", "craft"],
+            "must_haves": ["no shared dorm"],
+            "deal_breakers": ["six-hour bus"],
+            "stay_preferences": "private room with a kitchen",
+            "accessibility": "step-free access when possible",
+        }
+        request_path.write_text(json.dumps(request), encoding="utf-8")
+        from render_trip_artifact import render
+
+        render(SLUG)
+        html = (self.root / "data" / "trips" / SLUG / "trip.html").read_text(encoding="utf-8")
+        for phrase in ("Travel brief", "balanced, one anchor per day", "food, craft",
+                       "no shared dorm", "private room with a kitchen",
+                       "step-free access when possible"):
+            self.assertIn(phrase, html)
 
     def test_the_coverage_matrix_keeps_checked_and_blocked_lanes_visible(self) -> None:
         for phrase in ("Research coverage", "Getting there", "Events and tickets",

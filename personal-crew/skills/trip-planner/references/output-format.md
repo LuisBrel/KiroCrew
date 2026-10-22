@@ -44,11 +44,15 @@ One self-contained HTML file (`trip.html`):
 | Print | a print stylesheet, so the same file hands out on paper |
 | Decision board | three responsive cards on desktop and one column on phone; no script or remote UI; the chosen card is visibly marked |
 | Full alternatives | every shortlisted plan shows its own route, total, best-for statement, researched highlights and providers |
+| City gallery | one card per unique stop with a hook, plan-specific pitch, known-for cues, at least two activity links, and a licensed image or credited source link |
+| Accommodation shortlist | per-city hotel/hostel/private-room/apartment/Airbnb/guesthouse types compared on the total for the same party and nights, with terms and public links |
 | Coverage | checked, blocked and not-applicable research lanes remain visible; no empty gap |
 
 Its sections, in the order they are written: **Choose the shape of the trip** (for a
 full comparison: three visual plan cards, each with a route diagram, nights, total,
-highlights and provider disclosure), **Research coverage** (the ten-lane matrix with
+highlights and provider disclosure), **Cities in play** (hooks, pitches, images,
+known-for cues, activities and each city's best-fitting stay), **Places to stay, by
+city** (all compared stay types, totals, terms and links), **Research coverage** (the ten-lane matrix with
 checked and blocked lanes), **Selected route in detail** (the schematic diagram, the
 nights per stop and the leg table), **Images** (only images with a licence and a credit),
 **Options compared** (the compact total/terms table), **Where

@@ -216,6 +216,20 @@ class VerdictTests(unittest.TestCase):
     def test_the_caveat_says_a_cheapest_is_not_a_best(self) -> None:
         self.assertIn("not a best", stay.verdict(self.build())["caveat"])
 
+    def test_an_incomplete_card_total_cannot_win_a_complete_total_search(self) -> None:
+        comparison = stay.compare([
+            stay.candidate("apartment", "Airbnb card total", price=price(240),
+                           basis="per_stay", nights=4, party=2, price_complete=False),
+            stay.candidate("hotel", "Hotel with taxes and fees", price=price(418),
+                           basis="per_stay", nights=4, party=2, price_complete=True),
+        ])
+        result = stay.verdict(comparison, preferences={"require_price_complete": True})
+        self.assertEqual(result["choice"]["name"], "Hotel with taxes and fees")
+        self.assertTrue(any(
+            row["name"] == "Airbnb card total" and "full stay total" in row["why"]
+            for row in result["disqualified"]
+        ))
+
 
 class CliTests(unittest.TestCase):
     def test_the_cli_compares_a_candidates_file_and_refuses_a_missing_basis(self) -> None:
@@ -268,6 +282,74 @@ class CliTests(unittest.TestCase):
             self.assertIn("nothing satisfied", payload["error"])
             written = json.loads((root / "data" / "trips" / SLUG / "stays.json").read_text(encoding="utf-8"))
             self.assertIsNone(written["choice"])
+
+
+class CityGroupTests(unittest.TestCase):
+    def test_multiple_cities_are_compared_and_rendered_side_by_side(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tripfix.build(root)
+            candidates = root / "city-stays.json"
+            candidates.write_text(json.dumps({
+                "stays": [
+                    {
+                        "city": "Tokyo", "checkin": "2027-03-21", "checkout": "2027-03-25",
+                        "nights": 4, "party": 2, "currency": "EUR",
+                        "preferences": {"private": True},
+                        "candidates": [
+                            {"kind": "hotel", "name": "Tokyo Hotel", "provider": "Booking",
+                             "basis": "per_stay", "price": price(420),
+                             "book_url": "https://example.org/tokyo-hotel",
+                             "included": ["taxes"], "evidence": ["src_0001"]},
+                            {"kind": "hostel-private", "name": "Tokyo Hostel Room",
+                             "basis": "per_stay", "price": price(300),
+                             "book_url": "https://example.org/tokyo-hostel",
+                             "evidence": ["src_0001"]},
+                            {"kind": "apartment", "name": "Tokyo Flat", "basis": "per_stay",
+                             "price": price(390), "fees": {"amount": 40, "currency": "EUR"},
+                             "kitchen": True, "terms_url": "https://example.org/tokyo-terms",
+                             "evidence": ["src_0001"]},
+                        ],
+                    },
+                    {
+                        "city": "Kyoto", "checkin": "2027-03-25", "checkout": "2027-03-29",
+                        "nights": 4, "party": 2, "currency": "EUR",
+                        "candidates": [
+                            {"kind": "hotel", "name": "Kyoto Hotel", "basis": "per_stay",
+                             "price": price(520), "evidence": ["src_0001"]},
+                            {"kind": "b&b", "name": "Kyoto B&B", "basis": "per_stay",
+                             "price": price(470), "evidence": ["src_0001"]},
+                            {"kind": "hostel", "name": "Kyoto Dorm",
+                             "basis": "per_person_per_night", "price": price(30),
+                             "evidence": ["src_0001"]},
+                        ],
+                    },
+                ],
+            }), encoding="utf-8")
+            env = {**os.environ, "TRIPDESK_DATA_DIR": str(root / "data"),
+                   "PYTHONDONTWRITEBYTECODE": "1"}
+            result = subprocess.run(
+                [sys.executable, "-B", str(CLI), "stay", SLUG, "--candidates", str(candidates)],
+                capture_output=True, text=True, env=env, cwd=str(APP),
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            payload = json.loads(result.stdout)
+            self.assertTrue(payload["ok"])
+            self.assertEqual([group["city"] for group in payload["city_groups"]],
+                             ["Tokyo", "Kyoto"])
+            written = json.loads((root / "data" / "trips" / SLUG / "stays.json").read_text())
+            self.assertEqual(written["schema"], 2)
+            self.assertEqual(len(written["stays"]), 2)
+            tripfix.use_temp_data(root)
+            from render_trip_artifact import render
+
+            rendered = render(SLUG)
+            html = (root / "data" / "trips" / SLUG / "trip.html").read_text(encoding="utf-8")
+            self.assertEqual(rendered["stay_cities"], 2)
+            for phrase in ("Places to stay, by city", "Tokyo · 4 night(s)",
+                           "Kyoto · 4 night(s)", "Tokyo Hostel Room", "Kyoto B&amp;B",
+                           "Book / search", "Terms"):
+                self.assertIn(phrase, html)
 
 
 if __name__ == "__main__":

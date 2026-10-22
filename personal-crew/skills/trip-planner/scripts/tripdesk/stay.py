@@ -31,7 +31,11 @@ def candidate(kind: str, name: str, *, price: dict, basis: str, nights: int, par
               fees: dict | None = None, deposit: dict | None = None, kitchen: bool = False,
               min_nights: int | None = None, cancellation: str | None = None,
               private: bool | None = None, url: str | None = None,
-              evidence: list[str] | None = None) -> dict:
+              evidence: list[str] | None = None, provider: str | None = None,
+              room_type: str | None = None, beds: str | None = None,
+              distance: str | None = None, included: list[str] | None = None,
+              rating: str | float | None = None, book_url: str | None = None,
+              terms_url: str | None = None, price_complete: bool | None = None) -> dict:
     """One stay, with everything needed to compare it to a different kind of stay."""
     if kind not in KINDS:
         raise StayError(f"kind must be one of {KINDS}, got {kind!r}")
@@ -74,6 +78,10 @@ def candidate(kind: str, name: str, *, price: dict, basis: str, nights: int, par
         "deposit": dict(deposit or {}), "kitchen": bool(kitchen), "min_nights": min_nights,
         "cancellation": cancellation, "private": bool(private), "url": url,
         "evidence": list(evidence or []),
+        "provider": provider, "room_type": room_type, "beds": beds,
+        "distance": distance, "included": list(included or []),
+        "rating": rating, "book_url": book_url, "terms_url": terms_url,
+        "price_complete": price_complete,
     }
 
 
@@ -127,7 +135,10 @@ def compare(candidates: list[dict], *, currency: str | None = None) -> dict:
             f"party {sorted(party)}) — price them for the same stay or compare them one at a time")
     rows = []
     for cand in candidates:
-        rows.append({**{k: cand[k] for k in ("kind", "name", "private", "kitchen", "url", "evidence")},
+        rows.append({**{k: cand[k] for k in (
+                           "kind", "name", "private", "kitchen", "url", "evidence",
+                           "provider", "room_type", "beds", "distance", "included",
+                           "rating", "book_url", "terms_url", "price_complete")},
                      "effective": effective(cand), "cancellation": cand.get("cancellation")})
     rows.sort(key=lambda row: row["effective"]["total"])
     for index, row in enumerate(rows, 1):
@@ -165,6 +176,8 @@ def verdict(comparison: dict, *, preferences: dict | None = None,
             return False, "a shared room was ruled out"
         if preferences.get("kitchen") and not row["kitchen"]:
             return False, "no kitchen"
+        if preferences.get("require_price_complete") and row.get("price_complete") is not True:
+            return False, "the full stay total is not known"
         cap = preferences.get("max_per_night")
         if cap is not None and row["effective"]["per_night"] > float(cap):
             return False, f"over the {cap:g} a night cap"
@@ -198,6 +211,11 @@ def verdict(comparison: dict, *, preferences: dict | None = None,
             f"and was ruled out because: "
             + next((d['why'] for d in disqualified if d['name'] == overall_cheapest['name']), 'it does not meet the preferences'))
     notes.extend(_food_note(eligible, food_saving_per_person_per_day))
+    if any(row.get("price_complete") is not True for row in eligible):
+        notes.append(
+            "one or more totals are card totals only: open the fee breakdown before treating "
+            "the ranking as a final payable price"
+        )
     # The note is about the *room*, not the kind: a hostel that sells a private twin
     # is private, and saying otherwise would be a false warning.
     if any(not row["private"] for row in eligible):
@@ -209,6 +227,11 @@ def verdict(comparison: dict, *, preferences: dict | None = None,
             f"more for the stay ({dearest['name']}, {dearest['kind']})")
     return {
         "choice": {"name": cheapest["name"], "kind": cheapest["kind"], "url": cheapest["url"],
+                   "provider": cheapest.get("provider"), "room_type": cheapest.get("room_type"),
+                   "beds": cheapest.get("beds"), "distance": cheapest.get("distance"),
+                   "included": cheapest.get("included"), "rating": cheapest.get("rating"),
+                   "book_url": cheapest.get("book_url"), "terms_url": cheapest.get("terms_url"),
+                   "price_complete": cheapest.get("price_complete"),
                    "effective": cheapest["effective"], "evidence": cheapest["evidence"],
                    "cancellation": cheapest.get("cancellation")},
         "why": "the cheapest that satisfies the stated preferences",

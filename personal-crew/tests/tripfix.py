@@ -237,6 +237,34 @@ def add_full_comparison(root: Path, slug: str = "kyoto-and-tokyo-2027-03") -> No
              "what": "hours and booking route", "evidence": [venue]},
         ]
 
+    def city(name: str, nights: int, hook: str, pitch: str, known: list[str]) -> dict:
+        return {
+            "name": name,
+            "nights": nights,
+            "hook": hook,
+            "pitch": pitch,
+            "best_for": f"Travellers who want {hook.lower()}",
+            "known_for": known,
+            "activities": [
+                {
+                    "name": f"{name} signature walk",
+                    "why": f"A researched first look at {name}.",
+                    "url": "https://example.org/venue",
+                    "evidence": [venue],
+                },
+                {
+                    "name": f"{name} food stop",
+                    "why": "A low-commitment food option.",
+                    "url": "https://example.org/venue",
+                    "evidence": [venue],
+                },
+            ],
+            "image": {
+                "source_url": f"https://example.org/city/{name.lower()}",
+                "alt": f"Licensed city photo of {name}",
+            },
+        }
+
     alternatives = [
         {
             "id": "opt-tokyo-kyoto",
@@ -255,6 +283,12 @@ def add_full_comparison(root: Path, slug: str = "kyoto-and-tokyo-2027-03") -> No
                 highlight("Senso-ji at opening", "culture", "Asakusa", "A quieter first morning before the shopping streets fill."),
                 highlight("Tokyo neighbourhood food walk", "food", "Yanaka", "Small-scale streets and a low-commitment evening."),
                 highlight("Fushimi Inari early", "outdoors", "Kyoto", "The shrine works best before the first tour groups."),
+            ],
+            "cities": [
+                city("Tokyo", 4, "Neon scale beside quiet lanes",
+                     "Use Tokyo as the high-energy opening act.", ["senso-ji", "food", "museums"]),
+                city("Kyoto", 3, "Temples, craft and old streets",
+                     "Use Kyoto for a slower second half.", ["shrine walks", "markets", "craft"]),
             ],
             "providers": providers("Guided shrine walk"),
             "tradeoffs": ["One hotel change", "The cheapest flight has a long connection"],
@@ -277,6 +311,11 @@ def add_full_comparison(root: Path, slug: str = "kyoto-and-tokyo-2027-03") -> No
                 highlight("Nara deer park and Todai-ji", "day trip", "Nara", "A full but low-planning day outside the city."),
                 highlight("Philosopher’s Path", "walk", "Kyoto", "A flexible morning with an easy early exit."),
             ],
+            "cities": [
+                city("Kyoto", 7, "One unpacking and deep local rhythm",
+                     "Stay put and use the city as a base for day trips.",
+                     ["temples", "markets", "day trips"]),
+            ],
             "providers": providers("Kyoto craft workshop"),
             "tradeoffs": ["No Tokyo", "Day trips add rail cost and early starts"],
         },
@@ -297,6 +336,13 @@ def add_full_comparison(root: Path, slug: str = "kyoto-and-tokyo-2027-03") -> No
                 highlight("Kuromon market breakfast", "food", "Osaka", "A lively morning with no timed entry."),
                 highlight("Osaka food and neon walk", "food", "Dotonbori", "An evening that stays flexible."),
                 highlight("Kyoto east-side day", "culture", "Kyoto", "A focused day trip with two nearby anchors."),
+            ],
+            "cities": [
+                city("Tokyo", 3, "Fast first city energy",
+                     "Open with Tokyo, then change tempo.", ["nightlife", "food", "neighbourhoods"]),
+                city("Osaka", 4, "Food-first and informal",
+                     "Finish with a louder, easier-going food city.",
+                     ["street food", "nightlife", "markets"]),
             ],
             "providers": providers("Osaka food tour"),
             "tradeoffs": ["Fastest pace", "Three bases make luggage handling worse"],
@@ -340,6 +386,90 @@ def add_full_comparison(root: Path, slug: str = "kyoto-and-tokyo-2027-03") -> No
         ],
     }
     workspace.write(slug, "plan.json", plan)
+
+    stay_groups = []
+    for alt in alternatives:
+        plan_id = alt["id"]
+        for stop in alt["route"]["stops"]:
+            city = stop["place"]
+            nights = int(stop["nights"])
+            hotel_total = 105 * nights
+            options = [
+                {
+                    "kind": "hotel",
+                    "name": f"{city} complete-total hotel",
+                    "channel": "direct",
+                    "room_type": "private twin",
+                    "cancellation": "free cancellation until two days before arrival",
+                    "price_complete": True,
+                    "included": ["taxes", "fees"],
+                    "evidence": [venue],
+                },
+                {
+                    "kind": "apartment",
+                    "name": f"{city} apartment with kitchen",
+                    "channel": "Airbnb",
+                    "room_type": "entire apartment",
+                    "cancellation": "free cancellation on the listing",
+                    "kitchen": True,
+                    "price_complete": False,
+                    "included": ["card total only; cleaning fee unread"],
+                    "evidence": [venue],
+                },
+                {
+                    "kind": "hostel-private",
+                    "name": f"{city} private hostel room",
+                    "channel": "Booking.com",
+                    "room_type": "private double, shared bathroom",
+                    "cancellation": "cancellation terms not yet read",
+                    "price_complete": True,
+                    "included": ["taxes and fees"],
+                    "evidence": [venue],
+                },
+            ]
+            for index, option in enumerate(options):
+                amount = hotel_total + (index * 17)
+                option.update({
+                    "basis": "per_stay",
+                    "price": {"amount": amount, "currency": "EUR", "as_of": TODAY},
+                    "total": amount,
+                    "per_person": round(amount / 2, 2),
+                    "per_night": round(amount / nights, 2),
+                    "per_person_per_night": round(amount / (2 * nights), 2),
+                    "private": True,
+                    "url": f"https://example.org/stay/{city.lower()}/{index}",
+                    "book_url": f"https://example.org/book/{city.lower()}/{index}",
+                    "terms_url": f"https://example.org/terms/{city.lower()}/{index}",
+                })
+            choice = {
+                **options[0],
+                "effective": {
+                    "total": hotel_total,
+                    "per_person": round(hotel_total / 2, 2),
+                    "per_night": round(hotel_total / nights, 2),
+                    "per_person_per_night": round(hotel_total / (2 * nights), 2),
+                },
+            }
+            stay_groups.append({
+                "plan_id": plan_id,
+                "city": city,
+                "checkin": TODAY[:10],
+                "checkout": TODAY[:10],
+                "nights": nights,
+                "party": 2,
+                "currency": "EUR",
+                "preferences": {"private": True, "require_complete_price": True},
+                "candidates": options,
+                "choice": choice,
+                "why": "the cheapest complete private total in the fixture",
+                "notes": ["Airbnb-style totals stay labelled when the fee breakdown is unread"],
+                "disqualified": [],
+            })
+    (workspace.dir_for(slug) / "stays.json").write_text(
+        json.dumps({"schema": 2, "slug": slug, "as_of": TODAY, "stays": stay_groups},
+                   ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
 
 
 # --------------------------------------------------------------- break it on purpose

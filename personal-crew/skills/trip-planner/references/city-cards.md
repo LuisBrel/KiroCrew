@@ -1,0 +1,59 @@
+# City cards — the hook, the reason, and the practical links
+
+Every stop in a full-route comparison gets a city card. The card answers four
+questions without turning the artifact into a guidebook:
+
+1. **What is this place known for?** Three or more concrete cues, not slogans.
+2. **Why is it in this route?** A plan-specific hook and pitch.
+3. **What would we actually do?** At least two researched activity or venue links.
+4. **What does it look like?** A licensed embedded image with credit, or a clearly
+   labelled public source link when no embeddable image is available.
+
+The same schema works for a city, town, island, region or multi-country stop.
+
+## Shape
+
+```json
+{
+  "name": "Lisbon",
+  "nights": 4,
+  "hook": "Seven hills, tiled facades and a river at the end of the street",
+  "pitch": "Use Lisbon as the walkable opening city, with Sintra as the outdoor day trip.",
+  "best_for": "A first visit that wants food, viewpoints and short walking days",
+  "known_for": ["tram 28", "miradouros", "pastéis de nata"],
+  "image": {
+    "file": "lisbon.jpg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:...",
+    "alt": "Lisbon rooftops and the Tagus river"
+  },
+  "activities": [
+    {
+      "name": "Alfama and the castle hill",
+      "why": "Historic streets and a viewpoint on the same walk",
+      "url": "https://www.visitlisboa.com/",
+      "evidence": ["src_0012"]
+    },
+    {
+      "name": "Time Out Market",
+      "why": "A low-commitment food stop in bad weather",
+      "url": "https://www.timeoutmarket.com/lisboa/en/",
+      "evidence": ["src_0013"]
+    }
+  ]
+}
+```
+
+## Image rules
+
+- `file` names a file already admitted through `trip.py media`; the artifact embeds
+  its bytes as a data URI.
+- `source_url` is still required so the image can be audited.
+- When no embeddable file exists, omit `file` and keep `source_url`. The page shows a
+  generated visual fallback and a **View city photo and licensing source** link.
+- `alt` is mandatory. Never hotlink an unknown image into the self-contained page.
+
+## Research boundary
+
+The hook is a useful summary, not a claim that the city has one identity. Every
+specific fact or activity in the card carries an evidence id. “Known for” cues are
+selection aids and are not presented as an exhaustive cultural inventory.

@@ -530,11 +530,125 @@ def cmd_retention(args) -> int:
     return 0
 
 
+def _compare_stay_group(group: dict, *, known_ids: set[str], where: str) -> dict:
+    """Build one city/date comparison and preserve every displayed decision."""
+    candidates = group.get("candidates") or []
+    if not candidates:
+        raise stay_mod.StayError(f"{where}: no candidates")
+    for key in ("nights", "party"):
+        if not group.get(key):
+            raise stay_mod.StayError(
+                f"{where}: must state {key} — every candidate is priced for one stay "
+                "of one length for one party")
+    built = []
+    for index, item in enumerate(candidates):
+        if not isinstance(item, dict):
+            raise stay_mod.StayError(f"{where}: candidates[{index}] must be an object")
+        for money in ("price", "fees", "deposit"):
+            if money in item and not isinstance(item[money], dict):
+                raise stay_mod.StayError(f"{where}: candidates[{index}].{money} must be an object")
+        for rid in item.get("evidence") or []:
+            if rid not in known_ids:
+                raise stay_mod.StayError(
+                    f"{where}: candidates[{index}] cites {rid!r}, which is not in sources.jsonl")
+        built.append(stay_mod.candidate(
+            item.get("kind", "hotel"), str(item.get("name") or "unnamed"),
+            price=item.get("price") or {}, basis=item.get("basis", ""),
+            nights=item.get("nights", group["nights"]),
+            party=item.get("party", group["party"]),
+            fees=item.get("fees"), deposit=item.get("deposit"),
+            kitchen=bool(item.get("kitchen")), min_nights=item.get("min_nights"),
+            cancellation=item.get("cancellation"), private=item.get("private"),
+            url=item.get("url"), evidence=item.get("evidence"),
+            provider=item.get("provider"), room_type=item.get("room_type"),
+            beds=item.get("beds"), distance=item.get("distance"),
+            included=item.get("included"), rating=item.get("rating"),
+            book_url=item.get("book_url"), terms_url=item.get("terms_url"),
+            price_complete=item.get("price_complete"),
+        ))
+    comparison = stay_mod.compare(built, currency=group.get("currency"))
+    result = stay_mod.verdict(
+        comparison,
+        preferences=group.get("preferences"),
+        food_saving_per_person_per_day=group.get("food_saving_per_person_per_day"),
+    )
+    return {
+        "city": str(group.get("city") or "").strip(),
+        "checkin": group.get("checkin"),
+        "checkout": group.get("checkout"),
+        "currency": comparison["currency"],
+        "nights": comparison["nights"],
+        "party": comparison["party"],
+        "spread": comparison["spread"],
+        "preferences": group.get("preferences") or {},
+        "candidates": [
+            {"rank": row["rank"], "kind": row["kind"], "name": row["name"],
+             "provider": row.get("provider"), "room_type": row.get("room_type"),
+             "beds": row.get("beds"), "distance": row.get("distance"),
+             "included": row.get("included"), "rating": row.get("rating"),
+             "total": row["effective"]["total"], "per_person": row["effective"]["per_person"],
+             "per_night": row["effective"]["per_night"],
+             "per_person_per_night": row["effective"]["per_person_per_night"],
+             "private": row["private"], "kitchen": row["kitchen"],
+             "cancellation": row["cancellation"], "url": row["url"],
+             "book_url": row.get("book_url"), "terms_url": row.get("terms_url"),
+             "price_complete": row.get("price_complete"),
+             "evidence": list(row["evidence"] or [])}
+            for row in comparison["rows"]
+        ],
+        "choice": result["choice"], "why": result["why"], "notes": result["notes"],
+        "disqualified": result["disqualified"], "caveat": result["caveat"],
+    }
+
+
 def cmd_stay(args) -> int:
     """Compare stays across types from a candidates file, and say which to take."""
     if not _require_workspace(args.slug):
         return 2
     payload = _load_json(args.candidates)
+    known_ids = {record["id"] for record in workspace.load(args.slug)["evidence"].all()}
+    groups = payload.get("stays") if isinstance(payload.get("stays"), list) else None
+    if groups is not None:
+        if not groups:
+            _emit({"ok": False, "error": "the candidates file has no city stays"})
+            return 2
+        import datetime as _dt
+
+        try:
+            artifacts = []
+            for index, group in enumerate(groups):
+                if not isinstance(group, dict):
+                    raise stay_mod.StayError(f"stays[{index}] must be an object")
+                artifacts.append(_compare_stay_group(
+                    group, known_ids=known_ids, where=f"stays[{index}]"))
+        except stay_mod.StayError as exc:
+            _emit({"ok": False, "error": str(exc)})
+            return 1
+        stays = {
+            "schema": 2,
+            "slug": args.slug,
+            "as_of": _dt.datetime.now(_dt.UTC).date().isoformat(),
+            "stays": artifacts,
+        }
+        written = workspace.dir_for(args.slug) / "stays.json"
+        written.write_text(json.dumps(stays, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        ok = all(group.get("choice") for group in artifacts)
+        _emit({
+            "ok": ok,
+            "stays": f"data/trips/{args.slug}/stays.json",
+            "city_groups": [
+                {
+                    "city": group["city"], "checkin": group["checkin"],
+                    "checkout": group["checkout"], "nights": group["nights"],
+                    "currency": group["currency"], "spread": group["spread"],
+                    "choice": group["choice"], "why": group["why"],
+                    "candidates": group["candidates"],
+                }
+                for group in artifacts
+            ],
+        })
+        return 0 if ok else 1
+
     candidates = payload.get("candidates") or []
     if not candidates:
         print("the candidates file has no candidates", file=sys.stderr)
@@ -557,9 +671,8 @@ def cmd_stay(args) -> int:
         # The citation is checked where it is written. `check` does not open `stays.json`
         # (documented), so an id that does not exist used to reach the page as nine
         # "(missing)" spans under a green gate.
-        known = {record["id"] for record in workspace.load(args.slug)["evidence"].all()}
         for rid in item.get("evidence") or []:
-            if rid not in known:
+            if rid not in known_ids:
                 _emit({"ok": False, "slug": args.slug,
                        "error": f"candidates[{index}] cites {rid!r}, which is not in sources.jsonl "
                                 "— record it first (`trip.py record`) or fix the id"})
@@ -576,6 +689,11 @@ def cmd_stay(args) -> int:
                 kitchen=bool(item.get("kitchen")), min_nights=item.get("min_nights"),
                 cancellation=item.get("cancellation"), private=item.get("private"),
                 url=item.get("url"), evidence=item.get("evidence"),
+                provider=item.get("provider"), room_type=item.get("room_type"),
+                beds=item.get("beds"), distance=item.get("distance"),
+                included=item.get("included"), rating=item.get("rating"),
+                book_url=item.get("book_url"), terms_url=item.get("terms_url"),
+                price_complete=item.get("price_complete"),
             ))
         comparison = stay_mod.compare(built, currency=payload.get("currency"))
         result = stay_mod.verdict(
@@ -605,7 +723,12 @@ def cmd_stay(args) -> int:
              "per_night": row["effective"]["per_night"],
              "per_person_per_night": row["effective"]["per_person_per_night"],
              "private": row["private"], "kitchen": row["kitchen"],
+             "provider": row.get("provider"), "room_type": row.get("room_type"),
+             "beds": row.get("beds"), "distance": row.get("distance"),
+             "included": row.get("included"), "rating": row.get("rating"),
              "cancellation": row["cancellation"], "url": row["url"],
+             "book_url": row.get("book_url"), "terms_url": row.get("terms_url"),
+             "price_complete": row.get("price_complete"),
              "evidence": list(row["evidence"] or [])}
             for row in comparison["rows"]
         ],
@@ -627,7 +750,9 @@ def cmd_stay(args) -> int:
                {"rank": row["rank"], "kind": row["kind"], "name": row["name"],
                 "total": row["effective"]["total"], "per_person": row["effective"]["per_person"],
                 "per_night": row["effective"]["per_night"], "private": row["private"],
-                "kitchen": row["kitchen"], "cancellation": row["cancellation"]}
+                "kitchen": row["kitchen"], "cancellation": row["cancellation"],
+                "provider": row.get("provider"), "room_type": row.get("room_type"),
+                "book_url": row.get("book_url")}
                for row in comparison["rows"]
            ],
            "verdict": {k: result[k] for k in ("choice", "why", "notes", "caveat")},

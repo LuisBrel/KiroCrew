@@ -521,6 +521,144 @@ def check(slug: str) -> dict:
                 errors.append(f"{where}: empty sentence")
             resolve(pitch_entry, where)
 
+    full_mode = full_comparison.is_full(options, plan, request)
+    stays_path = dir_for(slug) / "stays.json"
+    stays_data = None
+    if full_mode and not stays_path.is_file():
+        errors.append(
+            "stays.json is missing — complete trip plans need one or more city stay "
+            "comparisons with hotel, rental, hostel or other available types"
+        )
+    if stays_path.is_file():
+        try:
+            stays_data = json.loads(stays_path.read_text(encoding="utf-8"), parse_constant=_no_non_finite)
+        except (OSError, ValueError):
+            errors.append("stays.json exists but is not readable JSON — repair it or re-run `trip.py stay`")
+            stays_data = None
+        if stays_data is not None and not isinstance(stays_data, dict):
+            errors.append("stays.json must be a JSON object")
+        elif isinstance(stays_data, dict):
+            versioned = (
+                stays_data.get("stays") if isinstance(stays_data.get("stays"), list)
+                else stays_data.get("groups") if isinstance(stays_data.get("groups"), list)
+                else None
+            )
+            groups = versioned if versioned is not None else [stays_data]
+            if versioned is not None and not groups:
+                errors.append("stays.json has no city stay comparisons")
+            seen_stay_groups: set[tuple[str, str, int]] = set()
+            for group_index, group in enumerate(groups):
+                if not isinstance(group, dict):
+                    errors.append(f"stays[{group_index}] must be an object")
+                    continue
+                group_where = f"stays[{group_index}]" if versioned is not None else "stays"
+                city = str(group.get("city") or group.get("place") or "").strip()
+                if versioned is not None and not city:
+                    errors.append(f"{group_where}: city is missing")
+                nights = group.get("nights")
+                if versioned is not None and (not isinstance(nights, int) or isinstance(nights, bool) or nights < 1):
+                    errors.append(f"{group_where}: nights must be a positive whole number")
+                if city and isinstance(nights, int):
+                    signature = (str(group.get("plan_id") or ""), city.casefold(), nights)
+                    if signature in seen_stay_groups:
+                        errors.append(
+                            f"{group_where}: duplicate stay comparison for "
+                            f"{group.get('plan_id') or 'any plan'} / {city} / {nights} nights"
+                        )
+                    seen_stay_groups.add(signature)
+                candidates = _list(group.get("candidates"))
+                if not candidates:
+                    errors.append(f"{group_where}: no candidates")
+                elif versioned is not None:
+                    if len(candidates) < 3:
+                        errors.append(
+                            f"{group_where}: compare at least three accommodation options"
+                        )
+                    kinds = {
+                        str(_dict(candidate).get("kind") or "").strip()
+                        for candidate in candidates if isinstance(candidate, dict)
+                    }
+                    kinds.discard("")
+                    if len(kinds) < 2:
+                        errors.append(
+                            f"{group_where}: compare at least two accommodation types — "
+                            "for example a hotel, rental/private room and hostel"
+                        )
+                for candidate_index, candidate in enumerate(candidates):
+                    candidate_where = f"{group_where}/candidate {candidate_index + 1}"
+                    if not isinstance(candidate, dict):
+                        errors.append(f"{candidate_where}: must be an object")
+                        continue
+                    total = candidate.get("total")
+                    if not isinstance(total, (int, float)) or isinstance(total, bool):
+                        errors.append(f"{candidate_where}: total must be a number")
+                    resolve(candidate, candidate_where)
+                    for key in ("url", "book_url", "terms_url"):
+                        value = candidate.get(key)
+                        if value and not str(value).startswith(("http://", "https://")):
+                            errors.append(f"{candidate_where}: {key} must be public http(s)")
+                choice = _dict(group.get("choice"))
+                if choice:
+                    resolve(choice, f"{group_where}/choice")
+            if full_mode and versioned is not None and groups:
+                alternatives = [
+                    alt for alt in _list(_dict(options).get("alternatives"))
+                    if isinstance(alt, dict)
+                ]
+                use_plan_ids = all(str(group.get("plan_id") or "").strip() for group in groups)
+                provided = {
+                    (
+                        str(group.get("plan_id") or ""),
+                        str(group.get("city") or group.get("place") or "").casefold(),
+                        int(group.get("nights") or 0),
+                    )
+                    for group in groups if isinstance(group, dict)
+                }
+                required: set[tuple[str, str, int]] = set()
+                for alt in alternatives:
+                    plan_id = str(alt.get("id") or "")
+                    route = _dict(alt.get("route"))
+                    for stop in _list(route.get("stops")):
+                        if not isinstance(stop, dict):
+                            continue
+                        required.add((
+                            plan_id if use_plan_ids else "",
+                            str(stop.get("place") or "").casefold(),
+                            int(stop.get("nights") or 0),
+                        ))
+                missing = sorted(required - provided)
+                if missing:
+                    formatted = ", ".join(
+                        f"{plan_id + ' / ' if plan_id else ''}{city} / {nights}n"
+                        for plan_id, city, nights in missing
+                    )
+                    errors.append(
+                        f"stays.json: missing accommodation comparisons for {formatted}"
+                    )
+
+    if full_mode:
+        for alt in _list(_dict(options).get("alternatives")):
+            if not isinstance(alt, dict):
+                continue
+            referenced.update(_ids(alt))
+            for key in ("highlights", "providers"):
+                for entry in _list(alt.get(key)):
+                    if isinstance(entry, dict):
+                        referenced.update(_ids(entry))
+            for city in _list(alt.get("cities")):
+                if not isinstance(city, dict):
+                    continue
+                for activity in _list(city.get("activities")):
+                    if isinstance(activity, dict):
+                        referenced.update(_ids(activity))
+        research = _dict(_dict(plan).get("research"))
+        for entry in _list(_dict(research.get("coverage")).values()):
+            if isinstance(entry, dict):
+                referenced.update(_ids(entry))
+        for provider in _list(research.get("providers")):
+            if isinstance(provider, dict):
+                referenced.update(_ids(provider))
+
     errors.extend(full_comparison.problems(options, plan, request, known_ids))
 
     unused = sorted(known_ids - referenced)

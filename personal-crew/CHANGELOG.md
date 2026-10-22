@@ -3,6 +3,15 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.6.0 — 2026-10-22: destination-agnostic city cards and per-city stays
+
+- **The full-route contract now works for countries, cities, islands, regions and multi-country trips.** No engine or renderer branch depends on Japan; a converted Portugal fixture exercises Lisbon, Porto and Faro through the same model.
+- **Every route stop gets a city card.** The card carries a concrete hook, a plan-specific pitch, best-for statement, at least three known-for cues, at least two evidence-linked activities, and either a licensed embedded photo or a credited public image-source link.
+- **Accommodation comparison is now per city.** `stays.json` version 2 supports multiple city/date blocks. Hotel, hostel dorm/private room, private room in a home, apartment/Airbnb, aparthotel, guesthouse, B&B, homestay and camping stay on one comparable total-for-this-stay footing.
+- **Links and terms travel with the price.** Candidates can carry provider, room type, beds, distance, included items, rating, booking/search URL and cancellation-terms URL. A generic platform homepage is no longer treated as the only accommodation link.
+- **The artifact adds “Cities in play” and “Places to stay, by city”.** Each city shows its visual identity, reason to go, activity disclosure and best-fitting stay; each city stay table carries every compared type, total, features, cancellation reality and usable links.
+- **Tweakability is explicit.** Destination, dates, budget, party, pace, stay preferences and deal-breakers are inputs to the same agnostic pipeline; changing them re-runs comparison and ranking rather than editing a destination-specific plan.
+
 ## 0.5.0 — 2026-10-22: opportunity alerts and three-plan trip comparison
 
 - **New `opportunity-alerts` skill.** A watch can follow a public ticket, event,
