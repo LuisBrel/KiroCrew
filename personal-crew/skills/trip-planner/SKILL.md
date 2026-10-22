@@ -42,6 +42,7 @@ composing; this file is the router and the gate contract, not the manual.
 | Reading the open web without being steered by it | [`references/injection-safety.md`](references/injection-safety.md) |
 | The finished plan: sections, labels, day cards, the pitch | [`references/output-format.md`](references/output-format.md) |
 | The workspace on disk and what the checker enforces | [`references/state-schema.md`](references/state-schema.md) |
+| Reusable iMessage alerts for fares, tickets or availability | the `opportunity-alerts` skill |
 | Venue facts (hours, address, price, booking, constraints) | [`../../sops/venue-verification.md`](../../sops/venue-verification.md) |
 | Driving a website, a search box, a booking page | the `ego-browser` skill and its site packs |
 | A continuing watch for a fare drop, ticket release or availability | the `opportunity-watch` skill |
@@ -52,6 +53,11 @@ confirmation, and the choice from a priced shortlist. For a country, region or f
 holiday, the default shortlist is **three complete plans**, not three cosmetic
 totals: each carries a route, cities and nights, activities, providers and tradeoffs.
 Use two or four only when the user explicitly asks for that count.
+
+For an ongoing fare or availability alert after the plan exists, use
+`opportunity-alerts`. The trip workspace remains the source of the page and the
+price cards; the alert watch is a separate config under `data/alerts/` and does
+not replace the plan or its citation spine.
 
 ## Non-negotiable gates
 

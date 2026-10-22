@@ -3,18 +3,41 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
-## 0.5.0 — 2026-10-22: Opportunity Watch and complete trip comparison
+## 0.5.0 — 2026-10-22: reusable opportunity alerts with clean iMessage output
 
-- **New `opportunity-watch` skill and zero-model script cron.** A watch can track a travel fare, ticket release, event announcement, restock/availability phrase or saved deal filter. It stores one explicit source and threshold per target, compares only against the last good reading, and alerts only on a transition. The cron scans enabled watches every 30 minutes without spending a model turn; an empty app sends nothing.
-- **Native owner-DM iMessage delivery.** `personal-assistant` now holds `send_message`; watch delivery uses `session: "imessage"`, so KiroCrew resolves the already-configured direct owner instead of the app storing a phone number or group chat. Failed gateway sends leave the alert pending for the next run. A dashboard fallback is recorded as degraded rather than reported as a phone delivery.
-- **Clean messages by use case.** Ticket, travel, event, availability, deal and general templates lead with the decision, keep the source's currency, state the threshold crossed, include one action link and exact next step, and finish with check time plus the no-booking boundary. Digests are capped at 1,400 characters.
-- **Failures cannot become fake opportunities.** A blocked, stale or format-mismatched read produces no price and no deal alert. Two consecutive failed automatic checks produce one watch-health message. Manual browser observations expire after six hours by default, and routine checks are silent.
-
-- **Three complete plans by default for country, region and full-holiday planning.** Each alternative now carries its own route, cities and nights, researched highlights, transport/lodging/activity providers, best-for statement and tradeoffs. The old two-total shortlist still loads and passes unchanged.
-- **A visual decision board in the HTML artifact.** Responsive plan cards show the city/night route diagram, total cost and per-night figure, selected plan, highlights, provider disclosure and tradeoffs. The chosen plan then expands into the existing full day-by-day itinerary. The page remains self-contained, offline-readable, script-free and phone-friendly.
-- **Research coverage is an explicit ten-lane gate.** `getting_there`, `intercity_transport`, `lodging`, `activities`, `events`, `food`, `local_transport`, `entry_and_money`, `safety_health_access` and `availability_booking` are recorded as checked, blocked or not applicable. Checked lanes cite evidence; blocked lanes state the gap; a missing lane fails `trip.py check`.
-- **“Scan the internet” is bounded and testable.** The skill does not claim every result was found. It uses official sources first, keeps discovery lists as leads, records blocked pages, and displays the coverage matrix in the artifact and `PROVENANCE.md`.
-- **Regression cover:** eleven focused tests exercise three-route validation, route differentiation, provider/highlight evidence, blocked-lane visibility, decision-board rendering, script-free offline output and legacy two-plan compatibility.
+- **New `opportunity-alerts` skill.** A watch can follow a public ticket, event,
+  travel or deal page and fire only on a real transition: an option appears or
+  disappears, a price moves past a percentage or amount threshold, a price first
+  reaches a target, or a scheduled checkpoint becomes due. Routine checks are
+  silent.
+- **One clean formatter for every use case.** Travel, ticket, event, deal and
+  custom alerts share one plain-text contract: outcome first, one context line,
+  compact changed-option blocks, the direct HTTPS action link, check time, and a
+  truthful no-booking line. Mixed updates coalesce into one message capped at six
+  option blocks and 24 lines.
+- **Owner iMessage first, with two honest fallbacks.** A new zero-model host
+  runner calls `ctx.notify(..., session="imessage")`; when that native transport
+  is disconnected it uses the signed AppleScript Shortcuts bridge to the one
+  configured owner handle, then the dashboard bell. State records which route
+  actually carried the message. A failed delivery remains pending; it is never
+  mislabeled sent.
+- **Transitions, not state spam.** State keeps last-good values, per-option
+  failure streaks, one-shot checkpoints, a bounded alert ledger and a family
+  cooldown. A blocked read cannot become "gone", "sold out", a price, or a
+  converted currency. Failure notice waits two consecutive bad reads by default.
+- **Safe page reads.** Only public HTTPS targets are accepted. Literal-IP and
+  resolved private-network targets, explicit ports and credential-bearing URLs
+  are refused. HTTP reads are byte-capped and redirect-guarded; the optional Ego
+  Lite lane runs no watch-supplied JavaScript.
+- **Agent wiring is real.** `personal-assistant` now loads the skill, holds
+  `send_message` for one-off iMessage delivery as well as `send_notification` for
+  the dashboard centre, and the manifest declares both. The generic cron scans
+  `data/alerts/`, so adding another watch does not add another scheduler entry.
+- Verification: 23 focused engine tests plus 4 wiring tests cover validation,
+  transitions, price targets, currency refusal, failed delivery, recovery,
+  checkpoints, installation, due scheduling and iMessage-to-dashboard fallback.
+  Live installation and
+  end-to-end gateway delivery are recorded separately in the session evidence.
 
 ## 0.4.0 — 2026-10-15: Trip Desk — trip planning for any country, with a citation spine
 

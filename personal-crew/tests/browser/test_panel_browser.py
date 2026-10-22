@@ -130,7 +130,7 @@ def test_overview_cards_warnings_skills_and_open(pc):
                    for p in (pc.root / top).iterdir() if p.is_dir() and not p.name.startswith((".", "_")))
     expect(main.locator(".pc-grid").nth(0).locator(".pc-card").nth(1).locator(".pc-stat")).to_have_text(str(len(cards)))
     expect(main.locator(".pc-grid").nth(0).locator(".pc-card").nth(2).locator(".pc-stat")).to_have_text("morning")
-    expect(main.locator("table").first).to_contain_text("voice_brief.py missing")
+    expect(main.locator("table").first).to_contain_text("voice_brief.py present")
     expect(main.locator("table").first).to_contain_text("Keychain entries")
     expect(main).to_contain_text("data/briefing/youtube-channels.json")
     expect(main.get_by_role("button", name="Open Your edits")).to_have_count(0)   # nothing pending yet

@@ -11,7 +11,8 @@ no spawn capability, and it registers no cron. The page's routes write files (th
 brief's sources and channels, your own skills' text, parameters), so they answer
 only the authenticated dashboard user. It bundles the `personal-protocol` source
 tree, the shared libraries in `lib/`, one third-party skill, one vendor-managed
-skill and the source of two host crons, which are not registered.
+skill and host cron source. The Google and research schedules remain
+unregistered; one generic zero-model opportunity watcher may be registered.
 
 **Runs executable code: trust this app alone.** It ships in-gateway Python route hooks, which KiroCrew refuses to run for a third-party app until you trust it: add `personal-crew` to `agent.apps_trusted` (and to `agent.apps_trusted_local` when installed from a local directory). Do not set `agent.apps_allow_third_party=true`, which admits every third-party app's code (KiroCrew App Kit publishing guide, section 9).
 
@@ -23,8 +24,8 @@ skill and the source of two host crons, which are not registered.
 | `skills/google-workspace` | Gmail, Drive, Docs, Sheets, Slides, Calendar, Tasks, Contacts, Forms and YouTube through the `gapi` CLI: the API fallback, since the browser-first path is ego-browser's site packs | macOS only: OAuth secrets live in the Keychain |
 | `skills/briefing` | Morning, afternoon and night briefs from a data-driven section registry; bundled news engine | Portable source; the engine imports the app's `lib/` (below) |
 | `skills/date-planner` | Dates and outings with verified venues, timing, budget and a weather fallback | Portable |
-| `skills/trip-planner` | Holiday and trip planning for any country or region: three complete route hypotheses by default, each with cities, nights, researched highlights, providers and costs; a ten-lane research-coverage gate; transport, lodging, events, food and reservation reality; day shapes with chill/balanced/active variants; and a self-contained visual decision board whose every claim carries a source and a read date. It prepares, and it never books. | Portable source; reading live fares and pages needs the ego-browser site packs |
-| `skills/opportunity-watch` | Reusable watches for tickets, events, availability, restocks and good deals. A watch compares the last good reading with the current one, alerts only on a real transition, keeps failed sends pending and renders compact messages for iMessage or the dashboard. A zero-model app cron runs every 30 minutes and stays silent on a quiet check. | Deterministic HTTP and four browser site packs; browser-first observations can be recorded by `personal-assistant` |
+| `skills/opportunity-alerts` | Event-only watches for tickets, events, travel and deals. A deterministic runner reads public HTTPS pages, emits clean iMessage-ready messages on transitions, keeps blocked reads honest, deduplicates alerts, applies a cooldown and persists pending delivery | Portable source; `browser` lane uses Ego Lite |
+| `skills/trip-planner` | Holiday and trip planning for any country or region: intake, a destination profile with a coverage gate, a priced route shortlist, nights per stop, transport and fares with pass-versus-point-to-point arithmetic, lodging, day shapes with chill/balanced/active variants, food and reservation reality, events, entry and money mechanics, a total-cost budget with an explicit unknown-spend line, and a rendered plan whose every claim carries a source and a read date. It prepares, and it never books. | Portable source; reading live fares and pages needs the ego-browser site packs |
 | `skills/voice-brief` | The spoken "Wanda" status brief for the voice agent | Ships `scripts/voice_brief.py` (the gatherer); a host may replace it with its own copy, and without a working gatherer `scripts/run_voice_brief.py` says the brief is unavailable and stops |
 | `skills/personal-protocol` | Routes Protocol, LifeOS-engine and knowledge-library work to the bundled tree below | — |
 | `personal-protocol/` | Bundled source: the Buzz Protocol runtime (`protocol/`, launch paths retired), the sealed LifeOS engine (`lifeos-engine/`), the knowledge library (`knowledge/`) and the sealed release trail (`releases/`) | Engine preflight and tests run from source; see its README |
@@ -70,13 +71,13 @@ advertised there.
    the environment or the Keychain, never from a file. The engine needs `PyYAML`,
    `httpx`, `feedparser` and `pydantic-settings` in the interpreter that runs it;
    this package installs nothing.
-4. **Crons.** The app registers one deterministic `opportunity-watch` script job,
-   every 30 minutes. It scans `data/watches/*/watch.json`; with no enabled watch it
-   sends nothing. The older Google triage and Protocol radar remain source-only and
-   unregistered, because neither may call Google, Apple or another external service
-   on a schedule. `crons/README.md` records both boundaries and how to inspect the
-   active watch job.
-   [`crons/README.md`](crons/README.md) records what each would need.
+4. **Crons.** `crons/` holds host-schedule source only. Google triage and the
+   research radar remain unregistered. The owner approved one generic
+   `opportunity_watch` job on 2026-10-22; it checks only enabled watches under
+   `data/alerts/`, uses no model, and tries native iMessage, the signed bridge,
+   then a dashboard notification. See [`crons/README.md`](crons/README.md). Create a watch with
+   `skills/opportunity-alerts/scripts/opportunity_alerts.py install` after
+   showing Luis the exact config.
 5. **Apple canary.** `sh skills/apple/scripts/apple-readonly-canary.sh` prints
    counts and status flags only; set `PYTHON` to choose the interpreter.
 6. **Ego Lite (browser).** Install it only with Luis's yes (macOS;

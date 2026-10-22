@@ -1,16 +1,11 @@
 # Personal Crew crons
 
-Host schedules that belong to Personal Crew. The app registers exactly one
-deterministic zero-model job, `opportunity-watch`, which scans enabled watch files
-every 30 minutes. It performs no external request when there is no enabled watch,
-sends nothing on a quiet check, and keeps a failed delivery pending for the next
-run.
-
-The older Google triage and Protocol research-radar jobs remain **source only and
-unregistered**. Luis's 2026-10-01 decision against routine scheduled calls to
-Google, Apple and other services still applies to them. Each module is
-deterministic and zero-LLM, exposes `main(ctx)`, runs from this app and may send a
-compact summary through `ctx.notify`.
+Host schedules that belong to Personal Crew, kept here as **source only**.
+`app.json` declares no cron and `permissions.cron` is false. Google and Apple
+polling remain unregistered: Luis did not want scheduled account calls on
+2026-10-01. On 2026-10-22 he approved one exception, the generic public-page
+`opportunity_watch.py` job. It uses no model and does not call Google or Apple.
+Each module is deterministic and exposes `main(ctx)`.
 
 They moved here from the agents repository's `crons/` on 2026-10-01. Every path
 is resolved from the module's own location, so the same file works in the
@@ -18,17 +13,24 @@ kirocrew_apps checkout and in the installed app (`~/.kiro/crew/apps/personal-cre
 
 | Module | Job | Schedule | Writes |
 |---|---|---|---|
-| `opportunity_watch.py` | Reads `../data/watches/*/watch.json`, checks due public sources or manual browser observations, and sends only transition/health alerts to the native iMessage owner DM plus dashboard | every 30 min (registered by `app.json`) | private watch state under `../data/watches/<slug>/`; no booking or purchase |
 | `google_workspace_triage.py` | Google inbox, today's calendar and health, through `../skills/google-workspace/scripts/gapi.py`. **Source only, not registered** | none | notification only (read-only) |
 | `protocol_research_radar.py` | Protocol research discovery scan. **Source only, not registered on any host** (see below) | none | `../data/radar/YYYY-MM-DD.md` and `latest.md` |
 | `protocol-research-breakthrough-radar/bin/run-scan.sh` | The one fixed launcher the radar cron calls; drives `../personal-protocol/lifeos-engine` | — | `../data/protocol-research-breakthrough-radar/` (`state/`, `exports/`) |
+| `opportunity_watch.py` | Checks due public watches under `../data/alerts/`, sends event-only alerts to the owner's iMessage (native route, then signed bridge) and finally the dashboard bell | one generic host job, every 5 min | `../skills/opportunity-alerts/state/<slug>/` |
 
 ## Boundary
 
-- None of these is a model capability. The opportunity job is declared in
-  `app.json` as a script cron and runs in the gateway without a model turn. The
-  Google triage and radar are not registered; do not add a `crons.json` entry for
-  either and do not run either on a timer.
+- The opportunity watcher is installed by copying this file to
+  `~/.kiro/crew/crons/opportunity_watch.py` and registering
+  `opportunity_watch.py:main` once. It is the only approved timed job here.
+  Adding a ticket, event, travel or deal watch changes `data/alerts/`, not the
+  schedule. Register it as a **script** cron with a `timeout` of at least 300
+  seconds; the scheduler's default script timeout is too short for one browser
+  read. Keep the job silent and wake it every 5 minutes. Do not declare it in
+  `app.json`: discoverability of one reusable host source is not app-install
+  authority, and an app update must not silently create a scheduled network job.
+- The Google inbox triage and research radar remain explicitly unregistered. Do
+  not add a `crons.json` entry or a timer for either.
 - All are read-only or write only into the app's git-ignored `data/` folder,
   which a KiroCrew app update keeps. No secret is printed;
   `google_workspace_triage.py` reaches Gmail and Calendar only through the
@@ -39,15 +41,6 @@ kirocrew_apps checkout and in the installed app (`~/.kiro/crew/apps/personal-cre
   before any paper is downloaded, archived, or treated as canonical knowledge.
 - A run by hand (`python3 -B crons/<module>.py` from the app root) calls Google
   or the radar's services, so make one only when Luis asks for that run.
-
-## Opportunity watch delivery
-
-`opportunity_watch.py` calls `ctx.notify(message, session="imessage", title=...)`.
-That route lets KiroCrew resolve the configured direct owner and never exposes a
-recipient in app source. The receipt's `delivered_to` is recorded under
-`../data/watches/<slug>/state/delivery.json`; `notification` means the dashboard
-fallback took the message and the phone leg did not. A raised send error leaves the
-alert pending, so the next run retries without inventing a delivery success.
 
 ## Runtime prerequisites for a run by hand (learned 2026-09-28)
 

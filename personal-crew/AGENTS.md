@@ -30,11 +30,14 @@
   `sops/venue-verification.md`. `date-planner` and `trip-planner` both link it; do not
   restate it inside a skill.
 - Do not add credentials, MCP servers, spawn capability, or backend routes beyond
-  `backend/routes.py` without an explicit request and a reviewed manifest. `crons/` is host-schedule source only: do
-  not declare it in `app.json` (`permissions.cron` stays false), and do not
-  register `google_workspace_triage` or the research radar: Luis does not want
-  scheduled calls to Google, Apple or other external services (2026-10-01). Private state stays in `skills/<name>/state/`
-  and `data/` (the LinkedIn desk's records: `data/linkedin/`), both out of git.
+  `backend/routes.py` without an explicit request and a reviewed manifest. `crons/`
+  is host-schedule source only: do not declare it in `app.json`
+  (`permissions.cron` stays false). The Google inbox triage and research radar
+  remain unregistered. On 2026-10-22 Luis explicitly approved one generic,
+  zero-model `opportunity_watch` host job covering only public watches under
+  `data/alerts/`; that approval does not extend to Apple or Google polling. Private
+  state stays in `skills/<name>/state/` and `data/` (the LinkedIn desk's records:
+  `data/linkedin/`), both out of git.
 - `personal-protocol/` is canonical here since 2026-09-30 (moved from the agents
   repository; do not recreate it there). For Buzz Protocol work read
   `personal-protocol/protocol/RETIREMENT_STATUS_20260925.md`, then
