@@ -112,6 +112,7 @@ export const paths = Object.freeze({
   // Host routes the manifest grants (app.json permissions.api): the model list and the
   // per-session model switch (kiro_crew dashboard/routes/agents.py:33, routes/chat.py:87).
   models: () => '/api/models',
+  chatMode: () => '/api/chat/mode',
   slotModel: slot => {
     if (typeof slot !== 'string' || !SAFE_SLOT.test(slot)) throw new ApiError('bad-id', 'That tutor session cannot be changed.');
     return `/api/chat/slots/${encodeURIComponent(slot)}/model`;

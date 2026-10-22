@@ -161,6 +161,23 @@ export function approvalFrom(data) {
     toolKind: str(info.tool_kind), requestId: str(info.request_id), requestMid: str(info.request_mid)};
 }
 
+/** The course MCP server's own tools (the 17 the app ships). The host asks for
+ *  approval on each one; an unattended creation would otherwise stall for three
+ *  minutes and then be declined. These, and ONLY these, are answered by the app —
+ *  host tools (spawn_run, cron_*, computer_*, bash, …) still ask the learner. */
+export const TUTOR_TOOL_NAMES = Object.freeze([
+  'close_learning_session', 'content_job_status', 'get_weak_areas', 'link_variant',
+  'list_course_videos', 'read_course_source', 'record_attempt', 'request_content',
+  'request_video', 'resume_learning', 'save_checkpoint', 'save_content_script',
+  'save_practice_set', 'save_teaching_artifact', 'search_course_sources',
+  'start_learning_session', 'video_job_status',
+]);
+
+/** True when *name* is one of the course server's own tools. */
+export function isOwnCourseTool(name) {
+  return TUTOR_TOOL_NAMES.includes(String(name || ''));
+}
+
 /** The server's own sentence for a refused request, from whichever shape the transport
  * used: a parsed body (err.error/detail, body.error, cause.error) or a message that
  * embeds the JSON. Flattened and capped so a traceback can never take over the panel;
@@ -245,7 +262,8 @@ export function createChatSession({api, courseId, win = globalThis, storage = nu
     awaiting: false, awaitSince: 0, sending: false, lock: null, notice: '', draft: readDraft(storage, courseId),
     everRead: false, readError: '', known: null, inline: [], reading: false,
     model: null, defaultModel: null, models: [], modelsState: 'idle', modelBusy: false, history: [], generation: 0,
-    stopping: false, stoppedTurn: false, tutorMode: 'default', approval: null, approvalBusy: false};
+    stopping: false, stoppedTurn: false, tutorMode: 'default', approval: null, approvalBusy: false,
+    autoApproved: new Set()};
   const listeners = new Set();
   let epoch = 0, timer = 0, active = false, disposed = false, nextId = 0, pushTimer = 0, lastPush = -Infinity, stopTimer = 0;
   const emit = () => { for (const fn of Array.from(listeners)) { try { fn(s); } catch (e) { queueMicrotask(() => { throw e; }); } } };
@@ -288,6 +306,16 @@ export function createChatSession({api, courseId, win = globalThis, storage = nu
     // The host projects any pending tool approval on this same slot row; the learner answers it
     // from here (tutor view) instead of having to find the conversation in KiroCrew.
     s.approval = approvalFrom(data);
+    // The tutor's OWN course tools are the one class the app may answer without a human: its
+    // sessionApproval grant exists for this, and an unattended creation would otherwise wait
+    // three minutes and have the whole batch declined. Host tools never auto-approve.
+    if (s.approval && isOwnCourseTool(s.approval.tool)) {
+      const id = s.approval.requestId || s.approval.requestMid || s.approval.tool;
+      if (id && !s.autoApproved.has(id)) {
+        s.autoApproved.add(id);
+        queueMicrotask(() => { decideApproval('approved').catch(() => {}); });
+      }
+    }
     if (s.lock) {
       if (isDelivered(rows, s.lock)) {
         s.awaiting = true; s.awaitSince = now(); s.draft = '';

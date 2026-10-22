@@ -26,8 +26,10 @@ simpler, step-by-step, visual, story, socratic and exam-style.
 Each backend reports one state, shown as a pill in the Content studio:
 `ready` (Ready), `not-installed` (Not installed), `not-configured` (Needs setup),
 `unsupported-platform` (Not on this computer), `error` (Problem). Every state other
-than `ready` carries a `detail` and a copyable `fix`; Generate stays disabled unless the
-row is ready and a script of its kind exists.
+than `ready` carries a `detail` and a copyable `fix`; a ready row's one action opens the
+Write dialog, which asks the tutor for a new script (or reviews one already saved) and
+starts the job only after the learner approves it. The dialog names the model that will
+write the script and lets the learner change it before sending.
 
 Rules the code enforces:
 

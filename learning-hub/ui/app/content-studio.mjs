@@ -151,7 +151,12 @@ export function scopeWords(scope, label = '') {
  *  course plus the learner's words, verbatim. Composed here so the scope sentence and the brief
  *  cannot drift apart, and so a test can read exactly what would be sent. */
 export function scriptBrief(backend, {title = '', scope = 'course', label = '', brief = ''} = {}, picks = {}, tables = {}) {
-  return [scriptRequest(backend, title, picks, tables).trim(), scopeWords(scope, label), text(brief)]
+  // The scope must reach the STORED script too, or the Library cannot group it under the part
+  // the learner chose. The tool's optional `scope` field is the one vocabulary the app and the
+  // practice/Library grouping share.
+  const saved = String(scope || '').startsWith('unit:') || String(scope || '').startsWith('section:')
+    ? `Save the script with scope "${scope}".` : '';
+  return [scriptRequest(backend, title, picks, tables).trim(), scopeWords(scope, label), saved, text(brief)]
     .filter(Boolean).join(' ');
 }
 
@@ -402,6 +407,7 @@ export function mount(el, ctx) {
   const modelRow = h('div', {hidden: true, dataset: {part: 'studio-model-row'}},
     h('span', {class: 'lh-small', text: 'Model'}), modelMenu.el);
   let session = null, offSession = null;
+  let trustedSlot = '';
 
   /** The chat session that writes this course's scripts: the app's own per-course session, or null
    *  when this copy of the app has none to ask (the row is hidden, never guessed at). */
@@ -446,7 +452,7 @@ export function mount(el, ctx) {
     modelMenu.update({items, value, state: s.modelsState, disabled: !!s.modelBusy || busy,
       reason: s.modelBusy ? 'Switching the model…' : busy ? 'Wait for the tutor to finish, then change it.' : '',
       note: s.modelBusy ? 'Switching…' : s.modelsState === 'loading' ? 'Loading the models KiroCrew offers…'
-        : s.modelsState === 'error' ? 'The model list could not be loaded.' : ''});
+        : s.modelsState === 'error' || s.modelsState === 'unavailable' ? 'The model list could not be loaded; the current model will be used.' : ''});
   }
 
   /** Follow the open course's session. The switch lives there, so a change made anywhere (the tutor
@@ -554,8 +560,20 @@ export function mount(el, ctx) {
     if (!s) return '';
     const held = () => { try { return typeof s.state === 'function' ? s.state() : null; } catch { return null; } };
     let slot = held()?.slot;
-    if ((typeof slot !== 'string' || !slot) && typeof s.bind === 'function') {
-      try { await s.bind(); } catch { /* reported as no slot below */ }
+    if (typeof slot !== 'string' || !slot) {
+      if (typeof s.bind === 'function') {
+        try { await s.bind(); } catch { /* reported as no slot below */ }
+      }
+      // bind() returns immediately when another bind is already in flight (the dialog starts
+      // one when it opens). Waiting for that first bind is what stops a fast Write click from
+      // reading "no slot" and giving up while the conversation is still opening.
+      for (let i = 0; i < 80; i++) {
+        const st = held() || {};
+        if (typeof st.slot === 'string' && st.slot) break;
+        if (st.phase === 'error') break;
+        await new Promise(resolve => win().setTimeout(resolve, 250));
+        if (disposed) break;
+      }
       slot = held()?.slot;
     }
     return typeof slot === 'string' && SAFE_SLOT.test(slot) ? slot : '';
@@ -569,6 +587,21 @@ export function mount(el, ctx) {
     if (!s || !requestText) return {sent: false, filled: false};
     let sent = false;
     try {
+      // The first read can land while the host is still creating the slot, which leaves
+      // canSend() false until something polls again. The studio is not the Tutor view, so
+      // nothing else would: one explicit read is enough to recover.
+      for (let i = 0; i < 4 && !(typeof s.canSend === 'function' && s.canSend()); i++) {
+        if (typeof s.poll === 'function') { try { await s.poll(); } catch { /* retried below */ } }
+        if (!(typeof s.canSend === 'function' && s.canSend())) await new Promise(resolve => win().setTimeout(resolve, 400));
+      }
+      // The host asks for approval on every tool. The app owns this conversation and its
+      // course tools; "trust this session" is the host's own per-slot control, so arm it once
+      // before the turn rather than leaving an unattended creation to be declined after 3 min.
+      const live = (typeof s.state === 'function' ? s.state() : {}) || {};
+      if (typeof s.canSend === 'function' && s.canSend() && live.slot && trustedSlot !== live.slot) {
+        try { await api.post(api.paths.chatMode(), {mode: 'trust', slot: live.slot}); trustedSlot = live.slot; }
+        catch { /* the learner can still approve the prompt in the Tutor */ }
+      }
       if (typeof s.canSend === 'function' && s.canSend() && typeof s.send === 'function') sent = (await s.send(requestText)) !== false;
     } catch { sent = false; }
     let filled = false;
@@ -860,7 +893,7 @@ export function mount(el, ctx) {
       flowModelMenu.update({items, value, state: s.modelsState, disabled: !!s.modelBusy || busy || state.pending || switching,
         reason: s.modelBusy || switching ? 'Switching the model…' : busy ? 'Wait for the tutor to finish, then change it.' : '',
         note: s.modelBusy || switching ? 'Switching…' : s.modelsState === 'loading' ? 'Loading the models KiroCrew offers…'
-          : s.modelsState === 'error' ? 'The model list could not be loaded; the current model will be used.' : ''});
+          : s.modelsState === 'error' || s.modelsState === 'unavailable' ? 'The model list could not be loaded; the current model will be used.' : ''});
       flowModelNote.textContent = s.modelBusy || switching ? 'Switching…'
         : `This script will be written by ${modelLabel(s)}.`;
     }
@@ -969,7 +1002,7 @@ export function mount(el, ctx) {
     async function writeScript() {
       if (state.pending) return;
       state.pending = true; state.script = null; previewBox.hidden = true; drawWrite();
-      setStatus('Your tutor is writing…');
+      setStatus('Opening the tutor…');
       // The session is bound only when the Tutor (or an earlier create) opened it. A fresh page
       // that lands straight in the studio has no slot to send to -- bind once, exactly as the
       // Tutor does, before deciding a request cannot go out.
@@ -980,6 +1013,7 @@ export function mount(el, ctx) {
         setStatus("Nothing was sent: this course's tutor conversation is not open. Open the Tutor once, then write the script here.");
         return;
       }
+      setStatus('Your tutor is writing…');
       if (!(await settleModel())) {
         state.pending = false; drawWrite();
         setStatus('The model switch has not finished. Wait a moment, then write the script again.');
@@ -1022,6 +1056,7 @@ export function mount(el, ctx) {
       const note = changeArea.value.trim();
       if (!note || state.pending || !state.script) return;
       state.pending = true; drawWrite();
+      setStatus('Opening the tutor…');
       const slot = await slotNow();
       if (state.closed) return;
       if (!slot) {

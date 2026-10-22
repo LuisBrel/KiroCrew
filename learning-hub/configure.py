@@ -16,8 +16,13 @@ def configure(protocol_root, state_root, learner_id, config_path):
     if not (root/"scripts/learning_hub.py").is_file():
         raise ValueError("Learning Protocol course adapter is missing")
     state=Path(state_root).resolve()
-    # Keep learner data in its owning Learning Protocol output tree.
-    state.relative_to((root/"output").resolve())
+    # Learner state may live outside the protocol tree. The gateway-spawned backend runs under
+    # KiroCrew's TCC identity, and a protocol checkout under ~/Desktop (or another protected
+    # path) makes its first hub call block in open(); the supported host layout is the installed
+    # runtime plus an explicit state directory outside those paths. Still refuse a file where a
+    # directory is required.
+    if state.exists() and not state.is_dir():
+        raise ValueError("State root must be a directory")
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}",learner_id):
         raise ValueError("Invalid learner identifier")
     config={"schema_version":1,"protocol_root":str(root),"state_root":str(state),"learner_id":learner_id}

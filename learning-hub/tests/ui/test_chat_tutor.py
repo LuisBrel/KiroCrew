@@ -504,3 +504,15 @@ def test_a_pending_approval_is_shown_in_the_tutor_and_can_be_answered(harness, t
                                  'request_id': 'req-1', 'request_mid': 'mid-1'}}], 'the host request is echoed back exactly'
     page.wait_for_selector('#lh-panel-tutor [data-part="approval"]', state='detached', timeout=10000)
     assert_clean(h)
+
+
+def test_the_tutors_own_course_tool_is_answered_without_a_click(harness, tmp_path):
+    """The course server's own tools are answered by the app; host tools still ask."""
+    approval = {'origin': 'native', 'tool': 'save_content_script', 'tool_input': '{"kind":"narration"}',
+                'tool_kind': 'other', 'request_id': 'req-auto', 'request_mid': 'mid-auto'}
+    h, page = boot(harness, tmp_path, {'approval': approval})
+    page.wait_for_function('window.__g4.S.approvalCalls.length === 1', timeout=15000)
+    assert page.evaluate('window.__g4.S.approvalCalls[0].body') == {
+        'action': 'approved', 'origin': 'native', 'request_id': 'req-auto', 'request_mid': 'mid-auto'}
+    page.wait_for_selector('#lh-panel-tutor [data-part="approval"]', state='detached', timeout=10000)
+    assert_clean(h)

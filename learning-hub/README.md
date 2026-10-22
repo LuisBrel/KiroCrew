@@ -1,6 +1,6 @@
 # Learning
 
-Version 0.13.13 ([CHANGELOG.md](CHANGELOG.md)).
+Version 0.15.0 ([CHANGELOG.md](CHANGELOG.md)).
 
 Where to read next: [docs/README.md](docs/README.md) indexes this app's own documentation — how
 generation works, how it asks the tutor for teaching audio, the animation policy, the models, the
@@ -134,12 +134,16 @@ candidate's `app.json` declares. Never install the
 portable source directly as a proven isolated tutor. Rebuild a fresh candidate
 for each update; never overwrite an earlier candidate.
 
-Use `configure.py --protocol-root <kirocrew_apps checkout>/learning-hub/learning-protocol
---state-root <protocol>/output/learner-workspaces/learning-hub --learner-id <id>`
-with actual owner values, not the literal placeholders. Point it at the source
-checkout, not at the installed copy under `~/.kiro/crew/apps/`: learner state
-lives in the protocol's `output/`, and only the app's `data/` is documented as
-preserved across updates. It refuses a protocol missing either
+Use `configure.py --protocol-root <installed app>/learning-protocol
+--state-root <private state directory> --learner-id <id>` with actual owner
+values, not the literal placeholders. `protocol_root` and `state_root` must stay
+outside macOS-protected folders (`~/Desktop`, `~/Documents`, `~/Downloads`): the
+gateway-spawned backend runs under KiroCrew's TCC identity, and opening a module
+or state file under those paths can block its first hub call in `open()`. A
+supported layout is the installed runtime plus
+`~/Library/Application Support/LearningHub/learner-state`; keep it out of
+`~/.kiro/crew/apps/<app>/data/`, which the host refuses as a tutor project
+resource (managed member state). It refuses a protocol missing either
 new course before initializing course records, verifies learner identity before
 publishing its binding, and seeds starter artifacts idempotently. Configuration
 and learner data remain private and outside replaceable app code. Existing source
@@ -169,11 +173,12 @@ cannot select another course, register files, confirm their own assessments or
 invoke arbitrary operations. Exact source allowlists use SHA pins and bounded
 text extraction; PDF extraction requires the packaged pypdf dependency.
 
-The R13 Tutor view replaced the old Sessions composer. The old composer's model
-picker, file attachment and dictation are not in the new GUI (C2 parity gaps, see
-[GUI](docs/GUI.md)); `app.json` still declares their grants (`/api/models`,
-`/api/upload/file`, `/api/stt/transcribe`). The app does not mount the dashboard's
-own ChatPage/ChatEmbed.
+The R13 Tutor view replaced the old Sessions composer. Its model picker is back in the
+new GUI — the tutor bar and the Content studio's Write dialog both switch the course
+conversation's model from the host's own list. File attachment and dictation remain
+parity gaps (see [GUI](docs/GUI.md)); `app.json` still declares their grants
+(`/api/upload/file`, `/api/stt/transcribe`). The app does not mount the dashboard's own
+ChatPage/ChatEmbed.
 
 Two learner-facing additions stay inside the app's own data: the study prefs now
 carry a **weekly and a 30-day target** (the 30-day one measures the same rolling

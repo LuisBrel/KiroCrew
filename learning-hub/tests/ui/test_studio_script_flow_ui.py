@@ -221,6 +221,19 @@ def test_a_fresh_page_binds_the_tutor_before_sending(harness):
     clean(h)
 
 
+def test_write_waits_for_an_in_flight_bind(harness):
+    """Clicking Write while the dialog's first bind is still opening must wait, not give up."""
+    h, page = open_studio(harness, {'section': 's-1-2', 'bind': 'late', 'bindSlowMs': 1500})
+    page.locator('[data-part="studio-write"][data-backend="narration"]').click()
+    dialog = page.locator('dialog[data-part="studio-script-dialog"]')
+    dialog.wait_for(timeout=10000)
+    dialog.locator('[data-part="studio-script-write"]').click()
+    page.wait_for_function('window.__studio.sends.length === 1', timeout=12000)
+    assert page.evaluate('window.__studio.binds.length') >= 1
+    assert 'Nothing was sent' not in dialog.inner_text()
+    clean(h)
+
+
 def test_the_tutor_writes_it_the_preview_shows_it_and_approve_posts_the_job(harness):
     """The request carries the scope words plus the learner's brief verbatim; only a NEW script id
     is read and shown; Approve posts POST content/jobs with that id and closes the dialog."""
@@ -239,7 +252,10 @@ def test_the_tutor_writes_it_the_preview_shows_it_and_approve_posts_the_job(harn
         timeout=10000)
     sent = page.evaluate('window.__studio.sends[0]')
     assert 'Only use the section 1.2 Series: Definition and Convergence of this course.' in sent
+    assert 'Save the script with scope "section:s-1-2".' in sent
     assert brief in sent and 'save_content_script' in sent
+    modes = [c for c in page.evaluate('window.__studio.calls') if c['path'] == '/api/chat/mode']
+    assert modes and modes[-1]['body'] == {'mode': 'trust', 'slot': 'learning-math-analysis-tutor-1'}
     # Nothing is claimed while no new script exists.
     assert page.evaluate('window.__scripts.length') == 0
     page.wait_for_timeout(2500)
@@ -348,4 +364,5 @@ console.log(JSON.stringify({narration, podcast, slides, image, brief, unit, cour
     assert out['course'] == ''
     assert out['brief'].startswith('Please write a narration script about "Series"')
     assert 'Only use the section 1.2 Series of this course.' in out['brief']
+    assert 'Save the script with scope "section:s-1-2".' in out['brief']
     assert out['brief'].endswith('Keep it short.')

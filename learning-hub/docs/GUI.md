@@ -39,8 +39,10 @@ toast}`; a missing module shows a plain "not built yet" card).
   topic), the focus timer.
 - **Library**: videos, podcasts, images and narrated slides, with transcript.
 - **Content studio**: one row per content backend with its state pill, detail and a
-  copyable fix; Generate is enabled only when the row is ready and a script exists;
-  output is a "candidate" until reviewed. "Explain it differently" offers 7 styles.
+  copyable fix. A ready maker's one action opens the Write dialog: choose the part of
+  the course, write a short brief, pick the model that writes the script, then read the
+  script and **Approve & generate** or **Ask for a change**. Output is a "candidate"
+  until reviewed. "Explain it differently" offers 7 styles.
 - **Notes**, **Sources**: own notes per section and course; search and read course
   sources in 12,000-character chunks. Both render through the same server renderer.
 - **Owner tools**: Share concept and review of generated material.
@@ -147,9 +149,10 @@ Fixed by R14-Y (2026-10-02), each with a regression test that fails on the old c
   and `tests/conftest.py` restores `sys.path` and the protocol modules after each test.
   `tests/test_isolation.py` puts `backend/` on `sys.path` itself, so it runs alone.
 
-Parity gaps left on purpose (C2's checklist): "Open in full chat"; the old chat's model
-picker, attachments, dictation and focus mode; the notes formatting toolbar; and the
-reopen-a-session-by-ID field (dropped, a3 U63).
+Parity gaps left on purpose (C2's checklist): "Open in full chat"; attachments,
+dictation and focus mode; the notes formatting toolbar; and the
+reopen-a-session-by-ID field (dropped, a3 U63). The model picker is no longer a gap:
+the tutor bar and the studio's Write dialog share the host's list.
 
 ## NOT CHECKED
 

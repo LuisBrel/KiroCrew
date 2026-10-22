@@ -56,6 +56,7 @@
       "/apps/learning-hub/api",
       "/api/apps/learning-hub",
       "/api/chat/slots",
+      "/api/chat/mode",
       "/api/models",
       "/api/upload/file",
       "/api/stt/transcribe"

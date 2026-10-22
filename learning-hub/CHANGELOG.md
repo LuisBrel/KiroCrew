@@ -16,6 +16,22 @@ This is the Learning Hub app's change log. The bundled engine keeps its own in `
   does, then loads the host's model list. A model switch that is still in flight is awaited before
   the script request is sent, so a fast click cannot send under the previous model. If the list
   cannot be read, the row says so and the current model is used — never an invented list.
+- **The tutor's own course tools answer themselves; host tools still ask.** The host requests
+  approval per tool, and an unattended creation was waiting three minutes and then having the
+  whole batch declined. The app now answers approvals for exactly its 17 course-server tools
+  (`save_content_script`, `search_course_sources`, `resume_learning`, …) through its existing
+  session-approval grant. Host tools (`spawn_run`, `cron_*`, `computer_*`, `bash`, …) are never
+  auto-approved and still show the approval card.
+- **The studio arms the host's own per-slot trust before writing.** `POST /api/chat/mode`
+  (`{"mode":"trust","slot":…}`) is now declared in the app's API permissions and called once per
+  conversation before a creation request, so the turn is not left waiting for a human. The tutor's
+  tool surface is still only its course server, and read-only bash remains allowlisted.
+- **The protocol runtime and learner state may live outside the protocol tree.** `configure.py`
+  no longer requires state under `output/`; the supported host layout is the installed
+  `learning-protocol` runtime plus a state directory under
+  `~/Library/Application Support/LearningHub/`. The README explains why: a backend spawned by the
+  gateway is subject to macOS TCC, and a protocol checkout on the Desktop blocks its first hub call
+  in `open()`; KiroCrew's own app-data directory is also refused as a tutor project resource.
 
 ## 0.14.0 — 2026-10-21: one write-review-approve flow in the studio, and guide cards that read correctly
 
