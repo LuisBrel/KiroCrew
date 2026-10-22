@@ -40,7 +40,7 @@ One self-contained HTML file (`trip.html`):
 | Self-contained | no CDN, no remote asset, no remote font — nothing that needs a network to render |
 | Styling | inline CSS |
 | Theme | light and dark, following the reader's preference |
-| Widths | phone-readable at narrow widths; nothing that only works on a desktop |
+| Widths | phone-readable at narrow widths; wide comparison rows become labelled cards on phones, while desktop and print keep their tables |
 | Print | a print stylesheet, so the same file hands out on paper |
 | Decision board | three responsive cards on desktop and one column on phone; no script or remote UI; the chosen card is visibly marked |
 | Full alternatives | every shortlisted plan shows its own route, total, best-for statement, researched highlights and providers |
@@ -51,17 +51,16 @@ One self-contained HTML file (`trip.html`):
 Its sections, in the order they are written: **Choose the shape of the trip** (for a
 full comparison: three visual plan cards, each with a route diagram, nights, total,
 highlights and provider disclosure), **Cities in play** (hooks, pitches, images,
-known-for cues, activities and each city's best-fitting stay), **Places to stay, by
-city** (all compared stay types, totals, terms and links), **Research coverage** (the ten-lane matrix with
-checked and blocked lanes), **Selected route in detail** (the schematic diagram, the
-nights per stop and the leg table), **Images** (only images with a licence and a credit),
-**Options compared** (the compact total/terms table), **Where
-to sleep** (from `stays.json`, when a comparison was run: every kind compared, its total
-for this party over these nights, what each one has, the verdict and what was ruled out —
-a private room against a dorm bed against a hotel room is the decision a traveller
-actually makes), then one printed card per **day**, the **Budget**, **Why this plan**,
-and **Sources & evidence**. A section with nothing to say is left out rather than
-printed empty.
+known-for cues, activities and each city's best-fitting stay), **Research coverage**
+(the ten-lane matrix with checked and blocked lanes), **Selected route in detail**
+(the schematic diagram, the nights per stop and the leg table), **Images** (only
+images with a licence and a credit), **Options compared** (the compact total/terms
+table), **Places to stay, by city** (from version-2 `stays.json`: every city/date
+window compares its stay types, totals, terms and links, with a verdict and what was
+ruled out), then one printed card per **day**, the **Budget**, **Why this plan**, and
+**Sources & evidence**. Legacy one-window workspaces render their single comparison
+as **Where to sleep**. A section with nothing to say is left out rather than printed
+empty.
 
 ## 3. The day cards, offline
 

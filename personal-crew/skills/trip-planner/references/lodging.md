@@ -139,15 +139,17 @@ Once every candidate states its basis, the comparison is arithmetic:
 python3 skills/trip-planner/scripts/trip.py stay <slug> --candidates candidates.json
 ```
 
-The file carries `nights`, `party`, `currency`, optional `preferences`
-(`private`, `kitchen`, `max_per_night`) and a `food_saving_per_person_per_day`, and
-each candidate carries its kind, basis, price, fees, deposit, kitchen and minimum
-stay. The command puts all of them on one footing (total for this party over these
-nights, per person, per night), ranks them, rules out what the preferences exclude,
-and says which to take **and what the cheaper option gives up** — including what a
-kitchen is worth against the food line. It refuses mixed currencies and any candidate
-whose basis or price date is missing, and it always prints the caveat: a cheapest is
-not a best, and the cancellation terms are read before anything is paid.
+The file carries `nights`, `party`, `currency`, optional `preferences` (`private`,
+`kitchen`, `max_per_night`, `require_price_complete`) and a
+`food_saving_per_person_per_day`, and each candidate carries its kind, basis, price,
+fees, deposit, kitchen and minimum stay. The command puts all of them on one footing
+(total for this party over these nights, per person, per night), ranks them, rules
+out what the preferences exclude, and says which to take **and what the cheaper
+option gives up** — including what a kitchen is worth against the food line.
+`require_price_complete` removes a card total whose fee breakdown was never read. The
+command refuses mixed currencies and any candidate whose basis or price date is
+missing, and it always prints the caveat: a cheapest is not a best, and the
+cancellation terms are read before anything is paid.
 
 This file compares, prices and prepares the exact request text. It never books,
 holds, pays or guarantees, and it never handles payment details; the click is the
@@ -164,6 +166,8 @@ Every run of `stay` leaves its ranking behind as `stays.json` in the trip's own
 directory, so the comparison is not a number that scrolls out of a terminal: the
 rendered plan prints a **Where to sleep** table from it — each kind, its total for
 this party over these nights, per person per night, and the terms — followed by the
-verdict and what the option that was not taken would have cost. `PROVENANCE.md`
-carries the same choice and reason next to the route choice. Re-running `stay`
-rewrites the file; nothing else reads it, and `check` does not require it.
+verdict and what the option that was not taken would have cost. Version-2 files print
+one **Places to stay, by city** table for every city/date window instead.
+`PROVENANCE.md` carries the same choices and reasons next to the route choice.
+Re-running `stay` rewrites the file. A full-route workspace must have it before
+`check` can pass; legacy one-window workspaces may omit it.

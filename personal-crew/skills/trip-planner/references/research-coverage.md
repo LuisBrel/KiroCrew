@@ -32,9 +32,11 @@ not applicable with a reason. A missing lane fails the gate.
 
 ## Three-plan comparison
 
-Before detailed research, create three route hypotheses that differ materially:
+Before detailed research, create three route hypotheses whose route signatures all
+differ. The gate refuses even two copies among a three-plan shortlist:
 
 - city sets or order;
+- entry or exit points when the open-jaw choice changes the journey;
 - nights per city;
 - pace and activity mix;
 - transport shape and transfer burden.

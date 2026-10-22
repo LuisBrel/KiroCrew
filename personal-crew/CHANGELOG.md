@@ -3,9 +3,22 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.6.1 — 2026-10-22: distinct-plan gate and phone-readable comparisons
+
+- **All shortlisted routes must differ.** A three-plan comparison now refuses two
+  copies, and the signature includes entry, exit, city order and nights.
+- **Wide comparisons become cards on phones.** Options and accommodation rows keep
+  their labelled fields, totals, terms and links without a cropped horizontal table.
+- **Destination and brief coverage is explicit.** Portugal, Madeira and a
+  Portugal-Spain route use the same pipeline; intake now documents how destination,
+  dates, budget, party, pace, stay preferences and deal-breakers change the plan.
+- **The contracts match the implementation.** Lodging documents fee-complete
+  filtering, and the artifact order plus full-route `stays.json` requirement are
+  stated consistently with the gate and renderer.
+
 ## 0.6.0 — 2026-10-22: destination-agnostic city cards and per-city stays
 
-- **The full-route contract now works for countries, cities, islands, regions and multi-country trips.** No engine or renderer branch depends on Japan; a converted Portugal fixture exercises Lisbon, Porto and Faro through the same model.
+- **The full-route contract now works for countries, cities, islands, regions and multi-country trips.** No engine or renderer branch depends on Japan; converted Portugal, Madeira and Portugal-Spain fixtures exercise the same model end to end.
 - **Every route stop gets a city card.** The card carries a concrete hook, a plan-specific pitch, best-for statement, at least three known-for cues, at least two evidence-linked activities, and either a licensed embedded photo or a credited public image-source link.
 - **Accommodation comparison is now per city.** `stays.json` version 2 supports multiple city/date blocks. Hotel, hostel dorm/private room, private room in a home, apartment/Airbnb, aparthotel, guesthouse, B&B, homestay and camping stay on one comparable total-for-this-stay footing.
 - **Links and terms travel with the price.** Candidates can carry provider, room type, beds, distance, included items, rating, booking/search URL and cancellation-terms URL. A generic platform homepage is no longer treated as the only accommodation link.

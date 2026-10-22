@@ -43,6 +43,13 @@ def _ids(value) -> list[str]:
     return [str(item) for item in found]
 
 
+def _nights(value) -> int:
+    try:
+        return int(value or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
 def is_full(options: dict | None, plan: dict | None, request: dict | None) -> bool:
     options = _dict(options)
     plan = _dict(plan)
@@ -57,12 +64,16 @@ def is_full(options: dict | None, plan: dict | None, request: dict | None) -> bo
 
 
 def route_signature(route: dict | None) -> tuple:
-    """The city order and nights, which must genuinely differ across the shortlist."""
+    """The actual endpoints, city order and nights."""
     route = _dict(route)
-    return tuple(
-        (str(stop.get("place") or ""), int(stop.get("nights") or 0))
-        for stop in _list(route.get("stops"))
-        if isinstance(stop, dict)
+    return (
+        str(route.get("entry") or ""),
+        str(route.get("exit") or ""),
+        tuple(
+            (str(stop.get("place") or ""), _nights(stop.get("nights")))
+            for stop in _list(route.get("stops"))
+            if isinstance(stop, dict)
+        ),
     )
 
 
@@ -108,7 +119,7 @@ def _validate_alternative(
         errors.extend(f"{where}: route: {problem}" for problem in skeleton_mod.validate(route))
 
     stops = {
-        str(stop.get("place") or ""): int(stop.get("nights") or 0)
+        str(stop.get("place") or ""): _nights(stop.get("nights"))
         for stop in _list((route or {}).get("stops"))
         if isinstance(stop, dict)
     }
@@ -293,11 +304,11 @@ def problems(
     ids = [str(alt.get("id") or "") for alt in alternatives]
     if len(ids) != len(set(ids)):
         errors.append("options/comparison: plan ids must be unique")
-    signatures = {route_signature(_dict(alt.get("route"))) for alt in alternatives}
-    signatures.discard(())
-    if len(alternatives) >= 2 and len(signatures) < 2:
+    signatures = [route_signature(_dict(alt.get("route"))) for alt in alternatives]
+    if len(alternatives) >= 2 and len(set(signatures)) < len(alternatives):
         errors.append(
-            "options/comparison: the plans need at least two genuinely different city/nights routes"
+            f"options/comparison: all {len(alternatives)} plans need genuinely different "
+            "entry/exit points, city order or nights"
         )
     for index, alt in enumerate(alternatives):
         _validate_alternative(alt, index, known_ids, errors)

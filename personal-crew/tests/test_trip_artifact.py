@@ -272,8 +272,8 @@ class HostileContentTests(unittest.TestCase):
         self.assertIn("not a readable intake", str(caught.exception))
 
     def test_a_hostile_stays_json_is_refused_by_name(self) -> None:
-        # `stays.json` is in no gate (`check` does not open it), so a hand-edited key used to
-        # take the whole artifact down with `AttributeError: 'str' object has no attribute 'get'`.
+        # This legacy fixture does not require the new full-route stay gate, so a hand-edited
+        # key used to take the whole artifact down with `AttributeError` instead of a refusal.
         from render_trip_artifact import RenderError, render
 
         for payload in ('{"candidates": {"Airbnb": 1}}', '{"candidates": ["a string"]}', "{ half a line"):

@@ -76,7 +76,29 @@ class FullComparisonGateTests(unittest.TestCase):
         options["alternatives"][2]["route"] = options["alternatives"][0]["route"]
         path.write_text(json.dumps(options), encoding="utf-8")
         errors = workspace.check(SLUG)["errors"]
-        self.assertTrue(any("genuinely different city/nights routes" in error for error in errors), errors)
+        self.assertTrue(any("genuinely different entry/exit points" in error for error in errors), errors)
+
+    def test_two_copies_among_three_plans_are_refused(self) -> None:
+        path = self.dir / "options.json"
+        options = json.loads(path.read_text(encoding="utf-8"))
+        options["alternatives"][2]["route"] = options["alternatives"][1]["route"]
+        path.write_text(json.dumps(options), encoding="utf-8")
+        errors = workspace.check(SLUG)["errors"]
+        self.assertTrue(
+            any("all 3 plans need genuinely different entry/exit points" in error for error in errors),
+            errors,
+        )
+
+    def test_same_cities_but_different_endpoints_is_a_different_plan(self) -> None:
+        options = json.loads((self.dir / "options.json").read_text(encoding="utf-8"))
+        first = options["alternatives"][0]["route"]
+        second = dict(first)
+        second["entry"] = "Osaka"
+        second["exit"] = "Tokyo"
+        self.assertNotEqual(
+            full_comparison.route_signature(first),
+            full_comparison.route_signature(second),
+        )
 
     def test_a_highlight_without_resolvable_evidence_is_refused(self) -> None:
         path = self.dir / "options.json"
@@ -114,6 +136,14 @@ class DecisionBoardRenderTests(unittest.TestCase):
         self.assertEqual(self.html.count('class="plan-card'), 3)
         self.assertIn("Selected", self.html)
         self.assertEqual(self.result["plans"], 3)
+
+    def test_wide_comparisons_become_labelled_cards_on_a_phone(self) -> None:
+        self.assertIn("@media(max-width:700px)", self.html)
+        self.assertIn('class="options-table responsive-table"', self.html)
+        self.assertIn('class="stay-table responsive-table"', self.html)
+        self.assertIn('class="cell-value"', self.html)
+        for label in ("Option", "Total", "Terms", "Sources", "Type", "Property", "What it has"):
+            self.assertIn(f'data-label="{label}"', self.html)
 
     def test_each_plan_shows_route_highlights_and_providers(self) -> None:
         for phrase in ("Classic first trip", "One-base slow trip", "City contrast",
@@ -199,7 +229,11 @@ class DecisionBoardRenderTests(unittest.TestCase):
             "must_haves": ["no shared dorm"],
             "deal_breakers": ["six-hour bus"],
             "stay_preferences": "private room with a kitchen",
+            "lodging_types": ["hotel", "apartment", "private room"],
+            "transport": "rail when under four hours",
             "accessibility": "step-free access when possible",
+            "dietary": "vegetarian",
+            "notes": "avoid a hotel change after the first city",
         }
         request_path.write_text(json.dumps(request), encoding="utf-8")
         from render_trip_artifact import render
@@ -208,7 +242,9 @@ class DecisionBoardRenderTests(unittest.TestCase):
         html = (self.root / "data" / "trips" / SLUG / "trip.html").read_text(encoding="utf-8")
         for phrase in ("Travel brief", "balanced, one anchor per day", "food, craft",
                        "no shared dorm", "private room with a kitchen",
-                       "step-free access when possible"):
+                       "hotel, apartment, private room", "rail when under four hours",
+                       "step-free access when possible", "vegetarian",
+                       "avoid a hotel change after the first city"):
             self.assertIn(phrase, html)
 
     def test_the_coverage_matrix_keeps_checked_and_blocked_lanes_visible(self) -> None:

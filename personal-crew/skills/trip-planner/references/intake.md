@@ -20,6 +20,17 @@ stated out loud, never assumed silently.
 | **Kind of stay** | which search runs and how the prices are compared: hotel room, hostel bed, hostel private room, apartment or entire home, private room in a home, aparthotel, guesthouse, B&B, homestay, camping. Ask for a preference *and* a fallback, plus two things that decide it — privacy and a kitchen | any; the comparison then states what the cheapest choice gives up |
 | Cooking vs eating out | the food line in the budget | mixed |
 
+## Changing the brief
+
+Destination, dates, budget, party, pace, transport, stay preferences and
+deal-breakers remain changeable inputs after intake. When one changes, preserve the
+existing evidence, re-run every stage it affects, compare the new shortlist and
+artifact with the old one, and say what changed. Do not patch a total or rewrite a
+destination in prose while leaving the old route, stay comparison or citations behind.
+If only a visible preference changes, the same workspace and evidence may be reused;
+if the destination or dates change, refresh the destination profile, fares,
+availability and stay windows as well.
+
 ## What the intake is not for
 
 It is not a questionnaire to send. It is the smallest set of answers that changes the

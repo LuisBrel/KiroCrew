@@ -98,6 +98,7 @@ figure{margin:10px 0}
 .city-plan-note b{color:var(--accent)}
 .stay-city{border-top:1px solid var(--line);margin-top:18px;padding-top:8px}
 .table-wrap{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch}
+.responsive-table tbody,.responsive-table tr,.responsive-table td{min-width:0}
 .options-table,.stay-table{table-layout:fixed}
 .options-table th:nth-child(1){width:27%}
 .options-table th:nth-child(2){width:13%}
@@ -114,7 +115,8 @@ figure{margin:10px 0}
 .evidence-table th:nth-child(3){width:27%}
 .evidence-table th:nth-child(4){width:10%}
 .evidence-table th:nth-child(5){width:11%}
-@media(max-width:860px){.plan-grid{grid-template-columns:1fr}.coverage-grid{grid-template-columns:1fr}.city-grid{grid-template-columns:1fr}.travel-brief{grid-template-columns:1fr}.options-table{min-width:760px}.stay-table{min-width:820px}.evidence-table{min-width:760px}.table-wrap table:not(.options-table):not(.stay-table):not(.evidence-table){min-width:520px}}
+@media(max-width:860px){.plan-grid{grid-template-columns:1fr}.coverage-grid{grid-template-columns:1fr}.city-grid{grid-template-columns:1fr}.travel-brief{grid-template-columns:1fr}.evidence-table{min-width:760px}.table-wrap table:not(.options-table):not(.stay-table):not(.evidence-table){min-width:520px}}
+@media(max-width:700px){.responsive-table{display:block;width:100%;min-width:0;table-layout:auto}.responsive-table tr{display:block;border:1px solid var(--line);border-radius:12px;background:var(--card);margin:10px 0;padding:8px 12px}.responsive-table tr:first-child{display:none}.responsive-table td{display:grid;grid-template-columns:minmax(88px,30%) minmax(0,1fr);gap:12px;border-bottom:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere}.responsive-table td:last-child{border-bottom:0;padding-bottom:2px}.responsive-table td::before{content:attr(data-label);color:var(--dim);font-size:.76rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase}.responsive-table td>.cell-value{grid-column:2;min-width:0}.responsive-table td>.cell-value .meta{margin-top:3px}}
 @media(prefers-color-scheme:dark){.status.checked{background:#173c29;color:#a8e7c1}.status.blocked{background:#4a350e;color:#ffe0a0}.status.not_applicable{background:#303038;color:#d0d0d8}}
 @media print{body{background:#fff;color:#000;padding:0}main{max-width:none}h2{page-break-after:avoid}.card,.variant,.plan-card{page-break-inside:avoid}.daycard{page-break-before:always}.plan-grid{grid-template-columns:1fr}.plan-card details{display:block}}
 """
@@ -416,18 +418,20 @@ def _stay_group_html(group: dict, records: dict[str, dict]) -> str:
                 links.append(f'<a href="{_esc(safe)}">{label}</a>')
         evidence = ", ".join(_link(rid, records) for rid in _as_list(cand.get("evidence")))
         rows.append(
-            f'<tr><td>{_esc(cand.get("kind"))}<div class="meta">'
-            f'{_esc(cand.get("room_type") or cand.get("beds") or "room type not recorded")}</div></td>'
-            f'<td><b>{_esc(cand.get("name"))}</b>'
+            f'<tr><td data-label="Type"><div class="cell-value">{_esc(cand.get("kind"))}<div class="meta">'
+            f'{_esc(cand.get("room_type") or cand.get("beds") or "room type not recorded")}</div></div></td>'
+            f'<td data-label="Property"><div class="cell-value"><b>{_esc(cand.get("name"))}</b>'
             f'<div class="meta">{_esc(cand.get("provider") or "provider not recorded")}'
             f'{" · " + _esc(cand.get("distance")) if cand.get("distance") else ""}</div>'
-            f'<div class="meta">{_esc(cand.get("cancellation") or "cancellation not read")}</div></td>'
-            f'<td>{_esc(cand.get("total"))} {_esc(group.get("currency"))}'
+            f'<div class="meta">{_esc(cand.get("cancellation") or "cancellation not read")}</div></div></td>'
+            f'<td data-label="Total"><div class="cell-value">{_esc(cand.get("total"))} {_esc(group.get("currency"))}'
             f'<div class="meta">{_esc(cand.get("per_person_per_night"))} '
-            f'{_esc(group.get("currency"))} pp/night</div></td>'
-            f'<td>{_esc(", ".join(features) or "features not read")}</td>'
-            f'<td>{" · ".join(links) or "no public link"}'
-            f'<div class="meta">{evidence}</div></td></tr>'
+            f'{_esc(group.get("currency"))} pp/night</div></div></td>'
+            f'<td data-label="What it has"><div class="cell-value">'
+            f'{_esc(", ".join(features) or "features not read")}</div></td>'
+            f'<td data-label="Links and sources"><div class="cell-value">'
+            f'{" · ".join(links) or "no public link"}'
+            f'<div class="meta">{evidence}</div></div></td></tr>'
         )
     choice = _as_dict(group.get("choice"))
     choice_line = ""
@@ -449,7 +453,7 @@ def _stay_group_html(group: dict, records: dict[str, dict]) -> str:
         f'{_esc(group.get("checkout") or "date not recorded")} · '
         f'{_esc(group.get("party"))} traveller(s) · {_esc(group.get("currency"))} · '
         f'spread {_esc(group.get("spread"))}</p>'
-        f'<div class="table-wrap"><table class="stay-table"><tr><th>Type</th><th>Property</th>'
+        f'<div class="table-wrap"><table class="stay-table responsive-table"><tr><th>Type</th><th>Property</th>'
         f'<th>Total</th><th>What it has</th><th>Links and sources</th></tr>'
         f'{"".join(rows)}</table></div>'
         f'{choice_line}{notes}{ruled_out}</section>'
@@ -935,13 +939,17 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
                     f'<div class="meta">+{remaining} more in Sources &amp; evidence</div>'
                 )
             rows.append(
-                f'<tr><td>{_esc(alt.get("summary"))}</td>'
-                f'<td>{_esc(total.get("amount"))} {_esc(total.get("currency"))}<div class="meta">as of {_esc(as_of or "no read date")}</div></td>'
-                f'<td>{_esc(total.get("terms"))}<div class="meta">{_esc(included)}</div></td>'
-                f'<td>{source_cell}</td></tr>'
+                f'<tr><td data-label="Option"><div class="cell-value">'
+                f'{_esc(alt.get("summary"))}</div></td>'
+                f'<td data-label="Total"><div class="cell-value">'
+                f'{_esc(total.get("amount"))} {_esc(total.get("currency"))}'
+                f'<div class="meta">as of {_esc(as_of or "no read date")}</div></div></td>'
+                f'<td data-label="Terms"><div class="cell-value">{_esc(total.get("terms"))}'
+                f'<div class="meta">{_esc(included)}</div></div></td>'
+                f'<td data-label="Sources"><div class="cell-value">{source_cell}</div></td></tr>'
             )
         out.append(
-            '<div class="table-wrap"><table class="options-table">'
+            '<div class="table-wrap"><table class="options-table responsive-table">'
             f'<tr><th>Option</th><th>Total</th><th>Terms</th><th>Sources</th></tr>'
             f'{"".join(rows)}</table></div>'
         )
@@ -991,16 +999,22 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
             if cand.get("kitchen"):
                 has.append("kitchen")
             rows.append(
-                f'<tr><td>{_esc(cand.get("kind"))}</td><td>{_esc(cand.get("name"))}'
-                f'<div class="meta">{_esc(cand.get("cancellation") or "terms not read")}</div></td>'
-                f'<td>{_esc(cand.get("total"))} {_esc(stays.get("currency"))}'
+                f'<tr><td data-label="Kind"><div class="cell-value">'
+                f'{_esc(cand.get("kind"))}</div></td>'
+                f'<td data-label="Stay"><div class="cell-value">{_esc(cand.get("name"))}'
+                f'<div class="meta">{_esc(cand.get("cancellation") or "terms not read")}</div></div></td>'
+                f'<td data-label="Total for the stay"><div class="cell-value">'
+                f'{_esc(cand.get("total"))} {_esc(stays.get("currency"))}'
                 f'<div class="meta">{_esc(cand.get("per_person_per_night"))} {_esc(stays.get("currency"))}'
-                f' per person per night</div></td>'
-                f'<td>{_esc(", ".join(has))}</td>'
-                f'<td>{", ".join(_link(r, records) for r in (cand.get("evidence") or [])) or "—"}</td></tr>'
+                f' per person per night</div></div></td>'
+                f'<td data-label="What it has"><div class="cell-value">'
+                f'{_esc(", ".join(has))}</div></td>'
+                f'<td data-label="Sources"><div class="cell-value">'
+                f'{", ".join(_link(r, records) for r in (cand.get("evidence") or [])) or "—"}'
+                f'</div></td></tr>'
             )
         out.append(
-            '<div class="table-wrap"><table class="stay-table">'
+            '<div class="table-wrap"><table class="stay-table responsive-table">'
             '<tr><th>Kind</th><th>Stay</th><th>Total for the stay</th><th>What it has</th>'
             f'<th>Sources</th></tr>{"".join(rows)}</table></div>'
         )

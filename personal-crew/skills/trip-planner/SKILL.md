@@ -179,7 +179,8 @@ The offline surface is `trip.py`: `init`, `profile`, `skeleton`, `check`, `statu
 records the choice with its reason; `stay` compares somewhere to sleep across kinds — a
 private room, a dorm bed, an apartment, a hotel room — for **one stay of one length for
 one party**, refusing a file whose candidates disagree — and writes the ranking it
-printed to `stays.json`, which the artifact's **Where to sleep** table reads back; `advance`
+printed to `stays.json`, which the artifact's **Places to stay, by city** tables
+read back (legacy one-window workspaces render the old **Where to sleep** table); `advance`
 records a finished stage; `clock`
 reports the run against its limit and writes a labelled `PARTIAL.md` when the limit
 is passed — the limit is a *run's* window, stamped by `init` and restarted with
