@@ -20,6 +20,7 @@ import base64
 import html
 import json
 import mimetypes
+import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -97,6 +98,18 @@ figure{margin:10px 0}
 .city-plan-note{border-left:3px solid var(--line);padding-left:9px;margin:8px 0}
 .city-plan-note b{color:var(--accent)}
 .stay-city{border-top:1px solid var(--line);margin-top:18px;padding-top:8px}
+.reason-list{list-style:none;padding:0;margin:12px 0;display:grid;gap:10px}
+.reason-card{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.reason-index{font-weight:800;color:var(--accent)}
+.reason-card p{margin:0 0 7px}
+.reason-card p:last-of-type{margin-bottom:0}
+.reason-sources{margin-top:8px;padding-top:7px;border-top:1px solid var(--line)}
+.research-log{margin:10px 0;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.research-log summary{cursor:pointer;font-weight:700}
+.research-log ul{margin:10px 0 0;padding-left:1.2rem}
+.booking-facts{display:grid;gap:4px;margin-top:6px}
+.booking-facts div{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:7px}
+.booking-facts b{color:var(--dim);font-size:.82em;text-transform:uppercase;letter-spacing:.04em}
 .table-wrap{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch}
 .responsive-table tbody,.responsive-table tr,.responsive-table td{min-width:0}
 .options-table,.stay-table{table-layout:fixed}
@@ -241,6 +254,18 @@ def _travel_brief(request: dict) -> str:
     )
 
 
+def _prose_blocks(text: object) -> list[str]:
+    """Split authored prose on sentence boundaries without changing its words."""
+    normalised = " ".join(str(text or "").split())
+    if not normalised:
+        return []
+    return [
+        part.strip()
+        for part in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9“⚠])", normalised)
+        if part.strip()
+    ]
+
+
 def _decision_board(
     alternatives: list[dict],
     records: dict[str, dict],
@@ -382,12 +407,21 @@ def _research_coverage(plan: dict, records: dict[str, dict]) -> str:
             + "</table></div>"
         )
     notes = str(research.get("scan_notes") or "")
+    note_blocks = _prose_blocks(notes)
+    note_html = ""
+    if note_blocks:
+        note_html = (
+            f'<details class="research-log" open><summary>Research log · '
+            f'{len(note_blocks)} finding{"s" if len(note_blocks) != 1 else ""}</summary><ul>'
+            + "".join(f"<li>{_esc(note)}</li>" for note in note_blocks)
+            + "</ul></details>"
+        )
     return (
         '<section class="research-coverage"><h2>Research coverage</h2>'
         '<p class="coverage-help meta">This page records what each research lane reached and '
         'what it did not. “Checked” means sources were read, not that every result was found; '
         'blocked lanes stay visible so a gap cannot disappear.</p>'
-        + (f'<p>{_esc(notes)}</p>' if notes else "")
+        + note_html
         + f'<div class="coverage-grid">{"".join(cards)}</div>{provider_html}</section>'
     )
 
@@ -709,14 +743,28 @@ def _item(item: dict, records: dict[str, dict]) -> str:
     booking = raw_booking if isinstance(raw_booking, dict) else ({"note": str(raw_booking)} if raw_booking else {})
     # The key is attacker-influenced too: a booking dict from a page or a writer can put
     # a tag in the key, and escaping only the value left `<script>` alive in the artifact.
-    book_bits = " · ".join(f"{_esc(k)}: {_esc(v)}" for k, v in booking.items() if v)
+    booking_labels = {
+        "route": "Route",
+        "language": "Language",
+        "no_show": "No-show",
+        "note": "Note",
+    }
+    booking_html = ""
+    if booking:
+        rows = "".join(
+            f"<div><b>{_esc(booking_labels.get(str(key), str(key).replace('_', ' ')))}</b>"
+            f"<span>{_esc(value)}</span></div>"
+            for key, value in booking.items() if value
+        )
+        if rows:
+            booking_html = f'<div class="booking-facts">{rows}</div>'
     evidence = ", ".join(_link(rid, records) for rid in _ids(item))
     return (
         f'<li><b>{_esc(item.get("name"))}</b>{address}{flags}'
         f'{hours_html}'
         f'{where}'
         f'<div class="meta">{" · ".join(bits)}</div>'
-        + (f'<div class="meta">booking — {book_bits}</div>' if book_bits else "")
+        + booking_html
         + (f'<div class="meta">source: {evidence}</div>' if evidence else "")
         + "</li>"
     )
@@ -1090,9 +1138,21 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
 
     if _as_list(plan.get("pitch")):
         out.append("<h2>Why this plan</h2>")
-        for entry in [e for e in _as_list(plan.get("pitch")) if isinstance(e, dict)]:
+        reasons = [e for e in _as_list(plan.get("pitch")) if isinstance(e, dict)]
+        out.append('<ol class="reason-list">')
+        for index, entry in enumerate(reasons, 1):
             links = ", ".join(_link(r, records) for r in _ids(entry))
-            out.append(f'<p>{_esc(entry.get("sentence"))} <span class="meta">[{links}]</span></p>')
+            sentences = "".join(
+                f"<p>{_esc(sentence)}</p>"
+                for sentence in _prose_blocks(entry.get("sentence"))
+            )
+            out.append(
+                f'<li class="reason-card"><span class="reason-index">{index:02d}</span>'
+                f'<div><div>{sentences}</div>'
+                + (f'<div class="reason-sources meta">Sources: {links}</div>' if links else "")
+                + "</div></li>"
+            )
+        out.append("</ol>")
 
     emergency = _as_dict(_as_dict(profile.get("categories")).get("emergency_numbers")).get("value")
     out.append("<h2>Sources &amp; evidence</h2>")

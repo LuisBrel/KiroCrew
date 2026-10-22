@@ -3,6 +3,14 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.6.2 — 2026-10-22: structured, readable trip narrative
+
+- **Long rationale paragraphs become numbered decision cards.** Each reason keeps its full sentence, evidence links and read date, but the sources sit in a separate footer instead of interrupting the prose.
+- **Research coverage has a bounded research log.** Long scan notes are split into readable sentences; the duplicated lodging summary in the Japan workspace was removed.
+- **Day-card booking details use named facts.** Route, language and no-show terms appear as separate labelled lines, followed by source links.
+- **The dashboard artifact carries the complete comparison.** It now includes city hooks/pitches, known-for cues, activity links, image sources, stay totals, fee completeness, cancellation terms, booking/terms links and evidence ids.
+- **Mobile remains scannable.** Rationale cards, research notes and booking facts wrap cleanly at phone width without page-level horizontal overflow.
+
 ## 0.6.1 — 2026-10-22: distinct-plan gate and phone-readable comparisons
 
 - **All shortlisted routes must differ.** A three-plan comparison now refuses two

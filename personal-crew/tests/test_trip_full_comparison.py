@@ -249,7 +249,8 @@ class DecisionBoardRenderTests(unittest.TestCase):
 
     def test_the_coverage_matrix_keeps_checked_and_blocked_lanes_visible(self) -> None:
         for phrase in ("Research coverage", "Getting there", "Events and tickets",
-                       "checked", "blocked", "venue calendar requires"):
+                       "checked", "blocked", "venue calendar requires",
+                       "Research log", 'class="research-log"'):
             self.assertIn(phrase, self.html)
         self.assertEqual(self.result["research_categories"], 10)
 

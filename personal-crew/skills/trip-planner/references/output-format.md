@@ -46,6 +46,8 @@ One self-contained HTML file (`trip.html`):
 | Full alternatives | every shortlisted plan shows its own route, total, best-for statement, researched highlights and providers |
 | City gallery | one card per unique stop with a hook, plan-specific pitch, known-for cues, at least two activity links, and a licensed image or credited source link |
 | Accommodation shortlist | per-city hotel/hostel/private-room/apartment/Airbnb/guesthouse types compared on the total for the same party and nights, with terms and public links |
+| Rationale | numbered decision cards keep the reason together and put evidence links in a separate source footer |
+| Research notes | a bounded research-log list, never one large paragraph |
 | Coverage | checked, blocked and not-applicable research lanes remain visible; no empty gap |
 
 Its sections, in the order they are written: **Choose the shape of the trip** (for a
@@ -72,6 +74,7 @@ Each day is a card that works with no network, and carries that day's facts:
 - the opening times **verified**, with the day they were read — the item's `hours`, printed whenever the plan has them (a venue whose hours were never read carries the unverified label instead, per the shared contract);
 - the booking reference **placeholder** (a field the owner fills in), never an
   invented reference;
+- booking route, language and no-show terms as separately labelled facts;
 - the emergency numbers for the destination.
 
 ## 4. The PDF

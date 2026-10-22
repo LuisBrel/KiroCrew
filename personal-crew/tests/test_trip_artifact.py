@@ -87,6 +87,12 @@ class ArtifactTests(unittest.TestCase):
     def test_the_pitch_cites_evidence(self) -> None:
         self.assertIn("Why this plan", self.html)
         self.assertIn("src_0001", self.html)
+        self.assertIn('class="reason-list"', self.html)
+        self.assertIn('class="reason-card"', self.html)
+
+    def test_booking_details_are_split_into_named_facts(self) -> None:
+        self.assertIn('class="booking-facts"', self.html)
+        self.assertIn("<b>No-show</b>", self.html)
 
     def test_the_cli_renders_the_same_page(self) -> None:
         env = {**os.environ, "TRIPDESK_DATA_DIR": str(self.root / "data"), "PYTHONDONTWRITEBYTECODE": "1"}
