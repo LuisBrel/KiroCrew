@@ -110,11 +110,10 @@ figure{margin:10px 0}
 .stay-table th:nth-child(4){width:24%}
 .stay-table th:nth-child(5){width:22%}
 .evidence-table{table-layout:fixed}
-.evidence-table th:nth-child(1){width:9%}
-.evidence-table th:nth-child(2){width:43%}
-.evidence-table th:nth-child(3){width:27%}
-.evidence-table th:nth-child(4){width:10%}
-.evidence-table th:nth-child(5){width:11%}
+.evidence-table th:nth-child(1){width:8%}
+.evidence-table th:nth-child(2){width:42%}
+.evidence-table th:nth-child(3){width:30%}
+.evidence-table th:nth-child(4){width:20%}
 @media(max-width:860px){.plan-grid{grid-template-columns:1fr}.coverage-grid{grid-template-columns:1fr}.city-grid{grid-template-columns:1fr}.travel-brief{grid-template-columns:1fr}.evidence-table{min-width:760px}.table-wrap table:not(.options-table):not(.stay-table):not(.evidence-table){min-width:520px}}
 @media(max-width:700px){.responsive-table{display:block;width:100%;min-width:0;table-layout:auto}.responsive-table tr{display:block;border:1px solid var(--line);border-radius:12px;background:var(--card);margin:10px 0;padding:8px 12px}.responsive-table tr:first-child{display:none}.responsive-table td{display:grid;grid-template-columns:minmax(88px,30%) minmax(0,1fr);gap:12px;border-bottom:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere}.responsive-table td:last-child{border-bottom:0;padding-bottom:2px}.responsive-table td::before{content:attr(data-label);color:var(--dim);font-size:.76rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase}.responsive-table td>.cell-value{grid-column:2;min-width:0}.responsive-table td>.cell-value .meta{margin-top:3px}}
 @media(prefers-color-scheme:dark){.status.checked{background:#173c29;color:#a8e7c1}.status.blocked{background:#4a350e;color:#ffe0a0}.status.not_applicable{background:#303038;color:#d0d0d8}}
@@ -1110,11 +1109,12 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
             status = f'<span class="blocked">{_esc(rec.get("status"))}</span>' if rec.get("status") != "read" else "read"
             rows.append(
                 f'<tr><td>{_esc(rec["id"])}</td><td>{_esc(rec.get("claim"))}</td>'
-                f'<td>{_link(rec["id"], records)}</td><td>{status}</td><td>{_esc(str(rec.get("trust")))}</td></tr>'
+                f'<td>{_link(rec["id"], records)}</td>'
+                f'<td>{status}<div class="meta">trust: {_esc(str(rec.get("trust")))}</div></td></tr>'
             )
         out.append(
             '<div class="table-wrap"><table class="evidence-table">'
-            f'<tr><th>id</th><th>Claim</th><th>Source</th><th>Status</th><th>Trust</th></tr>'
+            f'<tr><th>id</th><th>Claim</th><th>Source</th><th>Status · trust</th></tr>'
             f'{"".join(rows)}</table></div>'
         )
 
