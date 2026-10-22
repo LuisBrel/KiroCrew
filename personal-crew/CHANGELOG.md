@@ -3,7 +3,7 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
-## 0.5.0 — 2026-10-22: reusable opportunity alerts with clean iMessage output
+## 0.5.0 — 2026-10-22: opportunity alerts and three-plan trip comparison
 
 - **New `opportunity-alerts` skill.** A watch can follow a public ticket, event,
   travel or deal page and fire only on a real transition: an option appears or
@@ -38,6 +38,26 @@ consolidation round reports, not here.
   checkpoints, installation, due scheduling and iMessage-to-dashboard fallback.
   Live installation and
   end-to-end gateway delivery are recorded separately in the session evidence.
+- **Trip Desk now drafts three complete plans by default for a country, region or
+  full holiday.** Each plan carries its own route, cities and nights, researched
+  highlights, transport/lodging/activity providers, best-for statement and
+  tradeoffs. The two-plan format remains backward compatible.
+- **A visual decision board joins the cited itinerary.** The self-contained HTML
+  shows responsive plan cards with route diagrams, totals, highlights and
+  provider disclosures, marks the selected plan, then expands the chosen route into
+  the full day-by-day plan. Mobile and print layouts remain supported.
+- **Ten research lanes make “scan everything” testable and honest.** Getting
+  there, intercity transport, lodging, activities, events, food, local transport,
+  entry/money, safety/health/access and availability/booking are checked, blocked
+  or not applicable. A missing lane fails the gate; every checked lane cites
+  evidence, and every blocked lane states its gap.
+- **The design does not claim omniscience.** Discovery lists remain leads rather
+  than facts. The artifact says what was searched, what was blocked and what still
+  needs a call or a fresh read; it never claims every activity, event or provider
+  in a country was found.
+- **Regression cover:** eleven focused comparison tests plus the 71-file Personal
+  Crew acceptance scope cover full-route validation, route differentiation,
+  visual cards, coverage gaps, script-free offline output and legacy compatibility.
 
 ## 0.4.0 — 2026-10-15: Trip Desk — trip planning for any country, with a citation spine
 

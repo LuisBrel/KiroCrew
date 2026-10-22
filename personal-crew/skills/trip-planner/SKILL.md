@@ -45,7 +45,6 @@ composing; this file is the router and the gate contract, not the manual.
 | Reusable iMessage alerts for fares, tickets or availability | the `opportunity-alerts` skill |
 | Venue facts (hours, address, price, booking, constraints) | [`../../sops/venue-verification.md`](../../sops/venue-verification.md) |
 | Driving a website, a search box, a booking page | the `ego-browser` skill and its site packs |
-| A continuing watch for a fare drop, ticket release or availability | the `opportunity-watch` skill |
 
 Standard run: **Intake → Profile → Three route hypotheses → Shortlist → Research →
 Compose → Check → Present.** Two checkpoints stop for the user: the intake
@@ -126,8 +125,9 @@ verified. Every sentence in it maps to an evidence id.
 
 The same pitch also ships as `PROVENANCE.md` beside the plan, with the **recorded
 choice** and the cheaper option it gave up. A shortlist never chosen between fails
-`check`: two to four alternatives exist so that one is picked and the reason written
-down (`trip.py compare <slug> --choose <id> --why "…"`).
+`check`: three complete plans exist by default so that one is picked and the reason
+written down (`trip.py compare <slug> --choose <id> --why "…"`). Two or four are
+allowed only when explicitly requested.
 
 **Delivery, and who does which part.** The plan page is the artifact
 (`data/trips/<slug>/trip.html`); the print edition is built host-side from the same
@@ -144,10 +144,10 @@ substitute a note to yourself.
 
 **An active watch is a separate resource.** A trip plan can recommend what is
 worth monitoring, but it does not silently start a poller. When the owner asks,
-create an `opportunity-watch` with a maximum price, release phrase or observation
+create an `opportunity-alerts` watch with a maximum price, release phrase or observation
 field, show the exact source and threshold, and keep delivery in that skill. The
 trip workspace remains the plan; the watch keeps its own last-good values and
-pending alerts under `data/watches/`.
+pending alerts under `data/alerts/`.
 
 ## Fan-out and state
 

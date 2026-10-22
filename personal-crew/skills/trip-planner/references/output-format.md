@@ -93,7 +93,7 @@ different output.
 | the print edition | the host-side PDF builder | the same page, with a cover and a footer, for paper or a phone |
 | the dashboard library | a host-side publisher through the **local dashboard API** (the app's own `kirocrew token` CLI, one fresh token per request, loopback only) | one artifact slug per trip, `trip-<slug>`, updated in place: re-publishing adds no duplicate, and the library keeps the history |
 | the notification centre | the agent's own `send_notification` tool (`@kirocrew-core`), which this agent holds for exactly this | one entry per finished plan, posted by the agent itself. The route behind the tool (`POST /api/notifications/agent`) is internal-secret-guarded and validates the calling session, so a host script cannot and should not reach it; the artifact above is what makes the plan findable from the phone |
-| an active opportunity watch | the separate `opportunity-watch` skill and its zero-model script cron | transition-only owner-DM iMessage and dashboard alerts for a stated fare, ticket-release, availability or deal condition; never a second booking authority |
+| an active opportunity watch | the separate `opportunity-alerts` skill and its owner-approved host watcher | transition-only owner-DM iMessage and dashboard alerts for a stated fare, ticket-release, availability or deal condition; never a second booking authority |
 
 The publisher builds its text from the workspace through this skill's own engine, so
 the published artifact cannot disagree with the plan on disk. It is run by the host,
