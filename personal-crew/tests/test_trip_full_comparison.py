@@ -186,7 +186,7 @@ class DecisionBoardRenderTests(unittest.TestCase):
         self.assertIn(".stay-section>h2,.stay-section>p{display:none}", self.html)
         self.assertIn(".booking-facts div{display:inline}", self.html)
         self.assertIn(".booking-facts b{margin-right:4px}", self.html)
-        self.assertIn(".pace-grid{page-break-before:always", self.html)
+        self.assertIn(".pace-grid{page-break-before:auto;break-before:auto", self.html)
         self.assertIn(".item-source{display:none}", self.html)
         self.assertIn(".pace-card,.pace-card .variant,.pace-card li{page-break-inside:auto", self.html)
         self.assertIn(".daycard{font-size:9.5pt;line-height:1.28}", self.html)

@@ -3,6 +3,12 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.7.8 — 2026-10-23: alternatives use the remaining printed space
+
+- Chill and active alternatives now follow the recommended programme when they
+  fit, instead of always starting a new page with mostly empty space.
+- Individual alternative cards still avoid being split across pages.
+
 ## 0.7.7 — 2026-10-23: dense days stay on one printed sheet
 
 - Printed day cards now use a compact A4 rhythm for their heading, safety line,

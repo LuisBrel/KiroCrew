@@ -529,6 +529,14 @@ class ProseFormattingTests(unittest.TestCase):
         )
         self.assertIn(".print-activity-city li{page-break-inside:avoid", PRINT_OVERRIDES)
 
+    def test_print_alternatives_follow_the_day_when_space_remains(self) -> None:
+        from render_trip_artifact import PRINT_OVERRIDES
+
+        self.assertIn(
+            ".pace-grid{page-break-before:auto;break-before:auto;margin-top:8px}",
+            PRINT_OVERRIDES,
+        )
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
