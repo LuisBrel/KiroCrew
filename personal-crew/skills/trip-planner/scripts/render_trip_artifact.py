@@ -251,6 +251,7 @@ PRINT_OVERRIDES = """
   .daycard .meta{font-size:8.1pt}
   .pace-grid{page-break-before:auto;break-before:auto;margin-top:8px}
   .pace-card{margin:8px 0;padding:9px 11px}
+  .pace-card h3{page-break-after:avoid;break-after:avoid}
   .item-source{display:none}
   .booking-facts{font-size:.78em}
   .booking-facts div{display:inline}

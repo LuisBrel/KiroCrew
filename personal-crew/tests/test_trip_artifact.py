@@ -536,6 +536,7 @@ class ProseFormattingTests(unittest.TestCase):
             ".pace-grid{page-break-before:auto;break-before:auto;margin-top:8px}",
             PRINT_OVERRIDES,
         )
+        self.assertIn(".pace-card h3{page-break-after:avoid;break-after:avoid}", PRINT_OVERRIDES)
 
 
 if __name__ == "__main__":

@@ -3,6 +3,11 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.7.9 — 2026-10-23: keep alternative headings with their choices
+
+- A printed chill/active alternative heading now stays on the same page as its
+  first choice, preventing an orphaned heading at the bottom of a dense day.
+
 ## 0.7.8 — 2026-10-23: alternatives use the remaining printed space
 
 - Chill and active alternatives now follow the recommended programme when they
