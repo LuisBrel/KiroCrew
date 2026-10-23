@@ -7,6 +7,8 @@ consolidation round reports, not here.
 
 - A printed chill or active alternative card stays on one page instead of
   splitting its heading and choices across two sheets.
+- The two compact alternative cards print side by side, so a day with both
+  variants no longer needs a mostly empty continuation sheet.
 - The compact alternative summary hides the slot-alternative block that already
   appears in the recommended programme, so both variants fit where space allows.
 

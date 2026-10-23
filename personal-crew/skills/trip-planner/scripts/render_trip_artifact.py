@@ -249,7 +249,7 @@ PRINT_OVERRIDES = """
   .daycard .program-label{margin:5px 0 1px}
   .daycard .alternative-list{padding:6px 8px;margin-top:4px}
   .daycard .meta{font-size:8.1pt}
-  .pace-grid{page-break-before:auto;break-before:auto;margin-top:6px}
+  .pace-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;page-break-before:auto;break-before:auto;margin-top:6px}
   .pace-card{margin:5px 0;padding:7px 9px;font-size:8.5pt;line-height:1.2;page-break-inside:avoid;break-inside:avoid}
   .pace-card h3{font-size:10pt;margin:0 0 2px}
   .pace-card ul{margin:2px 0}

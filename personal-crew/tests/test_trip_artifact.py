@@ -533,7 +533,8 @@ class ProseFormattingTests(unittest.TestCase):
         from render_trip_artifact import PRINT_OVERRIDES
 
         self.assertIn(
-            ".pace-grid{page-break-before:auto;break-before:auto;margin-top:6px}",
+            ".pace-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));"
+            "gap:8px;page-break-before:auto;break-before:auto;margin-top:6px}",
             PRINT_OVERRIDES,
         )
         self.assertIn(".pace-card h3{page-break-after:avoid;break-after:avoid}", PRINT_OVERRIDES)
