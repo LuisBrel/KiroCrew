@@ -44,6 +44,9 @@ EXCLUDED = (
     "learning-hub/data/",
     ".build/sessions/",
     ".build/worktrees/",
+    # Reproducible release bundles are generated and ignored. They preserve the
+    # source tree's historical machine-path records but are not canonical source.
+    ".build/releases/",
     # Model-bakeoff and image-test scratch: logs and one-off runners, git-ignored, never
     # shipped. They print the model directories they ran from, which is the point of a log.
     ".build/bakeoff/",
