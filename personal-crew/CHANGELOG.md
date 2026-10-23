@@ -3,6 +3,13 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.7.2 — 2026-10-23: accurate transfer durations in route cards
+
+- The selected route's transfer cards now derive duration from timezone-aware
+  departure and arrival timestamps when no explicit `minutes` field is present.
+  This removes the misleading `? min` shown for flight and rail legs in the print
+  edition while keeping “duration not recorded” for genuinely incomplete legs.
+
 ## 0.7.1 — 2026-10-23: readable route decisions and truthful evidence history
 
 - **The first screen now states the trip shape.** Days, bases, places in play and the

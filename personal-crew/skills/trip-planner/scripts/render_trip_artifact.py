@@ -21,6 +21,7 @@ import html
 import json
 import mimetypes
 import re
+from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -560,6 +561,8 @@ def _route_leg_cards(legs: list[dict], records: dict[str, dict]) -> str:
     for index, leg in enumerate(legs, 1):
         if not isinstance(leg, dict):
             continue
+        minutes = _leg_minutes(leg)
+        duration = _duration_label(minutes)
         price = _as_dict(leg.get("price"))
         price_line = ""
         if price.get("amount") is not None:
@@ -573,7 +576,7 @@ def _route_leg_cards(legs: list[dict], records: dict[str, dict]) -> str:
             f'<div class="kicker">Leg {index}</div>'
             f'<h3>{_esc(leg.get("from"))} → {_esc(leg.get("to"))}</h3>'
             f'<p class="pills"><span class="pill">{_esc(leg.get("mode") or "transfer")}</span>'
-            f'<span class="pill">{_esc(leg.get("minutes") or "?")} min</span>'
+            f'<span class="pill">{_esc(duration)}</span>'
             f'{"<span class=pill>travel day</span>" if leg.get("travel_day") else ""}</p>'
             f'<p class="meta">Departs {_esc(leg.get("depart") or "not recorded")} · '
             f'arrives {_esc(leg.get("arrive") or "not recorded")}</p>'
@@ -584,6 +587,37 @@ def _route_leg_cards(legs: list[dict], records: dict[str, dict]) -> str:
             "</article>"
         )
     return f'<div class="leg-grid">{"".join(cards)}</div>' if cards else ""
+
+
+def _leg_minutes(leg: dict) -> int | None:
+    """Duration from an explicit value or from timezone-aware ISO endpoints."""
+    explicit = leg.get("minutes")
+    if isinstance(explicit, (int, float)) and not isinstance(explicit, bool) and explicit > 0:
+        return int(round(explicit))
+    depart = str(leg.get("depart") or "").strip()
+    arrive = str(leg.get("arrive") or "").strip()
+    if not depart or not arrive:
+        return None
+    try:
+        start = datetime.fromisoformat(depart.replace("Z", "+00:00"))
+        end = datetime.fromisoformat(arrive.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if start.tzinfo is None or end.tzinfo is None:
+        return None
+    minutes = int(round((end - start).total_seconds() / 60))
+    return minutes if minutes > 0 else None
+
+
+def _duration_label(minutes: int | None) -> str:
+    if minutes is None:
+        return "duration not recorded"
+    hours, rest = divmod(minutes, 60)
+    if hours and rest:
+        return f"{hours} h {rest} min"
+    if hours:
+        return f"{hours} h"
+    return f"{rest} min"
 
 
 def _trip_summary(skeleton: dict, alternatives: list[dict], plan: dict) -> str:

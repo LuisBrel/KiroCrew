@@ -126,6 +126,19 @@ class ArtifactTests(unittest.TestCase):
         self.assertIn("2h20", html)
         self.assertNotIn("<svg", html)
 
+    def test_leg_cards_derive_duration_when_only_iso_endpoints_are_present(self) -> None:
+        from render_trip_artifact import _route_leg_cards
+
+        html = _route_leg_cards([{
+            "from": "Tokyo", "to": "Kyoto", "mode": "rail",
+            "depart": "2027-03-24T09:00+09:00",
+            "arrive": "2027-03-24T11:20+09:00",
+            "arrival_date": "2027-03-24",
+            "tz_offset": "+09:00",
+        }], {})
+        self.assertIn("2 h 20 min", html)
+        self.assertNotIn("? min", html)
+
     def test_the_pitch_cites_evidence(self) -> None:
         self.assertIn("Why this plan", self.html)
         self.assertIn("src_0001", self.html)
