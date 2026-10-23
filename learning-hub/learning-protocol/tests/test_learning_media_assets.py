@@ -15,10 +15,11 @@ VALID=b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 710 235"><rect x="2
 
 class AssetTests(unittest.TestCase):
     def setUp(self):
-        # load_states() resolves rows against the root it is given, so a plain temp root suffices.
+        # Resolve the temp root: macOS /var is a symlink and load_states() correctly
+        # refuses any SVG path with a symlink component.
         self.temp=tempfile.TemporaryDirectory(prefix="_asset-test-")
         self.addCleanup(self.temp.cleanup)
-        self.root=Path(self.temp.name);(self.root/"assets/learning-media").mkdir(parents=True)
+        self.root=Path(self.temp.name).resolve();(self.root/"assets/learning-media").mkdir(parents=True)
         self.path=self.root/"assets/learning-media/one.svg";self.path.write_bytes(VALID)
         self.row={"path":"assets/learning-media/one.svg","sha256":hashlib.sha256(VALID).hexdigest(),"at":0,"alt":"A single orange group."}
     def test_safe_svg_rasterizes_and_states_switch_without_tween(self):

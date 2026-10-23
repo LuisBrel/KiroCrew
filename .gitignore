@@ -22,6 +22,7 @@ learning-hub/learning-protocol/output/
 .kirocrew-deps/
 .kirocrew-deps-staging-*/
 .pytest_cache/
+*.egg-info/
 
 # Playwright CLI page snapshots are disposable test/debug output.
 .playwright-cli/

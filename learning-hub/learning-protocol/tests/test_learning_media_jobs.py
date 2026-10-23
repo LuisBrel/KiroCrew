@@ -20,10 +20,12 @@ class JobTests(unittest.TestCase):
         # these tests while the guard was right.
         self.root=Path(self.temp.name).resolve()
         (self.root/"knowledge/learning-hub").mkdir(parents=True, exist_ok=True)
+        self.state=self.root/"output/learner-workspaces/learning-hub"
+        self.state.mkdir(parents=True, exist_ok=True)
         (self.root/"knowledge/learning-hub/catalog.json").write_text(json.dumps({"courses":
             [{"id": course} for course in ("math-analysis","computer-vision","statistics",
                                               "artificial-intelligence","german","python")], "policy":{}}))
-        self.config={"protocol_root":str(self.root),"state_root":str(self.root/"output/learner-workspaces/learning-hub")}
+        self.config={"protocol_root":str(self.root),"state_root":str(self.state)}
         self.node={"id":"whole","shape":"rect","x":80,"y":100,"width":250,"height":100,"color":"#C8613A","label":"One whole"}
     def test_authored_family_courses_are_accepted(self):
         """A hard-coded six-course set refused media jobs for the two authored families.
@@ -41,12 +43,12 @@ class JobTests(unittest.TestCase):
 
     def test_job_lookup_is_course_bound(self):
         identifier="video-"+"a"*24
-        folder=self.root/"output/media-explainers/_jobs"/identifier;folder.mkdir(parents=True)
+        folder=self.state/"media-explainers/_jobs"/identifier;folder.mkdir(parents=True)
         jobs.write_json(folder/"status.json",{"course_id":"math-analysis","job_id":identifier,"status":"completed"})
         self.assertEqual(jobs.job_status(self.config,"math-analysis",identifier)["status"],"completed")
         with self.assertRaises(KeyError):jobs.job_status(self.config,"german",identifier)
         with self.assertRaises(ValueError):jobs.job_status(self.config,"math-analysis","../escape")
-    def test_symlink_and_alternate_state_root_refused(self):
+    def test_symlink_and_missing_state_root_refused(self):
         with self.assertRaises(ValueError):jobs.roots({**self.config,"state_root":str(self.root/"other")},"math-analysis")
         link=self.root/"link";symlink_to(link,self.root)
         with self.assertRaises(ValueError):jobs.checked(link/"output")
@@ -55,7 +57,7 @@ class JobTests(unittest.TestCase):
 
     def test_expired_queued_worker_never_renders_or_registers(self):
         identifier="video-"+"c"*24
-        folder=self.root/"output/media-explainers/_jobs"/identifier;folder.mkdir(parents=True)
+        folder=self.state/"media-explainers/_jobs"/identifier;folder.mkdir(parents=True)
         jobs.write_json(folder/"status.json",{"course_id":"math-analysis","job_id":identifier,"status":"queued","deadline":0})
         jobs.write_json(folder/"request.json",{"config":self.config,"course_id":"math-analysis","job_id":identifier})
         fd=os.open(folder/"lock",os.O_CREAT|os.O_RDWR,0o600)
@@ -66,14 +68,14 @@ class JobTests(unittest.TestCase):
         self.assertEqual(status["status"],"failed")
         # No provider is wired, so the job fails closed without fabricating a video.
         self.assertIn("no video-generation route is connected",status["message"])
-        self.assertEqual(sorted(p.name for p in (self.root/"output/media-explainers").iterdir()),["_jobs"])
+        self.assertEqual(sorted(p.name for p in (self.state/"media-explainers").iterdir()),["_jobs"])
         with self.assertRaises(OSError):os.fstat(fd)
 
 
 
     def test_elapsed_job_is_failure_not_completion(self):
         identifier="video-"+"b"*24
-        folder=self.root/"output/media-explainers/_jobs"/identifier;folder.mkdir(parents=True)
+        folder=self.state/"media-explainers/_jobs"/identifier;folder.mkdir(parents=True)
         jobs.write_json(folder/"status.json",{"course_id":"math-analysis","job_id":identifier,"status":"running","deadline":0})
         self.assertEqual(jobs.job_status(self.config,"math-analysis",identifier)["status"],"failed")
 

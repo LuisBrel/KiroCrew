@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 import shutil
@@ -23,7 +22,9 @@ GERMAN_A1_SOURCES = [
     "evidence/IDS-SPATIAL-20260907.txt",
     "evidence/IDS-SPATIAL-R2-20260907-20260907.txt",
 ]
-# math_analysis's intake sources (R24 Q's real intake) and the IU originals its contract still names but this PC lacks.
+# math_analysis's contract names local course files, extracted source excerpts and three
+# IU originals. The clean source checkout tracks only the first two course files, so
+# the audit must report the other ten as missing rather than borrowing ignored output.
 MATH_SOURCES = [
     "COURSE_PROJECT.md",
     "Visual_Teaching_20260906.md",
@@ -158,53 +159,46 @@ class UnifiedForgeTests(unittest.TestCase):
         self.assertEqual(report["summary"]["invalid"], 0)
         self.assertGreaterEqual(report["summary"]["valid"], 8)
         self.assertGreaterEqual(report["summary"]["reproducibly_grounded"], 4)
-        # R24: cloud_computing, introduction_to_computer_vision, math_analysis and statistics (the last four without
-        # sources) each gained a real intake manifest, so no audited course is contract-only any more.
-        self.assertEqual(report["summary"]["contract_only"], 0)
+        # Ignored output/ is absent in a clean checkout. Four tracked German source sets
+        # are reproducible locally; the other nine contracts correctly report missing
+        # generated sources instead of pretending they are present.
+        self.assertEqual(report["summary"]["reproducibly_grounded"], 4)
+        self.assertEqual(report["summary"]["contract_only"], 9)
+        self.assertEqual(report["pending_synthesis"], [])
         by_slug = {row["slug"]: row for row in report["courses"]}
-        # german_a1 has the factory's own intake manifest (R17 K7), so the audit reports intake_manifest. Pin the
-        # status, the exact 7 sources that both the manifest and the contract name, and each source's hash on disk.
+        # german_a1 has all seven tracked source files, so its content contract is
+        # reproducible from the repository alone.
         a1 = by_slug["german_a1"]
-        self.assertEqual(a1["provenance_status"], "intake_manifest")
+        self.assertEqual(a1["provenance_status"], "local_sources_complete")
         self.assertTrue(a1["reproducibly_grounded"])
         self.assertEqual(a1["generated_source_count"], len(GERMAN_A1_SOURCES))
         self.assertEqual(a1["missing_generated_sources"], [])
         course = ROOT / "input" / "german_a1"
         package = json.loads((course / "study_package.json").read_text(encoding="utf-8"))
         self.assertEqual(sorted(package["meta"]["generated_from"]), GERMAN_A1_SOURCES)
-        manifest = json.loads(
-            (ROOT / "output" / "german_a1" / "assets" / "intake" / "manifest.json").read_text(encoding="utf-8"))
-        self.assertEqual(manifest["course_slug"], "german_a1")
-        self.assertEqual(sorted(source["path"] for source in manifest["sources"]), GERMAN_A1_SOURCES)
-        self.assertEqual(manifest["summary"]["total_sources"], len(GERMAN_A1_SOURCES))
-        for source in manifest["sources"]:
-            self.assertEqual(source["status"], "extracted", source["path"])
-            self.assertEqual(hashlib.sha256((course / source["path"]).read_bytes()).hexdigest(), source["sha256"],
-                             source["path"])
-        # math_analysis has the factory's own intake manifest (R24 Q): verified open-licence excerpts in sources/.
-        # The three IU originals stay in meta.generated_from and are reported missing (not on this PC).
+        for source in GERMAN_A1_SOURCES:
+            self.assertTrue((course / source).is_file(), source)
+        # math_analysis remains structurally valid but not reproducible in a clean
+        # checkout because neither the IU originals nor the source excerpts are tracked.
         ma = by_slug["math_analysis"]
-        self.assertEqual(ma["provenance_status"], "intake_manifest")
-        self.assertTrue(ma["reproducibly_grounded"])
-        self.assertEqual(ma["missing_generated_sources"], MATH_IU_MISSING)
+        self.assertEqual(ma["provenance_status"], "contract_only")
+        self.assertFalse(ma["reproducibly_grounded"])
+        self.assertEqual(len(ma["missing_generated_sources"]), 10)
+        self.assertTrue(set(MATH_IU_MISSING) <= set(ma["missing_generated_sources"]))
         course = ROOT / "input" / "math_analysis"
-        manifest = json.loads(
-            (ROOT / "output" / "math_analysis" / "assets" / "intake" / "manifest.json").read_text(encoding="utf-8"))
-        self.assertEqual(manifest["course_slug"], "math_analysis")
-        self.assertEqual(sorted(source["path"] for source in manifest["sources"]), MATH_SOURCES)
-        for source in manifest["sources"]:
-            self.assertEqual(source["status"], "extracted", source["path"])
-            self.assertEqual(hashlib.sha256((course / source["path"]).read_bytes()).hexdigest(), source["sha256"],
-                             source["path"])
-        # R24 B8 built artificial_intelligence from verified public sources: no course is pending synthesis any more,
-        # and the AI course is audited, valid, with the factory's own intake manifest and all 195 cited sources on disk.
-        self.assertEqual(report["pending_synthesis"], [])
+        package = json.loads((course / "study_package.json").read_text(encoding="utf-8"))
+        self.assertEqual(
+            sorted(package["meta"]["generated_from"]),
+            sorted(MATH_SOURCES + MATH_IU_MISSING),
+        )
+        # Artificial intelligence remains a valid 195-source contract, but a clean
+        # source checkout does not contain those generated source files.
         ai = by_slug["artificial_intelligence"]
         self.assertTrue(ai["valid"])
-        self.assertEqual(ai["provenance_status"], "intake_manifest")
-        self.assertTrue(ai["reproducibly_grounded"])
+        self.assertEqual(ai["provenance_status"], "contract_only")
+        self.assertFalse(ai["reproducibly_grounded"])
         self.assertEqual(ai["generated_source_count"], 195)
-        self.assertEqual(ai["missing_generated_sources"], [])
+        self.assertEqual(len(ai["missing_generated_sources"]), 195)
 
     def test_workspace_template_contains_unified_directories(self):
         for rel in ["courses", "artifacts", "skills", "compilation", "curricula"]:

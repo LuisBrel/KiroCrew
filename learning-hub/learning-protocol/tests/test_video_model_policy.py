@@ -25,13 +25,14 @@ class VideoPolicyTests(unittest.TestCase):
             (root/"knowledge/learning-hub/catalog.json").write_text(json.dumps({"courses":
                 [{"id": course} for course in ("math-analysis","computer-vision","statistics",
                                                "artificial-intelligence","german","python")], "policy":{}}))
-            config={"protocol_root":str(root),"state_root":str(root/"output/learner-workspaces/learning-hub")}
+            state=root/"learner-state";state.mkdir()
+            config={"protocol_root":str(root),"state_root":str(state)}
             with patch("subprocess.Popen") as launch, patch("learning_hub.LearningHub") as hub:
                 for course in jobs.course_ids(root):
                     with self.subTest(course=course),self.assertRaisesRegex(ValueError,"video-generation model"):
                         jobs.create_job(config,course,"artifact-example")
                 launch.assert_not_called();hub.assert_not_called()
-            self.assertEqual(sorted(p.name for p in root.iterdir()),["knowledge"])
+            self.assertEqual(sorted(p.name for p in root.iterdir()),["knowledge","learner-state"])
     def test_direct_and_worker_drawing_routes_are_retired(self):
         with tempfile.TemporaryDirectory() as directory:
             dest=Path(directory)/"output"

@@ -108,8 +108,11 @@ def test_invalid_learner_identity_is_denied(invalid):
     with pytest.raises(ValueError):owner.build_plan(ROOT,ROOT/'output/learner-workspaces/learning-hub',invalid)
 
 
-def test_owner_cannot_select_another_workspace(tmp_path):
-    with pytest.raises(ValueError):owner.build_plan(ROOT,tmp_path,'learner')
+def test_owner_accepts_absolute_external_workspace_but_not_relative(tmp_path):
+    plan=owner.build_plan(ROOT,tmp_path,'learner')
+    assert plan['state_root']==str(tmp_path.absolute())
+    with pytest.raises(ValueError,match='absolute'):
+        owner.build_plan(ROOT,Path('relative/learner-state'),'learner')
 
 
 def test_existing_owner_mismatch_prevents_both_course_writes():
