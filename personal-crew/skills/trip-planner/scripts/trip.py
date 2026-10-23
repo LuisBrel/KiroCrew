@@ -915,9 +915,9 @@ def build_parser() -> argparse.ArgumentParser:
             cmd.add_argument(
                 "--edition",
                 choices=("full", "pocket"),
-                default="full",
-                help="full writes trip.html with every comparison and evidence claim; "
-                     "pocket writes trip-pocket.html for the carried daily field guide",
+                default="pocket",
+                help="pocket (default) writes the reviewable carried field guide; "
+                     "full writes the audit edition and must be requested only after review",
             )
         cmd.set_defaults(func=func)
 

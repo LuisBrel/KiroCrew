@@ -354,7 +354,19 @@ def _link(rid: str, records: dict[str, dict]) -> str:
     return f'{label} <span class="meta">({tag})</span>{warn}'
 
 
-def _compact_day_sources(day: dict, records: dict[str, dict]) -> str:
+def _full_edition_marker(available: bool, *, label: str = "the complete edition") -> str:
+    """A working link only when the audit edition actually exists."""
+    if available:
+        return f'<a href="trip.html">{_esc(label)}</a>'
+    return f"{_esc(label)} (available on request after review)"
+
+
+def _compact_day_sources(
+    day: dict,
+    records: dict[str, dict],
+    *,
+    full_edition_available: bool,
+) -> str:
     """One traceable source line for a carried day, instead of a URL under every item."""
     ids: list[str] = []
     variant_items = _as_dict(day.get("variants"))
@@ -394,7 +406,9 @@ def _compact_day_sources(day: dict, records: dict[str, dict]) -> str:
     return (
         '<p class="day-source-line"><b>Sources</b> '
         + (", ".join(links) if links else "none recorded")
-        + ' · full dates and claims in <a href="trip.html">the complete edition</a></p>'
+        + " · full dates and claims in "
+        + _full_edition_marker(full_edition_available)
+        + "</p>"
     )
 
 
@@ -835,6 +849,7 @@ def _pocket_stays(
     *,
     chosen_plan_id: str = "",
     route: dict | None = None,
+    full_edition_available: bool,
 ) -> str:
     """One decision per city for the carried field guide.
 
@@ -906,8 +921,9 @@ def _pocket_stays(
     return (
         '<section class="pocket-stays"><h2>Stay decisions</h2>'
         '<p class="meta">The complete candidate comparison and rejected stays remain in '
-        '<a href="trip.html">the full edition</a>.</p>'
-        f'<div class="pocket-stay-list">{"".join(cards)}</div></section>'
+        + _full_edition_marker(full_edition_available, label="the full edition")
+        + ".</p>"
+        + f'<div class="pocket-stay-list">{"".join(cards)}</div></section>'
     )
 
 
@@ -1656,6 +1672,7 @@ def render(slug: str, *, declared: list[str] | None = None, edition: str = "full
             "request.json exists but is not a readable intake — check refuses this workspace, "
             "so there is nothing to render")
     data = workspace.load(slug)
+    full_edition_available = (base / "trip.html").is_file()
     # `or {}` keeps a non-empty list or string, so a single wrong-typed top-level value used
     # to reach the first `.get()` and end the render in a traceback. Everything the page
     # reads is coerced here; the gate names the type it should have been.
@@ -1702,7 +1719,9 @@ def render(slug: str, *, declared: list[str] | None = None, edition: str = "full
             '<h2>Pocket field guide</h2>'
             '<p>Carry this version for the route, stay decisions and day-by-day '
             'programme. It leaves out the repeated alternative tables and full evidence '
-            'claims; those stay in <a href="trip.html">the complete edition</a>.</p>'
+            "claims; those stay in "
+            + _full_edition_marker(full_edition_available)
+            + ".</p>"
             + (f'<p><b>Route</b> — {_esc(route_line)}</p>' if route_line else "")
             + '</section>'
         )
@@ -1940,6 +1959,7 @@ def render(slug: str, *, declared: list[str] | None = None, edition: str = "full
             records,
             chosen_plan_id=str(chosen.get("id") or ""),
             route=_as_dict(chosen_alt.get("route")) or skeleton,
+            full_edition_available=full_edition_available,
         ))
     if stay_groups and not pocket:
         if not isinstance(stay_groups, list) or not all(isinstance(group, dict) for group in stay_groups):
@@ -2114,7 +2134,11 @@ def render(slug: str, *, declared: list[str] | None = None, edition: str = "full
                 + "</div>"
             )
         if pocket:
-            out.append(_compact_day_sources(day, records))
+            out.append(_compact_day_sources(
+                day,
+                records,
+                full_edition_available=full_edition_available,
+            ))
         out.append("</section>")
 
     budget = _as_dict(plan.get("budget"))
@@ -2179,7 +2203,8 @@ def render(slug: str, *, declared: list[str] | None = None, edition: str = "full
             f'<p>{len(records)} dated evidence record(s) support this plan. Each activity '
             'keeps its source id and read date beside it. The complete claims, rejected '
             'options, city galleries, provider tables and every stay candidate are in '
-            '<a href="trip.html">the full edition</a>.</p></section>'
+            + _full_edition_marker(full_edition_available, label="the full edition")
+            + ".</p></section>"
         )
     out.append('<section class="evidence-section"><h2>Sources &amp; evidence</h2>')
     if emergency:

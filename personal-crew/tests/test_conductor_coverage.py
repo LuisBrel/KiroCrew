@@ -122,6 +122,16 @@ class ConductorKnowsEveryAction(unittest.TestCase):
             self.assertIn("personal-assistant", text)
         self.assertFalse({"web_search", "web_fetch"} & set(AGENT["tools"]), "the conductor never goes online")
 
+    def test_trip_phases_are_routed_to_the_assistant_not_executed_by_the_conductor(self):
+        text = " ".join(PROMPT.split())
+        self.assertIn("explain the current phase", text)
+        self.assertIn("never generate a route, HTML, PDF", text)
+        self.assertIn("personal-assistant", text)
+        skill = " ".join(SKILL.split())
+        self.assertIn("Trip phases", skill)
+        self.assertIn("full HTML", skill)
+        self.assertIn("explicit later request", skill)
+
 
 class PostingStaysReadOnly(unittest.TestCase):
     def test_the_posting_guard_text_is_present_in_prompt_and_skill(self):

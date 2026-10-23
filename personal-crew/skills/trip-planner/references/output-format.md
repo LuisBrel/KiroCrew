@@ -5,6 +5,24 @@ Nothing else is shown and nothing is narrated twice. Which labels must appear, a
 the exact wording of the unverified one, are the shared contract
 ([`../../../sops/venue-verification.md`](../../../sops/venue-verification.md)).
 
+## Delivery gate
+
+Do not jump from intake or shortlist research to a large document. The default
+sequence is:
+
+1. intake recap;
+2. route hypotheses and priced shortlist;
+3. selected-route research and daily programme;
+4. gate check and one-screen preview;
+5. compact HTML only after the user asks to review or carry it;
+6. full HTML, `PROVENANCE.md`, evidence appendix, PDF and dashboard publication
+   only after an explicit request for the complete or final edition.
+
+The compact edition is the normal review artifact. The complete edition is an
+audit product, not an automatic side effect of planning. A pocket page links to
+the full edition only when that file already exists; otherwise it says the audit
+edition is available on request.
+
 ## 1. The one-screen chat summary
 
 Four blocks, in this order, and it fits one screen:
@@ -82,11 +100,11 @@ empty.
 
 ### Carried pocket edition
 
-The full page is the audit artifact. A second self-contained derivative is available
-for the person carrying the trip:
+The pocket page is the normal review artifact. A self-contained derivative is
+available for the person carrying the trip and is the default CLI edition:
 
 ```bash
-python3 skills/trip-planner/scripts/trip.py render <slug> --edition pocket
+python3 skills/trip-planner/scripts/trip.py render <slug>
 ```
 
 This writes `trip-pocket.html` with the opening summary, route atlas and ledger,
@@ -127,12 +145,13 @@ base64 data URI with that credit printed under it. Nothing is fetched at read ti
 so a phone in airplane mode shows the same page — and a picture with no recorded
 licence is simply not there.
 
-`trip.py render <slug>` builds the complete artifact and the day cards;
-`trip.py render <slug> --edition pocket` builds the carried edition. The PDF is built
-host-side from the same HTML: the app itself ships no browser and installs nothing,
-so the render is the host's job and the HTML stays the single source of the artifact.
-If the renderer is not in the build, the command says so rather than substituting a
-different output.
+`trip.py render <slug>` builds the carried review edition;
+`trip.py render <slug> --edition full` builds the complete audit artifact only
+after explicit approval. The PDF is built host-side from the reviewed HTML: the
+app itself ships no browser and installs nothing, so the render is the host's job
+and the HTML stays the single source of the artifact. A full PDF is not an
+automatic part of planning. If the renderer is not in the build, the command says
+so rather than substituting a different output.
 
 **Where a finished plan goes.** Four places, and they are separate on purpose:
 

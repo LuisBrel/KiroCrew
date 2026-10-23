@@ -3,6 +3,22 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.7.12 — 2026-10-23: phased trip delivery
+
+- Trip Desk now has explicit delivery phases: intake, route hypotheses, priced
+  shortlist, selected-route research, validation, compact review and an optional
+  full audit edition.
+- `trip.py render <slug>` now produces the compact pocket review edition by
+  default. The complete HTML audit edition requires the explicit
+  `--edition full` step after review.
+- Full HTML, `PROVENANCE.md`, the evidence appendix, PDF and dashboard
+  publication are no longer implied by intake, research or a saved workspace.
+- A pocket page links to the complete edition only when that file exists;
+  otherwise it says the audit edition is available on request, so phased
+  delivery cannot create a broken link.
+- The conductor explains and routes the phases but never runs trip research or
+  generates artifacts. `personal-assistant` performs the trip work.
+
 ## 0.7.11 — 2026-10-23: carried field guide and 21-day range
 
 - `trip.py render <slug> --edition pocket` writes a separate offline

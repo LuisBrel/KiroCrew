@@ -63,6 +63,14 @@ plan. If the user has already given half of it, ask for the rest in one line.
 Everything else runs without stopping. A trip plan that asks twelve questions before
 showing anything is worse than one that shows a skeleton and a cost band.
 
+## Artifact gate
+
+After the selected route is researched and the gate passes, present a compact chat
+preview. Render the carried pocket guide only when the user asks to see or carry
+it. Render the complete HTML, evidence appendix, PDF or dashboard publication only
+after an explicit request for the final/full edition and after reviewing the
+compact plan. Planning progress is not approval to generate those outputs.
+
 ## Assumptions are content
 
 An unanswered field becomes an explicit assumption in the plan, marked as one, with

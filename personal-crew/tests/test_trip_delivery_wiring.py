@@ -72,6 +72,16 @@ class DeliveryWiringTests(unittest.TestCase):
         text = flat((SKILL_DIR / "SKILL.md").read_text(encoding="utf-8"))
         self.assertIn("If the tool is not mounted, say exactly that and stop", text)
 
+    def test_the_trip_agent_waits_for_review_before_the_full_audit_edition(self) -> None:
+        prompt = flat(next(
+            spec["prompt"]
+            for _, spec in agent_specs()
+            if spec.get("name") == "personal-assistant"
+        ))
+        self.assertIn("Trip search is phased", prompt)
+        self.assertIn("normal review artifact is the pocket field guide", prompt)
+        self.assertIn("full/final edition requires a later explicit request", prompt)
+
 
 if __name__ == "__main__":
     unittest.main()

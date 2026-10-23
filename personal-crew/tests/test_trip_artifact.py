@@ -151,6 +151,8 @@ class ArtifactTests(unittest.TestCase):
         self.assertIn("<b>No-show</b>", self.html)
 
     def test_the_cli_renders_the_same_page(self) -> None:
+        trip_dir = self.root / "data" / "trips" / SLUG
+        (trip_dir / "trip.html").unlink()
         env = {**os.environ, "TRIPDESK_DATA_DIR": str(self.root / "data"), "PYTHONDONTWRITEBYTECODE": "1"}
         result = subprocess.run(
             [sys.executable, "-B", str(SCRIPTS / "trip.py"), "render", SLUG],
@@ -158,9 +160,22 @@ class ArtifactTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         payload = json.loads(result.stdout)
+        self.assertEqual(payload["edition"], "pocket")
         self.assertEqual(payload["days"], 4)
+        self.assertEqual(payload["artifact"], f"data/trips/{SLUG}/trip-pocket.html")
         self.assertTrue((self.root / payload["artifact"]).is_file())
+        self.assertFalse((trip_dir / "trip.html").exists())
         self.assertFalse(Path(payload["artifact"]).is_absolute())
+
+    def test_pocket_review_does_not_link_to_a_full_edition_that_was_not_generated(self) -> None:
+        trip_dir = self.root / "data" / "trips" / SLUG
+        (trip_dir / "trip.html").unlink()
+        from render_trip_artifact import render
+
+        payload = render(SLUG, edition="pocket")
+        pocket = (self.root / payload["artifact"]).read_text(encoding="utf-8")
+        self.assertNotIn('href="trip.html"', pocket)
+        self.assertIn("available on request after review", pocket)
 
     def test_pocket_edition_keeps_the_programme_and_defers_the_audit_material(self) -> None:
         from render_trip_artifact import render

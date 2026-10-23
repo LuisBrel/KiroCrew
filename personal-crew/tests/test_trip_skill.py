@@ -76,6 +76,11 @@ class RouterTests(unittest.TestCase):
             "No login, CAPTCHA or bot-check is ever worked around",
             "no CAPTCHA solving",
             "no detection evasion",
+            "Delivery phases and artifact gates",
+            "Silence is not approval for a later phase",
+            "Carried review edition",
+            "explicitly asks for the complete or final edition",
+            "conductor explains these gates",
         ):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, text)

@@ -49,11 +49,41 @@ composing; this file is the router and the gate contract, not the manual.
 | Driving a website, a search box, a booking page | the `ego-browser` skill and its site packs |
 
 Standard run: **Intake → Profile → Three route hypotheses → Shortlist → Research →
-Compose → Check → Present.** Two checkpoints stop for the user: the intake
-confirmation, and the choice from a priced shortlist. For a country, region or full
-holiday, the default shortlist is **three complete plans**, not three cosmetic
-totals: each carries a route, cities and nights, activities, providers and tradeoffs.
-Use two or four only when the user explicitly asks for that count.
+Compose → Check → Present.** The existing stages are completed with
+`trip.py advance <slug> --stage <stage>`. Two checkpoints are mandatory and stop for
+the user: the intake confirmation, and the choice from a priced shortlist.
+
+### Delivery phases and artifact gates
+
+0. **Intake.** Confirm departure, dates, party, budget, pace and constraints.
+   Stop after one compact recap.
+1. **Plan shape.** Record the destination profile and a route skeleton. No HTML,
+   PDF, evidence appendix or dashboard publication is produced in this phase.
+2. **Priced shortlist.** Show three materially different complete routes with
+   cities, nights, costs, highlights and tradeoffs. Stop and wait for the pick.
+3. **Focused research.** Research only the selected route: transport, stays,
+   activities, events, food, local transit, entry/money and access. Work in chat
+   and structured workspace data; do not create a final artifact yet.
+4. **Compose and check.** Build the daily programme, run the gate and return a
+   concise one-screen preview with remaining gaps. Correct failures before
+   presenting the plan.
+5. **Carried review edition.** Only when the user asks to see or carry the plan,
+   render the compact field guide. This is the normal review artifact and the CLI
+   default: `trip.py render <slug>` or the explicit
+   `trip.py render <slug> --edition pocket`.
+6. **Full audit delivery.** Render the full HTML, `PROVENANCE.md`, evidence
+   appendix, PDF and dashboard publication only after the compact plan has been
+   reviewed and the user explicitly asks for the complete or final edition:
+   `trip.py render <slug> --edition full`.
+
+Silence is not approval for a later phase. Do not generate a full report merely
+because intake or research exists. The conductor explains these gates and routes
+the work; `personal-assistant` executes the trip plan.
+
+For a country, region or full holiday, the default shortlist is **three complete
+plans**, not three cosmetic totals: each carries a route, cities and nights,
+activities, providers and tradeoffs. Use two or four only when the user explicitly
+asks for that count.
 
 For a 10–21 day holiday, add range through coherent overnight bases and named day
 trips rather than a list of station names. Use anime- and culture-linked places as
@@ -134,38 +164,41 @@ from here.
 
 ## Output contract
 
-One screen first: departure and dates, the three route hypotheses with nights and
-total costs, then the recommended route's days. Keep the chat answer scannable:
-short labelled sections, one fact or decision per line, and no long paragraph
-dumps. Then the artifact — self-contained
-HTML, no remote assets, print stylesheet, offline day cards — with a visual decision
-board comparing all routes, a city gallery with a researched hook/pitch and licensed
-image or source link, per-city accommodation shortlists across stay types, a
-route atlas with transfers and a city ledger, a morning-to-night programme at a
-glance and visible daily timelines, a research-coverage matrix,
-and a `Sources & evidence` appendix generated from `sources.jsonl`
-(`scripts/trip.py sources <slug>`). The pitch is the last section: what was
-researched, what is recommended and why, what was rejected, and what could not be
-verified. Every sentence in it maps to an evidence id.
+One screen first: departure and dates, the route hypotheses with nights and total
+costs, then the selected route's days. Keep the chat answer scannable: short
+labelled sections, one fact or decision per line, and no long paragraph dumps.
 
-The same pitch also ships as `PROVENANCE.md` beside the plan, with the **recorded
+When the user later asks to review or carry the plan, the pocket artifact is
+self-contained HTML with no remote assets, a print stylesheet, offline day cards,
+a route atlas and city ledger, selected stays, the morning-to-night programme and
+compact source markers. It is the normal artifact and the CLI default.
+
+Only an explicit later request for the complete/final edition produces the full
+HTML audit artifact with the visual decision board, complete city gallery,
+per-city stay comparisons, research-coverage matrix, full claims and
+`Sources & evidence` appendix generated from `sources.jsonl`
+(`scripts/trip.py sources <slug>`). The pitch is its last section, and every
+sentence maps to an evidence id. `PROVENANCE.md` belongs to that full-edition
+step, not to intake or research.
+
+The full audit edition's pitch also ships as `PROVENANCE.md`, with the **recorded
 choice** and the cheaper option it gave up. A shortlist never chosen between fails
 `check`: three complete plans exist by default so that one is picked and the reason
 written down (`trip.py compare <slug> --choose <id> --why "…"`). Two or four are
 allowed only when explicitly requested.
 
-**Delivery, and who does which part.** The plan page is the artifact
-(`data/trips/<slug>/trip.html`); the print edition is built host-side from the same
-file; a host-side publisher puts the plan in the dashboard artifact library under one
-slug per trip (`trip-<slug>`), updated in place. The **notification-centre entry is
-yours to post**, with `send_notification({title, body, url})` — the host
-`@kirocrew-core` tool this agent holds for exactly this — and nothing else's. The
-route behind that tool (`POST /api/notifications/agent`) is guarded by the gateway's
-internal secret and vets the calling session, so a host script cannot reach it and
-this skill must not pretend otherwise. Post one entry when a plan is finished or
-materially re-planned — the trip, its dates, and the artifact page — and never from
-inside a loop. If the tool is not mounted, say exactly that and stop; never
-substitute a note to yourself.
+**Delivery, and who does which part.** The compact review page is
+`data/trips/<slug>/trip-pocket.html`. The complete audit page is
+`data/trips/<slug>/trip.html` and is rendered only in the explicit final phase.
+The print edition and dashboard publication are host-side and follow that full
+edition; they are not automatic. The **notification-centre entry is yours to
+post** with `send_notification({title, body, url})` after final delivery, and
+nothing else's. The route behind that tool
+(`POST /api/notifications/agent`) is guarded by the gateway's internal secret and
+vets the calling session, so a host script cannot reach it and this skill must not
+pretend otherwise. Post one entry when a plan is finished or materially
+re-planned, never from inside a loop. If the tool is not mounted, say exactly
+that and stop; never substitute a note to yourself.
 
 **An active watch is a separate resource.** A trip plan can recommend what is
 worth monitoring, but it does not silently start a poller. When the owner asks,
@@ -193,8 +226,8 @@ maintains and reports back.
 The offline surface is `trip.py`: `init`, `profile`, `skeleton`, `check`, `status`,
 `sources`, `compare`, `passmath`, `stay`, `rules`, `pricecards`, `advance`, `clock`,
 `render`, `fetch`, `media`, `retention`, `export`, `record`.
-`render --edition pocket` writes the carried field guide; the default edition remains
-the complete audit artifact. `compare` ranks the shortlist and
+`render` writes the carried field guide by default; `render --edition full` writes
+the complete audit artifact only after approval. `compare` ranks the shortlist and
 records the choice with its reason; `stay` compares somewhere to sleep across kinds — a
 private room, a dorm bed, an apartment, a hotel room — for **one stay of one length for
 one party**, refusing a file whose candidates disagree — and writes the ranking it
@@ -227,12 +260,13 @@ still needs no network at read time. Retention keeps the last 10 trips and about
 of media per trip — and `retention` only *reports* what exceeds that: nothing is
 deleted, and an upcoming trip is never a candidate.
 
-**Two editable editions, one citation spine.** `render` writes the complete
-`trip.html` by default. `render <slug> --edition pocket` writes
-`trip-pocket.html`: the carried route, stay decisions, daily programme and compact
-source markers. It links back to the full edition and hides only the repeated
-comparison and full-claim appendix from the pocket view; it does not fork or
-re-research the plan. The full edition remains the audit artifact.
+**Two editable editions, one citation spine.** `render` writes the carried
+`trip-pocket.html` review edition by default. `render <slug> --edition full`
+writes the later complete `trip.html` audit artifact after explicit approval.
+The pocket page carries the route, stay decisions, daily programme and compact
+source markers, hides only the repeated comparison and full-claim appendix, and
+does not fork or re-research the plan. It links back to the full edition only
+when that file already exists.
 
 **A trip exists once its intake does.** Every command that reads or writes one refuses a
 slug with no workspace (`ok: false`, exit 2) rather than reporting an empty success, and
