@@ -15,7 +15,9 @@ anywhere it matters.
 
 - Build the link with
   `python3 tools/sites/urls.py airbnb_search Lisbon Portugal 2027-03-21 2027-03-25 adults=2`.
-  The path is `City--Country`; dates and guests are URL state (verified).
+  The path is `City--Country`; dates and guests are URL state (verified). Add
+  `region=Ishikawa` for Kanazawa when the city name is ambiguous: without the region,
+  `Kanazawa--Japan` resolves to Kanezawa in Tokushima.
 - Cards are `[itemprop=itemListElement]` or `div[data-testid=card-container]` — 48 on
   the probed page. A card's text reads
   `Apartment in Santo António 4.64 out of 5 average rating, 434 reviews 4.64 (434) #STAYATmyHome …`
@@ -34,7 +36,7 @@ anywhere it matters.
 
 ### airbnb.search - Search homes for a city and dates and read the cards
 Tier: T0
-Link: `airbnb_search <city> <country> <YYYY-MM-DD> <YYYY-MM-DD> [adults=N]` (obs)
+Link: `airbnb_search <city> <country> <YYYY-MM-DD> <YYYY-MM-DD> [adults=N] [region=<region>]` (obs)
 Recipe:
 ```js
 const task = await taskSpace("<goal>");

@@ -138,6 +138,10 @@ def other_copies(skill_dir: Path = SKILL_DIR, dirs=None) -> list[dict]:
             pass
         skill = entry / "SKILL.md"
         text = skill.read_text(encoding="utf-8", errors="replace") if skill.is_file() else ""
+        if entry.is_symlink() and ROUTER_MARKER in text:
+            # Ego Lite and KiroCrew create discovery links to the installed Personal
+            # Crew router. They are a managed alias, not an unguarded vendor copy.
+            continue
         found.append({"path": str(entry), "version": front_matter_version(skill),
                       "router": ROUTER_MARKER in text})
     return found

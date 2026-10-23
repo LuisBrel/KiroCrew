@@ -2,16 +2,20 @@
 
 | Field | Value |
 |---|---|
-| Upstream repository | `https://github.com/citrolabs/ego-lite`, folder `skills/ego-browser/` (read on 2026-10-01: its `SKILL.md` shows `version: "2.0.0"`, `date: "2026-09-09"`, 474 lines, 19.1 KB, the same as `references/vendor-SKILL.md`; not compared byte for byte). The copy here came from the Ego Lite installer, not from git. |
-| Pinned commit | `unverified` (none recorded; vendor version `2.0.0`, dated 2026-09-09 in its front matter) |
-| Upstream version | `2.0.0` |
-| Vendored on | `unverified` (before 2026-09-27, into the agents repository) |
+| Upstream repository | `https://github.com/citrolabs/ego-lite`, folder `skills/ego-browser/`. The 2.1.0 copy was imported from the Ego Lite installer's canonical skill directory on 2026-10-23; the vendor file is a short bootstrap that delegates to `ego-browser skill`. |
+| Pinned commit | `unverified` (none recorded; vendor version `2.1.0`, dated 2026-10-08 in its front matter) |
+| Upstream version | `2.1.0` |
+| Vendored on | `2026-10-23` (refreshed from the installed Ego Lite application bundle) |
 | Licence (SPDX) | `MIT` for the repository's contents, per its README and `LICENSE` ("Copyright (c) 2026 CitroLabs"), read 2026-10-01; the Ego Lite browser itself is a separate free download. The agents catalog had recorded `Proprietary-installer`; Luis decided on 2026-10-01 to record MIT (E9-D3). No `LICENSE` file ships in this folder yet: it is copied from upstream by hand on the Mac (round-11 runbook R11-G.1). |
 | Upstream copyright | `Copyright (c) 2026 CitroLabs` (upstream `LICENSE`, read 2026-10-01) |
-| Vendor `SKILL.md` sha256 | `9402bf03db895209a755d5e2af9b436dbf98eed0911907110a4ea482c30632de` (`references/vendor-SKILL.md`) |
+| Vendor `SKILL.md` sha256 | `ae3ebd9a80c882793e7e6a52821a1ca093fdfa792460d5f62cd8d35c5f39df89` (`references/vendor-SKILL.md`) |
 
 The folder stays under `vendor-skills/` because the Ego Lite installer, not git,
 delivers and upgrades it, and `tools/refresh_ego_browser.py` imports each upgrade.
+
+On 2026-10-23 the vendor skill, install reference and installer script were
+refreshed from Ego Lite 2.1.0. The local router, site packs, LinkedIn desk,
+posting controls and private records were preserved.
 
 ## Where it came from
 

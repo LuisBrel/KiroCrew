@@ -15,6 +15,25 @@ file shapes the day; it does not restate that contract.
 | Close | an optional final stop | named so it can be skipped; the day is not remembered by it |
 | Hard end | the hour the day stops | fixed in the plan, with the last transit home named beside it |
 
+## Structured programme (`schedule_schema: 2`)
+
+Use the structured shape for a full holiday or when the owner asks for a usable
+morning-to-night programme:
+
+- `period` is `morning`, `midday`, `afternoon`, `evening` or `night`;
+- every item has a real `HH:MM` start and a positive duration;
+- a full or flexible day covers morning, afternoon and evening or night;
+- each full day carries at least one local food, market, craft or neighbourhood item;
+- `request.parameters.alternatives_per_day` sets the minimum slot alternatives;
+- every alternative says why it exists and resolves to evidence;
+- walks, hikes, nature and shrine visits include `effort.level`, and where known
+  `ascent_m`, `gradient_percent` and `surface`;
+- `request.parameters.max_ascent_m` and `max_gradient_percent` are hard filters.
+
+The artifact shows a programme table, a visible recommended timeline and explicit
+chill/active alternatives. The user should not have to open a script or calculate a
+day from prose.
+
 ## The three variants every day carries
 
 A day is not planned once. Every day carries all three variants, so a tired
@@ -80,6 +99,8 @@ words — not in the day's header, and not softened into an adjective:
 | "vegetarian" | on the restaurant's own line: what its menu says, quoted, with the read date |
 | "wheelchair" | on the day's access line: entrance, toilet and the route between stops, from the venue's own material |
 | "travels with a 4-year-old" | on the venue that decides the day: high chair, a step-free table, the longest wait, from the venue's own answer |
+| "prefer a gentle walk" | on the walking item: ascent, gradient, surface and a lower-effort alternative |
+| "nothing after 21:00" | on the day card's hard end, with the last transit and dinner time checked |
 
 - The wording is copied from intake, never rewritten into "good options".
 - A day that cannot meet a constraint is replaced, not presented with a warning.

@@ -139,6 +139,9 @@ class UrlBuilderTests(unittest.TestCase):
          "https://www.booking.com/searchresults.html?ss=Lisbon&checkin=2027-03-21&checkout=2027-03-25&group_adults=2&no_rooms=1&group_children=0&selected_currency=EUR&lang=en-us&nflt=ht_id%3D201"),
         (URLS.airbnb_search, ("Lisbon", "Portugal", "2027-03-21", "2027-03-25"), {"adults": 2},
          "https://www.airbnb.com/s/Lisbon--Portugal/homes?checkin=2027-03-21&checkout=2027-03-25&adults=2"),
+        (URLS.airbnb_search, ("Kanazawa", "Japan", "2027-03-23", "2027-03-26"),
+         {"adults": 2, "region": "Ishikawa"},
+         "https://www.airbnb.com/s/Kanazawa--Ishikawa--Japan/homes?checkin=2027-03-23&checkout=2027-03-26&adults=2"),
     ]
 
     REFUSED = [
@@ -186,6 +189,7 @@ class UrlBuilderTests(unittest.TestCase):
         (URLS.booking_search, ("Lisbon", "2027-03-21", "2027-03-25"), {"property_type": "castles"}),
         (URLS.airbnb_search, ("Lisbon", "Portugal", "2027-03-25", "2027-03-21"), {}),
         (URLS.airbnb_search, ("", "Portugal", "2027-03-21", "2027-03-25"), {}),
+        (URLS.airbnb_search, ("Kanazawa", "Japan", "2027-03-23", "2027-03-26"), {"region": ""}),
         # A path segment of ".." resolves away from the page the pack documents, and an
         # empty one becomes a double slash: quote() is not validation.
         (URLS.sj_journey, ("..", "Narvik", "2026-01-01"), {}),

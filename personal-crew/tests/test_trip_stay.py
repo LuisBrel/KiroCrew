@@ -244,6 +244,22 @@ class VerdictTests(unittest.TestCase):
             for row in result["disqualified"]
         ))
 
+    def test_an_unknown_cancellation_cannot_win_a_free_cancellation_search(self) -> None:
+        comparison = stay.compare([
+            stay.candidate("apartment", "Card total, terms unread", price=price(240),
+                           basis="per_stay", nights=4, party=2,
+                           cancellation="cancellation not read"),
+            stay.candidate("hotel", "Free-cancellation hotel", price=price(418),
+                           basis="per_stay", nights=4, party=2,
+                           cancellation="free cancellation"),
+        ])
+        result = stay.verdict(comparison, preferences={"require_free_cancellation": True})
+        self.assertEqual(result["choice"]["name"], "Free-cancellation hotel")
+        self.assertTrue(any(
+            row["name"] == "Card total, terms unread" and "free-cancellation" in row["why"]
+            for row in result["disqualified"]
+        ))
+
 
 class CliTests(unittest.TestCase):
     def test_the_cli_compares_a_candidates_file_and_refuses_a_missing_basis(self) -> None:
@@ -307,7 +323,8 @@ class CityGroupTests(unittest.TestCase):
             candidates.write_text(json.dumps({
                 "stays": [
                     {
-                        "city": "Tokyo", "checkin": "2027-03-21", "checkout": "2027-03-25",
+                        "plan_id": "opt-fast", "city": "Tokyo",
+                        "checkin": "2027-03-21", "checkout": "2027-03-25",
                         "nights": 4, "party": 2, "currency": "EUR",
                         "preferences": {"private": True},
                         "candidates": [
@@ -326,7 +343,8 @@ class CityGroupTests(unittest.TestCase):
                         ],
                     },
                     {
-                        "city": "Kyoto", "checkin": "2027-03-25", "checkout": "2027-03-29",
+                        "plan_id": "opt-slow", "city": "Kyoto",
+                        "checkin": "2027-03-25", "checkout": "2027-03-29",
                         "nights": 4, "party": 2, "currency": "EUR",
                         "candidates": [
                             {"kind": "hotel", "name": "Kyoto Hotel", "basis": "per_stay",
@@ -354,6 +372,10 @@ class CityGroupTests(unittest.TestCase):
             written = json.loads((root / "data" / "trips" / SLUG / "stays.json").read_text())
             self.assertEqual(written["schema"], 2)
             self.assertEqual(len(written["stays"]), 2)
+            self.assertEqual(
+                [group["plan_id"] for group in written["stays"]],
+                ["opt-fast", "opt-slow"],
+            )
             tripfix.use_temp_data(root)
             from render_trip_artifact import render
 

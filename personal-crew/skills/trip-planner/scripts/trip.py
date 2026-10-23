@@ -573,6 +573,7 @@ def _compare_stay_group(group: dict, *, known_ids: set[str], where: str) -> dict
         food_saving_per_person_per_day=group.get("food_saving_per_person_per_day"),
     )
     return {
+        "plan_id": str(group.get("plan_id") or "").strip(),
         "city": str(group.get("city") or "").strip(),
         "checkin": group.get("checkin"),
         "checkout": group.get("checkout"),

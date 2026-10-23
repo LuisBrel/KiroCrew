@@ -165,8 +165,9 @@ def verdict(comparison: dict, *, preferences: dict | None = None,
             food_saving_per_person_per_day: float | None = None) -> dict:
     """Which one to take, and what the cheaper choice gives up.
 
-    `preferences` may carry `private` (a shared room is out), `kitchen`, and
-    `max_per_night` in the comparison's currency.
+    `preferences` may carry `private` (a shared room is out), `kitchen`,
+    `max_per_night` in the comparison's currency, `require_price_complete`, and
+    `require_free_cancellation`.
     """
     preferences = preferences or {}
     rows = list(comparison["rows"])
@@ -179,6 +180,10 @@ def verdict(comparison: dict, *, preferences: dict | None = None,
             return False, "no kitchen"
         if preferences.get("require_price_complete") and row.get("price_complete") is not True:
             return False, "the full stay total is not known"
+        if preferences.get("require_free_cancellation") and "free cancellation" not in str(
+            row.get("cancellation") or ""
+        ).casefold():
+            return False, "a free-cancellation rate was not confirmed"
         cap = preferences.get("max_per_night")
         if cap is not None and row["effective"]["per_night"] > float(cap):
             return False, f"over the {cap:g} a night cap"

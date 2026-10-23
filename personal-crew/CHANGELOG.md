@@ -3,6 +3,42 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.7.0 — 2026-10-23: executable 14-day programmes and richer route visibility
+
+- **Structured day programmes.** `schedule_schema: 2` adds a day title, summary and
+  type; morning, midday, afternoon, evening and night periods; exact starts and
+  durations; local experiences; slot alternatives; and an effort object for walks,
+  hikes and shrines.
+- **Low-incline limits are gates.** `max_ascent_m` and `max_gradient_percent` in the
+  brief are enforced across the programme. A steep walk cannot pass by wording it
+  as “optional” unless it is genuinely outside the default schedule.
+- **The holiday programme is visible before the cards.** A day jump table shows the
+  whole morning-to-night shape, then each day renders a readable timeline plus
+  explicit chill and active alternatives.
+- **The route diagram is now an atlas.** It preserves geographic direction when
+  coordinates exist, shows entry/exit, transfer mode and time, each stay's nights
+  and date window, and a detailed city ledger with day trips.
+- **Longer trips can be deep rather than rushed.** Guidance now covers 10-day-plus
+  itineraries, day trips, local experiences, night options and lower-effort choices
+  without forcing a hotel change every second day.
+- **Lodging can require known cancellation.** `require_free_cancellation` removes a
+  cheaper card whose cancellation was never read. Incomplete totals and unverified
+  cancellation can no longer masquerade as the safest choice.
+- **Google is browser-first in practice.** The current Ego Lite 2.1 vendor bootstrap
+  was imported while preserving the local router, site packs, LinkedIn desk and
+  posting controls. Normal Gmail and Workspace work uses the signed-in browser
+  session; a stale OAuth refresh token is a fallback limitation, not a prerequisite.
+- **The Japan acceptance plan is now 14 days, 13 nights and five cities.** Three
+  different routes compare Tokyo 3–5 nights, Kyoto 3–5, Osaka 3 and optional
+  Kanazawa/Hiroshima nights. The selected route has morning-to-night programmes,
+  local food and neighbourhood blocks, Nara and Osaka day trips, Miyajima, and a
+  protected Hiroshima-to-KIX transfer.
+- **Fresh evidence and resolved blocks.** Flight and stay cards were re-read on the
+  exact 2027 date windows; the Kanazawa Airbnb URL now resolves to Ishikawa; the
+  current Spanish MAEC advisory is readable and states no specific Japan travel
+  restrictions; SmartEX's published fare baseline replaces a blind estimate, while
+  train-specific availability remains explicitly unheld.
+
 ## 0.6.2 — 2026-10-22: structured, readable trip narrative
 
 - **Long rationale paragraphs become numbered decision cards.** Each reason keeps its full sentence, evidence links and read date, but the sources sit in a separate footer instead of interrupting the prose.

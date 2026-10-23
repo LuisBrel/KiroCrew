@@ -16,6 +16,19 @@ Three shapes, priced and compared rather than assumed:
 
 Then the stops, in order, with the entry and exit points named.
 
+For every overnight stop also carry, when known:
+
+- `coords: [latitude, longitude]` for the geographic route view;
+- `start` / `end` or `checkin` / `checkout` for the date window;
+- `theme` or a short hook;
+- `day_trips`, naming places reached without changing lodging.
+
+The diagram is destination-agnostic. With coordinates it preserves approximate
+direction and distance; without them it becomes an ordered journey strip. In both
+forms it prints transfer mode and time, each base's nights and date window, entry
+and exit, and day trips. Never draw a tile map or hotlink a remote map into the
+offline artifact.
+
 For a country-scale trip, keep **three route hypotheses in parallel** until each has
 nights, a total and enough researched highlights to judge. They must differ in at
 least the city order or nights, not only in wording. Preserve each one under
@@ -32,6 +45,12 @@ expanding the chosen route into days.
 | Arrival day | light: no anchor, no timed entry, nothing that punishes a delay |
 | Departure day | nothing that cannot be abandoned in 15 minutes |
 | Total | the last night is before the departure day, never the departure day itself |
+
+For a longer holiday, add depth before adding another bed: day trips,
+neighbourhoods, food districts and local experiences can make a 14-day plan feel
+broad without forcing a hotel change every second day. If the owner asks for more
+cities, state the transfer and unpacking cost in each alternative rather than hiding
+it in a total.
 
 ## Travel days are absorbed, not doubled
 

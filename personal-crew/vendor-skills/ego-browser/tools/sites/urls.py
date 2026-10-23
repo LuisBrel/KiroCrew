@@ -561,11 +561,14 @@ def booking_search(destination: str, checkin: str, checkout: str, adults: int = 
     return BOOKING + "/searchresults.html?" + _query(query)
 
 
-def airbnb_search(city: str, country: str, checkin: str, checkout: str, adults: int = 1) -> str:
+def airbnb_search(city: str, country: str, checkin: str, checkout: str, adults: int = 1,
+                  region: str | None = None) -> str:
     """Airbnb homes search for a city (verified 2026-10-15: the path is City--Country).
 
     The page states a total for the stay on each card, and the cleaning and service
     fees are separate from what the card shows — read them before comparing.
+    Supply a region when the city name is ambiguous: Kanazawa needs
+    ``region="Ishikawa"`` or Airbnb resolves it to a same-named place in Tokushima.
     """
     _check(checkin, ISO_DAY, "checkin (YYYY-MM-DD)")
     _check(checkout, ISO_DAY, "checkout (YYYY-MM-DD)")
@@ -579,7 +582,11 @@ def airbnb_search(city: str, country: str, checkin: str, checkout: str, adults: 
             raise ValueError(f"{label} must not be empty")
         return quote(text.replace(" ", "-"), safe="-")
 
-    return (f"{AIRBNB}/s/{slug(city, 'city')}--{slug(country, 'country')}/homes?"
+    place = [slug(city, "city")]
+    if region is not None:
+        place.append(slug(region, "region"))
+    place.append(slug(country, "country"))
+    return (f"{AIRBNB}/s/{'--'.join(place)}/homes?"
             + _query({"checkin": checkin, "checkout": checkout, "adults": int(adults)}))
 
 

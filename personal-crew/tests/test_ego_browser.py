@@ -236,7 +236,7 @@ class RefreshTests(unittest.TestCase):
         self.mod = load("refresh_ego_browser", self.skill)
         self.new = Path(self.tmp.name) / "upgraded" / "ego-browser"
         shutil.copytree(SKILL, self.new, ignore=shutil.ignore_patterns("__pycache__", "tools"))
-        vendor = VENDOR.read_text(encoding="utf-8").replace('version: "2.0.0"', 'version: "2.1.0"')
+        vendor = VENDOR.read_text(encoding="utf-8").replace('version: "2.1.0"', 'version: "2.2.0"')
         (self.new / "SKILL.md").write_bytes((vendor + "\nNew vendor paragraph.\n").encode("utf-8"))
         (self.new / "references" / "vendor-SKILL.md").unlink()
         (self.new / "UPSTREAM.md").unlink()
@@ -256,7 +256,7 @@ class RefreshTests(unittest.TestCase):
         self.assertEqual(self.snapshot(), before)
         self.assertIn("+New vendor paragraph.", out)
         self.assertIn("DRY RUN", out)
-        self.assertIn("2.0.0 -> 2.1.0", out)
+        self.assertIn("2.1.0 -> 2.2.0", out)
 
     def test_apply_replaces_only_the_vendor_files(self) -> None:
         before = self.snapshot()
@@ -351,12 +351,12 @@ class PreflightLookupTests(unittest.TestCase):
         data = json.loads(out)
         self.assertEqual((code, data["exit"], data["status"]), (0, 0, "ready"))
         self.assertEqual(data["app_version"], "0.5.1.13")
-        self.assertEqual(data["vendor_version"], "2.0.0")
+        self.assertEqual(data["vendor_version"], "2.1.0")
 
     def test_other_copies_warn_and_a_newer_vendor_names_the_refresh(self) -> None:
         stale = self.copies / "ego-browser"
         stale.mkdir()
-        (stale / "SKILL.md").write_text('---\nname: ego-browser\nmetadata:\n  version: "2.1.0"\n---\n',
+        (stale / "SKILL.md").write_text('---\nname: ego-browser\nmetadata:\n  version: "2.2.0"\n---\n',
                                         encoding="utf-8")
         code, out, _ = self.run_pf("/fake/ego-browser", run=self.ready())
         self.assertEqual(code, 0, out)
@@ -367,6 +367,17 @@ class PreflightLookupTests(unittest.TestCase):
         entry = self.copies / "ego-browser"
         entry.mkdir()
         self.assertEqual(self.mod.other_copies(skill_dir=entry, dirs=[str(self.copies)]), [])
+
+    def test_a_link_to_a_managed_router_is_not_an_unmanaged_copy(self) -> None:
+        managed = self.copies / "installed-router"
+        managed.mkdir()
+        (managed / "SKILL.md").write_text(
+            f"---\nname: ego-browser\n---\n{self.mod.ROUTER_MARKER}\n",
+            encoding="utf-8",
+        )
+        entry = self.copies / "ego-browser"
+        entry.symlink_to(managed, target_is_directory=True)
+        self.assertEqual(self.mod.other_copies(skill_dir=self.copies / "ours", dirs=[str(self.copies)]), [])
 
     def test_version_compare(self) -> None:
         key = self.mod.version_key

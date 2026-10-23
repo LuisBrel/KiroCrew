@@ -140,13 +140,17 @@ python3 skills/trip-planner/scripts/trip.py stay <slug> --candidates candidates.
 ```
 
 The file carries `nights`, `party`, `currency`, optional `preferences` (`private`,
-`kitchen`, `max_per_night`, `require_price_complete`) and a
+`kitchen`, `max_per_night`, `require_price_complete`,
+`require_free_cancellation`) and a
 `food_saving_per_person_per_day`, and each candidate carries its kind, basis, price,
 fees, deposit, kitchen and minimum stay. The command puts all of them on one footing
 (total for this party over these nights, per person, per night), ranks them, rules
 out what the preferences exclude, and says which to take **and what the cheaper
 option gives up** — including what a kitchen is worth against the food line.
-`require_price_complete` removes a card total whose fee breakdown was never read. The
+`require_price_complete` removes a card total whose fee breakdown was never read.
+`require_free_cancellation` removes any rate whose free cancellation was
+not actually stated on the card. It is useful when the headline total is less important
+than a cancellable, auditable reservation.
 command refuses mixed currencies and any candidate whose basis or price date is
 missing, and it always prints the caveat: a cheapest is not a best, and the
 cancellation terms are read before anything is paid.

@@ -8,6 +8,8 @@ questions without turning the artifact into a guidebook:
 3. **What would we actually do?** At least two researched activity or venue links.
 4. **What does it look like?** A licensed embedded image with credit, or a clearly
    labelled public source link when no embeddable image is available.
+5. **What is around it?** Name credible day trips and nearby places that add range
+   without another hotel change.
 
 The same schema works for a city, town, island, region or multi-country stop.
 
@@ -21,6 +23,7 @@ The same schema works for a city, town, island, region or multi-country stop.
   "pitch": "Use Lisbon as the walkable opening city, with Sintra as the outdoor day trip.",
   "best_for": "A first visit that wants food, viewpoints and short walking days",
   "known_for": ["tram 28", "miradouros", "pastéis de nata"],
+  "day_trips": ["Sintra", "Cascais"],
   "image": {
     "file": "lisbon.jpg",
     "source_url": "https://commons.wikimedia.org/wiki/File:...",

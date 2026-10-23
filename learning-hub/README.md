@@ -137,7 +137,7 @@ for each update; never overwrite an earlier candidate.
 Use `configure.py --protocol-root <installed app>/learning-protocol
 --state-root <private state directory> --learner-id <id>` with actual owner
 values, not the literal placeholders. `state_root` must stay outside
-macOS-protected folders (`~/Desktop`, `~/Documents`, `~/Downloads`) and outside
+macOS-protected user folders (Desktop, Documents and Downloads) and outside
 `~/.kiro/crew/`: the gateway-spawned backend runs under KiroCrew's TCC identity,
 and the host refuses managed app data as a tutor project resource. The supported
 layout is the installed `learning-protocol/` runtime as `protocol_root` plus

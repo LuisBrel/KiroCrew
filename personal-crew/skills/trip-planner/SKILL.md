@@ -3,7 +3,8 @@ name: trip-planner
 description: >-
   Plan a trip to any city, region or country, end to end: intake, a priced
   shortlist, an itinerary skeleton, transport and fares, lodging, day shapes with
-  chill and active variants, food and reservation reality, local events, entry and
+  chill and active variants, morning-to-night structured programmes with slot
+  alternatives and low-incline walking choices, food and reservation reality, local events, entry and
   money mechanics, provisions, and a total-cost budget — with every claim cited and
   nothing booked. Use for holidays, weekend breaks, multi-city routes, "where
   should we go in <month>", "what will this cost", or re-planning a trip already
@@ -53,6 +54,12 @@ confirmation, and the choice from a priced shortlist. For a country, region or f
 holiday, the default shortlist is **three complete plans**, not three cosmetic
 totals: each carries a route, cities and nights, activities, providers and tradeoffs.
 Use two or four only when the user explicitly asks for that count.
+
+For a 10-day-plus holiday, add range through coherent overnight bases and named day
+trips rather than a list of station names. Every full day in a structured programme
+carries morning, afternoon and evening/night choices, a local experience and at least
+one alternate slot. Walks and hikes state ascent, gradient and surface; a requested
+gentle profile is a gate, not a preference to ignore.
 
 This contract is destination-agnostic. “Country”, “city”, “island”, “region” and
 “multi-country route” use the same model. Changing the destination, dates, budget,
@@ -108,6 +115,11 @@ not replace the plan or its citation spine.
    `availability_booking` each carry `checked`, `blocked` or `not_applicable`.
    Checked lanes cite sources; blocked lanes state the gap. A missing lane fails the
    gate (`references/research-coverage.md`).
+9. **A structured schedule is executable.** When `plan.schedule_schema` is `2`, every
+   day has a title, summary and type; the balanced programme has real start times and
+   durations; full days cover morning, afternoon and evening/night; each day includes
+   a local experience; requested slot alternatives exist; and walking or hiking effort
+   respects the ascent and gradient limits in `request.parameters`.
 
 ## Uncertainty that must be visible
 
@@ -125,7 +137,8 @@ total costs, then the recommended route's days. Then the artifact — self-conta
 HTML, no remote assets, print stylesheet, offline day cards — with a visual decision
 board comparing all routes, a city gallery with a researched hook/pitch and licensed
 image or source link, per-city accommodation shortlists across stay types, a
-research-coverage matrix,
+route atlas with transfers and a city ledger, a morning-to-night programme at a
+glance and visible daily timelines, a research-coverage matrix,
 and a `Sources & evidence` appendix generated from `sources.jsonl`
 (`scripts/trip.py sources <slug>`). The pitch is the last section: what was
 researched, what is recommended and why, what was rejected, and what could not be

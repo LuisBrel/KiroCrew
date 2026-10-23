@@ -1,6 +1,6 @@
 # Personal Crew
 
-Version 0.6.2 ([CHANGELOG.md](CHANGELOG.md)).
+Version 0.7.0 ([CHANGELOG.md](CHANGELOG.md)).
 
 A KiroCrew App Kit package that installs Luis's personal-assistant skills, two
 agents (`personal-assistant`, which routes to the skills, and
@@ -25,7 +25,7 @@ unregistered; one generic zero-model opportunity watcher may be registered.
 | `skills/briefing` | Morning, afternoon and night briefs from a data-driven section registry; bundled news engine | Portable source; the engine imports the app's `lib/` (below) |
 | `skills/date-planner` | Dates and outings with verified venues, timing, budget and a weather fallback | Portable |
 | `skills/opportunity-alerts` | Event-only watches for tickets, events, travel and deals. A deterministic runner reads public HTTPS pages, emits clean iMessage-ready messages on transitions, keeps blocked reads honest, deduplicates alerts, applies a cooldown and persists pending delivery | Portable source; `browser` lane uses Ego Lite |
-| `skills/trip-planner` | Destination-agnostic planning for countries, cities, regions and multi-country routes: three complete alternatives by default with route diagrams, city hooks/pitches, licensed embedded images or credited source links, researched activities/providers and per-city hotel/hostel/private-room/apartment/Airbnb/guesthouse comparisons with terms and links; a ten-lane research gate, full day plans and a self-contained visual decision board. It prepares, and it never books. | Portable source; reading live fares and pages needs the ego-browser site packs |
+| `skills/trip-planner` | Destination-agnostic planning for countries, cities, regions and multi-country routes: three complete alternatives by default with a detailed route atlas and city ledger, city hooks/pitches, licensed embedded images or credited source links, researched activities/providers and per-city hotel/hostel/private-room/apartment/Airbnb/guesthouse comparisons with terms and links; a ten-lane research gate, a structured morning-to-night programme with local experiences and slot alternatives, low-incline effort limits and a self-contained visual decision board. It prepares, and it never books. | Portable source; reading live fares and pages needs the ego-browser site packs |
 | `skills/voice-brief` | The spoken "Wanda" status brief for the voice agent | Ships `scripts/voice_brief.py` (the gatherer); a host may replace it with its own copy, and without a working gatherer `scripts/run_voice_brief.py` says the brief is unavailable and stops |
 | `skills/personal-protocol` | Routes Protocol, LifeOS-engine and knowledge-library work to the bundled tree below | — |
 | `personal-protocol/` | Bundled source: the Buzz Protocol runtime (`protocol/`, launch paths retired), the sealed LifeOS engine (`lifeos-engine/`), the knowledge library (`knowledge/`) and the sealed release trail (`releases/`) | Engine preflight and tests run from source; see its README |
@@ -61,8 +61,7 @@ advertised there.
 1. **iCloud.** Enroll the two Keychain items in `skills/apple/references/setup.md` →
    "One-time setup", then import the signed Shortcuts bridge for Notes and app
    Reminders.
-2. **Google.** Follow `skills/google-workspace/references/setup.md` → "Layout & lifecycle"
-   (`google-auth-setup.sh`, then `gapi status`).
+2. **Google.** Use the signed-in Ego Lite site packs for normal browser-first reads and writes. The `gapi` path in `skills/google-workspace/references/setup.md` is a fallback; an expired OAuth refresh token does not block Gmail or Workspace in Ego Lite.
 3. **Briefing engine.** `scripts/run_brief.py`, `render_brief_artifact.py` and
    `arxiv_triage.py` import this app's `lib/agent-core` and `lib/sloplib`
    instead of forking them; no agents checkout or `AGENTS_REPO_ROOT` is needed.

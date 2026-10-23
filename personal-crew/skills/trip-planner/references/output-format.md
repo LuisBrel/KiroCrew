@@ -45,7 +45,9 @@ One self-contained HTML file (`trip.html`):
 | Decision board | three responsive cards on desktop and one column on phone; no script or remote UI; the chosen card is visibly marked |
 | Full alternatives | every shortlisted plan shows its own route, total, best-for statement, researched highlights and providers |
 | City gallery | one card per unique stop with a hook, plan-specific pitch, known-for cues, at least two activity links, and a licensed image or credited source link |
+| Route atlas | geographic when every stop has coordinates; otherwise an ordered strip. Show entry/exit, nights, date windows, transfer mode/time and day trips |
 | Accommodation shortlist | per-city hotel/hostel/private-room/apartment/Airbnb/guesthouse types compared on the total for the same party and nights, with terms, public links and an optional link to the listing photo/source |
+| Daily programme | a morning-to-night overview table and one readable timeline per day, with exact starts, durations, effort, booking state and slot alternatives |
 | Rationale | numbered decision cards keep the reason together, bound long prose into readable blocks and put evidence links in a separate source footer |
 | Research notes | a bounded, scan-first research-log list, never one large paragraph |
 | Coverage | checked, blocked and not-applicable research lanes remain visible; no empty gap |
@@ -59,8 +61,9 @@ known-for cues, activities and each city's best-fitting stay), **Research covera
 images with a licence and a credit), **Options compared** (the compact total/terms
 table), **Places to stay, by city** (from version-2 `stays.json`: every city/date
 window compares its stay types, totals, terms and links, with a verdict and what was
-ruled out), then one printed card per **day**, the **Budget**, **Why this plan**, and
-**Sources & evidence**. Legacy one-window workspaces render their single comparison
+ruled out), **Holiday programme at a glance** plus day links, then one printed card
+per **day**, the **Budget**, **Why this plan**, and **Sources & evidence**. Legacy
+one-window workspaces render their single comparison
 as **Where to sleep**. A section with nothing to say is left out rather than printed
 empty.
 
@@ -75,6 +78,11 @@ Each day is a card that works with no network, and carries that day's facts:
 - the booking reference **placeholder** (a field the owner fills in), never an
   invented reference;
 - booking route, language and no-show terms as separately labelled facts;
+- the part of day, exact start and duration;
+- walking or hike effort: level, ascent, gradient and surface;
+- a lower-effort or rain-safe alternative for the slot where one exists;
+- the distinction between a local experience and a headline attraction;
+- a day title and one-paragraph summary before the timeline;
 - the emergency numbers for the destination.
 
 ## 4. The PDF

@@ -19,11 +19,16 @@ stated out loud, never assumed silently.
 | Transport preference | what gets searched first | any; rail before air under 4 h door to door |
 | **Kind of stay** | which search runs and how the prices are compared: hotel room, hostel bed, hostel private room, apartment or entire home, private room in a home, aparthotel, guesthouse, B&B, homestay, camping. Ask for a preference *and* a fallback, plus two things that decide it — privacy and a kitchen | any; the comparison then states what the cheapest choice gives up |
 | Cooking vs eating out | the food line in the budget | mixed |
+| Daily programme | how many morning, afternoon, evening and night options matter, preferred start/end, and whether each day should carry slot alternatives | a paced day with alternatives; state the assumption |
+| Walking and hiking | preferred maximum ascent and gradient, stairs and surface needs, and what “low effort” means for this party | low incline; no hike above roughly 80 m ascent or 6% gradient without an explicit yes |
+| Local experiences | food, craft, neighbourhood, market and ordinary-life interests, distinct from headline sights | include at least one local experience on each full day |
 
 ## Changing the brief
 
 Destination, dates, budget, party, pace, transport, stay preferences and
-deal-breakers remain changeable inputs after intake. When one changes, preserve the
+deal-breakers remain changeable inputs after intake. The same is true of start and
+end times, nightlife, daily alternatives, walking and hiking limits, and local
+experience preferences. When one changes, preserve the
 existing evidence, re-run every stage it affects, compare the new shortlist and
 artifact with the old one, and say what changed. Do not patch a total or rewrite a
 destination in prose while leaving the old route, stay comparison or citations behind.

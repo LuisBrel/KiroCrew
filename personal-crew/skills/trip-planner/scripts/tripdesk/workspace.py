@@ -35,6 +35,9 @@ from .paths import trip_dir
 
 JSON_FILES = ("request.json", "profile.json", "skeleton.json", "options.json", "plan.json")
 VARIANT_KEYS = ("chill", "balanced", "active")
+PERIODS = ("morning", "midday", "afternoon", "evening", "night")
+DAY_TYPES = ("arrival", "full", "transfer", "departure", "flex")
+EFFORT_KINDS = {"hike", "trail", "mountain", "nature", "walk", "shrine", "garden"}
 REQUIRED_REQUEST = (
     "departure",
     "date_kind",
@@ -180,6 +183,127 @@ def _check_price(price: dict | None, where: str, errors: list[str]) -> None:
                 read_at = read_at.replace(tzinfo=UTC)
             if read_at > datetime.now(UTC) + timedelta(minutes=5):
                 errors.append(f"{where}: price as_of is in the future ({stamp}) — a read that has not happened")
+
+
+def _number(value):
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)) and math.isfinite(value):
+        return float(value)
+    try:
+        number = float(str(value).strip())
+    except (TypeError, ValueError):
+        return None
+    return number if math.isfinite(number) else None
+
+
+def _check_rich_schedule(plan: dict, request: dict, days: list[dict], resolve, errors: list[str],
+                         warnings: list[str]) -> None:
+    """Validate the optional structured day planner.
+
+    Legacy workspaces keep their existing contract. A workspace that opts into
+    `schedule_schema: 2` must carry an executable daily programme rather than a list
+    of loose ideas: periods, real start times, alternatives and effort facts for
+    walks or hikes. Constraints in the request are hard filters for that schedule.
+    """
+    if plan.get("schedule_schema") is None:
+        return
+    if plan.get("schedule_schema") != 2:
+        errors.append("plan: schedule_schema must be 2 when present")
+        return
+    parameters = _dict(request.get("parameters") or request.get("preferences"))
+    max_ascent = _number(parameters.get("max_ascent_m"))
+    max_gradient = _number(parameters.get("max_gradient_percent"))
+    required_alternatives = _number(parameters.get("alternatives_per_day")) or 0
+    for day in days:
+        where = f"day {day.get('date')}"
+        if not str(day.get("title") or "").strip():
+            errors.append(f"{where}: schedule_schema 2 needs a short title")
+        if not str(day.get("summary") or "").strip():
+            errors.append(f"{where}: schedule_schema 2 needs a one-block summary")
+        day_type = str(day.get("day_type") or "").strip().lower()
+        if day_type not in DAY_TYPES:
+            errors.append(f"{where}: day_type must be one of {', '.join(DAY_TYPES)}")
+        balanced = [
+            item for item in _list(_dict(_dict(day.get("variants")).get("balanced")).get("items"))
+            if isinstance(item, dict)
+        ]
+        periods: set[str] = set()
+        day_alternatives = 0
+        local_items = 0
+        prior_start = ""
+        for item in balanced:
+            item_where = f"{where}/balanced/{item.get('name') or '?'}"
+            period = str(item.get("period") or "").strip().lower()
+            if period not in PERIODS:
+                errors.append(f"{item_where}: period must be one of {', '.join(PERIODS)}")
+            else:
+                periods.add(period)
+            start = str(item.get("start") or "").strip()
+            try:
+                datetime.strptime(start, "%H:%M")
+            except ValueError:
+                errors.append(f"{item_where}: start must be HH:MM")
+            else:
+                if prior_start and start < prior_start:
+                    warnings.append(f"{item_where}: starts before the preceding balanced item")
+                prior_start = start
+            minutes = _number(item.get("minutes"))
+            if minutes is None or minutes <= 0:
+                errors.append(f"{item_where}: minutes must be a positive number")
+            alternatives = item.get("alternatives")
+            if alternatives is not None and not isinstance(alternatives, list):
+                errors.append(f"{item_where}: alternatives must be a list")
+                alternatives = []
+            for alt_index, alternative in enumerate(alternatives or []):
+                alt_where = f"{item_where}/alternative {alt_index + 1}"
+                if not isinstance(alternative, dict):
+                    errors.append(f"{alt_where}: must be an object")
+                    continue
+                day_alternatives += 1
+                if not str(alternative.get("name") or "").strip():
+                    errors.append(f"{alt_where}: no name")
+                if not str(alternative.get("why") or "").strip():
+                    errors.append(f"{alt_where}: no reason to choose it")
+                resolve(alternative, alt_where)
+            if item.get("local") is True or str(item.get("kind") or "").lower() in {
+                "market", "craft", "workshop", "food", "neighborhood", "festival",
+            }:
+                local_items += 1
+            kind = str(item.get("kind") or "").lower()
+            effort = item.get("effort")
+            if kind in EFFORT_KINDS and not isinstance(effort, dict):
+                errors.append(f"{item_where}: walks and hikes need an effort object")
+            if isinstance(effort, dict):
+                level = str(effort.get("level") or "").lower()
+                if level not in {"low", "moderate", "high"}:
+                    errors.append(f"{item_where}: effort.level must be low, moderate or high")
+                ascent = _number(effort.get("ascent_m"))
+                gradient = _number(effort.get("gradient_percent"))
+                if max_ascent is not None and ascent is not None and ascent > max_ascent:
+                    errors.append(
+                        f"{item_where}: {ascent:g} m ascent exceeds the trip limit of "
+                        f"{max_ascent:g} m"
+                    )
+                if max_gradient is not None and gradient is not None and gradient > max_gradient:
+                    errors.append(
+                        f"{item_where}: {gradient:g}% gradient exceeds the trip limit of "
+                        f"{max_gradient:g}%"
+                    )
+        if day_type in {"full", "flex"}:
+            for needed in ("morning", "afternoon"):
+                if needed not in periods:
+                    article = "an" if needed[0] in "aeiou" else "a"
+                    errors.append(f"{where}: a {day_type} day needs {article} {needed} option")
+            if not ({"evening", "night"} & periods):
+                errors.append(f"{where}: a {day_type} day needs an evening or night option")
+            if required_alternatives and day_alternatives < required_alternatives:
+                errors.append(
+                    f"{where}: {day_alternatives} day alternatives; "
+                    f"{required_alternatives:g} requested"
+                )
+            if not local_items:
+                errors.append(f"{where}: add at least one local food, craft or neighbourhood item")
 
 
 def check(slug: str) -> dict:
@@ -424,6 +548,7 @@ def check(slug: str) -> dict:
                         errors.append(f"{where}/{key}/{name}: booking must be an object, not prose")
                     if item.get("unverified"):
                         warnings.append(f"{where}/{key}/{name}: unverified — the artifact must carry the label")
+        _check_rich_schedule(plan, request or {}, days, resolve, errors, warnings)
         legs = plan.get("legs")
         if _wrong_type(legs, list, "plan: legs", errors):
             legs = []

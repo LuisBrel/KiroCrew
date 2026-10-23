@@ -82,7 +82,9 @@ class ArtifactTests(unittest.TestCase):
 
     def test_the_route_diagram_is_inline_svg(self) -> None:
         self.assertIn("<svg", self.html)
-        self.assertIn("nights only, not geography", self.html)
+        self.assertIn("ordered journey", self.html)
+        self.assertIn("RAIL · 2 h 20 min", self.html)
+        self.assertIn("City ledger", self.html)
 
     def test_the_pitch_cites_evidence(self) -> None:
         self.assertIn("Why this plan", self.html)
@@ -385,7 +387,7 @@ class DayCardFactsTests(unittest.TestCase):
 
         render(SLUG)
         html = (self.root / "data" / "trips" / SLUG / "trip.html").read_text(encoding="utf-8")
-        return re.findall(r'<section class="daycard">(.*?)</section>', html, re.S)
+        return re.findall(r'<section class="daycard"[^>]*>(.*?)</section>', html, re.S)
 
     def test_every_day_card_carries_the_emergency_numbers_and_a_booking_placeholder(self) -> None:
         cards = self._cards()

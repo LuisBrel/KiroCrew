@@ -37,7 +37,7 @@ CSS = """
 @media (prefers-color-scheme:dark){:root{--ink:#e9e9ee;--dim:#a0a0a8;--line:#3a3a42;--bg:#131316;--card:#1b1b20;--warn:#e0b060}}
 *{box-sizing:border-box}
 body{margin:0;padding:24px;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
-main{max-width:920px;margin:0 auto}
+main{max-width:1040px;margin:0 auto}
 h1{font-size:1.6rem;margin:0 0 4px}
 h2{font-size:1.15rem;margin:28px 0 8px;border-bottom:1px solid var(--line);padding-bottom:6px}
 h3{font-size:1rem;margin:18px 0 6px}
@@ -52,6 +52,36 @@ a{color:var(--accent)}
 ul{margin:6px 0 6px 1.1rem;padding:0}
 .variant{border-left:3px solid var(--line);padding-left:10px;margin:8px 0}
 .variant>b{display:block;font-size:.86rem;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
+.day-jump{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 18px}
+.day-jump a{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:5px 10px;text-decoration:none;background:var(--card);font-size:.82rem;font-weight:650}
+.schedule-overview{table-layout:fixed}
+.schedule-overview th:nth-child(1){width:13%}
+.schedule-overview th:nth-child(2){width:16%}
+.schedule-overview th:nth-child(3),.schedule-overview th:nth-child(4),.schedule-overview th:nth-child(5){width:19%}
+.schedule-overview th:nth-child(6){width:14%}
+.day-head{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:4px 0 12px}
+.day-head h2{border:0;margin:2px 0 5px;padding:0}
+.day-kicker{font-size:.74rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.day-facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.day-fact{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 9px;font-size:.78rem;background:color-mix(in srgb,var(--bg) 75%,var(--card))}
+.day-program,.pace-grid{margin:10px 0}
+.program-label{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:10px 0 4px}
+.program-label h3{margin:0}
+.period-block{display:grid;grid-template-columns:102px minmax(0,1fr);gap:12px;border-top:1px solid var(--line);padding:10px 0}
+.period-block:first-of-type{border-top:0}
+.period-heading{font-size:.76rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);padding-top:4px}
+.period-items{margin:0;padding-left:1.15rem}
+.period-items>li{margin:0 0 10px}
+.period-items>li:last-child{margin-bottom:0}
+.effort-chip{display:inline-block;border-radius:999px;padding:2px 7px;margin:4px 4px 0 0;font-size:.74rem;font-weight:700;background:color-mix(in srgb,var(--accent) 14%,var(--card));color:var(--accent)}
+.alternative-list{margin:6px 0 0;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--accent) 5%,var(--card));border:1px solid var(--line)}
+.alternative-list>b{display:block;font-size:.76rem;text-transform:uppercase;letter-spacing:.05em;color:var(--dim)}
+.alternative-list ul{margin:5px 0 0}
+.alternative-list li{margin:4px 0}
+.pace-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pace-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.pace-card h3{margin:0}
+.pace-card .variant{border-left:0;padding-left:0;margin:5px 0}
 figure{margin:10px 0}
 .decision-intro{max-width:720px}
 .plan-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0 22px}
@@ -133,11 +163,11 @@ figure{margin:10px 0}
 .evidence-table th:nth-child(2){width:42%}
 .evidence-table th:nth-child(3){width:30%}
 .evidence-table th:nth-child(4){width:20%}
-@media(max-width:860px){.plan-grid{grid-template-columns:1fr}.coverage-grid{grid-template-columns:1fr}.city-grid{grid-template-columns:1fr}.travel-brief{grid-template-columns:1fr}.evidence-table{min-width:760px}.table-wrap table:not(.options-table):not(.stay-table):not(.evidence-table){min-width:520px}}
+@media(max-width:860px){.plan-grid{grid-template-columns:1fr}.coverage-grid{grid-template-columns:1fr}.city-grid{grid-template-columns:1fr}.travel-brief{grid-template-columns:1fr}.pace-grid{grid-template-columns:1fr}.evidence-table{min-width:760px}.table-wrap table:not(.options-table):not(.stay-table):not(.evidence-table){min-width:520px}}
 @media(max-width:700px){.responsive-table{display:block;width:100%;min-width:0;table-layout:auto}.responsive-table tr{display:block;border:1px solid var(--line);border-radius:12px;background:var(--card);margin:10px 0;padding:8px 12px}.responsive-table tr:first-child{display:none}.responsive-table td{display:grid;grid-template-columns:minmax(88px,30%) minmax(0,1fr);gap:12px;border-bottom:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere}.responsive-table td:last-child{border-bottom:0;padding-bottom:2px}.responsive-table td::before{content:attr(data-label);color:var(--dim);font-size:.76rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase}.responsive-table td>.cell-value{grid-column:2;min-width:0}.responsive-table td>.cell-value .meta{margin-top:3px}}
-@media(max-width:520px){.booking-facts div{grid-template-columns:1fr}.reason-card{grid-template-columns:1fr}.reason-index{font-size:.78rem}}
+@media(max-width:520px){.booking-facts div{grid-template-columns:1fr}.reason-card{grid-template-columns:1fr}.reason-index{font-size:.78rem}.period-block{grid-template-columns:1fr;gap:3px}.period-heading{padding-top:0}.schedule-overview{min-width:0}}
 @media(prefers-color-scheme:dark){.status.checked{background:#173c29;color:#a8e7c1}.status.blocked{background:#4a350e;color:#ffe0a0}.status.not_applicable{background:#303038;color:#d0d0d8}}
-@media print{:root{color-scheme:light;--ink:#000;--dim:#333;--line:#aaa;--bg:#fff;--card:#fff;--accent:#000;--warn:#000}body{background:#fff;color:#000;padding:0}main{max-width:none}h2{page-break-after:avoid}.card,.variant,.plan-card,.reason-card,.coverage-item,.unknown-spend{page-break-inside:avoid}.daycard{page-break-before:always}.plan-grid{grid-template-columns:1fr}.plan-card details{display:block}.table-wrap{overflow:visible}.options-table,.stay-table{display:block;width:100%;min-width:0;table-layout:auto}.options-table tbody,.options-table tr,.options-table td,.stay-table tbody,.stay-table tr,.stay-table td{display:block;min-width:0}.options-table tr,.stay-table tr{border:1px solid #aaa;border-radius:8px;margin:8px 0;padding:8px 10px;page-break-inside:avoid}.options-table tr:first-child,.stay-table tr:first-child{display:none}.options-table td,.stay-table td{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;border-bottom:1px solid #ccc;padding:6px 0}.options-table td:last-child,.stay-table td:last-child{border-bottom:0}.options-table td::before,.stay-table td::before{content:attr(data-label);font-weight:700;color:#333}}
+@media print{:root{color-scheme:light;--ink:#000;--dim:#333;--line:#aaa;--bg:#fff;--card:#fff;--accent:#000;--warn:#000}body{background:#fff;color:#000;padding:0}main{max-width:none}h2{page-break-after:avoid}.card,.variant,.plan-card,.reason-card,.coverage-item,.unknown-spend,.period-block,.pace-card{page-break-inside:avoid}.daycard{page-break-before:always}.plan-grid,.pace-grid{grid-template-columns:1fr}.plan-card details{display:block}.table-wrap{overflow:visible}.travel-brief{display:block;padding:9px 12px;page-break-inside:auto;break-inside:auto}.travel-brief div{display:grid;grid-template-columns:145px minmax(0,1fr);gap:9px;padding:3px 0;page-break-inside:avoid}.travel-brief b{font-size:.72rem;margin:0}.options-table,.stay-table,.schedule-overview{display:block;width:100%;min-width:0;table-layout:auto}.options-table tbody,.options-table tr,.options-table td,.stay-table tbody,.stay-table tr,.stay-table td,.schedule-overview tbody,.schedule-overview tr,.schedule-overview td{display:block;min-width:0}.options-table tr,.stay-table tr,.schedule-overview tr{border:1px solid #aaa;border-radius:8px;margin:8px 0;padding:8px 10px;page-break-inside:avoid}.options-table tr:first-child,.stay-table tr:first-child,.schedule-overview tr:first-child{display:none}.options-table td,.stay-table td,.schedule-overview td{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;border-bottom:1px solid #ccc;padding:6px 0}.options-table td:last-child,.stay-table td:last-child,.schedule-overview td:last-child{border-bottom:0}.options-table td::before,.stay-table td::before,.schedule-overview td::before{content:attr(data-label);font-weight:700;color:#333}}
 """
 
 
@@ -238,6 +268,15 @@ def _travel_brief(request: dict) -> str:
         "transport": "Transport preference",
         "accessibility": "Accessibility and mobility",
         "dietary": "Dietary needs",
+        "day_start": "Preferred day start",
+        "day_end": "Preferred day end",
+        "nightlife": "Evening and night interests",
+        "max_ascent_m": "Maximum hike ascent (m)",
+        "max_gradient_percent": "Maximum trail gradient (%)",
+        "hike_preference": "Hike and walking preference",
+        "alternatives_per_day": "Alternatives requested each day",
+        "schedule_style": "Daily programme style",
+        "booking_style": "Booking preference",
         "notes": "Other constraints",
     }
     cards = []
@@ -783,6 +822,107 @@ def _required_json(path: Path, what: str) -> dict:
     return loaded
 
 
+def _period_for_start(value: object) -> str:
+    text = str(value or "").strip()
+    try:
+        hour = int(text.split(":", 1)[0])
+    except (TypeError, ValueError):
+        return "flexible"
+    if hour < 11:
+        return "morning"
+    if hour < 14:
+        return "midday"
+    if hour < 17:
+        return "afternoon"
+    if hour < 21:
+        return "evening"
+    return "night"
+
+
+def _period_label(value: object) -> str:
+    return {
+        "morning": "Morning",
+        "midday": "Midday",
+        "afternoon": "Afternoon",
+        "evening": "Evening",
+        "night": "Night",
+        "flexible": "Flexible",
+    }.get(str(value or "").lower(), "Flexible")
+
+
+def _ordered_items(value) -> list[dict]:
+    items = [item for item in _as_list(value) if isinstance(item, dict)]
+    return sorted(items, key=lambda item: (str(item.get("start") or "99:99"), str(item.get("name") or "")))
+
+
+def _timeline(items: list[dict], records: dict[str, dict]) -> str:
+    groups: dict[str, list[dict]] = {}
+    for item in items:
+        period = str(item.get("period") or "").lower()
+        if period not in {"morning", "midday", "afternoon", "evening", "night"}:
+            period = _period_for_start(item.get("start"))
+        groups.setdefault(period, []).append(item)
+    blocks = []
+    for period in ("morning", "midday", "afternoon", "evening", "night", "flexible"):
+        group = groups.get(period) or []
+        if not group:
+            continue
+        blocks.append(
+            f'<div class="period-block" data-period="{_esc(period)}">'
+            f'<div class="period-heading">{_esc(_period_label(period))}</div>'
+            f'<ol class="period-items">{"".join(_item(item, records) for item in group)}</ol>'
+            "</div>"
+        )
+    return "".join(blocks)
+
+
+def _schedule_overview(plan: dict) -> str:
+    days = [day for day in _as_list(plan.get("days")) if isinstance(day, dict)]
+    if not days:
+        return ""
+    rows = []
+    links = []
+    for index, day in enumerate(days, 1):
+        date = str(day.get("date") or "")
+        anchor = f"day-{date}"
+        links.append(
+            f'<a href="#{_esc(anchor)}">Day {index} · {_esc(date[5:] if date else "?")}</a>'
+        )
+        balanced = _ordered_items(_as_dict(_as_dict(day.get("variants")).get("balanced")).get("items"))
+        grouped: dict[str, list[str]] = {}
+        for item in balanced:
+            period = str(item.get("period") or "").lower()
+            if period not in {"morning", "midday", "afternoon", "evening", "night"}:
+                period = _period_for_start(item.get("start"))
+            grouped.setdefault(period, []).append(str(item.get("name") or "Untitled"))
+
+        def names(*periods: str) -> str:
+            found = []
+            for period in periods:
+                found.extend(grouped.get(period) or [])
+            return " · ".join(found[:2]) or "Open / rest"
+
+        rows.append(
+            f'<tr data-day="{_esc(date)}"><td data-label="Day"><div class="cell-value">'
+            f'<a href="#{_esc(anchor)}"><b>Day {index}</b></a><div class="meta">{_esc(date)}</div></div></td>'
+            f'<td data-label="Base"><div class="cell-value">{_esc(day.get("place"))}</div></td>'
+            f'<td data-label="Morning"><div class="cell-value">{_esc(names("morning", "midday"))}</div></td>'
+            f'<td data-label="Afternoon"><div class="cell-value">{_esc(names("afternoon"))}</div></td>'
+            f'<td data-label="Evening / night"><div class="cell-value">{_esc(names("evening", "night"))}</div></td>'
+            f'<td data-label="Pace"><div class="cell-value">{_esc(day.get("day_type") or "balanced")}'
+            f'<div class="meta">ends by {_esc(day.get("hard_end") or "not set")}</div></div></td></tr>'
+        )
+    return (
+        '<section class="schedule-overview-section"><h2>Holiday programme at a glance</h2>'
+        '<p class="meta">Every day keeps a visible morning-to-night shape. Open a day to see '
+        'times, durations, effort, booking state and alternate choices.</p>'
+        f'<nav class="day-jump" aria-label="Jump to a day">{"".join(links)}</nav>'
+        '<div class="table-wrap"><table class="schedule-overview responsive-table">'
+        '<tr><th>Day</th><th>Base</th><th>Morning</th><th>Afternoon</th>'
+        f'<th>Evening / night</th><th>Pace</th></tr>{"".join(rows)}</table></div></section>'
+    )
+
+
 def _item(item: dict, records: dict[str, dict]) -> str:
     bits = []
     if item.get("start"):
@@ -813,6 +953,49 @@ def _item(item: dict, records: dict[str, dict]) -> str:
     if spot and spot.get("lat") is not None and spot.get("lon") is not None:
         where = f'<div class="meta">{_esc(spot.get("lat"))}, {_esc(spot.get("lon"))}</div>'
     flags = f' <span class="warn">{LABEL_UNVERIFIED}</span>' if item.get("unverified") else ""
+    period = str(item.get("period") or "").lower()
+    if period not in {"morning", "midday", "afternoon", "evening", "night"}:
+        period = _period_for_start(item.get("start"))
+    chips = [f'<span class="effort-chip">{_esc(_period_label(period))}</span>']
+    if item.get("local") is True:
+        chips.append('<span class="effort-chip">Local experience</span>')
+    effort = _as_dict(item.get("effort"))
+    if effort:
+        effort_bits = [
+            str(effort.get("level") or "").strip(),
+            f'{effort.get("ascent_m")} m ascent' if effort.get("ascent_m") is not None else "",
+            f'{effort.get("gradient_percent")}% grade' if effort.get("gradient_percent") is not None else "",
+            str(effort.get("surface") or "").strip(),
+        ]
+        chips.append(
+            f'<span class="effort-chip">{_esc(" · ".join(bit for bit in effort_bits if bit))}</span>'
+        )
+    scheduling = _esc(item.get("scheduling")) if item.get("scheduling") else ""
+    scheduling_html = f'<div class="meta">scheduling: {scheduling}</div>' if scheduling else ""
+    alternatives = [alt for alt in _as_list(item.get("alternatives")) if isinstance(alt, dict)]
+    alternatives_html = ""
+    if alternatives:
+        rows = []
+        for alternative in alternatives:
+            alt_bits = []
+            if alternative.get("start"):
+                alt_bits.append(str(alternative.get("start")))
+            if alternative.get("minutes"):
+                alt_bits.append(f'{alternative.get("minutes")} min')
+            alt_url = _safe_url(alternative.get("url"))
+            links = ", ".join(_link(rid, records) for rid in _ids(alternative))
+            rows.append(
+                f'<li><b>{_esc(alternative.get("name"))}</b>'
+                + (f' · {_esc(" · ".join(alt_bits))}' if alt_bits else "")
+                + _prose_html(alternative.get("why"), "meta prose-block")
+                + (f'<div class="meta"><a href="{_esc(alt_url)}">Open alternate</a></div>' if alt_url else "")
+                + (f'<div class="meta">{links}</div>' if links else "")
+                + "</li>"
+            )
+        alternatives_html = (
+            '<div class="alternative-list"><b>Alternative for this slot</b><ul>'
+            f'{"".join(rows)}</ul></div>'
+        )
     # A booking written as prose ("call Casa Kyoto on the day, in Japanese") is a plausible
     # authoring shape, and it took the whole artifact down with
     # `'str' object has no attribute 'items'`.
@@ -838,10 +1021,13 @@ def _item(item: dict, records: dict[str, dict]) -> str:
     evidence = ", ".join(_link(rid, records) for rid in _ids(item))
     return (
         f'<li><b>{_esc(item.get("name"))}</b>{address}{flags}'
+        f'<div class="pills">{"".join(chips)}</div>'
         f'{hours_html}'
         f'{where}'
         f'<div class="meta">{" · ".join(bits)}</div>'
+        f'{scheduling_html}'
         + booking_html
+        + alternatives_html
         + (f'<div class="meta">source: {evidence}</div>' if evidence else "")
         + "</li>"
     )
@@ -1009,6 +1195,7 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
             '<tr><th>Leg</th><th>Mode</th><th>Departs</th><th>Arrives</th>'
             f'<th>Arrival date · zone</th><th>Total</th></tr>{rows}</table></div>'
         )
+    out.append(_schedule_overview(plan))
 
     images = media.licensed_images(paths.data_dir(), slug)
     missing_media = media.missing_images(paths.data_dir(), slug)
@@ -1166,28 +1353,66 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
     # The profile's emergency numbers belong on the card itself: the card is what gets
     # carried to a venue with no signal, and the appendix is not where anyone looks then.
     emergency = _as_dict(_as_dict(profile.get("categories")).get("emergency_numbers")).get("value")
-    for day in _as_list(plan.get("days")):
+    rich_schedule = plan.get("schedule_schema") == 2
+    for day_number, day in enumerate(_as_list(plan.get("days")), 1):
         if not isinstance(day, dict):
             continue
         alternate = _as_dict(day.get("weather_alternate"))
         swap = alternate.get("swaps_with")
-        # One day is one printed card: the sheet break belongs to the day, not to each
-        # variant, or a seven-day trip prints twenty-one sheets.
-        out.append('<section class="daycard">')
-        out.append(f'<h2>{_esc(day.get("date"))} · {_esc(day.get("place"))}</h2>')
+        day_id = f'day-{day.get("date")}'
+        title = str(day.get("title") or day.get("place") or "Trip day")
+        summary = str(day.get("summary") or "")
         note = f'If the weather turns: swap with {_esc(swap)}' if swap else "Indoor day: the weather does not change it"
-        out.append(f'<p class="meta">{note} — {_esc(alternate.get("reason"))}. Hard end {_esc(day.get("hard_end"))}.</p>')
+        weather_reason = str(alternate.get("reason") or "").rstrip(". ")
         card_facts = []
         if emergency:
             card_facts.append(f"Emergency numbers {emergency}")
         card_facts.append("booking reference ____")
-        out.append(f'<p class="meta">{_esc(" · ".join(card_facts))}</p>')
-        for variant in ("balanced", "chill", "active"):
-            variant_body = _as_dict(_as_dict(day.get("variants")).get(variant))
-            items = [i for i in _as_list(variant_body.get("items")) if isinstance(i, dict)]
+        facts = [
+            f'{day_number} of {len(_as_list(plan.get("days")))}',
+            str(day.get("place") or "Base not recorded"),
+            str(day.get("day_type") or "balanced"),
+            f'hard end {day.get("hard_end") or "not set"}',
+            *card_facts,
+        ]
+        out.append(
+            f'<section class="daycard" id="{_esc(day_id)}" data-day="{_esc(day.get("date"))}">'
+            '<header class="day-head">'
+            f'<div class="day-kicker">Day {day_number} · {_esc(day.get("date"))}</div>'
+            f'<h2>{_esc(title)}</h2>'
+            + (_prose_html(summary, "meta prose-block") if summary else "")
+            + f'<div class="day-facts">{"".join(f"<span class=day-fact>{_esc(fact)}</span>" for fact in facts if fact)}</div>'
+            f'<p class="meta">{note} — {_esc(weather_reason)}.</p>'
+            "</header>"
+        )
+        variants = _as_dict(day.get("variants"))
+        balanced = _ordered_items(_as_dict(variants.get("balanced")).get("items"))
+        out.append(
+            '<div class="day-program"><div class="program-label">'
+            '<h3>Recommended programme</h3><span class="meta">balanced pace</span></div>'
+            f'<div class="timeline">{_timeline(balanced, records)}</div></div>'
+        )
+        pace_keys = ("chill", "active")
+        pace_cards = []
+        for variant in pace_keys:
+            items = _ordered_items(_as_dict(variants.get(variant)).get("items"))
             if not items:
                 continue
-            out.append(f'<div class="variant"><b>{variant}</b><ul>{"".join(_item(i, records) for i in items)}</ul></div>')
+            pace_cards.append(
+                f'<article class="pace-card"><h3>{_esc(variant.title())} alternative</h3>'
+                f'<div class="variant"><ul>{"".join(_item(item, records) for item in items)}</ul></div>'
+                "</article>"
+            )
+        if not rich_schedule:
+            # Legacy workspaces only carry the three variants, so show the balanced items
+            # in the timeline and the remaining shapes as explicit pace alternatives.
+            pass
+        if pace_cards:
+            out.append(
+                '<div class="pace-grid" aria-label="Alternative daily pace">'
+                + "".join(pace_cards)
+                + "</div>"
+            )
         out.append("</section>")
 
     budget = _as_dict(plan.get("budget"))

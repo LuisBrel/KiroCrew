@@ -1,8 +1,8 @@
 {
   "name": "personal-crew",
-  "version": "0.6.2",
+  "version": "0.7.0",
   "displayName": "Personal Crew",
-  "description": "Personal-assistant skills for Luis: iCloud and Google Workspace accounts, daily briefings, event-only opportunity alerts, date planning, and destination-agnostic trip planning for countries, cities, regions and multi-country routes (Trip Desk: three complete alternatives with city hooks and pitches, licensed visuals or source links, activity/provider research, per-city hotel/hostel/private-room/apartment/Airbnb/guesthouse comparisons, direct links, a ten-lane coverage gate, a visual decision board and full day-by-day planning), LinkedIn posts and the spoken voice brief, bundled Protocol source and the vendor-managed ego-browser adapter.",
+  "description": "Personal-assistant skills for Luis: iCloud and Google Workspace accounts, daily briefings, event-only opportunity alerts, date planning, and destination-agnostic trip planning for countries, cities, regions and multi-country routes (Trip Desk: three complete alternatives, a detailed route atlas and city pitches, licensed visuals or source links, a morning-to-night programme with local experiences and slot alternatives, low-incline effort limits, per-city hotel/hostel/private-room/apartment/Airbnb/guesthouse comparisons, direct links, a ten-lane coverage gate and full day-by-day planning), LinkedIn posts and the spoken voice brief, bundled Protocol source and the vendor-managed ego-browser adapter.",
   "author": "luisbrel",
   "minKiroCrewVersion": "0.10.0",
   "tags": ["personal", "assistant", "mail", "calendar", "briefing", "linkedin", "alerts", "travel"],
@@ -11,7 +11,7 @@
     "Gmail, Google Workspace, Google Scholar, arXiv and YouTube in the browser through ego-browser site packs (one pack per site, T0/T1/T2 approvals), with the Keychain-backed gapi CLI as the fallback for Google",
     "Morning, afternoon and night briefs from a data-driven section registry, plus GitHub trending by stars gained and releases, YouTube channel transcripts reduced to the news in them, and a topic source finder (Discover mode) that never adds a source without your yes",
     "Date and outing plans with verified venues, timing, budget and a weather fallback",
-    "Trip Desk full comparison: three complete routes by default, with cities, nights, researched activities, service providers, prices, tradeoffs and a self-contained visual decision board plus a ten-lane research-coverage gate",
+    "Trip Desk full comparison: three complete routes by default, with a geographic route atlas, city ledger, detailed morning-to-night programme, local experiences, slot alternatives, low-incline walking limits, researched providers, prices and tradeoffs",
     "Destination-agnostic city cards: researched hooks, plan-specific pitches, known-for cues, activity links and licensed embedded photos or clearly labelled image sources",
     "Per-city accommodation shortlists across hotel, hostel, private room, apartment, Airbnb, guesthouse and other stay types, compared on the same party/nights basis with terms and actionable links",
     "Event-only opportunity alerts for tickets, events, travel and deals: clean owner iMessage through the native route or signed bridge, dashboard fallback, deduplication, cooldowns and honest blocked reads",
@@ -31,7 +31,7 @@
     "Watch a ticket, event, availability or deal source and receive one clean iMessage only when the useful condition actually changes."
   ],
   "configuration": [
-    "Enroll the iCloud app-specific password and the Google OAuth client in the macOS Keychain (see each skill's setup section); there is no file fallback",
+    "Use the signed-in Ego Lite site packs for normal Gmail and Google Workspace reads; the Keychain-backed Google API is a fallback and a stale OAuth token is not required for browser work. iCloud credentials remain in the Keychain",
     "The briefing engine imports the bundled lib/agent-core and lib/sloplib (no agents checkout); its interpreter needs PyYAML, httpx, feedparser and pydantic-settings",
     "The voice brief's gatherer ships in this package at skills/voice-brief/scripts/voice_brief.py; a host that keeps its own copy may replace it, and without a working gatherer the skill stops with a message rather than inventing a brief",
     "ego-browser needs the Ego Lite app (macOS); run vendor-skills/ego-browser/tools/preflight_ego_browser.py before browser work, and install Ego Lite only with Luis's yes. Its LinkedIn drafting, linting and records need no browser and run on any OS",
@@ -50,7 +50,7 @@
     "skills/opportunity-alerts",
     "skills/personal-crew",
     "skills/personal-protocol",
-  "skills/trip-planner",
+    "skills/trip-planner",
     "skills/voice-brief",
     "github-public-skills/i-have-adhd",
     "vendor-skills/ego-browser",

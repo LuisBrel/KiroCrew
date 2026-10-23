@@ -11,7 +11,7 @@ not applicable with a reason. A missing lane fails the gate.
 | `getting_there` | routes into the country/region, direct and connecting, baggage and arrival times | airline route pages and one fare source |
 | `intercity_transport` | rail, air, coach and ferry alternatives; passes against single tickets | the operator itself, plus the pass operator or authority |
 | `lodging` | at least two areas per city and the stay types the intake permits | property or platform cards with the exact party and dates |
-| `activities` | headline sights, neighbourhood walks, food, outdoors, culture, offbeat and rainy-day options | official venue/operator pages; discovery lists are leads, not facts |
+| `activities` | headline sights, neighbourhood walks, food, outdoors, culture, offbeat, rainy-day, daytime, evening and night options, with physical effort and a lower-incline alternate | official venue/operator pages; discovery lists are leads, not facts |
 | `events` | city/national calendars, venues and promoters for the exact dates; on-sale and lottery windows | the highest-tier calendar available and the venue page |
 | `food` | food districts, market hours, dietary fit, reservation route and no-show terms | venue/market pages and the reservation platform |
 | `local_transport` | airport transfer, city card/IC card, last service and accessible options | transit authority or operator |
@@ -44,6 +44,12 @@ differ. The gate refuses even two copies among a three-plan shortlist:
 Research each hypothesis far enough to produce its own route, at least three
 highlights, transport/lodging/activity providers, total cost and tradeoffs. The
 shortlist is not three copies of one itinerary with cosmetic wording.
+
+For a 10-day-plus trip, check that the route has real depth rather than a list of
+station names: distinct neighbourhoods, local experiences, day trips, food and
+evening choices, and enough unplanned slack. Keep a lower-effort alternative for
+every walk or hike, and never treat “a hike exists” as a fit when the party asked for
+gentle grades.
 
 The artifact's decision board is the review surface. It must show every route, its
 nights, total cost, best-for statement, highlights, providers and tradeoffs. The

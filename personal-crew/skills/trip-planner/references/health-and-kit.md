@@ -23,6 +23,10 @@ cannot be finished by the departure date — and that is a reason to move the da
 - **Altitude**: where the route reaches a height that matters, the ascent includes
   acclimatisation days, arrival-day activity stays light (`references/route-skeleton.md`),
   and the descent rule is stated.
+- **Gradient and stairs**: the plan states ascent, maximum gradient and surface for
+  every walk or hike. A request for gentle walking defaults to no more than roughly
+  80 m ascent and 6% gradient; a steeper option needs the owner's explicit yes and a
+  lower-effort alternative.
 - **Heat, cold and air quality**: where the destination publishes a warning threshold, the
   number goes into the plan and the day shape follows it (`references/when-to-go.md`).
 - **Bites and water bodies**: repellent strength, and whether a specific risk changes the

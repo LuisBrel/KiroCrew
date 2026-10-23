@@ -41,6 +41,9 @@ EXCLUDED = (
     # Generated test and validation output: dated records of one run.
     "research-studio/reports/",
     "_sources/apple-protocol-dormant/kit/docs/reports/",
+    "learning-hub/data/",
+    ".build/sessions/",
+    ".build/worktrees/",
     # Model-bakeoff and image-test scratch: logs and one-off runners, git-ignored, never
     # shipped. They print the model directories they ran from, which is the point of a log.
     ".build/bakeoff/",
@@ -227,9 +230,15 @@ class NoMachinePaths(unittest.TestCase):
     def test_allow_list_has_no_stale_entries(self):
         # An ALLOWED file that no longer carries its text should leave the list.
         stale = []
+        engine_missing = not (ROOT / "pipeline-studio" / "engine").exists()
         for rel, tokens in ALLOWED.items():
             path = ROOT / rel
             if not path.is_file():
+                # The bundled engine is a foreign, git-ignored checkout. A fresh
+                # worktree legitimately lacks it; if the engine is present, its
+                # itemised allowances remain strict.
+                if engine_missing and rel.startswith("pipeline-studio/engine/"):
+                    continue
                 stale.append(f"{rel}: missing")
                 continue
             text = path.read_text(encoding="utf-8")
