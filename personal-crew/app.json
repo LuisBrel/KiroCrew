@@ -1,6 +1,6 @@
 {
   "name": "personal-crew",
-  "version": "0.7.5",
+  "version": "0.7.6",
   "displayName": "Personal Crew",
   "description": "Personal-assistant skills for Luis: iCloud and Google Workspace accounts, daily briefings, event-only opportunity alerts, date planning, and destination-agnostic trip planning for countries, cities, regions and multi-country routes (Trip Desk: three complete alternatives, a detailed route atlas and city pitches, licensed visuals or source links, a morning-to-night programme with local experiences and slot alternatives, low-incline effort limits, per-city hotel/hostel/private-room/apartment/Airbnb/guesthouse comparisons, direct links, a ten-lane coverage gate and full day-by-day planning), LinkedIn posts and the spoken voice brief, bundled Protocol source and the vendor-managed ego-browser adapter.",
   "author": "luisbrel",

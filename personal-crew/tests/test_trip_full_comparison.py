@@ -176,8 +176,8 @@ class DecisionBoardRenderTests(unittest.TestCase):
         self.assertEqual(self.html.count("<svg"), 1, "one detailed selected-route atlas")
         self.assertEqual(self.html.count('class="plan-route-line"'), 3,
                          "each narrow plan card has a readable route line")
-        self.assertIn('class="provider-table"', self.html)
-        self.assertIn('class="evidence-table"', self.html)
+        self.assertIn('class="provider-table responsive-table"', self.html)
+        self.assertIn('class="evidence-table responsive-table"', self.html)
         self.assertIn(".evidence-table td:first-child{white-space:nowrap;", self.html)
         self.assertIn(".plan-card{page-break-before:always", self.html)
         self.assertIn(".city-gallery{page-break-before:always", self.html)

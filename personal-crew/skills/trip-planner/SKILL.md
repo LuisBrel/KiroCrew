@@ -133,7 +133,9 @@ from here.
 ## Output contract
 
 One screen first: departure and dates, the three route hypotheses with nights and
-total costs, then the recommended route's days. Then the artifact — self-contained
+total costs, then the recommended route's days. Keep the chat answer scannable:
+short labelled sections, one fact or decision per line, and no long paragraph
+dumps. Then the artifact — self-contained
 HTML, no remote assets, print stylesheet, offline day cards — with a visual decision
 board comparing all routes, a city gallery with a researched hook/pitch and licensed
 image or source link, per-city accommodation shortlists across stay types, a

@@ -32,6 +32,7 @@ KINDS = {"travel", "ticket", "event", "deal", "custom"}
 FIELDS = {"price", "presence"}
 MAX_OPTIONS = 8
 MAX_CHECKPOINTS = 8
+MAX_URL_CHARS = 2_048
 MAX_BODY_BYTES = 2_000_000
 MAX_PAGE_TEXT = 250_000
 MAX_MESSAGE_EVENTS = 6
@@ -139,6 +140,8 @@ def clean_message_line(value: object, limit: int) -> str:
 
 def normalize_https_url(raw: object) -> str:
     text = str(raw or "").strip()
+    if len(text) > MAX_URL_CHARS:
+        raise WatchError(f"URL must be at most {MAX_URL_CHARS} characters")
     try:
         parsed = urllib.parse.urlsplit(text)
         _ = parsed.port
@@ -932,7 +935,7 @@ def _heading(watch: dict[str, Any], events: list[dict[str, Any]]) -> str:
     return f"⚠️ WATCH UPDATE — {watch['title']}"
 
 
-def _event_lines(event: dict[str, Any]) -> list[str]:
+def _single_event_lines(event: dict[str, Any]) -> list[str]:
     event_type = event["type"]
     label = event.get("label") or "Watch"
     lines: list[str] = []
@@ -959,11 +962,49 @@ def _event_lines(event: dict[str, Any]) -> list[str]:
         lines.append(f"• {label} is readable again.")
     elif event_type == "checkpoint":
         lines.append(f"• {label}.")
-    url = event.get("url")
+    return lines
+
+
+def _event_lines(events: list[dict[str, Any]]) -> list[str]:
+    """One option block, even when several transitions fired for that option."""
+    lines: list[str] = []
+    moved = any(event["type"] in {"price_drop", "price_rise"} for event in events)
+    for event in events:
+        if event["type"] == "price_target" and moved:
+            lines.append(
+                f"  At or below your {_money(event['target'])} target."
+            )
+        else:
+            lines.extend(_single_event_lines(event))
+    url = next((str(event.get("url") or "") for event in events if event.get("url")), "")
     if url:
-        action = event.get("action_label") if event_type in _OPPORTUNITY_TYPES else "Open"
+        action_event = next(
+            (
+                event for event in events
+                if event["type"] in _OPPORTUNITY_TYPES and event.get("action_label")
+            ),
+            {},
+        )
+        action = action_event.get("action_label") if action_event else "Open"
         lines.append(f"  ↗ {action or 'Open'}: {url}")
     return lines
+
+
+def _event_groups(events: list[dict[str, Any]]) -> list[list[dict[str, Any]]]:
+    """Group transitions for the same listing without changing first-seen order."""
+    groups: list[list[dict[str, Any]]] = []
+    positions: dict[str, int] = {}
+    for index, event in enumerate(events):
+        key = str(
+            event.get("option")
+            or event.get("label")
+            or f"{event['type']}:{index}"
+        )
+        if key not in positions:
+            positions[key] = len(groups)
+            groups.append([])
+        groups[positions[key]].append(event)
+    return groups
 
 
 def render_message(
@@ -986,31 +1027,36 @@ def render_message(
         if types & _OPPORTUNITY_TYPES:
             footer.append("No booking was made.")
 
-    def compose(shown_events: list[dict[str, Any]]) -> str:
+    def compose(shown_groups: list[list[dict[str, Any]]]) -> str:
         lines = list(base_lines)
-        for index, event in enumerate(shown_events):
+        for index, group in enumerate(shown_groups):
             if index:
                 lines.append("")
-            lines.extend(_event_lines(event))
-        omitted = len(events) - len(shown_events)
+            lines.extend(_event_lines(group))
+        shown_updates = sum(len(group) for group in shown_groups)
+        omitted = len(events) - shown_updates
         if omitted:
             lines += ["", f"Plus {omitted} more update(s) saved in watch state."]
         lines += footer
         return "\n".join(
-            clean_message_line(line, 2_000 if line.lstrip().startswith("↗") else 500)
+            clean_message_line(
+                line,
+                MAX_URL_CHARS if line.lstrip().startswith("↗") else 500,
+            )
             for line in lines
         ).strip()
 
     # Keep whole option blocks together. Choose by both line and character budget
     # so an overlong update cannot truncate the action link or booking footer.
-    candidates = events[:MAX_MESSAGE_EVENTS]
-    shown_events: list[dict[str, Any]] = []
-    text = compose(shown_events)
-    for event in candidates:
-        trial = compose(shown_events + [event])
+    groups = _event_groups(events)
+    candidates = groups[:MAX_MESSAGE_EVENTS]
+    shown_groups: list[list[dict[str, Any]]] = []
+    text = compose(shown_groups)
+    for group in candidates:
+        trial = compose(shown_groups + [group])
         if len(trial.splitlines()) > MAX_MESSAGE_LINES or len(trial) > MAX_MESSAGE_CHARS:
             break
-        shown_events.append(event)
+        shown_groups.append(group)
         text = trial
     return text
 

@@ -31,6 +31,11 @@ what the total covers), then the three complete route hypotheses with nights and
 three plans by default; 2–4 are allowed only when the user explicitly chooses that
 count. Each plan names its cities, nights, researched highlights and tradeoffs.
 
+Keep it scannable on a phone: use short labelled lines or numbered blocks, one
+fact or decision per line, and split any paragraph after two or three sentences.
+Do not depend on fixed-width column alignment; long route and price lines must
+reflow cleanly when the message narrows.
+
 ## 2. The artifact
 
 One self-contained HTML file (`trip.html`):
@@ -52,6 +57,11 @@ One self-contained HTML file (`trip.html`):
 | Rationale | numbered decision cards keep the reason together, bound long prose into readable blocks and put evidence links in a separate source footer |
 | Research notes | a bounded, scan-first research-log list, never one large paragraph |
 | Coverage | checked, blocked and not-applicable research lanes remain visible; no empty gap |
+
+Any narrative field rendered into the artifact goes through bounded prose blocks.
+A long evidence claim is split into readable paragraphs; it is never clipped or
+replaced by a summary that drops part of the source record. Evidence and provider
+tables become labelled cards on phones, while print keeps stable columns.
 
 Its sections, in the order they are written: an opening trip summary, **Choose the
 shape of the trip** (for a full comparison: three visual plan cards, each with a

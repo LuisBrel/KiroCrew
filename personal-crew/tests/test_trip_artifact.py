@@ -490,11 +490,19 @@ class ProseFormattingTests(unittest.TestCase):
         self.assertLessEqual(max(map(len, blocks)), 80)
         self.assertEqual(" ".join(blocks), text)
 
+    def test_a_label_appears_once_across_continued_blocks(self) -> None:
+        from render_trip_artifact import _labeled_prose_html
+
+        rendered = _labeled_prose_html("Best for", " ".join(["word"] * 90), "meta")
+        self.assertEqual(rendered.count("<b>Best for</b>"), 1)
+        self.assertGreater(rendered.count("<p "), 1)
+
     def test_mobile_evidence_becomes_cards_without_losing_full_claims(self) -> None:
         from render_trip_artifact import CSS
 
         self.assertIn(".table-wrap table.responsive-table{min-width:0}", CSS)
         self.assertIn(".evidence-table .prose-block", CSS)
+        self.assertIn("table:not(.responsive-table)", CSS)
 
     def test_print_turns_dense_option_tables_into_cards(self) -> None:
         from render_trip_artifact import CSS

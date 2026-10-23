@@ -3,6 +3,22 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.7.6 — 2026-10-23: bounded prose everywhere
+
+- Long narrative text can no longer bypass the readable-block limit just because
+  it lacks a full stop, colon or semicolon; it falls back to word-boundary
+  splitting without losing or changing words.
+- Evidence claims are split into readable paragraphs, and evidence/provider
+  tables become labelled cards on phones instead of wide horizontally scrolling
+  tables. The print appendix keeps complete claims in stable columns.
+- Opportunity-alert price drops print one clean signed percentage instead of a
+  doubled sign such as `−-36.7%`.
+- Alert messages now enforce their documented 24-line and 3,500-character bounds
+  while keeping whole option blocks, the direct action link, check time and the
+  “No booking was made.” footer.
+- Chat guidance now asks for short labelled lines, one fact per line, rather than
+  long paragraph dumps.
+
 ## 0.7.5 — 2026-10-23: readable compact booking facts
 
 - Print-only booking facts now keep a space between each label and value, so

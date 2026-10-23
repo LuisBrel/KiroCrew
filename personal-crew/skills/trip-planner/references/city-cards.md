@@ -16,6 +16,12 @@ The gallery prints `day_trips` as **Nearby days**, making it clear that places s
 as Sintra, Nara or Kamakura are excursions, not extra hotel changes or guaranteed
 services.
 
+When several alternatives share a city, the hook and best-for statement may be
+shared, but each pitch must explain that plan's own role and number of nights.
+Do not copy “four base days” into a three-night route. The renderer prints a common
+hook and best-for statement once, then keeps each genuinely different pitch beside
+its plan.
+
 ## Shape
 
 ```json

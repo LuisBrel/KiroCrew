@@ -6,7 +6,7 @@ body can fall back to the dashboard without a second formatter.
 ## Shape
 
 ```text
-🎟️ FOUND — Barcelona Jazz tickets
+✨ EVENT OPEN — Barcelona Jazz tickets
 Barcelona · 12 Jun 2027 · 2 adults
 
 • General admission — €95
@@ -33,7 +33,8 @@ Keep the order:
 
 | Event | Heading |
 |---|---|
-| Ticket/event appeared | `🎟️ FOUND — …` |
+| Ticket appeared | `🎟️ TICKETS FOUND — …` |
+| Event appeared | `✨ EVENT OPEN — …` |
 | Travel option appeared or target fare reached | `🧭 NEW OPTION — …` |
 | Deal appeared or dropped | `💸 GOOD DEAL — …` |
 | Option disappeared | `⚠️ GONE — …` |
@@ -50,6 +51,8 @@ Keep the order:
 - Say "now listed", "no longer listed", or "could not be read"; do not turn an
   unknown into a negative fact.
 - Use a plain `•` for one option and `1.` only when sequence matters.
+- Coalesce multiple transitions for the same option into one block; a price move
+  that also crosses the target gets one link and the target line beneath it.
 - Keep links on their own labelled line.
 - No Markdown bold, tables, code fences, machine paths or stack traces.
 - Cap a message at six option blocks and 24 lines. Put the summary first if an

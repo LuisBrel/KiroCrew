@@ -119,6 +119,7 @@ figure{margin:10px 0}
 .pills{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}
 .pill{border:1px solid var(--line);border-radius:999px;padding:3px 8px;font-size:.78rem;background:color-mix(in srgb,var(--bg) 75%,var(--card))}
 .best-for{border-left:3px solid var(--accent);padding-left:9px}
+.best-for+.best-for{border-left:0;padding-left:0;margin-top:0}
 .travel-brief{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 14px;margin:14px 0}
 .travel-brief div{min-width:0}
 .travel-brief b{display:block;font-size:.76rem;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
@@ -199,7 +200,7 @@ figure{margin:10px 0}
 .stay-table th:nth-child(3){width:16%}
 .stay-table th:nth-child(4){width:24%}
 .stay-table th:nth-child(5){width:22%}
-@media(max-width:860px){.plan-grid,.route-stop-grid,.leg-grid{grid-template-columns:1fr}.coverage-grid{grid-template-columns:1fr}.city-grid{grid-template-columns:1fr}.travel-brief{grid-template-columns:1fr}.trip-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.pace-grid{grid-template-columns:1fr}.evidence-table{min-width:760px}.table-wrap table:not(.options-table):not(.stay-table):not(.evidence-table){min-width:520px}}
+@media(max-width:860px){.plan-grid,.route-stop-grid,.leg-grid{grid-template-columns:1fr}.coverage-grid{grid-template-columns:1fr}.city-grid{grid-template-columns:1fr}.travel-brief{grid-template-columns:1fr}.trip-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.pace-grid{grid-template-columns:1fr}.evidence-table{min-width:760px}.table-wrap table:not(.responsive-table):not(.schedule-overview){min-width:520px}}
 @media(max-width:700px){.responsive-table{display:block;width:100%;min-width:0;table-layout:auto}.table-wrap table.responsive-table{min-width:0}.responsive-table tr{display:block;border:1px solid var(--line);border-radius:12px;background:var(--card);margin:10px 0;padding:8px 12px}.responsive-table tr:first-child{display:none}.responsive-table td{display:grid;grid-template-columns:minmax(88px,30%) minmax(0,1fr);gap:12px;border-bottom:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere}.responsive-table td:last-child{border-bottom:0;padding-bottom:2px}.responsive-table td::before{content:attr(data-label);color:var(--dim);font-size:.76rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase}.responsive-table td>.cell-value{grid-column:2;min-width:0}.responsive-table td>.cell-value .meta{margin-top:3px}}
 @media(max-width:520px){.booking-facts div{grid-template-columns:1fr}.reason-card{grid-template-columns:1fr}.reason-index{font-size:.78rem}.period-block{grid-template-columns:1fr;gap:3px}.period-heading{padding-top:0}.schedule-overview{min-width:0}}
 @media(prefers-color-scheme:dark){.status.checked{background:#173c29;color:#a8e7c1}.status.blocked{background:#4a350e;color:#ffe0a0}.status.not_applicable{background:#303038;color:#d0d0d8}}
@@ -452,6 +453,15 @@ def _prose_html(text: object, class_name: str = "prose-block") -> str:
     )
 
 
+def _labeled_prose_html(label: str, text: object, class_name: str) -> str:
+    """Keep a label on the first bounded block, not on every continuation."""
+    return "".join(
+        f'<p class="{_esc(class_name)}">'
+        f'{"<b>" + _esc(label) + "</b> — " if index == 0 else ""}{_esc(block)}</p>'
+        for index, block in enumerate(_prose_blocks(text))
+    )
+
+
 def _decision_board(
     alternatives: list[dict],
     records: dict[str, dict],
@@ -506,7 +516,7 @@ def _decision_board(
             + f'<div class="kicker">Plan {chr(64 + index)}</div>'
             f'<h3>{_esc(label)}</h3>'
             f'<div class="plan-summary">{_prose_html(alt.get("summary"), "prose-block meta")}</div>'
-            + (f'<p class="best-for"><b>Best for</b> — {_esc(best_for)}</p>' if best_for else "")
+            + (_labeled_prose_html("Best for", best_for, "best-for") if best_for else "")
             + f'<div class="price">{_esc(total.get("amount"))} {_esc(total.get("currency"))}</div>'
             f'<div class="meta">{nights} nights{per_day}</div>'
             + (route_line or f'<div class="pills">{route_chips}</div>')
@@ -950,6 +960,17 @@ def _city_gallery(
         seen_activities: set[tuple[str, str]] = set()
         plan_notes = []
 
+        def common_entry_value(key: str) -> str:
+            values = {
+                str(entry["city"].get(key) or "").strip()
+                for entry in entries
+                if str(entry["city"].get(key) or "").strip()
+            }
+            return next(iter(values)) if len(values) == 1 else ""
+
+        common_hook = common_entry_value("hook")
+        common_best_for = common_entry_value("best_for")
+
         def stay_line(entry_city: dict, *, plan_label: str = "") -> str:
             nights = entry_city.get("nights")
             group = next(
@@ -1031,12 +1052,20 @@ def _city_gallery(
                     entry_city, plan_label=f'{entry["plan"]} stay:'
                 )
                 entry_pitch = _prose_html(entry_city.get("pitch"))
+                entry_hook = str(entry_city.get("hook") or "").strip()
+                entry_best_for = str(entry_city.get("best_for") or "").strip()
+                entry_hook_html = (
+                    _prose_html(entry_hook, "city-hook")
+                    if entry_hook and entry_hook != common_hook else ""
+                )
+                entry_best_html = (
+                    _labeled_prose_html("Best for", entry_best_for, "meta prose-block")
+                    if entry_best_for and entry_best_for != common_best_for else ""
+                )
                 plan_notes.append(
                     f'<div class="city-plan-note"><b>{_esc(entry["plan"])} · '
                     f'{_esc(entry_city.get("nights"))} night(s)</b> '
-                    f'<p>{_esc(entry_city.get("hook"))}</p>'
-                    f'{entry_pitch}'
-                    f'<div class="meta"><b>Best for</b> — {_esc(entry_city.get("best_for"))}</div>'
+                    f'{entry_hook_html}{entry_pitch}{entry_best_html}'
                     f'{entry_stay}</div>'
                 )
         known = "".join(
@@ -1097,9 +1126,9 @@ def _city_gallery(
             f'<div class="city-body"><div class="city-plans">'
             f'{_esc(" + ".join(entry["plan"] for entry in entries))}</div>'
             f'<h3>{heading}</h3>'
-            f'<p class="city-hook">{_esc(city.get("hook"))}</p>'
+            f'{_prose_html(common_hook, "city-hook") if common_hook else ""}'
             f'{pitch_line}'
-            f'<p class="meta"><b>Best for</b> — {_esc(city.get("best_for"))}</p>'
+            f'{_labeled_prose_html("Best for", common_best_for, "meta prose-block") if common_best_for else ""}'
             f'{day_trips}'
             f'{nearby_html}'
             f'{city_sources}'
@@ -1234,10 +1263,9 @@ def _day_swaps(day: dict, records: dict[str, dict]) -> str:
             '<article class="day-swap-card">'
             '<div class="kicker">Whole-day swap</div>'
             f'<h3>{_esc(swap.get("title") or swap.get("place") or "Alternate day")}</h3>'
-            f'<p class="meta"><b>{_esc(swap.get("place") or "Elsewhere")}</b>'
-            + (f' · {_esc(swap.get("summary"))}' if swap.get("summary") else "")
-            + "</p>"
-            f'<div class="timeline">{_timeline(items, records)}</div>'
+            f'<p class="meta"><b>{_esc(swap.get("place") or "Elsewhere")}</b></p>'
+            + _prose_html(swap.get("summary"), "meta prose-block")
+            + f'<div class="timeline">{_timeline(items, records)}</div>'
             + (f'<div class="meta day-swap-sources">source: {evidence}</div>' if evidence else "")
             + "</article>"
         )
@@ -1713,13 +1741,18 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
         )
         choice = stays.get("choice") or {}
         if choice:
-            out.append(f'<p><b>{_esc(choice.get("kind"))} — {_esc(choice.get("name"))}</b>: '
-                       f'{_esc(stays.get("why"))}</p>')
+            out.append(
+                f'<div class="stay-choice"><p><b>{_esc(choice.get("kind"))} — '
+                f'{_esc(choice.get("name"))}</b></p>{_prose_html(stays.get("why"))}</div>'
+            )
         for note in _as_list(stays.get("notes")):
-            out.append(f'<p class="meta">{_esc(note)}</p>')
+            out.append(_prose_html(note, "meta prose-block"))
         for gone in [g for g in _as_list(stays.get("disqualified")) if isinstance(g, dict)]:
-            out.append(f'<p class="meta">ruled out: {_esc(gone.get("name"))} ({_esc(gone.get("kind"))}) — '
-                       f'{_esc(gone.get("why"))}</p>')
+            out.append(
+                f'<div class="stay-choice"><p class="meta"><b>Ruled out: '
+                f'{_esc(gone.get("name"))} ({_esc(gone.get("kind"))})</b></p>'
+                f'{_prose_html(gone.get("why"), "meta prose-block")}</div>'
+            )
         if not choice:
             out.append('<p class="meta">nothing satisfied the stated preferences — no stay is chosen</p>')
 
@@ -1735,7 +1768,7 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
         day_id = f'day-{day.get("date")}'
         title = str(day.get("title") or day.get("place") or "Trip day")
         summary = str(day.get("summary") or "")
-        note = f'If the weather turns: swap with {_esc(swap)}' if swap else "Indoor day: the weather does not change it"
+        note = f'If the weather turns: swap with {swap}' if swap else "Indoor day: the weather does not change it"
         weather_reason = str(alternate.get("reason") or "").rstrip(". ")
         facts = [
             f'{day_number} of {len(_as_list(plan.get("days")))}',
@@ -1751,8 +1784,8 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
             + (_prose_html(summary, "meta prose-block") if summary else "")
             + f'<div class="day-facts">{"".join(f"<span class=day-fact>{_esc(fact)}</span>" for fact in facts if fact)}</div>'
             + (f'<p class="day-safety"><b>Emergency numbers</b> {_esc(emergency)}</p>' if emergency else "")
-            + f'<p class="meta">{note} — {_esc(weather_reason)}.</p>'
-            "</header>"
+            + _prose_html(f"{note} — {weather_reason}.", "meta prose-block")
+            + "</header>"
         )
         variants = _as_dict(day.get("variants"))
         balanced = _ordered_items(_as_dict(variants.get("balanced")).get("items"))

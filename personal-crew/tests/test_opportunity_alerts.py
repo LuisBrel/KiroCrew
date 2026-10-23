@@ -114,6 +114,10 @@ class ValidationTests(unittest.TestCase):
             with self.subTest(url=url), self.assertRaises(OA.WatchError):
                 OA.normalize_https_url(url)
 
+    def test_an_overlong_url_is_refused_before_it_can_be_truncated(self) -> None:
+        with self.assertRaisesRegex(OA.WatchError, "at most 2048"):
+            OA.normalize_https_url("https://example.com/" + ("x" * OA.MAX_URL_CHARS))
+
     def test_presence_requires_a_literal_match(self) -> None:
         value = Base()
         value.setUp()
@@ -205,7 +209,9 @@ class TransitionTests(Base):
         self.assertIn("−26.9%", self.delivered[0])
         self.assertNotIn("−-", self.delivered[0])
         self.assertIn("\n  ↗ Open tickets:", self.delivered[0])
-        self.assertIn("at or below your €120 target", self.delivered[0])
+        self.assertIn("At or below your €120 target", self.delivered[0])
+        self.assertEqual(self.delivered[0].count("General admission"), 1)
+        self.assertEqual(self.delivered[0].count("https://example.com/tickets"), 1)
 
     def test_currency_is_never_converted(self) -> None:
         self.watch()
