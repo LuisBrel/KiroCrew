@@ -481,6 +481,21 @@ class ProseFormattingTests(unittest.TestCase):
         text = "The source is in the U.S. Entry rules are separate."
         self.assertEqual(_prose_blocks(text), [text])
 
+    def test_an_unpunctuated_sentence_is_still_bounded(self) -> None:
+        from render_trip_artifact import _prose_blocks
+
+        text = " ".join(["word"] * 90)
+        blocks = _prose_blocks(text, limit=80)
+        self.assertGreater(len(blocks), 3)
+        self.assertLessEqual(max(map(len, blocks)), 80)
+        self.assertEqual(" ".join(blocks), text)
+
+    def test_mobile_evidence_becomes_cards_without_losing_full_claims(self) -> None:
+        from render_trip_artifact import CSS
+
+        self.assertIn(".table-wrap table.responsive-table{min-width:0}", CSS)
+        self.assertIn(".evidence-table .prose-block", CSS)
+
     def test_print_turns_dense_option_tables_into_cards(self) -> None:
         from render_trip_artifact import CSS
 

@@ -171,6 +171,8 @@ figure{margin:10px 0}
 .booking-facts b{color:var(--dim);font-size:.82em;text-transform:uppercase;letter-spacing:.04em}
 .booking-facts span,.prose-block,.stay-choice,.unknown-spend{overflow-wrap:break-word}
 .prose-block{max-width:74ch;text-wrap:pretty}
+.options-table .prose-block,.provider-table .prose-block,.evidence-table .prose-block{margin:0 0 .35em;max-width:none}
+.options-table .prose-block:last-child,.provider-table .prose-block:last-child,.evidence-table .prose-block:last-child{margin-bottom:0}
 .stay-choice{margin:10px 0;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
 .stay-choice p:last-child,.unknown-spend p:last-child{margin-bottom:0}
 .unknown-spend{margin:10px 0;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
@@ -198,7 +200,7 @@ figure{margin:10px 0}
 .stay-table th:nth-child(4){width:24%}
 .stay-table th:nth-child(5){width:22%}
 @media(max-width:860px){.plan-grid,.route-stop-grid,.leg-grid{grid-template-columns:1fr}.coverage-grid{grid-template-columns:1fr}.city-grid{grid-template-columns:1fr}.travel-brief{grid-template-columns:1fr}.trip-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.pace-grid{grid-template-columns:1fr}.evidence-table{min-width:760px}.table-wrap table:not(.options-table):not(.stay-table):not(.evidence-table){min-width:520px}}
-@media(max-width:700px){.responsive-table{display:block;width:100%;min-width:0;table-layout:auto}.responsive-table tr{display:block;border:1px solid var(--line);border-radius:12px;background:var(--card);margin:10px 0;padding:8px 12px}.responsive-table tr:first-child{display:none}.responsive-table td{display:grid;grid-template-columns:minmax(88px,30%) minmax(0,1fr);gap:12px;border-bottom:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere}.responsive-table td:last-child{border-bottom:0;padding-bottom:2px}.responsive-table td::before{content:attr(data-label);color:var(--dim);font-size:.76rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase}.responsive-table td>.cell-value{grid-column:2;min-width:0}.responsive-table td>.cell-value .meta{margin-top:3px}}
+@media(max-width:700px){.responsive-table{display:block;width:100%;min-width:0;table-layout:auto}.table-wrap table.responsive-table{min-width:0}.responsive-table tr{display:block;border:1px solid var(--line);border-radius:12px;background:var(--card);margin:10px 0;padding:8px 12px}.responsive-table tr:first-child{display:none}.responsive-table td{display:grid;grid-template-columns:minmax(88px,30%) minmax(0,1fr);gap:12px;border-bottom:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere}.responsive-table td:last-child{border-bottom:0;padding-bottom:2px}.responsive-table td::before{content:attr(data-label);color:var(--dim);font-size:.76rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase}.responsive-table td>.cell-value{grid-column:2;min-width:0}.responsive-table td>.cell-value .meta{margin-top:3px}}
 @media(max-width:520px){.booking-facts div{grid-template-columns:1fr}.reason-card{grid-template-columns:1fr}.reason-index{font-size:.78rem}.period-block{grid-template-columns:1fr;gap:3px}.period-heading{padding-top:0}.schedule-overview{min-width:0}}
 @media(prefers-color-scheme:dark){.status.checked{background:#173c29;color:#a8e7c1}.status.blocked{background:#4a350e;color:#ffe0a0}.status.not_applicable{background:#303038;color:#d0d0d8}}
 @media print{:root{color-scheme:light;--ink:#000;--dim:#333;--line:#aaa;--bg:#fff;--card:#fff;--accent:#000;--warn:#000}body{background:#fff;color:#000;padding:0}main{max-width:none}h2{page-break-after:avoid}tr{page-break-inside:avoid;break-inside:avoid}.card,.variant,.plan-card,.reason-card,.coverage-item,.unknown-spend,.period-block,.pace-card{page-break-inside:avoid}.daycard{page-break-before:always}.day-swaps{break-before:page;page-break-before:always}.day-swap-card,.day-swap-card .period-block{break-inside:auto;page-break-inside:auto}.plan-grid,.pace-grid{grid-template-columns:1fr}.plan-card details{display:block}.table-wrap{overflow:visible}.travel-brief{display:block;padding:9px 12px;page-break-inside:auto;break-inside:auto}.travel-brief div{display:grid;grid-template-columns:145px minmax(0,1fr);gap:9px;padding:3px 0;page-break-inside:avoid}.travel-brief b{font-size:.72rem;margin:0}.options-table,.stay-table,.schedule-overview{display:block;width:100%;min-width:0;table-layout:auto}.options-table tbody,.options-table tr,.options-table td,.stay-table tbody,.stay-table tr,.stay-table td,.schedule-overview tbody,.schedule-overview tr,.schedule-overview td{display:block;min-width:0}.options-table tr,.stay-table tr,.schedule-overview tr{border:1px solid #aaa;border-radius:8px;margin:8px 0;padding:8px 10px;page-break-inside:avoid}.options-table tr:first-child,.stay-table tr:first-child,.schedule-overview tr:first-child{display:none}.options-table td,.stay-table td,.schedule-overview td{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;border-bottom:1px solid #ccc;padding:6px 0}.options-table td:last-child,.stay-table td:last-child,.schedule-overview td:last-child{border-bottom:0}.options-table td::before,.stay-table td::before,.schedule-overview td::before{content:attr(data-label);font-weight:700;color:#333}}
@@ -396,6 +398,14 @@ def _split_long_prose(block: str, limit: int) -> list[str]:
         pieces = [
             part.strip()
             for part in re.split(r"(?<=,)\s+", block)
+            if part.strip()
+        ]
+    if len(pieces) == 1:
+        # A sentence may carry no punctuation for hundreds of characters. Bound it
+        # at word boundaries too, rather than letting that one path bypass the limit.
+        pieces = [
+            part.strip()
+            for part in re.findall(r"\S+(?:\s+|$)", block)
             if part.strip()
         ]
     packed: list[str] = []
@@ -751,12 +761,15 @@ def _research_coverage(plan: dict, records: dict[str, dict]) -> str:
     if providers:
         provider_html = (
             '<h3>Providers considered</h3><div class="table-wrap">'
-            '<table class="provider-table"><tr><th>Category</th><th>Provider</th>'
+            '<table class="provider-table responsive-table"><tr><th>Category</th><th>Provider</th>'
             "<th>What was checked</th><th>Source</th></tr>"
             + "".join(
-                f'<tr><td>{_esc(p.get("category"))}</td><td>{_esc(p.get("name"))}</td>'
-                f'<td>{_prose_html(p.get("what"), "prose-block")}</td>'
-                f'<td>{", ".join(_link(r, records) for r in _ids(p))}</td></tr>'
+                f'<tr><td data-label="Category"><div class="cell-value">{_esc(p.get("category"))}</div></td>'
+                f'<td data-label="Provider"><div class="cell-value">{_esc(p.get("name"))}</div></td>'
+                f'<td data-label="What was checked"><div class="cell-value">'
+                f'{_prose_html(p.get("what"), "prose-block")}</div></td>'
+                f'<td data-label="Source"><div class="cell-value">'
+                f'{", ".join(_link(r, records) for r in _ids(p))}</div></td></tr>'
                 for p in providers
             )
             + "</table></div>"
@@ -1609,7 +1622,7 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
                 )
             rows.append(
                 f'<tr><td data-label="Option"><div class="cell-value">'
-                f'{_esc(alt.get("summary"))}</div></td>'
+                f'{_prose_html(alt.get("summary"), "prose-block")}</div></td>'
                 f'<td data-label="Total"><div class="cell-value">'
                 f'{_esc(total.get("amount"))} {_esc(total.get("currency"))}'
                 f'<div class="meta">as of {_esc(as_of or "no read date")}</div></div></td>'
@@ -1848,12 +1861,15 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
         for rec in sorted(group, key=lambda r: r["id"]):
             status = f'<span class="blocked">{_esc(rec.get("status"))}</span>' if rec.get("status") != "read" else "read"
             rows.append(
-                f'<tr><td>{_esc(rec["id"])}</td><td>{_esc(rec.get("claim"))}</td>'
-                f'<td>{_link(rec["id"], records)}</td>'
-                f'<td>{status}<div class="meta">trust: {_esc(str(rec.get("trust")))}</div></td></tr>'
+                f'<tr><td data-label="ID"><div class="cell-value">{_esc(rec["id"])}</div></td>'
+                f'<td data-label="Claim"><div class="cell-value">'
+                f'{_prose_html(rec.get("claim"), "prose-block")}</div></td>'
+                f'<td data-label="Source"><div class="cell-value">{_link(rec["id"], records)}</div></td>'
+                f'<td data-label="Status"><div class="cell-value">{status}'
+                f'<div class="meta">trust: {_esc(str(rec.get("trust")))}</div></div></td></tr>'
             )
         out.append(
-            '<div class="table-wrap"><table class="evidence-table">'
+            '<div class="table-wrap"><table class="evidence-table responsive-table">'
             f'<tr><th>id</th><th>Claim</th><th>Source</th><th>Status</th></tr>'
             f'{"".join(rows)}</table></div>'
         )
@@ -1874,13 +1890,15 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
                 ) if value
             )
             rows.append(
-                f'<tr><td>{_esc(rec["id"])}</td><td>{_esc(rec.get("claim"))}</td>'
-                f'<td>{_link(rec["id"], records)}</td>'
-                f'<td><span class="blocked">historical</span>'
-                f'<div class="meta">{_esc(detail or "not used by the current plan")}</div></td></tr>'
+                f'<tr><td data-label="ID"><div class="cell-value">{_esc(rec["id"])}</div></td>'
+                f'<td data-label="Earlier claim"><div class="cell-value">'
+                f'{_prose_html(rec.get("claim"), "prose-block")}</div></td>'
+                f'<td data-label="Source"><div class="cell-value">{_link(rec["id"], records)}</div></td>'
+                f'<td data-label="Status"><div class="cell-value"><span class="blocked">historical</span>'
+                f'<div class="meta">{_esc(detail or "not used by the current plan")}</div></div></td></tr>'
             )
         out.append(
-            '<div class="table-wrap"><table class="evidence-table">'
+            '<div class="table-wrap"><table class="evidence-table responsive-table">'
             f'<tr><th>id</th><th>Earlier claim</th><th>Source</th><th>Status</th></tr>'
             f'{"".join(rows)}</table></div>'
         )

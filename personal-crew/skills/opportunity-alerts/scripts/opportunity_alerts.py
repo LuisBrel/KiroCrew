@@ -35,6 +35,8 @@ MAX_CHECKPOINTS = 8
 MAX_BODY_BYTES = 2_000_000
 MAX_PAGE_TEXT = 250_000
 MAX_MESSAGE_EVENTS = 6
+MAX_MESSAGE_LINES = 24
+MAX_MESSAGE_CHARS = 3_500
 MAX_HISTORY_LINES = 1_000
 HISTORY_KEEP_DAYS = 90
 DEFAULT_APP_ROOT = pathlib.Path(__file__).resolve().parents[3]
@@ -126,6 +128,12 @@ def parse_when(value: object, label: str) -> dt.datetime:
 
 def clean_text(value: object, limit: int) -> str:
     text = _CTRL_RE.sub("", str(value or "")).strip()
+    return text[:limit]
+
+
+def clean_message_line(value: object, limit: int) -> str:
+    """Keep intentional two-space indents while dropping invisible control text."""
+    text = _CTRL_RE.sub("", str(value or "")).rstrip()
     return text[:limit]
 
 
@@ -939,7 +947,7 @@ def _event_lines(event: dict[str, Any]) -> list[str]:
             percent = ""
         else:
             sign = "−" if event_type == "price_drop" else "+"
-            percent = f", {sign}{float(event['percent']):.1f}%"
+            percent = f", {sign}{abs(float(event['percent'])):.1f}%"
         lines.append(f"• {label}: {_money(old)} → {_money(new)} ({move}{percent})")
     elif event_type == "price_target":
         lines.append(f"• {label}: {_money(event['to'])}, at or below your {_money(event['target'])} target.")
@@ -966,27 +974,44 @@ def render_message(
     if not events:
         return ""
     local = checked_at.astimezone()
-    lines = [_heading(watch, events)]
+    base_lines = [_heading(watch, events)]
     if watch["subtitle"]:
-        lines.append(watch["subtitle"])
-    lines.append("")
-    shown = events[:MAX_MESSAGE_EVENTS]
-    for index, event in enumerate(shown):
-        if index:
-            lines.append("")
-        lines.extend(_event_lines(event))
-    if len(events) > len(shown):
-        lines += ["", f"Plus {len(events) - len(shown)} more update(s) saved in watch state."]
+        base_lines.append(watch["subtitle"])
+    base_lines.append("")
     types = {event["type"] for event in events}
     if types <= {"check_failed"}:
-        lines += ["", f"Next retry: about {watch['schedule']['every_minutes']} min"]
+        footer = ["", f"Next retry: about {watch['schedule']['every_minutes']} min"]
     else:
-        lines += ["", f"Checked {local.strftime('%d %b · %H:%M')}"]
+        footer = ["", f"Checked {local.strftime('%d %b · %H:%M')}"]
         if types & _OPPORTUNITY_TYPES:
-            lines.append("No booking was made.")
-    text = "\n".join(clean_text(line, 500) for line in lines).strip()
-    if len(text) > 3500:
-        text = text[:3460].rstrip() + "\n… Open Personal Crew for the full watch state."
+            footer.append("No booking was made.")
+
+    def compose(shown_events: list[dict[str, Any]]) -> str:
+        lines = list(base_lines)
+        for index, event in enumerate(shown_events):
+            if index:
+                lines.append("")
+            lines.extend(_event_lines(event))
+        omitted = len(events) - len(shown_events)
+        if omitted:
+            lines += ["", f"Plus {omitted} more update(s) saved in watch state."]
+        lines += footer
+        return "\n".join(
+            clean_message_line(line, 2_000 if line.lstrip().startswith("↗") else 500)
+            for line in lines
+        ).strip()
+
+    # Keep whole option blocks together. Choose by both line and character budget
+    # so an overlong update cannot truncate the action link or booking footer.
+    candidates = events[:MAX_MESSAGE_EVENTS]
+    shown_events: list[dict[str, Any]] = []
+    text = compose(shown_events)
+    for event in candidates:
+        trial = compose(shown_events + [event])
+        if len(trial.splitlines()) > MAX_MESSAGE_LINES or len(trial) > MAX_MESSAGE_CHARS:
+            break
+        shown_events.append(event)
+        text = trial
     return text
 
 

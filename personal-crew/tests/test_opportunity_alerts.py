@@ -202,6 +202,9 @@ class TransitionTests(Base):
         self.assertEqual(summary["alerts"], ["price_drop", "price_target"])
         self.assertIn("€130 → €95", self.delivered[0])
         self.assertIn("−", self.delivered[0])
+        self.assertIn("−26.9%", self.delivered[0])
+        self.assertNotIn("−-", self.delivered[0])
+        self.assertIn("\n  ↗ Open tickets:", self.delivered[0])
         self.assertIn("at or below your €120 target", self.delivered[0])
 
     def test_currency_is_never_converted(self) -> None:
@@ -352,8 +355,28 @@ class OutputTests(Base):
                 "label": f"Ticket {index + 1}", "url": "https://example.com/t",
             })
         text = self.event_message("ticket", events, "Festival")
-        self.assertIn("Plus 3 more update(s)", text)
-        self.assertLessEqual(len(text.splitlines()), 30)
+        self.assertIn("Plus 4 more update(s)", text)
+        self.assertLessEqual(len(text.splitlines()), OA.MAX_MESSAGE_LINES)
+        self.assertTrue(text.endswith("No booking was made."))
+
+    def test_footer_survives_a_full_multi_line_update(self) -> None:
+        events = []
+        for index in range(9):
+            events.append({
+                "type": "price_drop",
+                "option": f"ticket-{index}",
+                "label": f"Ticket {index + 1}",
+                "from": {"amount": 150, "currency": "EUR"},
+                "to": {"amount": 95, "currency": "EUR"},
+                "delta": -55,
+                "percent": -36.7,
+                "url": "https://example.com/t",
+            })
+        text = self.event_message("ticket", events, "Festival")
+        self.assertLessEqual(len(text.splitlines()), OA.MAX_MESSAGE_LINES)
+        self.assertIn("Plus ", text)
+        self.assertIn("Checked 22 Oct", text)
+        self.assertTrue(text.endswith("No booking was made."))
 
 
 class InstallAndDueTests(Base):
