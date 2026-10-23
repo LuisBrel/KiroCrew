@@ -55,8 +55,10 @@ holiday, the default shortlist is **three complete plans**, not three cosmetic
 totals: each carries a route, cities and nights, activities, providers and tradeoffs.
 Use two or four only when the user explicitly asks for that count.
 
-For a 10-day-plus holiday, add range through coherent overnight bases and named day
-trips rather than a list of station names. Every full day in a structured programme
+For a 10–21 day holiday, add range through coherent overnight bases and named day
+trips rather than a list of station names. Use anime- and culture-linked places as
+specific day-trip or overnight opportunities only when the place itself is worth the
+journey and the transport does not wreck the pace. Every full day in a structured programme
 carries morning, afternoon and evening/night choices, a local experience and at least
 one alternate slot. Walks and hikes state ascent, gradient and surface; a requested
 gentle profile is a gate, not a preference to ignore.
@@ -190,7 +192,9 @@ maintains and reports back.
 
 The offline surface is `trip.py`: `init`, `profile`, `skeleton`, `check`, `status`,
 `sources`, `compare`, `passmath`, `stay`, `rules`, `pricecards`, `advance`, `clock`,
-`render`, `fetch`, `media`, `retention`, `export`, `record`. `compare` ranks the shortlist and
+`render`, `fetch`, `media`, `retention`, `export`, `record`.
+`render --edition pocket` writes the carried field guide; the default edition remains
+the complete audit artifact. `compare` ranks the shortlist and
 records the choice with its reason; `stay` compares somewhere to sleep across kinds — a
 private room, a dorm bed, an apartment, a hotel room — for **one stay of one length for
 one party**, refusing a file whose candidates disagree — and writes the ranking it
@@ -222,6 +226,13 @@ licences to fight. The artifact inlines it as a data URI with its credit, so the
 still needs no network at read time. Retention keeps the last 10 trips and about 50 MB
 of media per trip — and `retention` only *reports* what exceeds that: nothing is
 deleted, and an upcoming trip is never a candidate.
+
+**Two editable editions, one citation spine.** `render` writes the complete
+`trip.html` by default. `render <slug> --edition pocket` writes
+`trip-pocket.html`: the carried route, stay decisions, daily programme and compact
+source markers. It links back to the full edition and hides only the repeated
+comparison and full-claim appendix from the pocket view; it does not fork or
+re-research the plan. The full edition remains the audit artifact.
 
 **A trip exists once its intake does.** Every command that reads or writes one refuses a
 slug with no workspace (`ok: false`, exit 2) rather than reporting an empty success, and

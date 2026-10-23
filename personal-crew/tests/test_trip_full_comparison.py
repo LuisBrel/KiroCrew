@@ -39,6 +39,17 @@ class FullComparisonGateTests(unittest.TestCase):
         self.assertEqual(len({full_comparison.route_signature(a["route"])
                               for a in options["alternatives"]}), 3)
 
+    def test_mixed_legacy_and_shared_stay_groups_match_by_city_and_nights(self) -> None:
+        path = self.dir / "stays.json"
+        stays = json.loads(path.read_text(encoding="utf-8"))
+        stays["stays"][0].pop("plan_id", None)
+        path.write_text(json.dumps(stays), encoding="utf-8")
+        errors = workspace.check(SLUG)["errors"]
+        self.assertFalse(
+            any("missing accommodation comparisons" in error for error in errors),
+            errors,
+        )
+
     def test_research_coverage_sources_count_as_references(self) -> None:
         plan = json.loads((self.dir / "plan.json").read_text(encoding="utf-8"))
         coverage_ids = {

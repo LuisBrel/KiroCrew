@@ -16,6 +16,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 
 MAX_STOPS = 6
+MAX_STOPS_LONG_ROUTE = 8
 MAX_ALTERNATIVES = 4
 MAX_TRANSPORT_MODES = 3
 MAX_DATE_WINDOWS = 6
@@ -41,8 +42,21 @@ def envelope_problems(request: dict | None, options: dict | None, skeleton: dict
     problems: list[str] = []
 
     stops = _count((skeleton if isinstance(skeleton, dict) else {}).get("stops"))
-    if stops > MAX_STOPS:
-        problems.append(f"envelope: {stops} stops exceeds the {MAX_STOPS} the search covers")
+    parameters = request.get("parameters")
+    parameters = parameters if isinstance(parameters, dict) else {}
+    declared_stop_limit = parameters.get("max_overnight_bases")
+    if (
+        isinstance(declared_stop_limit, int)
+        and not isinstance(declared_stop_limit, bool)
+        and MAX_STOPS <= declared_stop_limit <= MAX_STOPS_LONG_ROUTE
+    ):
+        stop_limit = declared_stop_limit
+    else:
+        stop_limit = MAX_STOPS
+    if stops > stop_limit:
+        problems.append(
+            f"envelope: {stops} stops exceeds the {stop_limit} the search covers"
+        )
 
     alternatives = _count((options if isinstance(options, dict) else {}).get("alternatives"))
     if alternatives > MAX_ALTERNATIVES:

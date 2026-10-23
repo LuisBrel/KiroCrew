@@ -47,6 +47,28 @@ class RouteAtlasTests(unittest.TestCase):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, svg)
 
+    def test_ledger_wraps_long_theme_and_all_day_trip_names_inside_the_card(self) -> None:
+        svg = route_svg({
+            "stops": [{
+                "place": "Tokyo",
+                "nights": 6,
+                "coords": [35.68, 139.76],
+                "start": "2027-03-21",
+                "end": "2027-03-27",
+                "theme": (
+                    "A first Japan trip with serious anime, food, craft and "
+                    "neighbourhood depth across several districts"
+                ),
+                "day_trips": ["Chichibu", "Oarai", "Kamakura", "Enoshima"],
+            }],
+        }, title="Tokyo")
+        self.assertIn('height="132"', svg)
+        self.assertIn(
+            'data-day-trips="Day trips: Chichibu · Oarai · Kamakura · Enoshima"',
+            svg,
+        )
+        self.assertIn("neighbourhood depth across several", svg)
+
     def test_without_coordinates_it_is_an_order_strip_not_a_fake_map(self) -> None:
         svg = route_svg({
             "stops": [

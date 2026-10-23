@@ -80,6 +80,25 @@ one-window workspaces render their single comparison
 as **Where to sleep**. A section with nothing to say is left out rather than printed
 empty.
 
+### Carried pocket edition
+
+The full page is the audit artifact. A second self-contained derivative is available
+for the person carrying the trip:
+
+```bash
+python3 skills/trip-planner/scripts/trip.py render <slug> --edition pocket
+```
+
+This writes `trip-pocket.html` with the opening summary, route atlas and ledger,
+selected stay for each city, at-a-glance programme, every day card, budget, plan
+rationale and compact source markers beside each item. It links to `trip.html` for
+the complete alternatives, candidate comparisons and full evidence claims.
+
+The pocket edition is not a second planning pipeline and must not diverge from the
+workspace. Its purpose is output economy: a 14–21 day itinerary should remain a
+travel guide instead of growing into a research appendix. The complete edition stays
+available for audit and rechecking.
+
 ## 3. The day cards, offline
 
 Each day is a card that works with no network, and carries that day's facts:
@@ -108,7 +127,8 @@ base64 data URI with that credit printed under it. Nothing is fetched at read ti
 so a phone in airplane mode shows the same page — and a picture with no recorded
 licence is simply not there.
 
-`trip.py render <slug>` builds the artifact and the day cards. The PDF is built
+`trip.py render <slug>` builds the complete artifact and the day cards;
+`trip.py render <slug> --edition pocket` builds the carried edition. The PDF is built
 host-side from the same HTML: the app itself ships no browser and installs nothing,
 so the render is the host's job and the HTML stays the single source of the artifact.
 If the renderer is not in the build, the command says so rather than substituting a

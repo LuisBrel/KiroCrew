@@ -36,6 +36,13 @@ class EnvelopeTests(unittest.TestCase):
         problems = limits.envelope_problems({}, {}, {"stops": [1] * 7, "legs": []})
         self.assertTrue(any("stops exceeds" in p for p in problems))
 
+    def test_a_long_route_can_declare_up_to_eight_bases(self) -> None:
+        request = {"parameters": {"max_overnight_bases": 8}}
+        problems = limits.envelope_problems(request, {}, {"stops": [1] * 8, "legs": []})
+        self.assertEqual(problems, [])
+        problems = limits.envelope_problems(request, {}, {"stops": [1] * 9, "legs": []})
+        self.assertTrue(any("stops exceeds" in p for p in problems))
+
     def test_too_many_alternatives_and_modes_are_refused(self) -> None:
         problems = limits.envelope_problems(
             {},

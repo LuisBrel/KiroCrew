@@ -386,6 +386,8 @@ class CityGroupTests(unittest.TestCase):
                            "Kyoto · 4 night(s)", "Tokyo Hostel Room", "Kyoto B&amp;B",
                            "Book / search", "Terms"):
                 self.assertIn(phrase, html)
+            self.assertIn('data-testid="chosen-stay"', html)
+            self.assertIn("stay-verdict", html)
 
 
 if __name__ == "__main__":

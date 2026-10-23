@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import html
 import json
 import os
@@ -161,6 +162,46 @@ class ArtifactTests(unittest.TestCase):
         self.assertTrue((self.root / payload["artifact"]).is_file())
         self.assertFalse(Path(payload["artifact"]).is_absolute())
 
+    def test_pocket_edition_keeps_the_programme_and_defers_the_audit_material(self) -> None:
+        from render_trip_artifact import render
+
+        payload = render(SLUG, edition="pocket")
+        pocket = (self.root / payload["artifact"]).read_text(encoding="utf-8")
+        self.assertEqual(payload["edition"], "pocket")
+        self.assertEqual(payload["artifact"], f"data/trips/{SLUG}/trip-pocket.html")
+        self.assertIsNone(payload["provenance"])
+        self.assertIn('<body class="pocket">', pocket)
+        self.assertIn("Pocket field guide", pocket)
+        self.assertIn("Evidence and full comparisons", pocket)
+        self.assertIn("<h2>Holiday programme at a glance</h2>", pocket)
+        self.assertEqual(pocket.count('class="daycard"'), 4)
+        self.assertGreaterEqual(pocket.count('class="pocket-pace"'), 8)
+        self.assertNotIn('class="pace-card"', pocket)
+        self.assertNotIn("Choose the shape of the trip", pocket)
+        self.assertNotIn("<h2>Options compared</h2>", pocket)
+        self.assertIn("body.pocket .evidence-section{display:none}", pocket)
+        self.assertIn(
+            "body.pocket .daycard{page-break-before:always;break-before:page}",
+            pocket,
+        )
+        self.assertIn(
+            "body.pocket .day-swaps{page-break-before:auto;break-before:auto}",
+            pocket,
+        )
+        self.assertIn("body.pocket .daycard .booking-facts", pocket)
+        self.assertEqual(pocket.count('class="day-source-line"'), 4)
+
+    def test_cli_can_write_the_pocket_edition(self) -> None:
+        env = {**os.environ, "TRIPDESK_DATA_DIR": str(self.root / "data"), "PYTHONDONTWRITEBYTECODE": "1"}
+        result = subprocess.run(
+            [sys.executable, "-B", str(SCRIPTS / "trip.py"), "render", SLUG, "--edition", "pocket"],
+            capture_output=True, text=True, env=env, cwd=str(APP),
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["edition"], "pocket")
+        self.assertTrue((self.root / payload["artifact"]).is_file())
+
 
 class WhereToSleepTests(unittest.TestCase):
     """The stay comparison has to reach the page, not only the terminal that ran it."""
@@ -229,6 +270,27 @@ class WhereToSleepTests(unittest.TestCase):
                        "ruled out", "shared room", "20 cheaper", "Photo and listing"):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, html)
+
+    def test_the_pocket_edition_keeps_only_the_chosen_route_stays(self) -> None:
+        self._compare()
+        group = json.loads((self.dir / "stays.json").read_text(encoding="utf-8"))
+        group["plan_id"] = "opt-tokyo-kyoto"
+        group["city"] = "Tokyo"
+        group["checkin"] = "2027-03-21"
+        group["checkout"] = "2027-03-25"
+        other = copy.deepcopy(group)
+        other["plan_id"] = "opt-kyoto-only"
+        other["choice"]["name"] = "Wrong route hotel"
+        (self.dir / "stays.json").write_text(
+            json.dumps({"stays": [group, other]}), encoding="utf-8"
+        )
+        from render_trip_artifact import render
+
+        render(SLUG, edition="pocket")
+        pocket = (self.dir / "trip-pocket.html").read_text(encoding="utf-8")
+        self.assertEqual(pocket.count('class="pocket-stay-card"'), 1)
+        self.assertIn("Room in a home", pocket)
+        self.assertNotIn("Wrong route hotel", pocket)
 
     def test_a_candidate_photo_is_a_link_not_a_remote_image(self) -> None:
         self._compare()

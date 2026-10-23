@@ -840,7 +840,11 @@ def cmd_render(args) -> int:
     if not _require_workspace(args.slug):
         return 2
     try:
-        _emit(render(args.slug, declared=list(getattr(args, "degradation", None) or [])))
+        _emit(render(
+            args.slug,
+            declared=list(getattr(args, "degradation", None) or []),
+            edition=args.edition,
+        ))
     except RenderError as exc:
         _emit({"ok": False, "slug": args.slug, "error": str(exc)})
         return 2
@@ -908,6 +912,13 @@ def build_parser() -> argparse.ArgumentParser:
                              choices=("browser-unavailable", "heuristic-only", "partial"),
                              help="a degradation to record on the page and in render.json: "
                                   "browser-unavailable means Ego Lite is not installed or connected")
+            cmd.add_argument(
+                "--edition",
+                choices=("full", "pocket"),
+                default="full",
+                help="full writes trip.html with every comparison and evidence claim; "
+                     "pocket writes trip-pocket.html for the carried daily field guide",
+            )
         cmd.set_defaults(func=func)
 
     pm = sub.add_parser("passmath", help="pass versus point-to-point")

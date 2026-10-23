@@ -19,6 +19,8 @@ MAP_W = WIDTH - 2 * MAP_X
 MAP_H = 275
 LEDGER_TOP = 390
 LEDGER_COLS = 3
+LEDGER_CARD_H = 132
+LEDGER_ROW_H = 144
 
 
 def _safe(value) -> str:
@@ -105,6 +107,33 @@ def _date_window(stop: dict) -> str:
     if start and end:
         return f"{start} → {end}"
     return start or end
+
+
+def _wrap_svg(text: str, *, max_chars: int, max_lines: int = 2) -> list[str]:
+    """Wrap a short card label without letting SVG text run outside its card."""
+    words = _safe(text).split()
+    if not words:
+        return []
+    lines: list[str] = []
+    current = ""
+    for word in words:
+        candidate = f"{current} {word}".strip()
+        if current and len(candidate) > max_chars:
+            lines.append(current)
+            current = word
+        else:
+            current = candidate
+        if len(lines) == max_lines:
+            break
+    if len(lines) < max_lines and current:
+        lines.append(current)
+    consumed = " ".join(lines)
+    if consumed.replace("...", "").strip() != " ".join(words).strip():
+        if lines:
+            tail = lines[-1].rstrip(". ")
+            room = max(1, max_chars - 3)
+            lines[-1] = tail[:room].rstrip() + "..."
+    return lines[:max_lines]
 
 
 def _iso_day(value) -> date | None:
@@ -254,9 +283,11 @@ def _ledger_card(index: int, stop: dict, *, x: float, y: float, width: float) ->
         for item in (stop.get("day_trips") or [])
         if _safe(item)
     ] if isinstance(stop.get("day_trips"), list) else []
-    trips = " · ".join(trip_names[:3])
-    if len(trip_names) > 3:
-        trips += f" +{len(trip_names) - 3}"
+    trips = " · ".join(trip_names)
+    char_limit = max(18, int((width - 64) / 5.2))
+    theme_lines = _wrap_svg(theme, max_chars=char_limit, max_lines=3)
+    trip_text = f"Day trips: {trips}" if trips else ""
+    trip_lines = _wrap_svg(trip_text, max_chars=char_limit, max_lines=2)
     lines = [
         f'<text x="{x + 42:.1f}" y="{y + 22:.1f}" font-size="14" font-weight="750" '
         f'fill="currentColor">{place}</text>',
@@ -264,19 +295,22 @@ def _ledger_card(index: int, stop: dict, *, x: float, y: float, width: float) ->
         f'{nights} night{"s" if nights != 1 else ""}'
         f'{(" · " + date_window) if date_window else ""}</text>',
     ]
-    if theme:
+    next_y = y + 57
+    for line in theme_lines:
         lines.append(
-            f'<text x="{x + 42:.1f}" y="{y + 57:.1f}" font-size="10.5" fill="currentColor" '
-            f'opacity=".72">{theme[:58]}</text>'
+            f'<text x="{x + 42:.1f}" y="{next_y:.1f}" font-size="10.5" fill="currentColor" '
+            f'opacity=".72">{_esc(line)}</text>'
         )
-    if trips:
+        next_y += 13
+    for line in trip_lines:
         lines.append(
-            f'<text x="{x + 42:.1f}" y="{y + 73:.1f}" font-size="10" fill="currentColor" '
-            f'opacity=".62">Day trips: {_esc(trips)}</text>'
+            f'<text x="{x + 42:.1f}" y="{next_y:.1f}" font-size="10" fill="currentColor" '
+            f'opacity=".62">{_esc(line)}</text>'
         )
+        next_y += 12
     return (
-        f'<rect x="{x:.1f}" y="{y:.1f}" width="{width:.1f}" height="82" rx="13" '
-        'fill="var(--card)" stroke="var(--line)"/>'
+        f'<rect x="{x:.1f}" y="{y:.1f}" width="{width:.1f}" height="{LEDGER_CARD_H}" rx="13" '
+        f'fill="var(--card)" stroke="var(--line)" data-day-trips="{_esc(trip_text)}"/>'
         f'<circle cx="{x + 21:.1f}" cy="{y + 25:.1f}" r="12" fill="#2f6f4f"/>'
         f'<text x="{x + 21:.1f}" y="{y + 29:.1f}" text-anchor="middle" font-size="10" '
         f'font-weight="800" fill="#fff">{index + 1}</text>'
@@ -295,7 +329,7 @@ def route_svg(skeleton: dict, *, title: str = "Route") -> str:
     legs = [leg for leg in (raw_legs if isinstance(raw_legs, list) else []) if isinstance(leg, dict)]
     points, from_coords = _project(stops)
     rows = math.ceil(len(stops) / LEDGER_COLS)
-    height = max(490, LEDGER_TOP + rows * 94 + 38)
+    height = max(520, LEDGER_TOP + rows * LEDGER_ROW_H + 30)
     marker_id = "route-arrow-" + hashlib.sha256(
         ("|".join(_safe(stop.get("place")) for stop in stops) + title).encode("utf-8")
     ).hexdigest()[:10]
@@ -365,7 +399,7 @@ def route_svg(skeleton: dict, *, title: str = "Route") -> str:
                 index,
                 stop,
                 x=MAP_X + col * (card_w + gap),
-                y=LEDGER_TOP + row * 94,
+                y=LEDGER_TOP + row * LEDGER_ROW_H,
                 width=card_w,
             )
         )

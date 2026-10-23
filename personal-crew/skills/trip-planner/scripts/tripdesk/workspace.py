@@ -840,7 +840,7 @@ def check(slug: str) -> dict:
                 use_plan_ids = all(str(group.get("plan_id") or "").strip() for group in groups)
                 provided = {
                     (
-                        str(group.get("plan_id") or ""),
+                        str(group.get("plan_id") or "") if use_plan_ids else "",
                         str(group.get("city") or group.get("place") or "").casefold(),
                         int(group.get("nights") or 0),
                     )

@@ -3,6 +3,28 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.7.11 — 2026-10-23: carried field guide and 21-day range
+
+- `trip.py render <slug> --edition pocket` writes a separate offline
+  `trip-pocket.html`: route, stay decisions, programme and compact source
+  markers without repeating the full city gallery, option tables, stay
+  comparisons and evidence claims.
+- The complete `trip.html` remains the audit edition. The pocket edition links
+  back to it and keeps each activity's source id and read date beside the item.
+- Pocket print rules let short transfer and rest days share pages instead of
+  reserving a mostly blank sheet, and remove the full evidence appendix. The
+  carried edition now scales with useful travel content rather than the size of
+  the research record.
+- A 15–21 day route may explicitly declare up to eight overnight bases; the
+  default remains six for shorter searches.
+- Route-atlas ledger cards wrap longer themes and all researched day-trip names
+  inside the card rather than clipping or hiding them.
+- The timeline reports when the chosen planning total exceeds the intake budget
+  instead of relying on the reader to compare two distant numbers.
+- Trip Desk now documents a 14–21 day range and richer anime/culture-linked
+  day-trip alternatives alongside the existing gentle-walk and low-incline
+  gates.
+
 ## 0.7.10 — 2026-10-23: document the full alert budget
 
 - The opportunity-alert contract now states both enforced limits: 24 lines and

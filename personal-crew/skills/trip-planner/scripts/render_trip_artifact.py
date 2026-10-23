@@ -32,6 +32,7 @@ from tripdesk import media, paths, workspace
 class RenderError(RuntimeError):
     """A workspace the artifact cannot be built from — said plainly, never a traceback."""
 
+EDITIONS = ("full", "pocket")
 LABEL_UNVERIFIED = "⚠ unverified — call first"
 CSS = """
 :root{color-scheme:light dark;--ink:#1c1c1e;--dim:#5a5a60;--line:#d8d8dd;--bg:#fbfbfd;--card:#fff;--accent:#2f6f4f;--warn:#8a5a00}
@@ -154,6 +155,18 @@ figure{margin:10px 0}
 .city-plans{font-size:.76rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
 .city-plan-note{border-left:3px solid var(--line);padding-left:9px;margin:8px 0}
 .city-plan-note b{color:var(--accent)}
+.pocket-intro{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:18px 20px;margin:18px 0}
+.pocket-intro h2{margin:0;border:0;padding:0}
+.pocket-intro p{max-width:72ch}
+.pocket-stay-list{display:grid;gap:8px;margin:12px 0}
+.pocket-stay-card{display:grid;grid-template-columns:minmax(120px,24%) minmax(0,1fr);gap:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:11px 13px}
+.pocket-stay-card h3{margin:0;font-size:.96rem}
+.pocket-stay-card p{margin:2px 0}
+.pocket-pace-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 2px}
+.pocket-pace{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card)}
+.pocket-pace b{display:block;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--accent)}
+.pocket-pace p{margin:3px 0 0;font-size:.82rem;line-height:1.35}
+.day-source-line{margin:5px 0 0;padding-top:4px;border-top:1px solid var(--line);color:var(--dim);font-size:.72rem;line-height:1.3;overflow-wrap:anywhere}
 .city-nearby{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--accent) 4%,var(--card))}
 .city-nearby h4{margin:0 0 6px;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
 .city-nearby ul{margin:0;padding-left:1.1rem}.city-nearby li{margin:6px 0}
@@ -269,6 +282,27 @@ PRINT_OVERRIDES = """
 }
 """
 
+POCKET_OVERRIDES = """
+body.pocket .evidence-section{display:none}
+@media print{
+  body.pocket .daycard{page-break-before:always;break-before:page}
+  body.pocket .day-swaps{page-break-before:auto;break-before:auto}
+  body.pocket .daycard+.daycard{margin-top:14px}
+  body.pocket .pocket-intro{page-break-after:avoid;break-after:avoid}
+  body.pocket .pocket-stay-list,
+  body.pocket .pocket-stay-card{page-break-inside:avoid;break-inside:avoid}
+  body.pocket .daycard .item-source,
+  body.pocket .daycard .booking-facts,
+  body.pocket .daycard .alternative-list{display:none}
+  body.pocket .day-source-line{display:block}
+  body.pocket .daycard .pace-card .item-source{display:none}
+}
+@media(max-width:520px){
+  .pocket-stay-card{grid-template-columns:1fr}
+  .pocket-pace-grid{grid-template-columns:1fr}
+}
+"""
+
 
 def _as_dict(value) -> dict:
     """A value used as an object, or `{}`. A hand-edited file is the normal way this goes wrong."""
@@ -318,6 +352,50 @@ def _link(rid: str, records: dict[str, dict]) -> str:
     label = _esc(url) if url else _esc(rec.get("source"))
     warn = ' <span class="warn">(not linkable)</span>' if url else ""
     return f'{label} <span class="meta">({tag})</span>{warn}'
+
+
+def _compact_day_sources(day: dict, records: dict[str, dict]) -> str:
+    """One traceable source line for a carried day, instead of a URL under every item."""
+    ids: list[str] = []
+    variant_items = _as_dict(day.get("variants"))
+    for variant in ("balanced", "chill", "active"):
+        for item in _as_list(_as_dict(variant_items.get(variant)).get("items")):
+            if not isinstance(item, dict):
+                continue
+            for evidence_id in _ids(item):
+                if evidence_id not in ids:
+                    ids.append(evidence_id)
+            for alternative in _as_list(item.get("alternatives")):
+                if isinstance(alternative, dict):
+                    for evidence_id in _ids(alternative):
+                        if evidence_id not in ids:
+                            ids.append(evidence_id)
+    for swap in _as_list(day.get("alternate_days")):
+        if not isinstance(swap, dict):
+            continue
+        for evidence_id in _ids(swap):
+            if evidence_id not in ids:
+                ids.append(evidence_id)
+        for item in _as_list(swap.get("items")):
+            if not isinstance(item, dict):
+                continue
+            for evidence_id in _ids(item):
+                if evidence_id not in ids:
+                    ids.append(evidence_id)
+    links = []
+    for evidence_id in ids:
+        record = records.get(evidence_id)
+        if not record:
+            links.append(f'<span class="warn">{_esc(evidence_id)} missing</span>')
+            continue
+        url = _safe_url(record.get("url"))
+        label = _esc(evidence_id)
+        links.append(f'<a href="{_esc(url)}">{label}</a>' if url else label)
+    return (
+        '<p class="day-source-line"><b>Sources</b> '
+        + (", ".join(links) if links else "none recorded")
+        + ' · full dates and claims in <a href="trip.html">the complete edition</a></p>'
+    )
 
 
 def _ids(entry) -> list[str]:
@@ -751,6 +829,88 @@ def _trip_summary(skeleton: dict, alternatives: list[dict], plan: dict) -> str:
     )
 
 
+def _pocket_stays(
+    stay_groups: list[dict],
+    records: dict[str, dict],
+    *,
+    chosen_plan_id: str = "",
+    route: dict | None = None,
+) -> str:
+    """One decision per city for the carried field guide.
+
+    The complete comparison stays in ``trip.html``. The pocket edition repeats the
+    selected stay, its total basis, cancellation reality and direct public link so
+    it remains useful offline without turning every city into a multi-page table.
+    """
+    ordered_stops = [
+        stop for stop in _as_list(_as_dict(route).get("stops")) if isinstance(stop, dict)
+    ]
+    cards = []
+    used: set[int] = set()
+    for stop in ordered_stops:
+        city = str(stop.get("place") or "")
+        nights = stop.get("nights")
+        group_index = next(
+            (
+                index for index, candidate in enumerate(stay_groups)
+                if index not in used
+                and isinstance(candidate, dict)
+                and str(candidate.get("city") or candidate.get("place") or "").casefold()
+                == city.casefold()
+                and (nights is None or candidate.get("nights") == nights)
+                and (
+                    not str(candidate.get("plan_id") or "").strip()
+                    or str(candidate.get("plan_id")) == chosen_plan_id
+                )
+            ),
+            None,
+        )
+        if group_index is None:
+            continue
+        used.add(group_index)
+        group = stay_groups[group_index]
+        choice = _as_dict(group.get("choice"))
+        if not choice:
+            continue
+        effective = _as_dict(choice.get("effective"))
+        total = effective.get("total")
+        currency = effective.get("currency") or group.get("currency")
+        total_line = (
+            f"{total} {currency}" if total is not None and currency else "total not recorded"
+        )
+        completeness = (
+            "full total read"
+            if choice.get("price_complete") is True
+            else "displayed total; fee breakdown unread"
+            if choice.get("price_complete") is False
+            else "fee completeness not recorded"
+        )
+        url = _safe_url(choice.get("book_url") or choice.get("url"))
+        link = f' <a href="{_esc(url)}">Open listing</a>' if url else ""
+        evidence = ", ".join(_link(rid, records) for rid in _ids(choice))
+        cards.append(
+            '<article class="pocket-stay-card">'
+            f'<div><h3>{_esc(group.get("city") or group.get("place"))}</h3>'
+            f'<p class="meta">{_esc(group.get("checkin") or "date not recorded")} → '
+            f'{_esc(group.get("checkout") or "date not recorded")} · '
+            f'{_esc(group.get("nights") or "?")} night(s)</p></div>'
+            f'<div><p><b>{_esc(choice.get("kind"))}: {_esc(choice.get("name"))}</b> · '
+            f'{_esc(total_line)}</p>'
+            f'<p class="meta">{_esc(completeness)} · '
+            f'{_esc(choice.get("cancellation") or "cancellation not read")}{link}</p>'
+            + (f'<p class="meta">{evidence}</p>' if evidence else "")
+            + "</div></article>"
+        )
+    if not cards:
+        return ""
+    return (
+        '<section class="pocket-stays"><h2>Stay decisions</h2>'
+        '<p class="meta">The complete candidate comparison and rejected stays remain in '
+        '<a href="trip.html">the full edition</a>.</p>'
+        f'<div class="pocket-stay-list">{"".join(cards)}</div></section>'
+    )
+
+
 def _research_coverage(plan: dict, records: dict[str, dict]) -> str:
     research = _as_dict(plan.get("research"))
     coverage = _as_dict(research.get("coverage"))
@@ -873,17 +1033,40 @@ def _stay_group_html(group: dict, records: dict[str, dict]) -> str:
     choice = _as_dict(group.get("choice"))
     choice_line = ""
     if choice:
+        chosen = next(
+            (
+                cand for cand in candidates
+                if str(cand.get("name") or "") == str(choice.get("name") or "")
+                and str(cand.get("kind") or "") == str(choice.get("kind") or "")
+            ),
+            {},
+        )
+        chosen_url = _safe_url(chosen.get("book_url") or chosen.get("url"))
+        chosen_link = (
+            f' · <a href="{_esc(chosen_url)}">Open selected stay</a>'
+            if chosen_url else ""
+        )
+        chosen_total = (
+            f' · {_esc(chosen.get("total"))} {_esc(group.get("currency"))}'
+            if chosen.get("total") is not None else ""
+        )
+        chosen_terms = str(chosen.get("cancellation") or "").strip()
+        chosen_terms_html = (
+            f'<div class="meta">Cancellation: {_esc(chosen_terms)}</div>'
+            if chosen_terms else ""
+        )
         choice_line = (
-            f'<div class="stay-choice"><p><b>Best fit — '
-            f'{_esc(choice.get("kind"))}: {_esc(choice.get("name"))}</b></p>'
+            f'<div class="stay-choice stay-verdict" data-testid="chosen-stay"><p><b>Best fit — '
+            f'{_esc(choice.get("kind"))}: {_esc(choice.get("name"))}</b>'
+            f'{chosen_total}{chosen_link}</p>{chosen_terms_html}'
             f'{_prose_html(group.get("why"))}</div>'
         )
     notes = "".join(
-        _prose_html(note, "meta prose-block")
+        _prose_html(note, "meta prose-block stay-note")
         for note in _as_list(group.get("notes"))
     )
     ruled_out = "".join(
-        f'<div class="stay-choice"><p class="meta"><b>Ruled out: '
+        f'<div class="stay-choice stay-ruled-out"><p class="meta"><b>Ruled out: '
         f'{_esc(item.get("name"))} ({_esc(item.get("kind"))})</b></p>'
         f'{_prose_html(item.get("why"), "meta prose-block")}</div>'
         for item in _as_list(group.get("disqualified"))
@@ -1455,7 +1638,11 @@ def _item(item: dict, records: dict[str, dict]) -> str:
     )
 
 
-def render(slug: str, *, declared: list[str] | None = None) -> dict:
+def render(slug: str, *, declared: list[str] | None = None, edition: str = "full") -> dict:
+    if edition not in EDITIONS:
+        raise RenderError(
+            f"unknown edition {edition!r}; choose one of {', '.join(EDITIONS)}")
+    pocket = edition == "pocket"
     base = workspace.dir_for(slug)
     if not (base / "request.json").is_file():
         # Writing the page would otherwise fail later and less clearly: the artifact's
@@ -1501,6 +1688,24 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
         f'budget {_esc(budget_request.get("amount"))} {_esc(budget_request.get("currency"))} '
         f'({_esc(budget_request.get("basis"))})</p>'
     )
+    if pocket:
+        route_stops = [
+            stop for stop in _as_list(skeleton.get("stops")) if isinstance(stop, dict)
+        ]
+        route_line = " → ".join(
+            f'{stop.get("place")} {stop.get("nights")}n'
+            for stop in route_stops
+            if stop.get("place")
+        )
+        out.append(
+            '<section class="pocket-intro">'
+            '<h2>Pocket field guide</h2>'
+            '<p>Carry this version for the route, stay decisions and day-by-day '
+            'programme. It leaves out the repeated alternative tables and full evidence '
+            'claims; those stay in <a href="trip.html">the complete edition</a>.</p>'
+            + (f'<p><b>Route</b> — {_esc(route_line)}</p>' if route_line else "")
+            + '</section>'
+        )
     summary = _trip_summary(
         skeleton,
         [alt for alt in _as_list(options.get("alternatives")) if isinstance(alt, dict)],
@@ -1508,6 +1713,30 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
     )
     if summary:
         out.append(summary)
+    chosen_plan_id = str(_as_dict(plan.get("chosen")).get("id") or "")
+    chosen_total = next(
+        (
+            _as_dict(_as_dict(alt.get("total")).get("price")).get("amount")
+            for alt in [a for a in _as_list(options.get("alternatives")) if isinstance(a, dict)]
+            if str(alt.get("id") or "") == chosen_plan_id
+        ),
+        None,
+    )
+    ceiling = budget_request.get("amount")
+    if (
+        isinstance(chosen_total, (int, float))
+        and not isinstance(chosen_total, bool)
+        and isinstance(ceiling, (int, float))
+        and not isinstance(ceiling, bool)
+        and chosen_total > ceiling
+    ):
+        out.append(
+            f'<p class="warn"><b>Budget gap</b> — the selected planning total is '
+            f'{_esc(f"{chosen_total - ceiling:.2f}")} '
+            f'{_esc(budget_request.get("currency") or "")} above the '
+            f'{_esc(budget_request.get("currency") or "")} {_esc(f"{ceiling:.2f}")} '
+            'ceiling. The live fare and ticket gates must close before treating this as final.</p>'
+        )
     brief = _travel_brief(request)
     if brief:
         out.append(brief)
@@ -1571,7 +1800,7 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
     comparison = _as_dict(options.get("comparison"))
     alternatives = [a for a in _as_list(options.get("alternatives")) if isinstance(a, dict)]
     chosen = _as_dict(plan.get("chosen"))
-    if comparison.get("mode") == "full_routes" and alternatives:
+    if not pocket and comparison.get("mode") == "full_routes" and alternatives:
         out.append(_decision_board(alternatives, records, chosen, skeleton))
     stay_preview = _read_json(data["dir"] / "stays.json")
     stay_preview_groups = (
@@ -1585,14 +1814,15 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
         [group for group in stay_preview_groups if isinstance(group, dict)]
         if stay_preview is not None and stay_preview_groups is not None else []
     )
-    out.append(_city_gallery(
-        alternatives,
-        images=media.licensed_images(paths.data_dir(), slug),
-        data_dir=data["dir"],
-        stay_groups=stay_groups_preview,
-        records=records,
-    ))
-    out.append(_research_coverage(plan, records))
+    if not pocket:
+        out.append(_city_gallery(
+            alternatives,
+            images=media.licensed_images(paths.data_dir(), slug),
+            data_dir=data["dir"],
+            stay_groups=stay_groups_preview,
+            records=records,
+        ))
+        out.append(_research_coverage(plan, records))
 
     out.append("<h2>Selected route in detail</h2>")
     # No `_esc` here: `route_svg` escapes its own caption, and escaping twice printed
@@ -1617,7 +1847,7 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
 
     images = media.licensed_images(paths.data_dir(), slug)
     missing_media = media.missing_images(paths.data_dir(), slug)
-    if images:
+    if not pocket and images:
         out.append('<section class="image-gallery"><h2>Images</h2>')
         for name, record in sorted(images.items()):
             raw = (data["dir"] / "media" / name).read_bytes()
@@ -1633,7 +1863,7 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
                 f'read {_esc(str(record.get("retrieved_at"))[:10])}</figcaption></figure>'
             )
         out.append("</section>")
-    if missing_media:
+    if not pocket and missing_media:
         # An image that was recorded and is no longer there keeps its credit on the page:
         # the promise was made, and dropping it silently is how a licence disappears.
         out.append("<h2>Images recorded, not shown</h2>")
@@ -1642,7 +1872,7 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
             out.append(f'<p class="meta">{_esc(entry.get("file"))} — {_esc(credit or "no credit recorded")} · '
                        f'the file is not in media/ any more, so the plan does not show it</p>')
     unlicensed = media.unlicensed_images(paths.data_dir(), slug)
-    if unlicensed:
+    if not pocket and unlicensed:
         # An image whose file is present but whose licence is not recorded is not inlined —
         # and that used to happen in silence, so a credited picture simply was not there.
         if not missing_media:
@@ -1651,7 +1881,7 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
             out.append(f'<p class="meta">{_esc(entry.get("file"))} — the recorded line states no '
                        f'licence, so it is not published; record one with `trip.py media`</p>')
 
-    if options.get("alternatives"):
+    if not pocket and options.get("alternatives"):
         out.append("<h2>Options compared</h2>")
         rows = []
         for alt in [a for a in _as_list(options.get("alternatives")) if isinstance(a, dict)]:
@@ -1700,7 +1930,18 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
         if isinstance(stays.get("groups"), list)
         else None
     )
-    if stay_groups:
+    if stay_groups and pocket:
+        chosen_alt = next(
+            (alt for alt in alternatives if str(alt.get("id")) == str(chosen.get("id"))),
+            {},
+        )
+        out.append(_pocket_stays(
+            stay_groups,
+            records,
+            chosen_plan_id=str(chosen.get("id") or ""),
+            route=_as_dict(chosen_alt.get("route")) or skeleton,
+        ))
+    if stay_groups and not pocket:
         if not isinstance(stay_groups, list) or not all(isinstance(group, dict) for group in stay_groups):
             raise RenderError(
                 "stays.json is not a city comparison list — repair it or re-run `trip.py stay`")
@@ -1719,7 +1960,7 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
     if candidates and not (isinstance(candidates, list) and all(isinstance(c, dict) for c in candidates)):
         raise RenderError(
             "stays.json is not a candidate list — repair it or re-run `trip.py stay`")
-    if candidates:
+    if candidates and not pocket:
         out.append("<h2>Where to sleep</h2>")
         nights, party = _esc(stays.get("nights")), _esc(stays.get("party"))
         out.append(f'<p class="meta">{nights} night(s) for {party} · '
@@ -1761,15 +2002,36 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
         )
         choice = stays.get("choice") or {}
         if choice:
+            chosen = next(
+                (
+                    cand for cand in candidates
+                    if str(cand.get("name") or "") == str(choice.get("name") or "")
+                    and str(cand.get("kind") or "") == str(choice.get("kind") or "")
+                ),
+                {},
+            )
+            chosen_url = _safe_url(chosen.get("book_url") or chosen.get("url"))
+            chosen_link = (
+                f' · <a href="{_esc(chosen_url)}">Open selected stay</a>'
+                if chosen_url else ""
+            )
+            chosen_total = (
+                f' · {_esc(chosen.get("total"))} {_esc(stays.get("currency"))}'
+                if chosen.get("total") is not None else ""
+            )
+            chosen_terms = str(chosen.get("cancellation") or "").strip()
             out.append(
-                f'<div class="stay-choice"><p><b>{_esc(choice.get("kind"))} — '
-                f'{_esc(choice.get("name"))}</b></p>{_prose_html(stays.get("why"))}</div>'
+                f'<div class="stay-choice stay-verdict" data-testid="chosen-stay"><p><b>'
+                f'{_esc(choice.get("kind"))} — {_esc(choice.get("name"))}</b>'
+                f'{chosen_total}{chosen_link}</p>'
+                f'{f"<div class=meta>Cancellation: {_esc(chosen_terms)}</div>" if chosen_terms else ""}'
+                f'{_prose_html(stays.get("why"))}</div>'
             )
         for note in _as_list(stays.get("notes")):
-            out.append(_prose_html(note, "meta prose-block"))
+            out.append(_prose_html(note, "meta prose-block stay-note"))
         for gone in [g for g in _as_list(stays.get("disqualified")) if isinstance(g, dict)]:
             out.append(
-                f'<div class="stay-choice"><p class="meta"><b>Ruled out: '
+                f'<div class="stay-choice stay-ruled-out"><p class="meta"><b>Ruled out: '
                 f'{_esc(gone.get("name"))} ({_esc(gone.get("kind"))})</b></p>'
                 f'{_prose_html(gone.get("why"), "meta prose-block")}</div>'
             )
@@ -1821,6 +2083,20 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
             items = _ordered_items(_as_dict(variants.get(variant)).get("items"))
             if not items:
                 continue
+            if pocket:
+                labels = " → ".join(
+                    str(item.get("name") or "Stop") for item in items[:5]
+                )
+                starts = [
+                    str(item.get("start") or "") for item in items if item.get("start")
+                ]
+                timing = f'{starts[0]}–{starts[-1]}' if starts else "flexible"
+                pace_cards.append(
+                    f'<article class="pocket-pace"><b>{_esc(variant.title())}</b>'
+                    f'<p>{_esc(timing)} · {len(items)} stop{"s" if len(items) != 1 else ""} · '
+                    f'{_esc(labels)}</p></article>'
+                )
+                continue
             pace_cards.append(
                 f'<article class="pace-card"><h3>{_esc(variant.title())} alternative</h3>'
                 f'<div class="variant"><ul>{"".join(_item(item, records) for item in items)}</ul></div>'
@@ -1832,10 +2108,13 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
             pass
         if pace_cards:
             out.append(
-                '<div class="pace-grid" aria-label="Alternative daily pace">'
+                f'<div class="{"pocket-pace-grid" if pocket else "pace-grid"}" '
+                'aria-label="Alternative daily pace">'
                 + "".join(pace_cards)
                 + "</div>"
             )
+        if pocket:
+            out.append(_compact_day_sources(day, records))
         out.append("</section>")
 
     budget = _as_dict(plan.get("budget"))
@@ -1893,6 +2172,15 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
         out.append("</ol>")
 
     emergency = _as_dict(_as_dict(profile.get("categories")).get("emergency_numbers")).get("value")
+    if pocket:
+        out.append(
+            '<section class="pocket-intro" aria-label="Evidence edition">'
+            '<h2>Evidence and full comparisons</h2>'
+            f'<p>{len(records)} dated evidence record(s) support this plan. Each activity '
+            'keeps its source id and read date beside it. The complete claims, rejected '
+            'options, city galleries, provider tables and every stay candidate are in '
+            '<a href="trip.html">the full edition</a>.</p></section>'
+        )
     out.append('<section class="evidence-section"><h2>Sources &amp; evidence</h2>')
     if emergency:
         out.append(f'<p class="meta">Emergency numbers: {_esc(emergency)}</p>')
@@ -1958,14 +2246,17 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
     out.append("</section>")
 
     title = f'{request.get("destination", slug)} — trip plan'
+    body_class = ' class="pocket"' if pocket else ""
     page = (
         "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        f"<title>{_esc(title)}</title>\n<style>{CSS}{PRINT_OVERRIDES}</style>\n</head>\n<body>\n<main>\n"
+        f"<title>{_esc(title)}</title>\n"
+        f"<style>{CSS}{PRINT_OVERRIDES}{POCKET_OVERRIDES if pocket else ''}</style>\n"
+        f"</head>\n<body{body_class}>\n<main>\n"
         + "\n".join(out)
         + "\n</main>\n</body>\n</html>\n"
     )
-    target = data["dir"] / "trip.html"
+    target = data["dir"] / ("trip-pocket.html" if pocket else "trip.html")
     target.write_text(page, encoding="utf-8")
     # The pitch also ships as its own file: the plan is what you travel on, this is what
     # you read afterwards to see what was considered, what was rejected and on what
@@ -2096,7 +2387,8 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
                    "- " + str(_as_dict(plan.get("budget")).get("unknown_spend") or "nothing was recorded"),
                    "- the check proves the plan is complete, cited and labelled, never that a fact is true",
                    ""]
-    (data["dir"] / "PROVENANCE.md").write_text("\n".join(provenance), encoding="utf-8")
+    if not pocket:
+        (data["dir"] / "PROVENANCE.md").write_text("\n".join(provenance), encoding="utf-8")
     # The artifact path is reported relative to the app root: a workspace file must
     # never carry the machine's own layout.
     try:
@@ -2105,6 +2397,7 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
         relative = Path("data") / "trips" / slug / "trip.html"
     result = {
         "slug": slug,
+        "edition": edition,
         "artifact": str(relative),
         "bytes": len(page.encode("utf-8")),
         "days": len(_as_list(plan.get("days"))),
@@ -2141,7 +2434,7 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
         "check_ok": verdict["ok"],
         "check_errors": verdict["errors"],
         "research_categories": len(_as_dict(_as_dict(plan.get("research")).get("coverage"))),
-        "provenance": f"data/trips/{slug}/PROVENANCE.md",
+        "provenance": f"data/trips/{slug}/PROVENANCE.md" if not pocket else None,
     }
     (data["dir"] / "render.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     return result
