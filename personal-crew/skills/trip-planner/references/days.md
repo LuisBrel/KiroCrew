@@ -30,10 +30,16 @@ morning-to-night programme:
   `ascent_m`, `gradient_percent` and `surface`;
 - `request.parameters.max_ascent_m` and `max_gradient_percent` are hard filters
   for every pace variant and for any alternative that carries an effort object.
+- a day may carry `alternate_days[]` when another town is a realistic replacement.
+  Each whole-day swap needs a title, place, summary, evidence and a complete timed
+  `items[]` programme; its walking items obey the same effort ceilings and it must
+  include a local food, market, craft or neighbourhood block.
 
 The artifact shows a programme table, a visible recommended timeline and explicit
-chill/active alternatives. The user should not have to open a script or calculate a
-day from prose.
+chill/active alternatives, plus any complete whole-day swaps. A named day trip is
+not complete until it shows when to leave, what happens through the day, when to
+return and how to decline the optional climb. The user should not have to open a
+script or calculate a day from prose.
 
 ## The three variants every day carries
 

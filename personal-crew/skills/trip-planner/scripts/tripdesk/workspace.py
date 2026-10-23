@@ -237,6 +237,26 @@ def _check_rich_schedule(plan: dict, request: dict, days: list[dict], resolve, e
                 f"{where}: {gradient:g}% gradient exceeds the trip limit of {max_gradient:g}%"
             )
 
+    def check_swap_item(item: dict, where: str) -> tuple[str, bool]:
+        """Check one item in a complete replacement day."""
+        period = str(item.get("period") or "").strip().lower()
+        if period not in PERIODS:
+            errors.append(f"{where}: period must be one of {', '.join(PERIODS)}")
+        start = str(item.get("start") or "").strip()
+        try:
+            datetime.strptime(start, "%H:%M")
+        except ValueError:
+            errors.append(f"{where}: start must be HH:MM")
+        minutes = _number(item.get("minutes"))
+        if minutes is None or minutes <= 0:
+            errors.append(f"{where}: minutes must be a positive number")
+        check_effort(item, where)
+        resolve(item, where)
+        local = item.get("local") is True or str(item.get("kind") or "").lower() in {
+            "market", "craft", "workshop", "food", "neighborhood", "festival",
+        }
+        return period, local
+
     for day in days:
         where = f"day {day.get('date')}"
         if not str(day.get("title") or "").strip():
@@ -314,6 +334,49 @@ def _check_rich_schedule(plan: dict, request: dict, days: list[dict], resolve, e
                 ):
                     local_items += 1
                 check_effort(item, item_where)
+        alternate_days = day.get("alternate_days")
+        if alternate_days is not None and not isinstance(alternate_days, list):
+            errors.append(f"{where}: alternate_days must be a list")
+            alternate_days = []
+        for swap_index, swap in enumerate(alternate_days or []):
+            swap_where = f"{where}/whole-day alternative {swap_index + 1}"
+            if not isinstance(swap, dict):
+                errors.append(f"{swap_where}: must be an object")
+                continue
+            if not str(swap.get("title") or "").strip():
+                errors.append(f"{swap_where}: no title")
+            if not str(swap.get("place") or "").strip():
+                errors.append(f"{swap_where}: no place")
+            if not str(swap.get("summary") or "").strip():
+                errors.append(f"{swap_where}: no one-block summary")
+            resolve(swap, swap_where)
+            swap_items = [
+                item for item in _list(swap.get("items")) if isinstance(item, dict)
+            ]
+            if not swap_items:
+                errors.append(f"{swap_where}: no timed items")
+                continue
+            swap_periods: set[str] = set()
+            swap_has_local = False
+            prior_start = ""
+            for item_index, item in enumerate(swap_items):
+                item_where = f"{swap_where}/item {item_index + 1}"
+                period, local = check_swap_item(item, item_where)
+                swap_periods.add(period)
+                swap_has_local = swap_has_local or local
+                start = str(item.get("start") or "").strip()
+                if prior_start and start < prior_start:
+                    warnings.append(f"{item_where}: starts before the preceding swap item")
+                prior_start = start
+            if day_type in {"full", "flex"}:
+                if not ({"midday", "afternoon"} & swap_periods):
+                    errors.append(
+                        f"{swap_where}: a full-day swap needs a midday or afternoon block"
+                    )
+                if not swap_has_local:
+                    errors.append(
+                        f"{swap_where}: add at least one local food, craft or neighbourhood item"
+                    )
         if day_type in {"full", "flex"}:
             for needed in ("morning", "afternoon"):
                 if needed not in periods:

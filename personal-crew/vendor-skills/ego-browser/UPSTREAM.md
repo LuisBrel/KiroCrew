@@ -161,13 +161,15 @@ says agent integrations are re-synced after every browser update. Issue
 `https://github.com/citrolabs/ego-lite/issues/393` reports that a stale copy in
 another harness folder shadows the new one and "silently fail[s]" on the old API.
 None of those copies is this folder, and none links to it. The preflight lists
-each one it finds (`WARN second ego-browser copy ...`) and, when its version is
-newer than ours, prints the refresh command; moving one aside needs the user's yes.
+each one it finds (`WARN second ego-browser copy ...`), prints the refresh command
+when its version is newer than ours, and refuses to continue with exit 78 until
+the unmanaged copy is moved. Moving one aside needs the user's yes. A symlink back
+to this guarded router is the one accepted alias.
 
-Two guards make an overwrite of this folder loud instead of silent:
+Three guards make an overwrite or bypass of this folder loud instead of silent:
 `tools/preflight_ego_browser.py` stops with exit 78 when `SKILL.md` lacks the
-router marker or this folder is a symlink, and the app's `tests/test_ego_browser.py`
-fails on the same conditions.
+router marker, this folder is a symlink, or an unmanaged second copy is present;
+the app's `tests/test_ego_browser.py` fails on the same conditions.
 
 ## Known conflicts with the vendor's own pages (read 2026-10-01)
 

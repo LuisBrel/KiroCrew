@@ -48,7 +48,7 @@ One self-contained HTML file (`trip.html`):
 | City gallery | one card per unique stop with a hook, plan-specific pitch, known-for cues, at least two activity links, and a licensed image or credited source link |
 | Route atlas | geographic when every stop has coordinates; otherwise an ordered strip. Use collision-aware city labels and show entry/exit, nights, date windows, transfer mode/time and day trips, followed by a city-by-city card ledger and transfer cards |
 | Accommodation shortlist | per-city hotel/hostel/private-room/apartment/Airbnb/guesthouse types compared on the total for the same party and nights, with terms, public links and an optional link to the listing photo/source |
-| Daily programme | a morning-to-night overview table and one readable timeline per day, with exact starts, durations, effort, booking state and slot alternatives |
+| Daily programme | a morning-to-night overview table and one readable timeline per day, with exact starts, durations, effort, booking state, slot alternatives and any complete timed whole-day swaps |
 | Rationale | numbered decision cards keep the reason together, bound long prose into readable blocks and put evidence links in a separate source footer |
 | Research notes | a bounded, scan-first research-log list, never one large paragraph |
 | Coverage | checked, blocked and not-applicable research lanes remain visible; no empty gap |
@@ -84,6 +84,8 @@ Each day is a card that works with no network, and carries that day's facts:
 - the part of day, exact start and duration;
 - walking or hike effort: level, ascent, gradient and surface;
 - a lower-effort or rain-safe alternative for the slot where one exists;
+- a whole-day replacement with its own departure, daytime blocks, local food or craft
+  stop, return time and effort limits where another city is a realistic option;
 - the distinction between a local experience and a headline attraction;
 - a day title and one-paragraph summary before the timeline;
 - the emergency numbers for the destination.

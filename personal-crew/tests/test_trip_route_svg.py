@@ -10,7 +10,8 @@ APP = Path(__file__).resolve().parents[1]
 SCRIPTS = APP / "skills" / "trip-planner" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
-from render_route_svg import route_svg  # noqa: E402
+from render_route_svg import route_svg, route_stops_with_date_windows  # noqa: E402
+from render_trip_artifact import _route_stop_cards  # noqa: E402
 
 
 class RouteAtlasTests(unittest.TestCase):
@@ -59,6 +60,42 @@ class RouteAtlasTests(unittest.TestCase):
         self.assertIn('data-city-label="Lisbon"', svg)
         self.assertIn('data-city-label="Porto"', svg)
 
+    def test_arrival_dates_and_nights_fill_route_date_windows(self) -> None:
+        skeleton = {
+            "stops": [
+                {"place": "Tokyo", "nights": 4},
+                {"place": "Hakone", "nights": 2},
+            ],
+            "legs": [
+                {
+                    "from": "Barcelona", "to": "Tokyo", "mode": "air",
+                    "minutes": 1110, "arrival_date": "2027-03-21",
+                },
+                {
+                    "from": "Tokyo", "to": "Hakone", "mode": "rail",
+                    "minutes": 100, "arrival_date": "2027-03-25",
+                },
+            ],
+        }
+        stops = route_stops_with_date_windows(skeleton)
+        self.assertEqual(stops[0]["start"], "2027-03-21")
+        self.assertEqual(stops[0]["end"], "2027-03-25")
+        self.assertEqual(stops[1]["start"], "2027-03-25")
+        self.assertEqual(stops[1]["end"], "2027-03-27")
+        html = _route_stop_cards(stops)
+        self.assertIn("2027-03-21 → 2027-03-25", html)
+        self.assertIn("2027-03-25 → 2027-03-27", html)
+        self.assertNotIn("dates not recorded", html)
+
+    def test_route_date_windows_stay_unrecorded_without_a_supported_start(self) -> None:
+        stops = route_stops_with_date_windows({
+            "stops": [{"place": "Tokyo", "nights": 4}],
+            "legs": [{"from": "Barcelona", "to": "Tokyo", "mode": "air"}],
+        })
+        self.assertNotIn("start", stops[0])
+        self.assertNotIn("end", stops[0])
+        self.assertIn("dates not recorded", _route_stop_cards(stops))
+
     def test_each_inline_svg_gets_a_unique_arrow_marker(self) -> None:
         first = route_svg({"stops": [{"place": "A", "nights": 2}, {"place": "B", "nights": 2}]}, title="A")
         second = route_svg({"stops": [{"place": "A", "nights": 2}, {"place": "C", "nights": 2}]}, title="C")
@@ -66,6 +103,24 @@ class RouteAtlasTests(unittest.TestCase):
             first.split('id="', 1)[1].split('"', 1)[0],
             second.split('id="', 1)[1].split('"', 1)[0],
         )
+
+    def test_route_summary_counts_day_trip_leads_not_ambiguous_transfer_flags(self) -> None:
+        svg = route_svg({
+            "stops": [
+                {"place": "Tokyo", "nights": 3, "day_trips": ["Kamakura", "Nikko"]},
+                {"place": "Kyoto", "nights": 4, "day_trips": ["Uji"]},
+            ],
+            "legs": [{"from": "Tokyo", "to": "Kyoto", "mode": "rail", "minutes": 140}],
+        })
+        self.assertIn("2 stops · 7 nights · 3 day-trip leads", svg)
+        self.assertNotIn("0 travel days", svg)
+
+    def test_a_malformed_day_trip_value_is_not_counted_character_by_character(self) -> None:
+        svg = route_svg({
+            "stops": [{"place": "Tokyo", "nights": 3, "day_trips": "Kamakura"}],
+            "legs": [],
+        })
+        self.assertIn("1 stop · 3 nights · 0 day-trip leads", svg)
 
     def test_a_multi_stop_atlas_leaves_transfers_to_the_table(self) -> None:
         stops = [

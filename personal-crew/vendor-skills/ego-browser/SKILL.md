@@ -24,10 +24,9 @@ python3 tools/preflight_ego_browser.py
 ```
 
 - Exit 0: ready. Pass any `WARN` line to the user; see section 7.
-- Exit 78: not installed, not supported on this OS, or this router was
-  overwritten. Stop, tell the user, and point at `references/install.md`. Do not
-  install, upgrade or onboard Ego Lite yourself: `scripts/install.sh` downloads
-  an app and needs the user's yes.
+- Exit 78: missing, unsupported, overwritten, or an unmanaged copy can bypass
+  this router. Stop; name the copy in `WARN` and use `references/install.md`.
+  Moving, installing or upgrading needs the user's yes; never use the copy.
 - Exit 75: installed but not connected. Ask the user to open Ego Lite and finish
   onboarding, then rerun the preflight. Do not retry in a loop.
 - Lookup order for the command: `EGO_BROWSER_BIN`, `PATH`, `$HOME/.local/bin`.

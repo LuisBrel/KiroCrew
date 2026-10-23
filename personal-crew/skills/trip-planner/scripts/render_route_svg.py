@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import math
+from datetime import date, timedelta
 
 WIDTH = 1080
 MAP_X = 72
@@ -104,6 +105,70 @@ def _date_window(stop: dict) -> str:
     if start and end:
         return f"{start} → {end}"
     return start or end
+
+
+def _iso_day(value) -> date | None:
+    text = _safe(value)
+    if not text:
+        return None
+    try:
+        return date.fromisoformat(text[:10])
+    except ValueError:
+        return None
+
+
+def route_stops_with_date_windows(skeleton: dict) -> list[dict]:
+    """Copy stops and derive only date windows supported by recorded route facts.
+
+    A stop may carry its own check-in/check-out dates. When it does not, the
+    inbound leg's arrival date plus the stated nights is enough to derive the
+    window without guessing. Missing facts remain missing.
+    """
+    raw_stops = skeleton.get("stops") if isinstance(skeleton, dict) else None
+    raw_legs = skeleton.get("legs") if isinstance(skeleton, dict) else None
+    stops = [
+        dict(stop) for stop in (raw_stops if isinstance(raw_stops, list) else [])
+        if isinstance(stop, dict) and _safe(stop.get("place"))
+    ]
+    legs = [leg for leg in (raw_legs if isinstance(raw_legs, list) else []) if isinstance(leg, dict)]
+    previous_end = ""
+    for index, stop in enumerate(stops):
+        place = _safe(stop.get("place"))
+        if index == 0:
+            inbound = next(
+                (
+                    leg for leg in legs
+                    if _safe(leg.get("to")) == place
+                    and _safe(leg.get("from")) != place
+                ),
+                {},
+            )
+        else:
+            previous = _safe(stops[index - 1].get("place"))
+            inbound = next(
+                (
+                    leg for leg in legs
+                    if _safe(leg.get("from")) == previous and _safe(leg.get("to")) == place
+                ),
+                {},
+            )
+        start_text = _safe(
+            stop.get("start") or stop.get("checkin") or stop.get("arrival_date")
+        )
+        start_day = _iso_day(start_text) or _iso_day(inbound.get("arrival_date")) or _iso_day(previous_end)
+        end_text = _safe(
+            stop.get("end") or stop.get("checkout") or stop.get("departure_date")
+        )
+        end_day = _iso_day(end_text)
+        nights = _int(stop.get("nights"))
+        if end_day is None and start_day is not None and nights > 0:
+            end_day = start_day + timedelta(days=nights)
+        if start_day is not None:
+            stop["start"] = start_day.isoformat()
+        if end_day is not None:
+            stop["end"] = end_day.isoformat()
+        previous_end = stop.get("end") or ""
+    return stops
 
 
 def _overlap(a: tuple[float, float, float, float], b: tuple[float, float, float, float],
@@ -220,11 +285,7 @@ def _ledger_card(index: int, stop: dict, *, x: float, y: float, width: float) ->
 
 
 def route_svg(skeleton: dict, *, title: str = "Route") -> str:
-    raw_stops = skeleton.get("stops") if isinstance(skeleton, dict) else None
-    stops = [
-        stop for stop in (raw_stops if isinstance(raw_stops, list) else [])
-        if isinstance(stop, dict) and _safe(stop.get("place"))
-    ]
+    stops = route_stops_with_date_windows(skeleton)
     if not stops:
         return (
             '<svg xmlns="http://www.w3.org/2000/svg" role="img" '
@@ -312,14 +373,20 @@ def route_svg(skeleton: dict, *, title: str = "Route") -> str:
     entry = _esc((skeleton.get("entry") if isinstance(skeleton, dict) else "") or stops[0].get("place"))
     exit_ = _esc((skeleton.get("exit") if isinstance(skeleton, dict) else "") or stops[-1].get("place"))
     nights_total = sum(_int(stop.get("nights")) for stop in stops)
-    travel_days = sum(1 for leg in legs if leg.get("travel_day"))
+    day_trip_count = 0
+    for stop in stops:
+        trips = stop.get("day_trips")
+        if isinstance(trips, list):
+            day_trip_count += sum(1 for trip in trips if _safe(trip))
     attribution = (
         " · coordinates © OpenStreetMap contributors (ODbL)"
         if from_coords else " · ordered journey; add stop coordinates for a geographic view"
     )
+    day_trip_text = f"{day_trip_count} day-trip lead{'s' if day_trip_count != 1 else ''}"
+    stop_text = f"{len(stops)} stop{'s' if len(stops) != 1 else ''}"
     aria = (
-        f"{title}: {len(stops)} stops, {nights_total} nights, "
-        f"{travel_days} travel day{'s' if travel_days != 1 else ''}"
+        f"{title}: {stop_text}, {nights_total} nights, "
+        f"{day_trip_text}"
     )
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {height}" width="100%" '
@@ -332,8 +399,8 @@ def route_svg(skeleton: dict, *, title: str = "Route") -> str:
         f'<text x="{MAP_X}" y="25" font-size="13" font-weight="750" fill="currentColor">'
         f"{_esc(title)}</text>"
         f'<text x="{MAP_X}" y="43" font-size="10.5" fill="currentColor" opacity=".68">'
-        f"{len(stops)} stops · {nights_total} nights · "
-        f"{travel_days} travel day{'s' if travel_days != 1 else ''}</text>"
+        f"{stop_text} · {nights_total} nights · "
+        f"{day_trip_text}</text>"
         f'<text x="{WIDTH - MAP_X}" y="25" text-anchor="end" font-size="10" '
         f'font-weight="750" fill="#2f6f4f">ENTRY · {entry}</text>'
         f'<text x="{WIDTH - MAP_X}" y="43" text-anchor="end" font-size="10" '

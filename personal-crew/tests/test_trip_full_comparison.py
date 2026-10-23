@@ -179,6 +179,8 @@ class DecisionBoardRenderTests(unittest.TestCase):
         self.assertIn('class="provider-table"', self.html)
         self.assertIn('class="evidence-table"', self.html)
         self.assertIn(".evidence-table td:first-child{white-space:nowrap;", self.html)
+        self.assertIn(".plan-card,.city-card{page-break-before:always", self.html)
+        self.assertIn(".city-card .city-visual.source-only{display:none}", self.html)
 
     def test_city_gallery_is_destination_agnostic_and_has_hooks_and_links(self) -> None:
         for phrase in ("Cities in play", "Neon scale beside quiet lanes",

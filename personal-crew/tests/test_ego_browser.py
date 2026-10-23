@@ -353,13 +353,18 @@ class PreflightLookupTests(unittest.TestCase):
         self.assertEqual(data["app_version"], "0.5.1.13")
         self.assertEqual(data["vendor_version"], "2.1.0")
 
-    def test_other_copies_warn_and_a_newer_vendor_names_the_refresh(self) -> None:
+    def test_an_unmanaged_copy_blocks_and_a_newer_vendor_names_the_refresh(self) -> None:
         stale = self.copies / "ego-browser"
         stale.mkdir()
         (stale / "SKILL.md").write_text('---\nname: ego-browser\nmetadata:\n  version: "2.2.0"\n---\n',
                                         encoding="utf-8")
-        code, out, _ = self.run_pf("/fake/ego-browser", run=self.ready())
-        self.assertEqual(code, 0, out)
+        code, out, _ = self.run_pf(
+            "/fake/ego-browser",
+            run=AssertionError("must not start the browser while a bypass copy exists"),
+        )
+        self.assertEqual(code, 78, out)
+        self.assertIn("PREFLIGHT not-usable", out)
+        self.assertIn("can bypass this router", out)
         self.assertIn(f"WARN second ego-browser copy at {stale}", out)
         self.assertIn(f"refresh_ego_browser.py --from {stale}", out)
 

@@ -38,7 +38,7 @@ that owns it.
 | `sources.jsonl` | one evidence line per claim — see below | research and compose steps (`tripdesk/evidence.py`) | see below |
 | `cards/<sha>.json` | one page's card plus its allow-listed fields, keyed by the SHA-256 of the normalised page text | quarantine pipeline (`tripdesk/cards.py`) | one card per page; no raw page text on disk; a flagged card carries no fields |
 | `options.json` | `alternatives[]`: an `id`, label, total and evidence ids. In `comparison.mode: full_routes`, each also carries `route`, `cities[]`, `highlights[]`, `providers[]`, `best_for` and `tradeoffs[]` | shortlist step | legacy: 2–4 priced alternatives. Full comparison: at least three complete plans, two different city/nights routes, a city card for every stop, three highlights and transport/lodging/activity providers per plan |
-| `plan.json` | `days[]`; optional `schedule_schema: 2`; `legs[]`; `budget{total, unknown_spend}`; `pitch[]`; and, for full comparison, `research{scan_notes, coverage, providers}` | compose step | all three day variants; cited items and pitch; budget completeness; plus all ten research lanes recorded as checked, blocked or not_applicable. Schema 2 additionally requires periods, real starts, alternatives, local experiences and effort limits |
+| `plan.json` | `days[]`; optional `schedule_schema: 2`; `legs[]`; `budget{total, unknown_spend}`; `pitch[]`; and, for full comparison, `research{scan_notes, coverage, providers}`. A schema-2 day may carry `alternate_days[{title, place, summary, evidence, items[]}]` | compose step | all three day variants; cited items and pitch; budget completeness; plus all ten research lanes recorded as checked, blocked or not_applicable. Schema 2 additionally requires periods, real starts, alternatives, local experiences and effort limits. Whole-day swaps require ordered timed items, local context, citations and the same effort ceilings |
 | `pricecards.md` | prepared searches for sites that forbid automation: the site, what to look up, what to record — so the owner reads the price themselves | research step | each card names the site and the number to capture. Judgement; `check` does not open it |
 | `stays.json` | version 1: one comparison. Version 2: `stays[]`, one per city/date block, each with stay types, totals, terms, links, optional listing-photo links, verdict and ruled-out choices | `trip.py stay <slug> --candidates file.json` (`references/lodging.md`) | a candidate without a basis or evidence is refused; a property link should point to the result/property and terms link to the written terms; a listing-photo link is public HTTP(S) and never hotlinked into the offline page |
 | `PROVENANCE.md` | the trip's provenance note: what was read and when, what is `owner-read`, what is blocked, what stays unknown | compose step | every claim maps to an id in `sources.jsonl`. Judgement; `check` does not open it |
@@ -108,7 +108,8 @@ refused, **2** usage or bad input. It enforces:
 - for `schedule_schema: 2`: day title and summary, valid day type and periods, exact
   start times and durations, morning/afternoon/evening-or-night coverage on full days,
   local experiences, requested slot alternatives, effort facts for walking and hiking,
-  and the brief's ascent and gradient ceilings.
+  the brief's ascent and gradient ceilings, and complete sourced whole-day swaps when
+  the plan offers another city as a replacement day.
 
 It cannot enforce whether a fact is **true**. It cannot tell that hours were omitted
 or invented, that a venue is open, or that a number came from the page it claims. A

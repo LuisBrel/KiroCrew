@@ -3,6 +3,25 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.7.3 — 2026-10-23: dated route ledgers
+
+- The selected route atlas and city ledger now derive each stay's date window from
+  the recorded inbound arrival date plus its stated nights. Explicit check-in and
+  check-out dates still take precedence, and a stop without a supported start keeps
+  the honest “dates not recorded” label.
+- The derived windows appear consistently in both the SVG city ledger and the
+  reader's city-by-city route cards, so a complete itinerary no longer shows a
+  missing-date placeholder beside known dates.
+- Structured days can now carry complete timed whole-day swaps, with the same
+  source, effort, local-experience and low-incline gates as the recommended day.
+- The route summary reports researched day-trip leads instead of counting
+  ambiguous transfer flags, and slot alternatives no longer leave a stray nested
+  list marker in the print edition.
+- The Ego Lite preflight now fails closed on an unmanaged second `ego-browser`
+  copy instead of merely warning, so a newer app-written copy cannot silently
+  bypass Personal Crew's guarded router. Symlinks back to the managed router stay
+  accepted.
+
 ## 0.7.2 — 2026-10-23: accurate transfers, clean print and reader parity
 
 - The selected route's transfer cards now derive duration from timezone-aware

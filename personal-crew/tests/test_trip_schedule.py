@@ -187,3 +187,76 @@ class StructuredScheduleTests(unittest.TestCase):
         self._write(plan)
         errors = workspace.check(SLUG)["errors"]
         self.assertTrue(any("local food, craft or neighbourhood" in error for error in errors), errors)
+
+    def test_a_whole_day_swap_must_be_timed_sourced_and_local(self) -> None:
+        plan = self._plan()
+        plan["days"][0]["alternate_days"] = [{
+            "title": "Nearby garden day",
+            "place": "Nearby town",
+            "summary": "A complete replacement day with local food.",
+            "evidence": [self.evidence],
+            "items": [
+                {
+                    "name": "Local train",
+                    "kind": "transit",
+                    "period": "morning",
+                    "start": "08:00",
+                    "minutes": 45,
+                    "evidence": [self.evidence],
+                },
+                {
+                    "name": "Market lunch",
+                    "kind": "market",
+                    "period": "midday",
+                    "start": "12:00",
+                    "minutes": 75,
+                    "local": True,
+                    "evidence": [self.evidence],
+                },
+            ],
+        }]
+        self._write(plan)
+        result = workspace.check(SLUG)
+        self.assertTrue(result["ok"], result["errors"])
+
+        broken = self._plan()
+        broken["days"][0]["alternate_days"][0]["items"][1]["start"] = "noon"
+        self._write(broken)
+        errors = workspace.check(SLUG)["errors"]
+        self.assertTrue(any("start must be HH:MM" in error for error in errors), errors)
+
+    def test_a_whole_day_swap_renders_its_timed_programme(self) -> None:
+        plan = self._plan()
+        plan["days"][0]["alternate_days"] = [{
+            "title": "Nearby garden day",
+            "place": "Nearby town",
+            "summary": "A complete replacement day with local food.",
+            "evidence": [self.evidence],
+            "items": [
+                {
+                    "name": "Local train",
+                    "kind": "transit",
+                    "period": "morning",
+                    "start": "08:00",
+                    "minutes": 45,
+                    "evidence": [self.evidence],
+                },
+                {
+                    "name": "Market lunch",
+                    "kind": "market",
+                    "period": "midday",
+                    "start": "12:00",
+                    "minutes": 75,
+                    "local": True,
+                    "evidence": [self.evidence],
+                },
+            ],
+        }]
+        self._write(plan)
+        from render_trip_artifact import render
+
+        render(SLUG)
+        html = (self.dir / "trip.html").read_text(encoding="utf-8")
+        self.assertIn("Swap the whole day", html)
+        self.assertIn("Nearby garden day", html)
+        self.assertIn("complete timed alternatives", html)

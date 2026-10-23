@@ -5,6 +5,7 @@ Usage: python3 tools/preflight_ego_browser.py [--no-connect] [--timeout SECONDS]
 Exit codes (stable):
   0   ready; WARN lines may follow (a second ego-browser copy, a newer vendor version)
   78  not usable: the router SKILL.md was overwritten or this folder is a link;
+      an unmanaged second ego-browser copy can bypass this router;
       EGO_BROWSER_BIN is set but is not an executable file; the ego-browser command
       is not installed; or this OS has no Ego Lite and no command was found
   75  installed but not connected (Ego Lite not running, or onboarding unfinished)
@@ -200,7 +201,21 @@ def check(no_connect: bool, timeout: float) -> dict:
                 "not installed or onboarding is unfinished; see references/install.md. Do not install "
                 "it without the user's yes."))
         return result
-    result.update(binary=binary, app_version=app_version(), warnings=result["warnings"] + warnings())
+    copies = other_copies()
+    result.update(
+        binary=binary,
+        app_version=app_version(),
+        warnings=result["warnings"] + warnings(copies=copies),
+    )
+    if copies:
+        result.update(
+            status="not-usable",
+            message=(
+                "an unmanaged ego-browser copy can bypass this router; move it aside "
+                "only with the user's yes, then rerun the preflight"
+            ),
+        )
+        return result
     if no_connect:
         result.update(status="installed", exit=EX_OK, message=f"{binary} (connection not checked)")
         return result

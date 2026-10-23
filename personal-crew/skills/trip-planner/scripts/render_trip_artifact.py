@@ -25,7 +25,7 @@ from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from render_route_svg import route_svg
+from render_route_svg import route_svg, route_stops_with_date_windows
 from tripdesk import media, paths, workspace
 
 
@@ -79,8 +79,14 @@ ul{margin:6px 0 6px 1.1rem;padding:0}
 .effort-chip{display:inline-block;border-radius:999px;padding:2px 7px;margin:4px 4px 0 0;font-size:.74rem;font-weight:700;background:color-mix(in srgb,var(--accent) 14%,var(--card));color:var(--accent)}
 .alternative-list{margin:6px 0 0;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--accent) 5%,var(--card));border:1px solid var(--line)}
 .alternative-list>b{display:block;font-size:.76rem;text-transform:uppercase;letter-spacing:.05em;color:var(--dim)}
-.alternative-list ul{margin:5px 0 0}
+.alternative-list ul{margin:5px 0 0;padding:0;list-style:none}
 .alternative-list li{margin:4px 0}
+.day-swap-grid{display:grid;gap:12px;margin:12px 0}
+.day-swap-card{border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--accent) 4%,var(--card));padding:13px 14px}
+.day-swap-card>h3{margin:2px 0 4px}
+.day-swap-card .timeline{margin-top:8px}
+.day-swap-card .period-block:first-child{border-top:0}
+.day-swap-sources{margin-top:8px;padding-top:7px;border-top:1px solid var(--line)}
 .pace-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .pace-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .pace-card h3{margin:0}
@@ -194,12 +200,24 @@ figure{margin:10px 0}
 @media(max-width:700px){.responsive-table{display:block;width:100%;min-width:0;table-layout:auto}.responsive-table tr{display:block;border:1px solid var(--line);border-radius:12px;background:var(--card);margin:10px 0;padding:8px 12px}.responsive-table tr:first-child{display:none}.responsive-table td{display:grid;grid-template-columns:minmax(88px,30%) minmax(0,1fr);gap:12px;border-bottom:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere}.responsive-table td:last-child{border-bottom:0;padding-bottom:2px}.responsive-table td::before{content:attr(data-label);color:var(--dim);font-size:.76rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase}.responsive-table td>.cell-value{grid-column:2;min-width:0}.responsive-table td>.cell-value .meta{margin-top:3px}}
 @media(max-width:520px){.booking-facts div{grid-template-columns:1fr}.reason-card{grid-template-columns:1fr}.reason-index{font-size:.78rem}.period-block{grid-template-columns:1fr;gap:3px}.period-heading{padding-top:0}.schedule-overview{min-width:0}}
 @media(prefers-color-scheme:dark){.status.checked{background:#173c29;color:#a8e7c1}.status.blocked{background:#4a350e;color:#ffe0a0}.status.not_applicable{background:#303038;color:#d0d0d8}}
-@media print{:root{color-scheme:light;--ink:#000;--dim:#333;--line:#aaa;--bg:#fff;--card:#fff;--accent:#000;--warn:#000}body{background:#fff;color:#000;padding:0}main{max-width:none}h2{page-break-after:avoid}tr{page-break-inside:avoid;break-inside:avoid}.card,.variant,.plan-card,.reason-card,.coverage-item,.unknown-spend,.period-block,.pace-card{page-break-inside:avoid}.daycard{page-break-before:always}.plan-grid,.pace-grid{grid-template-columns:1fr}.plan-card details{display:block}.table-wrap{overflow:visible}.travel-brief{display:block;padding:9px 12px;page-break-inside:auto;break-inside:auto}.travel-brief div{display:grid;grid-template-columns:145px minmax(0,1fr);gap:9px;padding:3px 0;page-break-inside:avoid}.travel-brief b{font-size:.72rem;margin:0}.options-table,.stay-table,.schedule-overview{display:block;width:100%;min-width:0;table-layout:auto}.options-table tbody,.options-table tr,.options-table td,.stay-table tbody,.stay-table tr,.stay-table td,.schedule-overview tbody,.schedule-overview tr,.schedule-overview td{display:block;min-width:0}.options-table tr,.stay-table tr,.schedule-overview tr{border:1px solid #aaa;border-radius:8px;margin:8px 0;padding:8px 10px;page-break-inside:avoid}.options-table tr:first-child,.stay-table tr:first-child,.schedule-overview tr:first-child{display:none}.options-table td,.stay-table td,.schedule-overview td{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;border-bottom:1px solid #ccc;padding:6px 0}.options-table td:last-child,.stay-table td:last-child,.schedule-overview td:last-child{border-bottom:0}.options-table td::before,.stay-table td::before,.schedule-overview td::before{content:attr(data-label);font-weight:700;color:#333}}
+@media print{:root{color-scheme:light;--ink:#000;--dim:#333;--line:#aaa;--bg:#fff;--card:#fff;--accent:#000;--warn:#000}body{background:#fff;color:#000;padding:0}main{max-width:none}h2{page-break-after:avoid}tr{page-break-inside:avoid;break-inside:avoid}.card,.variant,.plan-card,.reason-card,.coverage-item,.unknown-spend,.period-block,.pace-card{page-break-inside:avoid}.daycard{page-break-before:always}.day-swaps{break-before:page;page-break-before:always}.day-swap-card,.day-swap-card .period-block{break-inside:auto;page-break-inside:auto}.plan-grid,.pace-grid{grid-template-columns:1fr}.plan-card details{display:block}.table-wrap{overflow:visible}.travel-brief{display:block;padding:9px 12px;page-break-inside:auto;break-inside:auto}.travel-brief div{display:grid;grid-template-columns:145px minmax(0,1fr);gap:9px;padding:3px 0;page-break-inside:avoid}.travel-brief b{font-size:.72rem;margin:0}.options-table,.stay-table,.schedule-overview{display:block;width:100%;min-width:0;table-layout:auto}.options-table tbody,.options-table tr,.options-table td,.stay-table tbody,.stay-table tr,.stay-table td,.schedule-overview tbody,.schedule-overview tr,.schedule-overview td{display:block;min-width:0}.options-table tr,.stay-table tr,.schedule-overview tr{border:1px solid #aaa;border-radius:8px;margin:8px 0;padding:8px 10px;page-break-inside:avoid}.options-table tr:first-child,.stay-table tr:first-child,.schedule-overview tr:first-child{display:none}.options-table td,.stay-table td,.schedule-overview td{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;border-bottom:1px solid #ccc;padding:6px 0}.options-table td:last-child,.stay-table td:last-child,.schedule-overview td:last-child{border-bottom:0}.options-table td::before,.stay-table td::before,.schedule-overview td::before{content:attr(data-label);font-weight:700;color:#333}}
 """
 
 
 def _esc(value) -> str:
     return html.escape(str(value if value is not None else ""), quote=True)
+
+
+PRINT_OVERRIDES = """
+@media print{
+  .plan-card,.city-card{page-break-before:always;break-before:page;page-break-inside:avoid;break-inside:avoid}
+  .city-card:first-child{page-break-before:auto;break-before:auto}
+  .plan-grid,.city-grid{display:block}
+  .city-card .city-visual.source-only{display:none}
+  .city-card .city-visual.has-image{height:180px;aspect-ratio:auto}
+  .city-card .city-plan-note{display:none}
+}
+"""
 
 
 def _as_dict(value) -> dict:
@@ -872,7 +890,8 @@ def _city_gallery(
         else:
             source = _safe_url(image.get("source_url"))
             visual = (
-                f'<div class="city-visual"><span class="fallback">{_esc(name[:2].upper())}</span></div>'
+                f'<div class="city-visual source-only"><span class="fallback">'
+                f'{_esc(name[:2].upper())}</span></div>'
                 + (
                     f'<p class="meta"><a href="{_esc(source)}">View city photo and licensing source</a></p>'
                     if source else '<p class="meta">No licensed city image recorded.</p>'
@@ -1137,6 +1156,35 @@ def _timeline(items: list[dict], records: dict[str, dict]) -> str:
             "</div>"
         )
     return "".join(blocks)
+
+
+def _day_swaps(day: dict, records: dict[str, dict]) -> str:
+    """Render complete replacement days, not only one-slot substitutions."""
+    swaps = [swap for swap in _as_list(day.get("alternate_days")) if isinstance(swap, dict)]
+    cards = []
+    for swap in swaps:
+        items = _ordered_items(swap.get("items"))
+        if not items:
+            continue
+        evidence = ", ".join(_link(rid, records) for rid in _ids(swap))
+        cards.append(
+            '<article class="day-swap-card">'
+            '<div class="kicker">Whole-day swap</div>'
+            f'<h3>{_esc(swap.get("title") or swap.get("place") or "Alternate day")}</h3>'
+            f'<p class="meta"><b>{_esc(swap.get("place") or "Elsewhere")}</b>'
+            + (f' · {_esc(swap.get("summary"))}' if swap.get("summary") else "")
+            + "</p>"
+            f'<div class="timeline">{_timeline(items, records)}</div>'
+            + (f'<div class="meta day-swap-sources">source: {evidence}</div>' if evidence else "")
+            + "</article>"
+        )
+    if not cards:
+        return ""
+    return (
+        '<div class="day-swaps"><div class="program-label">'
+        '<h3>Swap the whole day</h3><span class="meta">complete timed alternatives</span></div>'
+        f'<div class="day-swap-grid">{"".join(cards)}</div></div>'
+    )
 
 
 def _schedule_overview(plan: dict) -> str:
@@ -1439,7 +1487,7 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
     # No `_esc` here: `route_svg` escapes its own caption, and escaping twice printed
     # `A&amp;B &quot;x&quot;` for a destination named `A&B "x"`.
     out.append(f"<figure>{route_svg(skeleton, title=str(request.get('destination') or ''))}</figure>")
-    skeleton_stops = [s for s in _as_list(skeleton.get("stops")) if isinstance(s, dict)]
+    skeleton_stops = route_stops_with_date_windows(skeleton)
     if skeleton_stops:
         out.append(
             "<h3>City-by-city route ledger</h3>"
@@ -1647,6 +1695,7 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
             '<h3>Recommended programme</h3><span class="meta">balanced pace</span></div>'
             f'<div class="timeline">{_timeline(balanced, records)}</div></div>'
         )
+        out.append(_day_swaps(day, records))
         pace_keys = ("chill", "active")
         pace_cards = []
         for variant in pace_keys:
@@ -1787,7 +1836,7 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
     page = (
         "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        f"<title>{_esc(title)}</title>\n<style>{CSS}</style>\n</head>\n<body>\n<main>\n"
+        f"<title>{_esc(title)}</title>\n<style>{CSS}{PRINT_OVERRIDES}</style>\n</head>\n<body>\n<main>\n"
         + "\n".join(out)
         + "\n</main>\n</body>\n</html>\n"
     )
