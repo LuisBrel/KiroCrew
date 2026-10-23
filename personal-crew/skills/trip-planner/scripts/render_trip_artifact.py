@@ -233,9 +233,22 @@ PRINT_OVERRIDES = """
   .city-card .city-plan-note{display:none}
   .image-gallery figure{page-break-inside:avoid;break-inside:avoid;margin:0 0 12px}
   .image-gallery figure img{display:block;width:auto;max-width:100%;max-height:330px;margin:0 auto;object-fit:contain}
+  .daycard{font-size:9.5pt;line-height:1.28}
+  .daycard .day-head{padding:8px 10px;margin-bottom:5px}
+  .daycard .day-head h2{font-size:13pt;margin:1px 0 3px}
+  .daycard .day-facts{margin-top:4px}
+  .daycard .day-fact{font-size:7pt;padding:2px 7px}
+  .daycard .day-safety{font-size:7.6pt;margin:5px 0 0}
   .day-head{page-break-after:avoid;break-after:avoid}
   .daycard .period-block,.pace-card,.pace-card .variant,.pace-card li{page-break-inside:auto;break-inside:auto}
+  .daycard .period-block{padding:4px 0;gap:7px}
   .daycard .period-items>li{page-break-inside:avoid;break-inside:avoid}
+  .daycard .period-items{margin:0}
+  .daycard .period-items>li{margin-bottom:3px}
+  .daycard .travel-brief{padding:6px 8px;margin:7px 0}
+  .daycard .program-label{margin:5px 0 1px}
+  .daycard .alternative-list{padding:6px 8px;margin-top:4px}
+  .daycard .meta{font-size:8.1pt}
   .pace-grid{page-break-before:always;break-before:page}
   .pace-card{margin:8px 0;padding:9px 11px}
   .item-source{display:none}
@@ -244,8 +257,10 @@ PRINT_OVERRIDES = """
   .booking-facts b{margin-right:4px}
   .booking-facts div+div::before{content:" · ";font-weight:700}
   .pace-card .booking-facts,.pace-card .pills,.pace-card .meta:last-child{display:none}
-  .print-activity-gallery{display:block;page-break-before:always;break-before:page}
-  .print-activity-city{display:inline-block;width:100%;margin:0 0 10px;page-break-inside:avoid;break-inside:avoid}
+  .print-activity-gallery{display:block;page-break-before:auto;break-before:auto}
+  .print-activity-city{display:block;width:100%;margin:0 0 10px;page-break-inside:auto;break-inside:auto}
+  .print-activity-city>h3,.print-activity-city>.meta{page-break-after:avoid;break-after:avoid}
+  .print-activity-city li{page-break-inside:avoid;break-inside:avoid}
 }
 """
 

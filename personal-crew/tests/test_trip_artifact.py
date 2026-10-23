@@ -511,6 +511,24 @@ class ProseFormattingTests(unittest.TestCase):
         self.assertIn(".stay-table td::before", CSS)
         self.assertIn("grid-template-columns:120px minmax(0,1fr)", CSS)
 
+    def test_print_activity_index_flows_after_the_city_cards(self) -> None:
+        from render_trip_artifact import PRINT_OVERRIDES
+
+        self.assertIn(
+            ".print-activity-gallery{display:block;page-break-before:auto;break-before:auto}",
+            PRINT_OVERRIDES,
+        )
+        self.assertNotIn(
+            ".print-activity-gallery{display:block;page-break-before:always;break-before:page}",
+            PRINT_OVERRIDES,
+        )
+        self.assertIn(
+            ".print-activity-city{display:block;width:100%;margin:0 0 10px;"
+            "page-break-inside:auto;break-inside:auto}",
+            PRINT_OVERRIDES,
+        )
+        self.assertIn(".print-activity-city li{page-break-inside:avoid", PRINT_OVERRIDES)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

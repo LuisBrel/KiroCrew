@@ -3,6 +3,20 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.7.7 — 2026-10-23: dense days stay on one printed sheet
+
+- Printed day cards now use a compact A4 rhythm for their heading, safety line,
+  travel brief, period blocks and slot alternatives. Dense four-stop days no
+  longer spill one evening item onto a mostly empty continuation page.
+- The compacting applies only to day cards in print. Screen typography, the
+  activity catalogue, plans, stays, maps and evidence tables keep their existing
+  sizes.
+- The activity catalogue no longer forces a page break when the preceding city
+  card leaves usable print space.
+- Long activity-index cards can continue in the remaining space while each
+  activity item stays intact, so a short city card cannot leave a mostly blank
+  page.
+
 ## 0.7.6 — 2026-10-23: bounded prose everywhere
 
 - Long narrative text can no longer bypass the readable-block limit just because

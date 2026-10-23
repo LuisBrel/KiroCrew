@@ -189,6 +189,8 @@ class DecisionBoardRenderTests(unittest.TestCase):
         self.assertIn(".pace-grid{page-break-before:always", self.html)
         self.assertIn(".item-source{display:none}", self.html)
         self.assertIn(".pace-card,.pace-card .variant,.pace-card li{page-break-inside:auto", self.html)
+        self.assertIn(".daycard{font-size:9.5pt;line-height:1.28}", self.html)
+        self.assertIn(".daycard .period-block{padding:4px 0;gap:7px}", self.html)
         self.assertIn(".plan-card details,.city-card details{display:none}", self.html)
         self.assertIn(".city-card .city-visual.source-only{display:none}", self.html)
 
@@ -201,8 +203,12 @@ class DecisionBoardRenderTests(unittest.TestCase):
         self.assertIn('<section class="stay-section">', self.html)
         self.assertEqual(self.html.count('class="city-card"'), 3)
         self.assertIn('class="print-activity-gallery"', self.html)
-        self.assertIn(".print-activity-gallery{display:block;page-break-before:always", self.html)
-        self.assertIn(".print-activity-city{display:inline-block;width:100%", self.html)
+        self.assertIn(".print-activity-gallery{display:block;page-break-before:auto", self.html)
+        self.assertIn(
+            ".print-activity-city{display:block;width:100%;margin:0 0 10px;"
+            "page-break-inside:auto;break-inside:auto}",
+            self.html,
+        )
         self.assertGreaterEqual(self.html.count('class="print-activity-city"'), 1)
         self.assertEqual(self.result["cities"], 3)
 
