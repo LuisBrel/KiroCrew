@@ -149,6 +149,16 @@ figure{margin:10px 0}
 .table-wrap{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch}
 .responsive-table tbody,.responsive-table tr,.responsive-table td{min-width:0}
 .options-table,.stay-table{table-layout:fixed}
+.provider-table,.evidence-table{table-layout:fixed}
+.provider-table th:nth-child(1){width:11%}
+.provider-table th:nth-child(2){width:20%}
+.provider-table th:nth-child(3){width:41%}
+.provider-table th:nth-child(4){width:28%}
+.evidence-table th:nth-child(1){width:13%}
+.evidence-table th:nth-child(2){width:49%}
+.evidence-table th:nth-child(3){width:25%}
+.evidence-table th:nth-child(4){width:13%}
+.evidence-table td:first-child{white-space:nowrap;padding-right:12px;font-size:.84em}
 .options-table th:nth-child(1){width:27%}
 .options-table th:nth-child(2){width:13%}
 .options-table th:nth-child(3){width:27%}
@@ -158,16 +168,11 @@ figure{margin:10px 0}
 .stay-table th:nth-child(3){width:16%}
 .stay-table th:nth-child(4){width:24%}
 .stay-table th:nth-child(5){width:22%}
-.evidence-table{table-layout:fixed}
-.evidence-table th:nth-child(1){width:8%}
-.evidence-table th:nth-child(2){width:42%}
-.evidence-table th:nth-child(3){width:30%}
-.evidence-table th:nth-child(4){width:20%}
 @media(max-width:860px){.plan-grid{grid-template-columns:1fr}.coverage-grid{grid-template-columns:1fr}.city-grid{grid-template-columns:1fr}.travel-brief{grid-template-columns:1fr}.pace-grid{grid-template-columns:1fr}.evidence-table{min-width:760px}.table-wrap table:not(.options-table):not(.stay-table):not(.evidence-table){min-width:520px}}
 @media(max-width:700px){.responsive-table{display:block;width:100%;min-width:0;table-layout:auto}.responsive-table tr{display:block;border:1px solid var(--line);border-radius:12px;background:var(--card);margin:10px 0;padding:8px 12px}.responsive-table tr:first-child{display:none}.responsive-table td{display:grid;grid-template-columns:minmax(88px,30%) minmax(0,1fr);gap:12px;border-bottom:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere}.responsive-table td:last-child{border-bottom:0;padding-bottom:2px}.responsive-table td::before{content:attr(data-label);color:var(--dim);font-size:.76rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase}.responsive-table td>.cell-value{grid-column:2;min-width:0}.responsive-table td>.cell-value .meta{margin-top:3px}}
 @media(max-width:520px){.booking-facts div{grid-template-columns:1fr}.reason-card{grid-template-columns:1fr}.reason-index{font-size:.78rem}.period-block{grid-template-columns:1fr;gap:3px}.period-heading{padding-top:0}.schedule-overview{min-width:0}}
 @media(prefers-color-scheme:dark){.status.checked{background:#173c29;color:#a8e7c1}.status.blocked{background:#4a350e;color:#ffe0a0}.status.not_applicable{background:#303038;color:#d0d0d8}}
-@media print{:root{color-scheme:light;--ink:#000;--dim:#333;--line:#aaa;--bg:#fff;--card:#fff;--accent:#000;--warn:#000}body{background:#fff;color:#000;padding:0}main{max-width:none}h2{page-break-after:avoid}.card,.variant,.plan-card,.reason-card,.coverage-item,.unknown-spend,.period-block,.pace-card{page-break-inside:avoid}.daycard{page-break-before:always}.plan-grid,.pace-grid{grid-template-columns:1fr}.plan-card details{display:block}.table-wrap{overflow:visible}.travel-brief{display:block;padding:9px 12px;page-break-inside:auto;break-inside:auto}.travel-brief div{display:grid;grid-template-columns:145px minmax(0,1fr);gap:9px;padding:3px 0;page-break-inside:avoid}.travel-brief b{font-size:.72rem;margin:0}.options-table,.stay-table,.schedule-overview{display:block;width:100%;min-width:0;table-layout:auto}.options-table tbody,.options-table tr,.options-table td,.stay-table tbody,.stay-table tr,.stay-table td,.schedule-overview tbody,.schedule-overview tr,.schedule-overview td{display:block;min-width:0}.options-table tr,.stay-table tr,.schedule-overview tr{border:1px solid #aaa;border-radius:8px;margin:8px 0;padding:8px 10px;page-break-inside:avoid}.options-table tr:first-child,.stay-table tr:first-child,.schedule-overview tr:first-child{display:none}.options-table td,.stay-table td,.schedule-overview td{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;border-bottom:1px solid #ccc;padding:6px 0}.options-table td:last-child,.stay-table td:last-child,.schedule-overview td:last-child{border-bottom:0}.options-table td::before,.stay-table td::before,.schedule-overview td::before{content:attr(data-label);font-weight:700;color:#333}}
+@media print{:root{color-scheme:light;--ink:#000;--dim:#333;--line:#aaa;--bg:#fff;--card:#fff;--accent:#000;--warn:#000}body{background:#fff;color:#000;padding:0}main{max-width:none}h2{page-break-after:avoid}tr{page-break-inside:avoid;break-inside:avoid}.card,.variant,.plan-card,.reason-card,.coverage-item,.unknown-spend,.period-block,.pace-card{page-break-inside:avoid}.daycard{page-break-before:always}.plan-grid,.pace-grid{grid-template-columns:1fr}.plan-card details{display:block}.table-wrap{overflow:visible}.travel-brief{display:block;padding:9px 12px;page-break-inside:auto;break-inside:auto}.travel-brief div{display:grid;grid-template-columns:145px minmax(0,1fr);gap:9px;padding:3px 0;page-break-inside:avoid}.travel-brief b{font-size:.72rem;margin:0}.options-table,.stay-table,.schedule-overview{display:block;width:100%;min-width:0;table-layout:auto}.options-table tbody,.options-table tr,.options-table td,.stay-table tbody,.stay-table tr,.stay-table td,.schedule-overview tbody,.schedule-overview tr,.schedule-overview td{display:block;min-width:0}.options-table tr,.stay-table tr,.schedule-overview tr{border:1px solid #aaa;border-radius:8px;margin:8px 0;padding:8px 10px;page-break-inside:avoid}.options-table tr:first-child,.stay-table tr:first-child,.schedule-overview tr:first-child{display:none}.options-table td,.stay-table td,.schedule-overview td{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;border-bottom:1px solid #ccc;padding:6px 0}.options-table td:last-child,.stay-table td:last-child,.schedule-overview td:last-child{border-bottom:0}.options-table td::before,.stay-table td::before,.schedule-overview td::before{content:attr(data-label);font-weight:700;color:#333}}
 """
 
 
@@ -500,7 +505,7 @@ def _research_coverage(plan: dict, records: dict[str, dict]) -> str:
     if providers:
         provider_html = (
             '<h3>Providers considered</h3><div class="table-wrap">'
-            "<table><tr><th>Category</th><th>Provider</th>"
+            '<table class="provider-table"><tr><th>Category</th><th>Provider</th>'
             "<th>What was checked</th><th>Source</th></tr>"
             + "".join(
                 f'<tr><td>{_esc(p.get("category"))}</td><td>{_esc(p.get("name"))}</td>'

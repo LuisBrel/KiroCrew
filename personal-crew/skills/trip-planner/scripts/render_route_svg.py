@@ -198,10 +198,10 @@ def route_svg(skeleton: dict, *, title: str = "Route") -> str:
         segment_length = math.dist(start, end)
         # Very short metro hops sit on top of two city pins. Keep them in the leg
         # table instead of turning the map into overlapping labels.
-        if minutes < 45 or segment_length < 95:
+        if minutes < 45 or segment_length < 170:
             continue
         mx = (start[0] + end[0]) / 2
-        my = (start[1] + end[1]) / 2 + (-16 if index % 2 else 16)
+        my = (start[1] + end[1]) / 2 + (-34 if index % 2 else 34)
         width = max(96, min(190, 7.2 * len(label) + 24))
         leg_labels.append(
             f'<rect x="{mx - width / 2:.1f}" y="{my - 11:.1f}" width="{width:.1f}" height="22" '
@@ -211,20 +211,11 @@ def route_svg(skeleton: dict, *, title: str = "Route") -> str:
         )
 
     for index, ((x, y), stop) in enumerate(zip(points, stops)):
-        nights = _int(stop.get("nights"))
-        below = index % 2 == 0
-        name_y = y + 30 if below else y - 28
-        nights_y = y + 45 if below else y - 43
         pins.append(
             f'<circle cx="{x:.1f}" cy="{y:.1f}" r="15" fill="#2f6f4f" '
             f'stroke="var(--card)" stroke-width="4"/>'
             f'<text x="{x:.1f}" y="{y + 4:.1f}" text-anchor="middle" font-size="10.5" '
             f'font-weight="850" fill="#fff">{index + 1}</text>'
-            f'<text x="{x:.1f}" y="{name_y:.1f}" text-anchor="middle" font-size="10.5" '
-            f'font-weight="700" fill="currentColor">{_esc(stop.get("place"))}</text>'
-            f'<text x="{x:.1f}" y="{nights_y:.1f}" text-anchor="middle" font-size="9.5" '
-            f'fill="currentColor" opacity=".65">'
-            f'{nights}n</text>'
         )
 
     gap = 13

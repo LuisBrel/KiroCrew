@@ -152,6 +152,9 @@ class DecisionBoardRenderTests(unittest.TestCase):
             self.assertIn(phrase, self.html)
         self.assertGreaterEqual(self.html.count("<svg"), 4,
                                 "one detailed route plus one diagram per plan")
+        self.assertIn('class="provider-table"', self.html)
+        self.assertIn('class="evidence-table"', self.html)
+        self.assertIn(".evidence-table td:first-child{white-space:nowrap;", self.html)
 
     def test_city_gallery_is_destination_agnostic_and_has_hooks_and_links(self) -> None:
         for phrase in ("Cities in play", "Neon scale beside quiet lanes",

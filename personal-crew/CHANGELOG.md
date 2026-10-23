@@ -17,7 +17,11 @@ consolidation round reports, not here.
   explicit chill and active alternatives.
 - **The route diagram is now an atlas.** It preserves geographic direction when
   coordinates exist, shows entry/exit, transfer mode and time, each stay's nights
-  and date window, and a detailed city ledger with day trips.
+  and date window, and a detailed city ledger with day trips. Dense nearby stops
+  stay readable through numbered pins and the ledger rather than overlapping text.
+- **Print columns stay readable.** Provider and evidence tables use stable column
+  widths; evidence rows avoid page splits; and short card summaries replace raw
+  scraped listing text in the citation appendix.
 - **Longer trips can be deep rather than rushed.** Guidance now covers 10-day-plus
   itineraries, day trips, local experiences, night options and lower-effort choices
   without forcing a hotel change every second day.
