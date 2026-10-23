@@ -3,6 +3,19 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.7.4 — 2026-10-23: print sections stay with their content
+
+- Plan cards now start cleanly without a blank separator page, city cards keep
+  their photographs and summaries intact, and source-only city placeholders no
+  longer print as oversized empty blocks.
+- The activity catalogue moves into a dedicated print index, while screen cards
+  keep their expandable source sections. Images and stay comparisons paginate in
+  readable groups instead of leaving a heading or caption alone.
+- Timed programme continuations use compact booking facts, keep each stop together
+  where possible, and place pace alternatives on a clean page. The 14-day Japan
+  print edition fell from 143 pages with blank and orphaned pages to under 90
+  pages without a blank page.
+
 ## 0.7.3 — 2026-10-23: dated route ledgers
 
 - The selected route atlas and city ledger now derive each stay's date window from

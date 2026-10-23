@@ -179,7 +179,16 @@ class DecisionBoardRenderTests(unittest.TestCase):
         self.assertIn('class="provider-table"', self.html)
         self.assertIn('class="evidence-table"', self.html)
         self.assertIn(".evidence-table td:first-child{white-space:nowrap;", self.html)
-        self.assertIn(".plan-card,.city-card{page-break-before:always", self.html)
+        self.assertIn(".plan-card{page-break-before:always", self.html)
+        self.assertIn(".city-gallery{page-break-before:always", self.html)
+        self.assertIn(".city-card{display:inline-block;width:100%", self.html)
+        self.assertIn(".stay-city{page-break-before:auto", self.html)
+        self.assertIn(".stay-section>h2,.stay-section>p{display:none}", self.html)
+        self.assertIn(".booking-facts div{display:inline}", self.html)
+        self.assertIn(".pace-grid{page-break-before:always", self.html)
+        self.assertIn(".item-source{display:none}", self.html)
+        self.assertIn(".pace-card,.pace-card .variant,.pace-card li{page-break-inside:auto", self.html)
+        self.assertIn(".plan-card details,.city-card details{display:none}", self.html)
         self.assertIn(".city-card .city-visual.source-only{display:none}", self.html)
 
     def test_city_gallery_is_destination_agnostic_and_has_hooks_and_links(self) -> None:
@@ -187,7 +196,13 @@ class DecisionBoardRenderTests(unittest.TestCase):
                        "Temples, craft and old streets", "Food-first and informal",
                        "Things to do and source links", "View city photo"):
             self.assertIn(phrase, self.html)
+        self.assertIn(".image-gallery figure{page-break-inside:avoid", self.html)
+        self.assertIn('<section class="stay-section">', self.html)
         self.assertEqual(self.html.count('class="city-card"'), 3)
+        self.assertIn('class="print-activity-gallery"', self.html)
+        self.assertIn(".print-activity-gallery{display:block;page-break-before:always", self.html)
+        self.assertIn(".print-activity-city{display:inline-block;width:100%", self.html)
+        self.assertGreaterEqual(self.html.count('class="print-activity-city"'), 1)
         self.assertEqual(self.result["cities"], 3)
 
     def test_the_cheapest_plan_is_labelled_without_implying_it_is_best(self) -> None:

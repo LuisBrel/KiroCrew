@@ -141,6 +141,7 @@ figure{margin:10px 0}
 .status.blocked{background:#fae9c5;color:#714800}
 .status.not_applicable{background:#e8e8ee;color:#4f4f5a}
 .city-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.print-activity-gallery{display:none}
 .city-card{overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:16px}
 .city-visual{aspect-ratio:16/9;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 24%,var(--card)),color-mix(in srgb,var(--warn) 16%,var(--card)));display:flex;align-items:flex-end;padding:14px}
 .city-visual img{display:block;width:100%;height:100%;object-fit:cover}
@@ -210,12 +211,37 @@ def _esc(value) -> str:
 
 PRINT_OVERRIDES = """
 @media print{
-  .plan-card,.city-card{page-break-before:always;break-before:page;page-break-inside:avoid;break-inside:avoid}
-  .city-card:first-child{page-break-before:auto;break-before:auto}
+  @page{size:A4;margin:10mm}
+  body{font-size:11pt;line-height:1.42}
+  .decision-board>h2,.decision-board>.decision-intro{display:none}
+  .plan-card{page-break-before:always;break-before:page;page-break-inside:avoid;break-inside:avoid}
+  .city-gallery{page-break-before:always;break-before:page}
+  .city-card{display:inline-block;width:100%;margin:0 0 10px;page-break-inside:avoid;break-inside:avoid}
+  .stay-section,.evidence-section{page-break-before:always;break-before:page}
+  .stay-section>h2,.stay-section>p,.image-gallery>h2{page-break-after:avoid;break-after:avoid}
+  .stay-section>h2,.stay-section>p{display:none}
+  .stay-city{page-break-before:auto;break-before:auto;page-break-inside:avoid;break-inside:avoid;margin:14px 0}
+  .stay-city h3,.evidence-section h2,.evidence-section h3{page-break-after:avoid;break-after:avoid}
+  .stay-city>p,.evidence-section>p{page-break-after:avoid;break-after:avoid}
   .plan-grid,.city-grid{display:block}
+  .plan-card details,.city-card details{display:none}
   .city-card .city-visual.source-only{display:none}
-  .city-card .city-visual.has-image{height:180px;aspect-ratio:auto}
+  .city-card .city-visual.has-image{height:140px;aspect-ratio:auto}
   .city-card .city-plan-note{display:none}
+  .image-gallery figure{page-break-inside:avoid;break-inside:avoid;margin:0 0 12px}
+  .image-gallery figure img{display:block;width:auto;max-width:100%;max-height:330px;margin:0 auto;object-fit:contain}
+  .day-head{page-break-after:avoid;break-after:avoid}
+  .daycard .period-block,.pace-card,.pace-card .variant,.pace-card li{page-break-inside:auto;break-inside:auto}
+  .daycard .period-items>li{page-break-inside:avoid;break-inside:avoid}
+  .pace-grid{page-break-before:always;break-before:page}
+  .pace-card{margin:8px 0;padding:9px 11px}
+  .item-source{display:none}
+  .booking-facts{font-size:.78em}
+  .booking-facts div{display:inline}
+  .booking-facts div+div::before{content:" · ";font-weight:700}
+  .pace-card .booking-facts,.pace-card .pills,.pace-card .meta:last-child{display:none}
+  .print-activity-gallery{display:block;page-break-before:always;break-before:page}
+  .print-activity-city{display:inline-block;width:100%;margin:0 0 10px;page-break-inside:avoid;break-inside:avoid}
 }
 """
 
@@ -852,6 +878,7 @@ def _city_gallery(
             item = grouped.setdefault(name, {"entries": []})
             item["entries"].append({"plan": f"Plan {chr(64 + plan_index)}", "city": city})
     cards = []
+    print_activity_cards = []
     for name, item in grouped.items():
         entries = [
             {"plan": entry["plan"], "city": _as_dict(entry["city"])}
@@ -1067,13 +1094,35 @@ def _city_gallery(
             f'<details><summary>Things to do and source links</summary><ul>{activities}</ul></details>'
             "</div></article>"
         )
+        if activity_rows:
+            print_activity_cards.append(
+                f'<article class="print-activity-city" data-city="{_esc(name)}">'
+                f'<div class="city-plans">{_esc(" + ".join(entry["plan"] for entry in entries))}</div>'
+                f'<h3>{_esc(name)} · things to do</h3>'
+                '<p class="meta">Dated activity links and evidence are repeated here so the print '
+                'edition keeps the same catalogue as the expandable screen cards.</p>'
+                f'<ul>{activities}</ul></article>'
+            )
     if not cards:
         return ""
+    if print_activity_cards:
+        print_activity_cards[0] = print_activity_cards[0].replace(
+            ">",
+            "><h2>City activity and source index</h2>"
+            '<p class="meta">Links remain clickable in the PDF and the same evidence '
+            "appears in the provider tables.</p>",
+            1,
+        )
     return (
         '<section class="city-gallery"><h2>Cities in play</h2>'
         '<p class="meta">Each destination gets a hook, a plan-specific reason to go, known-for cues, '
         'activity links and the best-fitting stay from the city comparison.</p>'
         f'<div class="city-grid">{"".join(cards)}</div></section>'
+        + (
+            '<section class="print-activity-gallery">'
+            f'{"".join(print_activity_cards)}</section>'
+            if print_activity_cards else ""
+        )
     )
 
 
@@ -1339,7 +1388,7 @@ def _item(item: dict, records: dict[str, dict]) -> str:
         f'{scheduling_html}'
         + booking_html
         + alternatives_html
-        + (f'<div class="meta">source: {evidence}</div>' if evidence else "")
+        + (f'<div class="meta item-source">source: {evidence}</div>' if evidence else "")
         + "</li>"
     )
 
@@ -1507,7 +1556,7 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
     images = media.licensed_images(paths.data_dir(), slug)
     missing_media = media.missing_images(paths.data_dir(), slug)
     if images:
-        out.append("<h2>Images</h2>")
+        out.append('<section class="image-gallery"><h2>Images</h2>')
         for name, record in sorted(images.items()):
             raw = (data["dir"] / "media" / name).read_bytes()
             mime = mimetypes.guess_type(name)[0] or "image/png"
@@ -1521,6 +1570,7 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
                 f'<figcaption class="meta">{_esc(credit)}{source_html} · '
                 f'read {_esc(str(record.get("retrieved_at"))[:10])}</figcaption></figure>'
             )
+        out.append("</section>")
     if missing_media:
         # An image that was recorded and is no longer there keeps its credit on the page:
         # the promise was made, and dropping it silently is how a licence disappears.
@@ -1592,6 +1642,7 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
         if not isinstance(stay_groups, list) or not all(isinstance(group, dict) for group in stay_groups):
             raise RenderError(
                 "stays.json is not a city comparison list — repair it or re-run `trip.py stay`")
+        out.append('<section class="stay-section">')
         out.append("<h2>Places to stay, by city</h2>")
         out.append(
             '<p class="meta">Every type is put on the same total-for-this-stay footing. '
@@ -1601,6 +1652,7 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
             rendered = _stay_group_html(group, records)
             if rendered:
                 out.append(rendered)
+        out.append("</section>")
     candidates = stays.get("candidates")
     if candidates and not (isinstance(candidates, list) and all(isinstance(c, dict) for c in candidates)):
         raise RenderError(
@@ -1774,7 +1826,7 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
         out.append("</ol>")
 
     emergency = _as_dict(_as_dict(profile.get("categories")).get("emergency_numbers")).get("value")
-    out.append("<h2>Sources &amp; evidence</h2>")
+    out.append('<section class="evidence-section"><h2>Sources &amp; evidence</h2>')
     if emergency:
         out.append(f'<p class="meta">Emergency numbers: {_esc(emergency)}</p>')
     historical_records = [
@@ -1831,6 +1883,7 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
             f'<tr><th>id</th><th>Earlier claim</th><th>Source</th><th>Status</th></tr>'
             f'{"".join(rows)}</table></div>'
         )
+    out.append("</section>")
 
     title = f'{request.get("destination", slug)} — trip plan'
     page = (
