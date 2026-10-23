@@ -181,7 +181,8 @@ class ArtifactTests(unittest.TestCase):
         self.assertNotIn("<h2>Options compared</h2>", pocket)
         self.assertIn("body.pocket .evidence-section{display:none}", pocket)
         self.assertIn(
-            "body.pocket .daycard{page-break-before:always;break-before:page}",
+            "body.pocket .daycard{page-break-before:auto;break-before:auto;"
+            "page-break-inside:avoid;break-inside:avoid}",
             pocket,
         )
         self.assertIn(

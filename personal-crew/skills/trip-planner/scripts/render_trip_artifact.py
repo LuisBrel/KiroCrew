@@ -285,7 +285,7 @@ PRINT_OVERRIDES = """
 POCKET_OVERRIDES = """
 body.pocket .evidence-section{display:none}
 @media print{
-  body.pocket .daycard{page-break-before:always;break-before:page}
+  body.pocket .daycard{page-break-before:auto;break-before:auto;page-break-inside:avoid;break-inside:avoid}
   body.pocket .day-swaps{page-break-before:auto;break-before:auto}
   body.pocket .daycard+.daycard{margin-top:14px}
   body.pocket .pocket-intro{page-break-after:avoid;break-after:avoid}
