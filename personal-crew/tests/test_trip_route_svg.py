@@ -40,6 +40,8 @@ class RouteAtlasTests(unittest.TestCase):
             "2027-03-21 → 2027-03-24", "Kamakura", "Nara · Uji",
             "RAIL · 2 h 20 min · travel day", "OpenStreetMap contributors",
             "ENTRY · Tokyo Narita", "EXIT · Kansai Airport",
+            'data-city-label="Tokyo"', 'data-city-label="Kyoto"',
+            "Tokyo · 3 nights", "Schematic geographic view",
         ):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, svg)
@@ -54,6 +56,8 @@ class RouteAtlasTests(unittest.TestCase):
         })
         self.assertIn("ordered journey", svg)
         self.assertNotIn("OpenStreetMap contributors", svg)
+        self.assertIn('data-city-label="Lisbon"', svg)
+        self.assertIn('data-city-label="Porto"', svg)
 
     def test_each_inline_svg_gets_a_unique_arrow_marker(self) -> None:
         first = route_svg({"stops": [{"place": "A", "nights": 2}, {"place": "B", "nights": 2}]}, title="A")

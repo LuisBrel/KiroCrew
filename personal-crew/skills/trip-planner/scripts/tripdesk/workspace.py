@@ -215,6 +215,28 @@ def _check_rich_schedule(plan: dict, request: dict, days: list[dict], resolve, e
     max_ascent = _number(parameters.get("max_ascent_m"))
     max_gradient = _number(parameters.get("max_gradient_percent"))
     required_alternatives = _number(parameters.get("alternatives_per_day")) or 0
+
+    def check_effort(item: dict, where: str) -> None:
+        kind = str(item.get("kind") or "").lower()
+        effort = item.get("effort")
+        if kind in EFFORT_KINDS and not isinstance(effort, dict):
+            errors.append(f"{where}: walks and hikes need an effort object")
+        if not isinstance(effort, dict):
+            return
+        level = str(effort.get("level") or "").lower()
+        if level not in {"low", "moderate", "high"}:
+            errors.append(f"{where}: effort.level must be low, moderate or high")
+        ascent = _number(effort.get("ascent_m"))
+        gradient = _number(effort.get("gradient_percent"))
+        if max_ascent is not None and ascent is not None and ascent > max_ascent:
+            errors.append(
+                f"{where}: {ascent:g} m ascent exceeds the trip limit of {max_ascent:g} m"
+            )
+        if max_gradient is not None and gradient is not None and gradient > max_gradient:
+            errors.append(
+                f"{where}: {gradient:g}% gradient exceeds the trip limit of {max_gradient:g}%"
+            )
+
     for day in days:
         where = f"day {day.get('date')}"
         if not str(day.get("title") or "").strip():
@@ -224,72 +246,74 @@ def _check_rich_schedule(plan: dict, request: dict, days: list[dict], resolve, e
         day_type = str(day.get("day_type") or "").strip().lower()
         if day_type not in DAY_TYPES:
             errors.append(f"{where}: day_type must be one of {', '.join(DAY_TYPES)}")
+        variants = _dict(day.get("variants"))
         balanced = [
-            item for item in _list(_dict(_dict(day.get("variants")).get("balanced")).get("items"))
+            item for item in _list(_dict(variants.get("balanced")).get("items"))
             if isinstance(item, dict)
         ]
         periods: set[str] = set()
         day_alternatives = 0
         local_items = 0
-        prior_start = ""
-        for item in balanced:
-            item_where = f"{where}/balanced/{item.get('name') or '?'}"
-            period = str(item.get("period") or "").strip().lower()
-            if period not in PERIODS:
-                errors.append(f"{item_where}: period must be one of {', '.join(PERIODS)}")
-            else:
-                periods.add(period)
-            start = str(item.get("start") or "").strip()
-            try:
-                datetime.strptime(start, "%H:%M")
-            except ValueError:
-                errors.append(f"{item_where}: start must be HH:MM")
-            else:
-                if prior_start and start < prior_start:
-                    warnings.append(f"{item_where}: starts before the preceding balanced item")
-                prior_start = start
-            minutes = _number(item.get("minutes"))
-            if minutes is None or minutes <= 0:
-                errors.append(f"{item_where}: minutes must be a positive number")
-            alternatives = item.get("alternatives")
-            if alternatives is not None and not isinstance(alternatives, list):
-                errors.append(f"{item_where}: alternatives must be a list")
-                alternatives = []
-            for alt_index, alternative in enumerate(alternatives or []):
-                alt_where = f"{item_where}/alternative {alt_index + 1}"
-                if not isinstance(alternative, dict):
-                    errors.append(f"{alt_where}: must be an object")
-                    continue
-                day_alternatives += 1
-                if not str(alternative.get("name") or "").strip():
-                    errors.append(f"{alt_where}: no name")
-                if not str(alternative.get("why") or "").strip():
-                    errors.append(f"{alt_where}: no reason to choose it")
-                resolve(alternative, alt_where)
-            if item.get("local") is True or str(item.get("kind") or "").lower() in {
-                "market", "craft", "workshop", "food", "neighborhood", "festival",
-            }:
-                local_items += 1
-            kind = str(item.get("kind") or "").lower()
-            effort = item.get("effort")
-            if kind in EFFORT_KINDS and not isinstance(effort, dict):
-                errors.append(f"{item_where}: walks and hikes need an effort object")
-            if isinstance(effort, dict):
-                level = str(effort.get("level") or "").lower()
-                if level not in {"low", "moderate", "high"}:
-                    errors.append(f"{item_where}: effort.level must be low, moderate or high")
-                ascent = _number(effort.get("ascent_m"))
-                gradient = _number(effort.get("gradient_percent"))
-                if max_ascent is not None and ascent is not None and ascent > max_ascent:
-                    errors.append(
-                        f"{item_where}: {ascent:g} m ascent exceeds the trip limit of "
-                        f"{max_ascent:g} m"
-                    )
-                if max_gradient is not None and gradient is not None and gradient > max_gradient:
-                    errors.append(
-                        f"{item_where}: {gradient:g}% gradient exceeds the trip limit of "
-                        f"{max_gradient:g}%"
-                    )
+        for variant_name in ("balanced", "chill", "active"):
+            items = [
+                item for item in _list(_dict(variants.get(variant_name)).get("items"))
+                if isinstance(item, dict)
+            ]
+            prior_start = ""
+            for item in items:
+                item_where = f"{where}/{variant_name}/{item.get('name') or '?'}"
+                period = str(item.get("period") or "").strip().lower()
+                if period not in PERIODS:
+                    errors.append(f"{item_where}: period must be one of {', '.join(PERIODS)}")
+                elif variant_name == "balanced":
+                    periods.add(period)
+                start = str(item.get("start") or "").strip()
+                try:
+                    datetime.strptime(start, "%H:%M")
+                except ValueError:
+                    errors.append(f"{item_where}: start must be HH:MM")
+                else:
+                    if prior_start and start < prior_start:
+                        warnings.append(f"{item_where}: starts before the preceding {variant_name} item")
+                    prior_start = start
+                minutes = _number(item.get("minutes"))
+                if minutes is None or minutes <= 0:
+                    errors.append(f"{item_where}: minutes must be a positive number")
+                alternatives = item.get("alternatives")
+                if alternatives is not None and not isinstance(alternatives, list):
+                    errors.append(f"{item_where}: alternatives must be a list")
+                    alternatives = []
+                for alt_index, alternative in enumerate(alternatives or []):
+                    alt_where = f"{item_where}/alternative {alt_index + 1}"
+                    if not isinstance(alternative, dict):
+                        errors.append(f"{alt_where}: must be an object")
+                        continue
+                    if variant_name == "balanced":
+                        day_alternatives += 1
+                    if not str(alternative.get("name") or "").strip():
+                        errors.append(f"{alt_where}: no name")
+                    if not str(alternative.get("why") or "").strip():
+                        errors.append(f"{alt_where}: no reason to choose it")
+                    alt_start = str(alternative.get("start") or "").strip()
+                    if alt_start:
+                        try:
+                            datetime.strptime(alt_start, "%H:%M")
+                        except ValueError:
+                            errors.append(f"{alt_where}: start must be HH:MM")
+                    alt_minutes = alternative.get("minutes")
+                    if alt_minutes is not None:
+                        parsed = _number(alt_minutes)
+                        if parsed is None or parsed <= 0:
+                            errors.append(f"{alt_where}: minutes must be a positive number")
+                    check_effort(alternative, alt_where)
+                    resolve(alternative, alt_where)
+                if variant_name == "balanced" and (
+                    item.get("local") is True or str(item.get("kind") or "").lower() in {
+                        "market", "craft", "workshop", "food", "neighborhood", "festival",
+                    }
+                ):
+                    local_items += 1
+                check_effort(item, item_where)
         if day_type in {"full", "flex"}:
             for needed in ("morning", "afternoon"):
                 if needed not in periods:
@@ -424,6 +448,7 @@ def check(slug: str) -> dict:
                 if read_at > datetime.now(UTC) + timedelta(minutes=5):
                     errors.append(f"{where}: retrieved_at is in the future "
                                   f"({record['retrieved_at']}) — a read that has not happened")
+        historical = bool(record.get("superseded_by") or record.get("superseded_reason"))
         price = record.get("price")
         if price:
             if record.get("status") != "read":
@@ -439,9 +464,11 @@ def check(slug: str) -> dict:
                 # labelled as not comparable. The comparison tables are held to this, and
                 # so is the spine the tables are built from.
                 warnings.append(f"{where}: the price does not say what it includes — label it as not comparable")
-            if record.get("kind") == "fetched" and not is_fresh(record, "price-fetched"):
+            if historical:
+                pass
+            elif record.get("kind") == "fetched" and not is_fresh(record, "price-fetched"):
                 warnings.append(f"{where}: fetched price is past 24 h — re-read or label it")
-            if record.get("kind") == "owner-read" and not is_fresh(record, "price-owner-read"):
+            elif record.get("kind") == "owner-read" and not is_fresh(record, "price-owner-read"):
                 warnings.append(f"{where}: owner-read price is past 72 h — ask for a fresh read")
         else:
             fact = str(record.get("fact") or "").lower()
@@ -453,11 +480,16 @@ def check(slug: str) -> dict:
                 ahead = read_at.replace(tzinfo=read_at.tzinfo or UTC) > datetime.now(UTC) + timedelta(minutes=5)
             except ValueError:
                 ahead = False
-            if fact in ("venue", "advisory", "background") and not ahead and not is_fresh(record, fact):
+            if (
+                not historical
+                and fact in ("venue", "advisory", "background")
+                and not ahead
+                and not is_fresh(record, fact)
+            ):
                 bound_days = FRESHNESS_HOURS[fact] // 24
                 warnings.append(
                     f"{where}: this {fact} fact is past its {bound_days}-day bound — re-read it or label it")
-        if record.get("status") == "blocked":
+        if record.get("status") == "blocked" and not historical:
             warnings.append(f"{where}: blocked read ({record.get('source')}) — the plan must show it as blocked")
 
     known_ids = {r["id"] for r in log.all()}
@@ -785,22 +817,48 @@ def check(slug: str) -> dict:
             for city in _list(alt.get("cities")):
                 if not isinstance(city, dict):
                     continue
+                referenced.update(_ids(city))
+                for nearby in _list(city.get("nearby")):
+                    if isinstance(nearby, dict):
+                        referenced.update(_ids(nearby))
                 for activity in _list(city.get("activities")):
                     if isinstance(activity, dict):
                         referenced.update(_ids(activity))
         research = _dict(_dict(plan).get("research"))
-        for entry in _list(_dict(research.get("coverage")).values()):
+        for entry in _dict(research.get("coverage")).values():
             if isinstance(entry, dict):
                 referenced.update(_ids(entry))
         for provider in _list(research.get("providers")):
             if isinstance(provider, dict):
                 referenced.update(_ids(provider))
 
+    # The destination profile cites a source URL in each category rather than carrying
+    # evidence ids. Those are still citations: a plug, visa, emergency-number or climate
+    # line used by the profile must not be reported as an uncited current fact.
+    profile_urls = {
+        str(entry.get("url") or "").strip()
+        for entry in _dict(_dict(data["profile"]).get("categories")).values()
+        if isinstance(entry, dict) and str(entry.get("url") or "").strip()
+    }
+    if profile_urls:
+        for record in data["evidence"].all():
+            if str(record.get("url") or "").strip() in profile_urls:
+                referenced.add(str(record.get("id")))
+
     errors.extend(full_comparison.problems(options, plan, request, known_ids))
 
     unused = sorted(known_ids - referenced)
-    if unused:
-        warnings.append(f"{len(unused)} evidence line(s) are not referenced: {', '.join(unused[:5])}")
+    historical_unused = {
+        str(record.get("id"))
+        for record in data["evidence"].all()
+        if record.get("superseded_by") or record.get("superseded_reason")
+    }
+    current_unused = [rid for rid in unused if rid not in historical_unused]
+    if current_unused:
+        warnings.append(
+            f"{len(current_unused)} evidence line(s) are not referenced: "
+            f"{', '.join(current_unused[:5])}"
+        )
 
     if (dir_for(slug) / "PARTIAL.md").is_file():
         # A partial record left by an earlier run is not this plan's state, and nothing used
@@ -822,6 +880,8 @@ def check(slug: str) -> dict:
             "days": len(_list(_dict(plan).get("days"))),
             "nights": skeleton_mod.nights_total(data["skeleton"] or {}),
             "comparison_mode": _dict(_dict(options).get("comparison")).get("mode", "totals"),
+            "historical_evidence": len(historical_unused),
+            "current_unused_evidence": current_unused,
         },
         "note": "ok means complete, cited and labelled — not that any fact is true.",
     }

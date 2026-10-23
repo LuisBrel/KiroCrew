@@ -165,6 +165,17 @@ def _validate_alternative(
             if activity.get("url") and not str(activity["url"]).startswith(("http://", "https://")):
                 errors.append(f"{activity_where}: url must be public http(s)")
             _resolve_ids(activity, activity_where, known_ids, errors)
+        for nearby_index, nearby in enumerate(_list(raw.get("nearby"))):
+            if not isinstance(nearby, dict):
+                errors.append(f"{city_where}/nearby {nearby_index + 1}: must be an object")
+                continue
+            nearby_where = f"{city_where}/nearby {nearby.get('name') or nearby_index + 1}"
+            for key in ("name", "why"):
+                if not str(nearby.get(key) or "").strip():
+                    errors.append(f"{nearby_where}: no {key}")
+            if nearby.get("url") and not str(nearby["url"]).startswith(("http://", "https://")):
+                errors.append(f"{nearby_where}: url must be public http(s)")
+            _resolve_ids(nearby, nearby_where, known_ids, errors)
         image = raw.get("image")
         image_where = f"{city_where}/image"
         if not isinstance(image, dict):

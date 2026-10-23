@@ -28,7 +28,8 @@ morning-to-night programme:
 - every alternative says why it exists and resolves to evidence;
 - walks, hikes, nature and shrine visits include `effort.level`, and where known
   `ascent_m`, `gradient_percent` and `surface`;
-- `request.parameters.max_ascent_m` and `max_gradient_percent` are hard filters.
+- `request.parameters.max_ascent_m` and `max_gradient_percent` are hard filters
+  for every pace variant and for any alternative that carries an effort object.
 
 The artifact shows a programme table, a visible recommended timeline and explicit
 chill/active alternatives. The user should not have to open a script or calculate a

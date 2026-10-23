@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import json
 import tempfile
 import unittest
@@ -45,7 +46,7 @@ class StructuredScheduleTests(unittest.TestCase):
             day["title"] = f"{day['place']} day"
             day["summary"] = "A paced day with one main anchor and room to change shape."
             day["day_type"] = "full"
-            day["variants"]["balanced"]["items"] = [
+            structured = [
                 {
                     "name": "Gentle neighbourhood walk",
                     "kind": "walk",
@@ -95,6 +96,8 @@ class StructuredScheduleTests(unittest.TestCase):
                     "booking": {"route": "walk in", "language": "local", "no_show": "none"},
                 },
             ]
+            for variant in ("balanced", "chill", "active"):
+                day["variants"][variant]["items"] = copy.deepcopy(structured)
         (self.dir / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
 
     def tearDown(self) -> None:
@@ -148,6 +151,27 @@ class StructuredScheduleTests(unittest.TestCase):
     def test_the_requested_ascent_limit_is_a_hard_filter(self) -> None:
         plan = self._plan()
         plan["days"][0]["variants"]["balanced"]["items"][0]["effort"]["ascent_m"] = 400
+        self._write(plan)
+        errors = workspace.check(SLUG)["errors"]
+        self.assertTrue(any("exceeds the trip limit" in error for error in errors), errors)
+
+    def test_the_ascent_limit_applies_to_every_pace_variant(self) -> None:
+        plan = self._plan()
+        plan["days"][0]["variants"]["active"]["items"][0]["effort"]["ascent_m"] = 400
+        self._write(plan)
+        errors = workspace.check(SLUG)["errors"]
+        self.assertTrue(
+            any("/active/" in error and "exceeds the trip limit" in error for error in errors),
+            errors,
+        )
+
+    def test_a_slot_alternative_also_obeys_the_ascent_limit(self) -> None:
+        plan = self._plan()
+        alternative = plan["days"][0]["variants"]["balanced"]["items"][0]["alternatives"][0]
+        alternative["effort"] = {
+            "level": "high", "ascent_m": 400, "gradient_percent": 20,
+            "surface": "mountain trail",
+        }
         self._write(plan)
         errors = workspace.check(SLUG)["errors"]
         self.assertTrue(any("exceeds the trip limit" in error for error in errors), errors)

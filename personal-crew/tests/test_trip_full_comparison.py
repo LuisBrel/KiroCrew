@@ -39,6 +39,17 @@ class FullComparisonGateTests(unittest.TestCase):
         self.assertEqual(len({full_comparison.route_signature(a["route"])
                               for a in options["alternatives"]}), 3)
 
+    def test_research_coverage_sources_count_as_references(self) -> None:
+        plan = json.loads((self.dir / "plan.json").read_text(encoding="utf-8"))
+        coverage_ids = {
+            rid
+            for entry in plan["research"]["coverage"].values()
+            for rid in entry.get("evidence", [])
+        }
+        result = workspace.check(SLUG)
+        self.assertTrue(coverage_ids)
+        self.assertEqual(coverage_ids & set(result["counts"]["current_unused_evidence"]), set())
+
     def test_every_route_stop_needs_a_city_card_with_visual_and_pitch(self) -> None:
         path = self.dir / "options.json"
         options = json.loads(path.read_text(encoding="utf-8"))
@@ -54,6 +65,18 @@ class FullComparisonGateTests(unittest.TestCase):
         path.write_text(json.dumps(options), encoding="utf-8")
         errors = workspace.check(SLUG)["errors"]
         self.assertTrue(any("embedded file or a source link" in e for e in errors), errors)
+
+    def test_a_nearby_day_option_needs_evidence(self) -> None:
+        path = self.dir / "options.json"
+        options = json.loads(path.read_text(encoding="utf-8"))
+        options["alternatives"][0]["cities"][0]["nearby"] = [{
+            "name": "Sintra",
+            "why": "A day trip option",
+            "url": "https://example.org/sintra",
+        }]
+        path.write_text(json.dumps(options), encoding="utf-8")
+        errors = workspace.check(SLUG)["errors"]
+        self.assertTrue(any("/nearby Sintra: no evidence id" in error for error in errors), errors)
 
     def test_compare_ranks_all_three(self) -> None:
         options = json.loads((self.dir / "options.json").read_text(encoding="utf-8"))
@@ -150,8 +173,9 @@ class DecisionBoardRenderTests(unittest.TestCase):
                        "Senso-ji at opening", "Nishiki market and knife shops",
                        "Kuromon market breakfast", "Providers and sources"):
             self.assertIn(phrase, self.html)
-        self.assertGreaterEqual(self.html.count("<svg"), 4,
-                                "one detailed route plus one diagram per plan")
+        self.assertEqual(self.html.count("<svg"), 1, "one detailed selected-route atlas")
+        self.assertEqual(self.html.count('class="plan-route-line"'), 3,
+                         "each narrow plan card has a readable route line")
         self.assertIn('class="provider-table"', self.html)
         self.assertIn('class="evidence-table"', self.html)
         self.assertIn(".evidence-table td:first-child{white-space:nowrap;", self.html)

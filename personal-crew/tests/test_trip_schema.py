@@ -51,6 +51,44 @@ class SchemaTests(unittest.TestCase):
         self.assertIn("not that any fact is true", result["note"])
         self.assertTrue(any("blocked read" in w for w in result["warnings"]))
 
+    def test_a_superseded_price_is_kept_without_a_false_freshness_warning(self) -> None:
+        slug = self.build()
+        path = self.root / "data" / "trips" / slug / "sources.jsonl"
+        rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
+        price = next(row for row in rows if row.get("price"))
+        price["price"]["as_of"] = "2026-09-01T00:00:00+00:00"
+        price["retrieved_at"] = "2026-09-01T00:00:00+00:00"
+        path.write_text("\n".join(json.dumps(row) for row in rows) + "\n", encoding="utf-8")
+        result = self.check()
+        self.assertTrue(any(str(price["id"]) in warning for warning in result["warnings"]), result)
+        price["superseded_reason"] = "an earlier route; retained for audit"
+        path.write_text("\n".join(json.dumps(row) for row in rows) + "\n", encoding="utf-8")
+        result = self.check()
+        self.assertFalse(any(str(price["id"]) in warning for warning in result["warnings"]), result)
+        self.assertGreaterEqual(result["counts"]["historical_evidence"], 1)
+
+    def test_historical_unreferenced_evidence_does_not_pretend_to_be_current(self) -> None:
+        slug = self.build()
+        path = self.root / "data" / "trips" / slug / "sources.jsonl"
+        historical = {
+            "id": "src_9999",
+            "claim": "superseded research retained for audit",
+            "url": "https://example.org/old",
+            "source": "example.org",
+            "kind": "fetched",
+            "trust": "not-applicable",
+            "status": "read",
+            "retrieved_at": "2026-09-01T00:00:00+00:00",
+            "valid_from": None,
+            "valid_to": None,
+            "superseded_reason": "the current plan was rebuilt on newer route dates",
+        }
+        with path.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(historical) + "\n")
+        result = self.check()
+        self.assertFalse(any("src_9999" in warning for warning in result["warnings"]), result)
+        self.assertEqual(result["counts"]["historical_evidence"], 1)
+
     def test_a_missing_intake_field_fails(self) -> None:
         slug = self.build()
         tripfix.drop_request_field(self.root, slug, "budget")

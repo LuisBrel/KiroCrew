@@ -69,13 +69,16 @@ all — that is what makes the artifact's appendix complete rather than decorati
 | `valid_from`, `valid_to` | optional; for rules that change on a date |
 | `fact` | optional, and what makes the other halves of the freshness rule real: `price` (the 24 h / 72 h bounds follow `kind`), `venue` (14 days), `advisory` (7 days) or `background` (30 days). A line that declares one is warned when it is past its bound; a stamp dated in the future is an error. `record --fact venue` and the `fetch` writes set it |
 | `price` | requires `as_of` and `currency`; a status other than `read` may not carry one |
+| `superseded_by`, `superseded_reason` | optional audit fields for an earlier read retained after re-planning. The line stays visible in the evidence appendix but is not presented as current and does not create a false stale-price or uncited-current warning |
 
 The log refuses the wrong set, an empty claim, a claim with no link and no source, a
 price with no date or no currency, and any price on a blocked read. `check` adds the
 freshness warnings: a fetched price past 24 h, an owner-read price past 72 h, a declared
 venue / advisory / background fact past its bound, a price that does not say what it
 includes ("label it as not comparable"), a blocked read the plan must show as blocked,
-and evidence lines nobody cited.
+and evidence lines nobody cited. Evidence marked `superseded_by` or
+`superseded_reason` is counted as historical instead of being presented as an
+uncited current fact.
 
 ## What the checker enforces, and what it cannot
 

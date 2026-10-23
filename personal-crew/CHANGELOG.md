@@ -3,6 +3,26 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.7.1 — 2026-10-23: readable route decisions and truthful evidence history
+
+- **The first screen now states the trip shape.** Days, bases, places in play and the
+  recommended total appear before the long brief.
+- **Alternative cards use readable route lines.** The detailed atlas appears once for
+  the selected route instead of being shrunk three times into narrow columns.
+- **The atlas labels cities and keeps context.** Collision-aware labels, a compass,
+  city pins, a route ledger and a city-by-city card grid now show date windows,
+  themes and day trips together.
+- **Low-incline limits cover every variant.** The ascent and gradient gates now apply
+  to chill, balanced and active days, plus any alternative with its own effort data.
+- **Research-lane citations count.** Coverage-matrix and city-card evidence is no
+  longer falsely reported as uncited; destination-profile URLs also resolve to their
+  matching evidence records.
+- **Historical reads are explicit.** Earlier 8-day-route prices and blocked reads can
+  remain in the audit appendix without being presented as current or creating false
+  freshness warnings. Current evidence is counted separately.
+- **Blank day-card form noise is gone.** Exact booking references appear only when a
+  real booking exists; emergency numbers get their own readable line.
+
 ## 0.7.0 — 2026-10-23: executable 14-day programmes and richer route visibility
 
 - **Structured day programmes.** `schedule_schema: 2` adds a day title, summary and

@@ -15,8 +15,8 @@ WIDTH = 1080
 MAP_X = 72
 MAP_Y = 70
 MAP_W = WIDTH - 2 * MAP_X
-MAP_H = 245
-LEDGER_TOP = 350
+MAP_H = 275
+LEDGER_TOP = 390
 LEDGER_COLS = 3
 
 
@@ -104,6 +104,79 @@ def _date_window(stop: dict) -> str:
     if start and end:
         return f"{start} → {end}"
     return start or end
+
+
+def _overlap(a: tuple[float, float, float, float], b: tuple[float, float, float, float],
+             gap: float = 6.0) -> bool:
+    ax, ay, aw, ah = a
+    bx, by, bw, bh = b
+    return not (
+        ax + aw + gap <= bx
+        or bx + bw + gap <= ax
+        or ay + ah + gap <= by
+        or by + bh + gap <= ay
+    )
+
+
+def _city_labels(points: list[tuple[float, float]], stops: list[dict]) -> str:
+    """Names beside their pins without hiding the route or another city."""
+    occupied = [(x - 20, y - 20, 40, 40) for x, y in points]
+    labels = []
+    for (x, y), stop in zip(points, stops):
+        place = _safe(stop.get("place"))
+        nights = _int(stop.get("nights"))
+        text = f"{place} · {nights} night{'s' if nights != 1 else ''}"
+        width = min(190, max(92, 7.2 * len(text) + 24))
+        height = 24
+        positions = (
+            (x - width / 2, y - 46),
+            (x - width / 2, y + 22),
+            (x - width / 2, y - 78),
+            (x - width / 2, y + 54),
+            (x + 24, y - height / 2),
+            (x - width - 24, y - height / 2),
+        )
+        chosen = None
+        for raw_x, raw_y in positions:
+            box = (
+                max(MAP_X + 6, min(MAP_X + MAP_W - width - 6, raw_x)),
+                max(MAP_Y + 6, min(MAP_Y + MAP_H - height - 6, raw_y)),
+                width,
+                height,
+            )
+            if not any(_overlap(box, item, gap=4) for item in occupied):
+                chosen = box
+                break
+        if chosen is None:
+            raw_x, raw_y = positions[0]
+            chosen = (
+                max(MAP_X + 6, min(MAP_X + MAP_W - width - 6, raw_x)),
+                max(MAP_Y + 6, min(MAP_Y + MAP_H - height - 6, raw_y)),
+                width,
+                height,
+            )
+        lx, ly, lw, lh = chosen
+        occupied.append(chosen)
+        cx = lx + lw / 2
+        cy = ly + lh / 2
+        anchor_x = max(lx, min(lx + lw, x))
+        anchor_y = ly + lh if y > cy else ly
+        leader = ""
+        if math.dist((x, y), (cx, cy)) > 34:
+            leader = (
+                f'<line x1="{x:.1f}" y1="{y:.1f}" x2="{anchor_x:.1f}" '
+                f'y2="{anchor_y:.1f}" stroke="currentColor" stroke-width="1" opacity=".32"/>'
+            )
+        labels.append(
+            leader
+            + f'<g class="map-city-label" data-city-label="{_esc(place)}">'
+            f'<rect x="{lx:.1f}" y="{ly:.1f}" width="{lw:.1f}" height="{lh:.1f}" '
+            'rx="8" fill="var(--card)" stroke="var(--line)"/>'
+            f'<text x="{lx + lw / 2:.1f}" y="{ly + 16:.1f}" text-anchor="middle" '
+            f'font-size="10.5" font-weight="750" fill="currentColor">{_esc(text)}</text>'
+            '</g>'
+        )
+    return "".join(labels)
 
 
 def _ledger_card(index: int, stop: dict, *, x: float, y: float, width: float) -> str:
@@ -218,6 +291,7 @@ def route_svg(skeleton: dict, *, title: str = "Route") -> str:
             f'font-weight="850" fill="#fff">{index + 1}</text>'
         )
 
+    city_labels = _city_labels(points, stops)
     gap = 13
     card_w = (WIDTH - 2 * MAP_X - gap * (LEDGER_COLS - 1)) / LEDGER_COLS
     ledger = []
@@ -268,6 +342,18 @@ def route_svg(skeleton: dict, *, title: str = "Route") -> str:
         + "".join(lines)
         + "".join(leg_labels)
         + "".join(pins)
+        + city_labels
+        + (
+            f'<text x="{MAP_X + 14}" y="{MAP_Y + MAP_H - 14}" font-size="9.5" '
+            'fill="currentColor" opacity=".62">Schematic geographic view · transfer times in the ledger</text>'
+            if from_coords else ""
+        )
+        + (
+            f'<g transform="translate({MAP_X + MAP_W - 34:.1f},{MAP_Y + 24:.1f})" '
+            'opacity=".68"><path d="M 0 -13 L 5 4 L 0 1 L -5 4 Z" fill="currentColor"/>'
+            '<text x="0" y="16" text-anchor="middle" font-size="8.5" fill="currentColor">N</text></g>'
+            if from_coords else ""
+        )
         + f'<text x="{MAP_X}" y="{LEDGER_TOP - 18}" font-size="11" font-weight="750" '
         'fill="currentColor">City ledger</text>'
         + "".join(ledger)

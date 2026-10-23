@@ -12,6 +12,9 @@ questions without turning the artifact into a guidebook:
    without another hotel change.
 
 The same schema works for a city, town, island, region or multi-country stop.
+The gallery prints `day_trips` as **Nearby days**, making it clear that places such
+as Sintra, Nara or Kamakura are excursions, not extra hotel changes or guaranteed
+services.
 
 ## Shape
 
@@ -24,6 +27,14 @@ The same schema works for a city, town, island, region or multi-country stop.
   "best_for": "A first visit that wants food, viewpoints and short walking days",
   "known_for": ["tram 28", "miradouros", "pastéis de nata"],
   "day_trips": ["Sintra", "Cascais"],
+  "nearby": [
+    {
+      "name": "Sintra",
+      "why": "Palaces and gardens in a cooler hill town; choose the short palace route and check the train",
+      "url": "https://www.visitlisboa.com/",
+      "evidence": ["src_0012"]
+    }
+  ],
   "image": {
     "file": "lisbon.jpg",
     "source_url": "https://commons.wikimedia.org/wiki/File:...",

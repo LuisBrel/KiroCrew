@@ -64,6 +64,8 @@ ul{margin:6px 0 6px 1.1rem;padding:0}
 .day-kicker{font-size:.74rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
 .day-facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .day-fact{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 9px;font-size:.78rem;background:color-mix(in srgb,var(--bg) 75%,var(--card))}
+.day-safety{font-size:.82rem;color:var(--dim);margin:8px 0 0}
+.day-safety b{color:var(--ink)}
 .day-program,.pace-grid{margin:10px 0}
 .program-label{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:10px 0 4px}
 .program-label h3{margin:0}
@@ -90,6 +92,18 @@ figure{margin:10px 0}
 .plan-card h3{margin:8px 0 4px;font-size:1.12rem;line-height:1.3}
 .plan-card .route-svg{overflow:hidden;border-radius:10px;background:color-mix(in srgb,var(--accent) 6%,var(--card));padding:2px 4px}
 .plan-card .route-svg svg{display:block;max-height:170px}
+.plan-route-line{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;margin:12px 0}
+.plan-route-step{display:grid;gap:1px;min-width:76px;padding:7px 9px;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--accent) 5%,var(--card))}
+.plan-route-step b{font-size:.82rem}.plan-route-step small{color:var(--dim);font-size:.7rem}
+.plan-route-leg{display:grid;place-items:center;min-width:34px;color:var(--dim);font-size:.62rem;line-height:1.15;text-align:center}
+.route-stop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.route-stop-card{position:relative;padding:14px 14px 13px 50px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.route-stop-index{position:absolute;left:14px;top:14px;display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:var(--accent);color:var(--card);font-size:.72rem;font-weight:800}
+.route-stop-card h3{margin:0 0 3px;font-size:1rem}.route-stop-card p{margin:5px 0}
+.route-stop-facts{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0 0}.route-stop-facts span{padding:4px 8px;border-radius:999px;background:color-mix(in srgb,var(--accent) 7%,var(--card));font-size:.7rem;color:var(--dim)}
+.leg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.leg-card{padding:13px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.leg-card h3{margin:2px 0 4px;font-size:.98rem}.leg-card .meta{margin:4px 0}
 .kicker{font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
 .tag-stack{position:absolute;right:12px;top:12px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;max-width:55%}
 .plan-tag{border-radius:999px;background:var(--accent);color:#fff;padding:3px 9px;font-size:.72rem;font-weight:700}
@@ -101,6 +115,10 @@ figure{margin:10px 0}
 .travel-brief{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 14px;margin:14px 0}
 .travel-brief div{min-width:0}
 .travel-brief b{display:block;font-size:.76rem;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.trip-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:14px 0}
+.summary-tile{padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.summary-tile b{display:block;font-size:1.05rem;color:var(--ink)}
+.summary-tile span{display:block;margin-top:2px;color:var(--dim);font-size:.78rem}
 .plan-card h4{margin:14px 0 5px;font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
 .plan-card ul{padding-left:1rem}
 .plan-card li{margin:5px 0}
@@ -127,6 +145,9 @@ figure{margin:10px 0}
 .city-plans{font-size:.76rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
 .city-plan-note{border-left:3px solid var(--line);padding-left:9px;margin:8px 0}
 .city-plan-note b{color:var(--accent)}
+.city-nearby{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--accent) 4%,var(--card))}
+.city-nearby h4{margin:0 0 6px;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+.city-nearby ul{margin:0;padding-left:1.1rem}.city-nearby li{margin:6px 0}
 .stay-city{border-top:1px solid var(--line);margin-top:18px;padding-top:8px}
 .reason-list{list-style:none;padding:0;margin:12px 0;display:grid;gap:10px}
 .reason-card{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
@@ -168,7 +189,7 @@ figure{margin:10px 0}
 .stay-table th:nth-child(3){width:16%}
 .stay-table th:nth-child(4){width:24%}
 .stay-table th:nth-child(5){width:22%}
-@media(max-width:860px){.plan-grid{grid-template-columns:1fr}.coverage-grid{grid-template-columns:1fr}.city-grid{grid-template-columns:1fr}.travel-brief{grid-template-columns:1fr}.pace-grid{grid-template-columns:1fr}.evidence-table{min-width:760px}.table-wrap table:not(.options-table):not(.stay-table):not(.evidence-table){min-width:520px}}
+@media(max-width:860px){.plan-grid,.route-stop-grid,.leg-grid{grid-template-columns:1fr}.coverage-grid{grid-template-columns:1fr}.city-grid{grid-template-columns:1fr}.travel-brief{grid-template-columns:1fr}.trip-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.pace-grid{grid-template-columns:1fr}.evidence-table{min-width:760px}.table-wrap table:not(.options-table):not(.stay-table):not(.evidence-table){min-width:520px}}
 @media(max-width:700px){.responsive-table{display:block;width:100%;min-width:0;table-layout:auto}.responsive-table tr{display:block;border:1px solid var(--line);border-radius:12px;background:var(--card);margin:10px 0;padding:8px 12px}.responsive-table tr:first-child{display:none}.responsive-table td{display:grid;grid-template-columns:minmax(88px,30%) minmax(0,1fr);gap:12px;border-bottom:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere}.responsive-table td:last-child{border-bottom:0;padding-bottom:2px}.responsive-table td::before{content:attr(data-label);color:var(--dim);font-size:.76rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase}.responsive-table td>.cell-value{grid-column:2;min-width:0}.responsive-table td>.cell-value .meta{margin-top:3px}}
 @media(max-width:520px){.booking-facts div{grid-template-columns:1fr}.reason-card{grid-template-columns:1fr}.reason-index{font-size:.78rem}.period-block{grid-template-columns:1fr;gap:3px}.period-heading{padding-top:0}.schedule-overview{min-width:0}}
 @media(prefers-color-scheme:dark){.status.checked{background:#173c29;color:#a8e7c1}.status.blocked{background:#4a350e;color:#ffe0a0}.status.not_applicable{background:#303038;color:#d0d0d8}}
@@ -422,6 +443,7 @@ def _decision_board(
             _route_chips(route)
             or '<span class="pill">Route not recorded</span>'
         )
+        route_line = _plan_route_line(route)
         cards.append(
             f'<article class="plan-card{selected_class}" data-plan-id="{_esc(alt_id)}">'
             + (f'<div class="tag-stack">{"".join(tags)}</div>' if tags else "")
@@ -431,9 +453,8 @@ def _decision_board(
             + (f'<p class="best-for"><b>Best for</b> — {_esc(best_for)}</p>' if best_for else "")
             + f'<div class="price">{_esc(total.get("amount"))} {_esc(total.get("currency"))}</div>'
             f'<div class="meta">{nights} nights{per_day}</div>'
-            f'<div class="pills">{route_chips}</div>'
-            f'<div class="route-svg">{route_svg(route, title=label)}</div>'
-            '<h4>Researched highlights</h4><ul>'
+            + (route_line or f'<div class="pills">{route_chips}</div>')
+            + '<h4>Researched highlights</h4><ul>'
             + "".join(
                 f'<li><b>{_esc(item.get("name"))}</b>'
                 f'{(" · " + _esc(item.get("area"))) if item.get("area") else ""}'
@@ -462,6 +483,152 @@ def _decision_board(
         'nights, activities and service providers. Prices are dated research, not bookings; '
         'open a card’s sources before deciding.</p>'
         f'<div class="plan-grid">{"".join(cards)}</div></section>'
+    )
+
+
+def _plan_route_line(route: dict) -> str:
+    """A readable route summary for a narrow alternative card.
+
+    The complete atlas is shown once for the selected route. Repeating it inside every
+    decision card made its labels too small to read.
+    """
+    stops = [stop for stop in _as_list(route.get("stops")) if isinstance(stop, dict)]
+    if not stops:
+        return ""
+    legs = [leg for leg in _as_list(route.get("legs")) if isinstance(leg, dict)]
+    by_edge = {
+        (str(leg.get("from") or ""), str(leg.get("to") or "")): leg
+        for leg in legs
+    }
+    bits = []
+    for index, stop in enumerate(stops):
+        nights = int(stop.get("nights") or 0)
+        bits.append(
+            f'<div class="plan-route-step" data-place="{_esc(stop.get("place"))}">'
+            f'<b>{_esc(stop.get("place"))}</b><small>{nights} night{"s" if nights != 1 else ""}</small></div>'
+        )
+        if index >= len(stops) - 1:
+            continue
+        leg = by_edge.get((str(stop.get("place") or ""), str(stops[index + 1].get("place") or "")), {})
+        minutes = int(leg.get("minutes") or 0)
+        mode = str(leg.get("mode") or "transfer").lower()
+        duration = (
+            f"{minutes // 60}h" if minutes and minutes % 60 == 0
+            else f"{minutes // 60}h{minutes % 60:02d}" if minutes >= 60
+            else f"{minutes}m" if minutes
+            else ""
+        )
+        bits.append(
+            f'<div class="plan-route-leg" aria-label="{_esc(mode)} {_esc(duration)}">'
+            f'{_esc(mode)}<br>{_esc(duration)}</div>'
+        )
+    return f'<div class="plan-route-line" aria-label="Route at a glance">{"".join(bits)}</div>'
+
+
+def _route_stop_cards(stops: list[dict]) -> str:
+    cards = []
+    for index, stop in enumerate(stops, 1):
+        if not isinstance(stop, dict):
+            continue
+        start = str(stop.get("start") or stop.get("checkin") or "").strip()
+        end = str(stop.get("end") or stop.get("checkout") or "").strip()
+        dates = f"{start} → {end}" if start and end else (start or end or "dates not recorded")
+        trips = [
+            str(item).strip()
+            for item in _as_list(stop.get("day_trips"))
+            if str(item).strip()
+        ]
+        facts = [dates, str(stop.get("tz") or "time zone not recorded")]
+        if trips:
+            facts.append(f"Day trips: {', '.join(trips)}")
+        cards.append(
+            f'<article class="route-stop-card" data-place="{_esc(stop.get("place"))}">'
+            f'<span class="route-stop-index">{index}</span>'
+            f'<h3>{_esc(stop.get("place"))}</h3>'
+            f'<p class="meta">{_esc(stop.get("nights"))} night'
+            f'{"s" if int(stop.get("nights") or 0) != 1 else ""}</p>'
+            f'<p>{_esc(stop.get("theme") or "Theme not recorded")}</p>'
+            f'<div class="route-stop-facts">'
+            + "".join(f'<span>{_esc(fact)}</span>' for fact in facts)
+            + "</div></article>"
+        )
+    return f'<div class="route-stop-grid">{"".join(cards)}</div>' if cards else ""
+
+
+def _route_leg_cards(legs: list[dict], records: dict[str, dict]) -> str:
+    cards = []
+    for index, leg in enumerate(legs, 1):
+        if not isinstance(leg, dict):
+            continue
+        price = _as_dict(leg.get("price"))
+        price_line = ""
+        if price.get("amount") is not None:
+            price_line = (
+                f'<p><b>{_esc(price.get("amount"))} {_esc(price.get("currency"))}</b>'
+                f'{" · " + _esc(price.get("terms")) if price.get("terms") else ""}</p>'
+            )
+        source = ", ".join(_link(rid, records) for rid in _ids(leg))
+        cards.append(
+            f'<article class="leg-card">'
+            f'<div class="kicker">Leg {index}</div>'
+            f'<h3>{_esc(leg.get("from"))} → {_esc(leg.get("to"))}</h3>'
+            f'<p class="pills"><span class="pill">{_esc(leg.get("mode") or "transfer")}</span>'
+            f'<span class="pill">{_esc(leg.get("minutes") or "?")} min</span>'
+            f'{"<span class=pill>travel day</span>" if leg.get("travel_day") else ""}</p>'
+            f'<p class="meta">Departs {_esc(leg.get("depart") or "not recorded")} · '
+            f'arrives {_esc(leg.get("arrive") or "not recorded")}</p>'
+            f'<p class="meta">{_esc(leg.get("arrival_date") or "date not recorded")} '
+            f'{_esc(leg.get("tz_offset") or "")}</p>'
+            f'{price_line}'
+            f'{f"<p class=meta>{source}</p>" if source else ""}'
+            "</article>"
+        )
+    return f'<div class="leg-grid">{"".join(cards)}</div>' if cards else ""
+
+
+def _trip_summary(skeleton: dict, alternatives: list[dict], plan: dict) -> str:
+    stops = [stop for stop in _as_list(skeleton.get("stops")) if isinstance(stop, dict)]
+    if not stops:
+        return ""
+    chosen = _as_dict(plan.get("chosen"))
+    chosen_alt = next(
+        (alt for alt in alternatives if str(alt.get("id")) == str(chosen.get("id"))),
+        {},
+    )
+    total = _as_dict(_as_dict(chosen_alt.get("total")).get("price"))
+    day_trips = []
+    seen: set[str] = set()
+    for stop in stops:
+        for value in _as_list(stop.get("day_trips")):
+            label = str(value).strip()
+            if label and label.casefold() not in seen:
+                seen.add(label.casefold())
+                day_trips.append(label)
+    nights = sum(int(stop.get("nights") or 0) for stop in stops)
+    route = " → ".join(str(stop.get("place") or "") for stop in stops if stop.get("place"))
+    total_value = (
+        f'{total.get("amount")} {total.get("currency")}'
+        if total.get("amount") is not None else "Total under review"
+    )
+    tiles = [
+        (f"{nights + 1} days", f"{nights} nights"),
+        (f"{len(stops)} bases", route or "route not recorded"),
+        (
+            f"{len(stops) + len(day_trips)} places in play",
+            " · ".join(day_trips[:3]) + (" …" if len(day_trips) > 3 else ""),
+        ),
+        (
+            total_value,
+            "recommended plan total for the party",
+        ),
+    ]
+    return (
+        '<section class="trip-summary" aria-label="Trip at a glance">'
+        + "".join(
+            f'<div class="summary-tile"><b>{_esc(value)}</b><span>{_esc(note)}</span></div>'
+            for value, note in tiles if value
+        )
+        + "</section>"
     )
 
 
@@ -679,6 +846,12 @@ def _city_gallery(
             )
         known_values: list[str] = []
         seen_known: set[str] = set()
+        trip_values: list[str] = []
+        seen_trips: set[str] = set()
+        nearby_rows: list[dict] = []
+        seen_nearby: set[tuple[str, str]] = set()
+        city_source_ids: list[str] = []
+        seen_city_sources: set[str] = set()
         activity_rows: list[dict] = []
         seen_activities: set[tuple[str, str]] = set()
         plan_notes = []
@@ -725,11 +898,30 @@ def _city_gallery(
 
         for entry in entries:
             entry_city = entry["city"]
+            for rid in _ids(entry_city):
+                if rid not in seen_city_sources:
+                    seen_city_sources.add(rid)
+                    city_source_ids.append(rid)
             for value in _as_list(entry_city.get("known_for")):
                 label = str(value).strip()
                 if label and label.casefold() not in seen_known:
                     seen_known.add(label.casefold())
                     known_values.append(label)
+            for value in _as_list(entry_city.get("day_trips")):
+                label = str(value).strip()
+                if label and label.casefold() not in seen_trips:
+                    seen_trips.add(label.casefold())
+                    trip_values.append(label)
+            for nearby in _as_list(entry_city.get("nearby")):
+                if not isinstance(nearby, dict):
+                    continue
+                signature = (
+                    str(nearby.get("name") or "").strip().casefold(),
+                    str(nearby.get("url") or "").strip().casefold(),
+                )
+                if signature[0] and signature not in seen_nearby:
+                    seen_nearby.add(signature)
+                    nearby_rows.append(nearby)
             for activity in _as_list(entry_city.get("activities")):
                 if not isinstance(activity, dict):
                     continue
@@ -756,6 +948,35 @@ def _city_gallery(
         known = "".join(
             f'<span class="pill">{_esc(value)}</span>'
             for value in known_values
+        )
+        day_trips = (
+            '<p class="meta"><b>Nearby days</b></p><div class="pills">'
+            + "".join(f'<span class="pill">{_esc(value)}</span>' for value in trip_values)
+            + "</div>"
+            if trip_values else ""
+        )
+        nearby_html = ""
+        if nearby_rows:
+            nearby_html = (
+                '<div class="city-nearby"><h4>Nearby day-trip menu</h4><ul>'
+                + "".join(
+                    f'<li><b>{_esc(nearby.get("name"))}</b>'
+                    f'{_prose_html(nearby.get("why"), "meta prose-block")}'
+                    + (
+                        f'<div class="meta"><a href="{_esc(_safe_url(nearby.get("url")))}">Open official guide</a></div>'
+                        if _safe_url(nearby.get("url")) else ""
+                    )
+                    + f'<div class="meta">{", ".join(_link(rid, records) for rid in _ids(nearby))}</div>'
+                    + "</li>"
+                    for nearby in nearby_rows
+                )
+                + "</ul></div>"
+            )
+        city_sources = (
+            '<p class="meta"><b>City context sources</b> · '
+            + ", ".join(_link(rid, records) for rid in city_source_ids)
+            + "</p>"
+            if city_source_ids else ""
         )
         activities = "".join(
             f'<li><b>{_esc(activity.get("name"))}</b>'
@@ -785,6 +1006,9 @@ def _city_gallery(
             f'<p class="city-hook">{_esc(city.get("hook"))}</p>'
             f'{pitch_line}'
             f'<p class="meta"><b>Best for</b> — {_esc(city.get("best_for"))}</p>'
+            f'{day_trips}'
+            f'{nearby_html}'
+            f'{city_sources}'
             f'{"".join(plan_notes)}'
             f'<div class="pills">{known}</div>{city_stay}'
             f'<details><summary>Things to do and source links</summary><ul>{activities}</ul></details>'
@@ -1084,6 +1308,13 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
         f'budget {_esc(budget_request.get("amount"))} {_esc(budget_request.get("currency"))} '
         f'({_esc(budget_request.get("basis"))})</p>'
     )
+    summary = _trip_summary(
+        skeleton,
+        [alt for alt in _as_list(options.get("alternatives")) if isinstance(alt, dict)],
+        plan,
+    )
+    if summary:
+        out.append(summary)
     brief = _travel_brief(request)
     if brief:
         out.append(brief)
@@ -1176,29 +1407,18 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
     out.append(f"<figure>{route_svg(skeleton, title=str(request.get('destination') or ''))}</figure>")
     skeleton_stops = [s for s in _as_list(skeleton.get("stops")) if isinstance(s, dict)]
     if skeleton_stops:
-        rows = "".join(
-            f'<tr><td>{_esc(s.get("place"))}</td><td>{_esc(s.get("nights"))}</td><td>{_esc((s.get("tz") or ""))}</td></tr>'
-            for s in skeleton_stops
-        )
         out.append(
-            f'<div class="table-wrap"><table><tr><th>Stop</th><th>Nights</th><th>Zone</th></tr>'
-            f'{rows}</table></div>'
+            "<h3>City-by-city route ledger</h3>"
+            '<p class="meta">Each base shows its date window, theme and researched day trips; '
+            'the map above stays schematic and never invents a travel time.</p>'
+            + _route_stop_cards(skeleton_stops)
         )
 
     if _as_list(plan.get("legs")):
-        rows = "".join(
-            f'<tr><td>{_esc(l.get("from"))} → {_esc(l.get("to"))}</td><td>{_esc(l.get("mode"))}</td>'
-            f'<td>{_esc(l.get("depart"))}</td><td>{_esc(l.get("arrive"))}</td><td>{_esc(l.get("arrival_date"))} {_esc(l.get("tz_offset"))}</td>'
-            f'<td>{_esc(_as_dict(l.get("price")).get("amount"))} {_esc(_as_dict(l.get("price")).get("currency"))}'
-            f'{" · " + _esc(_as_dict(l.get("price")).get("terms")) if _as_dict(l.get("price")).get("terms") else ""}'
-            f'<div class="meta">{("read " + _esc(str(_as_dict(l.get("price")).get("as_of"))[:10])) if _as_dict(l.get("price")).get("as_of") else "no read date"}'
-            f'{(" · " + ", ".join(_link(r, records) for r in _ids(l))) if _ids(l) else ""}</div></td></tr>'
-            for l in [x for x in _as_list(plan.get("legs")) if isinstance(x, dict)]
-        )
+        legs = [leg for leg in _as_list(plan.get("legs")) if isinstance(leg, dict)]
         out.append(
-            '<div class="table-wrap"><table>'
-            '<tr><th>Leg</th><th>Mode</th><th>Departs</th><th>Arrives</th>'
-            f'<th>Arrival date · zone</th><th>Total</th></tr>{rows}</table></div>'
+            "<h3>How the route connects</h3>"
+            + _route_leg_cards(legs, records)
         )
     out.append(_schedule_overview(plan))
 
@@ -1369,16 +1589,11 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
         summary = str(day.get("summary") or "")
         note = f'If the weather turns: swap with {_esc(swap)}' if swap else "Indoor day: the weather does not change it"
         weather_reason = str(alternate.get("reason") or "").rstrip(". ")
-        card_facts = []
-        if emergency:
-            card_facts.append(f"Emergency numbers {emergency}")
-        card_facts.append("booking reference ____")
         facts = [
             f'{day_number} of {len(_as_list(plan.get("days")))}',
             str(day.get("place") or "Base not recorded"),
             str(day.get("day_type") or "balanced"),
             f'hard end {day.get("hard_end") or "not set"}',
-            *card_facts,
         ]
         out.append(
             f'<section class="daycard" id="{_esc(day_id)}" data-day="{_esc(day.get("date"))}">'
@@ -1387,7 +1602,8 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
             f'<h2>{_esc(title)}</h2>'
             + (_prose_html(summary, "meta prose-block") if summary else "")
             + f'<div class="day-facts">{"".join(f"<span class=day-fact>{_esc(fact)}</span>" for fact in facts if fact)}</div>'
-            f'<p class="meta">{note} — {_esc(weather_reason)}.</p>'
+            + (f'<p class="day-safety"><b>Emergency numbers</b> {_esc(emergency)}</p>' if emergency else "")
+            + f'<p class="meta">{note} — {_esc(weather_reason)}.</p>'
             "</header>"
         )
         variants = _as_dict(day.get("variants"))
@@ -1478,8 +1694,16 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
     out.append("<h2>Sources &amp; evidence</h2>")
     if emergency:
         out.append(f'<p class="meta">Emergency numbers: {_esc(emergency)}</p>')
+    historical_records = [
+        record for record in records.values()
+        if record.get("superseded_by") or record.get("superseded_reason")
+    ]
     for kind in ("official-doc", "fetched", "owner-read"):
-        group = [r for r in records.values() if r.get("kind") == kind]
+        group = [
+            record for record in records.values()
+            if record.get("kind") == kind
+            and not (record.get("superseded_by") or record.get("superseded_reason"))
+        ]
         if not group:
             continue
         label = {"official-doc": "Official documents", "fetched": "Read while planning", "owner-read": "Read by the owner in their own browser"}[kind]
@@ -1495,6 +1719,33 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
         out.append(
             '<div class="table-wrap"><table class="evidence-table">'
             f'<tr><th>id</th><th>Claim</th><th>Source</th><th>Status</th></tr>'
+            f'{"".join(rows)}</table></div>'
+        )
+    if historical_records:
+        out.append("<h3>Historical sources retained for audit</h3>")
+        out.append(
+            '<p class="meta">These earlier reads remain visible, but they are not current '
+            'prices or plan facts. The current read is named where one exists.</p>'
+        )
+        rows = []
+        for rec in sorted(historical_records, key=lambda item: item["id"]):
+            replacement = rec.get("superseded_by")
+            reason = str(rec.get("superseded_reason") or "").strip()
+            detail = " · ".join(
+                value for value in (
+                    f"superseded by {replacement}" if replacement else "",
+                    reason,
+                ) if value
+            )
+            rows.append(
+                f'<tr><td>{_esc(rec["id"])}</td><td>{_esc(rec.get("claim"))}</td>'
+                f'<td>{_link(rec["id"], records)}</td>'
+                f'<td><span class="blocked">historical</span>'
+                f'<div class="meta">{_esc(detail or "not used by the current plan")}</div></td></tr>'
+            )
+        out.append(
+            '<div class="table-wrap"><table class="evidence-table">'
+            f'<tr><th>id</th><th>Earlier claim</th><th>Source</th><th>Status</th></tr>'
             f'{"".join(rows)}</table></div>'
         )
 
@@ -1615,10 +1866,21 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
         for entry in [e for e in _as_list(plan.get("pitch")) if isinstance(e, dict)]:
             provenance.append(f"- {entry.get('sentence')} [{' '.join(_ids(entry))}]")
         provenance.append("")
-    provenance += ["## Sources", "",
-                   f"{len(records)} line(s), each with the day it was read:", ""]
+    historical_count = sum(
+        1 for record in records.values()
+        if record.get("superseded_by") or record.get("superseded_reason")
+    )
+    provenance += [
+        "## Sources", "",
+        f"{len(records)} line(s), each with the day it was read; "
+        f"{historical_count} are retained as historical and are not current plan facts:", "",
+    ]
     for record in sorted(records.values(), key=lambda r: r["id"]):
-        status = "" if record.get("status") == "read" else f" **[{record.get('status')}]**"
+        if record.get("superseded_by") or record.get("superseded_reason"):
+            replacement = record.get("superseded_by")
+            status = f" **[historical{' → ' + str(replacement) if replacement else ''}]**"
+        else:
+            status = "" if record.get("status") == "read" else f" **[{record.get('status')}]**"
         provenance.append(f"- `{record['id']}` ({record.get('kind')}) {record.get('claim')}{status} — "
                           f"{record.get('url') or record.get('source')} "
                           f"[{str(record.get('retrieved_at'))[:10]}]")
@@ -1647,7 +1909,17 @@ def render(slug: str, *, declared: list[str] | None = None) -> dict:
         }),
         "stay_cities": len(stay_groups_preview),
         "evidence_lines": len(records),
-        "blocked": [r["id"] for r in records.values() if r.get("status") == "blocked"],
+        "historical_evidence": historical_count,
+        "blocked": [
+            record["id"] for record in records.values()
+            if record.get("status") == "blocked"
+            and not (record.get("superseded_by") or record.get("superseded_reason"))
+        ],
+        "historical_blocked": [
+            record["id"] for record in records.values()
+            if record.get("status") == "blocked"
+            and (record.get("superseded_by") or record.get("superseded_reason"))
+        ],
         "unverified_items": sum(
             1
             for day in [d for d in _as_list(plan.get("days")) if isinstance(d, dict)]

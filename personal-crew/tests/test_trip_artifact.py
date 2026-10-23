@@ -80,11 +80,51 @@ class ArtifactTests(unittest.TestCase):
         self.assertIn("Not knowable from here", self.html)
         self.assertIn("card FX spread", self.html)
 
+    def test_historical_evidence_is_separate_from_current_sources(self) -> None:
+        path = self.root / "data" / "trips" / SLUG / "sources.jsonl"
+        rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
+        rows[0]["superseded_reason"] = "earlier route, retained for audit"
+        path.write_text("\n".join(json.dumps(row) for row in rows) + "\n", encoding="utf-8")
+        from render_trip_artifact import render
+
+        rendered_page = render(SLUG)
+        html = (self.root / rendered_page["artifact"]).read_text(encoding="utf-8")
+        self.assertIn("Historical sources retained for audit", html)
+        self.assertIn("earlier route, retained for audit", html)
+        rendered = json.loads(
+            (self.root / "data" / "trips" / SLUG / "render.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(rendered["historical_evidence"], 1)
+
     def test_the_route_diagram_is_inline_svg(self) -> None:
+        self.assertIn('class="trip-summary"', self.html)
         self.assertIn("<svg", self.html)
         self.assertIn("ordered journey", self.html)
         self.assertIn("RAIL · 2 h 20 min", self.html)
         self.assertIn("City ledger", self.html)
+        self.assertIn('class="route-stop-grid"', self.html)
+        self.assertIn('class="route-stop-card"', self.html)
+        self.assertIn('data-place="Tokyo"', self.html)
+
+    def test_a_plan_card_uses_a_readable_route_line_not_a_shrunken_atlas(self) -> None:
+        from render_trip_artifact import _plan_route_line
+
+        html = _plan_route_line({
+            "stops": [
+                {"place": "Tokyo", "nights": 3},
+                {"place": "Kyoto", "nights": 4},
+                {"place": "Osaka", "nights": 3},
+            ],
+            "legs": [
+                {"from": "Tokyo", "to": "Kyoto", "mode": "rail", "minutes": 140},
+                {"from": "Kyoto", "to": "Osaka", "mode": "rail", "minutes": 30},
+            ],
+        })
+        self.assertIn('class="plan-route-line"', html)
+        self.assertIn('data-place="Tokyo"', html)
+        self.assertIn("3 nights", html)
+        self.assertIn("2h20", html)
+        self.assertNotIn("<svg", html)
 
     def test_the_pitch_cites_evidence(self) -> None:
         self.assertIn("Why this plan", self.html)
@@ -389,13 +429,13 @@ class DayCardFactsTests(unittest.TestCase):
         html = (self.root / "data" / "trips" / SLUG / "trip.html").read_text(encoding="utf-8")
         return re.findall(r'<section class="daycard"[^>]*>(.*?)</section>', html, re.S)
 
-    def test_every_day_card_carries_the_emergency_numbers_and_a_booking_placeholder(self) -> None:
+    def test_every_day_card_carries_the_emergency_numbers_without_blank_form_noise(self) -> None:
         cards = self._cards()
         self.assertTrue(cards)
         for card in cards:
             with self.subTest(card=card[:40]):
                 self.assertIn("Emergency numbers", card)
-                self.assertIn("booking reference ____", card)
+                self.assertNotIn("booking reference ____", card)
 
     def test_coordinates_are_printed_only_when_the_plan_really_has_them(self) -> None:
         for card in self._cards():
