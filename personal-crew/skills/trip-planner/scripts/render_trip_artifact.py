@@ -238,6 +238,7 @@ PRINT_OVERRIDES = """
   .item-source{display:none}
   .booking-facts{font-size:.78em}
   .booking-facts div{display:inline}
+  .booking-facts b{margin-right:4px}
   .booking-facts div+div::before{content:" · ";font-weight:700}
   .pace-card .booking-facts,.pace-card .pills,.pace-card .meta:last-child{display:none}
   .print-activity-gallery{display:block;page-break-before:always;break-before:page}

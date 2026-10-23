@@ -3,6 +3,12 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.7.5 — 2026-10-23: readable compact booking facts
+
+- Print-only booking facts now keep a space between each label and value, so
+  compact lines read `Route Rail...` and `Language Japanese...` instead of
+  joining the words together.
+
 ## 0.7.4 — 2026-10-23: print sections stay with their content
 
 - Plan cards now start cleanly without a blank separator page, city cards keep
