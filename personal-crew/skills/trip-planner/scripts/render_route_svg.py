@@ -271,7 +271,9 @@ def route_svg(skeleton: dict, *, title: str = "Route") -> str:
         segment_length = math.dist(start, end)
         # Very short metro hops sit on top of two city pins. Keep them in the leg
         # table instead of turning the map into overlapping labels.
-        if minutes < 45 or segment_length < 170:
+        # On a long multi-stop route, the callout labels themselves collide with city
+        # names. The complete leg table immediately below remains the readable source.
+        if len(stops) > 3 or minutes < 45 or segment_length < 170:
             continue
         mx = (start[0] + end[0]) / 2
         my = (start[1] + end[1]) / 2 + (-34 if index % 2 else 34)

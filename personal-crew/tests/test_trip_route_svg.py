@@ -67,6 +67,23 @@ class RouteAtlasTests(unittest.TestCase):
             second.split('id="', 1)[1].split('"', 1)[0],
         )
 
+    def test_a_multi_stop_atlas_leaves_transfers_to_the_table(self) -> None:
+        stops = [
+            {"place": "A", "nights": 2, "coords": [35.0, 139.0]},
+            {"place": "B", "nights": 2, "coords": [35.1, 139.2]},
+            {"place": "C", "nights": 2, "coords": [35.0, 135.8]},
+            {"place": "D", "nights": 2, "coords": [34.7, 135.5]},
+            {"place": "E", "nights": 2, "coords": [34.4, 132.5]},
+        ]
+        legs = [
+            {"from": left["place"], "to": right["place"], "mode": "rail", "minutes": 180,
+             "travel_day": True}
+            for left, right in zip(stops, stops[1:])
+        ]
+        svg = route_svg({"stops": stops, "legs": legs}, title="Long route")
+        self.assertIn("City ledger", svg)
+        self.assertNotIn(">RAIL ·", svg)
+
 
 if __name__ == "__main__":
     unittest.main()
