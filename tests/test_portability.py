@@ -44,6 +44,9 @@ EXCLUDED = (
     "learning-hub/data/",
     ".build/sessions/",
     ".build/worktrees/",
+    # Virtualenvs, browser profiles and other generated scratch under the
+    # owning checkout are reproducible test output, not source.
+    ".build/tmp/",
     # Reproducible release bundles are generated and ignored. They preserve the
     # source tree's historical machine-path records but are not canonical source.
     ".build/releases/",

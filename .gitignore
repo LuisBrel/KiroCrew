@@ -23,6 +23,9 @@ learning-hub/learning-protocol/output/
 .kirocrew-deps-staging-*/
 .pytest_cache/
 
+# Playwright CLI page snapshots are disposable test/debug output.
+.playwright-cli/
+
 # Vendored video-engine checkout: it carries its OWN git history (it is the
 # video-pipeline repository, bundled for Pipeline Studio). A nested checkout is
 # never committed here — a gitlink without a remote would be unresolvable.
