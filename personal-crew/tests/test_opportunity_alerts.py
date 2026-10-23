@@ -384,6 +384,24 @@ class OutputTests(Base):
         self.assertIn("Checked 22 Oct", text)
         self.assertTrue(text.endswith("No booking was made."))
 
+    def test_character_cap_keeps_whole_blocks_and_footer(self) -> None:
+        events = []
+        url = "https://example.com/" + ("x" * 2_000)
+        for index in range(6):
+            events.append({
+                "type": "presence_found",
+                "option": f"ticket-{index}",
+                "label": f"Ticket {index + 1}",
+                "to": {"present": True},
+                "url": url,
+                "action_label": "Open tickets",
+            })
+        text = self.event_message("ticket", events, "Festival")
+        self.assertLessEqual(len(text), OA.MAX_MESSAGE_CHARS)
+        self.assertLessEqual(len(text.splitlines()), OA.MAX_MESSAGE_LINES)
+        self.assertIn("Plus ", text)
+        self.assertTrue(text.endswith("No booking was made."))
+
 
 class InstallAndDueTests(Base):
     def test_default_state_root_is_in_preserved_app_data(self) -> None:

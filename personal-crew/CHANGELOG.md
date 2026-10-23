@@ -3,6 +3,13 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.7.10 — 2026-10-23: document the full alert budget
+
+- The opportunity-alert contract now states both enforced limits: 24 lines and
+  3,500 characters.
+- A regression test proves that long direct links cannot push the footer or the
+  no-booking line past the character ceiling.
+
 ## 0.7.9 — 2026-10-23: keep alternative cards together
 
 - A printed chill or active alternative card stays on one page instead of

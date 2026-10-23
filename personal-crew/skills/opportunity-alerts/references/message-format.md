@@ -55,8 +55,9 @@ Keep the order:
   that also crosses the target gets one link and the target line beneath it.
 - Keep links on their own labelled line.
 - No Markdown bold, tables, code fences, machine paths or stack traces.
-- Cap a message at six option blocks and 24 lines. Put the summary first if an
-  update is long.
+- Cap a message at six option blocks, 24 lines and 3,500 characters. Keep the
+  check time and "No booking was made." footer inside that budget. Put the
+  summary first if an update is long.
 
 ## Examples
 
