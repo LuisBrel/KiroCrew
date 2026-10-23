@@ -249,8 +249,12 @@ PRINT_OVERRIDES = """
   .daycard .program-label{margin:5px 0 1px}
   .daycard .alternative-list{padding:6px 8px;margin-top:4px}
   .daycard .meta{font-size:8.1pt}
-  .pace-grid{page-break-before:auto;break-before:auto;margin-top:8px}
-  .pace-card{margin:8px 0;padding:9px 11px}
+  .pace-grid{page-break-before:auto;break-before:auto;margin-top:6px}
+  .pace-card{margin:5px 0;padding:7px 9px;font-size:8.5pt;line-height:1.2;page-break-inside:avoid;break-inside:avoid}
+  .pace-card h3{font-size:10pt;margin:0 0 2px}
+  .pace-card ul{margin:2px 0}
+  .pace-card li{margin:1px 0}
+  .pace-card .alternative-list{display:none}
   .pace-card h3{page-break-after:avoid;break-after:avoid}
   .item-source{display:none}
   .booking-facts{font-size:.78em}

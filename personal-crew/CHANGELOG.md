@@ -3,10 +3,12 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
-## 0.7.9 — 2026-10-23: keep alternative headings with their choices
+## 0.7.9 — 2026-10-23: keep alternative cards together
 
-- A printed chill/active alternative heading now stays on the same page as its
-  first choice, preventing an orphaned heading at the bottom of a dense day.
+- A printed chill or active alternative card stays on one page instead of
+  splitting its heading and choices across two sheets.
+- The compact alternative summary hides the slot-alternative block that already
+  appears in the recommended programme, so both variants fit where space allows.
 
 ## 0.7.8 — 2026-10-23: alternatives use the remaining printed space
 
