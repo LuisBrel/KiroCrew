@@ -168,6 +168,38 @@ class DegreeProgressTests(unittest.TestCase):
                          {"1": 6, "2": 6, "3": 6, "4": 6, "5": 13, "6": 21})
         self.assertFalse(out["plan_completeness"]["later_credit_selection_known"])
 
+    def test_handbook_catalog_keeps_every_assessment_and_shared_option(self):
+        catalog = dp.handbook_catalog()
+        modules = catalog["modules"]
+        groups = catalog["semester_groups"]
+        by_code = {module["code"]: module for module in modules}
+
+        self.assertEqual(len(modules), len(by_code), "catalog module codes must be unique")
+        self.assertEqual(len(by_code), 50)
+        self.assertEqual(sum(len(codes) for codes in groups.values()), 58)
+        self.assertEqual(set().union(*map(set, groups.values())), set(by_code))
+
+        for semester, codes in groups.items():
+            expected = {
+                code for code, module in by_code.items()
+                if int(semester) in module["semester_groups"]
+            }
+            self.assertEqual(set(codes), expected)
+
+        for module in modules:
+            self.assertTrue(module["assessment_summary"].strip(), module["code"])
+            self.assertGreater(module["credits"], 0, module["code"])
+            self.assertGreater(module["workload_hours"], 0, module["code"])
+            self.assertTrue(module["course_codes"], module["code"])
+            self.assertTrue(module["source_pages"], module["code"])
+
+        shared = [module for module in modules if len(module["semester_groups"]) > 1]
+        self.assertEqual(len(shared), 8)
+        self.assertTrue(all(module["semester_groups"] == [5, 6] for module in shared))
+        self.assertTrue(all(
+            module["selection_status"] == "not-identified-in-handbook" for module in shared
+        ))
+
     def test_scheduled_and_no_plan_graduation_are_distinct(self):
         out = self.save_user()
         scenarios = out["scenarios"]

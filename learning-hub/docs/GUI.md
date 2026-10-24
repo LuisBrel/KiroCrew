@@ -21,7 +21,7 @@ UI, which was deleted with a backup (C2: 65 files).
 
 ## Screens
 
-Tabs: Home, Degree, Study, Tutor, Practice, Progress, Library, Content studio. Side links:
+Tabs: Home, Degree, Modules, Study, Tutor, Practice, Progress, Library, Content studio. Side links:
 Notes, Sources, Owner tools. The registry is `app/views/index.mjs` (F9: each view module
 exports `mount(el, ctx) -> dispose`, `ctx = {api, store, navigate, render, dialog,
 toast}`; a missing module shows a plain "not built yet" card).
@@ -31,6 +31,10 @@ toast}`; a missing module shows a plain "not built yet" card).
 - **Degree**: completed and remaining credits, elapsed calendar, observed and required
   credit rates, the linear forecast, passed/enrolled/pending modules, timer-confirmed
   study by day/week/30 days/year, streak and the daily minimum.
+- **Modules**: all six handbook semester groups, with 50 unique modules and their CP,
+  workload, assessment type, prerequisites, source pages and current transcript status.
+  Fixed-core modules and semester-5/6 catalogue options are labelled separately; eight
+  shared options are counted once, and recognised equivalents add no duplicate credit.
 - **Study**: one section of the published guide at a time, with focus box, hints and
   answers inline, glossary popover, diagram zoom, section tick, Listen (browser voice).
 - **Tutor**: the course tutor's transcript; tutor rows render through the server

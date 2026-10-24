@@ -96,7 +96,7 @@ export function mount(el, ctx) {
         h('div', null, h('span', {class: 'lh-small', text: 'Calendar'}), bar((p.elapsedRatio || 0) * 100, {label: 'Calendar elapsed'}))),
       h('p', {class: 'lh-small', dataset: {part: 'career-next'}},
         `${p.remaining} credits remain. Required: ${number(requiredWeek, 2)} credits/week or ${number(requiredMonth, 2)} per 30 days.`),
-      scheduled || noPlan ? h('p', {class: 'lh-small lh-degree-home-drift', dataset: {part: 'career-drift'}},
+      scheduled || noPlan ? h('p', {class: 'lh-small lh-degree-home-drift', dataset: {part: 'career-drift', scheduled: scheduled || '', noPlan: noPlan || ''}},
         `${scheduled ? `Scheduled target: ${date(scheduled)}.` : ''}${noPlan ? ` Continuing the old pace projects ${date(noPlan)}.` : ''}`) : null,
       button('See exact position and next module', {icon: 'cap', primary: true, onClick: () => navigate({view: 'degree'})}));
   }

@@ -2,6 +2,25 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.18.0 — 2026-10-24: complete module catalogue and time-based learning rate
+
+- **Every handbook module now has a dedicated screen.** The new Modules tab renders all six
+  semester groups, covering 50 unique modules in 58 catalogue placements. Each card shows module
+  and course codes, CP, workload hours, assessment type, prerequisites, handbook pages and current
+  transcript status.
+- **Catalog options cannot masquerade as selected modules.** Semesters 1-4 are labelled fixed core.
+  Semesters 5-6 remain options that the supplied handbook does not assign to this learner; the
+  eight modules listed in both later semesters carry a shared-option badge and count once.
+- **Recognition stays explicit.** `DLBCSIAW` academic work is shown as passed, while the
+  `DLBIAWITT` equivalent is marked as recognition with zero extra credits.
+- **Learning rate now shows recorded time and credit pace together.** Day, week, 30-day and year
+  rows show timer-confirmed minutes or hours, study days and average time per study day beside
+  observed and required credit pace. A measured zero stays `0 min`; a failed summary stays
+  unavailable instead of becoming zero.
+- **Mobile and accessibility stay intact.** The rate table reflows into labelled cards on narrow
+  screens, semester groups are native disclosure controls, and the catalogue has explicit
+  loading, retry and refresh states.
+
 ## 0.17.1 — 2026-10-24: degree totals refresh after study
 
 - **Returning to Degree reloads the live position.** The Degree view remains mounted while the

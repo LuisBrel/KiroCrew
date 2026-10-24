@@ -142,6 +142,36 @@ export function minutesText(value) {
   return formatMinutes(value) ?? '—';
 }
 
+/** One display-ready row per learning-rate period. Recorded time is focus-timer
+ * evidence; credit pace is transcript/planning evidence and is never inferred
+ * from time. Missing values stay null so the UI can distinguish unavailable
+ * time from a measured zero. */
+export function learningRatePeriods(data, summary) {
+  const pulse = studyPulse(summary);
+  const observed = data?.pace?.observed || {};
+  const required = data?.pace?.required || {};
+  return [
+    {key: 'day', label: 'Day', studyMinutes: pulse.today, studyDays: pulse.studyDays.day,
+      observed: observed.credits_per_day, required: required.credits_per_day, unit: 'day'},
+    {key: 'week', label: 'Week', studyMinutes: pulse.week, studyDays: pulse.studyDays.week,
+      observed: observed.credits_per_week, required: required.credits_per_week, unit: 'week'},
+    {key: 'month', label: '30 days', studyMinutes: pulse.month, studyDays: pulse.studyDays.month,
+      observed: observed.credits_per_30_days, required: required.credits_per_30_days, unit: '30 days'},
+    {key: 'year', label: 'Year', studyMinutes: pulse.year, studyDays: pulse.studyDays.year,
+      observed: observed.credits_per_year, required: required.credits_per_year, unit: 'year'},
+  ];
+}
+
+export function recordedStudyDetail(minutes, studyDays) {
+  const m = finite(minutes);
+  if (m === null) return 'time unavailable';
+  const days = finite(studyDays);
+  if (days === null) return 'study days unavailable';
+  if (days === 0) return m === 0 ? 'no focus time recorded' : '0 study days';
+  const average = minutesText(m / days);
+  return `${whole(days)} study ${days === 1 ? 'day' : 'days'} · avg ${average} per study day`;
+}
+
 function displayDate(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return '';
   const d = new Date(`${value}T00:00:00Z`);
@@ -164,19 +194,20 @@ function percentCard(label, value, detail, testId) {
     h('span', {class: 'lh-small', text: detail}));
 }
 
-function rateRows(data) {
-  const observed = data?.pace?.observed || {};
-  const required = data?.pace?.required || {};
-  const periods = [
-    ['Day', observed.credits_per_day, required.credits_per_day],
-    ['Week', observed.credits_per_week, required.credits_per_week],
-    ['30 days', observed.credits_per_30_days, required.credits_per_30_days],
-    ['Year', observed.credits_per_year, required.credits_per_year],
-  ];
-  return periods.map(([period, now, need]) => h('tr', null,
-    h('th', {attrs: {scope: 'row'}, text: period}),
-    h('td', {class: 'lh-num', text: `${rate(now, 3)} credits`}),
-    h('td', {class: 'lh-num', text: `${rate(need, 3)} credits`})));
+function rateRows(data, summary) {
+  return learningRatePeriods(data, summary).map(row => h('tr', {dataset: {period: row.key}},
+    h('th', {attrs: {scope: 'row'}, text: row.label}),
+    h('td', {class: 'lh-degree-rate-time', dataset: {part: 'study-time', label: 'Recorded focus time'}},
+      h('span', {class: 'lh-degree-sr-only', text: 'Recorded focus time'}),
+      h('span', {class: 'lh-degree-rate-value'},
+        h('strong', {text: minutesText(row.studyMinutes)}),
+        h('span', {class: 'lh-small', text: recordedStudyDetail(row.studyMinutes, row.studyDays)}))),
+    h('td', {class: 'lh-num', dataset: {label: 'Observed credit pace'}},
+      h('span', {class: 'lh-degree-sr-only', text: 'Observed credit pace'}),
+      `${rate(row.observed, 3)} credits/${row.unit}`),
+    h('td', {class: 'lh-num', dataset: {label: 'Required credit pace'}},
+      h('span', {class: 'lh-degree-sr-only', text: 'Required credit pace'}),
+      `${rate(row.required, 3)} credits/${row.unit}`)));
 }
 
 function passedRows(data) {
@@ -276,11 +307,11 @@ function planScenarios(data) {
     h('h2', {text: 'Scheduled plan vs drift'}),
     h('div', {class: 'lh-degree-two'},
       h('div', {class: 'lh-degree-mini', dataset: {part: 'scheduled-outcome'}},
-        h('strong', {text: displayDate(scheduled.projected_graduation_date) || 'Unknown'}),
+        h('strong', {dataset: {date: scheduled.projected_graduation_date || ''}, text: displayDate(scheduled.projected_graduation_date) || 'Unknown'}),
         h('span', {class: 'lh-kicker', text: 'If the scheduled target is followed'}),
         h('span', {class: 'lh-small', text: scheduled.condition || 'Requires every remaining credit to meet the planned pace.'})),
       h('div', {class: 'lh-degree-mini', dataset: {part: 'no-plan-outcome'}},
-        h('strong', {text: displayDate(noPlan.projected_graduation_date) || 'Unknown'}),
+        h('strong', {dataset: {date: noPlan.projected_graduation_date || ''}, text: displayDate(noPlan.projected_graduation_date) || 'Unknown'}),
         h('span', {class: 'lh-kicker', text: 'If behaviour continues unchanged'}),
         h('span', {class: 'lh-small', text: noPlanDelay(noPlan) || 'Delay unavailable'}),
         noPlan.projected_graduation_excluding_prestart
@@ -491,11 +522,13 @@ export function mount(el, ctx) {
 
     const pace = h('section', {class: 'lh-card', dataset: {part: 'degree-pace'}},
       h('h2', {text: 'Learning rate'}),
-      h('p', {class: 'lh-small', text: 'Observed uses completed transcript credit. Required is the remaining credit divided by the time left.'}),
+      h('p', {class: 'lh-small', text: 'Recorded study is measured focus-timer time. It is not evidence of a completed credit. Observed credit pace comes from the transcript; required credit pace is the remaining credit divided by the time left.'}),
       h('div', {class: 'lh-degree-table-wrap'},
-        h('table', {class: 'lh-table lh-degree-table', dataset: {part: 'rate-table'}},
-          h('thead', null, h('tr', null, ['Period', 'Observed', 'Required'].map(text => h('th', {attrs: {scope: 'col'}, text})))),
-          h('tbody', null, rateRows(data)))),
+        h('table', {class: 'lh-table lh-degree-table', dataset: {part: 'rate-table', state: summary ? 'ready' : 'unavailable'}},
+          h('thead', null, h('tr', null, ['Period', 'Recorded focus time', 'Observed credit pace', 'Required credit pace'].map(text => h('th', {attrs: {scope: 'col'}, text})))),
+          h('tbody', null, rateRows(data, summary)))),
+      !summary ? h('p', {class: 'lh-small', dataset: {part: 'rate-time-unavailable'}, text: 'Study time is unavailable right now. No zero has been substituted.'}) : null,
+      summary && summaryError ? h('p', {class: 'lh-small', dataset: {part: 'rate-time-stale'}, text: `Showing saved study totals. ${summaryError}`}) : null,
       h('p', {class: 'lh-small'}, `Observed basis: ${observed.basis || 'unknown'}.`));
 
     const scenarios = planScenarios(data);

@@ -21,6 +21,7 @@ NOT_BUILT = {}  # every F9 view module now exists (B4 and C2 built them)
 BUILT_B4 = {'study': 'Study', 'tutor': 'Tutor', 'notes': 'Notes', 'sources': 'Sources'}
 BUILT_C2 = {'practice': 'Practice', 'progress': 'Progress', 'library': 'Library', 'studio': 'Content studio', 'owner': 'Owner tools'}
 BUILT_DEGREE = {'degree': 'Degree'}
+BUILT_MODULES = {'modules': 'Modules'}
 
 
 def url(rel):
@@ -318,8 +319,8 @@ res.notes = [home.plainNote('Work through sec-1-3 next.', outline), home.plainNo
              home.plainNote('Read the whole well-known proof.', outline), home.plainNote('', outline)];
 console.log(JSON.stringify(res));
 """)
-    assert out['ids'] == ['home', 'degree', 'study', 'tutor', 'practice', 'progress', 'library', 'studio', 'notes', 'sources', 'owner']
-    assert out['tabs'] == ['home', 'degree', 'study', 'tutor', 'practice', 'progress', 'library', 'studio']
+    assert out['ids'] == ['home', 'degree', 'modules', 'study', 'tutor', 'practice', 'progress', 'library', 'studio', 'notes', 'sources', 'owner']
+    assert out['tabs'] == ['home', 'degree', 'modules', 'study', 'tutor', 'practice', 'progress', 'library', 'studio']
     for label in out['labels']:
         assert re.fullmatch(r'[A-Z][a-z]+(?: [a-z]+)*', label), label
     assert out['studio'].endswith('/ui/app/content-studio.mjs') and out['study'].endswith('/ui/app/views/study.mjs')
@@ -359,7 +360,7 @@ def test_boot_shows_course_nav_and_home(harness):
     assert page.locator('[data-part="note"]').inner_text().endswith('Work through the ratio test example in Convergence tests, then try the three practice questions.')
     page.wait_for_selector('.lh-weak li')
     assert page.locator('.lh-weak li strong').all_inner_texts() == ['Geometric series with a negative ratio', 'Limits of functions']
-    assert page.locator('[role="tablist"]').count() == 1 and page.locator('[role="tab"]').count() == 7
+    assert page.locator('[role="tablist"]').count() == 1 and page.locator('[role="tab"]').count() == 9
     assert page.locator('.lh-stat-num').nth(1).inner_text() == '2 h 22 min'
     assert_clean(h)
 
@@ -472,7 +473,7 @@ def test_u11_tabs_follow_the_wai_aria_pattern(harness):
     page.keyboard.press('Home'); assert active() == 'lh-tab-home'
     page.keyboard.press('End'); assert active() == 'lh-tab-studio'
     page.keyboard.press('Home')
-    for _ in range(4):
+    for _ in range(5):
         page.keyboard.press('ArrowRight')
     assert active() == 'lh-tab-practice'
     page.keyboard.press('Enter')
@@ -511,7 +512,7 @@ def test_f9_every_later_view_shows_a_plain_not_built_card(harness):
         card = page.wait_for_selector(f'#lh-panel-{view} [data-state="not-built"]')
         assert card.query_selector('h2').inner_text() == f'{label} is not built yet'
         assert page.locator('[role="alert"]').count() == 0
-    for view, label in {**BUILT_B4, **BUILT_C2, **BUILT_DEGREE}.items():  # built: they mount, never the "not built" card
+    for view, label in {**BUILT_B4, **BUILT_C2, **BUILT_DEGREE, **BUILT_MODULES}.items():  # built: they mount, never the "not built" card
         trigger = page.locator(f'#lh-tab-{view}') if page.locator(f'#lh-tab-{view}').count() else page.locator(f'.lh-side-links button[data-view="{view}"]')
         trigger.click()
         page.wait_for_selector(f'#lh-panel-{view}[data-state="ready"]')

@@ -181,6 +181,24 @@ export const STUDY = {
   },
 };
 
+function zeroStudy() {
+  const target = STUDY.daily_goal.target_minutes;
+  return {
+    ...STUDY,
+    totals: {
+      ...STUDY.totals,
+      today_minutes: 0, week_minutes: 0, month_minutes: 0, year_minutes: 0,
+      all_time_minutes: 0, completed_sessions: 0,
+      study_days: {day: 0, week: 0, month: 0, year: 0},
+      current_streak_days: 0, study_today: false, last_study_date: null,
+    },
+    daily_goal: {
+      ...STUDY.daily_goal, progress_minutes: 0, progress_ratio: 0,
+      remaining_minutes: target, needs_checkin: true,
+    },
+  };
+}
+
 function fail() {
   const e = new Error('HTTP 503: degree fixture unavailable');
   e.status = 503;
@@ -194,6 +212,7 @@ export const routes = [
     pattern: new RegExp(`^${API}/study/summary$`),
     handle: () => {
       if (window.__lhHarness?.summaryFail) fail();
+      if (window.__lhHarness?.summaryZero) return zeroStudy();
       if (window.__lhHarness?.summaryNoGoal) return {...STUDY, prefs: {daily_goal_minutes: null},
         daily_goal: {target_minutes: null, progress_minutes: 45, progress_ratio: null,
           remaining_minutes: null, needs_checkin: null, window: 'today'}};

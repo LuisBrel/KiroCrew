@@ -285,6 +285,10 @@
 .lh-degree-table th, .lh-degree-table td { padding: 9px 8px; border-bottom: 1px solid var(--lh-border); text-align: left; vertical-align: top; }
 .lh-degree-table th { color: var(--lh-muted); font-weight: 600; }
 .lh-degree-table .lh-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lh-degree-table .lh-degree-rate-time { min-width: 155px; text-align: right; white-space: normal; }
+.lh-degree-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.lh-degree-rate-value { display: grid; gap: 2px; }
+.lh-degree-rate-time strong { font-variant-numeric: tabular-nums; }
 .lh-degree-date { margin: 6px 0 10px; font: 400 26px/1.3 var(--lh-serif); }
 .lh-degree-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 14px 0; }
 .lh-degree-mini { display: grid; gap: 4px; padding: 14px; border: 1px solid var(--lh-border); border-radius: var(--lh-r); background: var(--lh-bg); }
@@ -298,6 +302,43 @@
 .lh-degree-caveat { color: var(--lh-warning); }
 .lh-degree details > summary { cursor: pointer; font-weight: 650; }
 .lh-degree details[open] > summary { margin-bottom: 14px; }
+
+/* Modules: all handbook groups, with transcript state kept beside catalog truth. */
+.lh-modules-intro { border-left: 5px solid var(--lh-accent); }
+.lh-modules-actions { margin-top: 14px; }
+.lh-modules-summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 16px 0; }
+.lh-modules-summary-grid .lh-degree-mini { min-width: 0; }
+.lh-modules-jumps { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0 16px; }
+.lh-app .lh-modules-jump { min-height: 36px; padding: 7px 10px; font-size: 12px; }
+.lh-modules-recognition-card { border-left: 4px solid var(--lh-warning); }
+.lh-modules-recognition-card p { margin-bottom: 0; }
+.lh-modules-semester > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  cursor: pointer; list-style-position: outside;
+}
+.lh-modules-semester[open] > summary { margin-bottom: 16px; padding-bottom: 13px; border-bottom: 1px solid var(--lh-border); }
+.lh-modules-semester-title { display: grid; gap: 3px; }
+.lh-modules-semester-title strong { font: 400 21px/1.3 var(--lh-serif); }
+.lh-modules-note { margin-top: -4px; }
+.lh-modules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.lh-modules-card {
+  display: grid; align-content: start; gap: 11px; min-width: 0; padding: 14px;
+  border: 1px solid var(--lh-border); border-left: 4px solid var(--lh-border);
+  border-radius: var(--lh-r); background: var(--lh-bg);
+}
+.lh-modules-card.lh-modules-success { border-left-color: var(--lh-success); }
+.lh-modules-card.lh-modules-warning { border-left-color: var(--lh-warning); }
+.lh-modules-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.lh-modules-card-head > div { display: grid; gap: 3px; min-width: 0; }
+.lh-modules-card-head strong { line-height: 1.35; }
+.lh-modules-code { color: var(--lh-muted); font: 11px/1.4 var(--lh-mono); overflow-wrap: anywhere; }
+.lh-modules-meta { gap: 5px; }
+.lh-modules-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 5px 10px; margin: 0; font-size: 12px; }
+.lh-modules-facts dt { color: var(--lh-muted); font-weight: 600; }
+.lh-modules-facts dd { margin: 0; overflow-wrap: anywhere; }
+.lh-modules-facts code { overflow-wrap: anywhere; }
+.lh-modules-recognition { margin: 0; padding: 9px 10px; border-radius: var(--lh-r); background: var(--lh-soft); color: var(--lh-warning); font-size: 12px; }
+.lh-modules-card-foot { margin-top: auto; align-items: center; gap: 8px; }
 .lh-units { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .lh-app .lh-unit-row {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; width: 100%; padding: 10px 12px;
@@ -406,6 +447,18 @@
   .lh-stats { grid-template-columns: minmax(0, 1fr); }
   .lh-degree-percent-grid, .lh-degree-bars, .lh-degree-two, .lh-degree-home-bars { grid-template-columns: minmax(0, 1fr); }
   .lh-degree-hero-head { display: grid; }
+  .lh-degree-table[data-part="rate-table"] thead { display: none; }
+  .lh-degree-table[data-part="rate-table"], .lh-degree-table[data-part="rate-table"] tbody { display: block; width: 100%; }
+  .lh-degree-table[data-part="rate-table"] tr { display: grid; gap: 8px; padding: 13px 0; border-bottom: 1px solid var(--lh-border); }
+  .lh-degree-table[data-part="rate-table"] th,
+  .lh-degree-table[data-part="rate-table"] td { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 10px; padding: 0; border: 0; }
+  .lh-degree-table[data-part="rate-table"] tr > th { display: block; color: var(--lh-text); font: 600 14px/1.35 var(--lh-sans); }
+  .lh-degree-table[data-part="rate-table"] td::before { content: attr(data-label); color: var(--lh-muted); font-size: 11px; font-weight: 600; text-align: left; }
+  .lh-degree-table[data-part="rate-table"] .lh-num { text-align: right; white-space: normal; }
+  .lh-degree-table[data-part="rate-table"] .lh-degree-rate-time { min-width: 0; }
+  .lh-modules-summary-grid { grid-template-columns: minmax(0, 1fr); }
+  .lh-modules-semester > summary, .lh-modules-card-head { align-items: flex-start; }
+  .lh-modules-facts { grid-template-columns: minmax(0, 1fr); }
   .lh-app .lh-input, .lh-search input { font-size: 16px; }
   .lh-title { font-size: 25px; }
 }
@@ -418,7 +471,8 @@
 }
 @media (forced-colors: active) {
   .lh-app .lh-btn, .lh-card, .lh-app .lh-input, .lh-badge, .lh-course-box, .lh-search, .lh-seg, .lh-app .lh-choice, .lh-stat { border: 1px solid CanvasText; }
-  .lh-degree-action-num, .lh-degree-mini, .lh-degree-modules > li, .lh-degree-percent { border: 1px solid CanvasText; }
+  .lh-degree-action-num, .lh-degree-mini, .lh-degree-modules > li, .lh-degree-percent,
+  .lh-modules-card, .lh-modules-recognition { border: 1px solid CanvasText; }
   .lh-app .lh-tabs [role="tab"][aria-selected="true"], .lh-app .lh-sec[aria-current="page"],
   .lh-side-links button[aria-current="page"], .lh-seg input:checked + label, .lh-app .lh-choice[aria-current="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
   .lh-bar { border: 1px solid CanvasText; }

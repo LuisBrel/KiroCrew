@@ -9,6 +9,7 @@ const SHAPES = {
   chat: [['path', {d: 'M5 5h14a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 16h-7l-4.5 3.5V16H5a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 5 5z'}]],
   target: [['circle', {cx: 12, cy: 12, r: 8.5}], ['circle', {cx: 12, cy: 12, r: 4.5}], ['circle', {cx: 12, cy: 12, r: 1}]],
   chart: [['path', {d: 'M4 20h16'}], ['path', {d: 'M7 16v-5'}], ['path', {d: 'M12 16V7'}], ['path', {d: 'M17 16v-8'}]],
+  list: [['circle', {cx: 5, cy: 7, r: 1}], ['circle', {cx: 5, cy: 12, r: 1}], ['circle', {cx: 5, cy: 17, r: 1}], ['path', {d: 'M9 7h10M9 12h10M9 17h10'}]],
   library: [['rect', {x: 4, y: 4, width: 4, height: 16, rx: 1}], ['rect', {x: 10, y: 4, width: 4, height: 16, rx: 1}], ['path', {d: 'm16.5 5.2 3.6 14.3'}]],
   sparkle: [['path', {d: 'M12 3.5 13.8 9l5.7 1.8-5.7 1.8L12 18.5l-1.8-5.9-5.7-1.8L10.2 9z'}], ['path', {d: 'M19 3v3M17.5 4.5h3'}]],
   note: [['path', {d: 'M6 3.5h9l3.5 3.5v13.5H6z'}], ['path', {d: 'M15 3.5V7h3.5'}], ['path', {d: 'M9 12h6M9 15.5h6'}]],
