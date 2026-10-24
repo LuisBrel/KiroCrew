@@ -60,7 +60,7 @@ class ImageTests(unittest.TestCase):
         self.assertEqual(media.licensed_images(self.root / "data", SLUG), {})
         from render_trip_artifact import render
 
-        result = render(SLUG)
+        result = render(SLUG, edition="full", _approval_verified=True)
         self.assertEqual(result["images"], 0)
         html = (self.root / "data" / "trips" / SLUG / "trip.html").read_text(encoding="utf-8")
         self.assertNotIn("base64", html)
@@ -73,7 +73,7 @@ class ImageTests(unittest.TestCase):
 
         from render_trip_artifact import render
 
-        result = render(SLUG)
+        result = render(SLUG, edition="full", _approval_verified=True)
         self.assertEqual(result["images"], 1)
         html = (self.root / "data" / "trips" / SLUG / "trip.html").read_text(encoding="utf-8")
         self.assertIn("data:image/png;base64,", html)
@@ -170,7 +170,7 @@ class AdmitTests(unittest.TestCase):
         self.assertEqual(recorded.returncode, 0, recorded.stdout + recorded.stderr)
         from render_trip_artifact import render
 
-        result = render(SLUG)
+        result = render(SLUG, edition="full", _approval_verified=True)
         self.assertEqual(result["images"], 1)
         html = (self.root / "data" / "trips" / SLUG / "trip.html").read_text(encoding="utf-8")
         for phrase in ("data:image/png;base64,", "CC-BY-SA", "A. Photographer", "https://commons.example/view"):

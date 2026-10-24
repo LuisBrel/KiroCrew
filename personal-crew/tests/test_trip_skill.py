@@ -67,8 +67,8 @@ class RouterTests(unittest.TestCase):
     def test_the_gates_and_the_budget_are_declared(self) -> None:
         text = flat(SKILL.read_text(encoding="utf-8"))
         for phrase in (
-            "at most 5 concurrent",
-            "at most 12 per run",
+            "at most 8 per wave",
+            "two waves or 16 child runs",
             "depth 1",
             "Two checkpoints",
             "Nothing is booked",
@@ -79,8 +79,8 @@ class RouterTests(unittest.TestCase):
             "Delivery phases and artifact gates",
             "Silence is not approval for a later phase",
             "Carried review edition",
-            "explicitly asks for the complete or final edition",
-            "conductor explains these gates",
+            "explicitly approves the route, prices and locations",
+            "conductor owns these gates",
         ):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, text)
@@ -90,6 +90,14 @@ class RouterTests(unittest.TestCase):
 
     def test_working_mode_is_honoured(self) -> None:
         self.assertIn("Teach me, Build with me, Execute and report", SKILL.read_text(encoding="utf-8"))
+
+    def test_discovery_and_probes_run_before_the_priced_shortlist(self) -> None:
+        from tripdesk.limits import STAGES
+
+        self.assertLess(STAGES.index("research"), STAGES.index("shortlist"))
+        text = flat(SKILL.read_text(encoding="utf-8"))
+        self.assertIn("Broad discovery → Informed probes", text)
+        self.assertIn("three to six questions based on that research", text)
 
     def test_the_manifest_declares_the_skill(self) -> None:
         self.assertIn("skills/trip-planner", MANIFEST["skills"])

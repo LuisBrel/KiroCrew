@@ -43,15 +43,18 @@ composing; this file is the router and the gate contract, not the manual.
 | Where a fact may come from; prices, citation and freshness | [`references/provenance.md`](references/provenance.md) |
 | Reading the open web without being steered by it | [`references/injection-safety.md`](references/injection-safety.md) |
 | The finished plan: sections, labels, day cards, the pitch | [`references/output-format.md`](references/output-format.md) |
+| Broad discovery, informed probing questions and customization | [`references/customization.md`](references/customization.md) |
 | The workspace on disk and what the checker enforces | [`references/state-schema.md`](references/state-schema.md) |
 | Reusable iMessage alerts for fares, tickets or availability | the `opportunity-alerts` skill |
 | Venue facts (hours, address, price, booking, constraints) | [`../../sops/venue-verification.md`](../../sops/venue-verification.md) |
 | Driving a website, a search box, a booking page | the `ego-browser` skill and its site packs |
 
-Standard run: **Intake → Profile → Three route hypotheses → Shortlist → Research →
-Compose → Check → Present.** The existing stages are completed with
-`trip.py advance <slug> --stage <stage>`. Two checkpoints are mandatory and stop for
-the user: the intake confirmation, and the choice from a priced shortlist.
+Standard run: **Intake → Profile → Broad discovery → Informed probes → Three route
+hypotheses → Selected-route research → Compose → Check → Present.** The existing
+stages are completed with `trip.py advance <slug> --stage <stage>`. Two checkpoints
+are mandatory and stop for the user: the intake confirmation, and the choice from a
+priced shortlist. One further probe round follows discovery and precedes the
+shortlist.
 
 ### Delivery phases and artifact gates
 
@@ -59,26 +62,36 @@ the user: the intake confirmation, and the choice from a priced shortlist.
    Stop after one compact recap.
 1. **Plan shape.** Record the destination profile and a route skeleton. No HTML,
    PDF, evidence appendix or dashboard publication is produced in this phase.
-2. **Priced shortlist.** Show three materially different complete routes with
+2. **Broad discovery.** Research every lane and build a candidate bank of cities,
+   towns, neighbourhoods, day trips, day/night experiences, food, events, stays,
+   practical dependencies and low-incline alternatives. Do not choose the final route
+   from an uninformed questionnaire.
+3. **Informed probes.** Ask three to six questions based on that research. Explain why
+   each answer changes the route, price, location, experience or booking work, and
+   provide a default. Record the answers in the workspace.
+4. **Priced shortlist.** Show three materially different complete routes with
    cities, nights, costs, highlights and tradeoffs. Stop and wait for the pick.
-3. **Focused research.** Research only the selected route: transport, stays,
+5. **Focused research.** Research only the selected route: transport, stays,
    activities, events, food, local transit, entry/money and access. Work in chat
    and structured workspace data; do not create a final artifact yet.
-4. **Compose and check.** Build the daily programme, run the gate and return a
+6. **Compose and check.** Build the daily programme, run the gate and return a
    concise one-screen preview with remaining gaps. Correct failures before
    presenting the plan.
-5. **Carried review edition.** Only when the user asks to see or carry the plan,
+7. **Carried review edition.** Only when the user asks to see or carry the plan,
    render the compact field guide. This is the normal review artifact and the CLI
    default: `trip.py render <slug>` or the explicit
    `trip.py render <slug> --edition pocket`.
-6. **Full audit delivery.** Render the full HTML, `PROVENANCE.md`, evidence
+8. **Full audit delivery.** Render the full HTML, `PROVENANCE.md`, evidence
    appendix, PDF and dashboard publication only after the compact plan has been
-   reviewed and the user explicitly asks for the complete or final edition:
-   `trip.py render <slug> --edition full`.
+   reviewed and the user explicitly approves the route, prices and locations:
+   `trip.py approve-final <slug> --approved "<their exact words>"`, then
+   `trip.py render <slug> --edition full`. Final approval refuses stale price,
+   venue or advisory evidence; refresh it first.
 
 Silence is not approval for a later phase. Do not generate a full report merely
-because intake or research exists. The conductor explains these gates and routes
-the work; `personal-assistant` executes the trip plan.
+because intake or research exists. The conductor owns these gates and starts bounded
+background research/execution tasks; the person does not need to open another chat or
+carry context between agents.
 
 For a country, region or full holiday, the default shortlist is **three complete
 plans**, not three cosmetic totals: each carries a route, cities and nights,
@@ -210,21 +223,25 @@ pending alerts under `data/alerts/`.
 ## Fan-out and state
 
 Discovery may fan out **one agent per independent domain** — transport, lodging,
-days and venues, rules and money — at most 5 concurrent, at most 12 per run, depth
-1, returns capped near 4 KB, and large output written to disk with its path
-returned. A script checks anything checkable: `passmath` decides passes, `check`
-decides completeness. Never raise these limits inside the skill; if a trip needs
-more, say so and ask.
+days and venues, rules and money — at most 8 per wave, 10 turns each, two waves or
+16 child runs before a fresh owner yes, depth 1, returns capped near 4 KB, and
+large output written to disk with its path returned. KiroCrew may queue fewer when
+host capacity is tight. A script checks anything checkable: `passmath` decides
+passes, `check` decides completeness. Never raise these limits inside the skill; if
+a trip needs more, say so and ask.
 
 State lives in `data/trips/<slug>/` (git-ignored, kept across app updates): the
 request, the profile, the skeleton, `sources.jsonl`, one quarantine card per page
 read, the compared options, the plan, the artifact and the media. Repeat
 preferences (home airport, loyalty, seat and baggage habits, dietary needs,
-passport expiry) live in this skill's private `state/` profile, which the planner
-maintains and reports back.
+passport expiry) live in `data/trips/_planner-profile.json`, written only through
+`trip.py preferences save --file <json>` with mode 0600. It accepts planning
+preferences and passport expiry, never a passport number, payment detail or
+credential.
 
-The offline surface is `trip.py`: `init`, `profile`, `skeleton`, `check`, `status`,
-`sources`, `compare`, `passmath`, `stay`, `rules`, `pricecards`, `advance`, `clock`,
+The offline surface is `trip.py`: `init`, `profile`, `preferences`, `skeleton`,
+`check`, `status`, `sources`, `compare`, `passmath`, `stay`, `rules`, `pricecards`,
+`advance`, `clock`, `approve-final`,
 `render`, `fetch`, `media`, `retention`, `export`, `record`.
 `render` writes the carried field guide by default; `render --edition full` writes
 the complete audit artifact only after approval. `compare` ranks the shortlist and
@@ -266,7 +283,7 @@ writes the later complete `trip.html` audit artifact after explicit approval.
 The pocket page carries the route, stay decisions, daily programme and compact
 source markers, hides only the repeated comparison and full-claim appendix, and
 does not fork or re-research the plan. It links back to the full edition only
-when that file already exists.
+when that file exists under a current, valid final approval.
 
 **A trip exists once its intake does.** Every command that reads or writes one refuses a
 slug with no workspace (`ok: false`, exit 2) rather than reporting an empty success, and

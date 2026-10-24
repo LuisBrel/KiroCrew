@@ -39,6 +39,13 @@ class FullComparisonGateTests(unittest.TestCase):
         self.assertEqual(len({full_comparison.route_signature(a["route"])
                               for a in options["alternatives"]}), 3)
 
+    def test_full_route_final_approval_requires_three_informed_choices(self) -> None:
+        with self.assertRaisesRegex(ValueError, "three to six research-informed"):
+            workspace.approve_final(
+                SLUG,
+                "I approve this route, price and location set",
+            )
+
     def test_mixed_legacy_and_shared_stay_groups_match_by_city_and_nights(self) -> None:
         path = self.dir / "stays.json"
         stays = json.loads(path.read_text(encoding="utf-8"))
@@ -157,7 +164,7 @@ class DecisionBoardRenderTests(unittest.TestCase):
         tripfix.add_full_comparison(self.root)
         from render_trip_artifact import render
 
-        self.result = render(SLUG)
+        self.result = render(SLUG, edition="full", _approval_verified=True)
         self.html = (self.root / "data" / "trips" / SLUG / "trip.html").read_text(encoding="utf-8")
 
     def tearDown(self) -> None:
@@ -273,7 +280,7 @@ class DecisionBoardRenderTests(unittest.TestCase):
         }), encoding="utf-8")
         from render_trip_artifact import render
 
-        render(SLUG)
+        render(SLUG, edition="full", _approval_verified=True)
         html = (trip_dir / "trip.html").read_text(encoding="utf-8")
         card = html.split('data-city="Tokyo"', 1)[1].split("</article>", 1)[0]
         plan_a = card.split("Plan A · 4 night(s)", 1)[1].split("</div></div>", 1)[0]
@@ -300,7 +307,7 @@ class DecisionBoardRenderTests(unittest.TestCase):
         request_path.write_text(json.dumps(request), encoding="utf-8")
         from render_trip_artifact import render
 
-        render(SLUG)
+        render(SLUG, edition="full", _approval_verified=True)
         html = (self.root / "data" / "trips" / SLUG / "trip.html").read_text(encoding="utf-8")
         for phrase in ("Travel brief", "balanced, one anchor per day", "food, craft",
                        "no shared dorm", "private room with a kitchen",

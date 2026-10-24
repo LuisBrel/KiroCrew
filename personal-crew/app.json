@@ -1,8 +1,8 @@
 {
   "name": "personal-crew",
-  "version": "0.7.12",
+  "version": "0.7.13",
   "displayName": "Personal Crew",
-  "description": "Personal-assistant skills for Luis: iCloud and Google Workspace accounts, daily briefings, event-only opportunity alerts, date planning, and destination-agnostic trip planning for countries, cities, regions and multi-country routes (Trip Desk: three complete alternatives, phased delivery, a detailed route atlas and city pitches, licensed visuals or source links, a morning-to-night programme with local experiences and slot alternatives, low-incline effort limits, per-city hotel/hostel/private-room/apartment/Airbnb/guesthouse comparisons, direct links, a ten-lane coverage gate, day-by-day planning, a compact pocket review edition and a separately requested full audit edition), LinkedIn posts and the spoken voice brief, bundled Protocol source and the vendor-managed ego-browser adapter.",
+  "description": "Personal-assistant skills for Luis behind one conductor: iCloud and Google Workspace accounts, daily briefings, event-only opportunity alerts, date planning, and destination-agnostic phased trip planning. The conductor starts bounded research workers, asks research-informed customization questions, records durable progress in KiroCrew, stores detailed sources and decisions in the protected trip workspace, inventories required accounts/registrations/contacts, and produces only a compact review guide until route, prices, locations and journey shape are approved. Includes detailed route atlases, morning-to-night programmes, local and low-incline alternatives, cross-type stay comparisons, full evidence coverage and a separately approved audit edition. Also covers LinkedIn posts, the spoken voice brief, bundled Protocol source and the vendor-managed ego-browser adapter.",
   "author": "luisbrel",
   "minKiroCrewVersion": "0.10.0",
   "tags": ["personal", "assistant", "mail", "calendar", "briefing", "linkedin", "alerts", "travel"],
@@ -11,7 +11,7 @@
     "Gmail, Google Workspace, Google Scholar, arXiv and YouTube in the browser through ego-browser site packs (one pack per site, T0/T1/T2 approvals), with the Keychain-backed gapi CLI as the fallback for Google",
     "Morning, afternoon and night briefs from a data-driven section registry, plus GitHub trending by stars gained and releases, YouTube channel transcripts reduced to the news in them, and a topic source finder (Discover mode) that never adds a source without your yes",
     "Date and outing plans with verified venues, timing, budget and a weather fallback",
-    "Trip Desk phased delivery: intake, three complete routes, a priced selection gate, selected-route research, validation and a compact pocket review before the full HTML, evidence appendix, PDF or dashboard publication is requested; the plan includes a geographic route atlas, city ledger, detailed morning-to-night programme, local experiences, slot alternatives, low-incline walking limits, researched providers, prices and tradeoffs",
+    "One Personal Crew conductor owns the user-visible task and starts bounded app-owned background research. Broad discovery across all lanes comes before three to six customized probing questions, three complete routes, selected-route detail, verification and a compact pocket review. The detailed sources and decisions stay in KiroCrew trip data, required accounts/registrations/companies/contacts are inventoried, and the full HTML, evidence appendix or PDF requires an owner-approved, hash-locked final gate",
     "Destination-agnostic city cards: researched hooks, plan-specific pitches, known-for cues, activity links and licensed embedded photos or clearly labelled image sources",
     "Per-city accommodation shortlists across hotel, hostel, private room, apartment, Airbnb, guesthouse and other stay types, compared on the same party/nights basis with terms and actionable links",
     "Event-only opportunity alerts for tickets, events, travel and deals: clean owner iMessage through the native route or signed bridge, dashboard fallback, deduplication, cooldowns and honest blocked reads",
@@ -22,7 +22,7 @@
     "Third-party i-have-adhd output skill (MIT, ayghri/i-have-adhd) under github-public-skills/, always-on once installed",
     "Writes are gated, not all previewed: the apple scripts refuse every write without --confirm; gapi previews its sends, deletes, shares (drive share --user and --anyone), invitations (cal create --attendees, a notifying cal update), ratings, uploads, sheets update and non-GET raw calls unless --confirm, while its other writes (for example tasks add, docs create, cal create without attendees) run at once and need Luis's yes before they are run. The full list is in skills/google-workspace/SKILL.md (Write-path gates); --confirm and --approved are execution latches, never approval",
     "A dashboard page to manage the brief's sources (switch any registry source on or off, add RSS, Atom, GitHub releases, web pages and YouTube channels, accept Discover proposals), read every skill, edit your own skills' text and the main parameters with a diff and checks before each save, and keep an edit journal that survives app updates; posting safety is shown read-only",
-    "A personal-crew-conductor agent that explains the app and its modes and helps configure sources, topics, channels and your LinkedIn voice; it changes them only through the page's validated files, after showing the diff and getting your yes"
+    "One personal-crew-conductor front door owns phases, starts bounded app-owned research tasks, records durable progress, asks informed customization questions and configures sources, topics, channels and your LinkedIn voice only through validated files after showing the diff and getting your yes"
   ],
   "useCases": [
     "Triage an inbox, prepare a reply, check the day's calendar and capture reminders or notes.",
@@ -69,12 +69,12 @@
   "permissions": {
     "api": ["/api/apps/personal-crew"],
     "events": [],
-    "mcpTools": ["execute_bash", "fs_read", "grep", "glob", "web_search", "web_fetch", "send_message", "send_notification"],
+    "mcpTools": ["execute_bash", "fs_read", "grep", "glob", "web_search", "web_fetch", "send_message", "send_notification", "spawn_run", "spawn_list", "spawn_status", "spawn_continue", "spawn_steer", "spawn_release", "session_ledger_read", "session_ledger_record"],
     "storage": false,
     "cron": false,
     "memory": "",
     "network": true,
-    "spawn": false
+    "spawn": true
   },
   "dependencies": {
     "managedBy": "gateway",

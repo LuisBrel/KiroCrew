@@ -3,6 +3,43 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.7.13 — 2026-10-24: one conductor and research-first customization
+
+- `personal-crew-conductor` is now the single user-facing front door. It can start
+  bounded Personal Crew background tasks, collect their results and keep the person in
+  one chat instead of telling them to open or copy context to another agent.
+- The conductor records durable phase, next action, worker ids and artifact pointers
+  in KiroCrew's session ledger. Detailed travel facts remain in the protected
+  `data/trips/<slug>/` workspace.
+- Travel discovery now runs across every research lane before the conductor asks three
+  to six informed customization questions. The answers can change cities, pace,
+  experiences, stays, prices and booking work before a shortlist is created.
+- Reusable traveller preferences now persist in the private
+  `data/trips/_planner-profile.json` store through `trip.py preferences`, with an
+  allow-listed schema that never accepts passport numbers, payment details or
+  credentials.
+- Trip plans can record researched customization choices and an
+  accounts/contacts/registrations ledger naming the official provider or person, why
+  the connection is needed, its status, owner and next action. Secrets and payment
+  details are never stored.
+- Background workers are ephemeral and do not create extra sidebar sessions. Kept
+  workers must be released when their phase closes, and completed tasks record a
+  terminal ledger state. A wave is capped at eight workers, ten turns each and 16
+  child runs before another owner approval; the non-budgeted blocking spawn tool is
+  no longer granted.
+- `trip.py approve-final` hash-locks the reviewed request, profile, skeleton, options,
+  plan, evidence spine and stay records. The full HTML audit edition is refused when
+  that approval is absent, any approved input changes or price, venue or advisory
+  evidence becomes stale. A full-route holiday also needs three to six recorded
+  research-informed choices, and current blocked or unverified facts stop approval.
+- `render` remains the compact pocket review by default. The full report is a final,
+  owner-approved product rather than a side effect of initial research.
+- The pocket review no longer advertises an older, unapproved full edition. Print CSS
+  keeps route, contact, stay and comparison cards whole across PDF page boundaries.
+  The renderer's direct entry point uses the same approval gate as the CLI.
+- Dependency cards accept only credential-free public HTTPS links and reject local,
+  loopback, link-local and private-network targets.
+
 ## 0.7.12 — 2026-10-23: phased trip delivery
 
 - Trip Desk now has explicit delivery phases: intake, route hypotheses, priced

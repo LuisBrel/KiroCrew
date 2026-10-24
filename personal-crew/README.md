@@ -1,13 +1,15 @@
 # Personal Crew
 
-Version 0.7.12 ([CHANGELOG.md](CHANGELOG.md)).
+Version 0.7.13 ([CHANGELOG.md](CHANGELOG.md)).
 
 A KiroCrew App Kit package that installs Luis's personal-assistant skills, two
-agents (`personal-assistant`, which routes to the skills, and
-`personal-crew-conductor`, which explains and configures the app), and the
+agents (`personal-assistant`, which performs the selected work, and
+`personal-crew-conductor`, the single front door that runs phases, starts bounded
+background tasks, records durable state and configures the app), and the
 mail-triage and venue-verification SOPs the skills share. It has a dashboard page (`ui/`) whose routes run
 in-gateway through `backend.hooks` (`backend/routes.py`); it has no MCP server and
-no spawn capability, and it registers no cron. The page's routes write files (the
+registers no cron. The conductor has scoped host background-spawn access for
+Personal Crew agents only; the page's routes write files (the
 brief's sources and channels, your own skills' text, parameters), so they answer
 only the authenticated dashboard user. It bundles the `personal-protocol` source
 tree, the shared libraries in `lib/`, one third-party skill, one vendor-managed
@@ -15,6 +17,26 @@ skill and host cron source. The Google and research schedules remain
 unregistered; one generic zero-model opportunity watcher may be registered.
 
 **Runs executable code: trust this app alone.** It ships in-gateway Python route hooks, which KiroCrew refuses to run for a third-party app until you trust it: add `personal-crew` to `agent.apps_trusted` (and to `agent.apps_trusted_local` when installed from a local directory). Do not set `agent.apps_allow_third_party=true`, which admits every third-party app's code (KiroCrew App Kit publishing guide, section 9).
+
+## Single-conductor mode
+
+Open `Personal/Conductor` and state the task once. The conductor can start
+app-owned `personal-assistant` background tasks through KiroCrew's subagent
+manager, inspect their status and return one consolidated answer. It records the
+phase, next action, worker ids and artifact pointers in this session's KiroCrew
+ledger, so compaction or a restart does not rely on memory.
+
+Broad discovery runs before detailed probing questions. The conductor asks only
+the few customization questions that materially change the result, then stores
+the agreed choices and detailed evidence in the trip workspace. Internal workers
+are not sidebar sessions; kept workers are released when the phase completes.
+The conductor does not create duplicate user chats. A normal Conductor turn asks
+for one bounded approval before each research wave and for the exact final or
+external action.
+
+`Personal/personal-assistant` remains optional direct specialist access for
+debugging or a deliberately isolated one-off task. It is not required for the
+normal workflow.
 
 ## What it installs
 
@@ -25,15 +47,16 @@ unregistered; one generic zero-model opportunity watcher may be registered.
 | `skills/briefing` | Morning, afternoon and night briefs from a data-driven section registry; bundled news engine | Portable source; the engine imports the app's `lib/` (below) |
 | `skills/date-planner` | Dates and outings with verified venues, timing, budget and a weather fallback | Portable |
 | `skills/opportunity-alerts` | Event-only watches for tickets, events, travel and deals. A deterministic runner reads public HTTPS pages, emits clean iMessage-ready messages on transitions, keeps blocked reads honest, deduplicates alerts, applies a cooldown and persists pending delivery | Portable source; `browser` lane uses Ego Lite |
-| `skills/trip-planner` | Destination-agnostic phased planning for countries, cities, regions and multi-country routes: intake, three complete alternatives, a priced selection gate, selected-route research, gate check and a compact pocket review before any full audit edition; detailed route atlas and city ledger, city hooks/pitches, licensed embedded images or credited source links, researched activities/providers and per-city hotel/hostel/private-room/apartment/Airbnb/guesthouse comparisons with terms and links; a ten-lane research gate, a structured morning-to-night programme with local experiences and slot alternatives, low-incline effort limits and a self-contained visual decision board. `render` produces the carried review guide; `render --edition full` is the later audit product. It prepares, and it never books. | Portable source; reading live fares and pages needs the ego-browser site packs |
+| `skills/trip-planner` | Destination-agnostic phased planning for countries, cities, regions and multi-country routes: broad discovery across all ten lanes, three to six research-informed customization questions, three complete alternatives, a priced selection gate, selected-route research, gate check and a compact pocket review before any full audit edition; detailed route atlas and city ledger, city hooks/pitches, licensed embedded images or credited source links, researched activities/providers, required accounts/registrations/contacts, and per-city hotel/hostel/private-room/apartment/Airbnb/guesthouse comparisons with terms and links; a structured morning-to-night programme with local experiences and slot alternatives, low-incline effort limits and a self-contained visual decision board. `render` produces the carried review guide; `approve-final` hash-locks the reviewed inputs before `render --edition full` can run. It prepares, and it never books. | Portable source; reading live fares and pages needs the ego-browser site packs |
+| `data/trips/_planner-profile.json` | Private, cross-trip planning preferences such as home airport, loyalty, seat/baggage habits, dietary needs and passport expiry. Written only by `trip.py preferences save`; mode 0600; no identity numbers, payment details or credentials. | Preserved app data |
 | `skills/voice-brief` | The spoken "Wanda" status brief for the voice agent | Ships `scripts/voice_brief.py` (the gatherer); a host may replace it with its own copy, and without a working gatherer `scripts/run_voice_brief.py` says the brief is unavailable and stops |
 | `skills/personal-protocol` | Routes Protocol, LifeOS-engine and knowledge-library work to the bundled tree below | — |
 | `personal-protocol/` | Bundled source: the Buzz Protocol runtime (`protocol/`, launch paths retired), the sealed LifeOS engine (`lifeos-engine/`), the knowledge library (`knowledge/`) and the sealed release trail (`releases/`) | Engine preflight and tests run from source; see its README |
 | `personal/` | Import alias so `personal.protocol.*` resolves to `personal-protocol/protocol/` without a symlink | — |
 | `lib/` | Shared libraries: Agent Core, sloplib and source verification, moved from the agents repository's `tools/` on 2026-10-01; see [`lib/README.md`](lib/README.md) | Portable source; used by the briefing engine, managed mail sending and learning-hub's PDF intake |
-| `agents/personal-assistant.json` | One entry point that loads the skill for the request | — |
+| `agents/personal-assistant.json` | Performs a selected personal task or a bounded background research lane and returns sourced results | — |
 | `skills/personal-crew` | The conductor's own skill: how the app works, the first-run setup (who does each step) and every `backend/configure.py` action with its arguments. Read-only on the page and to `skill.save`, so the conductor cannot loosen its own posting guard; `tests/test_conductor_coverage.py` fails when an action is missing from it | Any host |
-| `agents/personal-crew-conductor.json` | Explains the app and its modes and helps configure it; it writes only through `backend/configure.py`, after a diff and Luis's yes | — |
+| `agents/personal-crew-conductor.json` | Single front door: owns phases, starts bounded app-owned background tasks, records progress in KiroCrew's session ledger, explains the app and configures it through `backend/configure.py` after a diff and Luis's yes | — |
 | `ui/` (`index.mjs`, `panel.mjs`, `panel.css`) | The dashboard page **Apps › Personal Crew**: brief sources and channels, Discover, skills, parameters, LinkedIn (read-only posting safety), edit journal | Any host with the KiroCrew dashboard; no build step |
 | `backend/` | The page's routes (`backend.hooks.routes`, dashboard user only) and `configure.py`, the same validated writes as a CLI | Inside the KiroCrew gateway; a gateway restart loads it |
 | `setup/session-folders`, `setup/session-folders.json` | First-run skill that adds the Personal team folders to the session sidebar (creates only) | Any host |

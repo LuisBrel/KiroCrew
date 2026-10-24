@@ -170,6 +170,15 @@ figure{margin:10px 0}
 .city-nearby{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--accent) 4%,var(--card))}
 .city-nearby h4{margin:0 0 6px;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
 .city-nearby ul{margin:0;padding-left:1.1rem}.city-nearby li{margin:6px 0}
+.custom-choice-list,.dependency-list{display:grid;gap:10px;margin:12px 0}
+.custom-choice,.dependency-card{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:11px 13px}
+.custom-choice dt{font-size:.76rem;font-weight:750;text-transform:uppercase;letter-spacing:.05em;color:var(--accent)}
+.custom-choice dd{margin:3px 0 7px}
+.dependency-card h3{margin:0 0 4px;font-size:1rem}
+.dependency-card p{margin:3px 0}
+.dependency-status{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 7px;font-size:.72rem;font-weight:750;text-transform:uppercase;letter-spacing:.04em}
+.dependency-status.verified,.dependency-status.registered{background:color-mix(in srgb,var(--accent) 12%,var(--card))}
+.dependency-status.blocked,.dependency-status.needed{background:color-mix(in srgb,var(--warn) 12%,var(--card))}
 .stay-city{border-top:1px solid var(--line);margin-top:18px;padding-top:8px}
 .reason-list{list-style:none;padding:0;margin:12px 0;display:grid;gap:10px}
 .reason-card{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
@@ -231,6 +240,12 @@ PRINT_OVERRIDES = """
   body{font-size:11pt;line-height:1.42}
   .decision-board>h2,.decision-board>.decision-intro{display:none}
   .plan-card{page-break-before:always;break-before:page;page-break-inside:avoid;break-inside:avoid}
+  .route-stop-card,.leg-card,.custom-choice,.dependency-card,.pocket-stay-card,.trip-summary{
+    page-break-inside:avoid;break-inside:avoid
+  }
+  .route-stop-card h3,.leg-card h3,.custom-choice dt,.dependency-card h3,
+  .pocket-stay-card h3{page-break-after:avoid;break-after:avoid}
+  p,li{orphans:2;widows:2}
   .city-gallery{page-break-before:always;break-before:page}
   .city-card{display:inline-block;width:100%;margin:0 0 10px;page-break-inside:avoid;break-inside:avoid}
   .stay-section,.evidence-section{page-break-before:always;break-before:page}
@@ -1000,6 +1015,73 @@ def _research_coverage(plan: dict, records: dict[str, dict]) -> str:
     )
 
 
+def _customization_section(plan: dict) -> str:
+    customization = _as_dict(plan.get("customization"))
+    choices = [
+        choice for choice in _as_list(customization.get("choices"))
+        if isinstance(choice, dict)
+        and str(choice.get("topic") or "").strip()
+        and str(choice.get("choice") or "").strip()
+    ][:12]
+    if not choices:
+        return ""
+    cards = []
+    for choice in choices:
+        why = str(choice.get("why") or "").strip()
+        cards.append(
+            '<div class="custom-choice"><dl>'
+            f'<dt>{_esc(choice.get("topic"))}</dt>'
+            f'<dd>{_esc(choice.get("choice"))}'
+            + (f'<p class="meta">{_esc(why)}</p>' if why else "")
+            + "</dd>"
+            + "</dl></div>"
+        )
+    return (
+        '<section class="customization"><h2>Customized for this trip</h2>'
+        '<p class="meta">These choices came from research followed by your answers, '
+        'not from generic defaults.</p>'
+        f'<div class="custom-choice-list">{"".join(cards)}</div></section>'
+    )
+
+
+def _dependency_section(plan: dict, records: dict[str, dict]) -> str:
+    dependencies = [
+        row for row in _as_list(plan.get("dependencies"))
+        if isinstance(row, dict) and str(row.get("name") or "").strip()
+    ][:32]
+    if not dependencies:
+        return ""
+    cards = []
+    for row in dependencies:
+        status = str(row.get("status") or "needed")
+        status_class = status if status in {"not_needed", "needed", "registered", "verified", "blocked"} else "needed"
+        url = _safe_url(row.get("url"))
+        link = f'<p class="meta"><a href="{_esc(url)}">Open official page</a></p>' if url else ""
+        contact = str(row.get("contact") or "").strip()
+        contact_html = f'<p class="meta"><b>Contact</b> {_esc(contact)}</p>' if contact else ""
+        evidence = ", ".join(_link(rid, records) for rid in _ids(row))
+        evidence_html = f'<p class="meta"><b>Sources</b> {evidence}</p>' if evidence else ""
+        cards.append(
+            '<article class="dependency-card">'
+            f'<span class="dependency-status {_esc(status_class)}">'
+            f'{_esc(status.replace("_", " "))}</span>'
+            f'<h3>{_esc(row.get("provider") or "Provider")} · {_esc(row.get("name"))}</h3>'
+            f'<p class="meta"><b>{_esc(str(row.get("kind") or "need").replace("_", " ").title())}</b>'
+            f' · owner: {_esc(row.get("owner") or "traveller")}</p>'
+            + _prose_html(row.get("why"), "meta prose-block")
+            + contact_html + link
+            + f'<p><b>Next</b> {_esc(row.get("next_action") or "owner to review")}</p>'
+            + evidence_html
+            + "</article>"
+        )
+    return (
+        '<section class="dependencies"><h2>Accounts, contacts &amp; registrations</h2>'
+        '<p class="meta">Only dependencies identified by the research are listed. '
+        'Credentials, passwords and payment details are never stored.</p>'
+        f'<div class="dependency-list">{"".join(cards)}</div></section>'
+    )
+
+
 def _stay_group_html(group: dict, records: dict[str, dict]) -> str:
     """One city/date comparison, with type, terms, features and usable links."""
     candidates = [c for c in _as_list(group.get("candidates")) if isinstance(c, dict)]
@@ -1654,11 +1736,21 @@ def _item(item: dict, records: dict[str, dict]) -> str:
     )
 
 
-def render(slug: str, *, declared: list[str] | None = None, edition: str = "full") -> dict:
+def render(
+    slug: str,
+    *,
+    declared: list[str] | None = None,
+    edition: str = "full",
+    _approval_verified: bool = False,
+) -> dict:
     if edition not in EDITIONS:
         raise RenderError(
             f"unknown edition {edition!r}; choose one of {', '.join(EDITIONS)}")
     pocket = edition == "pocket"
+    if not pocket and not _approval_verified:
+        problem = workspace.final_approval_problem(slug)
+        if problem:
+            raise RenderError(problem)
     base = workspace.dir_for(slug)
     if not (base / "request.json").is_file():
         # Writing the page would otherwise fail later and less clearly: the artifact's
@@ -1672,7 +1764,10 @@ def render(slug: str, *, declared: list[str] | None = None, edition: str = "full
             "request.json exists but is not a readable intake — check refuses this workspace, "
             "so there is nothing to render")
     data = workspace.load(slug)
-    full_edition_available = (base / "trip.html").is_file()
+    full_edition_available = (
+        (base / "trip.html").is_file()
+        and not workspace.final_approval_problem(slug)
+    )
     # `or {}` keeps a non-empty list or string, so a single wrong-typed top-level value used
     # to reach the first `.get()` and end the render in a traceback. Everything the page
     # reads is coerced here; the gate names the type it should have been.
@@ -1732,6 +1827,12 @@ def render(slug: str, *, declared: list[str] | None = None, edition: str = "full
     )
     if summary:
         out.append(summary)
+    customization = _customization_section(plan)
+    if customization:
+        out.append(customization)
+    dependencies = _dependency_section(plan, records)
+    if dependencies:
+        out.append(dependencies)
     chosen_plan_id = str(_as_dict(plan.get("chosen")).get("id") or "")
     chosen_total = next(
         (
@@ -2465,7 +2566,21 @@ def render(slug: str, *, declared: list[str] | None = None, edition: str = "full
     return result
 
 
+def render_checked(
+    slug: str,
+    *,
+    declared: list[str] | None = None,
+    edition: str = "full",
+) -> dict:
+    """Public renderer entry point. Full output always passes the owner gate."""
+    return render(slug, declared=declared, edition=edition)
+
+
 if __name__ == "__main__":
     import sys
 
-    print(json.dumps(render(sys.argv[1]), indent=2))
+    try:
+        print(json.dumps(render_checked(sys.argv[1]), indent=2))
+    except RenderError as exc:
+        print(json.dumps({"ok": False, "error": str(exc)}, indent=2))
+        raise SystemExit(2) from exc

@@ -114,7 +114,7 @@ class StructuredScheduleTests(unittest.TestCase):
         self.assertTrue(result["ok"], result["errors"])
         from render_trip_artifact import render
 
-        render(SLUG)
+        render(SLUG, edition="full", _approval_verified=True)
         html = (self.dir / "trip.html").read_text(encoding="utf-8")
         for phrase in (
             "Holiday programme at a glance",
@@ -255,7 +255,7 @@ class StructuredScheduleTests(unittest.TestCase):
         self._write(plan)
         from render_trip_artifact import render
 
-        render(SLUG)
+        render(SLUG, edition="full", _approval_verified=True)
         html = (self.dir / "trip.html").read_text(encoding="utf-8")
         self.assertIn("Swap the whole day", html)
         self.assertIn("Nearby garden day", html)

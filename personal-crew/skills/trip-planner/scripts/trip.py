@@ -32,6 +32,7 @@ from tripdesk import fetch as fetch_mod  # noqa: E402
 from tripdesk import limits  # noqa: E402
 from tripdesk import media as media_mod  # noqa: E402
 from tripdesk import passmath  # noqa: E402
+from tripdesk import preferences as preferences_mod  # noqa: E402
 from tripdesk import pricecards as pricecards_mod  # noqa: E402
 from tripdesk import profile as profile_mod  # noqa: E402
 from tripdesk import rules as rules_mod  # noqa: E402
@@ -763,6 +764,21 @@ def cmd_stay(args) -> int:
     return 0
 
 
+def cmd_preferences(args) -> int:
+    try:
+        if args.action == "show":
+            _emit({"ok": True, "profile": preferences_mod.load()})
+            return 0
+        if not args.file:
+            _emit({"ok": False, "error": "preferences save requires --file"})
+            return 2
+        _emit({"ok": True, "profile": preferences_mod.save(args.file)})
+        return 0
+    except preferences_mod.PreferenceError as exc:
+        _emit({"ok": False, "error": str(exc)})
+        return 2
+
+
 def cmd_compare(args) -> int:
     """Rank the shortlist, and record which alternative was chosen — with a reason."""
     import datetime as _dt
@@ -833,14 +849,14 @@ def cmd_record(args) -> int:
 
 def cmd_render(args) -> int:
     try:
-        from render_trip_artifact import RenderError, render  # noqa: PLC0415
+        from render_trip_artifact import RenderError, render_checked  # noqa: PLC0415
     except ImportError:
         print("the artifact renderer is not in this build", file=sys.stderr)
         return 2
     if not _require_workspace(args.slug):
         return 2
     try:
-        _emit(render(
+        _emit(render_checked(
             args.slug,
             declared=list(getattr(args, "degradation", None) or []),
             edition=args.edition,
@@ -848,6 +864,25 @@ def cmd_render(args) -> int:
     except RenderError as exc:
         _emit({"ok": False, "slug": args.slug, "error": str(exc)})
         return 2
+    return 0
+
+
+def cmd_approve_final(args) -> int:
+    if not _require_workspace(args.slug):
+        return 2
+    try:
+        approval = workspace.approve_final(args.slug, args.approved)
+    except ValueError as exc:
+        _emit({"ok": False, "slug": args.slug, "error": str(exc)})
+        return 2
+    _emit({
+        "ok": True,
+        "slug": args.slug,
+        "approved_at": approval["approved_at"],
+        "route": approval["route"],
+        "total": approval["total"],
+        "final_only": True,
+    })
     return 0
 
 
@@ -896,11 +931,20 @@ def build_parser() -> argparse.ArgumentParser:
     skel.add_argument("--file")
     skel.set_defaults(func=cmd_skeleton)
 
+    pref = sub.add_parser(
+        "preferences",
+        help="read or save reusable traveller preferences shared across trips",
+    )
+    pref.add_argument("action", choices=("show", "save"))
+    pref.add_argument("--file", help="a small JSON object of allowed preference fields")
+    pref.set_defaults(func=cmd_preferences)
+
     for name, func, help_text in (
         ("check", cmd_check, "run the end-to-end gate"),
         ("status", cmd_status, "what the workspace holds"),
         ("sources", cmd_sources, "every evidence line, with its URL"),
         ("render", cmd_render, "build the HTML artifact and day cards"),
+        ("approve-final", cmd_approve_final, "record the owner's approval for the full edition"),
     ):
         cmd = sub.add_parser(name, help=help_text)
         cmd.add_argument("slug")
@@ -918,6 +962,12 @@ def build_parser() -> argparse.ArgumentParser:
                 default="pocket",
                 help="pocket (default) writes the reviewable carried field guide; "
                      "full writes the audit edition and must be requested only after review",
+            )
+        if name == "approve-final":
+            cmd.add_argument(
+                "--approved",
+                required=True,
+                help="the owner's exact approval wording for this route, price and location set",
             )
         cmd.set_defaults(func=func)
 

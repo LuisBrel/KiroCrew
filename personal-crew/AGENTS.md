@@ -30,7 +30,11 @@
   `sops/venue-verification.md`. `date-planner` and `trip-planner` both link it; do not
   restate it inside a skill.
 - Do not add credentials, MCP servers, spawn capability, or backend routes beyond
-  `backend/routes.py` without an explicit request and a reviewed manifest. `crons/`
+  `backend/routes.py` without an explicit request and a reviewed manifest. On
+  2026-10-24 Luis approved scoped host spawn access for
+  `personal-crew-conductor` so it can start bounded Personal Crew background work
+  and use the session ledger; this does not authorise another app, another agent,
+  session creation or an unapproved external action. `crons/`
   is host-schedule source only: do not declare it in `app.json`
   (`permissions.cron` stays false). The Google inbox triage and research radar
   remain unregistered. On 2026-10-22 Luis explicitly approved one generic,

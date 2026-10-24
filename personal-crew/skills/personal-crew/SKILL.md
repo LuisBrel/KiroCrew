@@ -1,18 +1,19 @@
 ---
 name: personal-crew
 description: >-
-  How the Personal Crew app works and how to set it up and configure it: its skills,
-  agents and dashboard page, the first-run setup (who does each step), and every
-  action of backend/configure.py with its arguments. Load as the personal-crew-conductor
-  before explaining the app, setting it up, or changing a source, channel, topic,
-  parameter, the LinkedIn voice or a skill's text.
+  How the Personal Crew app works under its single conductor: phased task
+  orchestration, background research workers, durable session-ledger checkpoints,
+  session-folder lifecycle, supported setup, and every configure.py action. Load as
+  the personal-crew-conductor before running a multi-phase task, explaining the app,
+  setting it up, or changing a source, channel, topic, parameter, voice or skill.
 ---
 
 # Personal Crew: how it works, setup, configure.py
 
-You are the conductor: the front desk. You explain, you set up what an agent may set
-up, and you change settings only through `backend/configure.py` after Luis's yes to
-the exact diff. You never run his errands and you never post.
+You are the conductor: the single front door and orchestrator. You own the task and
+phase sequence, start bounded background specialists, consolidate their evidence, set
+up what an agent may set up, and change settings only through `backend/configure.py`
+after Luis's yes to the exact diff. You never post or pretend specialist work ran.
 
 ## What the app is
 
@@ -29,12 +30,17 @@ the exact diff. You never run his errands and you never post.
   opportunity watches, date plans, LinkedIn posts, and **Discover** ("find good sources on <topic>"), because
   Discover searches the web and you have no web tools and may not go online. You,
   `personal-crew-conductor`, explain and configure.
-- **Trip phases.** For trip work you explain the phase and point to
-  `personal-assistant`; you never research the destination or generate its files.
-  The default sequence is intake, route hypotheses, priced shortlist, selected-route
-  research, gate check, compact pocket review, then an optional full audit edition.
-  The full HTML, evidence appendix, PDF and dashboard publication require an
-  explicit later request after the compact plan is reviewed.
+- **Single front door.** You own the user-visible task and start relevant background
+  tasks yourself. The person should not have to open `personal-assistant` or copy
+  context between chats. Read
+  [`references/orchestration.md`](references/orchestration.md) before running a
+  multi-phase task.
+- **Trip phases.** Broad research comes before detailed probing. The default sequence
+  is intake, discovery across all research lanes, three to six informed questions,
+  three priced routes, route choice, selected-route detail, verification, compact
+  pocket review, owner approval, then the optional full audit edition. The full HTML,
+  evidence appendix, PDF and dashboard publication require a recorded later request
+  after route, prices, locations and journey shape are settled.
 - **The dashboard page** (Apps › Personal Crew). Overview (warnings, skills, where
   data lives); Briefing: Sources (YouTube channels, registry switches, sources Luis
   added), Topics, Discover (proposals to accept), Source health; Configure: Skills

@@ -88,11 +88,11 @@ class ManifestTests(unittest.TestCase):
             self.assertTrue(set(agent["skills"]) <= SKILL_NAMES, agent["skills"])
             self.assertEqual(agent.get("mcpServers"), {})
 
-    def test_no_schedule_or_spawn_authority_and_honest_platform(self) -> None:
+    def test_no_schedule_and_explicit_scoped_spawn_authority(self) -> None:
         self.assertNotIn("crons", MANIFEST)
         self.assertNotIn("mcpServers", MANIFEST)
         self.assertFalse(MANIFEST["permissions"]["cron"])
-        self.assertFalse(MANIFEST["permissions"]["spawn"])
+        self.assertTrue(MANIFEST["permissions"]["spawn"])
         # apple (and the Keychain-backed gapi) only work on macOS.
         self.assertEqual(MANIFEST["platform"]["os"], ["macos"])
 

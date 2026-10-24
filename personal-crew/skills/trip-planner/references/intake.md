@@ -55,13 +55,18 @@ plan. If the user has already given half of it, ask for the rest in one line.
 1. **After intake**: repeat back departure, dates, party, budget and constraints in
    one short block, and say what you will do next. This is where a misread budget or
    a wrong month gets caught for free.
-2. **After the shortlist**: for a country, region or full holiday, show three
+2. **After the informed probes and shortlist**: complete broad discovery first, then
+   ask three to six questions that arise from it and explain how each changes the
+   plan. For a country, region or full holiday, show three
    complete plans by default, each with its route, cities and nights, total cost,
    researched highlights and the tradeoffs that decide between them — then stop and
    wait. Two or four are explicit alternatives, not silent defaults.
 
 Everything else runs without stopping. A trip plan that asks twelve questions before
 showing anything is worse than one that shows a skeleton and a cost band.
+
+The conductor starts the discovery workers. The person should not be asked to open
+separate specialist chats or copy results between agents.
 
 ## Artifact gate
 

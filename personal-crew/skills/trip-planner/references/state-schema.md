@@ -15,6 +15,7 @@ data/trips/<slug>/
 ├── pricecards.md       prepared searches the owner runs themselves
 ├── stays.json          the ranked stays, and which one was taken
 ├── render.json         what the last render produced, and the gate's verdict
+├── final-approval.json the owner-approved full-edition input hashes and wording
 ├── history.jsonl       one line per stage the run recorded (append-only)
 ├── sources.jsonl.lock  the spine's write lock — empty, expected, not corruption
 ├── PARTIAL.md          written only when a run passed its wall-clock limit
@@ -24,6 +25,11 @@ data/trips/<slug>/
 └── media/              licensed images, with attribution
 ```
 
+`data/trips/_planner-profile.json` is the one cross-trip file beside the slug
+directories. It is schema 1, mode 0600 and contains only reusable planning
+preferences plus passport expiry. It accepts no passport number, payment detail,
+credential or unknown field.
+
 `workspace.write` accepts only five names — `request.json`, `profile.json`,
 `skeleton.json`, `options.json`, `plan.json`. Everything else is written by the step
 that owns it.
@@ -32,19 +38,21 @@ that owns it.
 
 | File | Holds | Writer | Invariant |
 |---|---|---|---|
+| `../_planner-profile.json` | reusable home-airport, loyalty, seat, baggage, dietary, accessibility, pace, stay and passport-expiry preferences | `trip.py preferences save --file <json>` | schema 1; mode 0600; allow-listed fields only; no identity numbers, payment details or credentials |
 | `request.json` | `departure`, `date_kind`, `party`, `budget{amount, currency, basis}`, `destination_kind`, `destination`, `route_shape`, `vibe`; `date_start`/`date_end` for fixed dates, `window_earliest`/`window_latest` for a window; optional `parameters{pace, interests, must_haves, deal_breakers, stay_preferences, lodging_types, transport, accessibility, dietary, day_start, day_end, nightlife, max_ascent_m, max_gradient_percent, hike_preference, alternatives_per_day, schedule_style, booking_style, notes}`; `created_at` and `run_started_at` | intake and brief changes (`references/intake.md`) | every required key present and non-empty; the budget carries amount, currency and basis; the date fields match `date_kind`; changed brief fields trigger the affected research and comparison stages |
 | `profile.json` | `destination`, `country_codes`, `updated_at` and `categories`: one entry per required category, each `{value, source, url, retrieved_at, reason, valid_from, valid_to}` | `trip.py profile set` (`references/destination-profile.md`) | all 17 categories present; each has a source and a read date; `unknown` carries a reason; `fx`, `entry`, `passport_validity`, `tax_refund`, `payments` past their TTL are errors, not labels |
 | `skeleton.json` | `shape` (`single_base` · `multi_city` · `open_jaw`), `entry`, `exit`, `stops[{place, nights, arrival_day_light, tz, coords?, start?, end?, theme?, day_trips?}]`, `legs[{from, to, mode, minutes, tz_offset, travel_day, arrival_anchor}]` | skeleton step (`references/route-skeleton.md`) | shape and stop count agree; the first stop's arrival day is light; every leg has a time zone offset and names real stops; 2 nights per stop, 3 after a leg of 120 min or more; a leg of 180 min or more is marked a travel day and carries no anchor; the last night is not the departure day |
 | `sources.jsonl` | one evidence line per claim — see below | research and compose steps (`tripdesk/evidence.py`) | see below |
 | `cards/<sha>.json` | one page's card plus its allow-listed fields, keyed by the SHA-256 of the normalised page text | quarantine pipeline (`tripdesk/cards.py`) | one card per page; no raw page text on disk; a flagged card carries no fields |
 | `options.json` | `alternatives[]`: an `id`, label, total and evidence ids. In `comparison.mode: full_routes`, each also carries `route`, `cities[]`, `highlights[]`, `providers[]`, `best_for` and `tradeoffs[]` | shortlist step | legacy: 2–4 priced alternatives. Full comparison: at least three complete plans, two different city/nights routes, a city card for every stop, three highlights and transport/lodging/activity providers per plan |
-| `plan.json` | `days[]`; optional `schedule_schema: 2`; `legs[]`; `budget{total, unknown_spend}`; `pitch[]`; and, for full comparison, `research{scan_notes, coverage, providers}`. A schema-2 day may carry `alternate_days[{title, place, summary, evidence, items[]}]` | compose step | all three day variants; cited items and pitch; budget completeness; plus all ten research lanes recorded as checked, blocked or not_applicable. Schema 2 additionally requires periods, real starts, alternatives, local experiences and effort limits. Whole-day swaps require ordered timed items, local context, citations and the same effort ceilings |
+| `plan.json` | `days[]`; optional `schedule_schema: 2`; `legs[]`; `budget{total, unknown_spend}`; `pitch[]`; optional `customization{choices[{topic, choice, why}]}`; optional `dependencies[{kind, name, provider, why, url, status, owner, contact, next_action, evidence[]}]`; and, for full comparison, `research{scan_notes, coverage, providers}`. A schema-2 day may carry `alternate_days[{title, place, summary, evidence, items[]}]` | compose step | all three day variants; cited items and pitch; budget completeness; plus all ten research lanes recorded as checked, blocked or not_applicable. Customization choices record informed answers. Dependencies list every needed account, registration, company or contact, its purpose and next owner. Schema 2 additionally requires periods, real starts, alternatives, local experiences and effort limits. Whole-day swaps require ordered timed items, local context, citations and the same effort ceilings |
 | `pricecards.md` | prepared searches for sites that forbid automation: the site, what to look up, what to record — so the owner reads the price themselves | research step | each card names the site and the number to capture. Judgement; `check` does not open it |
 | `stays.json` | version 1: one comparison. Version 2: `stays[]`, one per city/date block, each with stay types, totals, terms, links, optional listing-photo links, verdict and ruled-out choices | `trip.py stay <slug> --candidates file.json` (`references/lodging.md`) | a candidate without a basis or evidence is refused; a property link should point to the result/property and terms link to the written terms; a listing-photo link is public HTTP(S) and never hotlinked into the offline page |
 | `PROVENANCE.md` | the trip's provenance note: what was read and when, what is `owner-read`, what is blocked, what stays unknown | compose step | every claim maps to an id in `sources.jsonl`. Judgement; `check` does not open it |
 | `trip-pocket.html` | the carried review artifact — self-contained and compact (`references/output-format.md`) | default render step (`trip.py render`) | route, selected stays, daily programme and compact source markers |
 | `trip.html` | the complete audit artifact — self-contained (`references/output-format.md`) | explicit final step (`trip.py render --edition full`) | every comparison and evidence claim; not generated merely because a workspace exists |
 | `render.json` | what the render produced and what the gate said: `check_ok`, `check_errors`, `pages_driven`, `degradation`, `blocked`, `images`, `unreadable` counts | render step | the verdict travels with the page; a host reads this instead of parsing the artifact. `check` does not open it |
+| `final-approval.json` | owner wording, timestamp, route and budget snapshot, and SHA-256 hashes of the five planning inputs plus `sources.jsonl` and `stays.json` | `trip.py approve-final` after the gate passes, stale facts are refreshed and current blocked or unverified facts are resolved | the full edition is refused until this exists, every input hash still matches, price/venue/advisory evidence is fresh, a full-route trip has three to six customization choices and no current blocked or unverified fact remains |
 | `history.jsonl` | one line per recorded stage (`advance`), append-only, with the note and the time | run steps (`trip.py advance`) | the clock and `PARTIAL.md` report `stages_done` from it, de-duplicated |
 | `media/` | licensed images with their attribution, one record per image name | research step (`trip.py media`) | every image carries its licence and attribution; the file itself must exist, be inside this folder (a file elsewhere is copied in), and be small enough to inline — 8 MB. `check` does not open it |
 

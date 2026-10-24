@@ -87,7 +87,7 @@ class DestinationAgnosticTests(unittest.TestCase):
             self.assertTrue(result["ok"], result["errors"])
             from render_trip_artifact import render
 
-            rendered = render(SLUG)
+            rendered = render(SLUG, edition="full", _approval_verified=True)
             html = (base / "trip.html").read_text(encoding="utf-8")
             self.assertEqual(rendered["cities"], 3)
             for phrase in ("Portugal", "Lisbon", "Porto", "Faro", "Cities in play"):
@@ -112,7 +112,7 @@ class DestinationAgnosticTests(unittest.TestCase):
             self.assertTrue(result["ok"], result["errors"])
             from render_trip_artifact import render
 
-            rendered = render(SLUG)
+            rendered = render(SLUG, edition="full", _approval_verified=True)
             html = (base / "trip.html").read_text(encoding="utf-8")
             self.assertEqual(rendered["cities"], 3)
             for phrase in ("Madeira", "Funchal", "Porto Santo", "Santana"):
@@ -137,7 +137,7 @@ class DestinationAgnosticTests(unittest.TestCase):
             self.assertTrue(result["ok"], result["errors"])
             from render_trip_artifact import render
 
-            rendered = render(SLUG)
+            rendered = render(SLUG, edition="full", _approval_verified=True)
             html = (base / "trip.html").read_text(encoding="utf-8")
             self.assertEqual(rendered["cities"], 3)
             for phrase in ("Portugal and Spain", "Lisbon", "Seville", "Faro"):

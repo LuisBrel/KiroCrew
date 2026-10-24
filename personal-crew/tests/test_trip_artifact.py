@@ -12,6 +12,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 APP = Path(__file__).resolve().parents[1]
 SCRIPTS = APP / "skills" / "trip-planner" / "scripts"
@@ -30,11 +31,41 @@ class ArtifactTests(unittest.TestCase):
         tripfix.build(self.root)
         from render_trip_artifact import render
 
-        self.result = render(SLUG)
+        self.result = render(SLUG, edition="full", _approval_verified=True)
         self.html = (self.root / "data" / "trips" / SLUG / "trip.html").read_text(encoding="utf-8")
 
     def tearDown(self) -> None:
         self._tmp.cleanup()
+
+    def _make_approval_ready(self) -> None:
+        plan_path = self.root / "data" / "trips" / SLUG / "plan.json"
+        plan = json.loads(plan_path.read_text(encoding="utf-8"))
+
+        def remove_labels(value) -> None:
+            if isinstance(value, dict):
+                value.pop("unverified", None)
+                for child in value.values():
+                    remove_labels(child)
+            elif isinstance(value, list):
+                for child in value:
+                    remove_labels(child)
+
+        remove_labels(plan)
+        plan_path.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
+        sources_path = self.root / "data" / "trips" / SLUG / "sources.jsonl"
+        rows = [
+            json.loads(line)
+            for line in sources_path.read_text(encoding="utf-8").splitlines()
+            if line
+        ]
+        sources_path.write_text(
+            "".join(
+                json.dumps(row) + "\n"
+                for row in rows
+                if row.get("status") != "blocked"
+            ),
+            encoding="utf-8",
+        )
 
     def test_it_writes_the_page_and_reports_counts(self) -> None:
         self.assertEqual(self.result["slug"], SLUG)
@@ -88,7 +119,7 @@ class ArtifactTests(unittest.TestCase):
         path.write_text("\n".join(json.dumps(row) for row in rows) + "\n", encoding="utf-8")
         from render_trip_artifact import render
 
-        rendered_page = render(SLUG)
+        rendered_page = render(SLUG, edition="full", _approval_verified=True)
         html = (self.root / rendered_page["artifact"]).read_text(encoding="utf-8")
         self.assertIn("Historical sources retained for audit", html)
         self.assertIn("earlier route, retained for audit", html)
@@ -177,6 +208,34 @@ class ArtifactTests(unittest.TestCase):
         self.assertNotIn('href="trip.html"', pocket)
         self.assertIn("available on request after review", pocket)
 
+    def test_pocket_review_hides_a_full_edition_without_final_approval(self) -> None:
+        trip_dir = self.root / "data" / "trips" / SLUG
+        self.assertTrue((trip_dir / "trip.html").is_file())
+        self.assertFalse((trip_dir / "final-approval.json").exists())
+        from render_trip_artifact import render
+
+        payload = render(SLUG, edition="pocket")
+        pocket = (self.root / payload["artifact"]).read_text(encoding="utf-8")
+        self.assertNotIn('href="trip.html"', pocket)
+        self.assertIn("available on request after review", pocket)
+
+    def test_print_layout_keeps_route_and_contact_cards_whole(self) -> None:
+        for selector in (
+            ".route-stop-card",
+            ".leg-card",
+            ".custom-choice",
+            ".dependency-card",
+            ".pocket-stay-card",
+        ):
+            with self.subTest(selector=selector):
+                self.assertIn(selector, self.html)
+        self.assertIn(
+            ".route-stop-card,.leg-card,.custom-choice,.dependency-card,"
+            ".pocket-stay-card,.trip-summary",
+            self.html,
+        )
+        self.assertIn("page-break-inside:avoid;break-inside:avoid", self.html)
+
     def test_pocket_edition_keeps_the_programme_and_defers_the_audit_material(self) -> None:
         from render_trip_artifact import render
 
@@ -218,6 +277,233 @@ class ArtifactTests(unittest.TestCase):
         self.assertEqual(payload["edition"], "pocket")
         self.assertTrue((self.root / payload["artifact"]).is_file())
 
+    def test_full_cli_requires_recorded_owner_approval_for_current_inputs(self) -> None:
+        trip_dir = self.root / "data" / "trips" / SLUG
+        (trip_dir / "trip.html").unlink()
+        env = {**os.environ, "TRIPDESK_DATA_DIR": str(self.root / "data"), "PYTHONDONTWRITEBYTECODE": "1"}
+        refused = subprocess.run(
+            [sys.executable, "-B", str(SCRIPTS / "trip.py"), "render", SLUG, "--edition", "full"],
+            capture_output=True, text=True, env=env, cwd=str(APP),
+        )
+        self.assertEqual(refused.returncode, 2, refused.stdout + refused.stderr)
+        self.assertIn("approve-final", refused.stdout)
+        self._make_approval_ready()
+        approved = subprocess.run(
+            [sys.executable, "-B", str(SCRIPTS / "trip.py"), "approve-final", SLUG,
+             "--approved", "I approve this route, price and location set"],
+            capture_output=True, text=True, env=env, cwd=str(APP),
+        )
+        self.assertEqual(approved.returncode, 0, approved.stdout + approved.stderr)
+        rendered = subprocess.run(
+            [sys.executable, "-B", str(SCRIPTS / "trip.py"), "render", SLUG, "--edition", "full"],
+            capture_output=True, text=True, env=env, cwd=str(APP),
+        )
+        self.assertEqual(rendered.returncode, 0, rendered.stdout + rendered.stderr)
+        self.assertEqual(json.loads(rendered.stdout)["edition"], "full")
+
+    def test_direct_renderer_entrypoint_cannot_bypass_final_approval(self) -> None:
+        env = {**os.environ, "TRIPDESK_DATA_DIR": str(self.root / "data"), "PYTHONDONTWRITEBYTECODE": "1"}
+        refused = subprocess.run(
+            [sys.executable, "-B", str(SCRIPTS / "render_trip_artifact.py"), SLUG],
+            capture_output=True, text=True, env=env, cwd=str(APP),
+        )
+        self.assertEqual(refused.returncode, 2, refused.stdout + refused.stderr)
+        self.assertIn("approve-final", refused.stdout)
+
+    def test_low_level_full_render_defaults_to_the_owner_gate(self) -> None:
+        from render_trip_artifact import RenderError, render
+
+        with self.assertRaisesRegex(RenderError, "approve-final"):
+            render(SLUG, edition="full")
+
+    def test_full_cli_refuses_after_approved_inputs_change(self) -> None:
+        self._make_approval_ready()
+        env = {**os.environ, "TRIPDESK_DATA_DIR": str(self.root / "data"), "PYTHONDONTWRITEBYTECODE": "1"}
+        approved = subprocess.run(
+            [sys.executable, "-B", str(SCRIPTS / "trip.py"), "approve-final", SLUG,
+             "--approved", "I approve this route, price and location set"],
+            capture_output=True, text=True, env=env, cwd=str(APP),
+        )
+        self.assertEqual(approved.returncode, 0, approved.stdout + approved.stderr)
+        plan_path = self.root / "data" / "trips" / SLUG / "plan.json"
+        plan = json.loads(plan_path.read_text(encoding="utf-8"))
+        plan["pitch"][0]["sentence"] += " Changed after approval."
+        plan_path.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
+        refused = subprocess.run(
+            [sys.executable, "-B", str(SCRIPTS / "trip.py"), "render", SLUG, "--edition", "full"],
+            capture_output=True, text=True, env=env, cwd=str(APP),
+        )
+        self.assertEqual(refused.returncode, 2, refused.stdout + refused.stderr)
+        self.assertIn("changed after final approval", refused.stdout)
+
+    def test_full_cli_refuses_after_evidence_or_stays_change(self) -> None:
+        self._make_approval_ready()
+        env = {**os.environ, "TRIPDESK_DATA_DIR": str(self.root / "data"), "PYTHONDONTWRITEBYTECODE": "1"}
+        approved = subprocess.run(
+            [sys.executable, "-B", str(SCRIPTS / "trip.py"), "approve-final", SLUG,
+             "--approved", "I approve this route, price and location set"],
+            capture_output=True, text=True, env=env, cwd=str(APP),
+        )
+        self.assertEqual(approved.returncode, 0, approved.stdout + approved.stderr)
+        stays_path = self.root / "data" / "trips" / SLUG / "stays.json"
+        stays_path.write_text("{}\n", encoding="utf-8")
+        refused = subprocess.run(
+            [sys.executable, "-B", str(SCRIPTS / "trip.py"), "render", SLUG, "--edition", "full"],
+            capture_output=True, text=True, env=env, cwd=str(APP),
+        )
+        self.assertEqual(refused.returncode, 2, refused.stdout + refused.stderr)
+        self.assertIn("stays.json changed after final approval", refused.stdout)
+
+    def test_final_edition_rechecks_freshness_after_approval(self) -> None:
+        from tripdesk import workspace
+
+        self._make_approval_ready()
+        workspace.approve_final(SLUG, "I approve this route, price and location set")
+        with mock.patch.object(workspace, "is_fresh", return_value=False):
+            problem = workspace.final_approval_problem(SLUG)
+        self.assertIn("refresh stale price, venue or advisory evidence", problem)
+
+    def test_final_approval_refuses_stale_price_evidence(self) -> None:
+        sources_path = self.root / "data" / "trips" / SLUG / "sources.jsonl"
+        rows = [json.loads(line) for line in sources_path.read_text(encoding="utf-8").splitlines() if line]
+        priced = next(row for row in rows if row.get("price"))
+        priced["retrieved_at"] = "2020-01-01T00:00:00+00:00"
+        priced["price"]["as_of"] = "2020-01-01"
+        sources_path.write_text(
+            "".join(json.dumps(row) + "\n" for row in rows),
+            encoding="utf-8",
+        )
+        env = {**os.environ, "TRIPDESK_DATA_DIR": str(self.root / "data"), "PYTHONDONTWRITEBYTECODE": "1"}
+        refused = subprocess.run(
+            [sys.executable, "-B", str(SCRIPTS / "trip.py"), "approve-final", SLUG,
+             "--approved", "I approve this route, price and location set"],
+            capture_output=True, text=True, env=env, cwd=str(APP),
+        )
+        self.assertEqual(refused.returncode, 2, refused.stdout + refused.stderr)
+        self.assertIn("refresh price, venue or advisory evidence", refused.stdout)
+
+    def test_final_approval_refuses_current_blocked_or_unverified_facts(self) -> None:
+        from tripdesk import workspace
+
+        with self.assertRaisesRegex(ValueError, "blocked or unverified"):
+            workspace.approve_final(SLUG, "I approve this route, price and location set")
+
+
+class CustomizationAndDependencyTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        tripfix.build(self.root)
+        self.dir = self.root / "data" / "trips" / SLUG
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def test_pocket_shows_informed_choices_and_required_dependencies(self) -> None:
+        path = self.dir / "plan.json"
+        plan = json.loads(path.read_text(encoding="utf-8"))
+        plan["customization"] = {
+            "choices": [{
+                "topic": "Pace",
+                "choice": "Two bases with more local evening time",
+                "why": "The discovery scan showed the transfers would otherwise dominate.",
+            }]
+        }
+        plan["dependencies"] = [{
+            "kind": "registration",
+            "name": "smartEX",
+            "provider": "JR Central",
+            "why": "Needed to check the member fare for the selected date.",
+            "url": "https://smart-ex.jp/en/",
+            "status": "registered",
+            "owner": "traveller",
+            "contact": "Official ticket desk",
+            "next_action": "Sign in and compare the date-specific fare.",
+            "evidence": ["src_0001"],
+        }]
+        path.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
+        from render_trip_artifact import render
+
+        payload = render(SLUG, edition="pocket")
+        page = (self.root / payload["artifact"]).read_text(encoding="utf-8")
+        self.assertIn("Customized for this trip", page)
+        self.assertIn("Two bases with more local evening time", page)
+        self.assertIn(
+            "Two bases with more local evening time"
+            '<p class="meta">The discovery scan showed the transfers would otherwise dominate.</p>'
+            "</dd>",
+            page,
+        )
+        self.assertIn("Accounts, contacts &amp; registrations", page)
+        self.assertIn("JR Central", page)
+        self.assertIn("registered", page)
+        self.assertIn("Sign in and compare the date-specific fare.", page)
+
+    def test_dependency_status_is_validated(self) -> None:
+        path = self.dir / "plan.json"
+        plan = json.loads(path.read_text(encoding="utf-8"))
+        plan["dependencies"] = [{
+            "kind": "registration",
+            "name": "Example",
+            "provider": "Example Company",
+            "why": "Needed for the booking.",
+            "status": "done",
+            "owner": "traveller",
+            "next_action": "Review it.",
+        }]
+        path.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
+        from tripdesk import workspace
+
+        result = workspace.check(SLUG)
+        self.assertFalse(result["ok"])
+        self.assertTrue(any("status must be one of" in error for error in result["errors"]))
+
+    def test_dependency_links_must_be_public_https_without_credentials(self) -> None:
+        from tripdesk import workspace
+
+        path = self.dir / "plan.json"
+        plan = json.loads(path.read_text(encoding="utf-8"))
+        base = {
+            "kind": "registration",
+            "name": "Example",
+            "provider": "Example Company",
+            "why": "Needed for the booking.",
+            "status": "needed",
+            "owner": "traveller",
+            "next_action": "Review it.",
+        }
+        for url, expected in (
+            ("http://example.com", "must use HTTPS"),
+            ("https://localhost/private", "must not use a local hostname"),
+            ("https://127.0.0.1/private", "must not use a private"),
+            ("https://user:secret@example.com/", "without credentials"),
+        ):
+            with self.subTest(url=url):
+                plan["dependencies"] = [{**base, "url": url}]
+                path.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
+                result = workspace.check(SLUG)
+                self.assertFalse(result["ok"])
+                self.assertTrue(any(expected in error for error in result["errors"]))
+        plan["dependencies"] = [{**base, "url": "https://example.com/tickets"}]
+        path.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
+        self.assertTrue(workspace.check(SLUG)["ok"])
+
+    def test_customization_choices_are_capped_at_six(self) -> None:
+        from tripdesk import workspace
+
+        path = self.dir / "plan.json"
+        plan = json.loads(path.read_text(encoding="utf-8"))
+        plan["customization"] = {
+            "choices": [
+                {"topic": f"Topic {index}", "choice": "A", "why": "Because."}
+                for index in range(7)
+            ]
+        }
+        path.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
+        result = workspace.check(SLUG)
+        self.assertFalse(result["ok"])
+        self.assertTrue(any("more than 6 choices" in error for error in result["errors"]))
+
 
 class WhereToSleepTests(unittest.TestCase):
     """The stay comparison has to reach the page, not only the terminal that ran it."""
@@ -236,7 +522,7 @@ class WhereToSleepTests(unittest.TestCase):
     def _render(self) -> str:
         from render_trip_artifact import render
 
-        render(SLUG)
+        render(SLUG, edition="full", _approval_verified=True)
         return (self.dir / "trip.html").read_text(encoding="utf-8")
 
     def _compare(self) -> None:
@@ -344,7 +630,7 @@ class HostileContentTests(unittest.TestCase):
     def _render(self) -> str:
         from render_trip_artifact import render
 
-        render(SLUG)
+        render(SLUG, edition="full", _approval_verified=True)
         return (self.dir / "trip.html").read_text(encoding="utf-8")
 
     def test_a_hostile_booking_key_cannot_put_a_tag_in_the_page(self) -> None:
@@ -422,7 +708,7 @@ class HostileContentTests(unittest.TestCase):
         from render_trip_artifact import RenderError, render
 
         with self.assertRaises(RenderError) as caught:
-            render(SLUG)
+            render(SLUG, edition="full", _approval_verified=True)
         self.assertIn("not a readable intake", str(caught.exception))
 
     def test_a_hostile_stays_json_is_refused_by_name(self) -> None:
@@ -434,17 +720,17 @@ class HostileContentTests(unittest.TestCase):
             with self.subTest(payload=payload):
                 (self.dir / "stays.json").write_text(payload, encoding="utf-8")
                 with self.assertRaises(RenderError) as caught:
-                    render(SLUG)
+                    render(SLUG, edition="full", _approval_verified=True)
                 self.assertIn("stays.json", str(caught.exception))
 
     def test_an_unreadable_comparison_is_not_quietly_dropped(self) -> None:
         from render_trip_artifact import RenderError, render
 
         (self.dir / "stays.json").write_text('{"candidates": []}', encoding="utf-8")
-        render(SLUG)
+        render(SLUG, edition="full", _approval_verified=True)
         (self.dir / "stays.json").write_text("{ truncated", encoding="utf-8")
         with self.assertRaises(RenderError):
-            render(SLUG)
+            render(SLUG, edition="full", _approval_verified=True)
 
     def test_the_budget_total_carries_the_dates_of_its_lines(self) -> None:
         html = self._render()
@@ -516,7 +802,7 @@ class DayCardFactsTests(unittest.TestCase):
     def _cards(self) -> list[str]:
         from render_trip_artifact import render
 
-        render(SLUG)
+        render(SLUG, edition="full", _approval_verified=True)
         html = (self.root / "data" / "trips" / SLUG / "trip.html").read_text(encoding="utf-8")
         return re.findall(r'<section class="daycard"[^>]*>(.*?)</section>', html, re.S)
 

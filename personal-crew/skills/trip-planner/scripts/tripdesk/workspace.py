@@ -21,10 +21,13 @@ What it refuses (an error, not a warning):
 
 from __future__ import annotations
 
+import hashlib
+import ipaddress
 import json
 import math
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from . import profile as profile_mod
 from . import skeleton as skeleton_mod
@@ -34,6 +37,8 @@ from .evidence import FRESHNESS_HOURS, EvidenceLog, is_fresh
 from .paths import trip_dir
 
 JSON_FILES = ("request.json", "profile.json", "skeleton.json", "options.json", "plan.json")
+FINAL_APPROVAL = "final-approval.json"
+FINAL_APPROVAL_INPUTS = JSON_FILES + ("sources.jsonl", "stays.json")
 VARIANT_KEYS = ("chill", "balanced", "active")
 PERIODS = ("morning", "midday", "afternoon", "evening", "night")
 DAY_TYPES = ("arrival", "full", "transfer", "departure", "flex")
@@ -111,6 +116,186 @@ def write(slug: str, name: str, data) -> Path:
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return target
+
+
+def _final_input_hashes(base: Path) -> dict[str, str | None]:
+    return {
+        name: hashlib.sha256((base / name).read_bytes()).hexdigest()
+        if (base / name).is_file() else None
+        for name in FINAL_APPROVAL_INPUTS
+    }
+
+
+def _stale_evidence_warnings(verdict: dict) -> list[str]:
+    """Freshness warnings that must stop a final edition from claiming current facts."""
+    stale = []
+    for warning in verdict.get("warnings") or []:
+        text = str(warning)
+        price_stale = "past 24 h" in text or "past 72 h" in text
+        fact_stale = "past its " in text and " bound" in text
+        if price_stale or fact_stale:
+            stale.append(text)
+    return stale
+
+
+def _unresolved_final_warnings(verdict: dict) -> list[str]:
+    """Current blocked reads and inline unverified facts cannot enter a final plan."""
+    return [
+        str(warning)
+        for warning in verdict.get("warnings") or []
+        if "blocked read" in str(warning) or "unverified —" in str(warning)
+    ]
+
+
+def _customization_choices(plan: dict) -> list[dict]:
+    customization = plan.get("customization")
+    if not isinstance(customization, dict):
+        return []
+    return [
+        choice
+        for choice in customization.get("choices") or []
+        if isinstance(choice, dict)
+    ]
+
+
+def _final_customization_problem(data: dict) -> str:
+    if not full_comparison.is_full(data["options"] or {}, data["plan"] or {}, data["request"] or {}):
+        return ""
+    count = len(_customization_choices(data["plan"] or {}))
+    if not 3 <= count <= 6:
+        return (
+            "a full-route holiday needs three to six research-informed customization "
+            f"choices before final approval; found {count}"
+        )
+    return ""
+
+
+def _public_https_problem(url: str) -> str:
+    """Why a dependency link is not a safe public HTTPS URL, or ``''``."""
+    try:
+        parsed = urlsplit(url)
+        port = parsed.port
+    except ValueError:
+        return "must be a valid HTTPS URL"
+    if parsed.scheme != "https":
+        return "must use HTTPS"
+    if not parsed.hostname or parsed.username is not None or parsed.password is not None:
+        return "must name a public host without credentials"
+    host = parsed.hostname.rstrip(".").casefold()
+    if (
+        host == "localhost"
+        or host.endswith((".localhost", ".local", ".internal", ".lan", ".home", ".arpa"))
+    ):
+        return "must not use a local hostname"
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError:
+        address = None
+    if address is not None and not address.is_global:
+        return "must not use a private, loopback or link-local address"
+    if port is not None and port <= 0:
+        return "must use a valid public port"
+    return ""
+
+
+def approve_final(slug: str, approved_text: str) -> dict:
+    """Record the owner's explicit approval for the immutable full-edition inputs."""
+    text = " ".join(str(approved_text or "").split())
+    if len(text) < 3 or len(text) > 500:
+        raise ValueError("the owner's approval wording must be 3 to 500 characters")
+    verdict = check(slug)
+    if not verdict.get("ok"):
+        raise ValueError("the trip gate must pass before final approval")
+    stale = _stale_evidence_warnings(verdict)
+    if stale:
+        raise ValueError(
+            "refresh price, venue or advisory evidence before final approval: "
+            + "; ".join(stale[:4])
+        )
+    base = dir_for(slug)
+    data = load(slug)
+    customization = _final_customization_problem(data)
+    if customization:
+        raise ValueError(customization)
+    unresolved = _unresolved_final_warnings(verdict)
+    if unresolved:
+        raise ValueError(
+            "resolve blocked or unverified facts before final approval: "
+            + "; ".join(unresolved[:4])
+        )
+    request = data["request"] or {}
+    skeleton = data["skeleton"] or {}
+    plan = data["plan"] or {}
+    hashes = _final_input_hashes(base)
+    stops = [
+        f"{stop.get('place')} {stop.get('nights')}n"
+        for stop in (skeleton.get("stops") or [])
+        if isinstance(stop, dict) and stop.get("place")
+    ]
+    budget = (plan.get("budget") or {}).get("total") or {}
+    payload = {
+        "schema": 1,
+        "approved_at": datetime.now(UTC).replace(microsecond=0).isoformat(),
+        "approved_text": text,
+        "destination": request.get("destination") or slug,
+        "route": stops,
+        "total": budget,
+        "input_sha256": hashes,
+    }
+    target = base / FINAL_APPROVAL
+    temp = target.with_suffix(".tmp")
+    temp.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    temp.replace(target)
+    return payload
+
+
+def final_approval_problem(slug: str) -> str:
+    """Why the full edition is not approved for the current workspace, or ``''``."""
+    base = dir_for(slug)
+    path = base / FINAL_APPROVAL
+    if not path.is_file():
+        return ("full edition requires `trip.py approve-final <slug> --approved "
+                "\"<the owner's exact approval>\"` after reviewing route, prices and locations")
+    try:
+        approval = json.loads(path.read_text(encoding="utf-8"), parse_constant=_no_non_finite)
+    except (OSError, ValueError):
+        return "final-approval.json is unreadable; record owner approval again"
+    if not isinstance(approval, dict):
+        return "final-approval.json must be an object; record owner approval again"
+    expected = approval.get("input_sha256")
+    if not isinstance(expected, dict):
+        return "final approval has no input hashes; record owner approval again"
+    current = _final_input_hashes(base)
+    for name in FINAL_APPROVAL_INPUTS:
+        if expected.get(name) != current[name]:
+            if not (base / name).is_file():
+                return f"{name} is missing after final approval; approve the updated plan again"
+            return f"{name} changed after final approval; review and approve the updated plan again"
+    if not str(approval.get("approved_text") or "").strip():
+        return "final approval has no owner wording; record it again"
+    verdict = check(slug)
+    if not verdict.get("ok"):
+        return (
+            "the plan no longer passes its gate; fix the gate errors and approve "
+            "the updated plan again"
+        )
+    stale = _stale_evidence_warnings(verdict)
+    if stale:
+        return (
+            "final edition refused: refresh stale price, venue or advisory evidence: "
+            + "; ".join(stale[:4])
+        )
+    data = load(slug)
+    customization = _final_customization_problem(data)
+    if customization:
+        return "final edition refused: " + customization
+    unresolved = _unresolved_final_warnings(verdict)
+    if unresolved:
+        return (
+            "final edition refused: resolve blocked or unverified facts: "
+            + "; ".join(unresolved[:4])
+        )
+    return ""
 
 
 def load(slug: str) -> dict:
@@ -740,6 +925,50 @@ def check(slug: str) -> dict:
             if not str(pitch_entry.get("sentence") or "").strip():
                 errors.append(f"{where}: empty sentence")
             resolve(pitch_entry, where)
+        customization = plan.get("customization")
+        if customization is not None:
+            if _wrong_type(customization, dict, "plan: customization", errors):
+                customization = {}
+            choices = _list(_dict(customization).get("choices"))
+            if len(choices) > 6:
+                errors.append("plan: customization has more than 6 choices")
+            for index, choice in enumerate(choices):
+                if not isinstance(choice, dict):
+                    errors.append(f"customization choice {index + 1}: must be an object")
+                    continue
+                where = f"customization choice {index + 1}"
+                for key in ("topic", "choice", "why"):
+                    if not str(choice.get(key) or "").strip():
+                        errors.append(f"{where}: {key} is required")
+        dependencies = plan.get("dependencies")
+        if dependencies is not None:
+            if _wrong_type(dependencies, list, "plan: dependencies", errors):
+                dependencies = []
+            if len(dependencies) > 32:
+                errors.append("plan: dependencies has more than 32 entries")
+            for index, dependency in enumerate(dependencies):
+                if not isinstance(dependency, dict):
+                    errors.append(f"dependency {index + 1}: must be an object")
+                    continue
+                where = f"dependency {index + 1} ({dependency.get('name') or '?'})"
+                for key in ("name", "provider", "why", "next_action"):
+                    if not str(dependency.get(key) or "").strip():
+                        errors.append(f"{where}: {key} is required")
+                for key, allowed in (
+                    ("kind", {"account", "registration", "contact", "booking", "support"}),
+                    ("status", {"not_needed", "needed", "registered", "verified", "blocked"}),
+                    ("owner", {"traveller", "agent"}),
+                ):
+                    value = str(dependency.get(key) or "")
+                    if value not in allowed:
+                        errors.append(f"{where}: {key} must be one of {sorted(allowed)}")
+                url = str(dependency.get("url") or "")
+                if url:
+                    problem = _public_https_problem(url)
+                    if problem:
+                        errors.append(f"{where}: url {problem}")
+                if _ids(dependency):
+                    resolve(dependency, where)
 
     full_mode = full_comparison.is_full(options, plan, request)
     stays_path = dir_for(slug) / "stays.json"

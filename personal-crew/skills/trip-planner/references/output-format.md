@@ -11,17 +11,26 @@ Do not jump from intake or shortlist research to a large document. The default
 sequence is:
 
 1. intake recap;
-2. route hypotheses and priced shortlist;
-3. selected-route research and daily programme;
-4. gate check and one-screen preview;
-5. compact HTML only after the user asks to review or carry it;
-6. full HTML, `PROVENANCE.md`, evidence appendix, PDF and dashboard publication
-   only after an explicit request for the complete or final edition.
+2. broad discovery across every research lane;
+3. three to six informed probing questions;
+4. route hypotheses and priced shortlist;
+5. selected-route research and daily programme;
+6. gate check and one-screen preview;
+7. compact HTML only after the user asks to review or carry it;
+8. refresh stale price, venue and advisory evidence, then record
+   `trip.py approve-final <slug> --approved "<owner words>"` after agreement on
+   route, prices and locations;
+9. full HTML, `PROVENANCE.md`, evidence appendix, PDF and dashboard publication
+   only after that approval.
 
 The compact edition is the normal review artifact. The complete edition is an
 audit product, not an automatic side effect of planning. A pocket page links to
-the full edition only when that file already exists; otherwise it says the audit
-edition is available on request.
+the full edition only when that file exists under a current, valid final approval;
+otherwise it says the audit edition is available on request.
+
+The same compact chat should show the researched customization choices,
+accounts/registrations and people/companies that must be contacted. A full report
+is not a substitute for agreeing those details first.
 
 ## 1. The one-screen chat summary
 
@@ -81,7 +90,8 @@ A long evidence claim is split into readable paragraphs; it is never clipped or
 replaced by a summary that drops part of the source record. Evidence and provider
 tables become labelled cards on phones, while print keeps stable columns.
 
-Its sections, in the order they are written: an opening trip summary, **Choose the
+Its sections, in the order they are written: an opening trip summary, **Customized
+for this trip**, **Accounts, contacts and registrations**, **Choose the
 shape of the trip** (for a full comparison: three visual plan cards, each with a
 readable route line, nights, total, highlights and provider disclosure), **Cities in
 play** (hooks, pitches, images, known-for cues, nearby days, activity links, context
@@ -98,6 +108,11 @@ one-window workspaces render their single comparison
 as **Where to sleep**. A section with nothing to say is left out rather than printed
 empty.
 
+The customization cards repeat only informed decisions that materially changed the
+plan. The dependency cards name the official provider or person, why the connection is
+needed, the public page/contact route, registration status, owner and next action.
+Passwords, payment details and verification codes are never stored or printed.
+
 ### Carried pocket edition
 
 The pocket page is the normal review artifact. A self-contained derivative is
@@ -107,10 +122,11 @@ available for the person carrying the trip and is the default CLI edition:
 python3 skills/trip-planner/scripts/trip.py render <slug>
 ```
 
-This writes `trip-pocket.html` with the opening summary, route atlas and ledger,
-selected stay for each city, at-a-glance programme, every day card, budget, plan
-rationale and compact source markers beside each item. It links to `trip.html` for
-the complete alternatives, candidate comparisons and full evidence claims.
+This writes `trip-pocket.html` with the opening summary, informed customization
+choices, accounts/contacts/registrations, route atlas and ledger, selected stay for
+each city, at-a-glance programme, every day card, budget, plan rationale and compact
+source markers beside each item. It links to `trip.html` for the complete
+alternatives, candidate comparisons and full evidence claims.
 
 The pocket edition is not a second planning pipeline and must not diverge from the
 workspace. Its purpose is output economy: a 14–21 day itinerary should remain a

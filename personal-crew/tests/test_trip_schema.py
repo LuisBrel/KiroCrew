@@ -254,7 +254,7 @@ class ShapeFuzzTests(unittest.TestCase):
                             tripped.write_text(json.dumps(doc), encoding="utf-8")
                             checked = workspace.check(SLUG)          # must not raise
                             try:
-                                render(SLUG)
+                                render(SLUG, edition="full", _approval_verified=True)
                             except RenderError:
                                 pass                                  # a named refusal is allowed
                             except Exception as exc:                   # noqa: BLE001

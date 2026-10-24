@@ -79,8 +79,14 @@ class DeliveryWiringTests(unittest.TestCase):
             if spec.get("name") == "personal-assistant"
         ))
         self.assertIn("Trip search is phased", prompt)
+        self.assertIn("Broad discovery across all research lanes comes first", prompt)
         self.assertIn("normal review artifact is the pocket field guide", prompt)
-        self.assertIn("full/final edition requires a later explicit request", prompt)
+        self.assertIn("full/final edition requires `trip.py approve-final`", prompt)
+
+    def test_final_edition_has_a_workspace_approval_latch(self) -> None:
+        skill = flat((SKILL_DIR / "SKILL.md").read_text(encoding="utf-8"))
+        self.assertIn("trip.py approve-final", skill)
+        self.assertIn("explicitly approves the route, prices and locations", skill)
 
 
 if __name__ == "__main__":

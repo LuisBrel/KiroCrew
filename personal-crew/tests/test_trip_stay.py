@@ -379,7 +379,7 @@ class CityGroupTests(unittest.TestCase):
             tripfix.use_temp_data(root)
             from render_trip_artifact import render
 
-            rendered = render(SLUG)
+            rendered = render(SLUG, edition="full", _approval_verified=True)
             html = (root / "data" / "trips" / SLUG / "trip.html").read_text(encoding="utf-8")
             self.assertEqual(rendered["stay_cities"], 2)
             for phrase in ("Places to stay, by city", "Tokyo · 4 night(s)",

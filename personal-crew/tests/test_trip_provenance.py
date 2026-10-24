@@ -38,7 +38,7 @@ class ProvenanceTests(unittest.TestCase):
     def artifact(self) -> str:
         from render_trip_artifact import render
 
-        render(SLUG)
+        render(SLUG, edition="full", _approval_verified=True)
         return (self.root / "data" / "trips" / SLUG / "trip.html").read_text(encoding="utf-8")
 
     def test_every_evidence_line_is_citable(self) -> None:

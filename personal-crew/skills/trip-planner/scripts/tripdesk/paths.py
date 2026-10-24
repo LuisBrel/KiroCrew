@@ -11,6 +11,7 @@ Runtime state goes to the app's git-ignored `data/`:
 * `data/trips/<slug>/`          one trip workspace (request, profile, skeleton, plan)
 * `data/trips/<slug>/cards/`    one quarantine card per page read for that trip
 * `data/trips/<slug>/media/`    licensed images, with attribution
+* `data/trips/_planner-profile.json` reusable private planning preferences
 
 A missing `lib/` fails with a message naming the path, never a silent guess.
 """

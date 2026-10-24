@@ -23,7 +23,7 @@ MAX_DATE_WINDOWS = 6
 MAX_LODGING_CANDIDATES_PER_STOP = 5
 DEFAULT_LIMIT_MINUTES = 60
 
-STAGES = ("intake", "profile", "skeleton", "shortlist", "research", "compose", "check", "present")
+STAGES = ("intake", "profile", "skeleton", "research", "shortlist", "compose", "check", "present")
 
 
 class EnvelopeError(ValueError):

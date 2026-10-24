@@ -122,15 +122,40 @@ class ConductorKnowsEveryAction(unittest.TestCase):
             self.assertIn("personal-assistant", text)
         self.assertFalse({"web_search", "web_fetch"} & set(AGENT["tools"]), "the conductor never goes online")
 
-    def test_trip_phases_are_routed_to_the_assistant_not_executed_by_the_conductor(self):
+    def test_single_conductor_delegates_without_making_the_user_route(self):
         text = " ".join(PROMPT.split())
-        self.assertIn("explain the current phase", text)
-        self.assertIn("never generate a route, HTML, PDF", text)
-        self.assertIn("personal-assistant", text)
+        for phrase in (
+            "single front door",
+            "Do not tell Luis to open personal-assistant",
+            "spawn_run",
+            "session_ledger_read",
+            "broad read-only research",
+            "three to six probing questions",
+            "full HTML/evidence edition",
+            "do not manufacture extra user chats",
+            "leave no ambiguous active background run",
+            "spawn_release",
+            "at most eight workers",
+            "max_turns to 10",
+            "16 child runs",
+        ):
+            self.assertIn(phrase, text)
+        self.assertIn("@kirocrew-core/spawn_run", AGENT["tools"])
+        self.assertNotIn("@kirocrew-core/spawn_sub_agents", AGENT["tools"])
+        self.assertIn("@kirocrew-core/session_ledger_record", AGENT["allowedTools"])
+        self.assertNotIn(
+            "@kirocrew-core/spawn_run",
+            AGENT["allowedTools"],
+            "a research wave needs one explicit owner approval",
+        )
         skill = " ".join(SKILL.split())
-        self.assertIn("Trip phases", skill)
-        self.assertIn("full HTML", skill)
-        self.assertIn("explicit later request", skill)
+        for phrase in (
+            "Single front door",
+            "Broad research comes before detailed probing",
+            "references/orchestration.md",
+            "person should not have to open",
+        ):
+            self.assertIn(phrase, skill)
 
 
 class PostingStaysReadOnly(unittest.TestCase):
