@@ -91,6 +91,10 @@ PREVIEW_ID = re.compile(r"pv-[0-9a-f]{8}")
 PREVIEW_KEEP = 5          # newest previews kept on disk
 PREVIEW_ROOT = ".preview"  # under data/content/, so it never looks like a job
 _PREVIEW_LOCK = threading.Lock()  # one engine load/generation at a time
+#: Admission and creation of a detached content job are one serialized operation.
+#: Without this lock two threaded requests can both observe no active job and start
+#: two workers even though ``jobs.max_concurrent`` is one.
+_JOB_ADMISSION_LOCK = threading.Lock()
 
 
 def _engine_voices(engine):
@@ -616,18 +620,23 @@ def request(course_id, script_id, backend, *, scope=None, silent=False):
         return {"started": False, "backend": backend, "state": state["state"], "detail": state["detail"],
                 "fix": state["fix"]}
     cfg = config.load()
-    if jobs.active_count() >= cfg["jobs"]["max_concurrent"]:
-        raise ContentError("Another content job is still running; try again when it finishes.")
-    job = jobs.create(course_id, backend, build_spec(course_id, backend, record, cfg, silent=silent),
-                      deadline_seconds=cfg["jobs"]["deadline"],
-                      scope=_scope_for(record, scope), silent=silent)
-    try:
-        registry.launcher()(job["job_id"])
-    except Exception as exc:  # the job must not sit queued until its deadline
-        stored = jobs.load(job["job_id"])
-        if stored["status"] in ("queued", "running"):
-            stored["status"], stored["error"] = "failed", f"The worker could not start: {exc}"[:500]
-            jobs.save(stored, "failed")
+    # The capacity check, queued record and launch are one critical section. The
+    # worker detaches immediately, so holding this lock through launcher() does not
+    # hold it for the render itself; it prevents two simultaneous calls from both
+    # passing the capacity check before either job becomes visible.
+    with _JOB_ADMISSION_LOCK:
+        if jobs.active_count() >= cfg["jobs"]["max_concurrent"]:
+            raise ContentError("Another content job is still running; try again when it finishes.")
+        job = jobs.create(course_id, backend, build_spec(course_id, backend, record, cfg, silent=silent),
+                          deadline_seconds=cfg["jobs"]["deadline"],
+                          scope=_scope_for(record, scope), silent=silent)
+        try:
+            registry.launcher()(job["job_id"])
+        except Exception as exc:  # the job must not sit queued until its deadline
+            stored = jobs.load(job["job_id"])
+            if stored["status"] in ("queued", "running"):
+                stored["status"], stored["error"] = "failed", f"The worker could not start: {exc}"[:500]
+                jobs.save(stored, "failed")
     result = jobs.status(job["job_id"])
     result["started"] = True
     return result

@@ -17,6 +17,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 import study_timer
+import degree_progress
 from study_routes import dispatch_study
 from service import course_view
 
@@ -43,6 +44,8 @@ class StudyRouteTestCase(unittest.TestCase):
         self.data = Path(self._tmp.name)
         self.patcher = patch.object(study_timer, "_app_data", lambda: self.data)
         self.patcher.start()
+        self.degree_patcher = patch.object(degree_progress, "_app_data", lambda: self.data)
+        self.degree_patcher.start()
         self.hub = FakeHub()
         self.now = ["2026-09-16T10:00:00Z"]
         self.clock = patch.object(study_timer, "now_utc", lambda: self.now[0])
@@ -50,6 +53,7 @@ class StudyRouteTestCase(unittest.TestCase):
 
     def tearDown(self):
         self.clock.stop()
+        self.degree_patcher.stop()
         self.patcher.stop()
         self._tmp.cleanup()
 
@@ -57,8 +61,20 @@ class StudyRouteTestCase(unittest.TestCase):
         parts = [p for p in path.split("/") if p]
         return dispatch_study(self.hub, method, parts, payload or {}, query)
 
+    def advance(self, seconds):
+        import datetime as dt
+        current = dt.datetime.strptime(self.now[0], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc)
+        self.now[0] = (current + dt.timedelta(seconds=seconds)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
 
 class TimerEnvelopeTests(StudyRouteTestCase):
+    def test_degree_route_returns_the_template_without_inferring_completion(self):
+        result = self.dispatch("GET", "degree")
+        self.assertEqual(result["program"]["total_credits"], 180)
+        self.assertEqual(result["totals"]["passed_credits"], 0)
+        self.assertEqual(result["totals"]["remaining_credits"], 180)
+        self.assertEqual(result["verification"]["curriculum"].startswith("The first four"), True)
+
     def test_timer_read_has_presets_reasons_and_no_active_timer(self):
         result = self.dispatch("GET", "timer")
         self.assertIsNone(result["active"])
@@ -73,9 +89,26 @@ class TimerEnvelopeTests(StudyRouteTestCase):
         self.assertIn("totals", summary)
         self.assertIn("weekly_goal", summary)
         self.assertIn("monthly_goal", summary)
+        self.assertIn("daily_goal", summary)
+        self.assertIn("year_minutes", summary["totals"])
+        self.assertIsNone(summary["daily_goal"]["target_minutes"])
+        self.assertIsNone(summary["daily_goal"]["needs_checkin"])
         # The 30-day target reports the SAME window as the "Last 30 days" figure.
         self.assertEqual(summary["monthly_goal"]["window"], "last-30-days")
         self.assertEqual(summary["monthly_goal"]["progress_minutes"], summary["totals"]["month_minutes"])
+
+    def test_daily_goal_reports_the_remaining_gap_and_checkin_only_from_real_time(self):
+        self.dispatch("POST", "prefs", {"daily_goal_minutes": 30})
+        self.dispatch("POST", "timer/start", {"course_id": "math-analysis"})
+        self.advance(600)
+        self.dispatch("POST", "timer/stop", {})
+        summary = self.dispatch("GET", "summary")
+        self.assertEqual(summary["daily_goal"]["target_minutes"], 30)
+        self.assertEqual(summary["daily_goal"]["progress_minutes"], 10.0)
+        self.assertEqual(summary["daily_goal"]["remaining_minutes"], 20.0)
+        self.assertIs(summary["daily_goal"]["needs_checkin"], True)
+        self.assertEqual(summary["totals"]["periods"]["day"]["minutes"], 10.0)
+        self.assertGreaterEqual(summary["totals"]["current_streak_days"], 1)
 
     def test_legacy_migration_runs_once_and_zeroes_the_open_session(self):
         self.dispatch("GET", "summary")
@@ -174,18 +207,14 @@ class TimerActionTests(StudyRouteTestCase):
         with self.assertRaises(ValueError):
             self.dispatch("POST", "timer/cancel", {"note": "x"})
 
-    def advance(self, seconds):
-        import datetime as dt
-        current = dt.datetime.strptime(self.now[0], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc)
-        self.now[0] = (current + dt.timedelta(seconds=seconds)).strftime("%Y-%m-%dT%H:%M:%SZ")
-
-
 class PrefsAndLedgerRouteTests(StudyRouteTestCase):
     def test_prefs_round_trip_and_validation(self):
-        saved = self.dispatch("POST", "prefs", {"weekly_goal_minutes": 300,
+        saved = self.dispatch("POST", "prefs", {"daily_goal_minutes": 90,
+                                                "weekly_goal_minutes": 300,
                                                 "monthly_goal_minutes": 1200,
                                                 "reminder": {"enabled": True, "time_of_day": "19:30",
                                                              "days": ["mon", "wed"]}})
+        self.assertEqual(saved["prefs"]["daily_goal_minutes"], 90)
         self.assertEqual(saved["prefs"]["weekly_goal_minutes"], 300)
         self.assertEqual(saved["prefs"]["monthly_goal_minutes"], 1200)
         self.assertTrue(saved["prefs"]["reminder"]["enabled"])
@@ -193,6 +222,8 @@ class PrefsAndLedgerRouteTests(StudyRouteTestCase):
             self.dispatch("POST", "prefs", {"weekly_goal_minutes": 1})
         with self.assertRaises(ValueError):
             self.dispatch("POST", "prefs", {"monthly_goal_minutes": 1})
+        with self.assertRaises(ValueError):
+            self.dispatch("POST", "prefs", {"daily_goal_minutes": 1})
         with self.assertRaises(ValueError):
             self.dispatch("POST", "prefs", {"unknown": 1})
 

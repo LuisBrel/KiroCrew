@@ -16,6 +16,15 @@ from content.scripts import KINDS as SCRIPT_KINDS
 from content.variants import STYLES
 
 
+def app_version():
+    """The app manifest is the only version carrier used by MCP initialization."""
+    try:
+        manifest = Path(__file__).resolve().parents[1] / "app.json"
+        return str(json.loads(manifest.read_text(encoding="utf-8"))["version"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return "unknown"
+
+
 def schema(properties=None, required=None):
     return {"type": "object", "properties": properties or {}, "required": required or [], "additionalProperties": False}
 
@@ -133,7 +142,7 @@ def serve(course):
                 continue
             method=request.get("method")
             if method=="initialize":
-                result={"protocolVersion":"2024-11-05","capabilities":{"tools":{}},"serverInfo":{"name":"learning-hub-"+course,"version":"0.15.0"}}
+                result={"protocolVersion":"2024-11-05","capabilities":{"tools":{}},"serverInfo":{"name":"learning-hub-"+course,"version":app_version()}}
             elif method=="ping": result={}
             elif method=="tools/list": result={"tools":TOOLS}
             elif method=="tools/call":

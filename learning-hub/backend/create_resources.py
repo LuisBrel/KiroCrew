@@ -36,8 +36,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import secrets
+import stat as _stat
 import threading
 import time
 
@@ -640,9 +642,17 @@ def video_view(course, record):
     """
     folder = video_dir(course, record["creation_id"])
     path = folder / "explainer.mp4"
-    if path.is_symlink() or not path.is_file() or path.stat().st_size == 0:
+    try:
+        before = os.lstat(path)
+        root = config.content_root().resolve(strict=True)
+        expected = root / course / "creations" / "video" / record["creation_id"]
+        inside = folder.resolve(strict=True) == expected and path.resolve(strict=True) == expected / path.name
+    except OSError:
         return None
-    out = {"file": path.name, "bytes": path.stat().st_size}
+    if folder.is_symlink() or _stat.S_ISLNK(before.st_mode) or not _stat.S_ISREG(before.st_mode) or not inside \
+            or before.st_size == 0:
+        return None
+    out = {"file": path.name, "bytes": before.st_size}
     manifest = folder / "explainer.json"
     if manifest.is_file() and not manifest.is_symlink():
         try:
@@ -679,11 +689,27 @@ def render_explainer_video(course, slot, creation_id):
 
 def open_video(course, creation_id):
     """The rendered video, open for streaming; a KeyError (404) when there is nothing to serve."""
-    path = video_dir(course, creation_id) / "explainer.mp4"
-    if path.is_symlink() or not path.is_file() or path.stat().st_size == 0:
+    directory = video_dir(course, creation_id)
+    path = directory / "explainer.mp4"
+    try:
+        before = os.lstat(path)
+        root = config.content_root().resolve(strict=True)
+        expected_dir = root / course / "creations" / "video" / creation_id
+        inside = directory.resolve(strict=True) == expected_dir and path.resolve(strict=True) == expected_dir / path.name
+    except OSError:
+        raise KeyError("This explainer has no rendered video") from None
+    if directory.is_symlink() or _stat.S_ISLNK(before.st_mode) or not _stat.S_ISREG(before.st_mode) or not inside:
         raise KeyError("This explainer has no rendered video")
-    return {"handle": path.open("rb"), "size": path.stat().st_size,
-            "name": f"explainer-{creation_id}.mp4"}
+    handle = open(path, "rb")
+    try:
+        opened = os.fstat(handle.fileno())
+        if (opened.st_dev, opened.st_ino) != (before.st_dev, before.st_ino) or opened.st_size == 0:
+            raise KeyError("This explainer has no rendered video")
+        return {"handle": handle, "size": opened.st_size,
+                "name": f"explainer-{creation_id}.mp4"}
+    except BaseException:
+        handle.close()
+        raise
 
 
 def extract_visual(text):

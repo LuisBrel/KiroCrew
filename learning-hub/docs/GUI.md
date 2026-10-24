@@ -21,12 +21,16 @@ UI, which was deleted with a backup (C2: 65 files).
 
 ## Screens
 
-Tabs: Home, Study, Tutor, Practice, Progress, Library, Content studio. Side links:
+Tabs: Home, Degree, Study, Tutor, Practice, Progress, Library, Content studio. Side links:
 Notes, Sources, Owner tools. The registry is `app/views/index.mjs` (F9: each view module
 exports `mount(el, ctx) -> dispose`, `ctx = {api, store, navigate, render, dialog,
 toast}`; a missing module shows a plain "not built yet" card).
 
-- **Home**: next step, course progress line, weak spots (B1's weak-areas record).
+- **Home**: degree position, next step, course progress line, weak spots (B1's
+  weak-areas record).
+- **Degree**: completed and remaining credits, elapsed calendar, observed and required
+  credit rates, the linear forecast, passed/enrolled/pending modules, timer-confirmed
+  study by day/week/30 days/year, streak and the daily minimum.
 - **Study**: one section of the published guide at a time, with focus box, hints and
   answers inline, glossary popover, diagram zoom, section tick, Listen (browser voice).
 - **Tutor**: the course tutor's transcript; tutor rows render through the server
@@ -149,10 +153,11 @@ Fixed by R14-Y (2026-10-02), each with a regression test that fails on the old c
   and `tests/conftest.py` restores `sys.path` and the protocol modules after each test.
   `tests/test_isolation.py` puts `backend/` on `sys.path` itself, so it runs alone.
 
-Parity gaps left on purpose (C2's checklist): "Open in full chat"; attachments,
-dictation and focus mode; the notes formatting toolbar; and the
-reopen-a-session-by-ID field (dropped, a3 U63). The model picker is no longer a gap:
-the tutor bar and the studio's Write dialog share the host's list.
+The tutor's **Open in full chat** action carries its app-owned session into KiroCrew's
+native chat, whose composer supplies attachments and dictation. Focus mode hides the
+course tree, header and tabs while keeping the active view mounted. The notes formatting
+toolbar and reopen-a-session-by-ID field remain intentional gaps. The model picker is no
+longer a gap: the tutor bar and the studio's Write dialog share the host's list.
 
 ## NOT CHECKED
 
@@ -168,8 +173,9 @@ the tutor bar and the studio's Write dialog share the host's list.
   `<track>` against the real `text/vtt` reply is not loaded in any test.
 - Narration-job playback for Listen (Listen uses the browser voice), and real speech
   output and voices on the Mac.
-- German and Python study views: they show "not ready to read yet" until their guides
-  are published (the catalog points them at `knowledge/…`, which has no contract).
+- German and Python guides were rebuilt from their authored contracts and published with
+  `COVERAGE OK`; the live API now reports all nine course outlines as `ready` with
+  `source: published`.
 - The clipboard in headless Chromium (Copy buttons may report either result).
 - Visual parity with the preview (by eye, not a pixel diff); Safari, Firefox, phone
   width, screen readers; macOS.

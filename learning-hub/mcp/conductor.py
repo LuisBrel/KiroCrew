@@ -40,6 +40,14 @@ PROVIDERS = {
 ID_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
 
 
+def app_version():
+    """The manifest is the release identity; MCP initialization must not carry a second version."""
+    try:
+        return str(json.loads((APP_ROOT / "app.json").read_text(encoding="utf-8"))["version"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return "unknown"
+
+
 def schema(properties=None, required=None):
     return {"type": "object", "properties": properties or {}, "required": required or [],
             "additionalProperties": False}
@@ -217,7 +225,7 @@ def serve():
             method = request.get("method")
             if method == "initialize":
                 result = {"protocolVersion": "2024-11-05", "capabilities": {"tools": {}},
-                          "serverInfo": {"name": "learning-hub-conductor", "version": "0.15.0"}}
+                          "serverInfo": {"name": "learning-hub-conductor", "version": app_version()}}
             elif method == "ping":
                 result = {}
             elif method == "tools/list":

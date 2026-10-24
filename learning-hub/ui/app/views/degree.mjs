@@ -1,0 +1,452 @@
+/** Degree: the learner's whole programme position, not just one course.
+ *
+ * Only explicitly passed modules count. Calendar progress and credit progress are
+ * shown separately because elapsed time is not learning. Forecasts are labelled as
+ * linear projections from the recorded transcript, never as graduation promises.
+ */
+import {h, replace, button, bar, uid} from '../dom.mjs';
+import {friendlyError, isSafeId} from '../api.mjs';
+import {formatMinutes} from '../store.mjs';
+
+const STATUS = Object.freeze({
+  behind: {label: 'Behind pace', tone: 'danger', sentence: 'Elapsed time is moving faster than completed credit.'},
+  watch: {label: 'Watch pace', tone: 'warning', sentence: 'Completed credit is close to falling behind the calendar.'},
+  'on-track': {label: 'On track', tone: 'success', sentence: 'Completed credit is keeping pace with the calendar.'},
+  unknown: {label: 'Pace unknown', tone: '', sentence: 'There is not enough verified progress to compare pace yet.'},
+});
+
+const MODULE_WORDS = Object.freeze({
+  passed: 'Passed',
+  enrolled: 'Enrolled / current',
+  pending: 'Pending',
+  deferred: 'Deferred',
+  unknown: 'Status unknown',
+});
+
+export const degreePath = () => '/apps/learning-hub/api/study/degree';
+export const studySummaryPath = () => '/apps/learning-hub/api/study/summary';
+
+export function finite(value) {
+  return typeof value === 'number' && Number.isFinite(value) ? value : null;
+}
+
+export function pct(value, digits = 1) {
+  const n = finite(value);
+  return n === null ? '—' : `${(n * 100).toFixed(digits)}%`;
+}
+
+export function rate(value, digits = 2) {
+  const n = finite(value);
+  return n === null ? '—' : n.toFixed(digits);
+}
+
+export function whole(value) {
+  const n = finite(value);
+  return n === null ? '—' : String(Math.round(n));
+}
+
+export function list(value) {
+  return Array.isArray(value) ? value.filter(item => item && typeof item === 'object') : [];
+}
+
+export function statusOf(data) {
+  const key = typeof data?.totals?.status === 'string' ? data.totals.status : 'unknown';
+  return {key, ...(STATUS[key] || STATUS.unknown)};
+}
+
+export function prestart(module, program) {
+  const completed = module?.completed_at;
+  const start = program?.start_date;
+  return typeof completed === 'string' && typeof start === 'string' && completed < start;
+}
+
+/** A small, display-ready projection shared by the full Degree screen and Home. */
+export function degreePulse(data) {
+  const totals = data?.totals && typeof data.totals === 'object' ? data.totals : {};
+  const pace = data?.pace && typeof data.pace === 'object' ? data.pace : {};
+  const status = statusOf(data);
+  return {
+    status,
+    passed: finite(totals.passed_credits),
+    total: finite(totals.total_credits),
+    remaining: finite(totals.remaining_credits),
+    creditRatio: finite(totals.credit_ratio),
+    elapsedRatio: finite(totals.elapsed_ratio),
+    elapsedDays: finite(totals.elapsed_days),
+    remainingDays: finite(totals.remaining_days),
+    observedMonth: finite(pace.observed?.credits_per_30_days),
+    requiredMonth: finite(pace.required?.credits_per_30_days),
+    gapMultiple: finite(pace.pace_gap_multiple),
+    projected: pace.projected_graduation_at_observed_pace || 'unknown',
+  };
+}
+
+export async function loadDegree(api) {
+  const data = await api.get(degreePath());
+  if (!data || typeof data !== 'object' || !data.totals || !Array.isArray(data.modules?.passed)) {
+    throw new Error('The degree response was incomplete.');
+  }
+  return data;
+}
+
+export async function loadStudySummary(api) {
+  const data = await api.get(studySummaryPath());
+  if (!data || typeof data !== 'object' || !data.totals || typeof data.totals !== 'object') {
+    throw new Error('The study summary was incomplete.');
+  }
+  return data;
+}
+
+/** A display-ready study-rate projection. Every missing or malformed value stays unknown. */
+export function studyPulse(summary) {
+  const totals = summary?.totals && typeof summary.totals === 'object' ? summary.totals : {};
+  const days = totals.study_days && typeof totals.study_days === 'object' ? totals.study_days : {};
+  const goal = summary?.daily_goal && typeof summary.daily_goal === 'object' ? summary.daily_goal : {};
+  return {
+    today: finite(totals.today_minutes),
+    week: finite(totals.week_minutes),
+    month: finite(totals.month_minutes),
+    year: finite(totals.year_minutes),
+    studyDays: {
+      day: finite(days.day), week: finite(days.week), month: finite(days.month), year: finite(days.year),
+    },
+    streak: finite(totals.current_streak_days),
+    target: finite(goal.target_minutes),
+    remaining: finite(goal.remaining_minutes),
+    ratio: finite(goal.progress_ratio),
+    needsCheckin: typeof goal.needs_checkin === 'boolean' ? goal.needs_checkin : null,
+  };
+}
+
+export function minutesText(value) {
+  return formatMinutes(value) ?? '—';
+}
+
+function displayDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return '';
+  const d = new Date(`${value}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'});
+}
+
+function kicker(text) {
+  return h('p', {class: 'lh-kicker', text});
+}
+
+function toneClass(tone) {
+  return tone ? ` lh-tone-${tone}` : '';
+}
+
+function percentCard(label, value, detail, testId) {
+  return h('div', {class: 'lh-degree-percent', dataset: {part: testId}},
+    h('div', {class: 'lh-kicker', text: label}),
+    h('strong', {class: 'lh-degree-percent-num', text: pct(value)}),
+    h('span', {class: 'lh-small', text: detail}));
+}
+
+function rateRows(data) {
+  const observed = data?.pace?.observed || {};
+  const required = data?.pace?.required || {};
+  const periods = [
+    ['Day', observed.credits_per_day, required.credits_per_day],
+    ['Week', observed.credits_per_week, required.credits_per_week],
+    ['30 days', observed.credits_per_30_days, required.credits_per_30_days],
+    ['Year', observed.credits_per_year, required.credits_per_year],
+  ];
+  return periods.map(([period, now, need]) => h('tr', null,
+    h('th', {attrs: {scope: 'row'}, text: period}),
+    h('td', {class: 'lh-num', text: `${rate(now, 3)} credits`}),
+    h('td', {class: 'lh-num', text: `${rate(need, 3)} credits`})));
+}
+
+function passedRows(data) {
+  const rows = list(data.modules?.passed);
+  if (!rows.length) return h('p', {class: 'lh-small', text: 'No completed modules are recorded yet.'});
+  return h('ul', {class: 'lh-degree-modules', dataset: {part: 'passed-modules'}}, rows.map(module => {
+    const before = prestart(module, data.program);
+    return h('li', {dataset: {module: module.code}},
+      h('div', {class: 'lh-degree-module-title'},
+        h('span', {class: 'lh-badge lh-tone-success', text: MODULE_WORDS[module.status] || 'Passed'}),
+        h('strong', {text: module.title || 'Untitled module'}),
+        before ? h('span', {class: 'lh-badge lh-tone-warning', dataset: {part: 'pre-start'}, text: 'Before programme start'}) : null),
+      h('div', {class: 'lh-small'},
+        `${whole(module.credits)} credits`,
+        module.grade ? ` · Grade ${module.grade}` : '',
+        module.score ? ` · ${module.score}` : '',
+        module.completed_at ? ` · ${displayDate(module.completed_at)}` : ''),
+      before ? h('p', {class: 'lh-small lh-degree-caveat', text: 'This result predates the programme start. It remains counted only because the supplied transcript records it as passed.'}) : null);
+  }));
+}
+
+function moduleRows(data, kind, navigate) {
+  const rows = list(data.modules?.[kind]);
+  if (!rows.length) return h('p', {class: 'lh-small', text: kind === 'enrolled' ? 'No modules are marked as enrolled or current.' : 'No pending modules are recorded.'});
+  return h('ul', {class: 'lh-degree-modules', dataset: {part: `${kind}-modules`}}, rows.map(module => {
+    const courseId = isSafeId(module.learning_hub_course_id) ? module.learning_hub_course_id : '';
+    return h('li', {dataset: {module: module.code}},
+      h('div', {class: 'lh-degree-module-title'},
+        h('span', {class: `lh-badge${kind === 'enrolled' ? ' lh-tone-warning' : ''}`, text: MODULE_WORDS[module.status] || (kind === 'enrolled' ? 'Enrolled / current' : 'Pending')}),
+        h('strong', {text: module.title || 'Untitled module'})),
+      h('div', {class: 'lh-row lh-between'},
+        h('span', {class: 'lh-small', text: `${whole(module.credits)} credits · Semester ${whole(module.semester)}${courseId ? ' · Learning Hub workspace available' : ' · Learning Hub workspace not available'}`}),
+        courseId ? h('button', {type: 'button', class: 'lh-btn', dataset: {part: 'open-module'},
+          onClick: () => navigate({course: courseId, unit: null, section: null, view: 'study'})}, h('span', {text: 'Open course'})) : null));
+  }));
+}
+
+function openModule(module, navigate) {
+  if (!navigate || !isSafeId(module?.learning_hub_course_id)) return;
+  navigate({course: module.learning_hub_course_id, unit: null, section: null, view: 'study'});
+}
+
+function semesterTable(data) {
+  const rows = list(data.semesters);
+  if (!rows.length) return null;
+  return h('table', {class: 'lh-table lh-degree-table', dataset: {part: 'semesters'}},
+    h('thead', null, h('tr', null,
+      ['Semester', 'Passed', 'Current', 'Pending', 'Passed credits', 'Planned credits'].map(text => h('th', {attrs: {scope: 'col'}, text})))),
+    h('tbody', null, rows.map(row => h('tr', null,
+      h('th', {attrs: {scope: 'row'}, text: `Semester ${whole(row.semester)}`}),
+      h('td', {class: 'lh-num', text: whole(row.passed_modules)}),
+      h('td', {class: 'lh-num', text: whole(row.enrolled_modules)}),
+      h('td', {class: 'lh-num', text: whole(row.pending_modules)}),
+      h('td', {class: 'lh-num', text: whole(row.passed_credits)}),
+      h('td', {class: 'lh-num', text: whole(row.planned_credits)})))));
+}
+
+function nextActions(data) {
+  const actions = list(data.next_actions);
+  return actions.length
+    ? h('ol', {class: 'lh-degree-actions', dataset: {part: 'next-actions'}}, actions.map((action, i) =>
+      h('li', null, h('span', {class: 'lh-degree-action-num', text: String(i + 1)}), h('span', {text: action.text || 'Review the next incomplete module.'}))))
+    : h('p', {class: 'lh-small', text: 'No next action is available yet.'});
+}
+
+function studyTotalsCard(summary, state, onRetry) {
+  if (state.loading && !summary) {
+    return h('section', {class: 'lh-card', dataset: {part: 'accountability', state: 'loading'}, attrs: {role: 'status'}},
+      h('h2', {text: 'Today and consistency'}),
+      h('div', {class: 'lh-skeleton', attrs: {'aria-label': 'Loading your study rate'}}, h('span'), h('span'), h('span')));
+  }
+  if (!summary) {
+    return h('section', {class: 'lh-banner error', dataset: {part: 'accountability', state: 'unavailable'}, attrs: {role: 'alert'}},
+      h('div', null, h('h2', {text: 'Today and consistency unavailable'}),
+        h('p', {text: state.error || 'Your measured study time could not load. No zero has been substituted.'}),
+        button('Try again', {icon: 'retry', onClick: onRetry})));
+  }
+  const pulse = studyPulse(summary);
+  const measured = pulse.today === 0 ? '0 min' : minutesText(pulse.today);
+  const target = pulse.target;
+  const ratio = pulse.ratio;
+  const meter = target === null ? null : bar(Math.max(0, Math.min(100, (ratio ?? 0) * 100)),
+    {label: `Daily minimum: ${minutesText(pulse.today)} of ${minutesText(target)}`});
+  return h('section', {class: 'lh-card', dataset: {part: 'accountability', state: 'ready', checkedIn: String(pulse.needsCheckin === false)}},
+    h('h2', {text: 'Today and consistency'}),
+    h('p', {class: 'lh-small', text: 'Only the focus timer counts. Reading a page, opening a chat or leaving a timer running does not.'}),
+    h('div', {class: 'lh-degree-headline'},
+      h('p', null, h('strong', {text: `Today: ${measured}.`}),
+        target === null ? ' Set a daily minimum to make the next action concrete.'
+          : pulse.needsCheckin ? ` ${minutesText(pulse.remaining)} remain in today’s ${minutesText(target)} minimum.`
+            : ` Today’s ${minutesText(target)} minimum is met.`),
+      meter,
+      h('p', {class: 'lh-small', text: pulse.needsCheckin === null ? 'Daily check-in: no goal set.'
+        : pulse.needsCheckin ? 'Daily check-in: still open. Start one real focus session.' : 'Daily check-in: complete for today.'})),
+    h('div', {class: 'lh-degree-two'},
+      h('div', {class: 'lh-degree-mini'}, h('strong', {text: minutesText(pulse.week)}), h('span', {class: 'lh-small'}, `last 7 days · ${whole(pulse.studyDays.week)} study days`)),
+      h('div', {class: 'lh-degree-mini'}, h('strong', {text: minutesText(pulse.month)}), h('span', {class: 'lh-small'}, `last 30 days · ${whole(pulse.studyDays.month)} study days`)),
+      h('div', {class: 'lh-degree-mini'}, h('strong', {text: minutesText(pulse.year)}), h('span', {class: 'lh-small'}, `last 365 days · ${whole(pulse.studyDays.year)} study days`)),
+      h('div', {class: 'lh-degree-mini'}, h('strong', {text: pulse.streak === null ? '—' : `${whole(pulse.streak)} day${pulse.streak === 1 ? '' : 's'}`}), h('span', {class: 'lh-small', text: 'current study streak'}))),
+    state.error ? h('p', {class: 'lh-small', attrs: {role: 'status'}, text: `Showing saved study totals. ${state.error}`}) : null);
+}
+
+export function mount(el, ctx) {
+  const {api, navigate, toast} = ctx;
+  let disposed = false, loading = true, error = '', data = null, request = 0;
+  let summary = null, summaryLoading = true, summaryError = '', summaryRequest = 0;
+  let goalDraft = '', goalDirty = false, goalBusy = false, goalError = '', goalSaved = '';
+  const headId = uid('lh-degree-head');
+  const goalId = uid('lh-daily-goal');
+  const root = h('div', {class: 'lh-stack lh-degree'});
+  el.appendChild(root);
+
+  async function load() {
+    const mine = ++request;
+    loading = true; error = ''; render();
+    const [degreeResult, summaryResult] = await Promise.allSettled([loadDegree(api), loadStudySummary(api)]);
+    if (disposed || mine !== request) return;
+    if (degreeResult.status === 'fulfilled') data = degreeResult.value;
+    else error = friendlyError(degreeResult.reason, 'The degree plan could not load. Your saved progress has not been changed.');
+    if (summaryResult.status === 'fulfilled') {
+      summary = summaryResult.value; summaryError = '';
+      if (!goalDirty) goalDraft = finite(summary.prefs?.daily_goal_minutes) === null ? '' : String(summary.prefs.daily_goal_minutes);
+    } else {
+      summaryError = friendlyError(summaryResult.reason, 'Your measured study time could not load. No zero has been substituted.');
+    }
+    loading = false; summaryLoading = false;
+    render();
+  }
+
+  async function loadSummary() {
+    const mine = ++summaryRequest;
+    summaryLoading = true; summaryError = ''; render();
+    try {
+      const next = await loadStudySummary(api);
+      if (disposed || mine !== summaryRequest) return;
+      summary = next;
+      if (!goalDirty) goalDraft = finite(next.prefs?.daily_goal_minutes) === null ? '' : String(next.prefs.daily_goal_minutes);
+    } catch (err) {
+      if (disposed || mine !== summaryRequest) return;
+      summaryError = friendlyError(err, 'Your measured study time could not load. No zero has been substituted.');
+    } finally {
+      if (!disposed && mine === summaryRequest) { summaryLoading = false; render(); }
+    }
+  }
+
+  async function saveGoal() {
+    const value = Number(goalDraft);
+    if (!Number.isInteger(value) || value < 5 || value > 1440) {
+      goalError = 'Choose a whole number from 5 to 1440 minutes.';
+      render();
+      return;
+    }
+    goalBusy = true; goalError = ''; goalSaved = ''; render();
+    try {
+      await api.post(api.paths.studyPrefs(), {daily_goal_minutes: value});
+      goalDirty = false; goalSaved = `Daily minimum saved: ${minutesText(value)}.`;
+      goalBusy = false;
+      toast?.('Daily minimum saved.');
+      await loadSummary();
+    } catch (err) {
+      goalError = friendlyError(err, 'The daily minimum was not saved.');
+      goalBusy = false; render();
+    }
+  }
+
+  function render() {
+    if (loading && !data) {
+      replace(root, h('section', {class: 'lh-card', dataset: {part: 'degree', state: 'loading'}, attrs: {role: 'status'}},
+        h('h2', {id: headId, text: 'Degree position'}),
+        h('div', {class: 'lh-skeleton', attrs: {'aria-label': 'Loading your degree position'}}, h('span'), h('span'), h('span'))));
+      return;
+    }
+    if (error && !data) {
+      replace(root, h('section', {class: 'lh-banner error', dataset: {part: 'degree', state: 'error'}, attrs: {role: 'alert'}},
+        h('div', null, h('h2', {text: 'Degree position unavailable'}), h('p', {text: error}),
+          button('Try again', {icon: 'retry', primary: true, onClick: load}))));
+      return;
+    }
+    if (!data) return;
+
+    const pulse = degreePulse(data);
+    const status = pulse.status;
+    const program = data.program || {};
+    const observed = data.pace?.observed || {};
+    const required = data.pace?.required || {};
+    const workload = data.workload || {};
+    const since = data.pace?.observed_since_start || {};
+    const at25 = workload.at_25_hours_per_credit || {};
+    const at30 = workload.at_30_hours_per_credit || {};
+    const firstOpen = list(data.modules?.enrolled)[0] || list(data.modules?.pending)[0] || null;
+    const daysEach = finite(required.five_credit_modules_per_30_days) && required.five_credit_modules_per_30_days > 0
+      ? 30 / required.five_credit_modules_per_30_days : null;
+
+    const hero = h('section', {class: `lh-card lh-degree-hero lh-degree-${status.tone || 'neutral'}`, dataset: {part: 'degree-hero', state: status.key}, attrs: {'aria-labelledby': headId}},
+      h('div', {class: 'lh-degree-hero-head'},
+        h('div', null,
+          kicker(program.title || 'Degree'),
+          h('h2', {id: headId, class: 'lh-display', text: status.label}),
+          h('p', {text: status.sentence}),
+          h('p', {class: 'lh-small', dataset: {part: 'program-dates'}},
+            `Started ${displayDate(program.start_date) || 'date unknown'} · expected graduation ${displayDate(program.expected_graduation_date) || 'date unknown'}.`)),
+        h('span', {class: `lh-badge${toneClass(status.tone)}`, dataset: {part: 'degree-status'}, text: status.label})),
+      h('div', {class: 'lh-degree-percent-grid'},
+        percentCard('Credits completed', pulse.creditRatio, `${whole(pulse.passed)} of ${whole(pulse.total)} credits · ${whole(pulse.remaining)} left`, 'credit-pct'),
+        percentCard('Calendar elapsed', pulse.elapsedRatio, `${whole(pulse.elapsedDays)} of ${whole(pulse.elapsedDays + pulse.remainingDays)} days · ${whole(pulse.remainingDays)} left`, 'time-pct')),
+      h('div', {class: 'lh-degree-bars', attrs: {'aria-label': 'Credit progress compared with elapsed time'}},
+        h('div', null, h('div', {class: 'lh-row lh-between'}, h('span', {text: 'Credits'}), h('strong', {text: pct(pulse.creditRatio)})), bar((pulse.creditRatio || 0) * 100, {label: 'Credits completed', size: 'lg'})),
+        h('div', null, h('div', {class: 'lh-row lh-between'}, h('span', {text: 'Calendar'}), h('strong', {text: pct(pulse.elapsedRatio)})), bar((pulse.elapsedRatio || 0) * 100, {label: 'Calendar elapsed', size: 'lg'}))),
+      h('div', {class: 'lh-degree-headline'},
+        h('p', null, h('strong', {text: `You need ${rate(required.credits_per_week)} credits each week.`}), ` That is ${rate(required.credits_per_30_days)} per 30 days, or one 5-credit module every ${daysEach === null ? '—' : daysEach.toFixed(1)} days.`),
+        h('p', {class: 'lh-small'}, `Your recorded average is ${rate(observed.credits_per_30_days)} credits per 30 days.`,
+          pulse.gapMultiple === null ? '' : ` The required rate is ${pulse.gapMultiple.toFixed(2)}× your recorded average.`)),
+      h('div', {class: 'lh-row lh-degree-hero-actions'},
+        firstOpen ? button(`Start with ${firstOpen.title}`, {icon: 'arrow', primary: true, onClick: () => openModule(firstOpen, navigate)}) : null,
+        button('Refresh position', {icon: 'retry', onClick: load})));
+
+    const next = h('section', {class: 'lh-card', dataset: {part: 'degree-next'}},
+      h('h2', {text: 'What to do next'}),
+      nextActions(data),
+      !firstOpen ? h('p', {class: 'lh-small', text: 'No pending module is mapped to a Learning Hub course yet.'}) : null);
+
+    const accountability = studyTotalsCard(summary, {loading: summaryLoading, error: summaryError}, loadSummary);
+    const goal = h('section', {class: 'lh-card', dataset: {part: 'daily-goal', state: goalBusy ? 'saving' : goalError ? 'error' : 'ready'}},
+      h('h2', {text: 'Make today count'}),
+      h('p', {class: 'lh-small', text: summary?.prefs?.daily_goal_minutes
+        ? `Current daily minimum: ${minutesText(summary.prefs.daily_goal_minutes)}.`
+        : 'No daily minimum is set. A 60-minute starting point is a recommendation, not evidence of study.'}),
+      h('p', {class: 'lh-small', text: 'This is a daily floor for showing up, not the on-time target. The required credit pace above remains separate.'}),
+      h('label', {class: 'lh-label', attrs: {for: goalId}, text: 'Daily study minimum in minutes'}),
+      h('input', {class: 'lh-input', id: goalId, type: 'number', min: '5', max: '1440', step: '5',
+        value: goalDraft || '', placeholder: summary?.prefs?.daily_goal_minutes ? '' : '60',
+        onInput: e => { goalDraft = e.target.value; goalDirty = true; goalError = ''; goalSaved = ''; }}),
+      h('div', {class: 'lh-row lh-degree-hero-actions'},
+        button(goalBusy ? 'Saving…' : 'Save daily minimum', {primary: true, onClick: saveGoal}),
+        button('Start focus session', {icon: 'target', onClick: () => navigate({view: 'progress'})}),
+        button('Review today', {icon: 'chart', onClick: () => navigate({view: 'progress'})})),
+      goalError ? h('p', {class: 'lh-error-text', attrs: {role: 'alert'}, text: goalError}) : null,
+      goalSaved ? h('p', {class: 'lh-small', attrs: {role: 'status'}, text: goalSaved}) : null);
+
+    const pace = h('section', {class: 'lh-card', dataset: {part: 'degree-pace'}},
+      h('h2', {text: 'Learning rate'}),
+      h('p', {class: 'lh-small', text: 'Observed uses completed transcript credit. Required is the remaining credit divided by the time left.'}),
+      h('div', {class: 'lh-degree-table-wrap'},
+        h('table', {class: 'lh-table lh-degree-table', dataset: {part: 'rate-table'}},
+          h('thead', null, h('tr', null, ['Period', 'Observed', 'Required'].map(text => h('th', {attrs: {scope: 'col'}, text})))),
+          h('tbody', null, rateRows(data)))),
+      h('p', {class: 'lh-small'}, `Observed basis: ${observed.basis || 'unknown'}.`));
+
+    const forecast = h('section', {class: 'lh-card lh-degree-forecast', dataset: {part: 'degree-forecast'}},
+      h('h2', {text: 'Projection at your recorded pace'}),
+      h('p', {class: 'lh-degree-date', dataset: {part: 'projected-graduation'}, text: displayDate(pulse.projected) || 'Unknown'}),
+      h('p', {text: `The expected graduation date is ${displayDate(program.expected_graduation_date) || 'not set'}.`}),
+      since.projected_graduation ? h('p', {class: 'lh-small'}, `Excluding credit completed before ${displayDate(program.start_date)}, the same calculation projects ${displayDate(since.projected_graduation)}.`) : null,
+      h('p', {class: 'lh-small lh-degree-caveat', text: 'This is a linear forecast from average completed credit, not a promise. Module difficulty, recognition decisions and future study hours can change it.'}));
+
+    const hours = h('section', {class: 'lh-card', dataset: {part: 'degree-workload'}},
+      h('h2', {text: 'Workload reality check'}),
+      h('p', {text: `${whole(workload.remaining_credits)} credits remain.`}),
+      h('div', {class: 'lh-degree-two'},
+        h('div', {class: 'lh-degree-mini'}, h('strong', {text: `${whole(at25.hours)} hours`}), h('span', {class: 'lh-small', text: `at 25 h/ECTS · ${rate(at25.hours_per_week_needed, 1)} h/week`})),
+        h('div', {class: 'lh-degree-mini'}, h('strong', {text: `${whole(at30.hours)} hours`}), h('span', {class: 'lh-small', text: `at 30 h/ECTS · ${rate(at30.hours_per_week_needed, 1)} h/week`}))),
+      h('p', {class: 'lh-small', text: workload.basis || 'Workload estimate unavailable.'}));
+
+    const passed = h('section', {class: 'lh-card', dataset: {part: 'degree-passed'}},
+      h('h2', {text: `Completed modules · ${whole(data.totals.passed_modules)}`}),
+      passedRows(data));
+
+    const current = h('section', {class: 'lh-card', dataset: {part: 'degree-current'}},
+      h('h2', {text: 'Current and pending modules'}),
+      h('h3', {text: 'Enrolled / current'}),
+      moduleRows(data, 'enrolled', navigate),
+      h('h3', {style: {'margin-top': '18px'}, text: 'Pending'}),
+      moduleRows(data, 'pending', navigate));
+
+    const semesters = semesterTable(data);
+    const details = h('details', {class: 'lh-card', dataset: {part: 'degree-details'}},
+      h('summary', {text: 'Semester and evidence details'}),
+      semesters,
+      h('p', {class: 'lh-small'}, `Evidence: ${data.source?.kind || 'unknown'} · ${displayDate(data.source?.source_date) || 'date not recorded'}.`),
+      data.verification?.credits ? h('p', {class: 'lh-small', text: data.verification.credits}) : null,
+      data.verification?.curriculum ? h('p', {class: 'lh-small', text: data.verification.curriculum}) : null);
+
+    replace(root, error ? h('p', {class: 'lh-small', attrs: {role: 'status'}, text: `Showing saved data. ${error}`}) : null,
+      hero, h('div', {class: 'lh-two lh-degree-overview'}, next, accountability),
+      goal, pace,
+      h('div', {class: 'lh-two'}, forecast, hours),
+      passed, current, details);
+  }
+
+  render();
+  load();
+  return () => { disposed = true; };
+}

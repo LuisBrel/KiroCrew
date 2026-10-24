@@ -5,6 +5,7 @@ import {outlineStats, nextSection, firstOpenSection, formatMinutes} from '../sto
 import {normalizeWeakAreas} from '../api.mjs';
 import {termRows} from '../quiz.mjs';
 import {todayCard, normalizePlan} from '../exam-plan.mjs';
+import {degreePulse, loadDegree} from './degree.mjs';
 
 const ID_TOKEN = /\b(?=[\w.-]*\d)[A-Za-z0-9]+(?:[._-][A-Za-z0-9]+)+\b/g;
 
@@ -38,8 +39,9 @@ export function weakRows(raw, courseId) {
 export function mount(el, ctx) {
   const {store, api, navigate} = ctx;
   const weak = new Map();
-  let disposed = false;
-  const ids = {next: uid('lh-home-next'), progress: uid('lh-home-progress'), weak: uid('lh-home-weak')};
+  let disposed = false, degree = null, degreeRequest = 0;
+  const ids = {degree: uid('lh-home-degree'), next: uid('lh-home-next'), progress: uid('lh-home-progress'), weak: uid('lh-home-weak')};
+  const degreeCard = h('section', {class: 'lh-card lh-degree-home', attrs: {'aria-labelledby': ids.degree}, dataset: {part: 'career-status', state: 'loading'}});
   const nextCard = h('section', {class: 'lh-card lh-hero', attrs: {'aria-labelledby': ids.next}, dataset: {part: 'next'}});
   const progressCard = h('section', {class: 'lh-card', attrs: {'aria-labelledby': ids.progress}, dataset: {part: 'progress'}});
   const weakBody = h('div', {attrs: {'aria-live': 'polite'}});
@@ -56,9 +58,68 @@ export function mount(el, ctx) {
   const planHead = uid('lh-home-plan');
   const planCard = h('section', {class: 'lh-card', hidden: true, attrs: {'aria-labelledby': planHead}, dataset: {part: 'plan', state: 'loading'}});
   const plans = new Map(), planSeq = new Map();
-  el.appendChild(h('div', {class: 'lh-stack lh-home'}, nextCard, planCard, h('div', {class: 'lh-two'}, progressCard, weakCard), howto));
+  el.appendChild(h('div', {class: 'lh-stack lh-home'}, degreeCard, nextCard, planCard, h('div', {class: 'lh-two'}, progressCard, weakCard), howto));
 
   function go(unit, section, view) { navigate({unit: unit.id, section: section.id, view}); }
+
+  function renderDegree() {
+    if (degree?.state === 'loading') {
+      degreeCard.dataset.state = 'loading';
+      replace(degreeCard, h('h2', {id: ids.degree, text: 'Career status'}),
+        h('div', {class: 'lh-skeleton', attrs: {role: 'status', 'aria-label': 'Loading your degree position'}}, h('span'), h('span')));
+      return;
+    }
+    if (degree?.state === 'error' || !degree?.data) {
+      degreeCard.dataset.state = 'unavailable';
+      replace(degreeCard,
+        h('h2', {id: ids.degree, text: 'Career status'}),
+        h('p', {text: 'Your degree position could not load just now.'}),
+        h('p', {class: 'lh-small', text: 'The course workspace is still available. Open Degree to retry.'}),
+        button('Open Degree', {icon: 'cap', onClick: () => navigate({view: 'degree'})}));
+      return;
+    }
+    const p = degreePulse(degree.data);
+    const status = p.status;
+    const requiredWeek = degree.data.pace?.required?.credits_per_week;
+    const requiredMonth = degree.data.pace?.required?.credits_per_30_days;
+    degreeCard.dataset.state = status.key;
+    replace(degreeCard,
+      h('div', {class: 'lh-row lh-between lh-degree-home-head'},
+        h('div', null, h('p', {class: 'lh-kicker', text: 'Career status'}), h('h2', {id: ids.degree, text: status.label})),
+        h('span', {class: `lh-badge${status.tone ? ` lh-tone-${status.tone}` : ''}`, text: status.label})),
+      h('p', {class: 'lh-degree-home-line'}, h('strong', {text: `${p.passed} of ${p.total} credits · ${pctCopy(p.creditRatio)}`}),
+        ` while ${pctCopy(p.elapsedRatio)} of the planned time has elapsed.`),
+      h('div', {class: 'lh-degree-home-bars'},
+        h('div', null, h('span', {class: 'lh-small', text: 'Credits'}), bar((p.creditRatio || 0) * 100, {label: 'Degree credits completed'})),
+        h('div', null, h('span', {class: 'lh-small', text: 'Calendar'}), bar((p.elapsedRatio || 0) * 100, {label: 'Calendar elapsed'}))),
+      h('p', {class: 'lh-small', dataset: {part: 'career-next'}},
+        `${p.remaining} credits remain. Required: ${number(requiredWeek, 2)} credits/week or ${number(requiredMonth, 2)} per 30 days.`),
+      button('See exact position and next module', {icon: 'cap', primary: true, onClick: () => navigate({view: 'degree'})}));
+  }
+
+  function pctCopy(value) {
+    return typeof value === 'number' && Number.isFinite(value) ? `${(value * 100).toFixed(1)}%` : '—';
+  }
+
+  function number(value, digits) {
+    return typeof value === 'number' && Number.isFinite(value) ? value.toFixed(digits) : '—';
+  }
+
+  async function loadDegreeCard(force = false) {
+    if (degree && !force) return;
+    const mine = ++degreeRequest;
+    if (!degree) degree = {state: 'loading'};
+    renderDegree();
+    try {
+      const data = await loadDegree(api);
+      if (disposed || mine !== degreeRequest) return;
+      degree = {state: 'ready', data};
+    } catch {
+      if (disposed || mine !== degreeRequest) return;
+      if (degree?.state !== 'ready') degree = {state: 'error'};
+    }
+    renderDegree();
+  }
 
   function renderNext(s) {
     const outline = s.course.outline;
@@ -167,15 +228,19 @@ export function mount(el, ctx) {
 
   function render(s) {
     if (s.course.state !== 'ready' || s.course.id !== s.route.course) return;
-    renderNext(s); renderProgress(s); renderWeak(s); renderPlan(s);
+    renderDegree(); renderNext(s); renderProgress(s); renderWeak(s); renderPlan(s);
     loadWeak(s.course.id);
     loadPlan(s.course.id);
+    loadDegreeCard();
   }
   const unsubscribe = store.subscribe((s, prev) => {
     if (s.course !== prev.course || s.route.course !== prev.route.course) render(s);
     // Home stays mounted while hidden, so re-read weak spots each time it is shown again (a quiz may have changed them).
-    else if (s.route.view === 'home' && prev.route.view !== 'home' && s.course.state === 'ready' && s.course.id === s.route.course) { loadWeak(s.course.id, true); loadPlan(s.course.id, true); }
+    else if (s.route.view === 'home' && prev.route.view !== 'home' && s.course.state === 'ready' && s.course.id === s.route.course) {
+      loadWeak(s.course.id, true); loadPlan(s.course.id, true); loadDegreeCard(true);
+    }
   });
+  renderDegree();
   render(store.get());
   return () => { disposed = true; unsubscribe(); };
 }

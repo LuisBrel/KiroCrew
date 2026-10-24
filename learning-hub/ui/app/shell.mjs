@@ -86,11 +86,13 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
       return [h('input', {type: 'radio', name: 'lh-appearance', id, value, onChange: () => actions.setAppearance(value)}),
         h('label', {attrs: {for: id, title: value === 'auto' ? 'Follow KiroCrew or your system' : `Always ${label.toLowerCase()}`}}, icon(name), h('span', {text: label}))];
     }));
+  const focusToggle = button('Focus mode', {icon: 'target', iconOnly: true, cls: 'lh-focus-toggle',
+    attrs: {'aria-pressed': 'false'}, onClick: () => setFocus(shell.dataset.focus !== 'true')});
   const topbar = h('header', {class: 'lh-topbar'},
     h('div', {class: 'lh-topbar-start'}, toggle, h('nav', {class: 'lh-breadcrumb', attrs: {'aria-label': 'Breadcrumb'}}, crumbs)),
     h('div', {class: 'lh-top-tools'},
       h('div', {class: 'lh-search'}, h('label', {class: 'lh-vh', attrs: {for: searchInput.id}, text: 'Search this course'}), icon('search', {size: 16}), searchInput),
-      seg));
+      seg, focusToggle));
   const statusSlot = h('div', {class: 'lh-status-slot'});
   const kicker = h('p', {class: 'lh-kicker'});
   const title = h('h1', {class: 'lh-title', attrs: {tabindex: '-1'}});
@@ -108,6 +110,26 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
     const label = open ? 'Hide course navigation' : 'Show course navigation';
     toggle.setAttribute('aria-label', label); toggle.title = label;
   }
+
+  /** Focus mode removes the course tree and navigation chrome while keeping the
+   * current view mounted and the one toggle needed to leave it. Escape is the
+   * keyboard equivalent and returns focus to the toggle. */
+  function setFocus(open) {
+    const on = !!open;
+    shell.dataset.focus = String(on);
+    focusToggle.setAttribute('aria-pressed', String(on));
+    const label = on ? 'Leave focus mode' : 'Enter focus mode';
+    focusToggle.setAttribute('aria-label', label);
+    focusToggle.title = `${label}. Escape also exits.`;
+    if (on) (main.querySelector('.lh-panel:not([hidden])') || main).focus({preventScroll: true});
+  }
+  const onFocusKey = event => {
+    if (event.key !== 'Escape' || shell.dataset.focus !== 'true') return;
+    event.preventDefault();
+    setFocus(false);
+    focusToggle.focus();
+  };
+  doc.addEventListener('keydown', onFocusKey);
 
   /* ----- sidebar ----- */
   function courseTitle(s) {
@@ -262,6 +284,12 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
     const ready = s.course.state === 'ready' && s.course.id === s.route.course;
     const hit = ready && s.route.unit ? findSection(s.course.outline, s.route.unit, s.route.section) : null;
     const view = viewById(s.route.view) || VIEWS[0];
+    if (s.route.view === 'degree') {
+      kicker.textContent = 'Degree';
+      title.textContent = 'Degree position';
+      replace(crumbs, [h('li', {text: name || 'Learning'}), h('li', {attrs: {'aria-current': 'page'}, text: 'Degree'})]);
+      return;
+    }
     const items = name ? [name] : [];
     if (hit) {
       items.push(`Unit ${hit.unitIndex + 1}`);
@@ -358,6 +386,7 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
       for (const fn of disposers) fn();
       for (const {dispose} of panels.values()) dispose();
       panels.clear();
+      doc.removeEventListener('keydown', onFocusKey);
       skip.remove(); shell.remove();
       delete root.dataset.readingWidth;
     },

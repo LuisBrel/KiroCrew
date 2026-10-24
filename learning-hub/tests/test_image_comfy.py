@@ -166,7 +166,17 @@ def test_the_worker_fills_only_the_placeholders_it_was_given(tmp_path):
         worker._fill(template, {"size": 768, "seed": 5, "steps": 8})
 
 
-@pytest.mark.parametrize("endpoint", ["http://example.com:8000", "https://127.0.0.1:8000", "ftp://x"])
+@pytest.mark.parametrize("endpoint", [
+    "http://example.com:8000",
+    "https://127.0.0.1:8000",
+    "ftp://x",
+    "http://localhost.example.net:8000",
+    "http://127.0.0.1.example.net:8000",
+    "http://user@127.0.0.1:8000",
+    "http://127.0.0.1:8000/path",
+    "http://127.0.0.1:8000?remote=1",
+    "http://127.0.0.1:8000#fragment",
+])
 def test_the_worker_refuses_a_non_local_endpoint(endpoint, tmp_path):
     request = tmp_path / "r.json"
     request.write_text(json.dumps({"prompt": "a lamp"}), encoding="utf-8")
@@ -174,6 +184,20 @@ def test_the_worker_refuses_a_non_local_endpoint(endpoint, tmp_path):
         worker._validate_request(type("A", (), {"endpoint": endpoint, "workflow": str(COMFY_WORKFLOW),
                                                 "request": str(request), "out": str(tmp_path / "o.png"),
                                                 "timeout": 60})())
+
+
+@pytest.mark.parametrize("endpoint", [
+    "http://localhost.example.net:8000",
+    "http://127.0.0.1.example.net:8000",
+    "http://user@127.0.0.1:8000",
+    "http://127.0.0.1:8000/path",
+    "http://127.0.0.1:8000?remote=1",
+    "http://127.0.0.1:8000#fragment",
+])
+def test_backend_settings_require_an_exact_loopback_host(data, endpoint):
+    configure(data, **runtime(endpoint=endpoint))
+    with pytest.raises(ContentError, match="local http address"):
+        config.load()
 
 
 def test_the_worker_validates_the_request_before_any_http(tmp_path):

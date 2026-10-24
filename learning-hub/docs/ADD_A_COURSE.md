@@ -21,7 +21,7 @@ inside your kirocrew_apps checkout): `input/` is not installed with the app.
 | 6 | factory | `python aion.py course factory <slug> --from-stage validate` | `output/<slug>/Study_Guide.html`, `.../factory/gates.json` |
 | 7 | factory | add `--publish --data-root ~/.kiro/crew/apps/learning-hub/data` to step 6 | `<data>/guides/<course id>/` |
 
-Step 7 publishes only after **GATES OK**. Re-run any stage with `--from-stage <stage>`
+Step 7 publishes only after the full **QUALITY OK** scorecard. Re-run any stage with `--from-stage <stage>`
 (`intake`, `brief`, `validate`, `build`, `gates`); stop early with `--to-stage <stage>`.
 `python aion.py course gates <slug>` re-runs only the quality gates on the last build.
 `python aion.py course quality <slug>` is the scorecard: the six gates plus the rubric of
@@ -37,7 +37,7 @@ mkdir -p input/herbal_botany/sources && cp /path/to/botany-sources/* input/herba
 python aion.py course factory herbal_botany                     # exit 3: waiting for the model
 #   MODEL STEP: follow output/herbal_botany/assets/factory/model-brief.md
 python aion.py course factory herbal_botany --from-stage validate \
-    --publish --data-root ~/.kiro/crew/apps/learning-hub/data   # GATES OK, then Published ...
+    --publish --data-root ~/.kiro/crew/apps/learning-hub/data   # QUALITY OK, then Published ...
 ```
 
 Exit codes: `0` done, `1` a stage or gate failed (the line says which and why), `2` usage,

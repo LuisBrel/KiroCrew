@@ -1,6 +1,6 @@
 # Learning
 
-Version 0.15.0 ([CHANGELOG.md](CHANGELOG.md)).
+Version 0.16.0 ([CHANGELOG.md](CHANGELOG.md)).
 
 Where to read next: [docs/README.md](docs/README.md) indexes this app's own documentation — how
 generation works, how it asks the tutor for teaching audio, the animation policy, the models, the
@@ -41,8 +41,13 @@ the two families. See [new family admission](docs/FAMILY_ADMISSION.md).
 ## What the app offers (R13, 2026-10-02)
 
 - **GUI**: zero-build ES modules (`ui/index.mjs` adapter, `ui/app/**`), no build step.
-  Tabs Home, Study, Tutor, Practice, Progress, Library, Content studio; Notes, Sources
-  and Owner tools at the side. See [GUI](docs/GUI.md).
+  Tabs Home, Degree, Study, Tutor, Practice, Progress, Library, Content studio; Notes,
+  Sources and Owner tools at the side. Focus mode keeps the active view and removes
+  navigation chrome. See [GUI](docs/GUI.md).
+- **Degree position and learning rate**: private transcript truth, completed versus
+  remaining credits, observed versus required pace, timer-confirmed study by day, week,
+  30 days and year, streak, daily minimum and an exact next module. See
+  [degree progress](docs/DEGREE_PROGRESS.md).
 - **Study guides**: `aion course build <slug>` writes one offline, coverage-gated
   `Study_Guide.html`; DOCX is the `--format docx` export. Published guides
   (`data/guides/<course>/`) feed the Study view. See [study guides](docs/STUDY_GUIDES.md).
@@ -173,10 +178,10 @@ text extraction; PDF extraction requires the packaged pypdf dependency.
 
 The R13 Tutor view replaced the old Sessions composer. Its model picker is back in the
 new GUI — the tutor bar and the Content studio's Write dialog both switch the course
-conversation's model from the host's own list. File attachment and dictation remain
-parity gaps (see [GUI](docs/GUI.md)); `app.json` still declares their grants
-(`/api/upload/file`, `/api/stt/transcribe`). The app does not mount the dashboard's own
-ChatPage/ChatEmbed.
+conversation's model from the host's own list. **Open in full chat** hands the same
+app-owned slot to KiroCrew's native composer for attachments and dictation; the custom
+tutor transcript remains the normal course-specific surface. The app does not mount the
+dashboard's ChatEmbed.
 
 Two learner-facing additions stay inside the app's own data: the study prefs now
 carry a **weekly and a 30-day target** (the 30-day one measures the same rolling

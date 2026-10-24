@@ -70,6 +70,7 @@ export const paths = Object.freeze({
   videoJobs: id => `${course(id)}/video-jobs`,
   videoJob: (id, jobId) => `${course(id)}/video-jobs/${seg(jobId)}`,
   studySummary: () => `${API_BASE}/study/summary`,
+  degreeProgress: () => `${API_BASE}/study/degree`,
   studyTimer: () => `${API_BASE}/study/timer`,
   studyTimerAction: action => `${API_BASE}/study/timer/${seg(action)}`,
   studyPrefs: () => `${API_BASE}/study/prefs`,

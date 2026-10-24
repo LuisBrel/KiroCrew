@@ -12,6 +12,7 @@ import socket
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -199,6 +200,35 @@ def test_one_job_at_a_time_by_default(data):
     assert api.request("math-analysis", script["script_id"], "podcast")["status"] == "queued"
     with pytest.raises(base.ContentError, match="Another content job"):
         api.request("math-analysis", script["script_id"], "podcast")
+
+
+def test_simultaneous_requests_cannot_both_win_admission(data, monkeypatch):
+    """The capacity check and queued record are one atomic admission operation."""
+    ready_podcast(data)
+    registry.use(launcher=lambda job_id: None)
+    script_id = podcast_script()["script_id"]
+    active_count = jobs.active_count
+
+    def slow_active_count():
+        # Without admission locking both callers can observe zero before either
+        # request writes its queued job. With locking the second caller waits.
+        found = active_count()
+        time.sleep(0.1)
+        return found
+
+    monkeypatch.setattr(jobs, "active_count", slow_active_count)
+
+    def request():
+        try:
+            return ("started", api.request("math-analysis", script_id, "podcast"))
+        except base.ContentError as exc:
+            return ("refused", str(exc))
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        rows = list(pool.map(lambda _: request(), range(2)))
+    assert [row[0] for row in rows].count("started") == 1
+    assert [row[0] for row in rows].count("refused") == 1
+    assert active_count() == 1
 
 
 @pytest.mark.parametrize("call", [

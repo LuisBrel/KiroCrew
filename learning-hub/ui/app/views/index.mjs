@@ -7,6 +7,8 @@ import {icon} from '../icons.mjs';
 export const VIEWS = Object.freeze([
   {id: 'home', label: 'Home', icon: 'home', module: './home.mjs', placement: 'tab',
     blurb: 'Your next step, your course progress and your weak spots.'},
+  {id: 'degree', label: 'Degree', icon: 'cap', module: './degree.mjs', placement: 'tab',
+    blurb: 'Your credit position, time remaining, required pace and the next module to secure.'},
   {id: 'study', label: 'Study', icon: 'book', module: './study.mjs', placement: 'tab',
     blurb: 'Read one section at a time, with hints, answers and a focus box.'},
   {id: 'tutor', label: 'Tutor', icon: 'chat', module: './tutor.mjs', placement: 'tab',

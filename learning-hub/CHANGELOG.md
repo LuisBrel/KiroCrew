@@ -2,6 +2,30 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.16.0 — 2026-10-24: degree position, learning rate, accountability, and hardening
+
+- **Home now opens with the degree position.** A new Degree tab and a prominent Home career card
+  separate completed credits from elapsed calendar time, show the next module, and state plainly
+  when the current pace is behind the graduation date. A linear forecast is labelled as an alarm,
+  not a promise, and a result dated before programme start stays visibly marked as recognition.
+- **The learner's transcript lives in private app data.** Exactly five explicitly passed five-credit
+  modules contribute the current 25 credits; duplicate module/exam rows collapse to one module, and
+  blank, enrolled or CE rows never become credit. Updates are bounded, atomic, backed up and
+  idempotent. The public source ships only a programme template with no name, matriculation number
+  or grades.
+- **Credit pace and learning rate are different measurements.** The Degree screen shows observed
+  and required credits per day, week, 30 days and year. It also measures only timer-confirmed study
+  across today, 7 days, 30 days and 365 days, with study-day counts, a streak, a daily minimum, and
+  an explicit check-in state. Reading a page or opening a chat never counts as study.
+- **The tutor has a native full-chat handoff and focus mode.** “Open in full chat” opens this same
+  app-owned conversation in KiroCrew's native chat, where attachments and dictation are available.
+  Focus mode hides navigation chrome while keeping the active view mounted; Escape restores it.
+- **Publication now needs the complete quality scorecard.** `--publish` requires `QUALITY OK` across
+  the six gates and seven rubric rows instead of accepting `GATES OK` alone.
+- **Content admission and local endpoints fail closed.** Concurrent creation requests are serialized
+  through worker launch, explainer video serving verifies the opened inode and every containing path,
+  and ComfyUI accepts only an exact loopback hostname rather than a `localhost*` prefix.
+
 ## 0.15.0 — 2026-10-22: choose the model that writes each script
 
 - **The creation dialog names and changes the writer.** The studio's Model row switched the course

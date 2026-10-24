@@ -49,7 +49,7 @@ from pathlib import Path
 SCHEMA_VERSION = 1
 LEDGER_ENTRY_SCHEMA = "learning-hub.study-ledger/v1"
 METHOD = "explicit_timer"
-APP_VERSION = "0.15.0"
+APP_VERSION = "0.16.0"
 
 #: Fixed Pomodoro presets. `custom` takes explicit focus/break minutes.
 PRESETS = {
@@ -859,18 +859,51 @@ def _entry_epoch(entry: dict):
     return parse_iso(entry.get("ended_at")) or parse_iso(entry.get("started_at"))
 
 
+def _local_date(epoch: float) -> str:
+    return time.strftime("%Y-%m-%d", time.localtime(epoch))
+
+
+def _study_day_facts(completed, reference: float) -> dict:
+    """Unique local study days and an honest current streak.
+
+    The streak continues through yesterday when today has no completed session,
+    so a person who studied last night has not "lost" the streak before the day
+    is over. Two missed calendar days end it. No chat, page view or open timer
+    contributes a study day.
+    """
+    dates = sorted({_local_date(at) for at in (_entry_epoch(e) for e in completed)
+                    if at is not None and at <= reference})
+    days = set(dates)
+    today = time.localtime(reference)
+    cursor = time.mktime((today.tm_year, today.tm_mon, today.tm_mday, 12, 0, 0, 0, 0, -1))
+    if _local_date(cursor) not in days:
+        cursor -= 86400
+    streak = 0
+    while _local_date(cursor) in days:
+        streak += 1
+        cursor -= 86400
+    return {
+        "days": days,
+        "current_streak_days": streak,
+        "study_today": _local_date(reference) in days,
+        "last_study_date": dates[-1] if dates else None,
+    }
+
+
 def totals(entries, *, now=None) -> dict:
-    """today / 7d / 30d / all-time counted minutes over completed sessions.
+    """today / week / 30d / 365d / all-time counted minutes over completed sessions.
 
     Boundaries are LOCAL midnight/day-of-week for the machine's timezone, so a
     session that ends after local midnight lands in the new day -- the testable
-    boundary rule the UI claims.
+    boundary rule the UI claims. ``month`` is a rolling 30-day window and
+    ``year`` is a rolling 365-day window, matching the labels shown to the user.
     """
     reference = time.time() if now is None else parse_iso(now) or time.time()
     day0 = _local_midnight(reference)
     week0 = _local_week_start(reference)
     month0 = day0 - 29 * 86400
-    acc = {"today": 0.0, "week": 0.0, "month": 0.0, "all_time": 0.0}
+    year0 = day0 - 364 * 86400
+    acc = {"today": 0.0, "week": 0.0, "month": 0.0, "year": 0.0, "all_time": 0.0}
     sessions = 0
     focus_sessions = []
     for entry in entries:
@@ -883,6 +916,8 @@ def totals(entries, *, now=None) -> dict:
         sessions += 1
         focus_sessions.append(entry)
         acc["all_time"] += seconds
+        if at >= year0:
+            acc["year"] += seconds
         if at >= month0:
             acc["month"] += seconds
         if at >= week0:
@@ -890,13 +925,33 @@ def totals(entries, *, now=None) -> dict:
         if at >= day0:
             acc["today"] += seconds
     counted = [e.get("counted_seconds") or 0 for e in focus_sessions]
+    day_facts = _study_day_facts(focus_sessions, reference)
+    def study_days_since(start):
+        return len({_local_date(at) for at in (_entry_epoch(e) for e in focus_sessions)
+                    if at is not None and start <= at <= reference})
+    periods = {
+        "day": {"minutes": round(acc["today"] / 60.0, 1), "study_days": study_days_since(day0),
+                "start_local": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(day0))},
+        "week": {"minutes": round(acc["week"] / 60.0, 1), "study_days": study_days_since(week0),
+                 "start_local": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(week0))},
+        "month": {"minutes": round(acc["month"] / 60.0, 1), "study_days": study_days_since(month0),
+                  "start_local": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(month0))},
+        "year": {"minutes": round(acc["year"] / 60.0, 1), "study_days": study_days_since(year0),
+                 "start_local": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(year0))},
+    }
     return {
         "today_minutes": round(acc["today"] / 60.0, 1),
         "week_minutes": round(acc["week"] / 60.0, 1),
         "month_minutes": round(acc["month"] / 60.0, 1),
+        "year_minutes": round(acc["year"] / 60.0, 1),
         "all_time_minutes": round(acc["all_time"] / 60.0, 1),
         "completed_sessions": sessions,
         "average_focus_minutes": round(sum(counted) / len(counted) / 60.0, 1) if counted else None,
+        "study_days": {k: v["study_days"] for k, v in periods.items()},
+        "current_streak_days": day_facts["current_streak_days"],
+        "study_today": day_facts["study_today"],
+        "last_study_date": day_facts["last_study_date"],
+        "periods": periods,
         "week_start_local": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(week0)),
         "day_start_local": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(day0)),
         "timezone": time.strftime("%Z"),
@@ -972,6 +1027,7 @@ def per_course_breakdown(entries, courses) -> list:
 
 DEFAULT_PREFS = {
     "schema_version": SCHEMA_VERSION,
+    "daily_goal_minutes": None,
     "weekly_goal_minutes": None,
     "monthly_goal_minutes": None,
     "plan_minutes_per_topic": None,
@@ -1004,6 +1060,13 @@ def read_prefs() -> dict:
 def write_prefs(*, payload: dict, op_id=None) -> dict:
     def action():
         prefs = read_prefs()
+        if "daily_goal_minutes" in payload:
+            value = payload["daily_goal_minutes"]
+            if value is None:
+                prefs["daily_goal_minutes"] = None
+            else:
+                prefs["daily_goal_minutes"] = _minutes(value, lo=5, hi=1440,
+                                                       name="daily_goal_minutes")
         if "weekly_goal_minutes" in payload:
             value = payload["weekly_goal_minutes"]
             if value is None:
@@ -1088,7 +1151,8 @@ def reminder_handoff(*, courses) -> dict:
     prompt = (
         "Learning reminder check. Read the study ledger summary for my Learning app "
         "(GET /apps/learning-hub/api/study/summary) and tell me: today's counted study time, "
-        "this week against my weekly goal, the last session per course, and any due/overdue "
+        "today against my daily goal, this week against my weekly goal, the last session per "
+        "course, and any due/overdue "
         "review. If I have studied nothing today and my plan says today is a study day, ask me "
         "once whether I want to start a timer. Do not create or change anything else."
     )
@@ -1102,7 +1166,8 @@ def reminder_handoff(*, courses) -> dict:
             "agent": "learning-hub-conductor",
             "prompt": prompt,
         },
-        "prefs": {"reminder": reminder, "weekly_goal_minutes": prefs.get("weekly_goal_minutes")},
+        "prefs": {"reminder": reminder, "daily_goal_minutes": prefs.get("daily_goal_minutes"),
+                  "weekly_goal_minutes": prefs.get("weekly_goal_minutes")},
         "context": {
             "courses": list(courses),
             "ledger_entries": len(_read_jsonl(ledger_path(), cap=MAX_LEDGER_BYTES)),
@@ -1349,14 +1414,24 @@ def summary(*, courses, catalog_by_course, reviews_by_course, now=None) -> dict:
     """The whole analytics read: totals, goal, recent sessions, breakdown."""
     entries = read_entries()
     prefs = read_prefs()
+    goal_day = prefs.get("daily_goal_minutes")
     goal = prefs.get("weekly_goal_minutes")
     goal_month = prefs.get("monthly_goal_minutes")
     aggregate = totals(entries, now=now)
+    today = aggregate["today_minutes"]
     week = aggregate["week_minutes"]
     month = aggregate["month_minutes"]
     return {
         "server_now": now_utc(),
         "totals": aggregate,
+        "daily_goal": {
+            "target_minutes": goal_day,
+            "progress_minutes": today,
+            "progress_ratio": round(today / goal_day, 3) if goal_day else None,
+            "remaining_minutes": round(max(goal_day - today, 0), 1) if goal_day else None,
+            "needs_checkin": (today < goal_day) if goal_day else None,
+            "window": "today",
+        },
         "weekly_goal": {
             "target_minutes": goal,
             "progress_minutes": week,

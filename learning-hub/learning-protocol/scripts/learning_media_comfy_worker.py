@@ -47,9 +47,23 @@ FIELDS = {"__PROMPT__": "prompt", "__NEGATIVE__": "negative_prompt", "__SIZE__":
 POLL_SECONDS = 1.0
 
 
+def _local_endpoint(value) -> bool:
+    """Exact loopback HTTP base URL; never a prefix match such as localhost.example.net."""
+    if not isinstance(value, str) or not value or len(value) > 2048:
+        return False
+    try:
+        parsed = urllib.parse.urlsplit(value)
+        parsed.port
+    except ValueError:
+        return False
+    return (parsed.scheme == "http" and parsed.hostname in ("127.0.0.1", "localhost", "::1")
+            and parsed.username is None and parsed.password is None
+            and parsed.path in ("", "/") and not parsed.query and not parsed.fragment)
+
+
 def _validate_request(args) -> dict:
     """Validate every input before talking to anything; returns the request."""
-    if not args.endpoint.startswith(("http://127.0.0.1", "http://localhost", "http://[::1]")):
+    if not _local_endpoint(args.endpoint):
         raise ValueError(f"--endpoint must be a local address, got {args.endpoint!r}")
     template = Path(args.workflow)
     if not template.is_file():
@@ -120,7 +134,7 @@ def main(argv=None) -> int:
     if args.probe:
         # Readiness is a question only the server can answer, so the backend asks through this worker
         # rather than calling out itself. No model is loaded and no picture is made.
-        if not args.endpoint.startswith(("http://127.0.0.1", "http://localhost", "http://[::1]")):
+        if not _local_endpoint(args.endpoint):
             print(f"comfy-worker: --endpoint must be a local address, got {args.endpoint!r}", file=sys.stderr)
             return 2
         try:

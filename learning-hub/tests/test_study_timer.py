@@ -277,6 +277,45 @@ class RollupBoundaryTests(StudyTimerTestCase):
             self.assertGreaterEqual(totals["week_minutes"], 10.0)
         self.assertEqual(totals["all_time_minutes"], 20.0)
 
+    def test_year_window_study_days_and_current_streak_use_local_calendar_days(self):
+        now = "2026-10-24T12:00:00Z"
+        reference = study_timer.parse_iso(now)
+        lt = time.localtime(reference)
+        midnight = time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday, 0, 0, 0, 0, 0, -1))
+        at = lambda days_ago, hour=10: self._local_iso(midnight - days_ago * 86400 + hour * 3600)
+        entry = lambda end, secs: {"kind": "session", "counted_seconds": secs, "ended_at": end}
+        entries = [
+            entry(at(0), 600.0),
+            entry(at(0, 12), 300.0),   # second session, same study day
+            entry(at(1), 600.0),
+            entry(at(2), 600.0),
+            entry(at(4), 1200.0),
+            entry(at(400), 600.0),     # older than the rolling year
+            {"kind": "cancelled", "counted_seconds": 0, "ended_at": at(0)},
+        ]
+        totals = study_timer.totals(entries, now=now)
+        self.assertEqual(totals["year_minutes"], 55.0)
+        self.assertEqual(totals["periods"]["year"]["study_days"], 4)
+        self.assertEqual(totals["periods"]["month"]["study_days"], 4)
+        self.assertEqual(totals["periods"]["day"]["study_days"], 1)
+        self.assertEqual(totals["study_days"]["year"], 4)
+        self.assertEqual(totals["current_streak_days"], 3)
+        self.assertTrue(totals["study_today"])
+        self.assertEqual(totals["last_study_date"], study_timer._local_date(reference))
+
+    def test_streak_survives_through_yesterday_but_not_after_a_gap(self):
+        now = "2026-10-24T12:00:00Z"
+        reference = study_timer.parse_iso(now)
+        lt = time.localtime(reference)
+        midnight = time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday, 0, 0, 0, 0, 0, -1))
+        at = lambda days_ago: self._local_iso(midnight - days_ago * 86400 + 3600)
+        entry = lambda end: {"kind": "session", "counted_seconds": 60.0, "ended_at": end}
+        through_yesterday = study_timer.totals([entry(at(1)), entry(at(2))], now=now)
+        self.assertEqual(through_yesterday["current_streak_days"], 2)
+        self.assertFalse(through_yesterday["study_today"])
+        after_gap = study_timer.totals([entry(at(2)), entry(at(3))], now=now)
+        self.assertEqual(after_gap["current_streak_days"], 0)
+
 
 class CourseTopicIsolationTests(StudyTimerTestCase):
     def test_counters_are_per_course_and_per_topic(self):
@@ -350,6 +389,12 @@ class MigrationTests(StudyTimerTestCase):
 
 class PrefsAndReflectionTests(StudyTimerTestCase):
     def test_prefs_validate_goal_timezone_and_days(self):
+        daily = study_timer.write_prefs(payload={"daily_goal_minutes": 90})
+        self.assertEqual(daily["prefs"]["daily_goal_minutes"], 90)
+        for bad in (0, 4, 1441, 30.5, True, "30"):
+            with self.assertRaises(ValueError):
+                study_timer.write_prefs(payload={"daily_goal_minutes": bad})
+        self.assertIsNone(study_timer.write_prefs(payload={"daily_goal_minutes": None})["prefs"]["daily_goal_minutes"])
         saved = study_timer.write_prefs(payload={"weekly_goal_minutes": 300})
         self.assertEqual(saved["prefs"]["weekly_goal_minutes"], 300)
         monthly = study_timer.write_prefs(payload={"monthly_goal_minutes": 1200})

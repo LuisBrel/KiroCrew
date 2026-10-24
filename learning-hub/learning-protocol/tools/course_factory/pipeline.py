@@ -11,7 +11,8 @@ factory runs intake -> brief -> (model step) -> validate -> build -> gates [-> p
 * validate  the contract validator (``validation.py``: partial, and labelled so, without matplotlib)
 * build     the same HTML build as ``aion course build`` (``build_docs.html_main``), coverage-gated
 * gates     coverage, structure, priorities, exam signals, diagrams, method cards (``gates.py``)
-* publish   with ``--publish``, only after GATES OK, into ``<data root>/guides/<course id>/``
+* publish   with ``--publish``, only after the full QUALITY OK scorecard, into
+            ``<data root>/guides/<course id>/``
 
 ``aion course quality <slug>`` is the scorecard (``quality.py``): the six gates plus the rubric of
 ``skills/course-factory/references/quality-rulebook.md``, each miss with a named fix; it writes
@@ -193,6 +194,26 @@ def publish(run: Run, data_root) -> int:
     return OK
 
 
+def publish_quality(run: Run) -> int:
+    """Write and enforce the full six-gate + seven-row scorecard before publication."""
+    from tools.course_factory.quality import scorecard, scorecard_lines
+
+    manifest = run.intake / "manifest.json"
+    report = scorecard(run.contract(), slug=run.slug, course_dir=run.course_dir, output_dir=run.output_dir,
+                       manifest=run.manifest(), manifest_path=manifest if manifest.is_file() else None,
+                       figure_base_dirs=run.base_dirs())
+    report["generated_at"] = _now()
+    _write_json(run.factory / "quality.json", report)
+    for line in scorecard_lines(report, run.slug):
+        print(line)
+    if report["ok"]:
+        run.record("quality", "pass", report["verdict"])
+        return OK
+    state = "fail" if report["failed"] else "not-available"
+    run.record("quality", state, report["verdict"])
+    return FAILED if report["failed"] else INCOMPLETE
+
+
 STAGE_FUNCS = {"intake": stage_intake, "brief": stage_brief, "validate": stage_validate,
                "build": stage_build, "gates": stage_gates}
 
@@ -218,7 +239,11 @@ def factory(args) -> int:
             return code
     if args.publish:
         if code != OK:
-            print("Not published: the quality gates did not all pass (GATES OK is required).")
+            print("Not published: the quality gates did not all pass.")
+            return code
+        code = publish_quality(run)
+        if code != OK:
+            print("Not published: QUALITY OK is required, including every rubric row.")
             return code
         return publish(run, args.data_root)
     return code
@@ -263,7 +288,7 @@ def parser() -> argparse.ArgumentParser:
         p.add_argument("--output-dir", type=Path, help="build folder (default output/<slug>)")
     f.add_argument("--from-stage", choices=STAGES, default="intake")
     f.add_argument("--to-stage", choices=STAGES, default="gates")
-    f.add_argument("--publish", action="store_true", help="after GATES OK, copy the guide into the app data")
+    f.add_argument("--publish", action="store_true", help="after QUALITY OK, copy the guide into the app data")
     f.add_argument("--data-root", type=Path, help="--publish: the app data folder")
     return root
 
@@ -275,7 +300,7 @@ def main(argv=None) -> int:
     if args.command == "quality":
         return quality_only(args)
     if args.publish and args.to_stage != "gates":
-        print("--publish needs --to-stage gates: a guide is published only after its gates pass", file=sys.stderr)
+        print("--publish needs --to-stage gates: a guide is published only after QUALITY OK", file=sys.stderr)
         return USAGE
     return factory(args)
 

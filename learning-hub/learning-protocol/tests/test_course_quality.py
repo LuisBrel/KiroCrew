@@ -159,6 +159,25 @@ def test_weak_contract_fails_with_a_named_fix_for_each_miss(tmp_path):
     assert quality.stdout.strip().splitlines()[-1].startswith("QUALITY FAILED (failed: coverage, diagrams")
 
 
+def test_publish_requires_the_full_quality_scorecard(tmp_path, monkeypatch):
+    from tools.course_factory import pipeline, quality
+
+    course = materialize(tmp_path)
+    model_step(course)
+    run = pipeline.Run(SLUG, tmp_path / "output" / SLUG, course / "study_package.json")
+    run.factory.mkdir(parents=True, exist_ok=True)
+    report = {
+        "verdict": "QUALITY FAILED", "ok": False, "score": "12/13",
+        "failed": ["glossary"], "not_available": [], "rows": [],
+        "gates": list(GATES), "rubric": list(RUBRIC),
+    }
+    monkeypatch.setattr(quality, "scorecard", lambda *args, **kwargs: report)
+    monkeypatch.setattr(quality, "scorecard_lines", lambda value, slug="": [value["verdict"]])
+    assert pipeline.publish_quality(run) == pipeline.FAILED
+    status = json.loads((run.factory / "status.json").read_text(encoding="utf-8"))
+    assert status["stages"]["quality"]["status"] == "fail"
+
+
 def test_quality_without_a_contract_waits_for_the_model(tmp_path):
     materialize(tmp_path)
     run = aion(tmp_path, "quality", SLUG)

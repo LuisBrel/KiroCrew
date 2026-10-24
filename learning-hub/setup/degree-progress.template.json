@@ -1,0 +1,46 @@
+{
+  "schema_version": "learning-hub.degree-progress/v1",
+  "program": {
+    "id": "iu-baai",
+    "title": "B.Sc. Applied Artificial Intelligence",
+    "code": "FS-OI-BAAI",
+    "total_credits": 180,
+    "start_date": "2025-05-28",
+    "expected_graduation_date": "2028-03-17"
+  },
+  "modules": [
+    {"code":"DLBCSIAW01","title":"Introduction to Academic Work","credits":5,"status":"pending","semester":1,"grade":"","score":"","completed_at":null,"learning_hub_course_id":""},
+    {"code":"DLBDSIPWP01","title":"Introduction to Programming with Python","credits":5,"status":"pending","semester":1,"grade":"","score":"","completed_at":null,"learning_hub_course_id":"python"},
+    {"code":"DLBDSMFC01","title":"Mathematics: Analysis","credits":5,"status":"pending","semester":1,"grade":"","score":"","completed_at":null,"learning_hub_course_id":"math-analysis"},
+    {"code":"DLBCSCW01","title":"Collaborative Work","credits":5,"status":"pending","semester":1,"grade":"","score":"","completed_at":null,"learning_hub_course_id":"communication-business"},
+    {"code":"DLBDSSPDS01-01","title":"Statistics - Probability and Descriptive Statistics","credits":5,"status":"pending","semester":1,"grade":"","score":"","completed_at":null,"learning_hub_course_id":"statistics"},
+    {"code":"DLBDSEAIS01","title":"Artificial Intelligence","credits":5,"status":"pending","semester":1,"grade":"","score":"","completed_at":null,"learning_hub_course_id":"artificial-intelligence"},
+    {"code":"DLBDSOOFPP01","title":"Project: Object-Oriented and Functional Programming with Python","credits":5,"status":"pending","semester":2,"grade":"","score":"","completed_at":null,"learning_hub_course_id":"python"},
+    {"code":"DLBDSMFLA01","title":"Mathematics: Linear Algebra","credits":5,"status":"pending","semester":2,"grade":"","score":"","completed_at":null,"learning_hub_course_id":"math-analysis"},
+    {"code":"DLBCSIDM01","title":"Intercultural and Ethical Decision-Making","credits":5,"status":"pending","semester":2,"grade":"","score":"","completed_at":null,"learning_hub_course_id":"interdisciplinary-knowledge"},
+    {"code":"DLBDSSIS01","title":"Statistics - Inferential Statistics","credits":5,"status":"pending","semester":2,"grade":"","score":"","completed_at":null,"learning_hub_course_id":"statistics"},
+    {"code":"DLBDSCC01","title":"Cloud Computing","credits":5,"status":"pending","semester":2,"grade":"","score":"","completed_at":null,"learning_hub_course_id":"cloud-computing"},
+    {"code":"DLBSEPCP01_E","title":"Project: Cloud Programming","credits":5,"status":"pending","semester":2,"grade":"","score":"","completed_at":null,"learning_hub_course_id":"cloud-computing"},
+    {"code":"DLBDSMLSL01","title":"Machine Learning - Supervised Learning","credits":5,"status":"pending","semester":3,"grade":"","score":"","completed_at":null,"learning_hub_course_id":""},
+    {"code":"DLBDSMLUSL01","title":"Machine Learning - Unsupervised Learning and Feature Engineering","credits":5,"status":"pending","semester":3,"grade":"","score":"","completed_at":null,"learning_hub_course_id":""},
+    {"code":"DLBDSNNDL01","title":"Neural Nets and Deep Learning","credits":5,"status":"pending","semester":3,"grade":"","score":"","completed_at":null,"learning_hub_course_id":""},
+    {"code":"DLBAIICV01","title":"Introduction to Computer Vision","credits":5,"status":"pending","semester":3,"grade":"","score":"","completed_at":null,"learning_hub_course_id":"computer-vision"},
+    {"code":"DLBAIPCV01","title":"Project: Computer Vision","credits":5,"status":"pending","semester":3,"grade":"","score":"","completed_at":null,"learning_hub_course_id":"computer-vision"},
+    {"code":"DLBAIIRL01","title":"Introduction to Reinforcement Learning","credits":5,"status":"pending","semester":3,"grade":"","score":"","completed_at":null,"learning_hub_course_id":""},
+    {"code":"DLBAIINLP01","title":"Introduction to NLP","credits":5,"status":"pending","semester":4,"grade":"","score":"","completed_at":null,"learning_hub_course_id":""},
+    {"code":"DLBAIPNLP01","title":"Project: NLP","credits":5,"status":"pending","semester":4,"grade":"","score":"","completed_at":null,"learning_hub_course_id":""},
+    {"code":"DLBCSIDPITS01","title":"Introduction to Data Protection and Cyber Security","credits":5,"status":"pending","semester":4,"grade":"","score":"","completed_at":null,"learning_hub_course_id":""},
+    {"code":"DLBDSDSSE01","title":"Data Science Software Engineering","credits":5,"status":"pending","semester":4,"grade":"","score":"","completed_at":null,"learning_hub_course_id":""},
+    {"code":"DLBDSMTP01","title":"Project: From Model to Production","credits":5,"status":"pending","semester":4,"grade":"","score":"","completed_at":null,"learning_hub_course_id":""},
+    {"code":"DLBDSSECDS01","title":"Seminar: Ethical Considerations in Data Science","credits":5,"status":"pending","semester":4,"grade":"","score":"","completed_at":null,"learning_hub_course_id":""}
+  ],
+  "later_credits": {
+    "credits": 60,
+    "label": "Specialization, internship, career development, thesis and colloquium; the individual elective selection requires current official verification."
+  },
+  "evidence": {
+    "kind": "planning-template",
+    "source": "Bundled IU BAAI handbook-level degree map; no completion inferred.",
+    "source_date": "2024-04-23"
+  }
+}

@@ -33,6 +33,16 @@ import {mountSessionPack} from './tutor-pack.mjs';
 
 function safeSession(win) { try { return win.sessionStorage || null; } catch { return null; } }
 const DEFAULT = '__course_default__';
+const FULL_CHAT_SLOT = /^[A-Za-z0-9][A-Za-z0-9._:~@-]{0,199}$/;
+
+/** The dashboard's native chat route for this app-owned slot. The native composer is
+ * the supported attachment and dictation surface; this app keeps its course-specific
+ * transcript for normal tutoring and hands that richer composer off explicitly. */
+export function fullChatHref(slot) {
+  return typeof slot === 'string' && FULL_CHAT_SLOT.test(slot)
+    ? `/chat?sid=${encodeURIComponent(slot)}`
+    : '';
+}
 
 /** The tutor modes the composer offers (chat.mjs TUTOR_MODES, backend/tutor_modes.py MODES). */
 export const MODE_ITEMS = Object.freeze([
@@ -167,6 +177,19 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
 
   const newChat = button('New conversation', {icon: 'chat', onClick: () => session && session.startNew()});
   newChat.dataset.part = 'new-conversation';
+  const fullChat = button('Open in full chat', {icon: 'chat', attrs: {
+    title: 'Open this conversation in KiroCrew for attachments and dictation',
+  }});
+  fullChat.dataset.part = 'full-chat';
+  fullChat.addEventListener('click', () => {
+    const target = fullChatHref(session?.state().slot);
+    if (!target) {
+      note.textContent = 'The full chat can open once this conversation is connected.';
+      return;
+    }
+    const opened = win.open(target, '_blank', 'noopener');
+    if (!opened) note.textContent = 'The browser blocked the full-chat window. Allow pop-ups for KiroCrew and try again.';
+  });
   const headerSlot = h('div', {class: 'lh-chat-tools', dataset: {part: 'header-slot'}});
   const settingsSlot = h('div', {class: 'lh-settings-slot', dataset: {part: 'settings-slot'}});
   const settingsBtn = button('Tutor settings', {icon: 'tools', attrs: {'aria-haspopup': 'dialog'}});
@@ -176,7 +199,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
   const settings = attachPopover(settingsBtn, settingsPanel);
   const head = h('div', {class: 'lh-chat-head'},
     h('div', null, h('h2', {text: 'Course tutor'}), h('p', {class: 'lh-small', text: 'Your tutor knows this course and your recent practice. Formulas, tables, code and diagrams are shown properly.'})),
-    h('div', {class: 'lh-chat-tools'}, headerSlot, h('span', {class: 'lh-pop-anchor'}, settingsBtn, settingsPanel), newChat));
+    h('div', {class: 'lh-chat-tools'}, headerSlot, h('span', {class: 'lh-pop-anchor'}, settingsBtn, settingsPanel), fullChat, newChat));
   const actions = h('div', {class: 'lh-chat-actions', attrs: {role: 'group', 'aria-label': 'Quick actions'}, dataset: {part: 'actions'}},
     button('Quiz me', {icon: 'target', onClick: () => practise('quiz')}),
     button('Flashcards', {icon: 'note', onClick: () => practise('flashcards')}),
@@ -341,6 +364,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     composer.setMode(composerMode(session), {canSend: session.canSend()});
     input.readOnly = !!s.lock;
     newChat.disabled = session.busy() || s.phase === 'binding';
+    fullChat.disabled = s.phase !== 'ready' || !fullChatHref(s.slot);
     note.textContent = s.notice || (s.awaiting ? 'The tutor is answering. Press Stop to end the reply, or type your next message meanwhile.' : '');
     note.dataset.tone = s.lock ? 'warning' : '';
     renderModel(s);

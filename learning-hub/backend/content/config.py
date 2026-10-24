@@ -20,6 +20,7 @@ import os
 import re
 import shutil
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from . import generators as generator_table
 from . import styles as style_table
@@ -106,6 +107,32 @@ ENV = {("image", "python"): "LEARNING_IMAGE_PYTHON", ("image", "model_dir"): "LE
        ("image", "model_id"): "LEARNING_IMAGE_MODEL_ID"}
 MODEL_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._/-]{0,199}")
 VOICE = re.compile(r"[A-Za-z0-9][A-Za-z0-9 ._()'-]{0,63}")
+
+
+def local_http_endpoint(value) -> bool:
+    """Whether *value* is a plain HTTP URL on the loopback interface.
+
+    Prefix matching admitted hosts such as ``localhost.example.net``. The exact
+    parsed hostname, scheme and absence of credentials/path/query/fragment are
+    checked here so a mutable DNS name cannot turn a local setting into a remote
+    request.
+    """
+    if not isinstance(value, str) or not value or len(value) > 2048:
+        return False
+    try:
+        parsed = urlsplit(value)
+        parsed.port
+    except ValueError:
+        return False
+    return (
+        parsed.scheme == "http"
+        and parsed.hostname in ("127.0.0.1", "localhost", "::1")
+        and parsed.username is None
+        and parsed.password is None
+        and parsed.path in ("", "/")
+        and not parsed.query
+        and not parsed.fragment
+    )
 
 
 def app_data() -> Path:
@@ -257,8 +284,7 @@ def _validate(cfg):
         raise _bad("image.loader", "must be pruna, diffusers or comfyui")
     if i["loader"] == "comfyui":
         endpoint = i.get("endpoint")
-        if endpoint is not None and (not isinstance(endpoint, str)
-                                     or not endpoint.startswith(("http://127.0.0.1", "http://localhost"))):
+        if endpoint is not None and not local_http_endpoint(endpoint):
             raise _bad("image.endpoint", "must be a local http address like http://127.0.0.1:8000")
         i["endpoint"] = endpoint
     i["steps"] = _int(i["steps"], "image.steps", 1, 200)

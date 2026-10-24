@@ -17,6 +17,7 @@ keeps its own documentation inside `learning-protocol/`, and the app's change hi
 | [FAMILY_ADMISSION.md](FAMILY_ADMISSION.md) | How a new source-level curriculum family is admitted (the prerequisite-first starter routes, and what was added when). |
 | [TUTOR_KNOWLEDGE_SEARCH.md](TUTOR_KNOWLEDGE_SEARCH.md) | The opt-in, **off-by-default** host knowledge search a course tutor may be granted, and exactly what changes when it is on. |
 | [GUI.md](GUI.md) | The interface: zero-build ES modules, the host adapter, the views, and the accessibility rules the app holds itself to. |
+| [DEGREE_PROGRESS.md](DEGREE_PROGRESS.md) | Private transcript truth, credit pace, learning-rate windows, daily accountability and the honest limits of a linear graduation forecast. |
 | [INSTALL_CANDIDATE_BOUNDARY.md](INSTALL_CANDIDATE_BOUNDARY.md) | The install candidate's contract: what is copied, what is refused, the bounds, and the failure that shaped it. |
 
 Two rules this folder keeps, because they were learned the hard way:

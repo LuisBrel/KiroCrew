@@ -11,6 +11,7 @@ from __future__ import annotations
 from urllib.parse import parse_qs
 
 import study_timer
+import degree_progress
 from service import COURSES, course_catalog, course_info, course_id, ensure_legacy_migration
 
 _ACTIONS = {"pause": study_timer.pause_timer,
@@ -53,6 +54,15 @@ def dispatch_study(hub, method, parts, payload, query):
         raise KeyError("Unknown study route")
 
     head = parts[0]
+
+    if head == "degree":
+        if len(parts) != 1:
+            raise KeyError("Unknown study route")
+        if method == "GET":
+            return degree_progress.view(as_of=now[:10])
+        if method == "POST":
+            return degree_progress.update(payload, as_of=now[:10])
+        raise KeyError("Unknown study route")
 
     if head == "timer":
         if len(parts) == 1 and method == "GET":
@@ -150,7 +160,7 @@ def dispatch_study(hub, method, parts, payload, query):
         if method == "GET" and len(parts) == 1:
             return {"prefs": study_timer.read_prefs()}
         if method == "POST" and len(parts) == 1:
-            allowed = {"weekly_goal_minutes", "preset_id", "custom_focus_minutes",
+            allowed = {"daily_goal_minutes", "weekly_goal_minutes", "preset_id", "custom_focus_minutes",
                        "custom_break_minutes", "monthly_goal_minutes",
                        "plan_minutes_per_topic", "reminder", "op_id"}
             if set(payload) - allowed:

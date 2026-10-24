@@ -20,6 +20,7 @@ CSS = (APP / 'lh.css').read_text(encoding='utf-8')
 NOT_BUILT = {}  # every F9 view module now exists (B4 and C2 built them)
 BUILT_B4 = {'study': 'Study', 'tutor': 'Tutor', 'notes': 'Notes', 'sources': 'Sources'}
 BUILT_C2 = {'practice': 'Practice', 'progress': 'Progress', 'library': 'Library', 'studio': 'Content studio', 'owner': 'Owner tools'}
+BUILT_DEGREE = {'degree': 'Degree'}
 
 
 def url(rel):
@@ -317,8 +318,8 @@ res.notes = [home.plainNote('Work through sec-1-3 next.', outline), home.plainNo
              home.plainNote('Read the whole well-known proof.', outline), home.plainNote('', outline)];
 console.log(JSON.stringify(res));
 """)
-    assert out['ids'] == ['home', 'study', 'tutor', 'practice', 'progress', 'library', 'studio', 'notes', 'sources', 'owner']
-    assert out['tabs'] == ['home', 'study', 'tutor', 'practice', 'progress', 'library', 'studio']
+    assert out['ids'] == ['home', 'degree', 'study', 'tutor', 'practice', 'progress', 'library', 'studio', 'notes', 'sources', 'owner']
+    assert out['tabs'] == ['home', 'degree', 'study', 'tutor', 'practice', 'progress', 'library', 'studio']
     for label in out['labels']:
         assert re.fullmatch(r'[A-Z][a-z]+(?: [a-z]+)*', label), label
     assert out['studio'].endswith('/ui/app/content-studio.mjs') and out['study'].endswith('/ui/app/views/study.mjs')
@@ -464,14 +465,14 @@ def test_u11_tabs_follow_the_wai_aria_pattern(harness):
     active = lambda: page.evaluate('document.activeElement.id')
     page.locator('#lh-tab-home').focus()
     page.keyboard.press('ArrowRight')
-    assert active() == 'lh-tab-study'
+    assert active() == 'lh-tab-degree'
     assert page.locator('#lh-tab-home').get_attribute('aria-selected') == 'true'  # manual activation
     page.keyboard.press('ArrowLeft'); page.keyboard.press('ArrowLeft')
     assert active() == 'lh-tab-studio'
     page.keyboard.press('Home'); assert active() == 'lh-tab-home'
     page.keyboard.press('End'); assert active() == 'lh-tab-studio'
     page.keyboard.press('Home')
-    for _ in range(3):
+    for _ in range(4):
         page.keyboard.press('ArrowRight')
     assert active() == 'lh-tab-practice'
     page.keyboard.press('Enter')
@@ -510,7 +511,7 @@ def test_f9_every_later_view_shows_a_plain_not_built_card(harness):
         card = page.wait_for_selector(f'#lh-panel-{view} [data-state="not-built"]')
         assert card.query_selector('h2').inner_text() == f'{label} is not built yet'
         assert page.locator('[role="alert"]').count() == 0
-    for view, label in {**BUILT_B4, **BUILT_C2}.items():  # built: they mount, never the "not built" card
+    for view, label in {**BUILT_B4, **BUILT_C2, **BUILT_DEGREE}.items():  # built: they mount, never the "not built" card
         trigger = page.locator(f'#lh-tab-{view}') if page.locator(f'#lh-tab-{view}').count() else page.locator(f'.lh-side-links button[data-view="{view}"]')
         trigger.click()
         page.wait_for_selector(f'#lh-panel-{view}[data-state="ready"]')
