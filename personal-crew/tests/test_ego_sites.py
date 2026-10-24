@@ -255,7 +255,7 @@ class TierTableTests(unittest.TestCase):
     def test_table_shape(self) -> None:
         self.assertEqual(set(TABLE["tiers"]), {"T0", "T1", "T2"})
         self.assertEqual(set(TABLE["sites"]), {p.stem for p in packs()})
-        self.assertEqual(sum(len(a) for a in TABLE["sites"].values()), 139)
+        self.assertEqual(sum(len(a) for a in TABLE["sites"].values()), 149)
 
     def test_outbound_and_destructive_actions_are_t2(self) -> None:
         for action in self.MUST_BE_T2:

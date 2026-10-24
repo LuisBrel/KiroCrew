@@ -17,6 +17,7 @@ kirocrew_apps checkout and in the installed app (`~/.kiro/crew/apps/personal-cre
 | `protocol_research_radar.py` | Protocol research discovery scan. **Source only, not registered on any host** (see below) | none | `../data/radar/YYYY-MM-DD.md` and `latest.md` |
 | `protocol-research-breakthrough-radar/bin/run-scan.sh` | The one fixed launcher the radar cron calls; drives `../personal-protocol/lifeos-engine` | — | `../data/protocol-research-breakthrough-radar/` (`state/`, `exports/`) |
 | `opportunity_watch.py` | Checks due public watches under `../data/alerts/`, sends event-only alerts to the owner's iMessage (native route, then signed bridge) and finally the dashboard bell | one generic host job, every 5 min | `../data/alerts/_state/<slug>/` |
+| `finance_watch.py` | Checks one owner-confirmed finance-threshold config with no model, deduplicates events and falls back from owner iMessage to the dashboard. **Source only; disabled and unregistered** until exact thresholds, schedule and target are approved | none | `../data/finance/alerts/budget-watch/` |
 
 ## Boundary
 
@@ -29,6 +30,9 @@ kirocrew_apps checkout and in the installed app (`~/.kiro/crew/apps/personal-cre
   read. Keep the job silent and wake it every 5 minutes. Do not declare it in
   `app.json`: discoverability of one reusable host source is not app-install
   authority, and an app update must not silently create a scheduled network job.
+- `finance_watch.py` is not installed or registered. The owner turned all existing
+  crons off on 2026-10-24. Do not turn them back on or add a finance schedule
+  without a fresh, exact approval for that config.
 - The Google inbox triage and research radar remain explicitly unregistered. Do
   not add a `crons.json` entry or a timer for either.
 - All are read-only or write only into the app's git-ignored `data/` folder,

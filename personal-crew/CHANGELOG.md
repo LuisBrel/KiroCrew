@@ -3,6 +3,32 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.9.0 — 2026-10-24: local finance desk and versioned dashboard
+
+- Added local finance-document extraction: native PDF text first, bounded macOS
+  Vision OCR for scanned/image pages, page-level method/confidence/time/source
+  SHA, Spanish date/number parsing, invoice charge/period/reading/tariff fields,
+  a private review draft and explicit promotion. No cloud OCR or model is used.
+- Fixed missing usage being rendered as zero. Missing windows are `null`; partial
+  absence/protection-off coverage keeps its observed percentage. Month-resolution
+  provider totals are no longer spread into invented days or hours.
+- Added schema-2 ledger fields for current service terms, protection-off periods,
+  provider messages, hourly aggregate profiles, invoice adjustments and payment
+  state. Schema-1 ledgers remain readable.
+- Added one stable, owner-only `personal-finance-overview` HTML artifact with
+  mobile-first semantic tables, inline SVG trends, freshness labels, evidence
+  gaps, savings candidates and a READ ONLY / OWNER APPROVAL REQUIRED / BLOCKED
+  queue. The localhost KiroCrew CLI updates it in place and reads it back.
+- Added private CSV/JSON previews and review-before-promotion, plus a field-
+  allowlisted Pepe API adapter that reconciles the same invoice across API and PDF
+  evidence instead of duplicating it.
+- Added the Pepe Energy Ego Lite site pack and offline state/download helpers:
+  bounded read-only API capture, native invoice downloads, login/2FA/CAPTCHA
+  handoff, shadow-DOM guidance and no payment/complaint/tariff/bank controls.
+- Added an executable high-risk boundary and a disabled finance watcher source.
+  Thresholds, schedule and owner-only destination must be exactly configured and
+  approved; the app still registers no cron.
+
 ## 0.8.3 — 2026-10-24: separate programme and cultural field guides
 
 - Price freshness now uses the exact retrieval timestamp instead of the display

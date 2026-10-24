@@ -143,6 +143,16 @@ live beside them in `data/ego-browser/`.
   `references/sites/common.md` section 9 writes the capture procedure down, and
   the router (`SKILL.md`) gains section 9 for it. A weekly no-LLM cron
   (`crons/ego_site_packs_health.py`) runs the same lint.
+- 2026-10-24 (Personal Crew): added `references/sites/pepe-energy.md`, its ten
+  read-only tier actions, the site index row and offline helper
+  `tools/sites/pepe_energy.py`. A bounded logged-in pass verified the public and
+  account landing pages, 15-month invoice list/detail/download flow, consumption
+  history, contact page and electricity contract/power views; it captured selected
+  same-origin GET responses privately. No payment, complaint, inspection,
+  tariff/power change, bank change or other mutation was made. The helper
+  classifies login/2FA/CAPTCHA/empty/changed-DOM states and validates PDF/CSV
+  download signatures. Tests are in `tests/test_ego_pepe_energy.py`; the full pack
+  lint reports 0 findings.
 
 ## Where the installer and the app write
 

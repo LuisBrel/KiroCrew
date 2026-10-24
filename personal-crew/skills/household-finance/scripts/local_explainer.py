@@ -234,7 +234,11 @@ def review(
     content = str(message.get("content") or "").strip()
     if not content:
         raise LocalModelError("the local finance model returned no explanation")
-    served = str(response.get("model") or owner).strip()
+    served = str(response.get("model") or "").strip()
+    if served != owner:
+        raise LocalModelError(
+            "the local finance model response did not identify the verified served model"
+        )
     now = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
     header = (
         f"# Household finance — local model review\n\n"

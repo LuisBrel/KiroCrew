@@ -166,3 +166,11 @@ The page can also undo, revert, re-apply and discard saved edits (Your edits);
    generic subagent model route for finance: it cannot carry the provider-qualified
    pin and falls back to `deepseek::deepseek-flash`. If the local command fails,
    stop instead of reading private values in the Conductor chat.
+10. **Finance refresh is value-free.** Run OCR, preview, promotion, artifact render
+   and `publish-artifact` through the household-finance CLI. Read only their safe
+   receipts: never ledger JSON, OCR text, a preview with values or private
+   Markdown. Keep one stable owner-only `personal-finance-overview` artifact and
+   never share it. Payments, complaint/inspection actions, tariff or power changes,
+   debt/credit applications and bank changes each need a separate exact owner
+   approval immediately before that specific action. The finance watcher remains
+   disabled until exact thresholds, schedule and target are shown and approved.

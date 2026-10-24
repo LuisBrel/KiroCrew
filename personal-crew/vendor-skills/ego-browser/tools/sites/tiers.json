@@ -151,6 +151,18 @@
   "airbnb": {
    "search": "T0"
   },
+  "pepe-energy": {
+   "open-home": "T0",
+   "account-home": "T0",
+   "read-bills": "T0",
+   "download-invoice": "T0",
+   "read-consumption": "T0",
+   "capture-api-baseline": "T0",
+   "read-contract": "T0",
+   "read-payments": "T0",
+   "read-messages": "T0",
+   "sign-in": "T2"
+  },
   "generic-site": {
    "open": "T0",
    "read-extract": "T0",

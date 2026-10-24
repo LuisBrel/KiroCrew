@@ -23,6 +23,8 @@ calculation. A local model may explain the result; it never invents missing data
 | Electricity complaint, Pepe Energy, distributor or meter dispute | [`references/energy-dispute-es.md`](references/energy-dispute-es.md) |
 | Local-model, privacy and evidence rules | [`references/analysis-contract.md`](references/analysis-contract.md) |
 | Read-only utility export through Ego Lite, after explicit approval | [`references/ego-utility-import.md`](references/ego-utility-import.md) |
+| Private PDF/image extraction, import preview and HTML artifact refresh | [`references/ocr-and-artifact.md`](references/ocr-and-artifact.md) |
+| Disabled-by-default finance threshold watcher | [`references/finance-watch.md`](references/finance-watch.md) |
 
 ## Standard run
 
@@ -51,9 +53,19 @@ Run from the installed Personal Crew app with the KiroCrew runtime:
 "${KIROCREW_RUNTIME_PYTHON:-python3}" skills/household-finance/scripts/finance.py --data-dir "$HOME/.kiro/crew/apps/personal-crew/data/finance" init --currency EUR
 "${KIROCREW_RUNTIME_PYTHON:-python3}" skills/household-finance/scripts/finance.py --data-dir "$HOME/.kiro/crew/apps/personal-crew/data/finance" import --file /path/to/local-bundle.json
 "${KIROCREW_RUNTIME_PYTHON:-python3}" skills/household-finance/scripts/finance.py --data-dir "$HOME/.kiro/crew/apps/personal-crew/data/finance" import-csv --kind usage --file /path/to/usage.csv --provider-id pepe
+"${KIROCREW_RUNTIME_PYTHON:-python3}" skills/household-finance/scripts/finance.py --data-dir "$HOME/.kiro/crew/apps/personal-crew/data/finance" preview-import --file /path/to/local-bundle.json
+"${KIROCREW_RUNTIME_PYTHON:-python3}" skills/household-finance/scripts/finance.py --data-dir "$HOME/.kiro/crew/apps/personal-crew/data/finance" preview-csv --kind usage --file /path/to/usage.csv --provider-id pepe
+"${KIROCREW_RUNTIME_PYTHON:-python3}" skills/household-finance/scripts/finance.py --data-dir "$HOME/.kiro/crew/apps/personal-crew/data/finance" promote-import preview-ID --confirm-promote
+"${KIROCREW_RUNTIME_PYTHON:-python3}" skills/household-finance/scripts/finance.py --data-dir "$HOME/.kiro/crew/apps/personal-crew/data/finance" ocr --file /path/to/invoice.pdf --provider-id pepe --confirm-sensitive
+"${KIROCREW_RUNTIME_PYTHON:-python3}" skills/household-finance/scripts/finance.py --data-dir "$HOME/.kiro/crew/apps/personal-crew/data/finance" preview-pepe --file /private/api-baseline.json --with-ocr
 "${KIROCREW_RUNTIME_PYTHON:-python3}" skills/household-finance/scripts/finance.py --data-dir "$HOME/.kiro/crew/apps/personal-crew/data/finance" attach --file /path/to/invoice.pdf --label "March invoice" --kind bill --provider-id pepe --confirm-sensitive
 "${KIROCREW_RUNTIME_PYTHON:-python3}" skills/household-finance/scripts/finance.py --data-dir "$HOME/.kiro/crew/apps/personal-crew/data/finance" analyze
 "${KIROCREW_RUNTIME_PYTHON:-python3}" skills/household-finance/scripts/finance.py --data-dir "$HOME/.kiro/crew/apps/personal-crew/data/finance" review-local
+"${KIROCREW_RUNTIME_PYTHON:-python3}" skills/household-finance/scripts/finance.py --data-dir "$HOME/.kiro/crew/apps/personal-crew/data/finance" artifact
+"${KIROCREW_RUNTIME_PYTHON:-python3}" skills/household-finance/scripts/finance.py --data-dir "$HOME/.kiro/crew/apps/personal-crew/data/finance" publish-artifact
+"${KIROCREW_RUNTIME_PYTHON:-python3}" skills/household-finance/scripts/finance.py --data-dir "$HOME/.kiro/crew/apps/personal-crew/data/finance" risk-policy
+"${KIROCREW_RUNTIME_PYTHON:-python3}" skills/household-finance/scripts/finance.py --data-dir "$HOME/.kiro/crew/apps/personal-crew/data/finance" watch-install --file /private/watch.json
+"${KIROCREW_RUNTIME_PYTHON:-python3}" skills/household-finance/scripts/finance.py --data-dir "$HOME/.kiro/crew/apps/personal-crew/data/finance" watch-check
 "${KIROCREW_RUNTIME_PYTHON:-python3}" skills/household-finance/scripts/finance.py --data-dir "$HOME/.kiro/crew/apps/personal-crew/data/finance" status
 "${KIROCREW_RUNTIME_PYTHON:-python3}" skills/household-finance/scripts/finance.py --data-dir "$HOME/.kiro/crew/apps/personal-crew/data/finance" energy-dispute
 ```
@@ -74,6 +86,10 @@ a private file can be used.
 - Remaining debt, overdue payments and the next 90 days of instalments.
 - Budget spend and remaining amount.
 - Ranked areas worth reviewing for savings. These are candidates, not promises.
+- Local native-text extraction and macOS Vision OCR for scanned pages, with a
+  private review draft before ledger promotion.
+- The stable `personal-finance-overview` HTML artifact on mobile, with its private
+  version history; the artifact never becomes a public share.
 
 ## Electricity complaint workflow
 
@@ -150,3 +166,10 @@ request belongs to `opportunity-alerts` and needs its own shown config and appro
 8. Incomplete records produce a warning, not a zero.
 9. Financial and legal findings are not advice; identify decisions for Luis.
 10. Keep private state under `data/finance/` with directory mode 0700 and files 0600.
+11. A `--confirm`, `--confirm-promote` or `--confirm-import` flag is an execution
+    latch, not owner approval. Payments, complaints or inspection acceptance,
+    tariff or power changes, debt/credit applications and bank changes always need
+    a separate exact owner approval immediately before that action; this engine
+    implements none of those external actions.
+12. Do not enable a finance threshold watcher without showing its exact thresholds,
+    schedule and owner-only destination and obtaining fresh approval.
