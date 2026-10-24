@@ -151,6 +151,34 @@ class CultureRenderTests(unittest.TestCase):
         self.assertIn("Say it here", page)
         self.assertIn("culture-guide-card", page)
         self.assertIn(".culture-guide-card{break-inside:auto", page)
+        self.assertIn("body.pocket .culture-guide-card{display:grid;", page)
+        self.assertIn(
+            "body.pocket .culture-guide-card{display:grid;"
+            "grid-template-columns:repeat(2,minmax(0,1fr));"
+            "gap:6px 10px;padding:8px 10px;border-radius:10px;"
+            "font-size:8.2pt;line-height:1.25;overflow-wrap:anywhere;"
+            "break-inside:avoid;page-break-inside:avoid}",
+            page,
+        )
+        self.assertIn(
+            "body.pocket .culture-grid,\n"
+            "  body.pocket .culture-story-list,\n"
+            "  body.pocket .culture-phrase-list,\n"
+            "  body.pocket .culture-story-title,\n"
+            "  body.pocket .culture-phrase-title{display:none}",
+            page,
+        )
+        self.assertIn(
+            "body.pocket .culture-guide-card>h4{page-break-after:avoid;"
+            "break-after:avoid}",
+            page,
+        )
+        self.assertIn(
+            '<h4 class="culture-phrase-title">'
+            '<span class="print-context">Tokyo · </span>Say it here</h4>',
+            page,
+        )
+        self.assertIn("body.pocket .print-context{display:inline}", page)
 
     def test_place_names_have_official_or_map_links(self) -> None:
         from render_trip_artifact import render
@@ -165,6 +193,28 @@ class CultureRenderTests(unittest.TestCase):
             '<b><a class="place-link" href="https://example.org/venue">Tokyo (balanced)</a></b>',
             page,
         )
+
+    def test_culture_edition_keeps_the_complete_walk_and_talk_notes(self) -> None:
+        from render_trip_artifact import render
+
+        render_path = self.dir / "render.json"
+        before = render_path.read_text(encoding="utf-8") if render_path.is_file() else None
+        payload = render(SLUG, edition="culture")
+        page = (self.root / payload["artifact"]).read_text(encoding="utf-8")
+        self.assertEqual(payload["edition"], "culture")
+        self.assertEqual(payload["artifact"], f"data/trips/{SLUG}/trip-culture.html")
+        self.assertIn('<body class="pocket culture">', page)
+        self.assertIn("On-location cultural field guide", page)
+        self.assertIn("History in context", page)
+        self.assertIn("People and customs", page)
+        self.assertIn("Daily life to notice", page)
+        self.assertIn("Food, craft and local identity", page)
+        self.assertIn("Stories and living memory", page)
+        self.assertIn("Say it here", page)
+        self.assertIn("body.culture .culture-grid{display:grid}", page)
+        self.assertTrue((self.dir / "render-culture.json").is_file())
+        after = render_path.read_text(encoding="utf-8") if render_path.is_file() else None
+        self.assertEqual(after, before, "the culture edition must not overwrite the pocket manifest")
 
     def test_untrusted_culture_url_is_not_clickable(self) -> None:
         from render_trip_artifact import render

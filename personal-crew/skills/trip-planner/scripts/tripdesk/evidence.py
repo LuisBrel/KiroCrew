@@ -261,8 +261,14 @@ def is_fresh(record: dict, fact_type: str, now: datetime | None = None) -> bool:
     hours = FRESHNESS_HOURS.get(fact_type)
     if hours is None:
         raise EvidenceError(f"unknown fact type: {fact_type!r}")
-    stamp = (record.get("price") or {}).get("as_of") if fact_type.startswith("price") else None
-    stamp = stamp or record.get("retrieved_at")
+    # A price's `as_of` is the calendar day shown to the reader; it is not the
+    # instant at which the page was read. Using midnight from that date made an
+    # 08:00 read stale at the next midnight, before its 24-hour window elapsed.
+    # The retrieval timestamp is the precise age; keep `as_of` only as a legacy
+    # fallback for a record that has no retrieval timestamp.
+    stamp = record.get("retrieved_at")
+    if not stamp and fact_type.startswith("price"):
+        stamp = (record.get("price") or {}).get("as_of")
     if not stamp:
         return False
     try:

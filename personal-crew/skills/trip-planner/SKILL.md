@@ -81,7 +81,9 @@ shortlist.
 7. **Carried review edition.** Only when the user asks to see or carry the plan,
    render the compact field guide. This is the normal review artifact and the CLI
    default: `trip.py render <slug>` or the explicit
-   `trip.py render <slug> --edition pocket`.
+   `trip.py render <slug> --edition pocket`. When the route needs a separate
+   on-location reading artifact, `trip.py render <slug> --edition culture` writes
+   the complete sourced cultural field guide without repeating the itinerary.
 8. **Full audit delivery.** Render the full HTML, `PROVENANCE.md`, evidence
    appendix, PDF and dashboard publication only after the compact plan has been
    reviewed and the user explicitly approves the route, prices and locations:
@@ -288,9 +290,12 @@ still needs no network at read time. Retention keeps the last 10 trips and about
 of media per trip — and `retention` only *reports* what exceeds that: nothing is
 deleted, and an upcoming trip is never a candidate.
 
-**Two editable editions, one citation spine.** `render` writes the carried
-`trip-pocket.html` review edition by default. `render <slug> --edition full`
-writes the later complete `trip.html` audit artifact after explicit approval.
+**Three focused editions, one citation spine.** `render` writes the carried
+`trip-pocket.html` review edition by default. `render <slug> --edition culture`
+writes the full `trip-culture.html` reading artifact for selected-city history,
+people, customs, details, stories and phrases without the itinerary appendices.
+`render <slug> --edition full` writes the later complete `trip.html` audit
+artifact after explicit approval.
 The pocket page carries the route, stay decisions, daily programme and compact
 source markers, hides only the repeated comparison and full-claim appendix, and
 does not fork or re-research the plan. It links back to the full edition only

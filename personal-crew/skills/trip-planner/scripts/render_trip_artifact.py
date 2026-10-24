@@ -32,7 +32,7 @@ from tripdesk import media, paths, workspace
 class RenderError(RuntimeError):
     """A workspace the artifact cannot be built from — said plainly, never a traceback."""
 
-EDITIONS = ("full", "pocket")
+EDITIONS = ("full", "pocket", "culture")
 LABEL_UNVERIFIED = "⚠ unverified — call first"
 CSS = """
 :root{color-scheme:light dark;--ink:#1c1c1e;--dim:#5a5a60;--line:#d8d8dd;--bg:#fbfbfd;--card:#fff;--accent:#2f6f4f;--warn:#8a5a00}
@@ -191,7 +191,8 @@ figure{margin:10px 0}
 .culture-story-type{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;border:1px solid var(--line);font-size:.68rem;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
 .culture-phrase-grid{display:grid;grid-template-columns:minmax(110px,.7fr) minmax(0,1.3fr);gap:10px}
 .culture-phrase strong{display:block}
-.culture-source-line{margin-top:10px;font-size:.86rem;color:var(--dim)}
+.culture-source-line{margin-top:10px;font-size:.86rem;color:var(--dim);overflow-wrap:anywhere}
+.print-context{display:none}
 .place-link{font-weight:700}
 .map-hint{margin-left:4px;font-size:.68em;font-weight:650;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
 .custom-choice-list,.dependency-list{display:grid;gap:10px;margin:12px 0}
@@ -311,7 +312,6 @@ PRINT_OVERRIDES = """
   .pace-card h3{font-size:10pt;margin:0 0 2px}
   .pace-card ul{margin:2px 0}
   .pace-card li{margin:1px 0}
-  .pace-card .alternative-list{display:none}
   .pace-card h3{page-break-after:avoid;break-after:avoid}
   .item-source{display:none}
   .booking-facts{font-size:.78em}
@@ -337,14 +337,72 @@ body.pocket .evidence-section{display:none}
   body.pocket .pocket-stay-card{page-break-inside:avoid;break-inside:avoid}
   body.pocket .daycard .item-source,
   body.pocket .daycard .booking-facts,
-  body.pocket .daycard .alternative-list{display:none}
-  body.pocket .day-source-line{display:block}
+  body.pocket .daycard .alternative-list,
+  body.pocket .day-swaps,
+  body.pocket .pocket-pace-grid{display:none}
+  body.pocket .day-source-line,
+  body.pocket .pocket-stay-source,
+  body.pocket .culture-source-line,
+  body.pocket .dependency-source,
+  body.pocket .reason-sources{display:none}
   body.pocket .daycard .pace-card .item-source{display:none}
+  body.pocket .culture-guide-list{gap:8px;margin:6px 0}
+  body.pocket .culture-guide-card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;padding:8px 10px;border-radius:10px;font-size:8.2pt;line-height:1.25;overflow-wrap:anywhere;break-inside:avoid;page-break-inside:avoid}
+  body.pocket .culture-guide-head,
+  body.pocket .culture-guide-card>p.prose-block,
+  body.pocket .culture-micro-list{grid-column:1/-1}
+  body.pocket .culture-guide-head h3{font-size:10.5pt}
+  body.pocket .culture-tell{margin:4px 0;padding:5px 7px}
+  body.pocket .culture-guide-card>.culture-section{margin:0}
+  body.pocket .culture-grid,
+  body.pocket .culture-story-list,
+  body.pocket .culture-phrase-list,
+  body.pocket .culture-story-title,
+  body.pocket .culture-phrase-title{display:none}
+  body.pocket .culture-section{padding:5px 7px;border-radius:8px;break-inside:avoid;page-break-inside:avoid}
+  body.pocket .culture-section h4{font-size:7.2pt;margin-bottom:2px}
+  body.pocket .culture-details,body.pocket .culture-respect,
+  body.pocket .culture-talking-points{margin:3px 0;padding-left:.85rem}
+  body.pocket .culture-details li,body.pocket .culture-respect li,
+  body.pocket .culture-talking-points li{margin:1px 0}
+  body.pocket .culture-micro-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:4px 0}
+  body.pocket .culture-mini{padding:5px 7px}
+  body.pocket .culture-mini h4{font-size:8pt;margin-bottom:1px}
+  body.pocket .culture-mini div.meta{display:none}
+  body.pocket .print-context{display:inline}
+  body.pocket .culture-guide-card>h4{page-break-after:avoid;break-after:avoid}
 }
 @media(max-width:520px){
   .pocket-stay-card{grid-template-columns:1fr}
   .pocket-pace-grid{grid-template-columns:1fr}
   .culture-grid,.culture-phrase-grid{grid-template-columns:1fr}
+}
+"""
+
+CULTURE_OVERRIDES = """
+body.culture main > *{display:none}
+body.culture main > h1,
+body.culture main > .culture-page-meta,
+body.culture main > .culture-cover,
+body.culture main > .culture-guides{display:block}
+body.culture .culture-cover{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px 16px;margin:16px 0}
+body.culture .culture-cover h2{margin:0;border:0;padding:0}
+body.culture .culture-guide-card{display:block;font-size:9.2pt;line-height:1.34;break-inside:auto;page-break-inside:auto}
+body.culture .culture-grid{display:grid}
+body.culture .culture-story-list,
+body.culture .culture-phrase-list{display:grid}
+body.culture .culture-story-title,
+body.culture .culture-phrase-title{display:block}
+body.culture .culture-source-line{display:block;font-size:7.5pt}
+@media print{
+  body.culture .culture-guide-card{padding:9px 11px;margin:0 0 8px}
+  body.culture .culture-guide-card:first-child{break-before:auto;page-break-before:auto}
+  body.culture .culture-guide-head,
+  body.culture .culture-tell,
+  body.culture .culture-section,
+  body.culture .culture-mini,
+  body.culture .culture-story,
+  body.culture .culture-phrase{break-inside:avoid;page-break-inside:avoid}
 }
 """
 
@@ -1019,7 +1077,7 @@ def _pocket_stays(
             f'{_esc(total_line)}</p>'
             f'<p class="meta">{_esc(completeness)} · '
             f'{_esc(choice.get("cancellation") or "cancellation not read")}{link}</p>'
-            + (f'<p class="meta">{evidence}</p>' if evidence else "")
+            + (f'<p class="meta pocket-stay-source">{evidence}</p>' if evidence else "")
             + "</div></article>"
         )
     if not cards:
@@ -1151,7 +1209,10 @@ def _dependency_section(plan: dict, records: dict[str, dict]) -> str:
         contact = str(row.get("contact") or "").strip()
         contact_html = f'<p class="meta"><b>Contact</b> {_esc(contact)}</p>' if contact else ""
         evidence = ", ".join(_link(rid, records) for rid in _ids(row))
-        evidence_html = f'<p class="meta"><b>Sources</b> {evidence}</p>' if evidence else ""
+        evidence_html = (
+            f'<p class="meta dependency-source"><b>Sources</b> {evidence}</p>'
+            if evidence else ""
+        )
         cards.append(
             '<article class="dependency-card">'
             f'<span class="dependency-status {_esc(status_class)}">'
@@ -1249,8 +1310,9 @@ def _culture_section(
                 f'<div class="meta">{", ".join(_link(rid, records) for rid in _ids(story))}</div>'
                 "</article>"
             )
+        context = f'<span class="print-context">{_esc(place)} · </span>'
         stories_html = (
-            '<h4>Stories and living memory</h4>'
+            f'<h4 class="culture-story-title">{context}Stories and living memory</h4>'
             f'<div class="culture-story-list">{"".join(stories)}</div>'
             if stories else ""
         )
@@ -1267,7 +1329,7 @@ def _culture_section(
                 f'<div>{_esc(phrase.get("meaning"))}</div></div>'
             )
         phrases_html = (
-            '<h4>Say it here</h4>'
+            f'<h4 class="culture-phrase-title">{context}Say it here</h4>'
             f'<div class="culture-phrase-list">{"".join(phrases)}</div>'
             if phrases else ""
         )
@@ -1286,7 +1348,7 @@ def _culture_section(
                 + "</article>"
             )
         micro_html = (
-            '<h4>Micro-places nearby</h4>'
+            f'<h4>{context}Micro-places nearby</h4>'
             f'<div class="culture-micro-list">{"".join(micro)}</div>'
             if micro else ""
         )
@@ -1999,8 +2061,9 @@ def render(
     if edition not in EDITIONS:
         raise RenderError(
             f"unknown edition {edition!r}; choose one of {', '.join(EDITIONS)}")
-    pocket = edition == "pocket"
-    if not pocket and not _approval_verified:
+    pocket = edition in {"pocket", "culture"}
+    culture_only = edition == "culture"
+    if edition == "full" and not _approval_verified:
         problem = workspace.final_approval_problem(slug)
         if problem:
             raise RenderError(problem)
@@ -2047,14 +2110,14 @@ def render(
     out: list[str] = []
     out.append(
         f'<h1>{_esc(request.get("destination", slug))}</h1>'
-        f'<p class="meta">from {_esc(request.get("departure"))} · {date_line} · '
+        f'<p class="meta culture-page-meta">from {_esc(request.get("departure"))} · {date_line} · '
         # A party the intake did not record as a list is not zero travellers: the page says
         # so and the gate's banner above gives the reason.
         f'{(str(len(parties)) + " traveller" + ("" if len(parties) == 1 else "s")) if parties else "party not recorded"} · '
         f'budget {_esc(budget_request.get("amount"))} {_esc(budget_request.get("currency"))} '
         f'({_esc(budget_request.get("basis"))})</p>'
     )
-    if pocket:
+    if pocket and not culture_only:
         route_stops = [
             stop for stop in _as_list(skeleton.get("stops")) if isinstance(stop, dict)
         ]
@@ -2079,6 +2142,16 @@ def render(
                 if culture_html else ""
             )
             + '</section>'
+        )
+    elif culture_only:
+        out.append(
+            '<section class="culture-cover">'
+            '<h2>On-location cultural field guide</h2>'
+            '<p>History, people, customs, small street-level details, local stories, '
+            'respect notes and practical phrases for the selected cities and day trips. '
+            'This is the rich reading edition; the compact trip guide keeps the same '
+            'route and programme without this long cultural detail.</p>'
+            '</section>'
         )
     summary = _trip_summary(
         skeleton,
@@ -2573,9 +2646,10 @@ def render(
         out.append(
             '<section class="pocket-intro" aria-label="Evidence edition">'
             '<h2>Evidence and full comparisons</h2>'
-            f'<p>{len(records)} dated evidence record(s) support this plan. Each activity '
-            'keeps its source id and read date beside it. The complete claims, rejected '
-            'options, city galleries, provider tables and every stay candidate are in '
+            f'<p>{len(records)} dated evidence record(s) support this plan. The interactive '
+            'page keeps source links and read dates beside the claims; the print view stays '
+            'clean. Complete claims, rejected options, city galleries, provider tables and '
+            'every stay candidate are in '
             + _full_edition_marker(full_edition_available, label="the full edition")
             + ".</p></section>"
         )
@@ -2643,18 +2717,33 @@ def render(
         )
     out.append("</section>")
 
-    title = f'{request.get("destination", slug)} — trip plan'
-    body_class = ' class="pocket"' if pocket else ""
+    title = (
+        f'{request.get("destination", slug)} — on-location cultural field guide'
+        if culture_only
+        else f'{request.get("destination", slug)} — trip plan'
+    )
+    body_class = (
+        ' class="pocket culture"' if culture_only
+        else ' class="pocket"' if pocket
+        else ""
+    )
+    edition_css = POCKET_OVERRIDES if pocket else ""
+    if culture_only:
+        edition_css += CULTURE_OVERRIDES
     page = (
         "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
         f"<title>{_esc(title)}</title>\n"
-        f"<style>{CSS}{PRINT_OVERRIDES}{POCKET_OVERRIDES if pocket else ''}</style>\n"
+        f"<style>{CSS}{PRINT_OVERRIDES}{edition_css}</style>\n"
         f"</head>\n<body{body_class}>\n<main>\n"
         + "\n".join(out)
         + "\n</main>\n</body>\n</html>\n"
     )
-    target = data["dir"] / ("trip-pocket.html" if pocket else "trip.html")
+    target = data["dir"] / (
+        "trip-culture.html" if culture_only
+        else "trip-pocket.html" if pocket
+        else "trip.html"
+    )
     target.write_text(page, encoding="utf-8")
     # The pitch also ships as its own file: the plan is what you travel on, this is what
     # you read afterwards to see what was considered, what was rejected and on what
@@ -2834,7 +2923,8 @@ def render(
         "research_categories": len(_as_dict(_as_dict(plan.get("research")).get("coverage"))),
         "provenance": f"data/trips/{slug}/PROVENANCE.md" if not pocket else None,
     }
-    (data["dir"] / "render.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    manifest = "render-culture.json" if culture_only else "render.json"
+    (data["dir"] / manifest).write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     return result
 
 

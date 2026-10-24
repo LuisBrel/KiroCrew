@@ -41,7 +41,8 @@ def chrome():
         browser = pw.chromium.launch(executable_path=exe, headless=True, args=CHROME_ARGS, timeout=60_000)
     except Exception as exc:  # noqa: BLE001 - a browser that will not start is a skip, not a product failure
         pw.stop()
-        pytest.skip(f"local Chrome did not start: {type(exc).__name__}")
+        message = " ".join(str(exc).split())[:300]
+        pytest.skip(f"local Chrome did not start: {type(exc).__name__}: {message}")
     yield browser
     browser.close()
     pw.stop()

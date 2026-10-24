@@ -130,13 +130,30 @@ python3 skills/trip-planner/scripts/trip.py render <slug>
 This writes `trip-pocket.html` with the opening summary, informed customization
 choices, accounts/contacts/registrations, route atlas and ledger, selected stay for
 each city, at-a-glance programme, every day card, budget, plan rationale and compact
-source markers beside each item. It links to `trip.html` for the complete
-alternatives, candidate comparisons and full evidence claims.
+source markers beside each item in the interactive page. Print keeps the booking
+essentials and a focused cultural quick card, while the interactive HTML keeps every
+slot alternative, whole-day swap, long cultural section, source link and read date.
+Print suppresses repeated alternatives, evidence ids and research appendix content
+so the carried field guide stays clean; place and activity names remain clickable.
+It links to `trip.html` for the complete alternatives, candidate comparisons and
+full evidence claims.
 
 The pocket edition is not a second planning pipeline and must not diverge from the
 workspace. Its purpose is output economy: a 14–21 day itinerary should remain a
 travel guide instead of growing into a research appendix. The complete edition stays
 available for audit and rechecking.
+
+### On-location culture edition
+
+When the traveller wants the long cultural notes as a separate reading artifact,
+`trip.py render <slug> --edition culture` writes `trip-culture.html` and records
+the result in `render-culture.json`. This focused page keeps every selected-base
+and day-trip guide: history, people and customs, daily life, food and craft,
+sensory details, stories, respect notes, phrases, micro-places and sources. It
+omits the route, booking, budget and itinerary appendices, so the user can carry
+a compact programme and a complete culture guide separately instead of one
+unwieldy PDF. The culture edition needs neither final approval nor a second
+planning pass; `trip.py check` remains the gate.
 
 ## 3. The day cards, offline
 

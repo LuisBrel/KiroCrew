@@ -1,6 +1,6 @@
 # Personal Crew
 
-Version 0.8.2 ([CHANGELOG.md](CHANGELOG.md)).
+Version 0.8.3 ([CHANGELOG.md](CHANGELOG.md)).
 
 A KiroCrew App Kit package that installs Luis's personal-assistant skills, three
 agents (`personal-assistant`, which performs general selected work, `finance-analyst`,

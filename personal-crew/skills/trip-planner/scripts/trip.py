@@ -958,10 +958,11 @@ def build_parser() -> argparse.ArgumentParser:
                                   "browser-unavailable means Ego Lite is not installed or connected")
             cmd.add_argument(
                 "--edition",
-                choices=("full", "pocket"),
+                choices=("full", "pocket", "culture"),
                 default="pocket",
                 help="pocket (default) writes the reviewable carried field guide; "
-                     "full writes the audit edition and must be requested only after review",
+                     "culture writes the full on-location cultural guide; full writes "
+                     "the audit edition and must be requested only after review",
             )
         if name == "approve-final":
             cmd.add_argument(

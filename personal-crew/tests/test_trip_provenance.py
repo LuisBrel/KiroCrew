@@ -65,6 +65,19 @@ class ProvenanceTests(unittest.TestCase):
         old = {"retrieved_at": (now - timedelta(days=20)).isoformat()}
         self.assertFalse(evidence.is_fresh(old, "venue", now=now))
 
+    def test_a_price_uses_its_read_time_not_the_display_date(self) -> None:
+        now = datetime(2026, 10, 15, 8, 0, tzinfo=UTC)
+        read_22_hours_ago = {
+            "retrieved_at": (now - timedelta(hours=22)).isoformat(),
+            "price": {"amount": 100, "currency": "EUR", "as_of": "2026-10-14"},
+        }
+        read_25_hours_ago = {
+            "retrieved_at": (now - timedelta(hours=25)).isoformat(),
+            "price": {"amount": 100, "currency": "EUR", "as_of": "2026-10-14"},
+        }
+        self.assertTrue(evidence.is_fresh(read_22_hours_ago, "price-fetched", now=now))
+        self.assertFalse(evidence.is_fresh(read_25_hours_ago, "price-fetched", now=now))
+
     def test_a_price_states_what_it_covers(self) -> None:
         for record in workspace.load(SLUG)["evidence"].all():
             price = record.get("price")

@@ -277,6 +277,18 @@ class ArtifactTests(unittest.TestCase):
         self.assertEqual(payload["edition"], "pocket")
         self.assertTrue((self.root / payload["artifact"]).is_file())
 
+    def test_cli_can_write_the_culture_edition_without_full_approval(self) -> None:
+        env = {**os.environ, "TRIPDESK_DATA_DIR": str(self.root / "data"), "PYTHONDONTWRITEBYTECODE": "1"}
+        result = subprocess.run(
+            [sys.executable, "-B", str(SCRIPTS / "trip.py"), "render", SLUG, "--edition", "culture"],
+            capture_output=True, text=True, env=env, cwd=str(APP),
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["edition"], "culture")
+        self.assertTrue(payload["artifact"].endswith("/trip-culture.html"))
+        self.assertTrue((self.root / payload["artifact"]).is_file())
+
     def test_full_cli_requires_recorded_owner_approval_for_current_inputs(self) -> None:
         trip_dir = self.root / "data" / "trips" / SLUG
         (trip_dir / "trip.html").unlink()
@@ -893,8 +905,8 @@ class ProseFormattingTests(unittest.TestCase):
         )
         self.assertIn(".print-activity-city li{page-break-inside:avoid", PRINT_OVERRIDES)
 
-    def test_print_alternatives_follow_the_day_when_space_remains(self) -> None:
-        from render_trip_artifact import PRINT_OVERRIDES
+    def test_print_alternatives_remain_interactive_but_stay_out_of_the_pocket(self) -> None:
+        from render_trip_artifact import POCKET_OVERRIDES, PRINT_OVERRIDES
 
         self.assertIn(
             ".pace-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));"
@@ -907,7 +919,15 @@ class ProseFormattingTests(unittest.TestCase):
             "page-break-inside:avoid;break-inside:avoid}",
             PRINT_OVERRIDES,
         )
-        self.assertIn(".pace-card .alternative-list{display:none}", PRINT_OVERRIDES)
+        self.assertNotIn(".pace-card .alternative-list{display:none}", PRINT_OVERRIDES)
+        self.assertIn(
+            "body.pocket .daycard .item-source,\n"
+            "  body.pocket .daycard .booking-facts,\n"
+            "  body.pocket .daycard .alternative-list,\n"
+            "  body.pocket .day-swaps,\n"
+            "  body.pocket .pocket-pace-grid{display:none}",
+            POCKET_OVERRIDES,
+        )
 
 
 if __name__ == "__main__":

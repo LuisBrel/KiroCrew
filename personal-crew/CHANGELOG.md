@@ -3,6 +3,19 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.8.3 — 2026-10-24: separate programme and cultural field guides
+
+- Price freshness now uses the exact retrieval timestamp instead of the display
+  date. A 22-hour-old read no longer becomes stale at midnight merely because
+  `as_of` names the previous calendar day.
+- The compact pocket print keeps the route, bookings, programme and cultural
+  quick cards. Repeated slot and whole-day alternatives, raw source ids and the
+  research appendix stay available in the interactive HTML.
+- Added `trip.py render --edition culture`: a focused `trip-culture.html` keeps
+  complete sourced history, people, customs, daily life, stories, phrases and
+  micro-places without repeating the itinerary, so one readable PDF no longer
+  has to carry both artifacts.
+
 ## 0.8.2 — 2026-10-24: loopback finance review without subagent routing
 
 - Added `finance.py review-local`: it performs the deterministic analysis, starts
