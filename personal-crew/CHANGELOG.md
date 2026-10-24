@@ -3,11 +3,23 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.8.2 — 2026-10-24: loopback finance review without subagent routing
+
+- Added `finance.py review-local`: it performs the deterministic analysis, starts
+  the pinned model through the localhost supervisor, verifies the served oMLX model,
+  and writes a private Markdown explanation. Its stdout contains only the exact
+  model receipt and artifact path, never ledger values.
+- The Conductor no longer sends finance work through KiroCrew's generic subagent
+  route. The subagent model field rejects provider-qualified IDs and its fallback
+  resolves to the global background model, so that route cannot safely carry private
+  finance values.
+- A configured KiroCrew Crew entry for `finance-analyst` now pins the same local
+  model for optional direct sessions. The direct folder is hidden on this host.
+
 ## 0.8.1 — 2026-10-24: force the local finance model on delegated work
 
-- The Conductor now passes `qwen::qwen3.8-27b-solstice-oq4e` explicitly whenever it
-  starts `finance-analyst`. KiroCrew's generic background role model must not replace
-  the finance agent's local pin with a cloud model.
+- The first delegated-model attempt made the local pin explicit. Runtime validation
+  exposed KiroCrew's incompatible subagent model schema; 0.8.2 replaces that route.
 - Finance work remains an opaque Conductor worker by default. The required
   `Personal/finance-analyst` folder remains for KiroCrew's structure, but the agent
   refuses ledger reads when its session is not on the exact local model.

@@ -30,13 +30,14 @@ calculation. A local model may explain the result; it never invents missing data
    Ask only for missing evidence. Do not access an account during intake.
 2. **Import local evidence.** Use a JSON bundle or CSV supplied by Luis. Preserve
    source hashes; keep the original file only when he explicitly asks.
-3. **Calculate.** Run `finance.py analyze`. Do not ask an LLM to add, average,
-   annualize or reconcile amounts.
-4. **Interpret locally.** `finance-analyst` reads the versioned JSON summary and
-   explains the drivers, anomalies, commitments and possible savings. It must
-   confirm the effective model is the exact `qwen::qwen3.8-27b-solstice-oq4e`
-   local route before seeing sensitive values. The Conductor must carry that model
-   explicitly on the worker task; the generic background role does not.
+3. **Calculate and interpret locally.** Run `finance.py review-local`. It performs
+   the deterministic analysis, verifies the fixed loopback oMLX catalog, sends the
+   analysis only to the pinned local model, and writes a private Markdown review.
+   Do not ask a cloud model to add, average, annualize or reconcile amounts.
+4. **Keep the cloud Conductor blind to values.** `review-local` returns only the
+   requested and served model, analysis id, artifact hash and private file path.
+   The Conductor may report that receipt and link the file; it must not read the
+   ledger JSON or detailed Markdown into its cloud context.
 5. **Review.** Return a short chat summary with the artifact path. Keep detailed
    tables and reasoning in the versioned artifact.
 6. **External action.** Sending a complaint, downloading statements, changing a
@@ -52,6 +53,7 @@ Run from the installed Personal Crew app with the KiroCrew runtime:
 "${KIROCREW_RUNTIME_PYTHON:-python3}" skills/household-finance/scripts/finance.py --data-dir "$HOME/.kiro/crew/apps/personal-crew/data/finance" import-csv --kind usage --file /path/to/usage.csv --provider-id pepe
 "${KIROCREW_RUNTIME_PYTHON:-python3}" skills/household-finance/scripts/finance.py --data-dir "$HOME/.kiro/crew/apps/personal-crew/data/finance" attach --file /path/to/invoice.pdf --label "March invoice" --kind bill --provider-id pepe --confirm-sensitive
 "${KIROCREW_RUNTIME_PYTHON:-python3}" skills/household-finance/scripts/finance.py --data-dir "$HOME/.kiro/crew/apps/personal-crew/data/finance" analyze
+"${KIROCREW_RUNTIME_PYTHON:-python3}" skills/household-finance/scripts/finance.py --data-dir "$HOME/.kiro/crew/apps/personal-crew/data/finance" review-local
 "${KIROCREW_RUNTIME_PYTHON:-python3}" skills/household-finance/scripts/finance.py --data-dir "$HOME/.kiro/crew/apps/personal-crew/data/finance" status
 "${KIROCREW_RUNTIME_PYTHON:-python3}" skills/household-finance/scripts/finance.py --data-dir "$HOME/.kiro/crew/apps/personal-crew/data/finance" energy-dispute
 ```
@@ -105,12 +107,12 @@ regional consumer authority.
 
 ## Local-model rule
 
-Sensitive finance analysis is local-only. `finance-analyst` is pinned to the
-advertised oMLX model `qwen::qwen3.8-27b-solstice-oq4e`. Before receiving ledger
-values it must verify the effective backend is `qwen` local. If the exact model or
-local backend is unavailable, stop and leave the deterministic artifact unread by
-a model. Never fall back to DeepSeek, OpenRouter, Codex cloud or another remote
-provider for actual analysis.
+Sensitive finance analysis is local-only. `finance.py review-local` pins the
+advertised oMLX alias `qwen3.8-27b-solstice-oq4e`, asks the fixed localhost
+supervisor to resolve it, verifies the served owner model in the live `127.0.0.1`
+catalog, and then calls only `127.0.0.1:8095`. If any check fails, stop and leave
+the deterministic artifact unread by a model. Never fall back to DeepSeek,
+OpenRouter, Codex cloud or another remote provider for actual analysis.
 
 ## Optional later account access
 
@@ -135,7 +137,8 @@ request belongs to `opportunity-alerts` and needs its own shown config and appro
 
 ## Hard rules
 
-1. No network in `finance.py`.
+1. Deterministic commands perform no network access. `review-local` may contact only
+   the two fixed IPv4 loopback endpoints in `local_explainer.py`.
 2. No credentials, card numbers, IBANs, CVVs, security codes or full account numbers
    in the structured ledger. Raw PDFs or images may themselves contain identifiers;
    store them only with exact owner approval and `--confirm-sensitive`.

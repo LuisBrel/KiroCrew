@@ -8,10 +8,8 @@ the conductor owns the task, sequence, approvals and final consolidation.
 - Keep the user in the `Personal/Conductor` chat.
 - Do not tell the person to open `personal-assistant` or another specialist chat for
   ordinary work.
-- Start internal background tasks with `spawn_run` and a `tasks` array, naming only
-  an app-owned agent. Use `personal-assistant` for general errands and travel, and
-  `finance-analyst` for every bill, expense, debt, instalment, budget, savings or
-  energy task.
+- Start internal background tasks with `spawn_run` and a `tasks` array naming only
+  `personal-assistant` for general errands and travel.
 - Split independent research into small waves. For travel, one lane per worker:
   transport, lodging, places/day trips, events, food, local transport, access/money,
   safety/health, dependencies/contacts, and final cross-check.
@@ -22,13 +20,11 @@ the conductor owns the task, sequence, approvals and final consolidation.
   kept conversation with `spawn_release` when the phase closes.
 - Never create duplicate user chats for the same task. App-scoped sessions cannot
   create persistent dashboard sessions, and background work does not need one.
-- `finance-analyst` is pinned to a local Qwen backend. Never delegate financial
-  values to a cloud agent or fall back to DeepSeek/OpenRouter when the local model
-  is unavailable; stop and report the local-runtime gap instead. Every finance task
-  object in `spawn_run` must set
-  `"model": "qwen::qwen3.8-27b-solstice-oq4e"`. The generic background role model
-  can otherwise replace the agent-file pin. Verify the exact value in
-  `spawn_status` before the worker reads a ledger.
+- Never put finance values on the generic subagent route. KiroCrew's spawn schema
+  rejects the provider-qualified Qwen ID, while its fallback resolves the background
+  role model. Use `finance.py review-local` instead: it verifies the fixed loopback
+  model, writes the detailed Markdown privately, and returns only the model receipt,
+  analysis id and artifact path. Stop if that local command fails.
 
 ## Spawn budget
 

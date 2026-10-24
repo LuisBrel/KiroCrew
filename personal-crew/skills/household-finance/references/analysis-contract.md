@@ -2,8 +2,8 @@
 
 ## Deterministic first
 
-`finance.py analyze` does the arithmetic. The local model receives the resulting
-JSON and explains:
+`finance.py review-local` runs the same deterministic analysis as `analyze`. The
+local model receives the resulting JSON and explains:
 
 - what changed in the latest bill;
 - which invoice lines or usage periods drive the difference;
@@ -16,20 +16,26 @@ tariff or treat a missing field as zero.
 
 ## Local-only proof
 
-The `finance-analyst` agent is pinned to:
+The loopback review command pins:
 
-`qwen::qwen3.8-27b-solstice-oq4e`
+alias `qwen3.8-27b-solstice-oq4e`
 
-This is the advertised local oMLX Qwen model. Requested and configured are not
-runtime proof. Before sensitive interpretation, record:
+This resolves through the fixed supervisor at `127.0.0.1:8199` to the advertised
+oMLX model served at `127.0.0.1:8095`. Requested and configured are not runtime
+proof. Before sensitive interpretation, the command records:
 
 - exact model ID from the live model list;
 - effective backend/provider;
-- one bounded canary completion with non-sensitive text;
-- the model actually selected by the session.
+- the served owner model from the live local catalog;
+- the request's returned model metadata.
 
 If any value differs or the backend is not local, stop. Do not offer a cloud
 fallback.
+
+The command's stdout is value-free: it contains the requested and served model,
+analysis id, artifact hash/path and response length. The detailed explanation is
+written mode 0600 under `data/finance/artifacts/` and must not be pasted into a
+cloud Conductor chat.
 
 ## Evidence quality
 

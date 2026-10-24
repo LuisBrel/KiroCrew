@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Private local finance and energy ledger CLI.
 
-Nothing here goes online, reads credentials or makes a payment.
+Deterministic commands are offline. ``review-local`` uses only the fixed IPv4
+loopback oMLX route and returns a value-free receipt plus a private artifact.
+Nothing here reads credentials, makes a payment or contacts the internet.
 """
 
 from __future__ import annotations
@@ -16,6 +18,7 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
+import local_explainer
 from financebook import (
     core,
     energy,
@@ -79,6 +82,16 @@ def parser() -> argparse.ArgumentParser:
     analyze.add_argument(
         "--as-of", help="ISO timestamp for deterministic tests or backfills"
     )
+
+    review = sub.add_parser(
+        "review-local",
+        help="calculate and explain the review only on the pinned loopback model",
+    )
+    review.add_argument(
+        "--as-of", help="ISO timestamp for deterministic tests or backfills"
+    )
+    review.add_argument("--language", choices=("en", "es"), default="en")
+    review.add_argument("--timeout", type=float, default=180.0)
 
     sub.add_parser("status", help="show ledger counts and recent artifacts")
 
@@ -166,6 +179,21 @@ def main(argv: list[str] | None = None) -> int:
             result = core.analyze(ledger, as_of=as_of)
             emit(core.write_analysis(root, result))
             return 0
+        if args.command == "review-local":
+            as_of = (
+                datetime.fromisoformat(args.as_of.replace("Z", "+00:00"))
+                if args.as_of
+                else None
+            )
+            emit(
+                local_explainer.review(
+                    root,
+                    as_of=as_of,
+                    language=args.language,
+                    timeout=args.timeout,
+                )
+            )
+            return 0
         if args.command == "status":
             emit(core.ledger_status(root))
             return 0
@@ -184,7 +212,12 @@ def main(argv: list[str] | None = None) -> int:
             )
             emit(energy.create_dispute(root, source=args.input, as_of=as_of))
             return 0
-    except (core.FinanceError, energy.DisputeError, OSError) as exc:
+    except (
+        core.FinanceError,
+        energy.DisputeError,
+        local_explainer.LocalModelError,
+        OSError,
+    ) as exc:
         emit({"ok": False, "error": str(exc)})
         return 2
     emit({"ok": False, "error": "unsupported command"})

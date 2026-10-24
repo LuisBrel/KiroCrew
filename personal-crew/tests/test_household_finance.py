@@ -13,6 +13,7 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
+from unittest import mock
 
 APP = Path(__file__).resolve().parents[1]
 SKILL = APP / "skills" / "household-finance"
@@ -22,6 +23,7 @@ AGENT = APP / "agents" / "finance-analyst.json"
 CONDUCTOR = APP / "agents" / "personal-crew-conductor.json"
 sys.path.insert(0, str(SCRIPTS))
 
+import local_explainer
 from financebook import core, energy
 
 
@@ -666,11 +668,9 @@ class PackageBoundaryTests(unittest.TestCase):
         self.assertIn("Never fall back to DeepSeek", agent["prompt"])
         self.assertIn("No Pepe Energy or other account scan", agent["prompt"])
         self.assertEqual(agent["mcpServers"], {})
-        self.assertIn(
-            '"model":"qwen::qwen3.8-27b-solstice-oq4e"',
-            conductor["prompt"],
-        )
-        self.assertIn("Confirm spawn_status", conductor["prompt"])
+        self.assertIn("finance.py review-local", conductor["prompt"])
+        self.assertIn("Never read data/finance", conductor["prompt"])
+        self.assertIn("never use spawn_run", conductor["prompt"])
 
     def test_setup_declares_finance_folder_and_archive(self) -> None:
         folders = json.loads(
@@ -695,6 +695,79 @@ class PackageBoundaryTests(unittest.TestCase):
             "socket.socket",
         ):
             self.assertNotIn(forbidden, text)
+
+    def test_local_review_is_fixed_to_loopback_and_returns_no_values(self) -> None:
+        self.assertEqual(local_explainer.REQUESTED_MODEL, "qwen3.8-27b-solstice-oq4e")
+        self.assertEqual(local_explainer.SERVED_MODEL, "solstice-27b-oQ4e")
+        self.assertEqual(local_explainer.MODEL_ENDPOINT, "http://127.0.0.1:8095")
+        self.assertEqual(local_explainer.SUPERVISOR_ENDPOINT, "http://127.0.0.1:8199")
+        self.assertIsNone(
+            local_explainer._NoRedirect().redirect_request(
+                None, None, 302, "Found", {}, "https://example.org/leak"
+            )
+        )
+        self.assertEqual(
+            subprocess.run(
+                [
+                    sys.executable,
+                    "-B",
+                    str(CLI),
+                    "review-local",
+                    "--help",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            ).returncode,
+            0,
+        )
+
+    def test_local_review_writes_private_artifact_without_sensitive_stdout(
+        self,
+    ) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "finance"
+            core.init_ledger(root, "EUR")
+            bundle = FinanceBase.bundle(self)
+            bundle["bills"][-1]["amount"] = 987.65
+            bundle_path = Path(tmp) / "local-review.json"
+            bundle_path.write_text(json.dumps(bundle), encoding="utf-8")
+            core.import_bundle(root, str(bundle_path))
+            with (
+                mock.patch.object(
+                    local_explainer,
+                    "_ensure_model",
+                    return_value="solstice-27b-oQ4e",
+                ),
+                mock.patch.object(
+                    local_explainer,
+                    "_request_json",
+                    return_value={
+                        "model": "solstice-27b-oQ4e",
+                        "choices": [
+                            {
+                                "message": {
+                                    "content": "## Bottom line\n\nLocal review ready."
+                                }
+                            }
+                        ],
+                    },
+                ),
+            ):
+                receipt = local_explainer.review(
+                    root,
+                    as_of=datetime(2027, 4, 30, 12, 0, tzinfo=timezone.utc),
+                )
+            rendered = json.dumps(receipt)
+            self.assertNotIn("987.65", rendered)
+            self.assertNotIn("Pepe Energy", rendered)
+            self.assertEqual(receipt["requested_model"], "qwen3.8-27b-solstice-oq4e")
+            artifact = (
+                core.data_root(root) / "artifacts" / Path(receipt["artifact"]).name
+            )
+            self.assertTrue(artifact.is_file())
+            self.assertEqual(stat.S_IMODE(artifact.stat().st_mode), 0o600)
+            self.assertIn("Local review ready.", artifact.read_text(encoding="utf-8"))
 
     def test_cli_smoke_init_import_analyze_status(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

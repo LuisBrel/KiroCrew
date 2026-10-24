@@ -22,9 +22,9 @@ chats.
   idle personal-assistant chats that should stay recoverable.
 
 Conductor background workers are ephemeral. They must not create sidebar chats.
-Finance workers are internal and must carry
-`model=qwen::qwen3.8-27b-solstice-oq4e`; do not create a direct finance chat
-without an explicit owner request and a verified local-model selection.
+Finance reviews use the loopback `finance.py review-local` command rather than a
+background chat or generic subagent. A direct finance chat needs an explicit owner
+request and a verified local-model selection.
 
 ## Safe cleanup
 

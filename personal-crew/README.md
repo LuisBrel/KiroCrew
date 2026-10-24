@@ -1,6 +1,6 @@
 # Personal Crew
 
-Version 0.8.1 ([CHANGELOG.md](CHANGELOG.md)).
+Version 0.8.2 ([CHANGELOG.md](CHANGELOG.md)).
 
 A KiroCrew App Kit package that installs Luis's personal-assistant skills, three
 agents (`personal-assistant`, which performs general selected work, `finance-analyst`,
@@ -66,7 +66,7 @@ exports: `"${KIROCREW_RUNTIME_PYTHON:-python3}"`. Do not assume macOS
 | `personal/` | Import alias so `personal.protocol.*` resolves to `personal-protocol/protocol/` without a symlink | — |
 | `lib/` | Shared libraries: Agent Core, sloplib and source verification, moved from the agents repository's `tools/` on 2026-10-01; see [`lib/README.md`](lib/README.md) | Portable source; used by the briefing engine, managed mail sending and learning-hub's PDF intake |
 | `agents/personal-assistant.json` | Performs a selected personal task or a bounded background research lane and returns sourced results | — |
-| `agents/finance-analyst.json` | Local-only private finance and energy analyst. It uses the deterministic finance CLI and refuses cloud fallback for sensitive interpretation | Advertised local `qwen::qwen3.8-27b-solstice-oq4e`; the Conductor passes that model on every spawn |
+| `agents/finance-analyst.json` | Local-only private finance and energy analyst. It uses the deterministic finance CLI and refuses cloud fallback for sensitive interpretation | Advertised local `qwen::qwen3.8-27b-solstice-oq4e`. The Conductor uses `finance.py review-local`, which verifies the loopback oMLX route itself |
 | `skills/session-hygiene` | Files idle Personal Crew canaries under `Personal/Archive/Assistant runs`, protects substantive/running/linked chats and closes only exact empty or explicitly named sessions | Requires the conductor's approval-gated session lifecycle tools |
 | `skills/personal-crew` | The conductor's own skill: how the app works, the first-run setup (who does each step) and every `backend/configure.py` action with its arguments. Read-only on the page and to `skill.save`, so the conductor cannot loosen its own posting guard; `tests/test_conductor_coverage.py` fails when an action is missing from it | Any host |
 | `agents/personal-crew-conductor.json` | Single front door: owns phases, starts bounded app-owned background tasks, records progress in KiroCrew's session ledger, explains the app and configures it through `backend/configure.py` after a diff and Luis's yes | — |

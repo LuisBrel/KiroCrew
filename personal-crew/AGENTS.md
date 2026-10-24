@@ -63,6 +63,10 @@
   advertised local Qwen model. Never fall back to DeepSeek, OpenRouter, Codex cloud
   or another remote model. The deterministic CLI performs every calculation and
   writes append-only versioned JSON/Markdown artifacts.
+- Normal Conductor finance work uses `finance.py review-local`, never the generic
+  `spawn_run` model field: KiroCrew's spawn schema rejects provider-qualified model
+  IDs and the fallback selects the global background model. `review-local` is fixed
+  to the loopback oMLX supervisor/model endpoints and returns no ledger values.
 - `session-hygiene` files idle Personal Crew canaries under the archive and preserves
   substantive history. The conductor uses ephemeral workers; it must not create
   extra sidebar chats, and it may close only an exact empty or explicitly named
