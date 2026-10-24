@@ -150,15 +150,24 @@ export function learningRatePeriods(data, summary) {
   const pulse = studyPulse(summary);
   const observed = data?.pace?.observed || {};
   const required = data?.pace?.required || {};
+  const requiredTime = data?.workload?.required_time?.periods || {};
   return [
     {key: 'day', label: 'Day', studyMinutes: pulse.today, studyDays: pulse.studyDays.day,
-      observed: observed.credits_per_day, required: required.credits_per_day, unit: 'day'},
+      observed: observed.credits_per_day, required: required.credits_per_day, unit: 'day',
+      requiredMinutesAt25: requiredTime.day?.at_25_minutes,
+      requiredMinutesAt30: requiredTime.day?.at_30_minutes},
     {key: 'week', label: 'Week', studyMinutes: pulse.week, studyDays: pulse.studyDays.week,
-      observed: observed.credits_per_week, required: required.credits_per_week, unit: 'week'},
+      observed: observed.credits_per_week, required: required.credits_per_week, unit: 'week',
+      requiredMinutesAt25: requiredTime.week?.at_25_minutes,
+      requiredMinutesAt30: requiredTime.week?.at_30_minutes},
     {key: 'month', label: '30 days', studyMinutes: pulse.month, studyDays: pulse.studyDays.month,
-      observed: observed.credits_per_30_days, required: required.credits_per_30_days, unit: '30 days'},
+      observed: observed.credits_per_30_days, required: required.credits_per_30_days, unit: '30 days',
+      requiredMinutesAt25: requiredTime['30_days']?.at_25_minutes,
+      requiredMinutesAt30: requiredTime['30_days']?.at_30_minutes},
     {key: 'year', label: 'Year', studyMinutes: pulse.year, studyDays: pulse.studyDays.year,
-      observed: observed.credits_per_year, required: required.credits_per_year, unit: 'year'},
+      observed: observed.credits_per_year, required: required.credits_per_year, unit: 'year',
+      requiredMinutesAt25: requiredTime.year?.at_25_minutes,
+      requiredMinutesAt30: requiredTime.year?.at_30_minutes},
   ];
 }
 
@@ -170,6 +179,22 @@ export function recordedStudyDetail(minutes, studyDays) {
   if (days === 0) return m === 0 ? 'no focus time recorded' : '0 study days';
   const average = minutesText(m / days);
   return `${whole(days)} study ${days === 1 ? 'day' : 'days'} · avg ${average} per study day`;
+}
+
+export function requiredStudyText(row) {
+  const low = finite(row?.requiredMinutesAt25);
+  const high = finite(row?.requiredMinutesAt30);
+  if (low === null || high === null) return 'Unavailable';
+  const duration = value => {
+    const rounded = Math.round(value);
+    if (rounded < 60) return `${rounded} min`;
+    const hours = Math.floor(rounded / 60);
+    const minutes = rounded % 60;
+    return `${hours.toLocaleString('en-US')} h${minutes ? ` ${minutes} min` : ''}`;
+  };
+  const lowText = duration(low);
+  const highText = duration(high);
+  return lowText === highText ? lowText : `${lowText}–${highText}`;
 }
 
 function displayDate(value) {
@@ -202,6 +227,11 @@ function rateRows(data, summary) {
       h('span', {class: 'lh-degree-rate-value'},
         h('strong', {text: minutesText(row.studyMinutes)}),
         h('span', {class: 'lh-small', text: recordedStudyDetail(row.studyMinutes, row.studyDays)}))),
+    h('td', {class: 'lh-degree-rate-required', dataset: {part: 'required-study-time', label: 'Required study time'}},
+      h('span', {class: 'lh-degree-sr-only', text: 'Required study time'}),
+      h('span', {class: 'lh-degree-rate-value'},
+        h('strong', {text: requiredStudyText(row)}),
+        h('span', {class: 'lh-small', text: '25–30 workload h per CP'}))),
     h('td', {class: 'lh-num', dataset: {label: 'Observed credit pace'}},
       h('span', {class: 'lh-degree-sr-only', text: 'Observed credit pace'}),
       `${rate(row.observed, 3)} credits/${row.unit}`),
@@ -522,10 +552,10 @@ export function mount(el, ctx) {
 
     const pace = h('section', {class: 'lh-card', dataset: {part: 'degree-pace'}},
       h('h2', {text: 'Learning rate'}),
-      h('p', {class: 'lh-small', text: 'Recorded study is measured focus-timer time. It is not evidence of a completed credit. Observed credit pace comes from the transcript; required credit pace is the remaining credit divided by the time left.'}),
+      h('p', {class: 'lh-small', text: 'Recorded study is measured focus-timer time. Required study is a planning range at 25–30 workload hours per CP, spread over the remaining days. Observed credit pace comes from the transcript; required credit pace is the remaining credit divided by the time left.'}),
       h('div', {class: 'lh-degree-table-wrap'},
-        h('table', {class: 'lh-table lh-degree-table', dataset: {part: 'rate-table', state: summary ? 'ready' : 'unavailable'}},
-          h('thead', null, h('tr', null, ['Period', 'Recorded focus time', 'Observed credit pace', 'Required credit pace'].map(text => h('th', {attrs: {scope: 'col'}, text})))),
+        h('table', {class: 'lh-table lh-degree-table', dataset: {part: 'rate-table', state: summary ? 'ready' : 'required-only'}},
+          h('thead', null, h('tr', null, ['Period', 'Recorded focus time', 'Required study time', 'Observed credit pace', 'Required credit pace'].map(text => h('th', {attrs: {scope: 'col'}, text})))),
           h('tbody', null, rateRows(data, summary)))),
       !summary ? h('p', {class: 'lh-small', dataset: {part: 'rate-time-unavailable'}, text: 'Study time is unavailable right now. No zero has been substituted.'}) : null,
       summary && summaryError ? h('p', {class: 'lh-small', dataset: {part: 'rate-time-stale'}, text: `Showing saved study totals. ${summaryError}`}) : null,

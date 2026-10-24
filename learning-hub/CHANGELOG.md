@@ -2,6 +2,19 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.18.1 — 2026-10-24: required study time in hours and minutes
+
+- **Every learning-rate period now states the required study time.** Day, week, 30-day and
+  year rows show a planning range based on 25–30 workload hours per CP, using the actual
+  number of days left before the 17 March 2028 target. Hours and minutes stay beside the
+  measured focus time and the observed/required credit pace rather than replacing them.
+- **The current requirement is concrete.** With 155 CP and 510 days left, the table shows
+  required study of 7 h 36 min–9 h 7 min per day, 53 h 11 min–63 h 49 min per week,
+  227 h 56 min–273 h 32 min per 30 days, and 2,773 h 17 min–3,327 h 56 min per year.
+- **The estimate is not presented as a fact about every module.** The range follows the
+  existing planning assumption of 25–30 workload hours per ECTS credit. Workload can vary
+  by module, so it remains separate from recorded study and official assessment results.
+
 ## 0.18.0 — 2026-10-24: complete module catalogue and time-based learning rate
 
 - **Every handbook module now has a dedicated screen.** The new Modules tab renders all six

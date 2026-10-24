@@ -22,6 +22,8 @@ console.log(JSON.stringify({{
   formatted: [degree.pct(pulse.creditRatio), degree.rate(pulse.requiredMonth)],
   rates: degree.learningRatePeriods(DEGREE, STUDY),
   missingRates: degree.learningRatePeriods(DEGREE, null),
+  requiredTimes: degree.learningRatePeriods(DEGREE, STUDY).map(degree.requiredStudyText),
+  missingRequired: degree.requiredStudyText({{}}),
   recorded: [
     degree.minutesText(0),
     degree.recordedStudyDetail(0, 0),
@@ -46,6 +48,13 @@ console.log(JSON.stringify({{
     assert [row['required'] for row in out['rates']] == [
         0.303922, 2.127451, 9.117647, 110.931373]
     assert all(row['studyMinutes'] is None for row in out['missingRates'])
+    assert out['requiredTimes'] == [
+        '7 h 36 min–9 h 7 min',
+        '53 h 11 min–63 h 49 min',
+        '227 h 56 min–273 h 32 min',
+        '2,773 h 17 min–3,327 h 56 min',
+    ]
+    assert out['missingRequired'] == 'Unavailable'
     assert out['recorded'] == [
         '0 min', 'no focus time recorded',
         '4 study days · avg 1 h per study day', 'time unavailable']
@@ -90,8 +99,13 @@ def test_degree_tab_separates_time_credit_rate_modules_and_projection(harness):
     rate_table = panel.locator('[data-part="rate-table"]')
     assert rate_table.get_attribute('data-state') == 'ready'
     assert 'Recorded focus time' in rate_table.inner_text()
+    assert 'Required study time' in rate_table.inner_text()
     assert 'Observed credit pace' in rate_table.inner_text()
     assert 'Required credit pace' in rate_table.inner_text()
+    assert '7 h 36 min–9 h 7 min' in rate_table.inner_text()
+    assert '53 h 11 min–63 h 49 min' in rate_table.inner_text()
+    assert '227 h 56 min–273 h 32 min' in rate_table.inner_text()
+    assert '2,773 h 17 min–3,327 h 56 min' in rate_table.inner_text()
     assert '45 min' in rate_table.inner_text()
     assert '4 h' in rate_table.inner_text()
     assert '15 h' in rate_table.inner_text()
@@ -199,8 +213,9 @@ def test_summary_failure_keeps_the_degree_position_and_does_not_show_zero_time(h
     card.wait_for()
     assert 'No zero has been substituted' in card.inner_text()
     rate_table = page.locator('[data-part="rate-table"]')
-    assert rate_table.get_attribute('data-state') == 'unavailable'
+    assert rate_table.get_attribute('data-state') == 'required-only'
     assert rate_table.locator('[data-part="study-time"] strong').all_inner_texts() == ['—', '—', '—', '—']
+    assert rate_table.locator('[data-part="required-study-time"] strong').all_inner_texts()[0] == '7 h 36 min–9 h 7 min'
     assert 'No zero has been substituted' in page.locator('[data-part="rate-time-unavailable"]').inner_text()
     assert 'Today: 0' not in page.locator('#lh-panel-degree').inner_text()
     assert h.app_errors() == []
@@ -228,4 +243,6 @@ def test_learning_rate_reflows_without_horizontal_overflow_on_a_phone(harness):
     assert table.evaluate('el => el.scrollWidth <= el.clientWidth + 1')
     assert table.locator('tr[data-period="year"] td[data-label="Required credit pace"]').inner_text().endswith(
         '110.931 credits/year')
+    assert table.locator('tr[data-period="year"] td[data-label="Required study time"]').inner_text().startswith(
+        'Required study time')
     assert h.app_errors() == []

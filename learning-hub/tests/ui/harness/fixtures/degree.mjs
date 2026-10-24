@@ -130,6 +130,15 @@ export const DEGREE = {
     remaining_credits: 155,
     at_25_hours_per_credit: {hours: 3875, hours_per_week_needed: 53.2},
     at_30_hours_per_credit: {hours: 4650, hours_per_week_needed: 63.8},
+    required_time: {
+      basis: 'planning estimate: 25-30 workload hours per ECTS credit, spread evenly over the remaining days',
+      periods: {
+        day: {calendar_days: 1, at_25_minutes: 456, at_30_minutes: 547},
+        week: {calendar_days: 7, at_25_minutes: 3191, at_30_minutes: 3829},
+        '30_days': {calendar_days: 30, at_25_minutes: 13676, at_30_minutes: 16412},
+        year: {calendar_days: 365, at_25_minutes: 166397, at_30_minutes: 199676},
+      },
+    },
   },
   semesters: [
     {semester: 1, passed_modules: 4, enrolled_modules: 2, pending_modules: 0, passed_credits: 20, planned_credits: 30},

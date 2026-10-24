@@ -533,6 +533,23 @@ def view(record: dict | None = None, *, as_of: str | None = None) -> dict:
     projected_since_date = projected_since
     days_after_expected = (projected_date - expected).days if projected_date else None
     weeks_left = remaining_days / 7
+
+    def required_minutes(hours_per_credit, period_days):
+        if remaining_credits == 0:
+            return 0
+        if remaining_days <= 0:
+            return None
+        return round(remaining_credits * hours_per_credit * 60 * period_days / remaining_days)
+
+    required_periods = {
+        "day": {"calendar_days": 1},
+        "week": {"calendar_days": 7},
+        "30_days": {"calendar_days": 30},
+        "year": {"calendar_days": 365},
+    }
+    for row in required_periods.values():
+        row["at_25_minutes"] = required_minutes(25, row["calendar_days"])
+        row["at_30_minutes"] = required_minutes(30, row["calendar_days"])
     workload = {
         "basis": "planning estimate: 25 and 30 workload hours per ECTS credit",
         "remaining_credits": remaining_credits,
@@ -543,6 +560,10 @@ def view(record: dict | None = None, *, as_of: str | None = None) -> dict:
         "at_30_hours_per_credit": {
             "hours": remaining_credits * 30,
             "hours_per_week_needed": round(remaining_credits * 30 / weeks_left, 1) if weeks_left > 0 else None,
+        },
+        "required_time": {
+            "basis": "planning estimate: 25-30 workload hours per ECTS credit, spread evenly over the remaining days",
+            "periods": required_periods,
         },
     }
     semesters = []

@@ -1,6 +1,6 @@
 # Learning
 
-Version 0.18.0 ([CHANGELOG.md](CHANGELOG.md)).
+Version 0.18.1 ([CHANGELOG.md](CHANGELOG.md)).
 
 Where to read next: [docs/README.md](docs/README.md) indexes this app's own documentation — how
 generation works, how it asks the tutor for teaching audio, the animation policy, the models, the

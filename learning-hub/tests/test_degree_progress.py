@@ -155,6 +155,42 @@ class DegreeProgressTests(unittest.TestCase):
         self.assertEqual(out["workload"]["at_25_hours_per_credit"]["hours"], 3875)
         self.assertEqual(out["workload"]["at_30_hours_per_credit"]["hours"], 4650)
         self.assertIn("planning estimate", out["workload"]["basis"])
+        required = out["workload"]["required_time"]
+        self.assertIn("25-30 workload hours", required["basis"])
+        self.assertEqual(required["periods"], {
+            "day": {"calendar_days": 1, "at_25_minutes": 456, "at_30_minutes": 547},
+            "week": {"calendar_days": 7, "at_25_minutes": 3191, "at_30_minutes": 3829},
+            "30_days": {"calendar_days": 30, "at_25_minutes": 13676, "at_30_minutes": 16412},
+            "year": {"calendar_days": 365, "at_25_minutes": 166397, "at_30_minutes": 199676},
+        })
+
+    def test_required_study_time_recalculates_with_the_remaining_calendar(self):
+        self.save_user()
+        out = dp.view(dp.load(), as_of="2027-10-24")
+        remaining_credits = out["totals"]["remaining_credits"]
+        remaining_days = out["totals"]["remaining_days"]
+        day = out["workload"]["required_time"]["periods"]["day"]
+        self.assertNotEqual(remaining_days, 510)
+        self.assertEqual(day["at_25_minutes"], round(remaining_credits * 25 * 60 / remaining_days))
+        self.assertEqual(day["at_30_minutes"], round(remaining_credits * 30 * 60 / remaining_days))
+
+    def test_a_completed_plan_requires_zero_study_time_after_the_target_date(self):
+        plan = user_plan()
+        for module in plan["modules"]:
+            module.update(status="passed", completed_at="2027-12-01")
+        plan["later_credits"]["credits"] = 0
+        plan["modules"].extend({
+            "code": f"LATER{index:02d}", "title": f"Completed later module {index}",
+            "credits": 5, "status": "passed", "semester": 5,
+            "grade": "2,0", "score": "", "completed_at": "2027-12-01",
+            "learning_hub_course_id": "",
+        } for index in range(1, 13))
+        out = dp.update({"plan": plan}, as_of="2028-06-01")
+        self.assertEqual(out["totals"]["passed_credits"], 180)
+        self.assertEqual(out["totals"]["remaining_credits"], 0)
+        self.assertEqual(out["totals"]["remaining_days"], 0)
+        for row in out["workload"]["required_time"]["periods"].values():
+            self.assertEqual((row["at_25_minutes"], row["at_30_minutes"]), (0, 0))
 
     def test_handbook_catalog_and_credit_mix_are_returned(self):
         out = self.save_user()

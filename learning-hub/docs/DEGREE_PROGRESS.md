@@ -80,11 +80,15 @@ has no graduation date while credit does not increase.
 Study time is a separate measurement. The Learning rate table places
 timer-confirmed minutes for today, the last 7 days, the last 30 days and the last
 365 days beside the observed and required credit pace for the same periods. It
-also reports study days and the average measured time per study day. The Degree
-screen separately shows the current streak and progress against an optional daily
-minimum. A measured zero is `0 min`; a failed or unavailable summary is never
-substituted with zero. Opening a page, reading a transcript without the timer, or
-leaving a timer running across sleep never contributes counted minutes.
+also reports study days and the average measured time per study day. A required
+study-time range converts the remaining credit and remaining calendar days into
+hours and minutes at 25–30 workload hours per CP. This range is a planning
+estimate, not an official workload receipt or a report of time already studied.
+The Degree screen separately shows the current streak and progress against an
+optional daily minimum. A measured zero is `0 min`; a failed or unavailable
+summary is never substituted with zero. Opening a page, reading a transcript
+without the timer, or leaving a timer running across sleep never contributes
+counted minutes.
 
 The required rate is the remaining credits divided by the time left before the
 expected graduation date. The workload calculation is explicitly an estimate at

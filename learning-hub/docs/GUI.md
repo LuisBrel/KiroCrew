@@ -28,9 +28,9 @@ toast}`; a missing module shows a plain "not built yet" card).
 
 - **Home**: degree position, next step, course progress line, weak spots (B1's
   weak-areas record).
-- **Degree**: completed and remaining credits, elapsed calendar, observed and required
-  credit rates, the linear forecast, passed/enrolled/pending modules, timer-confirmed
-  study by day/week/30 days/year, streak and the daily minimum.
+- **Degree**: completed and remaining credits, elapsed calendar, recorded focus time,
+  required study time at 25–30 workload hours per CP, observed and required credit rates,
+  the linear forecast, passed/enrolled/pending modules, streak and the daily minimum.
 - **Modules**: all six handbook semester groups, with 50 unique modules and their CP,
   workload, assessment type, prerequisites, source pages and current transcript status.
   Fixed-core modules and semester-5/6 catalogue options are labelled separately; eight
