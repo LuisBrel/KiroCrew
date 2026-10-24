@@ -15,24 +15,33 @@ import degree_progress as dp
 def user_plan():
     base = json.loads((ROOT / "setup" / "degree-progress.template.json").read_text())
     passed = {
-        "DLBCSIAW01": ("Pre-start recognised module", "Passed", "", "2024-10-30"),
-        "DLBDSEAIS01": ("Passed module one", "2,3", "80 / 100", "2025-08-06"),
-        "DLBDSIPWP01": ("Passed module two", "2,3", "80 / 100", "2025-10-31"),
-        "DLBCSCW01": ("Passed module three", "3,0", "70 / 100", "2026-03-21"),
-        "DLBDSCC01": ("Passed module four", "2,0", "80 / 100", "2026-07-07"),
+        "DLBCSIAW": ("Pre-start recognised module", "Passed", "", "2024-10-30"),
+        "DLBDSEAIS1": ("Passed module one", "2,3", "80 / 100", "2025-08-06"),
+        "DLBDSIPWP": ("Passed module two", "2,3", "80 / 100", "2025-10-31"),
+        "DLBCSCW": ("Passed module three", "3,0", "70 / 100", "2026-03-21"),
+        "DLBDSCC": ("Passed module four", "2,0", "80 / 100", "2026-07-07"),
     }
-    enrolled = {"DLBDSMFC01", "DLBDSSPDS01-01", "DLBCSIDM01"}
+    enrolled = {"DLBDSMFC", "DLBDSSPDS-01", "DLBCSIDM", "DLBAIICV"}
     for row in base["modules"]:
         if row["code"] in passed:
             title, grade, score, completed = passed[row["code"]]
             row.update(title=title, grade=grade, score=score, completed_at=completed, status="passed")
         elif row["code"] in enrolled:
             row["status"] = "enrolled"
+    base["recognitions"] = [{
+        "code": "DLBIAWITT",
+        "title": "Introduction to Academic Work for IT and Technology",
+        "satisfies": ["DLBCSIAW"],
+        "status": "recognized-equivalent",
+        "credits_applied": 0,
+        "evidence": "Owner-supplied transcript and recognition explanation",
+        "note": "The requirement is met once by Introduction to Academic Work; this equivalent is not separately evaluated.",
+    }]
     base["evidence"] = {"kind": "learner-supplied-transcript", "source": "IU examination results export",
                         "source_date": "2026-10-24"}
     # An exam row duplicates the module row; it must not add a second five credits.
     base["modules"].append({
-        "code": "DLBDSEAIS01", "title": "Passed module one", "credits": 5, "status": "passed",
+        "code": "DLBDSEAIS1", "title": "Passed module one", "credits": 5, "status": "passed",
         "semester": 1, "grade": "2,3", "score": "80 / 100", "completed_at": "2025-08-06",
         "learning_hub_course_id": "artificial-intelligence",
     })
@@ -80,18 +89,31 @@ class DegreeProgressTests(unittest.TestCase):
         self.assertEqual(out["pace"]["observed_since_start"]["credits"], 20)
         self.assertEqual(out["pace"]["observed_since_start"]["projected_graduation"], "2038-01-26")
         self.assertEqual(out["pace"]["projected_graduation_at_observed_pace"], "2035-07-15")
-        intro = next(m for m in out["modules"]["passed"] if m["code"] == "DLBCSIAW01")
+        intro = next(m for m in out["modules"]["passed"] if m["code"] == "DLBCSIAW")
         self.assertEqual(intro["completed_at"], "2024-10-30")
 
     def test_duplicate_module_and_exam_rows_do_not_double_credit(self):
         out = self.save_user()
-        ai = [m for m in out["modules"]["passed"] if m["code"] == "DLBDSEAIS01"]
+        ai = [m for m in out["modules"]["passed"] if m["code"] == "DLBDSEAIS1"]
         self.assertEqual(len(ai), 1)
         self.assertEqual(out["totals"]["passed_modules"], 5)
 
+    def test_it_academic_work_equivalent_adds_no_duplicate_credit(self):
+        out = self.save_user()
+        self.assertEqual(out["totals"]["passed_credits"], 25)
+        self.assertEqual(out["recognitions"], [{
+            "code": "DLBIAWITT",
+            "title": "Introduction to Academic Work for IT and Technology",
+            "satisfies": ["DLBCSIAW"],
+            "status": "recognized-equivalent",
+            "credits_applied": 0,
+            "evidence": "Owner-supplied transcript and recognition explanation",
+            "note": "The requirement is met once by Introduction to Academic Work; this equivalent is not separately evaluated.",
+        }])
+
     def test_conflicting_duplicate_grade_is_refused(self):
         plan = user_plan()
-        conflict = dict(plan["modules"][-1])
+        conflict = dict(next(m for m in plan["modules"] if m["code"] == "DLBDSEAIS1"))
         conflict["grade"] = "1,0"
         plan["modules"].append(conflict)
         with self.assertRaisesRegex(ValueError, "Conflicting grade"):
@@ -99,11 +121,11 @@ class DegreeProgressTests(unittest.TestCase):
 
     def test_single_module_update_is_bounded_and_persisted(self):
         self.save_user()
-        out = dp.update({"module_code": "DLBDSMFC01", "status": "passed", "grade": "2,7",
+        out = dp.update({"module_code": "DLBDSMFC", "status": "passed", "grade": "2,7",
                          "score": "72 / 100", "completed_at": "2026-11-01"}, as_of="2026-11-02")
         self.assertEqual(out["totals"]["passed_credits"], 30)
         fresh = dp.load()
-        row = next(m for m in fresh["modules"] if m["code"] == "DLBDSMFC01")
+        row = next(m for m in fresh["modules"] if m["code"] == "DLBDSMFC")
         self.assertEqual((row["status"], row["grade"]), ("passed", "2,7"))
         self.assertTrue(dp.progress_path().is_file())
 
@@ -115,7 +137,7 @@ class DegreeProgressTests(unittest.TestCase):
         self.assertTrue(second["replayed"])
         self.assertEqual(dp.progress_path().stat().st_mtime_ns, before)
         with self.assertRaisesRegex(ValueError, "different degree update"):
-            dp.update({"module_code": "DLBDSMFC01", "status": "enrolled",
+            dp.update({"module_code": "DLBDSMFC", "status": "enrolled",
                        "op_id": "import-transcript-20261024"}, as_of="2026-10-24")
 
     def test_bad_inputs_are_refused(self):
@@ -126,13 +148,63 @@ class DegreeProgressTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Unsupported"):
             dp.update({"pass_everything": True})
         with self.assertRaisesRegex(ValueError, "whole number"):
-            dp.update({"module_code": "DLBDSMFC01", "credits": 7.5})
+            dp.update({"module_code": "DLBDSMFC", "credits": 7.5})
 
     def test_workload_is_an_estimate_and_uses_remaining_credits(self):
         out = self.save_user()
         self.assertEqual(out["workload"]["at_25_hours_per_credit"]["hours"], 3875)
         self.assertEqual(out["workload"]["at_30_hours_per_credit"]["hours"], 4650)
         self.assertIn("planning estimate", out["workload"]["basis"])
+
+    def test_handbook_catalog_and_credit_mix_are_returned(self):
+        out = self.save_user()
+        self.assertEqual(out["totals"]["enrolled_credits"], 20)
+        self.assertEqual(out["totals"]["pending_credits"], 75)
+        self.assertEqual(out["totals"]["later_credits"], 60)
+        self.assertEqual(out["handbook"]["state"], "ready")
+        catalog = out["handbook"]["catalog"]
+        self.assertEqual(len(catalog["modules"]), 50)
+        self.assertEqual({k: len(v) for k, v in catalog["semester_groups"].items()},
+                         {"1": 6, "2": 6, "3": 6, "4": 6, "5": 13, "6": 21})
+        self.assertFalse(out["plan_completeness"]["later_credit_selection_known"])
+
+    def test_scheduled_and_no_plan_graduation_are_distinct(self):
+        out = self.save_user()
+        scenarios = out["scenarios"]
+        self.assertEqual(scenarios["scheduled"]["projected_graduation_date"], "2028-03-17")
+        self.assertEqual(scenarios["no_planned_change"]["projected_graduation_date"], "2035-07-15")
+        self.assertEqual(scenarios["no_planned_change"]["days_after_expected"], 2676)
+        self.assertEqual(
+            scenarios["no_planned_change"]["projected_graduation_excluding_prestart"], "2038-01-26")
+        self.assertIsNone(scenarios["paused"]["projected_graduation_date"])
+        self.assertIn("deterrent", scenarios["no_planned_change"]["warning"])
+
+    def test_prerequisite_groups_mark_only_available_pending_modules_actionable(self):
+        out = self.save_user()
+        pending = {module["code"]: module for module in out["modules"]["pending"]}
+        self.assertTrue(pending["DLBDSMFLA"]["actionable"])
+        self.assertFalse(pending["DLBDSMLSL"]["actionable"])
+        self.assertFalse(pending["DLBDSDSSE"]["actionable"])  # OOP alternative is not passed yet.
+
+    def test_recognition_cannot_apply_duplicate_credit(self):
+        bad = user_plan()
+        bad["recognitions"][0]["credits_applied"] = 5
+        with self.assertRaisesRegex(ValueError, "must not add duplicate credit"):
+            dp.update({"plan": bad})
+
+    def test_handbook_catalog_preserves_codes_groups_and_prerequisites(self):
+        catalog = dp.handbook_catalog()
+        modules = {row["code"]: row for row in catalog["modules"]}
+        self.assertEqual(len(modules), 50)
+        self.assertEqual(modules["DLBDSSIS"]["prerequisite_groups"], [["DLBDSSPDS01-01"]])
+        self.assertEqual(modules["DLBDSNNDL"]["prerequisite_groups"],
+                         [["DLBDSMLSL01"], ["DLBDSMLUSL01"]])
+        self.assertEqual(modules["DLBDSDSSE"]["prerequisite_groups"], [
+            ["DLBDSIPWP01", "DLBDSIPWP01_D"], ["DLBDSOOFPP01", "IOBP01"],
+        ])
+        self.assertEqual(modules["DLBDSEAD"]["credits"], 10)
+        self.assertEqual(modules["DLBDSEAD"]["workload_hours"], 150)
+        self.assertEqual(catalog["anomalies"][0]["code"], "DLBDSEAD")
 
 
 if __name__ == "__main__":

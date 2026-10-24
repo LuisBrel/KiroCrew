@@ -82,6 +82,8 @@ export function mount(el, ctx) {
     const status = p.status;
     const requiredWeek = degree.data.pace?.required?.credits_per_week;
     const requiredMonth = degree.data.pace?.required?.credits_per_30_days;
+    const scheduled = degree.data.scenarios?.scheduled?.projected_graduation_date;
+    const noPlan = degree.data.scenarios?.no_planned_change?.projected_graduation_date;
     degreeCard.dataset.state = status.key;
     replace(degreeCard,
       h('div', {class: 'lh-row lh-between lh-degree-home-head'},
@@ -94,6 +96,8 @@ export function mount(el, ctx) {
         h('div', null, h('span', {class: 'lh-small', text: 'Calendar'}), bar((p.elapsedRatio || 0) * 100, {label: 'Calendar elapsed'}))),
       h('p', {class: 'lh-small', dataset: {part: 'career-next'}},
         `${p.remaining} credits remain. Required: ${number(requiredWeek, 2)} credits/week or ${number(requiredMonth, 2)} per 30 days.`),
+      scheduled || noPlan ? h('p', {class: 'lh-small lh-degree-home-drift', dataset: {part: 'career-drift'}},
+        `${scheduled ? `Scheduled target: ${date(scheduled)}.` : ''}${noPlan ? ` Continuing the old pace projects ${date(noPlan)}.` : ''}`) : null,
       button('See exact position and next module', {icon: 'cap', primary: true, onClick: () => navigate({view: 'degree'})}));
   }
 
@@ -103,6 +107,13 @@ export function mount(el, ctx) {
 
   function number(value, digits) {
     return typeof value === 'number' && Number.isFinite(value) ? value.toFixed(digits) : '—';
+  }
+
+  function date(value) {
+    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return 'unknown';
+    const d = new Date(`${value}T00:00:00Z`);
+    return Number.isNaN(d.getTime()) ? 'unknown'
+      : d.toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'});
   }
 
   async function loadDegreeCard(force = false) {

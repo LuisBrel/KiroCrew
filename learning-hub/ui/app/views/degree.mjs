@@ -78,7 +78,21 @@ export function degreePulse(data) {
     requiredMonth: finite(pace.required?.credits_per_30_days),
     gapMultiple: finite(pace.pace_gap_multiple),
     projected: pace.projected_graduation_at_observed_pace || 'unknown',
+    scheduled: data?.scenarios?.scheduled?.projected_graduation_date || 'unknown',
+    noPlan: data?.scenarios?.no_planned_change || null,
   };
+}
+
+export function catalogueGroups(data) {
+  const groups = data?.handbook?.catalog?.semester_groups;
+  if (!groups || typeof groups !== 'object') return {};
+  return Object.fromEntries(Object.entries(groups).map(([key, rows]) => [String(key), Array.isArray(rows) ? rows.length : 0]));
+}
+
+export function noPlanDelay(scenario) {
+  const days = finite(scenario?.days_after_expected);
+  if (days === null || days < 0) return '';
+  return `${Math.round(days).toLocaleString()} days later · about ${(days / 365.25).toFixed(1)} years`;
 }
 
 export async function loadDegree(api) {
@@ -170,7 +184,7 @@ function passedRows(data) {
         h('strong', {text: module.title || 'Untitled module'}),
         before ? h('span', {class: 'lh-badge lh-tone-warning', dataset: {part: 'pre-start'}, text: 'Before programme start'}) : null),
       h('div', {class: 'lh-small'},
-        `${whole(module.credits)} credits`,
+        `${module.code} · ${whole(module.credits)} credits`,
         module.grade ? ` · Grade ${module.grade}` : '',
         module.score ? ` · ${module.score}` : '',
         module.completed_at ? ` · ${displayDate(module.completed_at)}` : ''),
@@ -188,7 +202,7 @@ function moduleRows(data, kind, navigate) {
         h('span', {class: `lh-badge${kind === 'enrolled' ? ' lh-tone-warning' : ''}`, text: MODULE_WORDS[module.status] || (kind === 'enrolled' ? 'Enrolled / current' : 'Pending')}),
         h('strong', {text: module.title || 'Untitled module'})),
       h('div', {class: 'lh-row lh-between'},
-        h('span', {class: 'lh-small', text: `${whole(module.credits)} credits · Semester ${whole(module.semester)}${courseId ? ' · Learning Hub workspace available' : ' · Learning Hub workspace not available'}`}),
+        h('span', {class: 'lh-small', text: `${module.code} · ${whole(module.credits)} credits · Semester ${whole(module.semester)}${courseId ? ' · Learning Hub workspace available' : ' · Learning Hub workspace not available'}`}),
         courseId ? h('button', {type: 'button', class: 'lh-btn', dataset: {part: 'open-module'},
           onClick: () => navigate({course: courseId, unit: null, section: null, view: 'study'})}, h('span', {text: 'Open course'})) : null));
   }));
@@ -197,6 +211,79 @@ function moduleRows(data, kind, navigate) {
 function openModule(module, navigate) {
   if (!navigate || !isSafeId(module?.learning_hub_course_id)) return;
   navigate({course: module.learning_hub_course_id, unit: null, section: null, view: 'study'});
+}
+
+function creditMix(data) {
+  const totals = data?.totals || {};
+  const entries = [
+    ['Passed', totals.passed_credits],
+    ['In progress', totals.enrolled_credits],
+    ['Core still pending', totals.pending_credits],
+    ['Semester 5-6 selection not archived', totals.later_credits],
+  ];
+  return h('section', {class: 'lh-card', dataset: {part: 'credit-mix'}},
+    h('h2', {text: 'Where the 180 credits sit'}),
+    h('div', {class: 'lh-degree-two'}, entries.map(([label, value]) =>
+      h('div', {class: 'lh-degree-mini'}, h('strong', {text: `${whole(value)} credits`}), h('span', {class: 'lh-small', text: label})))),
+    h('p', {class: 'lh-small', text: 'The final 60 credits are not missing; their specific semester-5/6 choices are not identified by the supplied module handbook.'}));
+}
+
+function recognitionCard(data) {
+  const rows = list(data.recognitions);
+  if (!rows.length) return null;
+  return h('section', {class: 'lh-card', dataset: {part: 'recognition-equivalents'}},
+    h('h2', {text: 'Recognition and equivalence'}),
+    h('ul', {class: 'lh-degree-modules'}, rows.map(row =>
+      h('li', null,
+        h('div', {class: 'lh-degree-module-title'},
+          h('span', {class: 'lh-badge lh-tone-warning', text: 'Recognised equivalent'}),
+          h('strong', {text: row.title})),
+        h('div', {class: 'lh-small', text: `${row.code} → ${(Array.isArray(row.satisfies) ? row.satisfies : []).filter(code => typeof code === 'string').join(', ')}`}),
+        h('p', {class: 'lh-small', text: row.note || 'The equivalence satisfies the requirement without adding duplicate credit.'})))),
+    h('p', {class: 'lh-small', text: 'Only the required Academic Work module contributes 5 credits. The IT equivalent contributes 0 additional credits.'}));
+}
+
+function handbookRoute(data) {
+  const handbook = data?.handbook || {};
+  if (!handbook.catalog) {
+    return h('section', {class: 'lh-banner', dataset: {part: 'handbook-route', state: handbook.state || 'unavailable'}},
+      h('div', null, h('h2', {text: 'Handbook route'}), h('p', {text: handbook.detail || 'The detailed handbook catalog is not available in this copy.'})));
+  }
+  const groups = catalogueGroups(data);
+  const core = data?.plan_completeness || {};
+  return h('section', {class: 'lh-card', dataset: {part: 'handbook-route', state: handbook.state || 'ready'}},
+    h('h2', {text: 'What the handbook actually schedules'}),
+    h('div', {class: 'lh-degree-two'},
+      h('div', {class: 'lh-degree-mini'}, h('strong', {text: `${whole(core.fixed_core_modules)} modules`}), h('span', {class: 'lh-small', text: `fixed core in semesters 1-4 · ${whole(core.fixed_core_credits)} credits`})),
+      h('div', {class: 'lh-degree-mini'}, h('strong', {text: `${whole(data.later_credits?.credits)} credits`}), h('span', {class: 'lh-small', text: 'later block · actual selection not identified'})),
+      h('div', {class: 'lh-degree-mini'}, h('strong', {text: `${whole(groups['5'])} entries`}), h('span', {class: 'lh-small', text: 'semester-5 catalog · options are not selected modules'})),
+      h('div', {class: 'lh-degree-mini'}, h('strong', {text: `${whole(groups['6'])} entries`}), h('span', {class: 'lh-small', text: 'semester-6 catalog · repeated modules count once'}))),
+    h('p', {class: 'lh-small', text: 'The supplied handbook fixes the semester 1-4 core and catalog groups, but it does not show which semester-5/6 options were selected or the learner-specific term plan.'}),
+    h('p', {class: 'lh-small', text: `${handbook.title || 'Module handbook'} · ${displayDate(handbook.as_of) || 'date unknown'} · ${whole(handbook.page_count)} pages · recorded from the supplied PDF.`}));
+}
+
+function planScenarios(data) {
+  const scheduled = data?.scenarios?.scheduled || {};
+  const noPlan = data?.scenarios?.no_planned_change || {};
+  const paused = data?.scenarios?.paused || {};
+  return h('section', {class: 'lh-card lh-degree-forecast', dataset: {part: 'plan-scenarios'}},
+    h('h2', {text: 'Scheduled plan vs drift'}),
+    h('div', {class: 'lh-degree-two'},
+      h('div', {class: 'lh-degree-mini', dataset: {part: 'scheduled-outcome'}},
+        h('strong', {text: displayDate(scheduled.projected_graduation_date) || 'Unknown'}),
+        h('span', {class: 'lh-kicker', text: 'If the scheduled target is followed'}),
+        h('span', {class: 'lh-small', text: scheduled.condition || 'Requires every remaining credit to meet the planned pace.'})),
+      h('div', {class: 'lh-degree-mini', dataset: {part: 'no-plan-outcome'}},
+        h('strong', {text: displayDate(noPlan.projected_graduation_date) || 'Unknown'}),
+        h('span', {class: 'lh-kicker', text: 'If behaviour continues unchanged'}),
+        h('span', {class: 'lh-small', text: noPlanDelay(noPlan) || 'Delay unavailable'}),
+        noPlan.projected_graduation_excluding_prestart
+          ? h('span', {class: 'lh-small', text: `Without pre-start recognition: ${displayDate(noPlan.projected_graduation_excluding_prestart)}`})
+          : null)),
+    h('p', {class: 'lh-small lh-degree-caveat'}, h('strong', {text: 'The old pace is a deterrent, not the plan. '}),
+      noPlan.warning || 'A linear projection from past credit is not a promise.'),
+    h('p', {class: 'lh-small', text: 'The 17 March 2028 target is supplied by you. The handbook establishes the 180-CP route but not an individualized semester-by-semester timetable.'}),
+    h('p', {class: 'lh-small'}, `No further credit: ${displayDate(paused.projected_graduation_date) || 'no graduation date can be projected.'}`));
 }
 
 function semesterTable(data) {
@@ -343,10 +430,9 @@ export function mount(el, ctx) {
     const observed = data.pace?.observed || {};
     const required = data.pace?.required || {};
     const workload = data.workload || {};
-    const since = data.pace?.observed_since_start || {};
     const at25 = workload.at_25_hours_per_credit || {};
     const at30 = workload.at_30_hours_per_credit || {};
-    const firstOpen = list(data.modules?.enrolled)[0] || list(data.modules?.pending)[0] || null;
+    const firstOpen = list(data.modules?.enrolled)[0] || list(data.available_modules)[0] || list(data.modules?.pending)[0] || null;
     const daysEach = finite(required.five_credit_modules_per_30_days) && required.five_credit_modules_per_30_days > 0
       ? 30 / required.five_credit_modules_per_30_days : null;
 
@@ -367,7 +453,7 @@ export function mount(el, ctx) {
         h('div', null, h('div', {class: 'lh-row lh-between'}, h('span', {text: 'Calendar'}), h('strong', {text: pct(pulse.elapsedRatio)})), bar((pulse.elapsedRatio || 0) * 100, {label: 'Calendar elapsed', size: 'lg'}))),
       h('div', {class: 'lh-degree-headline'},
         h('p', null, h('strong', {text: `You need ${rate(required.credits_per_week)} credits each week.`}), ` That is ${rate(required.credits_per_30_days)} per 30 days, or one 5-credit module every ${daysEach === null ? '—' : daysEach.toFixed(1)} days.`),
-        h('p', {class: 'lh-small'}, `Your recorded average is ${rate(observed.credits_per_30_days)} credits per 30 days.`,
+        h('p', {class: 'lh-small'}, `The old recorded pace was ${rate(observed.credits_per_30_days)} credits per 30 days.`,
           pulse.gapMultiple === null ? '' : ` The required rate is ${pulse.gapMultiple.toFixed(2)}× your recorded average.`)),
       h('div', {class: 'lh-row lh-degree-hero-actions'},
         firstOpen ? button(`Start with ${firstOpen.title}`, {icon: 'arrow', primary: true, onClick: () => openModule(firstOpen, navigate)}) : null,
@@ -405,12 +491,10 @@ export function mount(el, ctx) {
           h('tbody', null, rateRows(data)))),
       h('p', {class: 'lh-small'}, `Observed basis: ${observed.basis || 'unknown'}.`));
 
-    const forecast = h('section', {class: 'lh-card lh-degree-forecast', dataset: {part: 'degree-forecast'}},
-      h('h2', {text: 'Projection at your recorded pace'}),
-      h('p', {class: 'lh-degree-date', dataset: {part: 'projected-graduation'}, text: displayDate(pulse.projected) || 'Unknown'}),
-      h('p', {text: `The expected graduation date is ${displayDate(program.expected_graduation_date) || 'not set'}.`}),
-      since.projected_graduation ? h('p', {class: 'lh-small'}, `Excluding credit completed before ${displayDate(program.start_date)}, the same calculation projects ${displayDate(since.projected_graduation)}.`) : null,
-      h('p', {class: 'lh-small lh-degree-caveat', text: 'This is a linear forecast from average completed credit, not a promise. Module difficulty, recognition decisions and future study hours can change it.'}));
+    const scenarios = planScenarios(data);
+    const credits = creditMix(data);
+    const recognition = recognitionCard(data);
+    const handbook = handbookRoute(data);
 
     const hours = h('section', {class: 'lh-card', dataset: {part: 'degree-workload'}},
       h('h2', {text: 'Workload reality check'}),
@@ -440,10 +524,10 @@ export function mount(el, ctx) {
       data.verification?.curriculum ? h('p', {class: 'lh-small', text: data.verification.curriculum}) : null);
 
     replace(root, error ? h('p', {class: 'lh-small', attrs: {role: 'status'}, text: `Showing saved data. ${error}`}) : null,
-      hero, h('div', {class: 'lh-two lh-degree-overview'}, next, accountability),
+      hero, credits, h('div', {class: 'lh-two lh-degree-overview'}, next, accountability),
       goal, pace,
-      h('div', {class: 'lh-two'}, forecast, hours),
-      passed, current, details);
+      h('div', {class: 'lh-two'}, scenarios, hours),
+      passed, recognition, handbook, current, details);
   }
 
   render();

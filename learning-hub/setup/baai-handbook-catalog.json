@@ -1,0 +1,1285 @@
+{
+  "schema_version": "learning-hub.baai-handbook-catalog/v1",
+  "program": {
+    "title": "Bachelor of Science Applied Artificial Intelligence",
+    "code": "FS-OI-BAAI",
+    "credits": 180,
+    "level": "Undergraduate"
+  },
+  "handbook": {
+    "title": "Module Handbook - Bachelor of Science Applied Artificial Intelligence",
+    "as_of": "2024-04-23",
+    "page_count": 551,
+    "original_file": "ba_applied-artificial-intelligence_fs-oi-baai_en_puamqm.pdf",
+    "original_file_sha256": "d97fe248c853b9b687cd27aa22302f986e3af347cbd2459f276c0a1a05fb4ff3",
+    "pdf_body_sha256": "62f483d0c5c11dde628c64038f443bdd3d73d8f53ae2729750e34a7cdf67de4e",
+    "saved_http_header_bytes": 370,
+    "scope": "module handbook and semester catalog; not an individualized curriculum or academic transcript"
+  },
+  "semester_groups": {
+    "1": [
+      "DLBCSIAW",
+      "DLBDSIPWP",
+      "DLBDSMFC",
+      "DLBCSCW",
+      "DLBDSSPDS-01",
+      "DLBDSEAIS1"
+    ],
+    "2": [
+      "DLBDSOOFPP",
+      "DLBDSMFLA",
+      "DLBCSIDM",
+      "DLBDSSIS",
+      "DLBDSCC",
+      "DLBSEPCP_E"
+    ],
+    "3": [
+      "DLBDSMLSL",
+      "DLBDSMLUSL",
+      "DLBDSNNDL",
+      "DLBAIICV",
+      "DLBAIPCV",
+      "DLBAIIRL"
+    ],
+    "4": [
+      "DLBAIINLP",
+      "DLBAIPNLP",
+      "DLBCSIDPITS",
+      "DLBDSDSSE",
+      "DLBDSMTP",
+      "DLBDSSECDS"
+    ],
+    "5": [
+      "DLBMIUEX1_E",
+      "DLBMIUEX2_E",
+      "DLBAIPEAI",
+      "DLBROIR_E",
+      "DLBCSAPM",
+      "DLBDSEAD",
+      "DLBDSEAR",
+      "DLBDSEDE",
+      "DLBAIEDSPST",
+      "DLBAIEDD",
+      "DLBCSEBI",
+      "DLBDSEDA",
+      "DLBMIAMVR_E"
+    ],
+    "6": [
+      "DLBDSEIMB",
+      "DLBDSEAS",
+      "DLBDSESCM",
+      "DLBCSEITPAM",
+      "DLBKPSWPMCI_E",
+      "DLBDSEAD",
+      "DLBDSEAR",
+      "DLBDSEDE",
+      "DLBAIEDSPST",
+      "DLBAIEDD",
+      "DLBCSEBI",
+      "DLBDSEDA",
+      "DLBMIAMVR_E",
+      "DLFSWI_E",
+      "DLFSWF_E",
+      "DLFSWS_E",
+      "DLFSWG",
+      "DLBSG_E",
+      "FSINTER",
+      "DLBKAENT_E",
+      "DLBBT"
+    ]
+  },
+  "modules": [
+    {
+      "code": "DLBCSIAW",
+      "title": "Introduction to Academic Work",
+      "credits": 5,
+      "workload_hours": 150,
+      "course_codes": [
+        "DLBCSIAW01"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        1
+      ],
+      "scope": "core",
+      "source_pages": [
+        11
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "required-core",
+      "assessment_summary": "Basic Workbook (passed / not passed)"
+    },
+    {
+      "code": "DLBDSIPWP",
+      "title": "Introduction to Programming with Python",
+      "credits": 5,
+      "workload_hours": 150,
+      "course_codes": [
+        "DLBDSIPWP01"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        1
+      ],
+      "scope": "core",
+      "source_pages": [
+        18
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "required-core",
+      "assessment_summary": "Exam, 90 minutes"
+    },
+    {
+      "code": "DLBDSMFC",
+      "title": "Mathematics: Analysis",
+      "credits": 5,
+      "workload_hours": 150,
+      "course_codes": [
+        "DLBDSMFC01"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        1
+      ],
+      "scope": "core",
+      "source_pages": [
+        25
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "required-core",
+      "assessment_summary": "Exam, 90 minutes"
+    },
+    {
+      "code": "DLBCSCW",
+      "title": "Collaborative Work",
+      "credits": 5,
+      "workload_hours": 150,
+      "course_codes": [
+        "DLBCSCW01"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        1
+      ],
+      "scope": "core",
+      "source_pages": [
+        31
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "required-core",
+      "assessment_summary": "Oral Assignment"
+    },
+    {
+      "code": "DLBDSSPDS-01",
+      "title": "Statistics: Probability and Descriptive Statistics",
+      "credits": 5,
+      "workload_hours": 150,
+      "course_codes": [
+        "DLBDSSPDS01-01"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        1
+      ],
+      "scope": "core",
+      "source_pages": [
+        39
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "required-core",
+      "assessment_summary": "Exam, 90 minutes"
+    },
+    {
+      "code": "DLBDSEAIS1",
+      "title": "Artificial Intelligence",
+      "credits": 5,
+      "workload_hours": 150,
+      "course_codes": [
+        "DLBDSEAIS01"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        1
+      ],
+      "scope": "core",
+      "source_pages": [
+        45
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "required-core",
+      "assessment_summary": "Exam, 90 minutes"
+    },
+    {
+      "code": "DLBDSOOFPP",
+      "title": "Object Oriented and Functional Programming with Python",
+      "credits": 5,
+      "workload_hours": 150,
+      "course_codes": [
+        "DLBDSOOFPP01"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        2
+      ],
+      "scope": "core",
+      "source_pages": [
+        53
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "required-core",
+      "assessment_summary": "Portfolio"
+    },
+    {
+      "code": "DLBDSMFLA",
+      "title": "Mathematics: Linear Algebra",
+      "credits": 5,
+      "workload_hours": 150,
+      "course_codes": [
+        "DLBDSMFLA01"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        2
+      ],
+      "scope": "core",
+      "source_pages": [
+        59
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "required-core",
+      "assessment_summary": "Exam, 90 minutes"
+    },
+    {
+      "code": "DLBCSIDM",
+      "title": "Intercultural and Ethical Decision-Making",
+      "credits": 5,
+      "workload_hours": 150,
+      "course_codes": [
+        "DLBCSIDM01"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        2
+      ],
+      "scope": "core",
+      "source_pages": [
+        65
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "required-core",
+      "assessment_summary": "Written Assessment: Case Study"
+    },
+    {
+      "code": "DLBDSSIS",
+      "title": "Statistics - Inferential Statistics",
+      "credits": 5,
+      "workload_hours": 150,
+      "course_codes": [
+        "DLBDSSIS01"
+      ],
+      "prerequisite_codes": [
+        "DLBDSSPDS01-01"
+      ],
+      "semester_groups": [
+        2
+      ],
+      "scope": "core",
+      "source_pages": [
+        72
+      ],
+      "prerequisite_groups": [
+        [
+          "DLBDSSPDS01-01"
+        ]
+      ],
+      "admission_requirements": "DLBDSSPDS01-01",
+      "selection_status": "required-core",
+      "assessment_summary": "Exam, 90 minutes"
+    },
+    {
+      "code": "DLBDSCC",
+      "title": "Cloud Computing",
+      "credits": 5,
+      "workload_hours": 150,
+      "course_codes": [
+        "DLBDSCC01"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        2
+      ],
+      "scope": "core",
+      "source_pages": [
+        78
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "required-core",
+      "assessment_summary": "Exam, 90 minutes"
+    },
+    {
+      "code": "DLBSEPCP_E",
+      "title": "Cloud Programming",
+      "credits": 5,
+      "workload_hours": 150,
+      "course_codes": [
+        "DLBSEPCP01_E"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        2
+      ],
+      "scope": "core",
+      "source_pages": [
+        84
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "required-core",
+      "assessment_summary": "Portfolio"
+    },
+    {
+      "code": "DLBDSMLSL",
+      "title": "Machine Learning - Supervised Learning",
+      "credits": 5,
+      "workload_hours": 150,
+      "course_codes": [
+        "DLBDSMLSL01"
+      ],
+      "prerequisite_codes": [
+        "DLBDSMFC01",
+        "DLBDSMFLA01",
+        "DLBDSSPDS01-01",
+        "DLBDSSIS01"
+      ],
+      "semester_groups": [
+        3
+      ],
+      "scope": "core",
+      "source_pages": [
+        91
+      ],
+      "prerequisite_groups": [
+        [
+          "DLBDSMFC01"
+        ],
+        [
+          "DLBDSMFLA01"
+        ],
+        [
+          "DLBDSSPDS01-01"
+        ],
+        [
+          "DLBDSSIS01"
+        ]
+      ],
+      "admission_requirements": "DLBDSMFC01, DLBDSMFLA01, DLBDSSPDS01-01, DLBDSSIS01",
+      "selection_status": "required-core",
+      "assessment_summary": "Exam, 90 minutes"
+    },
+    {
+      "code": "DLBDSMLUSL",
+      "title": "Machine Learning - Unsupervised Learning and Feature Engineering",
+      "credits": 5,
+      "workload_hours": 150,
+      "course_codes": [
+        "DLBDSMLUSL01"
+      ],
+      "prerequisite_codes": [
+        "DLBDSMFC01",
+        "DLBDSMFLA01",
+        "DLBDSSPDS01-01",
+        "DLBDSSIS01"
+      ],
+      "semester_groups": [
+        3
+      ],
+      "scope": "core",
+      "source_pages": [
+        97
+      ],
+      "prerequisite_groups": [
+        [
+          "DLBDSMFC01"
+        ],
+        [
+          "DLBDSMFLA01"
+        ],
+        [
+          "DLBDSSPDS01-01"
+        ],
+        [
+          "DLBDSSIS01"
+        ]
+      ],
+      "admission_requirements": "DLBDSMFC01, DLBDSMFLA01, DLBDSSPDS01-01, DLBDSSIS01",
+      "selection_status": "required-core",
+      "assessment_summary": "Written Assessment: Case Study"
+    },
+    {
+      "code": "DLBDSNNDL",
+      "title": "Neural Nets and Deep Learning",
+      "credits": 5,
+      "workload_hours": 150,
+      "course_codes": [
+        "DLBDSNNDL01"
+      ],
+      "prerequisite_codes": [
+        "DLBDSMLSL01",
+        "DLBDSMLUSL01"
+      ],
+      "semester_groups": [
+        3
+      ],
+      "scope": "core",
+      "source_pages": [
+        103
+      ],
+      "prerequisite_groups": [
+        [
+          "DLBDSMLSL01"
+        ],
+        [
+          "DLBDSMLUSL01"
+        ]
+      ],
+      "admission_requirements": "DLBDSMLSL01, DLBDSMLUSL01",
+      "selection_status": "required-core",
+      "assessment_summary": "Oral Assignment"
+    },
+    {
+      "code": "DLBAIICV",
+      "title": "Introduction to Computer Vision",
+      "credits": 5,
+      "workload_hours": 150,
+      "course_codes": [
+        "DLBAIICV01"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        3
+      ],
+      "scope": "core",
+      "source_pages": [
+        109
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "required-core",
+      "assessment_summary": "Exam, 90 minutes"
+    },
+    {
+      "code": "DLBAIPCV",
+      "title": "Project: Computer Vision",
+      "credits": 5,
+      "workload_hours": 150,
+      "course_codes": [
+        "DLBAIPCV01"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        3
+      ],
+      "scope": "core",
+      "source_pages": [
+        115
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "required-core",
+      "assessment_summary": "Written Assessment: Project Report"
+    },
+    {
+      "code": "DLBAIIRL",
+      "title": "Introduction to Reinforcement Learning",
+      "credits": 5,
+      "workload_hours": 150,
+      "course_codes": [
+        "DLBAIIRL01"
+      ],
+      "prerequisite_codes": [
+        "DLBDSNNDL01"
+      ],
+      "semester_groups": [
+        3
+      ],
+      "scope": "core",
+      "source_pages": [
+        121
+      ],
+      "prerequisite_groups": [
+        [
+          "DLBDSNNDL01"
+        ]
+      ],
+      "admission_requirements": "DLBDSNNDL01",
+      "selection_status": "required-core",
+      "assessment_summary": "Exam, 90 minutes"
+    },
+    {
+      "code": "DLBAIINLP",
+      "title": "Introduction to NLP",
+      "credits": 5,
+      "workload_hours": 150,
+      "course_codes": [
+        "DLBAIINLP01"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        4
+      ],
+      "scope": "core",
+      "source_pages": [
+        128
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "required-core",
+      "assessment_summary": "Exam, 90 minutes"
+    },
+    {
+      "code": "DLBAIPNLP",
+      "title": "Project: NLP",
+      "credits": 5,
+      "workload_hours": 150,
+      "course_codes": [
+        "DLBAIPNLP01"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        4
+      ],
+      "scope": "core",
+      "source_pages": [
+        134
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "required-core",
+      "assessment_summary": "Written Assessment: Project Report"
+    },
+    {
+      "code": "DLBCSIDPITS",
+      "title": "Introduction to Data Protection and Cyber Security",
+      "credits": 5,
+      "workload_hours": 150,
+      "course_codes": [
+        "DLBCSIDPITS01"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        4
+      ],
+      "scope": "core",
+      "source_pages": [
+        139
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "required-core",
+      "assessment_summary": "Exam, 90 minutes"
+    },
+    {
+      "code": "DLBDSDSSE",
+      "title": "Data Science Software Engineering",
+      "credits": 5,
+      "workload_hours": 150,
+      "course_codes": [
+        "DLBDSDSSE01"
+      ],
+      "prerequisite_codes": [
+        "DLBDSIPWP01",
+        "DLBDSIPWP01_D",
+        "DLBDSOOFPP01",
+        "IOBP01"
+      ],
+      "semester_groups": [
+        4
+      ],
+      "scope": "core",
+      "source_pages": [
+        145
+      ],
+      "prerequisite_groups": [
+        [
+          "DLBDSIPWP01",
+          "DLBDSIPWP01_D"
+        ],
+        [
+          "DLBDSOOFPP01",
+          "IOBP01"
+        ]
+      ],
+      "admission_requirements": "DLBDSIPWP01 or DLBDSIPWP01_D; DLBDSOOFPP01 or IOBP01",
+      "selection_status": "required-core",
+      "assessment_summary": "Exam, 90 minutes"
+    },
+    {
+      "code": "DLBDSMTP",
+      "title": "Project: From Model to Production",
+      "credits": 5,
+      "workload_hours": 150,
+      "course_codes": [
+        "DLBDSMTP01"
+      ],
+      "prerequisite_codes": [
+        "DLBDSDSSE01",
+        "DLBDSIPWP01",
+        "DLBDSOOFPP01"
+      ],
+      "semester_groups": [
+        4
+      ],
+      "scope": "core",
+      "source_pages": [
+        152
+      ],
+      "prerequisite_groups": [
+        [
+          "DLBDSDSSE01"
+        ],
+        [
+          "DLBDSIPWP01"
+        ],
+        [
+          "DLBDSOOFPP01"
+        ]
+      ],
+      "admission_requirements": "DLBDSDSSE01, DLBDSIPWP01, DLBDSOOFPP01",
+      "selection_status": "required-core",
+      "assessment_summary": "Oral Project Report"
+    },
+    {
+      "code": "DLBDSSECDS",
+      "title": "Seminar: Ethical Considerations in Data Science",
+      "credits": 5,
+      "workload_hours": 150,
+      "course_codes": [
+        "DLBDSSECDS01"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        4
+      ],
+      "scope": "core",
+      "source_pages": [
+        158
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "required-core",
+      "assessment_summary": "Written Assessment: Research Essay"
+    },
+    {
+      "code": "DLBMIUEX1_E",
+      "title": "User Experience",
+      "credits": 5,
+      "workload_hours": 150,
+      "course_codes": [
+        "DLBMIUEX01_E"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        5
+      ],
+      "scope": "semester-5-catalog",
+      "source_pages": [
+        165
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "not-identified-in-handbook",
+      "assessment_summary": "Exam, 90 minutes"
+    },
+    {
+      "code": "DLBMIUEX2_E",
+      "title": "UX-Project",
+      "credits": 5,
+      "workload_hours": 150,
+      "course_codes": [
+        "DLBMIUEX02_E"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        5
+      ],
+      "scope": "semester-5-catalog",
+      "source_pages": [
+        172
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "not-identified-in-handbook",
+      "assessment_summary": "Written Assessment: Project Report"
+    },
+    {
+      "code": "DLBAIPEAI",
+      "title": "Project: Edge AI",
+      "credits": 5,
+      "workload_hours": 150,
+      "course_codes": [
+        "DLBAIPEAI01"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        5
+      ],
+      "scope": "semester-5-catalog",
+      "source_pages": [
+        177
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "not-identified-in-handbook",
+      "assessment_summary": "Written Assessment: Project Report"
+    },
+    {
+      "code": "DLBROIR_E",
+      "title": "Introduction to Robotics",
+      "credits": 5,
+      "workload_hours": 150,
+      "course_codes": [
+        "DLBROIR01_E"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        5
+      ],
+      "scope": "semester-5-catalog",
+      "source_pages": [
+        183
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "not-identified-in-handbook",
+      "assessment_summary": "Exam or Written Assignment, 90 minutes"
+    },
+    {
+      "code": "DLBCSAPM",
+      "title": "Agile Project Management",
+      "credits": 5,
+      "workload_hours": 150,
+      "course_codes": [
+        "DLBCSAPM01"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        5
+      ],
+      "scope": "semester-5-catalog",
+      "source_pages": [
+        189
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "not-identified-in-handbook",
+      "assessment_summary": "Written Assessment: Project Report"
+    },
+    {
+      "code": "DLBDSEAD",
+      "title": "Autonomous Driving",
+      "credits": 10,
+      "workload_hours": 150,
+      "course_codes": [
+        "DLBDSEAD01",
+        "DLBDSEAD02"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        5,
+        6
+      ],
+      "scope": "semester-5-or-6-catalog",
+      "source_pages": [
+        195,
+        337
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "not-identified-in-handbook",
+      "assessment_summary": "Exam, 90 minutes plus Written Assessment: Research Essay"
+    },
+    {
+      "code": "DLBDSEAR",
+      "title": "Production Engineering, Automation and Robotics",
+      "credits": 10,
+      "workload_hours": 300,
+      "course_codes": [
+        "DLBDSEAR01",
+        "DLBDSEAR02"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        5,
+        6
+      ],
+      "scope": "semester-5-or-6-catalog",
+      "source_pages": [
+        205,
+        347
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "not-identified-in-handbook",
+      "assessment_summary": "Two exams, 90 minutes each"
+    },
+    {
+      "code": "DLBDSEDE",
+      "title": "Data Engineer",
+      "credits": 10,
+      "workload_hours": 300,
+      "course_codes": [
+        "DLBDSEDE01",
+        "DLBDSEDE02"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        5,
+        6
+      ],
+      "scope": "semester-5-or-6-catalog",
+      "source_pages": [
+        217,
+        359
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "not-identified-in-handbook",
+      "assessment_summary": "Exam, 90 minutes plus Portfolio"
+    },
+    {
+      "code": "DLBAIEDSPST",
+      "title": "Digital Signal Processing and Sensor Technology",
+      "credits": 10,
+      "workload_hours": 300,
+      "course_codes": [
+        "DLBROEICR01_E",
+        "DLBROST01_E"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        5,
+        6
+      ],
+      "scope": "semester-5-or-6-catalog",
+      "source_pages": [
+        228,
+        370
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "not-identified-in-handbook",
+      "assessment_summary": "Two exams, 90 minutes each"
+    },
+    {
+      "code": "DLBAIEDD",
+      "title": "Database Developer",
+      "credits": 10,
+      "workload_hours": 300,
+      "course_codes": [
+        "DLBCSDMDS01",
+        "DLBDSPBDM01"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        5,
+        6
+      ],
+      "scope": "semester-5-or-6-catalog",
+      "source_pages": [
+        239,
+        381
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "not-identified-in-handbook",
+      "assessment_summary": "Exam, 90 minutes plus Portfolio"
+    },
+    {
+      "code": "DLBCSEBI",
+      "title": "Business Intelligence",
+      "credits": 10,
+      "workload_hours": 300,
+      "course_codes": [
+        "DLBCSEBI01",
+        "DLBCSEBI02"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        5,
+        6
+      ],
+      "scope": "semester-5-or-6-catalog",
+      "source_pages": [
+        251,
+        393
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "not-identified-in-handbook",
+      "assessment_summary": "Exam, 90 minutes plus Written Assessment: Project Report"
+    },
+    {
+      "code": "DLBDSEDA",
+      "title": "Data Analyst",
+      "credits": 10,
+      "workload_hours": 300,
+      "course_codes": [
+        "DLBDSEDA01",
+        "DLBDSEDA02"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        5,
+        6
+      ],
+      "scope": "semester-5-or-6-catalog",
+      "source_pages": [
+        258,
+        400
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "not-identified-in-handbook",
+      "assessment_summary": "Exam, 90 minutes plus Portfolio"
+    },
+    {
+      "code": "DLBMIAMVR_E",
+      "title": "Augmented, Mixed and Virtual Reality",
+      "credits": 10,
+      "workload_hours": 300,
+      "course_codes": [
+        "DLBMIAMVR01_E",
+        "DLBMIAMVR02_E"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        5,
+        6
+      ],
+      "scope": "semester-5-or-6-catalog",
+      "source_pages": [
+        268,
+        410
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "not-identified-in-handbook",
+      "assessment_summary": "Exam, 90 minutes plus Written Assessment: Project Report"
+    },
+    {
+      "code": "DLBDSEIMB",
+      "title": "International Marketing and Branding",
+      "credits": 10,
+      "workload_hours": 300,
+      "course_codes": [
+        "DLBDSEIMB01",
+        "DLBDSEIMB02"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        6
+      ],
+      "scope": "semester-6-catalog",
+      "source_pages": [
+        282,
+        423
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "not-identified-in-handbook",
+      "assessment_summary": "Two exams, 90 minutes each"
+    },
+    {
+      "code": "DLBDSEAS",
+      "title": "Applied Sales",
+      "credits": 10,
+      "workload_hours": 300,
+      "course_codes": [
+        "DLBDSEAS01",
+        "DLBDSEAS02"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        6
+      ],
+      "scope": "semester-6-catalog",
+      "source_pages": [
+        295,
+        436
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "not-identified-in-handbook",
+      "assessment_summary": "Exam plus Exam or Advanced Workbook, 90 minutes"
+    },
+    {
+      "code": "DLBDSESCM",
+      "title": "Supply Chain Management",
+      "credits": 10,
+      "workload_hours": 300,
+      "course_codes": [
+        "DLBDSESCM01",
+        "DLBDSESCM02"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        6
+      ],
+      "scope": "semester-6-catalog",
+      "source_pages": [
+        306,
+        447
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "not-identified-in-handbook",
+      "assessment_summary": "Exam plus Exam or Advanced Workbook, 90 minutes"
+    },
+    {
+      "code": "DLBCSEITPAM",
+      "title": "IT project and architecture management",
+      "credits": 10,
+      "workload_hours": 300,
+      "course_codes": [
+        "DLBCSEITPAM01",
+        "DLBCSEITPAM02"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        6
+      ],
+      "scope": "semester-6-catalog",
+      "source_pages": [
+        317,
+        458
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "not-identified-in-handbook",
+      "assessment_summary": "Two exams, 90 minutes each"
+    },
+    {
+      "code": "DLBKPSWPMCI_E",
+      "title": "Psychology of Human Computer Interaction",
+      "credits": 10,
+      "workload_hours": 300,
+      "course_codes": [
+        "DLBUXEP01_E",
+        "DLBUXHCI01_E"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        6
+      ],
+      "scope": "semester-6-catalog",
+      "source_pages": [
+        328,
+        469
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "not-identified-in-handbook",
+      "assessment_summary": "Two exams, 90 minutes each"
+    },
+    {
+      "code": "DLFSWI_E",
+      "title": "Foreign Language Italian",
+      "credits": 10,
+      "workload_hours": 300,
+      "course_codes": [
+        "DLFSWI01_E",
+        "DLFSI01_E"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        6
+      ],
+      "scope": "semester-6-catalog",
+      "source_pages": [
+        478
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "not-identified-in-handbook",
+      "assessment_summary": "Participation Certificate plus Exam, 90 minutes"
+    },
+    {
+      "code": "DLFSWF_E",
+      "title": "Foreign Language French",
+      "credits": 10,
+      "workload_hours": 300,
+      "course_codes": [
+        "DLFSWF01_E",
+        "DLFSF01_E"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        6
+      ],
+      "scope": "semester-6-catalog",
+      "source_pages": [
+        488
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "not-identified-in-handbook",
+      "assessment_summary": "Participation Certificate plus Exam, 90 minutes"
+    },
+    {
+      "code": "DLFSWS_E",
+      "title": "Foreign Language Spanish",
+      "credits": 10,
+      "workload_hours": 300,
+      "course_codes": [
+        "DLFSWS01_E",
+        "DLFSS01_E"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        6
+      ],
+      "scope": "semester-6-catalog",
+      "source_pages": [
+        498
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "not-identified-in-handbook",
+      "assessment_summary": "Participation Certificate plus Exam, 90 minutes"
+    },
+    {
+      "code": "DLFSWG",
+      "title": "Foreign Language German",
+      "credits": 10,
+      "workload_hours": 300,
+      "course_codes": [
+        "DLFSWG01",
+        "DLFSG01"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        6
+      ],
+      "scope": "semester-6-catalog",
+      "source_pages": [
+        508
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "not-identified-in-handbook",
+      "assessment_summary": "Participation Certificate plus Exam, 90 minutes"
+    },
+    {
+      "code": "DLBSG_E",
+      "title": "Studium Generale",
+      "credits": 10,
+      "workload_hours": 300,
+      "course_codes": [
+        "DLBSG01_E",
+        "DLBSG02_E"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        6
+      ],
+      "scope": "semester-6-catalog",
+      "source_pages": [
+        518
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "not-identified-in-handbook",
+      "assessment_summary": "See the two selected IU courses"
+    },
+    {
+      "code": "FSINTER",
+      "title": "Internship",
+      "credits": 10,
+      "workload_hours": 300,
+      "course_codes": [
+        "FSINTER01"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        6
+      ],
+      "scope": "semester-6-catalog",
+      "source_pages": [
+        526
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "not-identified-in-handbook",
+      "assessment_summary": "Internship Reflection Paper (passed / not passed)"
+    },
+    {
+      "code": "DLBKAENT_E",
+      "title": "Career Development",
+      "credits": 10,
+      "workload_hours": 300,
+      "course_codes": [
+        "DLBKAENT01_E",
+        "DLBKAENT02_E"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        6
+      ],
+      "scope": "semester-6-catalog",
+      "source_pages": [
+        531
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "not-identified-in-handbook",
+      "assessment_summary": "Advanced Workbook plus Concept Presentation"
+    },
+    {
+      "code": "DLBBT",
+      "title": "Bachelor Thesis",
+      "credits": 10,
+      "workload_hours": 300,
+      "course_codes": [
+        "DLBBT01",
+        "DLBBT02"
+      ],
+      "prerequisite_codes": [],
+      "semester_groups": [
+        6
+      ],
+      "scope": "semester-6-catalog",
+      "source_pages": [
+        543
+      ],
+      "prerequisite_groups": [],
+      "admission_requirements": "none",
+      "selection_status": "not-identified-in-handbook",
+      "assessment_summary": "Bachelor Thesis plus Colloquium"
+    }
+  ],
+  "constraints": {
+    "core_credits": 120,
+    "total_credits": 180,
+    "later_credits": 60,
+    "fixed_schedule": "Semesters 1-4 are explicitly listed in the handbook contents.",
+    "later_selection": "The handbook does not identify the learner's selected semester-5/6 modules; catalog membership is not a choice.",
+    "term_and_weight": "Every module page says Module Type, Semester / Term and Weight of Module: see curriculum."
+  },
+  "anomalies": [
+    {
+      "code": "DLBDSEAD",
+      "kind": "credit-workload-mismatch",
+      "detail": "Handbook lists 10 CP and 150 hours; comparable 10-CP modules list 300 hours. Retained without correction."
+    }
+  ]
+}

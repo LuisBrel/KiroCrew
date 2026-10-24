@@ -2,6 +2,31 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.17.0 — 2026-10-24: handbook-backed schedule and no-plan drift warning
+
+- **The complete supplied handbook is recorded rather than inferred.** The app now carries a
+  50-module catalog extracted from the IU BAAI module handbook dated 23 April 2024, including
+  module/course codes, CP, workload, assessment summary, prerequisite groups, catalog semester
+  membership and source page. The owner-supplied PDF and page-preserving text are retained only
+  in private app data.
+- **A recognized equivalent never becomes duplicate credit.** `DLBIAWITT` Introduction to
+  Academic Work for IT and Technology is recorded as satisfying `DLBCSIAW`; the requirement
+  remains one five-credit module and the equivalent records zero additional credit.
+- **The scheduled target and no-plan drift are separate.** A scheduled result reaches the supplied
+  17 March 2028 target only by meeting the required credit pace. Continuing the old recorded
+  pace projects 15 July 2035, while stopping new credit has no projected graduation date. The
+  drift comparison is labelled as a deterrent, not a proposed plan.
+- **The handbook's scope is explicit.** Semesters 1-4 fix 24 core modules and 120 CP. Semesters
+  5-6 contain a catalog of options and later components, but the handbook does not identify the
+  learner's selected electives. Repeated catalog entries count once, and unconfirmed choices are
+  not presented as pending credit.
+- **Prerequisite availability drives the next action.** Inferential Statistics depends on
+  Probability and Descriptive Statistics; the ML chain depends on both mathematics and statistics
+  modules; Deep Learning depends on both ML modules; Reinforcement Learning depends on Deep
+  Learning. Modules with unmet prerequisite groups remain visible but are not actionable.
+- **Known handbook discrepancies remain visible.** Autonomous Driving is recorded exactly as
+  listed: 10 CP with a 150-hour workload, unlike comparable 10-CP modules.
+
 ## 0.16.0 — 2026-10-24: degree position, learning rate, accountability, and hardening
 
 - **Home now opens with the degree position.** A new Degree tab and a prominent Home career card

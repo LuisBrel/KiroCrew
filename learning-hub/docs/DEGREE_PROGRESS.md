@@ -13,6 +13,27 @@ It is not shipped in source, and the template contains no name, matriculation
 number or transcript grades. Updates are bounded, validated, written atomically,
 and retain a timestamped backup.
 
+The app also carries a structured catalog extracted from the owner-supplied IU
+BAAI module handbook dated 23 April 2024. It records 50 unique modules, their
+course codes, CP, workload, assessments, admission prerequisites, catalog
+semester groups and source pages. The source catalog has no learner data; the
+owner-supplied PDF and extracted text are retained only in private app data.
+
+Four layers stay distinct:
+
+1. The first four semester groups are fixed in the handbook contents: 24 core
+   modules, 120 CP.
+2. Semesters 5 and 6 list catalog options and later components. Repeated entries
+   are one module, never duplicate credit.
+3. The supplied handbook does not identify the learner's selected specialization
+   or other semester-5/6 choices.
+4. Transcript status and recognized equivalents come from the learner's record,
+   not from catalog membership.
+
+A recognized equivalent names the requirement it satisfies but applies zero
+additional credits. For example, `DLBIAWITT` may satisfy `DLBCSIAW` without
+creating a second five-credit award.
+
 ## API
 
 `GET /apps/learning-hub/api/study/degree` returns the current position:
@@ -28,13 +49,13 @@ and retain a timestamped backup.
 `POST /apps/learning-hub/api/study/degree` accepts either:
 
 ```json
-{"plan": {"program": {}, "modules": [], "later_credits": {}, "evidence": {}}, "op_id": "..."}
+{"plan": {"program": {}, "modules": [], "later_credits": {}, "recognitions": [], "handbook": {}, "evidence": {}}, "op_id": "..."}
 ```
 
 or a single module update:
 
 ```json
-{"module_code": "DLBDSMFC01", "status": "passed", "grade": "2,7",
+{"module_code": "DLBDSMFC", "status": "passed", "grade": "2,7",
  "score": "72 / 100", "completed_at": "2026-11-01", "credits": 5, "op_id": "..."}
 ```
 
@@ -49,6 +70,12 @@ The response also exposes a second rate using only modules completed on or after
 the start date, because recognised pre-start work can otherwise inflate the
 historical pace. A linear projection is an alarm, not a guarantee: workload,
 exam timing and credit recognition can change the date.
+
+The response separates the scheduled graduation target from the no-plan drift
+scenario. The scheduled scenario exists only if the remaining credit follows the
+required pace. The no-plan scenario continues the old credited pace and reports
+its projected date and days beyond the target as a deterrent. A paused scenario
+has no graduation date while credit does not increase.
 
 Study time is a separate measurement. The same screen reports timer-confirmed
 minutes for today, the last 7 days, the last 30 days and the last 365 days,

@@ -7,38 +7,60 @@
 const API = '/apps/learning-hub/api';
 
 const passed = [
-  {code: 'DLBCSIAW01', title: 'Introduction to Academic Work', credits: 5, status: 'passed',
+  {code: 'DLBCSIAW', title: 'Introduction to Academic Work', credits: 5, status: 'passed',
     semester: 1, grade: 'Passed', score: '', completed_at: '2024-10-30', learning_hub_course_id: ''},
-  {code: 'DLBDSEAIS01', title: 'Artificial Intelligence', credits: 5, status: 'passed',
+  {code: 'DLBDSEAIS1', title: 'Artificial Intelligence', credits: 5, status: 'passed',
     semester: 1, grade: '2,3', score: '76.6 / 100', completed_at: '2025-08-06', learning_hub_course_id: 'artificial-intelligence'},
-  {code: 'DLBDSIPWP01', title: 'Introduction to Programming with Python', credits: 5, status: 'passed',
+  {code: 'DLBDSIPWP', title: 'Introduction to Programming with Python', credits: 5, status: 'passed',
     semester: 1, grade: '2,3', score: '78.8 / 100', completed_at: '2025-10-31', learning_hub_course_id: 'python'},
-  {code: 'DLBCSCW01', title: 'Collaborative Work', credits: 5, status: 'passed',
+  {code: 'DLBCSCW', title: 'Collaborative Work', credits: 5, status: 'passed',
     semester: 1, grade: '3,0', score: '70 / 100', completed_at: '2026-03-21', learning_hub_course_id: 'communication-business'},
-  {code: 'DLBDSCC01', title: 'Cloud Computing', credits: 5, status: 'passed',
+  {code: 'DLBDSCC', title: 'Cloud Computing', credits: 5, status: 'passed',
     semester: 2, grade: '2,0', score: '82.2 / 100', completed_at: '2026-07-07', learning_hub_course_id: 'cloud-computing'},
 ];
 
 const enrolled = [
-  {code: 'DLBDSMFC01', title: 'Mathematics: Analysis', credits: 5, status: 'enrolled',
+  {code: 'DLBDSMFC', title: 'Mathematics: Analysis', credits: 5, status: 'enrolled',
     semester: 1, grade: '', score: '', completed_at: null, learning_hub_course_id: 'math-analysis'},
-  {code: 'DLBDSSPDS01-01', title: 'Statistics - Probability and Descriptive Statistics', credits: 5, status: 'enrolled',
+  {code: 'DLBDSSPDS-01', title: 'Statistics: Probability and Descriptive Statistics', credits: 5, status: 'enrolled',
     semester: 1, grade: '', score: '', completed_at: null, learning_hub_course_id: 'statistics'},
-  {code: 'DLBCSIDM01', title: 'Intercultural and Ethical Decision-Making', credits: 5, status: 'enrolled',
+  {code: 'DLBCSIDM', title: 'Intercultural and Ethical Decision-Making', credits: 5, status: 'enrolled',
     semester: 2, grade: '', score: '', completed_at: null, learning_hub_course_id: 'interdisciplinary-knowledge'},
+  {code: 'DLBAIICV', title: 'Introduction to Computer Vision', credits: 5, status: 'enrolled',
+    semester: 3, grade: '', score: '', completed_at: null, learning_hub_course_id: 'computer-vision'},
 ];
 
 const pending = [
-  {code: 'DLBDSOOFPP01', title: 'Project: Object-Oriented and Functional Programming with Python', credits: 5,
+  {code: 'DLBDSOOFPP', title: 'Object Oriented and Functional Programming with Python', credits: 5,
     status: 'pending', semester: 2, grade: '', score: '', completed_at: null, learning_hub_course_id: 'python'},
-  {code: 'DLBDSMFLA01', title: 'Mathematics: Linear Algebra', credits: 5,
+  {code: 'DLBDSMFLA', title: 'Mathematics: Linear Algebra', credits: 5,
     status: 'pending', semester: 2, grade: '', score: '', completed_at: null, learning_hub_course_id: ''},
-  {code: 'DLBDSSIS01', title: 'Statistics - Inferential Statistics', credits: 5,
+  {code: 'DLBDSSIS', title: 'Statistics - Inferential Statistics', credits: 5,
     status: 'pending', semester: 2, grade: '', score: '', completed_at: null, learning_hub_course_id: ''},
-  {code: 'DLBSEPCP01_E', title: 'Project: Cloud Programming', credits: 5,
-    status: 'pending', semester: 2, grade: '', score: '', completed_at: null, learning_hub_course_id: ''},
-  {code: 'DLBAIICV01', title: 'Introduction to Computer Vision', credits: 5,
+  {code: 'DLBSEPCP_E', title: 'Cloud Programming', credits: 5,
+    status: 'pending', semester: 2, grade: '', score: '', completed_at: null, learning_hub_course_id: 'cloud-computing'},
+  {code: 'DLBDSMLSL', title: 'Machine Learning - Supervised Learning', credits: 5,
+    status: 'pending', semester: 3, grade: '', score: '', completed_at: null, learning_hub_course_id: ''},
+  {code: 'DLBDSMLUSL', title: 'Machine Learning - Unsupervised Learning and Feature Engineering', credits: 5,
+    status: 'pending', semester: 3, grade: '', score: '', completed_at: null, learning_hub_course_id: ''},
+  {code: 'DLBDSNNDL', title: 'Neural Nets and Deep Learning', credits: 5,
+    status: 'pending', semester: 3, grade: '', score: '', completed_at: null, learning_hub_course_id: ''},
+  {code: 'DLBAIPCV', title: 'Project: Computer Vision', credits: 5,
     status: 'pending', semester: 3, grade: '', score: '', completed_at: null, learning_hub_course_id: 'computer-vision'},
+  {code: 'DLBAIIRL', title: 'Introduction to Reinforcement Learning', credits: 5,
+    status: 'pending', semester: 3, grade: '', score: '', completed_at: null, learning_hub_course_id: ''},
+  {code: 'DLBAIINLP', title: 'Introduction to NLP', credits: 5,
+    status: 'pending', semester: 4, grade: '', score: '', completed_at: null, learning_hub_course_id: ''},
+  {code: 'DLBAIPNLP', title: 'Project: NLP', credits: 5,
+    status: 'pending', semester: 4, grade: '', score: '', completed_at: null, learning_hub_course_id: ''},
+  {code: 'DLBCSIDPITS', title: 'Introduction to Data Protection and Cyber Security', credits: 5,
+    status: 'pending', semester: 4, grade: '', score: '', completed_at: null, learning_hub_course_id: ''},
+  {code: 'DLBDSDSSE', title: 'Data Science Software Engineering', credits: 5,
+    status: 'pending', semester: 4, grade: '', score: '', completed_at: null, learning_hub_course_id: ''},
+  {code: 'DLBDSMTP', title: 'Project: From Model to Production', credits: 5,
+    status: 'pending', semester: 4, grade: '', score: '', completed_at: null, learning_hub_course_id: ''},
+  {code: 'DLBDSSECDS', title: 'Seminar: Ethical Considerations in Data Science', credits: 5,
+    status: 'pending', semester: 4, grade: '', score: '', completed_at: null, learning_hub_course_id: ''},
 ];
 
 export const DEGREE = {
@@ -55,11 +77,12 @@ export const DEGREE = {
   source: {kind: 'learner-supplied-transcript', source: 'IU examination results export', source_date: '2026-10-24'},
   verification: {
     credits: 'Only modules explicitly marked passed count toward completed credits.',
-    curriculum: 'The first four semesters use the local IU handbook map; later elective choices require individual verification.',
+    curriculum: 'The supplied IU handbook fixes semesters 1-4 but does not identify the selected semester-5/6 modules or the learner\'s individualized curriculum.',
   },
   totals: {
     total_credits: 180, passed_credits: 25, remaining_credits: 155,
-    passed_modules: 5, enrolled_modules: 3, pending_modules: 25,
+    enrolled_credits: 20, pending_credits: 75, later_credits: 60,
+    passed_modules: 5, enrolled_modules: 4, pending_modules: 15,
     credit_ratio: 0.138889, elapsed_days: 514, remaining_days: 510, total_days: 1024,
     elapsed_ratio: 0.501953, pace_gap_ratio: -0.363064, status: 'behind',
   },
@@ -85,6 +108,23 @@ export const DEGREE = {
     pace_gap_multiple: 6.249,
     projected_graduation_at_observed_pace: '2035-07-15',
   },
+  scenarios: {
+    scheduled: {
+      label: 'Scheduled completion', projected_graduation_date: '2028-03-17',
+      condition: 'Only if the remaining 155 credits follow the plan.',
+    },
+    no_planned_change: {
+      label: 'No planned change', basis: 'Continues the average credited pace since programme start.',
+      projected_graduation_date: '2035-07-15', days_after_expected: 2676,
+      projected_graduation_excluding_prestart: '2038-01-26',
+      days_after_expected_excluding_prestart: 3602,
+      warning: 'This is a deterrent projection from the old pace, not a proposed plan.',
+    },
+    paused: {
+      label: 'No further credit', projected_graduation_date: null,
+      condition: 'No graduation date can be projected while credit remains at its current total.',
+    },
+  },
   workload: {
     basis: 'planning estimate: 25 and 30 workload hours per ECTS credit',
     remaining_credits: 155,
@@ -94,16 +134,35 @@ export const DEGREE = {
   semesters: [
     {semester: 1, passed_modules: 4, enrolled_modules: 2, pending_modules: 0, passed_credits: 20, planned_credits: 30},
     {semester: 2, passed_modules: 1, enrolled_modules: 1, pending_modules: 4, passed_credits: 5, planned_credits: 30},
-    {semester: 3, passed_modules: 0, enrolled_modules: 0, pending_modules: 6, passed_credits: 0, planned_credits: 30},
+    {semester: 3, passed_modules: 0, enrolled_modules: 1, pending_modules: 5, passed_credits: 0, planned_credits: 30},
+    {semester: 4, passed_modules: 0, enrolled_modules: 0, pending_modules: 6, passed_credits: 0, planned_credits: 30},
   ],
   modules: {passed, enrolled, pending},
+  available_modules: [pending[0], pending[1]],
+  recognitions: [{
+    code: 'DLBIAWITT', title: 'Introduction to Academic Work for IT and Technology',
+    satisfies: ['DLBCSIAW'], status: 'recognized-equivalent', credits_applied: 0,
+    evidence: 'Owner-supplied transcript and explanation',
+    note: 'Not separately evaluated. It satisfies the Academic Work requirement through the passed DLBCSIAW module and adds no duplicate credit.',
+  }],
+  handbook: {
+    state: 'ready', title: 'Module Handbook - Bachelor of Science Applied Artificial Intelligence',
+    as_of: '2024-04-23', page_count: 551,
+    catalog: {semester_groups: {1: ['DLBCSIAW'], 2: ['DLBDSMFLA'], 3: ['DLBDSMLSL'], 4: ['DLBAIINLP'],
+      5: ['A','B','C','D','E','F','G','H','I','J','K','L','M'],
+      6: ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U']}},
+  },
+  plan_completeness: {
+    fixed_core_modules: 24, fixed_core_credits: 120, later_credit_selection_known: false,
+    note: 'The supplied handbook identifies the core and catalog options but not the individual semester-5/6 selection.',
+  },
   later_credits: {
     credits: 60,
-    label: 'Specialization, internship, career development, thesis and colloquium; the individual elective selection requires current official verification.',
+    label: 'Semester 5-6 specialization, language/Studium Generale, internship, career development and thesis choices. The supplied handbook lists options but does not identify the individual selected curriculum.',
   },
   next_actions: [
-    {kind: 'finish-enrolled', module_code: 'DLBDSMFC01', text: 'Secure Mathematics: Analysis next; it is enrolled but still pending a result.'},
-    {kind: 'start-pending', module_code: 'DLBDSOOFPP01', text: 'Then start the Object-Oriented and Functional Programming project.'},
+    {kind: 'finish-enrolled', module_code: 'DLBDSMFC', text: 'Secure Mathematics: Analysis next; it is enrolled but still pending a result.'},
+    {kind: 'start-pending', module_code: 'DLBDSOOFPP', text: 'Then start Object Oriented and Functional Programming with Python.'},
     {kind: 'log-session', text: 'Start one focus session today so the pace uses observed work, not intentions.'},
   ],
 };

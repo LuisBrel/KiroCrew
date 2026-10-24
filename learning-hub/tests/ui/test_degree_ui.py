@@ -14,12 +14,14 @@ def test_degree_projection_is_derived_only_from_explicit_passed_modules(run_node
 import * as degree from {json.dumps(degree_url)};
 import {{DEGREE}} from {json.dumps(fixture_url)};
 const pulse = degree.degreePulse(DEGREE);
-const intro = DEGREE.modules.passed.find(m => m.code === 'DLBCSIAW01');
+const intro = DEGREE.modules.passed.find(m => m.code === 'DLBCSIAW');
 console.log(JSON.stringify({{
   pulse,
   prestart: degree.prestart(intro, DEGREE.program),
-  current: degree.prestart(DEGREE.modules.passed.find(m => m.code === 'DLBDSEAIS01'), DEGREE.program),
-  formatted: [degree.pct(pulse.creditRatio), degree.rate(pulse.requiredMonth)]
+  current: degree.prestart(DEGREE.modules.passed.find(m => m.code === 'DLBDSEAIS1'), DEGREE.program),
+  formatted: [degree.pct(pulse.creditRatio), degree.rate(pulse.requiredMonth)],
+  delay: degree.noPlanDelay(DEGREE.scenarios.no_planned_change),
+  groups: degree.catalogueGroups(DEGREE)
 }}));
 """)
     assert out['pulse']['status']['key'] == 'behind'
@@ -28,6 +30,8 @@ console.log(JSON.stringify({{
     assert out['pulse']['observedMonth'] == 1.459144 and out['pulse']['requiredMonth'] == 9.117647
     assert out['prestart'] is True and out['current'] is False
     assert out['formatted'] == ['13.9%', '9.12']
+    assert out['delay'] == '2,676 days later · about 7.3 years'
+    assert out['groups']['5'] == 13 and out['groups']['6'] == 21
 
 
 def test_home_shows_the_immediate_degree_position(harness):
@@ -39,6 +43,9 @@ def test_home_shows_the_immediate_degree_position(harness):
     assert '25 of 180 credits' in text and '13.9%' in text
     assert '50.2%' in text and '155 credits remain' in text
     assert '2.13 credits/week' in text and '9.12 per 30 days' in text
+    drift = card.locator('[data-part="career-drift"]').inner_text()
+    assert 'Scheduled target: 17 Mar 2028' in drift
+    assert 'old pace projects 15 Jul 2035' in drift
     assert h.non_file_requests() == []
     assert h.app_errors() == []
 
@@ -58,19 +65,41 @@ def test_degree_tab_separates_time_credit_rate_modules_and_projection(harness):
     assert '9.118' in panel.locator('[data-part="rate-table"]').inner_text()
     assert 'one 5-credit module every 16.5 days' in hero.inner_text()
     assert '6.25×' in hero.inner_text()
-    assert '2035' in panel.locator('[data-part="degree-forecast"]').inner_text()
+    scenarios = panel.locator('[data-part="plan-scenarios"]').inner_text()
+    assert '17 Mar 2028' in scenarios and '15 Jul 2035' in scenarios
+    assert '2,676 days later' in scenarios and 'old pace is a deterrent, not the plan' in scenarios
+    assert 'No further credit: no graduation date can be projected.' in scenarios
     assert '3,875 hours' in panel.locator('[data-part="degree-workload"]').inner_text()
     assert '4,650 hours' in panel.locator('[data-part="degree-workload"]').inner_text()
     passed = panel.locator('[data-part="passed-modules"]')
     assert passed.locator('li').count() == 5
-    intro = passed.locator('li[data-module="DLBCSIAW01"]')
+    intro = passed.locator('li[data-module="DLBCSIAW"]')
     assert intro.locator('[data-part="pre-start"]').inner_text() == 'Before programme start'
     assert 'Artificial Intelligence' in passed.inner_text()
     assert 'Cloud Computing' in passed.inner_text()
-    assert panel.locator('[data-part="enrolled-modules"] li').count() == 3
-    assert panel.locator('[data-part="pending-modules"] li').count() == 5
+    assert panel.locator('[data-part="enrolled-modules"] li').count() == 4
+    assert panel.locator('[data-part="pending-modules"] li').count() == 15
     assert 'Secure Mathematics: Analysis next' in panel.locator('[data-part="next-actions"]').inner_text()
     assert h.non_file_requests() == []
+    assert h.app_errors() == []
+
+
+def test_credit_mix_handbook_and_recognition_keep_catalog_truth_separate(harness):
+    h = harness()
+    page = h.open(FIXTURES, '#/math-analysis')
+    page.locator('#lh-tab-degree').click()
+    mix = page.wait_for_selector('[data-part="credit-mix"]').inner_text()
+    assert '25 credits' in mix and '20 credits' in mix and '75 credits' in mix and '60 credits' in mix
+    assert 'selection not archived' in mix
+
+    handbook = page.wait_for_selector('[data-part="handbook-route"]').inner_text()
+    assert '24 modules' in handbook and '120 credits' in handbook
+    assert '13 entries' in handbook and '21 entries' in handbook
+    assert 'does not show which semester-5/6 options were selected' in handbook
+
+    rec = page.wait_for_selector('[data-part="recognition-equivalents"]').inner_text()
+    assert 'DLBIAWITT' in rec and 'DLBCSIAW' in rec
+    assert '0 additional credits' in rec
     assert h.app_errors() == []
 
 

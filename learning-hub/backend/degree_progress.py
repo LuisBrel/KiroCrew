@@ -21,6 +21,7 @@ from pathlib import Path
 
 SCHEMA = "learning-hub.degree-progress/v1"
 MAX_RECORD_BYTES = 256 * 1024
+MAX_HANDBOOK_BYTES = 256 * 1024
 MAX_MODULES = 128
 STATUSES = ("passed", "enrolled", "pending", "deferred", "unknown")
 _CODE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
@@ -39,6 +40,10 @@ def progress_path() -> Path:
 
 def template_path() -> Path:
     return Path(__file__).resolve().parents[1] / "setup" / "degree-progress.template.json"
+
+
+def handbook_path() -> Path:
+    return Path(__file__).resolve().parents[1] / "setup" / "baai-handbook-catalog.json"
 
 
 def now_utc() -> str:
@@ -77,12 +82,27 @@ def _credits(value, field: str = "credits", *, required: bool = True):
     return value
 
 
+def _code_list(value, field: str, limit: int = 32) -> list[str]:
+    if value is None:
+        return []
+    if not isinstance(value, list) or len(value) > limit:
+        raise ValueError(f"{field} must be a list of at most {limit} codes")
+    out = []
+    for item in value:
+        if not isinstance(item, str) or not _CODE.fullmatch(item):
+            raise ValueError(f"{field} contains an invalid code")
+        if item not in out:
+            out.append(item)
+    return out
+
+
 def _module(raw: dict, index: int) -> dict:
     if not isinstance(raw, dict):
         raise ValueError(f"module {index + 1} must be an object")
     unknown = set(raw) - {
         "code", "title", "credits", "status", "semester", "grade", "score",
-        "completed_at", "learning_hub_course_id",
+        "completed_at", "learning_hub_course_id", "course_codes", "workload_hours",
+        "exam_type", "prerequisite_codes", "prerequisite_groups", "source_pages", "module_type",
     }
     if unknown:
         raise ValueError("Unsupported module field: " + ", ".join(sorted(unknown)))
@@ -102,6 +122,25 @@ def _module(raw: dict, index: int) -> dict:
                       128, required=False)
     if course_id and not _COURSE_ID.fullmatch(course_id):
         raise ValueError(f"modules[{index}].learning_hub_course_id is invalid")
+    workload = raw.get("workload_hours")
+    if workload is not None and (type(workload) is not int or workload < 1 or workload > 2000):
+        raise ValueError(f"modules[{index}].workload_hours must be from 1 to 2000")
+    source_pages = raw.get("source_pages", [])
+    if not isinstance(source_pages, list) or len(source_pages) > 32 \
+            or any(type(page) is not int or page < 1 or page > 2000 for page in source_pages):
+        raise ValueError(f"modules[{index}].source_pages must contain page numbers from 1 to 2000")
+    prerequisite_groups = raw.get("prerequisite_groups")
+    if prerequisite_groups is None:
+        prerequisite_groups = [[code] for code in _code_list(
+            raw.get("prerequisite_codes"), f"modules[{index}].prerequisite_codes")]
+    if not isinstance(prerequisite_groups, list) or len(prerequisite_groups) > 16:
+        raise ValueError(f"modules[{index}].prerequisite_groups must be a list")
+    clean_groups = [
+        _code_list(group, f"modules[{index}].prerequisite_groups[{group_index}]", limit=16)
+        for group_index, group in enumerate(prerequisite_groups)
+    ]
+    if any(not group for group in clean_groups):
+        raise ValueError(f"modules[{index}].prerequisite_groups cannot contain an empty group")
     return {
         "code": code,
         "title": _text(raw.get("title"), f"modules[{index}].title", 300),
@@ -112,6 +151,13 @@ def _module(raw: dict, index: int) -> dict:
         "score": _text(raw.get("score"), f"modules[{index}].score", 32, required=False),
         "completed_at": completed.isoformat() if completed else None,
         "learning_hub_course_id": course_id,
+        "course_codes": _code_list(raw.get("course_codes"), f"modules[{index}].course_codes"),
+        "workload_hours": workload,
+        "exam_type": _text(raw.get("exam_type"), f"modules[{index}].exam_type", 300, required=False),
+        "prerequisite_codes": list(dict.fromkeys(code for group in clean_groups for code in group)),
+        "prerequisite_groups": clean_groups,
+        "source_pages": list(dict.fromkeys(source_pages)),
+        "module_type": _text(raw.get("module_type"), f"modules[{index}].module_type", 64, required=False),
     }
 
 
@@ -133,7 +179,7 @@ def _dedupe_modules(modules: list[dict]) -> list[dict]:
         winner = row if status_rank[row["status"]] > status_rank[old["status"]] else old
         loser = old if winner is row else row
         merged = dict(winner)
-        for key in ("title", "grade", "score", "learning_hub_course_id"):
+        for key in ("title", "grade", "score", "learning_hub_course_id", "exam_type", "module_type"):
             if merged.get(key) and loser.get(key) and merged[key] != loser[key]:
                 raise ValueError(f"Conflicting {key} for module {row['code']}")
             merged[key] = merged.get(key) or loser.get(key)
@@ -145,8 +191,72 @@ def _dedupe_modules(modules: list[dict]) -> list[dict]:
             merged["completed_at"] = max(merged["completed_at"], loser["completed_at"])
         else:
             merged["completed_at"] = merged["completed_at"] or loser["completed_at"]
+        for key in ("course_codes", "prerequisite_codes", "source_pages"):
+            merged[key] = list(dict.fromkeys((merged.get(key) or []) + (loser.get(key) or [])))
+        if not merged.get("prerequisite_groups"):
+            merged["prerequisite_groups"] = loser.get("prerequisite_groups", [])
+        if merged.get("workload_hours") is None:
+            merged["workload_hours"] = loser.get("workload_hours")
         by_code[row["code"]] = merged
     return sorted(by_code.values(), key=lambda m: (m["semester"], m["code"]))
+
+
+def _recognition(raw: dict, index: int) -> dict:
+    if not isinstance(raw, dict):
+        raise ValueError(f"recognition {index + 1} must be an object")
+    allowed = {"code", "title", "satisfies", "status", "credits_applied", "evidence", "note"}
+    if set(raw) - allowed:
+        raise ValueError("Unsupported recognition field")
+    status = raw.get("status")
+    if status != "recognized-equivalent":
+        raise ValueError("recognition.status must be recognized-equivalent")
+    applies = _credits(raw.get("credits_applied", 0), f"recognitions[{index}].credits_applied")
+    if applies:
+        raise ValueError("A recognized equivalent must not add duplicate credit")
+    satisfies = _code_list(raw.get("satisfies"), f"recognitions[{index}].satisfies")
+    if not satisfies:
+        raise ValueError(f"recognitions[{index}].satisfies must name the required module")
+    code = _text(raw.get("code"), f"recognitions[{index}].code", 64)
+    if not _CODE.fullmatch(code):
+        raise ValueError(f"recognitions[{index}].code is invalid")
+    return {
+        "code": code,
+        "title": _text(raw.get("title"), f"recognitions[{index}].title", 300),
+        "satisfies": satisfies,
+        "status": status,
+        "credits_applied": 0,
+        "evidence": _text(raw.get("evidence"), f"recognitions[{index}].evidence", 500),
+        "note": _text(raw.get("note"), f"recognitions[{index}].note", 1000, required=False),
+    }
+
+
+def _handbook(raw: dict) -> dict:
+    if not isinstance(raw, dict):
+        raise ValueError("handbook must be an object")
+    allowed = {"title", "institution", "as_of", "program_code", "page_count",
+               "file_name", "original_file_sha256", "pdf_body_sha256", "scope"}
+    if set(raw) - allowed:
+        raise ValueError("Unsupported handbook field")
+    page_count = raw.get("page_count")
+    if type(page_count) is not int or not 1 <= page_count <= 5000:
+        raise ValueError("handbook.page_count must be from 1 to 5000")
+    hashes = {}
+    for key in ("original_file_sha256", "pdf_body_sha256"):
+        value = _text(raw.get(key), f"handbook.{key}", 64)
+        if not re.fullmatch(r"[0-9a-f]{64}", value):
+            raise ValueError(f"handbook.{key} must be a lowercase SHA-256")
+        hashes[key] = value
+    scope = _text(raw.get("scope"), "handbook.scope", 500)
+    return {
+        "title": _text(raw.get("title"), "handbook.title", 300),
+        "institution": _text(raw.get("institution"), "handbook.institution", 160, required=False),
+        "as_of": _date(raw.get("as_of"), "handbook.as_of").isoformat(),
+        "program_code": _text(raw.get("program_code"), "handbook.program_code", 64),
+        "page_count": page_count,
+        "file_name": _text(raw.get("file_name"), "handbook.file_name", 200),
+        **hashes,
+        "scope": scope,
+    }
 
 
 def validate_record(raw: dict) -> dict:
@@ -154,7 +264,7 @@ def validate_record(raw: dict) -> dict:
         raise ValueError("degree progress must be an object")
     unknown = set(raw) - {
         "schema_version", "program", "modules", "later_credits", "evidence",
-        "updated_at", "op_id",
+        "recognitions", "handbook", "updated_at", "op_id",
     }
     if unknown:
         raise ValueError("Unsupported degree progress field: " + ", ".join(sorted(unknown)))
@@ -187,6 +297,13 @@ def validate_record(raw: dict) -> dict:
         raise ValueError("evidence must be an object")
     if set(evidence) - {"kind", "source", "source_date"}:
         raise ValueError("Unsupported evidence field")
+    recognitions = raw.get("recognitions", [])
+    if not isinstance(recognitions, list) or len(recognitions) > 64:
+        raise ValueError("recognitions must be a list of at most 64 entries")
+    clean_recognitions = [_recognition(row, i) for i, row in enumerate(recognitions)]
+    recognition_codes = [row["code"] for row in clean_recognitions]
+    if len(recognition_codes) != len(set(recognition_codes)):
+        raise ValueError("recognition codes must be unique")
     clean = {
         "schema_version": SCHEMA,
         "program": {
@@ -208,11 +325,30 @@ def validate_record(raw: dict) -> dict:
             "source_date": (_date(evidence.get("source_date"), "evidence.source_date", required=False) or "").isoformat()
             if _date(evidence.get("source_date"), "evidence.source_date", required=False) else "",
         },
+        "recognitions": clean_recognitions,
+        "handbook": _handbook(raw["handbook"]) if raw.get("handbook") else None,
     }
     declared = sum(m["credits"] for m in clean_modules) + clean["later_credits"]["credits"]
     if declared > total:
         raise ValueError("Module credits exceed the program total")
     return clean
+
+
+def handbook_catalog() -> dict:
+    path = handbook_path()
+    raw = path.read_bytes()
+    if len(raw) > MAX_HANDBOOK_BYTES:
+        raise ValueError("handbook catalog is larger than expected")
+    data = json.loads(raw)
+    if not isinstance(data, dict) or data.get("schema_version") != "learning-hub.baai-handbook-catalog/v1":
+        raise ValueError("handbook catalog has an unsupported schema")
+    modules = data.get("modules")
+    groups = data.get("semester_groups")
+    if not isinstance(modules, list) or not modules or len(modules) > 128:
+        raise ValueError("handbook catalog modules are missing")
+    if not isinstance(groups, dict):
+        raise ValueError("handbook catalog semester groups are missing")
+    return data
 
 
 def template() -> dict:
@@ -311,6 +447,8 @@ def _update_locked(payload: dict, *, as_of: str | None = None) -> dict:
             "modules": rows,
             "later_credits": current["later_credits"],
             "evidence": current["evidence"],
+            "recognitions": current.get("recognitions", []),
+            "handbook": current.get("handbook"),
         })
     else:
         raise ValueError("send plan or module_code")
@@ -371,6 +509,8 @@ def view(record: dict | None = None, *, as_of: str | None = None) -> dict:
     enrolled = [m for m in record["modules"] if m["status"] == "enrolled"]
     pending = [m for m in record["modules"] if m["status"] in ("pending", "deferred", "unknown")]
     passed_credits = sum(m["credits"] for m in passed)
+    enrolled_credits = sum(m["credits"] for m in enrolled)
+    pending_credits = sum(m["credits"] for m in pending)
     remaining_credits = max(0, program["total_credits"] - passed_credits)
     credit_ratio = passed_credits / program["total_credits"]
     elapsed_ratio = min(1.0, elapsed_days / total_days) if total_days > 0 else 0.0
@@ -389,6 +529,9 @@ def view(record: dict | None = None, *, as_of: str | None = None) -> dict:
     since_start_rate = since_start_credits / max(elapsed_days, 1)
     projected_since = (start + timedelta(days=program["total_credits"] / since_start_rate)
                        if since_start_rate > 0 else None)
+    projected_date = _as_date(projected) if projected else None
+    projected_since_date = projected_since
+    days_after_expected = (projected_date - expected).days if projected_date else None
     weeks_left = remaining_days / 7
     workload = {
         "basis": "planning estimate: 25 and 30 workload hours per ECTS credit",
@@ -413,6 +556,11 @@ def view(record: dict | None = None, *, as_of: str | None = None) -> dict:
             "passed_credits": sum(m["credits"] for m in rows if m["status"] == "passed"),
             "planned_credits": sum(m["credits"] for m in rows),
         })
+    passed_refs = {code for m in passed for code in [m["code"], *m.get("course_codes", [])]}
+    for row in pending:
+        groups = row.get("prerequisite_groups") or [[code] for code in row.get("prerequisite_codes", [])]
+        row["actionable"] = all(any(code in passed_refs for code in group) for group in groups)
+    available = [m for m in pending if m["actionable"]]
     next_actions = []
     if enrolled:
         next_actions.append({
@@ -420,16 +568,29 @@ def view(record: dict | None = None, *, as_of: str | None = None) -> dict:
             "module_code": enrolled[0]["code"],
             "text": f"Finish {enrolled[0]['title']} first; it is already on your record.",
         })
-    if pending:
+    if available:
         next_actions.append({
             "kind": "start-pending",
-            "module_code": pending[0]["code"],
-            "text": f"Start {pending[0]['title']} after the enrolled module is secured.",
+            "module_code": available[0]["code"],
+            "text": f"Start {available[0]['title']} after the enrolled module is secured.",
         })
     next_actions.append({
         "kind": "log-session",
         "text": "Start one focus session from Learning Hub today so the pace uses observed work, not intentions.",
     })
+    handbook = record.get("handbook")
+    handbook_view = {"state": "not-recorded", "catalog": None}
+    if handbook:
+        try:
+            catalog = handbook_catalog()
+            meta = catalog.get("handbook", {})
+            for key in ("page_count", "original_file_sha256", "pdf_body_sha256"):
+                if meta.get(key) != handbook.get(key):
+                    raise ValueError(f"handbook catalog {key} does not match the recorded source")
+            handbook_view = {"state": "ready", **handbook, "catalog": catalog}
+        except (OSError, ValueError, TypeError) as exc:
+            handbook_view = {"state": "unavailable", **handbook, "catalog": None,
+                             "detail": f"The recorded handbook catalog could not be read ({type(exc).__name__})."}
     return {
         "schema_version": SCHEMA,
         "as_of": as_of_date.isoformat(),
@@ -437,12 +598,15 @@ def view(record: dict | None = None, *, as_of: str | None = None) -> dict:
         "source": record.get("evidence", {}),
         "verification": {
             "credits": "Only modules explicitly marked passed count toward completed credits.",
-            "curriculum": "The first four semesters use the local IU handbook map; later elective choices require individual verification.",
+            "curriculum": "The supplied IU handbook fixes semesters 1-4 but does not identify the selected semester-5/6 modules or the learner's individualized curriculum.",
         },
         "totals": {
             "total_credits": program["total_credits"],
             "passed_credits": passed_credits,
             "remaining_credits": remaining_credits,
+            "enrolled_credits": enrolled_credits,
+            "pending_credits": pending_credits,
+            "later_credits": record["later_credits"]["credits"],
             "passed_modules": len(passed),
             "enrolled_modules": len(enrolled),
             "pending_modules": len(pending),
@@ -475,9 +639,41 @@ def view(record: dict | None = None, *, as_of: str | None = None) -> dict:
             "pace_gap_multiple": round(required["credits_per_day"] / base_rate, 3) if base_rate > 0 else None,
             "projected_graduation_at_observed_pace": projected,
         },
+        "scenarios": {
+            "scheduled": {
+                "label": "Scheduled completion",
+                "projected_graduation_date": expected.isoformat(),
+                "condition": "Only if the remaining 155 credits follow the plan.",
+            },
+            "no_planned_change": {
+                "label": "No planned change",
+                "basis": "Continues the average credited pace since programme start.",
+                "projected_graduation_date": projected,
+                "days_after_expected": days_after_expected,
+                "projected_graduation_excluding_prestart": projected_since_date.isoformat() if projected_since_date else None,
+                "days_after_expected_excluding_prestart": (
+                    (projected_since_date - expected).days if projected_since_date else None
+                ),
+                "warning": "This is a deterrent projection from the old pace, not a proposed plan.",
+            },
+            "paused": {
+                "label": "No further credit",
+                "projected_graduation_date": None,
+                "condition": "No graduation date can be projected while credit remains at its current total.",
+            },
+        },
         "workload": workload,
         "semesters": semesters,
         "modules": {"passed": passed, "enrolled": enrolled, "pending": pending},
+        "recognitions": record.get("recognitions", []),
+        "available_modules": available,
+        "handbook": handbook_view,
+        "plan_completeness": {
+            "fixed_core_modules": len(record["modules"]),
+            "fixed_core_credits": sum(m["credits"] for m in record["modules"]),
+            "later_credit_selection_known": False,
+            "note": "The supplied handbook identifies the core and catalog options but not the individual semester-5/6 selection.",
+        },
         "later_credits": record["later_credits"],
         "next_actions": next_actions,
     }

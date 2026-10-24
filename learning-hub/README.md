@@ -1,6 +1,6 @@
 # Learning
 
-Version 0.16.0 ([CHANGELOG.md](CHANGELOG.md)).
+Version 0.17.0 ([CHANGELOG.md](CHANGELOG.md)).
 
 Where to read next: [docs/README.md](docs/README.md) indexes this app's own documentation — how
 generation works, how it asks the tutor for teaching audio, the animation policy, the models, the
@@ -46,7 +46,9 @@ the two families. See [new family admission](docs/FAMILY_ADMISSION.md).
   navigation chrome. See [GUI](docs/GUI.md).
 - **Degree position and learning rate**: private transcript truth, completed versus
   remaining credits, observed versus required pace, timer-confirmed study by day, week,
-  30 days and year, streak, daily minimum and an exact next module. See
+  30 days and year, scheduled-versus-no-plan graduation scenarios, handbook-backed
+  module order, prerequisite availability, recognized equivalents, streak, daily
+  minimum and an exact next module. See
   [degree progress](docs/DEGREE_PROGRESS.md).
 - **Study guides**: `aion course build <slug>` writes one offline, coverage-gated
   `Study_Guide.html`; DOCX is the `--format docx` export. Published guides

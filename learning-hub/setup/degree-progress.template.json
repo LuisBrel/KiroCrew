@@ -9,38 +9,640 @@
     "expected_graduation_date": "2028-03-17"
   },
   "modules": [
-    {"code":"DLBCSIAW01","title":"Introduction to Academic Work","credits":5,"status":"pending","semester":1,"grade":"","score":"","completed_at":null,"learning_hub_course_id":""},
-    {"code":"DLBDSIPWP01","title":"Introduction to Programming with Python","credits":5,"status":"pending","semester":1,"grade":"","score":"","completed_at":null,"learning_hub_course_id":"python"},
-    {"code":"DLBDSMFC01","title":"Mathematics: Analysis","credits":5,"status":"pending","semester":1,"grade":"","score":"","completed_at":null,"learning_hub_course_id":"math-analysis"},
-    {"code":"DLBCSCW01","title":"Collaborative Work","credits":5,"status":"pending","semester":1,"grade":"","score":"","completed_at":null,"learning_hub_course_id":"communication-business"},
-    {"code":"DLBDSSPDS01-01","title":"Statistics - Probability and Descriptive Statistics","credits":5,"status":"pending","semester":1,"grade":"","score":"","completed_at":null,"learning_hub_course_id":"statistics"},
-    {"code":"DLBDSEAIS01","title":"Artificial Intelligence","credits":5,"status":"pending","semester":1,"grade":"","score":"","completed_at":null,"learning_hub_course_id":"artificial-intelligence"},
-    {"code":"DLBDSOOFPP01","title":"Project: Object-Oriented and Functional Programming with Python","credits":5,"status":"pending","semester":2,"grade":"","score":"","completed_at":null,"learning_hub_course_id":"python"},
-    {"code":"DLBDSMFLA01","title":"Mathematics: Linear Algebra","credits":5,"status":"pending","semester":2,"grade":"","score":"","completed_at":null,"learning_hub_course_id":"math-analysis"},
-    {"code":"DLBCSIDM01","title":"Intercultural and Ethical Decision-Making","credits":5,"status":"pending","semester":2,"grade":"","score":"","completed_at":null,"learning_hub_course_id":"interdisciplinary-knowledge"},
-    {"code":"DLBDSSIS01","title":"Statistics - Inferential Statistics","credits":5,"status":"pending","semester":2,"grade":"","score":"","completed_at":null,"learning_hub_course_id":"statistics"},
-    {"code":"DLBDSCC01","title":"Cloud Computing","credits":5,"status":"pending","semester":2,"grade":"","score":"","completed_at":null,"learning_hub_course_id":"cloud-computing"},
-    {"code":"DLBSEPCP01_E","title":"Project: Cloud Programming","credits":5,"status":"pending","semester":2,"grade":"","score":"","completed_at":null,"learning_hub_course_id":"cloud-computing"},
-    {"code":"DLBDSMLSL01","title":"Machine Learning - Supervised Learning","credits":5,"status":"pending","semester":3,"grade":"","score":"","completed_at":null,"learning_hub_course_id":""},
-    {"code":"DLBDSMLUSL01","title":"Machine Learning - Unsupervised Learning and Feature Engineering","credits":5,"status":"pending","semester":3,"grade":"","score":"","completed_at":null,"learning_hub_course_id":""},
-    {"code":"DLBDSNNDL01","title":"Neural Nets and Deep Learning","credits":5,"status":"pending","semester":3,"grade":"","score":"","completed_at":null,"learning_hub_course_id":""},
-    {"code":"DLBAIICV01","title":"Introduction to Computer Vision","credits":5,"status":"pending","semester":3,"grade":"","score":"","completed_at":null,"learning_hub_course_id":"computer-vision"},
-    {"code":"DLBAIPCV01","title":"Project: Computer Vision","credits":5,"status":"pending","semester":3,"grade":"","score":"","completed_at":null,"learning_hub_course_id":"computer-vision"},
-    {"code":"DLBAIIRL01","title":"Introduction to Reinforcement Learning","credits":5,"status":"pending","semester":3,"grade":"","score":"","completed_at":null,"learning_hub_course_id":""},
-    {"code":"DLBAIINLP01","title":"Introduction to NLP","credits":5,"status":"pending","semester":4,"grade":"","score":"","completed_at":null,"learning_hub_course_id":""},
-    {"code":"DLBAIPNLP01","title":"Project: NLP","credits":5,"status":"pending","semester":4,"grade":"","score":"","completed_at":null,"learning_hub_course_id":""},
-    {"code":"DLBCSIDPITS01","title":"Introduction to Data Protection and Cyber Security","credits":5,"status":"pending","semester":4,"grade":"","score":"","completed_at":null,"learning_hub_course_id":""},
-    {"code":"DLBDSDSSE01","title":"Data Science Software Engineering","credits":5,"status":"pending","semester":4,"grade":"","score":"","completed_at":null,"learning_hub_course_id":""},
-    {"code":"DLBDSMTP01","title":"Project: From Model to Production","credits":5,"status":"pending","semester":4,"grade":"","score":"","completed_at":null,"learning_hub_course_id":""},
-    {"code":"DLBDSSECDS01","title":"Seminar: Ethical Considerations in Data Science","credits":5,"status":"pending","semester":4,"grade":"","score":"","completed_at":null,"learning_hub_course_id":""}
+    {
+      "code": "DLBCSIAW",
+      "title": "Introduction to Academic Work",
+      "credits": 5,
+      "status": "pending",
+      "semester": 1,
+      "grade": "",
+      "score": "",
+      "completed_at": null,
+      "learning_hub_course_id": "",
+      "course_codes": [
+        "DLBCSIAW01"
+      ],
+      "workload_hours": 150,
+      "exam_type": "Basic Workbook (passed / not passed)",
+      "prerequisite_codes": [],
+      "prerequisite_groups": [],
+      "source_pages": [
+        11
+      ],
+      "module_type": "core"
+    },
+    {
+      "code": "DLBDSIPWP",
+      "title": "Introduction to Programming with Python",
+      "credits": 5,
+      "status": "pending",
+      "semester": 1,
+      "grade": "",
+      "score": "",
+      "completed_at": null,
+      "learning_hub_course_id": "python",
+      "course_codes": [
+        "DLBDSIPWP01"
+      ],
+      "workload_hours": 150,
+      "exam_type": "Exam, 90 Minutes",
+      "prerequisite_codes": [],
+      "prerequisite_groups": [],
+      "source_pages": [
+        18
+      ],
+      "module_type": "core"
+    },
+    {
+      "code": "DLBDSMFC",
+      "title": "Mathematics: Analysis",
+      "credits": 5,
+      "status": "pending",
+      "semester": 1,
+      "grade": "",
+      "score": "",
+      "completed_at": null,
+      "learning_hub_course_id": "math-analysis",
+      "course_codes": [
+        "DLBDSMFC01"
+      ],
+      "workload_hours": 150,
+      "exam_type": "Exam, 90 Minutes",
+      "prerequisite_codes": [],
+      "prerequisite_groups": [],
+      "source_pages": [
+        25
+      ],
+      "module_type": "core"
+    },
+    {
+      "code": "DLBCSCW",
+      "title": "Collaborative Work",
+      "credits": 5,
+      "status": "pending",
+      "semester": 1,
+      "grade": "",
+      "score": "",
+      "completed_at": null,
+      "learning_hub_course_id": "communication-business",
+      "course_codes": [
+        "DLBCSCW01"
+      ],
+      "workload_hours": 150,
+      "exam_type": "Oral Assignment",
+      "prerequisite_codes": [],
+      "prerequisite_groups": [],
+      "source_pages": [
+        31
+      ],
+      "module_type": "core"
+    },
+    {
+      "code": "DLBDSSPDS-01",
+      "title": "Statistics: Probability and Descriptive Statistics",
+      "credits": 5,
+      "status": "pending",
+      "semester": 1,
+      "grade": "",
+      "score": "",
+      "completed_at": null,
+      "learning_hub_course_id": "statistics",
+      "course_codes": [
+        "DLBDSSPDS01-01"
+      ],
+      "workload_hours": 150,
+      "exam_type": "Exam, 90 Minutes",
+      "prerequisite_codes": [],
+      "prerequisite_groups": [],
+      "source_pages": [
+        39
+      ],
+      "module_type": "core"
+    },
+    {
+      "code": "DLBDSEAIS1",
+      "title": "Artificial Intelligence",
+      "credits": 5,
+      "status": "pending",
+      "semester": 1,
+      "grade": "",
+      "score": "",
+      "completed_at": null,
+      "learning_hub_course_id": "artificial-intelligence",
+      "course_codes": [
+        "DLBDSEAIS01"
+      ],
+      "workload_hours": 150,
+      "exam_type": "Exam, 90 Minutes",
+      "prerequisite_codes": [],
+      "prerequisite_groups": [],
+      "source_pages": [
+        45
+      ],
+      "module_type": "core"
+    },
+    {
+      "code": "DLBDSOOFPP",
+      "title": "Object Oriented and Functional Programming with Python",
+      "credits": 5,
+      "status": "pending",
+      "semester": 2,
+      "grade": "",
+      "score": "",
+      "completed_at": null,
+      "learning_hub_course_id": "python",
+      "course_codes": [
+        "DLBDSOOFPP01"
+      ],
+      "workload_hours": 150,
+      "exam_type": "Portfolio",
+      "prerequisite_codes": [],
+      "prerequisite_groups": [],
+      "source_pages": [
+        53
+      ],
+      "module_type": "core"
+    },
+    {
+      "code": "DLBDSMFLA",
+      "title": "Mathematics: Linear Algebra",
+      "credits": 5,
+      "status": "pending",
+      "semester": 2,
+      "grade": "",
+      "score": "",
+      "completed_at": null,
+      "learning_hub_course_id": "math-analysis",
+      "course_codes": [
+        "DLBDSMFLA01"
+      ],
+      "workload_hours": 150,
+      "exam_type": "Exam, 90 Minutes",
+      "prerequisite_codes": [],
+      "prerequisite_groups": [],
+      "source_pages": [
+        59
+      ],
+      "module_type": "core"
+    },
+    {
+      "code": "DLBCSIDM",
+      "title": "Intercultural and Ethical Decision-Making",
+      "credits": 5,
+      "status": "pending",
+      "semester": 2,
+      "grade": "",
+      "score": "",
+      "completed_at": null,
+      "learning_hub_course_id": "interdisciplinary-knowledge",
+      "course_codes": [
+        "DLBCSIDM01"
+      ],
+      "workload_hours": 150,
+      "exam_type": "Written Assessment: Case Study",
+      "prerequisite_codes": [],
+      "prerequisite_groups": [],
+      "source_pages": [
+        65
+      ],
+      "module_type": "core"
+    },
+    {
+      "code": "DLBDSSIS",
+      "title": "Statistics - Inferential Statistics",
+      "credits": 5,
+      "status": "pending",
+      "semester": 2,
+      "grade": "",
+      "score": "",
+      "completed_at": null,
+      "learning_hub_course_id": "statistics",
+      "course_codes": [
+        "DLBDSSIS01"
+      ],
+      "workload_hours": 150,
+      "exam_type": "Exam, 90 Minutes",
+      "prerequisite_codes": [
+        "DLBDSSPDS01-01"
+      ],
+      "prerequisite_groups": [
+        [
+          "DLBDSSPDS01-01"
+        ]
+      ],
+      "source_pages": [
+        72
+      ],
+      "module_type": "core"
+    },
+    {
+      "code": "DLBDSCC",
+      "title": "Cloud Computing",
+      "credits": 5,
+      "status": "pending",
+      "semester": 2,
+      "grade": "",
+      "score": "",
+      "completed_at": null,
+      "learning_hub_course_id": "cloud-computing",
+      "course_codes": [
+        "DLBDSCC01"
+      ],
+      "workload_hours": 150,
+      "exam_type": "Exam, 90 Minutes",
+      "prerequisite_codes": [],
+      "prerequisite_groups": [],
+      "source_pages": [
+        78
+      ],
+      "module_type": "core"
+    },
+    {
+      "code": "DLBSEPCP_E",
+      "title": "Cloud Programming",
+      "credits": 5,
+      "status": "pending",
+      "semester": 2,
+      "grade": "",
+      "score": "",
+      "completed_at": null,
+      "learning_hub_course_id": "cloud-computing",
+      "course_codes": [
+        "DLBSEPCP01_E"
+      ],
+      "workload_hours": 150,
+      "exam_type": "Portfolio",
+      "prerequisite_codes": [],
+      "prerequisite_groups": [],
+      "source_pages": [
+        84
+      ],
+      "module_type": "core"
+    },
+    {
+      "code": "DLBDSMLSL",
+      "title": "Machine Learning - Supervised Learning",
+      "credits": 5,
+      "status": "pending",
+      "semester": 3,
+      "grade": "",
+      "score": "",
+      "completed_at": null,
+      "learning_hub_course_id": "",
+      "course_codes": [
+        "DLBDSMLSL01"
+      ],
+      "workload_hours": 150,
+      "exam_type": "Exam, 90 Minutes",
+      "prerequisite_codes": [
+        "DLBDSMFC01",
+        "DLBDSMFLA01",
+        "DLBDSSPDS01-01",
+        "DLBDSSIS01"
+      ],
+      "prerequisite_groups": [
+        [
+          "DLBDSMFC01"
+        ],
+        [
+          "DLBDSMFLA01"
+        ],
+        [
+          "DLBDSSPDS01-01"
+        ],
+        [
+          "DLBDSSIS01"
+        ]
+      ],
+      "source_pages": [
+        91
+      ],
+      "module_type": "core"
+    },
+    {
+      "code": "DLBDSMLUSL",
+      "title": "Machine Learning - Unsupervised Learning and Feature Engineering",
+      "credits": 5,
+      "status": "pending",
+      "semester": 3,
+      "grade": "",
+      "score": "",
+      "completed_at": null,
+      "learning_hub_course_id": "",
+      "course_codes": [
+        "DLBDSMLUSL01"
+      ],
+      "workload_hours": 150,
+      "exam_type": "Written Assessment: Case Study",
+      "prerequisite_codes": [
+        "DLBDSMFC01",
+        "DLBDSMFLA01",
+        "DLBDSSPDS01-01",
+        "DLBDSSIS01"
+      ],
+      "prerequisite_groups": [
+        [
+          "DLBDSMFC01"
+        ],
+        [
+          "DLBDSMFLA01"
+        ],
+        [
+          "DLBDSSPDS01-01"
+        ],
+        [
+          "DLBDSSIS01"
+        ]
+      ],
+      "source_pages": [
+        97
+      ],
+      "module_type": "core"
+    },
+    {
+      "code": "DLBDSNNDL",
+      "title": "Neural Nets and Deep Learning",
+      "credits": 5,
+      "status": "pending",
+      "semester": 3,
+      "grade": "",
+      "score": "",
+      "completed_at": null,
+      "learning_hub_course_id": "",
+      "course_codes": [
+        "DLBDSNNDL01"
+      ],
+      "workload_hours": 150,
+      "exam_type": "Oral Assignment",
+      "prerequisite_codes": [
+        "DLBDSMLSL01",
+        "DLBDSMLUSL01"
+      ],
+      "prerequisite_groups": [
+        [
+          "DLBDSMLSL01"
+        ],
+        [
+          "DLBDSMLUSL01"
+        ]
+      ],
+      "source_pages": [
+        103
+      ],
+      "module_type": "core"
+    },
+    {
+      "code": "DLBAIICV",
+      "title": "Introduction to Computer Vision",
+      "credits": 5,
+      "status": "pending",
+      "semester": 3,
+      "grade": "",
+      "score": "",
+      "completed_at": null,
+      "learning_hub_course_id": "computer-vision",
+      "course_codes": [
+        "DLBAIICV01"
+      ],
+      "workload_hours": 150,
+      "exam_type": "Exam, 90 Minutes",
+      "prerequisite_codes": [],
+      "prerequisite_groups": [],
+      "source_pages": [
+        109
+      ],
+      "module_type": "core"
+    },
+    {
+      "code": "DLBAIPCV",
+      "title": "Project: Computer Vision",
+      "credits": 5,
+      "status": "pending",
+      "semester": 3,
+      "grade": "",
+      "score": "",
+      "completed_at": null,
+      "learning_hub_course_id": "computer-vision",
+      "course_codes": [
+        "DLBAIPCV01"
+      ],
+      "workload_hours": 150,
+      "exam_type": "Written Assessment: Project Report",
+      "prerequisite_codes": [],
+      "prerequisite_groups": [],
+      "source_pages": [
+        115
+      ],
+      "module_type": "core"
+    },
+    {
+      "code": "DLBAIIRL",
+      "title": "Introduction to Reinforcement Learning",
+      "credits": 5,
+      "status": "pending",
+      "semester": 3,
+      "grade": "",
+      "score": "",
+      "completed_at": null,
+      "learning_hub_course_id": "",
+      "course_codes": [
+        "DLBAIIRL01"
+      ],
+      "workload_hours": 150,
+      "exam_type": "Exam, 90 Minutes",
+      "prerequisite_codes": [
+        "DLBDSNNDL01"
+      ],
+      "prerequisite_groups": [
+        [
+          "DLBDSNNDL01"
+        ]
+      ],
+      "source_pages": [
+        121
+      ],
+      "module_type": "core"
+    },
+    {
+      "code": "DLBAIINLP",
+      "title": "Introduction to NLP",
+      "credits": 5,
+      "status": "pending",
+      "semester": 4,
+      "grade": "",
+      "score": "",
+      "completed_at": null,
+      "learning_hub_course_id": "",
+      "course_codes": [
+        "DLBAIINLP01"
+      ],
+      "workload_hours": 150,
+      "exam_type": "Exam, 90 Minutes",
+      "prerequisite_codes": [],
+      "prerequisite_groups": [],
+      "source_pages": [
+        128
+      ],
+      "module_type": "core"
+    },
+    {
+      "code": "DLBAIPNLP",
+      "title": "Project: NLP",
+      "credits": 5,
+      "status": "pending",
+      "semester": 4,
+      "grade": "",
+      "score": "",
+      "completed_at": null,
+      "learning_hub_course_id": "",
+      "course_codes": [
+        "DLBAIPNLP01"
+      ],
+      "workload_hours": 150,
+      "exam_type": "Written Assessment: Project Report",
+      "prerequisite_codes": [],
+      "prerequisite_groups": [],
+      "source_pages": [
+        134
+      ],
+      "module_type": "core"
+    },
+    {
+      "code": "DLBCSIDPITS",
+      "title": "Introduction to Data Protection and Cyber Security",
+      "credits": 5,
+      "status": "pending",
+      "semester": 4,
+      "grade": "",
+      "score": "",
+      "completed_at": null,
+      "learning_hub_course_id": "",
+      "course_codes": [
+        "DLBCSIDPITS01"
+      ],
+      "workload_hours": 150,
+      "exam_type": "Exam, 90 Minutes",
+      "prerequisite_codes": [],
+      "prerequisite_groups": [],
+      "source_pages": [
+        139
+      ],
+      "module_type": "core"
+    },
+    {
+      "code": "DLBDSDSSE",
+      "title": "Data Science Software Engineering",
+      "credits": 5,
+      "status": "pending",
+      "semester": 4,
+      "grade": "",
+      "score": "",
+      "completed_at": null,
+      "learning_hub_course_id": "",
+      "course_codes": [
+        "DLBDSDSSE01"
+      ],
+      "workload_hours": 150,
+      "exam_type": "Exam, 90 Minutes",
+      "prerequisite_codes": [
+        "DLBDSIPWP01",
+        "DLBDSIPWP01_D",
+        "DLBDSOOFPP01",
+        "IOBP01"
+      ],
+      "prerequisite_groups": [
+        [
+          "DLBDSIPWP01",
+          "DLBDSIPWP01_D"
+        ],
+        [
+          "DLBDSOOFPP01",
+          "IOBP01"
+        ]
+      ],
+      "source_pages": [
+        145
+      ],
+      "module_type": "core"
+    },
+    {
+      "code": "DLBDSMTP",
+      "title": "Project: From Model to Production",
+      "credits": 5,
+      "status": "pending",
+      "semester": 4,
+      "grade": "",
+      "score": "",
+      "completed_at": null,
+      "learning_hub_course_id": "",
+      "course_codes": [
+        "DLBDSMTP01"
+      ],
+      "workload_hours": 150,
+      "exam_type": "Oral Project Report",
+      "prerequisite_codes": [
+        "DLBDSDSSE01",
+        "DLBDSIPWP01",
+        "DLBDSOOFPP01"
+      ],
+      "prerequisite_groups": [
+        [
+          "DLBDSDSSE01"
+        ],
+        [
+          "DLBDSIPWP01"
+        ],
+        [
+          "DLBDSOOFPP01"
+        ]
+      ],
+      "source_pages": [
+        152
+      ],
+      "module_type": "core"
+    },
+    {
+      "code": "DLBDSSECDS",
+      "title": "Seminar: Ethical Considerations in Data Science",
+      "credits": 5,
+      "status": "pending",
+      "semester": 4,
+      "grade": "",
+      "score": "",
+      "completed_at": null,
+      "learning_hub_course_id": "",
+      "course_codes": [
+        "DLBDSSECDS01"
+      ],
+      "workload_hours": 150,
+      "exam_type": "Written Assessment: Research Essay",
+      "prerequisite_codes": [],
+      "prerequisite_groups": [],
+      "source_pages": [
+        158
+      ],
+      "module_type": "core"
+    }
   ],
   "later_credits": {
     "credits": 60,
-    "label": "Specialization, internship, career development, thesis and colloquium; the individual elective selection requires current official verification."
+    "label": "Semester 5-6 specialization, language/Studium Generale, internship, career development and thesis choices. The supplied handbook lists options but does not identify the individual selected curriculum."
+  },
+  "recognitions": [],
+  "handbook": {
+    "title": "Module Handbook - Bachelor of Science Applied Artificial Intelligence",
+    "institution": "IU International University of Applied Sciences",
+    "as_of": "2024-04-23",
+    "program_code": "FS-OI-BAAI",
+    "page_count": 551,
+    "file_name": "ba_applied-artificial-intelligence_fs-oi-baai_en_puamqm.pdf",
+    "original_file_sha256": "d97fe248c853b9b687cd27aa22302f986e3af347cbd2459f276c0a1a05fb4ff3",
+    "pdf_body_sha256": "62f483d0c5c11dde628c64038f443bdd3d73d8f53ae2729750e34a7cdf67de4e",
+    "scope": "module handbook and semester catalog; not an individualized curriculum or academic transcript"
   },
   "evidence": {
     "kind": "planning-template",
-    "source": "Bundled IU BAAI handbook-level degree map; no completion inferred.",
+    "source": "IU BAAI module handbook dated 2024-04-23; no completion inferred.",
     "source_date": "2024-04-23"
   }
 }

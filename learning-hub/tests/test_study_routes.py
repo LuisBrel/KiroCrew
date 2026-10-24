@@ -73,7 +73,7 @@ class TimerEnvelopeTests(StudyRouteTestCase):
         self.assertEqual(result["program"]["total_credits"], 180)
         self.assertEqual(result["totals"]["passed_credits"], 0)
         self.assertEqual(result["totals"]["remaining_credits"], 180)
-        self.assertEqual(result["verification"]["curriculum"].startswith("The first four"), True)
+        self.assertEqual(result["verification"]["curriculum"].startswith("The supplied IU handbook"), True)
 
     def test_timer_read_has_presets_reasons_and_no_active_timer(self):
         result = self.dispatch("GET", "timer")
