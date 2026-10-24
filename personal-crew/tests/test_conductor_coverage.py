@@ -142,6 +142,16 @@ class ConductorKnowsEveryAction(unittest.TestCase):
             self.assertIn(phrase, text)
         self.assertIn("@kirocrew-core/spawn_run", AGENT["tools"])
         self.assertNotIn("@kirocrew-core/spawn_sub_agents", AGENT["tools"])
+        manifest = json.loads((APP / "app.json").read_text(encoding="utf-8"))
+        for ref in (
+            "@kirocrew-core/spawn_run",
+            "@kirocrew-core/spawn_list",
+            "@kirocrew-core/spawn_status",
+            "@kirocrew-core/spawn_release",
+            "@kirocrew-core/session_ledger_read",
+            "@kirocrew-core/session_ledger_record",
+        ):
+            self.assertIn(ref, manifest["permissions"]["mcpTools"])
         self.assertIn("@kirocrew-core/session_ledger_record", AGENT["allowedTools"])
         self.assertNotIn(
             "@kirocrew-core/spawn_run",
