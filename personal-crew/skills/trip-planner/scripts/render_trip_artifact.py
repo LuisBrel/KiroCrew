@@ -990,7 +990,7 @@ def _trip_summary(skeleton: dict, alternatives: list[dict], plan: dict) -> str:
         (f"{nights + 1} days", f"{nights} nights"),
         (f"{len(stops)} bases", route or "route not recorded"),
         (
-            f"{len(stops) + len(day_trips)} places in play",
+            f"{len(stops) + len(day_trips)} researched places",
             " · ".join(day_trips[:3]) + (" …" if len(day_trips) > 3 else ""),
         ),
         (
@@ -2110,6 +2110,12 @@ def render(
     )
 
     out: list[str] = []
+    programme_days = len(_as_list(plan.get("days")))
+    hotel_nights = sum(
+        int(stop.get("nights") or 0)
+        for stop in _as_list(skeleton.get("stops"))
+        if isinstance(stop, dict)
+    )
     out.append(
         f'<h1>{_esc(request.get("destination", slug))}</h1>'
         f'<p class="meta culture-page-meta">from {_esc(request.get("departure"))} · {date_line} · '
@@ -2137,6 +2143,11 @@ def render(
             "cards. Full alternatives and evidence claims stay in "
             + _full_edition_marker(full_edition_available)
             + ".</p>"
+            + (
+                f'<p class="meta">{programme_days} ground-programme days after the '
+                f'overnight outbound · {hotel_nights} hotel nights.</p>'
+                if programme_days and hotel_nights else ""
+            )
             + (f'<p><b>Route</b> — {route_line}</p>' if route_line else "")
             + (
                 '<p class="pocket-nav">'
@@ -2161,7 +2172,12 @@ def render(
             'respect notes and practical phrases for the selected cities and day trips. '
             'This is the rich reading edition; the compact trip guide keeps the same '
             'route and programme without this long cultural detail.</p>'
-            '<p class="pocket-nav"><a href="trip-pocket.html">'
+            + (
+                f'<p class="meta">{programme_days} ground-programme days after the '
+                f'overnight outbound · {hotel_nights} hotel nights.</p>'
+                if programme_days and hotel_nights else ""
+            )
+            + '<p class="pocket-nav"><a href="trip-pocket.html">'
             'Return to the compact trip guide</a></p>'
             '</section>'
         )

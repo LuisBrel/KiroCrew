@@ -246,6 +246,7 @@ class ArtifactTests(unittest.TestCase):
         self.assertIsNone(payload["provenance"])
         self.assertIn('<body class="pocket">', pocket)
         self.assertIn("Pocket field guide", pocket)
+        self.assertIn("4 ground-programme days after the overnight outbound · 7 hotel nights.", pocket)
         self.assertIn("Evidence and full comparisons", pocket)
         self.assertIn("<h2>Holiday programme at a glance</h2>", pocket)
         self.assertEqual(pocket.count('class="daycard"'), 4)
