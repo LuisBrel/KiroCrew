@@ -46,6 +46,7 @@ class StructuredScheduleTests(unittest.TestCase):
             day["title"] = f"{day['place']} day"
             day["summary"] = "A paced day with one main anchor and room to change shape."
             day["day_type"] = "full"
+            day["hard_end"] = "23:00"
             structured = [
                 {
                     "name": "Gentle neighbourhood walk",
@@ -260,3 +261,73 @@ class StructuredScheduleTests(unittest.TestCase):
         self.assertIn("Swap the whole day", html)
         self.assertIn("Nearby garden day", html)
         self.assertIn("complete timed alternatives", html)
+
+    def test_every_pace_variant_rejects_overlapping_intervals(self) -> None:
+        plan = self._plan()
+        plan["days"][0]["variants"]["active"]["items"][0]["minutes"] = 300
+        self._write(plan)
+        errors = workspace.check(SLUG)["errors"]
+        self.assertTrue(
+            any("/active/" in error and "overlaps" in error for error in errors),
+            errors,
+        )
+
+    def test_a_slot_alternative_cannot_overlap_the_next_stop(self) -> None:
+        plan = self._plan()
+        alternative = plan["days"][0]["variants"]["balanced"]["items"][0]["alternatives"][0]
+        alternative["minutes"] = 300
+        self._write(plan)
+        errors = workspace.check(SLUG)["errors"]
+        self.assertTrue(any("alternative 1: overlaps" in error for error in errors), errors)
+
+    def test_a_day_interval_cannot_overrun_hard_end(self) -> None:
+        plan = self._plan()
+        plan["days"][0]["variants"]["balanced"]["items"][2]["minutes"] = 360
+        self._write(plan)
+        errors = workspace.check(SLUG)["errors"]
+        self.assertTrue(any("after the day's hard_end" in error for error in errors), errors)
+
+    def test_an_overnight_interval_is_not_treated_as_same_day_overrun(self) -> None:
+        plan = self._plan()
+        flight = plan["days"][0]["variants"]["balanced"]["items"][2]
+        flight.update({
+            "kind": "air",
+            "start": "19:45",
+            "minutes": 1825,
+            "overnight": True,
+            "arrival_date": "2027-03-29",
+        })
+        self._write(plan)
+        errors = workspace.check(SLUG)["errors"]
+        self.assertFalse(any("runs past midnight" in error or "hard_end" in error for error in errors), errors)
+
+    def test_a_whole_day_swap_rejects_overlapping_intervals(self) -> None:
+        plan = self._plan()
+        plan["days"][0]["alternate_days"] = [{
+            "title": "Nearby garden day",
+            "place": "Nearby town",
+            "summary": "A complete replacement day with local food.",
+            "evidence": [self.evidence],
+            "items": [
+                {
+                    "name": "Local train",
+                    "kind": "transit",
+                    "period": "morning",
+                    "start": "08:00",
+                    "minutes": 300,
+                    "evidence": [self.evidence],
+                },
+                {
+                    "name": "Market lunch",
+                    "kind": "market",
+                    "period": "midday",
+                    "start": "12:00",
+                    "minutes": 75,
+                    "local": True,
+                    "evidence": [self.evidence],
+                },
+            ],
+        }]
+        self._write(plan)
+        errors = workspace.check(SLUG)["errors"]
+        self.assertTrue(any("whole-day alternative" in error and "overlaps" in error for error in errors), errors)

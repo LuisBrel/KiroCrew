@@ -212,9 +212,22 @@ class CultureRenderTests(unittest.TestCase):
         self.assertIn("Stories and living memory", page)
         self.assertIn("Say it here", page)
         self.assertIn("body.culture .culture-grid{display:grid}", page)
+        self.assertIn(
+            '<p class="pocket-nav"><a href="trip-pocket.html">'
+            'Return to the compact trip guide</a></p>',
+            page,
+        )
         self.assertTrue((self.dir / "render-culture.json").is_file())
         after = render_path.read_text(encoding="utf-8") if render_path.is_file() else None
         self.assertEqual(after, before, "the culture edition must not overwrite the pocket manifest")
+
+    def test_pocket_links_to_the_generated_culture_edition(self) -> None:
+        from render_trip_artifact import render
+
+        render(SLUG, edition="culture")
+        payload = render(SLUG, edition="pocket")
+        page = (self.root / payload["artifact"]).read_text(encoding="utf-8")
+        self.assertIn('<a href="trip-culture.html">Open the full culture guide</a>', page)
 
     def test_untrusted_culture_url_is_not_clickable(self) -> None:
         from render_trip_artifact import render

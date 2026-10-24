@@ -2085,6 +2085,7 @@ def render(
         (base / "trip.html").is_file()
         and not workspace.final_approval_problem(slug)
     )
+    culture_edition_available = (base / "trip-culture.html").is_file()
     # `or {}` keeps a non-empty list or string, so a single wrong-typed top-level value used
     # to reach the first `.get()` and end the render in a traceback. Everything the page
     # reads is coerced here; the gate names the type it should have been.
@@ -2131,15 +2132,23 @@ def render(
         out.append(
             '<section class="pocket-intro">'
             '<h2>Pocket field guide</h2>'
-            '<p>Carry this version for the route, stay decisions and day-by-day '
-            'programme. It leaves out the repeated alternative tables and full evidence '
-            "claims; those stay in "
+            '<p>Carry this version for the route, stay decisions, day-by-day '
+            'programme, booking essentials, compact alternatives and cultural quick '
+            "cards. Full alternatives and evidence claims stay in "
             + _full_edition_marker(full_edition_available)
             + ".</p>"
             + (f'<p><b>Route</b> — {route_line}</p>' if route_line else "")
             + (
-                '<p class="pocket-nav"><a href="#culture-guides">'
-                'Jump to cultural field notes</a></p>'
+                '<p class="pocket-nav">'
+                + (
+                    '<a href="#culture-guides">Jump to cultural quick cards</a>'
+                    if culture_html else ""
+                )
+                + (
+                    '<a href="trip-culture.html">Open the full culture guide</a>'
+                    if culture_edition_available else ""
+                )
+                + '</p>'
                 if culture_html else ""
             )
             + '</section>'
@@ -2152,6 +2161,8 @@ def render(
             'respect notes and practical phrases for the selected cities and day trips. '
             'This is the rich reading edition; the compact trip guide keeps the same '
             'route and programme without this long cultural detail.</p>'
+            '<p class="pocket-nav"><a href="trip-pocket.html">'
+            'Return to the compact trip guide</a></p>'
             '</section>'
         )
     summary = _trip_summary(

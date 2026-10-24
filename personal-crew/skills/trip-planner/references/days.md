@@ -22,6 +22,11 @@ morning-to-night programme:
 
 - `period` is `morning`, `midday`, `afternoon`, `evening` or `night`;
 - every item has a real `HH:MM` start and a positive duration;
+- intervals in every pace variant, slot alternative and whole-day swap cannot
+  overlap, and a same-day interval cannot run past the day's `hard_end`;
+- an activity or journey that genuinely continues past midnight says
+  `overnight: true` and records its next-day `arrival_date`, so travel is not
+  mistaken for a same-day schedule overrun;
 - a full or flexible day covers morning, afternoon and evening or night;
 - each full day carries at least one local food, market, craft or neighbourhood item;
 - `request.parameters.alternatives_per_day` sets the minimum slot alternatives;

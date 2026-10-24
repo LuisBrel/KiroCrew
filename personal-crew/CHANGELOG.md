@@ -16,6 +16,10 @@ consolidation round reports, not here.
   complete sourced history, people, customs, daily life, stories, phrases and
   micro-places without repeating the itinerary, so one readable PDF no longer
   has to carry both artifacts.
+- Structured schedules now reject overlapping stops in every pace variant,
+  whole-day swap and slot alternative, and stop a same-day item from running
+  past the day's `hard_end`. Genuine overnight travel must say `overnight: true`
+  and may record its next-day `arrival_date`.
 
 ## 0.8.2 — 2026-10-24: loopback finance review without subagent routing
 

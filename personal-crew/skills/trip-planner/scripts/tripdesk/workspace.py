@@ -532,6 +532,22 @@ def _number(value):
     return number if math.isfinite(number) else None
 
 
+def _clock_minutes(value) -> int | None:
+    """Minutes since midnight for a strict HH:MM value, or None."""
+    text = str(value or "").strip()
+    try:
+        parsed = datetime.strptime(text, "%H:%M")
+    except ValueError:
+        return None
+    return parsed.hour * 60 + parsed.minute
+
+
+def _clock_label(minutes: int) -> str:
+    if minutes >= 24 * 60:
+        return f"{minutes // (24 * 60)}d {(minutes % (24 * 60)) // 60:02d}:{minutes % 60:02d}"
+    return f"{minutes // 60:02d}:{minutes % 60:02d}"
+
+
 def _check_rich_schedule(plan: dict, request: dict, days: list[dict], resolve, errors: list[str],
                          warnings: list[str]) -> None:
     """Validate the optional structured day planner.
@@ -592,6 +608,45 @@ def _check_rich_schedule(plan: dict, request: dict, days: list[dict], resolve, e
         }
         return period, local
 
+    def add_timed(
+        items: list[tuple[int, int, str, bool]],
+        item: dict,
+        where: str,
+        day_date: str,
+    ) -> None:
+        """Validate one interval's boundary and retain it for overlap checks."""
+        start = _clock_minutes(item.get("start"))
+        minutes = _number(item.get("minutes"))
+        if start is None or minutes is None or minutes <= 0:
+            return
+        end = start + int(math.ceil(minutes))
+        arrival_date = str(item.get("arrival_date") or "").strip()
+        overnight = item.get("overnight") is True or bool(arrival_date and arrival_date != day_date)
+        items.append((start, end, where, overnight))
+        if end > 24 * 60 and not overnight:
+            errors.append(
+                f"{where}: runs past midnight — add overnight: true only when the "
+                "travel or activity really continues to the next day"
+            )
+
+    def check_overlap(items: list[tuple[int, int, str, bool]], hard_end: int | None) -> None:
+        """A day is executable only when its intervals do not collide or overrun."""
+        for start, end, where, overnight in items:
+            if hard_end is not None and not overnight and end > hard_end:
+                errors.append(
+                    f"{where}: ends at {_clock_label(end)}, after the day's hard_end "
+                    f"{_clock_label(hard_end)}"
+                )
+        ordered = sorted(items, key=lambda row: (row[0], row[1]))
+        for prior, current in zip(ordered, ordered[1:]):
+            if prior[2] == current[2]:
+                continue
+            if prior[1] > current[0]:
+                errors.append(
+                    f"{current[2]}: overlaps {prior[2]} (ends at {_clock_label(prior[1])}, "
+                    f"next starts at {_clock_label(current[0])})"
+                )
+
     for day in days:
         where = f"day {day.get('date')}"
         if not str(day.get("title") or "").strip():
@@ -601,6 +656,10 @@ def _check_rich_schedule(plan: dict, request: dict, days: list[dict], resolve, e
         day_type = str(day.get("day_type") or "").strip().lower()
         if day_type not in DAY_TYPES:
             errors.append(f"{where}: day_type must be one of {', '.join(DAY_TYPES)}")
+        hard_end_raw = str(day.get("hard_end") or "").strip()
+        hard_end = _clock_minutes(hard_end_raw)
+        if hard_end_raw and hard_end is None:
+            errors.append(f"{where}: hard_end must be HH:MM")
         variants = _dict(day.get("variants"))
         balanced = [
             item for item in _list(_dict(variants.get("balanced")).get("items"))
@@ -614,6 +673,8 @@ def _check_rich_schedule(plan: dict, request: dict, days: list[dict], resolve, e
                 item for item in _list(_dict(variants.get(variant_name)).get("items"))
                 if isinstance(item, dict)
             ]
+            timed: list[tuple[int, int, str, bool]] = []
+            alternative_intervals: list[tuple[int, int, str, str, bool]] = []
             prior_start = ""
             for item in items:
                 item_where = f"{where}/{variant_name}/{item.get('name') or '?'}"
@@ -634,6 +695,8 @@ def _check_rich_schedule(plan: dict, request: dict, days: list[dict], resolve, e
                 minutes = _number(item.get("minutes"))
                 if minutes is None or minutes <= 0:
                     errors.append(f"{item_where}: minutes must be a positive number")
+                else:
+                    add_timed(timed, item, item_where, str(day.get("date") or ""))
                 alternatives = item.get("alternatives")
                 if alternatives is not None and not isinstance(alternatives, list):
                     errors.append(f"{item_where}: alternatives must be a list")
@@ -660,6 +723,26 @@ def _check_rich_schedule(plan: dict, request: dict, days: list[dict], resolve, e
                         parsed = _number(alt_minutes)
                         if parsed is None or parsed <= 0:
                             errors.append(f"{alt_where}: minutes must be a positive number")
+                        elif alt_start:
+                            alt_start_min = _clock_minutes(alt_start)
+                            if alt_start_min is not None:
+                                arrival_date = str(
+                                    alternative.get("arrival_date") or ""
+                                ).strip()
+                                overnight = (
+                                    alternative.get("overnight") is True
+                                    or bool(
+                                        arrival_date
+                                        and arrival_date != str(day.get("date") or "")
+                                    )
+                                )
+                                alternative_intervals.append((
+                                    alt_start_min,
+                                    alt_start_min + int(math.ceil(parsed)),
+                                    alt_where,
+                                    item_where,
+                                    overnight,
+                                ))
                     check_effort(alternative, alt_where)
                     resolve(alternative, alt_where)
                 if variant_name == "balanced" and (
@@ -669,6 +752,23 @@ def _check_rich_schedule(plan: dict, request: dict, days: list[dict], resolve, e
                 ):
                     local_items += 1
                 check_effort(item, item_where)
+            check_overlap(timed, hard_end)
+            for start, end, alt_where, parent_where, overnight in alternative_intervals:
+                if end > 24 * 60 and not overnight:
+                    errors.append(
+                        f"{alt_where}: runs past midnight — add overnight: true only when "
+                        "the alternative really continues to the next day"
+                    )
+                if hard_end is not None and not overnight and end > hard_end:
+                    errors.append(
+                        f"{alt_where}: ends at {_clock_label(end)}, after the day's hard_end "
+                        f"{_clock_label(hard_end)}"
+                    )
+                for other_start, other_end, other_where, other_overnight in timed:
+                    if other_where == parent_where:
+                        continue
+                    if not other_overnight and end > other_start and other_end > start:
+                        errors.append(f"{alt_where}: overlaps {other_where}")
         alternate_days = day.get("alternate_days")
         if alternate_days is not None and not isinstance(alternate_days, list):
             errors.append(f"{where}: alternate_days must be a list")
@@ -693,6 +793,7 @@ def _check_rich_schedule(plan: dict, request: dict, days: list[dict], resolve, e
                 continue
             swap_periods: set[str] = set()
             swap_has_local = False
+            swap_timed: list[tuple[int, int, str, bool]] = []
             prior_start = ""
             for item_index, item in enumerate(swap_items):
                 item_where = f"{swap_where}/item {item_index + 1}"
@@ -703,6 +804,10 @@ def _check_rich_schedule(plan: dict, request: dict, days: list[dict], resolve, e
                 if prior_start and start < prior_start:
                     warnings.append(f"{item_where}: starts before the preceding swap item")
                 prior_start = start
+                minutes = _number(item.get("minutes"))
+                if start and minutes is not None and minutes > 0:
+                    add_timed(swap_timed, item, item_where, str(day.get("date") or ""))
+            check_overlap(swap_timed, hard_end)
             if day_type in {"full", "flex"}:
                 if not ({"midday", "afternoon"} & swap_periods):
                     errors.append(
