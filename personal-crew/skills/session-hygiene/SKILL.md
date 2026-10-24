@@ -16,12 +16,15 @@ chats.
 
 - `Personal/Conductor`: the single user-facing front door.
 - `Personal/personal-assistant`: optional direct specialist access.
-- `Personal/finance-analyst`: optional direct access to the local-only finance
-  analyst.
+- `Personal/finance-analyst`: optional direct access, allowed only on the exact
+  local Qwen model.
 - `Personal/Archive/Assistant runs`: completed canaries, acceptance runs and other
   idle personal-assistant chats that should stay recoverable.
 
 Conductor background workers are ephemeral. They must not create sidebar chats.
+Finance workers are internal and must carry
+`model=qwen::qwen3.8-27b-solstice-oq4e`; do not create a direct finance chat
+without an explicit owner request and a verified local-model selection.
 
 ## Safe cleanup
 

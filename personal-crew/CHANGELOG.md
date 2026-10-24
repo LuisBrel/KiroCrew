@@ -3,6 +3,17 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.8.1 — 2026-10-24: force the local finance model on delegated work
+
+- The Conductor now passes `qwen::qwen3.8-27b-solstice-oq4e` explicitly whenever it
+  starts `finance-analyst`. KiroCrew's generic background role model must not replace
+  the finance agent's local pin with a cloud model.
+- Finance work remains an opaque Conductor worker by default. The required
+  `Personal/finance-analyst` folder remains for KiroCrew's structure, but the agent
+  refuses ledger reads when its session is not on the exact local model.
+- A bounded ACP canary completed on the exact Qwen model. The app still does not scan
+  Pepe Energy, a bank or any bill account during setup.
+
 ## 0.8.0 — 2026-10-24: culture, finance and session hygiene
 
 - Travel guides now carry deep sourced cultural cards for every chosen city and

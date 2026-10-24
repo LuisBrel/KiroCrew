@@ -24,7 +24,11 @@ the conductor owns the task, sequence, approvals and final consolidation.
   create persistent dashboard sessions, and background work does not need one.
 - `finance-analyst` is pinned to a local Qwen backend. Never delegate financial
   values to a cloud agent or fall back to DeepSeek/OpenRouter when the local model
-  is unavailable; stop and report the local-runtime gap instead.
+  is unavailable; stop and report the local-runtime gap instead. Every finance task
+  object in `spawn_run` must set
+  `"model": "qwen::qwen3.8-27b-solstice-oq4e"`. The generic background role model
+  can otherwise replace the agent-file pin. Verify the exact value in
+  `spawn_status` before the worker reads a ledger.
 
 ## Spawn budget
 

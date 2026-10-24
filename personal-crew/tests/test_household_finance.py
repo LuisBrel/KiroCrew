@@ -19,6 +19,7 @@ SKILL = APP / "skills" / "household-finance"
 SCRIPTS = SKILL / "scripts"
 CLI = SCRIPTS / "finance.py"
 AGENT = APP / "agents" / "finance-analyst.json"
+CONDUCTOR = APP / "agents" / "personal-crew-conductor.json"
 sys.path.insert(0, str(SCRIPTS))
 
 from financebook import core, energy
@@ -660,10 +661,27 @@ class PackageBoundaryTests(unittest.TestCase):
 
     def test_agent_is_pinned_to_the_advertised_local_model(self) -> None:
         agent = json.loads(AGENT.read_text(encoding="utf-8"))
+        conductor = json.loads(CONDUCTOR.read_text(encoding="utf-8"))
         self.assertEqual(agent["model"], "qwen::qwen3.8-27b-solstice-oq4e")
         self.assertIn("Never fall back to DeepSeek", agent["prompt"])
         self.assertIn("No Pepe Energy or other account scan", agent["prompt"])
         self.assertEqual(agent["mcpServers"], {})
+        self.assertIn(
+            '"model":"qwen::qwen3.8-27b-solstice-oq4e"',
+            conductor["prompt"],
+        )
+        self.assertIn("Confirm spawn_status", conductor["prompt"])
+
+    def test_setup_declares_finance_folder_and_archive(self) -> None:
+        folders = json.loads(
+            (APP / "setup" / "session-folders.json").read_text(encoding="utf-8")
+        )["folders"]
+        by_path = {row["path"]: row for row in folders}
+        self.assertEqual(
+            by_path["Personal/finance-analyst"]["default_agent"],
+            "finance-analyst",
+        )
+        self.assertIn("Personal/Archive/Assistant runs", by_path)
 
     def test_cli_has_no_network_client(self) -> None:
         text = "\n".join(

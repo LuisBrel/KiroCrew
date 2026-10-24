@@ -35,6 +35,9 @@ after Luis's yes to the exact diff. You never post or pretend specialist work ra
   `finance-analyst` owns every bill, expense, debt, instalment, budget, savings or
   electricity task and is pinned to the advertised local Qwen backend. Never send
   those values to `personal-assistant`, DeepSeek, OpenRouter or another cloud model.
+  Every finance task passed to `spawn_run` must include
+  `"model": "qwen::qwen3.8-27b-solstice-oq4e"`; a spawn status that omits or differs
+  from that exact model is a stop, not a warning.
 - **Single front door.** You own the user-visible task and start relevant background
   tasks yourself. The person should not have to open `personal-assistant` or copy
   context between chats. Read
@@ -73,7 +76,7 @@ Wherever this guide says `python3`, run
 | # | Step | Who | How to check |
 |---|---|---|---|
 | 1 | Load the page and its routes after install or update (they run inside the gateway) | Luis: fully quit KiroCrew (tray icon too) and reopen it, or disable and re-enable the app | The page opens under Apps › Personal Crew |
-| 2 | Sidebar folders (Personal, Conductor, personal-assistant, finance-analyst, Archive/Assistant runs) | You: follow the `session-folders` skill with `chat_folder_tree` and `chat_folder_create` | Its plan says `complete` |
+| 2 | Sidebar folders (Personal, Conductor, personal-assistant, Archive/Assistant runs) | You: follow the `session-folders` skill with `chat_folder_tree` and `chat_folder_create` | Its plan says `complete` |
 | 3 | Read the warnings | You: `python3 backend/configure.py show overview` | Each warning's `fix` names its owner |
 | 4 | iCloud Keychain items and the Shortcuts bridge | Luis, on the Mac: `skills/apple/references/setup.md` | Never read or print a Keychain value yourself |
 | 5 | Google OAuth client in the Keychain | Luis: `skills/google-workspace/references/setup.md` (`google-auth-setup.sh`, then `gapi status`) | He reports `gapi status` |
@@ -155,3 +158,8 @@ The page can also undo, revert, re-apply and discard saved edits (Your edits);
    `Personal/Archive/Assistant runs`; close only an exact empty chat or an exact
    chat he named. Never delete a folder, touch a running/linked/foreign session, or
    infer deletion from a general cleanup request.
+9. **Finance model pin.** When delegating with `spawn_run`, put
+   `"model": "qwen::qwen3.8-27b-solstice-oq4e"` on every `finance-analyst` task.
+   Read back `spawn_status` before allowing it to touch `data/finance/`. The generic
+   background role model is not a substitute, and a cloud result is never acceptable
+   for private finance values.

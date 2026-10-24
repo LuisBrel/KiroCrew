@@ -34,7 +34,9 @@ calculation. A local model may explain the result; it never invents missing data
    annualize or reconcile amounts.
 4. **Interpret locally.** `finance-analyst` reads the versioned JSON summary and
    explains the drivers, anomalies, commitments and possible savings. It must
-   confirm the effective model is local before seeing sensitive values.
+   confirm the effective model is the exact `qwen::qwen3.8-27b-solstice-oq4e`
+   local route before seeing sensitive values. The Conductor must carry that model
+   explicitly on the worker task; the generic background role does not.
 5. **Review.** Return a short chat summary with the artifact path. Keep detailed
    tables and reasoning in the versioned artifact.
 6. **External action.** Sending a complaint, downloading statements, changing a
