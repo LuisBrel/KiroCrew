@@ -8,9 +8,11 @@ requests; unknown course/topic validation; and the legacy migration.
 """
 import json
 import sys
+import threading
 import time
 import unittest
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest.mock import patch
 
@@ -195,6 +197,64 @@ class TimerLifecycleTests(StudyTimerTestCase):
         }))
         with self.assertRaises(ValueError):
             study_timer.timer_view(study_timer.read_timer())
+
+
+class ConcurrentMutationTests(StudyTimerTestCase):
+    """Overlapping HTTP requests must behave like sequential timer operations."""
+
+    def test_simultaneous_start_requests_create_exactly_one_timer(self):
+        barrier = threading.Barrier(2)
+
+        def start(course_id):
+            barrier.wait()
+            try:
+                return "started", self.start(course_id=course_id)["timer"]["timer_id"]
+            except study_timer.ActiveTimerError as exc:
+                return "refused", exc.view["course_id"]
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            rows = list(pool.map(start, ("math-analysis", "german")))
+        self.assertEqual([row[0] for row in rows].count("started"), 1)
+        self.assertEqual([row[0] for row in rows].count("refused"), 1)
+        self.assertIsNotNone(study_timer.read_timer())
+        self.assertEqual(study_timer.read_entries(), [])
+
+    def test_simultaneous_stop_requests_write_one_sequential_entry(self):
+        self.start()
+        self.advance(600)
+        barrier = threading.Barrier(2)
+
+        def stop(_):
+            barrier.wait()
+            try:
+                return "stopped", study_timer.stop_timer()
+            except study_timer.NoActiveTimerError:
+                return "refused", None
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            rows = list(pool.map(stop, range(2)))
+        self.assertEqual([row[0] for row in rows].count("stopped"), 1)
+        self.assertEqual([row[0] for row in rows].count("refused"), 1)
+        entries = study_timer.read_entries()
+        self.assertEqual([entry["seq"] for entry in entries], [1])
+        self.assertIsNone(study_timer.read_timer())
+
+    def test_simultaneous_preference_saves_do_not_lose_each_other(self):
+        barrier = threading.Barrier(2)
+
+        def save(payload):
+            barrier.wait()
+            return study_timer.write_prefs(payload=payload)["status"]
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            rows = list(pool.map(save, (
+                {"daily_goal_minutes": 45},
+                {"weekly_goal_minutes": 240},
+            )))
+        self.assertEqual(rows, ["saved", "saved"])
+        prefs = study_timer.read_prefs()
+        self.assertEqual(prefs["daily_goal_minutes"], 45)
+        self.assertEqual(prefs["weekly_goal_minutes"], 240)
 
 
 class AbandonedTimerTests(StudyTimerTestCase):

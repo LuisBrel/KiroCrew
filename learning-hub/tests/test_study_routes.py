@@ -75,6 +75,14 @@ class TimerEnvelopeTests(StudyRouteTestCase):
         self.assertEqual(result["totals"]["remaining_credits"], 180)
         self.assertEqual(result["verification"]["curriculum"].startswith("The supplied IU handbook"), True)
 
+    def test_degree_route_uses_the_hosts_local_calendar_day(self):
+        with patch.object(study_timer, "local_date", return_value="2026-10-25") as local_date, \
+                patch.object(degree_progress, "view", return_value={"date": "viewed"}) as view:
+            result = self.dispatch("GET", "degree")
+        self.assertEqual(result, {"date": "viewed"})
+        local_date.assert_called_once_with(self.now[0])
+        view.assert_called_once_with(as_of="2026-10-25")
+
     def test_timer_read_has_presets_reasons_and_no_active_timer(self):
         result = self.dispatch("GET", "timer")
         self.assertIsNone(result["active"])

@@ -439,6 +439,17 @@ def test_progress_labels_and_one_server_target_model_u23_u27_u29_u33_u39_u41(har
     assert_clean(h)
 
 
+def test_progress_history_table_scrolls_inside_its_card_on_a_phone(harness):
+    h, page = open_view(harness, 'progress', viewport=(390, 844))
+    table = page.locator('[data-part="per-course"]')
+    table.wait_for()
+    wrapper = page.locator('.lh-table-wrap', has=table)
+    assert wrapper.evaluate("el => getComputedStyle(el).overflowX") == 'auto'
+    assert page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1')
+    assert table.get_by_role('button', name='Open').first.count() == 1
+    assert_clean(h)
+
+
 def test_timer_starts_pauses_finishes_and_discards_u43_u45_u46(harness):
     h, page = open_view(harness, 'progress')
     timer = page.locator('[data-part="timer"]')

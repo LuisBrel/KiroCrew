@@ -217,12 +217,13 @@ export function historyCard(ids, summary, courseTitle, navigate, win) {
       typeof e.note === 'string' && e.note.trim() ? ` · ${e.note.trim()}` : '')))
       : h('p', {class: 'lh-small', text: 'No timed sessions yet. Start the focus timer on this page to begin.'}), // U32: the timer is here
     h('h3', {style: {'margin-top': '16px'}, text: 'Time per course'}),
-    per.length ? h('table', {class: 'lh-table', dataset: {part: 'per-course'}},
-      h('thead', null, h('tr', null, ['Course', 'Counted', 'Sessions', 'Last studied', ''].map(t => h('th', {attrs: {scope: 'col'}, text: t})))),
-      h('tbody', null, per.map(r => h('tr', null, h('th', {attrs: {scope: 'row'}, text: courseTitle(r.course_id)}),
-        h('td', {class: 'lh-num', text: minutes(r.all_time_minutes)}), h('td', {class: 'lh-num', text: count(r.completed_focus_sessions)}),
-        h('td', {text: when(r.last_studied_at, win) || 'Never timed'}),
-        h('td', null, button('Open', {attrs: {'aria-label': `Open ${courseTitle(r.course_id)}`}, onClick: () => navigate({course: r.course_id, view: 'progress'})}))))))
+    per.length ? h('div', {class: 'lh-table-wrap'},
+      h('table', {class: 'lh-table', dataset: {part: 'per-course'}},
+        h('thead', null, h('tr', null, ['Course', 'Counted', 'Sessions', 'Last studied', ''].map(t => h('th', {attrs: {scope: 'col'}, text: t})))),
+        h('tbody', null, per.map(r => h('tr', null, h('th', {attrs: {scope: 'row'}, text: courseTitle(r.course_id)}),
+          h('td', {class: 'lh-num', text: minutes(r.all_time_minutes)}), h('td', {class: 'lh-num', text: count(r.completed_focus_sessions)}),
+          h('td', {text: when(r.last_studied_at, win) || 'Never timed'}),
+          h('td', null, button('Open', {attrs: {'aria-label': `Open ${courseTitle(r.course_id)}`}, onClick: () => navigate({course: r.course_id, view: 'progress'})})))))))
       : h('p', {class: 'lh-small', text: 'No course has timed study yet.'}));
 }
 

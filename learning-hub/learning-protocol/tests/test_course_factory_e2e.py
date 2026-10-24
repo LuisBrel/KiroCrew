@@ -66,6 +66,19 @@ def method_cards_available() -> bool:
     return (ROOT / "tools" / "method_cards").is_dir() or (ROOT / "tools" / "method_cards.py").is_file()
 
 
+def stamp_method_cards(root: Path) -> None:
+    """Run and record the fixture's Python checks, as the authoring workflow does before quality."""
+    if not method_cards_available():
+        return
+    env = {**os.environ, "METHOD_CARDS_DIRS": str(root / "input"), "PYTHONDONTWRITEBYTECODE": "1"}
+    run = subprocess.run(
+        [sys.executable, "-B", "-m", "tools.method_cards", "build",
+         str(root / "input" / SLUG / "study_package.json"), "--write"],
+        cwd=ROOT, env=env, capture_output=True, text=True, encoding="utf-8", timeout=600,
+    )
+    assert run.returncode == 0, run.stdout + run.stderr
+
+
 def test_new_course_from_four_formats_to_a_gated_guide(tmp_path):
     course = materialize(tmp_path)
     factory = tmp_path / "output" / SLUG / "assets" / "factory"
@@ -113,6 +126,7 @@ def test_publish_happens_only_after_every_gate_passes(tmp_path):
     course = materialize(tmp_path)
     assert aion(tmp_path, "factory", SLUG, "--to-stage", "brief").returncode == 0
     model_step(course)
+    stamp_method_cards(tmp_path)
     data = tmp_path / "app-data"
     run = aion(tmp_path, "factory", SLUG, "--from-stage", "validate", "--publish", "--data-root", str(data))
     published = data / "guides" / SLUG / "Study_Guide.html"

@@ -30,6 +30,8 @@ def imports(*pairs):
 def test_adapter_feature_detects_use_app_events_and_forwards_only_the_slot_id():
     text = (UI / 'index.mjs').read_text(encoding='utf-8')
     chat = (UI / 'app' / 'chat.mjs').read_text(encoding='utf-8')
+    manifest = json.loads((LH / 'app.json').read_text(encoding='utf-8'))
+    assert set(manifest['permissions']['events']) >= {'chat_chunk', 'chat_done'}
     assert "import * as sdk from '@kirocrew/app-sdk';" in text
     assert "typeof sdk.useAppEvents === 'function' ? sdk.useAppEvents : null" in text
     assert "const PUSH_EVENTS = ['chat_chunk', 'chat_done'];" in text

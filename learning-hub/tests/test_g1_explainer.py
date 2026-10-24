@@ -129,6 +129,48 @@ def test_an_explainer_is_made_offline_with_one_frame_per_step(data):
     assert jobs.list_jobs(COURSE) == [] and scripts.list_scripts(COURSE) == []
 
 
+def test_installed_explainer_uses_the_published_view_without_an_authoring_contract(data, monkeypatch):
+    path = data / "guides" / COURSE / "learner_view.json"
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps({"units": [{
+        "id": "u1", "number": "1", "title": "Installed unit",
+        "blocks": [], "sections": [{
+            "id": SECTION_ID, "number": "1.2", "title": TITLE,
+            "blocks": [{"kind": "group", "data": {"title": "Worked examples", "children": [{
+                "kind": "worked", "data": {
+                    "title": {"text": "Published worked example"},
+                    "question": {"text": "What is 2 + 2?"},
+                    "setup": [{"kind": "list", "data": {"label": "Knowns", "items": [
+                        {"text": "2 + 2"},
+                    ]}}],
+                    "steps": [
+                        [[{"kind": "math", "atom": f"/units/0/sections/0/worked_examples/0/steps/0/work",
+                           "text": "2+2"}], [{"kind": "td", "text": "Add the terms."}], []],
+                        [[{"kind": "math", "atom": f"/units/0/sections/0/worked_examples/0/steps/1/work",
+                           "text": "=4"}], [{"kind": "td", "text": "State the result."}], []],
+                    ],
+                    "reveal": [{"kind": "kv", "atom": "/units/0/sections/0/worked_examples/0/answer",
+                                "text": "The result is 4."}],
+                    "after": [{"kind": "ref", "atom": "/units/0/sections/0/worked_examples/0/exam_tip",
+                               "text": "Show the operation."}],
+                },
+            }]}}],
+        }],
+    }]}), encoding="utf-8")
+    monkeypatch.setattr(practice, "_load_contract", lambda *args, **kwargs: (None, None, None))
+
+    spec = explainer.section_steps(COURSE, SECTION_ID)
+    assert spec["source"] == "worked-example"
+    assert spec["pointer"] == "/units/0/sections/0/worked_examples/0"
+    assert [step["work"] for step in spec["steps"]] == ["2+2", "=4"]
+    assert all(step["format"] == "math" for step in spec["steps"])
+    assert spec["steps"][0]["pointer"].endswith("/worked_examples/0/steps/0")
+    made = make()
+    assert made["state"] == "done" and len(made["frames"]) == 2
+    stepped = practice.start_steps(COURSE, SECTION_ID)
+    assert stepped["status"] == "ready" and stepped["set"]["count"] == 2
+
+
 def test_the_section_is_found_by_its_title_when_no_id_is_sent(data):
     view = make(topic="1.2 " + TITLE, section_id=None)
     assert view["state"] == "done" and len(view["frames"]) >= 2

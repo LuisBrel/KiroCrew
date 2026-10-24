@@ -81,8 +81,9 @@ export const DEGREE = {
   },
   totals: {
     total_credits: 180, passed_credits: 25, remaining_credits: 155,
-    enrolled_credits: 20, pending_credits: 75, later_credits: 60,
-    passed_modules: 5, enrolled_modules: 4, pending_modules: 15,
+    enrolled_credits: 20, pending_credits: 75, deferred_credits: 0, unknown_credits: 0,
+    later_credits: 60, passed_modules: 5, enrolled_modules: 4,
+    pending_modules: 15, deferred_modules: 0, unknown_modules: 0,
     credit_ratio: 0.138889, elapsed_days: 514, remaining_days: 510, total_days: 1024,
     elapsed_ratio: 0.501953, pace_gap_ratio: -0.363064, status: 'behind',
   },
@@ -141,12 +142,12 @@ export const DEGREE = {
     },
   },
   semesters: [
-    {semester: 1, passed_modules: 4, enrolled_modules: 2, pending_modules: 0, passed_credits: 20, planned_credits: 30},
-    {semester: 2, passed_modules: 1, enrolled_modules: 1, pending_modules: 4, passed_credits: 5, planned_credits: 30},
-    {semester: 3, passed_modules: 0, enrolled_modules: 1, pending_modules: 5, passed_credits: 0, planned_credits: 30},
-    {semester: 4, passed_modules: 0, enrolled_modules: 0, pending_modules: 6, passed_credits: 0, planned_credits: 30},
+    {semester: 1, passed_modules: 4, enrolled_modules: 2, pending_modules: 0, deferred_modules: 0, unknown_modules: 0, passed_credits: 20, planned_credits: 30},
+    {semester: 2, passed_modules: 1, enrolled_modules: 1, pending_modules: 4, deferred_modules: 0, unknown_modules: 0, passed_credits: 5, planned_credits: 30},
+    {semester: 3, passed_modules: 0, enrolled_modules: 1, pending_modules: 5, deferred_modules: 0, unknown_modules: 0, passed_credits: 0, planned_credits: 30},
+    {semester: 4, passed_modules: 0, enrolled_modules: 0, pending_modules: 6, deferred_modules: 0, unknown_modules: 0, passed_credits: 0, planned_credits: 30},
   ],
-  modules: {passed, enrolled, pending},
+  modules: {passed, enrolled, pending, deferred: [], unknown: []},
   available_modules: [pending[0], pending[1]],
   recognitions: [{
     code: 'DLBIAWITT', title: 'Introduction to Academic Work for IT and Technology',
@@ -208,6 +209,26 @@ function zeroStudy() {
   };
 }
 
+function deferredDegree() {
+  const deferred = {...pending[1], status: 'deferred'};
+  return {
+    ...DEGREE,
+    totals: {
+      ...DEGREE.totals,
+      pending_modules: 14, deferred_modules: 1,
+      pending_credits: 70, deferred_credits: 5,
+    },
+    semesters: DEGREE.semesters.map(row => row.semester === 2
+      ? {...row, pending_modules: 3, deferred_modules: 1}
+      : row),
+    modules: {
+      ...DEGREE.modules,
+      pending: pending.filter(module => module.code !== deferred.code),
+      deferred: [deferred],
+    },
+  };
+}
+
 function fail() {
   const e = new Error('HTTP 503: degree fixture unavailable');
   e.status = 503;
@@ -248,7 +269,7 @@ export const routes = [
     pattern: new RegExp(`^${API}/study/degree$`),
     handle: () => {
       if (window.__lhHarness?.degreeFail) fail();
-      return DEGREE;
+      return window.__lhHarness?.degreeDeferred ? deferredDegree() : DEGREE;
     },
   },
 ];

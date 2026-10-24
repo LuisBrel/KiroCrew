@@ -50,6 +50,9 @@
    "claims": [{"var": "D", "text": "16"}, {"var": "P", "text": "6400"}]},
   {"id": "FEM-CHK-LP", "section": "Mark and Recapture", "example": "Beetles in a field",
    "code": "M, C, R = 40, 50, 10\nN = M * C / R\nprint(N)\n",
-   "claims": [{"var": "N", "text": "200"}]}
+   "claims": [{"var": "N", "text": "200"}]},
+  {"id": "FEM-CHK-SIMPSON", "section": "Simpson's Diversity Index", "example": "Compare samples A and B",
+   "code": "counts = [25, 25, 25, 25]\nN = sum(counts)\nD = 1 - sum(n * (n - 1) for n in counts) / (N * (N - 1))\nprint(round(D, 2))\n",
+   "claims": [{"var": "D", "text": "0.76"}]}
  ]
 }

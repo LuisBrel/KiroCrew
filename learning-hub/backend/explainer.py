@@ -17,6 +17,7 @@ Bad input raises ``ValueError`` (the server's 400).
 """
 from __future__ import annotations
 
+import json
 import re
 import threading
 
@@ -83,6 +84,7 @@ def ordered_steps(example, *, texts=None, pointer=()):
     out = []
     for i in order:
         row, parts = rows[i], base + (i,)
+        explicit_pointer = None
         if isinstance(row, str):
             work, reason, fmt, at = _atom(texts, parts, row), "", "text", parts
         elif isinstance(row, dict):
@@ -94,17 +96,110 @@ def ordered_steps(example, *, texts=None, pointer=()):
             if not work:
                 work, reason = reason, ""
             at = parts
+            if isinstance(row.get("pointer"), str) and row["pointer"].startswith("/"):
+                explicit_pointer = row["pointer"]
         else:
             continue
         if not work:
             continue
-        out.append({"n": len(out) + 1, "work": work, "format": fmt, "reason": reason, "pointer": _pointer(at)})
+        out.append({"n": len(out) + 1, "work": work, "format": fmt, "reason": reason,
+                    "pointer": explicit_pointer or _pointer(at)})
         if len(out) >= MAX_STEPS:
             break
     return out
 
 
 # ------------------------------------------------------------------ the course's sections
+
+def _view_cell(cell):
+    nodes = cell if isinstance(cell, list) else [cell]
+    texts, atom, math = [], None, False
+    for node in nodes:
+        if not isinstance(node, dict):
+            continue
+        if isinstance(node.get("text"), str) and node["text"].strip():
+            texts.append(node["text"].strip())
+        if atom is None and isinstance(node.get("atom"), str):
+            atom = node["atom"]
+        math = math or node.get("kind") == "math"
+    return " ".join(texts), atom, math
+
+
+def _published_sections(course):
+    """Contract-shaped section material from the learner view an installed guide ships."""
+    import practice
+    path = practice.published_view_path(course)
+    try:
+        if path.stat().st_size > 64 * 1024 * 1024:
+            return None
+        view = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError):
+        return None
+    if not isinstance(view, dict):
+        return None
+    rows = []
+    for ui, unit in enumerate(view.get("units") or []):
+        if not isinstance(unit, dict):
+            continue
+        for si, section in enumerate(unit.get("sections") or []):
+            if not isinstance(section, dict) or not isinstance(section.get("id"), str):
+                continue
+            worked = []
+            for node in practice._walk_view(section.get("blocks") or []):
+                if node.get("kind") != "worked" or not isinstance(node.get("data"), dict):
+                    continue
+                data = node["data"]
+                base = f"/units/{ui}/sections/{si}/worked_examples/{len(worked)}"
+                steps = []
+                for ri, cells in enumerate(data.get("steps") or []):
+                    if not isinstance(cells, list) or not cells:
+                        continue
+                    work, atom, math = _view_cell(cells[0])
+                    reason = _view_cell(cells[1])[0] if len(cells) > 1 else ""
+                    if not work:
+                        continue
+                    pointer = atom.rsplit("/", 1)[0] if atom else f"{base}/steps/{ri}"
+                    steps.append({"work": work, "reason": reason,
+                                  "format": "math" if math else "text", "pointer": pointer})
+                if not steps:
+                    continue
+                knowns = []
+                for setup in data.get("setup") or []:
+                    setup_data = setup.get("data") if isinstance(setup, dict) else {}
+                    if not isinstance(setup_data, dict) or str(setup_data.get("label", "")).lower() != "knowns":
+                        continue
+                    knowns += [practice._view_text(item) for item in setup_data.get("items") or []
+                               if practice._view_text(item)]
+                answer = next((practice._view_text(node) for node in data.get("reveal") or []
+                               if isinstance(node, dict) and str(node.get("atom", "")).endswith("/answer")), "")
+                exam_tip = next((practice._view_text(node) for node in data.get("after") or []
+                                 if isinstance(node, dict) and str(node.get("atom", "")).endswith("/exam_tip")), "")
+                worked.append({
+                    "title": practice._view_text(data.get("title")),
+                    "question": practice._view_text(data.get("question")),
+                    "knowns": knowns[:MAX_KNOWNS], "answer": answer, "exam_tip": exam_tip,
+                    "steps": steps, "pointer": base,
+                })
+            procedure = []
+            procedure_pointer = f"/units/{ui}/sections/{si}/procedure"
+            for node in practice._walk_view(section.get("blocks") or []):
+                data = node.get("data") if isinstance(node.get("data"), dict) else {}
+                if node.get("kind") != "table" or str(data.get("title", "")).lower() != "procedure":
+                    continue
+                for ri, cells in enumerate(data.get("rows") or []):
+                    if not isinstance(cells, list) or len(cells) < 3:
+                        continue
+                    step_text, step_atom, _ = _view_cell(cells[0])
+                    action = _view_cell(cells[1])[0]
+                    write, write_atom, _ = _view_cell(cells[2])
+                    atom = write_atom or step_atom
+                    pointer = atom.rsplit("/", 1)[0] if atom else f"{procedure_pointer}/{ri}"
+                    procedure.append({"step": step_text, "action": action, "write": write, "pointer": pointer})
+            rows.append((section["id"], practice._view_text(section.get("title")), (),
+                         {"worked_examples": worked, "procedure": procedure,
+                          "_procedure_pointer": procedure_pointer}))
+    return rows
+
 
 def _sections(course):
     """[(section id, title, pointer parts, section)] in guide order, plus the atom texts.
@@ -115,6 +210,9 @@ def _sections(course):
     root = practice.protocol_root()
     contract, _label, key = practice._load_contract(course, None, root)
     if not isinstance(contract, dict):
+        published = _published_sections(course)
+        if published is not None:
+            return published, None
         raise ValueError("This course has no study guide in the configured Learning Protocol catalog.")
     module = practice.learner_view_module(root)
     cache_key = (course, key, id(module)) if key else None
@@ -189,7 +287,7 @@ def section_steps(course, section_id=None, topic="", prompt=""):
     if candidates:
         _s, _n, _o, _i, example, here, steps = max(candidates, key=lambda c: c[:3])
         knowns = example.get("knowns") if isinstance(example.get("knowns"), list) else []
-        return {**base, "source": "worked-example", "pointer": _pointer(here),
+        return {**base, "source": "worked-example", "pointer": example.get("pointer") or _pointer(here),
                 "title": _atom(texts, here + ("title",), example.get("title")) or title,
                 "question": _atom(texts, here + ("question",), example.get("question")),
                 "knowns": [t for j, k in enumerate(knowns[:MAX_KNOWNS])
@@ -201,7 +299,8 @@ def section_steps(course, section_id=None, topic="", prompt=""):
     steps = ordered_steps(section.get("procedure"), texts=texts, pointer=here)
     if not steps:
         return None
-    return {**base, "source": "procedure", "pointer": _pointer(here), "title": f"How to solve it: {title}".strip(),
+    return {**base, "source": "procedure", "pointer": section.get("_procedure_pointer") or _pointer(here),
+            "title": f"How to solve it: {title}".strip(),
             "question": "", "knowns": [], "answer": "", "exam_tip": "", "steps": steps}
 
 

@@ -154,7 +154,11 @@ class UnifiedForgeTests(unittest.TestCase):
         self.assertIn("Unsafe slug", result.stderr)
 
     def test_courses_audit_validates_all_content_contracts(self):
-        result = self.run_cmd("aion.py", "courses-audit", "--json")
+        with tempfile.TemporaryDirectory() as tmp:
+            result = self.run_cmd(
+                "aion.py", "courses-audit", "--json",
+                env={**os.environ, "UNIVERSITY_ROOT": tmp},
+            )
         report = json.loads(result.stdout)
         self.assertEqual(report["summary"]["invalid"], 0)
         self.assertGreaterEqual(report["summary"]["valid"], 8)

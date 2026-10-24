@@ -487,7 +487,17 @@ def _as_date(value: str) -> date:
 
 
 def _pace(credits: float, days: float) -> dict:
-    per_day = credits / max(days, 1)
+    if days <= 0:
+        per_day = 0.0 if credits == 0 else None
+    else:
+        per_day = credits / days
+    if per_day is None:
+        return {
+            "credits_per_day": None,
+            "credits_per_week": None,
+            "credits_per_30_days": None,
+            "credits_per_year": None,
+        }
     return {
         "credits_per_day": round(per_day, 6),
         "credits_per_week": round(per_day * 7, 6),
@@ -507,10 +517,14 @@ def view(record: dict | None = None, *, as_of: str | None = None) -> dict:
     remaining_days = max(0, (expected - as_of_date).days)
     passed = [m for m in record["modules"] if m["status"] == "passed"]
     enrolled = [m for m in record["modules"] if m["status"] == "enrolled"]
-    pending = [m for m in record["modules"] if m["status"] in ("pending", "deferred", "unknown")]
+    pending = [m for m in record["modules"] if m["status"] == "pending"]
+    deferred = [m for m in record["modules"] if m["status"] == "deferred"]
+    unknown = [m for m in record["modules"] if m["status"] == "unknown"]
     passed_credits = sum(m["credits"] for m in passed)
     enrolled_credits = sum(m["credits"] for m in enrolled)
     pending_credits = sum(m["credits"] for m in pending)
+    deferred_credits = sum(m["credits"] for m in deferred)
+    unknown_credits = sum(m["credits"] for m in unknown)
     remaining_credits = max(0, program["total_credits"] - passed_credits)
     credit_ratio = passed_credits / program["total_credits"]
     elapsed_ratio = min(1.0, elapsed_days / total_days) if total_days > 0 else 0.0
@@ -518,17 +532,19 @@ def view(record: dict | None = None, *, as_of: str | None = None) -> dict:
     status = "on-track" if gap >= 0.03 else "watch" if gap >= -0.10 else "behind"
     observed = _pace(passed_credits, elapsed_days)
     required = _pace(remaining_credits, remaining_days)
-    base_rate = passed_credits / max(elapsed_days, 1)
-    projected_days = program["total_credits"] / base_rate if base_rate > 0 else None
+    raw_base_rate = passed_credits / elapsed_days if elapsed_days > 0 else None
+    base_rate = raw_base_rate if raw_base_rate is not None and raw_base_rate > 0 else None
+    projected_days = program["total_credits"] / base_rate if base_rate is not None else None
     projected = (start + timedelta(days=projected_days)).isoformat() if projected_days else None
     since_start_credits = sum(
         m["credits"] for m in passed
         if m.get("completed_at") and _as_date(m["completed_at"]) >= start
     )
     since_start = _pace(since_start_credits, elapsed_days)
-    since_start_rate = since_start_credits / max(elapsed_days, 1)
+    raw_since_start_rate = since_start_credits / elapsed_days if elapsed_days > 0 else None
+    since_start_rate = raw_since_start_rate if raw_since_start_rate is not None and raw_since_start_rate > 0 else None
     projected_since = (start + timedelta(days=program["total_credits"] / since_start_rate)
-                       if since_start_rate > 0 else None)
+                       if since_start_rate is not None else None)
     projected_date = _as_date(projected) if projected else None
     projected_since_date = projected_since
     days_after_expected = (projected_date - expected).days if projected_date else None
@@ -573,7 +589,9 @@ def view(record: dict | None = None, *, as_of: str | None = None) -> dict:
             "semester": semester,
             "passed_modules": sum(m["status"] == "passed" for m in rows),
             "enrolled_modules": sum(m["status"] == "enrolled" for m in rows),
-            "pending_modules": sum(m["status"] != "passed" and m["status"] != "enrolled" for m in rows),
+            "pending_modules": sum(m["status"] == "pending" for m in rows),
+            "deferred_modules": sum(m["status"] == "deferred" for m in rows),
+            "unknown_modules": sum(m["status"] == "unknown" for m in rows),
             "passed_credits": sum(m["credits"] for m in rows if m["status"] == "passed"),
             "planned_credits": sum(m["credits"] for m in rows),
         })
@@ -627,10 +645,14 @@ def view(record: dict | None = None, *, as_of: str | None = None) -> dict:
             "remaining_credits": remaining_credits,
             "enrolled_credits": enrolled_credits,
             "pending_credits": pending_credits,
+            "deferred_credits": deferred_credits,
+            "unknown_credits": unknown_credits,
             "later_credits": record["later_credits"]["credits"],
             "passed_modules": len(passed),
             "enrolled_modules": len(enrolled),
             "pending_modules": len(pending),
+            "deferred_modules": len(deferred),
+            "unknown_modules": len(unknown),
             "credit_ratio": round(credit_ratio, 6),
             "elapsed_days": elapsed_days,
             "remaining_days": remaining_days,
@@ -652,19 +674,27 @@ def view(record: dict | None = None, *, as_of: str | None = None) -> dict:
             },
             "required": {
                 **required,
-                "five_credit_modules_per_day": round(required["credits_per_day"] / 5, 6),
-                "five_credit_modules_per_week": round(required["credits_per_week"] / 5, 6),
-                "five_credit_modules_per_30_days": round(required["credits_per_30_days"] / 5, 6),
+                "five_credit_modules_per_day": (
+                    round(required["credits_per_day"] / 5, 6)
+                    if required["credits_per_day"] is not None else None),
+                "five_credit_modules_per_week": (
+                    round(required["credits_per_week"] / 5, 6)
+                    if required["credits_per_week"] is not None else None),
+                "five_credit_modules_per_30_days": (
+                    round(required["credits_per_30_days"] / 5, 6)
+                    if required["credits_per_30_days"] is not None else None),
                 "basis": "remaining passed credits required by the expected graduation date",
             },
-            "pace_gap_multiple": round(required["credits_per_day"] / base_rate, 3) if base_rate > 0 else None,
+            "pace_gap_multiple": (
+                round(required["credits_per_day"] / base_rate, 3)
+                if required["credits_per_day"] is not None and base_rate is not None and base_rate > 0 else None),
             "projected_graduation_at_observed_pace": projected,
         },
         "scenarios": {
             "scheduled": {
                 "label": "Scheduled completion",
                 "projected_graduation_date": expected.isoformat(),
-                "condition": "Only if the remaining 155 credits follow the plan.",
+                "condition": f"Only if the remaining {remaining_credits} credits follow the plan.",
             },
             "no_planned_change": {
                 "label": "No planned change",
@@ -685,13 +715,14 @@ def view(record: dict | None = None, *, as_of: str | None = None) -> dict:
         },
         "workload": workload,
         "semesters": semesters,
-        "modules": {"passed": passed, "enrolled": enrolled, "pending": pending},
+        "modules": {"passed": passed, "enrolled": enrolled, "pending": pending,
+                    "deferred": deferred, "unknown": unknown},
         "recognitions": record.get("recognitions", []),
         "available_modules": available,
         "handbook": handbook_view,
         "plan_completeness": {
-            "fixed_core_modules": len(record["modules"]),
-            "fixed_core_credits": sum(m["credits"] for m in record["modules"]),
+            "fixed_core_modules": sum(m["semester"] <= 4 for m in record["modules"]),
+            "fixed_core_credits": sum(m["credits"] for m in record["modules"] if m["semester"] <= 4),
             "later_credit_selection_known": False,
             "note": "The supplied handbook identifies the core and catalog options but not the individual semester-5/6 selection.",
         },

@@ -189,8 +189,70 @@ class DegreeProgressTests(unittest.TestCase):
         self.assertEqual(out["totals"]["passed_credits"], 180)
         self.assertEqual(out["totals"]["remaining_credits"], 0)
         self.assertEqual(out["totals"]["remaining_days"], 0)
+        self.assertEqual(out["plan_completeness"]["fixed_core_modules"], 24)
+        self.assertEqual(out["plan_completeness"]["fixed_core_credits"], 120)
         for row in out["workload"]["required_time"]["periods"].values():
             self.assertEqual((row["at_25_minutes"], row["at_30_minutes"]), (0, 0))
+
+    def test_an_overdue_incomplete_plan_has_no_fictional_required_rate(self):
+        self.save_user()
+        out = dp.view(dp.load(), as_of="2028-09-01")
+        self.assertEqual(out["totals"]["remaining_credits"], 155)
+        self.assertEqual(out["totals"]["remaining_days"], 0)
+        for key in ("credits_per_day", "credits_per_week", "credits_per_30_days", "credits_per_year"):
+            self.assertIsNone(out["pace"]["required"][key])
+        self.assertIsNone(out["pace"]["required"]["five_credit_modules_per_day"])
+        self.assertIsNone(out["pace"]["required"]["five_credit_modules_per_week"])
+        self.assertIsNone(out["pace"]["required"]["five_credit_modules_per_30_days"])
+        self.assertIsNone(out["pace"]["pace_gap_multiple"])
+        for row in out["workload"]["required_time"]["periods"].values():
+            self.assertEqual((row["at_25_minutes"], row["at_30_minutes"]), (None, None))
+
+    def test_a_day_zero_record_has_no_observed_pace_or_projected_date(self):
+        plan = user_plan()
+        for module in plan["modules"]:
+            module.update(status="pending", grade="", score="", completed_at=None)
+            if module["code"] == "DLBCSIAW":
+                module.update(status="passed", completed_at="2024-10-30")
+        out = dp.update({"plan": plan}, as_of="2025-05-28")
+        self.assertEqual(out["totals"]["passed_credits"], 5)
+        self.assertEqual(out["totals"]["elapsed_days"], 0)
+        self.assertIsNone(out["pace"]["observed"]["credits_per_day"])
+        self.assertIsNone(out["pace"]["projected_graduation_at_observed_pace"])
+        self.assertIsNone(out["scenarios"]["no_planned_change"]["projected_graduation_date"])
+
+    def test_scheduled_plan_copy_uses_the_current_remaining_credit(self):
+        self.save_user()
+        out = dp.update({
+            "module_code": "DLBDSMFC", "status": "passed", "grade": "2,7",
+            "score": "72 / 100", "completed_at": "2026-10-24",
+        }, as_of="2026-10-24")
+        self.assertEqual(out["totals"]["remaining_credits"], 150)
+        self.assertIn("remaining 150 credits", out["scenarios"]["scheduled"]["condition"])
+        self.assertNotIn("155", out["scenarios"]["scheduled"]["condition"])
+
+    def test_deferred_and_unknown_are_not_pending_or_actionable(self):
+        plan = user_plan()
+        for module in plan["modules"]:
+            if module["code"] == "DLBDSMFLA":
+                module["status"] = "deferred"
+            elif module["code"] == "DLBDSSIS":
+                module["status"] = "unknown"
+        out = dp.update({"plan": plan}, as_of="2026-10-24")
+        self.assertEqual(out["totals"]["pending_modules"], 13)
+        self.assertEqual(out["totals"]["deferred_modules"], 1)
+        self.assertEqual(out["totals"]["unknown_modules"], 1)
+        self.assertEqual((out["totals"]["pending_credits"], out["totals"]["deferred_credits"],
+                          out["totals"]["unknown_credits"]), (65, 5, 5))
+        groups = {kind: {module["code"] for module in out["modules"][kind]}
+                  for kind in ("pending", "deferred", "unknown")}
+        self.assertNotIn("DLBDSMFLA", groups["pending"])
+        self.assertNotIn("DLBDSSIS", groups["pending"])
+        self.assertEqual(groups["deferred"], {"DLBDSMFLA"})
+        self.assertEqual(groups["unknown"], {"DLBDSSIS"})
+        actionable = {module["code"] for module in out["available_modules"]}
+        self.assertNotIn("DLBDSMFLA", actionable)
+        self.assertNotIn("DLBDSSIS", actionable)
 
     def test_handbook_catalog_and_credit_mix_are_returned(self):
         out = self.save_user()

@@ -304,6 +304,184 @@ def _term_list(rows, parts, texts, origin):
 
 
 _GUIDES = {}
+_PUBLISHED_GUIDES = {}
+_VIEW_QUESTION_MARKERS = (
+    "/recall_questions/", "/practice_problems/", "/practice/", "/questions/",
+    "/unit_self_test/", "/self_test/", "/practice_exam/", "/diagnostic/",
+)
+
+
+def published_view_path(course):
+    return study_timer._app_data() / "guides" / check_course(course) / "learner_view.json"
+
+
+def _view_text(value):
+    if isinstance(value, str):
+        return value.strip()
+    if isinstance(value, dict) and isinstance(value.get("text"), str):
+        return value["text"].strip()
+    return ""
+
+
+def _view_texts(value):
+    if isinstance(value, list):
+        return "\n".join(text for item in value for text in [_view_texts(item)] if text)
+    return _view_text(value)
+
+
+def _view_atom(value):
+    return value.get("atom") if isinstance(value, dict) and isinstance(value.get("atom"), str) else ""
+
+
+def _walk_view(value):
+    if isinstance(value, dict):
+        yield value
+        for child in value.values():
+            yield from _walk_view(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from _walk_view(child)
+
+
+def _published_origin(atom):
+    if "/unit_self_test/" in atom or "/self_test/" in atom:
+        return "self-test"
+    if "/practice_exam/" in atom:
+        return "practice-exam"
+    if "/diagnostic/" in atom:
+        return "diagnostic"
+    if "/recall_questions/" in atom:
+        return "recall"
+    return "practice"
+
+
+def _published_qa(node):
+    data = node.get("data") if isinstance(node.get("data"), dict) else {}
+    question = data.get("question") if isinstance(data.get("question"), dict) else {}
+    atom = _view_atom(question)
+    prompt = _view_text(question)
+    if not atom or not prompt or not any(marker in atom for marker in _VIEW_QUESTION_MARKERS):
+        return None
+    answer = _view_texts(data.get("answer"))
+    if not answer:
+        return None
+    item = {"item_id": atom, "origin": _published_origin(atom), "prompt": prompt[:MAX_PROMPT],
+            "answer": answer[:MAX_ANSWER]}
+    hint = _view_texts(data.get("hint"))
+    if hint:
+        item["hint"] = hint[:MAX_ANSWER]
+    tags = data.get("tags") if isinstance(data.get("tags"), list) else []
+    kind = next((_view_text(tag) for tag in tags if _view_text(tag)), "")
+    if kind:
+        item["type"] = kind[:60]
+    choices = data.get("choices") if isinstance(data.get("choices"), list) else []
+    texts = [_view_text(choice) for choice in choices]
+    if len(texts) >= 2 and all(texts):
+        item["choices"] = [text[:500] for text in texts]
+        if type(data.get("correct")) is int and 0 <= data["correct"] < len(texts):
+            item["correct"] = data["correct"]
+    return item
+
+
+def _published_definition(node, *, glossary=False):
+    data = node.get("data") if isinstance(node.get("data"), dict) else {}
+    term, definition = data.get("term"), data.get("definition")
+    prompt, answer = _view_text(term), _view_text(definition)
+    atom = _view_atom(term)
+    if not prompt or not answer or not atom:
+        return None
+    return {"item_id": atom, "origin": "glossary" if glossary else "definition",
+            "prompt": prompt[:MAX_PROMPT], "answer": answer[:MAX_ANSWER]}
+
+
+def _published_items(value, *, glossary=False):
+    quizzes, cards, glosses = [], [], []
+    for node in _walk_view(value):
+        kind = node.get("kind")
+        if kind == "qa":
+            item = _published_qa(node)
+            if item:
+                quizzes.append(item)
+        elif kind == "def" and not glossary:
+            item = _published_definition(node)
+            if item:
+                cards.append(item)
+        elif kind == "gloss" and glossary:
+            item = _published_definition(node, glossary=True)
+            if item:
+                glosses.append(item)
+    return quizzes, cards, glosses
+
+
+def published_guide(course):
+    """Build Practice from the bounded learner view the guide actually publishes."""
+    path = published_view_path(course)
+    try:
+        stat = path.stat()
+    except OSError:
+        return None
+    key = (str(path), stat.st_mtime_ns, stat.st_size)
+    if course in _PUBLISHED_GUIDES and _PUBLISHED_GUIDES[course][0] == key:
+        return _PUBLISHED_GUIDES[course][1]
+    if stat.st_size > 64 * 1024 * 1024:
+        return None
+    try:
+        view = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError):
+        return None
+    if not isinstance(view, dict) or not isinstance(view.get("units"), list):
+        return None
+    glossary_nodes = [node for node in _walk_view(view.get("glossary") or []) if node.get("kind") == "gloss"]
+    used_gloss, units = set(), []
+    for unit in view["units"]:
+        if not isinstance(unit, dict):
+            continue
+        number = _number(unit.get("number"))
+        uid = unit.get("id") if isinstance(unit.get("id"), str) else f"u{len(units) + 1}"
+        unit_topic = f"unit-{number}" if number else None
+        unit_body = {"blocks": unit.get("blocks") or [], "end": unit.get("end") or []}
+        unit_quiz, _, _ = _published_items(unit_body)
+        unit_cards = []
+        for index, node in enumerate(glossary_nodes):
+            item = _published_definition(node, glossary=True)
+            if item and _view_text((node.get("data") or {}).get("unit")) == number:
+                unit_cards.append(item)
+                used_gloss.add(index)
+        sections = []
+        for section in unit.get("sections") or []:
+            if not isinstance(section, dict):
+                continue
+            sid = section.get("id") if isinstance(section.get("id"), str) else ""
+            snum = _number(section.get("number"))
+            if not sid:
+                continue
+            quiz, cards, _ = _published_items(section)
+            topic_id = f"section-{snum}" if snum else unit_topic
+            cards += [{**item, "origin": "recall"} for item in quiz if item["origin"] == "recall"]
+            sections.append({
+                "id": sid, "number": snum, "title": _view_text(section.get("title")), "topic_id": topic_id,
+                "quiz": _tag(quiz, unit_id=uid, section_id=sid, topic_id=topic_id),
+                "cards": _tag(cards, unit_id=uid, section_id=sid, topic_id=topic_id),
+            })
+        units.append({
+            "id": uid, "number": number, "title": _view_text(unit.get("title")), "topic_id": unit_topic,
+            "sections": sections, "quiz": _tag(unit_quiz, unit_id=uid, topic_id=unit_topic),
+            "cards": _tag(unit_cards, unit_id=uid, topic_id=unit_topic),
+        })
+    root_body = {"front": view.get("front") or [], "back": view.get("back") or [],
+                 "appendix": view.get("appendix") or []}
+    course_quiz, _, _ = _published_items(root_body)
+    course_cards = [
+        item for index, node in enumerate(glossary_nodes) if index not in used_gloss
+        for item in [_published_definition(node, glossary=True)] if item
+    ]
+    result = {"state": "ready", "course_id": course, "source": "published",
+              "learner_view": True, "units": units, "course_quiz": course_quiz,
+              "course_cards": course_cards}
+    if len(_PUBLISHED_GUIDES) >= 2 * len(COURSES):
+        _PUBLISHED_GUIDES.clear()
+    _PUBLISHED_GUIDES[course] = (key, result)
+    return result
 
 
 def _number(value):
@@ -350,6 +528,10 @@ def _load_contract(course, package, root):
 def guide(course, *, package=None, root=None) -> dict:
     """Every quiz and flashcard item the course's study guide offers, by unit and section."""
     check_course(course)
+    if package is None and root is None:
+        published = published_guide(course)
+        if published is not None:
+            return published
     root = protocol_root(root)
     contract, label, key = _load_contract(course, package, root)
     if not isinstance(contract, dict):

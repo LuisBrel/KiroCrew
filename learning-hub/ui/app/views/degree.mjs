@@ -261,7 +261,13 @@ function passedRows(data) {
 
 function moduleRows(data, kind, navigate) {
   const rows = list(data.modules?.[kind]);
-  if (!rows.length) return h('p', {class: 'lh-small', text: kind === 'enrolled' ? 'No modules are marked as enrolled or current.' : 'No pending modules are recorded.'});
+  const empty = {
+    enrolled: 'No modules are marked as enrolled or current.',
+    pending: 'No pending modules are recorded.',
+    deferred: 'No modules are marked as deferred.',
+    unknown: 'No modules have an unknown status.',
+  }[kind] || 'No modules are recorded in this group.';
+  if (!rows.length) return h('p', {class: 'lh-small', text: empty});
   return h('ul', {class: 'lh-degree-modules', dataset: {part: `${kind}-modules`}}, rows.map(module => {
     const courseId = isSafeId(module.learning_hub_course_id) ? module.learning_hub_course_id : '';
     return h('li', {dataset: {module: module.code}},
@@ -288,6 +294,8 @@ function creditMix(data) {
     ['Core still pending', totals.pending_credits],
     ['Semester 5-6 selection not archived', totals.later_credits],
   ];
+  if ((finite(totals.deferred_credits) || 0) > 0) entries.push(['Deferred', totals.deferred_credits]);
+  if ((finite(totals.unknown_credits) || 0) > 0) entries.push(['Status unknown', totals.unknown_credits]);
   return h('section', {class: 'lh-card', dataset: {part: 'credit-mix'}},
     h('h2', {text: 'Where the 180 credits sit'}),
     h('div', {class: 'lh-degree-two'}, entries.map(([label, value]) =>
@@ -356,16 +364,19 @@ function planScenarios(data) {
 function semesterTable(data) {
   const rows = list(data.semesters);
   if (!rows.length) return null;
-  return h('table', {class: 'lh-table lh-degree-table', dataset: {part: 'semesters'}},
-    h('thead', null, h('tr', null,
-      ['Semester', 'Passed', 'Current', 'Pending', 'Passed credits', 'Planned credits'].map(text => h('th', {attrs: {scope: 'col'}, text})))),
-    h('tbody', null, rows.map(row => h('tr', null,
-      h('th', {attrs: {scope: 'row'}, text: `Semester ${whole(row.semester)}`}),
-      h('td', {class: 'lh-num', text: whole(row.passed_modules)}),
-      h('td', {class: 'lh-num', text: whole(row.enrolled_modules)}),
-      h('td', {class: 'lh-num', text: whole(row.pending_modules)}),
-      h('td', {class: 'lh-num', text: whole(row.passed_credits)}),
-      h('td', {class: 'lh-num', text: whole(row.planned_credits)})))));
+  return h('div', {class: 'lh-degree-table-wrap'},
+    h('table', {class: 'lh-table lh-degree-table', dataset: {part: 'semesters'}},
+      h('thead', null, h('tr', null,
+        ['Semester', 'Passed', 'Current', 'Pending', 'Deferred', 'Unknown', 'Passed credits', 'Planned credits'].map(text => h('th', {attrs: {scope: 'col'}, text})))),
+      h('tbody', null, rows.map(row => h('tr', null,
+        h('th', {attrs: {scope: 'row'}, text: `Semester ${whole(row.semester)}`}),
+        h('td', {class: 'lh-num', text: whole(row.passed_modules)}),
+        h('td', {class: 'lh-num', text: whole(row.enrolled_modules)}),
+        h('td', {class: 'lh-num', text: whole(row.pending_modules)}),
+        h('td', {class: 'lh-num', text: whole(row.deferred_modules)}),
+        h('td', {class: 'lh-num', text: whole(row.unknown_modules)}),
+        h('td', {class: 'lh-num', text: whole(row.passed_credits)}),
+        h('td', {class: 'lh-num', text: whole(row.planned_credits)}))))));
 }
 
 function nextActions(data) {
@@ -583,7 +594,15 @@ export function mount(el, ctx) {
       h('h3', {text: 'Enrolled / current'}),
       moduleRows(data, 'enrolled', navigate),
       h('h3', {style: {'margin-top': '18px'}, text: 'Pending'}),
-      moduleRows(data, 'pending', navigate));
+      moduleRows(data, 'pending', navigate),
+      list(data.modules?.deferred).length ? [
+        h('h3', {style: {'margin-top': '18px'}, text: 'Deferred'}),
+        moduleRows(data, 'deferred', navigate),
+      ] : null,
+      list(data.modules?.unknown).length ? [
+        h('h3', {style: {'margin-top': '18px'}, text: 'Status unknown'}),
+        moduleRows(data, 'unknown', navigate),
+      ] : null);
 
     const semesters = semesterTable(data);
     const details = h('details', {class: 'lh-card', dataset: {part: 'degree-details'}},

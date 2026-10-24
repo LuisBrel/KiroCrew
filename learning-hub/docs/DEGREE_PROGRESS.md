@@ -77,6 +77,12 @@ required pace. The no-plan scenario continues the old credited pace and reports
 its projected date and days beyond the target as a deterrent. A paused scenario
 has no graduation date while credit does not increase.
 
+Required credit pace becomes unavailable when the target date has passed and
+credit remains; it is never divided across a fictional one-day window. Pending,
+deferred and unknown module statuses remain separate in totals and the actionable
+queue. Fixed-core statistics count only the semester 1-4 core, and date arithmetic
+uses the learner host's local calendar day.
+
 Study time is a separate measurement. The Learning rate table places
 timer-confirmed minutes for today, the last 7 days, the last 30 days and the last
 365 days beside the observed and required credit pace for the same periods. It

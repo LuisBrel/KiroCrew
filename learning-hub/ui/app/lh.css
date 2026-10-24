@@ -280,7 +280,7 @@
 .lh-degree-headline p { margin: 0; }
 .lh-degree-headline p + p { margin-top: 6px; }
 .lh-degree-hero-actions { margin-top: 16px; }
-.lh-degree-table-wrap { overflow-x: auto; }
+.lh-degree-table-wrap, .lh-table-wrap { overflow-x: auto; }
 .lh-degree-table { width: 100%; border-collapse: collapse; font-size: 12px; }
 .lh-degree-table th, .lh-degree-table td { padding: 9px 8px; border-bottom: 1px solid var(--lh-border); text-align: left; vertical-align: top; }
 .lh-degree-table th { color: var(--lh-muted); font-weight: 600; }

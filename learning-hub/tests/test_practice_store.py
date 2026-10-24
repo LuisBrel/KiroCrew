@@ -62,6 +62,83 @@ def test_guide_builds_quiz_and_flashcards_per_unit_and_section_from_learner_view
     assert practice.scope_for_topic(index, "unit-1") == "unit:u1"
 
 
+def test_installed_practice_uses_published_learner_view_without_the_input_contract(data, monkeypatch):
+    path = data / "guides" / COURSE / "learner_view.json"
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps({
+        "units": [{
+            "id": "u1", "number": "1", "title": "Installed unit",
+            "blocks": [],
+            "sections": [{
+                "id": "s-1-1", "number": "1.1", "title": "Published section",
+                "blocks": [
+                    {"kind": "qa", "data": {
+                        "question": {"atom": "/units/0/sections/0/recall_questions/0/question",
+                                     "text": "What is published?"},
+                        "answer": [{"atom": "/units/0/sections/0/recall_questions/0/answer",
+                                    "text": "The learner view."}],
+                        "hint": [], "choices": [], "correct": None,
+                        "tags": [{"atom": "/units/0/sections/0/recall_questions/0/type",
+                                  "text": "recall"}],
+                    }},
+                    {"kind": "deflist", "data": {"items": [{"kind": "def", "data": {
+                        "term": {"atom": "/units/0/sections/0/definitions/0/term", "text": "View"},
+                        "definition": {"atom": "/units/0/sections/0/definitions/0/definition",
+                                       "text": "Published JSON data."},
+                    }}]}},
+                ],
+            }],
+            "end": [{"kind": "practice", "data": {"children": [{"kind": "qa", "data": {
+                "question": {"atom": "/units/0/unit_self_test/0/question",
+                             "text": "What proves installed practice?"},
+                "answer": [{"atom": "/units/0/unit_self_test/0/answer",
+                            "text": "This published self-test."}],
+                "hint": [], "choices": [], "correct": None,
+                "tags": [{"atom": "/units/0/unit_self_test/0/type", "text": "self-test"}],
+            }}]}}],
+        }],
+        "glossary": [{"kind": "gloss", "data": {
+            "term": {"atom": "/glossary/0/term", "text": "Published"},
+            "definition": {"atom": "/glossary/0/definition", "text": "Already installed."},
+            "unit": {"atom": "/glossary/0/unit", "text": "1"},
+        }}],
+        "front": [], "back": [], "appendix": [],
+    }), encoding="utf-8")
+
+    monkeypatch.setattr(practice, "package_path",
+                        lambda *args, **kwargs: pytest.fail("installed Practice must not read study_package.json"))
+    index = practice.guide(COURSE)
+    assert index["state"] == "ready" and index["source"] == "published" and index["learner_view"] is True
+    section_quiz = practice.scope_items(index, "section:s-1-1", "quiz")[0]
+    assert [item["prompt"] for item in section_quiz] == ["What is published?"]
+    assert section_quiz[0]["topic_id"] == "section-1.1"
+    section_cards = practice.scope_items(index, "section:s-1-1", "flashcards")[0]
+    assert {item["prompt"] for item in section_cards} == {"View", "What is published?"}
+    unit_quiz = practice.scope_items(index, "unit:u1", "quiz")[0]
+    assert any(item["origin"] == "self-test" for item in unit_quiz)
+    unit_cards = practice.scope_items(index, "unit:u1", "flashcards")[0]
+    assert any(item["prompt"] == "Published" for item in unit_cards)
+    assert practice.scope_for_topic(index, "section-1.1") == "section:s-1-1"
+    saved = practice.save_set(COURSE, "section:s-1-1", "quiz", now=NOW)
+    assert saved["status"] == "saved" and saved["set"]["count"] == 1
+
+
+def test_an_explicit_protocol_root_takes_precedence_over_a_published_view(data, monkeypatch):
+    path = data / "guides" / COURSE / "learner_view.json"
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps({"units": []}), encoding="utf-8")
+    contract = {"units": [{"number": "1", "title": "Explicit", "sections": [{
+        "number": "1.1", "title": "Explicit root",
+        "practice_problems": [{"question": "From the explicit root?", "answer": "Yes."}],
+    }]}]}
+    monkeypatch.setattr(practice, "_load_contract",
+                        lambda *args, **kwargs: (contract, "explicit-root", ("contract", 1)))
+    monkeypatch.setattr(practice, "learner_view_module", lambda root: None)
+    index = practice.guide(COURSE, root=data / "explicit-protocol")
+    assert index["source"] == "explicit-root" and index["learner_view"] is False
+    assert practice.scope_items(index, "section:s-1-1", "quiz")[0][0]["prompt"] == "From the explicit root?"
+
+
 def test_without_the_learner_view_the_same_atoms_are_built_from_the_package(data, monkeypatch):
     with_view = practice.guide(COURSE)
     monkeypatch.setattr(practice, "learner_view_module", lambda root: None)

@@ -42,7 +42,8 @@ toast}`; a missing module shows a plain "not built yet" card).
   attach to its reply; drafts and the delivery lock survive view and course switches.
 - **Practice**: quiz and flashcard popups (native `<dialog>`) for a section, a unit or
   the whole course, built from the guide or written by the tutor; weak-spot proposals
-  with their "why" numbers.
+  with their "why" numbers. Installed Practice reads the published learner view, not
+  the authoring contract omitted from the install candidate.
 - **Progress**: time studied, one server-side target model (weekly, 30-day, plan per
   topic), the focus timer.
 - **Library**: videos, podcasts, images and narrated slides, with transcript.

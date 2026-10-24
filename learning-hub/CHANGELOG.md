@@ -2,6 +2,32 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.18.2 — 2026-10-24: end-to-end audit hardening
+
+- **Overlapping study requests are serialized.** A process-wide re-entrant lock now covers
+  complete timer, ledger, preference, reflection, exam and migration transactions. Concurrent
+  starts cannot create two timers, concurrent stops cannot append duplicate sequence numbers,
+  and simultaneous preference saves cannot overwrite each other.
+- **Overdue plans no longer invent a required pace.** If credit remains after the graduation
+  target, required daily/weekly/30-day/year credit rates are unavailable instead of dividing by
+  one fictional day. The scheduled-plan sentence also uses the live remaining-credit value.
+- **Deferred and unknown are no longer disguised as pending.** They have separate totals and
+  module groups, do not enter the actionable queue, and appear under their own Degree headings.
+- **Degree truth uses the fixed core and the learner's local calendar.** Fixed-core statistics
+  count only semesters 1-4, and elapsed/remaining days use the host's local date rather than the
+  UTC date near midnight.
+- **Installed Practice now uses the guide it actually ships.** Practice builds its quiz and
+  flashcard index from each published `learner_view.json`, so it no longer depends on the
+  authoring `study_package.json` that installation intentionally excludes. Content studio gets
+  the same working scope tree. Step practice and step-by-step explainers extract their worked
+  procedure from that same published view.
+- **Tutor push is declared and mobile tables scroll inside their cards.** The manifest grants the
+  `chat_chunk` and `chat_done` events the adapter subscribes to, and the Progress history and
+  Degree semester tables no longer clip their final columns at 390 px.
+- **Build-gate tests survive a used checkout.** The course-audit test gives ignored `output/` an
+  isolated root, while the Field Ecology fixture now stamps all three numeric checks before its
+  publication test. `check_build.py` passes in a working installation as well as a clean clone.
+
 ## 0.18.1 — 2026-10-24: required study time in hours and minutes
 
 - **Every learning-rate period now states the required study time.** Day, week, 30-day and

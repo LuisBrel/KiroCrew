@@ -42,6 +42,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import threading
 import time
 import uuid
 from pathlib import Path
@@ -49,7 +50,7 @@ from pathlib import Path
 SCHEMA_VERSION = 1
 LEDGER_ENTRY_SCHEMA = "learning-hub.study-ledger/v1"
 METHOD = "explicit_timer"
-APP_VERSION = "0.18.1"
+APP_VERSION = "0.18.2"
 
 #: Fixed Pomodoro presets. `custom` takes explicit focus/break minutes.
 PRESETS = {
@@ -92,6 +93,11 @@ MAX_OPS = 500
 MAX_OPS_BYTES = 4 * 1024 * 1024
 #: Byte window read from the reflection log when aggregating recorded reasons.
 MAX_REFLECTION_READ_BYTES = 256 * 1024
+#: One process-wide transaction lock for every timer, ledger, preference and
+#: reflection mutation. ThreadingHTTPServer can deliver overlapping requests;
+#: the resources are whole-file read-modify-write operations, so serializing
+#: them avoids duplicate sequences, lost preference fields and double stops.
+_MUTATION_LOCK = threading.RLock()
 
 
 def _app_data() -> Path:
@@ -131,6 +137,14 @@ def ops_path() -> Path:
 
 def now_utc() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def local_date(value=None) -> str:
+    """The learner-host local calendar date for an ISO instant (or now)."""
+    epoch = parse_iso(value) if value is not None else time.time()
+    if epoch is None:
+        epoch = time.time()
+    return time.strftime("%Y-%m-%d", time.localtime(epoch))
 
 
 def parse_iso(value):
@@ -311,20 +325,21 @@ def _run_op(op_id: str, action, action_name: str = ""):
     """
     if op_id is not None and not (isinstance(op_id, str) and _OP_ID_RE.match(op_id)):
         raise ValueError("Invalid op_id")
-    row = _replay_op(op_id) if op_id else None
-    if row is not None:
-        recorded = row.get("action")
-        # A row written before actions were recorded has no name; keeping the
-        # idempotent replay for it is the only claim that row can support.
-        if isinstance(recorded, str) and action_name and recorded != action_name:
-            raise ValueError("This op_id was already used for a different action; use a new op_id")
-        result = row.get("result")
-        if not isinstance(result, dict):
-            raise ValueError("The recorded op result cannot be replayed")
-        return {**result, "replayed": True}
-    result = action()
-    _record_op(op_id, action_name, result) if op_id else None
-    return result
+    with _MUTATION_LOCK:
+        row = _replay_op(op_id) if op_id else None
+        if row is not None:
+            recorded = row.get("action")
+            # A row written before actions were recorded has no name; keeping the
+            # idempotent replay for it is the only claim that row can support.
+            if isinstance(recorded, str) and action_name and recorded != action_name:
+                raise ValueError("This op_id was already used for a different action; use a new op_id")
+            result = row.get("result")
+            if not isinstance(result, dict):
+                raise ValueError("The recorded op result cannot be replayed")
+            return {**result, "replayed": True}
+        result = action()
+        _record_op(op_id, action_name, result) if op_id else None
+        return result
 
 
 # ------------------------------------------------------------------ validation
@@ -786,21 +801,23 @@ def record_exam(*, course_id: str, exam_id: str, started_at: str, ended_at: str,
     seconds = _seconds_between(started_at, ended_at)
     if seconds is None:
         raise ValueError("An exam needs a start before its end")
-    if read_timer() is not None:
-        return {"counted": False, "seconds": 0.0, "why": "The study timer was running, so it already counts this time."}
-    counted = round(min(float(seconds), MAX_SPAN_SECONDS["focus"]), 1)
-    entry = _append_entry({
-        "schema": LEDGER_ENTRY_SCHEMA, "kind": "session", "reason": "exam", "timer_id": exam_id,
-        "course_id": course, "topic_id": _topic_id(topic_id), "goal": "Mock exam",
-        "started_at": started_at, "ended_at": ended_at,
-        "spans": [{"phase": "focus", "start": started_at, "end": ended_at}],
-        "counted_seconds": counted, "discarded_seconds": 0.0, "break_seconds": 0.0, "unverified_seconds": 0.0,
-        "pomodoro": {"preset_id": None, "focus_minutes": None, "break_minutes": None},
-        "note": "Mock exam",
-        "provenance": {"app": "learning-hub", "app_version": APP_VERSION, "method": EXAM_METHOD,
-                       "recorded_at": now_utc(), "ledger_schema": LEDGER_ENTRY_SCHEMA},
-    })
-    return {"counted": True, "seconds": counted, "entry": public_entry(entry)}
+    with _MUTATION_LOCK:
+        if read_timer() is not None:
+            return {"counted": False, "seconds": 0.0,
+                    "why": "The study timer was running, so it already counts this time."}
+        counted = round(min(float(seconds), MAX_SPAN_SECONDS["focus"]), 1)
+        entry = _append_entry({
+            "schema": LEDGER_ENTRY_SCHEMA, "kind": "session", "reason": "exam", "timer_id": exam_id,
+            "course_id": course, "topic_id": _topic_id(topic_id), "goal": "Mock exam",
+            "started_at": started_at, "ended_at": ended_at,
+            "spans": [{"phase": "focus", "start": started_at, "end": ended_at}],
+            "counted_seconds": counted, "discarded_seconds": 0.0, "break_seconds": 0.0, "unverified_seconds": 0.0,
+            "pomodoro": {"preset_id": None, "focus_minutes": None, "break_minutes": None},
+            "note": "Mock exam",
+            "provenance": {"app": "learning-hub", "app_version": APP_VERSION, "method": EXAM_METHOD,
+                           "recorded_at": now_utc(), "ledger_schema": LEDGER_ENTRY_SCHEMA},
+        })
+        return {"counted": True, "seconds": counted, "entry": public_entry(entry)}
 
 
 # ---------------------------------------------------------- ledger reads
@@ -1190,35 +1207,36 @@ def migrate_legacy(sessions_by_course: dict, *, force: bool = False) -> dict:
     ``unverified/abandoned`` -- it can no longer be read as live study by any
     surface, because the app now only asks the timer store.
     """
-    existing = _read_json(migration_path(), 262144)
-    if isinstance(existing, dict) and not force:
-        if existing.get("policy") == MIGRATION_POLICY:
-            return existing
-    classified = []
-    for course_id, sessions in sorted(sessions_by_course.items()):
-        for session in sessions if isinstance(sessions, list) else []:
-            if not isinstance(session, dict):
-                continue
-            if not session.get("started_at") or session.get("ended_at"):
-                continue
-            classified.append({
-                "course_id": course_id,
-                "session_id": session.get("id"),
-                "started_at": session.get("started_at"),
-                "classification": "unverified/abandoned",
-                "counted_seconds": 0,
-                "reason": "started before the explicit study timer existed and was never "
-                          "ended; an open chat is not study and no duration can be verified",
-            })
-    record = {
-        "schema_version": SCHEMA_VERSION,
-        "policy": MIGRATION_POLICY,
-        "applied_at": now_utc(),
-        "sessions": classified,
-        "count": len(classified),
-    }
-    _atomic_write(migration_path(), record)
-    return record
+    with _MUTATION_LOCK:
+        existing = _read_json(migration_path(), 262144)
+        if isinstance(existing, dict) and not force:
+            if existing.get("policy") == MIGRATION_POLICY:
+                return existing
+        classified = []
+        for course_id, sessions in sorted(sessions_by_course.items()):
+            for session in sessions if isinstance(sessions, list) else []:
+                if not isinstance(session, dict):
+                    continue
+                if not session.get("started_at") or session.get("ended_at"):
+                    continue
+                classified.append({
+                    "course_id": course_id,
+                    "session_id": session.get("id"),
+                    "started_at": session.get("started_at"),
+                    "classification": "unverified/abandoned",
+                    "counted_seconds": 0,
+                    "reason": "started before the explicit study timer existed and was never "
+                              "ended; an open chat is not study and no duration can be verified",
+                })
+        record = {
+            "schema_version": SCHEMA_VERSION,
+            "policy": MIGRATION_POLICY,
+            "applied_at": now_utc(),
+            "sessions": classified,
+            "count": len(classified),
+        }
+        _atomic_write(migration_path(), record)
+        return record
 
 
 def read_migration():

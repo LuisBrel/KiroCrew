@@ -58,10 +58,11 @@ def dispatch_study(hub, method, parts, payload, query):
     if head == "degree":
         if len(parts) != 1:
             raise KeyError("Unknown study route")
+        today = study_timer.local_date(now)
         if method == "GET":
-            return degree_progress.view(as_of=now[:10])
+            return degree_progress.view(as_of=today)
         if method == "POST":
-            return degree_progress.update(payload, as_of=now[:10])
+            return degree_progress.update(payload, as_of=today)
         raise KeyError("Unknown study route")
 
     if head == "timer":

@@ -59,7 +59,7 @@ import json, os, pathlib, sys
 LH, TMP = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(LH / "backend"))
-import render_bridge, reviews, server, service, study_timer
+import practice, render_bridge, reviews, server, service, study_timer
 from content import config as content_config, fakes, registry, runner
 DATA, CONFIG = TMP / "data", TMP / "hub-config.json"
 DATA.mkdir(parents=True, exist_ok=True)
@@ -79,6 +79,7 @@ view, source = render_bridge.guide_view("math-analysis", data_root=DATA)
 guide = DATA / "guides" / "math-analysis"
 guide.mkdir(parents=True)
 (guide / "learner_view.json").write_text(json.dumps(view), encoding="utf-8")
+practice.package_path = lambda *args, **kwargs: None  # installed runtime omits input contracts
 # What the tutor's save_content_script MCP tool would have stored (mcp/course.py -> content.api).
 from content import api as content_api
 content_api.save_script("math-analysis", "narration", {"title": "Series in one minute", "language": "en", "scenes": [
@@ -324,6 +325,8 @@ def test_the_server_runs_on_the_temp_root_with_the_published_guide(stack):
     assert status == 200 and len(json.loads(data)['courses']) == 9
     outline = stack.json('GET', f'/api/courses/{COURSE}/outline')
     assert outline['state'] == 'ready' and outline['source'] == 'published'
+    steps = stack.json('POST', '/api/practice/steps', {'course_id': COURSE, 'section_id': SECTION})
+    assert steps['status'] == 'ready' and steps['set']['count'] >= 2
     unsigned = urlopen(Request(f'http://127.0.0.1:{stack.port}/health'), timeout=HTTP_TIMEOUT_S)
     assert json.loads(unsigned.read())['ok'] is True
     try:

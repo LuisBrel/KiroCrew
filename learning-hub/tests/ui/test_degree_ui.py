@@ -159,6 +159,23 @@ def test_credit_mix_handbook_and_recognition_keep_catalog_truth_separate(harness
     assert h.app_errors() == []
 
 
+def test_deferred_modules_have_their_own_degree_group_and_credit(harness):
+    h = harness()
+    page = h.open({**FIXTURES, 'degreeDeferred': True}, '#/math-analysis')
+    page.locator('#lh-tab-degree').click()
+    page.wait_for_selector('#lh-panel-degree[data-state="ready"]')
+    panel = page.locator('#lh-panel-degree')
+    current = panel.locator('[data-part="degree-current"]')
+    deferred = current.locator('[data-part="deferred-modules"]')
+    deferred.wait_for()
+    assert deferred.locator('li[data-module="DLBDSMFLA"]').count() == 1
+    assert 'Mathematics: Linear Algebra' in deferred.inner_text()
+    assert current.locator('[data-part="pending-modules"] li[data-module="DLBDSMFLA"]').count() == 0
+    assert '5 credits' in panel.locator('[data-part="credit-mix"]').inner_text()
+    assert 'Deferred' in panel.locator('[data-part="credit-mix"]').inner_text()
+    assert h.app_errors() == []
+
+
 def test_degree_failure_is_explicit_and_retryable(harness):
     h = harness()
     page = h.open({**FIXTURES, 'degreeFail': True}, '#/math-analysis')
@@ -245,4 +262,22 @@ def test_learning_rate_reflows_without_horizontal_overflow_on_a_phone(harness):
         '110.931 credits/year')
     assert table.locator('tr[data-period="year"] td[data-label="Required study time"]').inner_text().startswith(
         'Required study time')
+    assert h.app_errors() == []
+
+
+def test_degree_semester_table_scrolls_inside_its_details_on_a_phone(harness):
+    h = harness(viewport=(390, 844))
+    page = h.open(FIXTURES, '#/math-analysis')
+    page.locator('#lh-tab-degree').click()
+    details = page.locator('[data-part="degree-details"]')
+    details.wait_for()
+    details.locator('summary').click()
+    table = details.locator('[data-part="semesters"]')
+    table.wait_for()
+    assert table.evaluate("el => el.parentElement.classList.contains('lh-degree-table-wrap')") is True
+    wrapper = details.locator('.lh-degree-table-wrap')
+    assert wrapper.evaluate("el => getComputedStyle(el).overflowX") == 'auto'
+    assert page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1')
+    assert table.locator('th', has_text='Deferred').count() == 1
+    assert table.locator('th', has_text='Unknown').count() == 1
     assert h.app_errors() == []
