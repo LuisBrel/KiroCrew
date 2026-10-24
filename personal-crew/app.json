@@ -1,11 +1,11 @@
 {
   "name": "personal-crew",
-  "version": "0.7.13",
+  "version": "0.8.0",
   "displayName": "Personal Crew",
-  "description": "Personal-assistant skills for Luis behind one conductor: iCloud and Google Workspace accounts, daily briefings, event-only opportunity alerts, date planning, and destination-agnostic phased trip planning. The conductor starts bounded research workers, asks research-informed customization questions, records durable progress in KiroCrew, stores detailed sources and decisions in the protected trip workspace, inventories required accounts/registrations/contacts, and produces only a compact review guide until route, prices, locations and journey shape are approved. Includes detailed route atlases, morning-to-night programmes, local and low-incline alternatives, cross-type stay comparisons, full evidence coverage and a separately approved audit edition. Also covers LinkedIn posts, the spoken voice brief, bundled Protocol source and the vendor-managed ego-browser adapter.",
+  "description": "Personal Crew is Luis's private single-conductor household assistant: iCloud and Google Workspace, briefings, event and opportunity alerts, dates, deep cultural travel planning with clickable places, and local-only household finance and energy oversight. The conductor starts bounded research workers, asks research-informed customization questions, records durable progress, keeps detailed sources in protected app data, tracks bills, consumption, budgets, debts and instalments, and produces full reports only after explicit approval. It also covers LinkedIn, voice briefs, Protocol source and the vendor-managed Ego Lite adapter.",
   "author": "luisbrel",
   "minKiroCrewVersion": "0.10.0",
-  "tags": ["personal", "assistant", "mail", "calendar", "briefing", "linkedin", "alerts", "travel"],
+  "tags": ["personal", "assistant", "mail", "calendar", "briefing", "linkedin", "alerts", "travel", "finance", "energy", "budgets"],
   "highlights": [
     "iCloud Mail, Calendar, Reminders and Notes through self-contained scripts",
     "Gmail, Google Workspace, Google Scholar, arXiv and YouTube in the browser through ego-browser site packs (one pack per site, T0/T1/T2 approvals), with the Keychain-backed gapi CLI as the fallback for Google",
@@ -13,9 +13,12 @@
     "Date and outing plans with verified venues, timing, budget and a weather fallback",
     "One Personal Crew conductor owns the user-visible task and starts bounded app-owned background research. Broad discovery across all lanes comes before three to six customized probing questions, three complete routes, selected-route detail, verification and a compact pocket review. The detailed sources and decisions stay in KiroCrew trip data, required accounts/registrations/companies/contacts are inventoried, and the full HTML, evidence appendix or PDF requires an owner-approved, hash-locked final gate",
     "Destination-agnostic city cards: researched hooks, plan-specific pitches, known-for cues, activity links and licensed embedded photos or clearly labelled image sources",
+    "Deep cultural place guides for every stop and day-trip town: sourced history, people and customs, daily life, small sensory details, respectful etiquette, practical phrases, local stories and a short tell-it-in-60-seconds narrative, with clickable official pages and map/search links",
     "Per-city accommodation shortlists across hotel, hostel, private room, apartment, Airbnb, guesthouse and other stay types, compared on the same party/nights basis with terms and actionable links",
     "Event-only opportunity alerts for tickets, events, travel and deals: clean owner iMessage through the native route or signed bridge, dashboard fallback, deduplication, cooldowns and honest blocked reads",
     "LinkedIn research, drafting, linting and publishing with a gate at every step, as the LinkedIn section of the ego-browser skill",
+    "Session hygiene: the Conductor uses ephemeral workers, files itself into Personal/Conductor, and archives idle personal-assistant canaries under Personal/Archive/Assistant runs without deleting substantive history",
+    "Private household finance and energy oversight: imported bills and usage, bill-change causes, consumption patterns, expenses, commitments, debts, instalments and budgets, deterministic calculations and versioned artifacts; sensitive interpretation is pinned to a verified local model and no account is scanned unless Luis separately approves",
     "Bundles personal-protocol: the Buzz Protocol runtime (launch paths retired), the sealed LifeOS engine and the knowledge library",
     "Keeps host cron source inside crons/. The Google inbox triage and Protocol research radar remain unregistered; the owner approved one generic zero-model opportunity watcher on 2026-10-22. app.json still registers no cron",
     "Vendor-managed ego-browser adapter for the Ego Lite browser under vendor-skills/, behind a local router with a preflight, hard timeouts and an upgrade refresh tool; it posts only when Luis asks, after his yes on the exact draft",
@@ -28,7 +31,8 @@
     "Triage an inbox, prepare a reply, check the day's calendar and capture reminders or notes.",
     "Get a morning brief, plan a Saturday, or draft and publish a LinkedIn post.",
     "Compare three complete trip shapes with routes, activities, providers and costs before choosing one.",
-    "Watch a ticket, event, availability or deal source and receive one clean iMessage only when the useful condition actually changes."
+    "Watch a ticket, event, availability or deal source and receive one clean iMessage only when the useful condition actually changes.",
+    "Explain an electricity bill, track consumption and instalments, prepare a formal complaint, or review household expenses and saving opportunities without sending financial data to a cloud model."
   ],
   "configuration": [
     "Python commands need Python 3.11 or newer. Inside KiroCrew run \"${KIROCREW_RUNTIME_PYTHON:-python3}\"; macOS /usr/bin/python3 is 3.9 and is too old. KiroCrew supplies a Python 3.12 runtime",
@@ -36,21 +40,28 @@
     "The briefing engine imports the bundled lib/agent-core and lib/sloplib (no agents checkout); its interpreter needs PyYAML, httpx, feedparser and pydantic-settings",
     "The voice brief's gatherer ships in this package at skills/voice-brief/scripts/voice_brief.py; a host that keeps its own copy may replace it, and without a working gatherer the skill stops with a message rather than inventing a brief",
     "ego-browser needs the Ego Lite app (macOS); run vendor-skills/ego-browser/tools/preflight_ego_browser.py before browser work, and install Ego Lite only with Luis's yes. Its LinkedIn drafting, linting and records need no browser and run on any OS",
+    "Finance and energy analysis is local-only: finance-analyst is pinned to the advertised Qwen local backend, and refuses remote fallbacks. No Pepe Energy or bank scan runs during setup; later Ego Lite reads need the exact site and action approved first. Private records stay under data/finance/ with directory mode 0700 and file mode 0600",
     "personal-protocol/lifeos-engine is sealed: its MANIFEST.sha256 must verify; run its own preflight before use",
     "crons/ is host-schedule source only: google_workspace_triage and the research radar remain unregistered. The approved opportunity_watch job runs only on the public watches under data/alerts/ (see crons/README.md)",
     "Private state stays in each skill's state/ folder and is never committed",
     "YouTube transcripts need yt-dlp on PATH",
     "The dashboard page's routes run inside the gateway (backend.hooks); after installing or updating the app, restart the gateway (or disable and re-enable the app from the dashboard) so the page and its routes load. It writes only inside this app's skills/ and data/ folders"
   ],
-  "agents": ["agents/personal-assistant.json", "agents/personal-crew-conductor.json"],
+  "agents": [
+    "agents/personal-assistant.json",
+    "agents/finance-analyst.json",
+    "agents/personal-crew-conductor.json"
+  ],
   "skills": [
     "skills/apple",
     "skills/briefing",
     "skills/date-planner",
     "skills/google-workspace",
+    "skills/household-finance",
     "skills/opportunity-alerts",
     "skills/personal-crew",
     "skills/personal-protocol",
+    "skills/session-hygiene",
     "skills/trip-planner",
     "skills/voice-brief",
     "github-public-skills/i-have-adhd",
@@ -70,7 +81,7 @@
   "permissions": {
     "api": ["/api/apps/personal-crew"],
     "events": [],
-    "mcpTools": ["execute_bash", "fs_read", "grep", "glob", "web_search", "web_fetch", "send_message", "send_notification", "@kirocrew-core/spawn_run", "@kirocrew-core/spawn_list", "@kirocrew-core/spawn_status", "@kirocrew-core/spawn_continue", "@kirocrew-core/spawn_steer", "@kirocrew-core/spawn_release", "@kirocrew-core/session_ledger_read", "@kirocrew-core/session_ledger_record"],
+    "mcpTools": ["execute_bash", "fs_read", "grep", "glob", "web_search", "web_fetch", "send_message", "send_notification", "artifact_save", "artifact_update", "artifact_get", "artifact_list", "artifact_versions", "@kirocrew-dashboard/chat_folder_file_self", "@kirocrew-dashboard/chat_folder_move_session", "@kirocrew-dashboard/session_close", "@kirocrew-core/list_sessions", "@kirocrew-core/spawn_run", "@kirocrew-core/spawn_list", "@kirocrew-core/spawn_status", "@kirocrew-core/spawn_continue", "@kirocrew-core/spawn_steer", "@kirocrew-core/spawn_release", "@kirocrew-core/session_ledger_read", "@kirocrew-core/session_ledger_record"],
     "storage": false,
     "cron": false,
     "memory": "",

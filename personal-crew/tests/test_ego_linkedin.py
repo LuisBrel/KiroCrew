@@ -82,6 +82,15 @@ class OneOwnerTests(unittest.TestCase):
                 self.assertIn("LinkedIn posts belong to the personal-assistant agent", agent["prompt"])
                 self.assertIn("Posting safety is read-only", agent["prompt"])
                 continue
+            if agent["name"] == "finance-analyst":
+                # Finance may use the app-owned browser adapter for an explicitly
+                # approved future bill read, but it does not own LinkedIn work and its
+                # private interpretation stays on the pinned local model.
+                self.assertIn("ego-browser", agent.get("skills", []))
+                self.assertIn("External access is off by default", agent["prompt"])
+                self.assertIn("qwen::qwen3.8-27b-solstice-oq4e", agent["prompt"])
+                self.assertIn("Never fall back", agent["prompt"])
+                continue
             owners += 1
             self.assertIn("ego-browser", agent["skills"])
             self.assertIn("every LinkedIn task", agent["prompt"])

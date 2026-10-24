@@ -11,10 +11,17 @@ questions without turning the artifact into a guidebook:
 5. **What is around it?** Name credible day trips and nearby places that add range
    without another hotel change.
 
+The card is for choosing and navigating. The fuller on-location history, people,
+customs, small details and talking points belong in
+[`culture-guide.md`](culture-guide.md) so the two jobs stay readable.
+
 The same schema works for a city, town, island, region or multi-country stop.
 The gallery prints `day_trips` as **Nearby days**, making it clear that places such
 as Sintra, Nara or Kamakura are excursions, not extra hotel changes or guaranteed
 services.
+
+The city and nearby-place names are clickable. A verified page is preferred; an
+explicitly labelled map search is the fallback when no safe page exists.
 
 When several alternatives share a city, the hook and best-for statement may be
 shared, but each pitch must explain that plan's own role and number of nights.

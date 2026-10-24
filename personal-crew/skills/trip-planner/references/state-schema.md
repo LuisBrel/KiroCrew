@@ -34,6 +34,11 @@ credential or unknown field.
 `skeleton.json`, `options.json`, `plan.json`. Everything else is written by the step
 that owns it.
 
+`plan.json` may carry `culture_guides[]`: one sourced walk-and-talk card for each
+selected overnight base and named day trip. The contract is
+[`culture-guide.md`](culture-guide.md). A full-route plan missing any selected place
+is complete enough to draft but cannot receive final approval.
+
 ## The files
 
 | File | Holds | Writer | Invariant |

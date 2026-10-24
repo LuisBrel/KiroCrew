@@ -3,6 +3,31 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.8.0 — 2026-10-24: culture, finance and session hygiene
+
+- Travel guides now carry deep sourced cultural cards for every chosen city and
+  day-trip place: history, people, customs, daily life, sensory details, respectful
+  etiquette, practical phrases, stories and a tell-it-in-60-seconds explanation.
+- Place, town and activity names are clickable when a verified official/source URL
+  exists; map/search links are clearly labelled fallbacks. The HTML remains
+  self-contained for offline reading.
+- Added `finance-analyst`, pinned to the advertised local
+  `qwen::qwen3.8-27b-solstice-oq4e` model. It routes every bill, consumption,
+  expense, debt, instalment, budget, savings and electricity task and refuses remote
+  fallback for sensitive values.
+- Added `household-finance`: deterministic ledger imports, bill-change and usage
+  analysis, spending/commitment/debt views, versioned JSON/Markdown artifacts, and a
+  formal Spanish electricity-dispute evidence and complaint workflow.
+- Finance records stay under `data/finance/`, with mode 0700 directories, 0600 files,
+  document hashes and no credential/IBAN/card/full-account storage. No account scan,
+  payment, provider change or complaint send is part of setup.
+- The generic opportunity watcher remains the only registered host cron. The
+  standalone Narvik SJ watch was intentionally paused after the tickets were bought.
+- Existing idle personal-assistant canaries were renamed and filed under
+  `Personal/Archive/Assistant runs`; future conductor work uses ephemeral background
+  workers. Direct specialist chats remain host-managed and cannot be deleted by an
+  app-scoped agent.
+
 ## 0.7.13 — 2026-10-24: one conductor and research-first customization
 
 - `personal-crew-conductor` is now the single user-facing front door. It can start

@@ -155,6 +155,10 @@ class ConductorKnowsEveryAction(unittest.TestCase):
         ):
             self.assertIn(ref, manifest["permissions"]["mcpTools"])
         self.assertIn("@kirocrew-core/session_ledger_record", AGENT["allowedTools"])
+        self.assertIn("session-hygiene", AGENT["skills"])
+        self.assertIn("@kirocrew-dashboard/chat_folder_move_session", AGENT["tools"])
+        self.assertIn("@kirocrew-dashboard/session_close", AGENT["tools"])
+        self.assertNotIn("@kirocrew-dashboard/session_close", AGENT["allowedTools"])
         self.assertNotIn(
             "@kirocrew-core/spawn_run",
             AGENT["allowedTools"],

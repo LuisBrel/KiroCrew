@@ -102,7 +102,8 @@ images with a licence and a credit), **Options compared** (the compact total/ter
 table), **Places to stay, by city** (from version-2 `stays.json`: every city/date
 window compares its stay types, totals, terms and links, with a verdict and what was
 ruled out), **Holiday programme at a glance** plus day links, then one printed card
-per **day**, the **Budget**, **Why this plan**, current **Sources & evidence**, and a
+per **day**, **On location: cultural field notes** (a readable walk-and-talk card
+for every selected base and day trip), the **Budget**, **Why this plan**, current **Sources & evidence**, and a
 separate **Historical sources retained for audit** block. Legacy
 one-window workspaces render their single comparison
 as **Where to sleep**. A section with nothing to say is left out rather than printed
@@ -112,6 +113,10 @@ The customization cards repeat only informed decisions that materially changed t
 plan. The dependency cards name the official provider or person, why the connection is
 needed, the public page/contact route, registration status, owner and next action.
 Passwords, payment details and verification codes are never stored or printed.
+
+Place and activity names link to their verified page when one exists. If the plan has
+no safe page for a location, the link is explicitly a map search; it is never
+presented as an official venue page.
 
 ### Carried pocket edition
 

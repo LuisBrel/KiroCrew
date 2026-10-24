@@ -9,7 +9,9 @@ the conductor owns the task, sequence, approvals and final consolidation.
 - Do not tell the person to open `personal-assistant` or another specialist chat for
   ordinary work.
 - Start internal background tasks with `spawn_run` and a `tasks` array, naming only
-  `personal-assistant`.
+  an app-owned agent. Use `personal-assistant` for general errands and travel, and
+  `finance-analyst` for every bill, expense, debt, instalment, budget, savings or
+  energy task.
 - Split independent research into small waves. For travel, one lane per worker:
   transport, lodging, places/day trips, events, food, local transport, access/money,
   safety/health, dependencies/contacts, and final cross-check.
@@ -20,6 +22,9 @@ the conductor owns the task, sequence, approvals and final consolidation.
   kept conversation with `spawn_release` when the phase closes.
 - Never create duplicate user chats for the same task. App-scoped sessions cannot
   create persistent dashboard sessions, and background work does not need one.
+- `finance-analyst` is pinned to a local Qwen backend. Never delegate financial
+  values to a cloud agent or fall back to DeepSeek/OpenRouter when the local model
+  is unavailable; stop and report the local-runtime gap instead.
 
 ## Spawn budget
 
@@ -77,7 +82,8 @@ updates. Do not copy long source text into the ledger.
    trade-offs.
 5. `trip-selected`: deep research and a detailed morning, afternoon, evening and night
    programme for the selected route, with local experiences, alternatives and gentle
-   walking/hiking constraints.
+   walking/hiking constraints. Each chosen town and day-trip place also carries its
+   sourced culture guide and clickable official/map destination.
 6. `trip-verified`: gate the plan, refresh stale prices, reconcile dependencies and
    expose unresolved gaps.
 7. `trip-review`: produce only the compact pocket/preview edition.

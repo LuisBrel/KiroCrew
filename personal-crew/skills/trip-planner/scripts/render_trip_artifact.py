@@ -23,7 +23,7 @@ import mimetypes
 import re
 from datetime import datetime
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 from render_route_svg import route_svg, route_stops_with_date_windows
 from tripdesk import media, paths, workspace
@@ -158,6 +158,8 @@ figure{margin:10px 0}
 .pocket-intro{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:18px 20px;margin:18px 0}
 .pocket-intro h2{margin:0;border:0;padding:0}
 .pocket-intro p{max-width:72ch}
+.pocket-nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.pocket-nav a{display:inline-block;padding:5px 10px;border:1px solid var(--line);border-radius:999px;text-decoration:none;background:var(--bg);font-size:.82rem;font-weight:700}
 .pocket-stay-list{display:grid;gap:8px;margin:12px 0}
 .pocket-stay-card{display:grid;grid-template-columns:minmax(120px,24%) minmax(0,1fr);gap:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:11px 13px}
 .pocket-stay-card h3{margin:0;font-size:.96rem}
@@ -170,6 +172,28 @@ figure{margin:10px 0}
 .city-nearby{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--accent) 4%,var(--card))}
 .city-nearby h4{margin:0 0 6px;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
 .city-nearby ul{margin:0;padding-left:1.1rem}.city-nearby li{margin:6px 0}
+.culture-guide-list{display:grid;gap:16px;margin:14px 0}
+.culture-guide-card{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:16px 18px}
+.culture-guide-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
+.culture-guide-head h3{margin:0;font-size:1.2rem}
+.culture-kind{font-size:.72rem;color:var(--dim);font-weight:750;letter-spacing:.055em;text-transform:uppercase}
+.culture-tell{margin:12px 0;padding:12px 14px;border-left:4px solid var(--accent);border-radius:0 12px 12px 0;background:color-mix(in srgb,var(--accent) 6%,var(--card))}
+.culture-tell b{display:block;font-size:.74rem;color:var(--dim);letter-spacing:.055em;text-transform:uppercase;margin-bottom:4px}
+.culture-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.culture-section{padding:12px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--accent) 2%,var(--card))}
+.culture-section h4{margin:0 0 6px;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--dim)}
+.culture-section p:last-child,.culture-mini p:last-child{margin-bottom:0}
+.culture-details,.culture-respect,.culture-talking-points{margin:9px 0;padding-left:1.15rem}
+.culture-details li,.culture-respect li,.culture-talking-points li{margin:5px 0}
+.culture-micro-list,.culture-story-list,.culture-phrase-list{display:grid;gap:9px;margin:10px 0}
+.culture-mini,.culture-story,.culture-phrase{border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:var(--card)}
+.culture-mini h4,.culture-story h4,.culture-phrase h4{margin:0 0 4px;font-size:.94rem}
+.culture-story-type{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;border:1px solid var(--line);font-size:.68rem;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
+.culture-phrase-grid{display:grid;grid-template-columns:minmax(110px,.7fr) minmax(0,1.3fr);gap:10px}
+.culture-phrase strong{display:block}
+.culture-source-line{margin-top:10px;font-size:.86rem;color:var(--dim)}
+.place-link{font-weight:700}
+.map-hint{margin-left:4px;font-size:.68em;font-weight:650;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
 .custom-choice-list,.dependency-list{display:grid;gap:10px;margin:12px 0}
 .custom-choice,.dependency-card{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:11px 13px}
 .custom-choice dt{font-size:.76rem;font-weight:750;text-transform:uppercase;letter-spacing:.05em;color:var(--accent)}
@@ -243,6 +267,11 @@ PRINT_OVERRIDES = """
   .route-stop-card,.leg-card,.custom-choice,.dependency-card,.pocket-stay-card,.trip-summary{
     page-break-inside:avoid;break-inside:avoid
   }
+  .culture-guide-card{break-inside:auto;page-break-inside:auto}
+  .culture-guide-head,.culture-tell,.culture-section,.culture-mini,.culture-story,
+  .culture-phrase{page-break-inside:avoid;break-inside:avoid}
+  .culture-guide-head,.culture-tell h4,.culture-section h4,.culture-mini h4,
+  .culture-story h4{page-break-after:avoid;break-after:avoid}
   .route-stop-card h3,.leg-card h3,.custom-choice dt,.dependency-card h3,
   .pocket-stay-card h3{page-break-after:avoid;break-after:avoid}
   p,li{orphans:2;widows:2}
@@ -315,6 +344,7 @@ body.pocket .evidence-section{display:none}
 @media(max-width:520px){
   .pocket-stay-card{grid-template-columns:1fr}
   .pocket-pace-grid{grid-template-columns:1fr}
+  .culture-grid,.culture-phrase-grid{grid-template-columns:1fr}
 }
 """
 
@@ -346,6 +376,57 @@ def _safe_url(value) -> str:
     # A relative link inside the workspace is not a citation target either; treat a
     # scheme-less value as text, never as an href.
     return ""
+
+
+def _map_url(place: object) -> str:
+    name = " ".join(str(place or "").split())
+    return "https://www.google.com/maps/search/?api=1&query=" + quote(name) if name else ""
+
+
+def _place_href(
+    place: object,
+    explicit: object = "",
+    culture_by_place: dict[str, dict] | None = None,
+) -> str:
+    """A verified page when present, otherwise an explicitly usable map search."""
+    direct = _safe_url(explicit)
+    if direct.startswith(("http://", "https://")):
+        return direct
+    key = " ".join(str(place or "").split()).casefold()
+    guide = (culture_by_place or {}).get(key) or {}
+    guide_url = _safe_url(guide.get("url"))
+    if guide_url.startswith(("http://", "https://")):
+        return guide_url
+    return _map_url(place)
+
+
+def _place_anchor(
+    place: object,
+    *,
+    explicit: object = "",
+    culture_by_place: dict[str, dict] | None = None,
+) -> str:
+    label = _esc(place)
+    href = _place_href(place, explicit, culture_by_place)
+    if not href:
+        return label
+    if href.startswith("https://www.google.com/maps/search/"):
+        return (
+            f'<a class="place-link map-link" href="{_esc(href)}" '
+            f'aria-label="Open map search for {_esc(place)}" title="Map search">'
+            f'{label}<span class="map-hint">map</span></a>'
+        )
+    return f'<a class="place-link" href="{_esc(href)}">{label}</a>'
+
+
+def _entry_links(entry: dict, records: dict[str, dict]) -> list[str]:
+    links = []
+    for evidence_id in _ids(entry):
+        record = records.get(evidence_id) or {}
+        url = _safe_url(record.get("url"))
+        if url:
+            links.append(url)
+    return links
 
 
 def _link(rid: str, records: dict[str, dict]) -> str:
@@ -594,6 +675,7 @@ def _decision_board(
     records: dict[str, dict],
     chosen: dict,
     fallback_route: dict,
+    culture_by_place: dict[str, dict] | None = None,
 ) -> str:
     cards = []
     chosen_id = str(chosen.get("id") or "")
@@ -636,7 +718,7 @@ def _decision_board(
             _route_chips(route)
             or '<span class="pill">Route not recorded</span>'
         )
-        route_line = _plan_route_line(route)
+        route_line = _plan_route_line(route, culture_by_place=culture_by_place)
         cards.append(
             f'<article class="plan-card{selected_class}" data-plan-id="{_esc(alt_id)}">'
             + (f'<div class="tag-stack">{"".join(tags)}</div>' if tags else "")
@@ -679,7 +761,11 @@ def _decision_board(
     )
 
 
-def _plan_route_line(route: dict) -> str:
+def _plan_route_line(
+    route: dict,
+    *,
+    culture_by_place: dict[str, dict] | None = None,
+) -> str:
     """A readable route summary for a narrow alternative card.
 
     The complete atlas is shown once for the selected route. Repeating it inside every
@@ -698,7 +784,8 @@ def _plan_route_line(route: dict) -> str:
         nights = int(stop.get("nights") or 0)
         bits.append(
             f'<div class="plan-route-step" data-place="{_esc(stop.get("place"))}">'
-            f'<b>{_esc(stop.get("place"))}</b><small>{nights} night{"s" if nights != 1 else ""}</small></div>'
+            f'<b>{_place_anchor(stop.get("place"), explicit=stop.get("url"), culture_by_place=culture_by_place)}</b>'
+            f'<small>{nights} night{"s" if nights != 1 else ""}</small></div>'
         )
         if index >= len(stops) - 1:
             continue
@@ -718,7 +805,11 @@ def _plan_route_line(route: dict) -> str:
     return f'<div class="plan-route-line" aria-label="Route at a glance">{"".join(bits)}</div>'
 
 
-def _route_stop_cards(stops: list[dict]) -> str:
+def _route_stop_cards(
+    stops: list[dict],
+    *,
+    culture_by_place: dict[str, dict] | None = None,
+) -> str:
     cards = []
     for index, stop in enumerate(stops, 1):
         if not isinstance(stop, dict):
@@ -737,7 +828,7 @@ def _route_stop_cards(stops: list[dict]) -> str:
         cards.append(
             f'<article class="route-stop-card" data-place="{_esc(stop.get("place"))}">'
             f'<span class="route-stop-index">{index}</span>'
-            f'<h3>{_esc(stop.get("place"))}</h3>'
+            f'<h3>{_place_anchor(stop.get("place"), explicit=stop.get("url"), culture_by_place=culture_by_place)}</h3>'
             f'<p class="meta">{_esc(stop.get("nights"))} night'
             f'{"s" if int(stop.get("nights") or 0) != 1 else ""}</p>'
             f'<p>{_esc(stop.get("theme") or "Theme not recorded")}</p>'
@@ -1082,6 +1173,152 @@ def _dependency_section(plan: dict, records: dict[str, dict]) -> str:
     )
 
 
+def _culture_section(
+    plan: dict,
+    records: dict[str, dict],
+) -> tuple[str, dict[str, dict]]:
+    """Sourced on-location notes: what to notice, why it matters and what to say."""
+    guides = [
+        guide for guide in _as_list(plan.get("culture_guides"))
+        if isinstance(guide, dict) and str(guide.get("place") or "").strip()
+    ][:50]
+    by_place = {
+        " ".join(str(guide.get("place") or "").split()).casefold(): guide
+        for guide in guides
+    }
+    if not guides:
+        return "", by_place
+    cards = []
+    for guide in guides:
+        place = " ".join(str(guide.get("place") or "").split())
+        kind = str(guide.get("kind") or "place").replace("_", " ")
+        heading = _place_anchor(place, explicit=guide.get("url"))
+        sections = []
+        for label, key in (
+            ("History in context", "history"),
+            ("People and customs", "people_and_customs"),
+            ("Daily life to notice", "daily_life"),
+            ("Food, craft and local identity", "food_and_craft"),
+        ):
+            text = guide.get(key)
+            if str(text or "").strip():
+                sections.append(
+                    f'<section class="culture-section"><h4>{_esc(label)}</h4>'
+                    f'{_prose_html(text, "prose-block")}</section>'
+                )
+        small_details = [
+            str(value).strip() for value in _as_list(guide.get("small_details"))
+            if str(value).strip()
+        ][:16]
+        respect = [
+            str(value).strip() for value in _as_list(guide.get("respect"))
+            if str(value).strip()
+        ][:12]
+        talking = [
+            str(value).strip() for value in _as_list(guide.get("talking_points"))
+            if str(value).strip()
+        ][:12]
+        details_html = (
+            '<h4>Small things worth noticing</h4><ul class="culture-details">'
+            + "".join(f"<li>{_esc(value)}</li>" for value in small_details)
+            + "</ul>"
+            if small_details else ""
+        )
+        respect_html = (
+            '<h4>Read the room</h4><ul class="culture-respect">'
+            + "".join(f"<li>{_esc(value)}</li>" for value in respect)
+            + "</ul>"
+            if respect else ""
+        )
+        talking_html = (
+            '<h4>Tell your girlfriend</h4><ul class="culture-talking-points">'
+            + "".join(f"<li>{_esc(value)}</li>" for value in talking)
+            + "</ul>"
+            if talking else ""
+        )
+        stories = []
+        for story in _as_list(guide.get("stories")):
+            if not isinstance(story, dict):
+                continue
+            story_type = str(story.get("type") or "fact").replace("_", " ")
+            stories.append(
+                '<article class="culture-story">'
+                f'<h4>{_esc(story.get("title"))}'
+                f'<span class="culture-story-type">{_esc(story_type)}</span></h4>'
+                f'{_prose_html(story.get("text"), "prose-block")}'
+                f'<div class="meta">{", ".join(_link(rid, records) for rid in _ids(story))}</div>'
+                "</article>"
+            )
+        stories_html = (
+            '<h4>Stories and living memory</h4>'
+            f'<div class="culture-story-list">{"".join(stories)}</div>'
+            if stories else ""
+        )
+        phrases = []
+        for phrase in _as_list(guide.get("phrases")):
+            if not isinstance(phrase, dict):
+                continue
+            pronunciation = str(phrase.get("pronunciation") or "").strip()
+            phrases.append(
+                '<div class="culture-phrase culture-phrase-grid">'
+                f'<div><strong>{_esc(phrase.get("phrase"))}</strong>'
+                + (f'<span class="meta">{_esc(pronunciation)}</span>' if pronunciation else "")
+                + "</div>"
+                f'<div>{_esc(phrase.get("meaning"))}</div></div>'
+            )
+        phrases_html = (
+            '<h4>Say it here</h4>'
+            f'<div class="culture-phrase-list">{"".join(phrases)}</div>'
+            if phrases else ""
+        )
+        micro = []
+        for item in _as_list(guide.get("micro_places")):
+            if not isinstance(item, dict):
+                continue
+            micro.append(
+                '<article class="culture-mini">'
+                f'<h4>{_place_anchor(item.get("name"), explicit=item.get("url"))}</h4>'
+                f'{_prose_html(item.get("why"), "meta prose-block")}'
+                + (
+                    f'<div class="meta">{", ".join(_link(rid, records) for rid in _ids(item))}</div>'
+                    if _ids(item) else ""
+                )
+                + "</article>"
+            )
+        micro_html = (
+            '<h4>Micro-places nearby</h4>'
+            f'<div class="culture-micro-list">{"".join(micro)}</div>'
+            if micro else ""
+        )
+        source_line = ", ".join(_link(rid, records) for rid in _ids(guide))
+        cards.append(
+            f'<article class="culture-guide-card" data-place="{_esc(place)}">'
+            '<div class="culture-guide-head">'
+            f'<h3>{heading}</h3><span class="culture-kind">{_esc(kind)}</span></div>'
+            f'{_prose_html(guide.get("intro"), "prose-block")}'
+            '<div class="culture-tell"><b>In sixty seconds</b>'
+            f'{_prose_html(guide.get("tell_it_in_60_seconds"), "prose-block")}</div>'
+            f'<div class="culture-grid">{"".join(sections)}</div>'
+            + (f'<div class="culture-section">{details_html}{respect_html}{talking_html}</div>'
+               if details_html or respect_html or talking_html else "")
+            + stories_html + phrases_html + micro_html
+            + (f'<div class="culture-source-line">Sources: {source_line}</div>' if source_line else "")
+            + "</article>"
+        )
+    return (
+        (
+            '<section class="culture-guides" id="culture-guides">'
+            '<h2>On location: cultural field notes</h2>'
+            '<p class="meta">Short, sourced briefings for the places you will actually stand in: '
+            'history, people, customs, small street-level details and something to say to each other. '
+            'Small details are observation prompts; conversation points are prompts for interpretation. '
+            'Legends and interpretation are labelled separately from sourced facts.</p>'
+        )
+        + f'<div class="culture-guide-list">{"".join(cards)}</div></section>',
+        by_place,
+    )
+
+
 def _stay_group_html(group: dict, records: dict[str, dict]) -> str:
     """One city/date comparison, with type, terms, features and usable links."""
     candidates = [c for c in _as_list(group.get("candidates")) if isinstance(c, dict)]
@@ -1190,6 +1427,7 @@ def _city_gallery(
     data_dir: Path,
     stay_groups: list[dict],
     records: dict[str, dict],
+    culture_by_place: dict[str, dict] | None = None,
 ) -> str:
     """One destination card per unique city, independent of destination or country."""
     grouped: dict[str, dict] = {}
@@ -1375,7 +1613,11 @@ def _city_gallery(
         )
         day_trips = (
             '<p class="meta"><b>Nearby days</b></p><div class="pills">'
-            + "".join(f'<span class="pill">{_esc(value)}</span>' for value in trip_values)
+            + "".join(
+                f'<a class="pill place-link" href="{_esc(_place_href(value, culture_by_place=culture_by_place))}">'
+                f'{_esc(value)}</a>'
+                for value in trip_values
+            )
             + "</div>"
             if trip_values else ""
         )
@@ -1384,7 +1626,7 @@ def _city_gallery(
             nearby_html = (
                 '<div class="city-nearby"><h4>Nearby day-trip menu</h4><ul>'
                 + "".join(
-                    f'<li><b>{_esc(nearby.get("name"))}</b>'
+                    f'<li><b>{_place_anchor(nearby.get("name"), explicit=nearby.get("url"), culture_by_place=culture_by_place)}</b>'
                     f'{_prose_html(nearby.get("why"), "meta prose-block")}'
                     + (
                         f'<div class="meta"><a href="{_esc(_safe_url(nearby.get("url")))}">Open official guide</a></div>'
@@ -1403,7 +1645,7 @@ def _city_gallery(
             if city_source_ids else ""
         )
         activities = "".join(
-            f'<li><b>{_esc(activity.get("name"))}</b>'
+            f'<li><b>{_place_anchor(activity.get("name"), explicit=activity.get("url"), culture_by_place=culture_by_place)}</b>'
             f'{_prose_html(activity.get("why"), "meta prose-block")}'
             + (
                 f'<div class="meta"><a href="{_esc(_safe_url(activity.get("url")))}">Open activity</a></div>'
@@ -1414,10 +1656,6 @@ def _city_gallery(
             for activity in activity_rows
         )
         city_stay = stay_line(city) if len(entries) == 1 else ""
-        heading = (
-            f'{_esc(name)} · {_esc(city.get("nights"))} night(s)'
-            if len(entries) == 1 else f"{_esc(name)} · route options"
-        )
         pitch_line = (
             _prose_html(city.get("pitch"))
             if len(entries) == 1 else ""
@@ -1426,7 +1664,12 @@ def _city_gallery(
             f'<article class="city-card" data-city="{_esc(name)}">{visual}'
             f'<div class="city-body"><div class="city-plans">'
             f'{_esc(" + ".join(entry["plan"] for entry in entries))}</div>'
-            f'<h3>{heading}</h3>'
+            f'<h3>{_place_anchor(name, explicit=city.get("url"), culture_by_place=culture_by_place)}'
+            + (
+                f' · {_esc(city.get("nights"))} night(s)'
+                if len(entries) == 1 else " · route options"
+            )
+            + '</h3>'
             f'{_prose_html(common_hook, "city-hook") if common_hook else ""}'
             f'{pitch_line}'
             f'{_labeled_prose_html("Best for", common_best_for, "meta prose-block") if common_best_for else ""}'
@@ -1442,7 +1685,7 @@ def _city_gallery(
             print_activity_cards.append(
                 f'<article class="print-activity-city" data-city="{_esc(name)}">'
                 f'<div class="city-plans">{_esc(" + ".join(entry["plan"] for entry in entries))}</div>'
-                f'<h3>{_esc(name)} · things to do</h3>'
+                f'<h3>{_place_anchor(name, explicit=city.get("url"), culture_by_place=culture_by_place)} · things to do</h3>'
                 '<p class="meta">Dated activity links and evidence are repeated here so the print '
                 'edition keeps the same catalogue as the expandable screen cards.</p>'
                 f'<ul>{activities}</ul></article>'
@@ -1687,8 +1930,13 @@ def _item(item: dict, records: dict[str, dict]) -> str:
                 alt_bits.append(f'{alternative.get("minutes")} min')
             alt_url = _safe_url(alternative.get("url"))
             links = ", ".join(_link(rid, records) for rid in _ids(alternative))
+            alt_href = (
+                alt_url
+                or next(iter(_entry_links(alternative, records)), "")
+                or _map_url(alternative.get("name"))
+            )
             rows.append(
-                f'<li><b>{_esc(alternative.get("name"))}</b>'
+                f'<li><b>{_place_anchor(alternative.get("name"), explicit=alt_href)}</b>'
                 + (f' · {_esc(" · ".join(alt_bits))}' if alt_bits else "")
                 + _prose_html(alternative.get("why"), "meta prose-block")
                 + (f'<div class="meta"><a href="{_esc(alt_url)}">Open alternate</a></div>' if alt_url else "")
@@ -1722,8 +1970,13 @@ def _item(item: dict, records: dict[str, dict]) -> str:
         if rows:
             booking_html = f'<div class="booking-facts">{rows}</div>'
     evidence = ", ".join(_link(rid, records) for rid in _ids(item))
+    item_href = (
+        _safe_url(item.get("url"))
+        or next(iter(_entry_links(item, records)), "")
+        or _map_url(item.get("name"))
+    )
     return (
-        f'<li><b>{_esc(item.get("name"))}</b>{address}{flags}'
+        f'<li><b>{_place_anchor(item.get("name"), explicit=item_href)}</b>{address}{flags}'
         f'<div class="pills">{"".join(chips)}</div>'
         f'{hours_html}'
         f'{where}'
@@ -1781,6 +2034,7 @@ def render(
     records: dict[str, dict] = {}
     for record in data["evidence"].all():
         records.setdefault(record["id"], record)
+    culture_html, culture_by_place = _culture_section(plan, records)
 
     parties = request.get("party") if isinstance(request.get("party"), list) else []
     budget_request = _as_dict(request.get("budget"))
@@ -1805,7 +2059,8 @@ def render(
             stop for stop in _as_list(skeleton.get("stops")) if isinstance(stop, dict)
         ]
         route_line = " → ".join(
-            f'{stop.get("place")} {stop.get("nights")}n'
+            f'{_place_anchor(stop.get("place"), explicit=stop.get("url"), culture_by_place=culture_by_place)} '
+            f'{stop.get("nights")}n'
             for stop in route_stops
             if stop.get("place")
         )
@@ -1817,7 +2072,12 @@ def render(
             "claims; those stay in "
             + _full_edition_marker(full_edition_available)
             + ".</p>"
-            + (f'<p><b>Route</b> — {_esc(route_line)}</p>' if route_line else "")
+            + (f'<p><b>Route</b> — {route_line}</p>' if route_line else "")
+            + (
+                '<p class="pocket-nav"><a href="#culture-guides">'
+                'Jump to cultural field notes</a></p>'
+                if culture_html else ""
+            )
             + '</section>'
         )
     summary = _trip_summary(
@@ -1921,7 +2181,13 @@ def render(
     alternatives = [a for a in _as_list(options.get("alternatives")) if isinstance(a, dict)]
     chosen = _as_dict(plan.get("chosen"))
     if not pocket and comparison.get("mode") == "full_routes" and alternatives:
-        out.append(_decision_board(alternatives, records, chosen, skeleton))
+        out.append(_decision_board(
+            alternatives,
+            records,
+            chosen,
+            skeleton,
+            culture_by_place,
+        ))
     stay_preview = _read_json(data["dir"] / "stays.json")
     stay_preview_groups = (
         stay_preview.get("stays")
@@ -1941,6 +2207,7 @@ def render(
             data_dir=data["dir"],
             stay_groups=stay_groups_preview,
             records=records,
+            culture_by_place=culture_by_place,
         ))
         out.append(_research_coverage(plan, records))
 
@@ -1954,9 +2221,11 @@ def render(
             "<h3>City-by-city route ledger</h3>"
             '<p class="meta">Each base shows its date window, theme and researched day trips; '
             'the map above stays schematic and never invents a travel time.</p>'
-            + _route_stop_cards(skeleton_stops)
+            + _route_stop_cards(
+                skeleton_stops,
+                culture_by_place=culture_by_place,
+            )
         )
-
     if _as_list(plan.get("legs")):
         legs = [leg for leg in _as_list(plan.get("legs")) if isinstance(leg, dict)]
         out.append(
@@ -2241,6 +2510,9 @@ def render(
                 full_edition_available=full_edition_available,
             ))
         out.append("</section>")
+
+    if culture_html:
+        out.append(culture_html)
 
     budget = _as_dict(plan.get("budget"))
     if budget:

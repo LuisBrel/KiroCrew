@@ -53,3 +53,17 @@
   engine; never re-bundle it.
 - Protocol tests import `personal.protocol.*` through the `personal/` alias
   package. Run them from this folder; do not replace the alias with a symlink.
+- `skills/household-finance/` owns private bills, consumption, expenses, debts,
+  instalments, budgets and dispute packets under `data/finance/`. It never scans an
+  account, goes online, pays, borrows, switches a tariff or sends a complaint.
+  Structured imports reject credentials, IBANs, card/full-account numbers and
+  payment secrets. Raw PDFs/images may already contain them, so `attach` requires
+  an exact owner decision and `--confirm-sensitive`.
+- Sensitive finance interpretation belongs only to `finance-analyst`, pinned to the
+  advertised local Qwen model. Never fall back to DeepSeek, OpenRouter, Codex cloud
+  or another remote model. The deterministic CLI performs every calculation and
+  writes append-only versioned JSON/Markdown artifacts.
+- `session-hygiene` files idle Personal Crew canaries under the archive and preserves
+  substantive history. The conductor uses ephemeral workers; it must not create
+  extra sidebar chats, and it may close only an exact empty or explicitly named
+  finished chat.

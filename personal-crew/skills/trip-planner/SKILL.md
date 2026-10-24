@@ -34,6 +34,7 @@ composing; this file is the router and the gate contract, not the manual.
 | Holidays, school breaks, festivals, the closed-on-Monday trap | [`references/calendar-and-crowds.md`](references/calendar-and-crowds.md) |
 | Shaping one day; the chill, balanced and active variants | [`references/days.md`](references/days.md) |
 | City hooks, plan-specific pitches and image links | [`references/city-cards.md`](references/city-cards.md) |
+| On-location history, people, customs, small details and clickable places | [`references/culture-guide.md`](references/culture-guide.md) |
 | Somewhere to sleep, compared honestly | [`references/lodging.md`](references/lodging.md) |
 | Where to eat, and the reservation reality | [`references/food-and-reservations.md`](references/food-and-reservations.md) |
 | What is on while we are there | [`references/events.md`](references/events.md) |
@@ -105,6 +106,13 @@ journey and the transport does not wreck the pace. Every full day in a structure
 carries morning, afternoon and evening/night choices, a local experience and at least
 one alternate slot. Walks and hikes state ascent, gradient and surface; a requested
 gentle profile is a gate, not a preference to ignore.
+
+Every selected overnight base and named day trip carries an on-location culture
+guide with sourced history, people and customs, daily life, small physical or
+sensory details, local respect notes, conversation starters and a sixty-second
+explanation. Town, city, activity and day-trip names are clickable to a verified
+page; when no safe official link exists, the renderer labels a map-search fallback.
+Never invent a domain to make a label look clickable.
 
 This contract is destination-agnostic. “Country”, “city”, “island”, “region” and
 “multi-country route” use the same model. Changing the destination, dates, budget,

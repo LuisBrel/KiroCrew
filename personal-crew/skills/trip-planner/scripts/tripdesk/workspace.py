@@ -143,7 +143,11 @@ def _unresolved_final_warnings(verdict: dict) -> list[str]:
     return [
         str(warning)
         for warning in verdict.get("warnings") or []
-        if "blocked read" in str(warning) or "unverified —" in str(warning)
+        if (
+            "blocked read" in str(warning)
+            or "unverified —" in str(warning)
+            or "culture guide missing for" in str(warning)
+        )
     ]
 
 
@@ -198,6 +202,152 @@ def _public_https_problem(url: str) -> str:
     return ""
 
 
+def _place_key(value: object) -> str:
+    return " ".join(str(value or "").split()).casefold()
+
+
+def _expected_culture_places(skeleton: dict) -> list[str]:
+    expected: dict[str, str] = {}
+    for stop in _list(skeleton.get("stops")):
+        if not isinstance(stop, dict):
+            continue
+        place = " ".join(str(stop.get("place") or "").split())
+        if place:
+            expected.setdefault(_place_key(place), place)
+        for day_trip in _list(stop.get("day_trips")):
+            name = " ".join(str(day_trip or "").split())
+            if name:
+                expected.setdefault(_place_key(name), name)
+    return list(expected.values())
+
+
+def _check_culture_guides(
+    plan: dict,
+    skeleton: dict,
+    *,
+    full_mode: bool,
+    resolve,
+    errors: list[str],
+    warnings: list[str],
+) -> None:
+    """Validate sourced on-location cultural notes for selected stops and day trips."""
+    guides = plan.get("culture_guides")
+    if guides is None:
+        guides = []
+    if _wrong_type(guides, list, "plan: culture_guides", errors):
+        guides = []
+    if len(guides) > 50:
+        errors.append("plan: culture_guides has more than 50 entries")
+    seen: set[str] = set()
+    required_text = (
+        "place",
+        "intro",
+        "history",
+        "people_and_customs",
+        "daily_life",
+        "food_and_craft",
+        "tell_it_in_60_seconds",
+    )
+    for index, guide in enumerate(guides):
+        if not isinstance(guide, dict):
+            errors.append(f"culture guide {index + 1}: must be an object")
+            continue
+        place = " ".join(str(guide.get("place") or "").split())
+        where = f"culture guide {place or index + 1}"
+        for key in required_text:
+            if not str(guide.get(key) or "").strip():
+                errors.append(f"{where}: {key} is required")
+        key = _place_key(place)
+        if key and key in seen:
+            errors.append(f"{where}: duplicate place")
+        elif key:
+            seen.add(key)
+        kind = str(guide.get("kind") or "place")
+        if kind not in {
+            "city",
+            "town",
+            "neighbourhood",
+            "site",
+            "island",
+            "day_trip",
+            "region",
+            "place",
+        }:
+            errors.append(f"{where}: kind is not recognised")
+        for list_key, minimum, maximum in (
+            ("small_details", 2, 16),
+            ("talking_points", 2, 12),
+            ("respect", 1, 12),
+        ):
+            values = [str(value).strip() for value in _list(guide.get(list_key)) if str(value).strip()]
+            if len(values) < minimum:
+                errors.append(f"{where}: record at least {minimum} {list_key.replace('_', ' ')}")
+            if len(values) > maximum:
+                errors.append(f"{where}: {list_key} has more than {maximum} entries")
+        url = str(guide.get("url") or "")
+        if url:
+            problem = _public_https_problem(url)
+            if problem:
+                errors.append(f"{where}: url {problem}")
+        resolve(guide, where)
+        stories = _list(guide.get("stories"))
+        if len(stories) > 8:
+            errors.append(f"{where}: stories has more than 8 entries")
+        for story_index, story in enumerate(stories):
+            if not isinstance(story, dict):
+                errors.append(f"{where}/story {story_index + 1}: must be an object")
+                continue
+            story_where = f"{where}/story {story.get('title') or story_index + 1}"
+            for field in ("title", "text"):
+                if not str(story.get(field) or "").strip():
+                    errors.append(f"{story_where}: {field} is required")
+            if str(story.get("type") or "fact") not in {
+                "fact",
+                "legend",
+                "local_story",
+                "interpretation",
+            }:
+                errors.append(
+                    f"{story_where}: type must be fact, legend, local_story or interpretation"
+                )
+            resolve(story, story_where)
+        phrases = _list(guide.get("phrases"))
+        if len(phrases) > 8:
+            errors.append(f"{where}: phrases has more than 8 entries")
+        for phrase_index, phrase in enumerate(phrases):
+            if not isinstance(phrase, dict):
+                errors.append(f"{where}/phrase {phrase_index + 1}: must be an object")
+                continue
+            for field in ("phrase", "meaning"):
+                if not str(phrase.get(field) or "").strip():
+                    errors.append(f"{where}/phrase {phrase_index + 1}: {field} is required")
+        micro_places = _list(guide.get("micro_places"))
+        if len(micro_places) > 12:
+            errors.append(f"{where}: micro_places has more than 12 entries")
+        for micro_index, micro in enumerate(micro_places):
+            if not isinstance(micro, dict):
+                errors.append(f"{where}/micro-place {micro_index + 1}: must be an object")
+                continue
+            micro_where = f"{where}/micro-place {micro.get('name') or micro_index + 1}"
+            for field in ("name", "why"):
+                if not str(micro.get(field) or "").strip():
+                    errors.append(f"{micro_where}: {field} is required")
+            url = str(micro.get("url") or "")
+            if url:
+                problem = _public_https_problem(url)
+                if problem:
+                    errors.append(f"{micro_where}: url {problem}")
+            resolve(micro, micro_where)
+    if full_mode:
+        missing = [
+            place for place in _expected_culture_places(skeleton)
+            if _place_key(place) not in seen
+        ]
+        if missing:
+            warnings.append(
+                "culture guide missing for " + ", ".join(missing)
+                + " — add sourced on-location context before final approval"
+            )
 def approve_final(slug: str, approved_text: str) -> dict:
     """Record the owner's explicit approval for the immutable full-edition inputs."""
     text = " ".join(str(approved_text or "").split())
@@ -971,6 +1121,14 @@ def check(slug: str) -> dict:
                     resolve(dependency, where)
 
     full_mode = full_comparison.is_full(options, plan, request)
+    _check_culture_guides(
+        plan or {},
+        data["skeleton"] or {},
+        full_mode=full_mode,
+        resolve=resolve,
+        errors=errors,
+        warnings=warnings,
+    )
     stays_path = dir_for(slug) / "stays.json"
     stays_data = None
     if full_mode and not stays_path.is_file():

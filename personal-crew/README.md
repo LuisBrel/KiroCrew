@@ -1,9 +1,10 @@
 # Personal Crew
 
-Version 0.7.13 ([CHANGELOG.md](CHANGELOG.md)).
+Version 0.8.0 ([CHANGELOG.md](CHANGELOG.md)).
 
-A KiroCrew App Kit package that installs Luis's personal-assistant skills, two
-agents (`personal-assistant`, which performs the selected work, and
+A KiroCrew App Kit package that installs Luis's personal-assistant skills, three
+agents (`personal-assistant`, which performs general selected work, `finance-analyst`,
+which handles private household money and energy locally, and
 `personal-crew-conductor`, the single front door that runs phases, starts bounded
 background tasks, records durable state and configures the app), and the
 mail-triage and venue-verification SOPs the skills share. It has a dashboard page (`ui/`) whose routes run
@@ -21,8 +22,8 @@ unregistered; one generic zero-model opportunity watcher may be registered.
 ## Single-conductor mode
 
 Open `Personal/Conductor` and state the task once. The conductor can start
-app-owned `personal-assistant` background tasks through KiroCrew's subagent
-manager, inspect their status and return one consolidated answer. It records the
+app-owned `personal-assistant` or `finance-analyst` background tasks through
+KiroCrew's subagent manager, inspect their status and return one consolidated answer. It records the
 phase, next action, worker ids and artifact pointers in this session's KiroCrew
 ledger, so compaction or a restart does not rely on memory.
 
@@ -38,6 +39,10 @@ external action.
 debugging or a deliberately isolated one-off task. It is not required for the
 normal workflow.
 
+Completed assistant canaries are filed under `Personal/Archive/Assistant runs`
+rather than left as top-level `New Session…` rows. The conductor uses ephemeral
+workers and does not manufacture sidebar chats.
+
 Python commands require 3.11 or newer. In a KiroCrew session, use the runtime it
 exports: `"${KIROCREW_RUNTIME_PYTHON:-python3}"`. Do not assume macOS
 `/usr/bin/python3` (3.9) can run Trip Desk.
@@ -51,19 +56,23 @@ exports: `"${KIROCREW_RUNTIME_PYTHON:-python3}"`. Do not assume macOS
 | `skills/briefing` | Morning, afternoon and night briefs from a data-driven section registry; bundled news engine | Portable source; the engine imports the app's `lib/` (below) |
 | `skills/date-planner` | Dates and outings with verified venues, timing, budget and a weather fallback | Portable |
 | `skills/opportunity-alerts` | Event-only watches for tickets, events, travel and deals. A deterministic runner reads public HTTPS pages, emits clean iMessage-ready messages on transitions, keeps blocked reads honest, deduplicates alerts, applies a cooldown and persists pending delivery | Portable source; `browser` lane uses Ego Lite |
+| `skills/household-finance` | Private deterministic bills, consumption, expenses, commitments, debts, instalments, payment plans, budgets and savings analysis; versioned JSON/Markdown artifacts; formal Spanish electricity complaint packets. It never scans, pays or sends anything without a separate exact yes | Portable; sensitive interpretation runs only on the local Qwen model |
 | `skills/trip-planner` | Destination-agnostic phased planning for countries, cities, regions and multi-country routes: broad discovery across all ten lanes, three to six research-informed customization questions, three complete alternatives, a priced selection gate, selected-route research, gate check and a compact pocket review before any full audit edition; detailed route atlas and city ledger, city hooks/pitches, licensed embedded images or credited source links, researched activities/providers, required accounts/registrations/contacts, and per-city hotel/hostel/private-room/apartment/Airbnb/guesthouse comparisons with terms and links; a structured morning-to-night programme with local experiences and slot alternatives, low-incline effort limits and a self-contained visual decision board. `render` produces the carried review guide; `approve-final` hash-locks the reviewed inputs before `render --edition full` can run. It prepares, and it never books. | Portable source; reading live fares and pages needs the ego-browser site packs |
 | `data/trips/_planner-profile.json` | Private, cross-trip planning preferences such as home airport, loyalty, seat/baggage habits, dietary needs and passport expiry. Written only by `trip.py preferences save`; mode 0600; no identity numbers, payment details or credentials. | Preserved app data |
+| `data/finance/` | Private household ledger, attached evidence, imports and append-only versioned analysis artifacts. Directories are mode 0700 and files 0600. Structured imports reject credentials, IBANs, card numbers and full account numbers; a raw bill/contract can still contain them, so it is stored only after an exact file-level confirmation. | Preserved app data |
 | `skills/voice-brief` | The spoken "Wanda" status brief for the voice agent | Ships `scripts/voice_brief.py` (the gatherer); a host may replace it with its own copy, and without a working gatherer `scripts/run_voice_brief.py` says the brief is unavailable and stops |
 | `skills/personal-protocol` | Routes Protocol, LifeOS-engine and knowledge-library work to the bundled tree below | — |
 | `personal-protocol/` | Bundled source: the Buzz Protocol runtime (`protocol/`, launch paths retired), the sealed LifeOS engine (`lifeos-engine/`), the knowledge library (`knowledge/`) and the sealed release trail (`releases/`) | Engine preflight and tests run from source; see its README |
 | `personal/` | Import alias so `personal.protocol.*` resolves to `personal-protocol/protocol/` without a symlink | — |
 | `lib/` | Shared libraries: Agent Core, sloplib and source verification, moved from the agents repository's `tools/` on 2026-10-01; see [`lib/README.md`](lib/README.md) | Portable source; used by the briefing engine, managed mail sending and learning-hub's PDF intake |
 | `agents/personal-assistant.json` | Performs a selected personal task or a bounded background research lane and returns sourced results | — |
+| `agents/finance-analyst.json` | Local-only private finance and energy analyst. It uses the deterministic finance CLI and refuses cloud fallback for sensitive interpretation | Advertised local `qwen::qwen3.8-27b-solstice-oq4e`; a completed runtime canary is still required |
+| `skills/session-hygiene` | Files idle Personal Crew canaries under `Personal/Archive/Assistant runs`, protects substantive/running/linked chats and closes only exact empty or explicitly named sessions | Requires the conductor's approval-gated session lifecycle tools |
 | `skills/personal-crew` | The conductor's own skill: how the app works, the first-run setup (who does each step) and every `backend/configure.py` action with its arguments. Read-only on the page and to `skill.save`, so the conductor cannot loosen its own posting guard; `tests/test_conductor_coverage.py` fails when an action is missing from it | Any host |
 | `agents/personal-crew-conductor.json` | Single front door: owns phases, starts bounded app-owned background tasks, records progress in KiroCrew's session ledger, explains the app and configures it through `backend/configure.py` after a diff and Luis's yes | — |
 | `ui/` (`index.mjs`, `panel.mjs`, `panel.css`) | The dashboard page **Apps › Personal Crew**: brief sources and channels, Discover, skills, parameters, LinkedIn (read-only posting safety), edit journal | Any host with the KiroCrew dashboard; no build step |
 | `backend/` | The page's routes (`backend.hooks.routes`, dashboard user only) and `configure.py`, the same validated writes as a CLI | Inside the KiroCrew gateway; a gateway restart loads it |
-| `setup/session-folders`, `setup/session-folders.json` | First-run skill that adds the Personal team folders to the session sidebar (creates only) | Any host |
+| `setup/session-folders`, `setup/session-folders.json` | First-run skill that adds Personal, Conductor, personal-assistant, finance-analyst and the collapsed Assistant-runs archive to the session sidebar (creates only) | Any host |
 | `sops/mail-triage.md` | The one copy of the mail rules shared by `apple` and `google-workspace` | — |
 | `sops/venue-verification.md` | The one copy of the venue-verification contract (five facts, source ladder, recording rule, unverified label, no override) shared by `date-planner` and `trip-planner` | — |
 | `github-public-skills/i-have-adhd` | Third-party output policy for an ADHD reader (MIT, `ayghri/i-have-adhd`). Its front matter says `always: true`, so it loads in every session once installed; provenance and local changes are in its `UPSTREAM.md` | — |

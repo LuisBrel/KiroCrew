@@ -4,6 +4,9 @@
   "folders": [
     {"path": "Personal", "default_agent": null},
     {"path": "Personal/Conductor", "default_agent": "personal-crew-conductor"},
-    {"path": "Personal/personal-assistant", "default_agent": "personal-assistant"}
+    {"path": "Personal/personal-assistant", "default_agent": "personal-assistant"},
+    {"path": "Personal/finance-analyst", "default_agent": "finance-analyst"},
+    {"path": "Personal/Archive", "default_agent": null},
+    {"path": "Personal/Archive/Assistant runs", "default_agent": null}
   ]
 }
