@@ -38,6 +38,10 @@ external action.
 debugging or a deliberately isolated one-off task. It is not required for the
 normal workflow.
 
+Python commands require 3.11 or newer. In a KiroCrew session, use the runtime it
+exports: `"${KIROCREW_RUNTIME_PYTHON:-python3}"`. Do not assume macOS
+`/usr/bin/python3` (3.9) can run Trip Desk.
+
 ## What it installs
 
 | Resource | What it does | Runs on |

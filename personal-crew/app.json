@@ -31,6 +31,7 @@
     "Watch a ticket, event, availability or deal source and receive one clean iMessage only when the useful condition actually changes."
   ],
   "configuration": [
+    "Python commands need Python 3.11 or newer. Inside KiroCrew run \"${KIROCREW_RUNTIME_PYTHON:-python3}\"; macOS /usr/bin/python3 is 3.9 and is too old. KiroCrew supplies a Python 3.12 runtime",
     "Use the signed-in Ego Lite site packs for normal Gmail and Google Workspace reads; the Keychain-backed Google API is a fallback and a stale OAuth token is not required for browser work. iCloud credentials remain in the Keychain",
     "The briefing engine imports the bundled lib/agent-core and lib/sloplib (no agents checkout); its interpreter needs PyYAML, httpx, feedparser and pydantic-settings",
     "The voice brief's gatherer ships in this package at skills/voice-brief/scripts/voice_brief.py; a host that keeps its own copy may replace it, and without a working gatherer the skill stops with a message rather than inventing a brief",

@@ -142,7 +142,9 @@ class ConductorKnowsEveryAction(unittest.TestCase):
             self.assertIn(phrase, text)
         self.assertIn("@kirocrew-core/spawn_run", AGENT["tools"])
         self.assertNotIn("@kirocrew-core/spawn_sub_agents", AGENT["tools"])
+        self.assertIn("KIROCREW_RUNTIME_PYTHON", text)
         manifest = json.loads((APP / "app.json").read_text(encoding="utf-8"))
+        self.assertTrue(any("KIROCREW_RUNTIME_PYTHON" in item for item in manifest["configuration"]))
         for ref in (
             "@kirocrew-core/spawn_run",
             "@kirocrew-core/spawn_list",

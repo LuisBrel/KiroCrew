@@ -149,7 +149,7 @@ not replace the plan or its citation spine.
 7. **Run the checker and require exit 0:**
 
    ```bash
-   python3 skills/trip-planner/scripts/trip.py check <slug>
+"${KIROCREW_RUNTIME_PYTHON:-python3}" skills/trip-planner/scripts/trip.py check <slug>
    ```
 
    A green check is not proof the facts are right — it proves the plan is complete,
@@ -243,6 +243,9 @@ The offline surface is `trip.py`: `init`, `profile`, `preferences`, `skeleton`,
 `check`, `status`, `sources`, `compare`, `passmath`, `stay`, `rules`, `pricecards`,
 `advance`, `clock`, `approve-final`,
 `render`, `fetch`, `media`, `retention`, `export`, `record`.
+Run every `trip.py` command with `"${KIROCREW_RUNTIME_PYTHON:-python3}"`.
+KiroCrew supplies Python 3.12; the macOS system `python3` may be 3.9 and cannot
+run this skill.
 `render` writes the carried field guide by default; `render --edition full` writes
 the complete audit artifact only after approval. `compare` ranks the shortlist and
 records the choice with its reason; `stay` compares somewhere to sleep across kinds — a
