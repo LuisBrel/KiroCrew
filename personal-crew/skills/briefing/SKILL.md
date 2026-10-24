@@ -128,3 +128,22 @@ python -m pytest tests -q                                # offline; no network i
 All engine commands need the app's `lib/agent-core` and `lib/sloplib`. They stop
 with a message naming the path if those are missing. The interpreter needs PyYAML,
 httpx, feedparser and pydantic-settings; transcripts also need `yt-dlp` on PATH.
+
+## Runtime Python
+
+The gateway Python is not assumed to contain briefing packages. Bootstrap the
+app-owned dependency profile once with the KiroCrew Python, then invoke every
+briefing engine command through the launcher:
+
+```bash
+"${KIROCREW_RUNTIME_PYTHON:-python3}" ../../scripts/bootstrap_runtime.py install
+"${KIROCREW_RUNTIME_PYTHON:-python3}" ../../scripts/bootstrap_runtime.py check
+../../scripts/personal_python.sh scripts/run_brief.py
+```
+
+Installed trees live under the app's preserved
+`data/.deps/briefing/<lock-hash>/`; the exact package versions come from
+`scripts/requirements-briefing.lock`, and `current` is a relative symlink
+switched atomically. Installation is an explicit network action. `check` is
+offline, fails if the lock is missing, verifies its hash and imports, and exits
+non-zero rather than silently using a partial environment.

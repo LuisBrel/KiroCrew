@@ -6,6 +6,7 @@ app's data/. No network: routes are exercised with aiohttp's mocked requests.
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import os
 import shutil
@@ -1174,6 +1175,72 @@ class StatusTests(Base):
         self.assertEqual(d["proposals"], [])
         li = S.linkedin(self.root)
         self.assertEqual((li["drafts"], li["switch"]["on"]), ([], False))
+
+    def test_overview_reports_managed_runtime_and_google_launcher(self):
+        runtime = self.root / "data/.deps/briefing/current"
+        for module in ("feedparser", "httpx", "yaml", "pydantic_settings"):
+            (runtime / module).mkdir(parents=True, exist_ok=True)
+        lock = self.root / "scripts/requirements-briefing.lock"
+        lock.parent.mkdir(parents=True)
+        lock.write_text(
+            (APP / "scripts/requirements-briefing.lock").read_text(encoding="utf-8"),
+            encoding="utf-8",
+        )
+        (runtime / ".runtime.json").write_text(
+            json.dumps(
+                {
+                    "requirements_sha256": hashlib.sha256(lock.read_bytes()).hexdigest()
+                }
+            ),
+            encoding="utf-8",
+        )
+        from backend import status as S
+        with (
+            mock.patch.object(S, "_has", return_value=False),
+            mock.patch.object(S, "google_launcher_ready", return_value=True),
+        ):
+            rows = S.warnings(self.root)
+        briefing = next(row for row in rows if row["what"].startswith("Briefing runtime metadata"))
+        google = next(row for row in rows if row["what"].startswith("Google gapi fallback"))
+        self.assertEqual(briefing["status"], "ok")
+        self.assertIn("metadata", briefing["what"])
+        self.assertEqual(google["status"], "ok")
+
+    def test_overview_rejects_a_stale_managed_runtime(self):
+        runtime = self.root / "data/.deps/briefing/current"
+        for module in ("feedparser", "httpx", "yaml", "pydantic_settings"):
+            (runtime / module).mkdir(parents=True, exist_ok=True)
+        lock = self.root / "scripts/requirements-briefing.lock"
+        lock.parent.mkdir(parents=True)
+        lock.write_text(
+            (APP / "scripts/requirements-briefing.lock").read_text(encoding="utf-8")
+            + "PyYAML==6.0.4\n",
+            encoding="utf-8",
+        )
+        (runtime / ".runtime.json").write_text(
+            json.dumps({"requirements_sha256": "stale"}),
+            encoding="utf-8",
+        )
+        from backend import status as S
+        with mock.patch.object(S, "_has", return_value=True):
+            rows = S.warnings(self.root)
+        briefing = next(row for row in rows if row["what"].startswith("Briefing app-managed"))
+        self.assertEqual(briefing["status"], "warn")
+        self.assertIn("stale", briefing["what"])
+
+    def test_google_launcher_requires_an_executable_python(self):
+        from backend import status as S
+        python = self.root / "google-venv/bin/python"
+        python.parent.mkdir(parents=True)
+        python.write_text("", encoding="utf-8")
+        python.chmod(0o600)
+        with (
+            mock.patch.object(S, "GOOGLE_VENV", str(python)),
+            mock.patch.object(S.shutil, "which", return_value="/usr/local/bin/gapi"),
+        ):
+            self.assertFalse(S.google_launcher_ready())
+            python.chmod(0o700)
+            self.assertTrue(S.google_launcher_ready())
 
 
 # --------------------------------------------------------------------- routes

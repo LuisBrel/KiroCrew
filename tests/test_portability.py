@@ -13,6 +13,7 @@ new machine path in the same file still fails. Offline; reads files only.
 from __future__ import annotations
 
 import re
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -42,6 +43,9 @@ EXCLUDED = (
     "research-studio/reports/",
     "_sources/apple-protocol-dormant/kit/docs/reports/",
     "learning-hub/data/",
+    # Preserved app state and app-managed dependency trees are runtime data,
+    # not installable source. They can contain third-party metadata verbatim.
+    "personal-crew/data/",
     ".build/sessions/",
     ".build/worktrees/",
     # Virtualenvs, browser profiles and other generated scratch under the
@@ -192,12 +196,12 @@ BINARY_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".pdf", ".docx", ".
                    ".pyc", ".gz", ".tar", ".dylib", ".so", ".dll", ".exe"}
 
 
-def scanned_files():
-    for path in ROOT.rglob("*"):
+def scanned_files(root: Path = ROOT):
+    for path in root.rglob("*"):
         if not path.is_file() or path.resolve() == SELF or path.suffix.lower() in BINARY_SUFFIXES:
             continue
-        rel = path.relative_to(ROOT).as_posix()
-        if rel.startswith(EXCLUDED) or set(path.relative_to(ROOT).parts) & set(EXCLUDED_SEGMENTS):
+        rel = path.relative_to(root).as_posix()
+        if rel.startswith(EXCLUDED) or set(path.relative_to(root).parts) & set(EXCLUDED_SEGMENTS):
             continue
         name = path.name
         if name.startswith("MANIFEST") or name.startswith("resource-provenance"):
@@ -229,6 +233,18 @@ def offenders():
 
 
 class NoMachinePaths(unittest.TestCase):
+    def test_preserved_app_data_is_not_scanned_as_source(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            data_file = root / "personal-crew" / "data" / ".deps" / "runtime.json"
+            source_file = root / "personal-crew" / "source.py"
+            data_file.parent.mkdir(parents=True)
+            data_file.write_text('{"builder": "/Users/runner/work"}', encoding="utf-8")
+            source_file.write_text("PORTABLE = True\n", encoding="utf-8")
+            scanned = {rel for rel, _ in scanned_files(root)}
+        self.assertNotIn("personal-crew/data/.deps/runtime.json", scanned)
+        self.assertIn("personal-crew/source.py", scanned)
+
     def test_no_machine_specific_paths(self):
         found = offenders()
         self.assertEqual(found, [], "machine-specific paths:\n" + "\n".join(found))

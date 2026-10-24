@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
+import os
 import re
 import shutil
 import sys
@@ -26,6 +27,9 @@ HEALTH = "data/briefing/source-health.json"
 DRAFTS = "data/linkedin/drafts"
 AUDIT = "data/ego-browser/autopost-audit.jsonl"
 EGO_BUNDLES = ("/Applications/ego lite.app", "~/Applications/ego lite.app")
+BRIEFING_DEPS = "data/.deps/briefing/current"
+BRIEFING_LOCK = "scripts/requirements-briefing.lock"
+GOOGLE_VENV = "~/.local/share/kiro-google-auth/.venv/bin/python"
 _BRIEF_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})-(morning|afternoon|night)\.json$")
 
 
@@ -74,6 +78,29 @@ def _has(mod: str) -> bool:
         return False
 
 
+def _managed_has(root: Path, mod: str) -> bool:
+    return (root / BRIEFING_DEPS / mod).is_dir()
+
+
+def managed_profile_matches_lock(root: Path) -> bool:
+    runtime = root / BRIEFING_DEPS
+    lock = root / BRIEFING_LOCK
+    try:
+        digest = hashlib.sha256(lock.read_bytes()).hexdigest()
+        metadata = json.loads((runtime / ".runtime.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return (
+        metadata.get("requirements_sha256") == digest
+        and all(_managed_has(root, module) for module in ("feedparser", "httpx", "yaml", "pydantic_settings"))
+    )
+
+
+def google_launcher_ready() -> bool:
+    python = Path(GOOGLE_VENV).expanduser()
+    return bool(shutil.which("gapi")) and python.is_file() and os.access(python, os.X_OK)
+
+
 def ego_installed() -> bool | None:
     if sys.platform != "darwin":
         return None
@@ -90,10 +117,40 @@ def warnings(root: Path) -> list[dict]:
     out.append({"status": "ok" if yt else "warn", "what": "yt-dlp " + ("on PATH" if yt else "not on PATH"),
                 "effect": "Transcript takeaways work." if yt else "YouTube videos are listed without transcript takeaways.",
                 "fix": "—" if yt else "Install yt-dlp (needs your yes)."})
-    missing = [m for m in ("feedparser", "httpx", "yaml", "pydantic_settings") if not _has(m)]
-    out.append({"status": "ok" if not missing else "warn", "what": "Briefing modules" + (": " + ", ".join(missing) + " missing" if missing else " importable"),
-                "effect": "Checked in the gateway's Python; the briefing may run under another interpreter." + (" RSS is skipped without feedparser." if "feedparser" in missing else ""),
-                "fix": "—" if not missing else "Install them in the briefing interpreter (runbook R12-B.1)."})
+    modules = ("feedparser", "httpx", "yaml", "pydantic_settings")
+    missing = [m for m in modules if not _has(m) and not _managed_has(root, m)]
+    managed = managed_profile_matches_lock(root)
+    managed_present = all(_managed_has(root, m) for m in modules)
+    gateway_ready = all(_has(m) for m in modules)
+    if managed:
+        what = "Briefing runtime metadata matches the briefing lock"
+        effect = "This panel checked the marker hash and expected top-level paths; the launcher performs the full isolated distribution and import checks before use."
+        fix = "—"
+    elif managed_present:
+        what = "Briefing app-managed runtime is stale or incomplete"
+        effect = "The briefing launcher refuses a runtime that does not match the lock."
+        fix = "Run scripts/bootstrap_runtime.py install with the KiroCrew Python, then re-check."
+    elif gateway_ready:
+        what = "Briefing app-managed runtime is not installed"
+        effect = "The gateway has standalone imports, but the briefing launcher requires its pinned app-managed profile."
+        fix = "Run scripts/bootstrap_runtime.py install with the KiroCrew Python, then re-check."
+    else:
+        what = "Briefing modules: " + ", ".join(missing) + " missing"
+        effect = "RSS, verification or configuration features may fail in the briefing interpreter."
+        fix = "Run scripts/bootstrap_runtime.py install with the KiroCrew Python, then re-check."
+    out.append({
+        "status": "ok" if managed else "warn",
+        "what": what,
+        "effect": effect,
+        "fix": fix,
+    })
+    google = google_launcher_ready()
+    out.append({
+        "status": "ok" if google else "warn",
+        "what": "Google gapi fallback " + ("launcher and venv found" if google else "launcher or venv missing"),
+        "effect": "The fallback can run; authentication is still checked separately by gapi status." if google else "Browser-first Google remains available through Ego Lite.",
+        "fix": "—" if google else "Run the skill's google-connect.sh setup on the Mac.",
+    })
     ego = ego_installed()
     out.append({"status": "unknown" if ego is None else "ok" if ego else "warn",
                 "what": "Ego Lite " + ("(macOS only, not checked here)" if ego is None else "found" if ego else "not found"),

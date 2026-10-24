@@ -1,6 +1,6 @@
 {
   "name": "personal-crew",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "displayName": "Personal Crew",
   "description": "Personal Crew is Luis's private single-conductor household assistant: iCloud and Google Workspace, briefings, event and opportunity alerts, dates, deep cultural travel planning with clickable places, and local-only household finance and energy oversight. The conductor starts bounded research workers, asks research-informed customization questions, records durable progress, keeps detailed sources in protected app data, tracks bills, consumption, budgets, debts and instalments, and produces full reports only after explicit approval. It also covers LinkedIn, voice briefs, Protocol source and the vendor-managed Ego Lite adapter.",
   "author": "luisbrel",
@@ -39,7 +39,7 @@
   "configuration": [
     "Python commands need Python 3.11 or newer. Inside KiroCrew run \"${KIROCREW_RUNTIME_PYTHON:-python3}\"; macOS /usr/bin/python3 is 3.9 and is too old. KiroCrew supplies a Python 3.12 runtime",
     "Use the signed-in Ego Lite site packs for normal Gmail and Google Workspace reads; the Keychain-backed Google API is a fallback and a stale OAuth token is not required for browser work. iCloud credentials remain in the Keychain",
-    "The briefing engine imports the bundled lib/agent-core and lib/sloplib (no agents checkout); its interpreter needs PyYAML, httpx, feedparser and pydantic-settings",
+    "The briefing engine imports the bundled lib/agent-core and lib/sloplib (no agents checkout). Run scripts/bootstrap_runtime.py install once with the KiroCrew Python, then use scripts/personal_python.sh for briefing commands; the app-owned runtime under data/.deps is preserved across updates, while the dashboard reports its lock metadata and the launcher performs the full verification",
     "The voice brief's gatherer ships in this package at skills/voice-brief/scripts/voice_brief.py; a host that keeps its own copy may replace it, and without a working gatherer the skill stops with a message rather than inventing a brief",
     "ego-browser needs the Ego Lite app (macOS); run vendor-skills/ego-browser/tools/preflight_ego_browser.py before browser work, and install Ego Lite only with Luis's yes. Its LinkedIn drafting, linting and records need no browser and run on any OS",
     "Finance and energy analysis is local-only: finance-analyst is pinned to the advertised Qwen local backend, and refuses remote fallbacks. No Pepe Energy or bank scan runs during setup; later Ego Lite reads need the exact site and action approved first. Private records stay under data/finance/ with directory mode 0700 and file mode 0600",

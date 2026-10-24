@@ -1,6 +1,6 @@
 # Personal Crew
 
-Version 0.9.0 ([CHANGELOG.md](CHANGELOG.md)).
+Version 0.9.1 ([CHANGELOG.md](CHANGELOG.md)).
 
 A KiroCrew App Kit package that installs Luis's personal-assistant skills, three
 agents (`personal-assistant`, which performs general selected work, `finance-analyst`,
@@ -45,7 +45,9 @@ workers and does not manufacture sidebar chats.
 
 Python commands require 3.11 or newer. In a KiroCrew session, use the runtime it
 exports: `"${KIROCREW_RUNTIME_PYTHON:-python3}"`. Do not assume macOS
-`/usr/bin/python3` (3.9) can run Trip Desk.
+`/usr/bin/python3` (3.9) can run Trip Desk. The briefing launcher
+`scripts/personal_python.sh` and the established Google `gapi` shim select their
+own capability-specific dependency profiles.
 
 ## What it installs
 
@@ -99,14 +101,25 @@ advertised there.
    "One-time setup", then import the signed Shortcuts bridge for Notes and app
    Reminders.
 2. **Google.** Use the signed-in Ego Lite site packs for normal browser-first reads and writes. The `gapi` path in `skills/google-workspace/references/setup.md` is a fallback; an expired OAuth refresh token does not block Gmail or Workspace in Ego Lite.
-3. **Briefing engine.** `scripts/run_brief.py`, `render_brief_artifact.py` and
+3. **Briefing engine.** Bootstrap its app-owned Python 3.12 dependency profile
+   once, using the KiroCrew runtime:
+
+   ```sh
+   "${KIROCREW_RUNTIME_PYTHON:-python3}" scripts/bootstrap_runtime.py install
+   "${KIROCREW_RUNTIME_PYTHON:-python3}" scripts/bootstrap_runtime.py check
+   ```
+
+   Then run briefing commands through `scripts/personal_python.sh`.
+   `scripts/run_brief.py`, `render_brief_artifact.py` and
    `arxiv_triage.py` import this app's `lib/agent-core` and `lib/sloplib`
    instead of forking them; no agents checkout or `AGENTS_REPO_ROOT` is needed.
    Brief JSON is written to the app's git-ignored `data/briefs/` (before
    2026-10-01 it went to `<agents checkout>/data/briefs/`). Credentials come from
-   the environment or the Keychain, never from a file. The engine needs `PyYAML`,
-   `httpx`, `feedparser` and `pydantic-settings` in the interpreter that runs it;
-   this package installs nothing.
+   the environment or the Keychain, never from a file. The managed dependency
+   tree pins the exact packages in `scripts/requirements-briefing.lock`; it
+   lives under preserved
+   `data/.deps/briefing/`. Installation is explicit, never an enable-time
+   network side effect.
 4. **Crons.** `crons/` holds host-schedule source only. Google triage and the
    research radar remain unregistered. The owner approved one generic
    `opportunity_watch` job on 2026-10-22; it checks only enabled watches under

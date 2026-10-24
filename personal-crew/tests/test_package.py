@@ -55,6 +55,9 @@ def text_files():
     for path in ROOT.rglob("*"):
         if not path.is_file() or "__pycache__" in path.parts or path.stat().st_size > MAX_TEXT_BYTES:
             continue
+        relative_parts = path.relative_to(ROOT).parts
+        if relative_parts and relative_parts[0] == "data":
+            continue
         data = path.read_bytes()
         if b"\x00" in data[:4096]:
             continue

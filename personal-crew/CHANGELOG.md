@@ -3,6 +3,22 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.9.1 — 2026-10-24: reproducible briefing runtime
+
+- Added an explicit app-owned Python dependency bootstrap for the briefing
+  engine. It installs the exact versions in
+  `scripts/requirements-briefing.lock` into a versioned tree under preserved
+  `data/.deps/briefing/`, validates the lock hash and imports, and switches a
+  relative `current` link atomically. A missing or stale lock fails closed.
+- Added `scripts/personal_python.sh`, which runs briefing commands under the
+  KiroCrew Python with that managed dependency path and fails closed when the
+  profile is missing or stale.
+- The dashboard now distinguishes gateway and app-managed briefing modules and
+  reports whether the Google `gapi` launcher and venv are present. Authentication
+  and Keychain contents remain unread by the panel.
+- Network package installation remains an explicit bootstrap action; app
+  enablement does not install packages or change the signed KiroCrew bundle.
+
 ## 0.9.0 — 2026-10-24: local finance desk and versioned dashboard
 
 - Added local finance-document extraction: native PDF text first, bounded macOS

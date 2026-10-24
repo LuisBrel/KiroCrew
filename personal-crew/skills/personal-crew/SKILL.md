@@ -72,7 +72,9 @@ SKILL.md) and say what you read. If you did not read it, say so.
 
 Run every command from the app folder (normally `~/.kiro/crew/apps/personal-crew`).
 Wherever this guide says `python3`, run
-`"${KIROCREW_RUNTIME_PYTHON:-python3}"`; KiroCrew supplies Python 3.12.
+`"${KIROCREW_RUNTIME_PYTHON:-python3}"`; KiroCrew supplies Python 3.12. The
+briefing launcher and Google `gapi` shim are the two deliberate exceptions,
+because their capability-specific dependency profiles are separate.
 
 | # | Step | Who | How to check |
 |---|---|---|---|
@@ -81,7 +83,7 @@ Wherever this guide says `python3`, run
 | 3 | Read the warnings | You: `python3 backend/configure.py show overview` | Each warning's `fix` names its owner |
 | 4 | iCloud Keychain items and the Shortcuts bridge | Luis, on the Mac: `skills/apple/references/setup.md` | Never read or print a Keychain value yourself |
 | 5 | Google OAuth client in the Keychain | Luis: `skills/google-workspace/references/setup.md` (`google-auth-setup.sh`, then `gapi status`) | He reports `gapi status` |
-| 6 | Briefing interpreter: PyYAML, httpx, feedparser, pydantic-settings; `yt-dlp` on PATH for transcripts | Luis installs; you never install | `show overview` warnings turn OK |
+| 6 | Briefing app-owned runtime: run `scripts/bootstrap_runtime.py install` with the KiroCrew Python; use `scripts/personal_python.sh` for briefing engine commands. `yt-dlp` stays on PATH for transcripts | Run the explicit bootstrap after showing its pinned requirements; it writes only under `data/.deps/briefing/` | `scripts/bootstrap_runtime.py check` proves readiness; `show overview` shows lock metadata and expected paths |
 | 7 | `skills/voice-brief/scripts/voice_brief.py` (not shipped) | Luis copies it in from the host | The voice-brief warning turns OK |
 | 8 | Ego Lite browser (macOS) | Luis, with his yes: `vendor-skills/ego-browser/references/install.md`, then the preflight tool | Mail & Browser shows FOUND |
 | 9 | LinkedIn voice profile | You, with his yes: `param.save` `linkedin.voice` `{"from_template": true}`, then edit it | `show params` shows it exists |
@@ -174,3 +176,8 @@ The page can also undo, revert, re-apply and discard saved edits (Your edits);
    debt/credit applications and bank changes each need a separate exact owner
    approval immediately before that specific action. The finance watcher remains
    disabled until exact thresholds, schedule and target are shown and approved.
+11. **Choose the runtime by capability.** Use `scripts/personal_python.sh` for
+   briefing engine commands. Use the installed `gapi` shim or
+   `~/.local/share/kiro-google-auth/.venv/bin/python` for the Google API fallback.
+   Use `${KIROCREW_RUNTIME_PYTHON:-python3}` for finance/OCR and app configuration.
+   Never claim a dependency works merely because a different interpreter has it.
