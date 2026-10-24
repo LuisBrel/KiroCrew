@@ -131,12 +131,13 @@ This writes `trip-pocket.html` with the opening summary, informed customization
 choices, accounts/contacts/registrations, route atlas and ledger, selected stay for
 each city, at-a-glance programme, every day card, budget, plan rationale and compact
 source markers beside each item in the interactive page. Print keeps the booking
-essentials, slot alternatives, complete whole-day swaps, pace choices and a focused
-cultural quick card, while the interactive HTML keeps the full alternative detail,
-long cultural sections, source links and read dates. Print suppresses repeated
-evidence ids and research appendix content so the carried field guide stays clean;
-place and activity names remain clickable. It links to `trip.html` for the complete
-alternatives, candidate comparisons and full evidence claims.
+essentials, compact slot alternatives, complete whole-day swaps, pace choices and a
+focused cultural quick card, while the interactive HTML keeps the full alternative
+detail, long cultural sections, source links and read dates. Print shortens the
+alternative explanations, keeps the day/date context beside each continuation and
+suppresses evidence ids and research appendix content so the carried field guide
+stays clean; place and activity names remain clickable. It links to `trip.html` for
+the complete alternatives, candidate comparisons and full evidence claims.
 
 The pocket edition is not a second planning pipeline and must not diverge from the
 workspace. Its purpose is output economy: a 14–21 day itinerary should remain a

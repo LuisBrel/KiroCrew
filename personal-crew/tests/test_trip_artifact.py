@@ -932,6 +932,16 @@ class ProseFormattingTests(unittest.TestCase):
             "break-inside:avoid;page-break-inside:avoid}",
             POCKET_OVERRIDES,
         )
+        self.assertIn(
+            "body.pocket .daycard .alternative-list .prose-block,\n  "
+            "body.pocket .daycard .alternative-list .meta{display:none}",
+            POCKET_OVERRIDES,
+        )
+        self.assertIn(
+            "body.pocket .period-heading::after{content:\" · \" attr(data-context)",
+            POCKET_OVERRIDES,
+        )
+        self.assertIn("body.pocket .pocket-nav{display:none}", POCKET_OVERRIDES)
         self.assertIn("body.pocket .day-swaps{display:block}", POCKET_OVERRIDES)
         self.assertIn(
             "body.pocket .pocket-pace-grid{display:grid;"

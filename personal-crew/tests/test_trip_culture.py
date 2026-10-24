@@ -212,6 +212,7 @@ class CultureRenderTests(unittest.TestCase):
         self.assertIn("Stories and living memory", page)
         self.assertIn("Say it here", page)
         self.assertIn("body.culture .culture-grid{display:grid}", page)
+        self.assertIn("body.culture .pocket-nav{display:none}", page)
         self.assertIn(
             '<p class="pocket-nav"><a href="trip-pocket.html">'
             'Return to the compact trip guide</a></p>',

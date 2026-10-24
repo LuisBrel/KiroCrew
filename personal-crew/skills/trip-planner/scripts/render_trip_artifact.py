@@ -333,11 +333,16 @@ body.pocket .evidence-section{display:none}
   body.pocket .day-swaps{page-break-before:auto;break-before:auto}
   body.pocket .daycard+.daycard{margin-top:14px}
   body.pocket .pocket-intro{page-break-after:avoid;break-after:avoid}
+  body.pocket .pocket-nav{display:none}
   body.pocket .pocket-stay-list,
   body.pocket .pocket-stay-card{page-break-inside:avoid;break-inside:avoid}
   body.pocket .daycard .item-source{display:none}
   body.pocket .daycard .booking-facts{font-size:8pt;break-inside:avoid;page-break-inside:avoid}
   body.pocket .daycard .alternative-list{display:block;font-size:8pt;padding:6px 8px;margin-top:4px;break-inside:avoid;page-break-inside:avoid}
+  body.pocket .daycard .alternative-list .prose-block,
+  body.pocket .daycard .alternative-list .meta{display:none}
+  body.pocket .daycard .alternative-list>li{break-inside:avoid;page-break-inside:avoid}
+  body.pocket .period-heading::after{content:" · " attr(data-context);font-size:7.2pt;color:#555;letter-spacing:.02em}
   body.pocket .day-swaps{display:block}
   body.pocket .pocket-pace-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px;break-inside:avoid;page-break-inside:avoid}
   body.pocket .pocket-pace{break-inside:avoid;page-break-inside:avoid}
@@ -396,6 +401,7 @@ body.culture .culture-story-title,
 body.culture .culture-phrase-title{display:block}
 body.culture .culture-source-line{display:block;font-size:7.5pt}
 @media print{
+  body.culture .pocket-nav{display:none}
   body.culture .culture-guide-card{padding:9px 11px;margin:0 0 8px}
   body.culture .culture-guide-card:first-child{break-before:auto;page-break-before:auto}
   body.culture .culture-guide-head,
@@ -1836,7 +1842,7 @@ def _ordered_items(value) -> list[dict]:
     return sorted(items, key=lambda item: (str(item.get("start") or "99:99"), str(item.get("name") or "")))
 
 
-def _timeline(items: list[dict], records: dict[str, dict]) -> str:
+def _timeline(items: list[dict], records: dict[str, dict], context: str = "") -> str:
     groups: dict[str, list[dict]] = {}
     for item in items:
         period = str(item.get("period") or "").lower()
@@ -1850,14 +1856,15 @@ def _timeline(items: list[dict], records: dict[str, dict]) -> str:
             continue
         blocks.append(
             f'<div class="period-block" data-period="{_esc(period)}">'
-            f'<div class="period-heading">{_esc(_period_label(period))}</div>'
+            f'<div class="period-heading" data-context="{_esc(context)}">'
+            f'{_esc(_period_label(period))}</div>'
             f'<ol class="period-items">{"".join(_item(item, records) for item in group)}</ol>'
             "</div>"
         )
     return "".join(blocks)
 
 
-def _day_swaps(day: dict, records: dict[str, dict]) -> str:
+def _day_swaps(day: dict, records: dict[str, dict], day_number: int) -> str:
     """Render complete replacement days, not only one-slot substitutions."""
     swaps = [swap for swap in _as_list(day.get("alternate_days")) if isinstance(swap, dict)]
     cards = []
@@ -1872,7 +1879,10 @@ def _day_swaps(day: dict, records: dict[str, dict]) -> str:
             f'<h3>{_esc(swap.get("title") or swap.get("place") or "Alternate day")}</h3>'
             f'<p class="meta"><b>{_esc(swap.get("place") or "Elsewhere")}</b></p>'
             + _prose_html(swap.get("summary"), "meta prose-block")
-            + f'<div class="timeline">{_timeline(items, records)}</div>'
+            + (
+                f'<div class="timeline">{_timeline(items, records, f"Day {day_number} · "
+                f"{day.get('date')} · {swap.get('place') or 'whole-day swap'}")}</div>'
+            )
             + (f'<div class="meta day-swap-sources">source: {evidence}</div>' if evidence else "")
             + "</article>"
         )
@@ -2565,9 +2575,9 @@ def render(
         out.append(
             '<div class="day-program"><div class="program-label">'
             '<h3>Recommended programme</h3><span class="meta">balanced pace</span></div>'
-            f'<div class="timeline">{_timeline(balanced, records)}</div></div>'
+            f'<div class="timeline">{_timeline(balanced, records, f"Day {day_number} · {day.get('date')} · {day.get('place')}")}</div></div>'
         )
-        out.append(_day_swaps(day, records))
+        out.append(_day_swaps(day, records, day_number))
         pace_keys = ("chill", "active")
         pace_cards = []
         for variant in pace_keys:

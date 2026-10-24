@@ -11,7 +11,10 @@ consolidation round reports, not here.
 - The compact pocket print keeps the route, booking essentials, programme,
   compact slot and whole-day alternatives, pace choices and cultural quick
   cards. Full alternative detail, raw source ids and the research appendix stay
-  available in the interactive HTML.
+  available in the interactive HTML. Printed continuation pages repeat the
+  day, date and base beside each period heading, so a page is never an
+  anonymous `MIDDAY` fragment, and local cross-file navigation is hidden from
+  PDFs while public place links remain clickable.
 - Added `trip.py render --edition culture`: a focused `trip-culture.html` keeps
   complete sourced history, people, customs, daily life, stories, phrases and
   micro-places without repeating the itinerary, so one readable PDF no longer
