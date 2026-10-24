@@ -95,6 +95,12 @@ export function noPlanDelay(scenario) {
   return `${Math.round(days).toLocaleString()} days later · about ${(days / 365.25).toFixed(1)} years`;
 }
 
+/** Degree data is live view state, not a one-time page snapshot. Refresh whenever
+ * the learner returns to this tab after studying or after bringing the app back. */
+export function shouldRefresh(view, previous) {
+  return view === 'degree' && previous !== 'degree';
+}
+
 export async function loadDegree(api) {
   const data = await api.get(degreePath());
   if (!data || typeof data !== 'object' || !data.totals || !Array.isArray(data.modules?.passed)) {
@@ -347,7 +353,8 @@ function studyTotalsCard(summary, state, onRetry) {
 }
 
 export function mount(el, ctx) {
-  const {api, navigate, toast} = ctx;
+  const {api, navigate, store, toast} = ctx;
+  const win = el.ownerDocument.defaultView || window;
   let disposed = false, loading = true, error = '', data = null, request = 0;
   let summary = null, summaryLoading = true, summaryError = '', summaryRequest = 0;
   let goalDraft = '', goalDirty = false, goalBusy = false, goalError = '', goalSaved = '';
@@ -530,7 +537,18 @@ export function mount(el, ctx) {
       passed, recognition, handbook, current, details);
   }
 
+  const offStore = store.subscribe((s, prev) => {
+    if (shouldRefresh(s.route.view, prev.route.view)) load();
+  });
+  const onWindowFocus = () => {
+    if (store.get().route.view === 'degree') load();
+  };
+  win.addEventListener('focus', onWindowFocus);
   render();
   load();
-  return () => { disposed = true; };
+  return () => {
+    disposed = true;
+    offStore();
+    win.removeEventListener('focus', onWindowFocus);
+  };
 }

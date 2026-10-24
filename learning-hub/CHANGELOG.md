@@ -2,6 +2,16 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.17.1 — 2026-10-24: degree totals refresh after study
+
+- **Returning to Degree reloads the live position.** The Degree view remains mounted while the
+  learner visits the focus timer, so its study totals could remain at the previous read. It now
+  refreshes both the degree record and the timer-confirmed study summary whenever the Degree view
+  becomes active or the app regains focus.
+- **Timer minutes still do not award credit.** A refresh can update study time, daily-goal
+  progress and streak immediately, while ECTS still change only when an explicitly passed or
+  recognized module result is recorded.
+
 ## 0.17.0 — 2026-10-24: handbook-backed schedule and no-plan drift warning
 
 - **The complete supplied handbook is recorded rather than inferred.** The app now carries a

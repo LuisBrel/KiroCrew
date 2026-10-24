@@ -21,7 +21,8 @@ console.log(JSON.stringify({{
   current: degree.prestart(DEGREE.modules.passed.find(m => m.code === 'DLBDSEAIS1'), DEGREE.program),
   formatted: [degree.pct(pulse.creditRatio), degree.rate(pulse.requiredMonth)],
   delay: degree.noPlanDelay(DEGREE.scenarios.no_planned_change),
-  groups: degree.catalogueGroups(DEGREE)
+  groups: degree.catalogueGroups(DEGREE),
+  refresh: [degree.shouldRefresh('home', 'degree'), degree.shouldRefresh('degree', 'home'), degree.shouldRefresh('degree', 'degree')]
 }}));
 """)
     assert out['pulse']['status']['key'] == 'behind'
@@ -32,6 +33,7 @@ console.log(JSON.stringify({{
     assert out['formatted'] == ['13.9%', '9.12']
     assert out['delay'] == '2,676 days later · about 7.3 years'
     assert out['groups']['5'] == 13 and out['groups']['6'] == 21
+    assert out['refresh'] == [False, True, False]
 
 
 def test_home_shows_the_immediate_degree_position(harness):
