@@ -8,9 +8,10 @@ consolidation round reports, not here.
 - Price freshness now uses the exact retrieval timestamp instead of the display
   date. A 22-hour-old read no longer becomes stale at midnight merely because
   `as_of` names the previous calendar day.
-- The compact pocket print keeps the route, bookings, programme and cultural
-  quick cards. Repeated slot and whole-day alternatives, raw source ids and the
-  research appendix stay available in the interactive HTML.
+- The compact pocket print keeps the route, booking essentials, programme,
+  compact slot and whole-day alternatives, pace choices and cultural quick
+  cards. Full alternative detail, raw source ids and the research appendix stay
+  available in the interactive HTML.
 - Added `trip.py render --edition culture`: a focused `trip-culture.html` keeps
   complete sourced history, people, customs, daily life, stories, phrases and
   micro-places without repeating the itinerary, so one readable PDF no longer

@@ -256,7 +256,7 @@ class ArtifactTests(unittest.TestCase):
         self.assertIn("body.pocket .evidence-section{display:none}", pocket)
         self.assertIn(
             "body.pocket .daycard{page-break-before:auto;break-before:auto;"
-            "page-break-inside:avoid;break-inside:avoid}",
+            "page-break-inside:auto;break-inside:auto}",
             pocket,
         )
         self.assertIn(
@@ -905,7 +905,7 @@ class ProseFormattingTests(unittest.TestCase):
         )
         self.assertIn(".print-activity-city li{page-break-inside:avoid", PRINT_OVERRIDES)
 
-    def test_print_alternatives_remain_interactive_but_stay_out_of_the_pocket(self) -> None:
+    def test_print_keeps_booking_details_and_compact_alternatives(self) -> None:
         from render_trip_artifact import POCKET_OVERRIDES, PRINT_OVERRIDES
 
         self.assertIn(
@@ -921,11 +921,30 @@ class ProseFormattingTests(unittest.TestCase):
         )
         self.assertNotIn(".pace-card .alternative-list{display:none}", PRINT_OVERRIDES)
         self.assertIn(
-            "body.pocket .daycard .item-source,\n"
-            "  body.pocket .daycard .booking-facts,\n"
-            "  body.pocket .daycard .alternative-list,\n"
-            "  body.pocket .day-swaps,\n"
-            "  body.pocket .pocket-pace-grid{display:none}",
+            "body.pocket .daycard .booking-facts{font-size:8pt;"
+            "break-inside:avoid;page-break-inside:avoid}",
+            POCKET_OVERRIDES,
+        )
+        self.assertIn(
+            "body.pocket .daycard .alternative-list{display:block;font-size:8pt;"
+            "padding:6px 8px;margin-top:4px;"
+            "break-inside:avoid;page-break-inside:avoid}",
+            POCKET_OVERRIDES,
+        )
+        self.assertIn("body.pocket .day-swaps{display:block}", POCKET_OVERRIDES)
+        self.assertIn(
+            "body.pocket .pocket-pace-grid{display:grid;"
+            "grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;"
+            "margin-top:6px;break-inside:avoid;page-break-inside:avoid}",
+            POCKET_OVERRIDES,
+        )
+        self.assertIn(
+            "body.pocket .pocket-pace{break-inside:avoid;page-break-inside:avoid}",
+            POCKET_OVERRIDES,
+        )
+        self.assertNotIn(
+            "body.pocket .daycard .booking-facts,\n"
+            "  body.pocket .daycard .alternative-list{display:none}",
             POCKET_OVERRIDES,
         )
 

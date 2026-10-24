@@ -329,17 +329,18 @@ PRINT_OVERRIDES = """
 POCKET_OVERRIDES = """
 body.pocket .evidence-section{display:none}
 @media print{
-  body.pocket .daycard{page-break-before:auto;break-before:auto;page-break-inside:avoid;break-inside:avoid}
+  body.pocket .daycard{page-break-before:auto;break-before:auto;page-break-inside:auto;break-inside:auto}
   body.pocket .day-swaps{page-break-before:auto;break-before:auto}
   body.pocket .daycard+.daycard{margin-top:14px}
   body.pocket .pocket-intro{page-break-after:avoid;break-after:avoid}
   body.pocket .pocket-stay-list,
   body.pocket .pocket-stay-card{page-break-inside:avoid;break-inside:avoid}
-  body.pocket .daycard .item-source,
-  body.pocket .daycard .booking-facts,
-  body.pocket .daycard .alternative-list,
-  body.pocket .day-swaps,
-  body.pocket .pocket-pace-grid{display:none}
+  body.pocket .daycard .item-source{display:none}
+  body.pocket .daycard .booking-facts{font-size:8pt;break-inside:avoid;page-break-inside:avoid}
+  body.pocket .daycard .alternative-list{display:block;font-size:8pt;padding:6px 8px;margin-top:4px;break-inside:avoid;page-break-inside:avoid}
+  body.pocket .day-swaps{display:block}
+  body.pocket .pocket-pace-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px;break-inside:avoid;page-break-inside:avoid}
+  body.pocket .pocket-pace{break-inside:avoid;page-break-inside:avoid}
   body.pocket .day-source-line,
   body.pocket .pocket-stay-source,
   body.pocket .culture-source-line,
@@ -347,7 +348,7 @@ body.pocket .evidence-section{display:none}
   body.pocket .reason-sources{display:none}
   body.pocket .daycard .pace-card .item-source{display:none}
   body.pocket .culture-guide-list{gap:8px;margin:6px 0}
-  body.pocket .culture-guide-card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;padding:8px 10px;border-radius:10px;font-size:8.2pt;line-height:1.25;overflow-wrap:anywhere;break-inside:avoid;page-break-inside:avoid}
+  body.pocket .culture-guide-card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;padding:8px 10px;border-radius:10px;font-size:8.4pt;line-height:1.25;overflow-wrap:anywhere;break-inside:auto;page-break-inside:auto}
   body.pocket .culture-guide-head,
   body.pocket .culture-guide-card>p.prose-block,
   body.pocket .culture-micro-list{grid-column:1/-1}

@@ -156,8 +156,8 @@ class CultureRenderTests(unittest.TestCase):
             "body.pocket .culture-guide-card{display:grid;"
             "grid-template-columns:repeat(2,minmax(0,1fr));"
             "gap:6px 10px;padding:8px 10px;border-radius:10px;"
-            "font-size:8.2pt;line-height:1.25;overflow-wrap:anywhere;"
-            "break-inside:avoid;page-break-inside:avoid}",
+            "font-size:8.4pt;line-height:1.25;overflow-wrap:anywhere;"
+            "break-inside:auto;page-break-inside:auto}",
             page,
         )
         self.assertIn(
