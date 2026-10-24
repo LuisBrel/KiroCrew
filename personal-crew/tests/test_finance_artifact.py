@@ -263,6 +263,13 @@ class FinanceArtifactTests(unittest.TestCase):
         self.assertEqual(stat.S_IMODE(html_path.stat().st_mode), 0o600)
         self.assertEqual(stat.S_IMODE(state_path.stat().st_mode), 0o600)
 
+    def test_artifact_lock_is_private(self) -> None:
+        with core.artifact_lock(self.root):
+            pass
+        lock = self.root / "artifacts" / ".lock"
+        self.assertTrue(lock.is_file())
+        self.assertEqual(stat.S_IMODE(lock.stat().st_mode), 0o600)
+
     def test_publisher_creates_then_updates_only_the_stable_slug(self) -> None:
         artifact.write_artifact(
             self.root,

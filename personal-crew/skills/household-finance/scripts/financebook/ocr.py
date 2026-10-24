@@ -674,6 +674,7 @@ def scan_document(
     sources = data / "sources"
     target_dir = data / "ocr" / digest
     core._private_dir(sources)
+    core._private_dir(data / "ocr")
     core._private_dir(target_dir)
     suffix = path.suffix.casefold()
     stored = sources / f"{digest}{suffix}"

@@ -139,6 +139,7 @@ class FinanceOCRTests(unittest.TestCase):
         digest = source_sha = receipt["draft"].split("/")[3]
         draft_path = self.root / "ocr" / digest / "draft.json"
         draft = json.loads(draft_path.read_text(encoding="utf-8"))
+        self.assertEqual(stat.S_IMODE((self.root / "ocr").stat().st_mode), 0o700)
         self.assertEqual(len(draft["extraction"]["pages"]), 2)
         self.assertEqual(draft["candidate_bundle"]["bills"][0]["amount"], 90)
         self.assertEqual(

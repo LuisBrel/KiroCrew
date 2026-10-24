@@ -3278,6 +3278,10 @@ def artifact_lock(root: str | Path | None):
     handle = path.open("a+", encoding="utf-8")
     try:
         try:
+            path.chmod(0o600)
+        except OSError:
+            pass
+        try:
             import fcntl
 
             fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
