@@ -222,7 +222,7 @@ const res = {};
 const p = a.paths;
 res.paths = [p.courses(), p.course('math-analysis'), p.outline('math-analysis'), p.studySection('math-analysis', 'sec-1-3'),
   p.weakAreas('german'), p.proposal('p1', 'accept'), p.cardReview('c-9'), p.contentJob('j1'), p.source('python', 'book', {page: 2}),
-  p.search('python', 'for loops & more'), p.tutorSend('german'), p.render(), p.studyTimerAction('pause')];
+  p.search('python', 'for loops & more'), p.tutorSend('german'), p.render(), p.germanB2(), p.studyTimerAction('pause')];
 const bad = [];
 for (const fn of [() => p.course('../etc'), () => p.course(''), () => p.course('a/b'), () => p.proposal('p1', 'delete'), () => p.course(5)]) {
   try { fn(); bad.push('passed'); } catch (e) { bad.push(e.kind); }
@@ -253,7 +253,7 @@ console.log(JSON.stringify(res));
                             f'{base}/tutor/proposals/p1/accept', f'{base}/practice/cards/c-9/review', f'{base}/content/jobs/j1',
                             f'{base}/courses/python/sources/book?page=2&offset=0&limit=4000',
                             f'{base}/courses/python/search?q=for+loops+%26+more', '/api/apps/learning-hub/tutor/german/send',
-                            f'{base}/render', f'{base}/study/timer/pause']
+                            f'{base}/render', f'{base}/study/german-b2', f'{base}/study/timer/pause']
     assert out['bad'] == ['bad-id'] * 5
     assert out['kinds'] == ['not-found', 'denied', 'offline', 'server']
     for msg in out['friendly']:

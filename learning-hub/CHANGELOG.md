@@ -2,6 +2,26 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.19.0 — 2026-10-25: compact German B2 pace card
+
+- **Home now shows the German A1-to-B2 plan beneath the degree position.** A separate
+  card records the researched roadmap's 600-800 cumulative 45-minute teaching units,
+  which is a 450-600-hour planning range. It does not replace or mutate the existing
+  degree, credit, timer or learning-rate metrics.
+- **Recorded time drives a current-rate ETA.** The read-only
+  `GET /apps/learning-hub/api/study/german-b2` route counts only completed German
+  focus-timer sessions. It divides German minutes from the rolling 30 calendar days
+  by 30 and calculates the remaining planning range only when that rate is positive.
+  With no recent German time, the current-rate ETA is explicitly unavailable.
+- **The daily goal is shown separately from measured pace.** When a positive daily
+  goal exists, the card also reports the planning ETA if the full goal is allocated
+  to German. With the current 60-minute goal and zero recorded German time,
+  27,000-36,000 planning minutes equal 450-600 study days, or about 15-20 months.
+- **Hours do not claim CEFR mastery.** The card distinguishes planning from recorded
+  study, reports rolling 7-day and 30-day windows plus the published
+  25-unit/48-section guide's per-level coverage, and leaves the verified CEFR level
+  unset. Official four-skill calibration and human review remain separate.
+
 ## 0.18.2 — 2026-10-24: end-to-end audit hardening
 
 - **Overlapping study requests are serialized.** A process-wide re-entrant lock now covers

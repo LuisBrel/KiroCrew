@@ -1,0 +1,60 @@
+{
+  "schema_version": "learning-hub.german-b2-plan/v1",
+  "course_id": "german",
+  "course_code": "GER-A1-B2-RESEARCH",
+  "target_level": "B2",
+  "teaching_unit_minutes": 45,
+  "cumulative_teaching_units": {
+    "min": 600,
+    "max": 800
+  },
+  "total_planning_minutes": {
+    "min": 27000,
+    "max": 36000
+  },
+  "levels": [
+    {
+      "level": "A1",
+      "unit_from": 2,
+      "unit_to": 7,
+      "cumulative_teaching_units": {
+        "min": 80,
+        "max": 200
+      }
+    },
+    {
+      "level": "A2",
+      "unit_from": 8,
+      "unit_to": 13,
+      "cumulative_teaching_units": {
+        "min": 200,
+        "max": 350
+      }
+    },
+    {
+      "level": "B1",
+      "unit_from": 14,
+      "unit_to": 19,
+      "cumulative_teaching_units": {
+        "min": 350,
+        "max": 650
+      }
+    },
+    {
+      "level": "B2",
+      "unit_from": 20,
+      "unit_to": 25,
+      "cumulative_teaching_units": {
+        "min": 600,
+        "max": 800
+      }
+    }
+  ],
+  "source": {
+    "kind": "curriculum-roadmap",
+    "path": "learning-protocol/input/german_a1_b2_researched/study_package.json",
+    "field": "program_roadmap[3].duration",
+    "statement": "Approx. 600-800 cumulative 45-minute teaching units to B2; planning estimate only."
+  },
+  "certification_boundary": "Recorded hours and guide completion do not prove a CEFR level. Official four-skill calibration and human review remain separate."
+}

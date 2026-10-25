@@ -262,6 +262,25 @@
 .lh-degree-home-line { margin: 4px 0 14px; }
 .lh-degree-home-bars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
 .lh-degree-home-bars > div { display: grid; gap: 5px; }
+.lh-german-card { border-left: 4px solid var(--lh-accent); }
+.lh-german-card[data-state="unavailable"] { border-left-color: var(--lh-border); }
+.lh-german-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.lh-german-head h2 { margin-bottom: 0; }
+.lh-german-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 15px 0 12px; }
+.lh-german-stat {
+  display: grid; align-content: start; gap: 5px; min-width: 0; padding: 12px;
+  border: 1px solid var(--lh-border); border-radius: var(--lh-r); background: var(--lh-bg);
+}
+.lh-german-stat strong {
+  font: 400 19px/1.35 var(--lh-serif); font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.lh-german-goal {
+  margin: 0 0 8px; padding: 10px 12px; border-radius: var(--lh-r);
+  background: var(--lh-soft); color: var(--lh-text);
+}
+.lh-german-caveat { color: var(--lh-warning); }
+.lh-german-actions { margin-top: 14px; }
 
 /* Degree */
 .lh-degree-hero { border-left: 5px solid var(--lh-warning); }
@@ -440,6 +459,7 @@
   .lh-topbar, .lh-content { padding-left: 16px; padding-right: 16px; }
   .lh-search input { width: 140px; }
   .lh-width-seg { display: none !important; }
+  .lh-german-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @container (max-width: 620px) {
   .lh-content { padding: 22px 14px 32px; }
@@ -447,6 +467,9 @@
   .lh-app .lh-btn { min-height: 44px; }
   .lh-stats { grid-template-columns: minmax(0, 1fr); }
   .lh-degree-percent-grid, .lh-degree-bars, .lh-degree-two, .lh-degree-home-bars { grid-template-columns: minmax(0, 1fr); }
+  .lh-german-head { display: grid; }
+  .lh-german-grid { grid-template-columns: minmax(0, 1fr); }
+  .lh-german-actions .lh-btn { width: 100%; }
   .lh-degree-hero-head { display: grid; }
   .lh-degree-table[data-part="rate-table"] thead { display: none; }
   .lh-degree-table[data-part="rate-table"], .lh-degree-table[data-part="rate-table"] tbody { display: block; width: 100%; }
@@ -474,7 +497,7 @@
 @media (forced-colors: active) {
   .lh-app .lh-btn, .lh-card, .lh-app .lh-input, .lh-badge, .lh-course-box, .lh-search, .lh-seg, .lh-app .lh-choice, .lh-stat { border: 1px solid CanvasText; }
   .lh-degree-action-num, .lh-degree-mini, .lh-degree-modules > li, .lh-degree-percent,
-  .lh-modules-card, .lh-modules-recognition { border: 1px solid CanvasText; }
+  .lh-modules-card, .lh-modules-recognition, .lh-german-stat { border: 1px solid CanvasText; }
   .lh-app .lh-tabs [role="tab"][aria-selected="true"], .lh-app .lh-sec[aria-current="page"],
   .lh-side-links button[aria-current="page"], .lh-seg input:checked + label, .lh-app .lh-choice[aria-current="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
   .lh-bar { border: 1px solid CanvasText; }

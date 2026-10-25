@@ -1,6 +1,6 @@
 # Learning
 
-Version 0.18.2 ([CHANGELOG.md](CHANGELOG.md)).
+Version 0.19.0 ([CHANGELOG.md](CHANGELOG.md)).
 
 Where to read next: [docs/README.md](docs/README.md) indexes this app's own documentation — how
 generation works, how it asks the tutor for teaching audio, the animation policy, the models, the
@@ -50,6 +50,12 @@ the two families. See [new family admission](docs/FAMILY_ADMISSION.md).
   module order, prerequisite availability, recognized equivalents, streak, daily
   minimum and an exact next module. See
   [degree progress](docs/DEGREE_PROGRESS.md).
+- **German A1-to-B2 planning pace**: a compact Home card below the degree position
+  shows the roadmap's 450-600-hour planning range, timer-recorded German time, the
+  rolling 30-day rate, a current-rate ETA only when that rate is observed, and a
+  daily-goal ETA. It counts the published 25-unit/48-section guide without treating
+  hours or guide completion as proof of a CEFR level. See
+  [degree progress](docs/DEGREE_PROGRESS.md#german-a1-to-b2-planning-pace).
 - **Study guides**: `aion course build <slug>` writes one offline, coverage-gated
   `Study_Guide.html`; DOCX is the `--format docx` export. Published guides
   (`data/guides/<course>/`) feed the Study view. See [study guides](docs/STUDY_GUIDES.md).

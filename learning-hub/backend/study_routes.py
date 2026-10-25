@@ -12,6 +12,7 @@ from urllib.parse import parse_qs
 
 import study_timer
 import degree_progress
+import german_pace
 from service import COURSES, course_catalog, course_info, course_id, ensure_legacy_migration
 
 _ACTIONS = {"pause": study_timer.pause_timer,
@@ -109,6 +110,10 @@ def dispatch_study(hub, method, parts, payload, query):
                                       reviews_by_course=reviews_by_course, now=now)
         payload["reasons"] = list(study_timer.REASONS)
         return payload
+
+    if head == "german-b2" and method == "GET" and len(parts) == 1:
+        return german_pace.view(entries=study_timer.read_entries(course_id="german"),
+                                prefs=study_timer.read_prefs(), now=now)
 
     if head == "ledger" and method == "GET" and len(parts) == 1:
         params = parse_qs(query)

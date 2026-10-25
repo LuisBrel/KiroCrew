@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 import study_timer
 import degree_progress
+import german_pace
 from study_routes import dispatch_study
 from service import course_view
 
@@ -90,6 +91,18 @@ class TimerEnvelopeTests(StudyRouteTestCase):
         self.assertEqual(ids, {"focus25", "focus50"})
         self.assertEqual(set(result["reasons"]), set(study_timer.REASONS))
         self.assertEqual(result["server_now"], self.now[0])
+
+    def test_german_b2_metric_route_is_read_only_and_uses_shared_clocks(self):
+        sentinel = {"course_id": "german", "target_level": "B2"}
+        with patch.object(german_pace, "view", return_value=sentinel) as view:
+            result = self.dispatch("GET", "german-b2")
+        self.assertEqual(result, sentinel)
+        kwargs = view.call_args.kwargs
+        self.assertEqual(kwargs["entries"], [])
+        self.assertEqual(kwargs["prefs"]["daily_goal_minutes"], None)
+        self.assertEqual(kwargs["now"], self.now[0])
+        with self.assertRaises(KeyError):
+            self.dispatch("POST", "german-b2", {})
 
     def test_summary_carries_the_same_reason_vocabulary(self):
         summary = self.dispatch("GET", "summary")

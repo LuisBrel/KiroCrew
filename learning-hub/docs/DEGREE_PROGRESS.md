@@ -100,3 +100,31 @@ The required rate is the remaining credits divided by the time left before the
 expected graduation date. The workload calculation is explicitly an estimate at
 25 and 30 hours per ECTS credit and must not be presented as a provider billing
 or official workload receipt.
+
+## German A1-to-B2 planning pace
+
+Home places a separate German card directly below the degree-position card. It is
+compact and read-only; it does not replace any credit, degree or general
+learning-rate metric.
+
+The planning source is the researched A1-to-B2 roadmap, which records 600-800
+cumulative 45-minute teaching units. That converts to a 27,000-36,000-minute
+range, shown as 450-600 hours. The published guide currently contains 25 units
+and 48 sections: one orientation/system unit plus six units each for A1, A2, B1
+and B2. These are coverage facts, not evidence that the learner has reached a
+CEFR level.
+
+Only completed German focus-timer sessions count as recorded study. The card
+reports all-time German minutes, the rolling 7-day and 30-day windows, and the
+per-level unit/section coverage of the published guide. Its observed rate is
+German minutes from the rolling 30 calendar days divided by 30 days. The
+current-rate ETA is calculated only when that rate is positive; zero recorded
+time remains `0 min` and the ETA remains unavailable. A positive daily goal
+produces a separate ETA that assumes the full goal is allocated to German. With
+no recorded German time and a 60-minute daily goal, the planning range takes
+450-600 study days, about 15-20 months.
+
+`GET /apps/learning-hub/api/study/german-b2` returns these values. The route does
+not infer a CEFR level from hours, guide units, completed sections or chat use.
+Official four-skill calibration and human review remain separate, and every ETA
+is a planning estimate rather than a promised completion date.

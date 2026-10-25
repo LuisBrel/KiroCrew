@@ -36,12 +36,105 @@ export function weakRows(raw, courseId) {
     : termRows(t.terms).slice(0, 2).map(r => `${r.name}: ${Math.round(r.value * 100)}%`)}))};
 }
 
+const object = value => value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+const number = value => typeof value === 'number' && Number.isFinite(value) ? value : null;
+const range = value => {
+  if (typeof value === 'number') return {min: number(value), max: number(value)};
+  const source = object(value);
+  return {min: number(source.min), max: number(source.max)};
+};
+const daysRange = eta => {
+  const source = object(eta);
+  return {
+    state: typeof source.state === 'string' ? source.state : '',
+    min: number(source.min_days ?? source.min),
+    max: number(source.max_days ?? source.max),
+    minDate: typeof (source.min_date ?? source.minDate) === 'string' ? source.min_date ?? source.minDate : '',
+    maxDate: typeof (source.max_date ?? source.maxDate) === 'string' ? source.max_date ?? source.maxDate : '',
+  };
+};
+
+/** The German pace payload is planning evidence. A zero is measured; no recent
+ * timer use makes an ETA unavailable rather than infinitely long. */
+export function germanB2Pulse(raw) {
+  const data = object(raw);
+  const guide = object(data.guide);
+  const planning = object(data.planning);
+  const recorded = object(data.recorded);
+  const current = object(data.current_rate);
+  const goal = object(data.daily_goal);
+  const level = object(data.cefr_evidence);
+  return {
+    title: typeof data.course_title === 'string' && data.course_title.trim()
+      ? data.course_title.trim() : 'German A1 to B2',
+    target: typeof data.target_level === 'string' && data.target_level.trim() ? data.target_level.trim() : 'B2',
+    guideState: typeof guide.state === 'string' ? guide.state : 'unavailable',
+    units: typeof guide.state === 'string' && guide.state !== 'ready' ? null : number(guide.units),
+    sections: typeof guide.state === 'string' && guide.state !== 'ready' ? null : number(guide.sections),
+    levels: Array.isArray(guide.levels) && guide.state === 'ready'
+      ? guide.levels.filter(item => item && typeof item === 'object') : [],
+    total: range(planning.total_minutes),
+    remaining: range(planning.recorded_residual_minutes),
+    recordedAll: number(recorded.all_time_minutes),
+    recorded7: number(recorded.last_7_days_minutes),
+    recorded30: number(recorded.last_30_days_minutes),
+    currentRate: number(current.minutes_per_day),
+    currentState: typeof current.state === 'string' ? current.state : '',
+    currentEta: daysRange(data.eta_at_current_rate),
+    goalMinutes: number(goal.minutes),
+    goalEta: daysRange(goal.eta),
+    levelState: typeof level.state === 'string' ? level.state : 'not-recorded',
+    levelLabel: typeof level.detail === 'string' && level.detail.trim()
+      ? level.detail.trim() : 'No evidence-backed CEFR level is recorded',
+    caveat: typeof data.caveat === 'string' ? data.caveat
+      : 'Study hours are a planning estimate, not CEFR certification.',
+  };
+}
+
+export function durationRange(value) {
+  const span = range(value);
+  const low = formatMinutes(span.min);
+  const high = formatMinutes(span.max);
+  if (!low) return '—';
+  return span.max === span.min ? low : `${low}–${high}`;
+}
+
+export function etaText(eta) {
+  const span = daysRange(eta);
+  if (!['estimated', 'observed'].includes(span.state) || span.min === null || span.max === null) return 'Unavailable';
+  const days = Math.round(span.min) === Math.round(span.max)
+    ? `${Math.round(span.min).toLocaleString('en-US')} days`
+    : `${Math.round(span.min).toLocaleString('en-US')}–${Math.round(span.max).toLocaleString('en-US')} days`;
+  const minMonths = Math.round(span.min / 30.44);
+  const maxMonths = Math.round(span.max / 30.44);
+  const months = minMonths === maxMonths
+    ? `about ${minMonths} months`
+    : `about ${minMonths}–${maxMonths} months`;
+  const date = value => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return '';
+    const parsed = new Date(`${value}T00:00:00Z`);
+    return Number.isNaN(parsed.getTime()) ? ''
+      : parsed.toLocaleDateString('en-US', {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'});
+  };
+  const first = date(span.minDate), last = date(span.maxDate);
+  const dates = first && last ? ` · ${first === last ? first : `${first} – ${last}`}` : '';
+  return `${days} · ${months}${dates}`;
+}
+
+export function recordedMinutes(value) {
+  if (value === null) return 'Unavailable';
+  if (value === 0) return '0 min';
+  return Math.round(value) === 0 ? '<1 min' : formatMinutes(value);
+}
+
 export function mount(el, ctx) {
   const {store, api, navigate} = ctx;
   const weak = new Map();
-  let disposed = false, degree = null, degreeRequest = 0;
-  const ids = {degree: uid('lh-home-degree'), next: uid('lh-home-next'), progress: uid('lh-home-progress'), weak: uid('lh-home-weak')};
+  let disposed = false, degree = null, degreeRequest = 0, german = null, germanRequest = 0, germanLoading = false;
+  const ids = {degree: uid('lh-home-degree'), german: uid('lh-home-german'), next: uid('lh-home-next'),
+    progress: uid('lh-home-progress'), weak: uid('lh-home-weak')};
   const degreeCard = h('section', {class: 'lh-card lh-degree-home', attrs: {'aria-labelledby': ids.degree}, dataset: {part: 'career-status', state: 'loading'}});
+  const germanCard = h('section', {class: 'lh-card lh-german-card', attrs: {'aria-labelledby': ids.german}, dataset: {part: 'german-b2', state: 'loading'}});
   const nextCard = h('section', {class: 'lh-card lh-hero', attrs: {'aria-labelledby': ids.next}, dataset: {part: 'next'}});
   const progressCard = h('section', {class: 'lh-card', attrs: {'aria-labelledby': ids.progress}, dataset: {part: 'progress'}});
   const weakBody = h('div', {attrs: {'aria-live': 'polite'}});
@@ -58,7 +151,8 @@ export function mount(el, ctx) {
   const planHead = uid('lh-home-plan');
   const planCard = h('section', {class: 'lh-card', hidden: true, attrs: {'aria-labelledby': planHead}, dataset: {part: 'plan', state: 'loading'}});
   const plans = new Map(), planSeq = new Map();
-  el.appendChild(h('div', {class: 'lh-stack lh-home'}, degreeCard, nextCard, planCard, h('div', {class: 'lh-two'}, progressCard, weakCard), howto));
+  el.appendChild(h('div', {class: 'lh-stack lh-home'}, degreeCard, germanCard, nextCard, planCard,
+    h('div', {class: 'lh-two'}, progressCard, weakCard), howto));
 
   function go(unit, section, view) { navigate({unit: unit.id, section: section.id, view}); }
 
@@ -130,6 +224,103 @@ export function mount(el, ctx) {
       if (degree?.state !== 'ready') degree = {state: 'error'};
     }
     renderDegree();
+  }
+
+  function renderGerman() {
+    if (!german || german.state === 'loading') {
+      germanCard.dataset.state = 'loading';
+      replace(germanCard,
+        h('div', {class: 'lh-german-head'},
+          h('div', null, h('p', {class: 'lh-kicker', text: 'German route'}), h('h2', {id: ids.german, text: 'Toward B2'})),
+          h('span', {class: 'lh-badge', text: 'Planning estimate'})),
+        h('div', {class: 'lh-skeleton', attrs: {role: 'status', 'aria-label': 'Loading the German B2 plan'}}, h('span'), h('span')));
+      return;
+    }
+    if (german.state === 'error' || !german.data) {
+      germanCard.dataset.state = 'unavailable';
+      replace(germanCard,
+        h('div', {class: 'lh-german-head'},
+          h('div', null, h('p', {class: 'lh-kicker', text: 'German route'}), h('h2', {id: ids.german, text: 'Toward B2'})),
+          h('span', {class: 'lh-badge lh-tone-warning', text: 'Unavailable'})),
+        h('p', {class: 'lh-small', attrs: {role: 'alert'}, text: german.error || 'The German B2 plan could not load. No estimate has been substituted.'}),
+        button('Try again', {icon: 'retry', onClick: () => loadGermanB2(true)}));
+      return;
+    }
+    const p = germanB2Pulse(german.data);
+    const recordedAll = recordedMinutes(p.recordedAll);
+    const recorded7 = recordedMinutes(p.recorded7);
+    const recorded = recordedMinutes(p.recorded30);
+    const currentRate = p.currentRate === null ? 'Unavailable'
+      : `${recordedMinutes(p.currentRate)}/day`;
+    const guide = p.guideState === 'ready'
+      ? `${p.units === null ? '—' : wholeCount(p.units)} units · ${p.sections === null ? '—' : wholeCount(p.sections)} sections`
+      : 'Guide unavailable';
+    const currentLabel = p.currentState === 'no-recent-study'
+      ? 'current rate · no German timer time in the last 30 days'
+      : p.currentState === 'insufficient-data'
+        ? 'current rate · too little recent German study for a reliable ETA'
+        : 'current 30-day timer rate';
+    const goalEta = etaText(p.goalEta);
+    const levelCoverage = p.levels.flatMap(row => {
+      const units = number(row.units), sections = number(row.sections);
+      return typeof row.level === 'string' && units !== null && sections !== null
+        ? [`${row.level} ${wholeCount(units)}u/${wholeCount(sections)}s`] : [];
+    }).join(' · ');
+    germanCard.dataset.state = 'ready';
+    replace(germanCard,
+      h('div', {class: 'lh-german-head'},
+        h('div', null, h('p', {class: 'lh-kicker', text: 'German route'}), h('h2', {id: ids.german, text: 'Toward B2'})),
+        h('span', {class: 'lh-badge', text: 'Planning estimate'})),
+      h('div', {class: 'lh-german-grid'},
+        h('div', {class: 'lh-german-stat'},
+          h('strong', {text: durationRange(p.total)}),
+          h('span', {class: 'lh-small', text: 'total from A1 · 45-min teaching units'})),
+        h('div', {class: 'lh-german-stat'},
+          h('strong', {text: durationRange(p.remaining)}),
+          h('span', {class: 'lh-small', text: 'remaining after recorded German study time'})),
+        h('div', {class: 'lh-german-stat'},
+          h('strong', {text: currentRate}),
+          h('span', {class: 'lh-small', text: currentLabel})),
+        h('div', {class: 'lh-german-stat'},
+          h('strong', {text: etaText(p.currentEta)}),
+          h('span', {class: 'lh-small', text: 'finish at the recorded rate'}))),
+      h('p', {class: 'lh-small'},
+        `${recordedAll} recorded · ${recorded7} in the last 7 days · ${recorded} in the last 30 days · ${guide}.`),
+      levelCoverage ? h('p', {class: 'lh-small', text: `Guide coverage: ${levelCoverage}.`}) : null,
+      h('p', {class: 'lh-small lh-german-goal'},
+        p.goalMinutes === null ? 'Daily-goal ETA unavailable.'
+          : `If your full ${formatMinutes(p.goalMinutes)} daily goal went to German: ${goalEta}.`),
+      h('p', {class: 'lh-small', text: p.levelLabel}),
+      h('p', {class: 'lh-small lh-german-caveat', text: `${p.caveat} Hours alone are not CEFR certification.`}),
+      h('div', {class: 'lh-row lh-german-actions'},
+        button('Open German', {icon: 'book', primary: true,
+          onClick: () => navigate({course: 'german', unit: null, section: null, view: 'home'})}),
+        button('Open Degree metrics', {icon: 'cap', onClick: () => navigate({view: 'degree'})})));
+  }
+
+  function wholeCount(value) {
+    return Math.round(value).toLocaleString('en-US');
+  }
+
+  async function loadGermanB2(force = false) {
+    if (germanLoading || (!force && german?.state === 'ready')) return;
+    const mine = ++germanRequest;
+    germanLoading = true;
+    if (!german?.data) german = {state: 'loading'};
+    renderGerman();
+    try {
+      const data = await api.get(api.paths.germanB2());
+      if (disposed || mine !== germanRequest) return;
+      german = {state: 'ready', data};
+    } catch (err) {
+      if (disposed || mine !== germanRequest) return;
+      if (!german?.data) german = {state: 'error', error: 'The German B2 plan could not load. No estimate has been substituted.'};
+    } finally {
+      if (!disposed && mine === germanRequest) {
+        germanLoading = false;
+        renderGerman();
+      }
+    }
   }
 
   function renderNext(s) {
@@ -239,19 +430,21 @@ export function mount(el, ctx) {
 
   function render(s) {
     if (s.course.state !== 'ready' || s.course.id !== s.route.course) return;
-    renderDegree(); renderNext(s); renderProgress(s); renderWeak(s); renderPlan(s);
+    renderDegree(); renderGerman(); renderNext(s); renderProgress(s); renderWeak(s); renderPlan(s);
     loadWeak(s.course.id);
     loadPlan(s.course.id);
     loadDegreeCard();
+    loadGermanB2();
   }
   const unsubscribe = store.subscribe((s, prev) => {
     if (s.course !== prev.course || s.route.course !== prev.route.course) render(s);
     // Home stays mounted while hidden, so re-read weak spots each time it is shown again (a quiz may have changed them).
     else if (s.route.view === 'home' && prev.route.view !== 'home' && s.course.state === 'ready' && s.course.id === s.route.course) {
-      loadWeak(s.course.id, true); loadPlan(s.course.id, true); loadDegreeCard(true);
+      loadWeak(s.course.id, true); loadPlan(s.course.id, true); loadDegreeCard(true); loadGermanB2(true);
     }
   });
   renderDegree();
+  renderGerman();
   render(store.get());
   return () => { disposed = true; unsubscribe(); };
 }
