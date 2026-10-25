@@ -5,6 +5,18 @@ consolidation round reports. How the 0.1.0 package's skill list grew (6, then 19
 then 22 skills) is described in r3-software-engineering.md, r5-engineering-skills.md
 and r11-agents-cleanup.md, not here.
 
+## 0.9.13: approval wording matches the host contract (2026-10-25)
+
+No agent, permission, deny rule or skill folder changed.
+
+- **Read-only approval:** the manifest and conductor instructions now say
+  read-only and work-ledger tools are *listed for* auto-approval, not that every
+  host must grant it. KiroCrew 0.10 correctly stripped the app-provided
+  auto-approval in a live `read_file` canary and asked for approval instead.
+- **Runtime boundary:** the hard deny lists remain a kiro-cli enforcement layer.
+  Other agent engines use KiroCrew Core's own approval and PreToolUse policy;
+  the app does not claim those engines provide the same deny matcher.
+
 ## 0.9.12: setup help cannot change the host (2026-10-25)
 
 No agent, permission, deny rule or skill changed. This is the local repository

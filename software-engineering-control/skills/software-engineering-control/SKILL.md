@@ -60,7 +60,7 @@ MCP server of its own. Agents have local file and shell tools; only the conducto
 also has `chat_folder_tree` (auto-approved) and `chat_folder_create`
 (approval-gated) for the session folders. Every agent also has `work_brief` and
 `work_report` from KiroCrew's work ledger, to report to the conductor that
-dispatched it. Read-only tools are auto-approved. An `fs_write` or `execute_bash` call follows the session's
+dispatched it. Read-only tools are listed for auto-approval, but the host may ask instead. An `fs_write` or `execute_bash` call follows the session's
 own approval mode. A specialist a conductor opens with `session_create` is a `chat-N` session that inherits
 the conductor's session mode when it is created: in Trust (or under a global auto-approve grant the owner
 turned on) it runs in-project edits and tests without a prompt, exactly as the host's own `kirocrew-worker`

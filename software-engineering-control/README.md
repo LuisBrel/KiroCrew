@@ -1,6 +1,6 @@
 # Software Engineering Control
 
-Version 0.9.12 ([CHANGELOG.md](CHANGELOG.md)).
+Version 0.9.13 ([CHANGELOG.md](CHANGELOG.md)).
 
 A chat-first KiroCrew app for a **vendor-neutral software engineering team**: a
 conductor and eleven specialists, each backed by installed skills, with a
@@ -33,7 +33,8 @@ KiroCrew step (see Install).
 | `repo-maintainer-swe` | Repository health, merge conflicts, recoverable disk hygiene | repo-audit, repo-hygiene, resolving-merge-conflicts, brel-skill, coding-lessons | read, write, shell |
 
 - **Approval:** read-only tools (`fs_read`, `grep`, `glob`, `code`, `thinking`)
-  are auto-approved. An `fs_write` or `execute_bash` call follows the session's approval mode. A specialist a
+  are listed for auto-approval, but the host may require approval instead. An `fs_write` or `execute_bash`
+  call follows the session's approval mode. A specialist a
   conductor opens with `session_create` is a `chat-N` session that inherits the conductor's session mode when it
   is created (in memory only; Trust set later does not reach it). The hands-off posture is therefore the
   conductor's own mode, Trust or a global auto-approve grant the owner turned on, the same as for the host's
