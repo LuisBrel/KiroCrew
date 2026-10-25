@@ -96,7 +96,7 @@ commit or a licence.
 | App | Third-party skills |
 |---|---|
 | venture-control | none (`github-public-skills/graphify` was dropped on 2026-10-08: it needed a command runner and a PyPI install at run time) |
-| software-engineering-control | `github-public-skills/skill-inspector` (NVIDIA/SkillSpector, `Apache-2.0`) and 7 from mattpocock/skills (`MIT`, hand-ported to `v1.3.1` on 2026-10-08): `code-review`, `codebase-design`, `diagnosing-bugs`, `prototype`, `tdd`, `wayfinder`, `writing-for-agents`. Absorbed under `skills/` with a `NOTICE.md`: `grilling`, `handoff`, `implement`, `resolving-merge-conflicts`, `wait-what`, `wizard`; `karpathy-guidelines` replaced by the clean-room `skills/coding-discipline` |
+| software-engineering-control | none (the former mattpocock and SkillSpector copies were retired on 2026-10-21; their methods live in app-owned skills written in the app's own words, with `PROVENANCE.md` where appropriate) |
 | learning-hub | none (`github-public-skills/book-to-skill` was dropped on 2026-10-08) |
 | aws-operations, research-studio, pipeline-studio, agentic-voice-crew-bridge | none |
 | apple-engineering-control | none (the Apple Protocol library is the owner's own Apache-2.0 kit) |
@@ -115,6 +115,10 @@ copyright lines they recorded are in each folder's `UPSTREAM.md` and in
   folded into software-engineering-control on 2026-10-02. On 2026-10-08
   `karpathy-guidelines` was replaced by `coding-discipline`, a clean-room rewrite,
   because upstream publishes no LICENSE file.
+- Software Engineering Control retired `coding-discipline` and its last
+  `github-public-skills/` folders on 2026-10-21. Its `brel-skill`,
+  `coding-lessons`, `code-review`, `codebase-design`, `diagnosing-bugs`, `tdd`
+  and `writing-for-agents` are now maintained in the app's own words.
 - The 13 mattpocock skills and `book-to-skill` moved out on 2026-10-01. The
   detailed mattpocock import, exclusion and scanner record is in the agents
   repository's Git history at `c9e726aeb86e709033b5483028b2f64c85cc30c5`. On

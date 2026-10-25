@@ -7,10 +7,13 @@ separate explicit request.
 
 ## Editing
 
-- `agents/*.json` are hand-maintained. Keep the field set
+- `agents/*.json` are hand-maintained, except the shell `deny` rules in `permissions` and the whole
+  `toolsSettings` block: those are generated from one list, never edited by hand, with
+  `python -B internal/tools/gen_deny_rules.py` (`--check` reports drift). Keep the field set
   (`name`, `description`, `model`, `prompt`, `tools`, `allowedTools`,
-  `resources`, `includeMcpJson`), keep every `fs_write`/`execute_bash` and
-  `@kirocrew-dashboard/chat_folder_create` out of `allowedTools`, map skills only as
+  `resources`, `includeMcpJson`, `permissions`, `toolsSettings`), keep every `fs_write`/`execute_bash` and
+  `@kirocrew-dashboard/chat_folder_create` out of `allowedTools`, keep `permissions` identical in all 12 agents
+  with `deny` rules only (the host drops a shell or file `allow`; `tests/test_agent_permissions.py` pins it), map skills only as
   `skill://~/.kiro/crew/skills/software-engineering-control/<skill>/SKILL.md`,
   and never write a `{UPPER_CASE}` token in an agent file: the gateway refuses to
   register an app agent that carries an unrendered placeholder. Update
@@ -19,20 +22,23 @@ separate explicit request.
 - Agents are declared `<role>-swe`. Do not rename them to a bare role name: that
   collides with `venture-control` or `apple-engineering-control`.
 - `skills/<skill>/` are maintained here; edit them in place. Declare every skill
-  folder in `app.json` (`tests/test_declared_skills.py`). A skill derived from
-  MIT text (`grilling`, `handoff`, `implement`, `wait-what`, `wizard`,
-  `resolving-merge-conflicts`) keeps upstream's copyright and licence in its
-  `NOTICE.md`; never delete that file. `coding-discipline` is a clean-room
-  rewrite: never paste text from the retired `karpathy-guidelines` into it.
+  folder in `app.json` (`tests/test_declared_skills.py`). Every skill is written in this
+  app's own words; a skill rewritten from an outside idea keeps a `PROVENANCE.md`
+  saying so. Never paste upstream text or host specifics into a skill, and
+  `brel-skill` names no host at all.
+- `tdd`, `code-review`, `codebase-design` and `diagnosing-bugs` ship with the app (0.8.0), each
+  with its `PROVENANCE.md`, and are mapped to the roles named in the README. They are general:
+  keep host paths, tools and incidents out of them, and keep every agent prompt's
+  `Host skills:` paragraph and its `read brel-skill and then coding-lessons` sentence.
 - When a skill's agent mapping changes, update the agent's `resources`,
   `data/roster.v1.json` (`skills`, and `specialistDomains` when ownership of an
   in-team domain moves), the conductor's prompt roster and the Team lines of
   `skills/software-engineering-control/SKILL.md` together
   (`tests/test_round2_skills.py` fails otherwise).
-- `github-public-skills/<skill>/` are third-party: keep the upstream text, its
-  `LICENSE` (when upstream publishes one) and `UPSTREAM.md`; record every local
-  change in that `UPSTREAM.md` and pin refreshes in the kirocrew_apps
-  repository's upstream registry (`tools/upstream-sources.yaml` at its root).
+- Every shipped skill is written here in this app's own words (2026-10-21). When an
+  outside skill has a good idea, do not paste its text or add a
+  `github-public-skills/` folder: restate the idea in your own words in the skill
+  that owns the job, or leave it out.
 - `library/agent-system/skills/` is DERIVED from the Apple kit and drift-gated:
   run `python3 tools/check_agent_system_drift.py`; after a reviewed change rerun
   it with `--update` and say why in the commit. Installed skills must not share a
@@ -58,9 +64,20 @@ separate explicit request.
   `../_sources/apple-protocol-dormant/`.
 - The manifest declares no network, spawn, cron or storage permission. Its only
   MCP tools are the conductor's `@kirocrew-dashboard/chat_folder_tree` and
-  `chat_folder_create`, for the shared session-folders skill. Do not add a
+  `chat_folder_create`, for the shared session-folders skill, and, on every agent
+  since 0.9.0, the worker pair `@kirocrew-work/work_brief` and `work_report` (the
+  host loader mounts the `kirocrew-work` server from those tool refs; `mcpTools`
+  is a disclosure the loader does not enforce, so `tests/test_app_package.py` keeps
+  the two equal). Never grant the conductor verbs (`work_ledger_*`) or the whole
+  `@kirocrew-work` server. Do not add a
   capability, a network tool or another MCP tool to an agent without a separate
   explicit request.
+- Ship no `allow` rule, no `permissions.sessionApproval` and no `autoApprove`. A specialist a conductor opens
+  with `session_create` inherits the conductor's Trust; the deny lists in `agents/*.json` carry the safety
+  half. kiro-cli enforces only `toolsSettings` (`execute_bash.deniedCommands`, `fs_write.deniedPaths`) and
+  ignores `permissions`, which KAS reads; keep both generated from the same list, and keep `toolsSettings` to
+  those two deny keys (an `allowed*`, `trusted*` or `auto*` key would pre-approve). Each block is written to an
+  install once, so change it only with a version bump and run the playbook's canary after the update.
 - `setup/session-folders/` is vendored byte-for-byte from
   `docs/kirocrew-app-kit/session-folders/`; never edit the copy.
 - **Enabling does not register the agents.** `app enable` reports
@@ -78,3 +95,12 @@ python3 tools/validate_kit.py
 python3 tools/check_agent_system_drift.py
 python3 -m pytest tests skills/ui-designer/tests -q
 ```
+
+## internal/ is host-only
+
+- Never reference `internal/` from `agents/` or `skills/`: the host wires it in
+  through its own skill index, and the app must work without it.
+- Never put a person, host, repository, path or internal tool name outside
+  `internal/`. `python tools/export_app.py --check` must stay clean;
+  `tests/test_internal_split.py` runs it.
+- Export only with `tools/export_app.py`, never by zipping the folder by hand.

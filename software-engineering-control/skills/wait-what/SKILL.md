@@ -1,7 +1,12 @@
 ---
 name: wait-what
-description: "Stop. That last message did not land: re-pitch it."
+description: "The last answer did not make sense: explain it again, simply."
 disable-model-invocation: true
 ---
 
-Wait, I don't understand where you've got to here. Re-pitch that: give me a little bit of context, talk in ASD-STE100 Simplified Technical English, and use the ubiquitous language from `GLOSSARY.md` (follow `GLOSSARY-MAP.md` to the right one if the repo has more than one). If only a legacy `CONTEXT.md` exists, read it as the glossary and propose renaming it to `GLOSSARY.md`; never keep both.
+I lost you in that last message. Explain it again for someone arriving fresh: one
+line of context first, then the point. Keep sentences short and words plain, in
+the style of ASD-STE100 Simplified Technical English. Take the project's own
+terms from `GLOSSARY.md` (when the repository holds several glossaries,
+`GLOSSARY-MAP.md` says which one applies).
+If only a legacy `CONTEXT.md` exists, read it as the glossary and propose renaming it to `GLOSSARY.md`; never keep both.

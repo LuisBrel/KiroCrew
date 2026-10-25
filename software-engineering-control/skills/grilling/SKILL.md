@@ -1,33 +1,37 @@
 ---
 name: grilling
-description: "Stress-test a plan through a bounded decision interview; modes: interview, interview-with-docs, asynchronous questionnaire."
+description: "Stress-test a plan by putting its open decisions to the person who owns them: a live interview, an interview that also records terms and decisions, or a written questionnaire for someone else."
 ---
 
-# Decision interview
+# Grilling
+
+Find the decisions a plan still depends on, and get them made by the person who
+owns them.
 
 ## Modes
 
-- **Interview:** resolve the decision frontier with the user.
-- **Interview-with-docs:** use the same interview, then `codebase-design` in
-  domain mode to capture agreed terminology and significant decisions.
-- **Asynchronous questionnaire:** identify the recipient's relevant knowledge
-  and the decisions that need it; write a questionnaire without sending it.
+- **Interview:** ask the user, a few questions at a time.
+- **Interview and record:** the same, then write down the agreed terms and the
+  important decisions (the `codebase-design` skill's terms help when the decisions are about code structure).
+- **Questionnaire:** for someone who is not here. Write every question into one
+  Markdown file, and do not send it.
 
-## Procedure
+## Steps
 
-1. Read the supplied plan and existing decisions. Look up environmental facts
-   through available read tools instead of asking the user to rediscover them.
-2. Maintain one decision record per question: ID, alternatives, dependencies,
-   known facts, uncertainty, owner, decision, and consequences.
-3. In live mode, ask only currently answerable questions, grouped in small
-   rounds. Do not re-ask settled questions or answer for the user. Recommendations
-   are proposals, not decisions. Respect a stated time/question budget.
-4. In asynchronous mode, put purpose, audience, context, answer stubs, and an
-   explicit "unknown / needs research" option in one Markdown document. Group by
-   theme and cover each missing decision once. Recipient details remain private.
-5. Finish with agreed decisions and remaining blockers. An unanswered frontier
-   is not alignment. Stop before implementation or external publication unless
-   separately requested and authorized.
+1. Read the plan and the decisions already made. Look facts up yourself with your
+   read tools; do not ask the user for anything you can find.
+2. Keep one record per open decision: its ID, the options, what it depends on, the
+   known facts, what is still unsure, who owns it, the answer and what follows.
+3. Live: ask only what can be answered now, in small rounds. Do not ask again what
+   is settled, and do not answer for the user. Your recommendation is a proposal,
+   not a decision. Keep to any time or question limit the user set.
+4. Questionnaire: state the purpose, who it is for and the context, leave a space
+   for each answer, and offer an "unknown, needs research" choice. Group the
+   questions by theme and ask each thing once. Keep the recipient's details private.
+5. Finish with two lists: decisions made, decisions still open. An open question is
+   not agreement.
 
-Read `wayfinder` only for work needing a durable multi-session plan. An interview
-alone does not create issues, branches, commits, accounts, or outbound messages.
+When the interview is over, do not start building or send anything outside unless
+that was asked for separately. An interview creates no issue, branch, commit,
+account or message. For a plan that spans many sessions, use the planning modes
+of `software-engineering-control`.

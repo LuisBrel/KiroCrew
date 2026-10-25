@@ -122,6 +122,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--update", action="store_true",
                         help="re-record the reviewed manifest, then report")
     args = parser.parse_args(argv)
+    if not APPLE_KIT.is_dir() and not (ROOT / "apple-engineering-control").is_dir():
+        # A copy of this app on its own carries no Apple kit to compare with. Inside
+        # the kirocrew_apps checkout both exist, so this never relaxes the real gate.
+        print("agent-system drift: not checked (standalone copy: the Apple kit is not beside this app)")
+        return 0
     errors = check(update=args.update)
     apple, swe = skill_digests(APPLE_KIT), skill_digests(SWE_KIT)
     shared = set(apple) & set(swe)

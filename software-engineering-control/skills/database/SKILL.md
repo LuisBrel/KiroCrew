@@ -27,6 +27,7 @@ runs manually.
 | Analyze | Interpret returned data | `references/analysis-format.md` |
 | Adapt | Select DBHub or fallback | `references/adapters.md` |
 | Engine | local PostgreSQL 17 (Homebrew) | `references/local-postgres-engine.md` |
+| Reconcile | Two reports or sources disagree on one number | `references/reconcile-two-numbers.md` |
 
 Default sequence: authorize scope -> verify PostgreSQL/read-only posture ->
 discover minimally -> create query plan -> run guard -> execute once -> analyze.

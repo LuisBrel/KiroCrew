@@ -1,46 +1,39 @@
-# <Procedure name>: setup checklist
+# Checklist: <job name>
 
-Stages: <N> · Works on Windows, macOS and Linux; where a step differs, all three
-are shown.
+Stages: <N>. Where Windows, macOS and Linux differ, a stage shows all three.
 
-## Before you start
+## First
 
-- [ ] You can sign in to: <accounts and roles needed>
-- [ ] Your destination tools are open: <password manager / CI provider secret
-      settings / hosting platform settings / local secret store>
-- Secret values never go into this file, a chat, a shared terminal log, or a file an
-  agent writes. Type or paste each one only into the destination named in its stage.
+- [ ] Accounts you need, with the right role: <list>
+- [ ] Have these open: <password manager, CI secret settings, hosting settings, local secret store>
+- Paste each secret only into the place its stage names. Never paste one here, in
+  a chat, in a shared terminal log, or into a file an agent writes.
 
 ---
 
-## Stage 1/<N> · <Name>
+## <n>/<N> · <stage name>
 
-Goal: <one sentence>
+Aim: <one sentence>
 
-1. Open <URL>.
-2. <Click> → <click> → <click>.
-3. Copy <value name> (<secret | public>).
-4. Put it in <destination>, under the key `<KEY_NAME>`:
-   - Web UI: <screen and field>
-   - Windows: <only if the step differs; a command that prompts for the value>
-   - macOS: <same>
-   - Linux: <same>
+1. Go to <URL>.
+2. Click <menu> → <page> → <button>.
+3. Copy <value> (<secret | public>).
+4. Save it to <destination> under `<KEY_NAME>`:
+   - In the browser: <page and field>
+   - Windows / macOS / Linux: <only when they differ: a command that prompts for the value>
 
-> **Stop:** <irreversible action>. Continue only if <condition you can check>.
+> **Stop here:** <the step that cannot be undone>. Carry on only when <a check you can see>.
 
-- [ ] Done when: <observable result, for example "`<KEY_NAME>` is listed in the
-      destination's settings">
+- [ ] Finished when: <what you see, for instance "`<KEY_NAME>` shows in the destination's settings">
 
 ---
 
-<!-- Repeat one "Stage n/N" section per step, in dependency order. -->
+<!-- Add one numbered stage section per step, ordered by what each one needs first. -->
 
-## Summary
+## All keys
 
-| Key | Secret | Destination | Done |
+| Key | Secret? | Where it goes | Done |
 |---|---|---|---|
 | `<KEY_NAME>` | <yes / no> | <destination> | [ ] |
 
-Still to do by hand:
-
-- <anything that could not be done in a stage, or "nothing">
+Still manual: <anything no stage covered, or "nothing">

@@ -6,7 +6,8 @@ description: >
   "what changed in this version", "is this option supported", "show me the
   correct syntax", "find the official docs", "debug this from the docs",
   migration guidance, configuration questions, and code examples that depend
-  on an installed or declared package version. Prefer Context7, then official
+  on an installed or declared package version, and "write or update a README,
+  CHANGELOG or decision record (ADR)". Prefer Context7, then official
   documentation and local package metadata.
 ---
 
@@ -26,6 +27,8 @@ identity, version, and citations are explicit.
 | Migrate | Compare old and new behavior | `references/version-resolution.md` and `references/answer-format.md` |
 | Validate | Before presenting guidance | `references/answer-format.md` |
 | Engine | Context7 MCP (live) | `references/context7-engine.md` |
+| Write | A README, CHANGELOG entry, decision record (ADR) or how-to for people | `references/writing-docs.md` |
+| Sweep | A version bump, or docs checked against what is on disk | `references/docs-vs-disk.md` |
 
 Default sequence: resolve package -> resolve version -> retrieve matching
 official docs -> answer -> run the evidence gate.

@@ -36,13 +36,13 @@ research-studio, software-engineering-control) and its `README.md`.
   in the manifest as `github-public-skills/<skill>`, and add its entry to
   `tools/upstream-sources.yaml`. Write `unverified` for any provenance field you
   cannot check; never invent a URL or licence. See `docs/github-public-skills.md`.
-- The `github-public-skills/` folders are in `software-engineering-control/`
-  (`skill-inspector` and 7 mattpocock/skills packages) and `personal-crew/`
+- The remaining `github-public-skills/` folder is in `personal-crew/`
   (`i-have-adhd`). On 2026-10-08 learning-hub's `book-to-skill` and
-  venture-control's `graphify` were dropped and software-engineering-control's
-  `karpathy-guidelines` was replaced by its own `skills/coding-discipline`; do not
-  re-add them. The current inventory is in `docs/github-public-skills.md`. The vendor-managed (not permissive) `ego-browser` is in
-  `personal-crew/vendor-skills/`.
+  venture-control's `graphify` were dropped. Software Engineering Control
+  replaced its former public-skill copies with skills written in the app's own
+  words on 2026-10-21; do not re-add or refresh those retired folders. The
+  current inventory is in `docs/github-public-skills.md`. The vendor-managed
+  (not permissive) `ego-browser` is in `personal-crew/vendor-skills/`.
 - The shared libraries (Agent Core, sloplib, source verification) live only in
   `personal-crew/lib/` (moved from the agents repository's `tools/` on
   2026-10-01). Other apps point at it (learning-hub's

@@ -275,7 +275,7 @@ substitute your own defaults.
 
 ## 5. The fan-out — five lens agents
 
-Aligned with Personal Crew `skills/briefing/references/CONCURRENCY.md` §7: `ui-designer` typical 0–2, **peak 5 concurrent**, **≤ 12
+`ui-designer` typical 0–2, **peak 5 concurrent**, **≤ 12
 total per invocation**, nesting depth 1 — a lens agent never spawns an agent.
 
 - **One agent per lens; five lenses, five agents, maximum.** Never two agents on one lens.

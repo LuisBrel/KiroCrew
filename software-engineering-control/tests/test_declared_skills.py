@@ -1,7 +1,6 @@
 """Installed skill folders and the app manifest must agree.
 
-The app ships ``skills/<skill>`` (maintained here),
-``github-public-skills/<skill>`` (third-party, each with LICENSE/UPSTREAM.md) and
+The app ships ``skills/<skill>`` (maintained here, in its own words) and
 ``setup/session-folders`` (the shared folder skill, vendored identically into every app)
 and declares every one in ``app.json``. These tests fail when a skill is
 malformed, when a folder is not declared or a declared one is missing, or when
@@ -15,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 APP_SKILL = 'skills/software-engineering-control'
-TREES = ('skills', 'github-public-skills', 'setup')
+TREES = ('skills', 'setup')
 
 
 def shipped_skills() -> list[str]:

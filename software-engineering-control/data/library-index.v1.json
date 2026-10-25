@@ -2,7 +2,7 @@
   "counts": {
     "agents": 12,
     "entrySkills": 75,
-    "installedSkills": 23,
+    "installedSkills": 21,
     "roleCards": 28
   },
   "roster": "data/roster.v1.json",

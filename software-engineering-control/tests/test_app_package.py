@@ -15,6 +15,10 @@ from pathlib import Path
 
 APP = Path(__file__).resolve().parents[1]
 REPO = APP.parent
+sys.path.insert(0, str(APP / "tools"))
+import validate_kit  # noqa: E402
+
+STANDALONE = validate_kit.is_standalone(APP)
 SUFFIX = "-swe"
 
 
@@ -35,12 +39,32 @@ class Manifest(unittest.TestCase):
         on_disk = {f"agents/{p.name}" for p in (APP / "agents").glob("*.json")}
         self.assertEqual(listed, on_disk)
 
-    def test_grants_only_the_two_folder_tools(self):
+    def test_readme_counts_match_the_manifest(self):
+        # KiroCrew's `app enable` prints len() of the registered agents and skills, which
+        # come from this manifest. A 2026-10-21 review found the README still saying 23.
+        readme = (APP / "README.md").read_text(encoding="utf-8")
+        enable = re.search(r"Agents registered: (\d+), Skills registered: (\d+)", readme)
+        self.assertIsNotNone(enable, "README must show the expected enable output")
+        self.assertEqual(int(enable.group(1)), len(self.manifest["agents"]))
+        self.assertEqual(int(enable.group(2)), len(self.manifest["skills"]))
+        layout = re.search(r"manifest: (\d+) agents, (\d+) skills", readme)
+        self.assertEqual((int(layout.group(1)), int(layout.group(2))),
+                         (len(self.manifest["agents"]), len(self.manifest["skills"])))
+        self.assertIn(f"Version {self.manifest['version']} ", readme)
+
+    def test_readme_layout_names_every_setup_file(self):
+        readme = (APP / "README.md").read_text(encoding="utf-8")
+        for p in sorted((APP / "setup").iterdir()):
+            self.assertIn(f"`setup/{p.name}", readme, f"README layout does not name setup/{p.name}")
+
+    def test_grants_only_the_folder_and_work_tools(self):
         # mcpTools is the install-time disclosure of the conductor's two @kirocrew-dashboard
-        # verbs; nothing else is declared.
+        # verbs and the worker pair every agent reports with (0.9.0); nothing else is declared.
+        # The loader does not enforce this list (check_tool_permission has no caller), so the
+        # agent test below is what keeps the grants and the disclosure equal.
         self.assertEqual(self.manifest["permissions"],
                          {"network": False, "spawn": False, "cron": False,
-                          "storage": False, "mcpTools": sorted(FOLDER_TOOLS)})
+                          "storage": False, "mcpTools": sorted(FOLDER_TOOLS | WORK_TOOLS)})
 
     def test_every_declared_skill_path_exists(self):
         """Every manifest skill is a real skill folder inside the app.
@@ -63,47 +87,28 @@ class Manifest(unittest.TestCase):
 
     def test_every_shipped_skill_folder_is_declared(self):
         declared = set(self.manifest["skills"])
-        for tree in ("skills", "github-public-skills"):
+        for tree in ("skills",):
             root = APP / tree
             if root.is_dir():
                 for child in root.iterdir():
                     if child.is_dir():
                         self.assertIn(f"{tree}/{child.name}", declared, f"{tree}/{child.name} is not declared")
 
-    def test_public_skills_carry_provenance(self):
+    def test_no_third_party_copy_ships(self):
+        """2026-10-21: every shipped skill is written here; nothing is vendored or refreshed from upstream."""
+        self.assertFalse((APP / "github-public-skills").exists())
         for rel in self.manifest["skills"]:
-            if not rel.startswith("github-public-skills/"):
-                continue
-            upstream = APP / rel / "UPSTREAM.md"
-            self.assertTrue(upstream.is_file(), f"{rel} has no UPSTREAM.md")
-            text = upstream.read_text(encoding="utf-8")
-            for field in ("| Upstream repository |", "| Pinned commit |", "| Licence (SPDX) |",
-                          "## Local changes"):
-                self.assertIn(field, text, f"{rel}/UPSTREAM.md lacks {field!r}")
-            self.assertTrue((APP / rel / "LICENSE").is_file()
-                            or "no upstream license file" in text.lower(),
-                            f"{rel} has no LICENSE and does not say upstream has none")
-
-    def test_refresh_steps_name_the_current_checker(self):
-        """R13-E-D3: no UPSTREAM.md may send a refresh through the retired importer.
-
-        Each names its tools/upstream-sources.yaml entry, and that entry must list
-        this folder, so the checker's `report <id>` really covers it.
-        """
+            for name in ("LICENSE", "UPSTREAM.md", "NOTICE.md"):
+                self.assertFalse((APP / rel / name).exists(), f"{rel}/{name}")
         registry = REPO / "tools" / "upstream-sources.yaml"
-        if not registry.is_file():
-            self.skipTest("not inside the kirocrew_apps repository")
-        blocks = {m.group(1): m.group(2) for m in re.finditer(
-            r"^  - id: ([a-z0-9-]+)\n(.*?)(?=^  - id: |\Z)", registry.read_text(encoding="utf-8"), re.M | re.S)}
+        if registry.is_file():
+            self.assertNotIn("software-engineering-control/", registry.read_text(encoding="utf-8"))
+
+
+    def test_each_skill_describes_itself_once(self):
+        """2026-10-22: the description lives in SKILL.md front matter only, not in a second tool's file."""
         for rel in self.manifest["skills"]:
-            if not rel.startswith("github-public-skills/"):
-                continue
-            text = (APP / rel / "UPSTREAM.md").read_text(encoding="utf-8")
-            self.assertNotIn("import_software_engineering", text, rel)
-            found = re.search(r"tools/upstream_skill_check\.py report ([a-z0-9-]+)", text)
-            self.assertTrue(found, f"{rel}/UPSTREAM.md does not name the upstream checker")
-            self.assertIn(f"software-engineering-control/{rel}\n", blocks.get(found.group(1), ""),
-                          f"{rel}: upstream-sources.yaml entry {found.group(1)!r} does not list this folder")
+            self.assertFalse((APP / rel / "agents" / "openai.yaml").exists(), rel)
 
 
 class AgentNaming(unittest.TestCase):
@@ -202,7 +207,8 @@ class Routing(unittest.TestCase):
             self.assertEqual(conductor["host_agent"], name, app)
             self.assertEqual(conductor["role"], name, app)
             self.assertEqual(conductor["declared_in"], f"{app}/app.json", app)
-            self.assertIn(f"agents/{name}.json", load(REPO / app / "app.json")["agents"], app)
+            if not STANDALONE:  # a lone copy has no neighbour app to read
+                self.assertIn(f"agents/{name}.json", load(REPO / app / "app.json")["agents"], app)
 
     def test_router_exit_codes_for_owner_selects_and_no_target(self):
         import tempfile
@@ -311,10 +317,15 @@ class Hygiene(unittest.TestCase):
 
 
 GATEWAY_PLACEHOLDER = re.compile(r"\{[A-Z][A-Z0-9_]*\}")
-AGENT_KEYS = {"name", "description", "model", "prompt", "tools", "allowedTools", "resources", "includeMcpJson"}
+AGENT_KEYS = {"name", "description", "model", "prompt", "tools", "allowedTools", "resources", "includeMcpJson",
+              "permissions", "toolsSettings"}
 LOCAL_TOOLS = {"fs_read", "fs_write", "grep", "glob", "code", "execute_bash", "thinking"}
 # The two sidebar-folder verbs the shared session-folders skill needs (conductor only).
 FOLDER_TOOLS = {"@kirocrew-dashboard/chat_folder_tree", "@kirocrew-dashboard/chat_folder_create"}
+# The worker half of the work ledger (KiroCrew's `kirocrew-work` server), granted to every agent in 0.9.0 so a
+# dispatching conductor reads an expert's status as data. Same two verbs, and the same auto-approval,
+# that the host's own `kirocrew-worker` carries. The conductor verbs (`work_ledger_*`) are never granted.
+WORK_TOOLS = {"@kirocrew-work/work_brief", "@kirocrew-work/work_report"}
 GATED = {"fs_write", "execute_bash", "@kirocrew-dashboard/chat_folder_create"}
 SKILL_URI = re.compile(r"^skill://~/\.kiro/crew/skills/software-engineering-control/([a-z0-9-]+)/SKILL\.md$")
 READ_ONLY_AGENTS = {"code-reviewer-swe", "database-specialist-swe", "software-engineering-lead-swe"}
@@ -341,13 +352,28 @@ class AgentSpecs(unittest.TestCase):
         for name, spec in self.agents.items():
             with self.subTest(agent=name):
                 mcp = {t for t in spec["tools"] if t.startswith("@")}
-                self.assertEqual(mcp, FOLDER_TOOLS if name == CONDUCTOR else set(),
-                                 "MCP refs: the conductor's two folder verbs only")
+                self.assertEqual(mcp, WORK_TOOLS | (FOLDER_TOOLS if name == CONDUCTOR else set()),
+                                 "MCP refs: the worker pair, plus the conductor's two folder verbs")
                 self.assertTrue(set(spec["tools"]) - mcp <= LOCAL_TOOLS, spec["tools"])
                 self.assertIs(spec["includeMcpJson"], False, "the global mcp.json must not bleed in")
                 self.assertTrue(set(spec["allowedTools"]) <= set(spec["tools"]))
                 self.assertFalse(set(spec["allowedTools"]) & GATED,
                                  "writes, shell and folder creates must stay approval-gated")
+
+    def test_every_agent_reports_to_the_conductor_ledger(self):  # 0.9.0
+        for name, spec in self.agents.items():
+            with self.subTest(agent=name):
+                self.assertTrue(WORK_TOOLS <= set(spec["tools"]), "both verbs mounted")
+                self.assertTrue(WORK_TOOLS <= set(spec["allowedTools"]),
+                                "same auto-approval as the host's kirocrew-worker, so a report never stalls")
+                self.assertFalse([t for t in spec["tools"] if "work_ledger" in t or t == "@kirocrew-work"],
+                                 "the conductor verbs and the whole server stay out")
+                prompt = spec["prompt"]
+                self.assertIn("call `work_brief` first", prompt)
+                self.assertIn("`work_report`", prompt)
+                self.assertIn("`not_bound`", prompt, "an undispatched run must know to finish normally")
+                self.assertNotIn("no MCP tools except the conductor's two sidebar-folder tools", prompt)
+                self.assertIn("no MCP tools except", prompt)
 
     def test_conductor_runs_the_shared_folder_skill(self):
         spec = self.agents[CONDUCTOR]

@@ -19,6 +19,7 @@ adapters rather than copying universal guidance into each project.
   page, `references/affordances.md`, `references/interaction.md`, `references/content.md`.
 - Critique/audit: `references/critique.md`, `references/craft.md`,
   `references/accessibility.md`, `references/web-verification.md`.
+- Review screens and data grids: `references/review-screens.md`.
 
 ## Gates
 

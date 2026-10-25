@@ -1,5 +1,4 @@
-# Generated from personal-crew lib/source_verification/__init__.py.
-# Refresh with personal-crew lib/sync_source_verification.py.
+# Shared source-verification helpers used by the validators in this skill.
 
 """Pure, network-free primitives shared by source-ledger validators.
 

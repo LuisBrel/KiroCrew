@@ -1,21 +1,23 @@
 ---
 name: resolving-merge-conflicts
-description: "Resolve an in-progress merge/rebase within explicit scope, preserving both intents and unrelated work."
+description: "Finish a merge or rebase that is already in progress, keeping what both sides meant and every unrelated change."
 ---
 
-# Resolve conflicts
+# Resolving merge conflicts
 
-1. Inspect status, current operation, conflicts, staged files and repository
-   policy. Preserve unknown work. Do not begin a merge/rebase merely to use this
-   skill; an operation must already exist or be explicitly authorized.
-2. Read both changes and their originating commits/specs. Resolve compatible
-   intent without inventing new behavior; record incompatible decisions.
-3. For unresolved intent or a failing required check, stop with evidence.
-   Continuing, aborting, or restoring are explicit decisions with a scoped plan;
-   neither "always resolve" nor "never abort" overrides user data preservation.
-4. Run relevant checks. Stage only the exact resolved files/hunks belonging to
-   this operation. Review staged diff and remaining status before continuation.
-5. Finish/commit/continue only under current authorization and repository policy.
-   Never `git add .`, force push, clean unrelated files or silently rewrite history.
+1. Look first: `git status`, which operation is running, the conflicted files,
+   what is staged, and the repository's rules. When no merge or rebase is under
+   way, do not start one just to use this skill, unless the user asked for it.
+2. Read both sides and the commits or specs behind them. Combine what both meant,
+   without adding behaviour of your own. Write down every point where the two
+   cannot both hold.
+3. When the intent of either side is unclear, or a required check fails, stop and
+   show the evidence. Going on, aborting or restoring is the user's decision, made
+   with a plan for exactly what it touches.
+4. Run the checks that cover the resolved files. Stage only those files, then read
+   the staged diff and what is left in `git status` before you go on.
+5. Continue or commit only when the user and the repository's policy allow it.
 
-This is a mutation utility, not a mode that expands repo-audit's read-only scope.
+While resolving, do not run `git add .`, force-push, clean files you did not
+touch, or rewrite history. This skill changes files; it does not widen
+`repo-audit`, which stays read-only.

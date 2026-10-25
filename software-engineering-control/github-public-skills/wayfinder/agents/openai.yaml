@@ -1,5 +1,0 @@
-interface:
-  display_name: "Wayfinder"
-  short_description: "Plan direction, specs, tickets and triage"
-policy:
-  allow_implicit_invocation: false

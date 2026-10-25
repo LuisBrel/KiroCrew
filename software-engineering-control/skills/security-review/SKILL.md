@@ -5,8 +5,9 @@ description: >
   configurations, and designs using local evidence and deterministic finding
   gates. Use for: "security review this diff", "audit this code", "threat model
   this feature", "look for vulnerabilities", "review auth or input handling",
-  "check secrets and data exposure", "assess this PR before release", and
-  "validate security findings". Requires file/line evidence, attack path,
+  "check secrets and data exposure", "assess this PR before release", "validate security findings",
+  "check this against OWASP or ASVS", "review this LLM or agent feature", and
+  "is this skill or MCP server safe to install". Requires file/line evidence, attack path,
   impact, remediation, and verification; uses no MCP by default.
 ---
 
@@ -23,9 +24,11 @@ reachable path and evidence.
 | Scope | Any review request | `references/workflow.md` |
 | Threat model | New feature/system boundary | `references/threat-model.md` |
 | Review | Diff, repository, or configuration | `references/review-method.md` |
+| Standards | An OWASP or ASVS ID is named, or the target calls a language model or runs agents | `references/owasp.md` |
 | Rate | Assign severity/confidence | `references/severity.md` |
 | Report | Produce findings or no-findings result | `references/reporting.md` |
-| Engine | detectors (sloplib) + quarantine cards | `references/sloplib-quarantine-engine.md` |
+| Install review | A skill, skill folder or MCP server before install | `references/skill-review.md` |
+| Perimeter | An internet-facing route, function URL, public bucket or CDN path | `references/internet-perimeter.md` |
 
 Default sequence: scope -> threat model -> review by lenses -> adversarial
 verification -> validate findings -> report.

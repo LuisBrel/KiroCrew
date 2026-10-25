@@ -93,7 +93,7 @@ for this document. "Declares now" is read from `app.json` on 2026-10-08.
 |---|---|---|
 | apple-engineering-control | `python3 apple-engineering-control/tests/verify_package.py` | PASS on 2026-09-28 at 32 agents, 35 skills, 16 workflows, 476 library files; declares now 33 agents, 36 skills, 16 SOPs (NOT RUN since) |
 | aws-operations | `cd aws-operations && AWS_CANONICAL_SKILL=<estate skill> python3 scripts/verify_package.py` | PASS — 20 read-only service groups; canonical mirrors match |
-| software-engineering-control | `cd software-engineering-control && python3 tools/validate_kit.py && python3 -m pytest tests skills/ui-designer/tests` (needs **pyyaml**) | current gate since the 2026-10-02 fold; its 2026-09-28 result (19 passed, kit validator PASS) predates the fold |
+| software-engineering-control | `cd software-engineering-control && python3 tools/validate_kit.py && python3 tools/check_agent_system_drift.py && python3 tools/build_source_index.py --check && python3 -m pytest tests skills/ui-designer/tests -q` (needs **pyyaml** and **pytest**) | current 0.9.12 gate; the previous reference was the 2026-09-28 pre-fold check |
 | venture-control | `PYTHONPATH=venture-control pytest venture-control/tests` (3 aiohttp modules need the app's own deps) | 424 passed, 29 skipped |
 | learning-hub | see above | 191 passed |
 | research-studio | see above | 351 passed |

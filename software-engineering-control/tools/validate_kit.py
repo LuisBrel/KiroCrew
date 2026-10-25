@@ -43,6 +43,32 @@ def host_agent_problem(value: object) -> str | None:
     return None
 
 
+def neighbour_app_dirs(root: Path, teams: list) -> set[str]:
+    """Folder names of the neighbour apps whose conductors the registry names by path."""
+    dirs = set()
+    for team in teams or []:
+        ref = str((team.get('conductor') or {}).get('agent') or '')
+        parts = Path(ref).parts
+        if len(parts) > 1 and parts[0] == '..':
+            dirs.add(parts[1])
+    return dirs
+
+
+def is_standalone(root: Path) -> bool:
+    """True for a copy of this app on its own: no neighbour app folder beside it.
+
+    Inside the kirocrew_apps checkout every neighbour app sits beside this one, so
+    the cross-app checks stay strict there; a copy with only SOME neighbours
+    missing is a broken checkout, not a standalone copy, and still fails.
+    """
+    registry = root / 'library/agent-system/registries/neighbour-teams.yaml'
+    if not registry.is_file():
+        return False
+    teams = (_yaml().safe_load(registry.read_text(encoding='utf-8')) or {}).get('teams') or []
+    dirs = neighbour_app_dirs(root, teams)
+    return bool(dirs) and not any((root.parent / d).is_dir() for d in dirs)
+
+
 def _yaml():
     try:
         import yaml
@@ -59,6 +85,8 @@ def main() -> int:
     root = args.root.resolve()
     yaml = _yaml()
     errors: list[str] = []
+    standalone = is_standalone(root)
+    not_beside: list[str] = []
     kit = root / 'library'
 
     # --- the app ships agents and skills only: no UI, backend or package --
@@ -174,7 +202,10 @@ def main() -> int:
                 if not agent_ref:
                     errors.append(f'routing: team {tid!r} conductor has no agent')
                 elif not (root / agent_ref).exists():
-                    errors.append(f'routing: team {tid!r} conductor does not resolve: {agent_ref}')
+                    if standalone:
+                        not_beside.append(tid)
+                    else:
+                        errors.append(f'routing: team {tid!r} conductor does not resolve: {agent_ref}')
                 host_agent = conductor.get('host_agent')
                 problem = host_agent_problem(host_agent)
                 if problem:
@@ -259,6 +290,9 @@ def main() -> int:
         print(f'FAILED {len(errors)} check(s)')
         return 1
     routed = len(reg.get('teams', [])) - 1 if registry_path.is_file() else 0
+    if not_beside:
+        print(f'NOTE standalone copy: {len(not_beside)} neighbour conductor(s) are not installed beside this '
+              f'app ({", ".join(not_beside)}); work routed to them is reported routed-pending')
     print(f'PASS personas={len(ids)} skills={len(names)} persona_docs={len(persona_files)} '
           f'neighbour_teams={routed} domains={len(domain_owner)} status=active app.json=yes ui=no')
     return 0

@@ -25,42 +25,6 @@
 version: 1
 
 sources:
-  - id: mattpocock-skills
-    title: mattpocock/skills (7 engineering-practices packages)
-    kind: github-tag
-    repo: mattpocock/skills
-    pinned: v1.3.1
-    pinned_commit: 24fe0ef7737efae15c87225755e9f6f5965e4888
-    license: MIT
-    license_holder: Matt Pocock
-    local_paths:
-      - software-engineering-control/github-public-skills/code-review
-      - software-engineering-control/github-public-skills/codebase-design
-      - software-engineering-control/github-public-skills/diagnosing-bugs
-      - software-engineering-control/github-public-skills/prototype
-      - software-engineering-control/github-public-skills/tdd
-      - software-engineering-control/github-public-skills/wayfinder
-      - software-engineering-control/github-public-skills/writing-for-agents
-    report_subpaths:
-      software-engineering-control/github-public-skills/code-review: skills/engineering/code-review
-      software-engineering-control/github-public-skills/codebase-design: skills/engineering/codebase-design
-      software-engineering-control/github-public-skills/diagnosing-bugs: skills/engineering/diagnosing-bugs
-      software-engineering-control/github-public-skills/prototype: skills/engineering/prototype
-      software-engineering-control/github-public-skills/tdd: skills/engineering/tdd
-      software-engineering-control/github-public-skills/wayfinder: skills/engineering/wayfinder
-      software-engineering-control/github-public-skills/writing-for-agents: skills/productivity/writing-for-agents
-    provenance: kirocrew_apps software-engineering-control/github-public-skills/<skill>/UPSTREAM.md
-    notes: >-
-      Hand-ported to v1.3.1 (24fe0ef) on 2026-10-08. The previous pin was
-      recorded as v1.2.3 with commit 3cca18b, but 3cca18b is the merge of PR
-      #1025 and v1.2.3 peels to 6acc160e. The same day, grilling, handoff,
-      implement, wait-what, wizard and resolving-merge-conflicts (deleted
-      upstream in v1.3.0) became native skills of the app (skills/<name>/ with an
-      MIT NOTICE.md) and left this entry. These are locally maintained
-      derivatives, not verbatim copies; `report` diffs each local path against
-      its report_subpaths entry. A refresh must re-check that the licence travels
-      with each copy.
-
   - id: ego-browser
     title: ego-browser (Ego Lite driver)
     kind: vendor-managed
@@ -117,18 +81,3 @@ sources:
       resulting 27-file diff was reviewed, and the static SkillSpector scan
       returned no HIGH/CRITICAL findings. The previous copy is recoverable from
       a local tar backup taken before replacement.
-
-  - id: nvidia-skillspector
-    title: skill-inspector (NVIDIA/SkillSpector companion skill)
-    kind: github-tag
-    repo: NVIDIA/SkillSpector
-    pinned: 64c6299931148ef4a07042da023a893f5075f49c
-    pinned_commit: 64c6299931148ef4a07042da023a893f5075f49c
-    report_subpath: skills/skill-inspector
-    license: Apache-2.0
-    license_holder: NVIDIA CORPORATION & AFFILIATES
-    local_paths:
-      - software-engineering-control/github-public-skills/skill-inspector
-    notes: >-
-      Moved out of the agents repository 2026-09-30. Local changes (an appended local-environment
-      section) are listed in that folder's UPSTREAM.md.

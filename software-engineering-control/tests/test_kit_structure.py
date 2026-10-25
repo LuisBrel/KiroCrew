@@ -87,6 +87,11 @@ class KitIntegrity(unittest.TestCase):
 
 
 
+STANDALONE = validate_kit.is_standalone(ROOT)
+NEIGHBOURS_ABSENT = 'standalone copy: the neighbour apps are not beside this app'
+
+
+@unittest.skipIf(STANDALONE, NEIGHBOURS_ABSENT)
 class RoutingContract(unittest.TestCase):
     """The ownership/routing rules must be enforced, not merely documented."""
 
@@ -294,6 +299,7 @@ class Router(unittest.TestCase):
         self.assertEqual(len(d['owner_selections'][0]['candidates']), 8)
         self.assertEqual(self.R.exit_code(d), 5)
 
+    @unittest.skipIf(STANDALONE, NEIGHBOURS_ABSENT)
     def test_host_agents_name_the_declared_agent_not_the_file(self):
         """Every ``host_agent`` must be the target agent's DECLARED name.
 

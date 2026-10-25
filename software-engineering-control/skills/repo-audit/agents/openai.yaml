@@ -1,4 +1,0 @@
-interface:
-  display_name: "Repository Desk"
-  short_description: "Repository health, issues, PRs, CI, releases"
-  default_prompt: "Use $repo-audit to assess this repository and report the highest-priority actions."
