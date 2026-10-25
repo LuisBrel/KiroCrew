@@ -103,7 +103,7 @@ def test_german_metric_reflows_without_horizontal_overflow_on_a_phone(harness):
     german = page.locator('[data-part="german-b2"][data-state="ready"]')
     german.wait_for()
     grid = german.locator('.lh-german-grid')
-    assert grid.evaluate("el => getComputedStyle(el).gridTemplateColumns.split(' ').length") == 1
+    assert grid.evaluate("el => getComputedStyle(el).gridTemplateColumns.split(' ').length") == 2
     assert german.evaluate('el => el.scrollWidth <= el.clientWidth + 1')
     assert page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1')
     assert page.locator('[data-part="next"]').is_visible()

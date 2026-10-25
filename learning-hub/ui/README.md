@@ -45,3 +45,7 @@ Python Playwright: the A2/B4/C2 suites over `file://` with the in-page fixture A
 `tests/ui/harness/`, and the D1 end-to-end journey against a real `backend/server.py` on a
 temp root. Set `LH_UI_SHOTS=<dir>` to keep screenshots. Without node or Chromium the
 affected tests skip with a reason.
+
+`tests/ui/test_mobile_responsive.py` is the device-width contract. It opens every view,
+the course drawer, a native dialog, a Tutor popover and a quiz from 320 px through an
+iPad landscape pane, asserting contained scrolling, touch-sized controls and focus return.

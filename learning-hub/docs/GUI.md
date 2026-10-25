@@ -60,6 +60,26 @@ URL state is the hash `#/<course>/<unit>/<section>/<view>`; views stay mounted w
 switch. Themes: light, dark, auto, with `--lh-*` tokens in `app/lh.css`; WAI-ARIA tabs
 with arrow keys; skip link; reduced-motion and forced-colors rules.
 
+## Responsive layout
+
+`lh.css` is a container-query layout, so it follows the width the KiroCrew gateway
+actually gives the app rather than assuming the whole browser window belongs to it.
+
+- Up to 1080 px, the persistent course rail is replaced by a fixed off-canvas drawer.
+  It contains all nine tabs and all three side views in a compact two-column mode grid,
+  closes from its own button, Escape or the scrim, and marks the closed tree inert.
+- The phone top bar is one row: navigation, search, appearance and focus. The course
+  title and sticky tab strip begin immediately below it; the duplicate brand block is
+  visible only inside the open drawer.
+- Peer sections use responsive grids rather than one unbounded stack. Home becomes a
+  two-column bento at tablet width, compact metric groups use two columns on a phone,
+  and saved sets, Library items, Practice/Studio/Owner sections widen into grids when
+  their pane has room. Long tables keep their own horizontal scroll wrapper.
+- Native dialogs become bottom sheets capped at `92dvh`; actions stay reachable at the
+  sheet foot. Tutor settings and other popovers measure the available space, place above
+  or below their trigger, and scroll internally. Coarse-pointer controls reach a 44 px
+  minimum and all form fields use the 16 px iOS focus floor.
+
 ## Routes the GUI calls
 
 All paths are built in `app/api.mjs` (ids validated and encoded there).
@@ -124,6 +144,10 @@ tutor), through open course, study, tutor, quiz, weak spots and content studio. 
 browser test asserts 0 console errors and 0 non-local requests; Chromium is skipped with
 a reason when none can be launched.
 
+`tests/ui/test_mobile_responsive.py` opens every view at 390 and 810 px, checks 320, 402,
+430, 810 and 1080 px for horizontal overflow, exercises the drawer's complete mode list,
+and measures the course dialog, quiz sheet and Tutor-settings popover against the viewport.
+
 ## Known issues
 
 Fixed by D1 (2026-10-02), each with a regression test:
@@ -182,5 +206,6 @@ longer a gap: the tutor bar and the studio's Write dialog share the host's list.
   `COVERAGE OK`; the live API now reports all nine course outlines as `ready` with
   `source: published`.
 - The clipboard in headless Chromium (Copy buttons may report either result).
-- Visual parity with the preview (by eye, not a pixel diff); Safari, Firefox, phone
-  width, screen readers; macOS.
+- Physical iPhone or iPad Safari. Responsive behavior is covered in Chromium at the
+  target CSS widths, including the live gateway host; screen readers and non-Chromium
+  engines remain separate acceptance work.

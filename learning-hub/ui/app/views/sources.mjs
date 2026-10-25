@@ -36,10 +36,10 @@ export function mount(el, ctx, {win = window} = {}) {
   const body = h('div', {class: 'lh-rich', dataset: {part: 'source-text'}});
   const more = h('div', {class: 'lh-row'});
   const reader = h('section', {class: 'lh-card', attrs: {'aria-label': 'Source text'}}, title, where, body, more);
-  const side = h('aside', {class: 'lh-stack'},
+  const side = h('aside', {class: 'lh-stack lh-study-side'},
     h('section', {class: 'lh-card'}, h('h2', {text: 'Search'}), form, results),
     h('section', {class: 'lh-card'}, h('h2', {text: 'Course sources'}), list));
-  el.appendChild(h('div', {class: 'lh-study'}, reader, side));
+  el.appendChild(h('div', {class: 'lh-study lh-sources'}, reader, side));
 
   form.addEventListener('submit', async e => {
     e.preventDefault();

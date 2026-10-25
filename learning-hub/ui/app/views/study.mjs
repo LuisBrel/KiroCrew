@@ -232,6 +232,12 @@ export function mount(el, ctx, {win = window} = {}) {
       const box = card.getBoundingClientRect(), r = a.getBoundingClientRect();
       pop.style.left = `${Math.max(8, r.left - box.left)}px`; pop.style.top = `${r.bottom - box.top + 6}px`;
       card.style.position = 'relative'; card.appendChild(pop);
+      const popBox = pop.getBoundingClientRect();
+      pop.style.left = `${Math.max(8, Math.min(parseFloat(pop.style.left), box.width - popBox.width - 8))}px`;
+      const below = r.bottom - box.top + 6;
+      if (below + popBox.height > box.height - 8) {
+        pop.style.top = `${Math.max(8, r.top - box.top - popBox.height - 6)}px`;
+      }
       return;
     }
     const target = Array.from(reader.querySelectorAll('[id]')).find(n => n.id === id);

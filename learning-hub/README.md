@@ -1,6 +1,6 @@
 # Learning
 
-Version 0.19.0 ([CHANGELOG.md](CHANGELOG.md)).
+Version 0.20.0 ([CHANGELOG.md](CHANGELOG.md)).
 
 Where to read next: [docs/README.md](docs/README.md) indexes this app's own documentation — how
 generation works, how it asks the tutor for teaching audio, the animation policy, the models, the
@@ -43,7 +43,9 @@ the two families. See [new family admission](docs/FAMILY_ADMISSION.md).
 - **GUI**: zero-build ES modules (`ui/index.mjs` adapter, `ui/app/**`), no build step.
   Tabs Home, Degree, Study, Tutor, Practice, Progress, Library, Content studio; Notes,
   Sources and Owner tools at the side. Focus mode keeps the active view and removes
-  navigation chrome. See [GUI](docs/GUI.md).
+  navigation chrome. On phones and narrow embedded panes a compact command row opens an
+  off-canvas drawer containing every learning mode; dialogs become bounded sheets and
+  peer sections use responsive grids. See [GUI](docs/GUI.md).
 - **Degree position and learning rate**: private transcript truth, completed versus
   remaining credits, observed versus required pace, timer-confirmed study by day, week,
   30 days and year, scheduled-versus-no-plan graduation scenarios, handbook-backed

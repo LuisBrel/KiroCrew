@@ -47,6 +47,7 @@ function problem(title, message, buttons, state) {
 
 export function createShell(root, {store, router, theme, ctx, actions, importer}) {
   const doc = root.ownerDocument;
+  const win = doc.defaultView || window;
   const storage = safeStorage(doc.defaultView);
   const startWidth = readReadingWidth(storage);
   root.dataset.readingWidth = startWidth;
@@ -67,13 +68,22 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
   const searchStatus = h('p', {id: searchStatusId, class: 'lh-vh', attrs: {role: 'status', 'aria-live': 'polite'}});
   const sideLinks = h('div', {class: 'lh-side-links', attrs: {role: 'group', 'aria-label': 'More for this course'}},
     SIDE_VIEWS.map(v => h('button', {type: 'button', dataset: {view: v.id}, attrs: {title: v.blurb},
-      onClick: () => router.navigate({view: v.id})}, icon(v.icon), h('span', {text: v.label}))));
+      onClick: () => chooseView(v.id)}, icon(v.icon), h('span', {text: v.label}))));
+  const mobileModes = h('nav', {class: 'lh-mobile-modes', attrs: {'aria-label': 'Learning modes'}},
+    h('p', {class: 'lh-kicker', text: 'Learning modes'}),
+    h('div', {class: 'lh-mobile-mode-grid'}, VIEWS.map(v => h('button', {
+      type: 'button', dataset: {view: v.id}, attrs: {title: v.blurb},
+      onClick: () => chooseView(v.id),
+    }, icon(v.icon), h('span', {text: v.label})))));
+  const drawerClose = button('Close course navigation', {icon: 'close', iconOnly: true, cls: 'lh-drawer-close',
+    onClick: () => setNavOpen(false)});
   const sidebarId = 'lh-sidebar';
-  const sidebar = h('aside', {class: 'lh-sidebar', id: sidebarId, attrs: {'aria-label': 'Course navigation'}},
+  const sidebar = h('aside', {class: 'lh-sidebar', id: sidebarId, attrs: {'aria-label': 'Course navigation', tabindex: '-1'}},
     h('div', {class: 'lh-brand-row'},
       h('span', {class: 'lh-brand-mark', attrs: {'aria-hidden': 'true'}}, icon('cap')),
-      h('div', null, h('div', {class: 'lh-brand', text: 'Learning Hub'}), h('div', {class: 'lh-small', text: 'Your study centre'}))),
-    courseBox, tree, treeEmpty, searchStatus,
+      h('div', null, h('div', {class: 'lh-brand', text: 'Learning Hub'}), h('div', {class: 'lh-small', text: 'Your study centre'})),
+      drawerClose),
+    mobileModes, courseBox, tree, treeEmpty, searchStatus,
     h('div', {class: 'lh-sidebar-footer'}, sideLinks));
   const toggle = button('Show course navigation', {icon: 'menu', iconOnly: true, cls: 'lh-mobile-toggle',
     attrs: {'aria-controls': sidebarId, 'aria-expanded': 'false'}, onClick: () => setNavOpen(shell.dataset.navOpen !== 'true')});
@@ -101,14 +111,27 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
   const panelBox = h('div', {class: 'lh-panels'});
   const workspace = h('div', {class: 'lh-workspace'}, header, tabs.el, panelBox);
   const main = h('main', {id: 'lh-main', class: 'lh-content', attrs: {tabindex: '-1'}}, statusSlot, workspace);
-  const shell = h('div', {class: 'lh-shell', dataset: {navOpen: 'false'}}, sidebar, h('div', {class: 'lh-main-shell'}, topbar, main));
+  const navScrim = h('button', {type: 'button', class: 'lh-nav-scrim', attrs: {'aria-label': 'Close course navigation', 'aria-hidden': 'true'}, onClick: () => setNavOpen(false)});
+  const shell = h('div', {class: 'lh-shell', dataset: {navOpen: 'false'}}, sidebar, navScrim,
+    h('div', {class: 'lh-main-shell'}, topbar, main));
   append(root, [skip, shell]);
 
-  function setNavOpen(open) {
+  function chooseView(id) {
+    if (store.get().route.view === id) { setNavOpen(false); return; }
+    focusTitleNext = true;
+    router.navigate({view: id});
+    setNavOpen(false, {restoreFocus: false});
+  }
+
+  function setNavOpen(open, {restoreFocus = true} = {}) {
+    const wasOpen = shell.dataset.navOpen === 'true';
     shell.dataset.navOpen = String(open);
     toggle.setAttribute('aria-expanded', String(open));
     const label = open ? 'Hide course navigation' : 'Show course navigation';
     toggle.setAttribute('aria-label', label); toggle.title = label;
+    sidebar.inert = !open && root.dataset.compact === 'true';
+    if (open) sidebar.focus({preventScroll: true});
+    else if (wasOpen && restoreFocus && sidebar.contains(doc.activeElement)) toggle.focus({preventScroll: true});
   }
 
   /** Focus mode removes the course tree and navigation chrome while keeping the
@@ -123,13 +146,19 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
     focusToggle.title = `${label}. Escape also exits.`;
     if (on) (main.querySelector('.lh-panel:not([hidden])') || main).focus({preventScroll: true});
   }
-  const onFocusKey = event => {
-    if (event.key !== 'Escape' || shell.dataset.focus !== 'true') return;
+  const onShellKey = event => {
+    if (event.key !== 'Escape') return;
+    if (shell.dataset.navOpen === 'true') {
+      event.preventDefault();
+      setNavOpen(false);
+      return;
+    }
+    if (shell.dataset.focus !== 'true') return;
     event.preventDefault();
     setFocus(false);
     focusToggle.focus();
   };
-  doc.addEventListener('keydown', onFocusKey);
+  doc.addEventListener('keydown', onShellKey);
 
   /* ----- sidebar ----- */
   function courseTitle(s) {
@@ -228,7 +257,7 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
   }
 
   function renderSideLinks(s) {
-    for (const b of sideLinks.querySelectorAll('button')) {
+    for (const b of shell.querySelectorAll('.lh-side-links button, .lh-mobile-modes button')) {
       if (b.dataset.view === s.route.view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     }
   }
@@ -354,6 +383,12 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
     for (const {el} of panels.values()) el.hidden = el !== active;
     tabs.select(viewById(id).placement === 'tab' ? id : null);
     renderSideLinks(s);
+    const selected = tabs.el.querySelector('[role="tab"][aria-selected="true"]');
+    const tabBox = tabs.el.getBoundingClientRect(), selectedBox = selected?.getBoundingClientRect();
+    if (selected && selectedBox && (selectedBox.left < tabBox.left || selectedBox.right > tabBox.right)
+        && typeof selected.scrollIntoView === 'function') {
+      win.requestAnimationFrame(() => selected.scrollIntoView({block: 'nearest', inline: 'center'}));
+    }
   }
 
   /* ----- render loop ----- */
@@ -380,15 +415,30 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
   disposers.push(store.subscribe(render));
   render(store.get(), {});
   for (const r of seg.querySelectorAll('input')) r.checked = r.value === theme.pref();
+  let widthObserver = null;
+  if (typeof win.ResizeObserver === 'function') {
+    widthObserver = new win.ResizeObserver(entries => {
+      const width = entries[0]?.contentRect?.width || root.getBoundingClientRect().width;
+      const compact = width <= 1080;
+      root.dataset.compact = String(compact);
+      if (!compact && shell.dataset.navOpen === 'true') setNavOpen(false, {restoreFocus: false});
+      sidebar.inert = compact && shell.dataset.navOpen !== 'true';
+    });
+    widthObserver.observe(root);
+    root.dataset.compact = String(root.getBoundingClientRect().width <= 1080);
+    sidebar.inert = root.dataset.compact === 'true';
+  }
 
   return {
     dispose() {
       for (const fn of disposers) fn();
       for (const {dispose} of panels.values()) dispose();
       panels.clear();
-      doc.removeEventListener('keydown', onFocusKey);
+      if (widthObserver) widthObserver.disconnect();
+      doc.removeEventListener('keydown', onShellKey);
       skip.remove(); shell.remove();
       delete root.dataset.readingWidth;
+      delete root.dataset.compact;
     },
   };
 }

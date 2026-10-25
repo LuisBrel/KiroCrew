@@ -72,6 +72,11 @@ export const C2_CSS = `
 .lh-app .lh-step-work { font-size: 15px; line-height: 1.6; overflow-x: auto; }
 .lh-app .lh-steps .lh-input { width: 100%; box-sizing: border-box; }
 .lh-app .lh-steps-result { margin-top: 14px; }
+@container (min-width: 700px) {
+  .lh-app .lh-sets, .lh-app .lh-lib, .lh-app .lh-studio {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  }
+}
 @container (max-width: 620px) { .lh-app .lh-studio-row { grid-template-columns: minmax(0, 1fr); } .lh-app .lh-studio-act { justify-items: start; text-align: left; } }
 @media (prefers-reduced-motion: reduce) { .lh-app .lh-face { transition: none; } .lh-app .lh-flip.flipped .lh-front { visibility: hidden; } }
 @media (forced-colors: active) { .lh-app .lh-opt, .lh-app .lh-face, .lh-app .lh-studio-row, .lh-app .lh-sets > li, .lh-app .lh-lib > li, .lh-app .lh-scopebar { border: 1px solid CanvasText; } .lh-app .lh-opt:has(input:checked) { outline: 2px solid Highlight; } }

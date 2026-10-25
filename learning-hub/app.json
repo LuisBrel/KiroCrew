@@ -1,6 +1,6 @@
 {
   "name": "learning-hub",
-  "version": "0.19.0",
+  "version": "0.20.0",
   "displayName": "Learning",
   "description": "Course workspaces, saved learning progress and reusable interactive lessons powered by Learning Protocol.",
   "author": "luisbrel",
@@ -166,5 +166,5 @@
     }
   },
   "minKiroCrewVersion": "0.8.0",
-  "curriculumRevision": "2026-10-25.1"
+  "curriculumRevision": "2026-10-25.2"
 }

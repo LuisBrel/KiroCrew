@@ -1,0 +1,182 @@
+"""Phone, tablet and embedded-pane layout contracts for Learning Hub."""
+
+import pytest
+
+
+FIXTURES = {'fixtures': ['shell', 'degree', 'german-b2', 'practice', 'reader', 'exam-plan']}
+VIEWS = [
+    ('home', 'Home'),
+    ('degree', 'Degree'),
+    ('modules', 'Modules'),
+    ('study', 'Study'),
+    ('tutor', 'Tutor'),
+    ('practice', 'Practice'),
+    ('progress', 'Progress'),
+    ('library', 'Library'),
+    ('studio', 'Content studio'),
+    ('notes', 'Notes'),
+    ('sources', 'Sources'),
+    ('owner', 'Owner tools'),
+]
+
+
+def open_drawer(page):
+    page.locator('.lh-mobile-toggle').click()
+    page.wait_for_function(
+        "getComputedStyle(document.querySelector('.lh-sidebar')).transform === 'matrix(1, 0, 0, 1, 0, 0)'"
+    )
+
+
+def test_phone_shell_is_compact_and_the_drawer_exposes_every_mode(harness):
+    h = harness(viewport=(390, 844), is_mobile=True, has_touch=True)
+    page = h.open(FIXTURES, '#/math-analysis')
+    page.wait_for_selector('[data-part="progress-line"]')
+
+    topbar = page.locator('.lh-topbar').bounding_box()
+    title = page.locator('h1.lh-title').bounding_box()
+    assert topbar and topbar['height'] <= 60
+    assert title and title['y'] < 140
+    assert page.locator('.lh-sidebar').get_attribute('inert') == ''
+    assert page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1')
+
+    open_drawer(page)
+    drawer = page.locator('.lh-sidebar')
+    modes = page.locator('.lh-mobile-modes button')
+    assert modes.count() == len(VIEWS)
+    assert modes.all_inner_texts() == [label for _, label in VIEWS]
+    assert drawer.get_attribute('inert') is None
+    for button in modes.all():
+        box = button.bounding_box()
+        assert box and box['height'] >= 44
+
+    drawer.get_by_role('button', name='Progress', exact=True).click()
+    page.wait_for_selector('.lh-panel[data-view="progress"]:not([hidden])')
+    assert page.locator('.lh-shell').get_attribute('data-nav-open') == 'false'
+    assert page.locator('.lh-sidebar').get_attribute('inert') == ''
+    assert page.locator('h1.lh-title').inner_text() == 'Mathematics: Analysis'
+    assert page.evaluate('document.activeElement.className') == 'lh-title'
+    assert page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1')
+    assert h.non_file_requests() == [] and h.app_errors() == []
+
+
+@pytest.mark.parametrize('viewport', [(390, 844), (810, 1080)])
+def test_every_learning_mode_opens_without_horizontal_overflow(harness, viewport):
+    h = harness(viewport=viewport, is_mobile=viewport[0] < 600, has_touch=True)
+    page = h.open(FIXTURES, '#/math-analysis')
+    page.wait_for_selector('[data-part="progress-line"]')
+
+    for view, label in VIEWS:
+        open_drawer(page)
+        page.locator('.lh-mobile-modes').get_by_role('button', name=label, exact=True).click()
+        page.wait_for_selector(f'.lh-panel[data-view="{view}"]:not([hidden])')
+        assert page.locator('.lh-shell').get_attribute('data-nav-open') == 'false'
+        assert page.locator('.lh-sidebar').get_attribute('inert') == ''
+        assert page.evaluate(
+            'document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1'
+        ), view
+        assert page.locator(f'.lh-panel[data-view="{view}"]').evaluate(
+            'el => el.scrollWidth <= el.clientWidth + 1'
+        ), view
+    assert h.non_file_requests() == [] and h.app_errors() == []
+
+
+def test_home_uses_bento_columns_on_desktop_and_compact_metrics_on_a_phone(harness):
+    desktop = harness(viewport=(1440, 1000))
+    page = desktop.open(FIXTURES, '#/math-analysis')
+    page.wait_for_selector('[data-part="german-b2"][data-state="ready"]')
+    career = page.locator('[data-part="career-status"]').bounding_box()
+    next_step = page.locator('[data-part="next"]').bounding_box()
+    german = page.locator('[data-part="german-b2"]').bounding_box()
+    assert career and next_step and german
+    assert career['width'] > next_step['width'] + german['width'] - 4
+    assert abs(next_step['y'] - german['y']) <= 2
+    assert next_step['x'] < german['x']
+
+    phone = harness(viewport=(390, 844), is_mobile=True, has_touch=True)
+    page = phone.open(FIXTURES, '#/math-analysis')
+    page.wait_for_selector('[data-part="german-b2"][data-state="ready"]')
+    assert len(page.locator('[data-part="progress"] .lh-stats').evaluate(
+        "el => getComputedStyle(el).gridTemplateColumns.split(' ').filter(Boolean)"
+    )) == 2
+    assert len(page.locator('.lh-german-grid').evaluate(
+        "el => getComputedStyle(el).gridTemplateColumns.split(' ').filter(Boolean)"
+    )) == 2
+
+
+def test_phone_dialog_is_a_bounded_bottom_sheet(harness):
+    h = harness(viewport=(390, 844), is_mobile=True, has_touch=True)
+    page = h.open(FIXTURES, '#/math-analysis')
+    page.wait_for_selector('[data-part="progress-line"]')
+    open_drawer(page)
+    page.locator('.lh-sidebar').get_by_role('button', name='Change course').click()
+    dialog = page.locator('dialog.lh-dialog[open]')
+    dialog.wait_for()
+    box = dialog.bounding_box()
+    assert box
+    assert 0 <= box['x'] and box['width'] <= 390
+    assert box['y'] >= 300 and abs(box['y'] + box['height'] - 844) <= 1
+    assert box['height'] <= 844
+    cancel = dialog.get_by_role('button', name='Cancel')
+    cancel_box = cancel.bounding_box()
+    assert cancel_box and cancel_box['height'] >= 44 and cancel_box['width'] >= 330
+    assert page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1')
+    assert h.non_file_requests() == [] and h.app_errors() == []
+
+
+def test_tutor_settings_popover_stays_inside_the_phone_viewport(harness):
+    h = harness(viewport=(390, 844), is_mobile=True, has_touch=True)
+    page = h.open(FIXTURES, '#/math-analysis/-/-/tutor')
+    page.get_by_role('button', name='Tutor settings').click()
+    pop = page.locator('[data-part="tutor-settings"]')
+    pop.wait_for()
+    box = pop.bounding_box()
+    assert box
+    assert box['x'] >= 0 and box['x'] + box['width'] <= 390
+    assert box['y'] >= 0 and box['y'] + box['height'] <= 844
+    assert pop.evaluate('el => el.scrollWidth <= el.clientWidth + 1')
+    page.keyboard.press('Escape')
+    assert not pop.is_visible()
+    assert h.non_file_requests() == [] and h.app_errors() == []
+
+
+def test_quiz_dialog_is_bounded_and_scrollable_on_a_phone(harness):
+    h = harness(viewport=(390, 844), is_mobile=True, has_touch=True)
+    page = h.open({'fixtures': ['shell', 'practice']}, '#/math-analysis/unit-1/sec-1-3/practice')
+    page.wait_for_selector('#lh-panel-practice[data-state="ready"]')
+    page.locator('[data-part="quiz-scopes"] button[data-scope="section"]').click()
+    dialog = page.locator('dialog.lh-quiz-dialog[open]')
+    dialog.wait_for()
+    box = dialog.bounding_box()
+    assert box
+    assert box['x'] >= 0 and box['x'] + box['width'] <= 390
+    assert box['y'] >= 0 and abs(box['y'] + box['height'] - 844) <= 1
+    assert dialog.evaluate('el => el.scrollHeight >= el.clientHeight')
+    assert dialog.get_by_role('button', name='Check answer').is_visible()
+    assert h.non_file_requests() == [] and h.app_errors() == []
+
+
+@pytest.mark.parametrize('view,selector', [
+    ('practice', '.lh-practice-body'),
+    ('progress', '.lh-progress-rest'),
+    ('studio', '.lh-studio-view'),
+])
+def test_related_sections_use_two_columns_at_tablet_width(harness, view, selector):
+    h = harness(viewport=(810, 1080), has_touch=True)
+    page = h.open(FIXTURES, f'#/math-analysis/unit-1/sec-1-3/{view}')
+    section = page.locator(selector)
+    section.wait_for()
+    columns = section.evaluate(
+        "el => getComputedStyle(el).gridTemplateColumns.split(' ').filter(Boolean)"
+    )
+    assert len(columns) == 2
+
+
+@pytest.mark.parametrize('viewport', [(320, 700), (390, 844), (402, 874), (430, 932),
+                                      (810, 1080), (1080, 810)])
+def test_supported_device_widths_have_no_page_overflow(harness, viewport):
+    h = harness(viewport=viewport, is_mobile=viewport[0] < 600, has_touch=viewport[0] < 900)
+    page = h.open(FIXTURES, '#/math-analysis')
+    page.wait_for_selector('[data-part="german-b2"][data-state="ready"]')
+    assert page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1')
+    topbar = page.locator('.lh-topbar').bounding_box()
+    assert topbar and topbar['x'] + topbar['width'] <= viewport[0]

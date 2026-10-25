@@ -134,15 +134,16 @@ export function weakCard(ids, weak, outline, navigate) {
     h('p', {text: weak.insufficient ? 'Practice a few more questions first. A topic shows up after at least two scored tries.' : 'Nothing needs another look right now.'}));
   return card('weak-why', ids.weak, 'Weak spots',
     h('p', {class: 'lh-small', text: 'Each topic is scored from your answers, the help you used, open reviews and time since you practised. Higher means it needs more work.'}),
-    h('table', {class: 'lh-table', dataset: {part: 'weak-table'}},
-      h('thead', null, h('tr', null, h('th', {attrs: {scope: 'col'}, text: 'Topic'}), h('th', {attrs: {scope: 'col'}, text: 'Where it stands'}), h('th', {attrs: {scope: 'col'}, text: 'Why'}))),
-      h('tbody', null, weak.rows.slice(0, 8).map(r => {
-        const [label, tone] = LEVEL_WORDS[r.level];
-        return h('tr', null, h('th', {attrs: {scope: 'row'}, text: title(r)}),
-          h('td', null, h('span', {class: `lh-badge lh-pill ${tone}`, text: label}), h('div', {class: 'lh-small lh-num', text: `Score ${Math.round(r.score * 100)} of 100`})),
-          h('td', null, r.terms.length ? h('ul', {class: 'lh-plain-list lh-small'}, r.terms.slice(0, 3).map(t => h('li', {text: `${t.name}: ${Math.round(t.value * 100)}%${t.detail ? ` (${t.detail})` : ''}`})))
-            : h('span', {class: 'lh-small', text: r.why || 'No details yet.'})));
-      }))),
+    h('div', {class: 'lh-table-wrap'},
+      h('table', {class: 'lh-table', dataset: {part: 'weak-table'}},
+        h('thead', null, h('tr', null, h('th', {attrs: {scope: 'col'}, text: 'Topic'}), h('th', {attrs: {scope: 'col'}, text: 'Where it stands'}), h('th', {attrs: {scope: 'col'}, text: 'Why'}))),
+        h('tbody', null, weak.rows.slice(0, 8).map(r => {
+          const [label, tone] = LEVEL_WORDS[r.level];
+          return h('tr', null, h('th', {attrs: {scope: 'row'}, text: title(r)}),
+            h('td', null, h('span', {class: `lh-badge lh-pill ${tone}`, text: label}), h('div', {class: 'lh-small lh-num', text: `Score ${Math.round(r.score * 100)} of 100`})),
+            h('td', null, r.terms.length ? h('ul', {class: 'lh-plain-list lh-small'}, r.terms.slice(0, 3).map(t => h('li', {text: `${t.name}: ${Math.round(t.value * 100)}%${t.detail ? ` (${t.detail})` : ''}`})))
+              : h('span', {class: 'lh-small', text: r.why || 'No details yet.'})));
+        })))),
     weak.insufficient ? h('p', {class: 'lh-small', text: `${weak.insufficient} more ${weak.insufficient === 1 ? 'topic needs' : 'topics need'} a few scored tries before they can be judged.`}) : null,
     button('Practice my weak spots', {icon: 'target', primary: true, onClick: () => navigate({view: 'practice'})}));
 }
@@ -314,7 +315,7 @@ export function mount(el, ctx) {
   const courseTitle = id => store.get().courses.list.find(c => c.id === id)?.title || '';
   const timer = createTimer(ctx, {course: () => { const s = store.get(); return s.course.state === 'ready' ? {id: s.course.id, title: courseTitle(s.course.id), detail: s.course.detail} : null; },
     courseTitle, onChanged: () => loadSummary(), win});
-  const status = h('div'), top = h('div'), grid = h('div', {class: 'lh-two'}), rest = h('div', {class: 'lh-stack'});
+  const status = h('div'), top = h('div'), grid = h('div', {class: 'lh-two'}), rest = h('div', {class: 'lh-stack lh-progress-rest'});
   el.appendChild(h('div', {class: 'lh-stack lh-progress'}, status, top, grid, rest));
 
   function seed() {

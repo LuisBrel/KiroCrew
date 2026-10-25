@@ -259,25 +259,44 @@ export function attachPopover(buttonEl, panel, {onOpen} = {}) {
   buttonEl.setAttribute('aria-controls', id);
   panel.hidden = true;
   if (!panel.hasAttribute('tabindex')) panel.setAttribute('tabindex', '-1');
+  const view = panel.ownerDocument.defaultView;
   let open = false;
   function onDoc(e) { if (open && !panel.contains(e.target) && !buttonEl.contains(e.target)) hide(false); }
+  function place() {
+    const button = buttonEl.getBoundingClientRect();
+    const vh = panel.ownerDocument.documentElement.clientHeight;
+    const below = Math.max(120, vh - button.bottom - 14);
+    const above = Math.max(120, button.top - 14);
+    const useAbove = panel.scrollHeight > below && above > below;
+    const room = Math.min(520, useAbove ? above : below);
+    panel.dataset.placement = useAbove ? 'above' : 'below';
+    panel.style.maxHeight = `${Math.floor(room)}px`;
+    panel.style.overflowY = 'auto';
+    panel.style.overscrollBehavior = 'contain';
+  }
   function show() {
     if (open) return;
     open = true; panel.hidden = false; buttonEl.setAttribute('aria-expanded', 'true');
     if (onOpen) onOpen();
+    place();
     const first = panel.querySelector('button:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])');
     (first || panel).focus({preventScroll: true});
     document.addEventListener('pointerdown', onDoc, true);
+    view?.addEventListener('resize', place);
   }
   function hide(refocus = true) {
     if (!open) return;
     open = false; panel.hidden = true; buttonEl.setAttribute('aria-expanded', 'false');
     document.removeEventListener('pointerdown', onDoc, true);
+    view?.removeEventListener('resize', place);
     if (refocus) buttonEl.focus({preventScroll: true});
   }
   buttonEl.addEventListener('click', () => (open ? hide(true) : show()));
   panel.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); hide(true); } });
-  return {open: show, close: hide, isOpen: () => open, destroy() { document.removeEventListener('pointerdown', onDoc, true); }};
+  return {open: show, close: hide, isOpen: () => open, destroy() {
+    document.removeEventListener('pointerdown', onDoc, true);
+    view?.removeEventListener('resize', place);
+  }};
 }
 
 /* ------------------------------------------------------------------ stylesheet */
@@ -338,6 +357,7 @@ export const COMPOSER_CSS = `
 .lh-app .lh-model-btn[data-part="mode"][data-value="debate"] .lh-model-text { color: var(--lh-accent); font-weight: 650; }
 .lh-app .lh-pop { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 16rem; max-width: 24rem; padding: 12px 14px;
   border: 1px solid var(--lh-border); border-radius: var(--lh-r-md); background: var(--lh-card); box-shadow: var(--lh-shadow), 0 8px 24px #0000001f; }
+.lh-app .lh-pop[data-placement="above"] { top: auto; bottom: calc(100% + 6px); }
 .lh-app .lh-pop[hidden] { display: none; }
 .lh-app .lh-pop h3 { margin: 0 0 8px; font-size: 14px; }
 .lh-app .lh-pop-anchor { position: relative; display: inline-flex; }

@@ -69,8 +69,8 @@ export function mount(el, ctx, {win = window} = {}) {
   const card = h('section', {class: 'lh-card'}, heading, scopeLine, toggles,
     h('label', {class: 'lh-label', attrs: {for: editorId}, text: 'Your note'}), editor, counter,
     h('h3', {style: {'margin-top': '16px'}, text: 'Preview'}), preview);
-  const side = h('aside', {class: 'lh-card', attrs: {'aria-label': 'Other notes in this course'}}, h('h2', {text: 'Your notes in this course'}), others);
-  el.appendChild(h('div', {class: 'lh-study'}, card, side));
+  const side = h('aside', {class: 'lh-card lh-study-side', attrs: {'aria-label': 'Other notes in this course'}}, h('h2', {text: 'Your notes in this course'}), others);
+  el.appendChild(h('div', {class: 'lh-study lh-notes'}, card, side));
 
   function refreshPreview() {
     win.clearTimeout(timer);

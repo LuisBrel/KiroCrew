@@ -202,7 +202,7 @@ export function mount(el, ctx) {
   // G4 (R17 K12): a timed mock exam from the same mixed draw; a finished paper refreshes the deck and weak spots.
   const examCard = mountExamCard(ctx, {courseId: () => store.get().course.id,
     onFinished: () => { const cid = store.get().course.id; if (cid) model.load(cid, {quiet: true}); }}).el;
-  const body = h('div', {class: 'lh-stack'}, scopeBar, h('div', {class: 'lh-two'}, quizCard, cardsCard), mixCard, examCard, weakCard, setsCard);
+  const body = h('div', {class: 'lh-stack lh-practice-body'}, scopeBar, h('div', {class: 'lh-two'}, quizCard, cardsCard), mixCard, examCard, weakCard, setsCard);
   el.appendChild(h('div', {class: 'lh-stack lh-practice'}, status, body));
 
   // G6 (R17 K11): exam-sheet step practice, a faded worked example, between mixed practice and the weak spots.

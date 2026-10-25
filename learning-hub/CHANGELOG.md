@@ -2,6 +2,27 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.20.0 — 2026-10-25: phone, tablet and embedded gateway layout
+
+- **Every Learning mode is reachable from a compact mobile drawer.** At app widths up to
+  1080 px, the standalone rail becomes an off-canvas navigation sheet with all nine tabs
+  and three side views, Escape/scrim dismissal and focus return. The drawer is inert while
+  closed, and a selected hidden tab scrolls into view.
+- **Phone chrome no longer consumes the lesson.** Search, appearance and focus controls
+  share one compact row; the app title begins below it without the duplicated brand block.
+  Tabs are sticky while reading, inputs remain at 16 px, controls reach 44 px on coarse
+  pointers, and bottom safe areas are respected.
+- **Dialogs and popovers stay inside the viewport.** Native dialogs become bounded bottom
+  sheets with sticky actions; Tutor settings and other popovers choose their placement and
+  scroll within the available height instead of extending under the phone toolbar.
+- **Related sections now use responsive layouts.** Home uses a desktop/tablet bento
+  arrangement, metric groups use compact two-column grids on phones, and Progress,
+  Practice, Content studio, Owner tools, sets and Library lists form multi-column groups
+  when the pane has room. Tables retain contained horizontal scrolling.
+- **The gateway host is part of the contract.** The installed app surface is width-safe,
+  and app loading/error/crash actions wrap on narrow screens. Browser regression tests
+  cover 320, 390, 402, 430, 810, 1080 and 1440 px layouts plus the real KiroCrew gateway.
+
 ## 0.19.0 — 2026-10-25: compact German B2 pace card
 
 - **Home now shows the German A1-to-B2 plan beneath the degree position.** A separate

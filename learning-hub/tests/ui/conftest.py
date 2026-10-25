@@ -113,9 +113,11 @@ class Harness:
 def harness(browser):
     created = []
 
-    def make(viewport=(1440, 1000), color_scheme='light', reduced_motion='no-preference', forced_colors='none'):
+    def make(viewport=(1440, 1000), color_scheme='light', reduced_motion='no-preference', forced_colors='none',
+             is_mobile=False, has_touch=False):
         context = browser.new_context(viewport={'width': viewport[0], 'height': viewport[1]}, color_scheme=color_scheme,
-                                      reduced_motion=reduced_motion, forced_colors=forced_colors)
+                                      reduced_motion=reduced_motion, forced_colors=forced_colors,
+                                      is_mobile=is_mobile, has_touch=has_touch)
         page = context.new_page()
         page.set_default_timeout(10000)
         h = Harness(page)

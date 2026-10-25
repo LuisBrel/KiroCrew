@@ -398,7 +398,7 @@ const CSS_VIEWS = `
 .lh-app .lh-story-stage svg { display: block; width: 100%; max-width: 720px; height: auto; color: var(--lh-text); }
 .lh-app .lh-story-stage text { fill: currentColor; font: 13px var(--lh-sans); }
 
-@media (max-width: 980px) { .lh-app .lh-study, .lh-app .lh-tutor { grid-template-columns: 1fr; } .lh-app .lh-study-side { position: static; } }
+@container (max-width: 980px) { .lh-app .lh-study, .lh-app .lh-tutor { grid-template-columns: 1fr; } .lh-app .lh-study-side { position: static; } }
 @media (prefers-reduced-motion: reduce) { .lh-app .lh-log { scroll-behavior: auto; } }
 @media (forced-colors: active) { .lh-app .lh-reader .focus, .lh-app .lh-bubble, .lh-app .lh-artifact, .lh-app .md-math { border: 1px solid CanvasText; } .lh-app mark { forced-color-adjust: none; } }
 @media print { .lh-app .lh-toolbar, .lh-app .lh-study-side, .lh-app .lh-reader-nav { display: none; } }
