@@ -72,6 +72,8 @@ def test_no_recorded_german_time_has_no_current_rate_eta():
     assert result["eta_at_current_rate"]["min_date"] is None
     assert result["daily_goal"]["eta"]["min_days"] == 450
     assert result["daily_goal"]["eta"]["max_days"] == 600
+    assert result["daily_goal"]["eta"]["min_date"] == "2028-01-18"
+    assert result["daily_goal"]["eta"]["max_date"] == "2028-06-16"
     assert result["cefr_evidence"]["verified_level"] is None
 
 
@@ -91,6 +93,8 @@ def test_recorded_german_rate_changes_residual_and_both_eta_ranges():
     assert current["max_date"] == (base + timedelta(days=1770)).isoformat()
     goal = result["daily_goal"]["eta"]
     assert (goal["min_days"], goal["max_days"]) == (440, 590)
+    assert goal["min_date"] == (base + timedelta(days=440)).isoformat()
+    assert goal["max_date"] == (base + timedelta(days=590)).isoformat()
 
 
 def test_sub_minute_recent_study_has_an_explicit_insufficient_rate_state():

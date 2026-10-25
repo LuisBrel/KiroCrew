@@ -30,7 +30,7 @@ console.log(JSON.stringify({{
     assert out['total'] == '450 h–600 h'
     assert out['remaining'] == '450 h–600 h'
     assert out['currentEta'] == 'Unavailable'
-    assert out['goalEta'] == '450–600 days · about 15–20 months · Jan 18, 2028 – Jun 17, 2028'
+    assert out['goalEta'] == '450–600 days · about 15–20 months · Jan 18, 2028 – Jun 16, 2028'
 
 
 def test_home_keeps_degree_metrics_and_adds_compact_german_plan_below(harness):
@@ -50,7 +50,7 @@ def test_home_keeps_degree_metrics_and_adds_compact_german_plan_below(harness):
     assert '0 min in the last 30 days' in text
     assert '0 min/day' in text and 'no German timer time in the last 30 days' in text
     assert 'finish at the recorded rate' in text and 'Unavailable' in text
-    assert 'If your full 1 h daily goal went to German: 450–600 days · about 15–20 months · Jan 18, 2028 – Jun 17, 2028.' in text
+    assert 'If your full 1 h daily goal went to German: 450–600 days · about 15–20 months · Jan 18, 2028 – Jun 16, 2028.' in text
     assert '25 units · 48 sections' in text
     assert 'Guide coverage: A1 6u/12s · A2 6u/11s · B1 6u/11s · B2 6u/11s.' in text
     assert 'No evidence-backed CEFR level is recorded' in text

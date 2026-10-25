@@ -37,7 +37,7 @@ export const GERMAN_B2 = {
     eta: {
       state: 'estimated', minutes_per_day: 60,
       min_days: 450, max_days: 600,
-      min_date: '2028-01-18', max_date: '2028-06-17',
+      min_date: '2028-01-18', max_date: '2028-06-16',
     },
   },
   cefr_evidence: {
