@@ -36,6 +36,7 @@
   --lh-r-pill: 30px;
   --lh-sidebar-w: 268px;
   --lh-embed-offset: 0px;
+  --lh-host-left: 0px;
   color-scheme: light;
 }
 /* Auto, dark: host palette first, dark fallbacks. */
@@ -500,7 +501,9 @@
   .lh-shell { display: block; }
   .lh-main-shell { min-height: 100svh; }
   .lh-sidebar {
-    position: fixed; inset: 0 auto 0 0; width: min(92vw, 380px); height: 100dvh; max-height: 100dvh;
+    position: fixed; inset: var(--lh-embed-offset) auto 0 var(--lh-host-left);
+    width: min(92vw, 380px, calc(100vw - var(--lh-host-left)));
+    height: calc(100dvh - var(--lh-embed-offset)); max-height: calc(100dvh - var(--lh-embed-offset));
     padding: calc(16px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));
     border: 0; border-right: 1px solid var(--lh-border); box-shadow: 20px 0 60px #00000030;
     transform: translateX(-104%); visibility: hidden; z-index: 70;
@@ -511,7 +514,8 @@
     transition: transform .22s ease, visibility 0s;
   }
   .lh-nav-scrim {
-    display: block; position: fixed; inset: 0; z-index: 69; width: 100%; height: 100%;
+    display: block; position: fixed; inset: var(--lh-embed-offset) 0 0 var(--lh-host-left);
+    z-index: 69; width: auto; height: auto;
     padding: 0; border: 0; background: var(--lh-backdrop); opacity: 0; visibility: hidden;
     pointer-events: none; touch-action: none; transition: opacity .2s ease, visibility 0s linear .2s;
   }
@@ -620,6 +624,7 @@
   .lh-app .lh-chip, .lh-side-links button, .lh-mobile-modes button, .lh-tree summary,
   .lh-app .lh-tabs [role="tab"], .lh-app .lh-choice, .lh-app .lh-input, .lh-app .lh-select { min-height: 44px; }
   .lh-app .lh-sec { min-height: 44px; }
+  .lh-app .lh-input, .lh-app .lh-select, .lh-app textarea, .lh-app select, .lh-search input { font-size: 16px; }
 }
 
 /* ===== MOTION, CONTRAST AND PRINT ===== */

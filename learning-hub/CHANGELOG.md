@@ -2,6 +2,18 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.20.1 — 2026-10-25: touch and embedded-drawer corrections
+
+- **The embedded drawer now stays inside the app pane.** Its viewport offset clears the
+  KiroCrew host chrome, its left edge follows the current app pane when the gateway rail
+  is docked, and its scrim cannot cover or block gateway navigation.
+- **Touch forms and Tutor controls honour the mobile floor.** Text fields stay at 16 px
+  on coarse pointers at phone and tablet widths, while the Tutor model, mode, send and
+  stop controls reach 44 px.
+- **Regression coverage now exercises the responsive contract end to end.** The suite
+  checks every mode, dialogs and the embedded drawer at phone and tablet widths in
+  addition to the desktop layout.
+
 ## 0.20.0 — 2026-10-25: phone, tablet and embedded gateway layout
 
 - **Every Learning mode is reachable from a compact mobile drawer.** At app widths up to

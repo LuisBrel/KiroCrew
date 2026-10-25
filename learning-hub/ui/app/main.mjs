@@ -23,7 +23,22 @@ function textFragment(text) {
 export function mountLearningHub(el, {api: transport, host = false, win = window, storage, timeoutMs = 30000, importer} = {}) {
   if (!transport || typeof transport.get !== 'function') throw new TypeError('mountLearningHub needs an api transport');
   el.classList.add('lh-app');
-  if (host) el.dataset.embedded = 'true';
+  let stopHostBounds = () => {};
+  if (host) {
+    el.dataset.embedded = 'true';
+    const syncHostBounds = () => {
+      el.style.setProperty('--lh-host-left', `${Math.max(0, el.getBoundingClientRect().left)}px`);
+    };
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(syncHostBounds) : null;
+    observer?.observe(el);
+    win.addEventListener('resize', syncHostBounds);
+    syncHostBounds();
+    stopHostBounds = () => {
+      observer?.disconnect();
+      win.removeEventListener('resize', syncHostBounds);
+      el.style.removeProperty('--lh-host-left');
+    };
+  }
   const store = createStore({
     route: {course: null, unit: null, section: null, view: 'home'},
     courses: {state: 'loading', list: [], error: ''},
@@ -125,6 +140,7 @@ export function mountLearningHub(el, {api: transport, host = false, win = window
     router.dispose();
     theme.dispose();
     toast.dispose();
+    stopHostBounds();
   }
   return {dispose, ctx, store, router, actions};
 }

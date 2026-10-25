@@ -362,6 +362,10 @@ export const COMPOSER_CSS = `
 .lh-app .lh-pop h3 { margin: 0 0 8px; font-size: 14px; }
 .lh-app .lh-pop-anchor { position: relative; display: inline-flex; }
 .lh-app .lh-chat-card { list-style: none; max-width: 92%; }
+@media (pointer: coarse) {
+  .lh-app .lh-composer .lh-composer-input { font-size: 16px; }
+  .lh-app .lh-model-btn, .lh-app .lh-send, .lh-app .lh-stop { min-height: 44px; }
+}
 @media (prefers-reduced-motion: reduce) { .lh-app .lh-composer-box { transition: none; } }
 @media (forced-colors: active) { .lh-app .lh-composer-box, .lh-app .lh-model-pop, .lh-app .lh-pop { border: 1px solid CanvasText; }
   .lh-app .lh-model-opt.active { outline: 2px solid Highlight; } }

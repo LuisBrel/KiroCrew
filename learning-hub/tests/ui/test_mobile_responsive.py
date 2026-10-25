@@ -59,6 +59,35 @@ def test_phone_shell_is_compact_and_the_drawer_exposes_every_mode(harness):
     assert h.non_file_requests() == [] and h.app_errors() == []
 
 
+def test_embedded_phone_drawer_clears_the_host_chrome(harness):
+    h = harness(viewport=(402, 874), is_mobile=True, has_touch=True)
+    page = h.open({'mode': 'host', **FIXTURES}, '#/math-analysis')
+    page.wait_for_selector('[data-part="progress-line"]')
+    assert page.locator('.lh-app').get_attribute('data-embedded') == 'true'
+    page.locator('.lh-app').evaluate(
+        "el => { el.parentElement.style.paddingLeft = '120px'; }"
+    )
+    page.wait_for_function(
+        "getComputedStyle(document.querySelector('.lh-app')).getPropertyValue('--lh-host-left').trim() === '120px'"
+    )
+
+    open_drawer(page)
+    drawer = page.locator('.lh-sidebar')
+    drawer_box = drawer.bounding_box()
+    close = drawer.get_by_role('button', name='Close course navigation')
+    close_box = close.bounding_box()
+    assert drawer_box and drawer_box['y'] >= 100
+    assert drawer_box['x'] >= 120
+    assert close_box and close_box['y'] >= 100
+
+    close.click()
+    page.wait_for_function(
+        "document.querySelector('.lh-shell').getAttribute('data-nav-open') === 'false'"
+    )
+    assert page.locator('.lh-sidebar').get_attribute('inert') == ''
+    assert h.non_file_requests() == [] and h.app_errors() == []
+
+
 @pytest.mark.parametrize('viewport', [(390, 844), (810, 1080)])
 def test_every_learning_mode_opens_without_horizontal_overflow(harness, viewport):
     h = harness(viewport=viewport, is_mobile=viewport[0] < 600, has_touch=True)
@@ -136,6 +165,36 @@ def test_tutor_settings_popover_stays_inside_the_phone_viewport(harness):
     assert pop.evaluate('el => el.scrollWidth <= el.clientWidth + 1')
     page.keyboard.press('Escape')
     assert not pop.is_visible()
+    assert h.non_file_requests() == [] and h.app_errors() == []
+
+
+@pytest.mark.parametrize('viewport', [(402, 874), (810, 1080)])
+def test_touch_text_fields_use_sixteen_pixel_text(harness, viewport):
+    h = harness(viewport=viewport, is_mobile=True, has_touch=True)
+    page = h.open(FIXTURES, '#/math-analysis')
+    page.wait_for_selector('[data-part="progress-line"]')
+    sizes = page.locator(
+        '.lh-app input:not([type="radio"]):not([type="checkbox"]):not([type="range"]):not([type="color"]), '
+        '.lh-app textarea, .lh-app select'
+    ).evaluate_all(
+        "els => els.filter(el => el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().height > 0 && "
+        "getComputedStyle(el).display !== 'none').map(el => parseFloat(getComputedStyle(el).fontSize))"
+    )
+    assert sizes and min(sizes) >= 16
+    assert h.non_file_requests() == [] and h.app_errors() == []
+
+
+@pytest.mark.parametrize('viewport', [(402, 874), (810, 1080)])
+def test_touch_tutor_composer_keeps_field_and_control_floor(harness, viewport):
+    h = harness(viewport=viewport, is_mobile=True, has_touch=True)
+    page = h.open(FIXTURES, '#/math-analysis/-/-/tutor')
+    page.wait_for_selector('#lh-panel-tutor[data-state="ready"]')
+    field = page.locator('.lh-composer-input')
+    field.wait_for()
+    assert field.evaluate('el => parseFloat(getComputedStyle(el).fontSize)') >= 16
+    for name in ('Tutor model: Course default', 'Tutor mode: Normal', 'Send message'):
+        box = page.get_by_role('button', name=name).bounding_box()
+        assert box and box['height'] >= 44, name
     assert h.non_file_requests() == [] and h.app_errors() == []
 
 
