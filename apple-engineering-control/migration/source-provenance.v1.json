@@ -101,7 +101,7 @@
       {
         "bytes": 53990,
         "path": "library/SHA256SUMS.txt",
-        "sha256": "afb7cf6f7320efd65a1a2ddf7e7dd7e492e1cc5eb0b0dbc92af50ada111a8397"
+        "sha256": "591d5f0a0d249aac5aeab154ce00100d6e01d0a32ddc4d07d5708556bbc8432e"
       },
       {
         "bytes": 1759,
@@ -2465,7 +2465,7 @@
       }
     ],
     "runtimeReadsSourceCheckout": false,
-    "selectionDigestSha256": "cf669b8f98c317b03f7f732a92a410b80ce0fdbb6e6f3d6a41d4a56d3132fc5b"
+    "selectionDigestSha256": "359fab6a59cced1ab2f1f94130d182e78fc4e5d20f02f4f4d12a805ad1c8c2c6"
   },
   "generatedAt": "2026-09-28T18:57:11.380797+00:00",
   "postImportEdits": [
@@ -2951,6 +2951,18 @@
         "library/skills/visual-quality/SKILL.md",
         "library/skills/xcodebuildmcp/SKILL.md"
       ],
+      "sourceCommitted": false,
+      "sourceMirrored": true
+    },
+    {
+      "added": [],
+      "modified": [
+        "library/SHA256SUMS.txt"
+      ],
+      "next": "commit ../_sources/apple-protocol-dormant and re-run tools/import_apple_protocol.py, which needs git",
+      "reason": "refresh stale SHA256SUMS after verified byte-identical mirror check (no content changed)",
+      "recordedAt": "2026-10-26T16:27:42+00:00",
+      "removed": [],
       "sourceCommitted": false,
       "sourceMirrored": true
     }
