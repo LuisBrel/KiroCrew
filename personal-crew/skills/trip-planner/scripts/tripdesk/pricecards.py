@@ -49,9 +49,9 @@ def build(slug: str, request: dict, skeleton: dict, plan: dict, options: dict | 
     out += [
         "## Flight — round trip",
         f"- Search: {departure} → {entry}, out {dates.split(' → ')[0]}, back {dates.split(' → ')[-1]}, {party}",
-        "- Where: the airline's own site first, or a comparison site if you prefer",
-        "- Read: the total for the party, the currency, what it includes (bags? seat?), and the change/refund terms",
-        "- Watch out: a headline fare is usually one adult, no bag. Set the traveller count on the page before reading anything.",
+        "- Where: compare Google Flights, Opodo and Skyscanner, then open the airline's own site for finalists",
+        "- Read each site separately: the fare, the currency, the traveller basis, what it includes (bags? seat?), and the change/refund terms",
+        "- Watch out: a headline fare is usually one adult, no bag. Set the same traveller count everywhere; Opodo separates a Prime/member price from the normal price, and Skyscanner may lead with sponsored placements.",
         "",
     ]
 
@@ -74,15 +74,15 @@ def build(slug: str, request: dict, skeleton: dict, plan: dict, options: dict | 
         out += [
             f"## Lodging — {stop.get('place')}",
             f"- Search: {stop.get('place')}, {nights} night{'s' if nights != 1 else ''}, {party}",
-            "- Where: the property's own site, or a platform for the shortlist",
+            "- Where: compare Booking.com and Airbnb, then open the property's direct page for finalists",
             "- Price the kinds you would accept, not one of them, and say which each figure is"
             " for: a dorm bed (`hostel`, per person per night), a private room in a hostel"
             " (`hostel-private`) or in someone's home (`private-room`), a hotel room (`hotel`, per"
             " room per night), an apartment (`apartment`, per stay, plus cleaning and service"
             " fees), or one of the rest (`aparthotel`, `guesthouse`, `b&b`, `homestay`,"
             " `camping`) — a card from an unfiltered search may not be the kind you asked for",
-            "- Read: the total for the stay, whether taxes and fees are included, the cancellation deadline, and the room/bedding for the party",
-            "- Watch out: a sponsored row is not a ranking result, and a per-night figure is not the stay total",
+            "- Read on each site: the total for the stay, whether taxes and fees are included, the cancellation deadline, and the room/bedding for the party",
+            "- Watch out: a sponsored row is not a ranking result, a per-night figure is not the stay total, and Airbnb's cleaning and service fees may appear only after its card total",
             "",
         ]
 

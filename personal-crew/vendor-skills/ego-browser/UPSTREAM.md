@@ -153,6 +153,12 @@ live beside them in `data/ego-browser/`.
   classifies login/2FA/CAPTCHA/empty/changed-DOM states and validates PDF/CSV
   download signatures. Tests are in `tests/test_ego_pepe_energy.py`; the full pack
   lint reports 0 findings.
+- 2026-10-27 (Personal Crew): added `tools/repair_discovery_links.py`, a dry-run
+  discovery-link repair helper. It repoints only existing symlinks to the guarded
+  installed Personal Crew router, retains every original link in a timestamped
+  backup with a manifest, refuses real directories, and is run after an Ego Lite
+  update when onboarding re-creates vendor discovery links. The local router now
+  documents the dry-run, apply and preflight sequence.
 
 ## Where the installer and the app write
 

@@ -131,6 +131,12 @@ class UrlBuilderTests(unittest.TestCase):
          "https://www.google.com/travel/flights?q=Flights%20from%20BCN%20to%20LIS%20on%202027-03-21%20through%202027-03-28&curr=EUR&hl=en"),
         (URLS.skyscanner_search, ("BCN", "LIS", "2027-03-21"), {"ret": "2027-03-28", "adults": 2},
          "https://www.skyscanner.net/transport/flights/bcn/lis/270321/270328/?adultsv2=2&cabinclass=economy&currency=EUR&locale=en-GB&market=ES"),
+        (URLS.opodo_flights_search, ("BCN", "LIS", "2027-03-21"), {"ret": "2027-03-28", "adults": 2},
+         "https://www.opodo.es/travel/#results/type=R;from=BCN;to=LIS;dep=2027-03-21;ret=2027-03-28;adults=2"
+         ";buyPath=FLIGHTS_HOME_SEARCH_FORM;internalSearch=true"),
+        (URLS.opodo_flights_search, ("BCN", "LIS", "2027-03-21"), {"adults": 2},
+         "https://www.opodo.es/travel/#results/type=O;from=BCN;to=LIS;dep=2027-03-21;adults=2"
+         ";buyPath=FLIGHTS_HOME_SEARCH_FORM;internalSearch=true"),
         (URLS.booking_search, ("Lisbon", "2027-03-21", "2027-03-28"), {"adults": 2},
          "https://www.booking.com/searchresults.html?ss=Lisbon&checkin=2027-03-21&checkout=2027-03-28&group_adults=2&no_rooms=1&group_children=0&selected_currency=EUR&lang=en-us"),
         (URLS.booking_search, ("Lisbon", "2027-03-21", "2027-03-25"), {"adults": 2, "property_type": "hostels"},
@@ -185,6 +191,9 @@ class UrlBuilderTests(unittest.TestCase):
         (URLS.google_flights_search, ("BCN", "LIS", "2027-03-28"), {"ret": "2027-03-21"}),
         (URLS.skyscanner_search, ("BCN", "LISN", "2027-03-21"), {}),
         (URLS.skyscanner_search, ("BCN", "LIS", "2027-03-21"), {"adults": 0}),
+        (URLS.opodo_flights_search, ("BCN", "LIS", "21/03/2027"), {}),
+        (URLS.opodo_flights_search, ("BCN", "LIS", "2027-03-28"), {"ret": "2027-03-21"}),
+        (URLS.opodo_flights_search, ("BCN", "LIS", "2027-03-21"), {"adults": 10}),
         (URLS.booking_search, ("Lisbon", "2027-03-28", "2027-03-21"), {}),
         (URLS.booking_search, ("Lisbon", "2027-03-21", "2027-03-25"), {"property_type": "castles"}),
         (URLS.airbnb_search, ("Lisbon", "Portugal", "2027-03-25", "2027-03-21"), {}),
@@ -255,7 +264,7 @@ class TierTableTests(unittest.TestCase):
     def test_table_shape(self) -> None:
         self.assertEqual(set(TABLE["tiers"]), {"T0", "T1", "T2"})
         self.assertEqual(set(TABLE["sites"]), {p.stem for p in packs()})
-        self.assertEqual(sum(len(a) for a in TABLE["sites"].values()), 149)
+        self.assertEqual(sum(len(a) for a in TABLE["sites"].values()), 150)
 
     def test_outbound_and_destructive_actions_are_t2(self) -> None:
         for action in self.MUST_BE_T2:

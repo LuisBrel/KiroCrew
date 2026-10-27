@@ -4,12 +4,11 @@ Browser recipes for **Airbnb** at `www.airbnb.com`. Read `references/sites/commo
 first. Every action here is a read: no account, no login, no booking, no message to a
 host.
 
-**Terms line, read 2026-10-15 — NOT VERIFIED.** Airbnb's own wording on automated
-access was not read in this pass, so this pack records the gap rather than a claim.
-Two things were verified by probing: the search page answered without a challenge on
-this machine, and the site is a commercial platform whose listings are the hosts'
-property. Read Airbnb's terms and record the finding here before reusing this pack
-anywhere it matters.
+**Terms line, read 2026-10-27** — documentation, not a gate. The official Terms of
+Service page was opened and scanned for automated-access wording; no matching visible
+sentence was found in this pass. That is not permission or legal clearance. The site
+is a commercial platform whose listings are the hosts' property: use this pack only
+for the reader's own trip, one result page at a time, and stop on any block.
 
 ## Before you start
 
@@ -86,3 +85,7 @@ console.log(out);
   Stay - Lisbon`, 48 cards read, the page header confirmed `Mar 21 – 25, 2027 · 2
   guests`, and card totals of €255 and €351 appeared with the page marking them as
   totals for the stay.
+- Re-probed 2026-10-27 with Ego Lite 0.6.1.13 for Lisbon with two adults: 48 card
+  elements, no challenge, and stay totals of €480–€616 on the first visible cards.
+- Airbnb Terms of Service: `https://www.airbnb.com/help/article/2908` (opened and
+  scanned 2026-10-27; no matching automated-access sentence was found).

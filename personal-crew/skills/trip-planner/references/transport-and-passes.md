@@ -68,11 +68,31 @@ driving the site, because each one records what the probe actually found:
 |---|---|---|
 | Google Flights | `vendor-skills/ego-browser/references/sites/google-flights.md` | `google_flights_search <from> <to> <date> [ret=<date>]` |
 | Skyscanner | `vendor-skills/ego-browser/references/sites/skyscanner.md` | `skyscanner_search <from> <to> <date> [ret=<date>] [adults=N]` |
+| Opodo | `vendor-skills/ego-browser/references/sites/opodo.md` | `opodo_flights_search <from> <to> <date> [ret=<date>] [adults=N]` |
 | SJ (Swedish rail) | `vendor-skills/ego-browser/references/sites/sj.md` | `sj_journey "<from>" "<to>" <date>` |
 
-Two quirks change the numbers if they are ignored: **Google Flights does not take
-travellers in the URL** — run the pack's `passengers` action first, or the fare you
-read is for one adult; **Skyscanner does**, so a group quote there and a group quote
-on Google Flights are comparable only once both count the same travellers. A site
-that blocks the read is recorded as blocked, and the fallback is an owner-read price
-the user supplies — never a guess, never a snippet.
+### Multi-site best-fare scan
+
+When the request is to find the best flights, or the owner names more than one site,
+scan at least **Google Flights, Opodo and Skyscanner** for the same airports, dates,
+non-stop preference, cabin and traveller count. Add the airline's own site for any
+finalist. A site that blocks the read is recorded as blocked; one readable source is
+evidence, not a multi-site comparison.
+
+Normalise before ranking:
+
+- Google Flights needs its `passengers` action before reading a total;
+- Skyscanner and Opodo carry the adult count in their deep links, but read the
+  traveller control back anyway;
+- Opodo shows a Prime/member headline beside a normal price and states **per
+  passenger**; keep both labels and use the normal price unless the traveller has
+  the membership;
+- Skyscanner can lead with sponsored placements. Label them and never call a
+  sponsored card the best or cheapest organic itinerary;
+- an unlabelled per-person fare never becomes a party total by assumption. Re-read
+  the page and record the party basis.
+
+Keep one result per site in the evidence data. If the sites disagree, keep the
+disagreement and compare the itinerary, baggage, change terms and taxes — not just
+the headline. The fallback for every blocked site is an owner-read price the user
+supplies, never a guess or a snippet.

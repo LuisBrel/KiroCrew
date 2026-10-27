@@ -1,6 +1,6 @@
 {
   "name": "personal-crew",
-  "version": "0.9.1",
+  "version": "0.10.0",
   "displayName": "Personal Crew",
   "description": "Personal Crew is Luis's private single-conductor household assistant: iCloud and Google Workspace, briefings, event and opportunity alerts, dates, deep cultural travel planning with clickable places, and local-only household finance and energy oversight. The conductor starts bounded research workers, asks research-informed customization questions, records durable progress, keeps detailed sources in protected app data, tracks bills, consumption, budgets, debts and instalments, and produces full reports only after explicit approval. It also covers LinkedIn, voice briefs, Protocol source and the vendor-managed Ego Lite adapter.",
   "author": "luisbrel",
@@ -15,6 +15,7 @@
     "Destination-agnostic city cards: researched hooks, plan-specific pitches, known-for cues, activity links and licensed embedded photos or clearly labelled image sources",
     "Deep cultural place guides for every stop and day-trip town: sourced history, people and customs, daily life, small sensory details, respectful etiquette, practical phrases, local stories and a short tell-it-in-60-seconds narrative, with clickable official pages and map/search links",
     "Per-city accommodation shortlists across hotel, hostel, private room, apartment, Airbnb, guesthouse and other stay types, compared on the same party/nights basis with terms and actionable links",
+    "Multi-site flight and stay research: Google Flights, Skyscanner and Opodo flight comparisons plus Booking.com and Airbnb accommodation comparisons, with traveller count, member-price, sponsored-placement, tax and fee bases kept visible",
     "Event-only opportunity alerts for tickets, events, travel and deals: clean owner iMessage through the native route or signed bridge, dashboard fallback, deduplication, cooldowns and honest blocked reads",
     "LinkedIn research, drafting, linting and publishing with a gate at every step, as the LinkedIn section of the ego-browser skill",
     "Session hygiene: the Conductor uses ephemeral workers, files itself into Personal/Conductor, and archives idle personal-assistant canaries under Personal/Archive/Assistant runs without deleting substantive history",

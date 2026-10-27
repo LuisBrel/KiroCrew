@@ -18,6 +18,7 @@ skill's `gapi` CLI is the fallback, or the path when he asks for the API.
 | LinkedIn | the desk, not a sites pack: `references/linkedin/desk.md` (browser steps: `references/linkedin/browser-ops.md`) | none: the desk's own gates |
 | Google Flights | `references/sites/google-flights.md` | none offered: the page is the source |
 | Skyscanner | `references/sites/skyscanner.md` | none offered: read the page |
+| Opodo | `references/sites/opodo.md` | none offered: read the page |
 | Booking.com | `references/sites/booking.md` | none offered: no public API without a partner contract |
 | Airbnb | `references/sites/airbnb.md` | none offered: read the page |
 | Pepe Energy | `references/sites/pepe-energy.md` | private API responses observed in the signed-in page; no public API |

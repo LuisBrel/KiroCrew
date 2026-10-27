@@ -112,7 +112,7 @@ A flagged listing is recorded as a finding and contributes nothing to the plan.
 
 ## Reading a live price
 
-Booking.com is the only lodging site this app has a verified pack for
+Booking.com and Airbnb both have verified lodging packs.
 (`vendor-skills/ego-browser/references/sites/booking.md`, builder
 `booking_search <destination> <checkin> <checkout> [adults=N] [rooms=N]`): destination,
 dates and occupancy are all URL state there. The pack's probe found 25 live cards and
@@ -130,6 +130,23 @@ the plan would claim it had compared hostels when it had not. Airbnb has its own
 `airbnb_search <city> <country> <checkin> <checkout> [adults=N]`) whose cards state a
 **total for the stay** — and whose cleaning and service fees appear later in the flow,
 so the card total is not the full cost and must not be compared as if it were.
+
+### Multi-site best-stay scan
+
+For a best-stay request, compare at least **Booking.com and Airbnb** for the same
+city, dates, party and currency. Read the same stay kind on both where possible
+(hotel room, apartment, private room, hostel bed), then open the property's direct
+page for finalists. Record:
+
+- the whole-stay total and what it includes;
+- taxes, city tax, cleaning, service and mandatory fees;
+- cancellation deadline and prepayment terms;
+- capacity, bedding, kitchen and arrival hours.
+
+Booking sponsored cards and Airbnb promotional discounts stay labelled. Airbnb's
+card total is not final until the fee breakdown is read. A site that blocks the
+read is recorded as blocked; with fewer than two readable stay sources, say the
+comparison is limited rather than inventing a winner.
 
 ## Comparing across types
 

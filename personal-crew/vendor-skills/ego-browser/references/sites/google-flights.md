@@ -127,3 +127,5 @@ the fare.
   `https://www.google.com/travel/flights?q=Flights%20from%20BCN%20to%20LIS%20on%202027-03-21%20through%202027-03-28&curr=EUR&hl=en`:
   no consent wall, no bot check, title `Barcelona to Lisbon | Google Flights`,
   30 rows, EUR fares (€87–€107 on that date).
+- Re-probed 2026-10-27 with Ego Lite 0.6.1.13: the same deep link rendered 30
+  rows, no challenge, with visible round-trip fares from €96–€128.

@@ -81,3 +81,8 @@ console.log(out);
   `div[class*=Itinerary]` matched 13 elements and `a[href*="/transport/flights"]`
   matched 8; `[data-testid=itinerary]` and `[data-testid=price-option]` matched 0,
   so the testid-based selectors documented elsewhere do not work here.
+- Re-probed 2026-10-27 with Ego Lite 0.6.1.13: the page redirected to
+  `www.skyscanner.es`, retained `2 travellers`, and returned nine
+  `div[class*=Itinerary]` rows. The first visible rows were eDreams sponsored
+  placements, not an organic ranking. Keep the sponsored label and do not use this
+  page alone to declare the best fare.

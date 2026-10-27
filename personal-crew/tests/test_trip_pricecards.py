@@ -58,6 +58,12 @@ class PriceCardTests(unittest.TestCase):
         self.assertIn("taxes and fees are included", self.text)
         self.assertIn("sponsored row is not a ranking result", self.text)
 
+    def test_it_prepares_a_multi_site_comparison(self) -> None:
+        for site in ("Google Flights", "Opodo", "Skyscanner", "Booking.com", "Airbnb"):
+            self.assertIn(site, self.text)
+        self.assertIn("Prime/member price", self.text)
+        self.assertIn("cleaning and service fees", self.text)
+
     def test_it_states_that_a_block_is_the_end_of_the_attempt(self) -> None:
         self.assertIn("prove you are human", self.text)
         self.assertIn("works around it", self.text)

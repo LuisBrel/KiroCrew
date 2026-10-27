@@ -84,3 +84,7 @@ console.log(out);
   `https://www.booking.com/searchresults.html?ss=Lisbon&checkin=2027-03-21&checkout=2027-03-28&group_adults=2&no_rooms=1&group_children=0&selected_currency=EUR&lang=en-us`:
   no consent wall, no bot check, title `Booking.com: Hotels in Lisbon. Book your
   hotel now!`, 25 `[data-testid=property-card]` cards, EUR prices.
+- Re-probed 2026-10-27 with Ego Lite 0.6.1.13: 25 property cards, the occupancy
+  read back as `2 adults · 0 children · 1 room`, and no challenge. Prices included
+  examples with and without stated taxes, so the card text still decides whether a
+  total is comparable.

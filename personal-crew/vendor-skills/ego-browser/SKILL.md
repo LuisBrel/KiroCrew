@@ -112,10 +112,10 @@ python3 tools/refresh_ego_browser.py --from /path/to/upgraded/ego-browser
 python3 tools/refresh_ego_browser.py --from /path/to/upgraded/ego-browser --apply
 ```
 
-The first command prints the diff and writes nothing. `--apply` replaces only the
-vendor files; it never writes this file or the local trees and records. Both
-lists are in `UPSTREAM.md`. Then review the diff against
-this file, update `UPSTREAM.md`, and run the app's `tests/test_ego_*.py`.
+The first command prints the diff; the second imports vendor files. Review against
+this file, update `UPSTREAM.md`, and run `tests/test_ego_*.py`. Ego updates recreate
+discovery links, so run `tools/repair_discovery_links.py`, then `--apply`, then
+preflight. It backs up originals and refuses real directories.
 
 ## 8. LinkedIn
 

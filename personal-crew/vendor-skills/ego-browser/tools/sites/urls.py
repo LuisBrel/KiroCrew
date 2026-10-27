@@ -457,6 +457,7 @@ def github_search(query: str, kind: str = "repositories") -> str:
 
 GOOGLE_FLIGHTS = "https://www.google.com/travel/flights"
 SKYSCANNER = "https://www.skyscanner.net"
+OPODO = "https://www.opodo.es/travel/#results"
 BOOKING = "https://www.booking.com"
 AIRBNB = "https://www.airbnb.com"
 IATA = re.compile(r"[A-Z]{3}")
@@ -522,6 +523,40 @@ def skyscanner_search(origin: str, destination: str, depart: str, ret: str | Non
         "adultsv2": int(adults), "cabinclass": "economy", "currency": currency,
         "locale": locale, "market": market,
     })
+
+
+def opodo_flights_search(origin: str, destination: str, depart: str, ret: str | None = None,
+                         adults: int = 1) -> str:
+    """Opodo Spain flight results. Route, dates and adults are URL state (verified 2026-10-27).
+
+    The results app is under `/travel/#results/`; both airport codes and Opodo's
+    internal numeric airport ids work in `from` and `to`. This builder deliberately
+    uses the stable IATA codes. Opodo's displayed headline can be a Prime/member
+    price and is per passenger, so the site pack reads both prices and the basis.
+    """
+    _check(depart, ISO_DAY, "depart (YYYY-MM-DD)")
+    if ret is not None:
+        _check(ret, ISO_DAY, "ret (YYYY-MM-DD)")
+        if ret < depart:
+            raise ValueError("ret must not be before depart")
+    origin_code = _check(_text(origin, "origin", 40).upper(), IATA, "origin (IATA code)")
+    dest_code = _check(_text(destination, "destination", 40).upper(), IATA, "destination (IATA code)")
+    if not 1 <= int(adults) <= 9:
+        raise ValueError("adults must be 1-9")
+    parts = [
+        f"type={'R' if ret else 'O'}",
+        f"from={origin_code}",
+        f"to={dest_code}",
+        f"dep={depart}",
+    ]
+    if ret:
+        parts.append(f"ret={ret}")
+    parts.extend([
+        f"adults={int(adults)}",
+        "buyPath=FLIGHTS_HOME_SEARCH_FORM",
+        "internalSearch=true",
+    ])
+    return OPODO + "/" + ";".join(parts)
 
 
 def booking_search(destination: str, checkin: str, checkout: str, adults: int = 2,

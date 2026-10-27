@@ -3,6 +3,28 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.10.0 — 2026-10-27: multi-site travel scans and managed browser discovery
+
+- Trip Desk now provides a multi-site best-fare scan across Google Flights,
+  Skyscanner and Opodo, and a best-stay scan across Booking.com and Airbnb.
+  Normal/member prices, sponsored placements, traveller counts, taxes, cleaning
+  and service fees stay separately labelled; a blocked source is recorded rather
+  than bypassed.
+- Added the Opodo Spain site pack and `opodo_flights_search` deep-link builder for
+  round-trip and one-way searches. Route, dates and adult count are URL state;
+  itinerary cards expose separate Prime/member and normal per-passenger prices.
+- Re-probed the flight and stay packs on Ego Lite 0.6.1.13. Google Flights returned
+  30 rows, Skyscanner redirected to the Spain market with two travellers and
+  sponsored placements first, Booking.com returned 25 property cards, Airbnb
+  returned 48 listings, and Opodo returned live itinerary cards for one and two
+  adults in both round-trip and one-way searches.
+- Price cards now tell the owner to compare the same sites, dates, party and
+  trip type instead of accepting one comparison-site headline.
+- The Personal Crew browser preflight is green with no duplicate-skill warning.
+  The Ego Lite installer-created discovery links in the agent homes now point to
+  the guarded Personal Crew router; the original vendor links are retained in a
+  timestamped recovery folder.
+
 ## 0.9.1 — 2026-10-24: reproducible briefing runtime
 
 - Added an explicit app-owned Python dependency bootstrap for the briefing
