@@ -1,6 +1,6 @@
 # Personal Crew
 
-Version 0.11.0 ([CHANGELOG.md](CHANGELOG.md)).
+Version 0.11.1 ([CHANGELOG.md](CHANGELOG.md)).
 
 A KiroCrew App Kit package that installs Luis's personal-assistant skills, four
 agents (`personal-assistant`, which performs general selected work, `travel-agent`,
@@ -43,6 +43,9 @@ normal workflow.
 `Personal/travel-agent` is the direct travel desk. It has a fixed read-only source
 set for flights and stays and is pinned to the local `qwen3.8-27b-solstice-oq4e`
 route. It never books, pays, holds or invents an unsupported comparison site.
+Each travel chat files itself under
+`Personal/travel-agent/<YYYY-MM>-<origin>-<destination>`; chats awaiting intake
+use `Personal/travel-agent/Unsorted`. Canary sessions do not stay at the top level.
 
 Completed assistant canaries are filed under `Personal/Archive/Assistant runs`
 rather than left as top-level `New Session…` rows. The conductor uses ephemeral
@@ -82,7 +85,7 @@ own capability-specific dependency profiles.
 | `agents/personal-crew-conductor.json` | Single front door: owns phases, starts bounded app-owned background tasks, records progress in KiroCrew's session ledger, explains the app and configures it through `backend/configure.py` after a diff and Luis's yes | — |
 | `ui/` (`index.mjs`, `panel.mjs`, `panel.css`) | The dashboard page **Apps › Personal Crew**: brief sources and channels, Discover, skills, parameters, LinkedIn (read-only posting safety), edit journal | Any host with the KiroCrew dashboard; no build step |
 | `backend/` | The page's routes (`backend.hooks.routes`, dashboard user only) and `configure.py`, the same validated writes as a CLI | Inside the KiroCrew gateway; a gateway restart loads it |
-| `setup/session-folders`, `setup/session-folders.json` | First-run skill that adds Personal, Conductor, personal-assistant, travel-agent, finance-analyst and the collapsed Assistant-runs archive to the session sidebar (creates only). The Conductor is the normal finance path; a direct finance chat must still prove the exact local model before reading data | Any host |
+| `setup/session-folders`, `setup/session-folders.json` | First-run skill that adds Personal, Conductor, personal-assistant, travel-agent with an Unsorted child, finance-analyst and the collapsed Assistant-runs archive to the session sidebar (creates only). Travel chats add one trip child under their agent folder. The Conductor is the normal finance path; a direct finance chat must still prove the exact local model before reading data | Any host |
 | `sops/mail-triage.md` | The one copy of the mail rules shared by `apple` and `google-workspace` | — |
 | `sops/venue-verification.md` | The one copy of the venue-verification contract (five facts, source ladder, recording rule, unverified label, no override) shared by `date-planner` and `trip-planner` | — |
 | `github-public-skills/i-have-adhd` | Third-party output policy for an ADHD reader (MIT, `ayghri/i-have-adhd`). Its front matter says `always: true`, so it loads in every session once installed; provenance and local changes are in its `UPSTREAM.md` | — |

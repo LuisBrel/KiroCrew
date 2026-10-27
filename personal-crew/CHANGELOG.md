@@ -3,6 +3,18 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.11.1 — 2026-10-27: nested travel sessions and deterministic scans
+
+- Travel-agent chats now file themselves under
+  `Personal/travel-agent/<YYYY-MM>-<origin>-<destination>`; an
+  `Personal/travel-agent/Unsorted` child holds chats that have not reached intake.
+- Existing travel readiness canaries are filed into their own
+  `2027-03-BCN-LIS` trip folder instead of appearing as top-level sessions.
+- Travel work now uses a preflight-checked, deterministic five-site scanner that
+  builds documented deep links, sets the Google traveller count, reads one
+  result page per site and returns JSON. The model no longer hand-writes Ego
+  selectors or browser form steps.
+
 ## 0.11.0 — 2026-10-27: dedicated travel agent
 
 - Added `travel-agent` as a first-class read-only Trip Desk worker, with its own

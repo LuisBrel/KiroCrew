@@ -108,6 +108,9 @@ class DeliveryWiringTests(unittest.TestCase):
         self.assertIn("Before using one site", prompt)
         self.assertIn("scripts/travel_scan.py", prompt)
         self.assertIn("never hand-build Ego JavaScript", prompt)
+        self.assertIn("Personal/travel-agent/<YYYY-MM>-<origin>-<destination>", prompt)
+        self.assertIn("Personal/travel-agent/Unsorted", prompt)
+        self.assertIn("@kirocrew-dashboard/chat_folder_file_self", spec["tools"])
         self.assertIn("Do not call a skill_search tool", prompt)
         self.assertIn("Never book, hold, freeze a price, pay", prompt)
         for caveat in (
@@ -135,6 +138,21 @@ class DeliveryWiringTests(unittest.TestCase):
             "blocked",
         ):
             self.assertIn(caveat, contract)
+
+    def test_travel_sessions_have_a_nested_trip_folder_contract(self) -> None:
+        folders = json.loads(
+            (APP / "setup" / "session-folders.json").read_text(encoding="utf-8")
+        )["folders"]
+        rows = {row["path"]: row["default_agent"] for row in folders}
+        self.assertEqual(rows["Personal/travel-agent"], "travel-agent")
+        self.assertEqual(rows["Personal/travel-agent/Unsorted"], "travel-agent")
+        hygiene = flat(
+            (APP / "skills" / "session-hygiene" / "SKILL.md").read_text(
+                encoding="utf-8"
+            )
+        )
+        self.assertIn("Personal/travel-agent/<YYYY-MM>-<origin>-<destination>", hygiene)
+        self.assertIn("Move each travel-agent session into its matching trip folder", hygiene)
 
     def test_final_edition_has_a_workspace_approval_latch(self) -> None:
         skill = flat((SKILL_DIR / "SKILL.md").read_text(encoding="utf-8"))

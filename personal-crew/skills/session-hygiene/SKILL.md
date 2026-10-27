@@ -16,6 +16,11 @@ chats.
 
 - `Personal/Conductor`: the single user-facing front door.
 - `Personal/personal-assistant`: optional direct specialist access.
+- `Personal/travel-agent`: the travel app folder.
+- `Personal/travel-agent/<YYYY-MM>-<origin>-<destination>`: the one folder for each
+  trip and every travel-agent chat about it.
+- `Personal/travel-agent/Unsorted`: a travel chat awaiting enough intake to name
+  its trip folder.
 - `Personal/finance-analyst`: optional direct access, allowed only on the exact
   local Qwen model.
 - `Personal/Archive/Assistant runs`: completed canaries, acceptance runs and other
@@ -34,8 +39,9 @@ request and a verified local-model selection.
    actively owned session.
 3. Rename vague `New Session…` rows to a concrete purpose derived from their key or
    verified content. Do not invent a purpose from appearance alone.
-4. Move idle Personal Crew sessions into the matching archive folder. Preserve
-   transcripts; moving is the default.
+4. Move each travel-agent session into its matching trip folder under
+   `Personal/travel-agent/`. Move other idle Personal Crew sessions into the
+   matching archive folder. Preserve transcripts; moving is the default.
 5. Close a session only when it is empty, or Luis explicitly named that exact
    session for closing. Do not turn “organize my chats” into blanket deletion.
 6. Re-read the folder tree and affected slots after each batch and report exactly
