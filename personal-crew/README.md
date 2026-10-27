@@ -1,12 +1,13 @@
 # Personal Crew
 
-Version 0.10.0 ([CHANGELOG.md](CHANGELOG.md)).
+Version 0.11.0 ([CHANGELOG.md](CHANGELOG.md)).
 
-A KiroCrew App Kit package that installs Luis's personal-assistant skills, three
-agents (`personal-assistant`, which performs general selected work, `finance-analyst`,
-which handles private household money and energy locally, and
-`personal-crew-conductor`, the single front door that runs phases, starts bounded
-background tasks, records durable state and configures the app), and the
+A KiroCrew App Kit package that installs Luis's personal-assistant skills, four
+agents (`personal-assistant`, which performs general selected work, `travel-agent`,
+which performs the read-only multi-site Trip Desk work, `finance-analyst`, which
+handles private household money and energy locally, and `personal-crew-conductor`,
+the single front door that runs phases, starts bounded background tasks, records
+durable state and configures the app), and the
 mail-triage and venue-verification SOPs the skills share. It has a dashboard page (`ui/`) whose routes run
 in-gateway through `backend.hooks` (`backend/routes.py`); it has no MCP server and
 registers no cron. The conductor has scoped host background-spawn access for
@@ -22,7 +23,7 @@ unregistered; one generic zero-model opportunity watcher may be registered.
 ## Single-conductor mode
 
 Open `Personal/Conductor` and state the task once. The conductor can start
-app-owned `personal-assistant` or `finance-analyst` background tasks through
+app-owned `personal-assistant`, `travel-agent` or `finance-analyst` background tasks through
 KiroCrew's subagent manager, inspect their status and return one consolidated answer. It records the
 phase, next action, worker ids and artifact pointers in this session's KiroCrew
 ledger, so compaction or a restart does not rely on memory.
@@ -38,6 +39,10 @@ external action.
 `Personal/personal-assistant` remains optional direct specialist access for
 debugging or a deliberately isolated one-off task. It is not required for the
 normal workflow.
+
+`Personal/travel-agent` is the direct travel desk. It has a fixed read-only source
+set for flights and stays and is pinned to the local `qwen3.8-27b-solstice-oq4e`
+route. It never books, pays, holds or invents an unsupported comparison site.
 
 Completed assistant canaries are filed under `Personal/Archive/Assistant runs`
 rather than left as top-level `New Session…` rows. The conductor uses ephemeral
@@ -68,13 +73,14 @@ own capability-specific dependency profiles.
 | `personal/` | Import alias so `personal.protocol.*` resolves to `personal-protocol/protocol/` without a symlink | — |
 | `lib/` | Shared libraries: Agent Core, sloplib and source verification, moved from the agents repository's `tools/` on 2026-10-01; see [`lib/README.md`](lib/README.md) | Portable source; used by the briefing engine, managed mail sending and learning-hub's PDF intake |
 | `agents/personal-assistant.json` | Performs a selected personal task or a bounded background research lane and returns sourced results | — |
+| `agents/travel-agent.json` | Read-only multi-site Trip Desk worker for flights, stays, routes and price comparisons. It is pinned to the local Solstice route, reads the installed travel packs before answering, and refuses unsupported sites or booking actions | Advertised local `local-models/qwen3.8-27b-solstice-oq4e` |
 | `agents/finance-analyst.json` | Local-only private finance and energy analyst. It uses the deterministic finance CLI and refuses cloud fallback for sensitive interpretation | Advertised local `qwen::qwen3.8-27b-solstice-oq4e`. The Conductor uses `finance.py review-local`, which verifies the loopback oMLX route itself |
 | `skills/session-hygiene` | Files idle Personal Crew canaries under `Personal/Archive/Assistant runs`, protects substantive/running/linked chats and closes only exact empty or explicitly named sessions | Requires the conductor's approval-gated session lifecycle tools |
 | `skills/personal-crew` | The conductor's own skill: how the app works, the first-run setup (who does each step) and every `backend/configure.py` action with its arguments. Read-only on the page and to `skill.save`, so the conductor cannot loosen its own posting guard; `tests/test_conductor_coverage.py` fails when an action is missing from it | Any host |
 | `agents/personal-crew-conductor.json` | Single front door: owns phases, starts bounded app-owned background tasks, records progress in KiroCrew's session ledger, explains the app and configures it through `backend/configure.py` after a diff and Luis's yes | — |
 | `ui/` (`index.mjs`, `panel.mjs`, `panel.css`) | The dashboard page **Apps › Personal Crew**: brief sources and channels, Discover, skills, parameters, LinkedIn (read-only posting safety), edit journal | Any host with the KiroCrew dashboard; no build step |
 | `backend/` | The page's routes (`backend.hooks.routes`, dashboard user only) and `configure.py`, the same validated writes as a CLI | Inside the KiroCrew gateway; a gateway restart loads it |
-| `setup/session-folders`, `setup/session-folders.json` | First-run skill that adds Personal, Conductor, personal-assistant, finance-analyst and the collapsed Assistant-runs archive to the session sidebar (creates only). The Conductor is the normal finance path; a direct finance chat must still prove the exact local model before reading data | Any host |
+| `setup/session-folders`, `setup/session-folders.json` | First-run skill that adds Personal, Conductor, personal-assistant, travel-agent, finance-analyst and the collapsed Assistant-runs archive to the session sidebar (creates only). The Conductor is the normal finance path; a direct finance chat must still prove the exact local model before reading data | Any host |
 | `sops/mail-triage.md` | The one copy of the mail rules shared by `apple` and `google-workspace` | — |
 | `sops/venue-verification.md` | The one copy of the venue-verification contract (five facts, source ladder, recording rule, unverified label, no override) shared by `date-planner` and `trip-planner` | — |
 | `github-public-skills/i-have-adhd` | Third-party output policy for an ADHD reader (MIT, `ayghri/i-have-adhd`). Its front matter says `always: true`, so it loads in every session once installed; provenance and local changes are in its `UPSTREAM.md` | — |

@@ -91,6 +91,12 @@ class OneOwnerTests(unittest.TestCase):
                 self.assertIn("qwen::qwen3.8-27b-solstice-oq4e", agent["prompt"])
                 self.assertIn("Never fall back", agent["prompt"])
                 continue
+            if agent["name"] == "travel-agent":
+                # Travel uses the browser adapter's read-only site packs but does
+                # not own LinkedIn work.
+                self.assertIn("ego-browser", agent.get("skills", []))
+                self.assertNotIn("every LinkedIn task", agent["prompt"])
+                continue
             owners += 1
             self.assertIn("ego-browser", agent["skills"])
             self.assertIn("every LinkedIn task", agent["prompt"])

@@ -42,6 +42,10 @@ def flat(text: str) -> str:
     return " ".join(text.split())
 
 
+def spec_named(name: str) -> dict:
+    return next(spec for _, spec in agent_specs() if spec.get("name") == name)
+
+
 class DeliveryWiringTests(unittest.TestCase):
     def test_someone_still_promises_the_notification(self) -> None:
         # If the promise is dropped the grant below must go too, so the pair is
@@ -73,15 +77,34 @@ class DeliveryWiringTests(unittest.TestCase):
         self.assertIn("If the tool is not mounted, say exactly that and stop", text)
 
     def test_the_trip_agent_waits_for_review_before_the_full_audit_edition(self) -> None:
-        prompt = flat(next(
-            spec["prompt"]
-            for _, spec in agent_specs()
-            if spec.get("name") == "personal-assistant"
-        ))
-        self.assertIn("Trip search is phased", prompt)
-        self.assertIn("Broad discovery across all research lanes comes first", prompt)
-        self.assertIn("normal review artifact is the pocket field guide", prompt)
-        self.assertIn("full/final edition requires `trip.py approve-final`", prompt)
+        assistant = flat(spec_named("personal-assistant")["prompt"])
+        self.assertIn("Trip search is phased", assistant)
+        self.assertIn("Broad discovery across all research lanes comes first", assistant)
+        self.assertIn("normal review artifact is the pocket field guide", assistant)
+        self.assertIn("full/final edition requires `trip.py approve-final`", assistant)
+
+        travel = flat(spec_named("travel-agent")["prompt"])
+        self.assertIn("stop at its intake and priced-shortlist gates", travel)
+        self.assertIn("Never render the full evidence edition", travel)
+
+    def test_travel_agent_has_a_fixed_read_only_source_contract(self) -> None:
+        spec = spec_named("travel-agent")
+        prompt = flat(spec["prompt"])
+        self.assertEqual(
+            spec["model"], "local-models/qwen3.8-27b-solstice-oq4e"
+        )
+        self.assertEqual(set(spec["skills"]), {"trip-planner", "ego-browser"})
+        self.assertNotIn("execute_bash", spec["allowedTools"])
+        for site in (
+            "Google Flights", "Skyscanner", "Opodo",
+            "Booking.com", "Airbnb",
+        ):
+            self.assertIn(site, prompt)
+        for unsupported in ("Kayak", "Momondo", "Expedia", "Hotels.com", "Hostelworld"):
+            self.assertIn(unsupported, prompt)
+        self.assertIn("with fs_read, not shell cat", prompt)
+        self.assertIn("Do not call a skill_search tool", prompt)
+        self.assertIn("Never book, hold, freeze a price, pay", prompt)
 
     def test_final_edition_has_a_workspace_approval_latch(self) -> None:
         skill = flat((SKILL_DIR / "SKILL.md").read_text(encoding="utf-8"))

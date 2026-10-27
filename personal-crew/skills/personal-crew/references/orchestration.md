@@ -8,8 +8,9 @@ the conductor owns the task, sequence, approvals and final consolidation.
 - Keep the user in the `Personal/Conductor` chat.
 - Do not tell the person to open `personal-assistant` or another specialist chat for
   ordinary work.
-- Start internal background tasks with `spawn_run` and a `tasks` array naming only
-  `personal-assistant` for general errands and travel.
+- Start internal background tasks with `spawn_run` and a `tasks` array naming
+  `personal-assistant` for general errands and `travel-agent` for every travel,
+  flight, fare, lodging or browser-scan lane.
 - Split independent research into small waves. For travel, one lane per worker:
   transport, lodging, places/day trips, events, food, local transport, access/money,
   safety/health, dependencies/contacts, and final cross-check.

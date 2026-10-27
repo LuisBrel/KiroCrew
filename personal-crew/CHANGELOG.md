@@ -3,6 +3,19 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.11.0 — 2026-10-27: dedicated travel agent
+
+- Added `travel-agent` as a first-class read-only Trip Desk worker, with its own
+  `Personal/travel-agent` sidebar folder and a pinned local
+  `local-models/qwen3.8-27b-solstice-oq4e` route.
+- The agent must open the installed Trip Desk and ego-browser files with
+  `fs_read` before quoting travel workflow, websites or price rules. Its flight
+  set is Google Flights, Skyscanner and Opodo; its stay set is Booking.com and
+  Airbnb; airline and property direct pages are reserved for finalists.
+- Unsupported comparison sites are refused, shell reads do not substitute for
+  instruction receipts, and booking, price holds, payment, sign-in and challenge
+  bypasses remain outside the agent.
+
 ## 0.10.0 — 2026-10-27: multi-site travel scans and managed browser discovery
 
 - Trip Desk now provides a multi-site best-fare scan across Google Flights,
