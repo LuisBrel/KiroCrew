@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "app": "local-models",
+  "folders": [
+    {
+      "path": "Local Models",
+      "default_agent": null
+    },
+    {
+      "path": "Local Models/Conductor",
+      "default_agent": "local-models-conductor"
+    }
+  ]
+}

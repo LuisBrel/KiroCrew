@@ -48,7 +48,8 @@ def test_apple_entry_skill_folders_carry_the_app_prefix() -> None:
 
 def test_the_shared_session_folders_skill_is_byte_identical_in_every_app() -> None:
     owners = sorted(flat_names()["session-folders"])
-    assert len(owners) == 9
+    expected = sorted(path.parent.name for path in ROOT.glob("*/app.json"))
+    assert owners == expected
     first = files_of(ROOT / owners[0] / "setup" / "session-folders")
     assert first
     for app in owners[1:]:

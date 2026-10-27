@@ -1,6 +1,6 @@
 # Local notes: where this App Kit text disagrees with the apps in this repo
 
-Local addendum only. Every other file in this folder is vendored KiroCrew Core text and stays exactly as Core wrote it (decision D-L1, `tests/test_cross_app.py`); read it together with this page. Paths below are relative to the repository root. Checked against the nine `<app>/app.json` files and their agent JSONs on 2026-10-08.
+Local addendum only. Every other file in this folder is vendored KiroCrew Core text and stays exactly as Core wrote it (decision D-L1, `tests/test_cross_app.py`); read it together with this page. Paths below are relative to the repository root. Checked against the current `<app>/app.json` files and their agent JSONs on 2026-10-08.
 
 ## Manifest fields (manifest-reference.md)
 
@@ -49,4 +49,4 @@ Documented and used as described: `jobFamilies`, `useCases`, `highlights`, `conf
 
 ## Changes needed elsewhere
 
-`docs/kirocrew-app-kit/session-folders/session_folders.py` module docstring says only `kirocrew-conductor` creates the folders, while `SKILL.md` beside it says the app's own conductor runs it first. The file must stay byte-identical with the nine `<app>/setup/session-folders/session_folders.py` copies (`tests/test_session_folders.py`), so it is not edited here.
+`docs/kirocrew-app-kit/session-folders/session_folders.py` module docstring says only `kirocrew-conductor` creates the folders, while `SKILL.md` beside it says the app's own conductor runs it first. The file must stay byte-identical with every `<app>/setup/session-folders/session_folders.py` copy (`tests/test_session_folders.py`), so it is not edited here.

@@ -1,0 +1,1061 @@
+#!/usr/bin/env python3
+"""qwen_supervisor.py -- load-on-demand / unload-when-idle supervisor for the
+local Qwen model servers.
+
+Implements the interface contract in ``AUTONOMY-SPEC.md`` (v1). Stdlib only.
+Binds 127.0.0.1 only. Reuses the existing launcher/stop scripts by shelling
+out; it never rewrites engine flags.
+
+Endpoints (all JSON):
+  GET  /healthz                 -> {"ok": true, "version": 3}
+  GET  /status                  -> {"ok": true, "ttl": ..., "models": {...},
+                                    "policy": {...}}
+  GET  /v1/models               -> OpenAI-compatible advertised model catalog
+  POST /ensure {"model","wait"} -> 200 {"ok":true,...,"started":bool,"waited":f}
+                                   | 404 unknown_model | 409 policy | 503 timeout
+  POST /touch  {"model"}        -> {"ok": true} | 404
+  POST /stop   {"model"|"all"}  -> {"ok": true, "stopped": [...]} | 404
+  POST /v1/chat/completions     -> ensure the requested model, then proxy the
+                                   OpenAI-compatible request to its local server
+  POST /v1/responses            -> the same lifecycle/proxy contract
+
+Config env: QWEN_IDLE_TTL_SECONDS (600), QWEN_REAP_INTERVAL_SECONDS (30),
+QWEN_SUPERVISOR_PORT (8199), QWEN_SUPERVISOR_LOG (<dir>/supervisor.log).
+"""
+
+from __future__ import annotations
+
+import http.client
+import json
+import logging
+import logging.handlers
+import os
+import signal
+import socket
+import subprocess
+import sys
+import threading
+import time
+import urllib.error
+import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+DIR = os.path.dirname(os.path.abspath(__file__))
+#: 3 adds the OpenAI-compatible load-on-demand proxy OpenCode uses.
+VERSION = 3
+LOG_MAX_BYTES = 2 * 1024 * 1024
+LOG_BACKUPS = 3
+LOOPBACK = "127.0.0.1"
+
+
+def _env_num(name: str, default: float) -> float:
+    raw = os.environ.get(name, "")
+    raw = raw.strip()
+    if not raw:
+        return float(default)
+    try:
+        return float(raw)
+    except ValueError:
+        return float(default)
+
+
+IDLE_TTL = _env_num("QWEN_IDLE_TTL_SECONDS", 600)
+REAP_INTERVAL = _env_num("QWEN_REAP_INTERVAL_SECONDS", 30)
+
+#: Per-model idle-TTL overrides, in seconds. ``0`` means NEVER idle-reap this
+#: model. Flash-Next (the 84 GiB llama.cpp server) defaults to 0 because a cold
+#: reload is minutes, not seconds (measured 2026-10-02: >10 min and still
+#: reading; its engine now lives on the internal SSD at
+#: ~/runtime/unsloth/llama.cpp, which fixed the old /Volumes/external stall):
+#: reaping it to save RAM buys a far worse next turn. The MLX models load in
+#: ~1-2 s, so they keep the global TTL. Override with QWEN_IDLE_TTL_FLASH_SECONDS.
+PER_MODEL_TTL = {
+    "qwen3.8-flash-next": _env_num("QWEN_IDLE_TTL_FLASH_SECONDS", 0),
+}
+SUPERVISOR_PORT = int(_env_num("QWEN_SUPERVISOR_PORT", 8199))
+LOG_PATH = os.environ.get("QWEN_SUPERVISOR_LOG") or os.path.join(DIR, "supervisor.log")
+# Bounded safety nets (not part of the contract surface).
+START_MAX_SECONDS = _env_num("QWEN_START_MAX_SECONDS", 240)
+#: How long the stop script may run. It bounds its OWN waits at 30s SIGTERM +
+#: 60s post-SIGKILL = 90s worst case, so this must be strictly larger -- at the
+#: old value of exactly 90 the supervisor killed a legitimately slow unload at
+#: the boundary and reported `stop_failed`, which then refused every heavy start.
+STOP_SCRIPT_TIMEOUT = _env_num("QWEN_STOP_SCRIPT_TIMEOUT_SECONDS", 200)
+STOP_CONFIRM_SECONDS = _env_num("QWEN_STOP_CONFIRM_SECONDS", 45)
+PROBE_TIMEOUT = _env_num("QWEN_PROBE_TIMEOUT_SECONDS", 2.0)
+MAX_RESIDENT = 2
+MAX_PROXY_BODY_BYTES = 64 * 1024 * 1024
+
+# Fixed model table (ports / launchers / stop scripts per AUTONOMY-SPEC.md).
+MODEL_TABLE = {
+    "qwen3.8-flash-next": {
+        "port": 8090,
+        "launch": ["launchers/server.sh"],
+        "stop": ["launchers/stop-server.sh"],
+        "pidfile": "server.pid",
+        "stdio": "server.log",
+        "blocking_launch": False,
+        "weight": "HEAVY",
+        "weight_detail": "HEAVY(~84 GiB)",
+    },
+    # One oMLX server serves Bolt + Lightning + Solstice on :8095. This entry
+    # owns that server's lifecycle; the individual model ids are advertised to
+    # Kiro Crew through qwen_models.py.
+    "ternary-bonsai-2-27b": {
+        "port": 8097,
+        "launch": ["launchers/bonsai-server.sh"],
+        "stop": ["launchers/bonsai-stop.sh"],
+        "pidfile": "bonsai.pid",
+        "stdio": "bonsai.log",
+        "blocking_launch": False,
+        "weight": "LIGHT",
+        "weight_detail": "LIGHT(~11.4 GiB)",
+    },
+    "nemotron-3.5-bolt-74b-a9b": {
+        "port": 8095,
+        "launch": ["launchers/bolt-server.sh"],
+        "stop": ["launchers/bolt-stop.sh"],
+        "pidfile": "bolt.pid",
+        "stdio": "bolt.log",
+        "blocking_launch": False,
+        "weight": "HEAVY",
+        "weight_detail": "HEAVY(~30 GiB)",
+    },
+}
+
+
+#: Models that must never be resident together (each is tens of GB).
+HEAVY_EXCLUSIVE = ["qwen3.8-flash-next", "nemotron-3.5-bolt-74b-a9b"]
+
+
+#: Advertised model ids that share ONE server with an owner entry above.
+#:
+#: oMLX (:8095) is a multi-model server that discovers every model under
+#: ``--model-dir`` and does its own LRU residency management, so Bolt,
+#: Lightning and Solstice are all served by the single ``bolt-server.sh``
+#: process. OpenCode asks the supervisor's OpenAI-compatible proxy for the
+#: ADVERTISED id, which is not the owner id, so the proxy resolves it here.
+#:
+#: An alias never launches anything of its own: it resolves to the owner entry
+#: and only guarantees that owner server is up. Which of the owner's models is
+#: actually resident is oMLX's decision (LRU), not the supervisor's.
+ALIASES = {
+    "nemotron-3.5-lightning-30b-a3b": "nemotron-3.5-bolt-74b-a9b",
+    "nemotron-3.5-lightning-30b-a3b-mtp": "nemotron-3.5-bolt-74b-a9b",
+    "solstice-27b-oQ4e": "nemotron-3.5-bolt-74b-a9b",
+    "qwen3.8-27b-solstice-oq4e": "nemotron-3.5-bolt-74b-a9b",
+    # Retired spelling, kept because saved sessions still carry it.
+    "qwen3.8-27b-solstice-oq8e": "nemotron-3.5-bolt-74b-a9b",
+    "mtplx-bonsai-2-27b-optimized-speed": "ternary-bonsai-2-27b",
+}
+
+#: Advertised ids whose text differs from the id their model server accepts.
+#:
+#: Resolving an alias chooses the right owner process, but the request body still
+#: carries the client-facing id. Rewriting that field before proxying keeps the
+#: aliases usable without changing the owner's own wire contract.
+WIRE_IDS = {
+    "qwen3.8-27b-solstice-oq4e": "solstice-27b-oQ4e",
+    "qwen3.8-27b-solstice-oq8e": "solstice-27b-oQ4e",
+}
+
+#: OpenAI-compatible catalog served by GET /v1/models. OpenCode names these
+#: same ids in its provider block; the supervisor resolves each to the owner
+#: process above and calls ``ensure`` before forwarding a completion.
+ADVERTISED_MODELS = {
+    "qwen3.8-flash-next": {
+        "context": 262144,
+        "name": "Qwen3.8 Flash-Next",
+    },
+    "nemotron-3.5-bolt-74b-a9b": {
+        "context": 262144,
+        "name": "Nemotron 3.5 Bolt 74B",
+    },
+    "nemotron-3.5-lightning-30b-a3b-mtp": {
+        "context": 1048576,
+        "name": "Nemotron 3.5 Lightning 30B",
+    },
+    "solstice-27b-oQ4e": {
+        "context": 1048576,
+        "name": "Qwen 3.8 Solstice 27B Q4",
+    },
+    "qwen3.8-27b-solstice-oq4e": {
+        "context": 1048576,
+        "name": "Qwen 3.8 Solstice 27B Q4",
+    },
+    "mtplx-bonsai-2-27b-optimized-speed": {
+        "context": 262144,
+        "name": "Ternary Bonsai 2 27B",
+    },
+}
+
+
+# --------------------------------------------------------------------------- #
+# logging
+# --------------------------------------------------------------------------- #
+_log = logging.getLogger("qwen_supervisor")
+_log.setLevel(logging.INFO)
+_log.propagate = False
+
+
+def _setup_logging() -> None:
+    fmt = logging.Formatter("%(asctime)s %(levelname)s %(message)s", datefmt="%Y-%m-%dT%H:%M:%S%z")
+    fh = logging.handlers.RotatingFileHandler(
+        LOG_PATH, maxBytes=LOG_MAX_BYTES, backupCount=LOG_BACKUPS, encoding="utf-8"
+    )
+    fh.setFormatter(fmt)
+    sh = logging.StreamHandler(sys.stdout)
+    sh.setFormatter(fmt)
+    _log.addHandler(fh)
+    _log.addHandler(sh)
+
+
+def _logevent(event: str, model: str = "", detail: str = "", level: int = logging.INFO) -> None:
+    _log.log(level, "event=%s model=%s detail=%s", event, model or "-", detail or "-")
+
+
+def _num(value):
+    if isinstance(value, float) and value.is_integer():
+        return int(value)
+    return value
+
+
+# --------------------------------------------------------------------------- #
+# probes
+# --------------------------------------------------------------------------- #
+def _is_json(text: str) -> bool:
+    if not text:
+        return False
+    try:
+        json.loads(text)
+        return True
+    except ValueError:
+        return False
+
+
+def _http_get(port: int, path: str, timeout: float):
+    """Return (status_code, body) or (None, "") on connection failure."""
+    url = "http://%s:%d%s" % (LOOPBACK, port, path)
+    req = urllib.request.Request(url, method="GET")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            body = resp.read(65536).decode("utf-8", "replace")
+            return int(resp.status), body
+    except urllib.error.HTTPError as exc:
+        return int(exc.code), ""
+    except (urllib.error.URLError, OSError, ValueError):
+        return None, ""
+
+
+def _port_open(port: int, timeout: float = 0.75) -> bool:
+    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    sock.settimeout(timeout)
+    try:
+        return sock.connect_ex((LOOPBACK, port)) == 0
+    finally:
+        sock.close()
+
+
+def _healthy(port: int) -> bool:
+    """Healthy == HTTP 200 with a JSON body on /health (covers llama.cpp
+    `{"status":"ok"}` and mlx-lm), falling back to /v1/models for servers
+    without a /health route. Connection-refused => down."""
+    code, body = _http_get(port, "/health", PROBE_TIMEOUT)
+    if code is None:
+        return False
+    if code == 200:
+        if _is_json(body):
+            return True
+        return '"status":"ok"' in body.replace(" ", "")
+    if code == 404:
+        code2, body2 = _http_get(port, "/v1/models", PROBE_TIMEOUT)
+        return code2 == 200 and _is_json(body2)
+    return False
+
+
+class PolicyError(Exception):
+    """Raised when the memory policy cannot be satisfied (conflict not stoppable)."""
+
+
+# --------------------------------------------------------------------------- #
+# model runtime
+# --------------------------------------------------------------------------- #
+class Model:
+    def __init__(self, model_id: str, spec: dict):
+        self.id = model_id
+        self.port = int(spec["port"])
+        self.launch = list(spec["launch"])
+        self.stop = list(spec["stop"])
+        self.pidfile = os.path.join(DIR, spec["pidfile"])
+        self.stdio = spec.get("stdio")
+        self.blocking_launch = bool(spec["blocking_launch"])
+        self.weight = spec["weight"]
+        self.weight_detail = spec["weight_detail"]
+        self.state = "down"
+        self.pid = None
+        self.last_used = None
+        self.starting = False
+        self.starting_since = None
+
+
+class Supervisor:
+    def __init__(self):
+        self.models = {mid: Model(mid, spec) for mid, spec in MODEL_TABLE.items()}
+        #: Reverse index: owner id -> advertised alias ids it also serves.
+        self.aliases_of = {}
+        for alias, owner in ALIASES.items():
+            if owner in self.models:
+                self.aliases_of.setdefault(owner, []).append(alias)
+        self.lock = threading.RLock()
+        self.policy_lock = threading.Lock()
+        self.stop_flag = threading.Event()
+
+    # --- alias resolution --------------------------------------------------- #
+    def resolve(self, model_id):
+        """Map an advertised id to ``(owner Model, requested_id)``.
+
+        Returns ``(None, requested_id)`` for an id this supervisor does not
+        serve, so callers can answer ``404 unknown_model``.
+        """
+        requested = str(model_id or "").strip()
+        owner_id = ALIASES.get(requested, requested)
+        return self.models.get(owner_id), requested
+
+    # --- pid helpers -------------------------------------------------------- #
+    @staticmethod
+    def _pid_from_file(path: str):
+        try:
+            with open(path, "r", encoding="utf-8") as fh:
+                raw = fh.read().strip()
+        except OSError:
+            return None
+        if not raw.isdigit():
+            return None
+        pid = int(raw)
+        try:
+            os.kill(pid, 0)
+        except OSError:
+            return None
+        # A zombie is DEAD: it holds no memory and no port, but it still answers
+        # kill(pid, 0) because its parent has not reaped it. The supervisor
+        # spawns the launchers, so it owns the reaping -- without this the
+        # stop-confirm loop reports "still alive" forever and the policy refuses
+        # every subsequent heavy start ("could not stop qwen3.8-flash-next").
+        if Supervisor._is_zombie(pid):
+            Supervisor._reap(pid)
+            return None
+        return pid
+
+    @staticmethod
+    def _is_zombie(pid: int) -> bool:
+        """True when ``ps`` reports the process as a zombie (defunct)."""
+        try:
+            res = subprocess.run(
+                ["ps", "-o", "stat=", "-p", str(pid)], capture_output=True, text=True, timeout=5
+            )
+        except (OSError, subprocess.SubprocessError):
+            return False
+        return (res.stdout or "").strip().upper().startswith("Z")
+
+    @staticmethod
+    def _reap(pid: int) -> None:
+        """Collect an exited child so it stops lingering as a zombie."""
+        try:
+            os.waitpid(pid, os.WNOHANG)
+        except OSError:
+            pass  # not our child (adopted by init) -- nothing to collect
+
+    @staticmethod
+    def _listener_pid(port: int):
+        try:
+            res = subprocess.run(
+                ["lsof", "-nP", "-iTCP:%d" % port, "-sTCP:LISTEN", "-t"],
+                capture_output=True,
+                text=True,
+                timeout=5,
+            )
+        except (OSError, subprocess.SubprocessError):
+            return None
+        for line in (res.stdout or "").splitlines():
+            line = line.strip()
+            if line.isdigit():
+                return int(line)
+        return None
+
+    def _pid_for(self, m: Model):
+        pid = self._pid_from_file(m.pidfile)
+        if pid is None and _port_open(m.port):
+            pid = self._listener_pid(m.port)
+        return pid
+
+    # --- lifecycle ---------------------------------------------------------- #
+    def _refresh(self, m: Model) -> bool:
+        up = _healthy(m.port)
+        pid = self._pid_for(m) if up else None
+        with self.lock:
+            if up:
+                m.state = "up"
+                if pid is not None:
+                    m.pid = pid
+            elif m.starting:
+                m.state = "starting"
+            else:
+                m.state = "down"
+                m.pid = None
+        return up
+
+    def status(self) -> dict:
+        self._reap_children()  # cheap, and keeps /status honest about pids
+        models = {}
+        for mid in list(self.models.keys()):
+            m = self.models[mid]
+            self._refresh(m)
+            with self.lock:
+                models[mid] = {
+                    "port": m.port,
+                    "state": m.state,
+                    "pid": m.pid,
+                    "last_used": m.last_used,
+                    # Effective idle TTL for THIS model: 0 means it is never
+                    # idle-reaped (its reload is too expensive to be worth it).
+                    "ttl": _num(PER_MODEL_TTL.get(mid, IDLE_TTL)),
+                    # Advertised ids served by this same process (oMLX only).
+                    "aliases": list(self.aliases_of.get(mid, [])),
+                }
+        return {
+            "ok": True,
+            "ttl": _num(IDLE_TTL),
+            "models": models,
+            "aliases": dict(ALIASES),
+            "policy": {
+                "heavy_exclusive": list(HEAVY_EXCLUSIVE),
+                "max_resident": MAX_RESIDENT,
+            },
+        }
+
+    def _stop_model(self, m: Model) -> bool:
+        """Run the matching stop script, then confirm the process is gone and the
+        port is closed. Falls back to a SIGTERM of the discovered listener if the
+        script left the server alive."""
+        with self.lock:
+            m.starting = False
+            m.starting_since = None
+        detail = ""
+        try:
+            res = subprocess.run(
+                ["bash", *m.stop],
+                cwd=DIR,
+                capture_output=True,
+                text=True,
+                timeout=STOP_SCRIPT_TIMEOUT,
+            )
+            out = ((res.stdout or "") + (res.stderr or "")).strip().replace("\n", " | ")
+            detail = "rc=%s out=%s" % (res.returncode, out)
+        except (OSError, subprocess.SubprocessError) as exc:
+            detail = "stop_script_error=%s" % exc
+        closed = self._await_closed(m)
+        if not closed:
+            # The stop script could not reach a server it does not manage
+            # (e.g. one started outside this supervisor), or the child ignored
+            # it. Escalate on the actual listener so the memory policy can never
+            # be silently violated: SIGTERM first, then SIGKILL. A model server
+            # holds no write-back state, so SIGKILL is safe -- and without it a
+            # wedged 84 GiB process blocks every heavy model indefinitely.
+            pid = self._listener_pid(m.port)
+            if pid is not None:
+                for sig, label in ((signal.SIGTERM, "sigterm"), (signal.SIGKILL, "sigkill")):
+                    try:
+                        os.kill(pid, sig)
+                        detail += " fallback_%s_pid=%d" % (label, pid)
+                    except OSError as exc:
+                        detail += " fallback_%s_error=%s" % (label, exc)
+                        break
+                    closed = self._await_closed(m)
+                    if closed:
+                        break
+        with self.lock:
+            if closed:
+                m.state = "down"
+                m.pid = None
+                m.last_used = None
+            else:
+                m.state = "up"
+        _logevent(
+            "stop_confirmed" if closed else "stop_failed",
+            m.id,
+            "%s port_closed=%s" % (detail, closed),
+            logging.INFO if closed else logging.ERROR,
+        )
+        return closed
+
+    def _await_closed(self, m: Model) -> bool:
+        """True once the recorded pid is dead and the port is closed (bounded)."""
+        deadline = time.time() + STOP_CONFIRM_SECONDS
+        while time.time() < deadline:
+            if self._pid_from_file(m.pidfile) is None and not _port_open(m.port):
+                return True
+            time.sleep(0.5)
+        return self._pid_from_file(m.pidfile) is None and not _port_open(m.port)
+
+    def _launch(self, m: Model):
+        """Start a model. Returns (ok, detail)."""
+        # Never start a second server on a port that already has one: this is
+        # the double-load guard for the "stop failed but the old server is still
+        # binding" case, where a second launch would hold a second copy of the
+        # weights and blow the memory budget.
+        if _port_open(m.port):
+            _logevent("launch_refused", m.id, "port=%d already in use" % m.port, logging.WARNING)
+            return False, "port_in_use"
+        _logevent(
+            "launch",
+            m.id,
+            "cmd=bash %s port=%d weight=%s" % (" ".join(m.launch), m.port, m.weight_detail),
+        )
+        if m.blocking_launch:
+            # A launcher that daemonizes itself and returns promptly, so
+            # the supervisor must not wait on it. No current entry uses
+            # this path (every launcher execs), but the capability stays.
+            try:
+                res = subprocess.run(
+                    ["bash", *m.launch], cwd=DIR, capture_output=True, text=True, timeout=90
+                )
+            except (OSError, subprocess.SubprocessError) as exc:
+                return False, "launch_error=%s" % exc
+            out = ((res.stdout or "") + (res.stderr or "")).strip().replace("\n", " | ")
+            if res.returncode != 0:
+                return False, "rc=%s out=%s" % (res.returncode, out)
+            _logevent("launch_ok", m.id, out)
+            return True, out
+
+        # Detached launch in its own session (own process group).
+        stdio = subprocess.DEVNULL
+        opened = None
+        if m.stdio:
+            try:
+                opened = open(os.path.join(DIR, m.stdio), "ab", buffering=0)
+                stdio = opened
+            except OSError as exc:
+                return False, "stdio_open_error=%s" % exc
+        try:
+            proc = subprocess.Popen(
+                ["bash", *m.launch],
+                cwd=DIR,
+                stdin=subprocess.DEVNULL,
+                stdout=stdio,
+                stderr=stdio,
+                start_new_session=True,
+            )
+        except (OSError, subprocess.SubprocessError) as exc:
+            if opened is not None:
+                opened.close()
+            return False, "launch_error=%s" % exc
+        if opened is not None:
+            opened.close()  # child keeps its own dup
+        with self.lock:
+            m.pid = proc.pid
+        # Record pid so the matching stop script (which reads the pidfile) works.
+        try:
+            with open(m.pidfile, "w", encoding="utf-8") as fh:
+                fh.write(str(proc.pid))
+        except OSError as exc:
+            _logevent("pidfile_write_failed", m.id, str(exc), logging.WARNING)
+        _logevent("launch_ok", m.id, "pid=%d" % proc.pid)
+        return True, "pid=%d" % proc.pid
+
+    def _watch_start(self, m: Model, started_at: float) -> None:
+        deadline = started_at + START_MAX_SECONDS
+        while not self.stop_flag.is_set() and time.time() < deadline:
+            if _healthy(m.port):
+                pid = self._pid_for(m)
+                with self.lock:
+                    m.state = "up"
+                    if pid is not None:
+                        m.pid = pid
+                    m.starting = False
+                    m.starting_since = None
+                _logevent(
+                    "model_up",
+                    m.id,
+                    "weight=%s pid=%s load=%.1fs"
+                    % (m.weight_detail, m.pid, time.time() - started_at),
+                )
+                return
+            time.sleep(1.0)
+        up = _healthy(m.port)
+        pid = self._pid_for(m) if up else None
+        with self.lock:
+            m.starting = False
+            m.starting_since = None
+            m.state = "up" if up else "down"
+            if up and pid is not None:
+                m.pid = pid
+        if not up:
+            _logevent(
+                "model_start_timeout",
+                m.id,
+                "weight=%s max=%.0fs" % (m.weight_detail, START_MAX_SECONDS),
+                logging.WARNING,
+            )
+
+    def _occupying(self, target: Model):
+        """Models that already hold (or are about to hold) memory: healthy ones
+        plus in-flight starts. Counting in-flight starts closes the race where
+        two heavy models are launched concurrently."""
+        out = []
+        for m in self.models.values():
+            if m is target:
+                continue
+            if _healthy(m.port) or m.starting:
+                out.append(m)
+        return out
+
+    def _enforce_policy(self, target: Model) -> None:
+        """Stop conflicting residents so `target` can start. Raises PolicyError
+        if a required stop does not take effect. Caller holds `policy_lock`."""
+        occupants = self._occupying(target)
+        stops = []
+        if target.weight == "HEAVY":
+            for m in occupants:
+                if m.weight == "HEAVY":
+                    stops.append(m)
+        remaining = [m for m in occupants if m not in stops]
+        while len(remaining) + 1 > MAX_RESIDENT and remaining:
+            lru = min(remaining, key=lambda x: (x.last_used if x.last_used is not None else 0.0))
+            stops.append(lru)
+            remaining.remove(lru)
+        for m in stops:
+            _logevent(
+                "policy_evict",
+                m.id,
+                "reason=heavy_exclusive target=%s freeing=%s" % (target.id, m.weight_detail),
+                logging.WARNING,
+            )
+            if not self._stop_model(m):
+                raise PolicyError("could not stop %s" % m.id)
+
+    # --- endpoints ---------------------------------------------------------- #
+    def ensure(self, model_id, wait):
+        m, requested = self.resolve(model_id)
+        if m is None:
+            return 404, {"ok": False, "error": "unknown_model"}
+        # `requested` is what the caller asked for (possibly an alias);
+        # `m.id` owns the process. Both are reported so a canary can tell the
+        # two apart without this hook pretending to know which weights oMLX
+        # currently holds resident.
+        served = requested
+        owner = m.id
+        try:
+            wait = float(wait)
+        except (TypeError, ValueError):
+            wait = 60.0
+        wait = max(0.0, wait)
+        now = time.time()
+        with self.lock:
+            m.last_used = now  # ALWAYS refresh, even when already up
+
+        if _healthy(m.port):
+            pid = self._pid_for(m)
+            with self.lock:
+                m.state = "up"
+                if pid is not None:
+                    m.pid = pid
+            return 200, {
+                "ok": True,
+                "model": served,
+                "owner": owner,
+                "state": "up",
+                "started": False,
+                "waited": round(time.time() - now, 3),
+            }
+
+        initiator = False
+        with self.lock:
+            if not m.starting:
+                m.starting = True
+                m.starting_since = now
+                m.state = "starting"
+                initiator = True
+
+        if initiator:
+            # Hold policy_lock across enforcement *and* the launch so a
+            # concurrent heavy start cannot slip between "stop the conflict"
+            # and "start the target".
+            with self.policy_lock:
+                try:
+                    self._enforce_policy(m)
+                except PolicyError as exc:
+                    with self.lock:
+                        m.starting = False
+                        m.starting_since = None
+                        m.state = "down"
+                    _logevent("policy_refuse", m.id, str(exc), logging.WARNING)
+                    return 409, {"ok": False, "error": "policy"}
+                ok, detail = self._launch(m)
+            if not ok:
+                with self.lock:
+                    m.starting = False
+                    m.starting_since = None
+                    m.state = "down"
+                _logevent("launch_failed", m.id, detail, logging.ERROR)
+                return 503, {"ok": False, "error": "start_failed", "model": served}
+            threading.Thread(target=self._watch_start, args=(m, now), daemon=True).start()
+
+        deadline = now + wait
+        while True:
+            if _healthy(m.port):
+                pid = self._pid_for(m)
+                with self.lock:
+                    m.state = "up"
+                    if pid is not None:
+                        m.pid = pid
+                return 200, {
+                    "ok": True,
+                    "model": served,
+                    "owner": owner,
+                    "state": "up",
+                    "started": initiator,
+                    "waited": round(time.time() - now, 3),
+                }
+            if time.time() >= deadline:
+                break
+            time.sleep(0.25)
+
+        with self.lock:
+            still_starting = m.starting
+            if not still_starting:
+                m.state = "down"
+        # A client that asked for a 0.5s warm-up and got a still-loading model
+        # is the NORMAL path, not a failure; only log a warning when the model
+        # actually gave up. Warning on every warm-up trains you to ignore these.
+        _logevent(
+            "ensure_not_ready" if still_starting else "ensure_timeout",
+            m.id,
+            "initiator=%s wait=%.1f starting=%s" % (initiator, wait, still_starting),
+            logging.INFO if still_starting else logging.WARNING,
+        )
+        return 503, {"ok": False, "error": "timeout", "model": served}
+
+    def touch(self, model_id):
+        self._reap_children()  # doctor/keepalive probes also clear zombies
+        m, _requested = self.resolve(model_id)
+        if m is None:
+            return 404, {"ok": False, "error": "unknown_model"}
+        up = _healthy(m.port)
+        with self.lock:
+            m.last_used = time.time()  # ALWAYS refresh
+            if up:
+                m.state = "up"
+        return 200, {"ok": True}
+
+    def stop(self, model_id):
+        if model_id == "all":
+            targets = list(self.models.values())
+        else:
+            target, _requested = self.resolve(model_id)
+            if target is None:
+                return 404, {"ok": False, "error": "unknown_model"}
+            # An alias shares its owner's process: stopping either stops the
+            # whole oMLX server (the only way to actually free that RAM).
+            targets = [target]
+        before_up = {m.id for m in self.models.values() if _healthy(m.port)}
+        for m in targets:
+            self._stop_model(m)
+        stopped = [m.id for m in self.models.values() if m.id in before_up and not _healthy(m.port)]
+        return 200, {"ok": True, "stopped": stopped}
+
+    # --- reaper ------------------------------------------------------------- #
+    def reap_once(self) -> None:
+        now = time.time()
+        with self.lock:
+            candidates = [
+                m for m in self.models.values() if m.state == "up" and m.last_used is not None
+            ]
+        for m in candidates:
+            if self.stop_flag.is_set():
+                return
+            if not _healthy(m.port):
+                continue
+            with self.lock:
+                idle = now - (m.last_used if m.last_used is not None else now)
+            ttl = PER_MODEL_TTL.get(m.id, IDLE_TTL)
+            if ttl <= 0:
+                # 0 = never idle-reap this model (its reload is too expensive).
+                continue
+            if idle <= ttl:
+                continue
+            _logevent(
+                "reap_idle",
+                m.id,
+                "idle=%.0fs ttl=%.0fs freeing=%s" % (idle, ttl, m.weight_detail),
+                logging.WARNING,
+            )
+            if self._stop_model(m):
+                _logevent("reap_unload", m.id, "freed=%s" % m.weight_detail, logging.WARNING)
+
+    def _reap_children(self) -> None:
+        """Collect every exited child so none can linger as a zombie.
+
+        The supervisor Popen's the launchers, so their exit is its to collect.
+        `_pid_from_file` only notices a zombie for a pid it is asked about, and
+        that never happens while no pidfile exists -- which is exactly how a
+        defunct `bash bolt-server.sh` sat under the supervisor for three hours.
+        WNOHANG on -1 collects anything that already exited and returns at once.
+        """
+        while True:
+            try:
+                pid, _status = os.waitpid(-1, os.WNOHANG)
+            except (ChildProcessError, OSError):
+                return  # no children left (or none of ours)
+            if pid == 0:
+                return
+            _logevent("reaped_child", "", "pid=%d" % pid)
+
+    def reaper_loop(self) -> None:
+        while not self.stop_flag.wait(REAP_INTERVAL):
+            try:
+                self._reap_children()
+                self.reap_once()
+            except Exception as exc:  # noqa: BLE001 - keep the reaper alive
+                _logevent("reaper_error", "", str(exc), logging.ERROR)
+
+
+# --------------------------------------------------------------------------- #
+# HTTP
+# --------------------------------------------------------------------------- #
+class Handler(BaseHTTPRequestHandler):
+    server_version = "qwen-supervisor/3"
+    protocol_version = "HTTP/1.1"
+    supervisor = None  # set in main()
+
+    def log_message(self, fmt, *args):  # silence default stderr access log
+        return
+
+    def handle_one_request(self):
+        """Serve one request, treating a dropped client as normal.
+
+        A dashboard that cancels a request (or a curl that times out) leaves the
+        socket closed mid-response. BaseHTTPRequestHandler lets that surface as
+        a BrokenPipeError/ConnectionResetError traceback in stderr, which buries
+        the real failures. A client hanging up is not a supervisor error.
+        """
+        try:
+            super().handle_one_request()
+        except (BrokenPipeError, ConnectionResetError):
+            self.close_connection = True
+
+    def _send(self, code: int, payload: dict) -> None:
+        data = json.dumps(payload).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        try:
+            self.wfile.write(data)
+        except OSError:
+            pass
+
+    def _read_json(self):
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except (TypeError, ValueError):
+            return None
+        if length <= 0:
+            return {}
+        try:
+            raw = self.rfile.read(length)
+        except OSError:
+            return None
+        try:
+            body = json.loads(raw.decode("utf-8", "replace"))
+        except ValueError:
+            return None
+        return body if isinstance(body, dict) else None
+
+    def _read_body(self):
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except (TypeError, ValueError):
+            return None, 400
+        if length > MAX_PROXY_BODY_BYTES:
+            return None, 413
+        if length <= 0:
+            return b"{}", None
+        try:
+            return self.rfile.read(length), None
+        except OSError:
+            return None, 400
+
+    def _model_catalog(self) -> None:
+        data = []
+        for model_id, facts in ADVERTISED_MODELS.items():
+            data.append(
+                {
+                    "id": model_id,
+                    "object": "model",
+                    "owned_by": "qwen-local",
+                    "name": facts["name"],
+                    "context_length": facts["context"],
+                }
+            )
+        self._send(200, {"object": "list", "data": data})
+
+    def _proxy_openai(self, path: str, raw: bytes) -> None:
+        """Ensure the requested model, then stream its loopback response."""
+        try:
+            body = json.loads(raw.decode("utf-8", "replace"))
+        except ValueError:
+            self._send(400, {"error": {"message": "invalid JSON request body"}})
+            return
+        if not isinstance(body, dict):
+            self._send(400, {"error": {"message": "JSON request body must be an object"}})
+            return
+        model_id = body.get("model")
+        model, requested = self.supervisor.resolve(model_id)
+        if model is None:
+            self._send(
+                404,
+                {"error": {"message": "unknown local model", "model": model_id}},
+            )
+            return
+        code, payload = self.supervisor.ensure(requested, START_MAX_SECONDS)
+        if code != 200:
+            self._send(code, payload)
+            return
+
+        wire_model = WIRE_IDS.get(requested, requested)
+        if wire_model != body.get("model"):
+            body["model"] = wire_model
+            raw = json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+
+        headers = {}
+        for name in ("Content-Type", "Accept", "Authorization"):
+            value = self.headers.get(name)
+            if value:
+                headers[name] = value
+        upstream = http.client.HTTPConnection(LOOPBACK, model.port, timeout=600)
+        response_started = False
+        try:
+            upstream.request("POST", path, body=raw, headers=headers)
+            response = upstream.getresponse()
+            self.send_response(response.status)
+            response_started = True
+            for name in ("Content-Type", "Content-Encoding", "Cache-Control"):
+                value = response.getheader(name)
+                if value:
+                    self.send_header(name, value)
+            self.send_header("Connection", "close")
+            self.end_headers()
+            self.close_connection = True
+            while True:
+                chunk = response.read(8192)
+                if not chunk:
+                    break
+                self.wfile.write(chunk)
+                self.wfile.flush()
+        except (OSError, http.client.HTTPException) as exc:
+            _logevent(
+                "proxy_error",
+                requested,
+                "path=%s error=%s" % (path, type(exc).__name__),
+                logging.ERROR,
+            )
+            if not response_started:
+                self._send(502, {"error": {"message": "local model proxy failed"}})
+        finally:
+            upstream.close()
+            # Reset the idle timer after the request, so a long turn cannot
+            # be followed immediately by a reaper decision based on its start.
+            self.supervisor.touch(requested)
+
+    def do_GET(self):
+        path = self.path.split("?", 1)[0]
+        if path == "/healthz":
+            self._send(200, {"ok": True, "version": VERSION})
+        elif path == "/status":
+            self._send(200, self.supervisor.status())
+        elif path == "/v1/models":
+            self._model_catalog()
+        else:
+            self._send(404, {"ok": False, "error": "not_found"})
+
+    def do_POST(self):
+        path = self.path.split("?", 1)[0]
+        if path in ("/v1/chat/completions", "/v1/responses"):
+            raw, error_code = self._read_body()
+            if error_code is not None:
+                self.close_connection = True
+                message = (
+                    "request body too large" if error_code == 413 else "unreadable request body"
+                )
+                self._send(error_code, {"error": {"message": message}})
+                return
+            self._proxy_openai(path, raw)
+            return
+        body = self._read_json()
+        if body is None:
+            self._send(400, {"ok": False, "error": "bad_request"})
+            return
+        if path == "/ensure":
+            code, payload = self.supervisor.ensure(body.get("model"), body.get("wait", 60.0))
+        elif path == "/touch":
+            code, payload = self.supervisor.touch(body.get("model"))
+        elif path == "/stop":
+            code, payload = self.supervisor.stop(body.get("model"))
+        else:
+            code, payload = 404, {"ok": False, "error": "not_found"}
+        self._send(code, payload)
+
+
+def main() -> int:
+    _setup_logging()
+    sup = Supervisor()
+    for m in sup.models.values():
+        _logevent(
+            "probe_init", m.id, "port=%d state=%s" % (m.port, "up" if _healthy(m.port) else "down")
+        )
+    for alias, owner in ALIASES.items():
+        _logevent("alias", alias, "owner=%s" % owner)
+    Handler.supervisor = sup
+    try:
+        httpd = ThreadingHTTPServer((LOOPBACK, SUPERVISOR_PORT), Handler)
+    except OSError as exc:
+        _logevent(
+            "bind_failed",
+            "",
+            "bind=%s:%d error=%s" % (LOOPBACK, SUPERVISOR_PORT, exc),
+            logging.ERROR,
+        )
+        return 1
+    httpd.daemon_threads = True
+
+    def _shutdown(signum, _frame):
+        _logevent("shutdown_signal", "", "signal=%d" % signum)
+        sup.stop_flag.set()
+        threading.Thread(target=httpd.shutdown, daemon=True).start()
+
+    signal.signal(signal.SIGTERM, _shutdown)
+    signal.signal(signal.SIGINT, _shutdown)
+    try:
+        signal.signal(signal.SIGHUP, signal.SIG_IGN)
+    except (AttributeError, ValueError):
+        pass
+
+    threading.Thread(target=sup.reaper_loop, daemon=True).start()
+    _logevent(
+        "supervisor_start",
+        "",
+        "bind=%s:%d ttl=%.0f interval=%.0f log=%s"
+        % (LOOPBACK, SUPERVISOR_PORT, IDLE_TTL, REAP_INTERVAL, LOG_PATH),
+    )
+    try:
+        httpd.serve_forever(poll_interval=0.5)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        httpd.server_close()
+    _logevent("supervisor_stop", "", "bye")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

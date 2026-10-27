@@ -1,0 +1,214 @@
+#!/bin/bash
+# qwenctl -- operator CLI for the Qwen local-model supervisor.
+#
+# Gives the fork's local Qwen servers the LM-Studio behaviour: load-on-demand,
+# unload-when-idle, and a memory policy that refuses the OOM/freeze combos.
+# Thin client only -- all logic lives in qwen_supervisor.py (127.0.0.1:8199).
+#
+# Contract: AUTONOMY-SPEC.md (v1). Ports/names/JSON shapes are fixed there.
+#
+# Usage:
+#   qwenctl status                       show the 3 servers (state/pid/last_used/ttl)
+#   qwenctl ensure <model|flash|bolt|lightning|solstice|bonsai>  bring a model up
+#   qwenctl stop   <model|all>           stop one model, or everything
+#   qwenctl ttl                          show idle TTL + how to change it
+#   qwenctl logs   [n]                   tail the supervisor log (default 50)
+#
+# Aliases: flash     -> qwen3.8-flash-next
+#          bolt      -> nemotron-3.5-bolt-74b-a9b
+#          lightning -> nemotron-3.5-lightning-30b-a3b
+#          solstice  -> qwen3.8-27b-solstice-oq4e
+#          bonsai    -> ternary-bonsai-2-27b
+#
+# bolt/lightning/solstice share ONE oMLX process on :8095. `ensure` on any of
+# them starts that server; which of the three is resident is oMLX's own LRU
+# decision. `stop` on any of them stops the whole :8095 server.
+set -uo pipefail
+
+DIR="${QWEN_DIR:-${KIROCREW_HOME:-$HOME/.kiro/crew}/apps/local-models/data/runtime}"
+SUP="http://127.0.0.1:${QWEN_SUPERVISOR_PORT:-8199}"
+LOGFILE="${QWEN_SUPERVISOR_LOG:-$DIR/supervisor.log}"
+PLIST="$HOME/Library/LaunchAgents/com.luisbrel.kirocrew-local-models.plist"
+
+FLASH="qwen3.8-flash-next"
+BOLT="nemotron-3.5-bolt-74b-a9b"
+LIGHTNING="nemotron-3.5-lightning-30b-a3b"
+SOLSTICE="qwen3.8-27b-solstice-oq4e"
+BONSAI="ternary-bonsai-2-27b"
+
+# Resolve an id or a friendly alias to a canonical model id ("" if unknown).
+alias_for() {
+  case "${1:-}" in
+    flash|flash-next|qwen3.8-flash-next)            echo "$FLASH" ;;
+    bolt|nemotron-3.5-bolt-74b-a9b)                 echo "$BOLT" ;;
+    lightning|nemotron-3.5-lightning-30b-a3b)       echo "$LIGHTNING" ;;
+    solstice|qwen3.8-27b-solstice-oq4e|qwen3.8-27b-solstice-oq8e) echo "$SOLSTICE" ;;
+    bonsai|ternary-bonsai-2-27b)                    echo "$BONSAI" ;;
+    *)                                              echo "" ;;
+  esac
+}
+
+# Friendly, traceback-free message when the supervisor is not up.
+supervisor_down() {
+  echo "qwenctl: supervisor not running at $SUP" >&2
+  echo "start it from Local Models or: launchctl bootstrap gui/$(id -u) $PLIST" >&2
+}
+
+# curl a JSON body; on any connection failure print nothing and return non-zero.
+sup_get() {
+  curl -fsS --max-time "${2:-5}" "$SUP$1" 2>/dev/null
+}
+
+cmd_status() {
+  local body
+  if ! body="$(sup_get /status)" || [ -z "$body" ]; then
+    supervisor_down; return 7
+  fi
+  printf '%s' "$body" | /usr/bin/python3 -c '
+import sys, json, time
+try:
+    d = json.load(sys.stdin)
+except Exception:
+    print("qwenctl: supervisor returned malformed JSON", file=sys.stderr)
+    sys.exit(7)
+if not d.get("ok", False):
+    print("qwenctl: supervisor reported not-ok: %s" % (d,), file=sys.stderr)
+    sys.exit(7)
+now = time.time()
+ttl = d.get("ttl", "?")
+models = d.get("models", {})
+print("%-30s %5s %-9s %7s %13s %7s" % ("id", "port", "state", "pid", "last_used", "ttl"))
+for mid, m in models.items():
+    lu = m.get("last_used")
+    age = "%ds ago" % int(now - lu) if lu else "-"
+    pid = m.get("pid")
+    print("%-30s %5s %-9s %7s %13s %7s" % (
+        mid, m.get("port", "-"), m.get("state", "-"), pid if pid else "-", age,
+        ("never" if m.get("ttl", ttl) == 0 else m.get("ttl", ttl))))
+'
+}
+
+cmd_ensure() {
+  local raw="${1:-}" model wait resp code body
+  if [ -z "$raw" ]; then
+    echo "usage: qwenctl ensure <model|flash|bolt|lightning|solstice|bonsai>" >&2; return 2
+  fi
+  model="$(alias_for "$raw")"
+  if [ -z "$model" ]; then
+    echo "qwenctl: unknown model '$raw' (try: flash|bolt|lightning|solstice|bonsai)" >&2; return 2
+  fi
+  # Budget: 90s for the heavy Flash-Next, 60s for the MLX ids (per contract).
+  if [ "$model" = "$FLASH" ]; then wait=90; else wait=60; fi
+  echo "ensuring $model (up to ${wait}s)…"
+  resp="$(curl -sS --max-time "$((wait + 10))" -w '\n%{http_code}' \
+            -X POST "$SUP/ensure" -H 'Content-Type: application/json' \
+            -d "{\"model\":\"$model\",\"wait\":$wait}" 2>/dev/null)" || {
+      supervisor_down; return 7; }
+  code="$(printf '%s' "$resp" | tail -n1)"
+  body="$(printf '%s' "$resp" | sed '$d')"
+  if [ "$code" = "503" ]; then
+    echo "qwenctl: $model did not become healthy within ${wait}s (supervisor timeout)" >&2
+    return 4
+  fi
+  if [ "$code" != "200" ] || [ -z "$body" ]; then
+    echo "qwenctl: ensure failed (http ${code:-?})" >&2
+    [ -n "$body" ] && printf '  %s\n' "$body" >&2
+    return 7
+  fi
+  printf '%s' "$body" | /usr/bin/python3 -c '
+import sys, json
+d = json.load(sys.stdin)
+if not d.get("ok"):
+    print("qwenctl: ensure error: %s" % d.get("error", d), file=sys.stderr); sys.exit(5)
+print("%s: %s (%s after %.1fs)" % (
+    d.get("model"), d.get("state"),
+    "started" if d.get("started") else "already up", d.get("waited", 0.0)))
+'
+}
+
+cmd_stop() {
+  local raw="${1:-}" target resp code body
+  if [ -z "$raw" ]; then
+    echo "usage: qwenctl stop <model|all>" >&2; return 2
+  fi
+  if [ "$raw" = "all" ]; then
+    target="all"
+  else
+    target="$(alias_for "$raw")"
+    if [ -z "$target" ]; then
+      echo "qwenctl: unknown model '$raw' (try: flash|bolt|lightning|solstice|bonsai|all)" >&2; return 2
+    fi
+  fi
+  resp="$(curl -sS --max-time 20 -w '\n%{http_code}' \
+            -X POST "$SUP/stop" -H 'Content-Type: application/json' \
+            -d "{\"model\":\"$target\"}" 2>/dev/null)" || {
+      supervisor_down; return 7; }
+  code="$(printf '%s' "$resp" | tail -n1)"
+  body="$(printf '%s' "$resp" | sed '$d')"
+  if [ "$code" != "200" ] || [ -z "$body" ]; then
+    echo "qwenctl: stop failed (http ${code:-?})" >&2
+    [ -n "$body" ] && printf '  %s\n' "$body" >&2
+    return 7
+  fi
+  printf '%s' "$body" | /usr/bin/python3 -c '
+import sys, json
+d = json.load(sys.stdin)
+stopped = d.get("stopped") or []
+print("stopped: %s" % (", ".join(stopped) if stopped else "(nothing was up)"))
+'
+}
+
+cmd_ttl() {
+  local body
+  if ! body="$(sup_get /status)" || [ -z "$body" ]; then
+    supervisor_down; return 7
+  fi
+  printf '%s' "$body" | /usr/bin/python3 -c '
+import sys, json
+d = json.load(sys.stdin)
+print("idle TTL:            %ss (unload after this long with no /ensure)" % d.get("ttl", "?"))
+print("supervisor:          http://127.0.0.1:%s" % __import__("os").environ.get("QWEN_SUPERVISOR_PORT", "8199"))
+'
+  echo
+  echo "To change it, set QWEN_IDLE_TTL_SECONDS on the supervisor, e.g.:"
+  echo "  launchctl bootout gui/$(id -u) $PLIST"
+  echo "  # add <key>EnvironmentVariables</key> with QWEN_IDLE_TTL_SECONDS, then:"
+  echo "  launchctl bootstrap gui/$(id -u) $PLIST"
+}
+
+cmd_logs() {
+  local n="${1:-50}"
+  case "$n" in ''|*[!0-9]*) n=50 ;; esac
+  if [ -f "$LOGFILE" ]; then
+    tail -n "$n" "$LOGFILE"
+  else
+    echo "qwenctl: no supervisor log yet at $LOGFILE"
+  fi
+}
+
+usage() {
+  cat <<'EOF'
+usage: qwenctl {status | ensure <model|flash|bolt|lightning|solstice|bonsai> | stop <model|all> | doctor [--fix] | ttl | logs [n]}
+
+  status   table of the 3 local Qwen models: id, port, state, pid, last_used age, TTL
+  ensure   load a model on demand (blocks until healthy; refreshes its idle timer)
+  stop     stop one model, or 'all'
+  ttl      show the idle-unload TTL and how to change it
+  doctor   scan for zombies, stale pidfiles, port conflicts, crash loops and
+           missing oMLX patches; add --fix to repair the safe ones
+  logs [n] tail the supervisor log (default 50 lines)
+
+aliases: flash | bolt | lightning | solstice | bonsai  (bolt/lightning/solstice share :8095)
+EOF
+}
+
+case "${1:-status}" in
+  status|st)   cmd_status ;;
+  ensure|up)   shift; cmd_ensure "${1:-}" ;;
+  stop|down)   shift; cmd_stop "${1:-}" ;;
+  doctor|dr)   shift; exec bash "$DIR/stack-doctor.sh" "${1:---check}" ;;
+  ttl)         cmd_ttl ;;
+  logs|log)    shift; cmd_logs "${1:-}" ;;
+  -h|--help|help) usage ;;
+  *)           echo "qwenctl: unknown command '${1}'" >&2; usage >&2; exit 2 ;;
+esac

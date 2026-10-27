@@ -13,7 +13,7 @@ app's own folder. Dated records are in [`archive/`](archive/README.md).
 | [github-public-skills.md](github-public-skills.md) | Where third-party and vendor-managed skills live, and how to add one. |
 | [LOCAL_TEST_RUNS.md](LOCAL_TEST_RUNS.md) | How to run the app suites locally, with the last observed results. |
 | [research/EXPERIMENT_LAYERS.md](research/EXPERIMENT_LAYERS.md) | Model versus agent research guidance ([evidence](research/evidence/model-cycle-v1.json)). |
-| [schemas/](schemas/README.md) | JSON Schemas: `session-folders.schema.json` (the contract `session_folders.py` enforces in code and `tests/test_session_folders.py` reads), plus `app-manifest.schema.json` and `agent.schema.json`, documentation of what the nine manifests and their agent files use, checked by hand. |
+| [schemas/](schemas/README.md) | JSON Schemas: `session-folders.schema.json` (the contract `session_folders.py` enforces in code and `tests/test_session_folders.py` reads), plus `app-manifest.schema.json` and `agent.schema.json`, documentation of what the ten manifests and their agent files use, checked by hand. |
 
 ## Vendored KiroCrew Core text
 

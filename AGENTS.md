@@ -1,7 +1,7 @@
 # kirocrew_apps workspace
 
 This checkout is the canonical source for `nibelung-vault/kirocrew_apps`
-(repository ID `1414204383`): nine independently installable KiroCrew apps, each
+(repository ID `1414204383`): ten independently installable KiroCrew apps, each
 in its own top-level folder with an `app.json`. The app list, versions and what
 each app is are in [README.md](README.md). Before editing inside an app, read that
 app's own `AGENTS.md` where it has one (apple-engineering-control, personal-crew,

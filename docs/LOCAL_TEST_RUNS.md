@@ -106,7 +106,7 @@ a pass. Read the item, not just the exit code.
 
 ### Manifest path integrity
 
-Every path an `app.json` declares must resolve, in all nine apps: `agents/*`,
+Every path an `app.json` declares must resolve, in every discovered app: `agents/*`,
 `skills/*/SKILL.md`, `sops/*`, `ui.entry` (relative to `ui/`), UI pages, session
 controls, `backend.entryPoint`, `iconPath` and `iconPathDark`.
 `tests/test_cross_app.py::test_every_path_app_json_names_exists` enforces it.

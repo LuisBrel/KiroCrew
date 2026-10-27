@@ -1,0 +1,73 @@
+{
+  "name": "local-models",
+  "version": "0.1.0",
+  "displayName": "Local Models",
+  "description": "Controls the private loopback Qwen model supervisor used by KiroCrew through OpenCode: model aliases, load and unload, idle lifecycle, memory policy, diagnostics, and logs.",
+  "author": "luisbrel",
+  "license": "MIT",
+  "tags": [
+    "local-models",
+    "qwen",
+    "opencode",
+    "runtime"
+  ],
+  "highlights": [
+    "Load and unload the five advertised Qwen-family routes",
+    "Keep heavy models mutually exclusive under the memory policy",
+    "Expose one OpenAI-compatible loopback proxy on port 8199",
+    "Show resident state, idle policy, diagnostics, and bounded logs"
+  ],
+  "iconPath": "ui/icon.svg",
+  "minKiroCrewVersion": "0.12.0",
+  "agents": [
+    "agents/local-models-conductor.json"
+  ],
+  "skills": [
+    "skills/local-models",
+    "setup/session-folders"
+  ],
+  "ui": {
+    "entry": "dist/index.mjs",
+    "pages": [
+      {
+        "route": "/apps/local-models",
+        "label": "Local Models",
+        "icon": "Cpu"
+      }
+    ],
+    "sidebar": {
+      "section": "Apps",
+      "order": 30
+    }
+  },
+  "backend": {
+    "entryPoint": "backend/server.py",
+    "port": "auto",
+    "healthCheck": "/health",
+    "routes": "/apps/local-models/api",
+    "type": "python",
+    "signedPrincipal": true
+  },
+  "permissions": {
+    "api": [
+      "/apps/local-models/api"
+    ],
+    "mcpTools": [
+      "@kirocrew-dashboard/chat_folder_tree",
+      "@kirocrew-dashboard/chat_folder_create"
+    ],
+    "storage": true,
+    "network": false,
+    "spawn": false
+  },
+  "platform": {
+    "os": [
+      "macos"
+    ]
+  },
+  "configuration": [
+    "KiroCrew reaches the OpenAI-compatible Qwen supervisor only at http://127.0.0.1:8199/v1.",
+    "OpenCode remains KiroCrew's provider transport; this app does not register a second KiroCrew provider route.",
+    "Model weights and oMLX/MTPLX runtimes stay in their existing shared stores and are never copied into app storage."
+  ]
+}
