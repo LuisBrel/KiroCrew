@@ -43,6 +43,7 @@ class MultiSiteContractTests(unittest.TestCase):
 
     def test_the_agent_requires_a_tool_receipt_before_quoting_travel_workflow(self) -> None:
         prompt = AGENT["prompt"]
+        self.assertIn("Do not call a skill_search tool", prompt)
         self.assertIn("actually call fs_read on the matching trip-planner reference and site pack", prompt)
         self.assertIn("successful tool result is required", prompt)
         self.assertIn("never claim you read a file without one", prompt)
