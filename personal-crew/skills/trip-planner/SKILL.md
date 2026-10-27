@@ -48,7 +48,7 @@ composing; this file is the router and the gate contract, not the manual.
 | The workspace on disk and what the checker enforces | [`references/state-schema.md`](references/state-schema.md) |
 | Reusable iMessage alerts for fares, tickets or availability | the `opportunity-alerts` skill |
 | Venue facts (hours, address, price, booking, constraints) | [`../../sops/venue-verification.md`](../../sops/venue-verification.md) |
-| Fixed multi-site flight or stay scan | [`references/travel-scan-contract.md`](references/travel-scan-contract.md) |
+| Fixed multi-site flight or stay scan | the always-on `travel-scan` skill |
 | Driving a website, a search box, a booking page | the `ego-browser` skill and its site packs |
 
 Standard run: **Intake → Profile → Broad discovery → Informed probes → Three route

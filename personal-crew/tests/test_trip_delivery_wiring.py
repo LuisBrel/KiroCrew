@@ -93,7 +93,9 @@ class DeliveryWiringTests(unittest.TestCase):
         self.assertEqual(
             spec["model"], "local-models/qwen3.8-27b-solstice-oq4e"
         )
-        self.assertEqual(set(spec["skills"]), {"trip-planner", "ego-browser"})
+        self.assertEqual(
+            set(spec["skills"]), {"trip-planner", "travel-scan", "ego-browser"}
+        )
         self.assertNotIn("execute_bash", spec["allowedTools"])
         for site in (
             "Google Flights", "Skyscanner", "Opodo",
@@ -102,14 +104,14 @@ class DeliveryWiringTests(unittest.TestCase):
             self.assertIn(site, prompt)
         for unsupported in ("Kayak", "Momondo", "Expedia", "Hotels.com", "Hostelworld"):
             self.assertIn(unsupported, prompt)
-        self.assertIn("with no result limit, never shell cat", prompt)
+        self.assertIn("always-on", prompt)
+        self.assertIn("Before driving a site", prompt)
         self.assertIn("Do not call a skill_search tool", prompt)
         self.assertIn("Never book, hold, freeze a price, pay", prompt)
         contract = flat(
-            (SKILL_DIR / "references" / "travel-scan-contract.md").read_text(
-                encoding="utf-8"
-            )
+            (APP / "skills" / "travel-scan" / "SKILL.md").read_text(encoding="utf-8")
         )
+        self.assertIn("always: true", contract)
         for caveat in (
             "Prime/member and normal prices",
             "sponsored placements",

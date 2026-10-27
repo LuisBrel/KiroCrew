@@ -1,17 +1,22 @@
+---
+name: travel-scan
+description: Fixed multi-site flight and accommodation scan contract for Trip Desk. Use whenever comparing flights, fares, stays, taxes, fees, sponsored results or traveller and occupancy bases across Google Flights, Skyscanner, Opodo, Booking.com and Airbnb.
+always: true
+---
+
 # Travel scan contract
 
-This is the one routing contract for a multi-site flight or stay scan. Read it
-before quoting sites, workflow or price rules. Before driving a site, also read
-that site's pack. A page we cannot read is `blocked`, with its URL; it supplies
-no price.
+This is the one routing contract for a multi-site flight or stay scan. Before
+driving a site, read that site's pack. A page we cannot read is `blocked`, with
+its URL; it supplies no price.
 
 ## Flight scan
 
 Compare, in this order:
 
-1. Google Flights: `../../../vendor-skills/ego-browser/references/sites/google-flights.md`
-2. Skyscanner: `../../../vendor-skills/ego-browser/references/sites/skyscanner.md`
-3. Opodo Spain: `../../../vendor-skills/ego-browser/references/sites/opodo.md`
+1. Google Flights: `../../vendor-skills/ego-browser/references/sites/google-flights.md`
+2. Skyscanner: `../../vendor-skills/ego-browser/references/sites/skyscanner.md`
+3. Opodo Spain: `../../vendor-skills/ego-browser/references/sites/opodo.md`
 4. The airline's own page for finalists.
 
 Use the same airports, dates, round-trip or one-way shape, cabin, non-stop
@@ -35,8 +40,8 @@ traveller count before using a total.
 
 Compare:
 
-1. Booking.com: `../../../vendor-skills/ego-browser/references/sites/booking.md`
-2. Airbnb: `../../../vendor-skills/ego-browser/references/sites/airbnb.md`
+1. Booking.com: `../../vendor-skills/ego-browser/references/sites/booking.md`
+2. Airbnb: `../../vendor-skills/ego-browser/references/sites/airbnb.md`
 3. The property's direct page for finalists.
 
 Use the same destination, dates, occupancy and room/place basis. Preserve the
