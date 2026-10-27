@@ -10,6 +10,7 @@ TRIP = APP / "skills" / "trip-planner"
 TRANSPORT = (TRIP / "references" / "transport-and-passes.md").read_text(encoding="utf-8")
 LODGING = (TRIP / "references" / "lodging.md").read_text(encoding="utf-8")
 INDEX = (APP / "vendor-skills" / "ego-browser" / "references" / "sites" / "README.md").read_text(encoding="utf-8")
+AGENT = __import__("json").loads((APP / "agents" / "personal-assistant.json").read_text(encoding="utf-8"))
 
 
 class MultiSiteContractTests(unittest.TestCase):
@@ -39,6 +40,12 @@ class MultiSiteContractTests(unittest.TestCase):
 
     def test_opodo_is_indexed_as_a_first_class_site_pack(self) -> None:
         self.assertIn("| Opodo | `references/sites/opodo.md` |", INDEX)
+
+    def test_the_agent_requires_a_tool_receipt_before_quoting_travel_workflow(self) -> None:
+        prompt = AGENT["prompt"]
+        self.assertIn("actually call fs_read on the matching trip-planner reference and site pack", prompt)
+        self.assertIn("successful tool result is required", prompt)
+        self.assertIn("never claim you read a file without one", prompt)
 
 
 if __name__ == "__main__":
