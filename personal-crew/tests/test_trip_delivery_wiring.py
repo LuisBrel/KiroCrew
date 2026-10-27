@@ -108,6 +108,16 @@ class DeliveryWiringTests(unittest.TestCase):
         self.assertIn("Before driving a site", prompt)
         self.assertIn("Do not call a skill_search tool", prompt)
         self.assertIn("Never book, hold, freeze a price, pay", prompt)
+        for caveat in (
+            "Opodo normal versus Prime/member price",
+            "Skyscanner sponsored versus organic rows",
+            "Booking featured/sponsored cards",
+            "per-passenger versus party total",
+            "whole-stay total",
+            "24-hour fetched",
+            "72-hour owner-read",
+        ):
+            self.assertIn(caveat, prompt)
         contract = flat(
             (APP / "skills" / "travel-scan" / "SKILL.md").read_text(encoding="utf-8")
         )
