@@ -24,6 +24,9 @@ consolidation round reports, not here.
   The Ego Lite installer-created discovery links in the agent homes now point to
   the guarded Personal Crew router; the original vendor links are retained in a
   timestamped recovery folder.
+- Added a dry-run/apply discovery-link repair helper. It repoints only existing
+  symlinks, backs up each original link with a manifest, refuses real directories,
+  and makes the post-Ego-update repair repeatable instead of machine-state-only.
 
 ## 0.9.1 — 2026-10-24: reproducible briefing runtime
 
