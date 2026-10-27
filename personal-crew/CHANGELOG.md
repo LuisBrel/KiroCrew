@@ -12,6 +12,10 @@ consolidation round reports, not here.
   `fs_read` before quoting travel workflow, websites or price rules. Its flight
   set is Google Flights, Skyscanner and Opodo; its stay set is Booking.com and
   Airbnb; airline and property direct pages are reserved for finalists.
+- Added one compact `travel-scan-contract.md`: the agent must read it with
+  `fs_read`, then read the exact site pack before driving that site. This keeps
+  price basis, sponsorship, membership, taxes and fee rules in one verified
+  source instead of relying on the model's general knowledge.
 - Unsupported comparison sites are refused, shell reads do not substitute for
   instruction receipts, and booking, price holds, payment, sign-in and challenge
   bypasses remain outside the agent.

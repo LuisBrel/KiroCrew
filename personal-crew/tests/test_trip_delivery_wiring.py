@@ -102,9 +102,25 @@ class DeliveryWiringTests(unittest.TestCase):
             self.assertIn(site, prompt)
         for unsupported in ("Kayak", "Momondo", "Expedia", "Hotels.com", "Hostelworld"):
             self.assertIn(unsupported, prompt)
-        self.assertIn("with fs_read, not shell cat", prompt)
+        self.assertIn("with no result limit, never shell cat", prompt)
         self.assertIn("Do not call a skill_search tool", prompt)
         self.assertIn("Never book, hold, freeze a price, pay", prompt)
+        contract = flat(
+            (SKILL_DIR / "references" / "travel-scan-contract.md").read_text(
+                encoding="utf-8"
+            )
+        )
+        for caveat in (
+            "Prime/member and normal prices",
+            "sponsored placements",
+            "cleaning and service fees",
+            "whole-stay total",
+            "source URL, currency and read time",
+            "fetched price is fresh for 24 hours",
+            "owner-read price is fresh for 72 hours",
+            "blocked",
+        ):
+            self.assertIn(caveat, contract)
 
     def test_final_edition_has_a_workspace_approval_latch(self) -> None:
         skill = flat((SKILL_DIR / "SKILL.md").read_text(encoding="utf-8"))
