@@ -56,6 +56,30 @@ compared.
 - Compare the whole-stay total, including every night and mandatory fee, not a
   per-night teaser. Keep minimum-stay rules and cancellation terms.
 
+## Live scan runner
+
+Never hand-build Ego Lite JavaScript, selectors or browser form steps. From the
+installed app folder, run the deterministic scanner once:
+
+```bash
+"${KIROCREW_RUNTIME_PYTHON:-python3}" skills/trip-planner/scripts/travel_scan.py flights \
+  --from-airport BCN --to-airport LIS \
+  --depart 2027-03-21 --return-date 2027-03-28 \
+  --checkin 2027-03-21 --checkout 2027-03-28 --adults 2
+
+"${KIROCREW_RUNTIME_PYTHON:-python3}" skills/trip-planner/scripts/travel_scan.py stays \
+  --destination Lisbon --country Portugal \
+  --checkin 2027-03-21 --checkout 2027-03-28 --adults 2 --rooms 1 \
+  --depart 2027-03-21
+```
+
+Use `all` instead of `flights` or `stays` for one five-site pass. `--dry-run`
+prints the exact documented links and pack paths without opening a browser. A
+live run preflights Ego Lite, sets Google Flights to the requested traveller
+count, uses one read-only TaskSpace, reads each documented result selector,
+finishes the task and returns JSON with the read time and site-pack path. If a
+site is `blocked`, stop that site and report it; do not retry around a challenge.
+
 ## Price evidence
 
 Every price carries its source URL, currency and read time. A fetched price is

@@ -17,6 +17,11 @@ consolidation round reports, not here.
   before driving that site. This keeps price basis, sponsorship, membership,
   taxes and fee rules in one verified source instead of relying on the model's
   general knowledge.
+- Added `travel_scan.py`, the bounded deterministic runner the agent must use
+  instead of hand-building browser scripts. It preflights Ego Lite, builds the
+  documented links, sets Google's traveller count, reads one
+  Google/Skyscanner/Opodo or Booking/Airbnb suite in one read-only TaskSpace,
+  writes no submission and returns JSON with source-pack paths and read time.
 - Unsupported comparison sites are refused, shell reads do not substitute for
   instruction receipts, and booking, price holds, payment, sign-in and challenge
   bypasses remain outside the agent.

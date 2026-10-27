@@ -105,7 +105,9 @@ class DeliveryWiringTests(unittest.TestCase):
         for unsupported in ("Kayak", "Momondo", "Expedia", "Hotels.com", "Hostelworld"):
             self.assertIn(unsupported, prompt)
         self.assertIn("always-on", prompt)
-        self.assertIn("Before driving a site", prompt)
+        self.assertIn("Before using one site", prompt)
+        self.assertIn("scripts/travel_scan.py", prompt)
+        self.assertIn("never hand-build Ego JavaScript", prompt)
         self.assertIn("Do not call a skill_search tool", prompt)
         self.assertIn("Never book, hold, freeze a price, pay", prompt)
         for caveat in (
