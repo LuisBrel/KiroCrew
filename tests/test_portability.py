@@ -48,6 +48,9 @@ EXCLUDED = (
     "personal-crew/data/",
     ".build/sessions/",
     ".build/worktrees/",
+    # Install/update rollback snapshots are generated recovery data and may
+    # preserve the machine-specific paths that were present at backup time.
+    ".build/backups/",
     # Virtualenvs, browser profiles and other generated scratch under the
     # owning checkout are reproducible test output, not source.
     ".build/tmp/",
