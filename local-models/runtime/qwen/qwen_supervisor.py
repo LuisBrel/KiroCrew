@@ -41,8 +41,8 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 DIR = os.path.dirname(os.path.abspath(__file__))
-#: 3 adds the OpenAI-compatible load-on-demand proxy OpenCode uses.
-VERSION = 3
+#: 4 holds an idle-reap lease for the full lifetime of a proxy request.
+VERSION = 4
 LOG_MAX_BYTES = 2 * 1024 * 1024
 LOG_BACKUPS = 3
 LOOPBACK = "127.0.0.1"
@@ -294,6 +294,7 @@ class Model:
         self.state = "down"
         self.pid = None
         self.last_used = None
+        self.active_requests = 0
         self.starting = False
         self.starting_since = None
 
@@ -416,6 +417,7 @@ class Supervisor:
                     "state": m.state,
                     "pid": m.pid,
                     "last_used": m.last_used,
+                    "active_requests": m.active_requests,
                     # Effective idle TTL for THIS model: 0 means it is never
                     # idle-reaped (its reload is too expensive to be worth it).
                     "ttl": _num(PER_MODEL_TTL.get(mid, IDLE_TTL)),
@@ -432,6 +434,32 @@ class Supervisor:
                 "max_resident": MAX_RESIDENT,
             },
         }
+
+    def begin_request(self, model_id):
+        """Lease a resolved model for one in-flight proxy request.
+
+        The idle reaper must not treat a long prefill as inactivity. A real
+        Kiro Crew turn can spend more than ten minutes reading its mounted
+        context before the first streamed token, so ``last_used`` alone cannot
+        be the liveness signal.
+        """
+        m, _requested = self.resolve(model_id)
+        if m is None:
+            return False
+        with self.lock:
+            m.active_requests += 1
+            m.last_used = time.time()
+        return True
+
+    def end_request(self, model_id) -> None:
+        """Release one proxy lease and restart the idle clock."""
+        m, _requested = self.resolve(model_id)
+        if m is None:
+            return
+        with self.lock:
+            if m.active_requests > 0:
+                m.active_requests -= 1
+            m.last_used = time.time()
 
     def _stop_model(self, m: Model) -> bool:
         """Run the matching stop script, then confirm the process is gone and the
@@ -478,6 +506,12 @@ class Supervisor:
                 m.state = "down"
                 m.pid = None
                 m.last_used = None
+                # A confirmed process stop terminates every request it was
+                # serving. Proxy threads normally unwind and release their own
+                # leases, but a half-closed upstream socket can take up to the
+                # 600 s client timeout to notice; keeping the count from the
+                # dead process would make the next start look permanently busy.
+                m.active_requests = 0
             else:
                 m.state = "up"
         _logevent(
@@ -776,6 +810,8 @@ class Supervisor:
             if not _healthy(m.port):
                 continue
             with self.lock:
+                if m.active_requests:
+                    continue
                 idle = now - (m.last_used if m.last_used is not None else now)
             ttl = PER_MODEL_TTL.get(m.id, IDLE_TTL)
             if ttl <= 0:
@@ -917,24 +953,29 @@ class Handler(BaseHTTPRequestHandler):
                 {"error": {"message": "unknown local model", "model": model_id}},
             )
             return
-        code, payload = self.supervisor.ensure(requested, START_MAX_SECONDS)
-        if code != 200:
-            self._send(code, payload)
-            return
-
-        wire_model = WIRE_IDS.get(requested, requested)
-        if wire_model != body.get("model"):
-            body["model"] = wire_model
-            raw = json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-
-        headers = {}
-        for name in ("Content-Type", "Accept", "Authorization"):
-            value = self.headers.get(name)
-            if value:
-                headers[name] = value
-        upstream = http.client.HTTPConnection(LOOPBACK, model.port, timeout=600)
+        # Lease before ensure(): a cold load plus prefill belongs to this
+        # request too, and the reaper must not kill it between model_up and the
+        # first upstream byte.
+        self.supervisor.begin_request(requested)
+        upstream = None
         response_started = False
         try:
+            code, payload = self.supervisor.ensure(requested, START_MAX_SECONDS)
+            if code != 200:
+                self._send(code, payload)
+                return
+
+            wire_model = WIRE_IDS.get(requested, requested)
+            if wire_model != body.get("model"):
+                body["model"] = wire_model
+                raw = json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+
+            headers = {}
+            for name in ("Content-Type", "Accept", "Authorization"):
+                value = self.headers.get(name)
+                if value:
+                    headers[name] = value
+            upstream = http.client.HTTPConnection(LOOPBACK, model.port, timeout=600)
             upstream.request("POST", path, body=raw, headers=headers)
             response = upstream.getresponse()
             self.send_response(response.status)
@@ -962,10 +1003,9 @@ class Handler(BaseHTTPRequestHandler):
             if not response_started:
                 self._send(502, {"error": {"message": "local model proxy failed"}})
         finally:
-            upstream.close()
-            # Reset the idle timer after the request, so a long turn cannot
-            # be followed immediately by a reaper decision based on its start.
-            self.supervisor.touch(requested)
+            if upstream is not None:
+                upstream.close()
+            self.supervisor.end_request(requested)
 
     def do_GET(self):
         path = self.path.split("?", 1)[0]
