@@ -1,10 +1,10 @@
 {
   "name": "personal-crew",
-  "version": "0.12.1",
+  "version": "0.12.4",
   "displayName": "Personal Crew",
   "description": "Personal Crew is Luis's private single-conductor household assistant: iCloud and Google Workspace, briefings, event and opportunity alerts, dates, deep cultural travel planning with clickable places, and local-only household finance and energy oversight. The conductor starts bounded research workers, asks research-informed customization questions, records durable progress, keeps detailed sources in protected app data, tracks bills, consumption, budgets, debts and instalments, and produces full reports only after explicit approval. It also covers LinkedIn, voice briefs, Protocol source and the vendor-managed Ego Lite adapter.",
   "author": "luisbrel",
-  "minKiroCrewVersion": "0.10.0",
+  "minKiroCrewVersion": "0.12.0",
   "tags": ["personal", "assistant", "mail", "calendar", "briefing", "linkedin", "alerts", "travel", "finance", "energy", "budgets"],
   "highlights": [
     "iCloud Mail, Calendar, Reminders and Notes through self-contained scripts",

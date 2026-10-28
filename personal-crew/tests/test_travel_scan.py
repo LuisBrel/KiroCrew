@@ -6,8 +6,6 @@ import argparse
 import importlib.util
 import json
 import subprocess
-import sys
-import types
 from pathlib import Path
 
 APP = Path(__file__).resolve().parents[1]
@@ -121,17 +119,12 @@ def test_cli_dry_run_is_machine_readable() -> None:
 def test_dashboard_session_is_filed_by_the_scanner(monkeypatch) -> None:
     scan = module()
     calls = []
-    fake_package = types.ModuleType("kiro_crew")
-    fake_package.__path__ = []
-    fake_dashboard = types.ModuleType("kiro_crew.mcp_dashboard")
 
     def fake_call(name, payload):
         calls.append((name, payload))
         return "Filed this session in `Personal/travel-agent/2027-03-BCN-LIS`."
 
-    fake_dashboard._call_tool = fake_call
-    monkeypatch.setitem(sys.modules, "kiro_crew", fake_package)
-    monkeypatch.setitem(sys.modules, "kiro_crew.mcp_dashboard", fake_dashboard)
+    monkeypatch.setattr(scan, "_call_dashboard_tool", fake_call)
     monkeypatch.setenv("KIROCREW_SESSION_KEY", "dashboard:travel-test")
     monkeypatch.delenv("KIROCREW_STUB_SESSION_TOKEN", raising=False)
 
@@ -139,9 +132,12 @@ def test_dashboard_session_is_filed_by_the_scanner(monkeypatch) -> None:
 
     assert row["attempted"] is True
     assert row["ok"] is True
-    assert row["folder"] == "2027-03-BCN-LIS"
+    assert row["folder"] == "Personal/travel-agent/2027-03-BCN-LIS"
     assert calls == [
-        ("chat_folder_file_self", {"folder": "2027-03-BCN-LIS"})
+        (
+            "chat_folder_file_self",
+            {"folder": "Personal/travel-agent/2027-03-BCN-LIS"},
+        )
     ]
 
 
@@ -158,14 +154,32 @@ def test_background_session_does_not_try_to_touch_the_sidebar(monkeypatch) -> No
     }
 
 
+def test_kirocrew_python_resolves_beside_the_installed_cli(
+    monkeypatch, tmp_path
+) -> None:
+    scan = module()
+    monkeypatch.delenv("KIROCREW_RUNTIME_PYTHON", raising=False)
+    cli = tmp_path / "bin" / "kirocrew"
+    python = cli.parent / "python3.12"
+    python.parent.mkdir()
+    cli.touch()
+    python.touch()
+    monkeypatch.setattr(
+        scan,
+        "_kirocrew_command",
+        lambda: str(cli),
+    )
+
+    assert scan._kirocrew_python() == str(python)
+
+
 def test_dashboard_filing_failure_is_fail_closed(monkeypatch) -> None:
     scan = module()
-    fake_package = types.ModuleType("kiro_crew")
-    fake_package.__path__ = []
-    fake_dashboard = types.ModuleType("kiro_crew.mcp_dashboard")
-    fake_dashboard._call_tool = lambda name, payload: "Error: folder refused"
-    monkeypatch.setitem(sys.modules, "kiro_crew", fake_package)
-    monkeypatch.setitem(sys.modules, "kiro_crew.mcp_dashboard", fake_dashboard)
+    monkeypatch.setattr(
+        scan,
+        "_call_dashboard_tool",
+        lambda name, payload: "Error: folder refused",
+    )
     monkeypatch.setenv("KIROCREW_SESSION_KEY", "dashboard:travel-test")
     monkeypatch.delenv("KIROCREW_STUB_SESSION_TOKEN", raising=False)
 

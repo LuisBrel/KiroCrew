@@ -3,6 +3,33 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.12.4 — 2026-10-28: runtime-independent filing
+
+- The scanner resolves KiroCrew's Python 3.12 runtime from the installed CLI
+  path instead of trusting the shell command's `python3`. A Bolt live turn that
+  omitted the contract's runtime-Python wrapper otherwise inherited macOS 3.9
+  and failed at the managed-MCP filing bridge before any site was opened.
+
+## 0.12.3 — 2026-10-28: complete trip-folder path
+
+- The scanner now passes the complete
+  `Personal/travel-agent/<YYYY-MM>-<origin>-<destination>` path to the dashboard,
+  so a trip folder is created inside the Travel Agent desk rather than as a
+  sibling at the sidebar root.
+- The manifest now pins KiroCrew `0.12.0`, the installed release that provides
+  the signed managed-MCP filing path used by the scanner.
+
+## 0.12.2 — 2026-10-28: sandbox-safe session filing
+
+- `travel_scan.py` now files a dashboard session through KiroCrew's managed MCP
+  gateway instead of importing the dashboard server inside the agent sandbox.
+  The direct import was fail-closed but could not read the gateway governance
+  files, so Bolt sessions stayed at the top level.
+- Filing names the complete `Personal/travel-agent/...` path, so the trip folder
+  cannot be created as a sibling at the sidebar root.
+- Filing remains deterministic and fail-closed for preview and live scans.
+  Background workers have no sidebar slot and remain untouched.
+
 ## 0.12.1 — 2026-10-28: deterministic session filing
 
 - `travel_scan.py` now files a dashboard session into its
