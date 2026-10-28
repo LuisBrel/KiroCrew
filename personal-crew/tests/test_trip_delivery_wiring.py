@@ -111,23 +111,15 @@ class DeliveryWiringTests(unittest.TestCase):
         self.assertIn("Personal/travel-agent/<YYYY-MM>-<origin>-<destination>", prompt)
         self.assertIn("Personal/travel-agent/Unsorted", prompt)
         self.assertIn(
-            "Your first action in any session that names the origin, destination and travel month",
+            "The deterministic scanner files a dashboard session",
             prompt,
         )
-        self.assertIn("direct tool call", prompt)
-        self.assertIn("This applies even to canary, test, preview and qualification sessions", prompt)
-        self.assertIn(
-            "do not read, list or open site packs merely to explain the preview",
-            prompt,
-        )
-        self.assertIn("No other tool may run in this filing stage", prompt)
-        self.assertIn(
-            "report that exact missing-tool failure and stop", prompt
-        )
+        self.assertIn("session_filing.attempted: true", prompt)
+        self.assertIn("session_filing.ok: false", prompt)
+        self.assertIn("Background workers have no sidebar slot", prompt)
         self.assertIn(
             "do not search for, locate or read its SKILL.md", prompt
         )
-        self.assertIn("including any scanner or site tool", prompt)
         self.assertIn("@kirocrew-dashboard/chat_folder_file_self", spec["tools"])
         self.assertIn("Do not call a skill_search tool", prompt)
         self.assertIn("Never book, hold, freeze a price, pay", prompt)

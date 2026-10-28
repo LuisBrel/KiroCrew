@@ -3,6 +3,17 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.12.1 — 2026-10-28: deterministic session filing
+
+- `travel_scan.py` now files a dashboard session into its
+  `Personal/travel-agent/<YYYY-MM>-<origin>-<destination>` folder before preview
+  or live browser work. Filing uses KiroCrew's mounted dashboard tool and no
+  longer depends on Bolt remembering a separate tool call.
+- Dashboard filing is fail-closed. Background workers have no sidebar slot and
+  are skipped, so conductor research lanes retain their existing session model.
+- Added regression coverage for successful filing, background-worker skipping
+  and a refused dashboard filing.
+
 ## 0.12.0 — 2026-10-28: Bolt becomes the Travel Agent default
 
 - Travel Agent now defaults to the advertised local

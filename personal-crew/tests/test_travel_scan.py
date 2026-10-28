@@ -6,6 +6,8 @@ import argparse
 import importlib.util
 import json
 import subprocess
+import sys
+import types
 from pathlib import Path
 
 APP = Path(__file__).resolve().parents[1]
@@ -46,6 +48,7 @@ def test_dry_run_builds_the_fixed_five_site_set() -> None:
     rows = module().scan(args())
     assert rows["ok"] is True
     assert rows["dry_run"] is True
+    assert rows["session_filing"]["attempted"] is False
     assert [row["site"] for row in rows["sites"]] == [
         "google-flights",
         "skyscanner",
@@ -113,3 +116,61 @@ def test_cli_dry_run_is_machine_readable() -> None:
     data = json.loads(result.stdout)
     assert data["ok"] is True
     assert len(data["sites"]) == 3
+
+
+def test_dashboard_session_is_filed_by_the_scanner(monkeypatch) -> None:
+    scan = module()
+    calls = []
+    fake_package = types.ModuleType("kiro_crew")
+    fake_package.__path__ = []
+    fake_dashboard = types.ModuleType("kiro_crew.mcp_dashboard")
+
+    def fake_call(name, payload):
+        calls.append((name, payload))
+        return "Filed this session in `Personal/travel-agent/2027-03-BCN-LIS`."
+
+    fake_dashboard._call_tool = fake_call
+    monkeypatch.setitem(sys.modules, "kiro_crew", fake_package)
+    monkeypatch.setitem(sys.modules, "kiro_crew.mcp_dashboard", fake_dashboard)
+    monkeypatch.setenv("KIROCREW_SESSION_KEY", "dashboard:travel-test")
+    monkeypatch.delenv("KIROCREW_STUB_SESSION_TOKEN", raising=False)
+
+    row = scan.file_session(args())
+
+    assert row["attempted"] is True
+    assert row["ok"] is True
+    assert row["folder"] == "2027-03-BCN-LIS"
+    assert calls == [
+        ("chat_folder_file_self", {"folder": "2027-03-BCN-LIS"})
+    ]
+
+
+def test_background_session_does_not_try_to_touch_the_sidebar(monkeypatch) -> None:
+    scan = module()
+    monkeypatch.setenv("KIROCREW_SESSION_KEY", "subagent:travel")
+    monkeypatch.delenv("KIROCREW_STUB_SESSION_TOKEN", raising=False)
+
+    row = scan.file_session(args())
+
+    assert row == {
+        "attempted": False,
+        "reason": "background or non-dashboard session",
+    }
+
+
+def test_dashboard_filing_failure_is_fail_closed(monkeypatch) -> None:
+    scan = module()
+    fake_package = types.ModuleType("kiro_crew")
+    fake_package.__path__ = []
+    fake_dashboard = types.ModuleType("kiro_crew.mcp_dashboard")
+    fake_dashboard._call_tool = lambda name, payload: "Error: folder refused"
+    monkeypatch.setitem(sys.modules, "kiro_crew", fake_package)
+    monkeypatch.setitem(sys.modules, "kiro_crew.mcp_dashboard", fake_dashboard)
+    monkeypatch.setenv("KIROCREW_SESSION_KEY", "dashboard:travel-test")
+    monkeypatch.delenv("KIROCREW_STUB_SESSION_TOKEN", raising=False)
+
+    row = scan.scan(args())
+
+    assert row["ok"] is False
+    assert row["stage"] == "session_filing"
+    assert row["session_filing"]["ok"] is False

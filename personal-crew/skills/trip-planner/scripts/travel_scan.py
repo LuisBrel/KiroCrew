@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import os
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -148,6 +149,52 @@ def build_urls(args) -> list[tuple[str, str]]:
     return out
 
 
+def file_session(args) -> dict:
+    """File this dashboard session into its deterministic trip folder.
+
+    The scanner runs inside the agent process tree, so KiroCrew's dashboard MCP
+    tool can resolve the caller from its session identity. Background workers
+    have no sidebar slot and are deliberately skipped. A dashboard-session
+    failure is fail-closed: browser work must not leave the conversation at the
+    top level merely because the model forgot to call the folder tool.
+    """
+    session_key = os.environ.get("KIROCREW_SESSION_KEY", "").strip()
+    session_token = os.environ.get("KIROCREW_STUB_SESSION_TOKEN", "").strip()
+    if not session_key and not session_token:
+        return {
+            "attempted": False,
+            "reason": "no KiroCrew session identity is present",
+        }
+    if session_key and not session_key.startswith("dashboard:"):
+        return {
+            "attempted": False,
+            "reason": "background or non-dashboard session",
+        }
+
+    folder = (
+        f"{args.depart[:7]}-{args.from_airport.upper()}-"
+        f"{args.to_airport.upper()}"
+    )
+    try:
+        from kiro_crew.mcp_dashboard import _call_tool
+
+        detail = _call_tool("chat_folder_file_self", {"folder": folder})
+    except Exception as exc:
+        return {
+            "attempted": True,
+            "ok": False,
+            "folder": folder,
+            "detail": f"{type(exc).__name__}: {exc}",
+        }
+    ok = not str(detail).lstrip().lower().startswith("error:")
+    return {
+        "attempted": True,
+        "ok": ok,
+        "folder": folder,
+        "detail": str(detail)[:1000],
+    }
+
+
 def browser_script(space: str, sites: list[tuple[str, str]], adults: int) -> str:
     blocks = [
         f'const task = await taskSpace({json.dumps(space, ensure_ascii=False)});',
@@ -249,12 +296,20 @@ def parse_results(stdout: str) -> list[dict]:
 
 
 def scan(args) -> dict:
+    session_filing = file_session(args)
+    if session_filing.get("attempted") and not session_filing.get("ok"):
+        return {
+            "ok": False,
+            "stage": "session_filing",
+            "session_filing": session_filing,
+        }
     sites = build_urls(args)
     if args.dry_run:
         return {
             "ok": True,
             "dry_run": True,
             "suite": args.suite,
+            "session_filing": session_filing,
             "sites": [
                 {
                     "site": site,
@@ -326,6 +381,7 @@ def scan(args) -> dict:
         "ok": all(not row.get("blocked") for row in rows),
         "dry_run": False,
         "suite": args.suite,
+        "session_filing": session_filing,
         "read_at": read_at,
         "sites": rows,
     }

@@ -62,6 +62,13 @@ Never hand-build Ego Lite JavaScript, selectors or browser form steps. The
 canonical command is one `all` pass and starts by changing to the installed app
 folder, so it works from the agent workspace too.
 
+The scanner files a dashboard session into
+`Personal/travel-agent/<YYYY-MM>-<origin>-<destination>` before either preview
+or live work. Filing happens inside the deterministic runner; do not use shell
+or filesystem calls to create or inspect sidebar folders. A background worker
+has no sidebar slot and is skipped. If filing is attempted for a dashboard
+session and fails, stop with the scanner's `session_filing` error.
+
 ### Preview or qualification
 
 When the request says `dry-run`, preview, plan-only or qualification, run this
