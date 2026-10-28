@@ -15,6 +15,18 @@ consolidation round reports, not here.
   result page per site and returns JSON. The model no longer hand-writes Ego
   selectors or browser form steps.
 
+## 0.11.2 — 2026-10-28: unambiguous travel preview command
+
+- The travel-scan contract now leads with one canonical five-site `all` command
+  that changes to the installed app folder and carries `--dry-run` directly.
+  The previous contract led with separate live `flights` and `stays` examples,
+  so a model could copy a live command while claiming it was previewing.
+- Travel Agent now classifies preview and qualification requests before calling
+  the scanner, requires `--dry-run`, and rejects split or live command shapes
+  before execution.
+- Added a regression test that pins the canonical working directory, `all`
+  operation, preview flag and agent-side command guard.
+
 ## 0.11.0 — 2026-10-27: dedicated travel agent
 
 - Added `travel-agent` as a first-class read-only Trip Desk worker, with its own

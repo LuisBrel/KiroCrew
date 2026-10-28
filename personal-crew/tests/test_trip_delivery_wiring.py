@@ -139,6 +139,30 @@ class DeliveryWiringTests(unittest.TestCase):
         ):
             self.assertIn(caveat, contract)
 
+    def test_travel_preview_has_one_unambiguous_canonical_command(self) -> None:
+        skill = (APP / "skills" / "travel-scan" / "SKILL.md").read_text(
+            encoding="utf-8"
+        )
+        preview_start = skill.index("### Preview or qualification")
+        live_start = skill.index("### Live comparison", preview_start)
+        preview = flat(skill[preview_start:live_start])
+        prompt = flat(spec_named("travel-agent")["prompt"])
+
+        self.assertIn(
+            'cd "${KIROCREW_HOME:-$HOME/.kiro/crew}/apps/personal-crew" && '
+            '"${KIROCREW_RUNTIME_PYTHON:-python3}" '
+            "skills/trip-planner/scripts/travel_scan.py all",
+            preview,
+        )
+        self.assertIn("--dry-run", preview)
+        self.assertIn("Never remove it", preview)
+        self.assertIn("never split the pass", preview)
+        self.assertIn(
+            "preview, dry-run, plan-only or qualification", prompt
+        )
+        self.assertIn("never run the `flights` and `stays` forms separately", prompt)
+        self.assertIn("never omit the required preview flag", prompt)
+
     def test_travel_sessions_have_a_nested_trip_folder_contract(self) -> None:
         folders = json.loads(
             (APP / "setup" / "session-folders.json").read_text(encoding="utf-8")
