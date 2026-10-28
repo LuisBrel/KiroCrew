@@ -91,7 +91,7 @@ class DeliveryWiringTests(unittest.TestCase):
         spec = spec_named("travel-agent")
         prompt = flat(spec["prompt"])
         self.assertEqual(
-            spec["model"], "local-models/qwen3.8-27b-solstice-oq4e"
+            spec["model"], "local-models/nemotron-3.5-bolt-74b-a9b"
         )
         self.assertEqual(
             set(spec["skills"]), {"trip-planner", "travel-scan", "ego-browser"}
@@ -110,6 +110,24 @@ class DeliveryWiringTests(unittest.TestCase):
         self.assertIn("never hand-build Ego JavaScript", prompt)
         self.assertIn("Personal/travel-agent/<YYYY-MM>-<origin>-<destination>", prompt)
         self.assertIn("Personal/travel-agent/Unsorted", prompt)
+        self.assertIn(
+            "Your first action in any session that names the origin, destination and travel month",
+            prompt,
+        )
+        self.assertIn("direct tool call", prompt)
+        self.assertIn("This applies even to canary, test, preview and qualification sessions", prompt)
+        self.assertIn(
+            "do not read, list or open site packs merely to explain the preview",
+            prompt,
+        )
+        self.assertIn("No other tool may run in this filing stage", prompt)
+        self.assertIn(
+            "report that exact missing-tool failure and stop", prompt
+        )
+        self.assertIn(
+            "do not search for, locate or read its SKILL.md", prompt
+        )
+        self.assertIn("including any scanner or site tool", prompt)
         self.assertIn("@kirocrew-dashboard/chat_folder_file_self", spec["tools"])
         self.assertIn("Do not call a skill_search tool", prompt)
         self.assertIn("Never book, hold, freeze a price, pay", prompt)

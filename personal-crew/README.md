@@ -1,6 +1,6 @@
 # Personal Crew
 
-Version 0.11.2 ([CHANGELOG.md](CHANGELOG.md)).
+Version 0.12.0 ([CHANGELOG.md](CHANGELOG.md)).
 
 A KiroCrew App Kit package that installs Luis's personal-assistant skills, four
 agents (`personal-assistant`, which performs general selected work, `travel-agent`,
@@ -41,7 +41,8 @@ debugging or a deliberately isolated one-off task. It is not required for the
 normal workflow.
 
 `Personal/travel-agent` is the direct travel desk. It has a fixed read-only source
-set for flights and stays and is pinned to the local `qwen3.8-27b-solstice-oq4e`
+set for flights and stays and is pinned to the local
+`nemotron-3.5-bolt-74b-a9b`
 route. It never books, pays, holds or invents an unsupported comparison site.
 Each travel chat files itself under
 `Personal/travel-agent/<YYYY-MM>-<origin>-<destination>`; chats awaiting intake
@@ -78,7 +79,7 @@ own capability-specific dependency profiles.
 | `personal/` | Import alias so `personal.protocol.*` resolves to `personal-protocol/protocol/` without a symlink | — |
 | `lib/` | Shared libraries: Agent Core, sloplib and source verification, moved from the agents repository's `tools/` on 2026-10-01; see [`lib/README.md`](lib/README.md) | Portable source; used by the briefing engine, managed mail sending and learning-hub's PDF intake |
 | `agents/personal-assistant.json` | Performs a selected personal task or a bounded background research lane and returns sourced results | — |
-| `agents/travel-agent.json` | Read-only multi-site Trip Desk worker for flights, stays, routes and price comparisons. It is pinned to the local Solstice route, reads the installed travel packs before answering, and refuses unsupported sites or booking actions | Advertised local `local-models/qwen3.8-27b-solstice-oq4e` |
+| `agents/travel-agent.json` | Read-only multi-site Trip Desk worker for flights, stays, routes and price comparisons. It is pinned to the local Bolt route, requires its trip folder before scanning, reads the installed travel packs before answering, and refuses unsupported sites or booking actions | Advertised local `local-models/nemotron-3.5-bolt-74b-a9b` |
 | `agents/finance-analyst.json` | Local-only private finance and energy analyst. It uses the deterministic finance CLI and refuses cloud fallback for sensitive interpretation | Advertised local `qwen::qwen3.8-27b-solstice-oq4e`. The Conductor uses `finance.py review-local`, which verifies the loopback oMLX route itself |
 | `skills/session-hygiene` | Files idle Personal Crew canaries under `Personal/Archive/Assistant runs`, protects substantive/running/linked chats and closes only exact empty or explicitly named sessions | Requires the conductor's approval-gated session lifecycle tools |
 | `skills/personal-crew` | The conductor's own skill: how the app works, the first-run setup (who does each step) and every `backend/configure.py` action with its arguments. Read-only on the page and to `skill.save`, so the conductor cannot loosen its own posting guard; `tests/test_conductor_coverage.py` fails when an action is missing from it | Any host |
