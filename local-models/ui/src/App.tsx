@@ -93,7 +93,7 @@ export default function LocalModels() {
     <div className="mx-auto w-full max-w-6xl p-4 sm:p-6">
       <PageHeader
         title="Local Models"
-        subtitle="Private Qwen-family lifecycle behind KiroCrew's normal OpenCode transport."
+        subtitle="Private Qwen-family lifecycle behind KiroCrew's configured ACP harness."
         actions={<Btn onClick={() => void refresh()} disabled={refreshing}>
           <RefreshCw className="lucide-inline" size={14} />
           {refreshing ? 'Refreshing' : 'Refresh'}
@@ -115,7 +115,7 @@ export default function LocalModels() {
           </div>
         </Card>
         <Card>
-          <div className="text-xs uppercase tracking-[0.12em] text-muted">OpenCode proxy</div>
+          <div className="text-xs uppercase tracking-[0.12em] text-muted">Loopback proxy</div>
           <div className="mt-2 truncate font-mono text-xs text-text">{status?.runtime?.proxy || 'unknown'}</div>
         </Card>
         <Card>

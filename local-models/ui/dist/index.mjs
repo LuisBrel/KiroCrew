@@ -100,7 +100,7 @@ function LocalModels() {
       PageHeader,
       {
         title: "Local Models",
-        subtitle: "Private Qwen-family lifecycle behind KiroCrew's normal OpenCode transport.",
+        subtitle: "Private Qwen-family lifecycle behind KiroCrew's configured ACP harness.",
         actions: /* @__PURE__ */ jsxs(Btn, { onClick: () => void refresh(), disabled: refreshing, children: [
           /* @__PURE__ */ jsx(RefreshCw, { className: "lucide-inline", size: 14 }),
           refreshing ? "Refreshing" : "Refresh"
@@ -117,7 +117,7 @@ function LocalModels() {
         ] })
       ] }),
       /* @__PURE__ */ jsxs(Card, { children: [
-        /* @__PURE__ */ jsx("div", { className: "text-xs uppercase tracking-[0.12em] text-muted", children: "OpenCode proxy" }),
+        /* @__PURE__ */ jsx("div", { className: "text-xs uppercase tracking-[0.12em] text-muted", children: "Loopback proxy" }),
         /* @__PURE__ */ jsx("div", { className: "mt-2 truncate font-mono text-xs text-text", children: status?.runtime?.proxy || "unknown" })
       ] }),
       /* @__PURE__ */ jsxs(Card, { children: [

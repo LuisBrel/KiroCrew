@@ -133,7 +133,7 @@ HEAVY_EXCLUSIVE = ["qwen3.8-flash-next", "nemotron-3.5-bolt-74b-a9b"]
 #: oMLX (:8095) is a multi-model server that discovers every model under
 #: ``--model-dir`` and does its own LRU residency management, so Bolt,
 #: Lightning and Solstice are all served by the single ``bolt-server.sh``
-#: process. OpenCode asks the supervisor's OpenAI-compatible proxy for the
+#: process. KiroCrew's ACP harness asks the supervisor's OpenAI-compatible proxy for the
 #: ADVERTISED id, which is not the owner id, so the proxy resolves it here.
 #:
 #: An alias never launches anything of its own: it resolves to the owner entry
@@ -159,9 +159,9 @@ WIRE_IDS = {
     "qwen3.8-27b-solstice-oq8e": "solstice-27b-oQ4e",
 }
 
-#: OpenAI-compatible catalog served by GET /v1/models. OpenCode names these
-#: same ids in its provider block; the supervisor resolves each to the owner
-#: process above and calls ``ensure`` before forwarding a completion.
+#: OpenAI-compatible catalog served by GET /v1/models. KiroCrew advertises these
+#: same ids through its local-models provider; the supervisor resolves each to
+#: the owner process above and calls ``ensure`` before forwarding a completion.
 ADVERTISED_MODELS = {
     "qwen3.8-flash-next": {
         "context": 262144,
@@ -651,6 +651,17 @@ class Supervisor:
         if target.weight == "HEAVY":
             for m in occupants:
                 if m.weight == "HEAVY":
+                    with self.lock:
+                        active = m.active_requests
+                    if active:
+                        # A heavy load can take a minute and a long prefill can
+                        # hold the lease much longer. Evicting it here would
+                        # kill the request, waste the load, and let two clients
+                        # alternate heavy models until both time out. Refuse the
+                        # competing route while the resident model is active.
+                        raise PolicyError(
+                            "active heavy model %s has %d request(s)" % (m.id, active)
+                        )
                     stops.append(m)
         remaining = [m for m in occupants if m not in stops]
         while len(remaining) + 1 > MAX_RESIDENT and remaining:

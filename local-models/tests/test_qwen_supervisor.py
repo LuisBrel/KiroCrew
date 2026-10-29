@@ -5,6 +5,8 @@ import io
 from pathlib import Path
 from unittest.mock import Mock, patch
 
+import pytest
+
 APP_ROOT = Path(__file__).resolve().parent.parent
 SUPERVISOR_PATH = APP_ROOT / "runtime" / "qwen" / "qwen_supervisor.py"
 
@@ -124,3 +126,21 @@ def test_confirmed_stop_clears_leases_from_the_dead_process() -> None:
         assert supervisor._stop_model(model)
 
     assert model.active_requests == 0
+
+
+def test_active_heavy_request_cannot_be_evicted_by_a_competing_heavy_start() -> None:
+    supervisor = supervisor_module.Supervisor()
+    bolt = supervisor.models["nemotron-3.5-bolt-74b-a9b"]
+    flash = supervisor.models["qwen3.8-flash-next"]
+    bolt.state = "up"
+    bolt.active_requests = 1
+    flash.state = "starting"
+
+    with (
+        patch.object(supervisor_module, "_healthy", return_value=True),
+        patch.object(supervisor, "_stop_model", return_value=True) as stop,
+        pytest.raises(supervisor_module.PolicyError, match="active heavy model"),
+    ):
+        supervisor._enforce_policy(flash)
+
+    stop.assert_not_called()

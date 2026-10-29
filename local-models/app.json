@@ -1,14 +1,14 @@
 {
   "name": "local-models",
-  "version": "0.1.2",
+  "version": "0.1.4",
   "displayName": "Local Models",
-  "description": "Controls the private loopback Qwen model supervisor used by KiroCrew through OpenCode: model aliases, load and unload, idle lifecycle, memory policy, diagnostics, and logs.",
+  "description": "Controls the private loopback Qwen model supervisor used by KiroCrew through Claude Code: model aliases, load and unload, idle lifecycle, memory policy, diagnostics, and logs.",
   "author": "luisbrel",
   "license": "MIT",
   "tags": [
     "local-models",
     "qwen",
-    "opencode",
+    "claude-code",
     "runtime"
   ],
   "highlights": [
@@ -67,7 +67,7 @@
   },
   "configuration": [
     "KiroCrew reaches the OpenAI-compatible Qwen supervisor only at http://127.0.0.1:8199/v1.",
-    "OpenCode remains KiroCrew's provider transport; this app does not register a second KiroCrew provider route.",
+    "KiroCrew's configured ACP harness is Claude Code; this app does not register a second KiroCrew provider route.",
     "Model weights and oMLX/MTPLX runtimes stay in their existing shared stores and are never copied into app storage."
   ]
 }

@@ -29,6 +29,7 @@ DIR="${QWEN_DIR:-${KIROCREW_HOME:-$HOME/.kiro/crew}/apps/local-models/data/runti
 SUP="http://127.0.0.1:${QWEN_SUPERVISOR_PORT:-8199}"
 LOGFILE="${QWEN_SUPERVISOR_LOG:-$DIR/supervisor.log}"
 PLIST="$HOME/Library/LaunchAgents/com.luisbrel.kirocrew-local-models.plist"
+STOP_TIMEOUT="${QWEN_STOP_TIMEOUT_SECONDS:-60}"
 
 FLASH="qwen3.8-flash-next"
 BOLT="nemotron-3.5-bolt-74b-a9b"
@@ -139,7 +140,7 @@ cmd_stop() {
       echo "qwenctl: unknown model '$raw' (try: flash|bolt|lightning|solstice|bonsai|all)" >&2; return 2
     fi
   fi
-  resp="$(curl -sS --max-time 20 -w '\n%{http_code}' \
+  resp="$(curl -sS --max-time "$STOP_TIMEOUT" -w '\n%{http_code}' \
             -X POST "$SUP/stop" -H 'Content-Type: application/json' \
             -d "{\"model\":\"$target\"}" 2>/dev/null)" || {
       supervisor_down; return 7; }
