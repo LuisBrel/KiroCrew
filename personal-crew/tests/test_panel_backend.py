@@ -824,7 +824,7 @@ class PathGuardTests(Base):
     def test_write_allowlist(self):
         ok = ["skills/demo/SKILL.md", "skills/briefing/config/interests.yaml", "data/edits/journal.jsonl",
               "data/edits/blobs/abc.txt", "data/briefing/youtube-channels.json", "data/linkedin/voice-profile.md",
-              "data/briefing/source-overrides.json"]
+              "data/briefing/source-overrides.json", "data/briefing/brief-run.json", "data/briefing/brief-run.log"]
         bad = ["app.json", "backend/core.py", "ui/panel.mjs", "data/ego-browser/autopost.json", "data/ego-browser/autopost-audit.jsonl",
                "vendor-skills/ego-browser/SKILL.md", "vendor-skills/ego-browser/tools/autopost.py", "github-public-skills/pub/SKILL.md",
                "skills/demo/scripts/run.py", "skills/SKILL.md", "data/briefing/other.json", "data/linkedin/posts.jsonl", "lib/x.md",
@@ -1324,6 +1324,20 @@ class RouteTests(Base):
         self.assertEqual(body["stories"][0]["title"], "Kernel patch")
         st, body = self.call("GET", "/briefing/brief", query="?file=..%2Fapp.json")
         self.assertEqual((st, body["code"]), (404, "brief_unavailable"))
+
+    def test_brief_run_routes_start_and_report_one_job(self):
+        with (
+            mock.patch.object(self.panel.brief_runner, "start",
+                              return_value={"status": "running", "slot": "morning"}) as start,
+            mock.patch.object(self.panel.brief_runner, "status",
+                              return_value={"status": "completed", "slot": "morning"}) as status,
+        ):
+            st, body = self.call("POST", "/briefing/run", {"slot": "morning"})
+            self.assertEqual((st, body["status"]), (200, "running"))
+            start.assert_called_once_with("morning")
+            st, body = self.call("GET", "/briefing/run/status")
+            self.assertEqual((st, body["status"]), (200, "completed"))
+        self.assertEqual(self.call("POST", "/briefing/run", {"slot": "morning", "extra": True})[0], 400)
 
     def test_every_route_refuses_callers_other_than_the_dashboard_user(self):
         for (method, path) in self.routes:

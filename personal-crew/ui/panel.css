@@ -104,8 +104,18 @@
   border-bottom: 1px solid color-mix(in srgb, var(--pc-accent) 15%, var(--pc-border));}
 .pc-brief-head h3 {margin: 4px 0 0; font: 500 30px/1.18 var(--pc-serif); letter-spacing: -.8px;}
 .pc-brief-head-tools {justify-content: flex-end;}
+.pc-brief-run {min-height: 34px; padding: 6px 12px; white-space: nowrap;}
 .pc-brief-picker {display: flex; align-items: center; gap: 8px; color: var(--pc-muted); font-size: 10px; font-weight: 650; letter-spacing: .45px; text-transform: uppercase;}
 .pc-brief-picker select {max-width: 220px; min-height: 34px; padding: 5px 30px 5px 10px; font-size: 11px; letter-spacing: 0; text-transform: none;}
+.pc-brief-run-state {padding: 13px 28px; border-bottom: 1px solid var(--pc-border);
+  background: color-mix(in srgb, var(--pc-accent) 5%, var(--pc-card));}
+.pc-brief-run-head {display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 11px;}
+.pc-brief-run-copy strong {display: block; font-size: 12px;}
+.pc-brief-run-copy p {margin: 2px 0 0; color: var(--pc-muted); font-size: 11px; line-height: 1.55;}
+.pc-brief-run-log {margin-top: 10px;}
+.pc-brief-run-log summary {cursor: pointer; color: var(--pc-muted); font-size: 10px; font-weight: 650;}
+.pc-brief-run-log pre {max-height: 220px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; margin: 8px 0 0; padding: 10px 12px;
+  border: 1px solid var(--pc-border); border-radius: 8px; background: var(--pc-bg); font: 10px/1.55 var(--pc-mono-font);}
 .pc-brief-content {min-height: 120px;}
 .pc-brief-body {padding: 22px 28px 24px;}
 .pc-brief-meta {display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 11px; color: var(--pc-muted);}
@@ -376,6 +386,7 @@
   .pc h2 {font-size: 24px;}
   .pc-brief-head {align-items: flex-start; padding: 20px 20px 17px;}
   .pc-brief-head-tools {justify-content: flex-start;}
+  .pc-brief-run-state {padding: 12px 20px;}
   .pc-brief-body {padding: 18px 20px 21px;}
   .pc-brief-lead-grid, .pc-brief-side, .pc-overview-columns {grid-template-columns: minmax(0, 1fr);}
   .pc-brief-verification {grid-column: auto;}
@@ -384,6 +395,7 @@
 @container (max-width: 620px) {
   .pc-main {padding: 18px 12px 32px;}
   .pc-brief-head, .pc-brief-body {padding-left: 16px; padding-right: 16px;}
+  .pc-brief-run-state {padding-left: 16px; padding-right: 16px;}
   .pc-brief-head h3 {font-size: 26px;}
   .pc-brief-picker {width: 100%; align-items: flex-start; flex-direction: column;}
   .pc-brief-picker select {width: 100%; max-width: none;}

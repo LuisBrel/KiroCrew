@@ -183,6 +183,24 @@ def test_overview_brief_history_and_narrow_layout(pc):
     expect(brief).to_be_visible()
 
 
+def test_brief_view_runs_and_reports_the_local_runner(pc):
+    page = pc.open()
+    wait_loaded(page)
+    brief = page.locator("section.pc-brief")
+    brief.get_by_role("button", name="Run brief", exact=True).click()
+    dlg = page.locator("dialog.pc-dialog")
+    expect(dlg).to_contain_text("does not send mail, post to social media, book, pay")
+    expect(dlg.locator("#pc-run-slot")).to_be_visible()
+    dlg.get_by_role("button", name="Run brief", exact=True).click()
+    toast(page, "brief started")
+    status = brief.locator(".pc-brief-run-state")
+    expect(status).to_contain_text("runtime is not ready", timeout=15_000)
+    expect(status).to_contain_text("Technical output")
+    expect(brief.get_by_role("button", name="Run brief", exact=True)).to_be_enabled()
+    assert (pc.root / "data/briefing/brief-run.json").is_file()
+    assert (pc.root / "data/briefing/brief-run.log").is_file()
+
+
 # ------------------------------------------------------------------ channels
 CH = "data/briefing/youtube-channels.json"
 

@@ -22,7 +22,7 @@ APP = Path(__file__).resolve().parents[2]
 if str(APP) not in sys.path:
     sys.path.insert(0, str(APP))
 
-COPY = ("skills", "vendor-skills", "github-public-skills", "setup")
+COPY = ("scripts", "skills", "vendor-skills", "github-public-skills", "setup")
 SKIP = shutil.ignore_patterns("state", "__pycache__", ".pytest_cache", "node_modules", ".venv*")
 CID = "UC2WmuBuFq6gL08QYG-JjXKw"
 ROUTE_HITS: set = set()   # (method, route) pairs the browser tests drove, across the session

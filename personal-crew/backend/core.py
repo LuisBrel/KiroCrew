@@ -41,6 +41,8 @@ WRITE_ALLOW = (
     ("skills",),
     ("data", "briefing", "youtube-channels.json"),
     ("data", "briefing", "source-overrides.json"),
+    ("data", "briefing", "brief-run.json"),
+    ("data", "briefing", "brief-run.log"),
     ("data", "linkedin", "voice-profile.md"),
     ("data", "edits"),
 )

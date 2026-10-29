@@ -3,6 +3,21 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.14.0 — 2026-10-29: run the brief from Overview
+
+- Added an explicit **Run brief** button to the brief reader. It starts the
+  existing app-managed `run_brief.py` pipeline for the selected morning,
+  afternoon or night slot and reports running, completed or failed state in the
+  page without holding the HTTP request open.
+- A confirmation states that the run fetches enabled sources but does not send
+  mail, post, book, pay or change source settings. The dashboard polls a private
+  local state record, exposes a bounded technical log on failure, and refreshes
+  the stored brief reader when a new brief is saved.
+- Only one brief process may run at a time. The runner uses the app's managed
+  Python launcher, has a 60-minute safety limit, recovers a finished create from
+  disk after a gateway restart, and refuses recovery as a false success when no
+  new brief exists.
+
 ## 0.13.0 — 2026-10-29: brief-first overview
 
 - Rebuilt the Personal Crew overview around the newest stored brief instead of

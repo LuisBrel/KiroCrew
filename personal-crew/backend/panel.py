@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from . import status as S
+from .brief_runner import BriefRunner
 from .channels import Channels, _key
 from .channels import parse_input as parse_channel
 from .core import APP_ROOT, PanelError, clean_rel, lock_for, resolve_inside
@@ -32,6 +33,7 @@ class Panel:
         self.params = Params(root, self.journal, self.skills.validate)
         self.channels = Channels(root)
         self.sources = Sources(root)
+        self.brief_runner = BriefRunner(root)
 
     # ------------------------------------------------------------- reads
     def overview(self):
@@ -43,6 +45,12 @@ class Panel:
         except S.BriefError as exc:
             status = 404 if rel else 409
             raise PanelError("brief_unavailable", str(exc), status) from None
+
+    def run_brief(self, slot: str | None = None):
+        return self.brief_runner.start(slot)
+
+    def brief_run_status(self):
+        return self.brief_runner.status()
 
     # ------------------------------------------------------------- discover
     def _channel_keys(self) -> set[str]:

@@ -52,6 +52,13 @@ const relativeAge = s => {
   const days = Math.round(hrs / 24);
   return days + (days === 1 ? ' day ago' : ' days ago');
 };
+const fmtDuration = secs => {
+  const n = Math.max(0, Number(secs) || 0);
+  if (n < 60) return Math.round(n) + 's';
+  const mins = Math.floor(n / 60);
+  return mins + 'm ' + Math.round(n % 60) + 's';
+};
+const briefSlotNow = () => { const hour = new Date().getHours(); return hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'night'; };
 const SLOT_LABEL = {morning: 'Morning', afternoon: 'Afternoon', night: 'Night'};
 const CATEGORY_LABEL = {ai: 'AI', local: 'Local', economy: 'Economy', health: 'Health', security: 'Security',
   engineering: 'Engineering', geopolitics: 'World', 'ai_news': 'AI', github: 'GitHub', research: 'Research'};
@@ -236,7 +243,8 @@ NAV.forEach(g => g.items.forEach(i => { KICKER[i.id] = g.heading || 'Personal Cr
 
 export function mountPanel(root, opts) {
   const api = opts.api;
-  const state = {view: opts.initialView || 'overview', version: opts.version || '', alive: true, skillSel: null, badges: {}};
+  const state = {view: opts.initialView || 'overview', version: opts.version || '', alive: true, skillSel: null, badges: {},
+    briefRunEpoch: 0, briefRunPoll: null};
   root.classList.add('pc');
   root.replaceChildren();
   const themeMedia = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null;
@@ -298,6 +306,9 @@ export function mountPanel(root, opts) {
     fn();
   }
   function go(view, focus) {
+    state.briefRunEpoch++;
+    clearTimeout(state.briefRunPoll);
+    state.briefRunPoll = null;
     state.view = view; state.dirty = null; state.refocus = null; renderNav();
     const fn = VIEWS[view] || VIEWS.overview;
     main.replaceChildren();
@@ -446,10 +457,95 @@ export function mountPanel(root, opts) {
   function briefReader(meta, history) {
     const selected = meta && meta.file || (history[0] && history[0].file) || null;
     const content = h('div', {class: 'pc-brief-content'});
+    const runState = h('div', {class: 'pc-brief-run-state', role: 'status', 'aria-live': 'polite', hidden: true});
+    const runButton = h('button', {class: 'pc-btn pc-primary pc-brief-run', type: 'button'}, 'Run brief');
+    const epoch = state.briefRunEpoch;
+    let watching = false;
     const draw = file => {
       content.replaceChildren();
       load(content, '/briefing/brief?file=' + encodeURIComponent(file), d => briefView(d, history), 'the latest brief');
     };
+    const schedule = delay => {
+      clearTimeout(state.briefRunPoll);
+      state.briefRunPoll = setTimeout(() => pollRun(false), delay);
+    };
+    const renderRun = (r, showTerminal = true) => {
+      const status = r && r.status || 'idle';
+      const active = status === 'starting' || status === 'running';
+      runButton.disabled = active;
+      runButton.textContent = active ? 'Running…' : 'Run brief';
+      if (status === 'idle' || (status === 'completed' && !showTerminal)) {
+        runState.hidden = true;
+        return;
+      }
+      const label = status === 'starting' ? 'STARTING' : status === 'running' ? 'RUNNING' : status === 'completed' ? 'COMPLETE' : 'FAILED';
+      const tone = active ? 'warn' : status === 'completed' ? 'ok' : 'bad';
+      const elapsed = r.elapsed_seconds != null ? ' · ' + fmtDuration(r.elapsed_seconds) : '';
+      const finished = !active && r.finished_at ? ' · ' + relativeAge(r.finished_at).toLowerCase() : '';
+      const detail = h('div', {class: 'pc-brief-run-copy'},
+        h('strong', null, (SLOT_LABEL[r.slot] || 'Fresh') + ' brief'),
+        h('p', null, (r.message || '') + elapsed + finished),
+        active ? h('p', {class: 'pc-small pc-muted'}, 'Sources are being fetched in the background. You can leave this view.') : null);
+      runState.replaceChildren(
+        h('div', {class: 'pc-brief-run-head'}, pill(tone, label), detail),
+        status === 'failed' && r.log_tail ? h('details', {class: 'pc-brief-run-log'}, h('summary', null, 'Technical output'),
+          h('pre', null, r.log_tail)) : null);
+      runState.hidden = false;
+    };
+    const pollRun = async initial => {
+      if (!state.alive || state.briefRunEpoch !== epoch) return;
+      const wasWatching = watching;
+      let result;
+      try {
+        result = await get('/briefing/run/status');
+      } catch (e) {
+        if (wasWatching || !initial) {
+          runState.hidden = false;
+          runState.replaceChildren(h('div', {class: 'pc-brief-run-head'}, pill('bad', 'STATUS UNKNOWN'),
+            h('div', {class: 'pc-brief-run-copy'}, h('strong', null, 'Could not check the brief runner'),
+              h('p', null, errMsg(e)))));
+        }
+        if (wasWatching) schedule(5000);
+        return;
+      }
+      if (!state.alive || state.briefRunEpoch !== epoch) return;
+      watching = result.status === 'starting' || result.status === 'running';
+      renderRun(result, wasWatching || !initial);
+      if (watching) schedule(2000);
+      else if (wasWatching && result.status === 'completed') {
+        toast('Fresh ' + (SLOT_LABEL[result.slot] || '').toLowerCase() + ' brief saved.');
+        setTimeout(() => { if (state.alive && state.briefRunEpoch === epoch) go('overview', false); }, 650);
+      }
+    };
+    const startRun = async () => {
+      const slot = briefSlotNow();
+      const choice = h('select', {id: 'pc-run-slot'},
+        Object.entries(SLOT_LABEL).map(([value, label]) => h('option', {value, selected: value === slot || null}, label)));
+      const ok = await dialog({
+        title: 'Run a fresh brief?',
+        body: h('div', null,
+          h('p', null, 'This fetches every enabled source and writes a new local brief. It can take a few minutes.'),
+          h('p', {class: 'pc-small pc-muted'}, 'It does not send mail, post to social media, book, pay, or change your source settings.'),
+          h('label', {class: 'pc-field', for: 'pc-run-slot'}, h('span', null, 'Brief'), choice)),
+        ok: 'Run brief',
+      });
+      if (!ok) return;
+      runButton.disabled = true;
+      runButton.textContent = 'Starting…';
+      try {
+        const result = await post('/briefing/run', {slot: choice.value});
+        watching = true;
+        renderRun(result, true);
+        toast((SLOT_LABEL[choice.value] || 'Brief') + ' brief started.');
+        schedule(1500);
+      } catch (e) {
+        runButton.disabled = false;
+        runButton.textContent = 'Run brief';
+        toast(errMsg(e), true);
+        pollRun(false);
+      }
+    };
+    runButton.addEventListener('click', startRun);
     const picker = history.length > 1 ? h('label', {class: 'pc-brief-picker'},
       h('span', null, 'Stored briefs'), h('select', {'aria-label': 'Stored briefs', onchange: e => draw(e.target.value)},
         history.map(item => h('option', {value: item.file, selected: item.file === selected || null},
@@ -461,12 +557,14 @@ export function mountPanel(root, opts) {
         h('p', null, 'It will stay readable in the dashboard, alongside weather, the strongest stories, why each one matters, source verification and what changed since the last run.'),
         h('div', {class: 'pc-row'}, h('button', {class: 'pc-btn pc-primary', type: 'button', onclick: () => go('sources', true)}, 'Choose sources'),
           h('button', {class: 'pc-btn', type: 'button', onclick: () => go('topics', true)}, 'Set topics')))));
+    pollRun(true);
     return h('section', {class: 'pc-brief', 'aria-labelledby': 'pc-brief-title'},
       h('div', {class: 'pc-brief-head'},
         h('div', null, h('div', {class: 'pc-kicker'}, 'Latest saved brief'),
           h('h3', {id: 'pc-brief-title'}, 'Your day, without the noise')),
-        h('div', {class: 'pc-row pc-brief-head-tools'}, history.length ? pill('info', history.length + (history.length === 1 ? ' saved brief' : ' saved briefs')) : null, picker)),
-      content);
+        h('div', {class: 'pc-row pc-brief-head-tools'}, runButton,
+          history.length ? pill('info', history.length + (history.length === 1 ? ' saved brief' : ' saved briefs')) : null, picker)),
+      runState, content);
   }
 
   function briefView(d, history) {
@@ -1179,6 +1277,7 @@ export function mountPanel(root, opts) {
   return () => {
     state.alive = false;
     clearTimeout(toastTimer);
+    clearTimeout(state.briefRunPoll);
     if (themeObs) themeObs.disconnect();
     if (themeMedia && themeMedia.removeEventListener) themeMedia.removeEventListener('change', syncTheme);
     else if (themeMedia && themeMedia.removeListener) themeMedia.removeListener(syncTheme);
