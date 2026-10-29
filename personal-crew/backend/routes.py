@@ -66,6 +66,13 @@ def _ops(panel: Panel):
     async def brief_get(r):
         return await t(panel.brief, r.query.get("file") or None)
 
+    async def article_get(r):
+        rel = r.query.get("file")
+        story_id = r.query.get("story")
+        if not rel or not story_id:
+            raise PanelError("bad_field", "Choose a stored brief and one of its stories.", 400)
+        return await t(panel.read_article, rel, story_id)
+
     async def brief_run(r):
         b = await read_json(r, {"slot"}, {"slot"})
         return await t(panel.run_brief, b["slot"])
@@ -140,6 +147,7 @@ def _ops(panel: Panel):
     return [
         ("GET", "/overview", plain(panel.overview)),
         ("GET", "/briefing/brief", brief_get),
+        ("GET", "/briefing/article", article_get),
         ("GET", "/briefing/run/status", plain(panel.brief_run_status)),
         ("POST", "/briefing/run", brief_run),
         ("GET", "/briefing/channels", plain(panel.channels.view)),

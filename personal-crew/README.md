@@ -1,6 +1,6 @@
 # Personal Crew
 
-Version 0.14.1 ([CHANGELOG.md](CHANGELOG.md)).
+Version 0.15.0 ([CHANGELOG.md](CHANGELOG.md)).
 
 A KiroCrew App Kit package that installs Luis's personal-assistant skills, four
 agents (`personal-assistant`, which performs general selected work, `travel-agent`,
@@ -84,7 +84,7 @@ own capability-specific dependency profiles.
 | `skills/session-hygiene` | Files idle Personal Crew canaries under `Personal/Archive/Assistant runs`, protects substantive/running/linked chats and closes only exact empty or explicitly named sessions | Requires the conductor's approval-gated session lifecycle tools |
 | `skills/personal-crew` | The conductor's own skill: how the app works, the first-run setup (who does each step) and every `backend/configure.py` action with its arguments. Read-only on the page and to `skill.save`, so the conductor cannot loosen its own posting guard; `tests/test_conductor_coverage.py` fails when an action is missing from it | Any host |
 | `agents/personal-crew-conductor.json` | Single front door: owns phases, starts bounded app-owned background tasks, records progress in KiroCrew's session ledger, explains the app and configures it through `backend/configure.py` after a diff and Luis's yes | — |
-| `ui/` (`index.mjs`, `panel.mjs`, `panel.css`) | The dashboard page **Apps › Personal Crew**: a brief-first Overview with an explicit Run brief action, background run status, the newest stored story reader and history, weather, change and verification context, readiness and setup shortcuts; plus brief sources and channels, Discover, skills, parameters, LinkedIn (read-only posting safety) and the edit journal | Any host with the KiroCrew dashboard; no build step |
+| `ui/` (`index.mjs`, `panel.mjs`, `panel.css`) | The dashboard page **Apps › Personal Crew**: a brief-first Overview with an explicit Run brief action, background run status, tabbed Overview/News/Weather/Changes/Evidence reading, an in-app public-source story reader, history, readiness and setup shortcuts; plus brief sources and channels, Discover, skills, parameters, LinkedIn (read-only posting safety) and the edit journal | Any host with the KiroCrew dashboard; no build step |
 | `backend/` | The page's routes (`backend.hooks.routes`, dashboard user only) and `configure.py`, the same validated writes as a CLI | Inside the KiroCrew gateway; a gateway restart loads it |
 | `setup/session-folders`, `setup/session-folders.json` | First-run skill that adds Personal, Conductor, personal-assistant, travel-agent with an Unsorted child, finance-analyst and the collapsed Assistant-runs archive to the session sidebar (creates only). Travel chats add one trip child under their agent folder. The Conductor is the normal finance path; a direct finance chat must still prove the exact local model before reading data | Any host |
 | `sops/mail-triage.md` | The one copy of the mail rules shared by `apple` and `google-workspace` | — |

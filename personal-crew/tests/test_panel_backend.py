@@ -1322,8 +1322,24 @@ class RouteTests(Base):
         st, body = self.call("GET", "/briefing/brief", query="?file=" + rel)
         self.assertEqual((st, body["available"], body["date"]), (200, True, "2026-10-04"))
         self.assertEqual(body["stories"][0]["title"], "Kernel patch")
+        self.assertEqual(body["stories"][0]["id"], "c1")
         st, body = self.call("GET", "/briefing/brief", query="?file=..%2Fapp.json")
         self.assertEqual((st, body["code"]), (404, "brief_unavailable"))
+
+    def test_article_route_requires_a_selected_story_and_returns_reader_text(self):
+        rel = "data/briefs/2026-10-04-morning.json"
+        target = self.root / rel
+        target.parent.mkdir(parents=True)
+        target.write_bytes((APP / "skills/briefing/assets/fixtures/sample-brief.json").read_bytes())
+        self.assertEqual(self.call("GET", "/briefing/article")[1]["code"], "bad_field")
+        self.assertEqual(self.call("GET", "/briefing/article", query="?file=" + rel)[1]["code"], "bad_field")
+        with mock.patch.object(self.panel.article_reader, "read", return_value={
+            "available": True, "title": "Kernel patch", "blocks": [{"type": "paragraph", "text": "Text only."}],
+        }) as read:
+            st, body = self.call("GET", "/briefing/article",
+                                 query="?file=" + rel + "&story=c1")
+        self.assertEqual((st, body["title"]), (200, "Kernel patch"))
+        read.assert_called_once_with(rel, "c1")
 
     def test_brief_run_routes_start_and_report_one_job(self):
         with (

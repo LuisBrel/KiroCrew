@@ -126,6 +126,26 @@
 .pc-brief-stat:last-child {border-right: 0;}
 .pc-brief-stat strong {font: 500 25px/1.2 var(--pc-serif); color: var(--pc-text); font-variant-numeric: tabular-nums;}
 .pc-brief-stat span {font-size: 9px; line-height: 1.4; font-weight: 700; letter-spacing: .9px; text-transform: uppercase; color: var(--pc-muted);}
+.pc-brief-tabs {display: flex; gap: 3px; overflow-x: auto; margin: 0 0 18px; border-bottom: 1px solid var(--pc-border); scrollbar-width: thin;}
+.pc-brief-tab {position: relative; display: inline-flex; align-items: center; gap: 7px; flex: none; min-height: 43px; padding: 8px 12px 10px;
+  border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--pc-muted); font-size: 12px; font-weight: 650;}
+.pc-brief-tab:hover {color: var(--pc-text); background: var(--pc-hover);}
+.pc-brief-tab[aria-selected=true] {border-bottom-color: var(--pc-accent); color: var(--pc-accent);}
+.pc-brief-tab-count {display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px;
+  background: color-mix(in srgb, var(--pc-accent) 10%, var(--pc-card)); color: var(--pc-accent); font-size: 9px; font-variant-numeric: tabular-nums;}
+.pc-brief-tabpanel {min-width: 0;}
+.pc-brief-tabpanel:focus {outline: none;}
+.pc-brief-tab-stack {display: grid; gap: 16px;}
+.pc-tab-card {margin: 0;}
+.pc-tab-empty {padding: 24px; border: 1px dashed var(--pc-border); border-radius: 13px; background: color-mix(in srgb, var(--pc-card) 82%, transparent);}
+.pc-tab-empty h4 {margin: 3px 0 6px; font-size: 15px;}
+.pc-story-filters {display: flex; gap: 7px; overflow-x: auto; padding: 1px 0 15px; scrollbar-width: thin;}
+.pc-story-filter {display: inline-flex; align-items: center; gap: 7px; flex: none; min-height: 32px; padding: 5px 10px; border: 1px solid var(--pc-border);
+  border-radius: 999px; background: var(--pc-card); color: var(--pc-muted); font-size: 10px; font-weight: 650;}
+.pc-story-filter:hover {color: var(--pc-text); background: var(--pc-hover);}
+.pc-story-filter[aria-pressed=true] {border-color: color-mix(in srgb, var(--pc-accent) 38%, var(--pc-border)); background: var(--pc-soft); color: var(--pc-accent);}
+.pc-story-filter span {font-size: 9px; font-variant-numeric: tabular-nums; opacity: .8;}
+.pc-story-list-all .pc-story:first-child {border-top: 0;}
 .pc-brief-lead-grid {display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(270px, .72fr); gap: 18px; align-items: start;}
 .pc-brief-lead-grid.pc-brief-lead-solo {grid-template-columns: minmax(0, 1fr);}
 .pc-brief-side {display: grid; gap: 12px;}
@@ -153,14 +173,16 @@
 .pc-story-title {margin: 0; line-height: 1.35; color: var(--pc-text);}
 .pc-story-featured .pc-story-title {font: 500 25px/1.25 var(--pc-serif); letter-spacing: -.45px; margin: 7px 0 11px;}
 .pc-story:not(.pc-story-featured) .pc-story-title {font-size: 15px; margin: 5px 0 7px;}
-.pc-story-title a {color: inherit; text-decoration: none;}
-.pc-story-title a:hover {color: var(--pc-accent); text-decoration: underline;}
+.pc-story-open {display: block; width: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; line-height: inherit;
+  letter-spacing: inherit; text-align: left; text-decoration: none;}
+.pc-story-open:hover {color: var(--pc-accent); text-decoration: underline; text-underline-offset: 3px;}
 .pc-story-summary {margin: 0 0 9px; color: var(--pc-text); font-size: 12.5px; line-height: 1.7;}
 .pc-story-featured .pc-story-summary {font-size: 14px; line-height: 1.72; max-width: 72ch;}
 .pc-story-why {margin: 10px 0; padding: 9px 12px; border-left: 2px solid var(--pc-accent); border-radius: 0 7px 7px 0;
   background: var(--pc-soft); color: var(--pc-text); font-size: 12px; line-height: 1.65;}
 .pc-story-meta {display: flex; gap: 10px; flex-wrap: wrap; font-size: 10px; line-height: 1.5; color: var(--pc-muted);}
 .pc-story-meta a {font-weight: 650; white-space: nowrap;}
+.pc-story-read {padding: 0; border: 0; background: transparent; color: var(--pc-accent); font-size: 10px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px;}
 .pc-brief-stories {margin-top: 24px;}
 .pc-brief-more {margin-top: 13px;}
 .pc-brief-next {margin-top: 0; background: var(--pc-soft);}
@@ -175,6 +197,12 @@
   background: color-mix(in srgb, var(--pc-warning) 5%, var(--pc-card));}
 .pc-brief-warnings summary {cursor: pointer; display: flex; justify-content: space-between; gap: 12px; padding: 11px 14px;}
 .pc-brief-warnings ul {margin: 0; padding: 0 20px 14px 34px; color: var(--pc-muted); font-size: 11px; line-height: 1.7;}
+.pc-change-list {padding: 4px 0;}
+.pc-change-row {display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 11px 0; border-top: 1px solid var(--pc-border);}
+.pc-change-row strong {font-size: 12px; line-height: 1.55;}
+.pc-json-path {display: grid; grid-template-columns: minmax(100px, .3fr) minmax(0, 1fr); gap: 12px; padding: 8px 0; border-top: 1px solid var(--pc-border); font-size: 11px;}
+.pc-json-path:first-of-type {margin-top: 10px; border-top: 0;}
+.pc-json-path > :first-child {color: var(--pc-muted);}
 .pc-brief-foot {display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 18px 0 0; padding-top: 13px;
   border-top: 1px solid var(--pc-border); color: var(--pc-muted); font-size: 10px;}
 .pc-brief-empty {display: flex; gap: 18px; align-items: flex-start; margin: 24px 28px 27px; padding: 22px; border: 1px dashed var(--pc-border); border-radius: 14px;}
@@ -359,6 +387,34 @@
 .pc-dialog::backdrop {background: rgba(20, 31, 25, .46); backdrop-filter: blur(4px);}
 .pc-dialog h3 {font: 400 26px/1.3 var(--pc-serif); letter-spacing: -.6px; margin: 0 0 14px;}
 .pc-dialog-actions {border-top: 1px solid var(--pc-border); margin-top: 22px; padding-top: 16px; justify-content: flex-end;}
+.pc-story-reader-dialog {width: min(900px, calc(100vw - 32px)); max-width: calc(100vw - 32px); padding: 0; overflow: hidden;}
+.pc-story-reader-shell {display: flex; flex-direction: column; min-height: min(540px, 78svh); max-height: 88svh;}
+.pc-story-reader-head {display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; flex: none; padding: 22px 26px 16px;
+  border-bottom: 1px solid var(--pc-border); background: color-mix(in srgb, var(--pc-accent) 5%, var(--pc-card));}
+.pc-story-reader-head h3 {margin: 3px 0 0; font: 500 25px/1.22 var(--pc-serif); letter-spacing: -.45px;}
+.pc-reader-close {display: grid; place-items: center; flex: none; width: 36px; height: 36px; padding: 0; border: 1px solid var(--pc-border);
+  border-radius: 50%; background: var(--pc-card); color: var(--pc-muted); font: 400 24px/1 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;}
+.pc-reader-close:hover {color: var(--pc-text); background: var(--pc-hover);}
+.pc-story-reader-body {display: grid; gap: 20px; min-height: 0; overflow: auto; padding: 22px 26px 26px; overscroll-behavior: contain;}
+.pc-story-reader-foot {display: flex; align-items: center; justify-content: space-between; gap: 16px; flex: none; padding: 13px 26px;
+  border-top: 1px solid var(--pc-border); background: var(--pc-card);}
+.pc-story-reader-foot > .pc-small {max-width: 54ch;}
+.pc-story-reader-foot .pc-btn {flex: none;}
+.pc-reader-saved {padding: 16px 18px; border: 1px solid color-mix(in srgb, var(--pc-accent) 22%, var(--pc-border)); border-radius: 13px; background: var(--pc-soft);}
+.pc-reader-saved h4 {margin: 4px 0 10px; font-size: 15px;}
+.pc-reader-summary {margin: 0 0 10px; font-size: 13px; line-height: 1.72;}
+.pc-reader-stage {min-height: 92px;}
+.pc-reader-loading {display: flex; align-items: center; gap: 10px; padding: 12px 0; color: var(--pc-muted); font-size: 12px;}
+.pc-reader-note {padding: 15px 17px; border: 1px solid var(--pc-border); border-radius: 12px; background: var(--pc-card);}
+.pc-reader-note > p {margin: 8px 0 0; font-size: 12px; line-height: 1.7;}
+.pc-reader-article {padding-top: 2px;}
+.pc-reader-article > h4 {margin: 5px 0 7px; font: 500 22px/1.3 var(--pc-serif); letter-spacing: -.3px;}
+.pc-reader-meta {margin: 0 0 18px;}
+.pc-reader-blocks {max-width: 74ch;}
+.pc-reader-blocks p {margin: 0 0 14px; color: var(--pc-text); font: 400 14px/1.78 var(--pc-serif);}
+.pc-reader-blocks .pc-reader-heading {margin: 24px 0 9px; color: var(--pc-text); font: 600 16px/1.45 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;}
+.pc-reader-blocks .pc-reader-list {padding-left: 9px;}
+.pc-reader-limits {margin: 20px 0 0; padding-top: 12px; border-top: 1px solid var(--pc-border);}
 .pc-toast {position: fixed; right: 22px; bottom: 20px; max-width: min(520px, calc(100vw - 32px)); background: var(--pc-card); color: var(--pc-text);
   border: 1px solid var(--pc-border); border-left: 3px solid var(--pc-success); border-radius: 12px; padding: 12px 16px; font-size: 12px;
   box-shadow: 0 8px 40px #00000020; z-index: 80;}
@@ -391,6 +447,8 @@
   .pc-brief-lead-grid, .pc-brief-side, .pc-overview-columns {grid-template-columns: minmax(0, 1fr);}
   .pc-brief-verification {grid-column: auto;}
   .pc-story-featured {padding: 19px 17px 20px;}
+  .pc-story-reader-head, .pc-story-reader-body, .pc-story-reader-foot {padding-left: 20px; padding-right: 20px;}
+  .pc-story-reader-foot {align-items: flex-start; flex-direction: column;}
 }
 @container (max-width: 620px) {
   .pc-main {padding: 18px 12px 32px;}
@@ -407,6 +465,18 @@
   .pc-story-featured {padding: 17px 15px;}
   .pc-story-index {font-size: 12px;}
   .pc-story-featured .pc-story-title {font-size: 22px;}
+  .pc-brief-tabs {margin-left: -16px; margin-right: -16px; padding: 0 8px; scroll-padding-inline: 8px;}
+  .pc-brief-tab {padding-left: 10px; padding-right: 10px;}
+  .pc-story-reader-dialog {width: calc(100vw - 16px); max-width: calc(100vw - 16px); max-height: 94svh; border-radius: 14px;}
+  .pc-story-reader-shell {min-height: 78svh; max-height: 94svh;}
+  .pc-story-reader-head {padding: 18px 16px 13px;}
+  .pc-story-reader-head h3 {font-size: 21px;}
+  .pc-story-reader-body {padding: 16px;}
+  .pc-story-reader-foot {padding: 12px 16px 16px;}
+  .pc-story-reader-foot .pc-btn {width: 100%; text-align: center;}
+  .pc-reader-article > h4 {font-size: 20px;}
+  .pc-reader-blocks p {font-size: 13px;}
+  .pc-json-path {grid-template-columns: minmax(0, 1fr); gap: 2px;}
   .pc-brief-empty {margin: 18px 16px 20px; padding: 17px; flex-direction: column;}
   .pc-change-stats {grid-template-columns: repeat(3, minmax(0, 1fr));}
   .pc-readiness, .pc-skills-summary {padding: 17px 16px;}

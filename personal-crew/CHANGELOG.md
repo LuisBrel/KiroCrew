@@ -3,6 +3,27 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.15.0 — 2026-10-29: tabbed brief and in-app source reader
+
+- Reorganized the stored brief reader into keyboard-accessible **Overview**,
+  **News**, **Weather**, **Changes**, and **Evidence** tabs. News has category
+  filters and no longer requires expanding a long page to reach the full set.
+- Added a **Read in app** action to every story. The popup keeps the saved brief
+  summary and “Why it matters” context visible while it loads a readable view of
+  the story’s cited public page.
+- Added a dashboard-user-only `GET /briefing/article` route. It accepts only a
+  story ID from the selected stored brief, fetches only public HTTP(S) sources,
+  validates every DNS answer and redirect, pins the connection to the validated
+  address, limits the response to 768 KB, and returns plain text blocks rather
+  than publisher HTML.
+- Publisher failures fail visibly without losing the saved brief. The popup
+  always retains an explicit original-source link, and the UI never interprets
+  fetched markup as HTML.
+- Added backend security/extraction tests, route coverage, and browser
+  regressions for tab keyboard navigation, category filtering, popup success,
+  extraction failure, focus restoration, plain-text rendering, and narrow
+  layouts.
+
 ## 0.14.1 — 2026-10-29: clean run-status rendering
 
 - Fixed the brief-run status strip rendering a literal `null` when no technical

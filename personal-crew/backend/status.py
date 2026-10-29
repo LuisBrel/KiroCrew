@@ -147,8 +147,14 @@ def brief_detail(root: Path, rel: str | None = None) -> dict:
     all_news = [row for row in (brief.get("news") or []) if isinstance(row, dict)]
     news = all_news[:40]
     stories = []
-    for row in news:
+    seen_ids = set()
+    for index, row in enumerate(news, start=1):
+        story_id = _short(row.get("card_id"), 120) or f"story-{index}"
+        if story_id in seen_ids:
+            story_id = f"{story_id}-{index}"
+        seen_ids.add(story_id)
         stories.append({
+            "id": story_id,
             "title": _short(row.get("title"), 240) or "Untitled update",
             "summary": _short(row.get("summary"), 900),
             "why": _short(row.get("why"), 400),

@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from . import status as S
+from .article_reader import ArticleReader
 from .brief_runner import BriefRunner
 from .channels import Channels, _key
 from .channels import parse_input as parse_channel
@@ -34,6 +35,7 @@ class Panel:
         self.channels = Channels(root)
         self.sources = Sources(root)
         self.brief_runner = BriefRunner(root)
+        self.article_reader = ArticleReader(root)
 
     # ------------------------------------------------------------- reads
     def overview(self):
@@ -51,6 +53,9 @@ class Panel:
 
     def brief_run_status(self):
         return self.brief_runner.status()
+
+    def read_article(self, rel: str, story_id: str):
+        return self.article_reader.read(rel, story_id)
 
     # ------------------------------------------------------------- discover
     def _channel_keys(self) -> set[str]:

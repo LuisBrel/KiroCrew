@@ -137,9 +137,23 @@ def test_overview_cards_warnings_skills_and_open(pc):
     expect(brief).to_contain_text("Barcelona")
     expect(brief).to_contain_text("Primary source")
     expect(brief).to_contain_text("3 saved briefs")
-    expect(brief.locator(".pc-story")).to_have_count(3)  # one feature plus two compact highlights
-    brief.get_by_role("button", name="Show all 8 stories").click()
-    expect(brief.locator(".pc-story")).to_have_count(9)
+    tabs = brief.get_by_role("tab")
+    expect(tabs).to_have_count(5)
+    expect(brief.locator("#pc-brief-panel-overview .pc-story")).to_have_count(1)
+    expect(brief.locator("#pc-brief-panel-news .pc-story")).to_have_count(9)
+    brief.get_by_role("tab", name=re.compile("^News")).click()
+    expect(brief.locator("#pc-brief-panel-news")).to_be_visible()
+    all_stories = brief.get_by_role("button", name=re.compile("^All stories"))
+    security = brief.get_by_role("button", name=re.compile("^Security"))
+    expect(all_stories).to_have_attribute("aria-pressed", "true")
+    security.click()
+    expect(security).to_be_focused()
+    expect(security).to_have_attribute("aria-pressed", "true")
+    expect(brief.locator("#pc-brief-panel-news .pc-story")).to_have_count(1)
+    all_stories = brief.get_by_role("button", name=re.compile("^All stories"))
+    all_stories.click()
+    expect(all_stories).to_be_focused()
+    expect(brief.locator("#pc-brief-panel-news .pc-story")).to_have_count(9)
     readiness = main.locator("section.pc-readiness")
     expect(readiness).to_contain_text("checks passed")
     readiness.get_by_text("Show every check").click()
@@ -181,6 +195,72 @@ def test_overview_brief_history_and_narrow_layout(pc):
     assert " " not in page.locator(".pc-frame").evaluate("el => getComputedStyle(el).gridTemplateColumns")
     expect(page.locator(".pc-nav")).to_have_css("position", "relative")
     expect(brief).to_be_visible()
+
+
+def test_brief_tabs_keyboard_and_in_app_article_reader(pc):
+    page = pc.open()
+    wait_loaded(page)
+    brief = page.locator("section.pc-brief")
+    tabs = brief.get_by_role("tab")
+    overview = brief.get_by_role("tab", name=re.compile("^Overview"))
+    overview.focus()
+    page.keyboard.press("End")
+    evidence = brief.get_by_role("tab", name=re.compile("^Evidence"))
+    expect(evidence).to_be_focused()
+    expect(evidence).to_have_attribute("aria-selected", "true")
+    expect(brief.locator("#pc-brief-panel-evidence")).to_be_visible()
+    expect(brief.locator("#pc-brief-panel-news")).to_be_hidden()
+    page.keyboard.press("Home")
+    expect(overview).to_be_focused()
+    expect(overview).to_have_attribute("aria-selected", "true")
+
+    mode = {"error": False}
+
+    def article(route):
+        if mode["error"]:
+            route.fulfill(status=502, content_type="application/json", body=json.dumps({
+                "error": "The publisher refused this reader.", "code": "reader_unavailable",
+            }))
+            return
+        route.fulfill(status=200, content_type="application/json", body=json.dumps({
+            "available": True, "source_url": "https://example.com/kernel-final",
+            "title": "Kernel patch: full report", "byline": "Ada Example",
+            "published_at": "2026-10-29T08:00:00Z", "fetched_at": "2026-10-29T09:00:00Z",
+            "blocks": [
+                {"type": "paragraph", "text": "A complete article paragraph from the public source."},
+                {"type": "heading", "text": "A heading with <literal> brackets"},
+            ],
+            "chars": 83, "bytes": 2048,
+        }))
+
+    page.route("**/api/apps/personal-crew/briefing/article?*", article)
+    featured = brief.locator("#pc-brief-panel-overview .pc-story-featured")
+    read = featured.get_by_role("button", name="Read in app")
+    read.click()
+    dlg = page.locator("dialog.pc-story-reader-dialog")
+    expect(dlg).to_contain_text("Saved in this brief")
+    expect(dlg).to_contain_text("A concise summary remains readable")
+    expect(dlg).to_contain_text("A complete article paragraph from the public source.")
+    expect(dlg).to_contain_text("A heading with <literal> brackets")
+    expect(dlg.locator("b, script")).to_have_count(0)
+    expect(dlg.get_by_role("link", name=re.compile("Open original source"))).to_have_attribute(
+        "href", "https://example.com/kernel-final")
+    dlg.get_by_role("button", name="Close story reader").click()
+    expect(dlg).to_have_count(0)
+    expect(read).to_be_focused()
+
+    brief.get_by_role("tab", name=re.compile("^News")).click()
+    second = brief.locator("#pc-brief-panel-news .pc-story").filter(has_text="vLLM 0.9.4").first
+    mode["error"] = True
+    second.get_by_role("button", name="Read in app").click()
+    dlg = page.locator("dialog.pc-story-reader-dialog")
+    expect(dlg).to_contain_text("The release changes the default KV-cache block size")
+    expect(dlg).to_contain_text("EXTRACTION UNAVAILABLE")
+    expect(dlg).to_contain_text("The publisher refused this reader.")
+    expect(dlg.get_by_role("link", name=re.compile("Open original source"))).to_have_count(1)
+    page.keyboard.press("Escape")
+    expect(dlg).to_have_count(0)
+    expect(second.get_by_role("button", name="Read in app")).to_be_focused()
 
 
 def test_brief_view_runs_and_reports_the_local_runner(pc):
