@@ -3,6 +3,20 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.15.1 — 2026-10-29: responsive app shell
+
+- Versioned the panel module and stylesheet URLs so an updated app cannot keep
+  rendering the previous UI from the browser's ES-module or stylesheet cache.
+- Centered the wider reading frame on large desktop displays and increased the
+  available reading width, removing the uneven empty column beyond the brief.
+- Kept the iPad and phone layouts on single-column breakpoints: iPad navigation
+  wraps into complete rows, phone navigation becomes a clean swipe rail, all five
+  brief tabs fit on the phone, category filters retain their own horizontal
+  scroll, and the article reader uses the available pane width without
+  page-level horizontal overflow.
+- Added browser coverage for large desktop, iPad 9th-generation and iPhone-sized
+  viewports across the main brief tabs.
+
 ## 0.15.0 — 2026-10-29: tabbed brief and in-app source reader
 
 - Reorganized the stored brief reader into keyboard-accessible **Overview**,

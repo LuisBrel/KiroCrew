@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import re
+from urllib.parse import urlsplit
 
 import pytest
 
@@ -53,14 +54,21 @@ def test_index_adapter_mounts_loads_css_and_unmounts(pc):
     expect(page.locator(".pc nav.pc-nav button")).to_have_count(len(VIEWS))
     heading(page, "Overview")
     wait_loaded(page)
-    assert page.evaluate("[...document.head.querySelectorAll('link[rel=stylesheet]')].some(l => l.href.endsWith('/ui/panel.css'))")
+    assets = page.evaluate("""() => ({
+      css: [...document.head.querySelectorAll('link[rel=stylesheet]')].map(l => l.href)
+        .find(href => new URL(href).pathname.endsWith('/ui/panel.css')),
+      resources: performance.getEntriesByType('resource').map(r => r.name),
+    })""")
+    assert assets["css"]
+    assert urlsplit(assets["css"]).query == "v=0.2.0"
+    assert any("/ui/panel.mjs?v=0.2.0" in name for name in assets["resources"])
     gets = page.evaluate("window.__idx.calls.filter(c => c.m === 'GET')")
     assert gets and all(c["o"] == {"redirect": "error"} for c in gets), gets
     assert all(c["p"].startswith("/api/apps/personal-crew/") for c in page.evaluate("window.__idx.calls"))
     page.evaluate("window.__idx.cleanups.forEach(f => f && f())")
     assert page.evaluate("window.__idx.host.childElementCount") == 0
     assert page.evaluate("window.__idx.host.classList.contains('pc')") is False
-    assert not page.evaluate("[...document.head.querySelectorAll('link')].some(l => l.href.endsWith('/ui/panel.css'))")
+    assert not page.evaluate("[...document.head.querySelectorAll('link')].some(l => new URL(l.href).pathname.endsWith('/ui/panel.css'))")
 
 
 # ------------------------------------------------------------------ navigation
@@ -195,6 +203,56 @@ def test_overview_brief_history_and_narrow_layout(pc):
     assert " " not in page.locator(".pc-frame").evaluate("el => getComputedStyle(el).gridTemplateColumns")
     expect(page.locator(".pc-nav")).to_have_css("position", "relative")
     expect(brief).to_be_visible()
+
+
+@pytest.mark.parametrize("device,width,height,side_by_side", [
+    ("mac-wide", 2048, 1154, True),
+    ("ipad-9th", 810, 1080, False),
+    ("iphone-17e", 390, 844, False),
+])
+def test_responsive_shell_across_device_widths(pc, device, width, height, side_by_side):
+    page = pc.open()
+    wait_loaded(page)
+    page.set_viewport_size({"width": width, "height": height})
+    page.wait_for_timeout(200)
+
+    layout = page.evaluate("""() => {
+      const frame = document.querySelector('.pc-frame').getBoundingClientRect();
+      const nav = document.querySelector('.pc-nav').getBoundingClientRect();
+      const main = document.querySelector('.pc-main').getBoundingClientRect();
+      return {
+        viewport: innerWidth,
+        scrollWidth: document.documentElement.scrollWidth,
+        frame: {left: frame.left, right: frame.right, width: frame.width},
+        nav: {left: nav.left, right: nav.right, top: nav.top, bottom: nav.bottom},
+        main: {left: main.left, right: main.right, top: main.top, width: main.width},
+        navPosition: getComputedStyle(document.querySelector('.pc-nav')).position,
+      };
+    }""")
+    assert layout["scrollWidth"] <= layout["viewport"], (device, layout)
+    assert layout["frame"]["left"] >= 0 and layout["frame"]["right"] <= width + 1
+    assert layout["main"]["left"] >= 0 and layout["main"]["right"] <= width + 1
+    if side_by_side:
+        assert layout["nav"]["right"] <= layout["main"]["left"] + 1
+        assert layout["frame"]["width"] <= 1840
+        assert layout["navPosition"] == "sticky"
+    else:
+        assert layout["nav"]["bottom"] <= layout["main"]["top"] + 1
+        assert layout["navPosition"] == "relative"
+    if device == "ipad-9th":
+        assert page.evaluate("getComputedStyle(document.querySelector('.pc-nav')).flexWrap") == "wrap"
+        assert page.evaluate("document.querySelector('.pc-nav').scrollWidth <= document.querySelector('.pc-nav').clientWidth")
+    if device == "iphone-17e":
+        assert page.evaluate("getComputedStyle(document.querySelector('.pc-brief-tab-count')).display") == "none"
+        assert page.evaluate("document.querySelector('.pc-brief-tabs').scrollWidth <= document.querySelector('.pc-brief-tabs').clientWidth")
+        assert page.evaluate("document.querySelector('.pc-brief-picker select').getBoundingClientRect().width >= document.querySelector('section.pc-brief').getBoundingClientRect().width - 40")
+
+    brief = page.locator("section.pc-brief")
+    for tab_id in ("overview", "news", "weather", "changes", "evidence"):
+        brief.locator("#pc-brief-tab-" + tab_id).click()
+        expect(brief.locator("#pc-brief-panel-" + tab_id)).to_be_visible()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    pc.shot(f"responsive-{device}-evidence")
 
 
 def test_brief_tabs_keyboard_and_in_app_article_reader(pc):
