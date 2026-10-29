@@ -92,8 +92,10 @@ active heavy model nemotron-3.5-bolt-74b-a9b has 1 request(s)
 
 The browser page still shows the bounded result; callers should inspect
 `Local Models` status rather than treating the immediate conflict as a load
-failure. The supervisor remains on-demand and all three model servers are stopped
-after the acceptance run.
+failure. The supervisor remains on-demand. At the cleanup checkpoint all three
+model servers were stopped; a preserved dashboard session may subsequently load
+its owner server again, and the normal 600-second idle TTL applies after its last
+request.
 
 `qwenctl stop all` also now uses a 60-second client timeout. The previous
 20-second limit expired just before an otherwise successful unload completed and
@@ -177,7 +179,10 @@ Observed on 2026-10-29:
   `{"ok":true,"app":"local-models"}`.
 - The installed supervisor and source supervisor have the same SHA-256, and the
   LaunchAgent runs the installed path.
-- All three local model servers report `down` with zero active requests.
+- At the verified cleanup checkpoint, all three local model servers reported
+  `down` with zero active requests. A later final-state readback showed one
+  preserved dashboard session had reloaded Lightning's shared Bolt owner. The
+  other two servers remained down and the live Bolt lease was left untouched.
 - `opencode-ai` is absent from the global npm list and no `opencode` process or
   executable remains.
 - Local Models tests passed 11/11, root cross-app and portability tests passed
