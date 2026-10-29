@@ -189,6 +189,43 @@ Observed on 2026-10-29:
   58 with 7 subtests, UI tests passed 3/3, and UI typecheck/build and shell syntax
   checks passed.
 
+## Final system audit
+
+The final readiness pass checked the installed application, harness, local model
+providers, package versions, and generated caches separately:
+
+| Component | State at audit |
+| --- | --- |
+| KiroCrew desktop | Installed `0.12.0`; stable feed advertises `0.10.0`, so there is no newer feed release to install |
+| KiroCrew app packages | All 10 source manifests and installed versions match; Local Models is `0.1.4` |
+| Claude Code | Updated `2.1.311` -> `2.1.312`; ACP bridge present |
+| LM Studio | `0.4.26+4`, matching the current Homebrew cask version; not brew-managed and not running |
+| oMLX | `0.7.2`; all four custom kernel groups import, and the Bolt DFlash patch is applied |
+| MTPLX | `2.12.2`, matching the current PyPI release; MLX `0.32.2`, MLX-LM `0.31.3` |
+| llama.cpp | Local Unsloth `0.5.0-dev`, build `11160`, commit `a3c12db9d`; no Git metadata is present for a safe in-place update |
+| OpenCode | Package and executable absent; backend denied by policy |
+
+The oMLX tap advertises `0.7.3rc1`. Its custom-kernel build was attempted after
+installing Apple's missing Metal Toolchain, but the upstream formula failed its
+own final check with `ModuleNotFoundError: No module named 'spacy'`. Homebrew
+removed the partial keg and restored the last-known-good `0.7.2`. A bounded
+Lightning request then completed through the installed 0.7.2 stack in 0.50
+seconds with the custom kernel and DFlash patch intact. The tap release remains
+the only known update blocker.
+
+The Homebrew update/cleanup pass upgraded Python 3.11, OpenSSL 4, and z3 and
+reclaimed 401.1 MB of old Homebrew files. Local Models build/test caches totaling
+138,440 KiB were moved to
+`~/.Trash/kirocrew-local-models-build-cache-20261029T162155Z`.
+
+The final app-layout audit reports 10 apps, zero duplicated agent names, 75
+differing cross-app skill-name copies that predate this change, two Learning Hub
+candidate snapshots totaling 43.4 MB, and only 175 KiB of unrelated regenerable
+Personal Crew caches. No unrelated app-library drift was changed. The KiroCrew
+storage report remains unavailable because its configured canonical source
+checkout, `/Users/luisbrel/Desktop/Coding-Repositories/KiroCrew-custom`, is
+absent; this repository was not recreated merely to satisfy the report.
+
 ## Rollback
 
 To restore the previous harness choices:
