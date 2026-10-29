@@ -3,6 +3,18 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.16.0 — 2026-10-29: dedicated Daily brief reading room
+
+- Added **Daily brief** directly beneath Overview in the Personal Crew navigation.
+  The dedicated page owns the latest edition, stored-brief history, Run brief
+  action, run status and the full section tabs.
+- Overview now shows a focused latest-edition preview with the lead story,
+  verification, source count, change count, saved-edition count and direct
+  actions to open the tabbed reader or read the lead story in app.
+- Kept the complete story, weather, changes and evidence organization on the
+  Daily brief page, with responsive behavior preserved from phone through large
+  desktop.
+
 ## 0.15.1 — 2026-10-29: responsive app shell
 
 - Versioned the panel module and stylesheet URLs so an updated app cannot keep

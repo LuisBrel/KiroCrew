@@ -18,7 +18,8 @@ pytest.importorskip("playwright.sync_api")
 from playwright.sync_api import expect  # noqa: E402
 
 VIEWS = [  # nav label, view id, page heading
-    ("Overview", "overview", "Overview"), ("Sources", "sources", "Briefing sources"), ("Topics", "topics", "Topics"),
+    ("Overview", "overview", "Overview"), ("Daily brief", "brief", "Daily brief"),
+    ("Sources", "sources", "Briefing sources"), ("Topics", "topics", "Topics"),
     ("Discover", "discover", "Discover proposals"), ("Source health", "health", "Source health"),
     ("Skills", "skills", "Skills"), ("Parameters", "params", "Parameters"), ("Your edits", "edits", "Your edits"),
     ("LinkedIn", "linkedin", "LinkedIn"), ("Mail & Browser", "status", "Mail & Browser"),
@@ -138,13 +139,18 @@ def test_overview_cards_warnings_skills_and_open(pc):
     page = pc.open()
     wait_loaded(page)
     main = page.locator("main")
+    preview = main.locator("section.pc-brief-preview")
+    expect(preview).to_contain_text("Your day, without the noise")
+    expect(preview).to_contain_text("Morning brief")
+    expect(preview).to_contain_text("Kernel patch")
+    expect(preview).to_contain_text("Primary source")
+    expect(preview).to_contain_text("3 saved editions")
+    expect(preview).to_contain_text("Tabs and full story reading are in Daily brief.")
+    preview.get_by_role("button", name="Open daily brief").click()
+    heading(page, "Daily brief")
+    wait_loaded(page)
+    main = page.locator("main")
     brief = main.locator("section.pc-brief")
-    expect(brief).to_contain_text("Your day, without the noise")
-    expect(brief).to_contain_text("Morning brief")
-    expect(brief).to_contain_text("Kernel patch")
-    expect(brief).to_contain_text("Barcelona")
-    expect(brief).to_contain_text("Primary source")
-    expect(brief).to_contain_text("3 saved briefs")
     tabs = brief.get_by_role("tab")
     expect(tabs).to_have_count(5)
     expect(brief.locator("#pc-brief-panel-overview .pc-story")).to_have_count(1)
@@ -162,6 +168,9 @@ def test_overview_cards_warnings_skills_and_open(pc):
     all_stories.click()
     expect(all_stories).to_be_focused()
     expect(brief.locator("#pc-brief-panel-news .pc-story")).to_have_count(9)
+    nav(page, "Overview")
+    wait_loaded(page)
+    main = page.locator("main")
     readiness = main.locator("section.pc-readiness")
     expect(readiness).to_contain_text("checks passed")
     readiness.get_by_text("Show every check").click()
@@ -186,8 +195,9 @@ def test_overview_cards_warnings_skills_and_open(pc):
     expect(main.get_by_role("button", name="Open Your edits")).to_have_count(0)   # nothing pending yet
 
 
-def test_overview_brief_history_and_narrow_layout(pc):
+def test_daily_brief_history_and_narrow_layout(pc):
     page = pc.open()
+    nav(page, "Daily brief")
     wait_loaded(page)
     brief = page.locator("section.pc-brief")
     picker = brief.get_by_label("Stored briefs")
@@ -212,6 +222,8 @@ def test_overview_brief_history_and_narrow_layout(pc):
 ])
 def test_responsive_shell_across_device_widths(pc, device, width, height, side_by_side):
     page = pc.open()
+    wait_loaded(page)
+    nav(page, "Daily brief")
     wait_loaded(page)
     page.set_viewport_size({"width": width, "height": height})
     page.wait_for_timeout(200)
@@ -257,6 +269,7 @@ def test_responsive_shell_across_device_widths(pc, device, width, height, side_b
 
 def test_brief_tabs_keyboard_and_in_app_article_reader(pc):
     page = pc.open()
+    nav(page, "Daily brief")
     wait_loaded(page)
     brief = page.locator("section.pc-brief")
     tabs = brief.get_by_role("tab")
@@ -323,6 +336,7 @@ def test_brief_tabs_keyboard_and_in_app_article_reader(pc):
 
 def test_brief_view_runs_and_reports_the_local_runner(pc):
     page = pc.open()
+    nav(page, "Daily brief")
     wait_loaded(page)
     brief = page.locator("section.pc-brief")
     brief.get_by_role("button", name="Run brief", exact=True).click()

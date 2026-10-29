@@ -232,7 +232,7 @@ export function diffView(diffText) {
 
 /* ----------------------------------------------------------------- mount */
 const NAV = [
-  {heading: null, items: [{id: 'overview', label: 'Overview'}]},
+  {heading: null, items: [{id: 'overview', label: 'Overview'}, {id: 'brief', label: 'Daily brief', child: true}]},
   {heading: 'Briefing', items: [{id: 'sources', label: 'Sources'}, {id: 'topics', label: 'Topics'}, {id: 'discover', label: 'Discover'},
     {id: 'health', label: 'Source health'}]},
   {heading: 'Configure', items: [{id: 'skills', label: 'Skills'}, {id: 'params', label: 'Parameters'}, {id: 'edits', label: 'Your edits'}]},
@@ -289,7 +289,8 @@ export function mountPanel(root, opts) {
         group.heading ? h('div', {class: 'pc-nav-heading', 'aria-hidden': 'true'}, group.heading) : null,
         group.items.map(item => {
           const badge = state.badges[item.id];
-          return h('button', {type: 'button', 'aria-current': state.view === item.id ? 'page' : null,
+          return h('button', {type: 'button', class: item.child ? 'pc-nav-child' : null,
+            'aria-current': state.view === item.id ? 'page' : null,
             onclick: () => guarded(() => go(item.id, true))}, item.label,
             badge ? h('span', {class: 'pc-pill ' + (badge.cls || 'pc-warn'), 'aria-label': badge.label}, String(badge.n)) : null);
         })));
@@ -466,7 +467,7 @@ export function mountPanel(root, opts) {
   const VIEWS = {};
 
   VIEWS.overview = el => {
-    el.append(...header('Overview', 'Your latest brief, the few checks that need a decision, and the controls that shape what Personal Crew does next.'));
+    el.append(...header('Overview', 'Your daily brief is ready below, followed by the few checks and controls that shape what Personal Crew does next.'));
     load(el, '/overview', d => {
       state.version = d.app && d.app.version || state.version;
       state.badges.edits = d.pending_edits ? {n: d.pending_edits, label: d.pending_edits + ' saved edits to review', cls: 'pc-warn'} : null;
@@ -487,7 +488,7 @@ export function mountPanel(root, opts) {
           pill(w.status), h('div', null, h('strong', null, w.what), h('p', null, w.effect),
             w.status !== 'ok' && w.fix && w.fix !== '—' ? h('p', {class: 'pc-small pc-muted'}, w.fix) : null)))));
 
-      wrap.append(briefReader(d.last_brief, d.briefs || []));
+      wrap.append(briefPreview(d.last_brief, d.briefs || []));
 
       const readiness = h('section', {class: 'pc-card pc-readiness', 'aria-labelledby': 'pc-readiness-title'},
         h('div', {class: 'pc-section-head'},
@@ -518,6 +519,72 @@ export function mountPanel(root, opts) {
       return wrap;
     }, 'the overview');
   };
+
+  VIEWS.brief = el => {
+    el.append(...header('Daily brief', 'A calm, sectioned reading room for your latest saved edition: the lead story, all news, weather, changes and evidence.'));
+    load(el, '/overview', d => {
+      state.version = d.app && d.app.version || state.version;
+      renderNav();
+      return h('div', {class: 'pc-daily-brief'}, briefReader(d.last_brief, d.briefs || []));
+    }, 'your daily brief');
+  };
+
+  function briefPreview(meta, history) {
+    const selected = meta && meta.file || (history[0] && history[0].file) || null;
+    const holder = h('div', {class: 'pc-brief-preview-content'});
+    const section = h('section', {class: 'pc-brief-preview', 'aria-labelledby': 'pc-preview-title'},
+      h('div', {class: 'pc-brief-preview-head'},
+        h('div', null, h('div', {class: 'pc-kicker'}, 'Daily brief'),
+          h('h3', {id: 'pc-preview-title'}, 'Your day, without the noise')),
+        h('button', {class: 'pc-btn pc-primary', type: 'button', onclick: () => go('brief', true)}, 'Open daily brief')),
+      holder);
+    if (!selected) {
+      holder.append(h('div', {class: 'pc-brief-preview-empty'},
+        h('p', null, 'Your first brief will appear here once sources are configured.'),
+        h('div', {class: 'pc-row'},
+          h('button', {class: 'pc-btn', type: 'button', onclick: () => go('sources', true)}, 'Choose sources'),
+          h('button', {class: 'pc-btn', type: 'button', onclick: () => go('topics', true)}, 'Set topics'))));
+      return section;
+    }
+    load(holder, '/briefing/brief?file=' + encodeURIComponent(selected), d => {
+      const stories = d.stories || [];
+      const feature = stories[0] || null;
+      const verified = d.verification || {};
+      const changes = d.changes || {};
+      const total = d.stats && Number.isFinite(d.stats.stories) ? d.stats.stories : stories.length;
+      const updated = Number(changes.new || 0) + Number(changes.updated || 0);
+      const stat = (value, label) => h('div', {class: 'pc-brief-stat'}, h('strong', null, String(value)), h('span', null, label));
+      return h('div', null,
+        h('div', {class: 'pc-brief-preview-meta'},
+          h('div', null, h('strong', null, (SLOT_LABEL[d.slot] || d.slot || 'Latest') + ' brief'),
+            h('span', null, ' · ' + fmtBriefDate(d.generated_at))),
+          h('div', {class: 'pc-row'},
+            pill('ok', relativeAge(d.generated_at)),
+            pill('info', total + (total === 1 ? ' story' : ' stories')))),
+        h('div', {class: 'pc-brief-preview-grid'},
+          feature ? h('article', {class: 'pc-brief-preview-lead'},
+            h('div', {class: 'pc-story-tags'},
+              h('span', {class: 'pc-story-category'}, CATEGORY_LABEL[String(feature.category || '').toLowerCase()] || feature.category || 'Lead'),
+              pill(verificationTone(feature.verification), VERIFY_LABEL[feature.verification] || feature.verification || 'Not recorded')),
+            h('h4', null, feature.title),
+            feature.summary ? h('p', null, feature.summary) : null,
+            feature.why ? h('p', {class: 'pc-story-why'}, h('strong', null, 'Why it matters. '), feature.why) : null,
+            h('div', {class: 'pc-row'},
+              h('button', {class: 'pc-btn', type: 'button', onclick: event => openStoryReader(feature, selected, event.currentTarget)}, 'Read lead in app'),
+              feature.source_ref ? h('a', {class: 'pc-btn pc-ghost', href: feature.source_ref, target: '_blank', rel: 'noopener noreferrer'}, 'Open original ↗') : null))
+            : h('div', {class: 'pc-state'}, 'No featured story in this edition.'),
+          h('div', {class: 'pc-brief-preview-stats'},
+            stat(total, 'current stories'),
+            stat(d.stats && d.stats.sources || 0, 'source feeds'),
+            stat(verified.verified || 0, 'verified'),
+            stat(updated, 'new or changed'))),
+        h('div', {class: 'pc-brief-preview-foot'},
+          h('span', {class: 'pc-small pc-muted'}, history.length + (history.length === 1 ? ' saved edition' : ' saved editions') +
+            (d.warnings && d.warnings.length ? ' · ' + d.warnings.length + (d.warnings.length === 1 ? ' source note' : ' source notes') : '')),
+          h('span', {class: 'pc-small pc-muted'}, 'Tabs and full story reading are in Daily brief.')));
+    }, 'the latest brief');
+    return section;
+  }
 
   function quickAction(title, text, view, label) {
     return h('button', {class: 'pc-quick-action', type: 'button', 'aria-label': label, onclick: () => go(view, true)},
@@ -601,7 +668,7 @@ export function mountPanel(root, opts) {
       if (watching) schedule(2000);
       else if (wasWatching && result.status === 'completed') {
         toast('Fresh ' + (SLOT_LABEL[result.slot] || '').toLowerCase() + ' brief saved.');
-        setTimeout(() => { if (state.alive && state.briefRunEpoch === epoch) go('overview', false); }, 650);
+        setTimeout(() => { if (state.alive && state.briefRunEpoch === epoch) go('brief', false); }, 650);
       }
     };
     const startRun = async () => {
