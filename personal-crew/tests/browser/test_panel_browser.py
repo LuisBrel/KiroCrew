@@ -196,6 +196,7 @@ def test_brief_view_runs_and_reports_the_local_runner(pc):
     status = brief.locator(".pc-brief-run-state")
     expect(status).to_contain_text("runtime is not ready", timeout=15_000)
     expect(status).to_contain_text("Technical output")
+    expect(status).not_to_contain_text("null")
     expect(brief.get_by_role("button", name="Run brief", exact=True)).to_be_enabled()
     assert (pc.root / "data/briefing/brief-run.json").is_file()
     assert (pc.root / "data/briefing/brief-run.log").is_file()

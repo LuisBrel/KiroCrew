@@ -486,10 +486,11 @@ export function mountPanel(root, opts) {
         h('strong', null, (SLOT_LABEL[r.slot] || 'Fresh') + ' brief'),
         h('p', null, (r.message || '') + elapsed + finished),
         active ? h('p', {class: 'pc-small pc-muted'}, 'Sources are being fetched in the background. You can leave this view.') : null);
-      runState.replaceChildren(
-        h('div', {class: 'pc-brief-run-head'}, pill(tone, label), detail),
-        status === 'failed' && r.log_tail ? h('details', {class: 'pc-brief-run-log'}, h('summary', null, 'Technical output'),
-          h('pre', null, r.log_tail)) : null);
+      const log = status === 'failed' && r.log_tail
+        ? h('details', {class: 'pc-brief-run-log'}, h('summary', null, 'Technical output'), h('pre', null, r.log_tail))
+        : null;
+      runState.replaceChildren(h('div', {class: 'pc-brief-run-head'}, pill(tone, label), detail));
+      if (log) runState.append(log);
       runState.hidden = false;
     };
     const pollRun = async initial => {

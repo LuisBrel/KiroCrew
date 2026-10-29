@@ -3,6 +3,13 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.14.1 — 2026-10-29: clean run-status rendering
+
+- Fixed the brief-run status strip rendering a literal `null` when no technical
+  output block was present.
+- Added a browser regression that checks the running and failed states never
+  display that placeholder.
+
 ## 0.14.0 — 2026-10-29: run the brief from Overview
 
 - Added an explicit **Run brief** button to the brief reader. It starts the
