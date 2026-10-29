@@ -130,6 +130,7 @@ the user's Trash without opening their contents:
 - `~/.config/opencode`
 - `~/.local/share/opencode`
 - `~/.local/state/opencode`
+- `~/.cache/opencode`
 
 This run moved them to:
 
@@ -137,11 +138,11 @@ This run moved them to:
 ~/.Trash/kirocrew-opencode-quarantine-20261029T154431Z
 ```
 
-The quarantine measured 170 MB: 62 MB configuration, 108 MB data, and an empty
-state directory. The npm package and `opencode` executable were removed from
-`/opt/homebrew`; this was not a Homebrew uninstall.
+The quarantine measured 178,748 KiB: 63,104 KiB configuration, 109,836 KiB data,
+5,808 KiB cache, and an empty state directory. The npm package and `opencode`
+executable were removed from `/opt/homebrew`; this was not a Homebrew uninstall.
 
-The quarantine is recoverable by moving those exact directories back after
+The quarantine is recoverable by moving those four exact directories back after
 reinstalling the package. No transcript is inspected as part of recovery or
 verification.
 
@@ -194,7 +195,7 @@ kirocrew config set agent.default_agent ''
 npm install -g opencode-ai@1.19.4
 ```
 
-If runtime OpenCode data is needed, restore the three directories from the
+If runtime OpenCode data is needed, restore the four directories from the
 timestamped Trash quarantine with `mv`, then restart KiroCrew. Rollback is only
 complete after the Gateway process, backend readback, and a bounded session all
 agree.
