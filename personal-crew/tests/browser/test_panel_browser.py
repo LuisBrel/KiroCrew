@@ -76,7 +76,7 @@ def test_every_nav_button_opens_its_panel(pc):
         expect(page.locator("main h2")).to_be_focused()
         pc.shot(f"{VIEWS.index((label, view, title)) + 1:02d}-{view}")
     assert page.evaluate("window.__pcViews") == ["overview"] + [v for _, v, _ in VIEWS]
-    expect(page.locator(".pc-nav-foot")).to_have_text("Runs inside your dashboard. Nothing here goes online.")
+    expect(page.locator(".pc-nav-foot")).to_have_text("Settings come from local app files. External source links open separately.")
 
 
 def test_each_view_opens_directly_and_dark_theme_follows_the_host(pc):
@@ -85,6 +85,10 @@ def test_each_view_opens_directly_and_dark_theme_follows_the_host(pc):
         heading(page, title)
         wait_loaded(page)
     page.evaluate("document.documentElement.dataset.theme = 'dark'")
+    expect(page.locator("#root")).to_have_attribute("data-theme", "dark")
+    page.evaluate("delete document.documentElement.dataset.theme; document.documentElement.dataset.colorTheme = 'light'")
+    expect(page.locator("#root")).to_have_attribute("data-theme", "light")
+    page.evaluate("delete document.documentElement.dataset.colorTheme; document.documentElement.className = 'dark'")
     expect(page.locator("#root")).to_have_attribute("data-theme", "dark")
     pc.shot("11-dark-status")
 
@@ -126,19 +130,57 @@ def test_overview_cards_warnings_skills_and_open(pc):
     page = pc.open()
     wait_loaded(page)
     main = page.locator("main")
-    cards = sorted(p.name for top in ("skills", "vendor-skills", "github-public-skills", "setup")
-                   for p in (pc.root / top).iterdir() if p.is_dir() and not p.name.startswith((".", "_")))
-    expect(main.locator(".pc-grid").nth(0).locator(".pc-card").nth(1).locator(".pc-stat")).to_have_text(str(len(cards)))
-    expect(main.locator(".pc-grid").nth(0).locator(".pc-card").nth(2).locator(".pc-stat")).to_have_text("morning")
-    expect(main.locator("table").first).to_contain_text("voice_brief.py present")
-    expect(main.locator("table").first).to_contain_text("Keychain entries")
-    expect(main).to_contain_text("data/briefing/youtube-channels.json")
-    expect(main.get_by_role("button", name="Open Your edits")).to_have_count(0)   # nothing pending yet
-    card = main.locator(".pc-card", has=page.locator("h4", has_text=re.compile("^briefing")))
-    card.get_by_role("button", name="Open").click()
+    brief = main.locator("section.pc-brief")
+    expect(brief).to_contain_text("Your day, without the noise")
+    expect(brief).to_contain_text("Morning brief")
+    expect(brief).to_contain_text("Kernel patch")
+    expect(brief).to_contain_text("Barcelona")
+    expect(brief).to_contain_text("Primary source")
+    expect(brief).to_contain_text("3 saved briefs")
+    expect(brief.locator(".pc-story")).to_have_count(3)  # one feature plus two compact highlights
+    brief.get_by_role("button", name="Show all 8 stories").click()
+    expect(brief.locator(".pc-story")).to_have_count(9)
+    readiness = main.locator("section.pc-readiness")
+    expect(readiness).to_contain_text("checks passed")
+    readiness.get_by_text("Show every check").click()
+    expect(readiness).to_contain_text("Keychain entries")
+    expect(readiness).to_contain_text("See each skill's setup section.")
+    expect(main.locator("section.pc-skills-summary")).to_contain_text("skills installed")
+    main.get_by_role("button", name="Manage sources", exact=True).click()
+    heading(page, "Briefing sources")
+    nav(page, "Overview")
+    wait_loaded(page)
+    main = page.locator("main")
+    main.get_by_role("button", name="Browse skills").click()
     heading(page, "Skills")
     wait_loaded(page)
+    tree = page.locator(".pc-tree")
+    btn = tree.get_by_role("button", name=re.compile(r"^[▸▾] briefing\s*\d+$"))
+    if btn.get_attribute("aria-expanded") == "false":
+        btn.click()
+    tree.locator('button[title$="/briefing/SKILL.md"]').click()
+    wait_loaded(page)
     expect(page.locator(".pc-file-head h3")).to_have_text("skills/briefing/SKILL.md")
+    expect(main.get_by_role("button", name="Open Your edits")).to_have_count(0)   # nothing pending yet
+
+
+def test_overview_brief_history_and_narrow_layout(pc):
+    page = pc.open()
+    wait_loaded(page)
+    brief = page.locator("section.pc-brief")
+    picker = brief.get_by_label("Stored briefs")
+    expect(picker.locator("option")).to_have_count(3)
+    picker.select_option("data/briefs/2026-10-02-morning.json")
+    wait_loaded(page)
+    expect(brief).to_contain_text("No featured story")
+    expect(brief).to_contain_text("1 source note")
+    expect(brief).to_contain_text("FRESHNESS UNKNOWN")
+    expect(brief).not_to_contain_text("STALE ·")
+    page.set_viewport_size({"width": 760, "height": 1000})
+    expect(page.locator(".pc-frame")).to_have_css("display", "grid")
+    assert " " not in page.locator(".pc-frame").evaluate("el => getComputedStyle(el).gridTemplateColumns")
+    expect(page.locator(".pc-nav")).to_have_css("position", "relative")
+    expect(brief).to_be_visible()
 
 
 # ------------------------------------------------------------------ channels
@@ -394,7 +436,7 @@ def test_source_health_lists_latest_warnings_failing_and_unavailable(pc):
     wait_loaded(page)
     tables = page.locator("main table")
     expect(tables.nth(0)).to_contain_text("source_failed: rss:example (timeout)")
-    expect(tables.nth(0)).to_contain_text("data/briefs/2026-10-02-morning.json")
+    expect(tables.nth(0)).to_contain_text("data/briefs/2026-10-04-morning.json")
     expect(tables.nth(0)).not_to_contain_text("older warning")
     expect(tables.nth(1).locator("tbody tr")).to_have_count(1)
     expect(tables.nth(1)).to_contain_text("HTTP 503")

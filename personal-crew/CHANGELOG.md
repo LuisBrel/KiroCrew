@@ -3,6 +3,23 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.13.0 — 2026-10-29: brief-first overview
+
+- Rebuilt the Personal Crew overview around the newest stored brief instead of
+  a diagnostics-first card grid. The page now shows a lead story, two compact
+  highlights, weather for configured places, what changed since the prior run,
+  source-verification counts, suggested next steps and honest source notes.
+- Added a stored-brief selector for the last 30 JSON briefs. The reader accepts
+  only the documented brief directories and filenames, refuses symlinks and
+  files over 4 MB, strips HTML from summary text and exposes only HTTP(S)
+  source links.
+- Moved the full skill catalogue behind a compact library summary. Readiness,
+  source/topic setup and parameter controls are now grouped by the decision
+  they support instead of competing with the brief for attention.
+- Fixed theme detection for both `data-theme` and `data-color-theme` hosts and
+  corrected the responsive grid so the narrow KiroCrew pane actually switches
+  to its mobile navigation and stacked reading layout.
+
 ## 0.12.4 — 2026-10-28: runtime-independent filing
 
 - The scanner resolves KiroCrew's Python 3.12 runtime from the installed CLI

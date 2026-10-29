@@ -15,6 +15,7 @@ import shutil
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import yaml
 
@@ -23,6 +24,7 @@ from .params import switch_state
 
 REGISTRY = "skills/briefing/config/source-registry.yaml"
 BRIEFS_DIRS = ("data/briefs", "skills/briefing/data/briefs")
+MAX_BRIEF_BYTES = 4 * 1024 * 1024
 HEALTH = "data/briefing/source-health.json"
 DRAFTS = "data/linkedin/drafts"
 AUDIT = "data/ego-browser/autopost-audit.jsonl"
@@ -31,6 +33,10 @@ BRIEFING_DEPS = "data/.deps/briefing/current"
 BRIEFING_LOCK = "scripts/requirements-briefing.lock"
 GOOGLE_VENV = "~/.local/share/kiro-google-auth/.venv/bin/python"
 _BRIEF_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})-(morning|afternoon|night)\.json$")
+
+
+class BriefError(ValueError):
+    """A brief cannot be selected or shown without guessing."""
 
 
 def _load_yaml(p: Path):
@@ -53,22 +59,186 @@ def registry(root: Path) -> dict:
 
 
 def last_brief(root: Path) -> dict | None:
-    best = None
+    items = brief_index(root)
+    if not items:
+        return None
+    item = items[0]
+    return {"slot": item["slot"], "file": item["file"],
+            "path": root / item["file"], "at": item["at"]}
+
+
+def brief_index(root: Path) -> list[dict]:
+    """Newest first; only the two documented brief directories and JSON names."""
+    found = []
     for rel in BRIEFS_DIRS:
         d = root / rel
-        if not d.is_dir():
+        if not d.is_dir() or d.is_symlink():
             continue
-        for f in d.iterdir():
+        try:
+            files = list(d.iterdir())
+        except OSError:
+            continue
+        for f in files:
             m = _BRIEF_RE.match(f.name)
-            if m and f.is_file():
-                key = (m.group(1), ("morning", "afternoon", "night").index(m.group(2)))
-                if best is None or key > best[0]:
-                    best = (key, f, m.group(2), rel)
-    if not best:
+            if not m or not f.is_file() or f.is_symlink():
+                continue
+            try:
+                stat = f.stat()
+            except OSError:
+                continue
+            found.append({
+                "date": m.group(1),
+                "slot": m.group(2),
+                "file": rel + "/" + f.name,
+                "at": datetime.fromtimestamp(stat.st_mtime, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "size": stat.st_size,
+                "_order": ((m.group(1), ("morning", "afternoon", "night").index(m.group(2))), stat.st_mtime),
+            })
+    found.sort(key=lambda item: item["_order"], reverse=True)
+    for item in found:
+        item.pop("_order", None)
+    return found
+
+
+def _short(value, limit: int = 500) -> str:
+    text = re.sub(r"<[^>]{1,200}>", " ", str(value or ""))
+    text = re.sub(r"\s+", " ", text).strip()
+    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
+
+
+def _public_url(value) -> str | None:
+    text = str(value or "").strip()
+    try:
+        parsed = urlsplit(text)
+    except ValueError:
         return None
-    f = best[1]
-    return {"slot": best[2], "file": best[3] + "/" + f.name, "path": f,
-            "at": datetime.fromtimestamp(f.stat().st_mtime, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        return None
+    return text[:2048]
+
+
+def _number(value):
+    return value if isinstance(value, (int, float)) and not isinstance(value, bool) else None
+
+
+def _count(value) -> int:
+    return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else 0
+
+
+def brief_detail(root: Path, rel: str | None = None) -> dict:
+    """Project a stored brief into a bounded, text-only payload for the dashboard."""
+    items = brief_index(root)
+    if not items:
+        return {"available": False, "briefs": []}
+    chosen = items[0] if rel is None else next((item for item in items if item["file"] == rel), None)
+    if chosen is None:
+        raise BriefError("That brief is not in this app's brief history.")
+    if chosen["size"] > MAX_BRIEF_BYTES:
+        raise BriefError("That brief is larger than the dashboard reader's 4 MB limit.")
+    path = root / chosen["file"]
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError) as exc:
+        raise BriefError("That brief is not valid JSON.") from exc
+    if not isinstance(raw, dict):
+        raise BriefError("That brief does not contain a JSON object.")
+    brief = raw.get("brief") if isinstance(raw.get("brief"), dict) else {}
+
+    all_news = [row for row in (brief.get("news") or []) if isinstance(row, dict)]
+    news = all_news[:40]
+    stories = []
+    for row in news:
+        stories.append({
+            "title": _short(row.get("title"), 240) or "Untitled update",
+            "summary": _short(row.get("summary"), 900),
+            "why": _short(row.get("why"), 400),
+            "source_ref": _public_url(row.get("source_ref")),
+            "source_type": _short(row.get("source_type"), 60),
+            "category": _short(row.get("category"), 60) or "other",
+            "verification": _short(row.get("verification"), 80) or "unknown",
+            "change_status": _short(row.get("change_status"), 40) or "new",
+            "published_at": _short(row.get("published_at"), 80),
+            "score": _number(row.get("score")),
+        })
+
+    weather = []
+    for row in (brief.get("weather_comparison") or []):
+        if not isinstance(row, dict):
+            continue
+        windows = [w for w in (row.get("rain_windows") or []) if isinstance(w, dict)]
+        first_rain = windows[0] if windows else None
+        weather.append({
+            "city": _short(row.get("city"), 80) or "Elsewhere",
+            "conditions": _short(row.get("current_weather"), 100),
+            "current_c": _number(row.get("current_temp_c")),
+            "high_c": _number(row.get("high_c")),
+            "low_c": _number(row.get("low_c")),
+            "rain_windows": len(windows),
+            "next_rain": {
+                "start": _short(first_rain.get("start"), 40),
+                "end": _short(first_rain.get("end"), 40),
+                "max_mm": _number(first_rain.get("max_mm")),
+            } if first_rain else None,
+        })
+        if len(weather) >= 8:
+            break
+
+    recommendations = []
+    for row in (brief.get("recommendations") or []):
+        if isinstance(row, dict):
+            recommendations.append({
+                "title": _short(row.get("title"), 180),
+                "rationale": _short(row.get("rationale"), 500),
+            })
+        if len(recommendations) >= 6:
+            break
+
+    counts = brief.get("source_counts") if isinstance(brief.get("source_counts"), dict) else {}
+    source_items = sum(v for v in counts.values() if isinstance(v, int) and not isinstance(v, bool))
+    verification = brief.get("verification") if isinstance(brief.get("verification"), dict) else {}
+    changes = brief.get("change_tracking") if isinstance(brief.get("change_tracking"), dict) else {}
+    warning_source = brief.get("warnings") if isinstance(brief.get("warnings"), list) else raw.get("warnings")
+    inner_warnings = warning_source if isinstance(warning_source, list) else []
+    errors = raw.get("errors") if isinstance(raw.get("errors"), list) else brief.get("errors")
+    if not isinstance(errors, list):
+        errors = []
+    seen_warnings = []
+    for value in [*inner_warnings, *errors]:
+        text = _short(value, 300)
+        if text and text not in seen_warnings:
+            seen_warnings.append(text)
+
+    return {
+        "available": True,
+        "file": chosen["file"],
+        "date": chosen["date"],
+        "slot": _short(raw.get("slot") or chosen["slot"], 20),
+        "stored_at": chosen["at"],
+        "generated_at": _short(raw.get("generated_at"), 80),
+        "stories": stories,
+        "weather": weather,
+        "recommendations": recommendations,
+        "warnings": seen_warnings[:24],
+        "changes": {
+            "new": _count(changes.get("new")),
+            "updated": _count(changes.get("updated")),
+            "unchanged": _count(changes.get("unchanged")),
+            "basis": _short(changes.get("basis"), 180),
+        },
+        "verification": {
+            "verified": _count(verification.get("verified", verification.get("checked"))),
+            "primary": _count(verification.get("primary_verified")),
+            "cross_checked": _count(verification.get("cross_checked")),
+            "curated": _count(verification.get("curated_feed_verified")),
+            "dropped": _count(verification.get("dropped")),
+        },
+        "stats": {
+            "stories": len(all_news),
+            "sources": len(counts),
+            "source_items": source_items,
+        },
+        "briefs": items[:30],
+    }
 
 
 def _has(mod: str) -> bool:
@@ -198,8 +368,10 @@ def skill_cards(root: Path) -> list[dict]:
 
 def overview(root: Path, version: str, pending: int) -> dict:
     lb = last_brief(root)
+    briefs = brief_index(root)[:30]
     return {"app": {"name": "personal-crew", "version": version}, "warnings": warnings(root), "skills": skill_cards(root),
             "last_brief": {k: lb[k] for k in ("slot", "at", "file")} if lb else None, "pending_edits": pending,
+            "briefs": briefs,
             "paths": [{"label": "App data (kept across updates)", "path": "data/"},
                       {"label": "YouTube channel list", "path": "data/briefing/youtube-channels.json"},
                       {"label": "Brief output", "path": "data/briefs/"},

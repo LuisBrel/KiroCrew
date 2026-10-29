@@ -36,6 +36,28 @@ export const pill = (st, text) => h('span', {class: 'pc-pill ' + (PILL[st] || 'p
 const fmtBytes = n => n == null ? '—' : n < 1024 ? n + ' B' : (n / 1024).toFixed(n < 10240 ? 1 : 0) + ' KB';
 const fmtDate = s => { if (!s) return '—'; const d = new Date(s); return isNaN(d) ? String(s) : d.toLocaleString(undefined, {day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'}); };
 const fmtDay = s => { if (!s) return '—'; const d = new Date(s); return isNaN(d) ? String(s) : d.toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'}); };
+const fmtBriefDate = s => {
+  if (!s) return 'Time not recorded';
+  const d = new Date(s);
+  return isNaN(d) ? String(s) : d.toLocaleString(undefined, {weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'});
+};
+const relativeAge = s => {
+  const t = Date.parse(s);
+  if (!Number.isFinite(t)) return 'Age unavailable';
+  const mins = Math.max(0, Math.round((Date.now() - t) / 60000));
+  if (mins < 2) return 'Just now';
+  if (mins < 60) return mins + ' min ago';
+  const hrs = Math.round(mins / 60);
+  if (hrs < 24) return hrs + (hrs === 1 ? ' hour ago' : ' hours ago');
+  const days = Math.round(hrs / 24);
+  return days + (days === 1 ? ' day ago' : ' days ago');
+};
+const SLOT_LABEL = {morning: 'Morning', afternoon: 'Afternoon', night: 'Night'};
+const CATEGORY_LABEL = {ai: 'AI', local: 'Local', economy: 'Economy', health: 'Health', security: 'Security',
+  engineering: 'Engineering', geopolitics: 'World', 'ai_news': 'AI', github: 'GitHub', research: 'Research'};
+const VERIFY_LABEL = {verified_primary_source: 'Primary source', verified_provider_feed: 'Provider feed',
+  verified_curated_feed: 'Curated feed', cross_checked: 'Cross-checked', unverified: 'Unverified', unknown: 'Not recorded'};
+const verificationTone = value => value === 'verified_primary_source' ? 'ok' : value === 'unverified' ? 'warn' : 'info';
 
 /** Turn an SDK/adapter error into the server's own message. */
 export function errMsg(e) {
@@ -217,15 +239,31 @@ export function mountPanel(root, opts) {
   const state = {view: opts.initialView || 'overview', version: opts.version || '', alive: true, skillSel: null, badges: {}};
   root.classList.add('pc');
   root.replaceChildren();
-  const syncTheme = () => { const m = String(document.documentElement.dataset.theme || ''); root.dataset.theme = /dark/.test(m) ? 'dark' : 'light'; };
+  const themeMedia = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null;
+  const themeHost = root.closest('[data-theme], [data-color-theme]');
+  const syncTheme = () => {
+    const host = themeHost && themeHost.dataset ? (themeHost.dataset.theme || themeHost.dataset.colorTheme || '').toLowerCase() : '';
+    const html = document.documentElement;
+    const page = String(html.dataset.theme || html.dataset.colorTheme || html.className || '').toLowerCase();
+    const mode = [host, page].find(v => v === 'dark' || v === 'light');
+    root.dataset.theme = mode || (themeMedia && themeMedia.matches ? 'dark' : 'light');
+  };
   syncTheme();
   const themeObs = typeof MutationObserver === 'function' ? new MutationObserver(syncTheme) : null;
-  if (themeObs) themeObs.observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme', 'data-color-theme']});
+  if (themeObs) {
+    themeObs.observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme', 'data-color-theme', 'class']});
+    if (themeHost && themeHost !== document.documentElement) {
+      themeObs.observe(themeHost, {attributes: true, attributeFilter: ['data-theme', 'data-color-theme', 'class']});
+    }
+  }
+  if (themeMedia && themeMedia.addEventListener) themeMedia.addEventListener('change', syncTheme);
+  else if (themeMedia && themeMedia.addListener) themeMedia.addListener(syncTheme);
   const nav = h('nav', {class: 'pc-nav', 'aria-label': 'Personal Crew sections'});
   const main = h('main', {class: 'pc-main', tabindex: '-1', id: 'pc-main'});
   const live = h('div', {class: 'pc-sr', role: 'status', 'aria-live': 'polite'});
   const toastEl = h('div', {class: 'pc-toast', role: 'status', 'aria-live': 'polite', hidden: true});
-  root.append(nav, main, live, toastEl);
+  const frame = h('div', {class: 'pc-frame'}, nav, main, live);
+  root.append(frame, toastEl);
   let toastTimer;
   const toast = (msg, bad) => {
     toastEl.textContent = msg; toastEl.hidden = false; toastEl.classList.toggle('pc-toast-bad', !!bad);
@@ -248,7 +286,7 @@ export function mountPanel(root, opts) {
             badge ? h('span', {class: 'pc-pill ' + (badge.cls || 'pc-warn'), 'aria-label': badge.label}, String(badge.n)) : null);
         })));
     }
-    nav.append(h('div', {class: 'pc-nav-foot'}, 'Runs inside your dashboard. Nothing here goes online.'));
+    nav.append(h('div', {class: 'pc-nav-foot'}, 'Settings come from local app files. External source links open separately.'));
   }
   /** Run ``fn`` unless there are unsaved edits and Luis chooses to keep them. */
   async function guarded(fn) {
@@ -331,36 +369,214 @@ export function mountPanel(root, opts) {
   const VIEWS = {};
 
   VIEWS.overview = el => {
-    el.append(...header('Overview', 'What is installed, what needs attention, and where your data lives.'));
+    el.append(...header('Overview', 'Your latest brief, the few checks that need a decision, and the controls that shape what Personal Crew does next.'));
     load(el, '/overview', d => {
       state.version = d.app && d.app.version || state.version;
       state.badges.edits = d.pending_edits ? {n: d.pending_edits, label: d.pending_edits + ' saved edits to review', cls: 'pc-warn'} : null;
       renderNav();
-      const wrap = h('div');
+      const wrap = h('div', {class: 'pc-overview'});
       if (d.pending_edits) wrap.append(h('div', {class: 'pc-banner', role: 'note'}, h('strong', null, d.pending_edits === 1 ? '1 of your saved edits is no longer in its file. '
           : d.pending_edits + ' of your saved edits are no longer in their files. '),
         'An app update or a change made outside this page replaced ' + (d.pending_edits === 1 ? 'it' : 'them') +
         '. Review in Your edits: re-apply or discard each one. ', h('button', {class: 'pc-btn', type: 'button', onclick: () => go('edits', true)}, 'Open Your edits')));
-      const warn = (d.warnings || []);
-      wrap.append(h('div', {class: 'pc-grid'},
-        h('div', {class: 'pc-card'}, h('h4', null, 'Needs attention'), h('div', {class: 'pc-stat'}, String(warn.filter(w => w.status !== 'ok').length)), h('p', {class: 'pc-small pc-muted'}, 'Warnings below')),
-        h('div', {class: 'pc-card'}, h('h4', null, 'Skills'), h('div', {class: 'pc-stat'}, String((d.skills || []).length)), h('p', {class: 'pc-small pc-muted'}, 'Open Skills to read or edit them')),
-        h('div', {class: 'pc-card'}, h('h4', null, 'Last brief'), h('div', {class: 'pc-stat'}, d.last_brief ? (d.last_brief.slot || '—') : '—'), h('p', {class: 'pc-small pc-muted'}, d.last_brief ? fmtDate(d.last_brief.at) : 'No brief on file yet')),
-        h('div', {class: 'pc-card'}, h('h4', null, 'App'), h('div', {class: 'pc-stat'}, 'v' + (d.app ? d.app.version : '?')), h('p', {class: 'pc-small pc-muted'}, 'No cron · no scheduled external calls'))));
-      wrap.append(h('h3', null, 'Warnings'));
-      wrap.append(warn.length ? h('div', {class: 'pc-tablecard'}, h('table', null, h('caption', {class: 'pc-sr'}, 'Warnings'),
-        h('thead', null, h('tr', null, h('th', null, 'Status'), h('th', null, 'What'), h('th', null, 'Effect'), h('th', null, 'Fix'))),
-        h('tbody', null, warn.map(w => h('tr', null, h('td', null, pill(w.status)), h('td', null, h('strong', null, w.what)), h('td', null, w.effect), h('td', {class: 'pc-small'}, w.fix))))))
-        : h('div', {class: 'pc-state'}, 'Nothing needs attention.'));
-      wrap.append(h('h3', null, 'Skills'), h('div', {class: 'pc-grid'}, (d.skills || []).map(s => h('div', {class: 'pc-card'},
-        h('h4', null, s.label, pill(s.status)), h('p', {class: 'pc-mono pc-muted'}, s.root), h('p', {class: 'pc-small'}, s.note),
-        h('p', {class: 'pc-small pc-muted'}, 'SKILL.md ' + fmtBytes(s.skill_md_size) + (s.skill_md_cap ? ' · cap ' + fmtBytes(s.skill_md_cap) : '') + (s.editable ? '' : ' · read-only')),
-        h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: () => { state.skillSel = {skill: s.key, path: s.root + '/SKILL.md'}; go('skills', true); }}, 'Open')))));
-      wrap.append(h('h3', null, 'Where things live'), h('div', {class: 'pc-card pc-small'},
-        (d.paths || []).map(p => h('div', {class: 'pc-row pc-between', style: 'padding:3px 0'}, h('span', null, p.label), h('span', {class: 'pc-mono'}, p.path)))));
+
+      const warn = d.warnings || [];
+      const issues = warn.filter(w => ['bad', 'blocked', 'failing', 'warn', 'check'].includes(w.status));
+      const unknown = warn.filter(w => w.status === 'unknown');
+      const healthy = warn.filter(w => w.status === 'ok');
+      const allChecks = h('details', {class: 'pc-readiness-checks'},
+        h('summary', null, h('span', null, 'Show every check'), h('span', {class: 'pc-small pc-muted'}, unknown.length + ' not checked')),
+        h('div', {class: 'pc-check-list'}, warn.map(w => h('div', {class: 'pc-check-row'},
+          pill(w.status), h('div', null, h('strong', null, w.what), h('p', null, w.effect),
+            w.status !== 'ok' && w.fix && w.fix !== '—' ? h('p', {class: 'pc-small pc-muted'}, w.fix) : null)))));
+
+      wrap.append(briefReader(d.last_brief, d.briefs || []));
+
+      const readiness = h('section', {class: 'pc-card pc-readiness', 'aria-labelledby': 'pc-readiness-title'},
+        h('div', {class: 'pc-section-head'},
+          h('div', null, h('div', {class: 'pc-kicker'}, 'Readiness'), h('h3', {id: 'pc-readiness-title'}, issues.length ? issues.length + (issues.length === 1 ? ' step needs attention' : ' steps need attention') : 'No blocking setup checks')),
+          h('div', {class: 'pc-row'}, pill(issues.length ? 'warn' : 'ok', issues.length ? 'ACTION' : 'READY'), unknown.length ? pill('off', unknown.length + ' not checked') : null)),
+        issues.length ? h('div', {class: 'pc-readiness-list'}, issues.map(w => h('div', {class: 'pc-readiness-item'},
+          h('div', {class: 'pc-readiness-icon', 'aria-hidden': 'true'}, '!'),
+          h('div', null, h('strong', null, w.what), h('p', null, w.effect), h('p', {class: 'pc-small pc-muted'}, w.fix))))) :
+          h('p', {class: 'pc-small pc-muted'}, 'The app can open and read its local configuration. Run a brief when you want fresh sources.'),
+        allChecks,
+        h('div', {class: 'pc-readiness-foot'},
+          h('span', null, healthy.length + ' checks passed · ' + unknown.length + ' deliberately not checked here'),
+          h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: () => go('health', true)}, 'Source status')));
+
+      const actions = h('section', {class: 'pc-setup-actions', 'aria-labelledby': 'pc-setup-title'},
+        h('div', {class: 'pc-section-head'}, h('div', null, h('div', {class: 'pc-kicker'}, 'Set up your crew'),
+          h('h3', {id: 'pc-setup-title'}, 'Three choices shape the next brief')),
+        quickAction('Sources', 'Choose the feeds, pages and channels the brief reads.', 'sources', 'Manage sources'),
+        quickAction('Topics', 'Set what should rise to the top and what should stay muted.', 'topics', 'Tune topics'),
+        quickAction('Parameters', 'Adjust ranking, language, voice and read-only safety limits.', 'params', 'Open parameters')));
+      wrap.append(h('div', {class: 'pc-overview-columns'}, readiness,
+        h('div', null, actions, skillsSummary(d.skills || []))));
+
+      wrap.append(h('details', {class: 'pc-cat pc-overview-paths'}, h('summary', null,
+        h('span', {class: 'pc-cat-title'}, 'Where your data lives'), h('span', {class: 'pc-small pc-muted'}, 'App v' + (d.app ? d.app.version : '?'))),
+        h('div', {class: 'pc-cat-body pc-path-list'}, (d.paths || []).map(p => h('div', {class: 'pc-row pc-between'},
+          h('span', null, p.label), h('span', {class: 'pc-mono'}, p.path))))));
       return wrap;
     }, 'the overview');
   };
+
+  function quickAction(title, text, view, label) {
+    return h('button', {class: 'pc-quick-action', type: 'button', 'aria-label': label, onclick: () => go(view, true)},
+      h('span', {class: 'pc-quick-action-copy'}, h('strong', null, title), h('span', null, text)),
+      h('span', {class: 'pc-quick-action-go'}, label, ' →'));
+  }
+
+  function skillsSummary(skills) {
+    const groups = {own: 'Your skills', vendor: 'Vendor', public: 'Public', shared: 'Shared setup'};
+    const failed = skills.filter(s => s.status !== 'ok');
+    const counts = Object.entries(groups).map(([kind, label]) => [label, skills.filter(s => s.kind === kind).length]).filter(([, n]) => n);
+    return h('section', {class: 'pc-card pc-skills-summary', 'aria-labelledby': 'pc-skills-title'},
+      h('div', {class: 'pc-section-head'}, h('div', null, h('div', {class: 'pc-kicker'}, 'Library'),
+        h('h3', {id: 'pc-skills-title'}, skills.length + ' skills installed')),
+        h('button', {class: 'pc-btn', type: 'button', onclick: () => go('skills', true)}, 'Browse skills')),
+      h('div', {class: 'pc-skill-counts'}, counts.map(([label, n]) => h('span', null, h('strong', null, String(n)), label))),
+      failed.length ? h('div', {class: 'pc-skill-issues'}, failed.map(s => h('button', {class: 'pc-row pc-between', type: 'button',
+        onclick: () => { state.skillSel = {skill: s.key, path: s.root + '/SKILL.md'}; go('skills', true); }},
+        h('span', null, s.label, h('span', {class: 'pc-small pc-muted'}, ' · ' + s.note)), pill(s.status)))) :
+        h('p', {class: 'pc-small pc-muted'}, 'All skill folders and front matter pass the local checks. Code and vendor-managed files remain read-only here.'));
+  }
+
+  function briefReader(meta, history) {
+    const selected = meta && meta.file || (history[0] && history[0].file) || null;
+    const content = h('div', {class: 'pc-brief-content'});
+    const draw = file => {
+      content.replaceChildren();
+      load(content, '/briefing/brief?file=' + encodeURIComponent(file), d => briefView(d, history), 'the latest brief');
+    };
+    const picker = history.length > 1 ? h('label', {class: 'pc-brief-picker'},
+      h('span', null, 'Stored briefs'), h('select', {'aria-label': 'Stored briefs', onchange: e => draw(e.target.value)},
+        history.map(item => h('option', {value: item.file, selected: item.file === selected || null},
+          fmtDay(item.date + 'T12:00:00') + ' · ' + (SLOT_LABEL[item.slot] || item.slot))))) : null;
+    if (selected) draw(selected);
+    else content.append(h('div', {class: 'pc-brief-empty'},
+      h('div', {class: 'pc-brief-empty-mark', 'aria-hidden': 'true'}, '○'),
+      h('div', null, h('h4', null, 'Your first brief will appear here'),
+        h('p', null, 'It will stay readable in the dashboard, alongside weather, the strongest stories, why each one matters, source verification and what changed since the last run.'),
+        h('div', {class: 'pc-row'}, h('button', {class: 'pc-btn pc-primary', type: 'button', onclick: () => go('sources', true)}, 'Choose sources'),
+          h('button', {class: 'pc-btn', type: 'button', onclick: () => go('topics', true)}, 'Set topics')))));
+    return h('section', {class: 'pc-brief', 'aria-labelledby': 'pc-brief-title'},
+      h('div', {class: 'pc-brief-head'},
+        h('div', null, h('div', {class: 'pc-kicker'}, 'Latest saved brief'),
+          h('h3', {id: 'pc-brief-title'}, 'Your day, without the noise')),
+        h('div', {class: 'pc-row pc-brief-head-tools'}, history.length ? pill('info', history.length + (history.length === 1 ? ' saved brief' : ' saved briefs')) : null, picker)),
+      content);
+  }
+
+  function briefView(d, history) {
+    const stories = d.stories || [];
+    const shown = stories.slice(1);
+    const weather = d.weather || [];
+    const warnings = d.warnings || [];
+    const generated = d.generated_at;
+    const generatedMs = Date.parse(generated);
+    const hasGenerated = Number.isFinite(generatedMs);
+    const age = relativeAge(generated);
+    const stale = hasGenerated && Date.now() - generatedMs > 36 * 3600 * 1000;
+    const verified = d.verification || {};
+    const changes = d.changes || {};
+    const totalStories = d.stats && Number.isFinite(d.stats.stories) ? d.stats.stories : stories.length;
+    let expanded = false;
+    const storyList = h('div', {class: 'pc-story-list'});
+    const feature = stories[0] || null;
+
+    const renderStories = () => {
+      const visible = expanded ? shown : shown.slice(0, 2);
+      storyList.replaceChildren(...visible.map((s, i) => briefStory(s, i + 2)));
+      more.hidden = shown.length <= 2;
+      more.textContent = expanded ? 'Show fewer stories' : 'Show all ' + shown.length + ' stories';
+      more.setAttribute('aria-expanded', String(expanded));
+    };
+    const more = h('button', {class: 'pc-btn pc-ghost pc-brief-more', type: 'button',
+      onclick: () => { expanded = !expanded; renderStories(); }}, 'Show all stories');
+
+    const stat = (value, label) => h('div', {class: 'pc-brief-stat'}, h('strong', null, String(value)), h('span', null, label));
+    const updated = Number(changes.new || 0) + Number(changes.updated || 0);
+    const storySection = totalStories === 0
+      ? h('p', {class: 'pc-small pc-muted'}, 'This run did not publish any current stories. The warnings below may explain why.')
+      : stories.length > 1 ? h('section', {class: 'pc-brief-stories', 'aria-labelledby': 'pc-stories-title'},
+        h('div', {class: 'pc-section-head'}, h('div', null, h('div', {class: 'pc-kicker'}, 'What changed'),
+          h('h4', {id: 'pc-stories-title'}, 'The rest of the brief')),
+          h('span', {class: 'pc-small pc-muted'}, updated + (updated === 1 ? ' new or changed' : ' new or changed'))),
+        h('div', null, storyList, more)) : null;
+    renderStories();
+
+    const recs = (d.recommendations || []).length ? h('section', {class: 'pc-brief-next', 'aria-labelledby': 'pc-next-title'},
+      h('div', {class: 'pc-kicker'}, 'Suggested next'), h('h4', {id: 'pc-next-title'}, 'Use the brief'),
+      h('div', {class: 'pc-next-list'}, d.recommendations.map((r, i) => h('div', null,
+        h('span', {class: 'pc-next-number'}, String(i + 1)), h('div', null, h('strong', null, r.title), h('p', null, r.rationale)))))) : null;
+
+    const weatherPanel = weather.length ? h('section', {class: 'pc-brief-weather', 'aria-labelledby': 'pc-weather-title'},
+      h('div', {class: 'pc-kicker'}, 'Weather'), h('h4', {id: 'pc-weather-title'}, 'Across your places'),
+      h('div', {class: 'pc-weather-list'}, weather.map(w => {
+        const temp = w.current_c == null ? '—' : Math.round(w.current_c) + '°';
+        const highLow = w.high_c == null && w.low_c == null ? 'High / low unavailable' : 'H ' + (w.high_c == null ? '—' : Math.round(w.high_c) + '°') + ' · L ' + (w.low_c == null ? '—' : Math.round(w.low_c) + '°');
+        const next = w.next_rain ? 'Rain ' + shortClock(w.next_rain.start) + (w.next_rain.max_mm == null ? '' : ' · ' + w.next_rain.max_mm + ' mm') : 'No rain window';
+        return h('div', {class: 'pc-weather-row'}, h('span', {class: 'pc-weather-temp'}, temp),
+          h('div', null, h('strong', null, w.city), h('span', null, w.conditions || highLow)),
+          h('span', {class: 'pc-small pc-muted'}, w.conditions ? highLow + ' · ' + next : next));
+      }))) : null;
+
+    const changesPanel = h('section', {class: 'pc-brief-changes', 'aria-labelledby': 'pc-changes-title'},
+      h('div', {class: 'pc-kicker'}, 'Against the last run'), h('h4', {id: 'pc-changes-title'}, 'What is actually new'),
+      h('div', {class: 'pc-change-stats'}, stat(changes.new || 0, 'new'), stat(changes.updated || 0, 'updated'), stat(changes.unchanged || 0, 'unchanged')),
+      h('p', {class: 'pc-small pc-muted'}, changes.basis || 'No comparison basis was stored for this brief.'));
+
+    const verificationPanel = h('section', {class: 'pc-brief-verification', 'aria-labelledby': 'pc-verification-title'},
+      h('div', {class: 'pc-kicker'}, 'Evidence'), h('h4', {id: 'pc-verification-title'}, 'Source verification'),
+      h('div', {class: 'pc-verify-grid'}, stat(verified.verified || 0, 'verified'), stat(verified.primary || 0, 'primary'),
+        stat(verified.cross_checked || 0, 'cross-checked'), stat(verified.dropped || 0, 'dropped')),
+      h('p', {class: 'pc-small pc-muted'}, 'A provider or curated feed is not the same as reading the primary page. Each story keeps its own label.'));
+
+    return h('div', {class: 'pc-brief-body'},
+      h('div', {class: 'pc-brief-meta'},
+        h('div', null, h('strong', null, (SLOT_LABEL[d.slot] || d.slot || 'Brief') + ' brief'), h('span', null, ' · ' + fmtBriefDate(generated))),
+        h('div', {class: 'pc-row'}, !hasGenerated ? pill('off', 'FRESHNESS UNKNOWN') : stale ? pill('warn', 'STALE · ' + age) : pill('ok', age),
+          pill(verified.dropped ? 'info' : 'ok', totalStories + ' current'), warnings.length ? pill('warn', warnings.length + (warnings.length === 1 ? ' note' : ' notes')) : null)),
+      h('div', {class: 'pc-brief-summary'}, stat(totalStories, 'current stories'), stat(d.stats && d.stats.sources || 0, 'source feeds'),
+        stat(verified.verified || 0, 'verified'), stat(updated, 'new or changed')),
+      h('div', {class: 'pc-brief-lead-grid' + (weather.length ? '' : ' pc-brief-lead-solo')},
+        feature ? briefStory(feature, 1, true) : h('div', {class: 'pc-state'}, 'No featured story in this brief.'),
+        weather.length ? h('aside', {class: 'pc-brief-side'}, weatherPanel) : null),
+      h('div', {class: 'pc-brief-insights'}, changesPanel, verificationPanel, recs),
+      storySection,
+      warnings.length ? h('details', {class: 'pc-brief-warnings', open: null}, h('summary', null,
+        h('strong', null, warnings.length + (warnings.length === 1 ? ' source note' : ' source notes')), h('span', {class: 'pc-small pc-muted'}, 'Shown without hiding the result')),
+        h('ul', null, warnings.map(w => h('li', null, w)))) : null,
+      totalStories > stories.length ? h('p', {class: 'pc-small pc-muted'}, 'The dashboard reader shows the first ' + stories.length + ' of ' + totalStories + ' stories. The JSON brief retains the full set.') : null,
+      h('p', {class: 'pc-brief-foot'}, h('span', null, 'Stored in ', h('span', {class: 'pc-mono'}, d.file || 'data/briefs/'),
+        d.stored_at ? ' · file saved ' + fmtDate(d.stored_at) : null),
+        history.length > 1 ? h('span', null, history.length + ' versions remain on disk') : null));
+  }
+
+  function shortClock(value) {
+    const d = new Date(value);
+    return isNaN(d) ? String(value || '—') : d.toLocaleTimeString(undefined, {hour: '2-digit', minute: '2-digit'});
+  }
+
+  function briefStory(s, index, featured = false) {
+    const cat = CATEGORY_LABEL[String(s.category || '').toLowerCase()] || s.category || 'Update';
+    const title = s.source_ref ? h('a', {href: s.source_ref, target: '_blank', rel: 'noopener noreferrer'}, s.title)
+      : h('span', null, s.title);
+    return h('article', {class: 'pc-story' + (featured ? ' pc-story-featured' : '')},
+      h('div', {class: 'pc-story-index', 'aria-hidden': 'true'}, String(index).padStart(2, '0')),
+      h('div', {class: 'pc-story-body'},
+        h('div', {class: 'pc-story-tags'}, h('span', {class: 'pc-story-category'}, cat),
+          s.change_status === 'updated' ? pill('info', 'UPDATED') : null,
+          pill(verificationTone(s.verification), VERIFY_LABEL[s.verification] || s.verification || 'Not recorded')),
+        featured ? h('h4', {class: 'pc-story-title'}, title) : h('h5', {class: 'pc-story-title'}, title),
+        s.summary ? h('p', {class: 'pc-story-summary'}, s.summary) : null,
+        s.why ? h('p', {class: 'pc-story-why'}, h('strong', null, 'Why it matters. '), s.why) : null,
+        h('div', {class: 'pc-story-meta'}, s.published_at ? h('span', null, 'Published ' + fmtDate(s.published_at)) : null,
+          s.source_type ? h('span', null, 'via ' + s.source_type) : null,
+          s.source_ref ? h('a', {href: s.source_ref, target: '_blank', rel: 'noopener noreferrer'}, 'Open source ↗') : null)));
+  }
 
   /* ---- Briefing: Sources */
   VIEWS.sources = el => {
@@ -960,5 +1176,14 @@ export function mountPanel(root, opts) {
   renderNav();
   go(state.view, false);
   get('/edits/summary').then(s => { if (state.alive && s && s.pending) { state.badges.edits = {n: s.pending, label: s.pending + ' saved edits to review'}; renderNav(); } }).catch(() => {});
-  return () => { state.alive = false; clearTimeout(toastTimer); if (themeObs) themeObs.disconnect(); root.replaceChildren(); root.classList.remove('pc'); delete root.dataset.theme; };
+  return () => {
+    state.alive = false;
+    clearTimeout(toastTimer);
+    if (themeObs) themeObs.disconnect();
+    if (themeMedia && themeMedia.removeEventListener) themeMedia.removeEventListener('change', syncTheme);
+    else if (themeMedia && themeMedia.removeListener) themeMedia.removeListener(syncTheme);
+    root.replaceChildren();
+    root.classList.remove('pc');
+    delete root.dataset.theme;
+  };
 }

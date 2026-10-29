@@ -63,6 +63,9 @@ def _ops(panel: Panel):
     async def file_get(r):
         return await t(panel.skills.read, r.query.get("path", ""))
 
+    async def brief_get(r):
+        return await t(panel.brief, r.query.get("file") or None)
+
     async def ch_add(r):
         b = await read_json(r, {"input", "name"}, {"input"})
         return await t(panel.channels.add, b["input"], b.get("name"))
@@ -132,6 +135,7 @@ def _ops(panel: Panel):
     root = panel.root
     return [
         ("GET", "/overview", plain(panel.overview)),
+        ("GET", "/briefing/brief", brief_get),
         ("GET", "/briefing/channels", plain(panel.channels.view)),
         ("POST", "/briefing/channels", ch_add),
         ("POST", "/briefing/channels/remove", ch_remove),

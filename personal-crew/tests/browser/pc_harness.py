@@ -68,6 +68,8 @@ def build_app(tmp: Path, *, version: str = "0.2.0") -> Path:
     z = lambda t: t.strftime("%Y-%m-%dT%H:%M:%SZ")  # noqa: E731
     _w(root / "data/briefs/2026-10-01-night.json", json.dumps({"warnings": ["older warning"]}))
     _w(root / "data/briefs/2026-10-02-morning.json", json.dumps({"warnings": ["source_failed: rss:example (timeout)"]}))
+    shutil.copyfile(APP / "skills/briefing/assets/fixtures/sample-brief.json",
+                    root / "data/briefs/2026-10-04-morning.json")
     _w(root / "data/briefing/source-health.json", json.dumps(
         {"sources": {"rss:example": {"consecutive_failures": 3, "last_error": "HTTP 503"},
                      "rss:fine": {"consecutive_failures": 0}}}))

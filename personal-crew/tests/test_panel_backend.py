@@ -1176,6 +1176,17 @@ class StatusTests(Base):
         li = S.linkedin(self.root)
         self.assertEqual((li["drafts"], li["switch"]["on"]), ([], False))
 
+    def test_overview_exposes_thirty_stored_briefs(self):
+        briefs = self.root / "data/briefs"
+        briefs.mkdir(parents=True)
+        start = datetime(2026, 8, 1, tzinfo=timezone.utc)
+        for day in range(35):
+            day_name = (start + timedelta(days=day)).strftime("%Y-%m-%d")
+            (briefs / f"{day_name}-morning.json").write_text('{"brief": {}}', encoding="utf-8")
+        overview = self.panel.overview()
+        self.assertEqual(len(overview["briefs"]), 30)
+        self.assertEqual(overview["briefs"][0]["date"], "2026-09-04")
+
     def test_overview_reports_managed_runtime_and_google_launcher(self):
         runtime = self.root / "data/.deps/briefing/current"
         for module in ("feedparser", "httpx", "yaml", "pydantic_settings"):
@@ -1300,6 +1311,19 @@ class RouteTests(Base):
         self.assertEqual((st, body["code"]), (403, "read_only"))
         st, _ = self.call("GET", "/skills/file", query="?path=skills/demo/SKILL.md")
         self.assertEqual(st, 200)
+
+    def test_brief_route_reads_only_indexed_briefs(self):
+        st, body = self.call("GET", "/briefing/brief")
+        self.assertEqual((st, body["available"]), (200, False))
+        rel = "data/briefs/2026-10-04-morning.json"
+        target = self.root / rel
+        target.parent.mkdir(parents=True)
+        target.write_bytes((APP / "skills/briefing/assets/fixtures/sample-brief.json").read_bytes())
+        st, body = self.call("GET", "/briefing/brief", query="?file=" + rel)
+        self.assertEqual((st, body["available"], body["date"]), (200, True, "2026-10-04"))
+        self.assertEqual(body["stories"][0]["title"], "Kernel patch")
+        st, body = self.call("GET", "/briefing/brief", query="?file=..%2Fapp.json")
+        self.assertEqual((st, body["code"]), (404, "brief_unavailable"))
 
     def test_every_route_refuses_callers_other_than_the_dashboard_user(self):
         for (method, path) in self.routes:

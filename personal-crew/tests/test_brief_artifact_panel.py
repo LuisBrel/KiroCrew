@@ -54,6 +54,36 @@ class PanelBriefPreviewTest(unittest.TestCase):
         self.assertEqual([w["text"] for w in health["warnings"]], expected)
         self.assertEqual({w["file"] for w in health["warnings"]}, {"data/briefs/2026-10-04-morning.json"})
 
+    def test_latest_brief_projection_is_structured_bounded_and_text_only(self) -> None:
+        detail = S.brief_detail(self.root)
+        self.assertTrue(detail["available"])
+        self.assertEqual((detail["slot"], detail["date"]), ("morning", "2026-10-04"))
+        self.assertEqual(detail["stats"]["stories"], 9)
+        self.assertEqual(detail["stories"][0]["title"], "Kernel patch")
+        self.assertEqual(detail["stories"][0]["verification"], "verified_primary_source")
+        self.assertEqual(detail["verification"]["verified"], 9)
+        self.assertEqual(detail["weather"][0]["city"], "Barcelona")
+        self.assertEqual(detail["recommendations"], [])
+        updated = next(row for row in detail["stories"] if row["title"].startswith("Eval-contamination"))
+        self.assertIn("three mixes", updated["summary"])
+        self.assertNotIn("<span", updated["summary"])
+        self.assertEqual(len(detail["briefs"]), 2)
+        self.assertEqual(detail["briefs"][0]["file"], "data/briefs/2026-10-04-morning.json")
+
+    def test_brief_history_selection_refuses_unknown_and_oversized_files(self) -> None:
+        older = S.brief_detail(self.root, "data/briefs/2026-10-03-night.json")
+        self.assertEqual((older["slot"], older["stories"]), ("night", []))
+        (self.root / "data/briefs/2026-10-01-night.json").write_text(
+            json.dumps({"warnings": ["older warning"]}), encoding="utf-8")
+        legacy = S.brief_detail(self.root, "data/briefs/2026-10-01-night.json")
+        self.assertEqual(legacy["warnings"], ["older warning"])
+        with self.assertRaises(S.BriefError):
+            S.brief_detail(self.root, "../../app.json")
+        oversized = self.root / "data/briefs/2026-10-05-morning.json"
+        oversized.write_bytes(b"x" * (S.MAX_BRIEF_BYTES + 1))
+        with self.assertRaises(S.BriefError):
+            S.brief_detail(self.root, "data/briefs/2026-10-05-morning.json")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -37,6 +37,13 @@ class Panel:
     def overview(self):
         return S.overview(self.root, self.version, self.journal.pending_count())
 
+    def brief(self, rel: str | None = None):
+        try:
+            return S.brief_detail(self.root, rel)
+        except S.BriefError as exc:
+            status = 404 if rel else 409
+            raise PanelError("brief_unavailable", str(exc), status) from None
+
     # ------------------------------------------------------------- discover
     def _channel_keys(self) -> set[str]:
         try:
