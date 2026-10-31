@@ -18,6 +18,7 @@ import queue
 import select
 import socket
 import subprocess
+import sys
 import threading
 from contextlib import contextmanager, nullcontext
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -37,6 +38,7 @@ LMSTUDIO_LOAD_TTL_SECONDS = 600
 _LMSTUDIO_LOAD_LOCK = threading.Lock()
 _LMSTUDIO_STATE = threading.Condition()
 _LMSTUDIO_ACTIVE_MODELS: dict[str, int] = {}
+_LMSTUDIO_REST_LOADED: set[str] = set()
 
 # DeepSeek routing switch: "direct" = api.deepseek.com, "openrouter" = via OpenRouter.
 # Set in the environment (see ~/.zshrc); change it and restart the agent to switch.
@@ -156,14 +158,17 @@ def _lmstudio_headers() -> dict[str, str]:
     return headers
 
 
-def _lmstudio_loaded_models() -> dict[str, set[int]]:
-    """Return resident model keys and their loaded context lengths.
+def _lmstudio_loaded_instances() -> dict[str, list[dict[str, object]]]:
+    """Return every resident LM Studio instance, including duplicate ids.
 
     JIT loading works for most LM Studio models but can cancel an MLX load
     before it completes (observed with Gemma 4 12B). Loading explicitly gives
     those models a deterministic path. The API answer is also the memory
     ledger: an unavailable answer must stop a load because loading beside an
-    unknown resident model can exhaust unified memory.
+    unknown resident model can exhaust unified memory. Duplicate instances
+    under one model key count separately: leaving a second copy resident would
+    otherwise make the router report a ready model while retaining the full
+    model twice.
     """
     request = Request(
         LMSTUDIO_MODELS_API,
@@ -175,26 +180,41 @@ def _lmstudio_loaded_models() -> dict[str, set[int]]:
             data = json.loads(response.read())
     except (HTTPError, URLError, TimeoutError, ValueError, json.JSONDecodeError):
         raise RuntimeError("LM Studio resident-model state is unavailable") from None
-    loaded: dict[str, set[int]] = {}
+    loaded: dict[str, list[dict[str, object]]] = {}
     for item in data.get("models") or []:
         if not isinstance(item, dict) or not item.get("loaded_instances"):
             continue
         key = str(item.get("key") or item.get("id") or "")
         if not key:
             continue
-        contexts: set[int] = set()
         for instance in item.get("loaded_instances") or []:
             if not isinstance(instance, dict):
                 continue
+            instance_id = str(instance.get("id") or instance.get("instance_id") or key)
+            context_length: int | None = None
             config = instance.get("config")
-            if not isinstance(config, dict):
-                continue
-            try:
-                contexts.add(int(config["context_length"]))
-            except (KeyError, TypeError, ValueError):
-                pass
-        loaded[key] = contexts
+            if isinstance(config, dict):
+                try:
+                    context_length = int(config["context_length"])
+                except (KeyError, TypeError, ValueError):
+                    pass
+            loaded.setdefault(key, []).append(
+                {"id": instance_id, "context_length": context_length}
+            )
     return loaded
+
+
+def _lmstudio_exclusive_ready(
+    loaded: dict[str, list[dict[str, object]]],
+    model: str,
+    context_length: int,
+) -> bool:
+    instances = loaded.get(model) or []
+    return (
+        set(loaded) == {model}
+        and len(instances) == 1
+        and instances[0].get("context_length") == context_length
+    )
 
 
 def _lmstudio_temp_dir() -> Path:
@@ -202,72 +222,195 @@ def _lmstudio_temp_dir() -> Path:
     return Path.home() / ".lmstudio" / ".internal" / "temp"
 
 
-def _unload_lmstudio_model(model: str, lms_bin: str) -> None:
+def _lmstudio_rest(path: str, payload: dict[str, object], timeout: int) -> dict:
+    """Call the authenticated native v1 API used when the CLI passkey is stale."""
+    headers = _lmstudio_headers()
+    headers["Content-Type"] = "application/json"
+    request = Request(
+        f"http://127.0.0.1:1234{path}",
+        data=_json_bytes(payload),
+        headers=headers,
+        method="POST",
+    )
     try:
-        completed = subprocess.run(
-            [lms_bin, "unload", model],
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=120,
-            check=False,
+        with urlopen(request, timeout=timeout) as response:
+            result = json.loads(response.read())
+    except HTTPError as exc:
+        try:
+            detail = exc.read(2_000).decode("utf-8", errors="replace")
+        except OSError:
+            detail = ""
+        raise RuntimeError(f"LM Studio REST {path} failed: {detail or exc.reason}") from None
+    except (URLError, TimeoutError, ValueError) as exc:
+        raise RuntimeError(f"LM Studio REST {path} failed: {exc}") from None
+    if not isinstance(result, dict):
+        raise RuntimeError(  # noqa: TRY004 - protocol failure, not caller type misuse
+            f"LM Studio REST {path} returned an invalid response"
         )
-    except subprocess.TimeoutExpired as exc:
-        raise RuntimeError(f"LM Studio model unload timed out for {model}") from exc
-    if completed.returncode != 0:
-        detail = (completed.stderr or completed.stdout or "").strip()[-500:]
-        raise RuntimeError(f"LM Studio could not unload {model}: {detail}")
+    return result
+
+
+def _lmstudio_rest_unload(instance_id: str) -> None:
+    _lmstudio_rest(
+        "/api/v1/models/unload",
+        {"instance_id": instance_id},
+        timeout=120,
+    )
+
+
+def _lmstudio_rest_load(model: str, context_length: int) -> None:
+    result = _lmstudio_rest(
+        "/api/v1/models/load",
+        {"model": model, "context_length": context_length},
+        timeout=180,
+    )
+    if result.get("status") != "loaded":
+        raise RuntimeError(f"LM Studio REST load did not confirm {model}")
+
+
+def _unload_lmstudio_model(
+    model: str,
+    instances: list[dict[str, object]],
+    lms_bin: str | None,
+) -> None:
+    """Unload every instance, falling back to REST when the CLI key is stale."""
+    cli_error: str | None = None
+    if lms_bin and os.path.isfile(lms_bin):
+        try:
+            completed = subprocess.run(
+                [lms_bin, "unload", model],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=120,
+                check=False,
+            )
+        except subprocess.TimeoutExpired:
+            cli_error = "CLI unload timed out"
+        else:
+            if completed.returncode != 0:
+                cli_error = (completed.stderr or completed.stdout or "").strip()[-500:]
+
+    remaining = _lmstudio_loaded_instances().get(model) or []
+    original_ids = {
+        str(instance.get("id"))
+        for instance in instances
+        if instance.get("id")
+    }
+    rest_errors: list[str] = []
+    for instance in remaining:
+        instance_id = str(instance.get("id") or "")
+        if original_ids and instance_id not in original_ids:
+            continue
+        try:
+            _lmstudio_rest_unload(instance_id)
+        except RuntimeError as exc:
+            rest_errors.append(str(exc))
+
+    still_loaded = _lmstudio_loaded_instances().get(model) or []
+    if still_loaded:
+        details = "; ".join(
+            item for item in [cli_error, *rest_errors] if item
+        )[-800:]
+        raise RuntimeError(f"LM Studio could not unload {model}: {details}")
+
+
+def _unload_rest_loaded_model(model: str) -> None:
+    """Release a REST-fallback model after its last live request.
+
+    The native load endpoint does not accept the CLI's idle-TTL option. A model
+    loaded by the fallback is therefore kept only for the request it rescued,
+    rather than left resident indefinitely after a stale CLI credential.
+    """
+    with _LMSTUDIO_LOAD_LOCK:
+        if model not in _LMSTUDIO_REST_LOADED:
+            return
+        instances = _lmstudio_loaded_instances().get(model) or []
+        try:
+            if instances:
+                lms_bin = os.environ.get(
+                    "LMSTUDIO_LMS_BIN",
+                    os.path.expanduser("~/.lmstudio/bin/lms"),
+                )
+                _unload_lmstudio_model(model, instances, lms_bin)
+        except RuntimeError as exc:
+            print(f"model-router: {exc}", file=sys.stderr, flush=True)
+        else:
+            _LMSTUDIO_REST_LOADED.discard(model)
 
 
 def _ensure_lmstudio_model(model: str, context_length: int) -> None:
     """Keep one LM Studio model resident at the requested context length."""
     with _LMSTUDIO_LOAD_LOCK:
-        loaded = _lmstudio_loaded_models()
-        if set(loaded) == {model} and context_length in loaded[model]:
+        loaded = _lmstudio_loaded_instances()
+        if _lmstudio_exclusive_ready(loaded, model, context_length):
             return
         lms_bin = os.environ.get(
             "LMSTUDIO_LMS_BIN",
             os.path.expanduser("~/.lmstudio/bin/lms"),
         )
         if not os.path.isfile(lms_bin):
-            raise RuntimeError("LM Studio CLI is not installed at the configured path")
-        for other in sorted(set(loaded) - {model}):
-            _unload_lmstudio_model(other, lms_bin)
-        loaded = _lmstudio_loaded_models()
-        if set(loaded) == {model} and context_length in loaded[model]:
+            lms_bin = None
+        for resident_model in sorted(set(loaded) - {model}):
+            _unload_lmstudio_model(
+                resident_model,
+                loaded.get(resident_model) or [],
+                lms_bin,
+            )
+        loaded = _lmstudio_loaded_instances()
+        if _lmstudio_exclusive_ready(loaded, model, context_length):
             return
         if model in loaded:
-            _unload_lmstudio_model(model, lms_bin)
+            _unload_lmstudio_model(model, loaded.get(model) or [], lms_bin)
         temp_dir = _lmstudio_temp_dir()
         temp_dir.mkdir(parents=True, exist_ok=True)
         temp_dir.chmod(0o700)
+        cli_error: str | None = None
+        if lms_bin:
+            try:
+                completed = subprocess.run(
+                    [
+                        lms_bin,
+                        "load",
+                        model,
+                        "--context-length",
+                        str(context_length),
+                        "--ttl",
+                        str(LMSTUDIO_LOAD_TTL_SECONDS),
+                        "--yes",
+                    ],
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    errors="replace",
+                    timeout=180,
+                    check=False,
+                )
+            except subprocess.TimeoutExpired:
+                cli_error = "CLI load timed out"
+            else:
+                if completed.returncode != 0:
+                    cli_error = (completed.stderr or completed.stdout or "").strip()[-500:]
+        else:
+            cli_error = "CLI is not installed at the configured path"
+
+        resident = _lmstudio_loaded_instances()
+        if _lmstudio_exclusive_ready(resident, model, context_length):
+            _LMSTUDIO_REST_LOADED.discard(model)
+            return
+
         try:
-            completed = subprocess.run(
-                [
-                    lms_bin,
-                    "load",
-                    model,
-                    "--context-length",
-                    str(context_length),
-                    "--ttl",
-                    str(LMSTUDIO_LOAD_TTL_SECONDS),
-                    "--yes",
-                ],
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-                timeout=180,
-                check=False,
-            )
-        except subprocess.TimeoutExpired as exc:
-            raise RuntimeError(f"LM Studio model load timed out for {model}") from exc
-        if completed.returncode != 0:
-            detail = (completed.stderr or completed.stdout or "").strip()[-500:]
-            raise RuntimeError(f"LM Studio could not load {model}: {detail}")
-        resident = _lmstudio_loaded_models()
-        if set(resident) != {model} or context_length not in resident[model]:
+            _lmstudio_rest_load(model, context_length)
+        except RuntimeError as exc:
+            detail = "; ".join(
+                item for item in [cli_error, str(exc)] if item
+            )[-800:]
+            raise RuntimeError(f"LM Studio could not load {model}: {detail}") from None
+        _LMSTUDIO_REST_LOADED.add(model)
+
+        resident = _lmstudio_loaded_instances()
+        if not _lmstudio_exclusive_ready(resident, model, context_length):
             raise RuntimeError(f"LM Studio loaded {model}, but resident model/context verification failed")
 
 
@@ -289,6 +432,8 @@ def _lmstudio_model_request(model: str, context_length: int):
             else:
                 _LMSTUDIO_ACTIVE_MODELS.pop(model, None)
             _LMSTUDIO_STATE.notify_all()
+        if not remaining:
+            _unload_rest_loaded_model(model)
 
 
 def _anthropic_to_openai(payload: dict, *, stream: bool = False) -> dict:

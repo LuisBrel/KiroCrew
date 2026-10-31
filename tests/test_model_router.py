@@ -30,6 +30,13 @@ def _thread_named(name: str) -> threading.Thread | None:
     return next((thread for thread in threading.enumerate() if thread.name == name), None)
 
 
+def _resident(*models: tuple[str, int]) -> dict[str, list[dict[str, object]]]:
+    return {
+        model: [{"id": model, "context_length": context_length}]
+        for model, context_length in models
+    }
+
+
 class _EndlessResponse:
     def __init__(self, payload: bytes) -> None:
         self.payload = payload
@@ -238,11 +245,13 @@ class ModelRouterTests(unittest.TestCase):
                 mock.patch.dict(os.environ, {"LMSTUDIO_LMS_BIN": str(lms_bin)}),
                 mock.patch.object(
                     ROUTER,
-                    "_lmstudio_loaded_models",
+                    "_lmstudio_loaded_instances",
                     side_effect=[
-                        {"google/gemma-4-12b": {262_144}},
-                        set(),
-                        {"lfm2.5-24b-a2b-mlx": {131_072}},
+                        _resident(("google/gemma-4-12b", 262_144)),
+                        {},
+                        {},
+                        {},
+                        _resident(("lfm2.5-24b-a2b-mlx", 131_072)),
                     ],
                 ),
                 mock.patch.object(ROUTER, "_lmstudio_temp_dir", return_value=temp_dir),
@@ -283,14 +292,16 @@ class ModelRouterTests(unittest.TestCase):
                 mock.patch.dict(os.environ, {"LMSTUDIO_LMS_BIN": str(lms_bin)}),
                 mock.patch.object(
                     ROUTER,
-                    "_lmstudio_loaded_models",
+                    "_lmstudio_loaded_instances",
                     side_effect=[
-                        {
-                            "google/gemma-4-12b": {262_144},
-                            "lfm2.5-24b-a2b-mlx": {131_072},
-                        },
-                        {"lfm2.5-24b-a2b-mlx": {131_072}},
-                        {"google/gemma-4-12b": {262_144}},
+                        _resident(
+                            ("google/gemma-4-12b", 262_144),
+                            ("lfm2.5-24b-a2b-mlx", 131_072),
+                        ),
+                        {},
+                        {},
+                        {},
+                        _resident(("google/gemma-4-12b", 262_144)),
                     ],
                 ),
                 mock.patch.object(ROUTER, "_lmstudio_temp_dir", return_value=temp_dir),
@@ -356,8 +367,8 @@ class ModelRouterTests(unittest.TestCase):
         with (
             mock.patch.object(
                 ROUTER,
-                "_lmstudio_loaded_models",
-                return_value={"google/gemma-4-12b": {262_144}},
+                "_lmstudio_loaded_instances",
+                return_value=_resident(("google/gemma-4-12b", 262_144)),
             ),
             mock.patch.object(ROUTER.subprocess, "run") as run,
         ):
@@ -377,11 +388,13 @@ class ModelRouterTests(unittest.TestCase):
                 mock.patch.dict(os.environ, {"LMSTUDIO_LMS_BIN": str(lms_bin)}),
                 mock.patch.object(
                     ROUTER,
-                    "_lmstudio_loaded_models",
+                    "_lmstudio_loaded_instances",
                     side_effect=[
-                        {"google/gemma-4-12b": {32_768}},
-                        {"google/gemma-4-12b": {32_768}},
-                        {"google/gemma-4-12b": {262_144}},
+                        _resident(("google/gemma-4-12b", 32_768)),
+                        _resident(("google/gemma-4-12b", 32_768)),
+                        {},
+                        {},
+                        _resident(("google/gemma-4-12b", 262_144)),
                     ],
                 ),
                 mock.patch.object(ROUTER, "_lmstudio_temp_dir", return_value=temp_dir),
@@ -396,6 +409,98 @@ class ModelRouterTests(unittest.TestCase):
                 run.call_args_list[0].args[0],
                 [str(lms_bin), "unload", "google/gemma-4-12b"],
             )
+
+    def test_lmstudio_duplicate_instances_are_unloaded_before_reload(self) -> None:
+        model = "lfm2.5-2.6b"
+        duplicate = {"id": f"{model}:2", "context_length": 131_072}
+        duplicate_state = {model: [{"id": model, "context_length": 131_072}, duplicate]}
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            lms_bin = root / "lms"
+            lms_bin.touch()
+            temp_dir = root / "temp"
+            completed = subprocess.CompletedProcess([], 0, "", "")
+            rest_unload = mock.Mock()
+
+            with (
+                mock.patch.dict(os.environ, {"LMSTUDIO_LMS_BIN": str(lms_bin)}),
+                mock.patch.object(
+                    ROUTER,
+                    "_lmstudio_loaded_instances",
+                    side_effect=[
+                        duplicate_state,
+                        duplicate_state,
+                        {model: [duplicate]},
+                        {},
+                        _resident((model, 131_072)),
+                    ],
+                ),
+                mock.patch.object(ROUTER, "_lmstudio_rest_unload", rest_unload),
+                mock.patch.object(ROUTER, "_lmstudio_temp_dir", return_value=temp_dir),
+                mock.patch.object(
+                    ROUTER.subprocess,
+                    "run",
+                    side_effect=[completed, completed],
+                ) as run,
+            ):
+                ROUTER._ensure_lmstudio_model(model, 131_072)
+
+            rest_unload.assert_called_once_with(f"{model}:2")
+            self.assertEqual(
+                [call.args[0][:2] for call in run.call_args_list],
+                [[str(lms_bin), "unload"], [str(lms_bin), "load"]],
+            )
+
+    def test_lmstudio_load_uses_rest_when_cli_authentication_fails(self) -> None:
+        model = "google/gemma-4-12b"
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            lms_bin = root / "lms"
+            lms_bin.touch()
+            temp_dir = root / "temp"
+            failed = subprocess.CompletedProcess([], 1, "", "invalid passkey")
+            rest_loaded: set[str] = set()
+
+            with (
+                mock.patch.dict(os.environ, {"LMSTUDIO_LMS_BIN": str(lms_bin)}),
+                mock.patch.object(ROUTER, "_LMSTUDIO_REST_LOADED", rest_loaded),
+                mock.patch.object(
+                    ROUTER,
+                    "_lmstudio_loaded_instances",
+                    side_effect=[
+                        {},
+                        {},
+                        {},
+                        _resident((model, 262_144)),
+                    ],
+                ),
+                mock.patch.object(ROUTER, "_lmstudio_rest_load") as rest_load,
+                mock.patch.object(ROUTER, "_lmstudio_temp_dir", return_value=temp_dir),
+                mock.patch.object(ROUTER.subprocess, "run", return_value=failed),
+            ):
+                ROUTER._ensure_lmstudio_model(model, 262_144)
+
+            rest_load.assert_called_once_with(model, 262_144)
+            self.assertEqual(rest_loaded, {model})
+
+    def test_rest_fallback_model_is_released_after_its_last_request(self) -> None:
+        model = "lfm2.5-2.6b"
+        rest_loaded = {model}
+        state = _resident((model, 131_072))
+
+        with (
+            mock.patch.object(ROUTER, "_LMSTUDIO_REST_LOADED", rest_loaded),
+            mock.patch.object(ROUTER, "_ensure_lmstudio_model"),
+            mock.patch.object(
+                ROUTER, "_lmstudio_loaded_instances", return_value=state
+            ),
+            mock.patch.object(ROUTER, "_unload_lmstudio_model") as unload,
+            ROUTER._lmstudio_model_request(model, 131_072),
+        ):
+            self.assertEqual(rest_loaded, {model})
+
+        unload.assert_called_once_with(model, state[model], mock.ANY)
+        self.assertEqual(rest_loaded, set())
 
 
 if __name__ == "__main__":
