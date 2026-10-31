@@ -19,6 +19,7 @@ import select
 import socket
 import subprocess
 import threading
+from contextlib import contextmanager, nullcontext
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -34,6 +35,8 @@ LONG_LOCAL_TIMEOUT = 1200
 LMSTUDIO_LOAD_TTL_SECONDS = 600
 
 _LMSTUDIO_LOAD_LOCK = threading.Lock()
+_LMSTUDIO_STATE = threading.Condition()
+_LMSTUDIO_ACTIVE_MODELS: dict[str, int] = {}
 
 # DeepSeek routing switch: "direct" = api.deepseek.com, "openrouter" = via OpenRouter.
 # Set in the environment (see ~/.zshrc); change it and restart the agent to switch.
@@ -266,6 +269,26 @@ def _ensure_lmstudio_model(model: str, context_length: int) -> None:
         resident = _lmstudio_loaded_models()
         if set(resident) != {model} or context_length not in resident[model]:
             raise RuntimeError(f"LM Studio loaded {model}, but resident model/context verification failed")
+
+
+@contextmanager
+def _lmstudio_model_request(model: str, context_length: int):
+    """Reserve the model for one live request without blocking same-model parallelism."""
+    with _LMSTUDIO_STATE:
+        while any(count for resident, count in _LMSTUDIO_ACTIVE_MODELS.items() if resident != model):
+            _LMSTUDIO_STATE.wait()
+        _LMSTUDIO_ACTIVE_MODELS[model] = _LMSTUDIO_ACTIVE_MODELS.get(model, 0) + 1
+    try:
+        _ensure_lmstudio_model(model, context_length)
+        yield
+    finally:
+        with _LMSTUDIO_STATE:
+            remaining = _LMSTUDIO_ACTIVE_MODELS[model] - 1
+            if remaining:
+                _LMSTUDIO_ACTIVE_MODELS[model] = remaining
+            else:
+                _LMSTUDIO_ACTIVE_MODELS.pop(model, None)
+            _LMSTUDIO_STATE.notify_all()
 
 
 def _anthropic_to_openai(payload: dict, *, stream: bool = False) -> dict:
@@ -993,7 +1016,6 @@ class RouterHandler(BaseHTTPRequestHandler):
                 headers.update(_lmstudio_headers())
                 if "x-api-key" not in headers:
                     headers["x-api-key"] = "lmstudio"
-                _ensure_lmstudio_model(target_id, int(route["context_length"]))
                 body = _json_bytes(payload)
                 target = LMSTUDIO_MESSAGES
 
@@ -1001,37 +1023,43 @@ class RouterHandler(BaseHTTPRequestHandler):
             response = None
             connection = None
             try:
-                if provider in {"lmstudio", "local"}:
-                    connection = http.client.HTTPConnection(
-                        "127.0.0.1",
-                        1234 if provider == "lmstudio" else 8199,
-                        timeout=timeout,
-                    )
-                    response = self._open_http_response(
-                        connection,
-                        "/v1/messages" if provider == "lmstudio" else "/v1/chat/completions",
-                        body,
-                        headers,
-                    )
-                else:
-                    request = Request(target, data=body, headers=headers, method="POST")
-                    response = urlopen(request, timeout=timeout)
-                content_type = response.headers.get("Content-Type", "application/json")
-                is_sse = "text/event-stream" in content_type.lower()
-                if is_sse and wants_stream:
-                    if provider == "local":
-                        self._relay_openai_stream(response, requested)
+                lease = (
+                    _lmstudio_model_request(target_id, int(route["context_length"]))
+                    if provider == "lmstudio"
+                    else nullcontext()
+                )
+                with lease:
+                    if provider in {"lmstudio", "local"}:
+                        connection = http.client.HTTPConnection(
+                            "127.0.0.1",
+                            1234 if provider == "lmstudio" else 8199,
+                            timeout=timeout,
+                        )
+                        response = self._open_http_response(
+                            connection,
+                            "/v1/messages" if provider == "lmstudio" else "/v1/chat/completions",
+                            body,
+                            headers,
+                        )
                     else:
-                        self._relay_anthropic_stream(response)
-                    return
-                response_body = response.read()
-                if (
-                    route["provider"] == "deepseek" and provider == "direct"
-                ) or provider == "local":
-                    status, converted = _openai_to_anthropic(response_body, requested)
-                    self._send(status, converted)
-                else:
-                    self._send(response.status, response_body, content_type.split("; ", 1)[0])
+                        request = Request(target, data=body, headers=headers, method="POST")
+                        response = urlopen(request, timeout=timeout)
+                    content_type = response.headers.get("Content-Type", "application/json")
+                    is_sse = "text/event-stream" in content_type.lower()
+                    if is_sse and wants_stream:
+                        if provider == "local":
+                            self._relay_openai_stream(response, requested)
+                        else:
+                            self._relay_anthropic_stream(response)
+                        return
+                    response_body = response.read()
+                    if (
+                        route["provider"] == "deepseek" and provider == "direct"
+                    ) or provider == "local":
+                        status, converted = _openai_to_anthropic(response_body, requested)
+                        self._send(status, converted)
+                    else:
+                        self._send(response.status, response_body, content_type.split("; ", 1)[0])
             finally:
                 if response is not None:
                     response.close()

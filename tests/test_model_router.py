@@ -296,6 +296,49 @@ class ModelRouterTests(unittest.TestCase):
                 [str(lms_bin), "load", "google/gemma-4-12b"],
             )
 
+    def test_lmstudio_different_model_waits_for_active_request(self) -> None:
+        entered_b = threading.Event()
+        finished_b = threading.Event()
+
+        def use_b() -> None:
+            with ROUTER._lmstudio_model_request("lfm2.5-24b-a2b-mlx", 131_072):
+                entered_b.set()
+            finished_b.set()
+
+        with mock.patch.object(ROUTER, "_ensure_lmstudio_model"):
+            with ROUTER._lmstudio_model_request("google/gemma-4-12b", 262_144):
+                worker = threading.Thread(target=use_b)
+                worker.start()
+                self.assertFalse(entered_b.wait(0.1))
+
+            self.assertTrue(entered_b.wait(2))
+            self.assertTrue(finished_b.wait(2))
+        worker.join(timeout=2)
+        self.assertFalse(worker.is_alive())
+        self.assertEqual(ROUTER._LMSTUDIO_ACTIVE_MODELS, {})
+
+    def test_lmstudio_same_model_requests_can_run_in_parallel(self) -> None:
+        entered = threading.Event()
+        finished = threading.Event()
+
+        def use_same_model() -> None:
+            with ROUTER._lmstudio_model_request("google/gemma-4-12b", 262_144):
+                entered.set()
+            finished.set()
+
+        with (
+            mock.patch.object(ROUTER, "_ensure_lmstudio_model"),
+            ROUTER._lmstudio_model_request("google/gemma-4-12b", 262_144),
+        ):
+            worker = threading.Thread(target=use_same_model)
+            worker.start()
+            self.assertTrue(entered.wait(2))
+
+        self.assertTrue(finished.wait(2))
+        worker.join(timeout=2)
+        self.assertFalse(worker.is_alive())
+        self.assertEqual(ROUTER._LMSTUDIO_ACTIVE_MODELS, {})
+
     def test_lmstudio_already_ready_model_is_not_unloaded_or_reloaded(self) -> None:
         with (
             mock.patch.object(
