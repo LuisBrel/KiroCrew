@@ -64,7 +64,11 @@ weights. Before it loads a requested route, it unloads the other two routes so
 all three cannot consume memory at once; an in-flight sibling request blocks
 that eviction instead of being killed.
 
-The oMLX owner defaults to a one-hour idle TTL so a short pause does not discard
-its prompt cache. Override it with `QWEN_IDLE_TTL_OMLX_SECONDS`; `0` pins the
-owner. `qwenctl stop all` waits up to 360 seconds because Metal teardown can be
-slow; override with `QWEN_STOP_TIMEOUT_SECONDS`.
+Flash-Next and the oMLX owner default to a one-hour idle TTL so a short pause
+does not discard their warm model memory and prompt cache. Override them with
+`QWEN_IDLE_TTL_FLASH_SECONDS` and `QWEN_IDLE_TTL_OMLX_SECONDS`; `0` pins the
+owner until an explicit unload. Bonsai keeps the ten-minute global TTL because
+it reloads quickly. It runs MTPLX's vendor-recommended `turbo` profile, which
+preserves long-context memory safety while using its faster verified decode
+kernels. `qwenctl stop all` waits up to 360 seconds because Metal
+teardown can be slow; override with `QWEN_STOP_TIMEOUT_SECONDS`.

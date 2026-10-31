@@ -10,6 +10,7 @@ LABEL="com.luisbrel.kirocrew-local-models"
 PLIST="$LA/$LABEL.plist"
 OLD_LABEL="com.luisbrel.qwen-supervisor"
 UID_VALUE="$(id -u)"
+FLASH_TTL="${QWEN_IDLE_TTL_FLASH_SECONDS:-3600}"
 
 mkdir -p "$RUNTIME/launchers" "$LA"
 cp "$APP_ROOT/runtime/qwen/qwen_supervisor.py" \
@@ -36,7 +37,7 @@ cat > "$PLIST" <<PLIST
     <string>PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
     <string>QWEN_WORKSPACE=$RUNTIME</string>
     <string>QWEN_SUPERVISOR_LOG=$RUNTIME/supervisor.log</string>
-    <string>QWEN_IDLE_TTL_FLASH_SECONDS=3600</string>
+    <string>QWEN_IDLE_TTL_FLASH_SECONDS=$FLASH_TTL</string>
     <string>/usr/bin/python3</string>
     <string>$RUNTIME/qwen_supervisor.py</string>
   </array>

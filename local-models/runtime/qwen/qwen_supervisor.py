@@ -68,14 +68,12 @@ REAP_INTERVAL = _env_num("QWEN_REAP_INTERVAL_SECONDS", 30)
 OMLX_OWNER = "nemotron-3.5-bolt-74b-a9b"
 
 #: Per-model idle-TTL overrides, in seconds. ``0`` means NEVER idle-reap this
-#: model. Flash-Next (the 84 GiB llama.cpp server) defaults to 0 because a cold
-#: reload is minutes, not seconds (measured 2026-10-02: >10 min and still
-#: reading; its engine now lives on the internal SSD at
-#: ~/runtime/unsloth/llama.cpp, which fixed the old /Volumes/external stall):
-#: reaping it to save RAM buys a far worse next turn. The MLX models load in
-#: ~1-2 s, so they keep the global TTL. Override with QWEN_IDLE_TTL_FLASH_SECONDS.
+#: model. Flash-Next (the 84 GiB llama.cpp server) keeps a one-hour TTL: warm
+#: turns are far cheaper, while the long TTL still returns the memory during a
+#: work pause. Set QWEN_IDLE_TTL_FLASH_SECONDS=0 to pin it explicitly. The MLX
+#: models load in ~1-2 s, so they keep the global ten-minute TTL.
 PER_MODEL_TTL = {
-    "qwen3.8-flash-next": _env_num("QWEN_IDLE_TTL_FLASH_SECONDS", 0),
+    "qwen3.8-flash-next": _env_num("QWEN_IDLE_TTL_FLASH_SECONDS", 3600),
     # The shared oMLX server carries an expensive prompt cache. Reaping it after
     # ten idle minutes makes the next short turn pay for a cold load and a full
     # prefill again, which feels like the model is stuck. Keep it warm unless the

@@ -1,6 +1,6 @@
 {
   "name": "local-models",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "displayName": "Local Models",
   "description": "Controls the private loopback Qwen model supervisor used by KiroCrew through Claude Code: model aliases, load and unload, idle lifecycle, memory policy, diagnostics, and logs.",
   "author": "luisbrel",

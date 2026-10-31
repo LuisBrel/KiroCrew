@@ -41,11 +41,26 @@ def test_all_is_only_accepted_for_stop() -> None:
 def test_supervisor_environment_is_credential_free() -> None:
     env = manager._supervisor_env()
     assert env["QWEN_WORKSPACE"] == str(manager.RUNTIME_DIR)
+    assert env["QWEN_IDLE_TTL_FLASH_SECONDS"] == "3600"
     assert not any("KEY" in key or "TOKEN" in key or "SECRET" in key for key in env)
 
 
 def test_launch_agent_uses_the_local_models_service_label() -> None:
     assert manager.LAUNCH_AGENT.name == "com.luisbrel.kirocrew-local-models.plist"
+
+
+def test_install_service_keeps_the_flash_ttl_configurable() -> None:
+    installer = (APP_ROOT / "setup" / "install-service.sh").read_text(encoding="utf-8")
+    assert 'FLASH_TTL="${QWEN_IDLE_TTL_FLASH_SECONDS:-3600}"' in installer
+    assert "QWEN_IDLE_TTL_FLASH_SECONDS=$FLASH_TTL" in installer
+
+
+def test_bonsai_uses_the_vendor_recommended_turbo_profile() -> None:
+    launcher = (APP_ROOT / "runtime" / "qwen" / "launchers" / "bonsai-server.sh").read_text(
+        encoding="utf-8"
+    )
+    assert "--profile turbo" in launcher
+    assert "--profile sustained" not in launcher
 
 
 def test_advertised_lightning_id_matches_kirocrew_provider() -> None:
