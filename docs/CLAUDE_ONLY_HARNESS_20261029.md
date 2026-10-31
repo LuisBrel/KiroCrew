@@ -223,8 +223,8 @@ differing cross-app skill-name copies that predate this change, two Learning Hub
 candidate snapshots totaling 43.4 MB, and only 175 KiB of unrelated regenerable
 Personal Crew caches. No unrelated app-library drift was changed. The KiroCrew
 storage report remains unavailable because its configured canonical source
-checkout, `/Users/luisbrel/Desktop/Coding-Repositories/KiroCrew-custom`, is
-absent; this repository was not recreated merely to satisfy the report.
+checkout was absent; this repository was not recreated merely to satisfy the
+report.
 
 ## Rollback
 
