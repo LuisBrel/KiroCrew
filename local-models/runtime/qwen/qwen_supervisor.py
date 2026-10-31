@@ -7,7 +7,7 @@ Binds 127.0.0.1 only. Reuses the existing launcher/stop scripts by shelling
 out; it never rewrites engine flags.
 
 Endpoints (all JSON):
-  GET  /healthz                 -> {"ok": true, "version": 3}
+  GET  /healthz                 -> {"ok": true, "version": 5}
   GET  /status                  -> {"ok": true, "ttl": ..., "models": {...},
                                     "policy": {...}}
   GET  /v1/models               -> OpenAI-compatible advertised model catalog
@@ -30,6 +30,8 @@ import json
 import logging
 import logging.handlers
 import os
+import queue
+import select
 import signal
 import socket
 import subprocess
@@ -42,8 +44,9 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 DIR = os.path.dirname(os.path.abspath(__file__))
-#: 4 holds an idle-reap lease for the full lifetime of a proxy request.
-VERSION = 4
+#: 5 also cancels a proxy request when its downstream client disconnects during
+#: a long model prefill.
+VERSION = 5
 LOG_MAX_BYTES = 2 * 1024 * 1024
 LOG_BACKUPS = 3
 LOOPBACK = "127.0.0.1"
@@ -89,6 +92,10 @@ START_MAX_SECONDS = _env_num("QWEN_START_MAX_SECONDS", 240)
 #: the boundary and reported `stop_failed`, which then refused every heavy start.
 STOP_SCRIPT_TIMEOUT = _env_num("QWEN_STOP_SCRIPT_TIMEOUT_SECONDS", 200)
 STOP_CONFIRM_SECONDS = _env_num("QWEN_STOP_CONFIRM_SECONDS", 45)
+# A cancelled prefill releases its proxy lease after the downstream socket
+# close reaches every hop. Give that teardown a short bounded window before a
+# model switch treats the old route as genuinely busy.
+ROUTE_EVICTION_GRACE_SECONDS = _env_num("QWEN_ROUTE_EVICTION_GRACE_SECONDS", 3)
 PROBE_TIMEOUT = _env_num("QWEN_PROBE_TIMEOUT_SECONDS", 2.0)
 MAX_RESIDENT = 2
 MAX_PROXY_BODY_BYTES = 64 * 1024 * 1024
@@ -134,6 +141,20 @@ MODEL_TABLE = {
 
 #: Models that must never be resident together (each is tens of GB).
 HEAVY_EXCLUSIVE = ["qwen3.8-flash-next", "nemotron-3.5-bolt-74b-a9b"]
+
+#: Heavy routes inside the shared oMLX owner. They are separate resident model
+#: weights, not aliases: loading Bolt, Lightning and Solstice together consumed
+#: ~64 GiB while every route still reported "ready". Keep one resident route so
+#: a model switch frees the previous weights before loading the next one.
+EXCLUSIVE_ROUTES_BY_OWNER = {
+    OMLX_OWNER: frozenset(
+        {
+            "nemotron-3.5-bolt-74b-a9b",
+            "nemotron-3.5-lightning-30b-a3b-mtp",
+            "solstice-27b-oQ4e",
+        }
+    )
+}
 
 
 #: Advertised model ids that share ONE server with an owner entry above.
@@ -379,6 +400,12 @@ class Supervisor:
         # slow stop must not overlap an ensure, a second stop, or the reaper.
         self.lifecycle_lock = threading.Lock()
         self.stop_flag = threading.Event()
+        # Thread object -> requested routes leased by that thread. Keying on the
+        # object, never its reusable numeric ident, keeps a new request from
+        # inheriting a dead predecessor's reconciliation record. Normal requests
+        # release in _proxy_openai's finally; this owner record lets status
+        # reconcile a teardown that was missed.
+        self.request_leases = {}
 
     # --- alias resolution --------------------------------------------------- #
     def resolve(self, model_id):
@@ -533,6 +560,14 @@ class Supervisor:
         facts = self._route_facts(m, requested, snapshot)
         if facts and facts.get("loaded"):
             return True, ""
+        if facts and facts.get("is_loading"):
+            # A previous load request can outlive its HTTP client. Starting a
+            # second load for the same route duplicates work and can make the
+            # operator believe a model is stuck. Wait for the authoritative
+            # residency state instead.
+            if self._wait_route_loaded(m, requested, deadline):
+                return True, ""
+            return False, "model load is still in progress"
         wire_id = self._route_id(requested)
         timeout = max(2.0, min(START_MAX_SECONDS, deadline - time.time() + 5.0))
         status, payload = _http_post_json(
@@ -554,6 +589,7 @@ class Supervisor:
         return False, "model load timed out"
 
     def status(self) -> dict:
+        self._reap_dead_request_leases()
         self._reap_children()  # cheap, and keeps /status honest about pids
         models = {}
         snapshots = {}
@@ -636,8 +672,14 @@ class Supervisor:
         if m is None:
             return False
         with self.lock:
+            wire_id = self._route_id(model_id)
+            if m.stopping or wire_id in m.stopping_routes:
+                return False
             m.active_requests += 1
             m.active_routes[model_id] = m.active_routes.get(model_id, 0) + 1
+            thread = threading.current_thread()
+            owned = self.request_leases.setdefault(thread, [])
+            owned.append(model_id)
             now = time.time()
             m.last_used = now
             m.route_last_used[model_id] = now
@@ -656,9 +698,44 @@ class Supervisor:
                 m.active_routes.pop(model_id, None)
             else:
                 m.active_routes[model_id] = active - 1
+            thread = threading.current_thread()
+            owned = self.request_leases.get(thread)
+            if owned is not None:
+                if model_id in owned:
+                    owned.remove(model_id)
+                if not owned:
+                    self.request_leases.pop(thread, None)
             now = time.time()
             m.last_used = now
             m.route_last_used[model_id] = now
+
+    def _reap_dead_request_leases(self) -> None:
+        """Release leases whose owning request thread exited without a finally."""
+        with self.lock:
+            dead = [
+                (thread, list(owned))
+                for thread, owned in self.request_leases.items()
+                if not thread.is_alive()
+            ]
+            for thread, owned in dead:
+                self.request_leases.pop(thread, None)
+                for requested in owned:
+                    m, _resolved = self.resolve(requested)
+                    if m is None:
+                        continue
+                    if m.active_requests > 0:
+                        m.active_requests -= 1
+                    active = m.active_routes.get(requested, 0)
+                    if active <= 1:
+                        m.active_routes.pop(requested, None)
+                    else:
+                        m.active_routes[requested] = active - 1
+                _logevent(
+                    "request_lease_reaped",
+                    owned[0] if owned else "-",
+                    "thread=%s leases=%d" % (thread.ident, len(owned)),
+                    logging.WARNING,
+                )
 
     def _stop_model(self, m: Model) -> bool:
         """Run the matching stop script, then confirm the process is gone and the
@@ -884,6 +961,148 @@ class Supervisor:
             if not self._stop_model(m):
                 raise PolicyError("could not stop %s" % m.id)
 
+    def _active_on_route(self, m: Model, wire_id: str) -> int:
+        """Count proxy leases whose requested alias resolves to *wire_id*."""
+        with self.lock:
+            return self._active_on_route_locked(m, wire_id)
+
+    def _active_on_route_locked(self, m: Model, wire_id: str) -> int:
+        """Route lease count; caller holds ``self.lock``."""
+        return sum(
+            count
+            for requested, count in m.active_routes.items()
+            if self._route_id(requested) == wire_id
+        )
+
+    def _route_policy(self, m: Model, requested: str) -> list[str]:
+        """Evict sibling oMLX weights before loading *requested*.
+
+        The shared oMLX process holds several independent model weights, so
+        process-level ``HEAVY_EXCLUSIVE`` did not prevent Bolt, Lightning and
+        Solstice from all remaining resident. Unload every other heavy route
+        first, but never disturb a route with an in-flight request.
+        """
+        exclusive = EXCLUSIVE_ROUTES_BY_OWNER.get(m.id, frozenset())
+        if not m.multi_model or not exclusive:
+            return []
+        self._reap_dead_request_leases()
+        target_wire = self._route_id(requested)
+        snapshot = _omlx_status(m.port)
+        if snapshot is None:
+            raise PolicyError("oMLX model status is unavailable")
+        evicted = []
+        for wire_id in sorted(exclusive):
+            if wire_id == target_wire:
+                continue
+            facts = snapshot.get(wire_id) or {}
+            if not (facts.get("loaded") or facts.get("is_loading")):
+                continue
+            active = self._active_on_route(m, wire_id)
+            if active:
+                deadline = time.monotonic() + ROUTE_EVICTION_GRACE_SECONDS
+                while active and time.monotonic() < deadline:
+                    time.sleep(0.1)
+                    active = self._active_on_route(m, wire_id)
+                if active:
+                    raise PolicyError(
+                        "active model route %s has %d request(s)" % (wire_id, active)
+                    )
+            # Reserve the route before checking for a late request. A new proxy
+            # request can otherwise acquire a lease after the check and have it
+            # erased by the unload confirmation below.
+            with self.lock:
+                active = self._active_on_route_locked(m, wire_id)
+                if active:
+                    raise PolicyError(
+                        "active model route %s has %d request(s)" % (wire_id, active)
+                    )
+                if wire_id in m.stopping_routes:
+                    raise PolicyError("model route %s is already stopping" % wire_id)
+                m.stopping_routes.add(wire_id)
+            if facts.get("is_loading"):
+                with self.lock:
+                    m.stopping_routes.discard(wire_id)
+                raise PolicyError("model route %s is loading" % wire_id)
+            code, payload = self._unload_route_locked(m, wire_id, reserved=True)
+            if code != 200:
+                detail = payload.get("detail") or payload.get("error") or code
+                raise PolicyError("could not unload %s: %s" % (wire_id, detail))
+            _logevent(
+                "policy_evict_route",
+                m.id,
+                "reason=heavy_route_exclusive target=%s freed=%s" % (requested, wire_id),
+                logging.WARNING,
+            )
+            evicted.append(wire_id)
+        return evicted
+
+    def _unload_route_locked(self, m: Model, requested: str, *, reserved: bool = False):
+        """Unload one oMLX route. Caller holds ``lifecycle_lock``."""
+        wire_id = self._route_id(requested)
+        if not reserved:
+            with self.lock:
+                if m.stopping or wire_id in m.stopping_routes:
+                    return 409, {"ok": False, "error": "stopping", "model": requested}
+                active = self._active_on_route_locked(m, wire_id)
+                if active:
+                    return 409, {
+                        "ok": False,
+                        "error": "active_requests",
+                        "model": requested,
+                        "detail": "model route has %d active request(s)" % active,
+                    }
+                m.stopping_routes.add(wire_id)
+        try:
+            if not _healthy(m.port):
+                return 200, {"ok": True, "model": requested, "unloaded": False}
+            snapshot = _omlx_status(m.port)
+            if snapshot is None:
+                return 503, {
+                    "ok": False,
+                    "error": "status_unavailable",
+                    "model": requested,
+                }
+            if not self._route_loaded(m, requested, snapshot):
+                return 200, {"ok": True, "model": requested, "unloaded": False}
+            m.last_error = None
+            wire_id = self._route_id(requested)
+            status, payload = _http_post_json(
+                m.port,
+                "/v1/models/%s/unload" % urllib.parse.quote(wire_id, safe=""),
+                timeout=STOP_SCRIPT_TIMEOUT,
+            )
+            if status not in (200, 202):
+                detail = payload.get("detail") or payload.get("error")
+                raise RuntimeError(str(detail or ("oMLX unload HTTP %s" % status)))
+            deadline = time.time() + STOP_CONFIRM_SECONDS
+            while time.time() < deadline:
+                snapshot = _omlx_status(m.port)
+                if snapshot is not None and not self._route_loaded(m, requested, snapshot):
+                    with self.lock:
+                        # Route reservation prevents new leases. Preserve any
+                        # record that still exists rather than erasing a live
+                        # request's accounting.
+                        if self._active_on_route_locked(m, wire_id) == 0:
+                            m.active_routes.pop(requested, None)
+                            m.route_last_used.pop(requested, None)
+                    return 200, {"ok": True, "model": requested, "unloaded": True}
+                time.sleep(0.25)
+            raise TimeoutError("model unload did not finish in %ss" % STOP_CONFIRM_SECONDS)
+        except (OSError, RuntimeError, TimeoutError) as exc:
+            with self.lock:
+                m.last_error = str(exc)
+            _logevent(
+                "unload_failed",
+                m.id,
+                "model=%s error=%s" % (requested, exc),
+                logging.ERROR,
+            )
+            return 503, {"ok": False, "error": "unload_failed", "detail": str(exc)}
+        finally:
+            with self.lock:
+                m.stopping_routes.discard(wire_id)
+            self._refresh(m)
+
     # --- endpoints ---------------------------------------------------------- #
     def ensure(self, model_id, wait):
         m, requested = self.resolve(model_id)
@@ -964,6 +1183,13 @@ class Supervisor:
                         "detail": "model server did not start",
                     }
 
+            try:
+                evicted = self._route_policy(m, requested)
+            except PolicyError as exc:
+                with self.lock:
+                    m.last_error = str(exc)
+                _logevent("policy_refuse", m.id, str(exc), logging.WARNING)
+                return 409, {"ok": False, "error": "policy", "detail": str(exc)}
             if not self._route_loaded(m, requested):
                 loaded, detail = self._load_route(m, requested, deadline)
                 if not loaded:
@@ -996,6 +1222,7 @@ class Supervisor:
                     "started": server_started,
                     "server_started": server_started,
                     "waited": round(time.time() - now, 3),
+                    "evicted_routes": evicted,
                 }
 
             with self.lock:
@@ -1059,51 +1286,7 @@ class Supervisor:
         if not m.multi_model:
             return self.stop(requested)
         with self.lifecycle_lock:
-            if m.stopping or requested in m.stopping_routes:
-                return 409, {"ok": False, "error": "stopping", "model": requested}
-            if not _healthy(m.port):
-                return 200, {"ok": True, "model": requested, "unloaded": False}
-            snapshot = _omlx_status(m.port)
-            if snapshot is None:
-                return 503, {
-                    "ok": False,
-                    "error": "status_unavailable",
-                    "model": requested,
-                }
-            if not self._route_loaded(m, requested, snapshot):
-                return 200, {"ok": True, "model": requested, "unloaded": False}
-            with self.lock:
-                m.stopping_routes.add(requested)
-            m.last_error = None
-            try:
-                wire_id = self._route_id(requested)
-                status, payload = _http_post_json(
-                    m.port,
-                    "/v1/models/%s/unload" % urllib.parse.quote(wire_id, safe=""),
-                    timeout=STOP_SCRIPT_TIMEOUT,
-                )
-                if status not in (200, 202):
-                    detail = payload.get("detail") or payload.get("error")
-                    raise RuntimeError(str(detail or ("oMLX unload HTTP %s" % status)))
-                deadline = time.time() + STOP_CONFIRM_SECONDS
-                while time.time() < deadline:
-                    snapshot = _omlx_status(m.port)
-                    if snapshot is not None and not self._route_loaded(m, requested, snapshot):
-                        with self.lock:
-                            m.active_routes.pop(requested, None)
-                            m.route_last_used.pop(requested, None)
-                        return 200, {"ok": True, "model": requested, "unloaded": True}
-                    time.sleep(0.25)
-                raise TimeoutError("model unload did not finish in %ss" % STOP_CONFIRM_SECONDS)
-            except (OSError, RuntimeError, TimeoutError) as exc:
-                with self.lock:
-                    m.last_error = str(exc)
-                _logevent("unload_failed", m.id, "model=%s error=%s" % (requested, exc), logging.ERROR)
-                return 503, {"ok": False, "error": "unload_failed", "detail": str(exc)}
-            finally:
-                with self.lock:
-                    m.stopping_routes.discard(requested)
-                self._refresh(m)
+            return self._unload_route_locked(m, requested)
 
     # --- reaper ------------------------------------------------------------- #
     def reap_once(self) -> None:
@@ -1176,7 +1359,7 @@ class Supervisor:
 # HTTP
 # --------------------------------------------------------------------------- #
 class Handler(BaseHTTPRequestHandler):
-    server_version = "qwen-supervisor/3"
+    server_version = "qwen-supervisor/5"
     protocol_version = "HTTP/1.1"
     supervisor = None  # set in main()
 
@@ -1252,6 +1435,129 @@ class Handler(BaseHTTPRequestHandler):
             )
         self._send(200, {"object": "list", "data": data})
 
+    def _client_disconnected(self) -> bool:
+        """Whether the downstream ACP proxy closed during a silent prefill."""
+        try:
+            readable, _, _ = select.select([self.connection], [], [], 0)
+            if not readable:
+                return False
+            return self.connection.recv(1, socket.MSG_PEEK) == b""
+        except (OSError, ValueError):
+            return True
+
+    def _iter_upstream(self, response):
+        """Yield upstream bytes and cancel them when the client presses Stop.
+
+        Reading ``response.read`` in this handler blocks until the model's first
+        token. A stopped request therefore kept its lease (and made the next
+        model switch look busy) for the whole prefill. A short reader thread
+        keeps the socket read off this thread; a downstream close closes the
+        upstream response and unwinds through ``_proxy_openai``'s ``finally``,
+        releasing the route lease immediately.
+        """
+        chunks: queue.Queue[tuple[str, object]] = queue.Queue(maxsize=128)
+        stop = threading.Event()
+
+        def emit(item: tuple[str, object]) -> bool:
+            while not stop.is_set():
+                try:
+                    chunks.put(item, timeout=0.1)
+                    return True
+                except queue.Full:
+                    continue
+            return False
+
+        def pump() -> None:
+            try:
+                while True:
+                    chunk = response.read(8192)
+                    if not chunk:
+                        emit(("end", None))
+                        return
+                    if not emit(("data", chunk)):
+                        return
+            except BaseException as exc:  # relayed to the request thread
+                emit(("error", exc))
+
+        reader = threading.Thread(
+            target=pump,
+            name="local-model-upstream",
+            daemon=True,
+        )
+        reader.start()
+        try:
+            while True:
+                try:
+                    kind, value = chunks.get(timeout=0.25)
+                except queue.Empty:
+                    if self._client_disconnected():
+                        raise ConnectionResetError("client disconnected during model prefill")
+                    continue
+                if kind == "end":
+                    return
+                if kind == "error":
+                    raise value
+                yield value
+        finally:
+            stop.set()
+            response.close()
+            reader.join(timeout=1.0)
+
+    def _open_upstream(self, connection, method: str, path: str, body: bytes, headers: dict):
+        """Open *connection* while watching the downstream client.
+
+        ``getresponse`` waits for the model's response headers, which oMLX does
+        not send until prefill reaches its first generated token. Keep that call
+        off this thread so a stopped request can close the upstream socket
+        immediately instead of leaving the route lease active for the prefill.
+        """
+        opened: queue.Queue[tuple[str, object]] = queue.Queue(maxsize=1)
+        stop = threading.Event()
+
+        def emit(item: tuple[str, object]) -> bool:
+            while not stop.is_set():
+                try:
+                    opened.put(item, timeout=0.1)
+                    return True
+                except queue.Full:
+                    continue
+            return False
+
+        def request_and_open() -> None:
+            try:
+                connection.request(method, path, body=body, headers=headers)
+                emit(("response", connection.getresponse()))
+            except BaseException as exc:  # relayed to the request thread
+                emit(("error", exc))
+
+        reader = threading.Thread(
+            target=request_and_open,
+            name="local-model-upstream-open",
+            daemon=True,
+        )
+        reader.start()
+        try:
+            while True:
+                try:
+                    kind, value = opened.get(timeout=0.25)
+                except queue.Empty:
+                    if self._client_disconnected():
+                        sock = getattr(connection, "sock", None)
+                        if sock is not None:
+                            try:
+                                sock.shutdown(socket.SHUT_RDWR)
+                            except OSError:
+                                pass
+                        connection.close()
+                        raise ConnectionResetError("client disconnected before model headers")
+                    continue
+                if kind == "error":
+                    raise value
+                return value
+        finally:
+            stop.set()
+            reader.join(timeout=1.0)
+
     def _proxy_openai(self, path: str, raw: bytes) -> None:
         """Ensure the requested model, then stream its loopback response."""
         try:
@@ -1273,7 +1579,12 @@ class Handler(BaseHTTPRequestHandler):
         # Lease before ensure(): a cold load plus prefill belongs to this
         # request too, and the reaper must not kill it between model_up and the
         # first upstream byte.
-        self.supervisor.begin_request(requested)
+        if not self.supervisor.begin_request(requested):
+            self._send(
+                409,
+                {"ok": False, "error": "stopping", "model": requested},
+            )
+            return
         upstream = None
         response_started = False
         try:
@@ -1293,8 +1604,7 @@ class Handler(BaseHTTPRequestHandler):
                 if value:
                     headers[name] = value
             upstream = http.client.HTTPConnection(LOOPBACK, model.port, timeout=600)
-            upstream.request("POST", path, body=raw, headers=headers)
-            response = upstream.getresponse()
+            response = self._open_upstream(upstream, "POST", path, raw, headers)
             self.send_response(response.status)
             response_started = True
             for name in ("Content-Type", "Content-Encoding", "Cache-Control"):
@@ -1304,12 +1614,11 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Connection", "close")
             self.end_headers()
             self.close_connection = True
-            while True:
-                chunk = response.read(8192)
-                if not chunk:
-                    break
+            for chunk in self._iter_upstream(response):
                 self.wfile.write(chunk)
                 self.wfile.flush()
+        except (BrokenPipeError, ConnectionResetError):
+            _logevent("proxy_cancelled", requested, "path=%s" % path)
         except (OSError, http.client.HTTPException) as exc:
             _logevent(
                 "proxy_error",

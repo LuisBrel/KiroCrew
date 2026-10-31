@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import io
 import sys
+import urllib.error
 from pathlib import Path
 from unittest.mock import patch
 
@@ -54,6 +56,24 @@ def test_advertised_lightning_id_matches_kirocrew_provider() -> None:
 
 def test_action_timeout_covers_the_supervisor_stop_window() -> None:
     assert manager.ACTION_TIMEOUT >= 360
+
+
+def test_supervisor_failure_preserves_actionable_detail() -> None:
+    error = urllib.error.HTTPError(
+        manager.supervisor_url("/ensure"),
+        409,
+        "Conflict",
+        {},
+        io.BytesIO(
+            b'{"ok":false,"error":"policy","detail":"active model route is busy"}'
+        ),
+    )
+    with patch.object(manager.urllib.request, "urlopen", side_effect=error):
+        with pytest.raises(
+            manager.SupervisorError,
+            match="policy: active model route is busy",
+        ):
+            manager._request_json("/ensure", method="POST", body={"model": "solstice"})
 
 
 def test_unload_targets_the_route_endpoint() -> None:

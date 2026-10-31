@@ -59,6 +59,10 @@ Server health is not model readiness. Status reads oMLX's route-level residency
 data, and `ensure` blocks until the exact requested model is loaded. `unload`
 frees one oMLX route; `stop` stops owner processes. Lifecycle actions are
 serialized, so a late stop confirmation cannot kill a newer server generation.
+The shared oMLX process serves Bolt, Lightning, and Solstice as independent
+weights. Before it loads a requested route, it unloads the other two routes so
+all three cannot consume memory at once; an in-flight sibling request blocks
+that eviction instead of being killed.
 
 The oMLX owner defaults to a one-hour idle TTL so a short pause does not discard
 its prompt cache. Override it with `QWEN_IDLE_TTL_OMLX_SECONDS`; `0` pins the

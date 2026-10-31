@@ -42,6 +42,33 @@ class _Upstream:
         self.closed = True
 
 
+class _BlockingUpstream(_Upstream):
+    def __init__(self, *_args, **_kwargs) -> None:
+        super().__init__()
+        self.release = threading.Event()
+
+    def getresponse(self) -> _Response:
+        self.release.wait(5)
+        if self.closed:
+            raise ConnectionError("connection closed")
+        return _Response()
+
+    def close(self) -> None:
+        super().close()
+        self.release.set()
+
+
+class _EndlessResponse(_Response):
+    def __init__(self) -> None:
+        self.closed = False
+
+    def read(self, size: int) -> bytes:
+        return b"x" * size
+
+    def close(self) -> None:
+        self.closed = True
+
+
 def _handler() -> object:
     handler = object.__new__(supervisor_module.Handler)
     handler.supervisor = supervisor_module.Supervisor()
@@ -115,6 +142,71 @@ def test_proxy_connection_failure_releases_the_request_lease() -> None:
     assert model.active_requests == 0
 
 
+def test_proxy_prefill_disconnect_releases_the_request_lease() -> None:
+    handler = _handler()
+    model = handler.supervisor.models["nemotron-3.5-bolt-74b-a9b"]
+    model.state = "up"
+    response = _Response()
+    upstream = _Upstream()
+    upstream.getresponse = Mock(return_value=response)
+
+    with (
+        patch.object(handler.supervisor, "ensure", return_value=(200, {"ok": True})),
+        patch.object(
+            handler,
+            "_iter_upstream",
+            side_effect=ConnectionResetError("downstream closed"),
+        ),
+        patch.object(supervisor_module.http.client, "HTTPConnection", return_value=upstream),
+    ):
+        handler._proxy_openai(
+            "/v1/chat/completions",
+            b'{"model":"nemotron-3.5-lightning-30b-a3b-mtp","messages":[]}',
+        )
+
+    assert upstream.closed is True
+    assert model.active_requests == 0
+    assert not any(t.name == "local-model-upstream-open" for t in threading.enumerate())
+
+
+def test_proxy_disconnect_while_waiting_for_model_headers_releases_the_lease() -> None:
+    handler = _handler()
+    model = handler.supervisor.models["nemotron-3.5-bolt-74b-a9b"]
+    model.state = "up"
+    upstream = _BlockingUpstream()
+
+    with (
+        patch.object(handler.supervisor, "ensure", return_value=(200, {"ok": True})),
+        patch.object(handler, "_client_disconnected", return_value=True),
+        patch.object(supervisor_module.http.client, "HTTPConnection", return_value=upstream),
+    ):
+        handler._proxy_openai(
+            "/v1/chat/completions",
+            b'{"model":"nemotron-3.5-lightning-30b-a3b-mtp","messages":[]}',
+        )
+
+    assert upstream.closed is True
+    assert model.active_requests == 0
+
+
+def test_upstream_reader_stops_after_the_consumer_closes() -> None:
+    handler = _handler()
+    response = _EndlessResponse()
+
+    chunks = handler._iter_upstream(response)
+    assert next(chunks) == b"x" * 8192
+    chunks.close()
+
+    deadline = time.monotonic() + 2
+    while time.monotonic() < deadline:
+        if not any(t.name == "local-model-upstream" for t in threading.enumerate()):
+            break
+        time.sleep(0.01)
+
+    assert response.closed is True
+    assert not any(t.name == "local-model-upstream" for t in threading.enumerate())
+
+
 def test_confirmed_stop_clears_leases_from_the_dead_process() -> None:
     supervisor = supervisor_module.Supervisor()
     model = supervisor.models["nemotron-3.5-bolt-74b-a9b"]
@@ -129,6 +221,25 @@ def test_confirmed_stop_clears_leases_from_the_dead_process() -> None:
         assert supervisor._stop_model(model)
 
     assert model.active_requests == 0
+
+
+def test_dead_request_thread_cannot_pin_a_route_forever() -> None:
+    supervisor = supervisor_module.Supervisor()
+    model = supervisor.models["nemotron-3.5-bolt-74b-a9b"]
+
+    def lease_then_exit() -> None:
+        assert supervisor.begin_request("qwen3.8-27b-solstice-oq4e")
+
+    worker = threading.Thread(target=lease_then_exit)
+    worker.start()
+    worker.join()
+    assert model.active_requests == 1
+
+    supervisor._reap_dead_request_leases()
+
+    assert model.active_requests == 0
+    assert not model.active_routes
+    assert not supervisor.request_leases
 
 
 def test_active_heavy_request_cannot_be_evicted_by_a_competing_heavy_start() -> None:
@@ -245,6 +356,182 @@ def test_ensure_loads_the_requested_omlx_route() -> None:
     assert load_paths == ["/v1/models/solstice-27b-oQ4e/load"]
 
 
+def test_ensure_evicts_sibling_omlx_weights_before_loading() -> None:
+    supervisor = supervisor_module.Supervisor()
+    state = {
+        "nemotron-3.5-bolt-74b-a9b": True,
+        "nemotron-3.5-lightning-30b-a3b-mtp": True,
+        "solstice-27b-oQ4e": False,
+    }
+    paths = []
+
+    def facts(_port):
+        return {
+            mid: {"id": mid, "loaded": loaded, "is_loading": False}
+            for mid, loaded in state.items()
+        }
+
+    def post(_port, path, *, timeout):
+        paths.append(path)
+        wire_id = path.split("/")[-2]
+        state[wire_id] = path.endswith("/load")
+        return 200, {"status": "ok"}
+
+    with (
+        patch.object(supervisor_module, "_healthy", return_value=True),
+        patch.object(supervisor_module, "_omlx_status", side_effect=facts),
+        patch.object(supervisor_module, "_http_post_json", side_effect=post),
+    ):
+        code, payload = supervisor.ensure("qwen3.8-27b-solstice-oq4e", 2)
+
+    assert code == 200
+    assert payload["evicted_routes"] == [
+        "nemotron-3.5-bolt-74b-a9b",
+        "nemotron-3.5-lightning-30b-a3b-mtp",
+    ]
+    assert paths == [
+        "/v1/models/nemotron-3.5-bolt-74b-a9b/unload",
+        "/v1/models/nemotron-3.5-lightning-30b-a3b-mtp/unload",
+        "/v1/models/solstice-27b-oQ4e/load",
+    ]
+    assert not state["nemotron-3.5-bolt-74b-a9b"]
+    assert not state["nemotron-3.5-lightning-30b-a3b-mtp"]
+    assert state["solstice-27b-oQ4e"]
+
+
+def test_ensure_does_not_evict_a_sibling_route_with_an_active_request() -> None:
+    supervisor = supervisor_module.Supervisor()
+    facts = {
+        "nemotron-3.5-bolt-74b-a9b": {
+            "id": "nemotron-3.5-bolt-74b-a9b",
+            "loaded": True,
+            "is_loading": False,
+        },
+        "solstice-27b-oQ4e": {
+            "id": "solstice-27b-oQ4e",
+            "loaded": False,
+            "is_loading": False,
+        },
+    }
+    with patch.object(supervisor_module, "_healthy", return_value=True):
+        assert supervisor.begin_request("nemotron-3.5-bolt-74b-a9b")
+
+    with (
+        patch.object(supervisor_module, "_healthy", return_value=True),
+        patch.object(supervisor_module, "_omlx_status", return_value=facts),
+        patch.object(supervisor_module, "_http_post_json") as post,
+        patch.object(supervisor_module, "ROUTE_EVICTION_GRACE_SECONDS", 0),
+    ):
+        code, payload = supervisor.ensure("qwen3.8-27b-solstice-oq4e", 2)
+
+    assert code == 409
+    assert payload["error"] == "policy"
+    assert "active model route" in payload["detail"]
+    post.assert_not_called()
+
+
+def test_late_sibling_request_cannot_lose_its_lease_to_eviction() -> None:
+    supervisor = supervisor_module.Supervisor()
+    owner = supervisor.models["nemotron-3.5-bolt-74b-a9b"]
+    state = {
+        "nemotron-3.5-bolt-74b-a9b": True,
+        "solstice-27b-oQ4e": False,
+    }
+    first_check = [True]
+
+    def facts(_port):
+        return {
+            mid: {"id": mid, "loaded": loaded, "is_loading": False}
+            for mid, loaded in state.items()
+        }
+
+    def active(_model, _wire_id):
+        if first_check[0]:
+            first_check[0] = False
+            assert supervisor.begin_request("nemotron-3.5-bolt-74b-a9b")
+        return 0
+
+    with (
+        patch.object(supervisor_module, "_healthy", return_value=True),
+        patch.object(supervisor_module, "_omlx_status", side_effect=facts),
+        patch.object(supervisor_module, "_http_post_json") as post,
+        patch.object(supervisor, "_active_on_route", side_effect=active),
+    ):
+        code, payload = supervisor.ensure("qwen3.8-27b-solstice-oq4e", 2)
+
+    try:
+        assert code == 409
+        assert payload["error"] == "policy"
+        assert "active model route" in payload["detail"]
+        assert owner.active_requests == 1
+        assert owner.active_routes == {"nemotron-3.5-bolt-74b-a9b": 1}
+        post.assert_not_called()
+    finally:
+        supervisor.end_request("nemotron-3.5-bolt-74b-a9b")
+
+
+def test_ensure_waits_for_a_cancelled_route_lease_before_evicting() -> None:
+    supervisor = supervisor_module.Supervisor()
+    state = {
+        "nemotron-3.5-bolt-74b-a9b": True,
+        "solstice-27b-oQ4e": False,
+    }
+
+    def facts(_port):
+        return {
+            mid: {"id": mid, "loaded": loaded, "is_loading": False}
+            for mid, loaded in state.items()
+        }
+
+    def post(_port, path, *, timeout):
+        wire_id = path.split("/")[-2]
+        state[wire_id] = path.endswith("/load")
+        return 200, {"status": "ok"}
+
+    with (
+        patch.object(supervisor_module, "_healthy", return_value=True),
+        patch.object(supervisor_module, "_omlx_status", side_effect=facts),
+        patch.object(supervisor_module, "_http_post_json", side_effect=post),
+        patch.object(supervisor, "_active_on_route", side_effect=[1, 0]),
+    ):
+        code, payload = supervisor.ensure("qwen3.8-27b-solstice-oq4e", 2)
+
+    assert code == 200
+    assert payload["evicted_routes"] == ["nemotron-3.5-bolt-74b-a9b"]
+
+
+def test_ensure_evicts_siblings_even_when_the_target_is_already_loaded() -> None:
+    supervisor = supervisor_module.Supervisor()
+    state = {
+        "nemotron-3.5-bolt-74b-a9b": True,
+        "solstice-27b-oQ4e": True,
+    }
+    paths = []
+
+    def facts(_port):
+        return {
+            mid: {"id": mid, "loaded": loaded, "is_loading": False}
+            for mid, loaded in state.items()
+        }
+
+    def post(_port, path, *, timeout):
+        paths.append(path)
+        wire_id = path.split("/")[-2]
+        state[wire_id] = path.endswith("/load")
+        return 200, {"status": "ok"}
+
+    with (
+        patch.object(supervisor_module, "_healthy", return_value=True),
+        patch.object(supervisor_module, "_omlx_status", side_effect=facts),
+        patch.object(supervisor_module, "_http_post_json", side_effect=post),
+    ):
+        code, payload = supervisor.ensure("qwen3.8-27b-solstice-oq4e", 2)
+
+    assert code == 200
+    assert payload["evicted_routes"] == ["nemotron-3.5-bolt-74b-a9b"]
+    assert paths == ["/v1/models/nemotron-3.5-bolt-74b-a9b/unload"]
+
+
 def test_ensure_reports_the_actual_omlx_load_refusal() -> None:
     supervisor = supervisor_module.Supervisor()
     facts = {
@@ -269,6 +556,33 @@ def test_ensure_reports_the_actual_omlx_load_refusal() -> None:
     assert code == 503
     assert payload["error"] == "load_failed"
     assert "insufficient model memory" in payload["detail"]
+
+
+def test_load_route_waits_when_omlx_is_already_loading() -> None:
+    supervisor = supervisor_module.Supervisor()
+    model = supervisor.models["nemotron-3.5-bolt-74b-a9b"]
+    facts = {
+        "solstice-27b-oQ4e": {
+            "id": "solstice-27b-oQ4e",
+            "loaded": False,
+            "is_loading": True,
+        }
+    }
+
+    with (
+        patch.object(supervisor_module, "_omlx_status", return_value=facts),
+        patch.object(supervisor, "_wait_route_loaded", return_value=False),
+        patch.object(supervisor_module, "_http_post_json") as post,
+    ):
+        loaded, detail = supervisor._load_route(
+            model,
+            "qwen3.8-27b-solstice-oq4e",
+            time.time() + 1,
+        )
+
+    assert loaded is False
+    assert detail == "model load is still in progress"
+    post.assert_not_called()
 
 
 def test_unload_targets_one_omlx_route_without_stopping_the_owner() -> None:

@@ -151,7 +151,10 @@ def _request_json(path: str, *, method: str = "GET", body: dict[str, Any] | None
             payload = json.loads(exc.read(64 * 1024))
         except (ValueError, OSError):
             payload = {"error": f"supervisor HTTP {exc.code}"}
-        raise SupervisorError(str(payload.get("error") or payload.get("code") or f"HTTP {exc.code}")) from exc
+        error = payload.get("error") or payload.get("code") or f"HTTP {exc.code}"
+        detail = payload.get("detail")
+        message = f"{error}: {detail}" if detail and detail != error else str(error)
+        raise SupervisorError(message) from exc
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
         raise SupervisorError("local-model supervisor is not reachable") from exc
     except (ValueError, UnicodeError) as exc:

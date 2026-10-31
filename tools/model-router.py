@@ -1,0 +1,1009 @@
+#!/usr/bin/env python3
+"""Loopback Anthropic gateway for Claude Code.
+
+This proxy deliberately exposes only the configured OpenRouter, DeepSeek,
+LM Studio and Local Models routes. For Anthropic-compatible backends it
+forwards Claude's Anthropic Messages payload unchanged, replacing only the
+provider model id. For OpenAI-compatible local and DeepSeek backends it
+translates between Anthropic and OpenAI formats. DEEPSEEK_ROUTING=direct|
+openrouter selects the DeepSeek path.
+"""
+
+from __future__ import annotations
+
+import http.client
+import json
+import os
+import queue
+import select
+import socket
+import subprocess
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
+
+PORT = int(os.environ.get("MODEL_ROUTER_PORT", "8787"))
+OPENROUTER_MESSAGES = "https://openrouter.ai/api/v1/messages"
+LMSTUDIO_MESSAGES = "http://127.0.0.1:1234/v1/messages"
+LMSTUDIO_MODELS_API = "http://127.0.0.1:1234/api/v1/models"
+LOCAL_MODELS_CHAT = "http://127.0.0.1:8199/v1/chat/completions"
+DEEPSEEK_CHAT = "https://api.deepseek.com/chat/completions"
+LONG_LOCAL_TIMEOUT = 1200
+LMSTUDIO_LOAD_TTL_SECONDS = 600
+
+_LMSTUDIO_LOAD_LOCK = threading.Lock()
+
+# DeepSeek routing switch: "direct" = api.deepseek.com, "openrouter" = via OpenRouter.
+# Set in the environment (see ~/.zshrc); change it and restart the agent to switch.
+DEEPSEEK_ROUTING = os.environ.get("DEEPSEEK_ROUTING", "direct").lower()
+if DEEPSEEK_ROUTING not in {"direct", "openrouter"}:
+    DEEPSEEK_ROUTING = "direct"
+
+MODELS = {
+    "claude-deepseek-v4-pro": {
+        "provider": "deepseek",
+        "targets": {"direct": "deepseek-v4-pro", "openrouter": "deepseek/deepseek-v4-pro"},
+        "display_name": "DeepSeek V4 Pro",
+        "context_length": 1_048_576,
+        "max_output_tokens": 384_000,
+    },
+    "claude-deepseek-v4-flash": {
+        "provider": "deepseek",
+        "targets": {"direct": "deepseek-flash", "openrouter": "deepseek/deepseek-v4-flash"},
+        "display_name": "DeepSeek V4 Flash",
+        "context_length": 1_048_576,
+        "max_output_tokens": 393_216,
+    },
+    "z-ai/glm-5.3": {
+        "provider": "openrouter",
+        "target": "z-ai/glm-5.3",
+        "display_name": "OpenRouter · GLM 5.3",
+        "context_length": 1_048_576,
+        "max_output_tokens": 32_000,
+    },
+    "claude-glm-flash": {
+        "provider": "openrouter",
+        "target": "z-ai/glm-5.3-flash",
+        "display_name": "OpenRouter · GLM 5.3 Flash",
+        "context_length": 1_310_720,
+        "max_output_tokens": 32_000,
+    },
+    "claude-glm-flashx": {
+        "provider": "openrouter",
+        "target": "z-ai/glm-5.3-flashx",
+        "display_name": "OpenRouter · GLM 5.3 FlashX",
+        "context_length": 1_048_576,
+        "max_output_tokens": 32_000,
+    },
+    "claude-gemma-4-12b-local": {
+        "provider": "lmstudio",
+        "target": "google/gemma-4-12b",
+        "display_name": "LM Studio · Gemma 4 12B",
+        "context_length": 262_144,
+        "max_output_tokens": 32_000,
+    },
+    "claude-lfm2.5-2.6b-local": {
+        "provider": "lmstudio",
+        "target": "lfm2.5-2.6b",
+        "display_name": "LM Studio · LFM 2.5 2.6B",
+        "context_length": 131_072,
+        "max_output_tokens": 32_000,
+    },
+    "claude-lfm2.5-24b-a2b-local": {
+        "provider": "lmstudio",
+        "target": "lfm2.5-24b-a2b-mlx",
+        "display_name": "LM Studio · LFM 2.5 24B A2B",
+        "context_length": 131_072,
+        "max_output_tokens": 32_000,
+    },
+    "claude-local-qwen3.8-flash": {
+        "provider": "local",
+        "target": "qwen3.8-flash-next",
+        "display_name": "Local Models · Qwen 3.8 Flash-Next",
+        "context_length": 262_144,
+        "max_output_tokens": 32_000,
+    },
+    "claude-local-nemotron-bolt": {
+        "provider": "local",
+        "target": "nemotron-3.5-bolt-74b-a9b",
+        "display_name": "Local Models · Nemotron 3.5 Bolt 74B",
+        "context_length": 262_144,
+        "max_output_tokens": 32_000,
+    },
+    "claude-local-nemotron-lightning": {
+        "provider": "local",
+        "target": "nemotron-3.5-lightning-30b-a3b-mtp",
+        "display_name": "Local Models · Nemotron 3.5 Lightning 30B",
+        "context_length": 1_048_576,
+        "max_output_tokens": 131_072,
+    },
+    "claude-local-solstice": {
+        "provider": "local",
+        "target": "qwen3.8-27b-solstice-oq4e",
+        "display_name": "Local Models · Qwen 3.8 Solstice 27B Q4",
+        "context_length": 1_048_576,
+        "max_output_tokens": 32_000,
+    },
+    "claude-local-bonsai": {
+        "provider": "local",
+        "target": "mtplx-bonsai-2-27b-optimized-speed",
+        "display_name": "Local Models · Ternary Bonsai 2 27B",
+        "context_length": 262_144,
+        "max_output_tokens": 32_000,
+    },
+}
+
+
+def _json_bytes(value: object) -> bytes:
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode()
+
+
+def _strip_context_suffix(model: str) -> str:
+    return model.removesuffix("[1m]")
+
+
+def _lmstudio_headers() -> dict[str, str]:
+    headers: dict[str, str] = {}
+    api_key = os.environ.get("LMSTUDIO_API_KEY", "").strip()
+    if api_key:
+        headers["x-api-key"] = api_key
+        headers["Authorization"] = f"Bearer {api_key}"
+    return headers
+
+
+def _lmstudio_model_loaded(model: str) -> bool:
+    """Whether LM Studio currently has *model* resident.
+
+    JIT loading works for most LM Studio models but can cancel an MLX load
+    before it completes (observed with Gemma 4 12B). Loading explicitly gives
+    those models a deterministic path while leaving already-loaded models
+    untouched.
+    """
+    request = Request(
+        LMSTUDIO_MODELS_API,
+        headers=_lmstudio_headers(),
+        method="GET",
+    )
+    try:
+        with urlopen(request, timeout=3) as response:
+            data = json.loads(response.read())
+    except (HTTPError, URLError, TimeoutError, ValueError, json.JSONDecodeError):
+        return False
+    for item in data.get("models") or []:
+        if item.get("key") == model or item.get("id") == model:
+            return bool(item.get("loaded_instances"))
+    return False
+
+
+def _ensure_lmstudio_model(model: str, context_length: int) -> None:
+    """Load *model* through LM Studio's own CLI when it is not resident."""
+    if _lmstudio_model_loaded(model):
+        return
+    with _LMSTUDIO_LOAD_LOCK:
+        if _lmstudio_model_loaded(model):
+            return
+        lms_bin = os.environ.get(
+            "LMSTUDIO_LMS_BIN",
+            os.path.expanduser("~/.lmstudio/bin/lms"),
+        )
+        if not os.path.isfile(lms_bin):
+            raise RuntimeError("LM Studio CLI is not installed at the configured path")
+        try:
+            completed = subprocess.run(
+                [
+                    lms_bin,
+                    "load",
+                    model,
+                    "--context-length",
+                    str(context_length),
+                    "--ttl",
+                    str(LMSTUDIO_LOAD_TTL_SECONDS),
+                    "--yes",
+                ],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=180,
+                check=False,
+            )
+        except subprocess.TimeoutExpired as exc:
+            raise RuntimeError(f"LM Studio model load timed out for {model}") from exc
+        if completed.returncode != 0:
+            detail = (completed.stderr or completed.stdout or "").strip()[-500:]
+            raise RuntimeError(f"LM Studio could not load {model}: {detail}")
+        if not _lmstudio_model_loaded(model):
+            raise RuntimeError(f"LM Studio reported a load for {model}, but it is not resident")
+
+
+def _anthropic_to_openai(payload: dict, *, stream: bool = False) -> dict:
+    """Convert an Anthropic Messages request to DeepSeek's OpenAI-compatible format."""
+    out: dict = {"model": payload["model"], "stream": stream}
+    if stream:
+        out["stream_options"] = {"include_usage": True}
+
+    # Claude's control reaches LM Studio natively, but an OpenAI-compatible oMLX
+    # route needs the model template's own switches. Qwen-family templates enable
+    # thinking by default, so a dropped Anthropic ``thinking: disabled`` would
+    # silently restore a long reasoning phase for Solstice and Flash-Next.
+    thinking = payload.get("thinking")
+    if isinstance(thinking, dict) and thinking.get("type") == "disabled":
+        out["chat_template_kwargs"] = {
+            "enable_thinking": False,
+            "preserve_thinking": False,
+        }
+
+    messages: list[dict] = []
+    system = payload.get("system")
+    if isinstance(system, str) and system.strip():
+        messages.append({"role": "system", "content": system})
+    elif isinstance(system, list):
+        text = "".join(
+            b.get("text", "") for b in system if isinstance(b, dict) and b.get("type") == "text"
+        )
+        if text:
+            messages.append({"role": "system", "content": text})
+
+    for msg in payload.get("messages") or []:
+        if not isinstance(msg, dict):
+            continue
+        role = msg.get("role", "user")
+        content = msg.get("content")
+        if isinstance(content, str):
+            messages.append({"role": role, "content": content})
+            continue
+        if not isinstance(content, list):
+            messages.append({"role": role, "content": ""})
+            continue
+
+        text_parts: list[str] = []
+        tool_calls: list[dict] = []
+        for block in content:
+            if not isinstance(block, dict):
+                continue
+            btype = block.get("type")
+            if btype == "text":
+                text_parts.append(block.get("text", ""))
+            elif btype == "tool_use":
+                tool_calls.append(
+                    {
+                        "id": block.get("id") or f"toolu_{len(tool_calls)}",
+                        "type": "function",
+                        "function": {
+                            "name": block.get("name", ""),
+                            "arguments": json.dumps(block.get("input") or {}),
+                        },
+                    }
+                )
+            elif btype == "tool_result":
+                result = block.get("content")
+                if isinstance(result, list):
+                    result_text = "".join(
+                        x.get("text", "")
+                        for x in result
+                        if isinstance(x, dict) and x.get("type") == "text"
+                    )
+                else:
+                    result_text = "" if result is None else str(result)
+                messages.append(
+                    {
+                        "role": "tool",
+                        "tool_call_id": block.get("tool_use_id"),
+                        "content": result_text,
+                    }
+                )
+
+        if tool_calls:
+            messages.append(
+                {
+                    "role": "assistant",
+                    "content": "".join(text_parts) or None,
+                    "tool_calls": tool_calls,
+                }
+            )
+        elif text_parts:
+            messages.append({"role": role, "content": "".join(text_parts)})
+
+    out["messages"] = messages
+    if payload.get("max_tokens") is not None:
+        out["max_tokens"] = int(payload["max_tokens"])
+    if payload.get("temperature") is not None:
+        out["temperature"] = payload["temperature"]
+    if payload.get("top_p") is not None:
+        out["top_p"] = payload["top_p"]
+    if payload.get("stop_sequences"):
+        out["stop"] = payload["stop_sequences"]
+
+    tools = [t for t in (payload.get("tools") or []) if isinstance(t, dict)]
+    if tools:
+        out["tools"] = [
+            {
+                "type": "function",
+                "function": {
+                    "name": t.get("name", ""),
+                    "description": t.get("description") or "",
+                    "parameters": t.get("input_schema") or {"type": "object", "properties": {}},
+                },
+            }
+            for t in tools
+        ]
+
+    tool_choice = payload.get("tool_choice")
+    if isinstance(tool_choice, dict):
+        ttype = tool_choice.get("type")
+        if ttype == "any":
+            out["tool_choice"] = {"type": "required"}
+        elif ttype == "tool" and tool_choice.get("name"):
+            out["tool_choice"] = {"type": "function", "function": {"name": tool_choice["name"]}}
+        else:
+            out["tool_choice"] = "auto"
+
+    return out
+
+
+def _prepare_local_payload(payload: dict) -> None:
+    """Apply the controls every local LM Studio route supports.
+
+    Claude Code emits a provider-specific ``output_config.effort`` for models it
+    classifies as Sonnet/Opus. LM Studio supports only ``on``/``off`` reasoning,
+    and falls back an unknown effort level to ``on`` even when the model's saved
+    preset disables it. Local turns are therefore pinned off at the request
+    boundary, where the value overrides both the model default and effort.
+    """
+    payload.pop("output_config", None)
+    payload["thinking"] = {"type": "disabled"}
+
+
+def _openai_to_anthropic(body: bytes, requested_model: str) -> tuple[int, dict]:
+    """Convert a non-streaming OpenAI chat completion to an Anthropic Messages response."""
+    data = json.loads(body)
+    choices = data.get("choices") or [{}]
+    choice = choices[0] if choices else {}
+    message = choice.get("message") or {}
+
+    content: list[dict] = []
+    text = message.get("content")
+    if text:
+        content.append({"type": "text", "text": text})
+    for tc in message.get("tool_calls") or []:
+        fn = tc.get("function") or {}
+        raw_args = fn.get("arguments") or "{}"
+        try:
+            args = json.loads(raw_args)
+        except (json.JSONDecodeError, TypeError):
+            args = {"_raw_arguments": raw_args}
+        content.append(
+            {
+                "id": tc.get("id") or "toolu_unmapped",
+                "type": "tool_use",
+                "name": fn.get("name") or "",
+                "input": args,
+            }
+        )
+    if not content:
+        content.append({"type": "text", "text": ""})
+
+    finish = choice.get("finish_reason") or "stop"
+    stop_reason = {"stop": "end_turn", "length": "max_tokens", "tool_calls": "tool_use"}.get(
+        finish, "end_turn"
+    )
+
+    usage = data.get("usage") or {}
+    return 200, {
+        "id": f"msg_{data.get('id') or 'deepseek'}",
+        "type": "message",
+        "role": "assistant",
+        "model": requested_model,
+        "content": content,
+        "stop_reason": stop_reason,
+        "stop_sequence": None,
+        "usage": {
+            "input_tokens": usage.get("prompt_tokens", 0),
+            "output_tokens": usage.get("completion_tokens", 0),
+        },
+    }
+
+
+class RouterHandler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, _format: str, *_args: object) -> None:
+        return
+
+    def _send(self, status: int, payload: object, content_type: str = "application/json") -> None:
+        if isinstance(payload, bytes):
+            body = payload
+        elif content_type == "application/json":
+            body = _json_bytes(payload)
+        else:
+            body = str(payload).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _read_request_body(self) -> bytes:
+        """Read both Content-Length and Node/undici-style chunked bodies."""
+        transfer_encoding = self.headers.get("Transfer-Encoding", "").lower()
+        if "chunked" in transfer_encoding:
+            chunks: list[bytes] = []
+            total = 0
+            while True:
+                size_line = self.rfile.readline()
+                if not size_line:
+                    raise ValueError("incomplete chunked request body")
+                size_text = size_line.split(b";", 1)[0].strip()
+                try:
+                    size = int(size_text, 16)
+                except ValueError as exc:
+                    raise ValueError("invalid chunked request size") from exc
+                if size == 0:
+                    while True:
+                        trailer = self.rfile.readline()
+                        if trailer in {b"", b"\r\n", b"\n"}:
+                            return b"".join(chunks)
+                if total + size > 25 * 1024 * 1024:
+                    raise ValueError("request body is too large")
+                chunk = self.rfile.read(size)
+                if len(chunk) != size or self.rfile.read(2) != b"\r\n":
+                    raise ValueError("incomplete chunked request body")
+                chunks.append(chunk)
+                total += size
+
+        length = int(self.headers.get("Content-Length", "0"))
+        if length <= 0 or length > 25 * 1024 * 1024:
+            raise ValueError("invalid request body length")
+        body = self.rfile.read(length)
+        if len(body) != length:
+            raise ValueError("incomplete request body")
+        return body
+
+    def _start_stream(self) -> None:
+        """Start an SSE response whose body ends when this connection closes."""
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Connection", "close")
+        self.end_headers()
+        self.close_connection = True
+
+    def _write_sse(self, event: str, payload: object) -> None:
+        frame = (
+            f"event: {event}\n".encode()
+            + b"data: "
+            + _json_bytes(payload)
+            + b"\n\n"
+        )
+        self.wfile.write(frame)
+        self.wfile.flush()
+
+    def _relay_anthropic_stream(self, response: object) -> None:
+        """Relay an Anthropic SSE stream without buffering the whole turn."""
+        self._start_stream()
+        for chunk in self._iter_upstream(response):
+            self.wfile.write(chunk)
+            self.wfile.flush()
+
+    def _client_disconnected(self) -> bool:
+        """Whether Claude Code closed the downstream socket.
+
+        A local model can spend a minute in prefill before its first SSE byte.
+        Reading upstream synchronously in this thread would leave the upstream
+        request alive that whole time after the user pressed Stop, because no
+        downstream write occurs to reveal the broken pipe.
+        """
+        try:
+            readable, _, _ = select.select([self.connection], [], [], 0)
+            if not readable:
+                return False
+            return self.connection.recv(1, socket.MSG_PEEK) == b""
+        except (OSError, ValueError):
+            return True
+
+    def _iter_upstream(self, response: object):
+        """Yield upstream bytes while noticing a downstream Stop during prefill."""
+        chunks: queue.Queue[tuple[str, object]] = queue.Queue(maxsize=128)
+        stop = threading.Event()
+
+        def emit(item: tuple[str, object]) -> bool:
+            while not stop.is_set():
+                try:
+                    chunks.put(item, timeout=0.1)
+                    return True
+                except queue.Full:
+                    continue
+            return False
+
+        def pump() -> None:
+            try:
+                while True:
+                    chunk = response.read(16 * 1024)
+                    if not chunk:
+                        emit(("end", None))
+                        return
+                    if not emit(("data", chunk)):
+                        return
+            except BaseException as exc:  # relayed to the request thread
+                emit(("error", exc))
+
+        reader = threading.Thread(
+            target=pump,
+            name="model-router-upstream",
+            daemon=True,
+        )
+        reader.start()
+        try:
+            while True:
+                try:
+                    kind, value = chunks.get(timeout=0.25)
+                except queue.Empty:
+                    if self._client_disconnected():
+                        raise ConnectionResetError("client disconnected during upstream prefill")
+                    continue
+                if kind == "end":
+                    return
+                if kind == "error":
+                    raise value
+                yield value
+        finally:
+            stop.set()
+            response.close()
+            reader.join(timeout=1.0)
+
+    def _iter_upstream_lines(self, response: object):
+        """Line-oriented twin of :meth:`_iter_upstream` for OpenAI SSE."""
+        chunks: queue.Queue[tuple[str, object]] = queue.Queue(maxsize=128)
+        stop = threading.Event()
+
+        def emit(item: tuple[str, object]) -> bool:
+            while not stop.is_set():
+                try:
+                    chunks.put(item, timeout=0.1)
+                    return True
+                except queue.Full:
+                    continue
+            return False
+
+        def pump() -> None:
+            try:
+                while True:
+                    line = response.readline()
+                    if not line:
+                        emit(("end", None))
+                        return
+                    if not emit(("data", line)):
+                        return
+            except BaseException as exc:  # relayed to the request thread
+                emit(("error", exc))
+
+        reader = threading.Thread(
+            target=pump,
+            name="model-router-upstream-lines",
+            daemon=True,
+        )
+        reader.start()
+        try:
+            while True:
+                try:
+                    kind, value = chunks.get(timeout=0.25)
+                except queue.Empty:
+                    if self._client_disconnected():
+                        raise ConnectionResetError("client disconnected during upstream prefill")
+                    continue
+                if kind == "end":
+                    return
+                if kind == "error":
+                    raise value
+                yield value
+        finally:
+            stop.set()
+            response.close()
+            reader.join(timeout=1.0)
+
+    def _open_http_response(
+        self,
+        connection: http.client.HTTPConnection,
+        path: str,
+        body: bytes,
+        headers: dict[str, str],
+    ):
+        """Open a loopback provider response without blocking Stop on prefill.
+
+        oMLX and LM Studio may withhold response headers until the model emits
+        its first token. Running request/getresponse in a reader thread lets
+        this handler notice the closed ACP connection and shut the provider
+        socket before that first token.
+        """
+        opened: queue.Queue[tuple[str, object]] = queue.Queue(maxsize=1)
+        stop = threading.Event()
+
+        def emit(item: tuple[str, object]) -> bool:
+            while not stop.is_set():
+                try:
+                    opened.put(item, timeout=0.1)
+                    return True
+                except queue.Full:
+                    continue
+            return False
+
+        def request_and_open() -> None:
+            try:
+                connection.request("POST", path, body=body, headers=headers)
+                emit(("response", connection.getresponse()))
+            except BaseException as exc:  # relayed to the request thread
+                emit(("error", exc))
+
+        reader = threading.Thread(
+            target=request_and_open,
+            name="model-router-upstream-open",
+            daemon=True,
+        )
+        reader.start()
+        try:
+            while True:
+                try:
+                    kind, value = opened.get(timeout=0.25)
+                except queue.Empty:
+                    if self._client_disconnected():
+                        sock = getattr(connection, "sock", None)
+                        if sock is not None:
+                            try:
+                                sock.shutdown(socket.SHUT_RDWR)
+                            except OSError:
+                                pass
+                        connection.close()
+                        raise ConnectionResetError("client disconnected before provider headers")
+                    continue
+                if kind == "error":
+                    raise value
+                return value
+        finally:
+            stop.set()
+            reader.join(timeout=1.0)
+
+    def _relay_openai_stream(self, response: object, requested_model: str) -> None:
+        """Translate an OpenAI SSE stream into Anthropic Messages SSE events.
+
+        Tool calls are forwarded as Anthropic ``tool_use`` content blocks. Text
+        is the common path; provider reasoning fields are deliberately ignored
+        because local model requests are pinned to thinking off.
+        """
+        self._start_stream()
+        message_id = f"msg_router_{os.getpid()}_{threading.get_ident()}"
+        self._write_sse(
+            "message_start",
+            {
+                "type": "message_start",
+                "message": {
+                    "id": message_id,
+                    "type": "message",
+                    "role": "assistant",
+                    "model": requested_model,
+                    "content": [],
+                    "stop_reason": None,
+                    "stop_sequence": None,
+                    "usage": {"input_tokens": 0, "output_tokens": 0},
+                },
+            },
+        )
+
+        block_index = -1
+        open_block: str | None = None
+        tool_blocks: dict[int, int] = {}
+        finish_reason = "stop"
+        output_tokens = 0
+        input_tokens = 0
+
+        def close_block() -> None:
+            nonlocal open_block
+            if open_block is None:
+                return
+            self._write_sse("content_block_stop", {"type": "content_block_stop", "index": block_index})
+            open_block = None
+
+        def start_text_block() -> None:
+            nonlocal block_index, open_block
+            if open_block == "text":
+                return
+            close_block()
+            block_index += 1
+            open_block = "text"
+            self._write_sse(
+                "content_block_start",
+                {
+                    "type": "content_block_start",
+                    "index": block_index,
+                    "content_block": {"type": "text", "text": ""},
+                },
+            )
+
+        for raw_line in self._iter_upstream_lines(response):
+            line = raw_line.decode("utf-8", errors="replace").strip()
+            if not line.startswith("data:"):
+                continue
+            data = line[5:].strip()
+            if data == "[DONE]":
+                break
+            try:
+                event = json.loads(data)
+            except json.JSONDecodeError:
+                continue
+            if not isinstance(event, dict):
+                continue
+
+            usage = event.get("usage")
+            if isinstance(usage, dict):
+                input_tokens = int(usage.get("prompt_tokens") or input_tokens or 0)
+                output_tokens = int(usage.get("completion_tokens") or output_tokens or 0)
+
+            choices = event.get("choices")
+            if not isinstance(choices, list) or not choices:
+                continue
+            choice = choices[0] if isinstance(choices[0], dict) else {}
+            finish_reason = choice.get("finish_reason") or finish_reason
+            delta = choice.get("delta") if isinstance(choice.get("delta"), dict) else {}
+
+            text = delta.get("content")
+            if isinstance(text, str) and text:
+                start_text_block()
+                self._write_sse(
+                    "content_block_delta",
+                    {
+                        "type": "content_block_delta",
+                        "index": block_index,
+                        "delta": {"type": "text_delta", "text": text},
+                    },
+                )
+
+            tool_calls = delta.get("tool_calls")
+            if not isinstance(tool_calls, list):
+                continue
+            for tool_call in tool_calls:
+                if not isinstance(tool_call, dict):
+                    continue
+                tool_key = int(tool_call.get("index") or 0)
+                function = (
+                    tool_call.get("function")
+                    if isinstance(tool_call.get("function"), dict)
+                    else {}
+                )
+                if tool_key not in tool_blocks:
+                    close_block()
+                    block_index += 1
+                    open_block = "tool"
+                    tool_blocks[tool_key] = block_index
+                    self._write_sse(
+                        "content_block_start",
+                        {
+                            "type": "content_block_start",
+                            "index": block_index,
+                            "content_block": {
+                                "type": "tool_use",
+                                "id": tool_call.get("id") or f"toolu_{tool_key}",
+                                "name": function.get("name") or "",
+                                "input": {},
+                            },
+                        },
+                    )
+                arguments = function.get("arguments")
+                if isinstance(arguments, str) and arguments:
+                    self._write_sse(
+                        "content_block_delta",
+                        {
+                            "type": "content_block_delta",
+                            "index": tool_blocks[tool_key],
+                            "delta": {"type": "input_json_delta", "partial_json": arguments},
+                        },
+                    )
+
+        close_block()
+        stop_reason = {
+            "stop": "end_turn",
+            "length": "max_tokens",
+            "tool_calls": "tool_use",
+        }.get(finish_reason, "end_turn")
+        self._write_sse(
+            "message_delta",
+            {
+                "type": "message_delta",
+                "delta": {"stop_reason": stop_reason, "stop_sequence": None},
+                "usage": {"input_tokens": input_tokens, "output_tokens": output_tokens},
+            },
+        )
+        self._write_sse("message_stop", {"type": "message_stop"})
+
+    def do_GET(self) -> None:
+        path = self.path.split("?", 1)[0]
+        if path in {"/", "/health", "/healthz"}:
+            self._send(
+                200,
+                {
+                    "status": "ok",
+                    "router": "model-router",
+                    "openrouter_key_configured": bool(
+                        os.environ.get("OPENROUTER_API_KEY", "").strip()
+                    ),
+                    "lmstudio_key_configured": bool(os.environ.get("LMSTUDIO_API_KEY", "").strip()),
+                    "deepseek_routing": DEEPSEEK_ROUTING,
+                    "deepseek_key_configured": bool(os.environ.get("DEEPSEEK_API_KEY", "").strip()),
+                    "lmstudio_endpoint": "http://127.0.0.1:1234",
+                    "local_models_endpoint": "http://127.0.0.1:8199",
+                },
+            )
+            return
+        if path in {"/v1/models", "/models"}:
+            data = []
+            for model_id, item in MODELS.items():
+                if item["provider"] == "deepseek":
+                    direct = DEEPSEEK_ROUTING == "direct"
+                    display = (
+                        ("DeepSeek Direct" if direct else "OpenRouter")
+                        + " · "
+                        + item["display_name"]
+                    )
+                    owned_by = "deepseek" if direct else "openrouter"
+                else:
+                    display = item["display_name"]
+                    owned_by = item["provider"]
+                data.append(
+                    {
+                        "id": model_id,
+                        "object": "model",
+                        "owned_by": owned_by,
+                        "display_name": display,
+                        "context_length": item["context_length"],
+                        "max_context_length": item["context_length"],
+                        "max_output_tokens": item["max_output_tokens"],
+                    }
+                )
+            self._send(200, {"object": "list", "data": data})
+            return
+        self._send(404, {"type": "error", "error": {"type": "not_found", "message": "Not found"}})
+
+    def do_POST(self) -> None:
+        path = self.path.split("?", 1)[0]
+        if path != "/v1/messages":
+            self._send(
+                404, {"type": "error", "error": {"type": "not_found", "message": "Not found"}}
+            )
+            return
+        try:
+            payload = json.loads(self._read_request_body())
+            requested = _strip_context_suffix(str(payload.get("model", "")))
+            route = MODELS.get(requested)
+            if route is None:
+                self._send(
+                    400,
+                    {
+                        "type": "error",
+                        "error": {
+                            "type": "invalid_request_error",
+                            "message": f"Model '{requested}' is not available on the configured backends.",
+                        },
+                    },
+                )
+                return
+            if route["provider"] == "deepseek":
+                provider = DEEPSEEK_ROUTING  # "direct" or "openrouter"
+                target_id = route["targets"][provider]
+            else:
+                provider = route["provider"]  # "openrouter" or "lmstudio"
+                target_id = route["target"]
+            payload["model"] = target_id
+            if provider in {"lmstudio", "local"}:
+                _prepare_local_payload(payload)
+            if payload.get("max_tokens") is not None:
+                requested_output = int(payload["max_tokens"])
+                payload["max_tokens"] = min(
+                    max(1, requested_output),
+                    int(route["max_output_tokens"]),
+                )
+
+            if provider == "openrouter" and target_id.startswith("z-ai/glm"):
+                # GLM requires reasoning on OpenRouter. Claude Code may
+                # explicitly disable thinking for low-effort turns, so add a
+                # bounded provider-compatible budget only for this route.
+                thinking = payload.get("thinking")
+                if not isinstance(thinking, dict) or thinking.get("type") == "disabled":
+                    requested_tokens = int(payload.get("max_tokens", 4_096) or 4_096)
+                    budget_tokens = min(8_192, max(1_024, requested_tokens // 4))
+                    payload["max_tokens"] = max(requested_tokens, budget_tokens + 256)
+                    payload["thinking"] = {"type": "enabled", "budget_tokens": budget_tokens}
+
+            headers = {
+                "Content-Type": "application/json",
+                "anthropic-version": self.headers.get("anthropic-version", "2023-06-01"),
+            }
+            wants_stream = bool(payload.get("stream"))
+            if wants_stream:
+                headers["Accept"] = "text/event-stream"
+            if provider == "openrouter":
+                api_key = os.environ.get("OPENROUTER_API_KEY", "").strip()
+                if not api_key:
+                    raise RuntimeError("OPENROUTER_API_KEY is not available to the gateway")
+                headers["Authorization"] = f"Bearer {api_key}"
+                body = _json_bytes(payload)
+                target = OPENROUTER_MESSAGES
+            elif provider == "direct":  # DeepSeek via api.deepseek.com
+                api_key = os.environ.get("DEEPSEEK_API_KEY", "").strip()
+                if not api_key:
+                    raise RuntimeError("DEEPSEEK_API_KEY is not available to the gateway")
+                headers["Authorization"] = f"Bearer {api_key}"
+                body = _json_bytes(_anthropic_to_openai(payload))
+                target = DEEPSEEK_CHAT
+            elif provider == "local":
+                headers["Authorization"] = "Bearer local"
+                body = _json_bytes(_anthropic_to_openai(payload, stream=wants_stream))
+                target = LOCAL_MODELS_CHAT
+            else:  # lmstudio
+                headers.update(_lmstudio_headers())
+                if "x-api-key" not in headers:
+                    headers["x-api-key"] = "lmstudio"
+                _ensure_lmstudio_model(target_id, int(route["context_length"]))
+                body = _json_bytes(payload)
+                target = LMSTUDIO_MESSAGES
+
+            timeout = LONG_LOCAL_TIMEOUT if provider == "local" else 180
+            response = None
+            connection = None
+            try:
+                if provider in {"lmstudio", "local"}:
+                    connection = http.client.HTTPConnection(
+                        "127.0.0.1",
+                        1234 if provider == "lmstudio" else 8199,
+                        timeout=timeout,
+                    )
+                    response = self._open_http_response(
+                        connection,
+                        "/v1/messages" if provider == "lmstudio" else "/v1/chat/completions",
+                        body,
+                        headers,
+                    )
+                else:
+                    request = Request(target, data=body, headers=headers, method="POST")
+                    response = urlopen(request, timeout=timeout)
+                content_type = response.headers.get("Content-Type", "application/json")
+                is_sse = "text/event-stream" in content_type.lower()
+                if is_sse and wants_stream:
+                    if provider == "local":
+                        self._relay_openai_stream(response, requested)
+                    else:
+                        self._relay_anthropic_stream(response)
+                    return
+                response_body = response.read()
+                if (
+                    route["provider"] == "deepseek" and provider == "direct"
+                ) or provider == "local":
+                    status, converted = _openai_to_anthropic(response_body, requested)
+                    self._send(status, converted)
+                else:
+                    self._send(response.status, response_body, content_type.split("; ", 1)[0])
+            finally:
+                if response is not None:
+                    response.close()
+                if connection is not None:
+                    connection.close()
+        except (BrokenPipeError, ConnectionResetError):
+            # The client cancelled or disconnected. Leaving the urlopen context
+            # closes the upstream socket, which is what tells LM Studio/oMLX to
+            # stop producing tokens instead of continuing an abandoned request.
+            return
+        except HTTPError as exc:
+            error_body = exc.read()
+            self._send(
+                exc.code,
+                error_body,
+                exc.headers.get("Content-Type", "application/json").split("; ", 1)[0],
+            )
+        except (URLError, TimeoutError, RuntimeError, ValueError, json.JSONDecodeError) as exc:
+            self._send(
+                502,
+                {"type": "error", "error": {"type": "gateway_error", "message": str(exc)}},
+            )
+
+
+if __name__ == "__main__":
+    ThreadingHTTPServer(("127.0.0.1", PORT), RouterHandler).serve_forever()
