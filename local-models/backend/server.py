@@ -122,6 +122,8 @@ class Handler(BaseHTTPRequestHandler):
                 raise manager.SupervisorError("JSON object required")
             if route == "/ensure":
                 result = manager.ensure_model(payload.get("model"), payload.get("wait", 20))
+            elif route == "/unload":
+                result = manager.unload_model(payload.get("model"))
             elif route == "/stop":
                 result = manager.stop_model(payload.get("model", "all"))
             else:

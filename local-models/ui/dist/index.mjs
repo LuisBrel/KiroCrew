@@ -6,18 +6,24 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 // src/state.ts
 function modelState(status, model) {
+  const route = status?.routes?.[model.id];
   const owner = status?.models?.[model.owner];
+  const fallbackState = owner?.state === "up" ? model.weight === "shared-oMLX" ? "unknown" : "ready" : owner?.state;
   return {
-    state: owner?.state || "unknown",
-    port: owner?.port,
+    state: route?.state || fallbackState || "unknown",
+    loaded: route?.loaded ?? false,
+    port: route?.port ?? owner?.port,
     pid: owner?.pid,
-    ttl: owner?.ttl,
-    lastUsed: owner?.last_used
+    ttl: route?.ttl ?? owner?.ttl,
+    lastUsed: route?.last_used ?? owner?.last_used,
+    activeRequests: route?.active_requests ?? owner?.active_requests ?? 0
   };
 }
 function stateVariant(state) {
   if (state === "ready") return "ok";
-  if (state === "starting" || state === "stopping" || state === "error") return "warn";
+  if (state === "starting" || state === "stopping" || state === "error" || state === "unknown") {
+    return "warn";
+  }
   return "muted";
 }
 
@@ -64,7 +70,7 @@ function LocalModels() {
     setBusy(`${kind}:${model}`);
     setError("");
     try {
-      await api.post(`${API}/${kind}`, kind === "ensure" ? { model, wait: 20 } : { model });
+      await api.post(`${API}/${kind}`, kind === "ensure" ? { model, wait: 240 } : { model });
     } catch (cause) {
       setError(cause?.message || `${kind} did not complete in the request window.`);
     } finally {
@@ -101,9 +107,22 @@ function LocalModels() {
       {
         title: "Local Models",
         subtitle: "Private Qwen-family lifecycle behind KiroCrew's configured ACP harness.",
-        actions: /* @__PURE__ */ jsxs(Btn, { onClick: () => void refresh(), disabled: refreshing, children: [
-          /* @__PURE__ */ jsx(RefreshCw, { className: "lucide-inline", size: 14 }),
-          refreshing ? "Refreshing" : "Refresh"
+        actions: /* @__PURE__ */ jsxs("div", { className: "flex flex-wrap gap-2", children: [
+          /* @__PURE__ */ jsxs(Btn, { onClick: () => void refresh(), disabled: refreshing, children: [
+            /* @__PURE__ */ jsx(RefreshCw, { className: "lucide-inline", size: 14 }),
+            refreshing ? "Refreshing" : "Refresh"
+          ] }),
+          /* @__PURE__ */ jsxs(
+            Btn,
+            {
+              onClick: () => void act("stop", "all"),
+              disabled: busy === "stop:all",
+              children: [
+                /* @__PURE__ */ jsx(Square, { className: "lucide-inline", size: 14 }),
+                busy === "stop:all" ? "Stopping servers" : "Stop all servers"
+              ]
+            }
+          )
         ] })
       }
     ),
@@ -125,7 +144,7 @@ function LocalModels() {
         /* @__PURE__ */ jsxs("div", { className: "mt-2 text-sm text-text", children: [
           "max ",
           status?.policy?.max_resident ?? "unknown",
-          " resident"
+          " server owners"
         ] }),
         /* @__PURE__ */ jsx("div", { className: "mt-1 text-xs text-muted", children: "heavy models mutually exclusive" })
       ] })
@@ -143,7 +162,8 @@ function LocalModels() {
       ] }),
       /* @__PURE__ */ jsx("div", { className: "grid gap-3 lg:grid-cols-2", children: models.map((model) => {
         const current = modelState(status, model);
-        const actionBusy = busy === `ensure:${model.id}` || busy === `stop:${model.id}`;
+        const actionBusy = busy === `ensure:${model.id}` || busy === `unload:${model.id}`;
+        const canUnload = current.loaded && current.activeRequests === 0;
         return /* @__PURE__ */ jsxs("div", { className: "rounded-xl border border-border bg-bg-hover/30 p-4", children: [
           /* @__PURE__ */ jsxs("div", { className: "flex items-start justify-between gap-3", children: [
             /* @__PURE__ */ jsxs("div", { className: "min-w-0", children: [
@@ -177,14 +197,29 @@ function LocalModels() {
             ] })
           ] }),
           /* @__PURE__ */ jsxs("div", { className: "mt-3 flex flex-wrap gap-2", children: [
-            /* @__PURE__ */ jsxs(Btn, { primary: true, disabled: actionBusy || current.state === "ready", onClick: () => void act("ensure", model.id), children: [
-              /* @__PURE__ */ jsx(Play, { className: "lucide-inline", size: 14 }),
-              actionBusy ? "Working" : "Load"
-            ] }),
-            /* @__PURE__ */ jsxs(Btn, { disabled: actionBusy || current.state === "down", onClick: () => void act("stop", model.owner), children: [
-              /* @__PURE__ */ jsx(Square, { className: "lucide-inline", size: 14 }),
-              "Unload owner"
-            ] })
+            /* @__PURE__ */ jsxs(
+              Btn,
+              {
+                primary: true,
+                disabled: actionBusy || current.state === "ready" || current.state === "starting" || current.state === "stopping",
+                onClick: () => void act("ensure", model.id),
+                children: [
+                  /* @__PURE__ */ jsx(Play, { className: "lucide-inline", size: 14 }),
+                  actionBusy || current.state === "starting" ? "Loading" : "Load model"
+                ]
+              }
+            ),
+            /* @__PURE__ */ jsxs(
+              Btn,
+              {
+                disabled: actionBusy || !canUnload || current.state === "stopping",
+                onClick: () => void act("unload", model.id),
+                children: [
+                  /* @__PURE__ */ jsx(Square, { className: "lucide-inline", size: 14 }),
+                  current.state === "stopping" ? "Unloading" : "Unload model"
+                ]
+              }
+            )
           ] })
         ] }, model.id);
       }) })

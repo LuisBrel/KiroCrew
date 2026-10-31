@@ -37,6 +37,7 @@ import sys
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -61,6 +62,7 @@ def _env_num(name: str, default: float) -> float:
 
 IDLE_TTL = _env_num("QWEN_IDLE_TTL_SECONDS", 600)
 REAP_INTERVAL = _env_num("QWEN_REAP_INTERVAL_SECONDS", 30)
+OMLX_OWNER = "nemotron-3.5-bolt-74b-a9b"
 
 #: Per-model idle-TTL overrides, in seconds. ``0`` means NEVER idle-reap this
 #: model. Flash-Next (the 84 GiB llama.cpp server) defaults to 0 because a cold
@@ -71,6 +73,11 @@ REAP_INTERVAL = _env_num("QWEN_REAP_INTERVAL_SECONDS", 30)
 #: ~1-2 s, so they keep the global TTL. Override with QWEN_IDLE_TTL_FLASH_SECONDS.
 PER_MODEL_TTL = {
     "qwen3.8-flash-next": _env_num("QWEN_IDLE_TTL_FLASH_SECONDS", 0),
+    # The shared oMLX server carries an expensive prompt cache. Reaping it after
+    # ten idle minutes makes the next short turn pay for a cold load and a full
+    # prefill again, which feels like the model is stuck. Keep it warm unless the
+    # operator explicitly unloads it.
+    OMLX_OWNER: _env_num("QWEN_IDLE_TTL_OMLX_SECONDS", 3600),
 }
 SUPERVISOR_PORT = int(_env_num("QWEN_SUPERVISOR_PORT", 8199))
 LOG_PATH = os.environ.get("QWEN_SUPERVISOR_LOG") or os.path.join(DIR, "supervisor.log")
@@ -118,6 +125,7 @@ MODEL_TABLE = {
         "pidfile": "bolt.pid",
         "stdio": "bolt.log",
         "blocking_launch": False,
+        "multi_model": True,
         "weight": "HEAVY",
         "weight_detail": "HEAVY(~30 GiB)",
     },
@@ -155,6 +163,7 @@ ALIASES = {
 #: carries the client-facing id. Rewriting that field before proxying keeps the
 #: aliases usable without changing the owner's own wire contract.
 WIRE_IDS = {
+    "nemotron-3.5-lightning-30b-a3b": "nemotron-3.5-lightning-30b-a3b-mtp",
     "qwen3.8-27b-solstice-oq4e": "solstice-27b-oQ4e",
     "qwen3.8-27b-solstice-oq8e": "solstice-27b-oQ4e",
 }
@@ -247,6 +256,57 @@ def _http_get(port: int, path: str, timeout: float):
         return None, ""
 
 
+def _http_post_json(port: int, path: str, timeout: float):
+    """POST an empty JSON request and return (status, decoded JSON).
+
+    ``None`` means the upstream could not be reached or did not return JSON.
+    A non-success status keeps its decoded payload so callers can report the
+    real oMLX refusal instead of inventing a load result.
+    """
+    url = "http://%s:%d%s" % (LOOPBACK, port, path)
+    request = urllib.request.Request(
+        url,
+        data=b"{}",
+        method="POST",
+        headers={"Accept": "application/json", "Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            status = int(response.status)
+            body = response.read(65536).decode("utf-8", "replace")
+    except urllib.error.HTTPError as exc:
+        status = int(exc.code)
+        try:
+            body = exc.read(65536).decode("utf-8", "replace")
+        except OSError:
+            body = ""
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+        return None, {}
+    try:
+        payload = json.loads(body) if body else {}
+    except ValueError:
+        payload = {}
+    return status, payload if isinstance(payload, dict) else {}
+
+
+def _omlx_status(port: int, timeout: float = PROBE_TIMEOUT):
+    """Return oMLX's per-route residency facts, or ``None`` if unavailable."""
+    code, body = _http_get(port, "/v1/models/status", timeout)
+    if code != 200:
+        return None
+    try:
+        payload = json.loads(body)
+    except ValueError:
+        return None
+    if not isinstance(payload, dict) or not isinstance(payload.get("models"), list):
+        return None
+    return {
+        str(item.get("id")): item
+        for item in payload["models"]
+        if isinstance(item, dict) and item.get("id")
+    }
+
+
 def _port_open(port: int, timeout: float = 0.75) -> bool:
     sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     sock.settimeout(timeout)
@@ -289,14 +349,20 @@ class Model:
         self.pidfile = os.path.join(DIR, spec["pidfile"])
         self.stdio = spec.get("stdio")
         self.blocking_launch = bool(spec["blocking_launch"])
+        self.multi_model = bool(spec.get("multi_model", False))
         self.weight = spec["weight"]
         self.weight_detail = spec["weight_detail"]
         self.state = "down"
         self.pid = None
         self.last_used = None
         self.active_requests = 0
+        self.active_routes = {}
+        self.route_last_used = {}
         self.starting = False
         self.starting_since = None
+        self.stopping = False
+        self.stopping_routes = set()
+        self.last_error = None
 
 
 class Supervisor:
@@ -309,6 +375,9 @@ class Supervisor:
                 self.aliases_of.setdefault(owner, []).append(alias)
         self.lock = threading.RLock()
         self.policy_lock = threading.Lock()
+        # Every owner lifecycle transition is serialized. In particular, a
+        # slow stop must not overlap an ensure, a second stop, or the reaper.
+        self.lifecycle_lock = threading.Lock()
         self.stop_flag = threading.Event()
 
     # --- alias resolution --------------------------------------------------- #
@@ -395,9 +464,11 @@ class Supervisor:
         pid = self._pid_for(m) if up else None
         with self.lock:
             if up:
-                m.state = "up"
+                m.state = "stopping" if m.stopping else "up"
                 if pid is not None:
                     m.pid = pid
+            elif m.stopping:
+                m.state = "stopping"
             elif m.starting:
                 m.state = "starting"
             else:
@@ -405,12 +476,93 @@ class Supervisor:
                 m.pid = None
         return up
 
+    @staticmethod
+    def _route_id(requested: str) -> str:
+        return WIRE_IDS.get(requested, requested)
+
+    def _route_snapshot(self, m: Model, snapshot=None):
+        if not m.multi_model:
+            return None
+        if snapshot is None:
+            snapshot = _omlx_status(m.port)
+        return snapshot
+
+    def _route_facts(self, m: Model, requested: str, snapshot=None):
+        routes = self._route_snapshot(m, snapshot)
+        if routes is None:
+            return None
+        return routes.get(self._route_id(requested))
+
+    def _route_loaded(self, m: Model, requested: str, snapshot=None) -> bool:
+        if not m.multi_model:
+            return _healthy(m.port)
+        facts = self._route_facts(m, requested, snapshot)
+        return bool(facts and facts.get("loaded"))
+
+    def _wait_route_loaded(self, m: Model, requested: str, deadline: float) -> bool:
+        while True:
+            if not m.multi_model:
+                if _healthy(m.port):
+                    return True
+                if time.time() >= deadline:
+                    return False
+                time.sleep(0.25)
+                continue
+            snapshot = _omlx_status(m.port)
+            if snapshot is not None and self._route_loaded(m, requested, snapshot):
+                return True
+            if time.time() >= deadline:
+                return False
+            time.sleep(0.25)
+
+    def _wait_server_healthy(self, m: Model, deadline: float) -> bool:
+        while True:
+            if _healthy(m.port):
+                return True
+            if time.time() >= deadline:
+                return False
+            time.sleep(0.25)
+
+    def _load_route(self, m: Model, requested: str, deadline: float) -> tuple[bool, str]:
+        """Load the exact oMLX route. A healthy owner is not a loaded model."""
+        if not m.multi_model:
+            return _healthy(m.port), ""
+        snapshot = _omlx_status(m.port)
+        if snapshot is None:
+            return False, "oMLX model status is unavailable"
+        facts = self._route_facts(m, requested, snapshot)
+        if facts and facts.get("loaded"):
+            return True, ""
+        wire_id = self._route_id(requested)
+        timeout = max(2.0, min(START_MAX_SECONDS, deadline - time.time() + 5.0))
+        status, payload = _http_post_json(
+            m.port,
+            "/v1/models/%s/load" % urllib.parse.quote(wire_id, safe=""),
+            timeout=timeout,
+        )
+        if status is None:
+            # urllib can time out while oMLX is still loading. Poll the
+            # authoritative residency endpoint before declaring failure.
+            if self._wait_route_loaded(m, requested, deadline):
+                return True, ""
+            return False, "oMLX load request timed out"
+        if status not in (200, 202):
+            detail = payload.get("detail") or payload.get("error")
+            return False, str(detail or ("oMLX load HTTP %s" % status))
+        if self._wait_route_loaded(m, requested, deadline):
+            return True, ""
+        return False, "model load timed out"
+
     def status(self) -> dict:
         self._reap_children()  # cheap, and keeps /status honest about pids
         models = {}
+        snapshots = {}
         for mid in list(self.models.keys()):
             m = self.models[mid]
             self._refresh(m)
+            snapshot = self._route_snapshot(m)
+            if snapshot is not None:
+                snapshots[m.port] = snapshot
             with self.lock:
                 models[mid] = {
                     "port": m.port,
@@ -423,11 +575,48 @@ class Supervisor:
                     "ttl": _num(PER_MODEL_TTL.get(mid, IDLE_TTL)),
                     # Advertised ids served by this same process (oMLX only).
                     "aliases": list(self.aliases_of.get(mid, [])),
+                    "stopping": m.stopping,
+                    "last_error": m.last_error,
                 }
+        routes = {}
+        for requested in sorted(set(self.models) | set(ALIASES)):
+            m, _ = self.resolve(requested)
+            if m is None:
+                continue
+            with self.lock:
+                owner_state = m.state
+                active = m.active_routes.get(requested, 0)
+                operator_last_used = m.route_last_used.get(requested)
+            route_stopping = requested in m.stopping_routes
+            facts = self._route_facts(m, requested, snapshots.get(m.port))
+            if owner_state == "stopping" or route_stopping:
+                state = "stopping"
+            elif owner_state == "down":
+                state = "down"
+            elif facts is None and m.multi_model:
+                state = "unknown"
+            elif m.multi_model and facts and facts.get("is_loading"):
+                state = "starting"
+            elif self._route_loaded(m, requested, snapshots.get(m.port)):
+                state = "ready"
+            elif m.multi_model:
+                state = "unloaded"
+            else:
+                state = "ready"
+            routes[requested] = {
+                "owner": m.id,
+                "port": m.port,
+                "state": state,
+                "loaded": state == "ready",
+                "active_requests": active,
+                "last_used": (facts or {}).get("last_access") or operator_last_used,
+                "ttl": _num(PER_MODEL_TTL.get(m.id, IDLE_TTL)),
+            }
         return {
             "ok": True,
             "ttl": _num(IDLE_TTL),
             "models": models,
+            "routes": routes,
             "aliases": dict(ALIASES),
             "policy": {
                 "heavy_exclusive": list(HEAVY_EXCLUSIVE),
@@ -448,7 +637,10 @@ class Supervisor:
             return False
         with self.lock:
             m.active_requests += 1
-            m.last_used = time.time()
+            m.active_routes[model_id] = m.active_routes.get(model_id, 0) + 1
+            now = time.time()
+            m.last_used = now
+            m.route_last_used[model_id] = now
         return True
 
     def end_request(self, model_id) -> None:
@@ -459,15 +651,25 @@ class Supervisor:
         with self.lock:
             if m.active_requests > 0:
                 m.active_requests -= 1
-            m.last_used = time.time()
+            active = m.active_routes.get(model_id, 0)
+            if active <= 1:
+                m.active_routes.pop(model_id, None)
+            else:
+                m.active_routes[model_id] = active - 1
+            now = time.time()
+            m.last_used = now
+            m.route_last_used[model_id] = now
 
     def _stop_model(self, m: Model) -> bool:
         """Run the matching stop script, then confirm the process is gone and the
         port is closed. Falls back to a SIGTERM of the discovered listener if the
         script left the server alive."""
         with self.lock:
+            m.stopping = True
+            m.state = "stopping"
             m.starting = False
             m.starting_since = None
+            m.last_error = None
         detail = ""
         try:
             res = subprocess.run(
@@ -506,6 +708,7 @@ class Supervisor:
                 m.state = "down"
                 m.pid = None
                 m.last_used = None
+                m.active_routes.clear()
                 # A confirmed process stop terminates every request it was
                 # serving. Proxy threads normally unwind and release their own
                 # leases, but a half-closed upstream socket can take up to the
@@ -514,6 +717,9 @@ class Supervisor:
                 m.active_requests = 0
             else:
                 m.state = "up"
+                m.last_error = detail or "unload did not close the listener"
+            m.stopping = False
+            m.stopping_routes.clear()
         _logevent(
             "stop_confirmed" if closed else "stop_failed",
             m.id,
@@ -608,7 +814,7 @@ class Supervisor:
                     m.starting = False
                     m.starting_since = None
                 _logevent(
-                    "model_up",
+                    "server_up",
                     m.id,
                     "weight=%s pid=%s load=%.1fs"
                     % (m.weight_detail, m.pid, time.time() - started_at),
@@ -694,60 +900,89 @@ class Supervisor:
         except (TypeError, ValueError):
             wait = 60.0
         wait = max(0.0, wait)
-        now = time.time()
-        with self.lock:
-            m.last_used = now  # ALWAYS refresh, even when already up
-
-        if _healthy(m.port):
-            pid = self._pid_for(m)
+        with self.lifecycle_lock:
+            if m.stopping:
+                return 409, {"ok": False, "error": "stopping", "model": served}
+            now = time.time()
+            deadline = now + wait
             with self.lock:
-                m.state = "up"
-                if pid is not None:
-                    m.pid = pid
-            return 200, {
-                "ok": True,
-                "model": served,
-                "owner": owner,
-                "state": "up",
-                "started": False,
-                "waited": round(time.time() - now, 3),
-            }
+                m.last_used = now  # ALWAYS refresh, even when already up
+                m.route_last_used[requested] = now
+                m.last_error = None
 
-        initiator = False
-        with self.lock:
-            if not m.starting:
-                m.starting = True
-                m.starting_since = now
-                m.state = "starting"
-                initiator = True
-
-        if initiator:
-            # Hold policy_lock across enforcement *and* the launch so a
-            # concurrent heavy start cannot slip between "stop the conflict"
-            # and "start the target".
-            with self.policy_lock:
-                try:
-                    self._enforce_policy(m)
-                except PolicyError as exc:
-                    with self.lock:
-                        m.starting = False
-                        m.starting_since = None
-                        m.state = "down"
-                    _logevent("policy_refuse", m.id, str(exc), logging.WARNING)
-                    return 409, {"ok": False, "error": "policy"}
-                ok, detail = self._launch(m)
-            if not ok:
+            server_started = False
+            if not _healthy(m.port):
+                initiator = False
                 with self.lock:
-                    m.starting = False
-                    m.starting_since = None
-                    m.state = "down"
-                _logevent("launch_failed", m.id, detail, logging.ERROR)
-                return 503, {"ok": False, "error": "start_failed", "model": served}
-            threading.Thread(target=self._watch_start, args=(m, now), daemon=True).start()
+                    if not m.starting:
+                        m.starting = True
+                        m.starting_since = now
+                        m.state = "starting"
+                        initiator = True
+                if initiator:
+                    # Hold policy_lock across enforcement *and* the launch so a
+                    # concurrent heavy start cannot slip between "stop the
+                    # conflict" and "start the target".
+                    with self.policy_lock:
+                        try:
+                            self._enforce_policy(m)
+                        except PolicyError as exc:
+                            with self.lock:
+                                m.starting = False
+                                m.starting_since = None
+                                m.state = "down"
+                                m.last_error = str(exc)
+                            _logevent("policy_refuse", m.id, str(exc), logging.WARNING)
+                            return 409, {"ok": False, "error": "policy", "detail": str(exc)}
+                        ok, detail = self._launch(m)
+                    if not ok:
+                        with self.lock:
+                            m.starting = False
+                            m.starting_since = None
+                            m.state = "down"
+                            m.last_error = detail
+                        _logevent("launch_failed", m.id, detail, logging.ERROR)
+                        return 503, {"ok": False, "error": "start_failed", "model": served}
+                    threading.Thread(
+                        target=self._watch_start, args=(m, now), daemon=True
+                    ).start()
+                    server_started = True
+                if not self._wait_server_healthy(m, deadline):
+                    with self.lock:
+                        m.state = "down"
+                    _logevent(
+                        "ensure_timeout",
+                        m.id,
+                        "model=%s initiator=%s wait=%.1f server=down"
+                        % (requested, initiator, wait),
+                        logging.WARNING,
+                    )
+                    return 503, {
+                        "ok": False,
+                        "error": "timeout",
+                        "model": served,
+                        "detail": "model server did not start",
+                    }
 
-        deadline = now + wait
-        while True:
-            if _healthy(m.port):
+            if not self._route_loaded(m, requested):
+                loaded, detail = self._load_route(m, requested, deadline)
+                if not loaded:
+                    with self.lock:
+                        m.last_error = detail
+                    _logevent(
+                        "model_load_failed",
+                        m.id,
+                        "model=%s detail=%s" % (requested, detail),
+                        logging.ERROR,
+                    )
+                    return 503, {
+                        "ok": False,
+                        "error": "load_failed",
+                        "model": served,
+                        "detail": detail,
+                    }
+
+            if self._route_loaded(m, requested):
                 pid = self._pid_for(m)
                 with self.lock:
                     m.state = "up"
@@ -757,28 +992,23 @@ class Supervisor:
                     "ok": True,
                     "model": served,
                     "owner": owner,
-                    "state": "up",
-                    "started": initiator,
+                    "state": "ready",
+                    "started": server_started,
+                    "server_started": server_started,
                     "waited": round(time.time() - now, 3),
                 }
-            if time.time() >= deadline:
-                break
-            time.sleep(0.25)
 
-        with self.lock:
-            still_starting = m.starting
-            if not still_starting:
-                m.state = "down"
-        # A client that asked for a 0.5s warm-up and got a still-loading model
-        # is the NORMAL path, not a failure; only log a warning when the model
-        # actually gave up. Warning on every warm-up trains you to ignore these.
-        _logevent(
-            "ensure_not_ready" if still_starting else "ensure_timeout",
-            m.id,
-            "initiator=%s wait=%.1f starting=%s" % (initiator, wait, still_starting),
-            logging.INFO if still_starting else logging.WARNING,
-        )
-        return 503, {"ok": False, "error": "timeout", "model": served}
+            with self.lock:
+                still_starting = m.starting
+                if not still_starting:
+                    m.state = "down"
+            _logevent(
+                "ensure_not_ready" if still_starting else "ensure_timeout",
+                m.id,
+                "model=%s wait=%.1f starting=%s" % (requested, wait, still_starting),
+                logging.INFO if still_starting else logging.WARNING,
+            )
+            return 503, {"ok": False, "error": "timeout", "model": served}
 
     def touch(self, model_id):
         self._reap_children()  # doctor/keepalive probes also clear zombies
@@ -793,20 +1023,87 @@ class Supervisor:
         return 200, {"ok": True}
 
     def stop(self, model_id):
-        if model_id == "all":
-            targets = list(self.models.values())
-        else:
-            target, _requested = self.resolve(model_id)
-            if target is None:
-                return 404, {"ok": False, "error": "unknown_model"}
-            # An alias shares its owner's process: stopping either stops the
-            # whole oMLX server (the only way to actually free that RAM).
-            targets = [target]
-        before_up = {m.id for m in self.models.values() if _healthy(m.port)}
-        for m in targets:
-            self._stop_model(m)
-        stopped = [m.id for m in self.models.values() if m.id in before_up and not _healthy(m.port)]
-        return 200, {"ok": True, "stopped": stopped}
+        with self.lifecycle_lock:
+            if model_id == "all":
+                targets = list(self.models.values())
+            else:
+                target, _requested = self.resolve(model_id)
+                if target is None:
+                    return 404, {"ok": False, "error": "unknown_model"}
+                # An alias shares its owner's process: stopping either stops the
+                # whole oMLX server (the only way to actually free that RAM).
+                targets = [target]
+            before_up = {m.id for m in self.models.values() if _healthy(m.port)}
+            failures = []
+            for m in targets:
+                if not self._stop_model(m):
+                    failures.append(m.id)
+            stopped = [
+                m.id for m in self.models.values()
+                if m.id in before_up and not _healthy(m.port)
+            ]
+            if failures:
+                return 503, {
+                    "ok": False,
+                    "error": "stop_failed",
+                    "stopped": stopped,
+                    "failed": failures,
+                }
+            return 200, {"ok": True, "stopped": stopped}
+
+    def unload(self, model_id):
+        """Unload one advertised route without stopping an unrelated alias."""
+        m, requested = self.resolve(model_id)
+        if m is None:
+            return 404, {"ok": False, "error": "unknown_model"}
+        if not m.multi_model:
+            return self.stop(requested)
+        with self.lifecycle_lock:
+            if m.stopping or requested in m.stopping_routes:
+                return 409, {"ok": False, "error": "stopping", "model": requested}
+            if not _healthy(m.port):
+                return 200, {"ok": True, "model": requested, "unloaded": False}
+            snapshot = _omlx_status(m.port)
+            if snapshot is None:
+                return 503, {
+                    "ok": False,
+                    "error": "status_unavailable",
+                    "model": requested,
+                }
+            if not self._route_loaded(m, requested, snapshot):
+                return 200, {"ok": True, "model": requested, "unloaded": False}
+            with self.lock:
+                m.stopping_routes.add(requested)
+            m.last_error = None
+            try:
+                wire_id = self._route_id(requested)
+                status, payload = _http_post_json(
+                    m.port,
+                    "/v1/models/%s/unload" % urllib.parse.quote(wire_id, safe=""),
+                    timeout=STOP_SCRIPT_TIMEOUT,
+                )
+                if status not in (200, 202):
+                    detail = payload.get("detail") or payload.get("error")
+                    raise RuntimeError(str(detail or ("oMLX unload HTTP %s" % status)))
+                deadline = time.time() + STOP_CONFIRM_SECONDS
+                while time.time() < deadline:
+                    snapshot = _omlx_status(m.port)
+                    if snapshot is not None and not self._route_loaded(m, requested, snapshot):
+                        with self.lock:
+                            m.active_routes.pop(requested, None)
+                            m.route_last_used.pop(requested, None)
+                        return 200, {"ok": True, "model": requested, "unloaded": True}
+                    time.sleep(0.25)
+                raise TimeoutError("model unload did not finish in %ss" % STOP_CONFIRM_SECONDS)
+            except (OSError, RuntimeError, TimeoutError) as exc:
+                with self.lock:
+                    m.last_error = str(exc)
+                _logevent("unload_failed", m.id, "model=%s error=%s" % (requested, exc), logging.ERROR)
+                return 503, {"ok": False, "error": "unload_failed", "detail": str(exc)}
+            finally:
+                with self.lock:
+                    m.stopping_routes.discard(requested)
+                self._refresh(m)
 
     # --- reaper ------------------------------------------------------------- #
     def reap_once(self) -> None:
@@ -830,14 +1127,23 @@ class Supervisor:
                 continue
             if idle <= ttl:
                 continue
-            _logevent(
-                "reap_idle",
-                m.id,
-                "idle=%.0fs ttl=%.0fs freeing=%s" % (idle, ttl, m.weight_detail),
-                logging.WARNING,
-            )
-            if self._stop_model(m):
-                _logevent("reap_unload", m.id, "freed=%s" % m.weight_detail, logging.WARNING)
+            with self.lifecycle_lock:
+                # Re-check under the lifecycle lock: a request, manual unload or
+                # competing start may have changed the idle state while waiting.
+                with self.lock:
+                    if m.active_requests or m.starting or m.stopping:
+                        continue
+                    refreshed_idle = now - (m.last_used if m.last_used is not None else now)
+                if refreshed_idle <= ttl or not _healthy(m.port):
+                    continue
+                _logevent(
+                    "reap_idle",
+                    m.id,
+                    "idle=%.0fs ttl=%.0fs freeing=%s" % (refreshed_idle, ttl, m.weight_detail),
+                    logging.WARNING,
+                )
+                if self._stop_model(m):
+                    _logevent("reap_unload", m.id, "freed=%s" % m.weight_detail, logging.WARNING)
 
     def _reap_children(self) -> None:
         """Collect every exited child so none can linger as a zombie.
@@ -1052,6 +1358,8 @@ class Handler(BaseHTTPRequestHandler):
             code, payload = self.supervisor.touch(body.get("model"))
         elif path == "/stop":
             code, payload = self.supervisor.stop(body.get("model"))
+        elif path == "/unload":
+            code, payload = self.supervisor.unload(body.get("model"))
         else:
             code, payload = 404, {"ok": False, "error": "not_found"}
         self._send(code, payload)

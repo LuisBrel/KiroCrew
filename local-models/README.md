@@ -8,7 +8,7 @@ ACP harness, Claude Code, at:
 http://127.0.0.1:8199/v1
 ```
 
-The app ships the loopback supervisor, load/unload controls, aliases, idle TTL,
+The app ships the loopback supervisor, route-level load/unload controls, aliases, idle TTL,
 heavy-model memory policy, diagnostics, CLI, and bounded logs. It does not own
 KiroCrew sessions, provider selection, approvals, credentials, or model weights.
 
@@ -46,6 +46,7 @@ runtime logs. `--stop-only` stops it without removing the generated plist.
 ```bash
 qwenctl status
 qwenctl ensure lightning
+qwenctl unload solstice
 qwenctl stop all
 qwenctl doctor --check
 qwenctl logs 80
@@ -54,7 +55,12 @@ qwenctl logs 80
 `qwenctl` defaults to the app runtime directory and can be redirected with
 `QWEN_WORKSPACE`.
 
-`qwenctl stop all` waits up to 60 seconds for the unload scripts. Override that
-client limit with `QWEN_STOP_TIMEOUT_SECONDS` when a larger model needs longer to
-release memory. A timeout means the outcome is unknown; check `qwenctl status`
-before retrying.
+Server health is not model readiness. Status reads oMLX's route-level residency
+data, and `ensure` blocks until the exact requested model is loaded. `unload`
+frees one oMLX route; `stop` stops owner processes. Lifecycle actions are
+serialized, so a late stop confirmation cannot kill a newer server generation.
+
+The oMLX owner defaults to a one-hour idle TTL so a short pause does not discard
+its prompt cache. Override it with `QWEN_IDLE_TTL_OMLX_SECONDS`; `0` pins the
+owner. `qwenctl stop all` waits up to 360 seconds because Metal teardown can be
+slow; override with `QWEN_STOP_TIMEOUT_SECONDS`.

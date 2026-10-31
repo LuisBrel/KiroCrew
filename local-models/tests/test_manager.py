@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 
@@ -15,6 +16,7 @@ import manager  # noqa: E402
     ("value", "expected"),
     [
         ("lightning", "nemotron-3.5-lightning-30b-a3b"),
+        ("nemotron-3.5-lightning-30b-a3b-mtp", "nemotron-3.5-lightning-30b-a3b-mtp"),
         ("qwen3.8-27b-solstice-oq8e", "qwen3.8-27b-solstice-oq4e"),
         ("qwen3.8-flash-next", "qwen3.8-flash-next"),
     ],
@@ -42,3 +44,28 @@ def test_supervisor_environment_is_credential_free() -> None:
 
 def test_launch_agent_uses_the_local_models_service_label() -> None:
     assert manager.LAUNCH_AGENT.name == "com.luisbrel.kirocrew-local-models.plist"
+
+
+def test_advertised_lightning_id_matches_kirocrew_provider() -> None:
+    ids = {model["id"] for model in manager.ADVERTISED_MODELS}
+    assert "nemotron-3.5-lightning-30b-a3b-mtp" in ids
+    assert "nemotron-3.5-lightning-30b-a3b" not in ids
+
+
+def test_action_timeout_covers_the_supervisor_stop_window() -> None:
+    assert manager.ACTION_TIMEOUT >= 360
+
+
+def test_unload_targets_the_route_endpoint() -> None:
+    with (
+        patch.object(manager, "ensure_supervisor"),
+        patch.object(manager, "_request_json", return_value={"ok": True}) as request,
+    ):
+        assert manager.unload_model("solstice") == {"ok": True}
+
+    request.assert_called_once_with(
+        "/unload",
+        method="POST",
+        body={"model": "qwen3.8-27b-solstice-oq4e"},
+        timeout=manager.ACTION_TIMEOUT,
+    )

@@ -14,16 +14,20 @@ turn has completed.
 - Supervisor: `127.0.0.1:8199`
 - OpenAI-compatible provider surface: `http://127.0.0.1:8199/v1`
 - Advertised routes include Flash-Next, Bolt, Lightning, Solstice, and Bonsai.
-- Bolt, Lightning, and Solstice share the oMLX server on port 8095.
-- Flash-Next is a heavy model and is mutually exclusive with the Bolt owner.
+- Bolt, Lightning, and Solstice share the oMLX server on port 8095, but each
+  route has its own loaded/unloaded state.
+- Flash-Next is a heavy owner and is mutually exclusive with the oMLX owner.
+- Load is complete only when the requested route reports `loaded: true`.
+- Unload model frees one route; stop all servers stops owner processes.
+- Lifecycle actions are serialized; do not retry a slow stop as if it failed.
 - Idle reaping applies according to the supervisor's per-model TTL policy.
-- Unload can outlive one HTTP request because Metal memory release is slow.
+- Process stop can outlive one HTTP request because Metal teardown is slow.
 
 ## Safe operation
 
 1. Refresh the page and read the exact supervisor state.
 2. Load only the model the owner asked for, then wait for `ready`.
-3. Stop the owner when the owner asks to release memory.
+3. Unload the route, or stop all owner servers when the owner asks to release memory.
 4. Use the doctor panel for a fault summary; use bounded logs only when a check
    fails.
 5. Keep weights, model engines, and shared caches outside app storage.

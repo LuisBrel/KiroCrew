@@ -47,12 +47,12 @@ export default function LocalModels() {
     [status],
   )
 
-  const act = async (kind: 'ensure' | 'stop', model: string) => {
+  const act = async (kind: 'ensure' | 'unload' | 'stop', model: string) => {
     setBusy(`${kind}:${model}`)
     setError('')
     try {
       await api.post(`${API}/${kind}`, kind === 'ensure'
-        ? { model, wait: 20 }
+        ? { model, wait: 240 }
         : { model })
     } catch (cause: any) {
       // A heavy model may still be starting or unloading after the bounded HTTP
@@ -94,10 +94,19 @@ export default function LocalModels() {
       <PageHeader
         title="Local Models"
         subtitle="Private Qwen-family lifecycle behind KiroCrew's configured ACP harness."
-        actions={<Btn onClick={() => void refresh()} disabled={refreshing}>
-          <RefreshCw className="lucide-inline" size={14} />
-          {refreshing ? 'Refreshing' : 'Refresh'}
-        </Btn>}
+        actions={<div className="flex flex-wrap gap-2">
+          <Btn onClick={() => void refresh()} disabled={refreshing}>
+            <RefreshCw className="lucide-inline" size={14} />
+            {refreshing ? 'Refreshing' : 'Refresh'}
+          </Btn>
+          <Btn
+            onClick={() => void act('stop', 'all')}
+            disabled={busy === 'stop:all'}
+          >
+            <Square className="lucide-inline" size={14} />
+            {busy === 'stop:all' ? 'Stopping servers' : 'Stop all servers'}
+          </Btn>
+        </div>}
       />
 
       {error && (
@@ -121,7 +130,7 @@ export default function LocalModels() {
         <Card>
           <div className="text-xs uppercase tracking-[0.12em] text-muted">Memory policy</div>
           <div className="mt-2 text-sm text-text">
-            max {status?.policy?.max_resident ?? 'unknown'} resident
+            max {status?.policy?.max_resident ?? 'unknown'} server owners
           </div>
           <div className="mt-1 text-xs text-muted">
             heavy models mutually exclusive
@@ -140,7 +149,8 @@ export default function LocalModels() {
         <div className="grid gap-3 lg:grid-cols-2">
           {models.map((model) => {
             const current = modelState(status, model)
-            const actionBusy = busy === `ensure:${model.id}` || busy === `stop:${model.id}`
+            const actionBusy = busy === `ensure:${model.id}` || busy === `unload:${model.id}`
+            const canUnload = current.loaded && current.activeRequests === 0
             return (
               <div key={model.id} className="rounded-xl border border-border bg-bg-hover/30 p-4">
                 <div className="flex items-start justify-between gap-3">
@@ -172,13 +182,20 @@ export default function LocalModels() {
                   </div>
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <Btn primary disabled={actionBusy || current.state === 'ready'} onClick={() => void act('ensure', model.id)}>
+                  <Btn
+                    primary
+                    disabled={actionBusy || current.state === 'ready' || current.state === 'starting' || current.state === 'stopping'}
+                    onClick={() => void act('ensure', model.id)}
+                  >
                     <Play className="lucide-inline" size={14} />
-                    {actionBusy ? 'Working' : 'Load'}
+                    {actionBusy || current.state === 'starting' ? 'Loading' : 'Load model'}
                   </Btn>
-                  <Btn disabled={actionBusy || current.state === 'down'} onClick={() => void act('stop', model.owner)}>
+                  <Btn
+                    disabled={actionBusy || !canUnload || current.state === 'stopping'}
+                    onClick={() => void act('unload', model.id)}
+                  >
                     <Square className="lucide-inline" size={14} />
-                    Unload owner
+                    {current.state === 'stopping' ? 'Unloading' : 'Unload model'}
                   </Btn>
                 </div>
               </div>

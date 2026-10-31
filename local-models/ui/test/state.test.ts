@@ -23,9 +23,42 @@ describe('Local Models state projection', () => {
     expect(modelState(null, model)).toMatchObject({ state: 'unknown' })
   })
 
+  it('uses the requested route rather than the shared owner process state', () => {
+    const status: SupervisorStatus = {
+      models: {
+        'nemotron-3.5-bolt-74b-a9b': { state: 'up', port: 8095, ttl: 3600 },
+      },
+      routes: {
+        'qwen3.8-27b-solstice-oq4e': {
+          state: 'unloaded',
+          loaded: false,
+          port: 8095,
+          owner: 'nemotron-3.5-bolt-74b-a9b',
+          ttl: 3600,
+        },
+      },
+    }
+    expect(modelState(status, model)).toMatchObject({
+      state: 'unloaded',
+      loaded: false,
+      port: 8095,
+    })
+  })
+
+  it('does not turn a healthy shared owner into a ready route', () => {
+    const status: SupervisorStatus = {
+      models: {
+        'nemotron-3.5-bolt-74b-a9b': { state: 'up', port: 8095, ttl: 3600 },
+      },
+    }
+    expect(modelState(status, model)).toMatchObject({ state: 'unknown', loaded: false })
+  })
+
   it('maps lifecycle states to stable badge variants', () => {
     expect(stateVariant('ready')).toBe('ok')
     expect(stateVariant('starting')).toBe('warn')
+    expect(stateVariant('stopping')).toBe('warn')
+    expect(stateVariant('unknown')).toBe('warn')
     expect(stateVariant('down')).toBe('muted')
   })
 })

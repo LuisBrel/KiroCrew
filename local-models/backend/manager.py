@@ -17,9 +17,12 @@ APP_ROOT = Path(__file__).resolve().parent.parent
 BUNDLED_RUNTIME = APP_ROOT / "runtime" / "qwen"
 SERVICE_LABEL = "com.luisbrel.kirocrew-local-models"
 LOOPBACK = "127.0.0.1"
-MAX_WAIT_SECONDS = 20
+MAX_WAIT_SECONDS = 240
 STATUS_TIMEOUT = 3
-ACTION_TIMEOUT = 25
+# The supervisor waits for the stop script and then independently confirms the
+# listener is closed. A 25-second client timeout made every slow Metal teardown
+# look like a failure while the unload continued in the background.
+ACTION_TIMEOUT = 360
 
 MODEL_ALIASES = {
     "flash": "qwen3.8-flash-next",
@@ -28,6 +31,7 @@ MODEL_ALIASES = {
     "bolt": "nemotron-3.5-bolt-74b-a9b",
     "nemotron-3.5-bolt-74b-a9b": "nemotron-3.5-bolt-74b-a9b",
     "lightning": "nemotron-3.5-lightning-30b-a3b",
+    "nemotron-3.5-lightning-30b-a3b-mtp": "nemotron-3.5-lightning-30b-a3b-mtp",
     "nemotron-3.5-lightning-30b-a3b": "nemotron-3.5-lightning-30b-a3b",
     "solstice": "qwen3.8-27b-solstice-oq4e",
     "qwen3.8-27b-solstice-oq4e": "qwen3.8-27b-solstice-oq4e",
@@ -52,7 +56,7 @@ ADVERTISED_MODELS = [
         "weight": "heavy",
     },
     {
-        "id": "nemotron-3.5-lightning-30b-a3b",
+        "id": "nemotron-3.5-lightning-30b-a3b-mtp",
         "label": "Nemotron 3.5 Lightning 30B",
         "owner": "nemotron-3.5-bolt-74b-a9b",
         "context": 1_048_576,
@@ -165,6 +169,7 @@ def _supervisor_env() -> dict[str, str]:
         "QWEN_WORKSPACE": str(RUNTIME_DIR),
         "QWEN_SUPERVISOR_LOG": str(LOG_PATH),
         "QWEN_IDLE_TTL_FLASH_SECONDS": os.environ.get("QWEN_IDLE_TTL_FLASH_SECONDS", "3600"),
+        "QWEN_IDLE_TTL_OMLX_SECONDS": os.environ.get("QWEN_IDLE_TTL_OMLX_SECONDS", "3600"),
         "PYTHONUNBUFFERED": "1",
     }
 
@@ -248,6 +253,18 @@ def stop_model(model: object) -> dict[str, Any]:
     ensure_supervisor()
     return _request_json(
         "/stop",
+        method="POST",
+        body={"model": target},
+        timeout=ACTION_TIMEOUT,
+    )
+
+
+def unload_model(model: object) -> dict[str, Any]:
+    """Free one route while leaving the shared oMLX server available."""
+    target = canonical_model(model)
+    ensure_supervisor()
+    return _request_json(
+        "/unload",
         method="POST",
         body={"model": target},
         timeout=ACTION_TIMEOUT,
