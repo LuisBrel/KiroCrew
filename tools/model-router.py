@@ -231,9 +231,10 @@ def _ensure_lmstudio_model(model: str, context_length: int) -> None:
             raise RuntimeError("LM Studio CLI is not installed at the configured path")
         for other in sorted(set(loaded) - {model}):
             _unload_lmstudio_model(other, lms_bin)
+        loaded = _lmstudio_loaded_models()
+        if set(loaded) == {model} and context_length in loaded[model]:
+            return
         if model in loaded:
-            if context_length in loaded[model]:
-                return
             _unload_lmstudio_model(model, lms_bin)
         temp_dir = _lmstudio_temp_dir()
         temp_dir.mkdir(parents=True, exist_ok=True)

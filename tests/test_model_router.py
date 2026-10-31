@@ -228,6 +228,7 @@ class ModelRouterTests(unittest.TestCase):
                     "_lmstudio_loaded_models",
                     side_effect=[
                         {"google/gemma-4-12b": {262_144}},
+                        set(),
                         {"lfm2.5-24b-a2b-mlx": {131_072}},
                     ],
                 ),
@@ -257,6 +258,44 @@ class ModelRouterTests(unittest.TestCase):
             self.assertTrue(temp_dir.is_dir())
             self.assertEqual(temp_dir.stat().st_mode & 0o777, 0o700)
 
+    def test_lmstudio_reloads_target_after_sibling_unload_evicts_it(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            lms_bin = root / "lms"
+            lms_bin.touch()
+            temp_dir = root / "temp"
+            completed = subprocess.CompletedProcess([], 0, "", "")
+
+            with (
+                mock.patch.dict(os.environ, {"LMSTUDIO_LMS_BIN": str(lms_bin)}),
+                mock.patch.object(
+                    ROUTER,
+                    "_lmstudio_loaded_models",
+                    side_effect=[
+                        {
+                            "google/gemma-4-12b": {262_144},
+                            "lfm2.5-24b-a2b-mlx": {131_072},
+                        },
+                        {"lfm2.5-24b-a2b-mlx": {131_072}},
+                        {"google/gemma-4-12b": {262_144}},
+                    ],
+                ),
+                mock.patch.object(ROUTER, "_lmstudio_temp_dir", return_value=temp_dir),
+                mock.patch.object(
+                    ROUTER.subprocess, "run", return_value=completed
+                ) as run,
+            ):
+                ROUTER._ensure_lmstudio_model("google/gemma-4-12b", 262_144)
+
+            self.assertEqual(
+                run.call_args_list[0].args[0],
+                [str(lms_bin), "unload", "lfm2.5-24b-a2b-mlx"],
+            )
+            self.assertEqual(
+                run.call_args_list[1].args[0][:3],
+                [str(lms_bin), "load", "google/gemma-4-12b"],
+            )
+
     def test_lmstudio_already_ready_model_is_not_unloaded_or_reloaded(self) -> None:
         with (
             mock.patch.object(
@@ -284,6 +323,7 @@ class ModelRouterTests(unittest.TestCase):
                     ROUTER,
                     "_lmstudio_loaded_models",
                     side_effect=[
+                        {"google/gemma-4-12b": {32_768}},
                         {"google/gemma-4-12b": {32_768}},
                         {"google/gemma-4-12b": {262_144}},
                     ],
