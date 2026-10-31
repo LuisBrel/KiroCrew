@@ -46,6 +46,16 @@ DEEPSEEK_ROUTING = os.environ.get("DEEPSEEK_ROUTING", "direct").lower()
 if DEEPSEEK_ROUTING not in {"direct", "openrouter"}:
     DEEPSEEK_ROUTING = "direct"
 
+# Local models run at high thinking by default. Claude Code does not classify the
+# custom local ids as effort-capable, so KiroCrew cannot carry a per-chat value
+# through to this adapter. Operators can still disable thinking globally with
+# LOCAL_MODELS_REASONING_DEFAULT=off.
+LOCAL_MODELS_REASONING_DEFAULT = os.environ.get(
+    "LOCAL_MODELS_REASONING_DEFAULT", "high"
+).strip().lower()
+if LOCAL_MODELS_REASONING_DEFAULT not in {"high", "off"}:
+    LOCAL_MODELS_REASONING_DEFAULT = "high"
+
 MODELS = {
     "claude-deepseek-v4-pro": {
         "provider": "deepseek",
@@ -88,6 +98,7 @@ MODELS = {
         "display_name": "LM Studio · Gemma 4 12B",
         "context_length": 262_144,
         "max_output_tokens": 32_000,
+        "reasoning": {"kind": "toggle"},
     },
     "claude-lfm2.5-2.6b-local": {
         "provider": "lmstudio",
@@ -109,6 +120,7 @@ MODELS = {
         "display_name": "Local Models · Qwen 3.8 Flash-Next",
         "context_length": 262_144,
         "max_output_tokens": 32_000,
+        "reasoning": {"kind": "toggle"},
     },
     "claude-local-nemotron-bolt": {
         "provider": "local",
@@ -116,6 +128,7 @@ MODELS = {
         "display_name": "Local Models · Nemotron 3.5 Bolt 74B",
         "context_length": 262_144,
         "max_output_tokens": 32_000,
+        "reasoning": {"kind": "toggle"},
     },
     "claude-local-nemotron-lightning": {
         "provider": "local",
@@ -123,6 +136,7 @@ MODELS = {
         "display_name": "Local Models · Nemotron 3.5 Lightning 30B",
         "context_length": 1_048_576,
         "max_output_tokens": 131_072,
+        "reasoning": {"kind": "toggle"},
     },
     "claude-local-solstice": {
         "provider": "local",
@@ -130,6 +144,8 @@ MODELS = {
         "display_name": "Local Models · Qwen 3.8 Solstice 27B Q4",
         "context_length": 1_048_576,
         "max_output_tokens": 32_000,
+        # Solstice's own ladder: high maps to its L7 first-principles mode.
+        "reasoning": {"kind": "levels", "high": "7"},
     },
     "claude-local-bonsai": {
         "provider": "local",
@@ -137,6 +153,8 @@ MODELS = {
         "display_name": "Local Models · Ternary Bonsai 2 27B",
         "context_length": 262_144,
         "max_output_tokens": 32_000,
+        # Bonsai exposes low/medium/xhigh; xhigh is its closest level to high.
+        "reasoning": {"kind": "levels", "high": "xhigh"},
     },
 }
 
@@ -443,15 +461,31 @@ def _anthropic_to_openai(payload: dict, *, stream: bool = False) -> dict:
         out["stream_options"] = {"include_usage": True}
 
     # Claude's control reaches LM Studio natively, but an OpenAI-compatible oMLX
-    # route needs the model template's own switches. Qwen-family templates enable
-    # thinking by default, so a dropped Anthropic ``thinking: disabled`` would
-    # silently restore a long reasoning phase for Solstice and Flash-Next.
+    # route needs the model template's own switches. Preserve the router's
+    # model-specific high/off profile in the template kwargs.
+    template_kwargs: dict[str, object] = {}
     thinking = payload.get("thinking")
     if isinstance(thinking, dict) and thinking.get("type") == "disabled":
-        out["chat_template_kwargs"] = {
-            "enable_thinking": False,
-            "preserve_thinking": False,
-        }
+        template_kwargs.update(
+            {
+                "enable_thinking": False,
+                "preserve_thinking": False,
+            }
+        )
+    elif isinstance(thinking, dict) and thinking.get("type") == "enabled":
+        template_kwargs.update(
+            {
+                "enable_thinking": True,
+                "preserve_thinking": False,
+            }
+        )
+    output_config = payload.get("output_config")
+    if isinstance(output_config, dict):
+        effort = output_config.get("effort")
+        if isinstance(effort, str) and effort:
+            template_kwargs["reasoning_effort"] = effort
+    if template_kwargs:
+        out["chat_template_kwargs"] = template_kwargs
 
     messages: list[dict] = []
     system = payload.get("system")
@@ -561,17 +595,27 @@ def _anthropic_to_openai(payload: dict, *, stream: bool = False) -> dict:
     return out
 
 
-def _prepare_local_payload(payload: dict) -> None:
-    """Apply the controls every local LM Studio route supports.
+def _prepare_local_payload(payload: dict, route: dict) -> None:
+    """Apply the fixed high-thinking profile for one local route.
 
-    Claude Code emits a provider-specific ``output_config.effort`` for models it
-    classifies as Sonnet/Opus. LM Studio supports only ``on``/``off`` reasoning,
-    and falls back an unknown effort level to ``on`` even when the model's saved
-    preset disables it. Local turns are therefore pinned off at the request
-    boundary, where the value overrides both the model default and effort.
+    KiroCrew's Claude backend cannot advertise effort for these custom model
+    ids, so the router supplies a deterministic default instead of depending on
+    a control the UI does not expose. Unsupported models stay explicitly off.
     """
     payload.pop("output_config", None)
-    payload["thinking"] = {"type": "disabled"}
+    reasoning = route.get("reasoning")
+    if LOCAL_MODELS_REASONING_DEFAULT == "off" or not isinstance(reasoning, dict):
+        payload["thinking"] = {"type": "disabled"}
+        return
+
+    requested_output = int(payload.get("max_tokens") or 4_096)
+    budget_tokens = min(8_192, max(2_048, requested_output // 2))
+    payload["thinking"] = {"type": "enabled", "budget_tokens": budget_tokens}
+    payload["max_tokens"] = max(requested_output, budget_tokens + 256)
+    if reasoning.get("kind") == "levels":
+        effort = reasoning.get("high")
+        if isinstance(effort, str) and effort:
+            payload["output_config"] = {"effort": effort}
 
 
 def _openai_to_anthropic(body: bytes, requested_model: str) -> tuple[int, dict]:
@@ -1120,7 +1164,7 @@ class RouterHandler(BaseHTTPRequestHandler):
                 target_id = route["target"]
             payload["model"] = target_id
             if provider in {"lmstudio", "local"}:
-                _prepare_local_payload(payload)
+                _prepare_local_payload(payload, route)
             if payload.get("max_tokens") is not None:
                 requested_output = int(payload["max_tokens"])
                 payload["max_tokens"] = min(

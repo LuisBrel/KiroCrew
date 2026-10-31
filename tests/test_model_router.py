@@ -94,7 +94,7 @@ class ModelRouterTests(unittest.TestCase):
             131_072,
         )
 
-    def test_local_requests_disable_model_thinking_and_preserve_tools(self) -> None:
+    def test_local_default_requests_enable_high_thinking_and_preserve_tools(self) -> None:
         payload = {
             "model": "claude-local-solstice",
             "messages": [{"role": "user", "content": "hello"}],
@@ -108,14 +108,75 @@ class ModelRouterTests(unittest.TestCase):
                 }
             ],
         }
-        ROUTER._prepare_local_payload(payload)
+        ROUTER._prepare_local_payload(
+            payload,
+            ROUTER.MODELS["claude-local-solstice"],
+        )
         converted = ROUTER._anthropic_to_openai(payload, stream=True)
+
+        self.assertEqual(payload["thinking"]["type"], "enabled")
+        self.assertGreaterEqual(payload["thinking"]["budget_tokens"], 2_048)
+        self.assertEqual(payload["output_config"], {"effort": "7"})
+        self.assertEqual(converted["chat_template_kwargs"]["enable_thinking"], True)
+        self.assertEqual(converted["chat_template_kwargs"]["reasoning_effort"], "7")
+        self.assertEqual(converted["tools"][0]["function"]["name"], "status")
+        self.assertEqual(converted["stream_options"], {"include_usage": True})
+
+    def test_gemma_default_enables_its_boolean_reasoning(self) -> None:
+        payload = {
+            "model": "claude-gemma-4-12b-local",
+            "messages": [{"role": "user", "content": "hello"}],
+            "max_tokens": 3_000,
+        }
+        ROUTER._prepare_local_payload(
+            payload,
+            ROUTER.MODELS["claude-gemma-4-12b-local"],
+        )
+
+        self.assertEqual(payload["thinking"]["type"], "enabled")
+        self.assertNotIn("output_config", payload)
+        self.assertGreater(payload["max_tokens"], payload["thinking"]["budget_tokens"])
+
+    def test_lfm_default_keeps_unsupported_thinking_off(self) -> None:
+        payload = {
+            "model": "claude-lfm2.5-2.6b-local",
+            "messages": [{"role": "user", "content": "hello"}],
+        }
+        ROUTER._prepare_local_payload(
+            payload,
+            ROUTER.MODELS["claude-lfm2.5-2.6b-local"],
+        )
 
         self.assertEqual(payload["thinking"], {"type": "disabled"})
         self.assertNotIn("output_config", payload)
-        self.assertEqual(converted["chat_template_kwargs"]["enable_thinking"], False)
-        self.assertEqual(converted["tools"][0]["function"]["name"], "status")
-        self.assertEqual(converted["stream_options"], {"include_usage": True})
+
+    def test_bonsai_high_maps_to_its_xhigh_level(self) -> None:
+        payload = {
+            "model": "claude-local-bonsai",
+            "messages": [{"role": "user", "content": "hello"}],
+        }
+        ROUTER._prepare_local_payload(
+            payload,
+            ROUTER.MODELS["claude-local-bonsai"],
+        )
+        converted = ROUTER._anthropic_to_openai(payload)
+
+        self.assertEqual(payload["output_config"], {"effort": "xhigh"})
+        self.assertEqual(converted["chat_template_kwargs"]["reasoning_effort"], "xhigh")
+
+    def test_reasoning_can_be_disabled_without_editing_code(self) -> None:
+        payload = {
+            "model": "claude-local-nemotron-lightning",
+            "messages": [{"role": "user", "content": "hello"}],
+        }
+        with mock.patch.object(ROUTER, "LOCAL_MODELS_REASONING_DEFAULT", "off"):
+            ROUTER._prepare_local_payload(
+                payload,
+                ROUTER.MODELS["claude-local-nemotron-lightning"],
+            )
+
+        self.assertEqual(payload["thinking"], {"type": "disabled"})
+        self.assertNotIn("output_config", payload)
 
     def test_tool_use_and_tool_result_round_trip(self) -> None:
         request = {

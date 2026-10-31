@@ -16,6 +16,14 @@ The harness setting belongs to KiroCrew Core, not this app. Both
 `agent.acp_backend` and `agent.member_acp_backend` must be `claude` for dashboard
 sessions and crew-member sessions to use the same Claude Code path.
 
+The machine-local router gives reasoning-capable local models a fixed high
+thinking profile because KiroCrew does not expose an effort control for these
+custom Claude ids. Gemma uses its Off/On switch, Bonsai maps high to `xhigh`,
+Solstice maps high to its own L7 mode, Qwen/Flash and Nemotron use template
+thinking, and LFM remains thinking-off because it exposes no reasoning control.
+Set `LOCAL_MODELS_REASONING_DEFAULT=off` for the router process to disable local
+thinking globally without changing KiroCrew.
+
 ## Runtime locations
 
 - App source: the installed `local-models` app directory.
