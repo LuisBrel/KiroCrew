@@ -480,6 +480,13 @@ def _openai_to_anthropic(body: bytes, requested_model: str) -> tuple[int, dict]:
 
 
 class RouterHandler(BaseHTTPRequestHandler):
+    def handle_one_request(self) -> None:
+        """Close quietly when a client resets before sending a request line."""
+        try:
+            super().handle_one_request()
+        except ConnectionResetError:
+            self.close_connection = True
+
     protocol_version = "HTTP/1.1"
 
     def log_message(self, _format: str, *_args: object) -> None:

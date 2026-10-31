@@ -211,6 +211,19 @@ class ModelRouterTests(unittest.TestCase):
         self.assertFalse(reader and reader.is_alive())
         self.assertTrue(connection.closed)
 
+    def test_client_reset_before_request_line_closes_without_traceback(self) -> None:
+        handler = object.__new__(ROUTER.RouterHandler)
+        handler.close_connection = False
+
+        with mock.patch.object(
+            ROUTER.BaseHTTPRequestHandler,
+            "handle_one_request",
+            side_effect=ConnectionResetError,
+        ):
+            handler.handle_one_request()
+
+        self.assertTrue(handler.close_connection)
+
     def test_lmstudio_switch_unloads_siblings_and_creates_private_temp_dir(
         self,
     ) -> None:
