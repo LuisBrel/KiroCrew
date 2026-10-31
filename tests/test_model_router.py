@@ -3,9 +3,13 @@
 from __future__ import annotations
 
 import importlib.util
+import os
+import subprocess
+import tempfile
 import threading
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 ROUTER_PATH = ROOT / "tools" / "model-router.py"
@@ -206,6 +210,96 @@ class ModelRouterTests(unittest.TestCase):
             reader.join(timeout=2)
         self.assertFalse(reader and reader.is_alive())
         self.assertTrue(connection.closed)
+
+    def test_lmstudio_switch_unloads_siblings_and_creates_private_temp_dir(
+        self,
+    ) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            lms_bin = root / "lms"
+            lms_bin.touch()
+            temp_dir = root / ".lmstudio" / ".internal" / "temp"
+            completed = subprocess.CompletedProcess([], 0, "", "")
+
+            with (
+                mock.patch.dict(os.environ, {"LMSTUDIO_LMS_BIN": str(lms_bin)}),
+                mock.patch.object(
+                    ROUTER,
+                    "_lmstudio_loaded_models",
+                    side_effect=[
+                        {"google/gemma-4-12b": {262_144}},
+                        {"lfm2.5-24b-a2b-mlx": {131_072}},
+                    ],
+                ),
+                mock.patch.object(ROUTER, "_lmstudio_temp_dir", return_value=temp_dir),
+                mock.patch.object(
+                    ROUTER.subprocess, "run", return_value=completed
+                ) as run,
+            ):
+                ROUTER._ensure_lmstudio_model("lfm2.5-24b-a2b-mlx", 131_072)
+
+            self.assertEqual(
+                [call.args[0] for call in run.call_args_list],
+                [
+                    [str(lms_bin), "unload", "google/gemma-4-12b"],
+                    [
+                        str(lms_bin),
+                        "load",
+                        "lfm2.5-24b-a2b-mlx",
+                        "--context-length",
+                        "131072",
+                        "--ttl",
+                        str(ROUTER.LMSTUDIO_LOAD_TTL_SECONDS),
+                        "--yes",
+                    ],
+                ],
+            )
+            self.assertTrue(temp_dir.is_dir())
+            self.assertEqual(temp_dir.stat().st_mode & 0o777, 0o700)
+
+    def test_lmstudio_already_ready_model_is_not_unloaded_or_reloaded(self) -> None:
+        with (
+            mock.patch.object(
+                ROUTER,
+                "_lmstudio_loaded_models",
+                return_value={"google/gemma-4-12b": {262_144}},
+            ),
+            mock.patch.object(ROUTER.subprocess, "run") as run,
+        ):
+            ROUTER._ensure_lmstudio_model("google/gemma-4-12b", 262_144)
+
+        run.assert_not_called()
+
+    def test_lmstudio_reloads_same_model_when_context_is_too_small(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            lms_bin = root / "lms"
+            lms_bin.touch()
+            temp_dir = root / "temp"
+            completed = subprocess.CompletedProcess([], 0, "", "")
+
+            with (
+                mock.patch.dict(os.environ, {"LMSTUDIO_LMS_BIN": str(lms_bin)}),
+                mock.patch.object(
+                    ROUTER,
+                    "_lmstudio_loaded_models",
+                    side_effect=[
+                        {"google/gemma-4-12b": {32_768}},
+                        {"google/gemma-4-12b": {262_144}},
+                    ],
+                ),
+                mock.patch.object(ROUTER, "_lmstudio_temp_dir", return_value=temp_dir),
+                mock.patch.object(
+                    ROUTER.subprocess, "run", return_value=completed
+                ) as run,
+            ):
+                ROUTER._ensure_lmstudio_model("google/gemma-4-12b", 262_144)
+
+            self.assertEqual(run.call_count, 2)
+            self.assertEqual(
+                run.call_args_list[0].args[0],
+                [str(lms_bin), "unload", "google/gemma-4-12b"],
+            )
 
 
 if __name__ == "__main__":

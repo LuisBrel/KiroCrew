@@ -20,6 +20,7 @@ import socket
 import subprocess
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
@@ -152,13 +153,14 @@ def _lmstudio_headers() -> dict[str, str]:
     return headers
 
 
-def _lmstudio_model_loaded(model: str) -> bool:
-    """Whether LM Studio currently has *model* resident.
+def _lmstudio_loaded_models() -> dict[str, set[int]]:
+    """Return resident model keys and their loaded context lengths.
 
     JIT loading works for most LM Studio models but can cancel an MLX load
     before it completes (observed with Gemma 4 12B). Loading explicitly gives
-    those models a deterministic path while leaving already-loaded models
-    untouched.
+    those models a deterministic path. The API answer is also the memory
+    ledger: an unavailable answer must stop a load because loading beside an
+    unknown resident model can exhaust unified memory.
     """
     request = Request(
         LMSTUDIO_MODELS_API,
@@ -169,19 +171,57 @@ def _lmstudio_model_loaded(model: str) -> bool:
         with urlopen(request, timeout=3) as response:
             data = json.loads(response.read())
     except (HTTPError, URLError, TimeoutError, ValueError, json.JSONDecodeError):
-        return False
+        raise RuntimeError("LM Studio resident-model state is unavailable") from None
+    loaded: dict[str, set[int]] = {}
     for item in data.get("models") or []:
-        if item.get("key") == model or item.get("id") == model:
-            return bool(item.get("loaded_instances"))
-    return False
+        if not isinstance(item, dict) or not item.get("loaded_instances"):
+            continue
+        key = str(item.get("key") or item.get("id") or "")
+        if not key:
+            continue
+        contexts: set[int] = set()
+        for instance in item.get("loaded_instances") or []:
+            if not isinstance(instance, dict):
+                continue
+            config = instance.get("config")
+            if not isinstance(config, dict):
+                continue
+            try:
+                contexts.add(int(config["context_length"]))
+            except (KeyError, TypeError, ValueError):
+                pass
+        loaded[key] = contexts
+    return loaded
+
+
+def _lmstudio_temp_dir() -> Path:
+    """The scratch parent LM Studio uses while composing a model chat template."""
+    return Path.home() / ".lmstudio" / ".internal" / "temp"
+
+
+def _unload_lmstudio_model(model: str, lms_bin: str) -> None:
+    try:
+        completed = subprocess.run(
+            [lms_bin, "unload", model],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=120,
+            check=False,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError(f"LM Studio model unload timed out for {model}") from exc
+    if completed.returncode != 0:
+        detail = (completed.stderr or completed.stdout or "").strip()[-500:]
+        raise RuntimeError(f"LM Studio could not unload {model}: {detail}")
 
 
 def _ensure_lmstudio_model(model: str, context_length: int) -> None:
-    """Load *model* through LM Studio's own CLI when it is not resident."""
-    if _lmstudio_model_loaded(model):
-        return
+    """Keep one LM Studio model resident at the requested context length."""
     with _LMSTUDIO_LOAD_LOCK:
-        if _lmstudio_model_loaded(model):
+        loaded = _lmstudio_loaded_models()
+        if set(loaded) == {model} and context_length in loaded[model]:
             return
         lms_bin = os.environ.get(
             "LMSTUDIO_LMS_BIN",
@@ -189,6 +229,15 @@ def _ensure_lmstudio_model(model: str, context_length: int) -> None:
         )
         if not os.path.isfile(lms_bin):
             raise RuntimeError("LM Studio CLI is not installed at the configured path")
+        for other in sorted(set(loaded) - {model}):
+            _unload_lmstudio_model(other, lms_bin)
+        if model in loaded:
+            if context_length in loaded[model]:
+                return
+            _unload_lmstudio_model(model, lms_bin)
+        temp_dir = _lmstudio_temp_dir()
+        temp_dir.mkdir(parents=True, exist_ok=True)
+        temp_dir.chmod(0o700)
         try:
             completed = subprocess.run(
                 [
@@ -213,8 +262,9 @@ def _ensure_lmstudio_model(model: str, context_length: int) -> None:
         if completed.returncode != 0:
             detail = (completed.stderr or completed.stdout or "").strip()[-500:]
             raise RuntimeError(f"LM Studio could not load {model}: {detail}")
-        if not _lmstudio_model_loaded(model):
-            raise RuntimeError(f"LM Studio reported a load for {model}, but it is not resident")
+        resident = _lmstudio_loaded_models()
+        if set(resident) != {model} or context_length not in resident[model]:
+            raise RuntimeError(f"LM Studio loaded {model}, but resident model/context verification failed")
 
 
 def _anthropic_to_openai(payload: dict, *, stream: bool = False) -> dict:
