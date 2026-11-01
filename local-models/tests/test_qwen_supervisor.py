@@ -246,6 +246,16 @@ def test_qwen36_is_an_exclusive_route_without_a_wire_alias() -> None:
     assert supervisor_module.ADVERTISED_MODELS[model_id]["context"] == 262_144
 
 
+def test_occamy_is_an_exclusive_route_without_a_wire_alias() -> None:
+    model_id = "occamy-1.0-oq6e-mtp"
+    assert supervisor_module.ALIASES[model_id] == supervisor_module.OMLX_OWNER
+    assert model_id not in supervisor_module.WIRE_IDS
+    assert model_id in supervisor_module.EXCLUSIVE_ROUTES_BY_OWNER[
+        supervisor_module.OMLX_OWNER
+    ]
+    assert supervisor_module.ADVERTISED_MODELS[model_id]["context"] == 262_144
+
+
 def test_proxy_connection_failure_releases_the_request_lease() -> None:
     handler = _handler()
     model = handler.supervisor.models["nemotron-3.5-bolt-74b-a9b"]

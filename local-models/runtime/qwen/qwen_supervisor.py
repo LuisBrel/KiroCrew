@@ -199,6 +199,7 @@ EXCLUSIVE_ROUTES_BY_OWNER = {
             "solstice-27b-oQ4e",
             "solstice-27b-oQ6e",
             "qwen3.6-35b-a3b-oq4e-mtp",
+            "occamy-1.0-oq6e-mtp",
         }
     )
 }
@@ -223,6 +224,7 @@ ALIASES = {
     "qwen3.8-27b-solstice-oq4e": "nemotron-3.5-bolt-74b-a9b",
     "qwen3.8-27b-solstice-oq6e": "nemotron-3.5-bolt-74b-a9b",
     "qwen3.6-35b-a3b-oq4e-mtp": "nemotron-3.5-bolt-74b-a9b",
+    "occamy-1.0-oq6e-mtp": "nemotron-3.5-bolt-74b-a9b",
     "mtplx-bonsai-2-27b-optimized-speed": "ternary-bonsai-2-27b",
 }
 
@@ -268,6 +270,10 @@ ADVERTISED_MODELS = {
     "qwen3.6-35b-a3b-oq4e-mtp": {
         "context": 262144,
         "name": "Qwen 3.6 35B A3B oQ4e MTP",
+    },
+    "occamy-1.0-oq6e-mtp": {
+        "context": 262144,
+        "name": "Occamy 1.0 35B A3B oQ6e MTP",
     },
     "mtplx-bonsai-2-27b-optimized-speed": {
         "context": 262144,
@@ -557,6 +563,7 @@ class Supervisor:
                 "qwen3.8-27b-solstice-oq4e",
                 "qwen3.8-27b-solstice-oq6e",
                 "qwen3.6-35b-a3b-oq4e-mtp",
+                "occamy-1.0-oq6e-mtp",
             ],
             "ternary-bonsai-2-27b": ["ternary-bonsai-2-27b"],
         }

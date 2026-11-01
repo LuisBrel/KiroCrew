@@ -37,6 +37,9 @@ MODEL_ALIASES = {
     "qwen36": "qwen3.6-35b-a3b-oq4e-mtp",
     "qwen3.6-35b-a3b": "qwen3.6-35b-a3b-oq4e-mtp",
     "qwen3.6-35b-a3b-oq4e-mtp": "qwen3.6-35b-a3b-oq4e-mtp",
+    "occamy": "occamy-1.0-oq6e-mtp",
+    "occamy-q6": "occamy-1.0-oq6e-mtp",
+    "occamy-1.0-oq6e-mtp": "occamy-1.0-oq6e-mtp",
     "bonsai": "ternary-bonsai-2-27b",
     "ternary-bonsai-2-27b": "ternary-bonsai-2-27b",
 }
@@ -73,6 +76,13 @@ ADVERTISED_MODELS = [
     {
         "id": "qwen3.6-35b-a3b-oq4e-mtp",
         "label": "Qwen3.6 35B A3B oQ4e MTP",
+        "owner": "nemotron-3.5-bolt-74b-a9b",
+        "context": 262_144,
+        "weight": "shared-oMLX",
+    },
+    {
+        "id": "occamy-1.0-oq6e-mtp",
+        "label": "Occamy 1.0 35B A3B oQ6e MTP",
         "owner": "nemotron-3.5-bolt-74b-a9b",
         "context": 262_144,
         "weight": "shared-oMLX",

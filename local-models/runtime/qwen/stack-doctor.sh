@@ -140,7 +140,7 @@ done
 say "== 4. supervisor :8199 =="
 if curl -sf -m 3 "$SUP/healthz" >/dev/null 2>&1; then
   ok "healthz ok"
-  IDS="nemotron-3.5-bolt-74b-a9b nemotron-3.5-lightning-30b-a3b qwen3.8-27b-solstice-oq4e qwen3.8-27b-solstice-oq6e qwen3.6-35b-a3b-oq4e-mtp ternary-bonsai-2-27b"
+  IDS="nemotron-3.5-bolt-74b-a9b nemotron-3.5-lightning-30b-a3b qwen3.8-27b-solstice-oq4e qwen3.8-27b-solstice-oq6e qwen3.6-35b-a3b-oq4e-mtp occamy-1.0-oq6e-mtp ternary-bonsai-2-27b"
   for M in $IDS; do
     R=$(curl -s -m 5 -X POST "$SUP/touch" -H 'content-type: application/json' -d "{\"model\":\"$M\"}" 2>/dev/null)
     case "$R" in
@@ -221,12 +221,13 @@ bad = [k for k in ('nemotron-3.5-bolt-74b-a9b',
                    'nemotron-3.5-lightning-30b-a3b-mtp',
                    'solstice-27b-oQ4e',
                    'solstice-27b-oQ6e',
-                   'qwen3.6-35b-a3b-oq4e-mtp')
+                   'qwen3.6-35b-a3b-oq4e-mtp',
+                   'occamy-1.0-oq6e-mtp')
        if models.get(k, {}).get('enable_thinking') is not True]
 print(','.join(bad) if bad else 'OK')
 " 2>/dev/null)
 case "$THINK" in
-  OK) ok "all five oMLX models pinned enable_thinking=true" ;;
+  OK) ok "all six oMLX models pinned enable_thinking=true" ;;
   MISSING) warn "model_settings.json unreadable -- reasoning state is unknown" ;;
   "") warn "could not read the thinking pins" ;;
   *) warn "enable_thinking not pinned on for: $THINK" ;;

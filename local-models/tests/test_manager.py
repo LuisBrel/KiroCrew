@@ -23,6 +23,8 @@ import manager  # noqa: E402
         ("solstice-q6", "qwen3.8-27b-solstice-oq6e"),
         ("qwen36", "qwen3.6-35b-a3b-oq4e-mtp"),
         ("qwen3.6-35b-a3b", "qwen3.6-35b-a3b-oq4e-mtp"),
+        ("occamy", "occamy-1.0-oq6e-mtp"),
+        ("occamy-q6", "occamy-1.0-oq6e-mtp"),
     ],
 )
 def test_canonical_model_preserves_compatibility_aliases(value: str, expected: str) -> None:
@@ -95,6 +97,14 @@ def test_advertised_solstice_quantizations_are_distinct_routes() -> None:
 def test_advertised_qwen36_uses_the_exact_mtp_checkpoint() -> None:
     advertised = {model["id"]: model for model in manager.ADVERTISED_MODELS}
     model = advertised["qwen3.6-35b-a3b-oq4e-mtp"]
+    assert model["context"] == 262_144
+    assert model["owner"] == "nemotron-3.5-bolt-74b-a9b"
+    assert model["weight"] == "shared-oMLX"
+
+
+def test_advertised_occamy_uses_the_q6_mtp_checkpoint() -> None:
+    advertised = {model["id"]: model for model in manager.ADVERTISED_MODELS}
+    model = advertised["occamy-1.0-oq6e-mtp"]
     assert model["context"] == 262_144
     assert model["owner"] == "nemotron-3.5-bolt-74b-a9b"
     assert model["weight"] == "shared-oMLX"
