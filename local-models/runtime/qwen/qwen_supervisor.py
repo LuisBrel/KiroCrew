@@ -7,13 +7,15 @@ Binds 127.0.0.1 only. Reuses the existing launcher/stop scripts by shelling
 out; it never rewrites engine flags.
 
 Endpoints (all JSON):
-  GET  /healthz                 -> {"ok": true, "version": 5}
+  GET  /healthz                 -> {"ok": true, "version": 6}
   GET  /status                  -> {"ok": true, "ttl": ..., "models": {...},
                                     "policy": {...}}
   GET  /v1/models               -> OpenAI-compatible advertised model catalog
   POST /ensure {"model","wait"} -> 200 {"ok":true,...,"started":bool,"waited":f}
                                    | 404 unknown_model | 409 policy | 503 timeout
   POST /touch  {"model"}        -> {"ok": true} | 404
+  POST /config/idle-ttl {"owner","seconds"}
+                                -> persist an owner's idle-unload policy
   POST /stop   {"model"|"all"}  -> {"ok": true, "stopped": [...]} | 404
   POST /v1/chat/completions     -> ensure the requested model, then proxy the
                                    OpenAI-compatible request to its local server
@@ -29,6 +31,7 @@ import http.client
 import json
 import logging
 import logging.handlers
+import math
 import os
 import queue
 import select
@@ -44,9 +47,14 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 DIR = os.path.dirname(os.path.abspath(__file__))
-#: 5 also cancels a proxy request when its downstream client disconnects during
+#: 9 lets the router release one exact session lease by token, independent of
+#: a stalled proxy thread.
+#: 8 writes proxy streams non-blocking so a closed router releases its lease
+#: promptly even when the upstream SSE stream is still producing.
+#: 7 clears a resolved route-busy error when its last proxy request ends.
+#: 6 also cancels a proxy request when its downstream client disconnects during
 #: a long model prefill.
-VERSION = 5
+VERSION = 9
 LOG_MAX_BYTES = 2 * 1024 * 1024
 LOG_BACKUPS = 3
 LOOPBACK = "127.0.0.1"
@@ -66,14 +74,13 @@ def _env_num(name: str, default: float) -> float:
 IDLE_TTL = _env_num("QWEN_IDLE_TTL_SECONDS", 600)
 REAP_INTERVAL = _env_num("QWEN_REAP_INTERVAL_SECONDS", 30)
 OMLX_OWNER = "nemotron-3.5-bolt-74b-a9b"
+TTL_CONFIG_PATH = os.environ.get("QWEN_IDLE_TTL_CONFIG") or os.path.join(DIR, "idle_ttl.json")
+MAX_IDLE_TTL_SECONDS = 86_400
 
-#: Per-model idle-TTL overrides, in seconds. ``0`` means NEVER idle-reap this
-#: model. Flash-Next (the 84 GiB llama.cpp server) keeps a one-hour TTL: warm
-#: turns are far cheaper, while the long TTL still returns the memory during a
-#: work pause. Set QWEN_IDLE_TTL_FLASH_SECONDS=0 to pin it explicitly. The MLX
-#: models load in ~1-2 s, so they keep the global ten-minute TTL.
+#: Per-model idle-TTL overrides, in seconds. ``0`` means never idle-reap the
+#: model. The shared oMLX owner is kept warm because prompt-cache loss is much
+#: more expensive than its resident memory.
 PER_MODEL_TTL = {
-    "qwen3.8-flash-next": _env_num("QWEN_IDLE_TTL_FLASH_SECONDS", 3600),
     # The shared oMLX server carries an expensive prompt cache. Reaping it after
     # ten idle minutes makes the next short turn pay for a cold load and a full
     # prefill again, which feels like the model is stuck. Keep it warm unless the
@@ -100,16 +107,6 @@ MAX_PROXY_BODY_BYTES = 64 * 1024 * 1024
 
 # Fixed model table (ports / launchers / stop scripts per AUTONOMY-SPEC.md).
 MODEL_TABLE = {
-    "qwen3.8-flash-next": {
-        "port": 8090,
-        "launch": ["launchers/server.sh"],
-        "stop": ["launchers/stop-server.sh"],
-        "pidfile": "server.pid",
-        "stdio": "server.log",
-        "blocking_launch": False,
-        "weight": "HEAVY",
-        "weight_detail": "HEAVY(~84 GiB)",
-    },
     # One oMLX server serves Bolt + Lightning + Solstice on :8095. This entry
     # owns that server's lifecycle; the individual model ids are advertised to
     # Kiro Crew through qwen_models.py.
@@ -137,8 +134,58 @@ MODEL_TABLE = {
 }
 
 
-#: Models that must never be resident together (each is tens of GB).
-HEAVY_EXCLUSIVE = ["qwen3.8-flash-next", "nemotron-3.5-bolt-74b-a9b"]
+def _ttl_seconds(value: object) -> float:
+    if isinstance(value, bool):
+        raise ValueError("idle TTL must be a number")
+    seconds = float(value)
+    if not math.isfinite(seconds):
+        raise ValueError("idle TTL must be finite")
+    if seconds != 0 and seconds < 30:
+        raise ValueError("idle TTL must be 0 (pinned) or at least 30 seconds")
+    if seconds > MAX_IDLE_TTL_SECONDS:
+        raise ValueError("idle TTL must be at most 86400 seconds")
+    return seconds
+
+
+def _apply_saved_idle_ttls() -> None:
+    try:
+        with open(TTL_CONFIG_PATH, "r", encoding="utf-8") as fh:
+            payload = json.load(fh)
+    except (OSError, ValueError, TypeError):
+        return
+    if not isinstance(payload, dict):
+        return
+    for owner, raw in payload.items():
+        if owner not in MODEL_TABLE:
+            continue
+        try:
+            PER_MODEL_TTL[owner] = _ttl_seconds(raw)
+        except (TypeError, ValueError):
+            continue
+
+
+def _persist_idle_ttls() -> None:
+    os.makedirs(os.path.dirname(TTL_CONFIG_PATH), exist_ok=True)
+    temp = TTL_CONFIG_PATH + ".tmp"
+    advertised_owners = {ALIASES.get(model_id, model_id) for model_id in ADVERTISED_MODELS}
+    payload = {
+        owner: _num(PER_MODEL_TTL.get(owner, IDLE_TTL))
+        for owner in MODEL_TABLE
+        if owner in advertised_owners
+    }
+    with open(temp, "w", encoding="utf-8") as fh:
+        json.dump(payload, fh, sort_keys=True)
+        fh.write("\n")
+        fh.flush()
+        os.fsync(fh.fileno())
+    os.replace(temp, TTL_CONFIG_PATH)
+
+
+_apply_saved_idle_ttls()
+
+
+#: The oMLX owner is the only heavy process left after the retired Flash route.
+HEAVY_EXCLUSIVE = [OMLX_OWNER]
 
 #: Heavy routes inside the shared oMLX owner. They are separate resident model
 #: weights, not aliases: loading Bolt, Lightning and Solstice together consumed
@@ -150,6 +197,8 @@ EXCLUSIVE_ROUTES_BY_OWNER = {
             "nemotron-3.5-bolt-74b-a9b",
             "nemotron-3.5-lightning-30b-a3b-mtp",
             "solstice-27b-oQ4e",
+            "solstice-27b-oQ6e",
+            "qwen3.6-35b-a3b-oq4e-mtp",
         }
     )
 }
@@ -170,9 +219,10 @@ ALIASES = {
     "nemotron-3.5-lightning-30b-a3b": "nemotron-3.5-bolt-74b-a9b",
     "nemotron-3.5-lightning-30b-a3b-mtp": "nemotron-3.5-bolt-74b-a9b",
     "solstice-27b-oQ4e": "nemotron-3.5-bolt-74b-a9b",
+    "solstice-27b-oQ6e": "nemotron-3.5-bolt-74b-a9b",
     "qwen3.8-27b-solstice-oq4e": "nemotron-3.5-bolt-74b-a9b",
-    # Retired spelling, kept because saved sessions still carry it.
-    "qwen3.8-27b-solstice-oq8e": "nemotron-3.5-bolt-74b-a9b",
+    "qwen3.8-27b-solstice-oq6e": "nemotron-3.5-bolt-74b-a9b",
+    "qwen3.6-35b-a3b-oq4e-mtp": "nemotron-3.5-bolt-74b-a9b",
     "mtplx-bonsai-2-27b-optimized-speed": "ternary-bonsai-2-27b",
 }
 
@@ -184,17 +234,13 @@ ALIASES = {
 WIRE_IDS = {
     "nemotron-3.5-lightning-30b-a3b": "nemotron-3.5-lightning-30b-a3b-mtp",
     "qwen3.8-27b-solstice-oq4e": "solstice-27b-oQ4e",
-    "qwen3.8-27b-solstice-oq8e": "solstice-27b-oQ4e",
+    "qwen3.8-27b-solstice-oq6e": "solstice-27b-oQ6e",
 }
 
 #: OpenAI-compatible catalog served by GET /v1/models. KiroCrew advertises these
 #: same ids through its local-models provider; the supervisor resolves each to
 #: the owner process above and calls ``ensure`` before forwarding a completion.
 ADVERTISED_MODELS = {
-    "qwen3.8-flash-next": {
-        "context": 262144,
-        "name": "Qwen3.8 Flash-Next",
-    },
     "nemotron-3.5-bolt-74b-a9b": {
         "context": 262144,
         "name": "Nemotron 3.5 Bolt 74B",
@@ -207,9 +253,21 @@ ADVERTISED_MODELS = {
         "context": 1048576,
         "name": "Qwen 3.8 Solstice 27B Q4",
     },
+    "solstice-27b-oQ6e": {
+        "context": 1048576,
+        "name": "Qwen 3.8 Solstice 27B Q6",
+    },
     "qwen3.8-27b-solstice-oq4e": {
         "context": 1048576,
         "name": "Qwen 3.8 Solstice 27B Q4",
+    },
+    "qwen3.8-27b-solstice-oq6e": {
+        "context": 1048576,
+        "name": "Qwen 3.8 Solstice 27B Q6",
+    },
+    "qwen3.6-35b-a3b-oq4e-mtp": {
+        "context": 262144,
+        "name": "Qwen 3.6 35B A3B oQ4e MTP",
     },
     "mtplx-bonsai-2-27b-optimized-speed": {
         "context": 262144,
@@ -224,6 +282,9 @@ ADVERTISED_MODELS = {
 _log = logging.getLogger("qwen_supervisor")
 _log.setLevel(logging.INFO)
 _log.propagate = False
+
+_PROXY_LEASE_LOCK = threading.Lock()
+_PROXY_LEASES_BY_TOKEN: dict[str, set["ProxyRequestLease"]] = {}
 
 
 def _setup_logging() -> None:
@@ -435,7 +496,7 @@ class Supervisor:
         # kill(pid, 0) because its parent has not reaped it. The supervisor
         # spawns the launchers, so it owns the reaping -- without this the
         # stop-confirm loop reports "still alive" forever and the policy refuses
-        # every subsequent heavy start ("could not stop qwen3.8-flash-next").
+        # every subsequent heavy start.
         if Supervisor._is_zombie(pid):
             Supervisor._reap(pid)
             return None
@@ -484,6 +545,73 @@ class Supervisor:
         return pid
 
     # --- lifecycle ---------------------------------------------------------- #
+    def idle_ttl_controls(self) -> dict:
+        labels = {
+            OMLX_OWNER: "Shared oMLX routes",
+            "ternary-bonsai-2-27b": "Ternary Bonsai 2",
+        }
+        models = {
+            OMLX_OWNER: [
+                "nemotron-3.5-bolt-74b-a9b",
+                "nemotron-3.5-lightning-30b-a3b-mtp",
+                "qwen3.8-27b-solstice-oq4e",
+                "qwen3.8-27b-solstice-oq6e",
+                "qwen3.6-35b-a3b-oq4e-mtp",
+            ],
+            "ternary-bonsai-2-27b": ["ternary-bonsai-2-27b"],
+        }
+        advertised_owners = {
+            ALIASES.get(model_id, model_id) for model_id in ADVERTISED_MODELS
+        }
+        with self.lock:
+            return {
+                owner: {
+                    "label": labels[owner],
+                    "models": models[owner],
+                    "seconds": _num(PER_MODEL_TTL.get(owner, IDLE_TTL)),
+                }
+                for owner in MODEL_TABLE
+                if owner in advertised_owners
+            }
+
+    def set_idle_ttl(self, owner_id, seconds):
+        """Persist and apply one owner's idle-unload interval."""
+        model, _requested = self.resolve(owner_id)
+        if model is None:
+            return 404, {"ok": False, "error": "unknown_model"}
+        owner = model.id
+        try:
+            ttl = _ttl_seconds(seconds)
+        except (TypeError, ValueError) as exc:
+            return 400, {"ok": False, "error": "invalid_ttl", "detail": str(exc)}
+        with self.lifecycle_lock:
+            with self.lock:
+                previous = PER_MODEL_TTL.get(owner, IDLE_TTL)
+                PER_MODEL_TTL[owner] = ttl
+            try:
+                _persist_idle_ttls()
+            except OSError as exc:
+                with self.lock:
+                    PER_MODEL_TTL[owner] = previous
+                _logevent(
+                    "ttl_write_failed",
+                    owner,
+                    "seconds=%s error=%s" % (_num(ttl), exc),
+                    logging.ERROR,
+                )
+                return 503, {
+                    "ok": False,
+                    "error": "ttl_write_failed",
+                    "detail": str(exc),
+                }
+        _logevent("ttl_updated", owner, "seconds=%s" % _num(ttl))
+        return 200, {
+            "ok": True,
+            "owner": owner,
+            "seconds": _num(ttl),
+            "ttl_controls": self.idle_ttl_controls(),
+        }
+
     def _refresh(self, m: Model) -> bool:
         up = _healthy(m.port)
         pid = self._pid_for(m) if up else None
@@ -645,10 +773,13 @@ class Supervisor:
                 "active_requests": active,
                 "last_used": (facts or {}).get("last_access") or operator_last_used,
                 "ttl": _num(PER_MODEL_TTL.get(m.id, IDLE_TTL)),
+                "last_error": m.last_error,
             }
         return {
             "ok": True,
             "ttl": _num(IDLE_TTL),
+            "ttl_config_path": TTL_CONFIG_PATH,
+            "ttl_controls": self.idle_ttl_controls(),
             "models": models,
             "routes": routes,
             "aliases": dict(ALIASES),
@@ -683,8 +814,12 @@ class Supervisor:
             m.route_last_used[model_id] = now
         return True
 
-    def end_request(self, model_id) -> None:
-        """Release one proxy lease and restart the idle clock."""
+    def end_request(self, model_id, *, owner_thread=None) -> None:
+        """Release one proxy lease and restart the idle clock.
+
+        A token cancellation releases from the control thread, so it names the
+        request thread that owns the entry in ``request_leases`` explicitly.
+        """
         m, _requested = self.resolve(model_id)
         if m is None:
             return
@@ -696,7 +831,7 @@ class Supervisor:
                 m.active_routes.pop(model_id, None)
             else:
                 m.active_routes[model_id] = active - 1
-            thread = threading.current_thread()
+            thread = owner_thread or threading.current_thread()
             owned = self.request_leases.get(thread)
             if owned is not None:
                 if model_id in owned:
@@ -706,6 +841,12 @@ class Supervisor:
             now = time.time()
             m.last_used = now
             m.route_last_used[model_id] = now
+            if (
+                m.active_requests == 0
+                and m.last_error
+                and m.last_error.startswith("active model route ")
+            ):
+                m.last_error = None
 
     def _reap_dead_request_leases(self) -> None:
         """Release leases whose owning request thread exited without a finally."""
@@ -1353,6 +1494,78 @@ class Supervisor:
                 _logevent("reaper_error", "", str(exc), logging.ERROR)
 
 
+class ProxyRequestLease:
+    """One proxy request lease that a session-token control can cancel."""
+
+    def __init__(self, supervisor: Supervisor, requested: str, token: str) -> None:
+        self.supervisor = supervisor
+        self.requested = requested
+        self.token = token
+        self.owner_thread = threading.current_thread()
+        self.event = threading.Event()
+        self._lock = threading.Lock()
+        self._upstream = None
+        self._released = False
+
+    def register(self) -> None:
+        if not self.token:
+            return
+        with _PROXY_LEASE_LOCK:
+            _PROXY_LEASES_BY_TOKEN.setdefault(self.token, set()).add(self)
+
+    def bind_upstream(self, upstream) -> None:
+        with self._lock:
+            self._upstream = upstream
+            cancelled = self.event.is_set()
+        if cancelled:
+            self._shutdown_upstream(upstream)
+
+    def cancel(self) -> None:
+        self.event.set()
+        with self._lock:
+            upstream = self._upstream
+        if upstream is not None:
+            self._shutdown_upstream(upstream)
+        self.release()
+
+    def release(self) -> None:
+        with self._lock:
+            if self._released:
+                return
+            self._released = True
+        if self.token:
+            with _PROXY_LEASE_LOCK:
+                leases = _PROXY_LEASES_BY_TOKEN.get(self.token)
+                if leases is not None:
+                    leases.discard(self)
+                    if not leases:
+                        _PROXY_LEASES_BY_TOKEN.pop(self.token, None)
+        self.supervisor.end_request(self.requested, owner_thread=self.owner_thread)
+
+    @staticmethod
+    def _shutdown_upstream(upstream) -> None:
+        sock = getattr(upstream, "sock", None)
+        if sock is not None:
+            try:
+                sock.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
+        try:
+            upstream.close()
+        except OSError:
+            pass
+
+
+def _cancel_proxy_leases(token: str) -> int:
+    if not token:
+        return 0
+    with _PROXY_LEASE_LOCK:
+        leases = tuple(_PROXY_LEASES_BY_TOKEN.get(token, ()))
+    for lease in leases:
+        lease.cancel()
+    return len(leases)
+
+
 # --------------------------------------------------------------------------- #
 # HTTP
 # --------------------------------------------------------------------------- #
@@ -1435,6 +1648,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def _client_disconnected(self) -> bool:
         """Whether the downstream ACP proxy closed during a silent prefill."""
+        cancel_event = getattr(self, "_proxy_cancel_event", None)
+        if cancel_event is not None and cancel_event.is_set():
+            return True
         try:
             readable, _, _ = select.select([self.connection], [], [], 0)
             if not readable:
@@ -1442,6 +1658,23 @@ class Handler(BaseHTTPRequestHandler):
             return self.connection.recv(1, socket.MSG_PEEK) == b""
         except (OSError, ValueError):
             return True
+
+    def _write_stream_bytes(self, data: bytes) -> None:
+        """Write proxy bytes while noticing a downstream close during backpressure."""
+        remaining = memoryview(data)
+        while remaining:
+            if self._client_disconnected():
+                raise ConnectionResetError("downstream client disconnected during stream")
+            _, writable, _ = select.select([], [self.connection], [], 0.25)
+            if not writable:
+                continue
+            try:
+                sent = self.connection.send(remaining)
+            except BlockingIOError:
+                continue
+            if sent <= 0:
+                raise ConnectionResetError("downstream client closed during stream")
+            remaining = remaining[sent:]
 
     def _iter_upstream(self, response):
         """Yield upstream bytes and cancel them when the client presses Stop.
@@ -1475,6 +1708,13 @@ class Handler(BaseHTTPRequestHandler):
                     if not emit(("data", chunk)):
                         return
             except BaseException as exc:  # relayed to the request thread
+                cancel_event = getattr(self, "_proxy_cancel_event", None)
+                if stop.is_set() or (cancel_event is not None and cancel_event.is_set()):
+                    # Closing the shared HTTPResponse while this reader is in
+                    # read() can surface a protocol-teardown AttributeError.
+                    # It is the expected tail of a client/Stop cancellation,
+                    # not an upstream failure worth reporting as a traceback.
+                    return
                 emit(("error", exc))
 
         reader = threading.Thread(
@@ -1583,6 +1823,13 @@ class Handler(BaseHTTPRequestHandler):
                 {"ok": False, "error": "stopping", "model": requested},
             )
             return
+        request_lease = ProxyRequestLease(
+            self.supervisor,
+            requested,
+            self.headers.get("X-KiroCrew-Cancel-Token", "").strip(),
+        )
+        request_lease.register()
+        self._proxy_cancel_event = request_lease.event
         upstream = None
         response_started = False
         try:
@@ -1597,11 +1844,17 @@ class Handler(BaseHTTPRequestHandler):
                 raw = json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
 
             headers = {}
-            for name in ("Content-Type", "Accept", "Authorization"):
+            for name in (
+                "Content-Type",
+                "Accept",
+                "Authorization",
+                "X-KiroCrew-Cancel-Token",
+            ):
                 value = self.headers.get(name)
                 if value:
                     headers[name] = value
             upstream = http.client.HTTPConnection(LOOPBACK, model.port, timeout=600)
+            request_lease.bind_upstream(upstream)
             response = self._open_upstream(upstream, "POST", path, raw, headers)
             self.send_response(response.status)
             response_started = True
@@ -1611,10 +1864,13 @@ class Handler(BaseHTTPRequestHandler):
                     self.send_header(name, value)
             self.send_header("Connection", "close")
             self.end_headers()
+            self.wfile.flush()
+            downstream = getattr(self, "connection", None)
+            if downstream is not None:
+                downstream.setblocking(False)
             self.close_connection = True
             for chunk in self._iter_upstream(response):
-                self.wfile.write(chunk)
-                self.wfile.flush()
+                self._write_stream_bytes(chunk)
         except (BrokenPipeError, ConnectionResetError):
             _logevent("proxy_cancelled", requested, "path=%s" % path)
         except (OSError, http.client.HTTPException) as exc:
@@ -1629,7 +1885,7 @@ class Handler(BaseHTTPRequestHandler):
         finally:
             if upstream is not None:
                 upstream.close()
-            self.supervisor.end_request(requested)
+            request_lease.release()
 
     def do_GET(self):
         path = self.path.split("?", 1)[0]
@@ -1644,6 +1900,19 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = self.path.split("?", 1)[0]
+        if path == "/__kirocrew/cancel":
+            body = self._read_json()
+            if body is None:
+                self._send(400, {"ok": False, "error": "bad_request"})
+                return
+            token = body.get("token")
+            if not isinstance(token, str) or not token or len(token) > 512:
+                self._send(400, {"ok": False, "error": "bad_request"})
+                return
+            cancelled = _cancel_proxy_leases(token)
+            _logevent("proxy_cancel", "-", "matched=%d" % cancelled)
+            self._send(200, {"ok": True, "cancelled": cancelled})
+            return
         if path in ("/v1/chat/completions", "/v1/responses"):
             raw, error_code = self._read_body()
             if error_code is not None:
@@ -1663,6 +1932,10 @@ class Handler(BaseHTTPRequestHandler):
             code, payload = self.supervisor.ensure(body.get("model"), body.get("wait", 60.0))
         elif path == "/touch":
             code, payload = self.supervisor.touch(body.get("model"))
+        elif path == "/config/idle-ttl":
+            code, payload = self.supervisor.set_idle_ttl(
+                body.get("owner"), body.get("seconds")
+            )
         elif path == "/stop":
             code, payload = self.supervisor.stop(body.get("model"))
         elif path == "/unload":

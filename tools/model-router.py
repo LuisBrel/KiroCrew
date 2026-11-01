@@ -31,14 +31,31 @@ OPENROUTER_MESSAGES = "https://openrouter.ai/api/v1/messages"
 LMSTUDIO_MESSAGES = "http://127.0.0.1:1234/v1/messages"
 LMSTUDIO_MODELS_API = "http://127.0.0.1:1234/api/v1/models"
 LOCAL_MODELS_CHAT = "http://127.0.0.1:8199/v1/chat/completions"
+LOCAL_MODELS_CANCEL = "http://127.0.0.1:8199/__kirocrew/cancel"
 DEEPSEEK_CHAT = "https://api.deepseek.com/chat/completions"
 LONG_LOCAL_TIMEOUT = 1200
 LMSTUDIO_LOAD_TTL_SECONDS = 600
+TASK_CLASS_HEADER = "X-KiroCrew-Task-Class"
+BACKGROUND_TASK_CLASS = "background"
+#: KiroCrew's background worker. It may stay resident beside one foreground
+#: model, so internal maintenance never has to evict the chat model.
+LMSTUDIO_BACKGROUND_MODEL = "lfm2.5-2.6b"
 
 _LMSTUDIO_LOAD_LOCK = threading.Lock()
 _LMSTUDIO_STATE = threading.Condition()
 _LMSTUDIO_ACTIVE_MODELS: dict[str, int] = {}
 _LMSTUDIO_REST_LOADED: set[str] = set()
+_REQUEST_PRIORITY = threading.Condition()
+_FOREGROUND_REQUESTS = 0
+_BACKGROUND_REQUESTS = 0
+_BACKGROUND_PREEMPT = threading.Event()
+
+# Claude Code can stop consuming an SSE response without closing its HTTP
+# connection. That leaves the upstream model request alive during prefill, so
+# KiroCrew signals this router with the per-session token carried on the model
+# request. Only requests registered under the same token are interrupted.
+_LOCAL_CANCEL_LOCK = threading.Lock()
+_LOCAL_CANCEL_REQUESTS: dict[str, set["_LocalCancelLease"]] = {}
 
 # DeepSeek routing switch: "direct" = api.deepseek.com, "openrouter" = via OpenRouter.
 # Set in the environment (see ~/.zshrc); change it and restart the agent to switch.
@@ -46,15 +63,17 @@ DEEPSEEK_ROUTING = os.environ.get("DEEPSEEK_ROUTING", "direct").lower()
 if DEEPSEEK_ROUTING not in {"direct", "openrouter"}:
     DEEPSEEK_ROUTING = "direct"
 
-# Local models run at high thinking by default. Claude Code does not classify the
-# custom local ids as effort-capable, so KiroCrew cannot carry a per-chat value
-# through to this adapter. Operators can still disable thinking globally with
+# Local models run with reasoning enabled by default. Claude Code does not
+# classify the custom local ids as effort-capable, so KiroCrew cannot carry a
+# per-chat value through to this adapter. "auto" keeps each model's native
+# early-exit reasoning policy active; "high" forces its high profile. Operators
+# can still disable thinking explicitly with
 # LOCAL_MODELS_REASONING_DEFAULT=off.
 LOCAL_MODELS_REASONING_DEFAULT = os.environ.get(
-    "LOCAL_MODELS_REASONING_DEFAULT", "high"
+    "LOCAL_MODELS_REASONING_DEFAULT", "auto"
 ).strip().lower()
-if LOCAL_MODELS_REASONING_DEFAULT not in {"high", "off"}:
-    LOCAL_MODELS_REASONING_DEFAULT = "high"
+if LOCAL_MODELS_REASONING_DEFAULT not in {"auto", "high", "off"}:
+    LOCAL_MODELS_REASONING_DEFAULT = "auto"
 
 MODELS = {
     "claude-deepseek-v4-pro": {
@@ -106,6 +125,9 @@ MODELS = {
         "display_name": "LM Studio · LFM 2.5 2.6B",
         "context_length": 131_072,
         "max_output_tokens": 32_000,
+        # LM Studio's streamed Anthropic adapter mis-handles explicit
+        # tool_choice for these models; tool descriptions still steer calls.
+        "omit_tool_choice": True,
     },
     "claude-lfm2.5-24b-a2b-local": {
         "provider": "lmstudio",
@@ -113,14 +135,7 @@ MODELS = {
         "display_name": "LM Studio · LFM 2.5 24B A2B",
         "context_length": 131_072,
         "max_output_tokens": 32_000,
-    },
-    "claude-local-qwen3.8-flash": {
-        "provider": "local",
-        "target": "qwen3.8-flash-next",
-        "display_name": "Local Models · Qwen 3.8 Flash-Next",
-        "context_length": 262_144,
-        "max_output_tokens": 32_000,
-        "reasoning": {"kind": "toggle"},
+        "omit_tool_choice": True,
     },
     "claude-local-nemotron-bolt": {
         "provider": "local",
@@ -147,6 +162,24 @@ MODELS = {
         # Solstice's own ladder: high maps to its L7 first-principles mode.
         "reasoning": {"kind": "levels", "high": "7"},
     },
+    "claude-local-solstice-q6": {
+        "provider": "local",
+        "target": "qwen3.8-27b-solstice-oq6e",
+        "display_name": "Local Models · Qwen 3.8 Solstice 27B Q6",
+        "context_length": 1_048_576,
+        "max_output_tokens": 32_000,
+        # Solstice's own ladder: high maps to its L7 first-principles mode.
+        "reasoning": {"kind": "levels", "high": "7"},
+    },
+    "claude-local-qwen36": {
+        "provider": "local",
+        "target": "qwen3.6-35b-a3b-oq4e-mtp",
+        "display_name": "Local Models · Qwen 3.6 35B A3B oQ4e MTP",
+        "context_length": 262_144,
+        "max_output_tokens": 32_768,
+        "reasoning": {"kind": "toggle"},
+        "preserve_thinking": True,
+    },
     "claude-local-bonsai": {
         "provider": "local",
         "target": "mtplx-bonsai-2-27b-optimized-speed",
@@ -161,6 +194,85 @@ MODELS = {
 
 def _json_bytes(value: object) -> bytes:
     return json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode()
+
+
+class _LocalCancelLease:
+    """One request's cancellation event and its live upstream socket."""
+
+    def __init__(self) -> None:
+        self.event = threading.Event()
+        self._lock = threading.Lock()
+        self._sockets: set[socket.socket] = set()
+
+    def is_set(self) -> bool:
+        return self.event.is_set()
+
+    def attach(self, connected_socket: socket.socket) -> None:
+        with self._lock:
+            self._sockets.add(connected_socket)
+            cancelled = self.event.is_set()
+        if cancelled:
+            self._shutdown(connected_socket)
+
+    def cancel(self) -> None:
+        self.event.set()
+        with self._lock:
+            sockets = tuple(self._sockets)
+        for connected_socket in sockets:
+            self._shutdown(connected_socket)
+
+    @staticmethod
+    def _shutdown(connected_socket: socket.socket) -> None:
+        try:
+            connected_socket.shutdown(socket.SHUT_RDWR)
+        except OSError:
+            pass
+
+
+@contextmanager
+def _local_cancel_lease(token: str):
+    """Register one cancellable local-model request for *token*."""
+    lease = _LocalCancelLease()
+    if token:
+        with _LOCAL_CANCEL_LOCK:
+            _LOCAL_CANCEL_REQUESTS.setdefault(token, set()).add(lease)
+    try:
+        yield lease
+    finally:
+        if token:
+            with _LOCAL_CANCEL_LOCK:
+                leases = _LOCAL_CANCEL_REQUESTS.get(token)
+                if leases is not None:
+                    leases.discard(lease)
+                    if not leases:
+                        _LOCAL_CANCEL_REQUESTS.pop(token, None)
+
+
+def _cancel_local_requests(token: str) -> int:
+    """Wake every in-flight local-model request carrying *token*."""
+    if not token:
+        return 0
+    with _LOCAL_CANCEL_LOCK:
+        leases = tuple(_LOCAL_CANCEL_REQUESTS.get(token, ()))
+    for lease in leases:
+        lease.cancel()
+    return len(leases)
+
+
+def _cancel_local_supervisor(token: str) -> int:
+    """Release the matching supervisor lease as well as the router stream."""
+    request = Request(
+        LOCAL_MODELS_CANCEL,
+        data=_json_bytes({"token": token}),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urlopen(request, timeout=1.0) as response:
+            payload = json.loads(response.read(4096))
+    except (HTTPError, URLError, TimeoutError, ValueError, OSError):
+        return 0
+    return int(payload.get("cancelled", 0)) if isinstance(payload, dict) else 0
 
 
 def _strip_context_suffix(model: str) -> str:
@@ -227,11 +339,16 @@ def _lmstudio_exclusive_ready(
     model: str,
     context_length: int,
 ) -> bool:
+    """Whether the target and, at most, its background companion are resident."""
     instances = loaded.get(model) or []
-    return (
-        set(loaded) == {model}
-        and len(instances) == 1
-        and instances[0].get("context_length") == context_length
+    if len(instances) != 1 or instances[0].get("context_length") != context_length:
+        return False
+    extras = set(loaded) - {model}
+    if model == LMSTUDIO_BACKGROUND_MODEL:
+        # The background worker can be preloaded beside exactly one user model.
+        return len(extras) <= 1 and all(len(loaded[key]) == 1 for key in extras)
+    return extras <= {LMSTUDIO_BACKGROUND_MODEL} and all(
+        len(loaded[key]) == 1 for key in extras
     )
 
 
@@ -359,7 +476,7 @@ def _unload_rest_loaded_model(model: str) -> None:
 
 
 def _ensure_lmstudio_model(model: str, context_length: int) -> None:
-    """Keep one LM Studio model resident at the requested context length."""
+    """Keep one foreground model and the optional background worker resident."""
     with _LMSTUDIO_LOAD_LOCK:
         loaded = _lmstudio_loaded_instances()
         if _lmstudio_exclusive_ready(loaded, model, context_length):
@@ -370,7 +487,14 @@ def _ensure_lmstudio_model(model: str, context_length: int) -> None:
         )
         if not os.path.isfile(lms_bin):
             lms_bin = None
-        for resident_model in sorted(set(loaded) - {model}):
+        keep = {model}
+        if model == LMSTUDIO_BACKGROUND_MODEL:
+            foreground = set(loaded) - {LMSTUDIO_BACKGROUND_MODEL}
+            if len(foreground) == 1:
+                keep.update(foreground)
+        else:
+            keep.add(LMSTUDIO_BACKGROUND_MODEL)
+        for resident_model in sorted(set(loaded) - keep):
             _unload_lmstudio_model(
                 resident_model,
                 loaded.get(resident_model) or [],
@@ -454,6 +578,49 @@ def _lmstudio_model_request(model: str, context_length: int):
             _unload_rest_loaded_model(model)
 
 
+@contextmanager
+def _request_priority(background: bool):
+    """Serialize foreground and maintenance work without hiding model switches.
+
+    Background work starts only while the user is idle. A foreground request
+    marks the running maintenance turn for cancellation and waits for that
+    stream to release before it selects a model. The event exported to the
+    handler lets the streaming relay notice this without waiting for a token.
+    """
+    global _BACKGROUND_REQUESTS, _FOREGROUND_REQUESTS
+    with _REQUEST_PRIORITY:
+        if background:
+            while _FOREGROUND_REQUESTS:
+                _REQUEST_PRIORITY.wait()
+            _BACKGROUND_REQUESTS += 1
+            _BACKGROUND_PREEMPT.clear()
+        else:
+            _FOREGROUND_REQUESTS += 1
+            if _BACKGROUND_REQUESTS:
+                _BACKGROUND_PREEMPT.set()
+                while _BACKGROUND_REQUESTS:
+                    _REQUEST_PRIORITY.wait(timeout=0.25)
+    try:
+        yield _BACKGROUND_PREEMPT if background else None
+    finally:
+        with _REQUEST_PRIORITY:
+            if background:
+                _BACKGROUND_REQUESTS -= 1
+            else:
+                _FOREGROUND_REQUESTS -= 1
+            _REQUEST_PRIORITY.notify_all()
+
+
+def _request_priority_snapshot() -> dict[str, object]:
+    """Return bounded, content-free request-priority diagnostics."""
+    with _REQUEST_PRIORITY:
+        return {
+            "foreground_requests": _FOREGROUND_REQUESTS,
+            "background_requests": _BACKGROUND_REQUESTS,
+            "background_preempted": _BACKGROUND_PREEMPT.is_set(),
+        }
+
+
 def _anthropic_to_openai(payload: dict, *, stream: bool = False) -> dict:
     """Convert an Anthropic Messages request to DeepSeek's OpenAI-compatible format."""
     out: dict = {"model": payload["model"], "stream": stream}
@@ -464,21 +631,25 @@ def _anthropic_to_openai(payload: dict, *, stream: bool = False) -> dict:
     # route needs the model template's own switches. Preserve the router's
     # model-specific high/off profile in the template kwargs.
     template_kwargs: dict[str, object] = {}
+    preserve_thinking = payload.get("_kirocrew_preserve_thinking") is True
     thinking = payload.get("thinking")
     if isinstance(thinking, dict) and thinking.get("type") == "disabled":
         template_kwargs.update(
             {
                 "enable_thinking": False,
-                "preserve_thinking": False,
+                "preserve_thinking": preserve_thinking,
             }
         )
     elif isinstance(thinking, dict) and thinking.get("type") == "enabled":
         template_kwargs.update(
             {
                 "enable_thinking": True,
-                "preserve_thinking": False,
+                "preserve_thinking": preserve_thinking,
             }
         )
+        budget = thinking.get("budget_tokens")
+        if isinstance(budget, int) and not isinstance(budget, bool) and budget > 0:
+            out["thinking_budget"] = budget
     output_config = payload.get("output_config")
     if isinstance(output_config, dict):
         effort = output_config.get("effort")
@@ -511,6 +682,7 @@ def _anthropic_to_openai(payload: dict, *, stream: bool = False) -> dict:
             continue
 
         text_parts: list[str] = []
+        reasoning_parts: list[str] = []
         tool_calls: list[dict] = []
         for block in content:
             if not isinstance(block, dict):
@@ -518,6 +690,10 @@ def _anthropic_to_openai(payload: dict, *, stream: bool = False) -> dict:
             btype = block.get("type")
             if btype == "text":
                 text_parts.append(block.get("text", ""))
+            elif btype == "thinking" and role == "assistant":
+                reasoning = block.get("thinking")
+                if isinstance(reasoning, str) and reasoning:
+                    reasoning_parts.append(reasoning)
             elif btype == "tool_use":
                 tool_calls.append(
                     {
@@ -548,15 +724,19 @@ def _anthropic_to_openai(payload: dict, *, stream: bool = False) -> dict:
                 )
 
         if tool_calls:
-            messages.append(
-                {
-                    "role": "assistant",
-                    "content": "".join(text_parts) or None,
-                    "tool_calls": tool_calls,
-                }
-            )
+            assistant_message = {
+                "role": "assistant",
+                "content": "".join(text_parts) or None,
+                "tool_calls": tool_calls,
+            }
+            if reasoning_parts:
+                assistant_message["reasoning_content"] = "".join(reasoning_parts)
+            messages.append(assistant_message)
         elif text_parts:
-            messages.append({"role": role, "content": "".join(text_parts)})
+            assistant_message = {"role": role, "content": "".join(text_parts)}
+            if reasoning_parts:
+                assistant_message["reasoning_content"] = "".join(reasoning_parts)
+            messages.append(assistant_message)
 
     out["messages"] = messages
     if payload.get("max_tokens") is not None:
@@ -596,23 +776,31 @@ def _anthropic_to_openai(payload: dict, *, stream: bool = False) -> dict:
 
 
 def _prepare_local_payload(payload: dict, route: dict) -> None:
-    """Apply the fixed high-thinking profile for one local route.
+    """Apply a bounded, reasoning-enabled profile for one local route.
 
     KiroCrew's Claude backend cannot advertise effort for these custom model
     ids, so the router supplies a deterministic default instead of depending on
-    a control the UI does not expose. Unsupported models stay explicitly off.
+    a control the UI does not expose. Auto mode leaves model-native effort
+    selection intact so templates with early exit, including agentic tool use,
+    can choose the necessary depth. Unsupported models stay explicitly off.
     """
     payload.pop("output_config", None)
+    payload["_kirocrew_preserve_thinking"] = route.get("preserve_thinking") is True
+    if route.get("omit_tool_choice"):
+        payload.pop("tool_choice", None)
     reasoning = route.get("reasoning")
     if LOCAL_MODELS_REASONING_DEFAULT == "off" or not isinstance(reasoning, dict):
         payload["thinking"] = {"type": "disabled"}
         return
 
     requested_output = int(payload.get("max_tokens") or 4_096)
-    budget_tokens = min(8_192, max(2_048, requested_output // 2))
+    if LOCAL_MODELS_REASONING_DEFAULT == "high":
+        budget_tokens = min(8_192, max(2_048, requested_output // 2))
+    else:
+        budget_tokens = min(2_048, max(1_024, requested_output // 2))
     payload["thinking"] = {"type": "enabled", "budget_tokens": budget_tokens}
     payload["max_tokens"] = max(requested_output, budget_tokens + 256)
-    if reasoning.get("kind") == "levels":
+    if LOCAL_MODELS_REASONING_DEFAULT == "high" and reasoning.get("kind") == "levels":
         effort = reasoning.get("high")
         if isinstance(effort, str) and effort:
             payload["output_config"] = {"effort": effort}
@@ -626,6 +814,9 @@ def _openai_to_anthropic(body: bytes, requested_model: str) -> tuple[int, dict]:
     message = choice.get("message") or {}
 
     content: list[dict] = []
+    reasoning = message.get("reasoning_content") or message.get("reasoning")
+    if isinstance(reasoning, str) and reasoning:
+        content.append({"type": "thinking", "thinking": reasoning, "signature": ""})
     text = message.get("content")
     if text:
         content.append({"type": "text", "text": text})
@@ -738,7 +929,29 @@ class RouterHandler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("Connection", "close")
         self.end_headers()
+        self.wfile.flush()
+        # Stream writes go directly to the socket below. Non-blocking mode lets
+        # a session cancellation interrupt a client that stopped reading
+        # without closing its HTTP connection.
+        self.connection.setblocking(False)
         self.close_connection = True
+
+    def _write_stream_bytes(self, data: bytes) -> None:
+        """Write stream bytes while remaining responsive to cancellation."""
+        remaining = memoryview(data)
+        while remaining:
+            if self._client_disconnected():
+                raise ConnectionResetError("client disconnected during streamed response")
+            _, writable, _ = select.select([], [self.connection], [], 0.25)
+            if not writable:
+                continue
+            try:
+                sent = self.connection.send(remaining)
+            except BlockingIOError:
+                continue
+            if sent <= 0:
+                raise ConnectionResetError("client closed during streamed response")
+            remaining = remaining[sent:]
 
     def _write_sse(self, event: str, payload: object) -> None:
         frame = (
@@ -747,15 +960,13 @@ class RouterHandler(BaseHTTPRequestHandler):
             + _json_bytes(payload)
             + b"\n\n"
         )
-        self.wfile.write(frame)
-        self.wfile.flush()
+        self._write_stream_bytes(frame)
 
     def _relay_anthropic_stream(self, response: object) -> None:
         """Relay an Anthropic SSE stream without buffering the whole turn."""
         self._start_stream()
         for chunk in self._iter_upstream(response):
-            self.wfile.write(chunk)
-            self.wfile.flush()
+            self._write_stream_bytes(chunk)
 
     def _client_disconnected(self) -> bool:
         """Whether Claude Code closed the downstream socket.
@@ -765,6 +976,12 @@ class RouterHandler(BaseHTTPRequestHandler):
         request alive that whole time after the user pressed Stop, because no
         downstream write occurs to reveal the broken pipe.
         """
+        cancel_event = getattr(self, "_local_cancel_event", None)
+        if cancel_event is not None and cancel_event.is_set():
+            return True
+        preempt_event = getattr(self, "_background_preempt_event", None)
+        if preempt_event is not None and preempt_event.is_set():
+            return True
         try:
             readable, _, _ = select.select([self.connection], [], [], 0)
             if not readable:
@@ -813,6 +1030,8 @@ class RouterHandler(BaseHTTPRequestHandler):
                     if self._client_disconnected():
                         raise ConnectionResetError("client disconnected during upstream prefill")
                     continue
+                if self._client_disconnected():
+                    raise ConnectionResetError("client cancelled during upstream prefill")
                 if kind == "end":
                     return
                 if kind == "error":
@@ -863,6 +1082,8 @@ class RouterHandler(BaseHTTPRequestHandler):
                     if self._client_disconnected():
                         raise ConnectionResetError("client disconnected during upstream prefill")
                     continue
+                if self._client_disconnected():
+                    raise ConnectionResetError("client cancelled during upstream prefill")
                 if kind == "end":
                     return
                 if kind == "error":
@@ -879,6 +1100,7 @@ class RouterHandler(BaseHTTPRequestHandler):
         path: str,
         body: bytes,
         headers: dict[str, str],
+        on_connected=None,
     ):
         """Open a loopback provider response without blocking Stop on prefill.
 
@@ -902,6 +1124,8 @@ class RouterHandler(BaseHTTPRequestHandler):
         def request_and_open() -> None:
             try:
                 connection.request("POST", path, body=body, headers=headers)
+                if on_connected is not None and connection.sock is not None:
+                    on_connected(connection.sock)
                 emit(("response", connection.getresponse()))
             except BaseException as exc:  # relayed to the request thread
                 emit(("error", exc))
@@ -938,8 +1162,8 @@ class RouterHandler(BaseHTTPRequestHandler):
         """Translate an OpenAI SSE stream into Anthropic Messages SSE events.
 
         Tool calls are forwarded as Anthropic ``tool_use`` content blocks. Text
-        is the common path; provider reasoning fields are deliberately ignored
-        because local model requests are pinned to thinking off.
+        and provider reasoning are forwarded as separate Anthropic content
+        blocks so Claude Code can preserve and display reasoning turns.
         """
         self._start_stream()
         message_id = f"msg_router_{os.getpid()}_{threading.get_ident()}"
@@ -971,8 +1195,37 @@ class RouterHandler(BaseHTTPRequestHandler):
             nonlocal open_block
             if open_block is None:
                 return
+            if open_block == "thinking":
+                self._write_sse(
+                    "content_block_delta",
+                    {
+                        "type": "content_block_delta",
+                        "index": block_index,
+                        "delta": {"type": "signature_delta", "signature": ""},
+                    },
+                )
             self._write_sse("content_block_stop", {"type": "content_block_stop", "index": block_index})
             open_block = None
+
+        def start_thinking_block() -> None:
+            nonlocal block_index, open_block
+            if open_block == "thinking":
+                return
+            close_block()
+            block_index += 1
+            open_block = "thinking"
+            self._write_sse(
+                "content_block_start",
+                {
+                    "type": "content_block_start",
+                    "index": block_index,
+                    "content_block": {
+                        "type": "thinking",
+                        "thinking": "",
+                        "signature": "",
+                    },
+                },
+            )
 
         def start_text_block() -> None:
             nonlocal block_index, open_block
@@ -1015,6 +1268,18 @@ class RouterHandler(BaseHTTPRequestHandler):
             choice = choices[0] if isinstance(choices[0], dict) else {}
             finish_reason = choice.get("finish_reason") or finish_reason
             delta = choice.get("delta") if isinstance(choice.get("delta"), dict) else {}
+
+            reasoning = delta.get("reasoning_content") or delta.get("reasoning")
+            if isinstance(reasoning, str) and reasoning:
+                start_thinking_block()
+                self._write_sse(
+                    "content_block_delta",
+                    {
+                        "type": "content_block_delta",
+                        "index": block_index,
+                        "delta": {"type": "thinking_delta", "thinking": reasoning},
+                    },
+                )
 
             text = delta.get("content")
             if isinstance(text, str) and text:
@@ -1101,6 +1366,9 @@ class RouterHandler(BaseHTTPRequestHandler):
                     "deepseek_key_configured": bool(os.environ.get("DEEPSEEK_API_KEY", "").strip()),
                     "lmstudio_endpoint": "http://127.0.0.1:1234",
                     "local_models_endpoint": "http://127.0.0.1:8199",
+                    "local_reasoning_default": LOCAL_MODELS_REASONING_DEFAULT,
+                    "lmstudio_background_model": LMSTUDIO_BACKGROUND_MODEL,
+                    "request_priority": _request_priority_snapshot(),
                 },
             )
             return
@@ -1134,7 +1402,42 @@ class RouterHandler(BaseHTTPRequestHandler):
         self._send(404, {"type": "error", "error": {"type": "not_found", "message": "Not found"}})
 
     def do_POST(self) -> None:
+        self._local_cancel_event = None
+        self._background_preempt_event = None
         path = self.path.split("?", 1)[0]
+        if path == "/__kirocrew/cancel":
+            try:
+                request = json.loads(self._read_request_body())
+            except (ValueError, UnicodeError):
+                self._send(
+                    400,
+                    {"type": "error", "error": {"type": "invalid_request_error"}},
+                )
+                return
+            token = request.get("token") if isinstance(request, dict) else None
+            if not isinstance(token, str) or not token or len(token) > 512:
+                self._send(
+                    400,
+                    {"type": "error", "error": {"type": "invalid_request_error"}},
+                )
+                return
+            cancelled = _cancel_local_requests(token)
+            upstream_cancelled = _cancel_local_supervisor(token)
+            print(
+                "model-router: cancel requested "
+                f"matched={cancelled} upstream={upstream_cancelled}",
+                file=sys.stderr,
+                flush=True,
+            )
+            self._send(
+                200,
+                {
+                    "ok": True,
+                    "cancelled": cancelled,
+                    "upstream_cancelled": upstream_cancelled,
+                },
+            )
+            return
         if path != "/v1/messages":
             self._send(
                 404, {"type": "error", "error": {"type": "not_found", "message": "Not found"}}
@@ -1187,6 +1490,9 @@ class RouterHandler(BaseHTTPRequestHandler):
                 "Content-Type": "application/json",
                 "anthropic-version": self.headers.get("anthropic-version", "2023-06-01"),
             }
+            cancel_header = self.headers.get("X-KiroCrew-Cancel-Token", "").strip()
+            if provider == "local" and cancel_header:
+                headers["X-KiroCrew-Cancel-Token"] = cancel_header
             wants_stream = bool(payload.get("stream"))
             if wants_stream:
                 headers["Accept"] = "text/event-stream"
@@ -1218,13 +1524,27 @@ class RouterHandler(BaseHTTPRequestHandler):
             timeout = LONG_LOCAL_TIMEOUT if provider == "local" else 180
             response = None
             connection = None
+            cancel_token = self.headers.get("X-KiroCrew-Cancel-Token", "").strip()
+            is_background = (
+                self.headers.get(TASK_CLASS_HEADER, "").strip().lower()
+                == BACKGROUND_TASK_CLASS
+            )
             try:
-                lease = (
-                    _lmstudio_model_request(target_id, int(route["context_length"]))
-                    if provider == "lmstudio"
-                    else nullcontext()
+                lease = _lmstudio_model_request(
+                    target_id, int(route["context_length"])
+                ) if provider == "lmstudio" else nullcontext()
+                cancel_lease = (
+                    _local_cancel_lease(cancel_token)
+                    if provider in {"lmstudio", "local"}
+                    else nullcontext(None)
                 )
-                with lease:
+                with (
+                    _request_priority(is_background) as preempt_event,
+                    lease,
+                    cancel_lease as local_cancel,
+                ):
+                    self._background_preempt_event = preempt_event
+                    self._local_cancel_event = getattr(local_cancel, "event", None)
                     if provider in {"lmstudio", "local"}:
                         connection = http.client.HTTPConnection(
                             "127.0.0.1",
@@ -1236,6 +1556,9 @@ class RouterHandler(BaseHTTPRequestHandler):
                             "/v1/messages" if provider == "lmstudio" else "/v1/chat/completions",
                             body,
                             headers,
+                            on_connected=(
+                                local_cancel.attach if local_cancel is not None else None
+                            ),
                         )
                     else:
                         request = Request(target, data=body, headers=headers, method="POST")

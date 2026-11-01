@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import os
+import socket
 import subprocess
 import tempfile
 import threading
@@ -79,10 +80,11 @@ class ModelRouterTests(unittest.TestCase):
 
     def test_local_routes_expose_the_operator_windows(self) -> None:
         expected = {
-            "claude-local-qwen3.8-flash": 262_144,
             "claude-local-nemotron-bolt": 262_144,
             "claude-local-nemotron-lightning": 1_048_576,
             "claude-local-solstice": 1_048_576,
+            "claude-local-solstice-q6": 1_048_576,
+            "claude-local-qwen36": 262_144,
             "claude-local-bonsai": 262_144,
         }
         self.assertEqual(
@@ -94,7 +96,131 @@ class ModelRouterTests(unittest.TestCase):
             131_072,
         )
 
-    def test_local_default_requests_enable_high_thinking_and_preserve_tools(self) -> None:
+    def test_qwen36_route_targets_the_exact_mlx_checkpoint(self) -> None:
+        model = ROUTER.MODELS["claude-local-qwen36"]
+        self.assertEqual(model["provider"], "local")
+        self.assertEqual(model["target"], "qwen3.6-35b-a3b-oq4e-mtp")
+        self.assertEqual(model["reasoning"], {"kind": "toggle"})
+        self.assertEqual(model["max_output_tokens"], 32_768)
+        self.assertTrue(model["preserve_thinking"])
+
+    def test_qwen36_preserves_native_thinking_in_follow_up_turns(self) -> None:
+        payload = {
+            "model": "claude-local-qwen36",
+            "messages": [{"role": "user", "content": "hello"}],
+        }
+        ROUTER._prepare_local_payload(
+            payload,
+            ROUTER.MODELS["claude-local-qwen36"],
+        )
+        converted = ROUTER._anthropic_to_openai(payload)
+        self.assertTrue(converted["chat_template_kwargs"]["enable_thinking"])
+        self.assertTrue(converted["chat_template_kwargs"]["preserve_thinking"])
+        self.assertEqual(converted["thinking_budget"], 2_048)
+
+    def test_cancel_token_releases_only_its_own_in_flight_requests(self) -> None:
+        with (
+            ROUTER._local_cancel_lease("session-a") as first,
+            ROUTER._local_cancel_lease("session-a") as second,
+            ROUTER._local_cancel_lease("session-b") as other,
+        ):
+            self.assertEqual(ROUTER._cancel_local_requests("session-a"), 2)
+            self.assertTrue(first.is_set())
+            self.assertTrue(second.is_set())
+            self.assertFalse(other.is_set())
+
+        self.assertEqual(ROUTER._LOCAL_CANCEL_REQUESTS, {})
+
+    def test_client_disconnect_detects_the_session_cancel_signal(self) -> None:
+        handler = object.__new__(ROUTER.RouterHandler)
+        handler._local_cancel_event = threading.Event()
+        handler._local_cancel_event.set()
+
+        self.assertTrue(handler._client_disconnected())
+
+    def test_background_request_is_preempted_by_a_foreground_request(self) -> None:
+        foreground_entered = threading.Event()
+
+        def foreground() -> None:
+            with ROUTER._request_priority(False):
+                foreground_entered.set()
+
+        with ROUTER._request_priority(True) as preempt:
+            worker = threading.Thread(target=foreground)
+            worker.start()
+            self.assertTrue(preempt.wait(2))
+            self.assertFalse(foreground_entered.wait(0.1))
+
+        self.assertTrue(foreground_entered.wait(2))
+        worker.join(timeout=2)
+        self.assertFalse(worker.is_alive())
+
+    def test_background_request_waits_for_the_foreground_request(self) -> None:
+        background_entered = threading.Event()
+
+        def background() -> None:
+            with ROUTER._request_priority(True):
+                background_entered.set()
+
+        with ROUTER._request_priority(False):
+            worker = threading.Thread(target=background)
+            worker.start()
+            self.assertFalse(background_entered.wait(0.1))
+
+        self.assertTrue(background_entered.wait(2))
+        worker.join(timeout=2)
+        self.assertFalse(worker.is_alive())
+
+    def test_background_preemption_is_reported_as_a_disconnect(self) -> None:
+        handler = object.__new__(ROUTER.RouterHandler)
+        handler._local_cancel_event = None
+        handler._background_preempt_event = threading.Event()
+        handler._background_preempt_event.set()
+
+        self.assertTrue(handler._client_disconnected())
+
+    def test_request_priority_snapshot_is_idle_after_contexts_exit(self) -> None:
+        with ROUTER._request_priority(True):
+            snapshot = ROUTER._request_priority_snapshot()
+            self.assertEqual(snapshot["background_requests"], 1)
+            self.assertEqual(snapshot["foreground_requests"], 0)
+
+        self.assertEqual(
+            ROUTER._request_priority_snapshot(),
+            {
+                "foreground_requests": 0,
+                "background_requests": 0,
+                "background_preempted": False,
+            },
+        )
+
+    def test_cancel_shuts_down_the_registered_upstream_socket(self) -> None:
+        upstream, peer = socket.socketpair()
+        try:
+            with ROUTER._local_cancel_lease("session-a") as lease:
+                lease.attach(upstream)
+                self.assertEqual(ROUTER._cancel_local_requests("session-a"), 1)
+                peer.settimeout(1)
+                self.assertEqual(peer.recv(1), b"")
+        finally:
+            upstream.close()
+            peer.close()
+
+    def test_stream_write_stops_when_the_session_is_cancelled(self) -> None:
+        handler_socket, peer = socket.socketpair()
+        try:
+            handler = object.__new__(ROUTER.RouterHandler)
+            handler.connection = handler_socket
+            handler._local_cancel_event = threading.Event()
+            handler._local_cancel_event.set()
+
+            with self.assertRaises(ConnectionResetError):
+                handler._write_stream_bytes(b"data: cancelled\n\n")
+        finally:
+            handler_socket.close()
+            peer.close()
+
+    def test_local_default_requests_keep_auto_reasoning_and_preserve_tools(self) -> None:
         payload = {
             "model": "claude-local-solstice",
             "messages": [{"role": "user", "content": "hello"}],
@@ -115,12 +241,31 @@ class ModelRouterTests(unittest.TestCase):
         converted = ROUTER._anthropic_to_openai(payload, stream=True)
 
         self.assertEqual(payload["thinking"]["type"], "enabled")
-        self.assertGreaterEqual(payload["thinking"]["budget_tokens"], 2_048)
-        self.assertEqual(payload["output_config"], {"effort": "7"})
+        self.assertEqual(payload["thinking"]["budget_tokens"], 2_048)
+        self.assertNotIn("output_config", payload)
         self.assertEqual(converted["chat_template_kwargs"]["enable_thinking"], True)
-        self.assertEqual(converted["chat_template_kwargs"]["reasoning_effort"], "7")
+        self.assertNotIn("reasoning_effort", converted["chat_template_kwargs"])
+        self.assertEqual(converted["thinking_budget"], 2_048)
         self.assertEqual(converted["tools"][0]["function"]["name"], "status")
         self.assertEqual(converted["stream_options"], {"include_usage": True})
+
+    def test_explicit_high_reasoning_profile_remains_available(self) -> None:
+        payload = {
+            "model": "claude-local-solstice",
+            "messages": [{"role": "user", "content": "hello"}],
+            "max_tokens": 16_000,
+        }
+        with mock.patch.object(ROUTER, "LOCAL_MODELS_REASONING_DEFAULT", "high"):
+            ROUTER._prepare_local_payload(
+                payload,
+                ROUTER.MODELS["claude-local-solstice"],
+            )
+        converted = ROUTER._anthropic_to_openai(payload)
+
+        self.assertEqual(payload["thinking"]["budget_tokens"], 8_000)
+        self.assertEqual(payload["output_config"], {"effort": "7"})
+        self.assertEqual(converted["thinking_budget"], 8_000)
+        self.assertEqual(converted["chat_template_kwargs"]["reasoning_effort"], "7")
 
     def test_gemma_default_enables_its_boolean_reasoning(self) -> None:
         payload = {
@@ -150,15 +295,29 @@ class ModelRouterTests(unittest.TestCase):
         self.assertEqual(payload["thinking"], {"type": "disabled"})
         self.assertNotIn("output_config", payload)
 
+    def test_lfm_omits_lmstudio_tool_choice_incompatibility(self) -> None:
+        payload = {
+            "model": "claude-lfm2.5-2.6b-local",
+            "messages": [{"role": "user", "content": "hello"}],
+            "tool_choice": {"type": "auto"},
+        }
+        ROUTER._prepare_local_payload(
+            payload,
+            ROUTER.MODELS["claude-lfm2.5-2.6b-local"],
+        )
+
+        self.assertNotIn("tool_choice", payload)
+
     def test_bonsai_high_maps_to_its_xhigh_level(self) -> None:
         payload = {
             "model": "claude-local-bonsai",
             "messages": [{"role": "user", "content": "hello"}],
         }
-        ROUTER._prepare_local_payload(
-            payload,
-            ROUTER.MODELS["claude-local-bonsai"],
-        )
+        with mock.patch.object(ROUTER, "LOCAL_MODELS_REASONING_DEFAULT", "high"):
+            ROUTER._prepare_local_payload(
+                payload,
+                ROUTER.MODELS["claude-local-bonsai"],
+            )
         converted = ROUTER._anthropic_to_openai(payload)
 
         self.assertEqual(payload["output_config"], {"effort": "xhigh"})
@@ -234,6 +393,72 @@ class ModelRouterTests(unittest.TestCase):
         self.assertEqual(response["stop_reason"], "tool_use")
         self.assertEqual(response["content"][0]["name"], "status")
         self.assertEqual(response["content"][0]["input"], {"detail": True})
+
+    def test_assistant_thinking_round_trips_as_reasoning_content(self) -> None:
+        request = {
+            "model": "claude-local-solstice",
+            "messages": [
+                {
+                    "role": "assistant",
+                    "content": [
+                        {"type": "thinking", "thinking": "verified reasoning", "signature": ""},
+                        {"type": "text", "text": "final"},
+                    ],
+                }
+            ],
+        }
+
+        converted = ROUTER._anthropic_to_openai(request)
+
+        self.assertEqual(converted["messages"][0]["reasoning_content"], "verified reasoning")
+        self.assertEqual(converted["messages"][0]["content"], "final")
+
+    def test_nonstream_reasoning_becomes_a_thinking_block(self) -> None:
+        body = ROUTER._json_bytes(
+            {
+                "choices": [
+                    {
+                        "message": {
+                            "reasoning_content": "private reasoning",
+                            "content": "answer",
+                        },
+                        "finish_reason": "stop",
+                    }
+                ],
+                "usage": {"prompt_tokens": 3, "completion_tokens": 2},
+            }
+        )
+
+        status, response = ROUTER._openai_to_anthropic(body, "claude-local-solstice")
+
+        self.assertEqual(status, 200)
+        self.assertEqual(
+            response["content"][:2],
+            [
+                {"type": "thinking", "thinking": "private reasoning", "signature": ""},
+                {"type": "text", "text": "answer"},
+            ],
+        )
+
+    def test_stream_reasoning_is_forwarded_before_text(self) -> None:
+        handler = object.__new__(ROUTER.RouterHandler)
+        events: list[tuple[str, dict]] = []
+        lines = [
+            b'data: {"choices":[{"delta":{"reasoning_content":"think"},"finish_reason":null}]}\n',
+            b'data: {"choices":[{"delta":{"content":"answer"},"finish_reason":"stop"}],'
+            b'"usage":{"prompt_tokens":3,"completion_tokens":2}}\n',
+            b"data: [DONE]\n",
+        ]
+        handler._start_stream = mock.Mock()
+        handler._write_sse = lambda event, payload: events.append((event, payload))
+        handler._iter_upstream_lines = lambda _response: iter(lines)
+
+        handler._relay_openai_stream(object(), "claude-local-solstice")
+
+        starts = [payload["content_block"]["type"] for name, payload in events if name == "content_block_start"]
+        deltas = [payload["delta"]["type"] for name, payload in events if name == "content_block_delta"]
+        self.assertEqual(starts, ["thinking", "text"])
+        self.assertEqual(deltas, ["thinking_delta", "signature_delta", "text_delta"])
 
     def test_byte_stream_stops_its_reader_when_the_consumer_closes(self) -> None:
         handler = object.__new__(ROUTER.RouterHandler)
@@ -429,13 +654,57 @@ class ModelRouterTests(unittest.TestCase):
             mock.patch.object(
                 ROUTER,
                 "_lmstudio_loaded_instances",
-                return_value=_resident(("google/gemma-4-12b", 262_144)),
+                return_value=_resident(
+                    ("google/gemma-4-12b", 262_144),
+                    (ROUTER.LMSTUDIO_BACKGROUND_MODEL, 131_072),
+                ),
             ),
             mock.patch.object(ROUTER.subprocess, "run") as run,
         ):
             ROUTER._ensure_lmstudio_model("google/gemma-4-12b", 262_144)
 
         run.assert_not_called()
+
+    def test_background_model_loads_beside_one_foreground_model(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            lms_bin = root / "lms"
+            lms_bin.touch()
+            completed = subprocess.CompletedProcess([], 0, "", "")
+            foreground = "lfm2.5-24b-a2b-mlx"
+
+            with (
+                mock.patch.dict(os.environ, {"LMSTUDIO_LMS_BIN": str(lms_bin)}),
+                mock.patch.object(
+                    ROUTER,
+                    "_lmstudio_loaded_instances",
+                    side_effect=[
+                        _resident((foreground, 131_072)),
+                        _resident((foreground, 131_072)),
+                        _resident(
+                            (foreground, 131_072),
+                            (ROUTER.LMSTUDIO_BACKGROUND_MODEL, 131_072),
+                        ),
+                    ],
+                ),
+                mock.patch.object(ROUTER, "_lmstudio_temp_dir", return_value=root / "temp"),
+                mock.patch.object(ROUTER.subprocess, "run", return_value=completed) as run,
+            ):
+                ROUTER._ensure_lmstudio_model(ROUTER.LMSTUDIO_BACKGROUND_MODEL, 131_072)
+
+            self.assertEqual(
+                run.call_args_list[0].args[0][:4],
+                [
+                    str(lms_bin),
+                    "load",
+                    ROUTER.LMSTUDIO_BACKGROUND_MODEL,
+                    "--context-length",
+                ],
+            )
+            self.assertNotIn(
+                [str(lms_bin), "unload", foreground],
+                [call.args[0] for call in run.call_args_list],
+            )
 
     def test_lmstudio_reloads_same_model_when_context_is_too_small(self) -> None:
         with tempfile.TemporaryDirectory() as raw:

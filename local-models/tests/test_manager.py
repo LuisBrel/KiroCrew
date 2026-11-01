@@ -19,8 +19,10 @@ import manager  # noqa: E402
     [
         ("lightning", "nemotron-3.5-lightning-30b-a3b"),
         ("nemotron-3.5-lightning-30b-a3b-mtp", "nemotron-3.5-lightning-30b-a3b-mtp"),
-        ("qwen3.8-27b-solstice-oq8e", "qwen3.8-27b-solstice-oq4e"),
-        ("qwen3.8-flash-next", "qwen3.8-flash-next"),
+        ("qwen3.8-27b-solstice-oq6e", "qwen3.8-27b-solstice-oq6e"),
+        ("solstice-q6", "qwen3.8-27b-solstice-oq6e"),
+        ("qwen36", "qwen3.6-35b-a3b-oq4e-mtp"),
+        ("qwen3.6-35b-a3b", "qwen3.6-35b-a3b-oq4e-mtp"),
     ],
 )
 def test_canonical_model_preserves_compatibility_aliases(value: str, expected: str) -> None:
@@ -41,7 +43,8 @@ def test_all_is_only_accepted_for_stop() -> None:
 def test_supervisor_environment_is_credential_free() -> None:
     env = manager._supervisor_env()
     assert env["QWEN_WORKSPACE"] == str(manager.RUNTIME_DIR)
-    assert env["QWEN_IDLE_TTL_FLASH_SECONDS"] == "3600"
+    assert "QWEN_IDLE_TTL_OMLX_SECONDS" in env
+    assert "QWEN_IDLE_TTL_FLASH_SECONDS" not in env
     assert not any("KEY" in key or "TOKEN" in key or "SECRET" in key for key in env)
 
 
@@ -49,10 +52,10 @@ def test_launch_agent_uses_the_local_models_service_label() -> None:
     assert manager.LAUNCH_AGENT.name == "com.luisbrel.kirocrew-local-models.plist"
 
 
-def test_install_service_keeps_the_flash_ttl_configurable() -> None:
+def test_install_service_keeps_no_retired_flash_configuration() -> None:
     installer = (APP_ROOT / "setup" / "install-service.sh").read_text(encoding="utf-8")
-    assert 'FLASH_TTL="${QWEN_IDLE_TTL_FLASH_SECONDS:-3600}"' in installer
-    assert "QWEN_IDLE_TTL_FLASH_SECONDS=$FLASH_TTL" in installer
+    assert "QWEN_IDLE_TTL_FLASH_SECONDS" not in installer
+    assert "qwen3.8-flash-next" not in installer
 
 
 def test_bonsai_uses_the_vendor_recommended_turbo_profile() -> None:
@@ -63,10 +66,47 @@ def test_bonsai_uses_the_vendor_recommended_turbo_profile() -> None:
     assert "--profile sustained" not in launcher
 
 
+def test_bolt_reapplies_the_lilicorr_compatibility_patch() -> None:
+    launcher = (APP_ROOT / "runtime" / "qwen" / "launchers" / "bolt-server.sh").read_text(
+        encoding="utf-8"
+    )
+    assert "lilicorr-drafter-patch.py" in launcher
+    assert "--apply" in launcher
+
+
 def test_advertised_lightning_id_matches_kirocrew_provider() -> None:
     ids = {model["id"] for model in manager.ADVERTISED_MODELS}
     assert "nemotron-3.5-lightning-30b-a3b-mtp" in ids
     assert "nemotron-3.5-lightning-30b-a3b" not in ids
+
+
+def test_unavailable_flash_route_is_not_advertised() -> None:
+    ids = {model["id"] for model in manager.ADVERTISED_MODELS}
+    assert "qwen3.8-flash-next" not in ids
+
+
+def test_advertised_solstice_quantizations_are_distinct_routes() -> None:
+    ids = {model["id"] for model in manager.ADVERTISED_MODELS}
+    assert "qwen3.8-27b-solstice-oq4e" in ids
+    assert "qwen3.8-27b-solstice-oq6e" in ids
+    assert "qwen3.8-27b-solstice-oq8e" not in ids
+
+
+def test_advertised_qwen36_uses_the_exact_mtp_checkpoint() -> None:
+    advertised = {model["id"]: model for model in manager.ADVERTISED_MODELS}
+    model = advertised["qwen3.6-35b-a3b-oq4e-mtp"]
+    assert model["context"] == 262_144
+    assert model["owner"] == "nemotron-3.5-bolt-74b-a9b"
+    assert model["weight"] == "shared-oMLX"
+
+
+def test_stack_doctor_requires_reasoning_to_remain_enabled() -> None:
+    doctor = (APP_ROOT / "runtime" / "qwen" / "stack-doctor.sh").read_text(
+        encoding="utf-8"
+    )
+    assert "if models.get(k, {}).get('enable_thinking') is not True" in doctor
+    assert "pinned enable_thinking=false" not in doctor
+    assert "enable_thinking not pinned on for:" in doctor
 
 
 def test_action_timeout_covers_the_supervisor_stop_window() -> None:
@@ -103,4 +143,19 @@ def test_unload_targets_the_route_endpoint() -> None:
         method="POST",
         body={"model": "qwen3.8-27b-solstice-oq4e"},
         timeout=manager.ACTION_TIMEOUT,
+    )
+
+
+def test_idle_ttl_targets_the_owner_config_endpoint() -> None:
+    with (
+        patch.object(manager, "ensure_supervisor"),
+        patch.object(manager, "_request_json", return_value={"ok": True}) as request,
+    ):
+        assert manager.set_idle_ttl("solstice-q6", 300) == {"ok": True}
+
+    request.assert_called_once_with(
+        "/config/idle-ttl",
+        method="POST",
+        body={"owner": "qwen3.8-27b-solstice-oq6e", "seconds": 300.0},
+        timeout=manager.STATUS_TIMEOUT,
     )

@@ -23,6 +23,14 @@ if [ -f "$PATCHER" ] && ! python3 "$PATCHER" --check >/dev/null 2>&1; then
     && echo "bolt: patch re-applied; this start will use the drafter" \
     || echo "bolt: WARNING could not re-apply the patch; starting undrafted"
 fi
+DRAFTER_PATCHER="$DIR/lilicorr-drafter-patch.py"
+if [ -f "$DRAFTER_PATCHER" ] && ! python3 "$DRAFTER_PATCHER" --check >/dev/null 2>&1; then
+  echo "bolt: LiLiCorr selector compatibility patch missing -- re-applying"
+  python3 "$DRAFTER_PATCHER" --apply >/dev/null 2>&1 || {
+    echo "bolt: ERROR LiLiCorr patch could not be applied; refusing to start an unstable drafter" >&2
+    exit 1
+  }
+fi
 if ! ls /opt/homebrew/Cellar/omlx/*/libexec/lib/python*/site-packages/omlx/custom_kernels/quant_matmul/*.so >/dev/null 2>&1; then
   echo "bolt: WARNING custom kernels missing -- run: brew reinstall omlx --with-custom-kernel"
 fi

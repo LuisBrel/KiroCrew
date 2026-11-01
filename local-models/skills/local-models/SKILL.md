@@ -13,10 +13,11 @@ turn has completed.
 
 - Supervisor: `127.0.0.1:8199`
 - OpenAI-compatible provider surface: `http://127.0.0.1:8199/v1`
-- Advertised routes include Flash-Next, Bolt, Lightning, Solstice, and Bonsai.
-- Bolt, Lightning, and Solstice share the oMLX server on port 8095, but each
-  route has its own loaded/unloaded state.
-- Flash-Next is a heavy owner and is mutually exclusive with the oMLX owner.
+- Advertised routes include Bolt, Lightning, Qwen3.6 oQ4e MTP, Solstice Q4,
+  Solstice Q6, and Bonsai.
+- Bolt, Lightning, Qwen3.6, and both Solstice routes share the oMLX server on
+  port 8095, but each route has its own loaded/unloaded state.
+- The oMLX owner is heavy; do not assume aliases are separately resident.
 - Load is complete only when the requested route reports `loaded: true`.
 - Unload model frees one route; stop all servers stops owner processes.
 - Lifecycle actions are serialized; do not retry a slow stop as if it failed.

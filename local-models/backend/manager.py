@@ -25,29 +25,23 @@ STATUS_TIMEOUT = 3
 ACTION_TIMEOUT = 360
 
 MODEL_ALIASES = {
-    "flash": "qwen3.8-flash-next",
-    "flash-next": "qwen3.8-flash-next",
-    "qwen3.8-flash-next": "qwen3.8-flash-next",
     "bolt": "nemotron-3.5-bolt-74b-a9b",
     "nemotron-3.5-bolt-74b-a9b": "nemotron-3.5-bolt-74b-a9b",
     "lightning": "nemotron-3.5-lightning-30b-a3b",
     "nemotron-3.5-lightning-30b-a3b-mtp": "nemotron-3.5-lightning-30b-a3b-mtp",
     "nemotron-3.5-lightning-30b-a3b": "nemotron-3.5-lightning-30b-a3b",
     "solstice": "qwen3.8-27b-solstice-oq4e",
+    "solstice-q6": "qwen3.8-27b-solstice-oq6e",
     "qwen3.8-27b-solstice-oq4e": "qwen3.8-27b-solstice-oq4e",
-    "qwen3.8-27b-solstice-oq8e": "qwen3.8-27b-solstice-oq4e",
+    "qwen3.8-27b-solstice-oq6e": "qwen3.8-27b-solstice-oq6e",
+    "qwen36": "qwen3.6-35b-a3b-oq4e-mtp",
+    "qwen3.6-35b-a3b": "qwen3.6-35b-a3b-oq4e-mtp",
+    "qwen3.6-35b-a3b-oq4e-mtp": "qwen3.6-35b-a3b-oq4e-mtp",
     "bonsai": "ternary-bonsai-2-27b",
     "ternary-bonsai-2-27b": "ternary-bonsai-2-27b",
 }
 
 ADVERTISED_MODELS = [
-    {
-        "id": "qwen3.8-flash-next",
-        "label": "Qwen3.8 Flash-Next",
-        "owner": "qwen3.8-flash-next",
-        "context": 262_144,
-        "weight": "heavy",
-    },
     {
         "id": "nemotron-3.5-bolt-74b-a9b",
         "label": "Nemotron 3.5 Bolt 74B",
@@ -67,6 +61,20 @@ ADVERTISED_MODELS = [
         "label": "Qwen3.8 Solstice 27B Q4",
         "owner": "nemotron-3.5-bolt-74b-a9b",
         "context": 1_048_576,
+        "weight": "shared-oMLX",
+    },
+    {
+        "id": "qwen3.8-27b-solstice-oq6e",
+        "label": "Qwen3.8 Solstice 27B Q6",
+        "owner": "nemotron-3.5-bolt-74b-a9b",
+        "context": 1_048_576,
+        "weight": "shared-oMLX",
+    },
+    {
+        "id": "qwen3.6-35b-a3b-oq4e-mtp",
+        "label": "Qwen3.6 35B A3B oQ4e MTP",
+        "owner": "nemotron-3.5-bolt-74b-a9b",
+        "context": 262_144,
         "weight": "shared-oMLX",
     },
     {
@@ -113,6 +121,7 @@ def _runtime_files() -> list[Path]:
         BUNDLED_RUNTIME / "qwenctl",
         BUNDLED_RUNTIME / "stack-doctor.sh",
         BUNDLED_RUNTIME / "omlx-dflash-patch.py",
+        BUNDLED_RUNTIME / "lilicorr-drafter-patch.py",
         *launchers,
     ]
 
@@ -171,7 +180,6 @@ def _supervisor_env() -> dict[str, str]:
         "PATH": "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin",
         "QWEN_WORKSPACE": str(RUNTIME_DIR),
         "QWEN_SUPERVISOR_LOG": str(LOG_PATH),
-        "QWEN_IDLE_TTL_FLASH_SECONDS": os.environ.get("QWEN_IDLE_TTL_FLASH_SECONDS", "3600"),
         "QWEN_IDLE_TTL_OMLX_SECONDS": os.environ.get("QWEN_IDLE_TTL_OMLX_SECONDS", "3600"),
         "PYTHONUNBUFFERED": "1",
     }
@@ -274,6 +282,22 @@ def unload_model(model: object) -> dict[str, Any]:
     )
 
 
+def set_idle_ttl(owner: object, seconds: object) -> dict[str, Any]:
+    """Persist an owner's idle-unload interval in the supervisor runtime."""
+    canonical = canonical_model(owner)
+    try:
+        ttl = float(seconds)
+    except (TypeError, ValueError) as exc:
+        raise SupervisorError("idle TTL must be a number") from exc
+    ensure_supervisor()
+    return _request_json(
+        "/config/idle-ttl",
+        method="POST",
+        body={"owner": canonical, "seconds": ttl},
+        timeout=STATUS_TIMEOUT,
+    )
+
+
 def doctor() -> dict[str, Any]:
     checks: list[dict[str, Any]] = []
 
@@ -284,11 +308,6 @@ def doctor() -> dict[str, Any]:
     add("runtime", (RUNTIME_DIR / "qwen_supervisor.py").is_file(), str(RUNTIME_DIR))
     add("model store", (Path.home() / "models").is_dir(), str(Path.home() / "models"))
     add("oMLX", Path("/opt/homebrew/opt/omlx/bin/omlx").is_file(), "Homebrew oMLX")
-    add(
-        "Flash-Next engine",
-        (Path.home() / "runtime" / "unsloth" / "llama.cpp" / "build" / "bin" / "llama-server").is_file(),
-        "llama-server",
-    )
     if is_healthy():
         try:
             current = _request_json("/status")

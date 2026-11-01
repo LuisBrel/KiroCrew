@@ -124,6 +124,8 @@ class Handler(BaseHTTPRequestHandler):
                 result = manager.ensure_model(payload.get("model"), payload.get("wait", 20))
             elif route == "/unload":
                 result = manager.unload_model(payload.get("model"))
+            elif route == "/config/idle-ttl":
+                result = manager.set_idle_ttl(payload.get("owner"), payload.get("seconds"))
             elif route == "/stop":
                 result = manager.stop_model(payload.get("model", "all"))
             else:

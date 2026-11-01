@@ -78,8 +78,7 @@ fi
 # ------------------------------------------------------- 2. expected servers
 say "== 2. model servers and their ports =="
 # port|label|process-pattern
-EXPECTED="8090|Flash-Next (llama.cpp)|llama-server
-8095|Bolt/Lightning/Solstice (oMLX)|omlx-server
+EXPECTED="8095|Bolt/Lightning/Solstice (oMLX)|omlx-server
 8097|Bonsai (MTPLX)|mtplx"
 
 while IFS='|' read -r PORT LABEL PATTERN; do
@@ -108,7 +107,7 @@ done <<< "$EXPECTED"
 say "== 3. pidfiles vs reality =="
 FOUND_PIDFILE=0
 # pidfile -> the port its server must own
-for PAIR in "server.pid:8090" "bolt.pid:8095" "bonsai.pid:8097"; do
+for PAIR in "bolt.pid:8095" "bonsai.pid:8097"; do
   F="$WORK/${PAIR%%:*}"
   PORT_FOR="${PAIR##*:}"
   [ -f "$F" ] || continue
@@ -141,20 +140,12 @@ done
 say "== 4. supervisor :8199 =="
 if curl -sf -m 3 "$SUP/healthz" >/dev/null 2>&1; then
   ok "healthz ok"
-  IDS="nemotron-3.5-bolt-74b-a9b nemotron-3.5-lightning-30b-a3b qwen3.8-27b-solstice-oq4e ternary-bonsai-2-27b qwen3.8-flash-next"
+  IDS="nemotron-3.5-bolt-74b-a9b nemotron-3.5-lightning-30b-a3b qwen3.8-27b-solstice-oq4e qwen3.8-27b-solstice-oq6e qwen3.6-35b-a3b-oq4e-mtp ternary-bonsai-2-27b"
   for M in $IDS; do
     R=$(curl -s -m 5 -X POST "$SUP/touch" -H 'content-type: application/json' -d "{\"model\":\"$M\"}" 2>/dev/null)
     case "$R" in
       *'"ok": true'*) ok "knows $M" ;;
       *) warn "rejects $M -> $R" ;;
-    esac
-  done
-  # Retired ids must keep resolving or saved sessions break.
-  for M in qwen3.8-27b-solstice-oq8e; do
-    R=$(curl -s -m 5 -X POST "$SUP/touch" -H 'content-type: application/json' -d "{\"model\":\"$M\"}" 2>/dev/null)
-    case "$R" in
-      *'"ok": true'*) ok "still accepts retired id $M" ;;
-      *) warn "rejects retired id $M -> $R (saved sessions will fail)" ;;
     esac
   done
 else
@@ -215,10 +206,9 @@ if [ -f "$PATCHER" ]; then
   fi
 fi
 
-# The thinking pin is the ONLY thing that keeps Lightning fast: its template
-# defaults to reasoning, and Kiro Crew never sends an effort for qwen sessions
-# (ACP_BACKENDS_EFFORT_VIA_CONFIG_OPTION excludes it), so nothing else overrides
-# it. Losing this file silently doubles response latency.
+# Reasoning is a hard operator requirement. Keep every oMLX profile explicitly
+# enabled so the server default, direct callers and fallback paths never turn it
+# off. The router still supplies a bounded per-request budget.
 THINK=$(python3 -c "
 import json, os, sys
 p = os.path.expanduser('~/.omlx/model_settings.json')
@@ -229,15 +219,17 @@ except Exception:
 models = d.get('models', {})
 bad = [k for k in ('nemotron-3.5-bolt-74b-a9b',
                    'nemotron-3.5-lightning-30b-a3b-mtp',
-                   'solstice-27b-oQ4e')
-       if models.get(k, {}).get('enable_thinking') is not False]
+                   'solstice-27b-oQ4e',
+                   'solstice-27b-oQ6e',
+                   'qwen3.6-35b-a3b-oq4e-mtp')
+       if models.get(k, {}).get('enable_thinking') is not True]
 print(','.join(bad) if bad else 'OK')
 " 2>/dev/null)
 case "$THINK" in
-  OK) ok "all three oMLX models pinned enable_thinking=false" ;;
-  MISSING) warn "model_settings.json unreadable -- Lightning will reason by default" ;;
+  OK) ok "all five oMLX models pinned enable_thinking=true" ;;
+  MISSING) warn "model_settings.json unreadable -- reasoning state is unknown" ;;
   "") warn "could not read the thinking pins" ;;
-  *) warn "enable_thinking not pinned off for: $THINK" ;;
+  *) warn "enable_thinking not pinned on for: $THINK" ;;
 esac
 
 # -------------------------------------------------------------- 8. memory

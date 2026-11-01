@@ -9,6 +9,12 @@ export type LocalModel = {
 export type SupervisorStatus = {
   ok?: boolean
   ttl?: number
+  ttl_config_path?: string
+  ttl_controls?: Record<string, {
+    label?: string
+    models?: string[]
+    seconds?: number
+  }>
   models?: Record<string, {
     port?: number
     state?: string
@@ -17,6 +23,7 @@ export type SupervisorStatus = {
     ttl?: number
     aliases?: string[]
     active_requests?: number
+    last_error?: string | null
   }>
   routes?: Record<string, {
     owner?: string
@@ -26,6 +33,7 @@ export type SupervisorStatus = {
     active_requests?: number
     last_used?: number | null
     ttl?: number
+    last_error?: string | null
   }>
   advertised?: LocalModel[]
   runtime?: { workspace?: string; service?: string; proxy?: string }
@@ -46,6 +54,7 @@ export function modelState(status: SupervisorStatus | null, model: LocalModel) {
     ttl: route?.ttl ?? owner?.ttl,
     lastUsed: route?.last_used ?? owner?.last_used,
     activeRequests: route?.active_requests ?? owner?.active_requests ?? 0,
+    lastError: route?.last_error ?? owner?.last_error ?? '',
   }
 }
 

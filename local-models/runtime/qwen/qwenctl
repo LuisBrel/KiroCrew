@@ -8,22 +8,23 @@
 # Contract: AUTONOMY-SPEC.md (v1). Ports/names/JSON shapes are fixed there.
 #
 # Usage:
-#   qwenctl status                       show the 3 servers (state/pid/last_used/ttl)
-#   qwenctl ensure  <model|flash|bolt|lightning|solstice|bonsai> load a model
+#   qwenctl status                       show model routes (state/pid/last_used/ttl)
+#   qwenctl ensure  <model|bolt|lightning|solstice|solstice-q6|qwen36|bonsai> load a model
 #   qwenctl unload  <model>              unload one oMLX route
 #   qwenctl stop    <model|all>          stop owner servers
 #   qwenctl ttl                          show idle TTL + how to change it
 #   qwenctl logs   [n]                   tail the supervisor log (default 50)
 #
-# Aliases: flash     -> qwen3.8-flash-next
-#          bolt      -> nemotron-3.5-bolt-74b-a9b
+# Aliases: bolt      -> nemotron-3.5-bolt-74b-a9b
 #          lightning -> nemotron-3.5-lightning-30b-a3b-mtp
 #          solstice  -> qwen3.8-27b-solstice-oq4e
+#          solstice-q6 -> qwen3.8-27b-solstice-oq6e
+#          qwen36    -> qwen3.6-35b-a3b-oq4e-mtp
 #          bonsai    -> ternary-bonsai-2-27b
 #
-# bolt/lightning/solstice share ONE oMLX process on :8095. `ensure` starts that
-# server and loads the exact requested route. `unload` frees just that route;
-# `stop` stops the whole :8095 server.
+# bolt/lightning/solstice/qwen36 share ONE oMLX process on :8095. `ensure`
+# starts that server and loads the exact requested route. `unload` frees just
+# that route; `stop` stops the whole :8095 server.
 set -uo pipefail
 
 DIR="${QWEN_DIR:-${KIROCREW_HOME:-$HOME/.kiro/crew}/apps/local-models/data/runtime}"
@@ -32,19 +33,21 @@ LOGFILE="${QWEN_SUPERVISOR_LOG:-$DIR/supervisor.log}"
 PLIST="$HOME/Library/LaunchAgents/com.luisbrel.kirocrew-local-models.plist"
 STOP_TIMEOUT="${QWEN_STOP_TIMEOUT_SECONDS:-360}"
 
-FLASH="qwen3.8-flash-next"
 BOLT="nemotron-3.5-bolt-74b-a9b"
 LIGHTNING="nemotron-3.5-lightning-30b-a3b-mtp"
 SOLSTICE="qwen3.8-27b-solstice-oq4e"
+SOLSTICE_Q6="qwen3.8-27b-solstice-oq6e"
+QWEN36="qwen3.6-35b-a3b-oq4e-mtp"
 BONSAI="ternary-bonsai-2-27b"
 
 # Resolve an id or a friendly alias to a canonical model id ("" if unknown).
 alias_for() {
   case "${1:-}" in
-    flash|flash-next|qwen3.8-flash-next)            echo "$FLASH" ;;
     bolt|nemotron-3.5-bolt-74b-a9b)                 echo "$BOLT" ;;
     lightning|nemotron-3.5-lightning-30b-a3b|nemotron-3.5-lightning-30b-a3b-mtp) echo "$LIGHTNING" ;;
-    solstice|qwen3.8-27b-solstice-oq4e|qwen3.8-27b-solstice-oq8e) echo "$SOLSTICE" ;;
+    solstice|qwen3.8-27b-solstice-oq4e)            echo "$SOLSTICE" ;;
+    solstice-q6|qwen3.8-27b-solstice-oq6e)        echo "$SOLSTICE_Q6" ;;
+    qwen36|qwen3.6-35b-a3b|qwen3.6-35b-a3b-oq4e-mtp) echo "$QWEN36" ;;
     bonsai|ternary-bonsai-2-27b)                    echo "$BONSAI" ;;
     *)                                              echo "" ;;
   esac
@@ -95,14 +98,13 @@ for mid, m in (routes or models).items():
 cmd_ensure() {
   local raw="${1:-}" model wait resp code body
   if [ -z "$raw" ]; then
-    echo "usage: qwenctl ensure <model|flash|bolt|lightning|solstice|bonsai>" >&2; return 2
+    echo "usage: qwenctl ensure <model|bolt|lightning|solstice|solstice-q6|qwen36|bonsai>" >&2; return 2
   fi
   model="$(alias_for "$raw")"
   if [ -z "$model" ]; then
-    echo "qwenctl: unknown model '$raw' (try: flash|bolt|lightning|solstice|bonsai)" >&2; return 2
+    echo "qwenctl: unknown model '$raw' (try: bolt|lightning|solstice|solstice-q6|qwen36|bonsai)" >&2; return 2
   fi
-  # Budget: 90s for the heavy Flash-Next, 60s for the MLX ids (per contract).
-  if [ "$model" = "$FLASH" ]; then wait=90; else wait=60; fi
+  wait=60
   echo "loading $model (up to ${wait}s)…"
   resp="$(curl -sS --max-time "$((wait + 10))" -w '\n%{http_code}' \
             -X POST "$SUP/ensure" -H 'Content-Type: application/json' \
@@ -133,7 +135,7 @@ print("%s: %s (%s after %.1fs)" % (
 cmd_unload() {
   local raw="${1:-}" target resp code body
   if [ -z "$raw" ]; then
-    echo "usage: qwenctl unload <model|flash|bolt|lightning|solstice|bonsai>" >&2; return 2
+    echo "usage: qwenctl unload <model|bolt|lightning|solstice|solstice-q6|qwen36|bonsai>" >&2; return 2
   fi
   target="$(alias_for "$raw")"
   if [ -z "$target" ]; then
@@ -167,7 +169,7 @@ cmd_stop() {
   else
     target="$(alias_for "$raw")"
     if [ -z "$target" ]; then
-      echo "qwenctl: unknown model '$raw' (try: flash|bolt|lightning|solstice|bonsai|all)" >&2; return 2
+      echo "qwenctl: unknown model '$raw' (try: bolt|lightning|solstice|solstice-q6|qwen36|bonsai|all)" >&2; return 2
     fi
   fi
   resp="$(curl -sS --max-time "$STOP_TIMEOUT" -w '\n%{http_code}' \
@@ -230,7 +232,7 @@ usage: qwenctl {status | ensure <model> | unload <model> | stop <model|all> | do
            missing oMLX patches; add --fix to repair the safe ones
   logs [n] tail the supervisor log (default 50 lines)
 
-aliases: flash | bolt | lightning | solstice | bonsai  (bolt/lightning/solstice share :8095)
+aliases: bolt | lightning | solstice | solstice-q6 | qwen36 | bonsai  (shared oMLX routes use :8095)
 EOF
 }
 

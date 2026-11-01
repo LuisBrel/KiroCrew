@@ -16,13 +16,19 @@ The harness setting belongs to KiroCrew Core, not this app. Both
 `agent.acp_backend` and `agent.member_acp_backend` must be `claude` for dashboard
 sessions and crew-member sessions to use the same Claude Code path.
 
-The machine-local router gives reasoning-capable local models a fixed high
-thinking profile because KiroCrew does not expose an effort control for these
-custom Claude ids. Gemma uses its Off/On switch, Bonsai maps high to `xhigh`,
-Solstice maps high to its own L7 mode, Qwen/Flash and Nemotron use template
-thinking, and LFM remains thinking-off because it exposes no reasoning control.
-Set `LOCAL_MODELS_REASONING_DEFAULT=off` for the router process to disable local
-thinking globally without changing KiroCrew.
+The machine-local router keeps reasoning enabled for every route that exposes
+it. Its default `auto` profile leaves model-native effort and early exit intact
+and sends a bounded 1,024-2,048-token thinking budget. Gemma uses its On/Off
+control, Solstice and Bonsai retain their template-selected depth, and
+Nemotron uses template thinking. The optional `high` profile forces the
+model-specific high setting. LFM exposes no reasoning control, so it remains a
+tool-use model rather than being mislabeled as reasoning-capable.
+
+LM Studio keeps the dedicated LFM 2.5 2.6B background worker resident beside at
+most one foreground LM Studio model. Foreground requests preempt a running
+background turn, and background work starts only while the user is idle, so
+KiroCrew maintenance cannot unload the chat model or make the next chat pay for
+a cold model load.
 
 ## Runtime locations
 
@@ -30,7 +36,7 @@ thinking globally without changing KiroCrew.
 - App runtime: `${KIROCREW_HOME:-$HOME/.kiro/crew}/apps/local-models/data/runtime`.
 - Shared models: the existing `$HOME/models` tree.
 - Supervisor: `127.0.0.1:8199`.
-- Required model servers: loopback ports 8090, 8095, and 8097.
+- Active model servers: loopback ports 8095 and 8097.
 
 The runtime directory is copied from the app bundle by the service installer and
 keeps logs and pidfiles only. Model files, oMLX, MTPLX, and llama.cpp remain
@@ -55,6 +61,7 @@ runtime logs. `--stop-only` stops it without removing the generated plist.
 qwenctl status
 qwenctl ensure lightning
 qwenctl unload solstice
+qwenctl ensure solstice-q6
 qwenctl stop all
 qwenctl doctor --check
 qwenctl logs 80
@@ -67,16 +74,26 @@ Server health is not model readiness. Status reads oMLX's route-level residency
 data, and `ensure` blocks until the exact requested model is loaded. `unload`
 frees one oMLX route; `stop` stops owner processes. Lifecycle actions are
 serialized, so a late stop confirmation cannot kill a newer server generation.
-The shared oMLX process serves Bolt, Lightning, and Solstice as independent
-weights. Before it loads a requested route, it unloads the other two routes so
-all three cannot consume memory at once; an in-flight sibling request blocks
-that eviction instead of being killed.
+The shared oMLX process serves Bolt, Lightning, Qwen3.6 oQ4e MTP, and the Q4
+and Q6 Solstice weights as independent routes. Before it loads a requested
+route, it unloads the other routes so they cannot consume memory at once; an
+in-flight sibling request blocks that eviction instead of being killed.
 
-Flash-Next and the oMLX owner default to a one-hour idle TTL so a short pause
-does not discard their warm model memory and prompt cache. Override them with
-`QWEN_IDLE_TTL_FLASH_SECONDS` and `QWEN_IDLE_TTL_OMLX_SECONDS`; `0` pins the
-owner until an explicit unload. Bonsai keeps the ten-minute global TTL because
-it reloads quickly. It runs MTPLX's vendor-recommended `turbo` profile, which
+The Qwen3.6 route is the `Jundot/Qwen3.6-35B-A3B-oQ4e-mtp` mixed-precision MLX
+checkpoint at immutable Hub revision
+`9a6caf2bc51145732b607aac8cd68ff915357439`. It includes the vision encoder and
+embedded MTP head. Its native context is 262,144 tokens. The route pins the
+model card's generation defaults (`temperature=1.0`, `top_p=0.95`,
+`top_k=20`), enables template thinking with a bounded 2,048-token budget, and
+enables native adaptive MTP rather than DFlash.
+
+The shared oMLX owner defaults to a one-hour idle TTL so a short pause does not
+discard its warm model memory and prompt cache. Override it with
+`QWEN_IDLE_TTL_OMLX_SECONDS`; `0` pins the owner until an explicit unload. The
+Local Models page can change the shared-oMLX and Bonsai intervals live; saved
+values are written to `idle_ttl.json` in the app runtime and survive service
+restarts. Bonsai keeps the ten-minute global TTL because it reloads quickly. It
+runs MTPLX's vendor-recommended `turbo` profile, which
 preserves long-context memory safety while using its faster verified decode
 kernels. `qwenctl stop all` waits up to 360 seconds because Metal
 teardown can be slow; override with `QWEN_STOP_TIMEOUT_SECONDS`.

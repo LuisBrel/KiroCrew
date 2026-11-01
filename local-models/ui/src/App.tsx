@@ -1,6 +1,6 @@
 import { useAppApi } from '@kirocrew/app-sdk'
 import { Badge, Btn, Card, CardTitle, PageHeader } from '@kirocrew/app-sdk/ui'
-import { Activity, Cpu, Play, RefreshCw, Square, Terminal } from 'lucide-react'
+import { Activity, CheckCircle2, Clock3, Cpu, Play, RefreshCw, Square, Terminal } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { modelState, stateVariant, type LocalModel, type SupervisorStatus } from './state'
 
@@ -14,6 +14,21 @@ function age(value?: number | null): string {
   return `${Math.floor(seconds / 3600)}h ago`
 }
 
+type Operation = {
+  kind: 'ensure' | 'unload' | 'stop' | 'ttl'
+  model: string
+  ok: boolean
+  verified: boolean
+  detail: string
+}
+
+function validTTL(raw: string): number | null {
+  const value = Number(raw)
+  if (!Number.isFinite(value)) return null
+  if (value === 0) return value
+  return value >= 30 && value <= 86_400 ? value : null
+}
+
 export default function LocalModels() {
   const api = useAppApi()
   const [status, setStatus] = useState<SupervisorStatus | null>(null)
@@ -22,45 +37,135 @@ export default function LocalModels() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState('')
   const [refreshing, setRefreshing] = useState(false)
+  const [lastOperation, setLastOperation] = useState<Operation | null>(null)
+  const [ttlDrafts, setTtlDrafts] = useState<Record<string, string>>({})
+  const [ttlDirty, setTtlDirty] = useState<Set<string>>(new Set())
 
-  const refresh = useCallback(async () => {
-    setRefreshing(true)
+  const refresh = useCallback(async (showSpinner = false) => {
+    if (showSpinner) setRefreshing(true)
     try {
       const next = await api.get(`${API}/status`)
       setStatus(next)
-      if (!error) setError('')
+      setError('')
+      return next as SupervisorStatus
     } catch (cause: any) {
       setError(cause?.message || 'Local-model status is unavailable.')
+      return null
     } finally {
-      setRefreshing(false)
+      if (showSpinner) setRefreshing(false)
     }
-  }, [api, error])
+  }, [api])
 
   useEffect(() => {
-    void refresh()
-    const timer = window.setInterval(() => void refresh(), 8_000)
+    void refresh(true)
+    const timer = window.setInterval(() => void refresh(false), 8_000)
     return () => window.clearInterval(timer)
   }, [refresh])
+
+  useEffect(() => {
+    const controls = status?.ttl_controls || {}
+    setTtlDrafts(previous => {
+      const next = { ...previous }
+      for (const [owner, control] of Object.entries(controls)) {
+        if (!ttlDirty.has(owner)) next[owner] = String(control.seconds ?? 0)
+      }
+      return next
+    })
+  }, [status?.ttl_controls, ttlDirty])
 
   const models = useMemo(
     () => Array.isArray(status?.advertised) ? status.advertised : [],
     [status],
   )
+  const ttlControls = useMemo(
+    () => Object.entries(status?.ttl_controls || {}),
+    [status?.ttl_controls],
+  )
+  const anyBusy = busy !== ''
 
   const act = async (kind: 'ensure' | 'unload' | 'stop', model: string) => {
+    if (anyBusy) return
     setBusy(`${kind}:${model}`)
     setError('')
+    setLastOperation(null)
+    let requestOk = false
     try {
       await api.post(`${API}/${kind}`, kind === 'ensure'
         ? { model, wait: 240 }
         : { model })
+      requestOk = true
     } catch (cause: any) {
-      // A heavy model may still be starting or unloading after the bounded HTTP
-      // request. The authoritative result is the next status poll.
       setError(cause?.message || `${kind} did not complete in the request window.`)
+    }
+    const observed = await refresh(false)
+    if (kind === 'stop') {
+      const verified = !!observed && models.every(item => !modelState(observed, item).loaded)
+      setLastOperation({
+        kind,
+        model: 'all servers',
+        ok: requestOk,
+        verified,
+        detail: verified ? 'No advertised model route remains loaded.' : 'A model route still reports loaded.',
+      })
+    } else {
+      const item = models.find(candidate => candidate.id === model)
+      const observedState = observed && item ? modelState(observed, item) : null
+      const expectedLoaded = kind === 'ensure'
+      const verified = !!observedState && observedState.loaded === expectedLoaded
+      setLastOperation({
+        kind,
+        model,
+        ok: requestOk,
+        verified,
+        detail: observedState
+          ? `Observed ${observedState.state}${observedState.activeRequests ? ` with ${observedState.activeRequests} active request(s)` : ''}.`
+          : 'The authoritative route state was unavailable.',
+      })
+    }
+    setBusy('')
+  }
+
+  const saveTTL = async (owner: string) => {
+    if (anyBusy) return
+    const seconds = validTTL(ttlDrafts[owner] ?? '')
+    if (seconds == null) {
+      setError('Idle unload must be 0 (pinned) or between 30 and 86400 seconds.')
+      return
+    }
+    setBusy(`ttl:${owner}`)
+    setError('')
+    setLastOperation(null)
+    try {
+      const result = await api.post(`${API}/config/idle-ttl`, { owner, seconds })
+      setStatus(previous => previous ? {
+        ...previous,
+        ttl_controls: result?.ttl_controls ?? previous.ttl_controls,
+      } : previous)
+      setTtlDirty(previous => {
+        const next = new Set(previous)
+        next.delete(owner)
+        return next
+      })
+      setLastOperation({
+        kind: 'ttl',
+        model: status?.ttl_controls?.[owner]?.label || owner,
+        ok: true,
+        verified: result?.seconds === seconds,
+        detail: result?.seconds === seconds
+          ? `Idle unload set to ${seconds === 0 ? 'manual only' : `${seconds}s`}.`
+          : 'The supervisor accepted the request without echoing the saved interval.',
+      })
+    } catch (cause: any) {
+      setError(cause?.message || 'Idle policy did not save.')
+      setLastOperation({
+        kind: 'ttl',
+        model: status?.ttl_controls?.[owner]?.label || owner,
+        ok: false,
+        verified: false,
+        detail: 'The existing idle policy remains in force.',
+      })
     } finally {
       setBusy('')
-      await refresh()
     }
   }
 
@@ -95,13 +200,13 @@ export default function LocalModels() {
         title="Local Models"
         subtitle="Private Qwen-family lifecycle behind KiroCrew's configured ACP harness."
         actions={<div className="flex flex-wrap gap-2">
-          <Btn onClick={() => void refresh()} disabled={refreshing}>
+          <Btn onClick={() => void refresh(true)} disabled={refreshing || anyBusy}>
             <RefreshCw className="lucide-inline" size={14} />
             {refreshing ? 'Refreshing' : 'Refresh'}
           </Btn>
           <Btn
             onClick={() => void act('stop', 'all')}
-            disabled={busy === 'stop:all'}
+            disabled={anyBusy || refreshing}
           >
             <Square className="lucide-inline" size={14} />
             {busy === 'stop:all' ? 'Stopping servers' : 'Stop all servers'}
@@ -112,6 +217,26 @@ export default function LocalModels() {
       {error && (
         <div className="mb-4 rounded-lg border border-warn/40 bg-warn/10 px-3 py-2.5 text-sm text-text">
           {error}
+        </div>
+      )}
+
+      {lastOperation && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="mb-4 flex items-start gap-2 rounded-lg border border-border bg-bg-hover/30 px-3 py-2.5 text-sm text-text"
+        >
+          {lastOperation.verified
+            ? <CheckCircle2 className="mt-0.5 shrink-0 text-[var(--ok)]" size={16} />
+            : <Clock3 className="mt-0.5 shrink-0 text-warn" size={16} />}
+          <div>
+            <div className="font-medium">
+              {lastOperation.kind === 'ensure' ? 'Load' : lastOperation.kind === 'unload' ? 'Unload' : lastOperation.kind === 'stop' ? 'Stop all' : 'Idle policy'} · {lastOperation.model}
+            </div>
+            <div className="mt-0.5 text-muted">
+              {lastOperation.verified ? 'Verified against current runtime state.' : lastOperation.ok ? 'Accepted; final state not verified yet.' : 'Request failed.'} {lastOperation.detail}
+            </div>
+          </div>
         </div>
       )}
 
@@ -138,18 +263,66 @@ export default function LocalModels() {
         </Card>
       </div>
 
+      {ttlControls.length > 0 && (
+        <Card>
+          <div className="mb-4">
+            <CardTitle>Idle unload policy</CardTitle>
+            <p className="text-sm text-muted">
+              Unload weight after this many idle seconds. Active proxy requests are never interrupted. Zero keeps the route loaded until a manual unload.
+            </p>
+          </div>
+          <div className="grid gap-3 lg:grid-cols-3">
+            {ttlControls.map(([owner, control]) => {
+              const draft = ttlDrafts[owner] ?? String(control.seconds ?? 0)
+              const dirty = ttlDirty.has(owner)
+              const thisBusy = busy === `ttl:${owner}`
+              return (
+                <div key={owner} className="rounded-xl border border-border bg-bg-hover/30 p-4">
+                  <div className="text-sm font-semibold text-text-strong">{control.label || owner}</div>
+                  <div className="mt-1 break-all font-mono text-xs text-muted">{(control.models || []).join(' · ')}</div>
+                  <label className="mt-3 block text-xs text-muted">
+                    Idle seconds
+                    <input
+                      aria-label={`${control.label || owner} idle unload seconds`}
+                      className="mt-1 w-full rounded-md border border-border bg-bg px-2.5 py-2 font-mono text-sm text-text outline-none focus:border-accent"
+                      inputMode="numeric"
+                      value={draft}
+                      disabled={anyBusy}
+                      onChange={event => {
+                        setTtlDrafts(previous => ({ ...previous, [owner]: event.target.value }))
+                        setTtlDirty(previous => new Set(previous).add(owner))
+                      }}
+                    />
+                  </label>
+                  <div className="mt-3 flex items-center justify-between gap-2">
+                    <span className="text-xs text-muted">{validTTL(draft) == null ? '0 or 30–86400' : dirty ? 'Unsaved change' : 'Saved'}</span>
+                    <Btn
+                      primary={dirty}
+                      disabled={anyBusy || !dirty || validTTL(draft) == null}
+                      onClick={() => void saveTTL(owner)}
+                    >
+                      {thisBusy ? 'Saving' : 'Save'}
+                    </Btn>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </Card>
+      )}
+
       <Card>
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
             <CardTitle>Advertised routes</CardTitle>
-            <p className="text-sm text-muted">Loading is on demand. Bolt, Lightning, and Solstice share one oMLX owner.</p>
+            <p className="text-sm text-muted">Loading is on demand. Bolt, Lightning, Qwen3.6, and Solstice share one oMLX owner.</p>
           </div>
           <Badge variant="muted">{models.length} routes</Badge>
         </div>
         <div className="grid gap-3 lg:grid-cols-2">
           {models.map((model) => {
             const current = modelState(status, model)
-            const actionBusy = busy === `ensure:${model.id}` || busy === `unload:${model.id}`
+            const thisBusy = busy === `ensure:${model.id}` || busy === `unload:${model.id}`
             const canUnload = current.loaded && current.activeRequests === 0
             return (
               <div key={model.id} className="rounded-xl border border-border bg-bg-hover/30 p-4">
@@ -180,22 +353,35 @@ export default function LocalModels() {
                     <div className="uppercase tracking-[0.1em] text-muted">Last use</div>
                     <div className="mt-1 text-text">{age(current.lastUsed)}</div>
                   </div>
+                  <div className="rounded-lg bg-bg-hover/60 p-2.5">
+                    <div className="uppercase tracking-[0.1em] text-muted">Active requests</div>
+                    <div className="mt-1 text-text">{current.activeRequests}</div>
+                  </div>
+                  <div className="rounded-lg bg-bg-hover/60 p-2.5">
+                    <div className="uppercase tracking-[0.1em] text-muted">Owner</div>
+                    <div className="mt-1 text-text">{current.state === 'unloaded' ? 'idle route' : 'listening'}</div>
+                  </div>
                 </div>
+                {!!current.lastError && (
+                  <div className="mt-3 break-words rounded-lg border border-warn/40 bg-warn/10 p-2.5 text-xs text-text">
+                    Owner last error: {current.lastError}
+                  </div>
+                )}
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Btn
                     primary
-                    disabled={actionBusy || current.state === 'ready' || current.state === 'starting' || current.state === 'stopping'}
+                    disabled={anyBusy || refreshing || current.state === 'ready' || current.state === 'starting' || current.state === 'stopping'}
                     onClick={() => void act('ensure', model.id)}
                   >
                     <Play className="lucide-inline" size={14} />
-                    {actionBusy || current.state === 'starting' ? 'Loading' : 'Load model'}
+                    {thisBusy || current.state === 'starting' ? 'Loading' : 'Load model'}
                   </Btn>
                   <Btn
-                    disabled={actionBusy || !canUnload || current.state === 'stopping'}
+                    disabled={anyBusy || refreshing || !canUnload || current.state === 'stopping'}
                     onClick={() => void act('unload', model.id)}
                   >
                     <Square className="lucide-inline" size={14} />
-                    {current.state === 'stopping' ? 'Unloading' : 'Unload model'}
+                    {thisBusy || current.state === 'stopping' ? 'Unloading' : 'Unload model'}
                   </Btn>
                 </div>
               </div>
@@ -211,7 +397,7 @@ export default function LocalModels() {
               <CardTitle>Diagnostics</CardTitle>
               <p className="text-sm text-muted">Checks paths and supervisor reachability without starting a heavy model.</p>
             </div>
-            <Btn onClick={() => void runDoctor()} disabled={busy === 'doctor'}>
+            <Btn onClick={() => void runDoctor()} disabled={anyBusy || refreshing}>
               <Activity className="lucide-inline" size={14} />
               {busy === 'doctor' ? 'Checking' : 'Run doctor'}
             </Btn>
@@ -237,7 +423,7 @@ export default function LocalModels() {
               <CardTitle>Supervisor log</CardTitle>
               <p className="text-sm text-muted">Bounded tail with credential-shaped values redacted.</p>
             </div>
-            <Btn onClick={() => void showLogs()} disabled={busy === 'logs'}>
+            <Btn onClick={() => void showLogs()} disabled={anyBusy || refreshing}>
               <Terminal className="lucide-inline" size={14} />
               {busy === 'logs' ? 'Reading' : 'Show logs'}
             </Btn>

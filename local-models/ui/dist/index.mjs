@@ -1,7 +1,7 @@
 // src/App.tsx
 import { useAppApi } from "@kirocrew/app-sdk";
 import { Badge, Btn, Card, CardTitle, PageHeader } from "@kirocrew/app-sdk/ui";
-import { Activity, Cpu, Play, RefreshCw, Square, Terminal } from "lucide-react";
+import { Activity, CheckCircle2, Clock3, Cpu, Play, RefreshCw, Square, Terminal } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 // src/state.ts
@@ -16,7 +16,8 @@ function modelState(status, model) {
     pid: owner?.pid,
     ttl: route?.ttl ?? owner?.ttl,
     lastUsed: route?.last_used ?? owner?.last_used,
-    activeRequests: route?.active_requests ?? owner?.active_requests ?? 0
+    activeRequests: route?.active_requests ?? owner?.active_requests ?? 0,
+    lastError: route?.last_error ?? owner?.last_error ?? ""
   };
 }
 function stateVariant(state) {
@@ -37,6 +38,12 @@ function age(value) {
   if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
   return `${Math.floor(seconds / 3600)}h ago`;
 }
+function validTTL(raw) {
+  const value = Number(raw);
+  if (!Number.isFinite(value)) return null;
+  if (value === 0) return value;
+  return value >= 30 && value <= 86400 ? value : null;
+}
 function LocalModels() {
   const api = useAppApi();
   const [status, setStatus] = useState(null);
@@ -45,37 +52,123 @@ function LocalModels() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
   const [refreshing, setRefreshing] = useState(false);
-  const refresh = useCallback(async () => {
-    setRefreshing(true);
+  const [lastOperation, setLastOperation] = useState(null);
+  const [ttlDrafts, setTtlDrafts] = useState({});
+  const [ttlDirty, setTtlDirty] = useState(/* @__PURE__ */ new Set());
+  const refresh = useCallback(async (showSpinner = false) => {
+    if (showSpinner) setRefreshing(true);
     try {
       const next = await api.get(`${API}/status`);
       setStatus(next);
-      if (!error) setError("");
+      setError("");
+      return next;
     } catch (cause) {
       setError(cause?.message || "Local-model status is unavailable.");
+      return null;
     } finally {
-      setRefreshing(false);
+      if (showSpinner) setRefreshing(false);
     }
-  }, [api, error]);
+  }, [api]);
   useEffect(() => {
-    void refresh();
-    const timer = window.setInterval(() => void refresh(), 8e3);
+    void refresh(true);
+    const timer = window.setInterval(() => void refresh(false), 8e3);
     return () => window.clearInterval(timer);
   }, [refresh]);
+  useEffect(() => {
+    const controls = status?.ttl_controls || {};
+    setTtlDrafts((previous) => {
+      const next = { ...previous };
+      for (const [owner, control] of Object.entries(controls)) {
+        if (!ttlDirty.has(owner)) next[owner] = String(control.seconds ?? 0);
+      }
+      return next;
+    });
+  }, [status?.ttl_controls, ttlDirty]);
   const models = useMemo(
     () => Array.isArray(status?.advertised) ? status.advertised : [],
     [status]
   );
+  const ttlControls = useMemo(
+    () => Object.entries(status?.ttl_controls || {}),
+    [status?.ttl_controls]
+  );
+  const anyBusy = busy !== "";
   const act = async (kind, model) => {
+    if (anyBusy) return;
     setBusy(`${kind}:${model}`);
     setError("");
+    setLastOperation(null);
+    let requestOk = false;
     try {
       await api.post(`${API}/${kind}`, kind === "ensure" ? { model, wait: 240 } : { model });
+      requestOk = true;
     } catch (cause) {
       setError(cause?.message || `${kind} did not complete in the request window.`);
+    }
+    const observed = await refresh(false);
+    if (kind === "stop") {
+      const verified = !!observed && models.every((item) => !modelState(observed, item).loaded);
+      setLastOperation({
+        kind,
+        model: "all servers",
+        ok: requestOk,
+        verified,
+        detail: verified ? "No advertised model route remains loaded." : "A model route still reports loaded."
+      });
+    } else {
+      const item = models.find((candidate) => candidate.id === model);
+      const observedState = observed && item ? modelState(observed, item) : null;
+      const expectedLoaded = kind === "ensure";
+      const verified = !!observedState && observedState.loaded === expectedLoaded;
+      setLastOperation({
+        kind,
+        model,
+        ok: requestOk,
+        verified,
+        detail: observedState ? `Observed ${observedState.state}${observedState.activeRequests ? ` with ${observedState.activeRequests} active request(s)` : ""}.` : "The authoritative route state was unavailable."
+      });
+    }
+    setBusy("");
+  };
+  const saveTTL = async (owner) => {
+    if (anyBusy) return;
+    const seconds = validTTL(ttlDrafts[owner] ?? "");
+    if (seconds == null) {
+      setError("Idle unload must be 0 (pinned) or between 30 and 86400 seconds.");
+      return;
+    }
+    setBusy(`ttl:${owner}`);
+    setError("");
+    setLastOperation(null);
+    try {
+      const result = await api.post(`${API}/config/idle-ttl`, { owner, seconds });
+      setStatus((previous) => previous ? {
+        ...previous,
+        ttl_controls: result?.ttl_controls ?? previous.ttl_controls
+      } : previous);
+      setTtlDirty((previous) => {
+        const next = new Set(previous);
+        next.delete(owner);
+        return next;
+      });
+      setLastOperation({
+        kind: "ttl",
+        model: status?.ttl_controls?.[owner]?.label || owner,
+        ok: true,
+        verified: result?.seconds === seconds,
+        detail: result?.seconds === seconds ? `Idle unload set to ${seconds === 0 ? "manual only" : `${seconds}s`}.` : "The supervisor accepted the request without echoing the saved interval."
+      });
+    } catch (cause) {
+      setError(cause?.message || "Idle policy did not save.");
+      setLastOperation({
+        kind: "ttl",
+        model: status?.ttl_controls?.[owner]?.label || owner,
+        ok: false,
+        verified: false,
+        detail: "The existing idle policy remains in force."
+      });
     } finally {
       setBusy("");
-      await refresh();
     }
   };
   const runDoctor = async () => {
@@ -108,7 +201,7 @@ function LocalModels() {
         title: "Local Models",
         subtitle: "Private Qwen-family lifecycle behind KiroCrew's configured ACP harness.",
         actions: /* @__PURE__ */ jsxs("div", { className: "flex flex-wrap gap-2", children: [
-          /* @__PURE__ */ jsxs(Btn, { onClick: () => void refresh(), disabled: refreshing, children: [
+          /* @__PURE__ */ jsxs(Btn, { onClick: () => void refresh(true), disabled: refreshing || anyBusy, children: [
             /* @__PURE__ */ jsx(RefreshCw, { className: "lucide-inline", size: 14 }),
             refreshing ? "Refreshing" : "Refresh"
           ] }),
@@ -116,7 +209,7 @@ function LocalModels() {
             Btn,
             {
               onClick: () => void act("stop", "all"),
-              disabled: busy === "stop:all",
+              disabled: anyBusy || refreshing,
               children: [
                 /* @__PURE__ */ jsx(Square, { className: "lucide-inline", size: 14 }),
                 busy === "stop:all" ? "Stopping servers" : "Stop all servers"
@@ -127,6 +220,29 @@ function LocalModels() {
       }
     ),
     error && /* @__PURE__ */ jsx("div", { className: "mb-4 rounded-lg border border-warn/40 bg-warn/10 px-3 py-2.5 text-sm text-text", children: error }),
+    lastOperation && /* @__PURE__ */ jsxs(
+      "div",
+      {
+        role: "status",
+        "aria-live": "polite",
+        className: "mb-4 flex items-start gap-2 rounded-lg border border-border bg-bg-hover/30 px-3 py-2.5 text-sm text-text",
+        children: [
+          lastOperation.verified ? /* @__PURE__ */ jsx(CheckCircle2, { className: "mt-0.5 shrink-0 text-[var(--ok)]", size: 16 }) : /* @__PURE__ */ jsx(Clock3, { className: "mt-0.5 shrink-0 text-warn", size: 16 }),
+          /* @__PURE__ */ jsxs("div", { children: [
+            /* @__PURE__ */ jsxs("div", { className: "font-medium", children: [
+              lastOperation.kind === "ensure" ? "Load" : lastOperation.kind === "unload" ? "Unload" : lastOperation.kind === "stop" ? "Stop all" : "Idle policy",
+              " \xB7 ",
+              lastOperation.model
+            ] }),
+            /* @__PURE__ */ jsxs("div", { className: "mt-0.5 text-muted", children: [
+              lastOperation.verified ? "Verified against current runtime state." : lastOperation.ok ? "Accepted; final state not verified yet." : "Request failed.",
+              " ",
+              lastOperation.detail
+            ] })
+          ] })
+        ]
+      }
+    ),
     /* @__PURE__ */ jsxs("div", { className: "mb-4 grid gap-3 sm:grid-cols-3", children: [
       /* @__PURE__ */ jsxs(Card, { children: [
         /* @__PURE__ */ jsx("div", { className: "text-xs uppercase tracking-[0.12em] text-muted", children: "Supervisor" }),
@@ -149,11 +265,55 @@ function LocalModels() {
         /* @__PURE__ */ jsx("div", { className: "mt-1 text-xs text-muted", children: "heavy models mutually exclusive" })
       ] })
     ] }),
+    ttlControls.length > 0 && /* @__PURE__ */ jsxs(Card, { children: [
+      /* @__PURE__ */ jsxs("div", { className: "mb-4", children: [
+        /* @__PURE__ */ jsx(CardTitle, { children: "Idle unload policy" }),
+        /* @__PURE__ */ jsx("p", { className: "text-sm text-muted", children: "Unload weight after this many idle seconds. Active proxy requests are never interrupted. Zero keeps the route loaded until a manual unload." })
+      ] }),
+      /* @__PURE__ */ jsx("div", { className: "grid gap-3 lg:grid-cols-3", children: ttlControls.map(([owner, control]) => {
+        const draft = ttlDrafts[owner] ?? String(control.seconds ?? 0);
+        const dirty = ttlDirty.has(owner);
+        const thisBusy = busy === `ttl:${owner}`;
+        return /* @__PURE__ */ jsxs("div", { className: "rounded-xl border border-border bg-bg-hover/30 p-4", children: [
+          /* @__PURE__ */ jsx("div", { className: "text-sm font-semibold text-text-strong", children: control.label || owner }),
+          /* @__PURE__ */ jsx("div", { className: "mt-1 break-all font-mono text-xs text-muted", children: (control.models || []).join(" \xB7 ") }),
+          /* @__PURE__ */ jsxs("label", { className: "mt-3 block text-xs text-muted", children: [
+            "Idle seconds",
+            /* @__PURE__ */ jsx(
+              "input",
+              {
+                "aria-label": `${control.label || owner} idle unload seconds`,
+                className: "mt-1 w-full rounded-md border border-border bg-bg px-2.5 py-2 font-mono text-sm text-text outline-none focus:border-accent",
+                inputMode: "numeric",
+                value: draft,
+                disabled: anyBusy,
+                onChange: (event) => {
+                  setTtlDrafts((previous) => ({ ...previous, [owner]: event.target.value }));
+                  setTtlDirty((previous) => new Set(previous).add(owner));
+                }
+              }
+            )
+          ] }),
+          /* @__PURE__ */ jsxs("div", { className: "mt-3 flex items-center justify-between gap-2", children: [
+            /* @__PURE__ */ jsx("span", { className: "text-xs text-muted", children: validTTL(draft) == null ? "0 or 30\u201386400" : dirty ? "Unsaved change" : "Saved" }),
+            /* @__PURE__ */ jsx(
+              Btn,
+              {
+                primary: dirty,
+                disabled: anyBusy || !dirty || validTTL(draft) == null,
+                onClick: () => void saveTTL(owner),
+                children: thisBusy ? "Saving" : "Save"
+              }
+            )
+          ] })
+        ] }, owner);
+      }) })
+    ] }),
     /* @__PURE__ */ jsxs(Card, { children: [
       /* @__PURE__ */ jsxs("div", { className: "mb-4 flex flex-wrap items-start justify-between gap-3", children: [
         /* @__PURE__ */ jsxs("div", { children: [
           /* @__PURE__ */ jsx(CardTitle, { children: "Advertised routes" }),
-          /* @__PURE__ */ jsx("p", { className: "text-sm text-muted", children: "Loading is on demand. Bolt, Lightning, and Solstice share one oMLX owner." })
+          /* @__PURE__ */ jsx("p", { className: "text-sm text-muted", children: "Loading is on demand. Bolt, Lightning, Qwen3.6, and Solstice share one oMLX owner." })
         ] }),
         /* @__PURE__ */ jsxs(Badge, { variant: "muted", children: [
           models.length,
@@ -162,7 +322,7 @@ function LocalModels() {
       ] }),
       /* @__PURE__ */ jsx("div", { className: "grid gap-3 lg:grid-cols-2", children: models.map((model) => {
         const current = modelState(status, model);
-        const actionBusy = busy === `ensure:${model.id}` || busy === `unload:${model.id}`;
+        const thisBusy = busy === `ensure:${model.id}` || busy === `unload:${model.id}`;
         const canUnload = current.loaded && current.activeRequests === 0;
         return /* @__PURE__ */ jsxs("div", { className: "rounded-xl border border-border bg-bg-hover/30 p-4", children: [
           /* @__PURE__ */ jsxs("div", { className: "flex items-start justify-between gap-3", children: [
@@ -194,29 +354,41 @@ function LocalModels() {
             /* @__PURE__ */ jsxs("div", { className: "rounded-lg bg-bg-hover/60 p-2.5", children: [
               /* @__PURE__ */ jsx("div", { className: "uppercase tracking-[0.1em] text-muted", children: "Last use" }),
               /* @__PURE__ */ jsx("div", { className: "mt-1 text-text", children: age(current.lastUsed) })
+            ] }),
+            /* @__PURE__ */ jsxs("div", { className: "rounded-lg bg-bg-hover/60 p-2.5", children: [
+              /* @__PURE__ */ jsx("div", { className: "uppercase tracking-[0.1em] text-muted", children: "Active requests" }),
+              /* @__PURE__ */ jsx("div", { className: "mt-1 text-text", children: current.activeRequests })
+            ] }),
+            /* @__PURE__ */ jsxs("div", { className: "rounded-lg bg-bg-hover/60 p-2.5", children: [
+              /* @__PURE__ */ jsx("div", { className: "uppercase tracking-[0.1em] text-muted", children: "Owner" }),
+              /* @__PURE__ */ jsx("div", { className: "mt-1 text-text", children: current.state === "unloaded" ? "idle route" : "listening" })
             ] })
+          ] }),
+          !!current.lastError && /* @__PURE__ */ jsxs("div", { className: "mt-3 break-words rounded-lg border border-warn/40 bg-warn/10 p-2.5 text-xs text-text", children: [
+            "Owner last error: ",
+            current.lastError
           ] }),
           /* @__PURE__ */ jsxs("div", { className: "mt-3 flex flex-wrap gap-2", children: [
             /* @__PURE__ */ jsxs(
               Btn,
               {
                 primary: true,
-                disabled: actionBusy || current.state === "ready" || current.state === "starting" || current.state === "stopping",
+                disabled: anyBusy || refreshing || current.state === "ready" || current.state === "starting" || current.state === "stopping",
                 onClick: () => void act("ensure", model.id),
                 children: [
                   /* @__PURE__ */ jsx(Play, { className: "lucide-inline", size: 14 }),
-                  actionBusy || current.state === "starting" ? "Loading" : "Load model"
+                  thisBusy || current.state === "starting" ? "Loading" : "Load model"
                 ]
               }
             ),
             /* @__PURE__ */ jsxs(
               Btn,
               {
-                disabled: actionBusy || !canUnload || current.state === "stopping",
+                disabled: anyBusy || refreshing || !canUnload || current.state === "stopping",
                 onClick: () => void act("unload", model.id),
                 children: [
                   /* @__PURE__ */ jsx(Square, { className: "lucide-inline", size: 14 }),
-                  current.state === "stopping" ? "Unloading" : "Unload model"
+                  thisBusy || current.state === "stopping" ? "Unloading" : "Unload model"
                 ]
               }
             )
@@ -231,7 +403,7 @@ function LocalModels() {
             /* @__PURE__ */ jsx(CardTitle, { children: "Diagnostics" }),
             /* @__PURE__ */ jsx("p", { className: "text-sm text-muted", children: "Checks paths and supervisor reachability without starting a heavy model." })
           ] }),
-          /* @__PURE__ */ jsxs(Btn, { onClick: () => void runDoctor(), disabled: busy === "doctor", children: [
+          /* @__PURE__ */ jsxs(Btn, { onClick: () => void runDoctor(), disabled: anyBusy || refreshing, children: [
             /* @__PURE__ */ jsx(Activity, { className: "lucide-inline", size: 14 }),
             busy === "doctor" ? "Checking" : "Run doctor"
           ] })
@@ -250,7 +422,7 @@ function LocalModels() {
             /* @__PURE__ */ jsx(CardTitle, { children: "Supervisor log" }),
             /* @__PURE__ */ jsx("p", { className: "text-sm text-muted", children: "Bounded tail with credential-shaped values redacted." })
           ] }),
-          /* @__PURE__ */ jsxs(Btn, { onClick: () => void showLogs(), disabled: busy === "logs", children: [
+          /* @__PURE__ */ jsxs(Btn, { onClick: () => void showLogs(), disabled: anyBusy || refreshing, children: [
             /* @__PURE__ */ jsx(Terminal, { className: "lucide-inline", size: 14 }),
             busy === "logs" ? "Reading" : "Show logs"
           ] })

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import importlib.util
 import io
+import socket
 import threading
 import time
 from pathlib import Path
@@ -69,6 +70,23 @@ class _EndlessResponse(_Response):
         self.closed = True
 
 
+class _CancelledReadResponse(_Response):
+    def __init__(self, cancel_event: threading.Event) -> None:
+        self.cancel_event = cancel_event
+        self.calls = 0
+        self.closed = False
+
+    def read(self, _size: int) -> bytes:
+        self.calls += 1
+        if self.calls == 1:
+            return b"data: first\n\n"
+        self.cancel_event.set()
+        raise AttributeError("'NoneType' object has no attribute 'close'")
+
+    def close(self) -> None:
+        self.closed = True
+
+
 def _handler() -> object:
     handler = object.__new__(supervisor_module.Handler)
     handler.supervisor = supervisor_module.Supervisor()
@@ -79,6 +97,50 @@ def _handler() -> object:
     handler.send_header = Mock()
     handler.end_headers = Mock()
     return handler
+
+
+def test_stream_write_stops_after_the_downstream_proxy_closes() -> None:
+    downstream, peer = socket.socketpair()
+    try:
+        handler = _handler()
+        handler.connection = downstream
+        peer.close()
+
+        with pytest.raises(ConnectionResetError):
+            handler._write_stream_bytes(b"data: cancelled\n\n")
+    finally:
+        downstream.close()
+
+
+def test_token_cancel_releases_the_proxy_lease_immediately() -> None:
+    supervisor = supervisor_module.Supervisor()
+    assert supervisor.begin_request("qwen3.8-27b-solstice-oq6e")
+    lease = supervisor_module.ProxyRequestLease(
+        supervisor,
+        "qwen3.8-27b-solstice-oq6e",
+        "cancel-token",
+    )
+    lease.register()
+    upstream, peer = socket.socketpair()
+
+    class _Connection:
+        sock = upstream
+
+        @staticmethod
+        def close() -> None:
+            upstream.close()
+
+    try:
+        lease.bind_upstream(_Connection())
+        self_model = supervisor.models["nemotron-3.5-bolt-74b-a9b"]
+        assert self_model.active_requests == 1
+        assert supervisor_module._cancel_proxy_leases("cancel-token") == 1
+        assert self_model.active_requests == 0
+        assert supervisor_module._PROXY_LEASES_BY_TOKEN == {}
+        peer.settimeout(1)
+        assert peer.recv(1) == b""
+    finally:
+        peer.close()
 
 
 def test_active_proxy_request_cannot_be_idle_reaped() -> None:
@@ -101,7 +163,9 @@ def test_active_proxy_request_cannot_be_idle_reaped() -> None:
         stop.assert_not_called()
 
     with patch.object(supervisor_module.time, "time", return_value=200.0):
+        model.last_error = "active model route solstice-27b-oQ6e has 1 request(s)"
         supervisor.end_request("nemotron-3.5-lightning-30b-a3b-mtp")
+    assert model.last_error is None
 
     with (
         patch.object(supervisor_module, "_healthy", return_value=True),
@@ -118,6 +182,68 @@ def test_active_proxy_request_cannot_be_idle_reaped() -> None:
     ):
         supervisor.reap_once()
         stop.assert_called_once_with(model)
+
+
+def test_idle_ttl_is_persisted_and_visible_per_owner(tmp_path, monkeypatch) -> None:
+    config = tmp_path / "idle_ttl.json"
+    monkeypatch.setattr(supervisor_module, "TTL_CONFIG_PATH", str(config))
+    monkeypatch.setitem(
+        supervisor_module.PER_MODEL_TTL,
+        supervisor_module.OMLX_OWNER,
+        3600.0,
+    )
+    supervisor = supervisor_module.Supervisor()
+
+    code, payload = supervisor.set_idle_ttl("qwen3.8-27b-solstice-oq6e", 300)
+
+    assert code == 200
+    assert payload["owner"] == supervisor_module.OMLX_OWNER
+    assert payload["seconds"] == 300
+    assert supervisor_module.PER_MODEL_TTL[supervisor_module.OMLX_OWNER] == 300
+    assert config.is_file()
+
+    monkeypatch.setitem(
+        supervisor_module.PER_MODEL_TTL,
+        supervisor_module.OMLX_OWNER,
+        3600.0,
+    )
+    supervisor_module._apply_saved_idle_ttls()
+    assert supervisor_module.PER_MODEL_TTL[supervisor_module.OMLX_OWNER] == 300
+
+
+def test_idle_ttl_rejects_unsafe_intervals() -> None:
+    supervisor = supervisor_module.Supervisor()
+    for value in (-1, 1, 86_401, True, float("nan")):
+        code, payload = supervisor.set_idle_ttl(
+            "nemotron-3.5-bolt-74b-a9b", value
+        )
+        assert code == 400
+        assert payload["error"] == "invalid_ttl"
+
+
+def test_solstice_quantizations_resolve_to_their_own_omlx_routes() -> None:
+    assert supervisor_module.WIRE_IDS["qwen3.8-27b-solstice-oq4e"] == "solstice-27b-oQ4e"
+    assert supervisor_module.WIRE_IDS["qwen3.8-27b-solstice-oq6e"] == "solstice-27b-oQ6e"
+    assert "qwen3.8-27b-solstice-oq8e" not in supervisor_module.WIRE_IDS
+    assert "solstice-27b-oQ4e" in supervisor_module.EXCLUSIVE_ROUTES_BY_OWNER[
+        supervisor_module.OMLX_OWNER
+    ]
+    assert "solstice-27b-oQ6e" in supervisor_module.EXCLUSIVE_ROUTES_BY_OWNER[
+        supervisor_module.OMLX_OWNER
+    ]
+    assert "solstice-27b-oQ8e" not in supervisor_module.EXCLUSIVE_ROUTES_BY_OWNER[
+        supervisor_module.OMLX_OWNER
+    ]
+
+
+def test_qwen36_is_an_exclusive_route_without_a_wire_alias() -> None:
+    model_id = "qwen3.6-35b-a3b-oq4e-mtp"
+    assert supervisor_module.ALIASES[model_id] == supervisor_module.OMLX_OWNER
+    assert model_id not in supervisor_module.WIRE_IDS
+    assert model_id in supervisor_module.EXCLUSIVE_ROUTES_BY_OWNER[
+        supervisor_module.OMLX_OWNER
+    ]
+    assert supervisor_module.ADVERTISED_MODELS[model_id]["context"] == 262_144
 
 
 def test_proxy_connection_failure_releases_the_request_lease() -> None:
@@ -207,6 +333,21 @@ def test_upstream_reader_stops_after_the_consumer_closes() -> None:
     assert not any(t.name == "local-model-upstream" for t in threading.enumerate())
 
 
+def test_cancelled_upstream_teardown_error_is_not_relayed() -> None:
+    handler = _handler()
+    cancel_event = threading.Event()
+    handler._proxy_cancel_event = cancel_event
+    response = _CancelledReadResponse(cancel_event)
+
+    chunks = handler._iter_upstream(response)
+    assert next(chunks) == b"data: first\n\n"
+    cancel_event.set()
+
+    with pytest.raises(ConnectionResetError):
+        next(chunks)
+    assert response.closed is True
+
+
 def test_confirmed_stop_clears_leases_from_the_dead_process() -> None:
     supervisor = supervisor_module.Supervisor()
     model = supervisor.models["nemotron-3.5-bolt-74b-a9b"]
@@ -240,24 +381,6 @@ def test_dead_request_thread_cannot_pin_a_route_forever() -> None:
     assert model.active_requests == 0
     assert not model.active_routes
     assert not supervisor.request_leases
-
-
-def test_active_heavy_request_cannot_be_evicted_by_a_competing_heavy_start() -> None:
-    supervisor = supervisor_module.Supervisor()
-    bolt = supervisor.models["nemotron-3.5-bolt-74b-a9b"]
-    flash = supervisor.models["qwen3.8-flash-next"]
-    bolt.state = "up"
-    bolt.active_requests = 1
-    flash.state = "starting"
-
-    with (
-        patch.object(supervisor_module, "_healthy", return_value=True),
-        patch.object(supervisor, "_stop_model", return_value=True) as stop,
-        pytest.raises(supervisor_module.PolicyError, match="active heavy model"),
-    ):
-        supervisor._enforce_policy(flash)
-
-    stop.assert_not_called()
 
 
 def test_shared_owner_does_not_claim_every_alias_is_loaded() -> None:
