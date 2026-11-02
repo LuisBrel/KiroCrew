@@ -47,6 +47,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 DIR = os.path.dirname(os.path.abspath(__file__))
+#: 11 queues a distinct route while active chats hold the remaining budget.
 #: 10 allows two bounded shared-oMLX routes to stay resident for parallel chats.
 #: 9 lets the router release one exact session lease by token, independent of
 #: a stalled proxy thread.
@@ -55,7 +56,7 @@ DIR = os.path.dirname(os.path.abspath(__file__))
 #: 7 clears a resolved route-busy error when its last proxy request ends.
 #: 6 also cancels a proxy request when its downstream client disconnects during
 #: a long model prefill.
-VERSION = 10
+VERSION = 11
 LOG_MAX_BYTES = 2 * 1024 * 1024
 LOG_BACKUPS = 3
 LOOPBACK = "127.0.0.1"
@@ -103,6 +104,15 @@ STOP_CONFIRM_SECONDS = _env_num("QWEN_STOP_CONFIRM_SECONDS", 45)
 # model switch treats the old route as genuinely busy.
 ROUTE_EVICTION_GRACE_SECONDS = _env_num("QWEN_ROUTE_EVICTION_GRACE_SECONDS", 3)
 PROBE_TIMEOUT = _env_num("QWEN_PROBE_TIMEOUT_SECONDS", 2.0)
+#: Proxy requests may wait this long for active chats to release the remaining
+#: route budget. The load itself gets the normal START_MAX_SECONDS window after
+#: admission, so a long queued request does not consume the load timeout too.
+ADMISSION_MAX_SECONDS = max(
+    0.0, _env_num("QWEN_ADMISSION_MAX_SECONDS", 900)
+)
+ADMISSION_POLL_SECONDS = max(
+    0.05, _env_num("QWEN_ADMISSION_POLL_SECONDS", 0.5)
+)
 MAX_RESIDENT = 2
 #: Independent route weights that may remain resident in the shared oMLX
 #: process. Two ordinary chat models fit this host and keep a second chat from
@@ -438,6 +448,14 @@ class PolicyError(Exception):
     """Raised when the memory policy cannot be satisfied (conflict not stoppable)."""
 
 
+class RouteCapacityWait(PolicyError):
+    """The route can fit after an active sibling finishes; wait and retry."""
+
+
+class RouteCapacityImpossible(PolicyError):
+    """The requested route cannot fit even with every idle route unloaded."""
+
+
 # --------------------------------------------------------------------------- #
 # model runtime
 # --------------------------------------------------------------------------- #
@@ -475,6 +493,10 @@ class Supervisor:
             if owner in self.models:
                 self.aliases_of.setdefault(owner, []).append(alias)
         self.lock = threading.RLock()
+        # Waiters release ``lock`` while idle, so a queued route never holds the
+        # lifecycle lock and cannot block status, unload, stop, or another chat.
+        self.admission = threading.Condition(self.lock)
+        self.admission_waiters = {}
         self.policy_lock = threading.Lock()
         # Every owner lifecycle transition is serialized. In particular, a
         # slow stop must not overlap an ensure, a second stop, or the reaper.
@@ -799,6 +821,12 @@ class Supervisor:
                 "ttl": _num(PER_MODEL_TTL.get(m.id, IDLE_TTL)),
                 "last_error": m.last_error,
             }
+        capacity = self.capacity_snapshot(snapshots)
+        waiting_reasons = {
+            item["model"]: item["reason"] for item in capacity["waiting"]
+        }
+        for requested, facts in routes.items():
+            facts["capacity_waiting"] = waiting_reasons.get(requested)
         return {
             "ok": True,
             "ttl": _num(IDLE_TTL),
@@ -812,8 +840,166 @@ class Supervisor:
                 "max_resident": MAX_RESIDENT,
                 "omlx_max_resident_routes": OMLX_MAX_RESIDENT_ROUTES,
                 "omlx_route_memory_budget_bytes": OMLX_ROUTE_MEMORY_BUDGET_BYTES,
+                "admission_timeout_seconds": _num(ADMISSION_MAX_SECONDS),
             },
+            "capacity": capacity,
         }
+
+    def capacity_snapshot(self, snapshots=None) -> dict:
+        """Return authoritative resident-route, request, and queue capacity."""
+        snapshots = snapshots or {}
+        residents = []
+        unknown = False
+        for m in self.models.values():
+            exclusive = EXCLUSIVE_ROUTES_BY_OWNER.get(m.id, frozenset())
+            if not m.multi_model or not exclusive:
+                continue
+            snapshot = self._route_snapshot(m, snapshots.get(m.port))
+            if snapshot is None:
+                unknown = True
+                continue
+            for wire_id in sorted(exclusive):
+                facts = snapshot.get(wire_id) or {}
+                if not (facts.get("loaded") or facts.get("is_loading")):
+                    continue
+                with self.lock:
+                    active = self._active_on_route_locked(m, wire_id)
+                residents.append(
+                    {
+                        "id": wire_id,
+                        "owner": m.id,
+                        "size_bytes": int(
+                            facts.get("estimated_size")
+                            or facts.get("actual_size")
+                            or 0
+                        ),
+                        "active_requests": active,
+                        "is_loading": bool(facts.get("is_loading")),
+                        "last_used": float(facts.get("last_access") or 0.0),
+                    }
+                )
+
+        now_monotonic = time.monotonic()
+        with self.lock:
+            active_requests = sum(m.active_requests for m in self.models.values())
+            waiting = []
+            for thread, item in self.admission_waiters.items():
+                if not thread.is_alive():
+                    continue
+                waiting.append(
+                    {
+                        "model": item["model"],
+                        "owner": item["owner"],
+                        "reason": item["reason"],
+                        "queued_seconds": round(
+                            max(0.0, now_monotonic - item["started_monotonic"]),
+                            3,
+                        ),
+                        "remaining_seconds": round(
+                            max(0.0, item["deadline_monotonic"] - now_monotonic),
+                            3,
+                        ),
+                    }
+                )
+
+        resident_bytes = sum(item["size_bytes"] for item in residents)
+        remaining_routes = max(0, OMLX_MAX_RESIDENT_ROUTES - len(residents))
+        remaining_bytes = (
+            max(0, OMLX_ROUTE_MEMORY_BUDGET_BYTES - resident_bytes)
+            if OMLX_ROUTE_MEMORY_BUDGET_BYTES > 0
+            else None
+        )
+        if unknown:
+            state = "unknown"
+        elif waiting:
+            state = "waiting"
+        elif remaining_routes <= 0 or remaining_bytes == 0:
+            state = "full"
+        else:
+            state = "available"
+        return {
+            "max_resident_routes": OMLX_MAX_RESIDENT_ROUTES,
+            "max_bytes": OMLX_ROUTE_MEMORY_BUDGET_BYTES,
+            "resident_route_count": len(residents),
+            "resident_bytes": resident_bytes,
+            "remaining_route_slots": remaining_routes,
+            "remaining_bytes": remaining_bytes,
+            "active_requests": active_requests,
+            "queued_admissions": len(waiting),
+            "state": state,
+            "residents": sorted(residents, key=lambda item: item["id"]),
+            "waiting": sorted(waiting, key=lambda item: item["model"]),
+        }
+
+    def _admission_wait_start(
+        self,
+        requested: str,
+        owner: str,
+        reason: str,
+        deadline_monotonic: float,
+    ) -> None:
+        thread = threading.current_thread()
+        with self.admission:
+            previous = self.admission_waiters.get(thread)
+            self.admission_waiters[thread] = {
+                "model": requested,
+                "owner": owner,
+                "reason": reason,
+                "started_monotonic": (
+                    previous["started_monotonic"]
+                    if previous is not None
+                    else time.monotonic()
+                ),
+                "deadline_monotonic": deadline_monotonic,
+            }
+        if previous is None:
+            _logevent(
+                "admission_queued",
+                owner,
+                "model=%s reason=%s" % (requested, reason),
+            )
+
+    def _admission_wait_update(self, reason: str, deadline_monotonic: float) -> None:
+        thread = threading.current_thread()
+        with self.admission:
+            item = self.admission_waiters.get(thread)
+            if item is not None:
+                item["reason"] = reason
+                item["deadline_monotonic"] = deadline_monotonic
+
+    def _admission_wait_end(self, outcome: str) -> None:
+        thread = threading.current_thread()
+        with self.admission:
+            item = self.admission_waiters.pop(thread, None)
+            self.admission.notify_all()
+        if item is not None:
+            _logevent(
+                "admission_released",
+                item["owner"],
+                "model=%s outcome=%s queued=%.1fs"
+                % (
+                    item["model"],
+                    outcome,
+                    time.monotonic() - item["started_monotonic"],
+                ),
+            )
+
+    def _wait_for_admission(
+        self,
+        deadline_monotonic: float,
+        cancel_event: threading.Event | None,
+    ) -> bool:
+        """Sleep until a lease changes, bounded by the admission deadline."""
+        if cancel_event is not None and cancel_event.is_set():
+            return False
+        remaining = deadline_monotonic - time.monotonic()
+        if remaining <= 0:
+            return True
+        with self.admission:
+            self.admission.wait(
+                timeout=min(ADMISSION_POLL_SECONDS, max(0.01, remaining))
+            )
+        return cancel_event is None or not cancel_event.is_set()
 
     def begin_request(self, model_id):
         """Lease a resolved model for one in-flight proxy request.
@@ -873,6 +1059,8 @@ class Supervisor:
                 and m.last_error.startswith("active model route")
             ):
                 m.last_error = None
+        with self.admission:
+            self.admission.notify_all()
 
     def _reap_dead_request_leases(self) -> None:
         """Release leases whose owning request thread exited without a finally."""
@@ -901,6 +1089,8 @@ class Supervisor:
                     "thread=%s leases=%d" % (thread.ident, len(owned)),
                     logging.WARNING,
                 )
+            if dead:
+                self.admission.notify_all()
 
     def _stop_model(self, m: Model) -> bool:
         """Run the matching stop script, then confirm the process is gone and the
@@ -1164,6 +1354,18 @@ class Supervisor:
             or target_facts.get("actual_size")
             or 0
         )
+        if (
+            OMLX_ROUTE_MEMORY_BUDGET_BYTES > 0
+            and target_size > OMLX_ROUTE_MEMORY_BUDGET_BYTES
+        ):
+            raise RouteCapacityImpossible(
+                "%s needs %d bytes, above the %d-byte oMLX budget"
+                % (
+                    target_wire,
+                    target_size,
+                    OMLX_ROUTE_MEMORY_BUDGET_BYTES,
+                )
+            )
         residents = []
         for wire_id in sorted(exclusive):
             if wire_id == target_wire:
@@ -1200,15 +1402,6 @@ class Supervisor:
         if not over_budget(residents):
             return []
 
-        # Give a simultaneous Stop/cancel a short chance to release the old
-        # lease before declaring the route conflict permanent.
-        deadline = time.monotonic() + ROUTE_EVICTION_GRACE_SECONDS
-        while over_budget(residents) and time.monotonic() < deadline:
-            if any(self._active_on_route(m, item["id"]) for item in residents):
-                time.sleep(0.1)
-                continue
-            break
-
         evicted = []
         while over_budget(residents):
             idle = [
@@ -1224,7 +1417,7 @@ class Supervisor:
                     if self._active_on_route(m, item["id"]) > 0
                 ]
                 detail = ", ".join(active) or "routes are loading"
-                raise PolicyError(
+                raise RouteCapacityWait(
                     "active model routes hold the remaining oMLX budget: %s" % detail
                 )
             victim = min(idle, key=lambda item: item["last_used"])
@@ -1234,11 +1427,13 @@ class Supervisor:
             with self.lock:
                 active = self._active_on_route_locked(m, wire_id)
                 if active:
-                    raise PolicyError(
+                    raise RouteCapacityWait(
                         "active model route %s has %d request(s)" % (wire_id, active)
                     )
                 if wire_id in m.stopping_routes:
-                    raise PolicyError("model route %s is already stopping" % wire_id)
+                    raise RouteCapacityWait(
+                        "model route %s is already stopping" % wire_id
+                    )
                 m.stopping_routes.add(wire_id)
             code, payload = self._unload_route_locked(m, wire_id, reserved=True)
             if code != 200:
@@ -1322,7 +1517,14 @@ class Supervisor:
             self._refresh(m)
 
     # --- endpoints ---------------------------------------------------------- #
-    def ensure(self, model_id, wait):
+    def ensure(
+        self,
+        model_id,
+        wait,
+        *,
+        admission_wait=None,
+        cancel_event: threading.Event | None = None,
+    ):
         m, requested = self.resolve(model_id)
         if m is None:
             return 404, {"ok": False, "error": "unknown_model"}
@@ -1337,124 +1539,277 @@ class Supervisor:
         except (TypeError, ValueError):
             wait = 60.0
         wait = max(0.0, wait)
-        with self.lifecycle_lock:
-            if m.stopping:
-                return 409, {"ok": False, "error": "stopping", "model": served}
-            now = time.time()
-            deadline = now + wait
-            with self.lock:
-                m.last_used = now  # ALWAYS refresh, even when already up
-                m.route_last_used[requested] = now
-                m.last_error = None
+        try:
+            admission_wait = (
+                wait if admission_wait is None else float(admission_wait)
+            )
+        except (TypeError, ValueError):
+            admission_wait = wait
+        admission_wait = min(
+            ADMISSION_MAX_SECONDS,
+            max(0.0, admission_wait),
+        )
+        started_at = time.time()
+        admission_started_at = time.monotonic()
+        admission_deadline = admission_started_at + admission_wait
+        server_started = False
+        evicted = []
+        queued = False
 
-            server_started = False
-            if not _healthy(m.port):
-                initiator = False
+        def ready_payload() -> tuple[int, dict]:
+            pid = self._pid_for(m)
+            with self.lock:
+                m.state = "up"
+                if pid is not None:
+                    m.pid = pid
+            queue_seconds = (
+                time.monotonic() - admission_started_at if queued else 0.0
+            )
+            return 200, {
+                "ok": True,
+                "model": served,
+                "owner": owner,
+                "state": "ready",
+                "started": server_started,
+                "server_started": server_started,
+                "waited": round(time.time() - started_at, 3),
+                "admission_waited": round(queue_seconds, 3),
+                "evicted_routes": evicted,
+            }
+
+        try:
+            while True:
+                if cancel_event is not None and cancel_event.is_set():
+                    return 499, {
+                        "ok": False,
+                        "error": "cancelled",
+                        "model": served,
+                    }
+                if m.stopping:
+                    return 409, {
+                        "ok": False,
+                        "error": "stopping",
+                        "model": served,
+                    }
+                now = time.time()
                 with self.lock:
-                    if not m.starting:
-                        m.starting = True
-                        m.starting_since = now
-                        m.state = "starting"
-                        initiator = True
-                if initiator:
-                    # Hold policy_lock across enforcement *and* the launch so a
-                    # concurrent heavy start cannot slip between "stop the
-                    # conflict" and "start the target".
-                    with self.policy_lock:
-                        try:
-                            self._enforce_policy(m)
-                        except PolicyError as exc:
-                            with self.lock:
-                                m.starting = False
-                                m.starting_since = None
-                                m.state = "down"
-                                m.last_error = str(exc)
-                            _logevent("policy_refuse", m.id, str(exc), logging.WARNING)
-                            return 409, {"ok": False, "error": "policy", "detail": str(exc)}
-                        ok, detail = self._launch(m)
-                    if not ok:
-                        with self.lock:
-                            m.starting = False
-                            m.starting_since = None
-                            m.state = "down"
-                            m.last_error = detail
-                        _logevent("launch_failed", m.id, detail, logging.ERROR)
-                        return 503, {"ok": False, "error": "start_failed", "model": served}
-                    threading.Thread(
-                        target=self._watch_start, args=(m, now), daemon=True
-                    ).start()
-                    server_started = True
-                if not self._wait_server_healthy(m, deadline):
+                    m.last_used = now  # ALWAYS refresh, even when already up
+                    m.route_last_used[requested] = now
+
+                # Existing chats on the same route share this weight and never
+                # enter the queue. This fast path also lets a waiter observe a
+                # route another thread loaded while it was asleep.
+                if _healthy(m.port) and self._route_loaded(m, requested):
+                    return ready_payload()
+
+                remaining_admission = admission_deadline - time.monotonic()
+                if remaining_admission <= 0 and queued:
+                    self._admission_wait_update(
+                        "capacity queue expired", admission_deadline
+                    )
+                    detail = (
+                        "route capacity did not become available within %.0fs"
+                        % admission_wait
+                    )
                     with self.lock:
-                        m.state = "down"
+                        m.last_error = detail
                     _logevent(
-                        "ensure_timeout",
+                        "admission_queue_timeout",
                         m.id,
-                        "model=%s initiator=%s wait=%.1f server=down"
-                        % (requested, initiator, wait),
+                        "model=%s waited=%.1f reason=%s"
+                        % (
+                            requested,
+                            time.monotonic() - admission_started_at,
+                            self.capacity_snapshot().get("state"),
+                        ),
                         logging.WARNING,
                     )
                     return 503, {
                         "ok": False,
-                        "error": "timeout",
-                        "model": served,
-                        "detail": "model server did not start",
-                    }
-
-            evicted = []
-            if not self._route_loaded(m, requested):
-                try:
-                    evicted = self._route_policy(m, requested)
-                except PolicyError as exc:
-                    with self.lock:
-                        m.last_error = str(exc)
-                    _logevent("policy_refuse", m.id, str(exc), logging.WARNING)
-                    return 409, {"ok": False, "error": "policy", "detail": str(exc)}
-                loaded, detail = self._load_route(m, requested, deadline)
-                if not loaded:
-                    with self.lock:
-                        m.last_error = detail
-                    _logevent(
-                        "model_load_failed",
-                        m.id,
-                        "model=%s detail=%s" % (requested, detail),
-                        logging.ERROR,
-                    )
-                    return 503, {
-                        "ok": False,
-                        "error": "load_failed",
+                        "error": "capacity_timeout",
                         "model": served,
                         "detail": detail,
+                        "capacity": self.capacity_snapshot(),
                     }
 
-            if self._route_loaded(m, requested):
-                pid = self._pid_for(m)
-                with self.lock:
-                    m.state = "up"
-                    if pid is not None:
-                        m.pid = pid
-                return 200, {
-                    "ok": True,
-                    "model": served,
-                    "owner": owner,
-                    "state": "ready",
-                    "started": server_started,
-                    "server_started": server_started,
-                    "waited": round(time.time() - now, 3),
-                    "evicted_routes": evicted,
-                }
+                # Never hold the lifecycle lock while waiting. A queued route
+                # must not block status, unload, stop, or another active turn.
+                if not self.lifecycle_lock.acquire(timeout=0.25):
+                    if not self._wait_for_admission(
+                        admission_deadline, cancel_event
+                    ):
+                        return 499, {
+                            "ok": False,
+                            "error": "cancelled",
+                            "model": served,
+                        }
+                    continue
+                policy_wait: RouteCapacityWait | None = None
+                try:
+                    if m.stopping:
+                        return 409, {
+                            "ok": False,
+                            "error": "stopping",
+                            "model": served,
+                        }
+                    now = time.time()
+                    with self.lock:
+                        m.last_used = now
+                        m.route_last_used[requested] = now
+                        m.last_error = None
 
-            with self.lock:
-                still_starting = m.starting
-                if not still_starting:
-                    m.state = "down"
-            _logevent(
-                "ensure_not_ready" if still_starting else "ensure_timeout",
-                m.id,
-                "model=%s wait=%.1f starting=%s" % (requested, wait, still_starting),
-                logging.INFO if still_starting else logging.WARNING,
+                    if not _healthy(m.port):
+                        initiator = False
+                        with self.lock:
+                            if not m.starting:
+                                m.starting = True
+                                m.starting_since = now
+                                m.state = "starting"
+                                initiator = True
+                        if initiator:
+                            # Hold policy_lock across enforcement and launch so
+                            # a competing heavy start cannot slip between them.
+                            with self.policy_lock:
+                                try:
+                                    self._enforce_policy(m)
+                                except PolicyError as exc:
+                                    with self.lock:
+                                        m.starting = False
+                                        m.starting_since = None
+                                        m.state = "down"
+                                        m.last_error = str(exc)
+                                    _logevent(
+                                        "policy_refuse",
+                                        m.id,
+                                        str(exc),
+                                        logging.WARNING,
+                                    )
+                                    return 409, {
+                                        "ok": False,
+                                        "error": "policy",
+                                        "detail": str(exc),
+                                    }
+                                ok, detail = self._launch(m)
+                            if not ok:
+                                with self.lock:
+                                    m.starting = False
+                                    m.starting_since = None
+                                    m.state = "down"
+                                    m.last_error = detail
+                                _logevent(
+                                    "launch_failed", m.id, detail, logging.ERROR
+                                )
+                                return 503, {
+                                    "ok": False,
+                                    "error": "start_failed",
+                                    "model": served,
+                                }
+                            threading.Thread(
+                                target=self._watch_start,
+                                args=(m, now),
+                                daemon=True,
+                            ).start()
+                            server_started = True
+                        server_deadline = time.time() + wait
+                        if not self._wait_server_healthy(m, server_deadline):
+                            with self.lock:
+                                m.state = "down"
+                            _logevent(
+                                "ensure_timeout",
+                                m.id,
+                                "model=%s initiator=%s wait=%.1f server=down"
+                                % (requested, initiator, wait),
+                                logging.WARNING,
+                            )
+                            return 503, {
+                                "ok": False,
+                                "error": "timeout",
+                                "model": served,
+                                "detail": "model server did not start",
+                            }
+
+                    if self._route_loaded(m, requested):
+                        return ready_payload()
+                    try:
+                        evicted = self._route_policy(m, requested)
+                    except RouteCapacityImpossible as exc:
+                        with self.lock:
+                            m.last_error = str(exc)
+                        _logevent(
+                            "capacity_impossible",
+                            m.id,
+                            "model=%s detail=%s" % (requested, exc),
+                            logging.WARNING,
+                        )
+                        return 507, {
+                            "ok": False,
+                            "error": "capacity_impossible",
+                            "model": served,
+                            "detail": str(exc),
+                            "capacity": self.capacity_snapshot(),
+                        }
+                    except RouteCapacityWait as exc:
+                        policy_wait = exc
+                        with self.lock:
+                            m.last_error = str(exc)
+                    except PolicyError as exc:
+                        with self.lock:
+                            m.last_error = str(exc)
+                        _logevent(
+                            "policy_refuse", m.id, str(exc), logging.WARNING
+                        )
+                        return 409, {
+                            "ok": False,
+                            "error": "policy",
+                            "detail": str(exc),
+                        }
+
+                    if policy_wait is None:
+                        load_deadline = time.time() + wait
+                        loaded, detail = self._load_route(
+                            m, requested, load_deadline
+                        )
+                        if not loaded:
+                            with self.lock:
+                                m.last_error = detail
+                            _logevent(
+                                "model_load_failed",
+                                m.id,
+                                "model=%s detail=%s" % (requested, detail),
+                                logging.ERROR,
+                            )
+                            return 503, {
+                                "ok": False,
+                                "error": "load_failed",
+                                "model": served,
+                                "detail": detail,
+                            }
+                        return ready_payload()
+                finally:
+                    self.lifecycle_lock.release()
+
+                reason = str(policy_wait)
+                self._admission_wait_start(
+                    requested,
+                    owner,
+                    reason,
+                    admission_deadline,
+                )
+                queued = True
+                if not self._wait_for_admission(
+                    admission_deadline, cancel_event
+                ):
+                    return 499, {
+                        "ok": False,
+                        "error": "cancelled",
+                        "model": served,
+                    }
+        finally:
+            self._admission_wait_end(
+                "cancelled"
+                if cancel_event is not None and cancel_event.is_set()
+                else "ready"
             )
-            return 503, {"ok": False, "error": "timeout", "model": served}
 
     def touch(self, model_id):
         self._reap_children()  # doctor/keepalive probes also clear zombies
@@ -1913,7 +2268,12 @@ class Handler(BaseHTTPRequestHandler):
         upstream = None
         response_started = False
         try:
-            code, payload = self.supervisor.ensure(requested, START_MAX_SECONDS)
+            code, payload = self.supervisor.ensure(
+                requested,
+                START_MAX_SECONDS,
+                admission_wait=ADMISSION_MAX_SECONDS,
+                cancel_event=request_lease.event,
+            )
             if code != 200:
                 self._send(code, payload)
                 return
@@ -1973,6 +2333,14 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, {"ok": True, "version": VERSION})
         elif path == "/status":
             self._send(200, self.supervisor.status())
+        elif path == "/capacity":
+            self._send(
+                200,
+                {
+                    "ok": True,
+                    "capacity": self.supervisor.capacity_snapshot(),
+                },
+            )
         elif path == "/v1/models":
             self._model_catalog()
         else:
@@ -2009,7 +2377,11 @@ class Handler(BaseHTTPRequestHandler):
             self._send(400, {"ok": False, "error": "bad_request"})
             return
         if path == "/ensure":
-            code, payload = self.supervisor.ensure(body.get("model"), body.get("wait", 60.0))
+            code, payload = self.supervisor.ensure(
+                body.get("model"),
+                body.get("wait", 60.0),
+                admission_wait=body.get("admission_wait", body.get("wait", 60.0)),
+            )
         elif path == "/touch":
             code, payload = self.supervisor.touch(body.get("model"))
         elif path == "/config/idle-ttl":

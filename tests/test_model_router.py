@@ -153,6 +153,7 @@ class ModelRouterTests(unittest.TestCase):
         self.assertEqual(model["max_output_tokens"], 32_768)
         self.assertTrue(model["release_local_models"])
         self.assertEqual(model["load_timeout_seconds"], 900)
+        self.assertEqual(model["request_timeout_seconds"], 1_200)
 
     def test_flash_next_releases_idle_local_models_before_loading(self) -> None:
         responses = [
@@ -177,7 +178,32 @@ class ModelRouterTests(unittest.TestCase):
         self.assertEqual(stop_request.full_url, ROUTER.LOCAL_MODELS_STOP)
         self.assertEqual(stop_request.data, b'{"model":"all"}')
 
-    def test_flash_next_refuses_to_interrupt_an_active_local_request(self) -> None:
+    def test_flash_next_waits_for_active_local_requests_then_releases_them(self) -> None:
+        responses = [
+            _JsonResponse(
+                {
+                    "ok": True,
+                    "models": {
+                        "nemotron-3.5-bolt-74b-a9b": {
+                            "state": "up",
+                            "active_requests": 2,
+                        }
+                    },
+                }
+            ),
+            _JsonResponse({"ok": True, "models": {}, "capacity": {"active_requests": 0}}),
+            _JsonResponse({"ok": True, "stopped": ["nemotron-3.5-bolt-74b-a9b"]}),
+        ]
+        with (
+            mock.patch.object(ROUTER, "urlopen", side_effect=responses) as opened,
+            mock.patch.object(ROUTER.time, "sleep"),
+        ):
+            ROUTER._release_local_models_for_lmstudio(timeout_seconds=2)
+
+        self.assertEqual(opened.call_count, 3)
+        self.assertEqual(opened.call_args_list[-1].args[0].full_url, ROUTER.LOCAL_MODELS_STOP)
+
+    def test_flash_next_times_out_with_an_actionable_local_request_count(self) -> None:
         response = _JsonResponse(
             {
                 "ok": True,
@@ -191,11 +217,47 @@ class ModelRouterTests(unittest.TestCase):
         )
         with (
             mock.patch.object(ROUTER, "urlopen", return_value=response) as opened,
-            self.assertRaisesRegex(RuntimeError, "2 local-model request"),
+            self.assertRaisesRegex(RuntimeError, "2 Local Models request"),
         ):
-            ROUTER._release_local_models_for_lmstudio()
+            ROUTER._release_local_models_for_lmstudio(timeout_seconds=0)
 
         self.assertEqual(opened.call_count, 1)
+
+    def test_local_models_wait_while_flash_next_holds_exclusive_memory(self) -> None:
+        entered = threading.Event()
+
+        def local_request() -> None:
+            with ROUTER._local_model_memory_request():
+                entered.set()
+
+        with ROUTER._local_model_memory_request(
+            exclusive_model="qwen3.8-flash-next-ud@q3_k_xl"
+        ):
+            worker = threading.Thread(target=local_request)
+            worker.start()
+            self.assertFalse(entered.wait(0.1))
+
+        self.assertTrue(entered.wait(2))
+        worker.join(timeout=2)
+        self.assertFalse(worker.is_alive())
+
+    def test_flash_next_waits_for_an_active_local_models_request(self) -> None:
+        entered = threading.Event()
+
+        def flash_request() -> None:
+            with ROUTER._local_model_memory_request(
+                exclusive_model="qwen3.8-flash-next-ud@q3_k_xl"
+            ):
+                entered.set()
+
+        with ROUTER._local_model_memory_request():
+            worker = threading.Thread(target=flash_request)
+            worker.start()
+            self.assertFalse(entered.wait(0.1))
+
+        self.assertTrue(entered.wait(2))
+        worker.join(timeout=2)
+        self.assertFalse(worker.is_alive())
 
     def test_client_disconnect_detects_the_session_cancel_signal(self) -> None:
         handler = object.__new__(ROUTER.RouterHandler)

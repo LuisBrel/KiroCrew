@@ -36,7 +36,34 @@ export type SupervisorStatus = {
     last_error?: string | null
     estimated_size_bytes?: number | null
     actual_size_bytes?: number | null
+    capacity_waiting?: string | null
   }>
+  capacity?: {
+    max_resident_routes?: number
+    max_bytes?: number
+    resident_route_count?: number
+    resident_bytes?: number
+    remaining_route_slots?: number
+    remaining_bytes?: number | null
+    active_requests?: number
+    queued_admissions?: number
+    state?: string
+    residents?: Array<{
+      id: string
+      owner: string
+      size_bytes: number
+      active_requests: number
+      is_loading: boolean
+      last_used: number
+    }>
+    waiting?: Array<{
+      model: string
+      owner: string
+      reason: string
+      queued_seconds: number
+      remaining_seconds: number
+    }>
+  }
   advertised?: LocalModel[]
   runtime?: { workspace?: string; service?: string; proxy?: string }
   policy?: {
@@ -44,6 +71,7 @@ export type SupervisorStatus = {
     max_resident?: number
     omlx_max_resident_routes?: number
     omlx_route_memory_budget_bytes?: number
+    admission_timeout_seconds?: number
   }
 }
 
@@ -62,6 +90,7 @@ export function modelState(status: SupervisorStatus | null, model: LocalModel) {
     lastUsed: route?.last_used ?? owner?.last_used,
     activeRequests: route?.active_requests ?? owner?.active_requests ?? 0,
     lastError: route?.last_error ?? owner?.last_error ?? '',
+    capacityWaiting: route?.capacity_waiting ?? '',
   }
 }
 

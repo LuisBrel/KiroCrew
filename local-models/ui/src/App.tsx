@@ -14,6 +14,11 @@ function age(value?: number | null): string {
   return `${Math.floor(seconds / 3600)}h ago`
 }
 
+function gigabytes(value?: number | null): string {
+  if (value == null) return 'unknown'
+  return `${(value / 1_000_000_000).toFixed(value >= 10_000_000_000 ? 0 : 1)} GB`
+}
+
 type Operation = {
   kind: 'ensure' | 'unload' | 'stop' | 'ttl'
   model: string
@@ -240,7 +245,7 @@ export default function LocalModels() {
         </div>
       )}
 
-      <div className="mb-4 grid gap-3 sm:grid-cols-3">
+      <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Card>
           <div className="text-xs uppercase tracking-[0.12em] text-muted">Supervisor</div>
           <div className="mt-2 flex items-center gap-2">
@@ -253,14 +258,31 @@ export default function LocalModels() {
           <div className="mt-2 truncate font-mono text-xs text-text">{status?.runtime?.proxy || 'unknown'}</div>
         </Card>
         <Card>
-          <div className="text-xs uppercase tracking-[0.12em] text-muted">Memory policy</div>
+          <div className="text-xs uppercase tracking-[0.12em] text-muted">Resident capacity</div>
           <div className="mt-2 text-sm text-text">
-            up to {status?.policy?.omlx_max_resident_routes ?? 'unknown'} oMLX routes
+            {status?.capacity?.resident_route_count ?? 0} / {status?.capacity?.max_resident_routes ?? status?.policy?.omlx_max_resident_routes ?? 'unknown'} routes
           </div>
           <div className="mt-1 text-xs text-muted">
-            {status?.policy?.omlx_route_memory_budget_bytes
-              ? `≤ ${Math.round(status.policy.omlx_route_memory_budget_bytes / 1_000_000_000)} GB resident weights; active routes are never evicted`
-              : 'active routes are never evicted'}
+            {gigabytes(status?.capacity?.resident_bytes)} resident of {gigabytes(
+              status?.capacity?.max_bytes ?? status?.policy?.omlx_route_memory_budget_bytes,
+            )}
+          </div>
+        </Card>
+        <Card>
+          <div className="text-xs uppercase tracking-[0.12em] text-muted">Admissions</div>
+          <div className="mt-2 flex items-center gap-2">
+            <Badge variant={
+              status?.capacity?.state === 'waiting' ? 'warn'
+                : status?.capacity?.state === 'full' ? 'warn' : 'ok'
+            }>
+              {status?.capacity?.state ?? 'unknown'}
+            </Badge>
+            <span className="text-sm text-text">
+              {status?.capacity?.active_requests ?? 0} active
+            </span>
+          </div>
+          <div className="mt-1 text-xs text-muted">
+            {status?.capacity?.queued_admissions ?? 0} queued · {status?.capacity?.remaining_route_slots ?? 0} route slot(s) free
           </div>
         </Card>
       </div>
@@ -317,7 +339,7 @@ export default function LocalModels() {
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
             <CardTitle>Advertised routes</CardTitle>
-            <p className="text-sm text-muted">Loading is on demand. Bolt, Lightning, Qwen3.6, Occamy, and Solstice share one oMLX owner. Two routes can stay resident so separate chats do not block or evict an active turn.</p>
+            <p className="text-sm text-muted">Loading is on demand. Bolt, Lightning, Qwen3.6, Occamy, and Solstice share one oMLX owner. Same-model chats run concurrently; a new model waits for route capacity instead of interrupting active work.</p>
           </div>
           <Badge variant="muted">{models.length} routes</Badge>
         </div>
@@ -364,6 +386,11 @@ export default function LocalModels() {
                     <div className="mt-1 text-text">{current.state === 'unloaded' ? 'idle route' : 'listening'}</div>
                   </div>
                 </div>
+                {!!current.capacityWaiting && (
+                  <div className="mt-3 rounded-lg border border-warn/40 bg-warn/10 p-2.5 text-xs text-text">
+                    Waiting for capacity: {current.capacityWaiting}
+                  </div>
+                )}
                 {!!current.lastError && (
                   <div className="mt-3 break-words rounded-lg border border-warn/40 bg-warn/10 p-2.5 text-xs text-text">
                     Owner last error: {current.lastError}
