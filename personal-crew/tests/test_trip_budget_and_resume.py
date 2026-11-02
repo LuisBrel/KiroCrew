@@ -219,7 +219,10 @@ class ClockTests(unittest.TestCase):
                 return subprocess.run([sys.executable, "-B", str(CLI), *args],
                                       capture_output=True, text=True, env=env, cwd=str(APP))
 
-            self.assertEqual(run("advance", SLUG, "--stage", "intake").returncode, 0)
+            advanced = run("advance", SLUG, "--stage", "intake")
+            self.assertEqual(advanced.returncode, 0, advanced.stdout + advanced.stderr)
+            self.assertIn("intake", json.loads(advanced.stdout)["stages_done"])
+            self.assertNotIn("intake", json.loads(advanced.stdout)["stages_remaining"])
             request_path = root / "data" / "trips" / SLUG / "request.json"
             request = json.loads(request_path.read_text(encoding="utf-8"))
             request["run_started_at"] = (datetime.now(UTC) - timedelta(minutes=2)).replace(microsecond=0).isoformat()

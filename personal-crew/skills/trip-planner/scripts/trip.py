@@ -383,14 +383,14 @@ def cmd_advance(args) -> int:
 
     if not _require_workspace(args.slug):
         return 2
-    data = workspace.load(args.slug)
     history = workspace.dir_for(args.slug) / "history.jsonl"
     # Read before writing: a command that refuses must not have changed the state it refused.
-    done, broken = _stages_done(history)
+    _, broken = _stages_done(history)
     line = json.dumps({"stage": args.stage, "note": args.note,
                        "at": _dt.datetime.now(_dt.UTC).replace(microsecond=0).isoformat()})
     with history.open("a", encoding="utf-8") as handle:
         handle.write(line + "\n")
+    done, _ = _stages_done(history)
     # A resume re-runs a stage, and the log is append-only by design — but the *report* of
     # what finished is a set: "Stages finished: intake, intake" is not progress.
     _emit({"slug": args.slug, "stages_done": done,

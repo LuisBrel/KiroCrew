@@ -3,6 +3,12 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.16.2 — 2026-11-02: accurate Trip Desk stage reporting
+
+- Fixed `trip.py advance` reporting the history before the stage it had just
+  appended. A successful call now shows that stage as finished and removes it
+  from the remaining list.
+
 ## 0.16.1 — 2026-11-02: reliable Trip Desk startup and climate research
 
 - Fixed climate-normal fetches against Open-Meteo's current API vocabulary. The
