@@ -132,10 +132,23 @@ export function mount(el, ctx) {
   const weak = new Map();
   let disposed = false, degree = null, degreeRequest = 0, german = null, germanRequest = 0, germanLoading = false;
   const ids = {degree: uid('lh-home-degree'), german: uid('lh-home-german'), next: uid('lh-home-next'),
-    progress: uid('lh-home-progress'), weak: uid('lh-home-weak')};
+    modes: uid('lh-home-modes'), progress: uid('lh-home-progress'), weak: uid('lh-home-weak')};
   const degreeCard = h('section', {class: 'lh-card lh-degree-home', attrs: {'aria-labelledby': ids.degree}, dataset: {part: 'career-status', state: 'loading'}});
   const germanCard = h('section', {class: 'lh-card lh-german-card', attrs: {'aria-labelledby': ids.german}, dataset: {part: 'german-b2', state: 'loading'}});
   const nextCard = h('section', {class: 'lh-card lh-hero', attrs: {'aria-labelledby': ids.next}, dataset: {part: 'next'}});
+  const modesCard = h('section', {class: 'lh-card', attrs: {'aria-labelledby': ids.modes}, dataset: {part: 'study-modes'}},
+    h('p', {class: 'lh-kicker', text: 'Focused study'}),
+    h('h2', {id: ids.modes, text: 'Start a complete study mode'}),
+    h('p', {class: 'lh-small', text: 'Guided Study runs warm-up, reading, tutor dialogue, quiz and summary as one saved journey. The mock exam is a timed paper with a countdown and per-unit result.'}),
+    h('div', {class: 'lh-row'},
+      button('Start Guided Study', {icon: 'target', primary: true, onClick: () => {
+        store.set({tutorIntent: 'guided'});
+        navigate({view: 'tutor'});
+      }}),
+      button('Start or continue mock exam', {icon: 'list', onClick: () => {
+        store.set({practiceIntent: 'exam'});
+        navigate({view: 'practice'});
+      }})));
   const progressCard = h('section', {class: 'lh-card', attrs: {'aria-labelledby': ids.progress}, dataset: {part: 'progress'}});
   const weakBody = h('div', {attrs: {'aria-live': 'polite'}});
   const weakCard = h('section', {class: 'lh-card', attrs: {'aria-labelledby': ids.weak}, dataset: {part: 'weak'}},
@@ -145,13 +158,14 @@ export function mount(el, ctx) {
     h('ol', {class: 'lh-steps'},
       h('li', {text: 'Pick a section in the sidebar and read it in Study.'}),
       h('li', {text: 'Ask the Tutor whenever something is unclear.'}),
+      h('li', {text: 'Use Guided Study for the full five-phase loop, or Mock Exam inside Practice for a timed paper.'}),
       h('li', {text: 'Practice with quizzes and flashcards. Your weak spots update after every round.'}),
       h('li', {text: 'Open Progress to see how far you have come.'})));
   // R17 K13 G8: today's slice of the exam plan; hidden until the plan route answers.
   const planHead = uid('lh-home-plan');
   const planCard = h('section', {class: 'lh-card', hidden: true, attrs: {'aria-labelledby': planHead}, dataset: {part: 'plan', state: 'loading'}});
   const plans = new Map(), planSeq = new Map();
-  el.appendChild(h('div', {class: 'lh-stack lh-home'}, degreeCard, germanCard, nextCard, planCard,
+  el.appendChild(h('div', {class: 'lh-stack lh-home'}, degreeCard, germanCard, nextCard, modesCard, planCard,
     h('div', {class: 'lh-two'}, progressCard, weakCard), howto));
 
   function go(unit, section, view) { navigate({unit: unit.id, section: section.id, view}); }

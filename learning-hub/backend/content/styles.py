@@ -292,6 +292,20 @@ STYLE_PRESETS = {
         "principle": "Argumentation and learning by teaching: being questioned and corrected "
                      "demands retrieval and repair (Chi; Chase et al. 2009).",
     },
+    "radio-feature": {
+        "label": "Radio feature",
+        "blurb": "A concise audio story with a question, one worked idea and a callback",
+        "brief": "Write a concise radio feature, not an unbounded conversation. Open with one concrete "
+                 "listener situation and the single question this episode answers. Use no greeting, "
+                 "small talk, self-introduction or apology. Develop exactly one central idea through "
+                 "one explanation, one worked or concrete example, one misconception tested aloud, and "
+                 "one transfer question. Let the second host interrupt only to expose a real confusion "
+                 "or ask for the missing reason. Cut repeated definitions, restated roadmaps and a "
+                 "second full recap. Close by resolving the opening situation in one sentence, stating "
+                 "one takeaway, and asking one question the listener can answer aloud.",
+        "principle": "Segmenting and signalling reduce extraneous processing; retrieval and "
+                     "self-explanation make the listen active (Mayer; Dunlosky et al. 2013).",
+    },
 }
 
 #: How many styles one brief may carry. Three complementary methods (say concrete-first, segment,
@@ -320,7 +334,8 @@ VARIANT_KEYS = tuple(key for key, row in STYLE_PRESETS.items() if row.get("varia
 #: travels in every brief without being chosen at all. The list is short on purpose -- fifteen chips
 #: asked a learner to design their own lesson before they had seen one, and several taught the same
 #: thing under two names (step-by-step and one-idea-at-a-time are both segmenting).
-PICKER = ("simpler", "visual", "story", "worked-example", "self-explanation", "ask-first", "two-hosts")
+PICKER = ("simpler", "visual", "story", "worked-example", "self-explanation", "ask-first", "two-hosts",
+          "radio-feature")
 
 #: The methods every brief already carries, so nobody has to choose them and nobody can omit them.
 #: Three is the ceiling: an always-on sentence lengthens every brief and can fight the style beside it.
@@ -332,7 +347,7 @@ ALWAYS_ON = ("one-idea", "flag-what-matters", "analogy")
 
 def style_kinds(key):
     """Which kinds a style can be used for: a two-host method is podcast-only, everything else speaks."""
-    return ["podcast"] if key == "two-hosts" else ["narration", "podcast"]
+    return ["podcast"] if key in ("two-hosts", "radio-feature") else ["narration", "podcast"]
 
 
 #: How a script of each kind has to be written, in the words the tutor is given. These are not
@@ -351,7 +366,9 @@ KIND_RULES = {
         "Write it as a teaching conversation, not a debate and not a pitch. Host A is the Learner "
         "Stand-In: A asks the authentic question a beginner really has and says the common wrong model "
         "out loud, and never argues about whether the subject is worth learning; Host B explains, in "
-        "turns of two to four sentences. Open with a two-line roadmap that names the one question this "
+        "turns of two to four sentences. Keep one central question and no more than three teaching "
+        "beats; omit greetings, host introductions, repeated section headings and repeated summaries. "
+        "Open with a two-line roadmap that names the one question this "
         "episode answers. One idea per segment, each segment under about two minutes, with a signpost "
         "sentence as each one starts. Introduce every idea in this order: name it, say why it matters, "
         "define it plainly, walk one worked example, and only then give the notation. Include at least "

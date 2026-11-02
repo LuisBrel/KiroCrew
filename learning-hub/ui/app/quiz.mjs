@@ -5,6 +5,7 @@
  * textContent or ctx.render (the app's escape-first renderer), never as raw markup. */
 import {h, replace, button, uid} from './dom.mjs';
 import {friendlyError} from './api.mjs';
+import {createCustomSelect} from './select-menu.mjs';
 
 /* ----- the C2 stylesheet: scoped to .lh-app, added once per document ----- */
 export const C2_CSS = `
@@ -19,14 +20,35 @@ export const C2_CSS = `
 .lh-app .lh-opt.wrong { border-color: var(--lh-danger); }
 .lh-app .lh-opt input { width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--lh-accent); }
 .lh-app .lh-opt label { flex: 1; cursor: pointer; }
+.lh-app .lh-match { display: grid; gap: 8px; }
+.lh-app .lh-match-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, .8fr); gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--lh-border); border-radius: var(--lh-r); background: var(--lh-bg); }
+.lh-app .lh-match-row > span { font-weight: 600; }
+.lh-app .lh-match-row select { width: 100%; min-height: 42px; padding: 8px 10px; border: 1px solid var(--lh-border); border-radius: var(--lh-r); background: var(--lh-card); color: var(--lh-text); }
+.lh-app .lh-order { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; counter-reset: lh-order; }
+.lh-app .lh-order > li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--lh-border); border-radius: var(--lh-r); background: var(--lh-bg); }
+.lh-app .lh-order > li::before { counter-increment: lh-order; content: counter(lh-order); display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--lh-soft); color: var(--lh-accent); font-size: 11px; font-weight: 700; }
+.lh-app .lh-order-move { display: flex; gap: 4px; }
+.lh-app .lh-order-move button { min-width: 36px; min-height: 36px; padding: 4px 8px; }
+.lh-app .lh-rubric { display: grid; gap: 7px; margin: 10px 0 0; padding: 0; list-style: none; }
+.lh-app .lh-rubric li { padding: 9px 11px; border: 1px solid var(--lh-border); border-radius: var(--lh-r); background: var(--lh-bg); }
+.lh-app .lh-rubric li[data-met="true"] { border-color: var(--lh-success); background: color-mix(in srgb, var(--lh-success) 7%, var(--lh-card)); }
+.lh-app .lh-rubric li[data-met="false"] { border-color: color-mix(in srgb, var(--lh-warning) 45%, var(--lh-border)); }
+.lh-app .lh-assessment-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin: 12px 0; }
+.lh-app .lh-assessment-stat { padding: 12px; border: 1px solid var(--lh-border); border-radius: var(--lh-r); background: var(--lh-bg); }
+.lh-app .lh-assessment-stat strong { display: block; font: 400 22px/1.25 var(--lh-serif); }
+.lh-app .lh-question-kind { display: inline-flex; margin-bottom: 8px; }
+.lh-app .lh-char-count { text-align: right; }
+.lh-app dialog.lh-quiz-dialog { width: min(980px, calc(100vw - 32px)); max-height: min(92svh, 860px); }
+.lh-app dialog.lh-cards-dialog { width: min(1080px, calc(100vw - 40px)); max-height: min(94svh, 920px); }
 .lh-app .lh-feedback { min-height: 1.6em; margin: 12px 0 0; }
 .lh-app .lh-feedback.ok { color: var(--lh-success); }
 .lh-app .lh-feedback.no { color: var(--lh-danger); }
 .lh-app .lh-reveal { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--lh-border); border-left: 3px solid var(--lh-accent); border-radius: var(--lh-r); background: var(--lh-soft); }
 .lh-app .lh-hint { margin-top: 10px; font-size: 13px; }
 .lh-app .lh-hint summary { cursor: pointer; font-weight: 600; color: var(--lh-accent); }
-.lh-app .lh-flip { position: relative; min-height: 190px; perspective: 900px; }
-.lh-app .lh-face { position: absolute; inset: 0; display: grid; place-items: center; overflow: auto; padding: 22px; border: 1px solid var(--lh-border); border-radius: var(--lh-r-card); background: var(--lh-bg); text-align: center; font: 400 19px/1.45 var(--lh-serif); backface-visibility: hidden; transition: transform .45s ease; }
+.lh-app .lh-flip { display: grid; min-height: clamp(320px, 46svh, 590px); perspective: 900px; }
+.lh-app .lh-face { grid-area: 1 / 1; display: flex; align-items: center; justify-content: center; min-height: inherit; padding: clamp(24px, 4vw, 44px); overflow: visible; border: 1px solid var(--lh-border); border-radius: var(--lh-r-card); background: var(--lh-bg); text-align: center; font: 400 clamp(19px, 2vw, 23px)/1.55 var(--lh-serif); overflow-wrap: anywhere; backface-visibility: hidden; transition: transform .45s ease; }
+.lh-app .lh-face > * { max-width: 74ch; margin-inline: auto; }
 .lh-app .lh-back { transform: rotateY(180deg); background: var(--lh-soft); }
 .lh-app .lh-flip.flipped .lh-front { transform: rotateY(-180deg); }
 .lh-app .lh-flip.flipped .lh-back { transform: rotateY(0); }
@@ -41,10 +63,12 @@ export const C2_CSS = `
 .lh-app .lh-lib img { background: var(--lh-card); }
 .lh-app .lh-lib audio { display: block; width: 100%; max-width: 640px; margin-top: 10px; }
 .lh-app .lh-transcript { max-height: 320px; overflow: auto; white-space: pre-wrap; }
-.lh-app .lh-studio-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; align-items: center; padding: 16px 18px; border: 1px solid var(--lh-border); border-radius: var(--lh-r-md); background: var(--lh-card); }
-.lh-app .lh-studio-row h3 { margin: 0; font-size: 14px; }
-.lh-app .lh-studio-act { display: grid; gap: 6px; justify-items: end; text-align: right; }
-.lh-app .lh-reason { font-size: 12px; color: var(--lh-muted); max-width: 34ch; }
+.lh-app .lh-studio-row { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; min-width: 0; padding: 16px 18px; border: 1px solid var(--lh-border); border-radius: var(--lh-r-md); background: var(--lh-card); }
+.lh-app .lh-studio-row > div:first-child { min-width: 0; width: 100%; }
+.lh-app .lh-studio-row h3 { margin: 0; font-size: 15px; }
+.lh-app .lh-studio-act { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-start; text-align: left; min-width: 0; width: 100%; }
+.lh-app .lh-studio-act .lh-btn { max-width: 100%; white-space: normal; text-align: left; }
+.lh-app .lh-reason { font-size: 12px; color: var(--lh-muted); max-width: 60ch; width: 100%; }
 .lh-app .lh-fix { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
 .lh-app .lh-fix code { font-size: 12px; }
 .lh-app .lh-field-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0 14px; }
@@ -73,11 +97,19 @@ export const C2_CSS = `
 .lh-app .lh-steps .lh-input { width: 100%; box-sizing: border-box; }
 .lh-app .lh-steps-result { margin-top: 14px; }
 @container (min-width: 700px) {
-  .lh-app .lh-sets, .lh-app .lh-lib, .lh-app .lh-studio {
+  .lh-app .lh-sets, .lh-app .lh-lib {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  }
+  .lh-app .lh-studio {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
   }
 }
 @container (max-width: 620px) { .lh-app .lh-studio-row { grid-template-columns: minmax(0, 1fr); } .lh-app .lh-studio-act { justify-items: start; text-align: left; } }
+@container (max-width: 620px) { .lh-app .lh-match-row { grid-template-columns: minmax(0, 1fr); } .lh-app .lh-order > li { grid-template-columns: 26px minmax(0, 1fr); } .lh-app .lh-order-move { grid-column: 1 / -1; justify-content: flex-end; } }
+@container (max-width: 620px) {
+  .lh-app dialog.lh-cards-dialog { width: calc(100vw - 24px); }
+  .lh-app .lh-flip { min-height: min(46svh, 430px); }
+}
 @media (prefers-reduced-motion: reduce) { .lh-app .lh-face { transition: none; } .lh-app .lh-flip.flipped .lh-front { visibility: hidden; } }
 @media (forced-colors: active) { .lh-app .lh-opt, .lh-app .lh-face, .lh-app .lh-studio-row, .lh-app .lh-sets > li, .lh-app .lh-lib > li, .lh-app .lh-scopebar { border: 1px solid CanvasText; } .lh-app .lh-opt:has(input:checked) { outline: 2px solid Highlight; } }
 `;
@@ -184,14 +216,92 @@ export function plainSetTitle(title, kind, scopeWords) {
   return rest.length ? `${label} · ${cleanTitle(rest.join(' - '))}` : swapped;
 }
 
+const ASSESSMENT_ALIASES = Object.freeze({
+  single: 'single_choice', 'single-choice': 'single_choice', single_choice: 'single_choice',
+  multiple: 'multiple_select', multi_select: 'multiple_select', 'multiple-select': 'multiple_select',
+  multiple_select: 'multiple_select', match: 'matching', matching: 'matching',
+  order: 'ordering', ordering: 'ordering', numeric: 'numeric', numeric_response: 'numeric',
+  open: 'open_response', 'open-response': 'open_response', open_response: 'open_response',
+});
+
+function rows(value) {
+  if (!Array.isArray(value)) return [];
+  const out = [];
+  for (const row of value) {
+    if (!row || typeof row !== 'object' || typeof row.id !== 'string' || typeof row.text !== 'string') continue;
+    out.push({id: row.id, text: row.text});
+  }
+  return out;
+}
+
+/** The richer item contract, while legacy choices remain available to the old path. */
+export function normalizeAssessment(raw, choices, answer) {
+  const a = raw && typeof raw.assessment === 'object' ? raw.assessment : null;
+  const declared = a?.type || raw?.type || '';
+  let type = ASSESSMENT_ALIASES[String(declared).trim().toLowerCase()] || '';
+  if (!type) type = choices.length >= 2 ? 'single_choice' : (modelNumber(answer) ? 'numeric' : 'open_response');
+  if (type === 'multiple_select') {
+    const options = rows(a?.options);
+    const correct = Array.isArray(a?.correct) ? a.correct.filter(Number.isInteger) : [];
+    if (options.length >= 2 && correct.length) {
+      return {type, options, correct, partialCredit: a.partial_credit || 'proportional', selectAll: true};
+    }
+  }
+  if (type === 'matching') {
+    const left = rows(a?.left), right = rows(a?.right);
+    if (left.length >= 2 && right.length >= left.length) {
+      return {type, left, right, partialCredit: a.partial_credit || 'one point per pair'};
+    }
+  }
+  if (type === 'ordering') {
+    const steps = rows(a?.steps);
+    if (steps.length >= 2) return {type, steps, partialCredit: a.partial_credit || 'adjacent pair credit'};
+  }
+  if (type === 'numeric' && a && typeof a.target === 'number') {
+    return {type, target: a.target, tolerance: Number(a.tolerance) || 0, unit: typeof a.unit === 'string' ? a.unit : ''};
+  }
+  if (type === 'open_response') {
+    const rubric = (Array.isArray(a?.rubric) ? a.rubric : []).filter(c => c && typeof c.id === 'string' && typeof c.label === 'string')
+      .map(c => ({id: c.id, label: c.label, weight: Number(c.weight) || 1}));
+    return {type, rubric};
+  }
+  if (type === 'single_choice' && choices.length >= 2) {
+    return {type, options: choices.map((text, i) => ({id: `o${i + 1}`, text})), correct: raw?.correct, partialCredit: 'all or nothing'};
+  }
+  if (type === 'single_choice') {
+    const options = rows(a?.options);
+    if (options.length >= 2) {
+      return {type, options, correct: a.correct, partialCredit: 'all or nothing'};
+    }
+  }
+  return {type: modelNumber(answer) ? 'numeric' : 'open_response', rubric: []};
+}
+
 export function normalizeItem(raw) {
   if (!raw || typeof raw !== 'object' || !CARD_ID.test(String(raw.card_id || ''))) return null;
   const prompt = text(raw.prompt).trim(), answer = text(raw.answer).trim();
   if (!prompt) return null;
-  const choices = Array.isArray(raw.choices) ? raw.choices.filter(c => typeof c === 'string' && c.trim()) : [];
-  const correct = Number.isInteger(raw.correct) && raw.correct >= 0 && raw.correct < choices.length ? raw.correct : null;
+  const rawChoices = Array.isArray(raw.choices) ? raw.choices.filter(c => typeof c === 'string' && c.trim()) : [];
+  const assessment = normalizeAssessment(raw, rawChoices, answer);
+  assessment.serverGraded = Boolean(raw.assessment && typeof raw.assessment === 'object');
+  const choices = rawChoices.length >= 2 ? rawChoices
+    : (assessment.type === 'single_choice' ? assessment.options.map(option => option.text) : []);
+  let correct = Number.isInteger(raw.correct) && raw.correct >= 0 && raw.correct < choices.length ? raw.correct
+    : (assessment.type === 'single_choice' && Number.isInteger(assessment.correct)
+      && assessment.correct >= 0 && assessment.correct < choices.length ? assessment.correct : null);
+  let displayChoices = choices;
+  let displayOriginal = choices.map((_, index) => index);
+  if (choices.length >= 2) {
+    const order = shuffledSteps(choices.map((choice, index) => ({id: `o${index}`, text: choice, original: index})), raw.card_id);
+    displayChoices = order.map(row => row.text);
+    displayOriginal = order.map(row => row.original);
+    correct = correct === null ? null : order.findIndex(row => row.original === correct);
+  }
   return {cardId: raw.card_id, prompt, answer, hint: text(raw.hint).trim(), choices: choices.length >= 2 ? choices : [],
-    correct: choices.length >= 2 ? correct : null, due: raw.schedule ? raw.schedule.due !== false : true,
+    displayChoices: displayChoices.length >= 2 ? displayChoices : [],
+    displayOriginal: displayChoices.length >= 2 ? displayOriginal : [],
+    correct: displayChoices.length >= 2 ? correct : null, assessment,
+    due: raw.schedule ? raw.schedule.due !== false : true,
     status: text(raw.schedule?.status), dueAt: text(raw.schedule?.due_at), tutor: raw.origin === 'tutor',
     topic: text(raw.topic_title).trim()}; // G3: a mixed round's item names its topic
 }
@@ -333,6 +443,50 @@ export function roundOf(items, size = ROUND_SIZE) {
   return reviews.concat(fresh, items.filter(i => !i.due)).slice(0, size);
 }
 
+/** A stable display order that is not simply the authored answer order. */
+export function shuffledSteps(steps, seedText) {
+  const out = steps.slice();
+  let seed = 2166136261;
+  for (const ch of String(seedText || '')) seed = Math.imul(seed ^ ch.charCodeAt(0), 16777619) >>> 0;
+  for (let i = out.length - 1; i > 0; i -= 1) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    const j = seed % (i + 1);
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+/** Evidence that a quiz round really finished: every question answered and every review saved. */
+export function quizCompletion(results, total) {
+  const answered = Array.isArray(results) ? results.length : 0;
+  const saved = Array.isArray(results) ? results.filter(row => row?.saved && row.eventId).length : 0;
+  return {answered, saved, total, complete: total > 0 && answered === total && saved === total};
+}
+
+/** Short, deterministic pattern statements for the result screen. It never claims a learning style. */
+export function quizPatternAnalysis(items, results) {
+  const rows = Array.isArray(items) ? items : [];
+  const byCard = new Map((Array.isArray(results) ? results : []).map(row => [row.cardId, row]));
+  const labels = {single_choice: 'single-choice', multiple_select: 'multiple-select', matching: 'matching',
+    ordering: 'ordering', numeric: 'numeric', open_response: 'written-answer'};
+  const groups = new Map();
+  for (const item of rows) {
+    const result = byCard.get(item.cardId);
+    if (!result || result.ok) continue;
+    const kind = item.assessment?.type || 'written';
+    const group = groups.get(kind) || {missed: 0, total: 0, verb: 'missed'};
+    group.missed += 1;
+    groups.set(kind, group);
+  }
+  for (const item of rows) {
+    const group = groups.get(item.assessment?.type || 'written');
+    if (group) group.total += 1;
+  }
+  return Array.from(groups.entries())
+    .sort((a, b) => b[1].missed - a[1].missed || a[0].localeCompare(b[0]))
+    .map(([kind, row]) => `${labels[kind] || 'question'} ${row.verb} ${row.missed} of ${row.total}`);
+}
+
 /** A quiz round in a native dialog. Multiple-choice items are marked at once; open
  * questions show the model answer and the learner says how well they knew it.
  * onDone(results) runs when the dialog closes. */
@@ -342,6 +496,9 @@ export function openQuiz(ctx, set, {scopeWords = '', onDone = null, items: given
   const total = items.length;
   let index = 0, usedHint = false, graded = false;
   let target = null; // G7: the model answer's number, when it is one
+  let orderIds = [];
+  const pendingSaves = new Set();
+  let notified = false;
   const progress = h('p', {class: 'lh-small', dataset: {part: 'quiz-count'}});
   const stage = h('div', {dataset: {part: 'quiz-stage'}});
   const feedback = h('p', {class: 'lh-feedback', attrs: {role: 'status', 'aria-live': 'polite'}, dataset: {part: 'quiz-feedback'}});
@@ -357,20 +514,40 @@ export function openQuiz(ctx, set, {scopeWords = '', onDone = null, items: given
     actions: [], className: 'lh-quiz-dialog',
   });
   closeBtn.addEventListener('click', () => handle.close(null));
-  handle.done.then(() => { if (onDone) onDone(results); });
+  handle.done.then(async () => {
+    if (notified) return;
+    notified = true;
+    await Promise.allSettled(Array.from(pendingSaves));
+    if (onDone) onDone(results, quizCompletion(results, total));
+  });
+
+  async function saveRow(row) {
+    saveNote.textContent = 'Saving your answer…';
+    const pending = (async () => {
+      try {
+        const out = await recordReview(ctx.api, row.cardId, row.grade, set?.id);
+        row.saved = true;
+        row.eventId = text(out?.event_id);
+        saveNote.textContent = nextReviewText(out?.schedule);
+      } catch (err) {
+        saveNote.replaceChildren(h('span', {class: 'lh-error-text', text: `This answer was not saved. ${friendlyError(err)} `}),
+          button('Try saving again', {onClick: () => saveRow(row)}));
+      }
+    })();
+    pendingSaves.add(pending);
+    try {
+      await pending;
+    } finally {
+      pendingSaves.delete(pending);
+    }
+  }
 
   async function save(item, grade, ok) {
-    const row = {cardId: item.cardId, grade, ok, saved: false, prompt: item.prompt};
+    const row = {cardId: item.cardId, grade, ok, saved: false, prompt: item.prompt,
+      kind: item.assessment?.type || (item.displayChoices.length ? 'single_choice' : 'written'),
+      topic: item.topic || ''};
     results.push(row);
-    saveNote.textContent = 'Saving your answer…';
-    try {
-      const out = await recordReview(ctx.api, item.cardId, grade, set?.id);
-      row.saved = true;
-      saveNote.textContent = nextReviewText(out?.schedule);
-    } catch (err) {
-      saveNote.replaceChildren(h('span', {class: 'lh-error-text', text: `This answer was not saved. ${friendlyError(err)} `}),
-        button('Try saving again', {onClick: () => { results.splice(results.indexOf(row), 1); save(item, grade, ok); }}));
-    }
+    return saveRow(row);
   }
 
   function finishStep(item, grade, ok) {
@@ -379,6 +556,81 @@ export function openQuiz(ctx, set, {scopeWords = '', onDone = null, items: given
     primary.querySelector('span').textContent = index + 1 < total ? 'Next question' : 'See my result';
     primary.hidden = false;
     primary.focus();
+  }
+
+  /** Extended formats are graded once, on the server, and their review is already filed. */
+  function finishServer(item, out) {
+    const verdict = out?.score?.verdict || 'wrong';
+    const ok = verdict === 'right';
+    results.push({cardId: item.cardId, grade: out?.quality || GRADES.again, ok, saved: true,
+      prompt: item.prompt, eventId: text(out?.event_id), kind: item.assessment?.type,
+      topic: item.topic || ''});
+    saveNote.textContent = nextReviewText(out?.schedule);
+    graded = true;
+    primary.disabled = false;
+    primary.querySelector('span').textContent = index + 1 < total ? 'Next question' : 'See my result';
+    primary.hidden = false;
+    primary.focus();
+  }
+
+  function serverResult(out, item) {
+    const score = out?.score || {};
+    const verdict = score.verdict || 'wrong';
+    const words = {right: 'Correct', partly: 'Partly correct', wrong: 'Not yet'}[verdict] || 'Checked';
+    const tone = verdict === 'right' ? 'success' : verdict === 'partly' ? 'warning' : 'danger';
+    const stats = h('div', {class: 'lh-assessment-summary', dataset: {part: 'assessment-score'}},
+      h('div', {class: 'lh-assessment-stat'}, h('span', {class: 'lh-kicker', text: 'Result'}), h('strong', {text: words})),
+      h('div', {class: 'lh-assessment-stat'}, h('span', {class: 'lh-kicker', text: 'Score'}),
+        h('strong', {text: `${score.earned ?? 0} / ${score.total ?? 0}`})),
+      h('div', {class: 'lh-assessment-stat'}, h('span', {class: 'lh-kicker', text: 'Percent'}),
+        h('strong', {text: `${score.percent ?? 0}%`})));
+    const feedback = (Array.isArray(out?.feedback) ? out.feedback : []).map(line => h('li', {text: line}));
+    const criteria = (Array.isArray(out?.criteria) ? out.criteria : []).map(row =>
+      h('li', {dataset: {met: String(row.met === true)}}, h('strong', {text: row.label}), ` · ${row.weight} point${row.weight === 1 ? '' : 's'}`));
+    const tutorReview = item.assessment?.type === 'open_response'
+      ? button('Review with tutor', {icon: 'chat', onClick: () => {
+        const rubric = (item.assessment.rubric || []).map(c => c.label).join('; ');
+        const response = stage.querySelector('textarea')?.value || '';
+        const request = `Review my open-response answer against the course sources and these rubric criteria: ${rubric}. `
+          + `Question: ${item.prompt}\nMy answer: ${response}\n`
+          + 'Give criterion-level feedback, identify the single most important correction, and do not award mastery.';
+        handle.close(null);
+        setTimeout(() => askTutor(ctx, ctx.store.get().course.id, request), 0);
+      }}) : null;
+    return h('div', {class: 'lh-panel-box', dataset: {part: 'assessment-result', state: verdict}},
+      stats,
+      h('p', {class: `lh-badge lh-tone-${tone}`, text: words}),
+      feedback.length ? h('ul', {class: 'lh-small'}, feedback) : null,
+      criteria.length ? h('ul', {class: 'lh-rubric', attrs: {'aria-label': 'Rubric criteria'}}, criteria) : null,
+      out?.correct !== undefined && out?.correct !== null
+        ? h('details', {class: 'lh-hint'}, h('summary', {text: 'See the keyed answer'}),
+          h('pre', {class: 'lh-step-work', text: typeof out.correct === 'string' ? out.correct : JSON.stringify(out.correct, null, 2)}))
+        : null,
+      tutorReview ? h('div', {class: 'lh-row', style: {'margin-top': '10px'}}, tutorReview) : null);
+  }
+
+  async function checkExtended(item, response) {
+    const courseId = ctx.store?.get?.().course?.id;
+    if (!courseId || !set?.id) {
+      feedback.textContent = 'This question is not connected to a saved set, so it cannot be checked.';
+      feedback.className = 'lh-feedback no';
+      return;
+    }
+    primary.disabled = true;
+    feedback.textContent = 'Checking your answer…';
+    feedback.className = 'lh-feedback';
+    try {
+      const out = await ctx.api.post(ctx.api.paths.assessmentGrade(), {
+        course_id: courseId, set_id: set.id, card_id: item.cardId, response,
+      });
+      feedback.textContent = '';
+      stage.append(serverResult(out, item));
+      finishServer(item, out);
+    } catch (err) {
+      feedback.textContent = `This answer could not be checked. ${friendlyError(err)}`;
+      feedback.className = 'lh-feedback no';
+      primary.disabled = false;
+    }
   }
 
   /** The learner's own grade. `suggest` (G7) pre-selects the grade a checked number calls for: it is
@@ -402,7 +654,8 @@ export function openQuiz(ctx, set, {scopeWords = '', onDone = null, items: given
   }
 
   function show() {
-    graded = false; usedHint = false; target = null;
+    graded = false; usedHint = false; target = null; orderIds = [];
+    primary.disabled = false;
     feedback.textContent = ''; feedback.className = 'lh-feedback'; saveNote.textContent = '';
     const item = items[index];
     progress.textContent = `Question ${index + 1} of ${total}`;
@@ -410,14 +663,74 @@ export function openQuiz(ctx, set, {scopeWords = '', onDone = null, items: given
     const prompt = richInto(ctx, h('div', {id: promptId, class: 'lh-quiz-prompt'}), item.prompt);
     const hint = item.hint ? h('details', {class: 'lh-hint', onToggle: e => { if (e.target.open) usedHint = true; }},
       h('summary', {text: 'Show a hint'}), richInto(ctx, h('div'), item.hint)) : null;
-    if (item.choices.length) {
+    const kind = item.assessment?.type || (item.displayChoices.length ? 'single_choice' : (modelNumber(item.answer) ? 'numeric' : 'open_response'));
+    const kindLabel = h('span', {class: 'lh-badge lh-tone-accent lh-question-kind', dataset: {part: 'question-kind'},
+      text: ({single_choice: 'Single choice', multiple_select: 'Select all that apply', matching: 'Matching',
+        ordering: 'Put in order', numeric: 'Numeric answer', open_response: 'Written answer'})[kind] || 'Question'});
+    if (kind === 'multiple_select') {
+      const name = uid('lh-quiz-multi');
+      const opts = item.assessment.options.map((choice, i) => {
+        const id = uid('lh-opt');
+        return h('div', {class: 'lh-opt', dataset: {choice: String(i)}},
+          h('input', {type: 'checkbox', name, id, value: String(i)}), h('label', {attrs: {for: id}, text: choice.text}));
+      });
+      replace(stage, h('fieldset', {class: 'lh-quiz-q', attrs: {'aria-labelledby': promptId}}, prompt, kindLabel,
+        h('p', {class: 'lh-small', text: `Select all that apply. ${item.assessment.partialCredit}.`}), opts), hint);
+      primary.querySelector('span').textContent = 'Check choices';
+      primary.hidden = false;
+      stage.querySelector('input').focus();
+    } else if (kind === 'matching') {
+      const rows = item.assessment.left.map((left, i) => {
+        const id = uid('lh-match');
+        const select = h('select', {class: 'lh-select', id, dataset: {left: left.id}},
+          h('option', {value: '', text: 'Choose the match…'}),
+          item.assessment.right.map(right => h('option', {value: right.id, text: right.text})));
+        const control = createCustomSelect(select, {label: `Match for ${left.text}`, part: `quiz-match-${left.id}`, compact: true});
+        return h('div', {class: 'lh-match-row'}, h('span', {text: left.text}),
+          h('label', {class: 'lh-vh', attrs: {for: id}, text: `Match for ${left.text}`}), control.el);
+      });
+      replace(stage, h('div', {class: 'lh-quiz-q'}, prompt, kindLabel,
+        h('p', {class: 'lh-small', text: `Choose one match for each item. ${item.assessment.partialCredit}.`}),
+        h('div', {class: 'lh-match'}, rows)), hint);
+      primary.querySelector('span').textContent = 'Check matches';
+      primary.hidden = false;
+      stage.querySelector('.lh-select-trigger').focus();
+    } else if (kind === 'ordering') {
+      orderIds = shuffledSteps(item.assessment.steps, item.cardId).map(row => row.id);
+      const byId = new Map(item.assessment.steps.map(row => [row.id, row.text]));
+      const list = h('ol', {class: 'lh-order', dataset: {part: 'ordering'}});
+      const draw = focusId => {
+        replace(list, orderIds.map((id, i) => {
+          const up = button('↑', {attrs: {title: 'Move up', 'aria-label': `Move item ${i + 1} up`}, onClick: () => move(i, -1)});
+          const down = button('↓', {attrs: {title: 'Move down', 'aria-label': `Move item ${i + 1} down`}, onClick: () => move(i, 1)});
+          up.disabled = i === 0; down.disabled = i === orderIds.length - 1;
+          return h('li', {dataset: {step: id}}, h('span', {text: byId.get(id)}), h('div', {class: 'lh-order-move'}, up, down));
+        }));
+        const target = focusId && list.querySelector(`[data-step="${focusId}"] button:enabled`);
+        if (target) target.focus({preventScroll: true});
+      };
+      const move = (from, delta) => {
+        const to = from + delta;
+        if (to < 0 || to >= orderIds.length) return;
+        [orderIds[from], orderIds[to]] = [orderIds[to], orderIds[from]];
+        draw(orderIds[to]);
+        feedback.textContent = `Moved to position ${to + 1}.`;
+      };
+      draw();
+      replace(stage, h('div', {class: 'lh-quiz-q'}, prompt, kindLabel,
+        h('p', {class: 'lh-small', text: `Move the steps into order using the buttons. ${item.assessment.partialCredit}.`}),
+        list), hint);
+      primary.querySelector('span').textContent = 'Check order';
+      primary.hidden = false;
+      list.querySelector('button:enabled').focus();
+    } else if (item.displayChoices.length) {
       const name = uid('lh-quiz-opt');
-      const opts = item.choices.map((choice, i) => {
+      const opts = item.displayChoices.map((choice, i) => {
         const id = uid('lh-opt');
         return h('div', {class: 'lh-opt', dataset: {choice: String(i)}}, h('input', {type: 'radio', name, id, value: String(i)}),
           h('label', {attrs: {for: id}, text: choice}));
       });
-      replace(stage, h('fieldset', {class: 'lh-quiz-q', attrs: {'aria-labelledby': promptId}}, prompt, opts), hint);
+      replace(stage, h('fieldset', {class: 'lh-quiz-q', attrs: {'aria-labelledby': promptId}}, prompt, kindLabel, opts), hint);
       primary.querySelector('span').textContent = 'Check answer';
       primary.hidden = false;
       stage.querySelector('input').focus();
@@ -427,17 +740,24 @@ export function openQuiz(ctx, set, {scopeWords = '', onDone = null, items: given
       const box = h('input', {class: 'lh-input', id: fieldId, type: 'text', dataset: {part: 'number-answer'},
         attrs: {inputmode: 'decimal', autocomplete: 'off', spellcheck: 'false'},
         onKeydown: e => { if (e.key === 'Enter' && !graded && !box.readOnly) { e.preventDefault(); check(); } }});
-      replace(stage, h('div', {class: 'lh-quiz-q'}, prompt,
+      replace(stage, h('div', {class: 'lh-quiz-q'}, prompt, kindLabel,
         h('label', {class: 'lh-label', attrs: {for: fieldId}, text: 'Your answer: a number, a decimal, a fraction such as 1/3, or a percentage'}), box), hint);
       primary.querySelector('span').textContent = 'Check answer';
       primary.hidden = false;
       box.focus();
     } else {
       const fieldId = uid('lh-quiz-answer');
+      const count = h('p', {class: 'lh-small lh-char-count', attrs: {'aria-live': 'polite'}});
+      const rubric = item.assessment?.rubric || [];
       replace(stage, h('div', {class: 'lh-quiz-q'}, prompt,
+        kindLabel,
         h('label', {class: 'lh-label', attrs: {for: fieldId}, text: 'Your answer (only you see it)'}),
-        h('textarea', {class: 'lh-input', id: fieldId, rows: 3})), hint);
-      primary.querySelector('span').textContent = 'Show the answer';
+        h('textarea', {class: 'lh-input', id: fieldId, rows: 5, attrs: {spellcheck: 'true', maxlength: '8000'},
+          onInput: e => { const n = e.target.value.trim().length; count.textContent = `${n} characters`; }}),
+        rubric.length ? h('div', {class: 'lh-panel-box'}, h('p', {class: 'lh-kicker', text: 'Your answer will be checked for'}),
+          h('ul', {class: 'lh-rubric'}, rubric.map(c => h('li', null, h('strong', {text: c.label}), ` · ${c.weight} point${c.weight === 1 ? '' : 's'}`)))) : null,
+        count), hint);
+      primary.querySelector('span').textContent = rubric.length ? 'Check my answer' : 'Show the answer';
       primary.hidden = false;
       stage.querySelector('textarea').focus();
     }
@@ -445,7 +765,53 @@ export function openQuiz(ctx, set, {scopeWords = '', onDone = null, items: given
 
   function check() {
     const item = items[index];
-    if (item.choices.length) {
+    const kind = item.assessment?.type;
+    if (kind === 'single_choice' && item.assessment?.serverGraded && item.assessment.options?.length) {
+      const picked = stage.querySelector('input:checked');
+      if (!picked) { feedback.textContent = 'Pick an answer first.'; feedback.className = 'lh-feedback'; return; }
+      stage.querySelectorAll('input').forEach(r => { r.disabled = true; });
+      checkExtended(item, {choice: item.displayOriginal[Number(picked.value)]});
+      return;
+    }
+    if (kind === 'multiple_select') {
+      const picked = Array.from(stage.querySelectorAll('input[type="checkbox"]:checked')).map(el => Number(el.value));
+      if (!picked.length) { feedback.textContent = 'Select at least one answer first.'; feedback.className = 'lh-feedback'; return; }
+      stage.querySelectorAll('input').forEach(el => { el.disabled = true; });
+      checkExtended(item, {choices: picked});
+      return;
+    }
+    if (kind === 'matching') {
+      const pairs = Object.fromEntries(Array.from(stage.querySelectorAll('select[data-left]'))
+        .map(el => [el.dataset.left, el.value]));
+      if (Object.values(pairs).some(value => !value)) {
+        feedback.textContent = 'Choose a match for every item first.';
+        feedback.className = 'lh-feedback';
+        return;
+      }
+      stage.querySelectorAll('select').forEach(el => { el.disabled = true; });
+      checkExtended(item, {pairs});
+      return;
+    }
+    if (kind === 'ordering') {
+      stage.querySelectorAll('button').forEach(el => { el.disabled = true; });
+      checkExtended(item, {order: orderIds});
+      return;
+    }
+    if (kind === 'numeric' && item.assessment && typeof item.assessment.target === 'number') {
+      const box = stage.querySelector('[data-part="number-answer"]');
+      if (!box.value.trim()) { feedback.textContent = 'Type a number first.'; feedback.className = 'lh-feedback'; return; }
+      box.readOnly = true;
+      checkExtended(item, {value: box.value});
+      return;
+    }
+    if (kind === 'open_response' && Array.isArray(item.assessment?.rubric) && item.assessment.rubric.length) {
+      const box = stage.querySelector('textarea');
+      if (!box.value.trim()) { feedback.textContent = 'Write an answer first.'; feedback.className = 'lh-feedback'; return; }
+      box.readOnly = true;
+      checkExtended(item, {text: box.value});
+      return;
+    }
+    if (item.displayChoices.length) {
       const picked = stage.querySelector('input:checked');
       if (!picked) { feedback.textContent = 'Pick an answer first.'; feedback.className = 'lh-feedback'; return; }
       stage.querySelectorAll('input').forEach(r => { r.disabled = true; });
@@ -457,7 +823,7 @@ export function openQuiz(ctx, set, {scopeWords = '', onDone = null, items: given
       const ok = Number(picked.value) === item.correct;
       stage.querySelector(`[data-choice="${item.correct}"]`).classList.add('right');
       if (!ok) picked.closest('.lh-opt').classList.add('wrong');
-      feedback.textContent = ok ? 'Correct.' : `Not quite. The answer is: ${item.choices[item.correct]}`;
+      feedback.textContent = ok ? 'Correct.' : `Not quite. The answer is: ${item.displayChoices[item.correct]}`;
       feedback.className = `lh-feedback ${ok ? 'ok' : 'no'}`;
       const answer = reveal(item);
       if (answer) stage.append(answer);
@@ -491,11 +857,22 @@ export function openQuiz(ctx, set, {scopeWords = '', onDone = null, items: given
   function summary() {
     const right = results.filter(r => r.ok).length;
     const missed = items.filter(i => !results.some(r => r.cardId === i.cardId && r.ok));
+    const analysis = quizPatternAnalysis(items, results);
+    const failed = results.filter(row => !row.saved);
     const head = h('h3', {text: `You knew ${right} of ${total}`, attrs: {tabindex: '-1'}, dataset: {part: 'quiz-result'}});
     progress.textContent = 'Round finished';
     feedback.textContent = ''; saveNote.textContent = results.some(r => !r.saved) ? 'Some answers were not saved.' : 'Your answers are saved. Weak spots update after every round.';
     replace(stage, head,
-      missed.length ? [h('p', {class: 'lh-small', text: 'Worth another look:'}), h('ul', null, missed.map(i => h('li', {text: i.prompt.length > 140 ? i.prompt.slice(0, 137) + '…' : i.prompt})))] : h('p', {text: 'Every question answered well.'}));
+      missed.length ? [h('p', {class: 'lh-small', text: 'Worth another look:'}), h('ul', null, missed.map(i => h('li', {text: i.prompt.length > 140 ? i.prompt.slice(0, 137) + '…' : i.prompt})))] : h('p', {text: 'Every question answered well.'}),
+      failed.length ? h('div', {class: 'lh-banner error', dataset: {part: 'quiz-save-error'}},
+        h('p', {text: `${failed.length} ${failed.length === 1 ? 'answer was' : 'answers were'} not saved. This round cannot count as complete until they are.`}),
+        button('Retry saving failed answers', {primary: true, onClick: async () => {
+          await Promise.all(failed.map(row => saveRow(row)));
+          summary();
+        }})) : null,
+      analysis.length ? h('div', {class: 'lh-panel-box', dataset: {part: 'quiz-pattern'}},
+        h('p', {class: 'lh-kicker', text: 'Pattern in this round'}),
+        h('ul', {class: 'lh-small'}, analysis.map(line => h('li', {text: line})))) : null);
     primary.hidden = !missed.length;
     if (missed.length) primary.querySelector('span').textContent = 'Practice the missed ones';
     index = total;
@@ -505,7 +882,7 @@ export function openQuiz(ctx, set, {scopeWords = '', onDone = null, items: given
 
   let missedAfter = [];
   primary.addEventListener('click', () => {
-    if (index >= total) { handle.close(null); if (missedAfter.length) openQuiz(ctx, set, {scopeWords, onDone, items: missedAfter, title}); return; }
+    if (index >= total) { handle.close(null); if (missedAfter.length) openQuiz(ctx, set, {scopeWords, onDone: null, items: missedAfter, title}); return; }
     if (!graded) { check(); return; }
     index += 1;
     if (index < total) show(); else missedAfter = summary();

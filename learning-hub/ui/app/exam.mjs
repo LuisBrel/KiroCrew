@@ -9,6 +9,7 @@
 import {h, replace, button, uid} from './dom.mjs';
 import {API_BASE, seg, friendlyError} from './api.mjs';
 import {ensureC2Styles, richInto, modelNumber, parseNumber, numbersMatch} from './quiz.mjs';
+import {createCustomSelect} from './select-menu.mjs';
 
 export const EXAM_CSS = `
 .lh-app dialog.lh-exam-dialog { width: 100vw; max-width: 100vw; height: 100svh; max-height: 100svh; margin: 0; border: 0; border-radius: 0; }
@@ -55,8 +56,10 @@ export function ensureExamStyles(root) {
 
 /** The exam routes (tutor_routes.py). The paper id is validated before it reaches the network. */
 export const examPaths = Object.freeze({
+  current: courseId => `${API_BASE}/practice/exam?course_id=${encodeURIComponent(courseId)}`,
   start: () => `${API_BASE}/practice/exam`,
   paper: id => `${API_BASE}/practice/exam/${seg(id)}`,
+  answers: id => `${API_BASE}/practice/exam/${seg(id)}/answers`,
   submit: id => `${API_BASE}/practice/exam/${seg(id)}/submit`,
   mark: id => `${API_BASE}/practice/exam/${seg(id)}/mark`,
 });
@@ -108,9 +111,16 @@ export function normalizeExam(raw) {
   const items = (Array.isArray(raw.items) ? raw.items : []).filter(i => i && CARD_ID.test(String(i.card_id || '')))
     .map(i => ({cardId: i.card_id, number: count(i.number), prompt: text(i.prompt),
       choices: Array.isArray(i.choices) ? i.choices.filter(c => typeof c === 'string') : []}));
+  const savedAnswers = {};
+  for (const [card, value] of Object.entries(raw.saved_answers && typeof raw.saved_answers === 'object' ? raw.saved_answers : {})) {
+    if (!CARD_ID.test(card) || !value || typeof value !== 'object') continue;
+    if (Number.isInteger(value.choice)) savedAnswers[card] = {choice: value.choice};
+    else if (typeof value.text === 'string') savedAnswers[card] = {text: value.text};
+  }
+  const savedFlagged = (Array.isArray(raw.saved_flagged) ? raw.saved_flagged : []).filter(card => CARD_ID.test(String(card)));
   return {id: raw.exam_id, courseId: text(raw.course_id), status: text(raw.status), title: text(raw.title) || 'Mock exam',
     remaining: Math.max(0, count(raw.remaining_seconds)), limitMinutes: count(raw.time_limit_minutes), grace: count(raw.grace_seconds),
-    count: count(raw.count) || items.length, items, result: normalizeResult(raw.result)};
+    count: count(raw.count) || items.length, items, result: normalizeResult(raw.result), savedAnswers, savedFlagged};
 }
 
 /** Written answers whose model answer is a number and whose response reads as one: checked with quiz.mjs's
@@ -134,14 +144,51 @@ const ANNOUNCE_AT = [[300, '5 minutes left.'], [60, '1 minute left.'], [30, '30 
 /** One mock exam on the page: its answers, its countdown and its dialog. The countdown runs whether or not
  * the dialog is open, so closing the dialog never stops the clock and the paper still hands itself in. */
 export function createExamSession(ctx, exam, {now = () => Date.now(), onChange = () => {}, onFinish = () => {}} = {}) {
-  const answers = new Map(), flagged = new Set();
+  const answers = new Map(Object.entries(exam.savedAnswers || {})), flagged = new Set(exam.savedFlagged || []);
   const s = {exam, result: exam.result, phase: exam.result ? 'done' : 'running', index: 0, confirm: false, error: '',
-    endAt: now() + exam.remaining * 1000, said: new Set(), handle: null, timer: null, marking: new Set()};
+    endAt: now() + exam.remaining * 1000, said: new Set(), handle: null, timer: null, marking: new Set(),
+    draft: 'saved', draftTimer: null, draftSeq: 0};
   const root = h('div', {class: 'lh-exam', dataset: {part: 'exam'}});
 
   const left = () => Math.max(0, (s.endAt - now()) / 1000);
   const answered = card => answers.has(card);
   const stateOf = card => (flagged.has(card) ? 'flagged' : answered(card) ? 'answered' : 'open');
+
+  function draftNote() {
+    const node = root.querySelector('[data-part="exam-draft"]');
+    if (!node) return;
+    node.textContent = s.draft === 'saving' ? 'Saving draft…' : s.draft === 'error'
+      ? 'Draft not saved yet. Your answers stay on this page.' : 'Draft saved.';
+    node.dataset.state = s.draft;
+  }
+
+  async function persistDraft() {
+    if (s.phase !== 'running') return false;
+    const seq = ++s.draftSeq;
+    s.draft = 'saving'; draftNote();
+    try {
+      const out = await ctx.api.post(examPaths.answers(s.exam.id),
+        {answers: Object.fromEntries(answers), flagged: Array.from(flagged)});
+      setResult(out?.exam);
+      if (seq === s.draftSeq) { s.draft = 'saved'; draftNote(); }
+      return true;
+    } catch (err) {
+      if (seq === s.draftSeq) { s.draft = 'error'; draftNote(); }
+      return false;
+    }
+  }
+
+  function queueDraft(delay = 450) {
+    s.draft = 'saving'; draftNote();
+    clearTimeout(s.draftTimer);
+    s.draftTimer = setTimeout(() => { s.draftTimer = null; persistDraft(); }, delay);
+  }
+
+  async function flushDraft() {
+    clearTimeout(s.draftTimer);
+    s.draftTimer = null;
+    return persistDraft();
+  }
 
   function tick() {
     if (s.phase !== 'running') return;
@@ -167,6 +214,7 @@ export function createExamSession(ctx, exam, {now = () => Date.now(), onChange =
     if (s.phase !== 'running') return;
     s.phase = 'submitting'; s.confirm = false; s.error = '';
     clearInterval(s.timer); s.timer = null;
+    clearTimeout(s.draftTimer); s.draftTimer = null;
     render();
     const body = {answers: Object.fromEntries(answers), flagged: Array.from(flagged), auto};
     try {
@@ -221,21 +269,21 @@ export function createExamSession(ctx, exam, {now = () => Date.now(), onChange =
           const id = uid('lh-exam-choice');
           return h('div', {class: 'lh-opt', dataset: {choice: String(i)}},
             h('input', {type: 'radio', name, id, value: String(i), checked: picked === i,
-              onChange: () => { answers.set(item.cardId, {choice: i}); refreshNav(); }}),
+              onChange: () => { answers.set(item.cardId, {choice: i}); refreshNav(); queueDraft(0); }}),
             h('label', {attrs: {for: id}, text: choice}));
         }));
     } else {
       const id = uid('lh-exam-answer');
       const box = h('textarea', {class: 'lh-input', id, rows: 4, dataset: {part: 'exam-answer'},
         attrs: {'aria-describedby': promptId, spellcheck: 'false'},
-        onInput: () => { if (box.value.trim()) answers.set(item.cardId, {text: box.value}); else answers.delete(item.cardId); refreshNav(); }});
+        onInput: () => { if (box.value.trim()) answers.set(item.cardId, {text: box.value}); else answers.delete(item.cardId); refreshNav(); queueDraft(); }});
       box.value = answers.get(item.cardId)?.text || '';
       field = h('div', null, h('label', {class: 'lh-label', attrs: {for: id},
         text: 'Your answer. For a number, a decimal, a fraction such as 1/3 or a percentage is fine.'}), box);
     }
     const flag = button(flagged.has(item.cardId) ? 'Flagged for review' : 'Flag for review', {
       attrs: {'aria-pressed': String(flagged.has(item.cardId))}, cls: 'lh-exam-flag',
-      onClick: () => { if (flagged.has(item.cardId)) flagged.delete(item.cardId); else flagged.add(item.cardId); render(); }});
+      onClick: () => { if (flagged.has(item.cardId)) flagged.delete(item.cardId); else flagged.add(item.cardId); render(); queueDraft(0); }});
     flag.dataset.part = 'exam-flag';
     return h('section', {class: 'lh-exam-q', dataset: {part: 'exam-question', card: item.cardId}, attrs: {'aria-labelledby': promptId}},
       h('div', {class: 'lh-exam-row-head'}, h('p', {class: 'lh-kicker', text: `Question ${s.index + 1} of ${s.exam.items.length}`}), flag),
@@ -266,6 +314,9 @@ export function createExamSession(ctx, exam, {now = () => Date.now(), onChange =
         h('div', {class: 'lh-exam-time'}, h('span', {class: 'lh-kicker', text: 'Time left'}),
           h('span', {class: `lh-exam-clock${seconds <= 60 ? ' low' : ''}`, text: fmtClock(seconds),
             dataset: {part: 'exam-clock'}, attrs: {role: 'timer', 'aria-label': 'Time left'}}))),
+      h('p', {class: 'lh-small', dataset: {part: 'exam-draft'}, attrs: {'aria-live': 'polite'},
+        text: s.draft === 'saving' ? 'Saving draft…' : s.draft === 'error'
+          ? 'Draft not saved yet. Your answers stay on this page.' : 'Draft saved.'}),
       h('p', {class: 'lh-exam-sr', dataset: {part: 'exam-announce'}, attrs: {'aria-live': 'polite'}}),
       navigator(), question(),
       h('div', {class: 'lh-exam-bar'}, h('div', {class: 'lh-row'}, prev, next), handInBtn),
@@ -352,8 +403,9 @@ export function createExamSession(ctx, exam, {now = () => Date.now(), onChange =
     if (progress) progress.textContent = `${s.exam.items.filter(i => answered(i.cardId)).length} of ${s.exam.items.length} answered · no feedback until you hand in`;
   }
 
-  function go(i) {
+  async function go(i) {
     if (i < 0 || i >= s.exam.items.length) return;
+    await flushDraft();
     s.index = i; s.confirm = false;
     render();
     const target = root.querySelector('[data-part="exam-question"] input:checked, [data-part="exam-question"] input, [data-part="exam-question"] textarea');
@@ -382,7 +434,7 @@ export function createExamSession(ctx, exam, {now = () => Date.now(), onChange =
     get running() { return s.phase === 'running' || s.phase === 'submitting'; },
     get result() { return s.result; },
     close() { if (s.handle) s.handle.close(null); },
-    stop() { clearInterval(s.timer); s.timer = null; },
+    stop() { clearInterval(s.timer); s.timer = null; clearTimeout(s.draftTimer); s.draftTimer = null; },
   };
 }
 
@@ -396,6 +448,7 @@ export function mountExamCard(ctx, {courseId, onFinished = () => {}} = {}) {
   const sizeId = uid('lh-exam-size'), minutesId = uid('lh-exam-minutes');
   const size = h('select', {class: 'lh-select', id: sizeId, dataset: {part: 'exam-size'}},
     SIZES.map(n => h('option', {value: String(n), text: plural(n, 'question'), selected: n === 10})));
+  const sizeControl = createCustomSelect(size, {label: 'Questions', part: 'exam-size'});
   const minutes = h('input', {class: 'lh-input', id: minutesId, type: 'number', value: String(10 * MINUTES_PER_QUESTION),
     dataset: {part: 'exam-minutes'}, attrs: {min: '1', max: '180', step: '1', inputmode: 'numeric'}});
   size.addEventListener('change', () => { minutes.value = String(Math.min(180, Number(size.value) * MINUTES_PER_QUESTION)); });
@@ -407,10 +460,23 @@ export function mountExamCard(ctx, {courseId, onFinished = () => {}} = {}) {
       + 'No feedback until you hand in, and it hands itself in when the time is up. Then you get a score for each unit, '
       + 'and missed questions feed your weak spots and reviews.'}),
     h('div', {class: 'lh-field-row'},
-      h('div', null, h('label', {class: 'lh-label', attrs: {for: sizeId}, text: 'Questions'}), size),
+      h('div', null, h('label', {class: 'lh-label', attrs: {for: sizeId}, text: 'Questions'}), sizeControl.el),
       h('div', null, h('label', {class: 'lh-label', attrs: {for: minutesId}, text: 'Minutes'}), minutes)),
     h('div', {class: 'lh-row lh-exam-start'}, startBtn), status);
   let ticker = null;
+  let restoreSeq = 0;
+
+  function adopt(view, replace = false) {
+    const exam = view?.exam_id ? normalizeExam(view) : view;
+    if (!exam) return null;
+    const course = exam.courseId || id();
+    let session = sessions.get(course);
+    if (!session || replace) {
+      session = createExamSession(ctx, exam, {onChange: drawStatus, onFinish: result => onFinished(result)});
+      sessions.set(course, session);
+    }
+    return session;
+  }
 
   function drawStatus() {
     const session = sessions.get(id());
@@ -427,6 +493,34 @@ export function mountExamCard(ctx, {courseId, onFinished = () => {}} = {}) {
     const r = session.result;
     replace(status, r ? h('p', {class: 'lh-small', text: `Last mock exam: ${r.score.right} of ${r.score.total} right${r.score.toMark ? `, ${plural(r.score.toMark, 'answer')} still to mark` : ''}.`}) : null,
       session.state.handle ? null : button('See the result', {onClick: () => session.open()}));
+  }
+
+  function consumeIntent() {
+    const state = ctx.store?.get?.();
+    if (state?.practiceIntent !== 'exam' || state?.route?.view !== 'practice') return;
+    ctx.store.set({practiceIntent: null});
+    setTimeout(() => {
+      card.scrollIntoView({block: 'center', behavior: 'smooth'});
+      const target = status.querySelector('button') || startBtn;
+      target.focus({preventScroll: true});
+    }, 0);
+  }
+
+  async function restore() {
+    const course = id();
+    if (!course) { drawStatus(); return; }
+    if (sessions.has(course)) { drawStatus(); consumeIntent(); return; }
+    const mine = ++restoreSeq;
+    replace(status, h('p', {class: 'lh-small', text: 'Checking for a saved mock exam…'}));
+    try {
+      const out = await ctx.api.get(examPaths.current(course));
+      if (mine !== restoreSeq || course !== id()) return;
+      adopt(out?.exam);
+    } catch {
+      // A failed read does not invent a paper; starting still gives the server's authoritative answer.
+    }
+    drawStatus();
+    consumeIntent();
   }
 
   async function start() {
@@ -450,14 +544,17 @@ export function mountExamCard(ctx, {courseId, onFinished = () => {}} = {}) {
       return null;
     }
     sessions.get(course)?.stop();
-    const session = createExamSession(ctx, exam, {onChange: drawStatus, onFinish: result => onFinished(result)});
-    sessions.set(course, session);
-    if (out.status === 'running') ctx.toast?.('This course already has a mock exam running, so it opens that one. Earlier answers on this page are not kept.');
+    const session = adopt(exam, true);
+    if (out.status === 'running') ctx.toast?.('This course already has a mock exam running. You are opening its saved draft.');
     session.open();
     drawStatus();
     return session;
   }
 
-  ctx.store?.subscribe?.(() => drawStatus());
+  ctx.store?.subscribe?.((s, prev) => {
+    if (s.course?.id !== prev?.course?.id) restore();
+    else { drawStatus(); consumeIntent(); }
+  });
+  restore();
   return {el: card, start, sessions, drawStatus};
 }

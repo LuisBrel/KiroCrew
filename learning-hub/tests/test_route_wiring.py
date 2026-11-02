@@ -28,6 +28,7 @@ import render_bridge  # noqa: E402
 import server  # noqa: E402
 import service  # noqa: E402
 import study_timer  # noqa: E402
+import library  # noqa: E402
 from content import api as content_api, config as content_config, fakes, registry, runner  # noqa: E402
 
 COURSE = "math-analysis"
@@ -160,6 +161,27 @@ def test_content_routes_answer_through_dispatch(data):
     assert call(None, "GET", f"/api/content/jobs/{job['job_id']}")["job_id"] == job["job_id"]
     listing = call(None, "GET", f"/api/courses/{COURSE}/content")
     assert [j["job_id"] for j in listing["jobs"]] == [job["job_id"]]
+
+
+def test_library_file_import_answers_through_dispatch_without_a_hub(data, tmp_path, monkeypatch):
+    uploads = tmp_path / "crew" / "uploads"
+    uploads.mkdir(parents=True)
+    monkeypatch.setattr(library, "_data_home", lambda: uploads.parent)
+    source = uploads / ("a" * 32 + "_course-notes.pdf")
+    source.write_bytes(b"%PDF-1.7\nfixture")
+
+    imported = call(None, "POST", "/api/courses/statistics/library-resources", {
+        "upload_path": str(source), "scope": "unit:u1", "title": "Course notes",
+    })
+    row = imported["resource"]
+    assert imported["status"] == "added" and row["title"] == "Course notes"
+    listed = call(None, "GET", "/api/courses/statistics/library-resources")
+    assert [item["resource_id"] for item in listed["resources"]] == [row["resource_id"]]
+    served = call(None, "GET", f"/api/courses/statistics/library-resources/{row['resource_id']}/file")
+    try:
+        assert served.content_type == "application/pdf" and served.body() == source.read_bytes()
+    finally:
+        served.close()
 
 
 def _signed_get(port, path):

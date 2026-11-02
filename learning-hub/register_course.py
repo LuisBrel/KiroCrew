@@ -162,14 +162,11 @@ def add(root: Path, course: str, title: str, source_folder: str, template_id: st
     (root / APP_JSON).write_text(_dump(manifest), encoding="utf-8", newline="\n")
     rows = folders["folders"]
 
-    def _after(prefix):
-        hits = [i for i, f in enumerate(rows) if f["path"].startswith(prefix)
-                and f.get("default_agent") in titles and f.get("default_agent") not in families]
-        return hits[-1] + 1
-    rows.insert(_after("Learning Hub/Courses/"), {"path": f"Learning Hub/Courses/{title}", "default_agent": course})
-    agent_rows = [i for i, f in enumerate(rows) if f["path"].count("/") == 1 and f.get("default_agent") in titles
-                  and f.get("default_agent") not in families]
-    rows.insert(agent_rows[-1] + 1, {"path": f"Learning Hub/{course}", "default_agent": course})
+    course_rows = [i for i, f in enumerate(rows) if f["path"].startswith("Learning Hub/Courses/")]
+    at = (course_rows[-1] + 1) if course_rows else next(
+        i + 1 for i, f in enumerate(rows) if f["path"] == "Learning Hub/Courses")
+    rows.insert(at, {"path": f"Learning Hub/Courses/{title}", "default_agent": course})
+    rows.insert(at + 1, {"path": f"Learning Hub/Courses/{title}/Tutor chats", "default_agent": course})
     (root / FOLDERS).write_text(_folders_text(folders), encoding="utf-8", newline="\n")
     return [str(CATALOG_PY), str(HUB_CATALOG), agent_rel, str(APP_JSON), str(FOLDERS)]
 
@@ -209,7 +206,8 @@ def check(root: Path) -> list[str]:
     rows = _json(root, FOLDERS).get("folders", [])
     paths = {f.get("path"): f.get("default_agent") for f in rows}
     for course in sorted(courses):
-        for path in (f"Learning Hub/{course}", f"Learning Hub/Courses/{titles[course]}"):
+        for path in (f"Learning Hub/Courses/{titles[course]}",
+                     f"Learning Hub/Courses/{titles[course]}/Tutor chats"):
             if paths.get(path) != course:
                 errors.append(f"session-folders.json needs {path!r} -> {course}")
     return errors

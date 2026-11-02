@@ -430,6 +430,7 @@ export function mount(el, ctx) {
   let disposed = false, loading = true, error = '', data = null, request = 0;
   let summary = null, summaryLoading = true, summaryError = '', summaryRequest = 0;
   let goalDraft = '', goalDirty = false, goalBusy = false, goalError = '', goalSaved = '';
+  let currentOpen = false;
   const headId = uid('lh-degree-head');
   const goalId = uid('lh-daily-goal');
   const root = h('div', {class: 'lh-stack lh-degree'});
@@ -589,20 +590,30 @@ export function mount(el, ctx) {
       h('h2', {text: `Completed modules · ${whole(data.totals.passed_modules)}`}),
       passedRows(data));
 
-    const current = h('section', {class: 'lh-card', dataset: {part: 'degree-current'}},
-      h('h2', {text: 'Current and pending modules'}),
-      h('h3', {text: 'Enrolled / current'}),
-      moduleRows(data, 'enrolled', navigate),
-      h('h3', {style: {'margin-top': '18px'}, text: 'Pending'}),
-      moduleRows(data, 'pending', navigate),
-      list(data.modules?.deferred).length ? [
-        h('h3', {style: {'margin-top': '18px'}, text: 'Deferred'}),
-        moduleRows(data, 'deferred', navigate),
-      ] : null,
-      list(data.modules?.unknown).length ? [
-        h('h3', {style: {'margin-top': '18px'}, text: 'Status unknown'}),
-        moduleRows(data, 'unknown', navigate),
-      ] : null);
+    const enrolledList = list(data.modules?.enrolled);
+    const pendingList = list(data.modules?.pending);
+    const deferredList = list(data.modules?.deferred);
+    const unknownList = list(data.modules?.unknown);
+    const currentCount = enrolledList.length + pendingList.length + deferredList.length + unknownList.length;
+    const current = h('details', {class: 'lh-card lh-degree-current-details', dataset: {part: 'degree-current'}},
+      h('summary', null,
+        h('span', {text: 'Current and pending modules'}),
+        h('span', {class: 'lh-small', text: `${currentCount} ${currentCount === 1 ? 'module' : 'modules'}`})),
+      h('div', {class: 'lh-degree-current-body'},
+        h('h3', {text: 'Enrolled / current'}),
+        moduleRows(data, 'enrolled', navigate),
+        h('h3', {style: {'margin-top': '18px'}, text: 'Pending'}),
+        moduleRows(data, 'pending', navigate),
+        deferredList.length ? [
+          h('h3', {style: {'margin-top': '18px'}, text: 'Deferred'}),
+          moduleRows(data, 'deferred', navigate),
+        ] : null,
+        unknownList.length ? [
+          h('h3', {style: {'margin-top': '18px'}, text: 'Status unknown'}),
+          moduleRows(data, 'unknown', navigate),
+        ] : null));
+    current.open = currentOpen;
+    current.addEventListener('toggle', () => { currentOpen = current.open; });
 
     const semesters = semesterTable(data);
     const details = h('details', {class: 'lh-card', dataset: {part: 'degree-details'}},

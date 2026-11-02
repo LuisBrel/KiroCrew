@@ -106,6 +106,18 @@ def test_every_learning_mode_opens_without_horizontal_overflow(harness, viewport
         assert page.locator(f'.lh-panel[data-view="{view}"]').evaluate(
             'el => el.scrollWidth <= el.clientWidth + 1'
         ), view
+        if view == 'tutor':
+            page.locator('#lh-panel-tutor [data-part="guided-study-button"]').click()
+            page.wait_for_selector('#lh-panel-tutor [data-part="guided-tutor"] [data-part="journey-stage"]')
+            assert page.locator(f'.lh-panel[data-view="{view}"]').evaluate(
+                'el => el.scrollWidth <= el.clientWidth + 1'
+            ), 'tutor guided study'
+            body = page.locator('#lh-panel-tutor [data-part="guided-tutor"] .lh-journey-main').bounding_box()
+            rail = page.locator('#lh-panel-tutor [data-part="guided-tutor"] .lh-journey-side').bounding_box()
+            assert body and rail
+            if abs(body['x'] - rail['x']) <= 1:
+                assert rail['y'] < body['y'], 'single-column Guided Study keeps the phase map above the work'
+            assert page.locator('#lh-panel-tutor textarea').is_visible()
     assert h.non_file_requests() == [] and h.app_errors() == []
 
 
@@ -143,7 +155,7 @@ def test_phone_dialog_is_a_bounded_bottom_sheet(harness):
     box = dialog.bounding_box()
     assert box
     assert 0 <= box['x'] and box['width'] <= 390
-    assert box['y'] >= 300 and abs(box['y'] + box['height'] - 844) <= 1
+    assert box['y'] >= 844 * 0.3 and abs(box['y'] + box['height'] - 844) <= 1
     assert box['height'] <= 844
     cancel = dialog.get_by_role('button', name='Cancel')
     cancel_box = cancel.bounding_box()

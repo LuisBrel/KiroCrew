@@ -176,6 +176,9 @@ def public(record, moment) -> dict:
     left = _deadline(record) - moment.timestamp()
     view.update(server_now=practice.iso(moment), hint_policy=HINT_POLICY, permitted_support=[],
                 remaining_seconds=max(0, math.ceil(left)) if record["status"] == "running" else 0)
+    if record["status"] == "running":
+        view["saved_answers"] = copy.deepcopy(record.get("responses") or {})
+        view["saved_flagged"] = list(record.get("flagged") or [])
     rubric = _rubric(record)
     if record["status"] == "running":
         view["items"] = []
@@ -322,6 +325,22 @@ def read(exam_id, *, now=None) -> dict:
         return {"status": record["status"], "exam": public(record, moment)}
 
 
+def latest(course_id, *, now=None) -> dict:
+    """The course's running paper, else its newest finished paper, for reload restoration."""
+    course, moment = practice.check_course(course_id), practice.as_datetime(now)
+    with practice.STORE_LOCK:
+        data = _read(course)
+        running, changed = _running(data, moment)
+        if changed:
+            _write(course, data)
+        if running is not None:
+            return {"status": "running", "exam": public(running, moment)}
+        finished = sorted(data["exams"].values(), key=lambda row: row.get("started_at") or "", reverse=True)
+        if finished:
+            return {"status": "finished", "exam": public(finished[0], moment)}
+        return {"status": "none", "exam": None}
+
+
 def _responses(record, answers) -> dict:
     if answers is None:
         answers = {}
@@ -359,6 +378,22 @@ def _flags(record, flagged) -> list:
     if not isinstance(flagged, list) or any(c not in cards for c in flagged) or len(set(flagged)) != len(flagged):
         raise ValueError("flagged must list questions on this paper, each once")
     return list(flagged)
+
+
+def save_answers(exam_id, answers=None, flagged=None, *, now=None) -> dict:
+    """Persist the current draft without judging it. The running public view restores it on reload."""
+    exam_id, moment = _check_id(exam_id), practice.as_datetime(now)
+    with practice.STORE_LOCK:
+        course, data, record = _locate(exam_id)
+        if _close_expired(record, moment):
+            _write(course, data)
+        if record["status"] != "running":
+            raise ValueError("Only a running mock exam can save a draft")
+        record["responses"] = _responses(record, answers)
+        record["flagged"] = _flags(record, flagged)
+        record["draft_saved_at"] = practice.iso(moment)
+        _write(course, data)
+        return {"status": "saved", "exam": public(record, moment)}
 
 
 def _file(record, card, grade, moment) -> str:

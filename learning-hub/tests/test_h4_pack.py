@@ -153,6 +153,50 @@ def test_a_conversation_with_nothing_to_turn_into_cards_says_so(data):
     assert pack["state"] == "empty" and pack["reason"] == "nothing-found" and pack["message"] == session_pack.NOTHING
 
 
+def test_tool_status_is_not_turned_into_a_flashcard(data):
+    turns = [
+        {"role": "assistant", "text": "**Pinhole and lens cameras -- quick check**: narration script, scriptid cs-eb5966e366f554a353d39716, created 2026-10-22 09:08 UTC. Find it in the Library; nothing was rendered, so it is text only until you build it in Content studio."},
+        *SERIES_CHAT,
+    ]
+    pack = build(turns=turns)
+    assert pack["state"] == "ready"
+    assert all("scriptid" not in c["answer"] and "nothing was rendered" not in c["answer"]
+               for c in pack["cards"])
+    assert "Pinhole and lens cameras -- quick check" not in {c["prompt"] for c in pack["cards"]}
+
+
+def test_saved_operational_session_pack_rows_are_hidden_from_the_deck(data):
+    operational = {
+        "item_id": "session:57ab06ae83a6f745",
+        "prompt": "Pinhole and lens cameras -- quick check",
+        "answer": "narration script, scriptid cs-eb5966e366f554a353d39716, created 2026-10-22 09:08 UTC. Find it in the Library; nothing was rendered.",
+        "origin": "covered",
+        "card_id": practice.card_id_for(COURSE, "session:57ab06ae83a6f745"),
+    }
+    # Simulate a row written by an older build. New saves are refused by
+    # save_pack_set; legacy rows remain on disk for audit but must not reach
+    # the learner's deck.
+    set_id = "ps-57ab06ae83a6f7450001"
+    practice.atomic_write_json(practice.sets_path(COURSE), {
+        "schema": practice.SET_SCHEMA,
+        "course_id": COURSE,
+        "sets": {set_id: {
+            "schema": practice.SET_SCHEMA,
+            "set_id": set_id,
+            "course_id": COURSE,
+            "scope": "section:s-1-2",
+            "kind": "flashcards",
+            "source": "tutor",
+            "title": "Legacy tutor cards",
+            "created_at": practice.iso(NOW),
+            "count": 1,
+            "items": [operational],
+            "provenance": {"kind": "session-pack", "session_id": SESSION},
+        }},
+    })
+    assert practice.list_sets(COURSE, now=NOW)["sets"] == []
+
+
 def test_saving_writes_two_tutor_sets_with_provenance_and_the_practice_view_reads_them_back(data):
     pack = build()
     kept_cards = pack["cards"][:-1]   # the learner removed one card in the preview

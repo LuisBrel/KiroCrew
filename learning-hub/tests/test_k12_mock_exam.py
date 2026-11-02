@@ -200,6 +200,30 @@ def test_g4_a_submit_after_the_deadline_plus_grace_is_refused(data):
     assert all(row["answer"] for row in gone["result"]["items"])                  # the answers are shown now
 
 
+def test_running_exam_drafts_survive_reload_without_exposing_answer_keys(data):
+    _blocked_practice()
+    view = exam.start(COURSE, 4, 3, now=NOW, package=PKG)["exam"]
+    record, paper = _paper(view["exam_id"])
+    choice = next(row for row in paper if row.get("choices"))
+    written = next(row for row in paper if not row.get("choices"))
+    answers = {choice["card_id"]: {"choice": 1}, written["card_id"]: {"text": "My saved draft reasoning."}}
+    saved = exam.save_answers(view["exam_id"], answers, [written["card_id"]],
+                              now=NOW + timedelta(seconds=20))["exam"]
+    assert saved["saved_answers"] == answers
+    assert saved["saved_flagged"] == [written["card_id"]]
+    assert all(set(item) <= {"card_id", "number", "prompt", "choices"} for item in saved["items"])
+    assert '"correct"' not in json.dumps(saved) and '"answer"' not in json.dumps(saved)
+    restored = exam.latest(COURSE, now=NOW + timedelta(seconds=30))["exam"]
+    assert restored["exam_id"] == view["exam_id"]
+    assert restored["saved_answers"] == answers
+    fresh = exam.start(COURSE, 4, 3, package=PKG)["exam"]
+    route = server.dispatch(None, "GET", f"/api/practice/exam?course_id={COURSE}", None)
+    assert route["status"] == "running" and route["exam"]["exam_id"] == fresh["exam_id"]
+    with pytest.raises(ValueError):
+        exam.save_answers(view["exam_id"], {"c-" + "0" * 20: {"text": "x"}},
+                          now=NOW + timedelta(seconds=31))
+
+
 def test_g4_a_tutor_written_question_is_reported_under_its_sections_unit(data):
     _blocked_practice()
     tutor = practice.save_set(COURSE, "section:s-2-2", "quiz", source="tutor", package=PKG, now=NOW - timedelta(days=1),
@@ -227,7 +251,7 @@ def test_g4_the_exam_routes_validate_their_input(data):
                 {"course_id": "math-analysis", "minutes": 2.5}):
         with pytest.raises(ValueError):
             server.dispatch(None, "POST", "/api/practice/exam", bad)
-    with pytest.raises(KeyError):
+    with pytest.raises(ValueError):
         server.dispatch(None, "GET", "/api/practice/exam", None)
     with pytest.raises(ValueError):
         server.dispatch(None, "GET", "/api/practice/exam/not-an-id", None)

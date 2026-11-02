@@ -132,6 +132,18 @@ def test_wide_keeps_the_side_column_on_a_very_wide_pane(harness):
     assert_clean(h)
 
 
+def test_study_workspace_is_centered_in_a_wide_pane(harness):
+    h, page = boot(harness, viewport=(1920, 1000))
+    gaps = page.evaluate("""(() => {
+      const panel = document.querySelector('#lh-panel-study').getBoundingClientRect();
+      const study = document.querySelector('#lh-panel-study .lh-study').getBoundingClientRect();
+      return {left: study.left - panel.left, right: panel.right - study.right, width: study.width, panel: panel.width};
+    })()""")
+    assert gaps["width"] <= 1320
+    assert abs(gaps["left"] - gaps["right"]) <= 2, gaps
+    assert_clean(h)
+
+
 def test_sidebar_numbers_collapse_search_and_current(harness):
     h, page = boot(harness)
     nums = page.evaluate("[...document.querySelectorAll('.lh-tree a.lh-sec')].map(a => a.dataset.num)")

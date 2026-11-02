@@ -203,6 +203,10 @@ def inspect_host(course):
             raise IsolationError("Ambient MCP registry cannot be verified") from exc
         if not isinstance(ambient,dict) or any(not isinstance(v,dict) for v in ambient.values()):
             raise IsolationError("Ambient MCP registry has invalid entries")
-    return verify(course, spec, ambient, asdict(member),
-                  {name: asdict(value) for name, value in cfg.memory_stores.items()},
-                  backend, execution_confined(cfg, backend), expected_launch=expected)
+    verified = verify(course, spec, ambient, asdict(member),
+                      {name: asdict(value) for name, value in cfg.memory_stores.items()},
+                      backend, execution_confined(cfg, backend), expected_launch=expected)
+    member_effort = str(getattr(member, "reasoning_effort", "") or "").strip().lower()
+    if member_effort:
+        verified["reasoning_effort"] = member_effort
+    return verified

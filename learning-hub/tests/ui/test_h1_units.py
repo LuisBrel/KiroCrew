@@ -134,3 +134,152 @@ console.log(JSON.stringify({a, b, hasIntoResult: typeof c.intoResult === 'functi
     assert out['a']['extra_field'] == 'kept' and out['a']['html'] == '<p>x</p>' and 'id' not in out['a']
     assert out['b']['offers'] == [], 'no offers -> an empty list, never undefined'
     assert out['hasIntoResult'] is True
+
+
+def test_thinking_effort_model_capabilities_and_slot_sync(run_node):
+    out = run_node(imports(('m', 'app/chat.mjs')) + r"""
+const calls = [];
+const api = {
+  get: async path => {
+    calls.push(['GET', path]);
+    if (path === '/api/models') {
+      return {models: [
+        {model_name: 'claude-opus-4.6', display_name: 'Claude Opus 4.6'},
+        {model_name: 'claude-sonnet-4.5', display_name: 'Claude Sonnet 4.5'},
+        {model_name: 'claude-haiku-4.5', display_name: 'Claude Haiku 4.5'},
+        {model_name: 'deepseek::deepseek-flash', display_name: 'DeepSeek Flash'},
+        {model_name: 'codex::gpt-5', display_name: 'GPT-5'},
+      ]};
+    }
+    return {messages: [], running: false, reasoning_effort: 'high'};
+  },
+  post: async (path, body) => {
+    calls.push(['POST', path, body]);
+    if (path.endsWith('/tutor/x/resume')) {
+      return {
+        slot_key: 'learning-x-session-1',
+        session_id: 'session-1',
+        model: 'claude-opus-4.6',
+        default_model: 'claude-opus-4.6',
+        reasoning_effort: '',
+        default_reasoning_effort: 'xhigh',
+        effort_levels: ['low', 'medium', 'high', 'xhigh', 'max'],
+      };
+    }
+    if (path.endsWith('/reasoning-effort')) return {ok: true, reasoning_effort: body.reasoning_effort};
+    if (path.endsWith('/tutor/x/effort')) return {status: 'ready', reasoning_effort: body.reasoning_effort || ''};
+    if (path.endsWith('/model')) return {ok: true, status: 'ready', model: body.model || 'claude-opus-4.6'};
+    return {session_id: 'session-1'};
+  },
+  course: async () => ({}),
+};
+const win = {setTimeout: () => 0, clearTimeout: () => {}};
+const s = m.createChatSession({api, courseId: 'x', win});
+await s.bind();
+await s.loadModels();
+const okSet = await s.setEffort('max');
+const afterMax = s.state().reasoningEffort;
+const okClear = await s.setEffort('');
+const afterClear = s.state().reasoningEffort;
+await s.setEffort('high');
+await s.setModel('claude-haiku-4.5');
+const afterHaiku = s.state().reasoningEffort;
+const haikuRefused = await s.setEffort('low');
+console.log(JSON.stringify({
+  supports: {
+    opus: m.modelSupportsEffort('claude-opus-4.6'),
+    sonnet: m.modelSupportsEffort('claude-sonnet-4.5'),
+    gpt: m.modelSupportsEffort('codex::gpt-5'),
+    haiku: m.modelSupportsEffort('claude-haiku-4.5'),
+    flash: m.modelSupportsEffort('deepseek::deepseek-flash'),
+  },
+  defaults: {
+    opus: m.defaultEffortForModel('claude-opus-4.6'),
+    sonnet: m.defaultEffortForModel('claude-sonnet-4.5'),
+    gpt: m.defaultEffortForModel('codex::gpt-5'),
+  },
+  okSet,
+  afterMax,
+  okClear,
+  afterClear,
+  afterHaiku,
+  haikuRefused,
+  effortCalls: calls.filter(c => c[0] === 'POST' && (c[1].endsWith('/reasoning-effort') || c[1].endsWith('/effort'))),
+}));
+""")
+    assert out['supports'] == {'opus': True, 'sonnet': True, 'gpt': True, 'haiku': False, 'flash': False}
+    assert out['defaults'] == {'opus': 'xhigh', 'sonnet': 'high', 'gpt': 'high'}
+    assert out['okSet'] is True and out['afterMax'] == 'max'
+    assert out['okClear'] is True and out['afterClear'] == ''
+    assert out['afterHaiku'] == '', 'switching to a model without thinking effort clears any effort override'
+    assert out['haikuRefused'] is False
+    assert out['effortCalls'][0] == ['POST', '/api/chat/slots/learning-x-session-1/reasoning-effort', {'reasoning_effort': 'max'}]
+    assert out['effortCalls'][1] == ['POST', '/api/apps/learning-hub/tutor/x/effort', {'slot_key': 'learning-x-session-1', 'reasoning_effort': 'max'}]
+
+
+def test_study_guide_section_sync_and_scroll(run_node):
+    out = run_node(imports(('g', 'app/guide.mjs')) + r"""
+const spec1 = g.normalizeSectionSpec({id: 'sec-1-3', title: 'Image Sensors'});
+const spec2 = g.normalizeSectionSpec('s-2-1');
+let scrolledTo = null;
+const tocLink = {
+  attrs: {'data-sid': 's-1-3', href: '#s-1-3'},
+  getAttribute(k) { return this.attrs[k] || null; },
+  setAttribute(k, v) { this.attrs[k] = v; },
+  removeAttribute(k) { delete this.attrs[k]; },
+  closest(sel) { return sel === 'li.tu' ? tu : null; },
+};
+const tu = {
+  classes: new Set(),
+  classList: { add: c => tu.classes.add(c) },
+  querySelector: () => ({ setAttribute: () => {} }),
+};
+const detailsParent = { tagName: 'DETAILS', open: false, parentElement: null };
+const lessonEl = {
+  id: 's-1-3',
+  dataset: {},
+  parentElement: detailsParent,
+  getBoundingClientRect: () => ({top: 420, width: 600, height: 300}),
+  closest: () => lessonEl,
+};
+const doc = {
+  body: {},
+  documentElement: {scrollTop: 0},
+  getElementById: id => (id === 's-1-3' ? lessonEl : null),
+  querySelectorAll: sel => {
+    if (sel === '#toc a.tl') return [tocLink];
+    return [];
+  },
+  querySelector: sel => (sel === '.bar' ? {getBoundingClientRect: () => ({height: 50})} : null),
+};
+detailsParent.parentElement = doc.body;
+const frame = {
+  dataset: {},
+  contentDocument: doc,
+  contentWindow: {
+    scrollY: 100,
+    scrollTo: opts => { scrolledTo = opts; },
+  },
+};
+const ok = g.scrollFrameToSection(frame, spec1);
+console.log(JSON.stringify({
+  spec1,
+  spec2,
+  ok,
+  activeSection: frame.dataset.activeSection,
+  lessonActive: lessonEl.dataset.lhActiveSection,
+  detailsOpened: detailsParent.open,
+  tocCurrent: tocLink.attrs['aria-current'],
+  tuOpened: tu.classes.has('open'),
+  scrolledTo,
+}));
+""")
+    assert out['spec1']['id'] == 'sec-1-3' and out['spec1']['number'] == '1.3'
+    assert out['spec2']['id'] == 's-2-1' and out['spec2']['number'] == '2.1'
+    assert out['ok'] is True
+    assert out['activeSection'] == 's-1-3'
+    assert out['lessonActive'] == 'true'
+    assert out['detailsOpened'] is True
+    assert out['tocCurrent'] == 'location'
+    assert out['tuOpened'] is True
+    assert out['scrolledTo'] == {'top': 458, 'behavior': 'auto'}

@@ -113,6 +113,63 @@ def with_model_choice(verified, slot_key):
     return out
 
 
+# ------------------------------------------------------------------ learner thinking effort choice
+EFFORT_LEVELS = ("low", "medium", "high", "xhigh", "max")
+
+
+def _selectable_effort(value) -> bool:
+    """True for one concrete reasoning effort level the host supports."""
+    return isinstance(value, str) and value.strip().lower() in EFFORT_LEVELS
+
+
+def _effort_choice_path() -> Path:
+    import study_timer
+    return study_timer._app_data() / "tutor" / "effort-choice.json"
+
+
+def read_effort_choice(slot_key):
+    """The learner's reasoning_effort for one tutor conversation, or None."""
+    with _CHOICE_LOCK:
+        path = _effort_choice_path()
+        try:
+            if not path.is_file() or path.stat().st_size > MAX_CHOICE_BYTES:
+                return None
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+    slots = data.get("slots") if isinstance(data, dict) else None
+    value = slots.get(slot_key) if isinstance(slots, dict) and isinstance(slot_key, str) else None
+    return value.strip().lower() if _selectable_effort(value) else None
+
+
+def write_effort_choice(course, slot_key, effort_value):
+    """Record (or with None/'', clear) the learner's reasoning_effort for one course conversation."""
+    course_identity(course)
+    if not isinstance(slot_key, str) or not slot_key.startswith("learning-" + course + "-") or len(slot_key) > 200:
+        raise IsolationError("Stale or foreign course session")
+    cleaned = effort_value.strip().lower() if isinstance(effort_value, str) else None
+    if cleaned in (None, ""):
+        cleaned = None
+    elif not _selectable_effort(cleaned):
+        raise ValueError("Choose one of the listed thinking effort levels")
+    with _CHOICE_LOCK:
+        path = _effort_choice_path()
+        try:
+            data = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+        except (OSError, ValueError):
+            data = {}
+        slots = data.get("slots") if isinstance(data, dict) and isinstance(data.get("slots"), dict) else {}
+        slots = {k: v for k, v in slots.items() if isinstance(k, str) and isinstance(v, str)}
+        if cleaned is None:
+            slots.pop(slot_key, None)
+        else:
+            slots[slot_key] = cleaned
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_name(path.name + ".tmp")
+        tmp.write_text(json.dumps({"version": 1, "slots": slots}, indent=2) + "\n", encoding="utf-8")
+        os.replace(tmp, path)
+
+
 def check_slot(slot, course, verified, project):
     alias, _ = course_identity(course)
     if (getattr(slot, "_app", None) != APP or slot.agent != alias
@@ -172,13 +229,23 @@ async def _course_folder(request, state, course, agent):
     titles = COURSE_TITLES
     async with _FOLDER_LOCK:
         rows = await state.read_folders(lambda rows: [dict(row) for row in rows])
-        parent = next((row for row in rows if row.get("owner_app") == APP and row.get("name") == "Learning" and not row.get("parent_id")), None)
-        if parent is None:
-            parent = await create_folder_record(state, name="Learning", request_app=APP)
-        child = next((row for row in rows if row.get("owner_app") == APP and row.get("parent_id") == parent["id"] and row.get("name") == titles[course]), None)
-        if child is None:
-            child = await create_folder_record(state, name=titles[course], parent_id=parent["id"], default_agent=agent, request_app=APP)
-        return child["id"]
+
+        async def child(name, parent_id="", default_agent=""):
+            found = next((row for row in rows if row.get("owner_app") == APP
+                          and row.get("name") == name and row.get("parent_id", "") == parent_id), None)
+            if found is None:
+                found = await create_folder_record(
+                    state, name=name, parent_id=parent_id,
+                    default_agent=default_agent, request_app=APP,
+                )
+                rows.append(dict(found))
+            return found
+
+        root = await child("Learning Hub")
+        courses = await child("Courses", root["id"])
+        course_folder = await child(titles[course], courses["id"], agent)
+        tutor_chats = await child("Tutor chats", course_folder["id"], agent)
+        return tutor_chats["id"]
 
 async def _slot(request, course, verified, key, *, create):
     from kiro_crew.dashboard.chat_persistence import rehydrate_slot_from_history_async, save_slot_off_loop
@@ -277,10 +344,16 @@ async def resume(request, ctx=None):
             raise IsolationError("Invalid course session binding")
         verified = await asyncio.to_thread(with_model_choice, verified, key)
         _state, slot = await _slot(request, course, verified, key, create=True)
+        saved_effort = await asyncio.to_thread(read_effort_choice, key)
+        if saved_effort is not None and not getattr(slot, "running", False) and getattr(slot, "reasoning_effort", "") != saved_effort:
+            slot.reasoning_effort = saved_effort
         await asyncio.to_thread(hub.bind_session, course, session_id, slot.key, verified["agent"])
         return web.json_response({"slot_key": slot.key, "session_id": session_id, "agent": verified["agent"], "status": "ready",
                                   "model": getattr(slot, "model", "") or verified.get("model", ""),
-                                  "default_model": verified.get("default_model", verified.get("model", ""))})
+                                  "default_model": verified.get("default_model", verified.get("model", "")),
+                                  "reasoning_effort": getattr(slot, "reasoning_effort", "") or (saved_effort or ""),
+                                  "default_reasoning_effort": verified.get("reasoning_effort", ""),
+                                  "effort_levels": list(EFFORT_LEVELS)})
     except (IsolationError, ValueError, OSError, RuntimeError, ImportError) as exc:
         return web.json_response({"status": "blocked", "error": str(exc)}, status=409)
 
@@ -362,6 +435,40 @@ async def model(request, ctx=None):
             raise IsolationError("The session is not running that model yet; switch it first")
         await asyncio.to_thread(write_model_choice, course, body["slot_key"], None if target == default else target)
         return web.json_response({"status": "ready", "model": target, "default_model": default})
+    except (IsolationError, ValueError, OSError, RuntimeError, ImportError) as exc:
+        return web.json_response({"status": "blocked", "error": str(exc)}, status=409)
+
+
+async def effort(request, ctx=None):
+    """POST /tutor/{course}/effort {slot_key, reasoning_effort}: record the thinking effort for this slot."""
+    try:
+        course, verified = await _admit(request)
+        body = await request.json()
+        if not isinstance(body, dict) or set(body) != {"slot_key", "reasoning_effort"} or not isinstance(body["slot_key"], str):
+            raise ValueError("Expected slot_key and reasoning_effort")
+        raw_effort = body["reasoning_effort"]
+        target = raw_effort.strip().lower() if isinstance(raw_effort, str) else ""
+        if raw_effort not in (None, "") and not _selectable_effort(target):
+            raise ValueError("Choose one of the listed thinking effort levels")
+        hub, _config = await asyncio.to_thread(load_hub)
+        record = await asyncio.to_thread(hub.resume, course)
+        selected = next((item for item in record.get("progress", {}).get("sessions", [])
+                         if isinstance(item, dict) and item.get("slot_key") == body["slot_key"]
+                         and item.get("agent") == verified["agent"]), None)
+        if selected is None:
+            raise IsolationError("Stale or foreign course session")
+        loose = {k: v for k, v in verified.items() if k != "model"}
+        _state, slot = await _slot(request, course, loose, body["slot_key"], create=False)
+        if slot.running:
+            raise IsolationError("Wait for the tutor's answer before changing thinking effort")
+        slot.reasoning_effort = target
+        await asyncio.to_thread(write_effort_choice, course, body["slot_key"], target or None)
+        return web.json_response({
+            "status": "ready",
+            "reasoning_effort": target,
+            "default_reasoning_effort": verified.get("reasoning_effort", ""),
+            "effort_levels": list(EFFORT_LEVELS),
+        })
     except (IsolationError, ValueError, OSError, RuntimeError, ImportError) as exc:
         return web.json_response({"status": "blocked", "error": str(exc)}, status=409)
 
@@ -466,5 +573,6 @@ def register_routes(ctx):
     importlib.reload(publication_routes)
     return [AppRoute("POST", "/tutor/{course_id}/resume", resume),
             AppRoute("POST", "/tutor/{course_id}/send", send), AppRoute("POST", "/tutor/{course_id}/model", model),
+            AppRoute("POST", "/tutor/{course_id}/effort", effort),
             AppRoute("GET", "/guide/{course_id}", guide),
             *publication_routes.register_routes(ctx)]

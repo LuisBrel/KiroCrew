@@ -43,6 +43,12 @@ SLOT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:~@-]{0,199}$")
 SECTION_RE = re.compile(r"^s-[A-Za-z0-9-]{1,40}$")
 TERM_ORIGINS = ("definition", "vocabulary", "glossary", "session")
 BOLD_DEF = re.compile(r"^\s*(?:[-*+]\s+|\d+[.)]\s+)?\*\*([^*\n]{2,80})\*\*\s*(?::|\s[-\u2013\u2014]\s|[-\u2013\u2014])\s*(.{8,400})$")
+OPERATIONAL = re.compile(
+    r"(?:\bscript[ _-]?id\b|\bjob[ _-]?id\b|\bcs-[0-9a-f]{8,}\b|\bcg-[0-9a-f]{8,}\b|"
+    r"\bnothing was rendered\b|\bfind it in the library\b|\bcreated 20\d{2}-\d{2}-\d{2}\b|"
+    r"\bcandidate\b|\bcontent studio\b)",
+    re.IGNORECASE,
+)
 WORD = re.compile(r"[^\W_]+", re.UNICODE)
 STOP = frozenset("""
 a an and are as at be by for from how in into is it its of on or that the their this to was what when where which
@@ -111,6 +117,12 @@ def _strip_md(text):
     return re.sub(r"[*_`]+", "", text).strip()
 
 
+def operational_text(text):
+    """True for a tool/status line that is not teachable card content."""
+    value = _strip_md(str(text or ""))
+    return bool(OPERATIONAL.search(value))
+
+
 def conversation_terms(turns, course):
     """Bold definitions the tutor wrote in its replies, as flashcard candidates."""
     out, seen = [], set()
@@ -123,7 +135,7 @@ def conversation_terms(turns, course):
                 continue
             term, meaning = _strip_md(m.group(1)), _strip_md(m.group(2))
             key = practice.norm_prompt(term)
-            if not term or not meaning or key in seen:
+            if not term or not meaning or key in seen or operational_text(term) or operational_text(meaning):
                 continue
             seen.add(key)
             digest = hashlib.sha256(f"{course}|{key}".encode("utf-8")).hexdigest()[:16]

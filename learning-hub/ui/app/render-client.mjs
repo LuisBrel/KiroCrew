@@ -299,7 +299,8 @@ const CSS_RICH = `
 .lh-app .lh-reader .facts dd { margin: 0; }
 /* A3 guide fragments: guide.css layout ported onto the app tokens. Labels and values stay on one
    line unless a fragment (trap cards, symbol facts) deliberately makes the label a heading. */
-.lh-app .lh-reader .kv > .k, .lh-app .lh-reader .kv > .v { display: inline; }
+.lh-app .lh-reader p.kv, .lh-app .lh-reader div.kv { display: block; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+.lh-app .lh-reader .kv > .k, .lh-app .lh-reader .kv > .v { display: inline; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
 .lh-app .lh-reader .trap-cards .trap { display: grid; gap: 4px; padding: 8px 0; border-top: 1px solid var(--lh-border); }
 .lh-app .lh-reader .trap-cards > .trap:first-of-type { border-top: none; }
 .lh-app .lh-reader .trap .kv { margin: 0; }
@@ -322,11 +323,11 @@ const CSS_RICH = `
 .lh-app .lh-reader .fcard .fmeaning { margin: 0 0 6px; font-size: 13px; }
 .lh-app .lh-reader .fmeaning .k { color: var(--lh-muted); }
 .lh-app .lh-reader .practice > h4 { margin: 26px 0 10px; }
-.lh-app .lh-reader .practice .qa { margin: 10px 0; padding: 12px 14px; }
+.lh-app .lh-reader .practice .qa { margin: 10px 0; padding: 12px 14px; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .lh-app .lh-reader .practice .qa > :first-child { margin-top: 0; }
 .lh-app .lh-reader .practice .qa > :last-child { margin-bottom: 0; }
-.lh-app .lh-reader .qline { margin: 0 0 6px; font-weight: 600; }
-.lh-app .lh-reader .qline .qid { margin-right: 6px; }
+.lh-app .lh-reader .qline { margin: 0 0 6px; font-weight: 600; overflow-wrap: anywhere; }
+.lh-app .lh-reader .qline .qid { display: none; margin-right: 6px; }
 .lh-app .lh-reader .qa .choices { margin: 6px 0 8px 20px; padding: 0; }
 .lh-app .lh-reader .tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 8px; }
 .lh-app .lh-reader .tags .tag { display: inline-flex; gap: 4px; align-items: baseline; margin: 0; padding: 1px 8px; }
@@ -356,6 +357,31 @@ const CSS_VIEWS = `
 .lh-app .lh-dialog.lh-zoom { width: min(1100px, calc(100vw - 32px)); }
 .lh-app .lh-zoom-body svg { display: block; width: 100%; height: auto; color: var(--lh-text); }
 .lh-app .lh-done-pill { color: var(--lh-success); }
+
+/* Live speech narration highlighting & already-read dimming */
+.lh-app .lh-reader .lh-read-seg { transition: opacity .22s ease, background-color .22s ease, color .22s ease; border-radius: 4px; }
+.lh-app .lh-reader span.lh-read-seg.lh-speech-active { background: var(--lh-mark-bg); color: var(--lh-mark-fg); padding: 1px 4px; box-shadow: 0 0 0 2px color-mix(in srgb, var(--lh-accent) 35%, transparent); font-weight: 500; }
+.lh-app .lh-reader :not(span).lh-read-seg.lh-speech-active { background: color-mix(in srgb, var(--lh-mark-bg) 55%, var(--lh-card)); box-shadow: inset 3px 0 0 var(--lh-accent); padding-left: 8px; border-radius: 6px; }
+.lh-app .lh-reader .lh-read-seg.lh-speech-done { opacity: .42; color: var(--lh-muted); }
+
+/* Interactive Recall Flashcard Launcher & Stage */
+.lh-app .lh-recall-launcher { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 0 14px; padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--lh-accent) 32%, var(--lh-border)); border-left: 4px solid var(--lh-accent); border-radius: var(--lh-r-md); background: var(--lh-soft); }
+.lh-app .lh-recall-launcher-info { display: grid; gap: 2px; min-width: 0; }
+.lh-app .lh-recall-launcher-info strong { font-size: 14px; color: var(--lh-text); }
+.lh-app .lh-recall-player { margin: 12px 0 18px; padding: 18px 20px; border: 1px solid color-mix(in srgb, var(--lh-accent) 40%, var(--lh-border)); border-radius: var(--lh-r-card); background: var(--lh-card); box-shadow: var(--lh-shadow); display: grid; gap: 14px; }
+.lh-app .lh-recall-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--lh-border); }
+.lh-app .lh-recall-card { display: grid; gap: 14px; padding: 16px 18px; border: 1px solid var(--lh-border); border-radius: var(--lh-r-md); background: var(--lh-bg); }
+.lh-app .lh-recall-q { font: 400 18px/1.5 var(--lh-serif); color: var(--lh-text); overflow-wrap: anywhere; }
+.lh-app .lh-recall-scratch { width: 100%; min-height: 64px; resize: vertical; }
+.lh-app .lh-recall-choices { display: grid; gap: 8px; margin: 4px 0; padding: 0; list-style: none; }
+.lh-app .lh-recall-choice { display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 10px 12px; border: 1px solid var(--lh-border); border-radius: var(--lh-r); background: var(--lh-card); color: var(--lh-text); text-align: left; font: 14px/1.5 var(--lh-sans); }
+.lh-app .lh-recall-choice[aria-pressed="true"] { border-color: var(--lh-accent); background: var(--lh-soft); font-weight: 600; }
+.lh-app .lh-recall-a { display: grid; gap: 12px; padding: 14px 16px; border: 1px solid var(--lh-border); border-left: 4px solid var(--lh-accent); border-radius: var(--lh-r-md); background: var(--lh-soft); }
+.lh-app .lh-recall-a[data-verdict="right"] { border-left-color: var(--lh-success); background: color-mix(in srgb, var(--lh-success) 8%, var(--lh-card)); }
+.lh-app .lh-recall-a[data-verdict="wrong"] { border-left-color: var(--lh-warning); background: color-mix(in srgb, var(--lh-warning) 8%, var(--lh-card)); }
+.lh-app .lh-recall-verdict-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.lh-app .lh-recall-explain { display: grid; gap: 8px; padding-top: 8px; border-top: 1px solid var(--lh-border); font-size: 14px; line-height: 1.65; }
+.lh-app .lh-recall-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid var(--lh-border); }
 
 /* Tutor chat */
 .lh-app .lh-tutor { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 20px; align-items: start; }

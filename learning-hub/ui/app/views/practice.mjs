@@ -6,9 +6,10 @@
 import {h, replace, button, uid} from '../dom.mjs';
 import {friendlyError, plainTitle} from '../api.mjs';
 import {ensureC2Styles, SCOPE_WORDS, normalizeSets, scopesFor, scopeKey, practicePath, openQuiz, askTutor,
-  normalizeProposals, normalizeWeak, plainWhy, keepFocus, focusKey, cleanTitle, normalizeMixed} from '../quiz.mjs';
+  normalizeProposals, normalizeWeak, plainWhy, keepFocus, focusKey, cleanTitle, normalizeMixed, roundOf} from '../quiz.mjs';
 import {openFlashcards} from '../flashcards.mjs';
 import {mountExamCard} from '../exam.mjs';
+import {createCustomSelect} from '../select-menu.mjs';
 import {openSteps, normalizeSteps} from '../quiz.mjs';  // R17 K11 G6
 
 const KIND_WORDS = Object.freeze({quiz: {noun: 'quiz', make: 'Create a quiz for', start: 'Start quiz', icon: 'target'},
@@ -16,8 +17,13 @@ const KIND_WORDS = Object.freeze({quiz: {noun: 'quiz', make: 'Create a quiz for'
 
 /** What to ask the tutor for, in the learner's own words (they press Send). */
 export function tutorRequest(kind, title, scopeWords) {
-  const what = kind === 'flashcards' ? 'a deck of 10 flashcards' : 'a short quiz of 5 questions';
-  return `Please write ${what} on "${title}" from my course sources. Give every ${kind === 'flashcards' ? 'card a clear answer' : 'question a model answer, with multiple-choice options where they fit'}, `
+  const what = kind === 'flashcards' ? 'a deck of 10 flashcards' : 'a six-question mixed assessment';
+  const assessment = kind === 'flashcards' ? '' :
+    ' Use one each of single_choice, multiple_select, matching, ordering, numeric and open_response. '
+    + 'For every item include a model answer and an assessment object: options/correct for choice types; '
+    + 'left/right/correct for matching; steps/correct_order for ordering; target/tolerance/unit for numeric; '
+    + 'rubric criteria with id, label, weight and observable evidence for open_response.';
+  return `Please write ${what} on "${title}" from my course sources. Give every ${kind === 'flashcards' ? 'card a clear answer' : 'question a model answer'}.${assessment} `
     + `and save it to my practice sets for ${scopeWords.toLowerCase()} so I can use it in Practice.`;
 }
 
@@ -148,6 +154,27 @@ export function createPracticeModel(ctx, hooks = {}) {
       }});
   }
 
+  /** Rapid trivia: the five most useful due/new items for the current scope. */
+  async function startTrivia() {
+    const s = store.get();
+    const sc = scopes(s);
+    const target = sc.section || sc.unit || sc.course;
+    let set = savedFor(s.course.id, target.scope, 'quiz');
+    if (!set) {
+      try {
+        const out = await api.post(api.paths.practice(s.course.id), {scope: target.scope, kind: 'quiz', source: 'guide'});
+        set = normalizeSets({sets: out?.set ? [out.set] : []}, scope => words(s.course.id, scope)).sets[0];
+      } catch (err) {
+        ctx.toast(`Rapid trivia could not start. ${friendlyError(err)}`);
+        return null;
+      }
+    }
+    if (!set?.items?.length) { ctx.toast('There are no questions for this part yet.'); return null; }
+    const items = roundOf(set.items, 5);
+    return openQuiz(ctx, set, {title: 'Rapid trivia', items, scopeWords: `${items.length} quick checks`,
+      onDone: results => { if (results.length) load(s.course.id, {quiet: true}); }});
+  }
+
   /** G6: one pass of a faded worked example from a guide section (POST /practice/steps): its first steps are
    * given and the last ones are the learner's to write, one at a time. "Practise again" starts the next pass. */
   async function startSteps(target) {
@@ -161,7 +188,7 @@ export function createPracticeModel(ctx, hooks = {}) {
   }
 
   return {
-    entry, load, words, scopes, savedFor, open, start, decide, runProposal, startMixed, startSteps,
+    entry, load, words, scopes, savedFor, open, start, decide, runProposal, startMixed, startTrivia, startSteps,
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
   };
 }
@@ -199,10 +226,15 @@ export function mount(el, ctx) {
     h('p', {class: 'lh-small', text: 'One quiz across the topics you have already practised. No two questions in a row come from the same topic, '
       + 'and more come from your weak spots. Each question names its topic after you answer it.'}),
     h('div', {class: 'lh-row'}, button('Mixed practice', {icon: 'target', onClick: () => model.startMixed()})));
+  const triviaId = uid('lh-pr-trivia');
+  const triviaCard = h('section', {class: 'lh-card', attrs: {'aria-labelledby': triviaId}, dataset: {part: 'trivia-card'}},
+    h('h2', {id: triviaId, text: 'Rapid trivia'}),
+    h('p', {class: 'lh-small', text: 'Five quick checks from this section, unit or course. Feedback comes one question at a time, and each answer feeds the same review schedule.'}),
+    h('div', {class: 'lh-row'}, button('Start rapid trivia', {icon: 'sparkle', primary: true, onClick: () => model.startTrivia()})));
   // G4 (R17 K12): a timed mock exam from the same mixed draw; a finished paper refreshes the deck and weak spots.
   const examCard = mountExamCard(ctx, {courseId: () => store.get().course.id,
     onFinished: () => { const cid = store.get().course.id; if (cid) model.load(cid, {quiet: true}); }}).el;
-  const body = h('div', {class: 'lh-stack lh-practice-body'}, scopeBar, h('div', {class: 'lh-two'}, quizCard, cardsCard), mixCard, examCard, weakCard, setsCard);
+  const body = h('div', {class: 'lh-stack lh-practice-body'}, scopeBar, h('div', {class: 'lh-two'}, quizCard, cardsCard), triviaCard, mixCard, examCard, weakCard, setsCard);
   el.appendChild(h('div', {class: 'lh-stack lh-practice'}, status, body));
 
   // G6 (R17 K11): exam-sheet step practice, a faded worked example, between mixed practice and the weak spots.
@@ -228,8 +260,9 @@ export function mount(el, ctx) {
     const pickId = uid('lh-pr-steps-pick');
     const pick = h('select', {class: 'lh-select', id: pickId, dataset: {part: 'steps-section'}, onChange: ev => { stepsPick = ev.target.value; }},
       sections.map(s => h('option', {value: s.id, text: sectionLabel(s), selected: s.id === stepsPick})));
+    const pickControl = createCustomSelect(pick, {label: 'Worked example from the section', part: 'steps-section'});
     replace(stepsCard, head,
-      h('label', {class: 'lh-label', attrs: {for: pickId}, text: 'Worked example from the section'}), pick,
+      h('label', {class: 'lh-label', attrs: {for: pickId}, text: 'Worked example from the section'}), pickControl.el,
       h('div', {class: 'lh-row', style: {'margin-top': '10px'}}, button('Practise step by step', {icon: 'note', onClick: () => {
         const s = sections.find(x => x.id === pick.value);
         model.startSteps({id: pick.value, title: s ? s.title : ''});

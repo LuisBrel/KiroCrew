@@ -115,6 +115,7 @@ def test_list_courses_names_every_course_tutor_and_declared_folder(conductor):
     for row in result["courses"]:
         assert declared[row["folder"]] == row["tutor"] == row["id"]
         assert declared[row["tutor_folder"]] == row["tutor"]
+        assert declared[row["guided_folder"]] == row["tutor"]
 
 
 def test_session_folders_check_and_plan_use_the_vendored_planner(conductor):
@@ -123,13 +124,13 @@ def test_session_folders_check_and_plan_use_the_vendored_planner(conductor):
     first = conductor.invoke("session_folders_plan", {"existing": "[]"}, load=never_load)
     assert first["status"] == "pending" and len(first["calls"]) == 10 and first["remaining"] == 12
     assert first["calls"][0] == {"name": "Learning Hub", "parent": None, "path": "Learning Hub"}
-    done = [c["path"] for c in first["calls"]]
-    second = conductor.invoke("session_folders_plan", {"existing": json.dumps(done)}, load=never_load)
-    assert len(second["calls"]) == 10 and second["remaining"] == 2
-    done += [c["path"] for c in second["calls"]]
-    third = conductor.invoke("session_folders_plan", {"existing": json.dumps(done)}, load=never_load)
-    assert len(third["calls"]) == 2 and third["remaining"] == 0
-    everything = done + [c["path"] for c in third["calls"]]
+    done = []
+    for expected_remaining in (12, 2, 0):
+        batch = conductor.invoke("session_folders_plan", {"existing": json.dumps(done)}, load=never_load)
+        assert batch["remaining"] == expected_remaining
+        done += [c["path"] for c in batch["calls"]]
+    assert len(done) == 22
+    everything = done
     assert conductor.invoke("session_folders_plan", {"existing": json.dumps(everything)},
                             load=never_load)["status"] == "complete"
     clash = conductor.invoke("session_folders_plan", {"existing": json.dumps(["Learning Hub"] * 2)},

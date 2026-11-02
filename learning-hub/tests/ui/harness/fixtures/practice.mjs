@@ -73,6 +73,8 @@ export const state = {
   reflections: [],
   artifactReviews: new Map([['artifact-' + hex('a2', 24), {decision: 'reviewed', by: 'owner', at: NOW}]]),
   media: [{id: 'geometric-series-intro', course_id: 'math-analysis', title: 'Geometric series, visually', status: 'candidate'}],
+  libraryResources: cfg().libraryResources ? [...cfg().libraryResources] : [],
+  studyLoop: null,
   jobs: [],
   publications: [],
 };
@@ -240,6 +242,55 @@ function listJob(j) { const {transcript, ...rest} = j; return {...rest, scope: (
 function jobView(j) { return {...j, transcript: j.transcript || null, transcript_source: j.transcript ? 'file' : null}; }
 
 const C = `^${API}/courses/([^/?]+)`;
+function newStudyLoop(course, body) {
+  const section = GUIDE.flatMap(unit => unit.sections).find(row => row.scope === body.scope)
+    || GUIDE[0].sections[0];
+  const exercise = {
+    left: [
+      {id: 'l1', text: 'Ratio test'},
+      {id: 'l2', text: 'Absolute convergence'},
+      {id: 'l3', text: 'Partial sum'},
+    ],
+    right: [
+      {id: 'r2', text: 'The series of absolute values converges'},
+      {id: 'r3', text: 'A finite running total'},
+      {id: 'r1', text: 'A limiting ratio below one implies convergence'},
+    ],
+    correct: {l1: 'r1', l2: 'r2', l3: 'r3'},
+  };
+  return {
+    loop_id: 'loop-' + hex(`loop|${course}|${body.scope}`, 16),
+    course_id: course, scope: body.scope, title: section.title, phase: 'warm_up',
+    entered_at: NOW, created_at: NOW, updated_at: NOW, events: [],
+    warmup: {completed: false, checked: false, correct: 0, total: 3, answers: {}, feedback: {}, exercise},
+    reading: {}, deep_dive: {turns: []}, quiz: {}, summary: null,
+  };
+}
+function studyLoopEvent(body) {
+  const loop = state.studyLoop;
+  if (!loop) err(409, 'No Study Loop');
+  if (body.event === 'warmup.checked' || body.event === 'warmup.completed') {
+    const labels = new Map(loop.warmup.exercise.right.map(row => [row.id, row.text]));
+    loop.warmup.answers = {...(body.answers || {})};
+    loop.warmup.feedback = Object.fromEntries(loop.warmup.exercise.left.map(row => {
+      const correctId = loop.warmup.exercise.correct[row.id];
+      return [row.id, {correct: body.answers?.[row.id] === correctId, selected_id: body.answers?.[row.id],
+        correct_id: correctId, correct_text: labels.get(correctId)}];
+    }));
+    loop.warmup.checked = true;
+    loop.warmup.correct = Object.values(loop.warmup.feedback).filter(row => row.correct).length;
+    if (body.event === 'warmup.completed') {
+      loop.warmup.completed = true;
+      loop.phase = 'reading';
+    }
+  } else if (body.event === 'reading.opened') {
+    loop.reading.opened_at ||= NOW;
+  } else if (body.event === 'reading.completed') {
+    loop.reading.completed = true;
+    loop.phase = 'deep_dive';
+  }
+  return {status: 'updated', loop};
+}
 export const routes = [
   {method: 'GET', pattern: new RegExp(`^${API}/courses/math-analysis$`), handle: () => { failing('detail'); return mathDetail(); }},
   {method: 'GET', pattern: new RegExp(`${C}/practice${Q}`), handle: m => { failing('practice'); return listSets(dec(m[1]), params(m[2]).scope); }},
@@ -248,6 +299,18 @@ export const routes = [
     failing('review');
     state.reviews.push({card_id: m[1], grade: body.grade});
     return {status: 'reviewed', card_id: m[1], result: body.grade >= 3 ? 'pass' : (body.grade === 2 ? 'partial' : 'fail'), schedule: scheduleOf(m[1]), event_id: 'cr-' + hex(String(state.reviews.length), 16)};
+  }},
+  {method: 'GET', pattern: new RegExp(`^${API}/study-loop/([^/?]+)$`), handle: m => state.studyLoop
+    ? {course_id: dec(m[1]), status: 'ready', loop: state.studyLoop}
+    : {course_id: dec(m[1]), status: 'no-loop', loop: null}},
+  {method: 'POST', pattern: new RegExp(`^${API}/study-loop/([^/?]+)$`), handle: (m, body) => {
+    state.studyLoop = newStudyLoop(dec(m[1]), body);
+    state.posts.push({path: 'study-loop/start', body});
+    return {status: 'started', loop: state.studyLoop};
+  }},
+  {method: 'POST', pattern: new RegExp(`^${API}/study-loop/([^/?]+)/(loop-[0-9a-f]{16})/event$`), handle: (m, body) => {
+    state.posts.push({path: 'study-loop/event', body});
+    return studyLoopEvent(body);
   }},
   {method: 'GET', pattern: new RegExp(`^${API}/tutor/proposals${Q}`), handle: m => {
     failing('proposals');
@@ -293,6 +356,41 @@ export const routes = [
     if (!ready) return {course_id: id, state: 'unavailable', detail: 'This course has no study_package.json in the configured Learning Protocol catalog.', fix: null, units: []};
     return {course_id: id, state: 'ready', detail: '', fix: null,
       units: GUIDE.map(unit => ({id: unit.id, label: unit.title, sections: unit.sections.map(s => ({id: s.id, label: s.title}))}))};
+  }},
+  {method: 'GET', pattern: new RegExp(`${C}/library-resources$`), handle: m => {
+    failing('library');
+    const id = dec(m[1]);
+    return {course_id: id, resources: state.libraryResources.filter(row => row.course_id === id)};
+  }},
+  {method: 'POST', pattern: new RegExp(`${C}/library-resources$`), handle: (m, body) => {
+    const id = dec(m[1]);
+    if (!body || typeof body.upload_path !== 'string' || !body.upload_path) err(400, 'Choose a file first');
+    if (!['course', ...GUIDE.flatMap(unit => [unit.scope, ...unit.sections.map(section => section.scope)])].includes(body.scope)) {
+      err(400, 'Unknown Library scope');
+    }
+    const name = body.upload_path.split('/').pop() || 'resource';
+    const ext = (name.match(/\.[^.]+$/) || [''])[0].toLowerCase();
+    const kind = ['.mp3', '.wav', '.m4a'].includes(ext) ? 'audio' :
+      ['.mp4', '.webm'].includes(ext) ? 'video' :
+        ['.png', '.jpg', '.jpeg', '.webp', '.gif'].includes(ext) ? 'image' : 'document';
+    const row = {
+      resource_id: 'lr-' + hex(`library|${state.libraryResources.length}|${body.upload_path}`, 20),
+      course_id: id, title: body.title || name.replace(/\.[^.]+$/, ''), scope: body.scope, kind,
+      mime: {audio: 'audio/mpeg', video: 'video/mp4', image: 'image/png'}[kind] || 'application/pdf',
+      filename: name, original_name: name, bytes: 1024, sha256: hex(name, 64),
+      created_at: NOW,
+    };
+    state.libraryResources.push(row);
+    state.posts.push({path: 'library-resources', body});
+    return {status: 'added', resource: row};
+  }},
+  {method: 'POST', pattern: new RegExp(`${C}/library-resources/(lr-[0-9a-f]{20})/delete$`), handle: m => {
+    const id = dec(m[1]);
+    const row = state.libraryResources.find(item => item.course_id === id && item.resource_id === m[2]);
+    if (!row) err(404, 'Unknown Library resource');
+    state.libraryResources = state.libraryResources.filter(item => item !== row);
+    state.posts.push({path: 'library-resources/delete', body: m[2]});
+    return {status: 'removed', resource: row, recoverable: true};
   }},
   // One saved script WITH its words (backend/content/api.py read_script), so the studio can show
   // what the tutor wrote before anything is rendered.

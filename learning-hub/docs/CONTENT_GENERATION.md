@@ -23,6 +23,20 @@ belongs to the owner-configured Learning Protocol worker on that machine.
 Every job also writes a `receipt`. The 7 "Explain it differently" styles are analogy,
 simpler, step-by-step, visual, story, socratic and exam-style.
 
+## Course Radio
+
+Course Radio uses the `podcast` backend, but only when the learner asks for an episode.
+The Library groups completed episodes by course scope, offers speed and download, and
+uses the job's own cue file to let a transcript line seek the audio. No background or
+automatic episode generation exists.
+
+The optional `radio-feature` writing method makes the script deliberately tighter than an
+open-ended conversation: one concrete listener situation, one central question, one
+explanation, one worked or concrete example, one misconception tested aloud and one
+transfer question. It removes greetings, repeated definitions, repeated roadmaps and a
+second full recap. Short, Medium and Long remain explicit choices, so the learner can
+request a focused two-minute item or a longer five-to-eight-minute feature.
+
 Each backend reports one state, shown as a pill in the Content studio:
 `ready` (Ready), `not-installed` (Not installed), `not-configured` (Needs setup),
 `unsupported-platform` (Not on this computer), `error` (Problem). Every state other

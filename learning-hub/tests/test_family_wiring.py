@@ -79,9 +79,10 @@ def test_actual_folder_helper_has_names_and_preserves_existing_rows(monkeypatch,
   state=State();agent='learning-hub--'+cid
   first=await ns['_course_folder'](None,state,cid,agent)
   again=await ns['_course_folder'](None,state,cid,agent)
-  assert first==again and len(rows)==3
+  assert first==again and len(rows)==5
   assert rows[0]=={'id':'private','name':'Keep','owner_app':'other'}
-  assert rows[-1]['name']==V.COURSE_TITLES[cid] and rows[-1]['default_agent']==agent
+  assert [row['name'] for row in rows[-4:]] == ['Learning Hub','Courses',V.COURSE_TITLES[cid],'Tutor chats']
+  assert rows[-1]['name']=='Tutor chats' and rows[-1]['default_agent']==agent
  asyncio.run(run())
 
 

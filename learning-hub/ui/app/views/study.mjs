@@ -6,10 +6,10 @@
  * URLs and data attributes; the learner only ever reads titles and sentences. */
 import {h, replace, button, uid} from '../dom.mjs';
 import {icon} from '../icons.mjs';
-import {findSection, READING_WIDTHS, DEFAULT_READING_WIDTH, setReadingWidth} from '../store.mjs';
+import {findSection, nextSection, READING_WIDTHS, DEFAULT_READING_WIDTH, setReadingWidth} from '../store.mjs';
 import {friendlyError} from '../api.mjs';
 import {sanitize, ensureStyles} from '../render-client.mjs';
-import {openGuide} from '../guide.mjs';
+import {openGuide, createGuideDock} from '../guide.mjs';
 import {askTutor} from '../quiz.mjs';
 
 const DONE_KEY = 'learning-hub:study-done:v1:';
@@ -85,7 +85,7 @@ export function neighbours(outline, sectionId) {
 /** Plain text to read aloud: the lesson without hidden answers, math sources or drawings. */
 export function listenText(root) {
   const copy = root.cloneNode(true);
-  copy.querySelectorAll('details, annotation, svg, .lh-vh, header.lh, script, style, [data-part="practice-ask"]').forEach(n => n.remove());
+  copy.querySelectorAll('details, annotation, svg, .lh-vh, header.lh, script, style, [data-part="practice-ask"], [data-part="recall-launcher"], [data-part="recall-player"]').forEach(n => n.remove());
   copy.querySelectorAll('p, li, h4, h5, dt, dd, tr').forEach(n => n.append('. '));
   return copy.textContent.replace(/\s+/g, ' ').replace(/(\.\s*){2,}/g, '. ').trim();
 }
@@ -131,14 +131,123 @@ export function mount(el, ctx, {win = window} = {}) {
   const storage = safeStorage(win);
   const cache = new Map();
   const speech = win.speechSynthesis && typeof win.SpeechSynthesisUtterance === 'function' ? win.speechSynthesis : null;
-  let seq = 0, shownKey = '', speaking = false, narrationReady = null, disposed = false, pop = null, data = null;
+  const isFileHarness = win.location?.protocol === 'file:';
+  let seq = 0, shownKey = '', speaking = false, speakRunId = 0, activeAudio = null;
+  let narrationReady = null, voiceCfgCache = null, disposed = false, pop = null, data = null;
 
-  const listen = button('Listen', {attrs: {'aria-pressed': 'false', title: speech ? 'Read this section aloud' : 'This browser has no built-in voice'}, onClick: toggleListen});
-  if (!speech) listen.disabled = true;
+  const listen = button('Listen', {attrs: {'aria-pressed': 'false', title: 'Read this section aloud with live text highlighting'}, onClick: toggleListen});
+  if (!speech && isFileHarness) listen.disabled = true;
   const tick = button('Mark section as done', {icon: 'check', attrs: {'aria-pressed': 'false'}, onClick: toggleTick});
+  const studyWrap = h('div', {class: 'lh-study'});
+
+  function sectionSpec(hit, targetId = '') {
+    if (!hit?.section) return null;
+    const num = hit.section.number || `${hit.unit?.number || (Number(hit.unitIndex) + 1)}.${Number(hit.sectionIndex) + 1}`;
+    return {
+      id: hit.section.id,
+      number: String(num),
+      title: hit.section.title || '',
+      unitId: hit.unit?.id || '',
+      unitTitle: hit.unit?.title || '',
+      targetId: targetId || '',
+    };
+  }
+
+  function resolveOutlineSection(outline, spec) {
+    if (!outline?.units || !spec) return null;
+    const units = outline.units;
+    if (spec.ref) {
+      const rm = String(spec.ref).match(/\/units\/(\d+)\/sections\/(\d+)\b/);
+      if (rm) {
+        const ui = Number(rm[1]), si = Number(rm[2]);
+        const u = units[ui], s = u?.sections?.[si];
+        if (u && s) return {unit: u, section: s, unitIndex: ui, sectionIndex: si};
+      }
+    }
+    const wantId = flat(spec.id || '').replace(/^#/, '');
+    const wantAltId = wantId ? wantId.replace(/^sec-/i, 's-') : '';
+    const wantNum = flat(spec.number || '');
+    const wantTitle = flat(spec.title || '').replace(/^\d+(?:\.\d+)*[.)]?\s*/, '').toLowerCase();
+    for (let ui = 0; ui < units.length; ui += 1) {
+      const u = units[ui];
+      const secs = u?.sections || [];
+      for (let si = 0; si < secs.length; si += 1) {
+        const s = secs[si];
+        const sid = flat(s.id || '');
+        const sAlt = sid.replace(/^sec-/i, 's-');
+        const sNum = flat(s.number || `${u.number || ui + 1}.${si + 1}`);
+        if (wantId && (sid === wantId || sAlt === wantAltId || `s-${sNum.replace(/\./g, '-')}` === wantAltId)) {
+          return {unit: u, section: s, unitIndex: ui, sectionIndex: si};
+        }
+        if (wantNum && (sNum === wantNum || flat(s.title || '').startsWith(`${wantNum} `))) {
+          return {unit: u, section: s, unitIndex: ui, sectionIndex: si};
+        }
+      }
+    }
+    if (wantTitle) {
+      for (let ui = 0; ui < units.length; ui += 1) {
+        const u = units[ui];
+        const secs = u?.sections || [];
+        for (let si = 0; si < secs.length; si += 1) {
+          const s = secs[si];
+          const sTitle = flat(s.title || '').replace(/^\d+(?:\.\d+)*[.)]?\s*/, '').toLowerCase();
+          if (sTitle && (sTitle === wantTitle || sTitle.includes(wantTitle) || wantTitle.includes(sTitle))) {
+            return {unit: u, section: s, unitIndex: ui, sectionIndex: si};
+          }
+        }
+      }
+    }
+    const wantUnit = flat(spec.unitId || wantId).replace(/^#/, '');
+    if (wantUnit) {
+      for (let ui = 0; ui < units.length; ui += 1) {
+        const u = units[ui];
+        if ((u.id === wantUnit || `u${ui + 1}` === wantUnit) && u.sections?.[0]) {
+          return {unit: u, section: u.sections[0], unitIndex: ui, sectionIndex: 0};
+        }
+      }
+    }
+    return null;
+  }
+
+  function handleGuideSelectSection(spec) {
+    const s = store.get();
+    const match = resolveOutlineSection(s.course?.outline, spec);
+    if (!match) return;
+    if (s.route.unit !== match.unit.id || s.route.section !== match.section.id || s.route.view !== 'study') {
+      navigate({unit: match.unit.id, section: match.section.id, view: 'study'});
+    }
+  }
+
+  const dockToggle = button('Guide panel', {icon: 'layers', attrs: {'aria-pressed': 'false', 'data-part': 'guide-side-toggle',
+    title: 'Open or close the study guide in a resizable side panel beside your lesson'},
+    onClick: () => {
+      const s = store.get();
+      guideDock.toggle(s.course.id, s.course.detail?.title || '', sectionSpec(current(s)));
+    }});
+  const guideDock = createGuideDock(ctx, {
+    container: studyWrap,
+    win,
+    storage,
+    onStateChange: open => dockToggle.setAttribute('aria-pressed', String(open)),
+    onSelectSection: handleGuideSelectSection,
+    onFullScreen: (cid, lbl, sec) => openGuide(ctx, cid || store.get().course.id, {
+      win, title: 'Study guide', label: lbl || store.get().course.detail?.title || '',
+      section: sec || sectionSpec(current(store.get())),
+      onSelectSection: handleGuideSelectSection,
+      onDock: () => guideDock.open(cid || store.get().course.id, lbl || store.get().course.detail?.title || '', sec || sectionSpec(current(store.get()))),
+    }),
+  });
   const preview = button('Study guide', {icon: 'book', title: 'Open this course’s full study guide',
-    onClick: () => openGuide(ctx, store.get().course.id,
-      {title: 'Study guide', label: store.get().course.detail?.title || ''})});
+    onClick: () => {
+      const s = store.get();
+      const sec = sectionSpec(current(s));
+      openGuide(ctx, s.course.id, {
+        win, title: 'Study guide', label: s.course.detail?.title || '',
+        section: sec,
+        onSelectSection: handleGuideSelectSection,
+        onDock: () => guideDock.open(s.course.id, s.course.detail?.title || '', sec),
+      });
+    }});
   const width = widthControl(store);
   width.sync(store.get().reading?.width);
   const meta = h('div', {class: 'lh-meta', dataset: {part: 'meta'}});
@@ -147,7 +256,7 @@ export function mount(el, ctx, {win = window} = {}) {
   const nav = h('nav', {class: 'lh-reader-nav', attrs: {'aria-label': 'Previous and next section'}});
   const status = h('div', {attrs: {role: 'status', 'aria-live': 'polite'}, dataset: {part: 'status'}});
   const card = h('article', {class: 'lh-card', attrs: {'aria-label': 'Study'}},
-    h('div', {class: 'lh-toolbar'}, h('div', {class: 'lh-row'}, listen, preview), h('div', {class: 'lh-row'}, width.el, tick)), listenNote, meta, status, reader, nav);
+    h('div', {class: 'lh-toolbar'}, h('div', {class: 'lh-row'}, listen, preview, dockToggle), h('div', {class: 'lh-row'}, width.el, tick)), listenNote, meta, status, reader, nav);
   const upNext = h('div', {class: 'lh-card', dataset: {part: 'up-next'}});
   const practise = h('div', {class: 'lh-card'}, h('h2', {text: 'Practise this section'}),
     h('p', {class: 'lh-small', text: 'Questions and cards built from this section, or a question of your own for the tutor.'}),
@@ -155,25 +264,223 @@ export function mount(el, ctx, {win = window} = {}) {
       button('Practice this section', {icon: 'target', primary: true, onClick: () => navigate({view: 'practice'})}),
       button('Ask the tutor about it', {icon: 'chat', onClick: () => navigate({view: 'tutor'})})));
   const side = h('aside', {class: 'lh-study-side', attrs: {'aria-label': 'Next steps'}}, practise, upNext);
-  el.appendChild(h('div', {class: 'lh-study'}, card, side));
+  studyWrap.append(card, guideDock.el, side);
+  el.appendChild(studyWrap);
 
-  function stopSpeaking() {
-    if (speech && speaking) speech.cancel();
-    speaking = false; listen.setAttribute('aria-pressed', 'false'); listen.querySelector('span').textContent = 'Listen';
+  const SKIP_SPEECH_SEL = 'details, annotation, svg, .lh-vh, header.lh, script, style, [data-part="practice-ask"], [data-part="recall-launcher"], [data-part="recall-player"]';
+
+  function cleanNodeSpeechText(node) {
+    const copy = node.cloneNode(true);
+    copy.querySelectorAll(SKIP_SPEECH_SEL).forEach(n => n.remove());
+    return copy.textContent.replace(/\s+/g, ' ').trim();
   }
-  function toggleListen() {
-    if (!speech) return;
-    if (speaking) { stopSpeaking(); return; }
-    const chunks = speechChunks(listenText(reader));
-    if (!chunks.length) return;
-    speaking = true; listen.setAttribute('aria-pressed', 'true'); listen.querySelector('span').textContent = 'Stop reading';
-    speech.cancel();
-    chunks.forEach((text, i) => {
-      const u = new win.SpeechSynthesisUtterance(text);
-      u.lang = (el.closest('[lang]')?.getAttribute('lang')) || 'en';
-      if (i === chunks.length - 1) u.onend = () => { if (speaking) stopSpeaking(); };
-      speech.speak(u);
+
+  function clearSpeechClasses({resetDone = false} = {}) {
+    for (const seg of reader.querySelectorAll('.lh-speech-active')) seg.classList.remove('lh-speech-active');
+    if (resetDone) {
+      for (const seg of reader.querySelectorAll('.lh-speech-done')) seg.classList.remove('lh-speech-done');
+    }
+  }
+
+  function prepareSpeechSegments() {
+    clearSpeechClasses({resetDone: true});
+    const segments = [];
+    const blocks = Array.from(reader.querySelectorAll('p, li, h4, h5, dt, dd, tr')).filter(b => {
+      if (b.closest(SKIP_SPEECH_SEL)) return false;
+      return !b.querySelector('p, li, h4, h5, dt, dd, tr');
     });
+    for (const block of blocks) {
+      const txt = cleanNodeSpeechText(block);
+      const chunks = speechChunks(txt, 220);
+      if (!chunks.length) continue;
+      if (block.childElementCount === 0 && chunks.length > 1) {
+        block.replaceChildren();
+        chunks.forEach((chunk, idx) => {
+          if (idx > 0) block.appendChild(el.ownerDocument.createTextNode(' '));
+          const span = h('span', {class: 'lh-read-seg', text: chunk});
+          block.appendChild(span);
+          segments.push({text: chunk, el: span});
+        });
+      } else {
+        block.classList.add('lh-read-seg');
+        for (const chunk of chunks) segments.push({text: chunk, el: block});
+      }
+    }
+    return segments;
+  }
+
+  function markSpeechSegment(segments, activeIndex) {
+    for (let j = 0; j < segments.length; j += 1) {
+      const node = segments[j]?.el;
+      if (!node) continue;
+      node.classList.remove('lh-speech-active');
+      if (j < activeIndex) node.classList.add('lh-speech-done');
+      else node.classList.remove('lh-speech-done');
+    }
+    const active = segments[activeIndex]?.el;
+    if (active) {
+      active.classList.remove('lh-speech-done');
+      active.classList.add('lh-speech-active');
+      if (typeof active.getBoundingClientRect === 'function' && typeof active.scrollIntoView === 'function') {
+        const r = active.getBoundingClientRect();
+        if (r.top < 70 || r.bottom > (win.innerHeight || 900) - 70) {
+          try { active.scrollIntoView({block: 'nearest', behavior: 'smooth'}); } catch { /* ignore */ }
+        }
+      }
+    }
+  }
+
+  function finishSpeechSegments(segments) {
+    for (const s of segments) {
+      if (s?.el) {
+        s.el.classList.remove('lh-speech-active');
+        s.el.classList.add('lh-speech-done');
+      }
+    }
+  }
+
+  function stopSpeaking({clearDone = false} = {}) {
+    speakRunId += 1;
+    if (activeAudio) {
+      try { activeAudio.pause(); activeAudio.src = ''; } catch { /* ignore */ }
+      activeAudio = null;
+    }
+    if (speech && speaking) {
+      try { speech.cancel(); } catch { /* ignore */ }
+    }
+    speaking = false;
+    clearSpeechClasses({resetDone: clearDone});
+    listen.setAttribute('aria-pressed', 'false');
+    listen.querySelector('span').textContent = 'Listen';
+  }
+
+  async function resolveNeuralVoice(lang) {
+    const fallback = lang === 'de'
+      ? {engine: 'qwen3-tts-local', voice: 'Serena'}
+      : {engine: 'kokoro-mlx-local', voice: 'af_heart'};
+    if (!voiceCfgCache) {
+      try { voiceCfgCache = await api.get(api.paths.contentSettings()); } catch { voiceCfgCache = null; }
+    }
+    const settings = voiceCfgCache?.settings?.narration;
+    const engines = voiceCfgCache?.engines || {};
+    if (settings) {
+      const eng = settings.engine;
+      const v = lang === 'de' ? settings.voice_de : settings.voice_en;
+      if (eng && eng !== 'macos-say' && v && engines[eng]?.state === 'ready' && (engines[eng]?.languages || []).includes(lang)) {
+        return {engine: eng, voice: v};
+      }
+    }
+    if (lang === 'en' && engines['kokoro-mlx-local']?.state === 'ready') {
+      const voices = engines['kokoro-mlx-local']?.voices?.en || [];
+      return {engine: 'kokoro-mlx-local', voice: voices.includes('af_heart') ? 'af_heart' : (voices[0] || 'af_heart')};
+    }
+    if (lang === 'de' && engines['qwen3-tts-local']?.state === 'ready') {
+      const voices = engines['qwen3-tts-local']?.voices?.de || [];
+      return {engine: 'qwen3-tts-local', voice: voices.includes('Serena') ? 'Serena' : (voices[0] || 'Serena')};
+    }
+    return fallback;
+  }
+
+  async function synthesizeNeuralChunk(text, lang, cfg, runId) {
+    const started = await api.post(api.paths.contentPreviews(), {
+      engine: cfg.engine,
+      voice: cfg.voice,
+      language: lang,
+      text: String(text || '').slice(0, 290),
+    });
+    const id = started?.preview?.preview_id;
+    if (!id) throw new Error('No preview id');
+    for (let tries = 0; tries < 80; tries += 1) {
+      if (disposed || !speaking || runId !== speakRunId) return null;
+      const seen = await api.get(api.paths.contentPreview(id));
+      const st = seen?.preview?.state;
+      if (st === 'ready') return api.paths.contentPreviewAudio(id);
+      if (st === 'failed') throw new Error(seen?.preview?.error || 'Preview failed');
+      await new Promise(r => win.setTimeout(r, 220));
+    }
+    throw new Error('Preview timed out');
+  }
+
+  function speakWithBrowser(segments, startIndex = 0, runId = speakRunId) {
+    if (!speech) { stopSpeaking(); return; }
+    speech.cancel();
+    markSpeechSegment(segments, startIndex);
+    for (let i = startIndex; i < segments.length; i += 1) {
+      const u = new win.SpeechSynthesisUtterance(segments[i].text);
+      u.lang = store.get().course.id === 'german' ? 'de' : ((el.closest('[lang]')?.getAttribute('lang')) || 'en');
+      u.onstart = () => {
+        if (speaking && runId === speakRunId) markSpeechSegment(segments, i);
+      };
+      u.onend = () => {
+        if (!speaking || runId !== speakRunId) return;
+        if (i + 1 < segments.length) markSpeechSegment(segments, i + 1);
+        else { finishSpeechSegments(segments); stopSpeaking(); }
+      };
+      speech.speak(u);
+    }
+  }
+
+  async function speakWithNeuralModel(segments, runId) {
+    const lang = store.get().course.id === 'german' ? 'de' : 'en';
+    const cfg = await resolveNeuralVoice(lang);
+    if (disposed || !speaking || runId !== speakRunId) return;
+    let nextAudioPromise = synthesizeNeuralChunk(segments[0].text, lang, cfg, runId);
+    for (let i = 0; i < segments.length; i += 1) {
+      if (disposed || !speaking || runId !== speakRunId) return;
+      markSpeechSegment(segments, i);
+      let audioUrl = null;
+      try {
+        audioUrl = await nextAudioPromise;
+      } catch {
+        if (speaking && runId === speakRunId && speech) {
+          speakWithBrowser(segments, i, runId);
+        } else if (speaking && runId === speakRunId) {
+          stopSpeaking();
+        }
+        return;
+      }
+      if (disposed || !speaking || runId !== speakRunId || !audioUrl) return;
+      if (i + 1 < segments.length) {
+        nextAudioPromise = synthesizeNeuralChunk(segments[i + 1].text, lang, cfg, runId);
+      }
+      await new Promise((resolve, reject) => {
+        const audio = new win.Audio(audioUrl);
+        activeAudio = audio;
+        audio.onended = () => { activeAudio = null; resolve(); };
+        audio.onerror = err => { activeAudio = null; reject(err); };
+        const p = audio.play();
+        if (p && typeof p.catch === 'function') p.catch(reject);
+      }).catch(() => {
+        if (speaking && runId === speakRunId && speech) speakWithBrowser(segments, i, runId);
+        else if (speaking && runId === speakRunId) stopSpeaking();
+      });
+      if (!speaking || runId !== speakRunId) return;
+    }
+    if (speaking && runId === speakRunId) {
+      finishSpeechSegments(segments);
+      stopSpeaking();
+    }
+  }
+
+  function toggleListen() {
+    if (speaking) { stopSpeaking(); return; }
+    const rawChunks = speechChunks(listenText(reader));
+    if (!rawChunks.length) return;
+    const prepared = prepareSpeechSegments();
+    const segments = prepared.length ? prepared : rawChunks.map(text => ({text, el: null}));
+    const runId = ++speakRunId;
+    speaking = true;
+    listen.setAttribute('aria-pressed', 'true');
+    listen.querySelector('span').textContent = 'Stop reading';
+    const useBrowserDirectly = isFileHarness || Array.isArray(speech?.spoken) || (!narrationReady && !!speech && narrationReady !== null);
+    if (useBrowserDirectly) {
+      const browserSegs = Array.isArray(speech?.spoken)
+        ? rawChunks.map((text, idx) => ({text, el: segments[Math.min(idx, segments.length - 1)]?.el || null}))
+        : segments;
+      speakWithBrowser(browserSegs, 0, runId);
+    } else {
+      speakWithNeuralModel(segments, runId);
+    }
   }
 
   function current(s) {
@@ -241,7 +548,25 @@ export function mount(el, ctx, {win = window} = {}) {
       return;
     }
     const target = Array.from(reader.querySelectorAll('[id]')).find(n => n.id === id);
-    if (target) target.scrollIntoView({block: 'center'});
+    if (target) {
+      target.scrollIntoView({block: 'center'});
+      if (guideDock.isOpen()) {
+        const hit = current(store.get());
+        if (hit) guideDock.syncSection(sectionSpec(hit, id));
+      }
+      return;
+    }
+    const ref = a.getAttribute('data-ref') || '';
+    const numMatch = flat(a.textContent || '').match(/\b(\d+(?:\.\d+)+)\b/);
+    const match = resolveOutlineSection(store.get().course?.outline, {
+      id,
+      ref,
+      number: numMatch ? numMatch[1] : '',
+    });
+    if (match) {
+      guideDock.syncSection(sectionSpec(match, id));
+      navigate({unit: match.unit.id, section: match.section.id, view: 'study'});
+    }
   });
   const onKey = e => { if (e.key === 'Escape') closePop(); };
   const onDocClick = e => { if (pop && !pop.contains(e.target) && !e.target.closest('a.gl')) closePop(); };
@@ -261,10 +586,11 @@ export function mount(el, ctx, {win = window} = {}) {
     reader.replaceChildren(sanitize(result.html, el.ownerDocument));
     reader.dataset.source = result.source || '';
     addPracticeAsk(hit);
+    enhanceRecallSections(hit);
     replace(meta, priorityBadge(result.section?.priority),
       h('span', {class: 'lh-badge', text: `Section ${hit.sectionIndex + 1} of ${hit.unit.sections.length}`}),
       result.source === 'contract' ? h('span', {class: 'lh-badge', attrs: {title: 'Shown from the course contract until the reading guide is published'}, text: 'Draft reading view'}) : null);
-    listen.disabled = !speech;
+    listen.disabled = !speech && isFileHarness;
   }
 
   /** One secondary "Ask the tutor" per practice question card, after its Answer fold.
@@ -279,6 +605,128 @@ export function mount(el, ctx, {win = window} = {}) {
       const row = h('div', {class: 'lh-row', style: {'margin-top': '8px'}}, ask);
       const fold = qa.querySelector('details.answer');
       if (fold) fold.after(row); else qa.appendChild(row);
+    }
+  }
+
+  /** Interactive "Start Recalling" flashcard/question deck for every Recall / Practice section. */
+  function enhanceRecallSections(hit) {
+    const sectionTitle = hit?.section?.title || '';
+    for (const sec of reader.querySelectorAll('section.practice')) {
+      if (sec.querySelector('[data-part="recall-launcher"]')) continue;
+      const qas = Array.from(sec.querySelectorAll(':scope > .qa'));
+      if (!qas.length) continue;
+      const heading = sec.querySelector(':scope > h4');
+      const headingText = flat(heading?.textContent || 'Recall');
+      const deck = qas.map((qa, idx) => {
+        const qClone = (qa.querySelector('.qline .q') || qa.querySelector('.qline'))?.cloneNode(true) || h('span', {text: `Question ${idx + 1}`});
+        qClone.querySelectorAll?.('.qid').forEach(n => n.remove());
+        const typeLabel = practiceType(qa) || flat(qa.querySelector('.tags .tag .v')?.textContent || '');
+        const choices = Array.from(qa.querySelectorAll('.choices li')).map(li => flat(li.textContent));
+        const hintEl = qa.querySelector('details.hint');
+        const hintBody = hintEl ? Array.from(hintEl.children).filter(c => c.localName !== 'summary').map(c => c.cloneNode(true)) : [];
+        const ansEl = qa.querySelector('details.answer, details.solution');
+        const ansNodes = ansEl ? Array.from(ansEl.children).filter(c => c.localName !== 'summary').map(c => c.cloneNode(true)) : [];
+        return {qa, idx, qClone, typeLabel, choices, hintBody, ansNodes, verdict: null, revealed: false, pickedChoice: -1, scratch: ''};
+      });
+
+      let currentIdx = 0;
+      const player = h('div', {class: 'lh-recall-player', hidden: true, dataset: {part: 'recall-player'}});
+      const startBtn = button('Start Recalling', {icon: 'cards', primary: true,
+        attrs: {'data-part': 'start-recall', 'aria-expanded': 'false'},
+        onClick: () => {
+          const opening = player.hidden;
+          player.hidden = !opening;
+          startBtn.setAttribute('aria-expanded', String(opening));
+          startBtn.querySelector('span').textContent = opening ? 'Hide Recall Cards' : 'Start Recalling';
+          if (opening) renderCard();
+        }});
+      const launcher = h('div', {class: 'lh-recall-launcher', dataset: {part: 'recall-launcher'}},
+        h('div', {class: 'lh-recall-launcher-info'},
+          h('strong', {text: `${headingText} flashcards · ${deck.length} ${deck.length === 1 ? 'question' : 'questions'}`}),
+          h('span', {class: 'lh-small', text: 'Work through each question one by one, check if you got it right or why, or ask the tutor.'})),
+        h('div', {class: 'lh-row'}, startBtn));
+
+      function renderCard() {
+        const item = deck[currentIdx];
+        const rightCount = deck.filter(d => d.verdict === 'right').length;
+        const wrongCount = deck.filter(d => d.verdict === 'wrong').length;
+        const head = h('div', {class: 'lh-recall-head'},
+          h('div', {class: 'lh-row'},
+            h('span', {class: 'lh-badge lh-tone-accent', text: `Card ${currentIdx + 1} of ${deck.length}`}),
+            item.typeLabel ? h('span', {class: 'lh-badge', text: `Type: ${item.typeLabel}`}) : null,
+            rightCount > 0 ? h('span', {class: 'lh-badge lh-tone-success', text: `${rightCount} right`}) : null,
+            wrongCount > 0 ? h('span', {class: 'lh-badge lh-tone-warning', text: `${wrongCount} to review`}) : null),
+          button('Close', {icon: 'close', onClick: () => {
+            player.hidden = true;
+            startBtn.setAttribute('aria-expanded', 'false');
+            startBtn.querySelector('span').textContent = 'Start Recalling';
+          }}));
+
+        const qBox = h('div', {class: 'lh-recall-q'}, item.qClone.cloneNode(true));
+        const choiceList = item.choices.length
+          ? h('ul', {class: 'lh-recall-choices'}, item.choices.map((cText, cIdx) =>
+              h('li', null, h('button', {
+                type: 'button',
+                class: 'lh-recall-choice',
+                attrs: {'aria-pressed': String(item.pickedChoice === cIdx)},
+                onClick: () => { item.pickedChoice = cIdx; item.revealed = true; renderCard(); },
+              }, h('strong', {text: `${String.fromCharCode(65 + cIdx)}.`}), h('span', {text: cText})))))
+          : h('textarea', {
+              class: 'lh-input lh-recall-scratch',
+              placeholder: 'Write or think through your answer before checking…',
+              value: item.scratch,
+              onInput: e => { item.scratch = e.target.value; },
+            });
+
+        const hintBox = item.hintBody.length
+          ? h('details', {class: 'lh-hint'}, h('summary', {text: 'Need a hint first?'}), ...item.hintBody.map(n => n.cloneNode(true)))
+          : null;
+
+        const revealBtn = !item.revealed
+          ? h('div', {class: 'lh-row'},
+              button('Check answer & explanation', {icon: 'check', primary: true, attrs: {'data-part': 'recall-reveal'},
+                onClick: () => { item.revealed = true; renderCard(); }}),
+              button('Ask the tutor for a hint', {icon: 'chat', attrs: {'data-part': 'recall-tutor-hint'},
+                onClick: () => askTutor(ctx, store.get().course.id, practiceAskText(item.qa, sectionTitle))}))
+          : null;
+
+        const answerStage = item.revealed ? h('div', {class: 'lh-recall-a', dataset: {verdict: item.verdict || 'pending'}},
+          h('div', {class: 'lh-recall-verdict-row'},
+            h('strong', {text: item.verdict === 'right' ? '✓ Marked as right — great recall!'
+              : item.verdict === 'wrong' ? '✗ Needs review — see why below or ask the tutor:'
+              : 'Did your answer match the key idea?'}),
+            h('div', {class: 'lh-row'},
+              button('I got it right', {icon: 'check', primary: item.verdict === 'right', attrs: {'data-part': 'recall-right'},
+                onClick: () => { item.verdict = 'right'; renderCard(); }}),
+              button('I got it wrong · Explain why', { primary: item.verdict === 'wrong', attrs: {'data-part': 'recall-wrong'},
+                onClick: () => { item.verdict = 'wrong'; renderCard(); }}))),
+          h('div', {class: 'lh-recall-explain'},
+            ...item.ansNodes.map(n => n.cloneNode(true))),
+          h('div', {class: 'lh-row'},
+            button('Ask the tutor to explain this', {icon: 'chat', attrs: {'data-part': 'recall-tutor'},
+              onClick: () => askTutor(ctx, store.get().course.id, practiceAskText(item.qa, sectionTitle))}))) : null;
+
+        const foot = h('div', {class: 'lh-recall-foot'},
+          button('Previous question', {disabled: currentIdx === 0, onClick: () => { if (currentIdx > 0) { currentIdx -= 1; renderCard(); } }}),
+          h('span', {class: 'lh-small', text: `${deck.filter(d => d.verdict !== null).length} of ${deck.length} answered`}),
+          currentIdx + 1 < deck.length
+            ? button('Next question', {icon: 'arrow', primary: item.revealed, onClick: () => { currentIdx += 1; renderCard(); }})
+            : button('Restart deck', {icon: 'retry', onClick: () => {
+                deck.forEach(d => { d.verdict = null; d.revealed = false; d.pickedChoice = -1; });
+                currentIdx = 0;
+                renderCard();
+              }}));
+
+        replace(player, head, h('div', {class: 'lh-recall-card'}, qBox, choiceList, hintBox, revealBtn, answerStage), foot);
+      }
+
+      if (heading) {
+        heading.after(launcher);
+        launcher.after(player);
+      } else {
+        sec.prepend(player);
+        sec.prepend(launcher);
+      }
     }
   }
 
@@ -299,12 +747,15 @@ export function mount(el, ctx, {win = window} = {}) {
 
   async function load(s) {
     const hit = current(s);
-    stopSpeaking(); closePop();
+    stopSpeaking({clearDone: true}); closePop();
     if (!hit) {
       data = null; nav.replaceChildren(); upNext.replaceChildren();
-      const first = s.route.unit ? findSection(s.course.outline, s.route.unit, null)?.unit?.sections?.[0] : null;
+      const unitFirst = s.route.unit ? findSection(s.course.outline, s.route.unit, null)?.unit?.sections?.[0] : null;
+      const fallbackNext = !unitFirst ? nextSection(s.course.outline) : null;
+      const targetSec = unitFirst || fallbackNext?.section || null;
+      const targetUnit = s.route.unit || fallbackNext?.unit?.id || null;
       showMessage('Pick a section to study', 'Choose a section in the sidebar. Study shows one section at a time, with its hints and answers.',
-        first ? [button(`Start with ${first.title}`, {icon: 'arrow', primary: true, onClick: () => navigate({section: first.id})})] : [], 'pick');
+        targetSec ? [button(`Start with ${targetSec.title}`, {icon: 'arrow', primary: true, onClick: () => navigate({unit: targetUnit, section: targetSec.id, view: 'study'})})] : [], 'pick');
       return;
     }
     renderSide(s, hit);
@@ -346,19 +797,26 @@ export function mount(el, ctx, {win = window} = {}) {
   function onState(s, prev) {
     if (s.reading !== prev?.reading) width.sync(s.reading?.width);
     if (s.course.state !== 'ready' || s.course.id !== s.route.course) return;
+    guideDock.syncCourse(s.course.id, s.course.detail?.title || '');
     if ((!prev || s.course.outline !== prev.course?.outline) && keepTicks(s)) return;
     renderTick(s);
     if (s.route.view !== 'study') { if (speaking && s.route !== prev?.route) stopSpeaking(); return; }
     const hit = current(s);
     const key = hit ? `${s.course.id}/${hit.section.id}` : `${s.course.id}/-`;
-    if (key !== shownKey) { shownKey = key; load(s); }
-    else if (hit && s.course.outline !== prev.course?.outline) renderSide(s, hit);
+    if (key !== shownKey) {
+      shownKey = key;
+      guideDock.syncSection(sectionSpec(hit));
+      load(s);
+    } else if (hit) {
+      if (s.course.outline !== prev.course?.outline) renderSide(s, hit);
+      if (s.reading?.resyncSeq !== prev?.reading?.resyncSeq) guideDock.syncSection(sectionSpec(hit));
+    }
     probeNarration();
   }
   const unsubscribe = store.subscribe(onState);
   onState(store.get(), null);
   return () => {
-    disposed = true; unsubscribe(); stopSpeaking(); closePop();
+    disposed = true; unsubscribe(); stopSpeaking({clearDone: true}); closePop(); guideDock.dispose();
     el.ownerDocument.removeEventListener('keydown', onKey);
     el.ownerDocument.removeEventListener('click', onDocClick);
   };

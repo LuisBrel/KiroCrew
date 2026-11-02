@@ -11,8 +11,10 @@
     POST /courses/<id>/practice             {scope, kind, source?, items?, title?}
     POST /practice/cards/<cid>/review       {grade, set_id?}
     POST /practice/mixed                    {course_id, n?}   (R17 K10 G3: practice.mixed_set)
+    GET  /practice/exam?course_id=<id>      (running or newest finished paper for reload restoration)
     POST /practice/exam                     {course_id, n?, minutes?}   (R17 K12 G4: exam.start)
     GET  /practice/exam/<eid>               (exam.read: a paper past its deadline + grace closes here)
+    POST /practice/exam/<eid>/answers        {answers, flagged}  (autosave a running draft)
     POST /practice/exam/<eid>/submit        {answers?, flagged?, auto?}  (refused after the deadline + grace)
     POST /practice/exam/<eid>/mark          {card_id, mark, by?}         (a written answer, once handed in)
     POST /practice/steps                    {course_id, section_id}   (R17 K11 G6: practice.start_steps)
@@ -151,12 +153,19 @@ def dispatch_tutor(hub, method, parts, payload, query):
         return practice.mixed_set(_course(body["course_id"]), body.get("n", practice.MIX_SIZE), hub=hub)
     if parts[:2] == ["practice", "exam"]:
         # R17 K12 G4: the deadline is the server's; no route takes a time field.
+        if len(parts) == 2 and method == "GET":
+            if set(params) != {"course_id"}:
+                raise ValueError("A course_id query field is required")
+            return exam.latest(_course(params["course_id"]))
         _no_query(params)
         if len(parts) == 2 and method == "POST":
             body = _body(payload, ("course_id", "n", "minutes"), ("course_id",))
             return exam.start(_course(body["course_id"]), body.get("n", exam.SIZE), body.get("minutes"), hub=hub)
         if len(parts) == 3 and method == "GET":
             return exam.read(parts[2])
+        if len(parts) == 4 and method == "POST" and parts[3] == "answers":
+            body = _body(payload, ("answers", "flagged"))
+            return exam.save_answers(parts[2], body.get("answers"), body.get("flagged"))
         if len(parts) == 4 and method == "POST" and parts[3] == "submit":
             body = _body(payload, ("answers", "flagged", "auto"))
             return exam.submit(parts[2], body.get("answers"), body.get("flagged"), auto=body.get("auto", False))

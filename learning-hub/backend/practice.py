@@ -57,11 +57,17 @@ QUESTION_KEYS = ("question", "problem")
 ANSWER_KEYS = ("answer", "model_answer", "solution", "answer_explanation", "answer_example")
 TERM_KEYS = ("term", "lemma", "de", "word", "phrase")
 MEANING_KEYS = ("meaning", "definition", "en", "translation", "gloss")
-ITEM_FIELDS = {"prompt", "answer", "hint", "item_id", "topic_id", "artifact_id", "type", "choices", "correct"}
+ITEM_FIELDS = {"prompt", "answer", "hint", "item_id", "topic_id", "artifact_id", "type", "choices", "correct",
+               "assessment"}
 SCOPE_RE = re.compile(r"^(course|unit:u[0-9]{1,3}|section:s-[A-Za-z0-9-]{1,40})$")
 ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$")
 CARD_RE = re.compile(r"^c-[0-9a-f]{20}$")
 SET_RE = re.compile(r"^ps-[0-9a-f]{20}$")
+INTERNAL_REFERENCE_RE = re.compile(
+    r"(?i)(?:\bscriptid\s+cs-[0-9a-f]{24}\b|\bfind it in the library\b|"
+    r"\bnothing was rendered\b|\bcontent job\s+cg-[0-9a-f]{24}\b|"
+    r"\bartifact-[0-9a-f]{24}\b)"
+)
 # One lock for every read and replace of the store's whole-file JSON (sets here, and
 # tutor_engine's config.json and weak-areas.json). On Windows ``os.replace`` fails with
 # PermissionError while another thread has the target open, and a read during a replace
@@ -690,6 +696,11 @@ def _tutor_items(items):
             if type(raw["correct"]) is not int or not 0 <= raw["correct"] < len(item.get("choices", [])):
                 raise ValueError("correct must index one of the choices")
             item["correct"] = raw["correct"]
+        if raw.get("assessment") is not None:
+            # Imported here so the practice store can stay usable when the optional richer
+            # assessment module is absent; a malformed contract is refused before persistence.
+            import assessment
+            item["assessment"] = assessment.clean_definition(raw["assessment"], answer=item["answer"])
         item.setdefault("item_id", "tutor:" + hashlib.sha256(item["prompt"].encode("utf-8")).hexdigest()[:16])
         if item["item_id"] in seen:
             raise ValueError("Duplicate item_id in practice items")
@@ -698,8 +709,24 @@ def _tutor_items(items):
     return out
 
 
+def _require_learning_answer(item):
+    """Refuse a card whose 'answer' is really internal navigation or job metadata."""
+    answer = str(item.get("answer") or "")
+    if INTERNAL_REFERENCE_RE.search(answer):
+        raise ValueError("A practice answer must teach the idea, not point to an internal record")
+
+
 def _set_id(course, scope, kind, source, items):
-    basis = json.dumps([course, scope, kind, source, [(i["item_id"], i["prompt"], i["answer"]) for i in items]],
+    # Legacy item ids remain stable. An extended item's grading contract is part of
+    # its identity, otherwise changing exact-set to proportional credit (or changing
+    # a rubric) would falsely answer "already saved".
+    identities = []
+    for item in items:
+        row = [item["item_id"], item["prompt"], item["answer"]]
+        if item.get("assessment") is not None:
+            row.append(item["assessment"])
+        identities.append(row)
+    basis = json.dumps([course, scope, kind, source, identities],
                        ensure_ascii=False)
     return "ps-" + hashlib.sha256(basis.encode("utf-8")).hexdigest()[:20]
 
@@ -732,6 +759,8 @@ def save_set(course_id, scope, kind, items=None, source="guide", *, title=None, 
         chosen = [dict(i) for i in built[:MAX_ITEMS]]
     else:
         chosen = _tutor_items(items)
+        for item in chosen:
+            _require_learning_answer(item)
         if index["state"] == "ready" and scope != "course":
             meta = scope_items(index, scope, kind)[1]
         for item in chosen:
@@ -803,6 +832,8 @@ def _pack_items(items):
         seen.add(item_id)
         item = {"item_id": item_id, "prompt": _clean_text(raw.get("prompt"), "prompt", MAX_PROMPT),
                 "answer": _clean_text(raw.get("answer"), "answer", MAX_ANSWER), "origin": "tutor"}
+        if _operational_card_text(item["prompt"]) or _operational_card_text(item["answer"]):
+            raise ValueError("A practice answer must teach the idea, not point to a saved-content or tool receipt")
         if raw.get("origin") is not None:
             if raw["origin"] not in PACK_ORIGINS:
                 raise ValueError("origin must be covered, mistake or weak")
@@ -845,6 +876,7 @@ def save_pack_set(course_id, scope, kind, items, *, provenance, title=None, now=
         raise ValueError("provenance must be an object")
     chosen = _pack_items(items)
     for item in chosen:
+        _require_learning_answer(item)
         item["card_id"] = card_id_for(course, item["item_id"])
     if title is not None:
         title = _clean_text(title, "title", MAX_TITLE)
@@ -900,8 +932,16 @@ def list_sets(course_id, scope=None, *, package=None, root=None, now=None) -> di
     saved.sort(key=lambda s: (s.get("created_at", ""), s.get("set_id", "")))
     sets = []
     for pset in saved:
-        items = [{**i, "schedule": public_state(states.get(i.get("card_id")), moment)} for i in pset.get("items", [])]
-        sets.append({**pset, "items": items, "due": sum(1 for i in items if i["schedule"]["due"])})
+        raw_items = [
+            i for i in pset.get("items", [])
+            if not (pset.get("provenance", {}).get("kind") == "session-pack"
+                    and (_operational_card_text(i.get("prompt")) or _operational_card_text(i.get("answer"))))
+        ]
+        if not raw_items:
+            continue
+        items = [{**i, "schedule": public_state(states.get(i.get("card_id")), moment)} for i in raw_items]
+        sets.append({**pset, "items": items, "count": len(items),
+                     "due": sum(1 for i in items if i["schedule"]["due"])})
     index = guide(course, package=package, root=root)
     result = {"course_id": course, "scope": scope, "sets": sets, "available": [],
               "guide": {"state": index["state"], "detail": index.get("detail"),
@@ -914,6 +954,17 @@ def list_sets(course_id, scope=None, *, package=None, root=None, now=None) -> di
                                         "count": len(built), "title": meta["title"]})
         result["guide"]["outline"] = _outline(index)
     return result
+
+
+_OPERATIONAL_CARD = re.compile(
+    r"(?:\bscript[ _-]?id\b|\bjob[ _-]?id\b|\bcs-[0-9a-f]{8,}\b|\bcg-[0-9a-f]{8,}\b|"
+    r"\bnothing was rendered\b|\bfind it in the library\b|\bcreated 20\d{2}-\d{2}-\d{2}\b)",
+    re.IGNORECASE,
+)
+
+
+def _operational_card_text(value) -> bool:
+    return isinstance(value, str) and bool(_OPERATIONAL_CARD.search(value))
 
 
 # ------------------------------------------------------------- SM-2 cards

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Learning Hub assessment preview</title>
+  <link rel="stylesheet" href="../../../ui/app/lh.css">
+</head>
+<body>
+  <main id="app" class="lh-app"></main>
+  <script type="module">
+    import {createDialogs, createToaster} from '../../../ui/app/dom.mjs?preview=2';
+    import {ensureC2Styles, openQuiz} from '../../../ui/app/quiz.mjs?preview=2';
+
+    const root = document.getElementById('app');
+    const dialog = createDialogs(root);
+    const toast = createToaster(root);
+    const set = {id: 'ps-11111111111111111111', count: 6, items: [
+      {cardId: 'c-11111111111111111111', prompt: 'Which statement about recall is correct?', answer: 'It retrieves an idea without clues.',
+       displayChoices: ['It always needs a prompt.', 'It retrieves an idea without clues.', 'It only works with notes.'],
+       displayOriginal: [1, 0, 2], correct: 1, choices: [],
+       assessment: {type: 'single_choice', options: [
+         {id: 'a', text: 'It retrieves an idea without clues.'},
+         {id: 'b', text: 'It always needs a prompt.'},
+         {id: 'c', text: 'It only works with notes.'}
+       ]}},
+      {cardId: 'c-22222222222222222222', prompt: 'Select every feature of good retrieval practice.', answer: 'Spacing and effortful recall.',
+       choices: [], displayChoices: [], correct: null,
+       assessment: {type: 'multiple_select', selectAll: true, partialCredit: 'proportional',
+         options: [{id: 'a', text: 'Spacing sessions'}, {id: 'b', text: 'Recognition without recall'},
+                   {id: 'c', text: 'Effortful recall'}, {id: 'd', text: 'One long session only'}]}},
+      {cardId: 'c-33333333333333333333', prompt: 'Match each term to its meaning.', answer: 'Model answer',
+       choices: [], displayChoices: [], correct: null,
+       assessment: {type: 'matching', partialCredit: 'one point per pair',
+         left: [{id: 'l1', text: 'Retrieval'}, {id: 'l2', text: 'Transfer'}, {id: 'l3', text: 'Feedback'}],
+         right: [{id: 'r1', text: 'Bringing an idea back from memory'}, {id: 'r2', text: 'Using an idea in a new context'},
+                 {id: 'r3', text: 'Information used to correct a response'}]}},
+      {cardId: 'c-44444444444444444444', prompt: 'Put the study steps in a sensible order.', answer: 'Model answer',
+       choices: [], displayChoices: [], correct: null,
+       assessment: {type: 'ordering', partialCredit: 'adjacent pair credit',
+         steps: [{id: 's1', text: 'Warm up with recall'}, {id: 's2', text: 'Read the explanation'},
+                 {id: 's3', text: 'Explain it in your own words'}, {id: 's4', text: 'Check with a quiz'}]}},
+      {cardId: 'c-55555555555555555555', prompt: 'What is one third as a decimal?', answer: '0.333',
+       choices: [], displayChoices: [], correct: null, assessment: {type: 'numeric', target: 0.333, tolerance: 0.001}},
+      {cardId: 'c-66666666666666666666', prompt: 'Explain why spacing helps retention.', answer: 'It creates repeated retrieval opportunities.',
+       choices: [], displayChoices: [], correct: null,
+       assessment: {type: 'open_response', rubric: [
+         {id: 'c1', label: 'Mentions repeated retrieval', weight: 2},
+         {id: 'c2', label: 'Contrasts it with massed study', weight: 1}
+       ]}},
+    ]};
+    const ctx = {
+      dialog, toast, store: {get: () => ({course: {id: 'computer-vision'}})},
+      render: text => document.createTextNode(String(text)),
+      api: {paths: {assessmentGrade: () => '/practice/assessments/grade', cardReview: id => `/practice/cards/${id}/review`},
+        post: async path => path.includes('/assessments/grade')
+          ? {score: {verdict: 'right', earned: 2, total: 2, percent: 100}, quality: 4,
+            feedback: ['Criterion feedback appears here.'], criteria: [{id: 'c1', label: 'Evidence matched', weight: 2, met: true}],
+            correct: 'The keyed answer.', schedule: {interval_days: 3}}
+          : {schedule: {interval_days: 1}}},
+    };
+    ensureC2Styles(root);
+    openQuiz(ctx, set, {title: 'Mixed assessment', scopeWords: 'six formats'});
+  </script>
+</body>
+</html>

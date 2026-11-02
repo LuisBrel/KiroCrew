@@ -166,6 +166,8 @@ def test_deferred_modules_have_their_own_degree_group_and_credit(harness):
     page.wait_for_selector('#lh-panel-degree[data-state="ready"]')
     panel = page.locator('#lh-panel-degree')
     current = panel.locator('[data-part="degree-current"]')
+    assert current.get_attribute('open') is None
+    current.locator('summary').click()
     deferred = current.locator('[data-part="deferred-modules"]')
     deferred.wait_for()
     assert deferred.locator('li[data-module="DLBDSMFLA"]').count() == 1

@@ -5,7 +5,7 @@
 import {h, append, replace, button, bar, createTabs, uid} from './dom.mjs';
 import {icon} from './icons.mjs';
 import {VIEWS, viewById, mountView} from './views/index.mjs';
-import {outlineStats, findSection, percent, formatMinutes, readReadingWidth, writeReadingWidth} from './store.mjs';
+import {outlineStats, findSection, percent, formatMinutes, readReadingWidth, writeReadingWidth, readCoursePlace, courseCompletion} from './store.mjs';
 
 const TAB_VIEWS = VIEWS.filter(v => v.placement === 'tab');
 const SIDE_VIEWS = VIEWS.filter(v => v.placement === 'side');
@@ -183,7 +183,7 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
   }
 
   function sectionHref(s, unit, section) {
-    return router.href({unit: unit.id, section: section.id, view: s.route.view === 'home' ? 'study' : s.route.view});
+    return router.href({unit: unit.id, section: section.id, view: 'study'});
   }
 
   function renderTree(s) {
@@ -231,10 +231,16 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
   }
 
   function openSection(unit, section) {
-    const view = store.get().route.view;
+    const before = store.get().route;
     focusTitleNext = true;
-    router.navigate({unit: unit.id, section: section.id, view: view === 'home' ? 'study' : view});
+    router.navigate({unit: unit.id, section: section.id, view: 'study'});
     setNavOpen(false);
+    if (before.unit === unit.id && before.section === section.id && before.view === 'study') {
+      focusTitleNext = false;
+      const curReading = store.get().reading || {};
+      store.set({reading: {...curReading, resyncSeq: (curReading.resyncSeq || 0) + 1}});
+      title.focus();
+    }
   }
 
   function applySearch(value, {announce = true} = {}) {
@@ -281,14 +287,25 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
     function fill(q) {
       const needle = String(q || '').trim().toLowerCase();
       const rows = s.courses.list.filter(c => !needle || c.title.toLowerCase().includes(needle));
-      replace(list, rows.length ? rows.map(c => h('li', null, h('button', {type: 'button', class: 'lh-choice',
-        attrs: {'aria-current': c.id === s.route.course ? 'true' : null}, onClick: () => handle.close(c.id)},
-      h('strong', {text: c.title}),
-      h('span', {class: 'lh-small', text: c.id === s.route.course ? 'Open now' : (formatMinutes(c.weekMinutes) ? `This week: ${formatMinutes(c.weekMinutes)}` : '')}))))
-        : h('li', {class: 'lh-small', text: 'No course matches that name.'}));
+      replace(list, rows.length ? rows.map(c => {
+        const prog = courseCompletion(c, s.course, storage);
+        const rightMeta = c.id === s.route.course ? 'Open now' : (formatMinutes(c.weekMinutes) ? `This week: ${formatMinutes(c.weekMinutes)}` : prog.shortStatus);
+        return h('li', null, h('button', {type: 'button', class: 'lh-choice',
+          attrs: {'aria-current': c.id === s.route.course ? 'true' : null}, onClick: () => handle.close(c.id)},
+        h('strong', {text: c.title}),
+        h('span', {class: 'lh-small', text: rightMeta}),
+        bar(prog.pct, {size: 'sm', decorative: true}),
+        h('span', {class: 'lh-small lh-choice-progress', dataset: {part: 'course-progress'}, text: prog.label})));
+      }) : h('li', {class: 'lh-small', text: 'No course matches that name.'}));
     }
     fill('');
-    handle.done.then(id => { if (id) { focusTitleNext = true; router.navigate({course: id}); } });
+    handle.done.then(id => {
+      if (id) {
+        focusTitleNext = true;
+        const place = readCoursePlace(storage, id);
+        router.navigate(place ? {course: id, ...place} : {course: id});
+      }
+    });
   }
 
   function updateTreeState(s) {

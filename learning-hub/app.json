@@ -1,6 +1,6 @@
 {
   "name": "learning-hub",
-  "version": "0.20.1",
+  "version": "0.24.0",
   "displayName": "Learning",
   "description": "Course workspaces, saved learning progress and reusable interactive lessons powered by Learning Protocol.",
   "author": "luisbrel",
@@ -69,7 +69,8 @@
     "sessionApproval": true,
     "mcpTools": [
       "@kirocrew-dashboard/chat_folder_tree",
-      "@kirocrew-dashboard/chat_folder_create"
+      "@kirocrew-dashboard/chat_folder_create",
+      "@kirocrew-dashboard/chat_folder_file_self"
     ]
   },
   "platform": {

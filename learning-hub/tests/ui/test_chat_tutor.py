@@ -90,10 +90,11 @@ export function makeChat(practice) {
       const st = slot(b.slot_key); if (st.turn || st.running) fail(409, 'Tutor is responding');
       st.messages.push({role: 'user', content: b.message, seq: st.messages.length + 1});
       st.turn = {reads: 0, reply: S.reply}; return {status: 'started', slot_key: b.slot_key}; }},
+    {method: 'GET', pattern: /^\/api\/chat\/slots$/, handle: () => Object.keys(S.slots).map(key => ({
+      key, pending_approval: !!S.approval, pending_approval_info: S.approval}))},
     {method: 'GET', pattern: /^\/api\/chat\/slots\/([^/?]+)\?limit=200$/, handle: m => {
       const st = slot(dec(m[1])); advance(st);
-      return {messages: st.messages.map(x => ({...x})), running: st.running,
-        pending_approval: !!S.approval, pending_approval_info: S.approval}; }},
+      return {messages: st.messages.map(x => ({...x})), running: st.running}; }},
     {method: 'POST', pattern: /^\/api\/chat\/slots\/([^/?]+)\/approve$/, handle: (m, b) => {
       if (!S.approval) fail(409, 'no pending approval');
       S.approvalCalls.push({slot: dec(m[1]), body: b});
@@ -212,6 +213,69 @@ def choose(page, value):
 
 def chosen(page):
     return page.locator(MODEL).get_attribute('data-value')
+
+
+# ---------- tutor workspaces ----------
+
+def test_guided_study_lives_inside_tutor_instead_of_a_global_tab(harness, tmp_path):
+    h, page = boot(harness, tmp_path)
+    global_tabs = page.get_by_role('tablist', name='Learning modes').get_by_role('tab')
+    assert 'Guided study' not in global_tabs.all_inner_texts()
+    button = page.locator('#lh-panel-tutor [data-part="guided-study-button"]')
+    assert button.get_by_text('Guided study').is_visible()
+    button.click()
+    page.wait_for_selector('#lh-panel-tutor [data-part="guided-tutor"] [data-part="journey-stage"]', timeout=10000)
+    page.wait_for_selector('#lh-panel-tutor [data-part="guided-artifact"][data-aligned="true"]')
+    page.wait_for_timeout(2600)
+    assert button.get_attribute('aria-expanded') == 'true'
+    artifact = page.locator('#lh-panel-tutor .lh-log > [data-part="guided-artifact"]')
+    assert artifact.count() == 1
+    assert artifact.bounding_box()['height'] > 200
+    position = page.evaluate("""() => {
+      const log = document.querySelector('#lh-panel-tutor .lh-log');
+      const card = log.querySelector('[data-part="guided-artifact"]');
+      const a = card.getBoundingClientRect(), l = log.getBoundingClientRect();
+      return {top: a.top, logTop: l.top, scrollTop: log.scrollTop, offsetTop: card.offsetTop};
+    }""")
+    assert position['top'] >= position['logTop'] - 20 and position['top'] < position['logTop'] + 90, (
+        'opening the loop shows its heading and phase map, not its final summary', position)
+    assert page.locator('#lh-panel-tutor textarea').is_visible()
+    assert page.locator('#lh-panel-tutor textarea').bounding_box()['y'] + page.locator(
+        '#lh-panel-tutor textarea').bounding_box()['height'] <= 1000
+    assert_clean(h)
+
+
+def test_switching_from_guided_study_back_to_tutor_keeps_the_chat_active(harness, tmp_path):
+    h, page = boot(harness, tmp_path)
+    button = page.locator('#lh-panel-tutor [data-part="guided-study-button"]')
+    button.click()
+    page.wait_for_selector('#lh-panel-tutor [data-part="guided-tutor"] [data-part="journey-stage"]', timeout=10000)
+    button.click()
+    assert page.locator('#lh-panel-tutor [data-part="guided-artifact"]').count() == 0
+    assert page.locator('#lh-panel-tutor .lh-msg.tutor .lh-bubble[data-render]').count() == 1
+
+    send(page, 'Can we keep going after the Study Loop?')
+    page.wait_for_function("""Array.from(document.querySelectorAll('#lh-panel-tutor .lh-msg.tutor .lh-bubble'))
+      .some(node => node.textContent.includes('Plain answer.'))""", timeout=15000)
+    assert 'Plain answer.' in page.locator('#lh-panel-tutor .lh-msg.tutor .lh-bubble').last.inner_text()
+    assert_clean(h)
+
+
+def test_restored_guided_study_opens_at_the_phase_map_not_the_summary_bottom(harness, tmp_path):
+    h, page = boot(harness, tmp_path)
+    page.evaluate("sessionStorage.setItem('learning-hub:tutor-guided:v1:math-analysis','true')")
+    page.reload()
+    page.wait_for_selector('#lh-panel-tutor .lh-log > [data-part="guided-artifact"] [data-part="journey-stage"]')
+    page.wait_for_selector('#lh-panel-tutor [data-part="guided-artifact"][data-aligned="true"]')
+    page.wait_for_timeout(2600)
+    position = page.evaluate("""() => {
+      const log = document.querySelector('#lh-panel-tutor .lh-log');
+      const card = log.querySelector('[data-part="guided-artifact"]');
+      return {top: card.getBoundingClientRect().top, logTop: log.getBoundingClientRect().top};
+    }""")
+    assert position['top'] >= position['logTop'] - 20 and position['top'] < position['logTop'] + 90
+    assert page.locator('#lh-panel-tutor textarea').is_visible()
+    assert_clean(h)
 
 
 # ---------- model picker (host GET /api/models + POST /api/chat/slots/{slot}/model) ----------
@@ -395,6 +459,30 @@ def test_quick_actions_open_the_shared_dialogs_and_fill_requests_without_sending
     assert calls(page, 'POST', r'/tutor/math-analysis/send$') == [], 'actions never send for the learner'
     posted = [c['body'] for c in calls(page, 'POST', r'/courses/math-analysis/practice$')]
     assert {b['kind'] for b in posted} == {'quiz', 'flashcards'} and all(b['scope'] == 'section:s-1-3' for b in posted)
+    assert_clean(h)
+
+
+def test_guided_study_is_an_inline_tutor_artifact_with_visible_feedback(harness, tmp_path, shots_dir):
+    h, page = boot(harness, tmp_path)
+    page.locator('[data-part="guided-study-button"]').click()
+    shell = page.locator('.lh-guided-inline')
+    shell.wait_for()
+    assert shell.get_by_role("heading", name="Choose what this Study Loop covers").is_visible()
+    assert page.locator('#lh-panel-tutor .lh-composer-input').is_visible()
+    assert page.locator('.lh-tabs [role="tab"]', has_text="Guided study").count() == 0
+
+    shell.get_by_role("button", name="Start Guided Study").click()
+    shell.get_by_role("heading", name="Warm up: match the ideas").wait_for()
+    selects = shell.locator("select[data-left]")
+    selects.nth(0).select_option("r3")
+    selects.nth(1).select_option("r1")
+    selects.nth(2).select_option("r2")
+    shell.get_by_role("button", name="Check my matches").click()
+    shell.locator(".lh-warmup-result.is-wrong").first.wait_for()
+    assert shell.locator(".lh-warmup-result.is-wrong").count() == 3
+    assert "0 of 3 matched correctly" in shell.locator(".lh-warmup-summary").inner_text()
+    shell.screenshot(path=str(shots_dir / "tutor-guided-inline-warmup.png"))
+    assert page.locator('#lh-panel-tutor .lh-composer-input').is_visible()
     assert_clean(h)
 
 

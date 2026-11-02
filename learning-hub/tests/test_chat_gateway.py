@@ -220,7 +220,9 @@ class Registration(unittest.TestCase):
     def test_the_model_route_is_registered_beside_resume_and_send(self):
         src = inspect.getsource(m.register_routes)
         self.assertIn('AppRoute("POST", "/tutor/{course_id}/model", model)', src)
+        self.assertIn('AppRoute("POST", "/tutor/{course_id}/effort", effort)', src)
         self.assertTrue(inspect.iscoroutinefunction(m.model))
+        self.assertTrue(inspect.iscoroutinefunction(m.effort))
 
     def test_the_backend_never_calls_or_proxies_the_host_model_endpoints(self):
         backend = Path(m.__file__).resolve().parent
@@ -232,6 +234,52 @@ class Registration(unittest.TestCase):
                         self.assertNotIn(needle, text.replace("GET /api/models", ""), "the backend must not call the host model list")
                     else:
                         self.assertNotIn(needle, text)
+
+
+class EffortRouteAndStore(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.tmp = TemporaryDirectory()
+        self.path = Path(self.tmp.name) / "tutor" / "effort-choice.json"
+        self.slot = types.SimpleNamespace(key=SLOT, running=False, model=PIN, reasoning_effort="")
+        self.hub = types.SimpleNamespace(
+            resume=lambda course: {"progress": {"sessions": [{"id": "session-1", "slot_key": SLOT, "agent": AGENT}]}},
+            bind_session=lambda *a: None,
+        )
+        self.verified = {"agent": AGENT, "memory_store": "math-private", "model": PIN, "reasoning_effort": "high"}
+        self.patches = [
+            patch.object(m, "_effort_choice_path", return_value=self.path),
+            patch.object(m, "_admit", AsyncMock(return_value=(COURSE, self.verified))),
+            patch.object(m, "_require_private_binding_contract", lambda: None),
+            patch.object(m, "load_hub", return_value=(self.hub, {})),
+            patch.object(m, "_slot", AsyncMock(return_value=(object(), self.slot))),
+        ]
+        for p in self.patches:
+            p.start()
+
+    def tearDown(self):
+        for p in self.patches:
+            p.stop()
+        self.tmp.cleanup()
+
+    async def test_effort_is_saved_per_slot_and_reported_on_resume(self):
+        self.assertIsNone(m.read_effort_choice(SLOT))
+        resp = await m.effort(request({"slot_key": SLOT, "reasoning_effort": "xhigh"}))
+        self.assertEqual(resp.status, 200)
+        body = json.loads(resp.text)
+        self.assertEqual(body["reasoning_effort"], "xhigh")
+        self.assertEqual(body["default_reasoning_effort"], "high")
+        self.assertEqual(m.read_effort_choice(SLOT), "xhigh")
+        self.assertIsNone(m.read_effort_choice(OTHER))
+
+        self.slot.reasoning_effort = ""
+        resumed = await m.resume(types.SimpleNamespace(can_read_body=False))
+        rbody = json.loads(resumed.text)
+        self.assertEqual(rbody["reasoning_effort"], "xhigh")
+        self.assertEqual(self.slot.reasoning_effort, "xhigh")
+
+        clear_resp = await m.effort(request({"slot_key": SLOT, "reasoning_effort": None}))
+        self.assertEqual(clear_resp.status, 200)
+        self.assertIsNone(m.read_effort_choice(SLOT))
 
 
 if __name__ == "__main__":

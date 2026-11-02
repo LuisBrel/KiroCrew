@@ -264,12 +264,22 @@ export function attachPopover(buttonEl, panel, {onOpen} = {}) {
   function onDoc(e) { if (open && !panel.contains(e.target) && !buttonEl.contains(e.target)) hide(false); }
   function place() {
     const button = buttonEl.getBoundingClientRect();
-    const vh = panel.ownerDocument.documentElement.clientHeight;
+    const root = panel.ownerDocument.documentElement;
+    const vw = root.clientWidth, vh = root.clientHeight;
     const below = Math.max(120, vh - button.bottom - 14);
     const above = Math.max(120, button.top - 14);
     const useAbove = panel.scrollHeight > below && above > below;
     const room = Math.min(520, useAbove ? above : below);
+    const width = Math.min(panel.scrollWidth || panel.offsetWidth || 320, vw - 16);
+    const viewportLeft = Math.min(Math.max(8, button.left), Math.max(8, vw - width - 8));
     panel.dataset.placement = useAbove ? 'above' : 'below';
+    // The tutor header sits inside nested flex/containment contexts. A fixed panel is
+    // measured against the viewport itself, so it cannot escape through the left edge.
+    panel.style.position = 'fixed';
+    panel.style.right = 'auto';
+    panel.style.left = `${Math.round(viewportLeft)}px`;
+    panel.style.top = useAbove ? 'auto' : `${Math.round(button.bottom + 6)}px`;
+    panel.style.bottom = useAbove ? `${Math.round(vh - button.top + 6)}px` : 'auto';
     panel.style.maxHeight = `${Math.floor(room)}px`;
     panel.style.overflowY = 'auto';
     panel.style.overscrollBehavior = 'contain';
@@ -352,10 +362,12 @@ export const COMPOSER_CSS = `
   border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(-45deg); }
 .lh-app .lh-model-status { margin: 6px 4px 2px; font-size: 12px; color: var(--lh-muted); }
 .lh-app .lh-model-status[hidden] { display: none; }
-/* The tutor mode picker (same control): Debate on reads as on (R17 K9). */
-.lh-app .lh-model-btn[data-part="mode"][data-value="debate"] { border-color: color-mix(in srgb, var(--lh-accent) 45%, var(--lh-border)); background: var(--lh-soft); }
-.lh-app .lh-model-btn[data-part="mode"][data-value="debate"] .lh-model-text { color: var(--lh-accent); font-weight: 650; }
-.lh-app .lh-pop { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 16rem; max-width: 24rem; padding: 12px 14px;
+/* The tutor mode & thinking effort pickers (same control): active choice reads as on (R17 K9). */
+.lh-app .lh-model-btn[data-part="mode"][data-value="debate"],
+.lh-app .lh-model-btn[data-part="effort"]:not([data-value="__model_default__"]):not([data-value=""]):not(:disabled) { border-color: color-mix(in srgb, var(--lh-accent) 45%, var(--lh-border)); background: var(--lh-soft); }
+.lh-app .lh-model-btn[data-part="mode"][data-value="debate"] .lh-model-text,
+.lh-app .lh-model-btn[data-part="effort"]:not([data-value="__model_default__"]):not([data-value=""]):not(:disabled) .lh-model-text { color: var(--lh-accent); font-weight: 650; }
+.lh-app .lh-pop { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: min(16rem, calc(100vw - 16px)); max-width: min(24rem, calc(100vw - 16px)); padding: 12px 14px;
   border: 1px solid var(--lh-border); border-radius: var(--lh-r-md); background: var(--lh-card); box-shadow: var(--lh-shadow), 0 8px 24px #0000001f; }
 .lh-app .lh-pop[data-placement="above"] { top: auto; bottom: calc(100% + 6px); }
 .lh-app .lh-pop[hidden] { display: none; }

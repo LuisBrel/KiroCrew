@@ -197,6 +197,22 @@
 .lh-app .lh-tabs [role="tab"][aria-selected="true"] { color: var(--lh-accent); border-bottom-color: var(--lh-accent); }
 .lh-app [role="tabpanel"] { outline: none; }
 .lh-app [role="tabpanel"]:focus-visible { outline: 2px solid var(--lh-focus); outline-offset: 6px; }
+.lh-app .lh-tutor[data-guided-open="true"] { grid-template-columns: minmax(0, 1fr); }
+.lh-app .lh-chat { height: min(62svh, 760px); max-height: calc(100svh - 24px);
+  grid-template-rows: auto minmax(0, 1fr) auto auto; }
+.lh-app .lh-chat-body { display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 12px; min-height: 0; }
+.lh-app .lh-chat > .lh-chat-body > .lh-log { height: auto; min-height: 0; }
+.lh-app .lh-guided-inline { display: grid; gap: 0; min-width: 0; width: 100%; height: max-content; max-height: none;
+  align-self: start; margin: 4px 0 8px; padding: 0; overflow: hidden;
+  list-style: none; border: 1px solid color-mix(in srgb, var(--lh-accent) 30%, var(--lh-border));
+  border-radius: var(--lh-r-card); background: linear-gradient(145deg, var(--lh-card), var(--lh-soft)); }
+.lh-app .lh-guided-inline[hidden] { display: none; }
+.lh-app .lh-guided-inline-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 18px;
+  padding: 16px 18px; border-bottom: 1px solid var(--lh-border); background: color-mix(in srgb, var(--lh-card) 72%, transparent); }
+.lh-app .lh-guided-inline-head p { margin: 0; }
+.lh-app .lh-guided-inline .lh-tutor-guided-host { padding: 16px 18px 18px; }
+.lh-app [data-part="guided-study-button"][aria-expanded="true"] { color: var(--lh-accent); background: var(--lh-soft); }
 .lh-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 21px; align-items: start; }
 .lh-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 21px; align-items: start; }
 .lh-stack { display: grid; gap: 20px; align-content: start; min-width: 0; }
@@ -326,6 +342,7 @@
 .lh-degree-caveat { color: var(--lh-warning); }
 .lh-degree details > summary { cursor: pointer; font-weight: 650; }
 .lh-degree details[open] > summary { margin-bottom: 14px; }
+.lh-degree-current-details > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 18px; line-height: 1.45; }
 
 /* Modules: all handbook groups, with transcript state kept beside catalog truth. */
 .lh-modules-intro { border-left: 5px solid var(--lh-accent); }
@@ -408,7 +425,8 @@
 .lh-app .lh-choice { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; width: 100%; padding: 10px 12px; border: 1px solid var(--lh-border); border-radius: var(--lh-r); background: var(--lh-bg); color: var(--lh-text); text-align: left; }
 .lh-app .lh-choice:hover { border-color: var(--lh-accent); box-shadow: var(--lh-shadow-btn); }
 .lh-app .lh-choice[aria-current="true"] { border-color: var(--lh-accent); background: var(--lh-soft); box-shadow: var(--lh-shadow-btn); }
-.lh-choice .lh-bar { grid-column: 1 / -1; }
+.lh-choice-progress { grid-column: 1 / -1; }
+.lh-choice .lh-bar { grid-column: 1 / -1; margin-top: 2px; }
 
 /* Pick buttons and popovers live in their own modules (composer.mjs, tutor-create.mjs,
    quiz.mjs), whose sheets are appended after this one — a same-specificity rule here would
@@ -426,12 +444,24 @@
 .lh-app[data-reading-width="comfortable"] { --lh-read-measure: min(76ch, 640px); --lh-content-max: 1240px; }
 .lh-app[data-reading-width="full"] { --lh-read-measure: none; --lh-content-max: none; }
 .lh-shell[data-view="study"] .lh-content { max-width: var(--lh-content-max, 1600px); }
-.lh-app .lh-panel[data-view="study"] .lh-reader { max-width: var(--lh-read-measure, 120ch); }
+.lh-app .lh-panel[data-view="study"] .lh-reader {
+  max-width: var(--lh-read-measure, 120ch);
+  margin-inline: auto;
+}
+.lh-app .lh-panel[data-view="study"] .lh-reader { width: 100%; margin-inline: auto; }
+.lh-app .lh-listen-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; margin: 10px auto 0; text-align: center; }
+.lh-app .lh-study { width: 100%; max-width: 1320px; margin-inline: auto; }
 /* Wide and full: Practise and Up next move under the section, side by side, unless the pane is very wide. */
 .lh-app:not([data-reading-width="comfortable"]) .lh-panel[data-view="study"] .lh-study { grid-template-columns: minmax(0, 1fr); }
 .lh-app:not([data-reading-width="comfortable"]) .lh-panel[data-view="study"] .lh-study-side { position: static; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); align-items: start; }
+@container (min-width: 981px) {
+  .lh-app .lh-panel[data-view="study"] .lh-study[data-guide-open="true"],
+  .lh-app:not([data-reading-width="comfortable"]) .lh-panel[data-view="study"] .lh-study[data-guide-open="true"] {
+    grid-template-columns: minmax(0, 1fr) var(--lh-guide-dock-w, 520px);
+  }
+}
 @container (min-width: 1660px) {
-  .lh-app[data-reading-width="wide"] .lh-panel[data-view="study"] .lh-study { grid-template-columns: minmax(0, 1fr) 280px; }
+  .lh-app[data-reading-width="wide"] .lh-panel[data-view="study"] .lh-study:not([data-guide-open="true"]) { grid-template-columns: minmax(0, 1fr) 280px; }
   .lh-app[data-reading-width="wide"] .lh-panel[data-view="study"] .lh-study-side { position: sticky; grid-template-columns: minmax(0, 1fr); }
 }
 .lh-width-seg label { padding: 5px 9px; }
@@ -453,15 +483,17 @@
    only decide where those existing sections sit when there is room for two columns. */
 @container (min-width: 700px) {
   .lh-home {
-    grid-template-columns: minmax(0, 1.45fr) minmax(330px, .8fr);
+    grid-template-columns: minmax(0, 1.35fr) minmax(330px, .95fr);
     align-items: start;
   }
   .lh-home > [data-part="career-status"] { grid-column: 1 / -1; grid-row: 1; }
   .lh-home > [data-part="next"] { grid-column: 1; grid-row: 2; }
-  .lh-home > [data-part="german-b2"] { grid-column: 2; grid-row: 2; }
-  .lh-home > [data-part="plan"] { grid-column: 1; grid-row: 3; }
-  .lh-home > .lh-two { grid-column: 1 / -1; grid-row: 4; }
-  .lh-home > .lh-howto { grid-column: 1 / -1; grid-row: 5; }
+  .lh-home > [data-part="german-b2"] { grid-column: 2; grid-row: 2 / span 2; }
+  .lh-home > [data-part="plan"] { grid-column: 1; }
+  .lh-home > .lh-two { display: contents; }
+  .lh-home > .lh-two > [data-part="progress"] { grid-column: 1; }
+  .lh-home > .lh-two > [data-part="weak"] { grid-column: 1 / -1; }
+  .lh-home > .lh-howto { grid-column: 1 / -1; }
   .lh-progress-rest {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start;
   }

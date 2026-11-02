@@ -30,7 +30,7 @@ def guide_button(page):
 
 
 def save_button(page):
-    return page.locator('.lh-guide-actions .lh-btn', has_text='Save to device')
+    return page.locator('dialog.lh-guide-dialog .lh-guide-actions .lh-btn', has_text='Save to device')
 
 
 def open_preview(page):
@@ -76,7 +76,7 @@ def test_save_downloads_the_bytes_the_backend_served(harness):
 def test_closing_the_preview_leaves_the_app_clean(harness):
     h, page = open_study(harness)
     open_preview(page)
-    page.locator('.lh-guide-actions .lh-btn', has_text='Close').click()
+    page.locator('dialog.lh-guide-dialog .lh-guide-actions .lh-btn', has_text='Close').click()
     page.wait_for_selector('dialog.lh-guide-dialog', state='detached', timeout=10000)
     assert page.locator('.lh-guide-frame').count() == 0
     assert http_requests(h) == [] and h.app_errors() == []

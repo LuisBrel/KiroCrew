@@ -331,10 +331,21 @@ def test_flashcards_popup_flips_rates_and_reuses_the_saved_deck(harness):
     assert page.evaluate('document.activeElement.textContent') == 'Show answer'
     assert page.locator('[data-part="card-back"]').get_attribute('aria-hidden') == 'true'
     assert page.locator('[data-part="card-count"]').inner_text() == 'Card 1 of 4'
+    metrics = page.evaluate("""() => {
+      const dialog = document.querySelector('dialog.lh-cards-dialog[open]');
+      const face = dialog.querySelector('[data-part="card-front"]');
+      return {wide: dialog.getBoundingClientRect().width >= 900,
+        dialogFits: dialog.scrollWidth <= dialog.clientWidth + 1,
+        faceFits: face.scrollWidth <= face.clientWidth + 1 && face.scrollHeight <= face.clientHeight + 1};
+    }""")
+    assert metrics == {'wide': True, 'dialogFits': True, 'faceFits': True}
     page.get_by_role('button', name='Show answer').click()
     assert page.locator('[data-part="card-back"]').get_attribute('aria-hidden') is None
     assert page.locator('[data-part="card-front"]').get_attribute('aria-hidden') == 'true'
     assert page.evaluate('document.activeElement.textContent') == 'Good'
+    assert page.locator('[data-part="card-back"]').evaluate(
+        'el => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1'
+    )
     page.keyboard.press('Enter')
     page.wait_for_function('window.__lhPracticeState.reviews.length === 1')
     assert page.locator('[data-part="card-count"]').inner_text() == 'Card 2 of 4'
@@ -376,7 +387,7 @@ def test_without_a_guide_the_tutor_writes_the_set(harness):
     page.get_by_role('button', name='Ask the tutor to write a quiz').click()
     page.wait_for_function("location.hash.endsWith('/tutor')")
     draft = page.evaluate(TUTOR_DRAFT)
-    assert 'short quiz of 5 questions' in draft and '"Convergence tests"' in draft and 'this section' in draft
+    assert 'six-question mixed assessment' in draft and '"Convergence tests"' in draft and 'this section' in draft
     assert_clean(h, allow_missing=('tutor.mjs',))
 
 
@@ -626,7 +637,7 @@ def test_library_transcript_offers_a_retry_button_when_it_keeps_failing(harness)
 
 
 def test_library_failure_is_an_alert_and_empty_points_to_the_studio(harness):
-    h, page = boot(harness, '#/math-analysis/unit-1/sec-1-3/library', {'fail': ['content', 'media']})
+    h, page = boot(harness, '#/math-analysis/unit-1/sec-1-3/library', {'fail': ['content', 'media', 'library']})
     page.wait_for_selector('[data-state="library-error"][role="alert"]')
     h2, page2 = boot(harness, '#/python/-/-/library')
     empty = page2.wait_for_selector('#lh-panel-library [data-state="empty"]')

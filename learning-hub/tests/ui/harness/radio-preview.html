@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Learning Hub course radio preview</title>
+  <link rel="stylesheet" href="../../../ui/app/lh.css">
+</head>
+<body>
+  <main id="app" class="lh-app"></main>
+  <script type="module">
+    import {createDialogs, createToaster} from '../../../ui/app/dom.mjs?radio=1';
+    import {mount} from '../../../ui/app/views/library.mjs?radio=1';
+
+    const root = document.getElementById('app');
+    window.addEventListener('error', e => { root.dataset.previewError = String(e.error || e.message); });
+    window.addEventListener('unhandledrejection', e => { root.dataset.previewError = String(e.reason || 'rejected'); });
+
+    const job = {
+      job_id: 'cg-111111111111111111111111', backend: 'podcast', status: 'completed',
+      script_id: 'cs-222222222222222222222222', scope: 'section:s-1-1',
+      review: 'reviewed', outputs: {audio: {}, cues: {}, subtitles: {}},
+    };
+    const scripts = [{script_id: job.script_id, kind: 'podcast', title: 'Images as measurements'}];
+    const cues = [
+      {start: 0, end: 8, speaker: 'A', text: 'How much information is actually inside one pixel?'},
+      {start: 8, end: 19, speaker: 'B', text: 'One sample, repeated across a grid, becomes an image.'},
+      {start: 19, end: 31, speaker: 'A', text: 'Resolution changes how finely that grid samples the scene.'},
+    ];
+    const state = {
+      route: {course: 'computer-vision', unit: 'unit-1', section: 'sec-1-1', view: 'library'},
+      courses: {list: [{id: 'computer-vision', title: 'Introduction to Computer Vision'}]},
+      course: {id: 'computer-vision', state: 'ready',
+        outline: {units: [{id: 'unit-1', title: 'Image foundations',
+          sections: [{id: 'sec-1-1', title: 'Images as measurements'}]}]}},
+    };
+    const store = {get: () => state, subscribe: () => () => {}, set: patch => Object.assign(state, patch)};
+    const api = {
+      paths: {
+        content: () => '/apps/learning-hub/api/courses/computer-vision/content',
+        media: () => '/apps/learning-hub/api/courses/computer-vision/media',
+        contentJob: () => '/apps/learning-hub/api/content/jobs/cg-111111111111111111111111',
+        mediaVideo: (_id, mediaId) => `/apps/learning-hub/api/media/${mediaId}`,
+      },
+      get: async path => {
+        if (path.endsWith('/content')) return {jobs: [job], scripts};
+        if (path.endsWith('/media')) return {items: []};
+        if (path.endsWith('/content/scope')) return {units: [{id: 'u1', label: 'Image foundations',
+          sections: [{id: 's-1-1', label: 'Images as measurements'}]}]};
+        if (path.endsWith('/content/jobs/cg-111111111111111111111111')) {
+          return {transcript: cues.map(row => row.text).join('\n')};
+        }
+        if (path.endsWith('/files/cues')) return cues;
+        throw new Error(`Unexpected preview GET ${path}`);
+      },
+      post: async () => ({}),
+    };
+    const ctx = {
+      api, store, navigate: () => {},
+      dialog: createDialogs(root), toast: createToaster(root),
+    };
+    mount(root, ctx);
+  </script>
+</body>
+</html>

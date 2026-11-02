@@ -74,8 +74,10 @@ def test_manifest_discloses_the_dashboard_tools_the_agents_mount():
     mounted = sorted({tool for rel in MANIFEST["agents"]
                       for tool in json.loads((ROOT / rel).read_text(encoding="utf-8"))["tools"]
                       if tool.startswith("@kirocrew-dashboard/")})
-    assert mounted == ["@kirocrew-dashboard/chat_folder_create", "@kirocrew-dashboard/chat_folder_tree"]
-    assert sorted(MANIFEST["permissions"]["mcpTools"]) == mounted
+    expected = ["@kirocrew-dashboard/chat_folder_create", "@kirocrew-dashboard/chat_folder_file_self",
+                "@kirocrew-dashboard/chat_folder_tree"]
+    assert mounted == expected
+    assert sorted(MANIFEST["permissions"]["mcpTools"]) == expected
 
 
 def test_every_manifest_path_exists_except_the_a2_ui_entry():
@@ -90,18 +92,22 @@ def test_every_manifest_path_exists_except_the_a2_ui_entry():
 
 def test_conductor_prompt_explains_the_app_modes_tools_and_routing(monkeypatch):
     prompt = agent("learning-hub-conductor")["prompt"]
-    for view in ("Home", "Study", "Tutor", "Notes", "Sources", "Practice", "Progress", "Library",
-                 "Content studio", "Owner tools", "\"Create quiz\"", "\"Create flashcards\"",
+    for view in ("Home", "Study", "Guided study", "Tutor", "Notes", "Sources", "Practice", "Progress", "Library",
+                 "Course Radio", "Content studio", "Owner tools", "\"Create quiz\"", "\"Create flashcards\"",
                  "\"Explain it differently\"", "\"Listen\""):
         assert view in prompt, view
+    assert "Guided Study Loop appears as an inline card" in prompt
+    assert "same transcript" in prompt
+    assert "31 sidebar folders" in prompt and "Guided study inside every course folder" in prompt
+    assert "Add content imports a local file" in prompt
     # Round 2 (G7): every view exists, so the prompt no longer promises a "not built yet" card.
-    assert "All ten views are built." in prompt and "not built yet" not in prompt
+    assert "All learner views are built." in prompt and "not built yet" not in prompt
     assert "book-to-skill" not in prompt
     for mode in ("learn", "practice", "review", "teach-me", "build-with-me", "execute-and-report"):
         assert mode in prompt, mode
     monkeypatch.syspath_prepend(str(ROOT / "backend"))
     conductor = load_module(monkeypatch, "conductor_prompt_tools", "mcp/conductor.py")
-    for tool in conductor.TOOL_NAMES + ("chat_folder_tree", "chat_folder_create"):
+    for tool in conductor.TOOL_NAMES + ("chat_folder_tree", "chat_folder_create", "chat_folder_file_self"):
         assert tool in prompt, tool
     for tutor in COURSES + ("learning-hub-study-coach",):
         assert tutor in prompt, tutor
@@ -131,19 +137,20 @@ def test_tutors_lost_fastmetal_and_carry_weak_areas_and_team_modes():
             assert tool in prompt, (course, tool)
 
 
-def test_session_folders_declare_the_twenty_two_folder_tree(monkeypatch):
+def test_session_folders_declare_the_grouped_course_tree(monkeypatch):
     folders = load_module(monkeypatch, "lh_session_folders", "setup/session-folders/session_folders.py")
     decl, errors = folders.load(ROOT)
     assert errors == [] and len(decl["folders"]) == 22
     rows = {f["path"]: f["default_agent"] for f in decl["folders"]}
     assert decl["folders"][0] == {"path": "Learning Hub", "default_agent": None}
     assert rows["Learning Hub/Conductor"] == "learning-hub-conductor"
-    assert rows["Learning Hub/learning-hub-study-coach"] == "learning-hub-study-coach"
+    assert rows["Learning Hub/Study Coach"] == "learning-hub-study-coach"
     assert rows["Learning Hub/Courses"] is None
     titles = load_module(monkeypatch, "lh_titles", "backend/course_catalog.py").COURSE_TITLES
     for course in COURSES:
-        assert rows[f"Learning Hub/{course}"] == course
         assert rows[f"Learning Hub/Courses/{titles[course]}"] == course
+        assert rows[f"Learning Hub/Courses/{titles[course]}/Tutor chats"] == course
+        assert not any(path.endswith("/Guided study") for path in rows)
 
 
 @pytest.fixture

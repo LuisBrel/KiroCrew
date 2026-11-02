@@ -18,6 +18,7 @@
  */
 import {h, button, uid} from './dom.mjs';
 import {friendlyError} from './api.mjs';
+import {createCustomSelect} from './select-menu.mjs';
 
 const KIND_WORDS = {
   narration: {title: 'Narration voice', description: 'Choose the engine and the voice this course narrates with, then audition it.'},
@@ -139,14 +140,14 @@ export function openVoiceSettings(ctx, {kind = 'narration', onSaved = null} = {}
     if (!options.length) {
       select.appendChild(h('option', {value: '', text: `No ${language.toUpperCase()} voice for this engine`}));
       select.disabled = true;
-      return select;
+      return createCustomSelect(select, {label: 'Voice', part: 'voice-engine'}).el;
     }
     for (const [val, label] of options) select.appendChild(option(val, label, value));
     if (value && !options.some(([val]) => val === value)) {
       select.insertBefore(h('option', {value, text: `${value} (not available)`, selected: true}), select.firstChild);
     }
     void engine;
-    return select;
+    return createCustomSelect(select, {label: 'Voice', part: 'voice-engine'}).el;
   }
 
   function render() {

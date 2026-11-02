@@ -98,3 +98,127 @@ export function formatMinutes(value) {
   const hours = Math.floor(m / 60), rest = m % 60;
   return rest ? `${hours} h ${rest} min` : `${hours} h`;
 }
+
+export const LAST_COURSE_KEY = 'learning-hub:last-course:v1';
+export const COURSE_PLACES_KEY = 'learning-hub:course-places:v1';
+export const COURSE_PROGRESS_KEY = 'learning-hub:course-progress:v1';
+const STUDY_DONE_PREFIX = 'learning-hub:study-done:v1:';
+
+export function readLastCourse(storage) {
+  try {
+    const id = storage?.getItem(LAST_COURSE_KEY);
+    return typeof id === 'string' && id.trim() ? id.trim() : null;
+  } catch { return null; }
+}
+
+export function writeLastCourse(storage, courseId) {
+  if (typeof courseId !== 'string' || !courseId.trim()) return false;
+  try { storage?.setItem(LAST_COURSE_KEY, courseId.trim()); return true; } catch { return false; }
+}
+
+export function readCoursePlace(storage, courseId) {
+  if (!courseId) return null;
+  try {
+    const map = JSON.parse(storage?.getItem(COURSE_PLACES_KEY) || 'null');
+    const entry = map && typeof map === 'object' ? map[courseId] : null;
+    if (!entry || typeof entry !== 'object') return null;
+    return {
+      unit: typeof entry.unit === 'string' && entry.unit ? entry.unit : null,
+      section: typeof entry.section === 'string' && entry.section ? entry.section : null,
+      view: typeof entry.view === 'string' && entry.view ? entry.view : 'home',
+    };
+  } catch { return null; }
+}
+
+export function writeCoursePlace(storage, courseId, route) {
+  if (typeof courseId !== 'string' || !courseId.trim() || !route) return false;
+  try {
+    const raw = JSON.parse(storage?.getItem(COURSE_PLACES_KEY) || 'null');
+    const map = raw && typeof raw === 'object' ? {...raw} : {};
+    map[courseId] = {
+      unit: route.unit || null,
+      section: route.unit ? (route.section || null) : null,
+      view: route.view || 'home',
+    };
+    storage?.setItem(COURSE_PLACES_KEY, JSON.stringify(map));
+    return true;
+  } catch { return false; }
+}
+
+export function readCourseProgress(storage, courseId) {
+  if (!courseId) return null;
+  try {
+    const map = JSON.parse(storage?.getItem(COURSE_PROGRESS_KEY) || 'null');
+    const entry = map && typeof map === 'object' ? map[courseId] : null;
+    if (!entry || typeof entry !== 'object') return null;
+    const done = Number(entry.done), total = Number(entry.total);
+    if (!Number.isFinite(done) || !Number.isFinite(total) || total < 0) return null;
+    return {done: Math.max(0, Math.min(total, Math.round(done))), total: Math.round(total)};
+  } catch { return null; }
+}
+
+export function writeCourseProgress(storage, courseId, stats) {
+  if (typeof courseId !== 'string' || !courseId.trim() || !stats || typeof stats.total !== 'number') return false;
+  try {
+    const raw = JSON.parse(storage?.getItem(COURSE_PROGRESS_KEY) || 'null');
+    const map = raw && typeof raw === 'object' ? {...raw} : {};
+    map[courseId] = {done: Number(stats.done) || 0, total: Number(stats.total) || 0};
+    storage?.setItem(COURSE_PROGRESS_KEY, JSON.stringify(map));
+    return true;
+  } catch { return false; }
+}
+
+export function readLocalStudyDone(storage, courseId) {
+  if (!courseId) return new Set();
+  try {
+    const arr = JSON.parse(storage?.getItem(STUDY_DONE_PREFIX + courseId) || '[]');
+    return new Set(Array.isArray(arr) ? arr.filter(x => typeof x === 'string') : []);
+  } catch { return new Set(); }
+}
+
+/** Completion summary (0-100%) for a course in the course picker. */
+export function courseCompletion(course, activeCourse, storage) {
+  const id = course?.id;
+  const localTicks = readLocalStudyDone(storage, id);
+  let done = 0, total = 0;
+  if (activeCourse?.state === 'ready' && activeCourse?.id === id && activeCourse?.outline) {
+    const stats = outlineStats(activeCourse.outline);
+    done = stats.done;
+    total = stats.total;
+  } else {
+    const cached = readCourseProgress(storage, id);
+    if (cached && cached.total > 0) {
+      done = Math.max(cached.done, localTicks.size);
+      total = cached.total;
+    } else if (typeof course?.sectionsTotal === 'number' && course.sectionsTotal > 0) {
+      total = course.sectionsTotal;
+      done = Math.min(total, Math.max(Number(course.sectionsDone) || 0, localTicks.size));
+    } else if (localTicks.size > 0) {
+      done = localTicks.size;
+      total = Math.max(done, Number(course?.sectionsTotal) || done);
+    }
+  }
+  const pct = total > 0 ? percent(done, total) : 0;
+  const started = done > 0 || (Number(course?.weekMinutes) || 0) > 0 || course?.status === 'learning';
+  let label, shortStatus;
+  if (total > 0 && done >= total) {
+    label = `100% · Completed (${done} of ${total} sections)`;
+    shortStatus = 'Completed';
+  } else if (done > 0 && total > 0) {
+    label = `${pct}% · ${done} of ${total} sections done`;
+    shortStatus = 'In progress';
+  } else if (started && total > 0) {
+    label = `${pct}% · In progress (0 of ${total} sections done)`;
+    shortStatus = 'In progress';
+  } else if (started) {
+    label = `${pct}% · In progress`;
+    shortStatus = 'In progress';
+  } else if (total > 0) {
+    label = `0% · Not started (${total} sections)`;
+    shortStatus = 'Not started';
+  } else {
+    label = '0% · Not started';
+    shortStatus = 'Not started';
+  }
+  return {done, total, pct, started, label, shortStatus};
+}

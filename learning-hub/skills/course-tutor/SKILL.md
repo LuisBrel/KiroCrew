@@ -76,6 +76,17 @@ numbers. Fewer than two scored attempts is insufficient evidence: never invent a
 
 - Quizzes and flashcards: build them from the course guide or sources and save them with
   `save_practice_set`.
+
+## Mixed assessment formats
+
+When a mixed quiz is requested, use all six supported contracts, one per item when the
+count allows: `single_choice`, `multiple_select`, `matching`, `ordering`, `numeric` and
+`open_response`. Keep stable option/pair/step ids in the item's `assessment` object.
+Multiple-select uses proportional credit. Matching scores each pair equally. Ordering
+uses adjacent-pair credit. Numeric must declare its tolerance and unit. Open-response
+must carry a weighted rubric whose criteria name observable evidence and must sum to the
+item's declared score. Do not invent an answer key: validate each key against the cited
+course source before saving. One item has one grading contract.
 - Podcast scripts, narrated-slides scripts, image briefs and explain-it-differently
   variants: write them from the course sources, save them with `save_content_script`, then
   call `request_content` with the returned script id and check `content_job_status`

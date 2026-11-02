@@ -77,6 +77,8 @@ export const paths = Object.freeze({
   studyPrefs: () => `${API_BASE}/study/prefs`,
   studyReflection: () => `${API_BASE}/study/reflection`,
   studyReminderHandoff: () => `${API_BASE}/study/reminder-handoff`,
+  studyLoop: id => `${API_BASE}/study-loop/${seg(id)}`,
+  studyLoopEvent: (id, loopId) => `${API_BASE}/study-loop/${seg(id)}/${seg(loopId)}/event`,
   // F7 routes (served by C1 through server.dispatch)
   outline: id => `${course(id)}/outline`,
   studySection: (id, sectionId) => `${course(id)}/study/${seg(sectionId)}`,
@@ -89,6 +91,7 @@ export const paths = Object.freeze({
   },
   practice: id => `${course(id)}/practice`,
   cardReview: cardId => `${API_BASE}/practice/cards/${seg(cardId)}/review`,
+  assessmentGrade: () => `${API_BASE}/practice/assessments/grade`,
   mixedPractice: () => `${API_BASE}/practice/mixed`,
   examPlan: id => `${API_BASE}/practice/plan/${seg(id)}`,   // R17 K13 G8: GET the plan, POST {exam_date}
   stepsPractice: () => `${API_BASE}/practice/steps`,                       // R17 K11 G6
@@ -104,10 +107,14 @@ export const paths = Object.freeze({
   contentJobDelete: (id, jobId) => `${course(id)}/content/jobs/${seg(jobId)}/delete`,
   contentJobCaptions: (id, jobId) => `${course(id)}/content/jobs/${seg(jobId)}/captions`,
   content: id => `${course(id)}/content`,
+  libraryResources: id => `${course(id)}/library-resources`,
+  libraryResourceFile: (id, resourceId) => `${course(id)}/library-resources/${seg(resourceId)}/file`,
+  libraryResourceDelete: (id, resourceId) => `${course(id)}/library-resources/${seg(resourceId)}/delete`,
   // Gateway route hooks
   tutorResume: id => `${GATEWAY_BASE}/tutor/${seg(id)}/resume`,
   tutorSend: id => `${GATEWAY_BASE}/tutor/${seg(id)}/send`,
   tutorModel: id => `${GATEWAY_BASE}/tutor/${seg(id)}/model`,
+  tutorEffort: id => `${GATEWAY_BASE}/tutor/${seg(id)}/effort`,
   // The course's built Study_Guide.html, read-only (backend/gateway_routes.py:guide). The
   // preview frame and its save-to-device copy both come from this one response.
   guide: id => `${GATEWAY_BASE}/guide/${seg(id)}`,
@@ -118,6 +125,14 @@ export const paths = Object.freeze({
   slotModel: slot => {
     if (typeof slot !== 'string' || !SAFE_SLOT.test(slot)) throw new ApiError('bad-id', 'That tutor session cannot be changed.');
     return `/api/chat/slots/${encodeURIComponent(slot)}/model`;
+  },
+  slotEffort: slot => {
+    if (typeof slot !== 'string' || !SAFE_SLOT.test(slot)) throw new ApiError('bad-id', 'That tutor session cannot be changed.');
+    return `/api/chat/slots/${encodeURIComponent(slot)}/reasoning-effort`;
+  },
+  slotCapabilities: slot => {
+    if (typeof slot !== 'string' || !SAFE_SLOT.test(slot)) throw new ApiError('bad-id', 'That tutor session cannot be read.');
+    return `/api/chat/slots/${encodeURIComponent(slot)}/selection-capabilities`;
   },
   // Stop this conversation's running turn (R16 H1): kiro_crew dashboard/routes/chat.py:68 ->
   // chat_handlers.py:5167 api_chat_slot_stop, which lets an app stop only a slot it owns.
@@ -232,8 +247,12 @@ export function normalizeCourses(raw) {
   const rows = Array.isArray(raw?.courses) ? raw.courses : Array.isArray(raw) ? raw : [];
   return rows.filter(r => r && isSafeId(r.id ?? r.course_id)).map((r, i) => {
     const id = r.id ?? r.course_id;
-    return {id, title: plainTitle(r.title || r.name, humanizeId(id) || `Course ${i + 1}`),
+    const item = {id, title: plainTitle(r.title || r.name, humanizeId(id) || `Course ${i + 1}`),
       weekMinutes: r.study?.this_week_minutes ?? null};
+    if (typeof r.sections_total === 'number') item.sectionsTotal = r.sections_total;
+    if (typeof r.sections_done === 'number') item.sectionsDone = r.sections_done;
+    if (typeof r.status === 'string' && r.status) item.status = r.status;
+    return item;
   });
 }
 

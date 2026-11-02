@@ -10,6 +10,7 @@ import {ensureC2Styles, normalizeWeak, LEVEL_WORDS, keepFocus} from '../quiz.mjs
 import {createTimer, timerTopics} from '../timer.mjs';
 import {copyText} from '../content-studio.mjs';
 import {examCard, normalizePlan} from '../exam-plan.mjs';
+import {createCustomSelect} from '../select-menu.mjs';
 
 export const DAYS = Object.freeze([['mon', 'Mon'], ['tue', 'Tue'], ['wed', 'Wed'], ['thu', 'Thu'], ['fri', 'Fri'], ['sat', 'Sat'], ['sun', 'Sun']]);
 export const LIMITS = Object.freeze({weekly_goal_minutes: [30, 10080], monthly_goal_minutes: [30, 44640], plan_minutes_per_topic: [5, 600]});
@@ -244,12 +245,16 @@ export function patternsCard(ids, summary, ctx, open, {courseTitle, courses, onT
         const rid = uid('lh-reason'), nid = uid('lh-note'), cid = uid('lh-which');
         const rec = button('Record this reason', {primary: true, onClick: () => onRecord(sig, own || f.course, f)});
         rec.disabled = !f.reason || f.busy;
+        const courseSelect = own ? null : h('select', {class: 'lh-select', id: cid, onChange: e => { f.course = e.target.value; }},
+          courses.map(c => h('option', {value: c.id, text: c.title, selected: c.id === f.course})));
+        const reasonSelect = h('select', {class: 'lh-select', id: rid, onChange: e => { f.reason = e.target.value; rec.disabled = !f.reason; }},
+          h('option', {value: '', text: 'Choose a reason', selected: !f.reason}),
+          reasons.map(r => h('option', {value: r, text: r[0].toUpperCase() + r.slice(1), selected: r === f.reason})));
         form = h('div', {class: 'lh-panel-box', dataset: {part: 'reason-form'}},
           own ? null : [h('label', {class: 'lh-label', style: {'margin-top': 0}, attrs: {for: cid}, text: 'Which course was this about?'}),
-            h('select', {class: 'lh-select', id: cid, onChange: e => { f.course = e.target.value; }}, courses.map(c => h('option', {value: c.id, text: c.title, selected: c.id === f.course})))],
+            createCustomSelect(courseSelect, {label: 'Which course was this about?', part: 'reason-course'}).el],
           h('label', {class: 'lh-label', attrs: {for: rid}, text: 'Reason'}),
-          h('select', {class: 'lh-select', id: rid, onChange: e => { f.reason = e.target.value; rec.disabled = !f.reason; }},
-            h('option', {value: '', text: 'Choose a reason', selected: !f.reason}), reasons.map(r => h('option', {value: r, text: r[0].toUpperCase() + r.slice(1), selected: r === f.reason}))),
+          createCustomSelect(reasonSelect, {label: 'Reason', part: 'reason-kind'}).el,
           h('label', {class: 'lh-label', attrs: {for: nid}, text: 'Note (optional)'}),
           h('input', {class: 'lh-input', id: nid, maxlength: 1000, value: f.note, onInput: e => { f.note = e.target.value; }}),
           h('div', {class: 'lh-row', style: {'margin-top': '10px'}}, rec));

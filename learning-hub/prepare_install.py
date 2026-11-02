@@ -21,7 +21,8 @@ MAX_TOTAL = 80 * 1024 * 1024
 MAX_ENTRIES = 5000
 MAX_AMBIENT = 1024 * 1024
 IGNORED = frozenset({"data", "output", ".team-candidates", "node_modules", ".git",
-                     ".venv", "__pycache__", ".pytest_cache", ".playwright-cli", "preview"})
+                     ".venv", "__pycache__", ".pytest_cache", ".playwright-cli", "preview",
+                     ".build", ".DS_Store"})
 # App-relative paths left out of the install candidate. The bundled Learning
 # Protocol's owner-authoring inputs and its audit journal are needed only in a
 # source checkout (course builds, migrations), never by the installed runtime;
@@ -49,7 +50,8 @@ COURSE_SKILLS = ("course-tutor", "learning-protocol")
 # course server is disabled in their specs, and a tutor cannot reach the conductor.
 CONDUCTOR_SERVER = "conductor"
 _CONDUCTOR_TOOLS = ("@learning-hub:conductor", "@kirocrew-dashboard/chat_folder_tree",
-                    "@kirocrew-dashboard/chat_folder_create", "thinking")
+                    "@kirocrew-dashboard/chat_folder_create",
+                    "@kirocrew-dashboard/chat_folder_file_self", "thinking")
 APP_AGENTS = {
     "learning-hub-conductor": {
         "tools": _CONDUCTOR_TOOLS, "allowedTools": _CONDUCTOR_TOOLS,
@@ -266,6 +268,13 @@ def prepare(source_root, destination, installed_root, ambient_path, python_comma
     conductor_launch = {"command": python_command, "args": [str(installed / "mcp/conductor.py")]}
     manifest["mcpServers"] = {**launches, CONDUCTOR_SERVER: conductor_launch}
     files["app.json"] = _encoded(manifest)
+    version = manifest.get("version")
+    if isinstance(version, str) and re.fullmatch(r"[A-Za-z0-9._-]+", version):
+        for rel_path in [p for p in files if p.startswith("ui/") and p.endswith(".mjs")]:
+            text = files[rel_path].decode("utf-8")
+            text = re.sub(r"(from\s+['\"])(\.\.?/[^'\"]+?\.mjs)(['\"])", rf"\1\2?v={version}\3", text)
+            text = re.sub(r"(new\s+URL\(\s*['\"])(\.\.?/[^'\"]+?\.css)(['\"])", rf"\1\2?v={version}\3", text)
+            files[rel_path] = text.encode("utf-8")
     for course in COURSES:
         path = f"agents/{course}.json"
         spec = _object(files[path])

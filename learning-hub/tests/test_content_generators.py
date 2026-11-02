@@ -47,7 +47,9 @@ def test_nothing_chosen_is_the_brief_that_existed_before():
                                         "cluttered, long paragraphs of text",
                      "alt": "Explainer picture about Limits", "caption": "the intuition"}
     assert "size" not in plain, "with no look chosen the backend's own size stands"
-    assert cr.tutor_request("quiz", "Limits", "", "math-analysis").startswith("Please write a short quiz of 5 questions")
+    request = cr.tutor_request("quiz", "Limits", "", "math-analysis")
+    assert request.startswith("Please write a six-question mixed assessment")
+    assert "single_choice" in request and "open_response" in request
     assert cr.tutor_request("flashcards", "Limits", "", "math-analysis").startswith("Please write a deck of 10 flashcards")
     assert "Draw it as" not in cr.tutor_request("diagram", "Limits", "", "math-analysis")
 

@@ -22,7 +22,8 @@ UI, which was deleted with a backup (C2: 65 files).
 ## Screens
 
 Tabs: Home, Degree, Modules, Study, Tutor, Practice, Progress, Library, Content studio. Side links:
-Notes, Sources, Owner tools. The registry is `app/views/index.mjs` (F9: each view module
+Notes, Sources, Owner tools. Guided Study is an inline card in Tutor chat, not a
+separate tab or surface. The registry is `app/views/index.mjs` (F9: each view module
 exports `mount(el, ctx) -> dispose`, `ctx = {api, store, navigate, render, dialog,
 toast}`; a missing module shows a plain "not built yet" card).
 
@@ -37,16 +38,33 @@ toast}`; a missing module shows a plain "not built yet" card).
   shared options are counted once, and recognised equivalents add no duplicate credit.
 - **Study**: one section of the published guide at a time, with focus box, hints and
   answers inline, glossary popover, diagram zoom, section tick, Listen (browser voice).
-- **Tutor**: the course tutor's transcript; tutor rows render through the server
-  renderer (math as MathML, tables, highlighted code); artifacts made during a turn
-  attach to its reply; drafts and the delivery lock survive view and course switches.
+- **Tutor**: one conversation. Tutor chat renders tutor rows through the server renderer (math as MathML, tables,
+  highlighted code); artifacts made during a turn attach to its reply; drafts and
+  the delivery lock survive view and course switches. Guided Study is a five-phase
+  saved Study Loop rendered inline below the transcript while the composer stays
+  available. It has a progress rail, matching warm-up, the real Study Guide in
+  a side panel, one-question-at-a-time tutor dialogue, a linked quiz and a summary
+  built from recorded evidence. Warm Up shows correct/wrong feedback and must be
+  checked before Reading; its answer key stays server-side. Phase controls submit
+  events; they do not write phase state directly.
+- **Clear starts and recovery**: Home exposes Guided Study and Mock Exam directly.
+  Its Guided Study action opens the inline loop inside Tutor. Guided Study
+  labels selection as setup before phase one. The progress rail stays beside the
+  guide on wide panes and stacks with container-width queries in embedded panes.
+  Mock exams autosave drafts and reopen from Practice after a reload.
 - **Practice**: quiz and flashcard popups (native `<dialog>`) for a section, a unit or
-  the whole course, built from the guide or written by the tutor; weak-spot proposals
-  with their "why" numbers. Installed Practice reads the published learner view, not
-  the authoring contract omitted from the install candidate.
+  the whole course, built from the guide or written by the tutor. Six formats use
+  native radios/checkboxes/text areas, Learning Hub's grouped custom listbox for
+  selection and matching, and keyboard Move up/down controls; extended formats
+  submit to the server for grading. Installed Practice reads the published learner
+  view, not the authoring contract omitted from the install candidate.
 - **Progress**: time studied, one server-side target model (weekly, 30-day, plan per
   topic), the focus timer.
-- **Library**: videos, podcasts, images and narrated slides, with transcript.
+- **Library and Course Radio**: videos, podcasts, images, documents and imported files,
+  grouped by course, unit or section. Add content uploads through KiroCrew's authenticated
+  file route and stores a verified app-owned copy. Audio and video play in-app; documents
+  open or download. Podcast episodes are generated on demand, with speed, download and
+  transcript-to-audio seeking.
 - **Content studio**: one row per content backend with its state pill, detail and a
   copyable fix. A ready maker's one action opens the Write dialog: choose the part of
   the course, write a short brief, pick the model that writes the script, then read the
@@ -90,6 +108,11 @@ All paths are built in `app/api.mjs` (ids validated and encoded there).
   `GET /courses/<id>/study/<section>`, `POST /render`, `GET /courses/<id>/weak-areas`,
   `GET /tutor/proposals`, `POST /tutor/proposals/<pid>/{accept,dismiss}`,
   `GET|POST /courses/<id>/practice`, `POST /practice/cards/<cid>/review`,
+  `POST /practice/assessments/grade`, `GET|POST /study-loop/<course>`,
+  `POST /study-loop/<course>/<loop>/event`,
+  `GET|POST /courses/<id>/library-resources`,
+  `GET /courses/<id>/library-resources/<resource>/file`,
+  `POST /courses/<id>/library-resources/<resource>/delete`,
   `GET /content/backends`, `POST /courses/<id>/content/jobs`, `GET /content/jobs/<jid>`,
   `GET /content/jobs/<jid>/files/<role>`, `POST /content/jobs/<jid>/review`,
   `GET /courses/<id>/content`.

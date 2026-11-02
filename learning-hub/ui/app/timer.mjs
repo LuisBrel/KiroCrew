@@ -6,6 +6,7 @@
 import {h, replace, button, uid} from './dom.mjs';
 import {friendlyError} from './api.mjs';
 import {formatMinutes} from './store.mjs';
+import {createCustomSelect} from './select-menu.mjs';
 
 export const POLL_MS = 30000;
 export const DEFAULT_REASONS = Object.freeze(['ran out of time', 'interrupted', 'lost focus', 'wrong material', 'felt unwell', 'other']);
@@ -156,8 +157,10 @@ export function createTimer(ctx, {course, courseTitle = () => '', onChanged = ()
     const preset = h('select', {class: 'lh-select', id: ids.preset, onChange: e => { form.preset = e.target.value; draw(); }},
       presets.map(p => h('option', {value: p.id, text: presetLabel(p), selected: p.id === form.preset})),
       h('option', {value: 'custom', text: 'Choose my own lengths', selected: form.preset === 'custom'}));
+    const presetControl = createCustomSelect(preset, {label: 'Session length', part: 'timer-preset'});
     const topic = h('select', {class: 'lh-select', id: ids.topic, onChange: e => { form.topic = e.target.value; }},
       h('option', {value: '', text: 'The whole course'}), topics.map(t => h('option', {value: t.id, text: t.title, selected: t.id === form.topic})));
+    const topicControl = createCustomSelect(topic, {label: 'Topic', part: 'timer-topic'});
     const start = button('Start focus timer', {primary: true, icon: 'arrow', onClick: () => {
       const body = {course_id: c.id, preset_id: form.preset};
       if (form.topic) body.topic_id = form.topic;
@@ -168,7 +171,8 @@ export function createTimer(ctx, {course, courseTitle = () => '', onChanged = ()
     start.disabled = busy || !!custom.error;
     return h('div', {dataset: {part: 'timer-start'}},
       h('p', {class: 'lh-small', text: 'Study time counts only while this timer runs. Reading or leaving the app open never counts.'}),
-      h('div', {class: 'lh-field-row'}, h('div', null, field('Session length', ids.preset, preset)), h('div', null, field('Topic', ids.topic, topic))),
+      h('div', {class: 'lh-field-row'}, h('div', null, field('Session length', ids.preset, presetControl.el)),
+        h('div', null, field('Topic', ids.topic, topicControl.el))),
       form.preset === 'custom' ? h('div', {class: 'lh-field-row'},
         h('div', null, field('Focus minutes', ids.focus, h('input', {class: 'lh-input', id: ids.focus, inputmode: 'numeric', value: form.focus, attrs: {'aria-invalid': custom.error ? 'true' : null}, onInput: e => { form.focus = e.target.value; draw(true); }}))),
         h('div', null, field('Break minutes', ids.brk, h('input', {class: 'lh-input', id: ids.brk, inputmode: 'numeric', value: form.brk, onInput: e => { form.brk = e.target.value; draw(true); }})))) : null,
@@ -213,10 +217,12 @@ export function createTimer(ctx, {course, courseTitle = () => '', onChanged = ()
         button(`Save ${formatClock(focus)}`, {primary: true, onClick: () => act('stop', form.note.trim() ? {note: form.note.trim().slice(0, 1000)} : {}, 'Session saved.')})));
     } else if (open === 'discard') {
       const reasons = Array.isArray(env?.reasons) && env.reasons.length ? env.reasons : DEFAULT_REASONS;
+      const reason = h('select', {class: 'lh-select', id: ids.reason,
+        onChange: e => { form.reason = e.target.value; form.custom = ''; draw(); }},
+      h('option', {value: '', text: 'Prefer not to say'}), reasons.map(r => h('option', {value: r, text: r[0].toUpperCase() + r.slice(1), selected: r === form.reason})));
+      const reasonControl = createCustomSelect(reason, {label: 'What got in the way?', part: 'timer-reason'});
       kids.push(h('div', {class: 'lh-panel-box', dataset: {part: 'timer-discard'}},
-        field('What got in the way? (optional)', ids.reason, h('select', {class: 'lh-select', id: ids.reason,
-          onChange: e => { form.reason = e.target.value; form.custom = ''; draw(); }}, // U46: switching clears the typed reason
-        h('option', {value: '', text: 'Prefer not to say'}), reasons.map(r => h('option', {value: r, text: r[0].toUpperCase() + r.slice(1), selected: r === form.reason})))),
+        field('What got in the way? (optional)', ids.reason, reasonControl.el),
         form.reason === 'other' ? field('In your words', ids.custom, h('input', {class: 'lh-input', id: ids.custom, maxlength: 200, value: form.custom, onInput: e => { form.custom = e.target.value; }})) : null,
         h('p', {class: 'lh-small', text: 'Discarding records a cancelled session with zero counted time. It never deletes the fact that a session happened.'}),
         button('Discard without counting', {cls: 'danger', onClick: () => {

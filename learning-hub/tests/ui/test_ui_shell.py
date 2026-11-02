@@ -342,6 +342,20 @@ def wait_home(page, title='Mathematics: Analysis'):
     assert page.locator('h1.lh-title').inner_text() == title
 
 
+def test_home_guided_study_opens_the_guided_surface_inside_tutor(harness):
+    h = harness()
+    page = h.open({'fixtures': ['shell', 'practice', 'reader', 'exam-plan']}, '#/math-analysis')
+    wait_home(page)
+    page.get_by_role('button', name='Start Guided Study').click()
+    page.wait_for_selector('.lh-panel[data-view="tutor"]:not([hidden])')
+    assert page.locator('#lh-tab-tutor').get_attribute('aria-selected') == 'true'
+    assert page.locator('#lh-panel-tutor [data-part="guided-study-button"]').get_attribute('aria-expanded') == 'true'
+    assert page.locator('#lh-panel-tutor .lh-log > [data-part="guided-artifact"]').count() == 1
+    assert page.locator('#lh-panel-tutor textarea').is_visible()
+    assert page.locator('#lh-panel-tutor [data-part="guided-tutor"] [data-part="journey-stage"]').is_visible()
+    assert not h.app_errors() and not h.non_file_requests()
+
+
 def assert_clean(h, allow_missing=()):
     assert h.non_file_requests() == []
     assert h.app_errors(allow_missing) == []

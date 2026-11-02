@@ -423,8 +423,8 @@ def test_keyboard_path_escape_and_aria_for_the_composer(harness, tmp_path):
     page.keyboard.press('Tab')
     assert page.evaluate(active) == 'model'
     assert page.evaluate(f"getComputedStyle(document.querySelector('{MODEL}')).outlineStyle") != 'none', 'visible focus'
-    # R17 K9: the tutor mode picker sits beside the model picker, so it is one more stop before Send.
-    in_slot = f"!!document.activeElement.closest('{P} [data-part=composer-slot]') || document.activeElement.dataset.part === 'mode'"
+    # R17 K9 + Thinking effort: the thinking and mode pickers sit beside the model picker before Send.
+    in_slot = f"!!document.activeElement.closest('{P} [data-part=composer-slot]') || ['mode', 'effort'].includes(document.activeElement.dataset.part)"
     hops = 0
     page.keyboard.press('Tab')
     while page.evaluate(active) != 'send' and hops < 8:  # add-on buttons in the composer slot come between

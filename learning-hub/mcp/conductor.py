@@ -145,7 +145,9 @@ def planner(root=None):
 def list_courses():
     return {"team": TEAM, "courses": [
         {"id": cid, "title": COURSE_TITLES[cid], "tutor": cid, "family": cid in FAMILY_IDS,
-         "folder": f"{TEAM}/Courses/{COURSE_TITLES[cid]}", "tutor_folder": f"{TEAM}/{cid}"}
+         "folder": f"{TEAM}/Courses/{COURSE_TITLES[cid]}",
+         "tutor_folder": f"{TEAM}/Courses/{COURSE_TITLES[cid]}/Tutor chats",
+         "guided_folder": f"{TEAM}/Courses/{COURSE_TITLES[cid]}/Tutor chats"}
         for cid in COURSES]}
 
 

@@ -2,6 +2,143 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.24.0 — 2026-10-31: inline Study Loop, linked Library files and learner-safe cards
+
+- **Guided Study is now one inline Tutor artifact.** Opening it no longer swaps
+  Tutor chat for a separate surface or hides the composer. The five-phase Study
+  Loop renders below the live transcript, the reading guide can dock beside it,
+  and the saved phase remains server-owned across reloads.
+- **Warm Up feedback is visible per match.** Wrong answers show “Not quite”, the
+  correct course match and an aggregate score; the Continue action stays hidden
+  until the current matches have been checked on the server.
+- **Library now links local files to the course tree.** Add content opens a file
+  picker, accepts audio, video, images, PDF, text, Markdown, SRT/VTT and office
+  documents, and links the verified copy to the whole course, a unit or a section.
+  Imported items can be played, opened, downloaded and removed to recoverable trash.
+- **Bad legacy cards cannot surface operational metadata.** Session-pack cards
+  containing script ids, job ids or “nothing was rendered” receipts are refused at
+  save time and filtered from already-stored legacy decks without deleting the
+  audit data on disk.
+- **Assessment surfaces fit their content.** Flashcard and quiz dialogs expand to
+  the available window, long text remains legible, the Study workspace is centered,
+  and the phone Tutor settings popover stays inside the viewport.
+- **Course session folders use one grouped hierarchy.** The 22-folder declaration
+  keeps the conductor and study coach together and places each course's sessions
+  under `Courses/<course>/Tutor chats`; new tutor sessions file there at creation.
+  Scope and matching controls use the grouped Learning Hub listbox instead of Apple's
+  native dropdown presentation.
+
+## 0.23.6 — 2026-10-31: Tutor-hosted Guided Study and clear assessment controls
+
+- **Guided Study now lives inside Tutor.** `Tutor chat` and `Guided study` are
+  two surfaces of one Tutor workspace; there is no separate global Guided study
+  tab. Home routes directly into the Tutor-hosted Guided surface, the chosen
+  surface is remembered per course, and returning to Tutor chat keeps its shared
+  conversation active.
+- **Warm Up checks before it advances.** Learners see correct and wrong matches,
+  the course answer for each miss and an aggregate score. Reading is unavailable
+  until the current answers have been checked on the server; later edits require
+  another check. The answer key remains in server storage and is never included
+  in learner-facing loop payloads.
+- **Selectors match the Learning Hub visual language.** The grouped Study Loop
+  scope picker separates the course, entire units and numbered sections.
+  Learning Hub's custom keyboard-accessible listbox now replaces native OS
+  pickers for scope, matching, exam size, voice, playback speed, timer and owner
+  forms while retaining a hidden native `<select>` for compatibility.
+- **The release is test-visible.** The new layout, custom selector and Guided to
+  Tutor lifecycle have browser regressions, and the module query advances to
+  0.23.6.
+
+## 0.23.5 — 2026-10-31: render Deep Dive tutor output like the Tutor pane
+
+- **Deep Dive no longer shows Markdown source.** Tutor questions and feedback now
+  pass through Learning Hub's safe renderer for Markdown, so headings, emphasis,
+  formulas, tables and lists use the same rich presentation as Tutor chat and
+  the quiz surfaces.
+- **The renderer keeps the guided layout focused.** Its output is scoped inside
+  the existing question and exchange cards, and fallback remains escaped text
+  when the renderer is unavailable. The module query advances to 0.23.5.
+
+## 0.23.4 — 2026-10-31: merge host approvals from the slot-list projection
+
+- **Owned course tools now clear during Guided Study.** KiroCrew exposes a
+  pending approval on its slot-list projection, while the individual transcript
+  read used by Tutor chat omits that field. Active turns now merge the host's
+  `pending_approval` and `pending_approval_info` from the slot list before the
+  existing app-owned approval filter runs.
+- **The wire shape has a real regression test.** The tutor fixture now mirrors
+  KiroCrew's split projections instead of placing approval fields on the detail
+  response, so the auto-approval path cannot pass by testing a shape the live
+  host does not send. The module query advances to 0.23.4.
+
+## 0.23.3 — 2026-10-31: send only after the tutor transcript is usable
+
+- **Deep Dive now waits for the actual sendable state.** A bound tutor session
+  can report a ready phase before its transcript read and artifact refresh have
+  completed. Guided Study now waits for `ready + transcript read + idle` rather
+  than sending during that narrower binding window.
+- **The regression is bounded and cache-busted.** Session errors remain visible,
+  readiness has a finite timeout, and the released module query advances to
+  0.23.3.
+
+## 0.23.2 — 2026-10-31: Guided Study waits for the tutor session
+
+- **Deep Dive no longer competes with tab activation.** Guided Study now waits for the
+  shared tutor session to finish binding before it sends the first diagnostic prompt.
+  Previously the tab activated the session asynchronously and the prompt attempted to
+  send while the session was still binding, which showed a generic load failure even
+  though the tutor transport itself was healthy.
+- **The wait is bounded and recoverable.** A failed or timed-out session reports that
+  specific state, and the released module cache is bumped to 0.23.2.
+
+## 0.23.1 — 2026-10-31: live guided-study and embedded-layout hardening
+
+- **Host-qualified course approvals are recognised.** KiroCrew can report an
+  owned-course tool as `mcp__learning-hub_<course>__resume_learning`; Learning Hub now
+  accepts that exact app/course form while leaving host tools on human approval. This
+  removes the Deep Dive stall that occurred before a question appeared.
+- **The version query busts stale UI modules.** The patch release changes every relative
+  module URL from `?v=0.23.0` to `?v=0.23.1`, so an in-place Gateway update cannot keep
+  serving the previous Guided Study or tutor module from browser cache.
+
+## 0.23.0 — 2026-10-31: guided Study Loops, mixed assessments and on-demand Course Radio
+
+- **Guided study is a saved five-phase Study Loop.** Warm Up → Reading → Deep Dive → Quiz →
+  Summary is enforced by `backend/study_loop.py`, not by conversation memory. Reloading
+  restores the server phase, warm-up result, Deep Dive exchanges and linked quiz. Reading
+  opens the real guide side panel; Deep Dive uses the course tutor one question at a time.
+- **Practice supports all six assessment contracts.** Single choice, multiple select,
+  matching, ordering, numeric and open response are validated, rendered with keyboard
+  paths and graded by the server. Partial credit is explicit: proportional multiple
+  select, per-pair matching, adjacent-pair ordering and weighted open-response rubric
+  criteria. Written answers offer a course-tutor review without awarding mastery. A
+  completed Guided Study quiz is accepted only after every saved review is present, and
+  the server derives its score from those review events rather than trusting the page.
+- **Course Radio is generated only on demand.** Library groups podcast episodes by
+  course section, adds playback speed and download, and turns each cue into transcript
+  navigation that seeks the audio. A new “Radio feature” writing method uses one central
+  question, concrete examples and one short takeaway to avoid the repetition in long
+  reference episodes. Model and voice choices remain in the existing script and voice
+  flows; no background episode generation is introduced. “Create an episode” preselects
+  the two-voice podcast and Radio feature method.
+- **The guided and exam layouts are explicit and recoverable.** Home now has direct
+  Guided Study and Mock Exam actions. Embedded widths use container queries, the phase
+  rail remains beside a docked guide on wide panes, and a running exam autosaves answers
+  and flags so a reload restores the paper instead of presenting a false fresh start.
+
+## 0.22.0 — 2026-10-31: synchronized study-guide section navigation and per-model thinking effort in Tutor chat
+
+- **Main Study view and Study Guide side panel/modal navigate in sync.** Navigating to any section in the sidebar or mobile drawer, with Previous/Next/Continue, or via cross-section reference links automatically scrolls the open Study Guide side panel or full-screen dialog to that exact section across phone, tablet and desktop responsive layouts (and vice versa when clicking sections inside the Study Guide's table of contents or reference links).
+- **Tutor chat composer offers KiroCrew per-model thinking effort selection.** Each model that supports thinking effort in KiroCrew displays a Thinking selector (`Default`, `Low`, `Medium`, `High`, `Extra high`, `Max`) beside Model and Mode, automatically applying and persisting the chosen `reasoning_effort` on the KiroCrew chat slot and adjusting capabilities when switching models.
+
+## 0.21.0 — 2026-10-31: study guide side panel, interactive recall, neural listen highlighting and course progress
+
+- **Sidebar sections always open in Study, and course state persists.** Clicking a unit section in the navigation drawer or sidebar switches directly to Study from any tab, remembers the last visited course and section across reloads, and shows a 0–100% completion bar for every course in the course picker dialog.
+- **Study Guide opens in a resizable side panel or full screen.** Learners can dock the full Study Guide right inside the Study view, resize it with the splitter or width controls, or expand it to full screen.
+- **Listen uses local neural narration with live sentence highlighting.** Study narration uses the local Kokoro MLX / Qwen3-TTS pipeline (with browser speech fallback), highlights the active sentence, and dims already-spoken text.
+- **Recall sections launch an interactive flashcard player.** Each Recall block provides a Start Recalling button that presents questions one by one with answer reveal, self-grading, unclipped Why/Example explanations, and one-click tutor handoff.
+- **Home, Degree and Content studio layouts are balanced across phone, tablet and desktop.** Home stacks Next up and Course progress alongside the German B2 card without vertical gaps, Current and pending modules on Degree starts collapsed by default, and Content studio cards remain readable at every responsive viewport.
+
 ## 0.20.1 — 2026-10-25: touch and embedded-drawer corrections
 
 - **The embedded drawer now stays inside the app pane.** Its viewport offset clears the

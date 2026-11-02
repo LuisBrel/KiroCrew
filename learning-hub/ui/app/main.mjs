@@ -1,7 +1,7 @@
 /** Learning Hub GUI entry: mountLearningHub(el, {api, host}) -> {dispose, ctx}.
  * Framework-free; the React adapter (ui/index.mjs) and the test harness both call it.
  * `api` is the host transport: {get(path), post(path, body)} returning parsed JSON. */
-import {createStore, findSection} from './store.mjs';
+import {createStore, findSection, outlineStats, readLastCourse, writeLastCourse, readCoursePlace, writeCoursePlace, writeCourseProgress} from './store.mjs';
 import {createApi, normalizeCourses, normalizeOutline, outlineFromTopics, friendlyError} from './api.mjs';
 import {chatSession} from './chat.mjs';
 import {createRouter} from './router.mjs';
@@ -46,7 +46,23 @@ export function mountLearningHub(el, {api: transport, host = false, win = window
     theme: {pref: 'auto', theme: 'light'},
   });
   const api = createApi(transport, {timeoutMs, win});
-  const theme = createTheme(el, {win, storage: storage === undefined ? safeStorage(win) : storage, onChange: t => store.set({theme: t})});
+  async function uploadFile(file) {
+    if (typeof win.__lhUploadFile === 'function') return win.__lhUploadFile(file);
+    if (!host || typeof win.fetch !== 'function' || typeof win.FormData !== 'function') {
+      throw new Error('Choose a file import from the installed Learning Hub app');
+    }
+    const form = new win.FormData();
+    form.append('file', file, file.name || 'upload');
+    const reply = await win.fetch('/api/upload/file', {method: 'POST', body: form, credentials: 'same-origin'});
+    let data = null;
+    try { data = await reply.json(); } catch { data = null; }
+    if (!reply.ok) throw new Error(data?.error || 'The file could not be uploaded');
+    const path = Array.isArray(data?.paths) ? data.paths.find(value => typeof value === 'string' && value) : '';
+    if (!path) throw new Error('KiroCrew did not return the uploaded file');
+    return path;
+  }
+  const appStorage = storage === undefined ? safeStorage(win) : storage;
+  const theme = createTheme(el, {win, storage: appStorage, onChange: t => store.set({theme: t})});
   const router = createRouter({win, views: VIEW_IDS, onChange: route => store.set({route})});
   store.set({route: router.current()});
   const toast = createToaster(el, {win});
@@ -73,10 +89,18 @@ export function mountLearningHub(el, {api: transport, host = false, win = window
       store.set({courses: {state: 'ready', list, error: ''}});
       const wanted = store.get().route.course;
       if (!list.length) return;
-      if (!wanted || !list.some(c => c.id === wanted)) {
-        if (wanted) toast('That course could not be found, so your first course is open instead.');
+      if (!wanted) {
+        const saved = readLastCourse(appStorage);
+        const pick = (saved && list.some(c => c.id === saved)) ? saved : list[0].id;
+        const place = pick === saved ? readCoursePlace(appStorage, pick) : null;
+        router.navigate(place ? {course: pick, ...place} : {course: pick}, {replace: true});
+      } else if (!list.some(c => c.id === wanted)) {
+        toast('That course could not be found, so your first course is open instead.');
         router.navigate({course: list[0].id}, {replace: true});
-      } else if (store.get().course.id !== wanted || store.get().course.state === 'error') loadCourse(wanted);
+      } else if (store.get().course.id !== wanted || store.get().course.state === 'error') {
+        writeLastCourse(appStorage, wanted);
+        loadCourse(wanted);
+      }
     } catch (err) {
       if (disposed || seq !== listSeq) return;
       store.set({courses: {state: 'error', list: [], error: friendlyError(err)}});
@@ -94,6 +118,7 @@ export function mountLearningHub(el, {api: transport, host = false, win = window
       return;
     }
     const shaped = (outline.status === 'fulfilled' && normalizeOutline(outline.value)) || outlineFromTopics(detail.value) || {units: [], source: 'empty'};
+    writeCourseProgress(appStorage, id, outlineStats(shaped));
     store.set({course: {id, state: 'ready', detail: detail.value, outline: shaped, error: ''}});
     tidyRoute();
   }
@@ -108,7 +133,14 @@ export function mountLearningHub(el, {api: transport, host = false, win = window
   }
 
   const unsubscribe = store.subscribe((s, prev) => {
+    if (s.course.state === 'ready' && s.course.outline && s.course.outline !== prev.course?.outline) {
+      writeCourseProgress(appStorage, s.course.id, outlineStats(s.course.outline));
+    }
     if (s.route === prev.route) return;
+    if (s.route.course && s.courses.list.some(c => c.id === s.route.course)) {
+      writeLastCourse(appStorage, s.route.course);
+      writeCoursePlace(appStorage, s.route.course, s.route);
+    }
     if (s.route.course !== prev.route.course && s.courses.state === 'ready') {
       if (s.courses.list.some(c => c.id === s.route.course)) loadCourse(s.route.course);
       else if (s.courses.list.length) router.navigate({course: s.courses.list[0].id}, {replace: true});
@@ -122,7 +154,7 @@ export function mountLearningHub(el, {api: transport, host = false, win = window
    *  (quiz.mjs askTutor: the window and localStorage), which keeps what any view builds unchanged. */
   const sessionFor = courseId => chatSession(api, courseId, {win, storage: safeStorage(win)});
 
-  const ctx = Object.freeze({api, store, navigate: router.navigate, render, dialog, toast, chatSession: sessionFor});
+  const ctx = Object.freeze({api, store, navigate: router.navigate, render, dialog, toast, chatSession: sessionFor, uploadFile});
   const actions = {
     retryCourses: () => loadCourses(),
     retryCourse: () => loadCourse(store.get().route.course),

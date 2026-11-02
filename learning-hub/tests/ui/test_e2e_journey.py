@@ -95,7 +95,7 @@ httpd.serve_forever()
 
 PAGE = '''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer">
-<title>Learning Hub end-to-end</title><link rel="stylesheet" href="/ui/app/lh.css"></head>
+<title>Learning Hub end-to-end</title><link rel="icon" href="/ui/icon.svg"><link rel="stylesheet" href="/ui/app/lh.css"></head>
 <body style="margin:0"><div id="app"></div>
 <script type="module">
 // The host transport: same-origin fetch; a non-2xx reply throws with .status, like useAppApi().
@@ -141,6 +141,9 @@ class Tutor:
         if method == 'GET' and re.fullmatch(r'/api/chat/slots/[A-Za-z0-9._:~@-]+', route):
             with self.lock:
                 return 200, {'messages': list(self.messages), 'running': False}
+        if method == 'GET' and route == '/api/chat/slots':
+            return 200, [{'key': 'learning-math-analysis-e2e', 'pending_approval': False,
+                          'pending_approval_info': None}]
         return 404, {'error': 'Unknown host route'}
 
 
@@ -273,7 +276,8 @@ class Recorder:
 
     def __init__(self, page, base):
         self.base, self.errors, self.requests = base, [], []
-        page.on('console', lambda m: m.type == 'error' and self.errors.append(m.text))
+        page.on('console', lambda m: m.type == 'error' and self.errors.append(
+            f'{m.text} [{m.location.get("url", "")}]'))
         page.on('pageerror', lambda e: self.errors.append(f'pageerror: {e}'))
         page.on('requestfailed', self._failed)
         page.on('request', lambda r: self.requests.append(r.url))

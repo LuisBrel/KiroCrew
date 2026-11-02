@@ -1,6 +1,6 @@
 # Learning
 
-Version 0.20.1 ([CHANGELOG.md](CHANGELOG.md)).
+Version 0.24.0 ([CHANGELOG.md](CHANGELOG.md)).
 
 Where to read next: [docs/README.md](docs/README.md) indexes this app's own documentation — how
 generation works, how it asks the tutor for teaching audio, the animation policy, the models, the
@@ -67,9 +67,27 @@ the two families. See [new family admission](docs/FAMILY_ADMISSION.md).
   from the guide or saved by a tutor; an engine (`backend/tutor_engine.py`) ranks weak
   topics from attempts and quiz answers and proposes practice. It writes only
   `data/tutor/` and never the Learning Protocol state or a mastery claim.
+- **Tutor workspace and Guided Study Loops**: Guided Study opens inline inside Tutor chat,
+  with the transcript and composer still available. It is a server-persisted Warm Up →
+  Reading → Deep Dive → Quiz → Summary journey, with one-question-at-a-time tutor
+  dialogue, visible checked warm-up feedback and a summary derived only from recorded evidence.
+- **Six assessment formats**: single choice, multiple select, matching, ordering, numeric
+  and rubric-checked open response, all graded by the server with explicit partial-credit
+  policies. The course tutor can generate a mixed six-format set from approved sources;
+  Guided Study links completion to the review events the server actually recorded.
+- **Mock exam recovery and clear entry points**: Home starts Guided Study or the mock
+  exam directly. A running timed paper autosaves answers and flags, reopens from
+  Practice after reload, and keeps the server deadline.
 - **Content generation**: tutor-written scripts become narration, a two-voice podcast,
   an image (local Qwen-Image via Pruna) or narrated slides, all local and all candidates
   until reviewed. See [content generation](docs/CONTENT_GENERATION.md).
+- **Library file import**: Add content opens a file picker, links the selected file to the
+  whole course, a unit or a section, then lists it with open, download and in-app media
+  controls. KiroCrew performs the authenticated upload; Learning Hub keeps a verified,
+  app-owned copy and a recoverable trash.
+- **Course Radio, on demand**: generated podcast episodes are grouped by course section;
+  learners can change speed, download, and jump from transcript cue to audio. The
+  `radio-feature` writing method keeps one central question and one concise takeaway.
 - **Agents (11)**: `learning-hub-conductor` (explains the app and runs its setup; it
   also holds the two KiroCrew folder tools `@kirocrew-dashboard/chat_folder_tree` and
   `@kirocrew-dashboard/chat_folder_create`), `learning-hub-study-coach` (weak spots and
@@ -79,11 +97,10 @@ the two families. See [new family admission](docs/FAMILY_ADMISSION.md).
 - **Skills (5)**, all declared in `app.json`: `skills/course-tutor`,
   `skills/learning-protocol`, `skills/study-pack`, `skills/course-factory` and
   `setup/session-folders`.
-- **Session folders (22)**: `setup/session-folders.json` declares the KiroCrew sidebar
-  folders the conductor creates on install: `Learning Hub`, `Learning Hub/Conductor`,
-  one `Learning Hub/<course-id>` folder per tutor (9),
-  `Learning Hub/learning-hub-study-coach`, `Learning Hub/Courses`, and one
-  `Learning Hub/Courses/<course title>` folder per course (9), each with its agent.
+- **Session folders (22)**: `setup/session-folders.json` declares a grouped KiroCrew
+  sidebar tree with `Conductor`, `Study Coach`, and `Courses/<course title>` plus a
+  `Tutor chats` folder for each course. A tutor session files itself into the matching
+  course chat folder; the app never silently moves another session.
 
 ## Bundled Learning Protocol
 

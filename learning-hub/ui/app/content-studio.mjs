@@ -748,6 +748,28 @@ export function mount(el, ctx) {
       h('div', {class: 'lh-studio-act'}, act));
   }
 
+  /** A one-click handoff from Library: select the podcast maker and radio-feature style. */
+  function consumeStudioIntent() {
+    const intent = store.get().studioIntent;
+    if (!intent || !tables || !backends) return;
+    store.set({studioIntent: null});
+    const backend = backends.find(item => item.backend === intent.backend);
+    if (!backend) return;
+    if (intent.style && tables.styles?.[intent.style]?.kinds?.includes(backend.words.kind)
+        && !picks.styles.includes(intent.style)) {
+      picks.styles = [intent.style, ...picks.styles.filter(key => key !== intent.style)]
+        .slice(0, tables.defaults?.max_styles || 3);
+    }
+    setTimeout(() => {
+      const rowEl = el.querySelector(`[data-backend="${backend.backend}"]`);
+      rowEl?.scrollIntoView({block: 'center', behavior: 'smooth'});
+      const write = rowEl?.querySelector('[data-part="studio-write"]');
+      if (write && !write.disabled) write.click();
+      else (write || rowEl?.querySelector('button'))?.focus({preventScroll: true});
+      ctx.toast?.(`${backend.words.title} selected with the concise Radio feature style.`);
+    }, 0);
+  }
+
   // ---- one bridge from a brief to an approved script -----------------------------------------
   // There is no saved-script dropdown any more. A ready maker opens this dialog: choose the part
   // of the course, say in your own words what it should cover, and the tutor writes it. The words
@@ -1361,6 +1383,7 @@ export function mount(el, ctx) {
       replace(intro, head, modelRow,
         c.state === 'unavailable' ? h('p', {class: 'lh-small', text: 'Your saved scripts could not load just now. You can still write a new script with your tutor here.'}) : null,
         h('ul', {class: 'lh-studio', dataset: {part: 'backends'}}, backends.map(b => row(b))));
+      consumeStudioIntent();
     }
     const variant = backends?.find(b => b.backend === 'variant');
     const title = focusTitle();

@@ -20,7 +20,8 @@ import {h, replace, button, uid} from '../dom.mjs';
 import {icon} from '../icons.mjs';
 import {findSection} from '../store.mjs';
 import {friendlyError, plainTitle} from '../api.mjs';
-import {chatSession, disposeChatSessions, createScrollFollower, mergeTranscript, rowKeys, SPEAKERS} from '../chat.mjs';
+import {chatSession, disposeChatSessions, createScrollFollower, mergeTranscript, rowKeys, SPEAKERS,
+  EFFORT_LABELS, modelSupportsEffort, modelEffortLevels, defaultEffortForModel} from '../chat.mjs';
 import {createRenderClient, ensureStyles, enhanceCode} from '../render-client.mjs';
 import {createComposer, createModelMenu, attachPopover} from '../composer.mjs';
 import {formatClock} from '../timer.mjs';
@@ -30,9 +31,13 @@ import {mountCreate} from './tutor-create.mjs';
 import {mountOffers} from './tutor-offers.mjs';
 import {mountVoice} from './tutor-voice.mjs';
 import {mountSessionPack} from './tutor-pack.mjs';
+import {mount as mountJourney} from './journey.mjs';
 
 function safeSession(win) { try { return win.sessionStorage || null; } catch { return null; } }
+const TUTOR_SURFACE_KEY = 'learning-hub:tutor-surface:v1:';
+const GUIDED_OPEN_KEY = 'learning-hub:tutor-guided:v1:';
 const DEFAULT = '__course_default__';
+const DEFAULT_EFFORT = '__model_default__';
 const FULL_CHAT_SLOT = /^[A-Za-z0-9][A-Za-z0-9._:~@-]{0,199}$/;
 
 /** The dashboard's native chat route for this app-owned slot. The native composer is
@@ -93,6 +98,24 @@ export function modelBlock(s, busy) {
   return '';
 }
 
+/** Why the thinking-effort picker is off, in words for its tooltip; '' when it can be used. */
+export function effortBlock(s, busy, supports) {
+  if (s.phase !== 'ready') return 'Thinking effort can be chosen once the tutor is connected.';
+  if (!s.model) return 'This copy of Learning Hub does not report which model the tutor uses.';
+  if (!supports) return 'This model uses a fixed thinking effort and does not offer selectable effort levels.';
+  if (s.effortBusy) return 'Switching thinking effort…';
+  if (busy) return 'Wait for the tutor to finish answering, then change thinking effort.';
+  return '';
+}
+
+const EFFORT_NOTES = Object.freeze({
+  low: 'Quick, lighter reasoning pass.',
+  medium: 'Balanced reasoning depth and speed.',
+  high: 'Thorough step-by-step reasoning.',
+  xhigh: 'Deep reasoning for hard problems (recommended for Opus).',
+  max: 'Maximum thinking budget.',
+});
+
 /** The composer's mode for a session state: Stop while the turn runs on the host. */
 export function composerMode(session) {
   const s = session.state();
@@ -107,6 +130,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
   const storage = safeSession(win);
   const logId = uid('lh-log'), modelNoteId = uid('lh-model-note');
   let session = null, unsubscribe = null, items = new Map(), cards = new Map(), visible = false, courseId = null;
+  let guidedOpen = false, journeyDispose = null, guidedAlignTimer = 0, guidedAlignUntil = 0;
   let generation = -1, practiceModel = null;
   // Add-on state for the open conversation (R16 hook contract).
   let hookKey = '', hookMods = [], hookLife = null, replySubs = new Set(), replyBaseline = null, fired = new Set(), extras = [];
@@ -167,11 +191,16 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     onInput: text => { if (session) session.setDraft(text); }});
   const {input, note} = composer;
   const modelMenu = createModelMenu({label: 'Tutor model', onOpen: () => { if (session) session.loadModels(); }, onPick: id => pickModel(id)});
+  const effortMenu = createModelMenu({label: 'Thinking effort', kicker: 'Thinking', part: 'effort',
+    hint: 'Choose the thinking effort for this model.',
+    onOpen: () => { if (session) session.loadModels(); },
+    onPick: val => pickEffort(val)});
   const modelNote = h('p', {id: modelNoteId, class: 'lh-model-note', attrs: {'aria-live': 'polite'}, dataset: {part: 'model-note'}});
   const modeMenu = createModelMenu({label: 'Tutor mode', kicker: 'Mode', part: 'mode',
     hint: 'Normal: the tutor explains. Debate: it takes a side, you argue back, and it judges your reasoning.',
     onPick: id => { if (session) session.setTutorMode(id); }});
   composer.tools.appendChild(modelMenu.el);
+  composer.tools.appendChild(effortMenu.el);
   composer.tools.appendChild(modeMenu.el);
   composer.form.insertBefore(modelNote, note);
 
@@ -191,6 +220,10 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     if (!opened) note.textContent = 'The browser blocked the full-chat window. Allow pop-ups for KiroCrew and try again.';
   });
   const headerSlot = h('div', {class: 'lh-chat-tools', dataset: {part: 'header-slot'}});
+  const guidedBtn = button('Guided study', {icon: 'list', attrs: {'aria-expanded': 'false',
+    title: 'Open the saved five-phase Study Loop inside this chat'}});
+  guidedBtn.dataset.part = 'guided-study-button';
+  guidedBtn.addEventListener('click', () => (guidedOpen ? closeGuided({focus: true}) : openGuided({focus: true})));
   const settingsSlot = h('div', {class: 'lh-settings-slot', dataset: {part: 'settings-slot'}});
   const settingsBtn = button('Tutor settings', {icon: 'tools', attrs: {'aria-haspopup': 'dialog'}});
   settingsBtn.dataset.part = 'tutor-settings-button';
@@ -199,7 +232,8 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
   const settings = attachPopover(settingsBtn, settingsPanel);
   const head = h('div', {class: 'lh-chat-head'},
     h('div', null, h('h2', {text: 'Course tutor'}), h('p', {class: 'lh-small', text: 'Your tutor knows this course and your recent practice. Formulas, tables, code and diagrams are shown properly.'})),
-    h('div', {class: 'lh-chat-tools'}, headerSlot, h('span', {class: 'lh-pop-anchor'}, settingsBtn, settingsPanel), fullChat, newChat));
+    h('div', {class: 'lh-chat-tools'}, headerSlot, guidedBtn,
+      h('span', {class: 'lh-pop-anchor'}, settingsBtn, settingsPanel), fullChat, newChat));
   const actions = h('div', {class: 'lh-chat-actions', attrs: {role: 'group', 'aria-label': 'Quick actions'}, dataset: {part: 'actions'}},
     button('Quiz me', {icon: 'target', onClick: () => practise('quiz')}),
     button('Flashcards', {icon: 'note', onClick: () => practise('flashcards')}),
@@ -208,15 +242,116 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     button('My weak areas', {icon: 'chart', onClick: () => showWeakAreas()}));
   const chips = h('div', {class: 'lh-prompts', dataset: {part: 'prompts'}});
   const history = h('ul', {class: 'lh-history', dataset: {part: 'history'}});
+  const guidedHost = h('div', {class: 'lh-tutor-guided-host', dataset: {part: 'guided-tutor'}});
+  const guidedClose = button('Close', {icon: 'close', attrs: {title: 'Close Guided Study and keep this conversation'}});
+  guidedClose.dataset.part = 'guided-study-close';
+  guidedClose.addEventListener('click', () => closeGuided({focus: true}));
+  const guidedShell = h('li', {class: 'lh-guided-inline', hidden: true,
+    attrs: {'aria-label': 'Guided Study conversation card'}, dataset: {part: 'guided-artifact', role: 'artifact'}},
+    h('div', {class: 'lh-guided-inline-head'},
+      h('div', null, h('p', {class: 'lh-kicker', text: 'Study Loop'}),
+        h('p', {class: 'lh-small', text: 'The saved five-phase journey appears here in the conversation. Your tutor and message box stay available.'})),
+      guidedClose),
+  guidedHost);
+  const chatBody = h('div', {class: 'lh-chat-body', dataset: {part: 'tutor-conversation'}},
+    statusBox, log, jump);
   const chat = h('section', {class: 'lh-card lh-chat', attrs: {'aria-label': 'Course tutor'}},
-    head, statusBox, log, jump, actions, composer.form);
+    head, chatBody, actions, composer.form);
   const side = h('aside', {class: 'lh-stack', attrs: {'aria-label': 'Ideas and conversations'}},
     h('div', {class: 'lh-card'}, h('h2', {text: 'Ideas to ask'}), h('p', {class: 'lh-small', text: 'Pick one to put it in the message box. You can change it before sending.'}), chips),
     h('div', {class: 'lh-card'}, h('h2', {text: 'Your conversations'}), h('p', {class: 'lh-small', text: 'Reopen an earlier conversation with this course’s tutor.'}), history));
-  el.appendChild(h('div', {class: 'lh-tutor'}, chat, side));
+  const tutorLayout = h('div', {class: 'lh-tutor', dataset: {guidedOpen: 'false'}}, chat, side);
+  el.appendChild(tutorLayout);
   const follower = createScrollFollower(log, {onChange: following => { if (following) jump.hidden = true; }});
+  const stopGuidedAutoAlign = () => { guidedAlignUntil = 0; };
+  log.addEventListener('pointerdown', stopGuidedAutoAlign);
+  log.addEventListener('wheel', stopGuidedAutoAlign, {passive: true});
+  log.addEventListener('touchstart', stopGuidedAutoAlign, {passive: true});
 
   const pin = () => { if (follower.following()) log.scrollTop = log.scrollHeight; else jump.hidden = false; };
+
+  function storedGuidedOpen(id) {
+    try {
+      return storage?.getItem(GUIDED_OPEN_KEY + id) === 'true'
+        || storage?.getItem(TUTOR_SURFACE_KEY + id) === 'guided';
+    } catch { return false; }
+  }
+
+  function disposeJourney() {
+    if (typeof journeyDispose === 'function') {
+      try { journeyDispose(); } catch { /* the Tutor chat still needs to close */ }
+    }
+    journeyDispose = null;
+    guidedHost.replaceChildren();
+  }
+
+  function placeGuided() {
+    guidedShell.remove();
+    if (guidedOpen) log.appendChild(guidedShell);
+  }
+
+  function alignGuided() {
+    if (!guidedOpen || !guidedShell.isConnected) return;
+    const top = guidedShell.getBoundingClientRect().top - log.getBoundingClientRect().top + log.scrollTop;
+    if (typeof log.scrollTo === 'function') log.scrollTo({top: Math.max(0, top - 4)});
+    else log.scrollTop = Math.max(0, top - 4);
+    guidedShell.dataset.aligned = 'true';
+  }
+
+  function scheduleGuidedAlign() {
+    guidedAlignUntil = Date.now() + 4000;
+    win.clearTimeout(guidedAlignTimer);
+    guidedAlignTimer = 0;
+    alignGuided();
+    if (typeof win.requestAnimationFrame === 'function') win.requestAnimationFrame(alignGuided);
+    guidedAlignTimer = win.setTimeout(() => {
+      guidedAlignTimer = 0;
+      alignGuided();
+    }, 180);
+  }
+
+  function mountGuided() {
+    if (!visible || !guidedOpen || journeyDispose) return;
+    journeyDispose = mountJourney(guidedHost, ctx, {embedded: true, onReady: scheduleGuidedAlign});
+  }
+
+  function openGuided({focus = false, remember = true} = {}) {
+    guidedOpen = true;
+    follower.stopFollowing();
+    guidedShell.hidden = false;
+    guidedBtn.setAttribute('aria-expanded', 'true');
+    guidedBtn.setAttribute('aria-pressed', 'true');
+    tutorLayout.dataset.guidedOpen = 'true';
+    side.hidden = true;
+    if (session) session.setActive(visible);
+    mountGuided();
+    placeGuided();
+    scheduleGuidedAlign();
+    if (focus) guidedBtn.focus({preventScroll: true});
+    if (remember && courseId) {
+      try { storage?.setItem(GUIDED_OPEN_KEY + courseId, 'true'); } catch { /* storage denied */ }
+    }
+  }
+
+  function closeGuided({focus = false, remember = true} = {}) {
+    guidedOpen = false;
+    guidedAlignUntil = 0;
+    win.clearTimeout(guidedAlignTimer);
+    guidedAlignTimer = 0;
+    guidedShell.hidden = true;
+    guidedBtn.setAttribute('aria-expanded', 'false');
+    guidedBtn.setAttribute('aria-pressed', 'false');
+    tutorLayout.dataset.guidedOpen = 'false';
+    side.hidden = false;
+    disposeJourney();
+    guidedShell.remove();
+    if (session) session.setActive(visible);
+    follower.toBottom();
+    if (focus) guidedBtn.focus({preventScroll: true});
+    if (remember && courseId) {
+      try { storage?.setItem(GUIDED_OPEN_KEY + courseId, 'false'); } catch { /* storage denied */ }
+    }
+  }
 
   /** A bubble and a promise of its render ({render, bubble}); the learner's own text stays text. */
   function bubbleFor(row) {
@@ -280,6 +415,8 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       }
       const streaming = rows.length && rows[rows.length - 1].role === 'streaming';
       typing.hidden = !(s.awaiting && !s.pending.length && !streaming);
+      placeGuided();
+      if (guidedOpen && Date.now() < guidedAlignUntil) alignGuided();
       log.appendChild(typing);
     });
     if (!follower.following() && rows.length) jump.hidden = false;
@@ -291,6 +428,8 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     if (s.everRead && !s.rows.length && !s.pending.length) {
       follower.update(() => log.replaceChildren(h('li', {class: 'lh-small', dataset: {part: 'empty'}, text: 'No messages yet. Ask your first question below.'}),
         ...extras.map(x => x.li)));
+      placeGuided();
+      if (guidedOpen && Date.now() < guidedAlignUntil) alignGuided();
       items.clear();
       return {rows: [], keys: []};
     }
@@ -319,8 +458,54 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     input.placeholder = s.tutorMode === 'debate' ? 'Ask a question to debate, or argue your side' : 'Ask about this section';
   }
 
+  /** Per-model thinking effort selector, automatically synced to the active model's KiroCrew config. */
+  function renderEffort(s) {
+    const row = s.models.find(m => m.id === s.model) || null;
+    const supports = modelSupportsEffort(s.model, row);
+    const blocked = effortBlock(s, session.busy(), supports);
+    if (!supports && s.model) {
+      effortMenu.update({
+        items: [{id: DEFAULT_EFFORT, label: 'Standard (fixed by model)', short: 'Standard'}],
+        value: DEFAULT_EFFORT,
+        disabled: true,
+        reason: blocked,
+        state: 'unsupported',
+      });
+      return;
+    }
+    const levels = modelEffortLevels(s.model, row, s.effortLevels);
+    const rec = defaultEffortForModel(s.model, row, s.defaultEffort);
+    const recLabel = EFFORT_LABELS[rec] || rec || 'Default';
+    const list = [
+      {
+        id: DEFAULT_EFFORT,
+        label: `Model default (${recLabel})`,
+        short: `Default (${recLabel})`,
+        note: 'Use KiroCrew’s recommended thinking effort for this model.',
+      },
+      ...levels.map(lvl => ({
+        id: lvl,
+        label: EFFORT_LABELS[lvl] || lvl,
+        short: EFFORT_LABELS[lvl] || lvl,
+        note: EFFORT_NOTES[lvl] || '',
+      })),
+    ];
+    const activeVal = s.reasoningEffort && levels.includes(s.reasoningEffort) ? s.reasoningEffort : DEFAULT_EFFORT;
+    effortMenu.update({
+      items: list,
+      value: activeVal,
+      disabled: !!blocked,
+      reason: blocked,
+      state: !s.model ? 'unsupported' : (s.effortBusy ? 'switching' : 'ready'),
+    });
+  }
+
   function pickModel(id) {
     if (session) session.setModel(id === DEFAULT ? null : id).then(() => renderState(session.state()));
+  }
+
+  function pickEffort(val) {
+    if (session) session.setEffort(!val || val === DEFAULT_EFFORT ? '' : val).then(() => renderState(session.state()));
   }
 
   function renderHistory(s) {
@@ -368,9 +553,11 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     note.textContent = s.notice || (s.awaiting ? 'The tutor is answering. Press Stop to end the reply, or type your next message meanwhile.' : '');
     note.dataset.tone = s.lock ? 'warning' : '';
     renderModel(s);
+    renderEffort(s);
     renderMode(s);
     renderHistory(s);
     syncHooks(s, drawn);
+    if (guidedOpen) mountGuided();
   }
 
   /* ----- add-ons (R16 hook contract) ----- */
@@ -553,6 +740,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
   function bindCourse(id) {
     if (unsubscribe) unsubscribe();
     if (session) session.setActive(false);
+    disposeJourney();
     destroyHooks();
     for (const card of cards.values()) card.dispose();
     items = new Map(); cards = new Map(); log.replaceChildren(); courseId = id; practiceModel = null;
@@ -561,8 +749,11 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     composer.setValue(session.state().draft);
     unsubscribe = session.subscribe(renderState);
     renderState(session.state());
-    session.setActive(visible);
-    follower.toBottom();
+    if (storedGuidedOpen(id)) openGuided({remember: false});
+    else {
+      closeGuided({remember: false});
+      follower.toBottom();
+    }
   }
 
   function onState(st, prev) {
@@ -571,8 +762,21 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     if (courseId !== st.course.id) { visible = nowVisible; bindCourse(st.course.id); }
     else if (nowVisible !== visible) {
       visible = nowVisible;
-      session.setActive(visible);
-      if (visible) { pin(); composer.setValue(session.state().draft); }
+      if (visible) {
+        if (guidedOpen) openGuided({remember: false});
+        if (session) session.setActive(true);
+        pin();
+        composer.setValue(session.state().draft);
+      } else {
+        session.setActive(false);
+        disposeJourney();
+      }
+    }
+    const intent = st.tutorIntent === 'guided' || st.tutorIntent === 'chat' ? st.tutorIntent : '';
+    if (nowVisible && intent) {
+      if (intent === 'guided') openGuided({focus: true});
+      else { closeGuided(); input.focus(); }
+      store.set({tutorIntent: null});
     }
     if (!prev || st.route !== prev.route || st.course.outline !== prev.course?.outline) renderChips(st);
   }
@@ -582,11 +786,12 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
   return () => {
     offStore();
     stopElapsed();
+    disposeJourney();
     if (unsubscribe) unsubscribe();
     destroyHooks();
     for (const card of cards.values()) card.dispose();
     follower.dispose();
-    modelMenu.destroy(); modeMenu.destroy(); settings.destroy(); composer.destroy();
+    modelMenu.destroy(); effortMenu.destroy(); modeMenu.destroy(); settings.destroy(); composer.destroy();
     disposeChatSessions(api);
   };
 }

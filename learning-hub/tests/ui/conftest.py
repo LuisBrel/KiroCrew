@@ -52,6 +52,12 @@ def _candidates():
     for pattern in ('ms-playwright/chromium_headless_shell-*/chrome-*/headless_shell*',
                     'ms-playwright/chromium-*/chrome-*/chrome*'):
         found += sorted(glob.glob(os.path.join(base, pattern)), reverse=True)
+    # macOS may have Chrome available while the Playwright-managed bundle has not
+    # been downloaded. Chrome is Chromium-compatible and keeps interaction tests
+    # runnable instead of silently treating UI coverage as unavailable.
+    chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+    if os.path.isfile(chrome) and os.access(chrome, os.X_OK):
+        found.append(chrome)
     return [p for p in found if os.path.isfile(p) and os.access(p, os.X_OK)]
 
 
@@ -96,7 +102,9 @@ class Harness:
         return self.page
 
     def non_file_requests(self):
-        return [u for u in self.requests if not u.startswith('file:')]
+        # blob: URLs here are page-local objects (for example the sandboxed guide
+        # preview), not network traffic.
+        return [u for u in self.requests if not u.startswith(('file:', 'blob:'))]
 
     def app_errors(self, allow_missing=()):
         """Console errors, minus a missing-module load for a view not built yet."""

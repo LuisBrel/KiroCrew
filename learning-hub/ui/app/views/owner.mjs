@@ -8,6 +8,7 @@ import {friendlyError, plainTitle} from '../api.mjs';
 import {ensureC2Styles} from '../quiz.mjs';
 import {normalizeContent, jobTitle, contentFileUrl, CANDIDATE_TEXT} from '../content-studio.mjs';
 import {normalizeMedia} from './library.mjs';
+import {createCustomSelect} from '../select-menu.mjs';
 
 export const MAX_CONCEPTS = 10;
 const HASH = /^[0-9a-f]{64}$/;
@@ -106,11 +107,15 @@ export function shareSection(ctx, state, rerender) {
   // U62: relations are reachable from the form.
   const relations = d.concepts.length > 1 ? h('fieldset', {class: 'lh-concept', dataset: {part: 'relations'}},
     h('legend', {class: 'lh-label', text: 'How these concepts connect (optional)'}),
-    d.relations.map((r, i) => h('div', {class: 'lh-field-row'},
-      h('select', {class: 'lh-select', attrs: {'aria-label': `Link ${i + 1}: from`}, onChange: e => { r.source = Number(e.target.value); }}, d.concepts.map((c, j) => h('option', {value: String(j), text: c.name || `Concept ${j + 1}`, selected: j === r.source}))),
-      h('input', {class: 'lh-input', value: r.type, maxlength: 100, placeholder: 'for example: is a special case of', attrs: {'aria-label': `Link ${i + 1}: how they connect`}, onInput: e => { r.type = e.target.value; }}),
-      h('select', {class: 'lh-select', attrs: {'aria-label': `Link ${i + 1}: to`}, onChange: e => { r.target = Number(e.target.value); }}, d.concepts.map((c, j) => h('option', {value: String(j), text: c.name || `Concept ${j + 1}`, selected: j === r.target}))),
-      button(`Remove link ${i + 1}`, {onClick: () => { d.relations.splice(i, 1); rerender(); }}))),
+    d.relations.map((r, i) => {
+      const from = h('select', {class: 'lh-select', attrs: {'aria-label': `Link ${i + 1}: from`}, onChange: e => { r.source = Number(e.target.value); }}, d.concepts.map((c, j) => h('option', {value: String(j), text: c.name || `Concept ${j + 1}`, selected: j === r.source})));
+      const to = h('select', {class: 'lh-select', attrs: {'aria-label': `Link ${i + 1}: to`}, onChange: e => { r.target = Number(e.target.value); }}, d.concepts.map((c, j) => h('option', {value: String(j), text: c.name || `Concept ${j + 1}`, selected: j === r.target})));
+      return h('div', {class: 'lh-field-row'},
+        createCustomSelect(from, {label: `Link ${i + 1}: from`, part: `link-${i}-from`, compact: true}).el,
+        h('input', {class: 'lh-input', value: r.type, maxlength: 100, placeholder: 'for example: is a special case of', attrs: {'aria-label': `Link ${i + 1}: how they connect`}, onInput: e => { r.type = e.target.value; }}),
+        createCustomSelect(to, {label: `Link ${i + 1}: to`, part: `link-${i}-to`, compact: true}).el,
+        button(`Remove link ${i + 1}`, {onClick: () => { d.relations.splice(i, 1); rerender(); }}));
+    }),
     button('Add a link', {onClick: () => { d.relations.push({source: 0, target: 1, type: '', explanation: ''}); rerender(); }})) : null;
   const send = button(state.busy ? 'Preparing…' : 'Prepare the snapshot for review', {primary: true, onClick: prepare});
   send.disabled = state.busy;

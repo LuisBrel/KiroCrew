@@ -21,6 +21,63 @@ export const PUSH_MIN_GAP_MS = 250;
 /** Tutor modes for one learner message (R17 K9, G2; backend/tutor_modes.py MODES). 'default' goes
  * on the wire as no mode at all, so a normal turn is sent exactly as before. */
 export const TUTOR_MODES = Object.freeze(['default', 'debate']);
+/** Thinking effort levels supported by KiroCrew (kiro_crew/effort.py EFFORT_LEVELS). */
+export const EFFORT_LEVELS = Object.freeze(['low', 'medium', 'high', 'xhigh', 'max']);
+export const EFFORT_LABELS = Object.freeze({
+  low: 'Low',
+  medium: 'Medium',
+  high: 'High',
+  xhigh: 'Extra high',
+  max: 'Max',
+});
+
+/** Whether a model supports thinking effort (mirrors kiro_crew/effort.py::model_supports_effort
+ * plus any explicit capabilities advertised on GET /api/models rows). */
+export function modelSupportsEffort(modelId, modelRow = null) {
+  if (!modelId || typeof modelId !== 'string') return false;
+  const low = modelId.trim().toLowerCase();
+  if (!low || low === 'auto') return false;
+  if (modelRow && typeof modelRow === 'object') {
+    if (typeof modelRow.supportsEffort === 'boolean') return modelRow.supportsEffort;
+    if (typeof modelRow.supports_effort === 'boolean') return modelRow.supports_effort;
+    if (Array.isArray(modelRow.effortLevels) && modelRow.effortLevels.length > 0) return true;
+    if (Array.isArray(modelRow.effort_levels) && modelRow.effort_levels.length > 0) return true;
+  }
+  if (low.includes('haiku')) return false;
+  const bare = low.includes('::') ? low.split('::', 2)[1] : low;
+  if (bare.includes('flash')) return false;
+  return ['opus', 'sonnet', 'fable', 'gpt', 'o1', 'o3', 'o4', 'reasoner', 'r1', 'qwq', 'thinking', 'model-deep', 'model-default']
+    .some(tok => bare.includes(tok));
+}
+
+/** Recommended default thinking effort for a model (mirrors kiro_crew/effort.py guidance:
+ * xhigh for Opus/Fable, high for Sonnet/GPT). */
+export function defaultEffortForModel(modelId, modelRow = null, fallback = '') {
+  const fb = typeof fallback === 'string' ? fallback.trim().toLowerCase() : '';
+  if (fb && EFFORT_LEVELS.includes(fb)) return fb;
+  const rowDef = typeof (modelRow?.defaultEffort || modelRow?.default_effort) === 'string'
+    ? String(modelRow.defaultEffort || modelRow.default_effort).trim().toLowerCase() : '';
+  if (rowDef && EFFORT_LEVELS.includes(rowDef)) return rowDef;
+  const low = String(modelId || '').toLowerCase();
+  if (low.includes('opus') || low.includes('fable')) return 'xhigh';
+  if (low.includes('sonnet') || low.includes('gpt') || low.includes('o1') || low.includes('o3') || low.includes('o4') || low.includes('deep')) return 'high';
+  return 'medium';
+}
+
+/** Supported thinking effort levels for *modelId* from KiroCrew's model row or session levels. */
+export function modelEffortLevels(modelId, modelRow = null, sessionLevels = null) {
+  if (!modelSupportsEffort(modelId, modelRow)) return [];
+  const rowLevels = modelRow?.effortLevels || modelRow?.effort_levels || modelRow?.supported_effort_levels;
+  if (Array.isArray(rowLevels) && rowLevels.length) {
+    const valid = rowLevels.map(v => String(v || '').trim().toLowerCase()).filter(v => EFFORT_LEVELS.includes(v));
+    if (valid.length) return valid;
+  }
+  if (Array.isArray(sessionLevels) && sessionLevels.length) {
+    const valid = sessionLevels.map(v => String(v || '').trim().toLowerCase()).filter(v => EFFORT_LEVELS.includes(v));
+    if (valid.length) return valid;
+  }
+  return EFFORT_LEVELS.slice();
+}
 const SAFE_SLOT = /^[A-Za-z0-9][A-Za-z0-9._:~@-]{0,199}$/;
 export const SPEAKERS = Object.freeze({user: 'You', assistant: 'Tutor', streaming: 'Tutor'});
 const NON_MESSAGES = new Set(['done', 'queue']);
@@ -137,6 +194,7 @@ export function createScrollFollower(el, {slack = FOLLOW_SLACK_PX, onChange} = {
     following: () => follow,
     /** Call around a DOM update: keeps the bottom pinned when the learner was there. */
     update(mutate) { const pinned = follow; mutate(); if (pinned) el.scrollTop = el.scrollHeight; return pinned; },
+    stopFollowing() { follow = false; if (onChange) onChange(false); },
     toBottom() { el.scrollTop = el.scrollHeight; follow = true; if (onChange) onChange(true); },
     dispose() { el.removeEventListener('scroll', onScroll); },
   };
@@ -175,7 +233,14 @@ export const TUTOR_TOOL_NAMES = Object.freeze([
 
 /** True when *name* is one of the course server's own tools. */
 export function isOwnCourseTool(name) {
-  return TUTOR_TOOL_NAMES.includes(String(name || ''));
+  const value = String(name || '').trim();
+  if (TUTOR_TOOL_NAMES.includes(value)) return true;
+  // KiroCrew reports native MCP approvals with the server-qualified name, for
+  // example mcp__learning-hub_math-analysis__resume_learning. Recognise only
+  // this app's course servers; host tools (bash, spawn_run, computer_*, …) stay
+  // human-approval-only.
+  const match = /^mcp__learning-hub(?:_|--)[a-z0-9-]+__([a-z0-9_]+)$/.exec(value);
+  return !!match && TUTOR_TOOL_NAMES.includes(match[1]);
 }
 
 /** The server's own sentence for a refused request, from whichever shape the transport
@@ -236,7 +301,19 @@ export function normalizeModels(raw) {
     const given = [r.display_name, r.name].find(v => typeof v === 'string' && v.trim());
     const fallback = routed ? id.replace('::', ' · ') : id;
     const label = (given || fallback).trim().slice(0, 80);
-    out.push({id, routed, label, note: typeof r.description === 'string' ? r.description.trim().slice(0, 160) : ''});
+    const entry = {id, routed, label, note: typeof r.description === 'string' ? r.description.trim().slice(0, 160) : ''};
+    if (typeof r.supports_effort === 'boolean') entry.supportsEffort = r.supports_effort;
+    else if (typeof r.supportsEffort === 'boolean') entry.supportsEffort = r.supportsEffort;
+    const rawLevels = r.effort_levels || r.supported_effort_levels || r.effortLevels;
+    if (Array.isArray(rawLevels) && rawLevels.length) {
+      const levels = rawLevels.map(x => String(x || '').trim().toLowerCase()).filter(x => EFFORT_LEVELS.includes(x));
+      if (levels.length) entry.effortLevels = levels;
+    }
+    const rawDef = r.default_effort || r.reasoning_effort || r.defaultEffort;
+    if (typeof rawDef === 'string' && EFFORT_LEVELS.includes(rawDef.trim().toLowerCase())) {
+      entry.defaultEffort = rawDef.trim().toLowerCase();
+    }
+    out.push(entry);
   }
   // Routed routes first: they are the ones that do not spend the owner's Kiro allowance,
   // so they are what a learner should reach for. The account's own models keep their order.
@@ -261,7 +338,9 @@ export function createChatSession({api, courseId, win = globalThis, storage = nu
   const s = {courseId, phase: 'idle', error: '', slot: null, sessionId: null, rows: [], running: false, pending: [],
     awaiting: false, awaitSince: 0, sending: false, lock: null, notice: '', draft: readDraft(storage, courseId),
     everRead: false, readError: '', known: null, inline: [], reading: false,
-    model: null, defaultModel: null, models: [], modelsState: 'idle', modelBusy: false, history: [], generation: 0,
+    model: null, defaultModel: null, models: [], modelsState: 'idle', modelBusy: false,
+    reasoningEffort: '', defaultEffort: '', effortLevels: EFFORT_LEVELS.slice(), effortBusy: false,
+    history: [], generation: 0,
     stopping: false, stoppedTurn: false, tutorMode: 'default', approval: null, approvalBusy: false,
     autoApproved: new Set()};
   const listeners = new Set();
@@ -269,12 +348,12 @@ export function createChatSession({api, courseId, win = globalThis, storage = nu
   const emit = () => { for (const fn of Array.from(listeners)) { try { fn(s); } catch (e) { queueMicrotask(() => { throw e; }); } } };
 
   function canSend() {
-    return s.phase === 'ready' && s.everRead && !s.awaiting && !s.lock && !s.sending && !s.readError && !s.modelBusy;
+    return s.phase === 'ready' && s.everRead && !s.awaiting && !s.lock && !s.sending && !s.readError && !s.modelBusy && !s.effortBusy;
   }
-  const busy = () => s.awaiting || s.sending || !!s.lock || s.running || s.modelBusy;
+  const busy = () => s.awaiting || s.sending || !!s.lock || s.running || s.modelBusy || s.effortBusy;
   /** Stop is offered while this conversation's turn runs on the host (after Send was accepted). */
   function canStop() {
-    return s.phase === 'ready' && !!s.slot && (s.awaiting || s.running) && !s.sending && !s.lock && !s.stopping && !s.modelBusy;
+    return s.phase === 'ready' && !!s.slot && (s.awaiting || s.running) && !s.sending && !s.lock && !s.stopping && !s.modelBusy && !s.effortBusy;
   }
 
   async function refreshArtifacts(initial) {
@@ -303,6 +382,10 @@ export function createChatSession({api, courseId, win = globalThis, storage = nu
     rows = settleStopped(rows, running);
     s.pending = mergeTranscript(rows, s.pending).waiting;
     s.rows = rows; s.running = running; s.everRead = true;
+    if (data && typeof data.reasoning_effort === 'string' && !s.effortBusy) {
+      const slotEffort = data.reasoning_effort.trim().toLowerCase();
+      if (!slotEffort || EFFORT_LEVELS.includes(slotEffort)) s.reasoningEffort = slotEffort;
+    }
     // The host projects any pending tool approval on this same slot row; the learner answers it
     // from here (tutor view) instead of having to find the conversation in KiroCrew.
     s.approval = approvalFrom(data);
@@ -343,7 +426,18 @@ export function createChatSession({api, courseId, win = globalThis, storage = nu
     const mine = epoch;
     s.reading = true;
     try {
-      const data = await api.get(slotPath(s.slot));
+      let data = await api.get(slotPath(s.slot));
+      // KiroCrew's individual slot read carries the transcript and running state;
+      // its slot-list projection carries pending tool approval. Merge the latter
+      // only while a turn can be waiting so idle polling keeps its smaller wire cost.
+      if (!s.everRead || s.awaiting || s.running || data?.running || s.approval) {
+        try {
+          const rows = await api.get('/api/chat/slots');
+          const row = Array.isArray(rows) ? rows.find(item => item && item.key === s.slot) : null;
+          if (row) data = {...data, pending_approval: row.pending_approval,
+            pending_approval_info: row.pending_approval_info};
+        } catch { /* the transcript read still remains usable */ }
+      }
       if (disposed || mine !== epoch) return; // began before a send: stale, never applied (C13)
       apply(normalizeRows(data), !!data?.running, data);
       s.readError = '';
@@ -394,6 +488,13 @@ export function createChatSession({api, courseId, win = globalThis, storage = nu
       // The gateway names the model this course's tutor runs (R15 G4); older gateways do not.
       s.model = typeof t.model === 'string' && t.model ? t.model : null;
       s.defaultModel = typeof t.default_model === 'string' && t.default_model ? t.default_model : s.model;
+      s.reasoningEffort = typeof t.reasoning_effort === 'string' && EFFORT_LEVELS.includes(t.reasoning_effort.trim().toLowerCase())
+        ? t.reasoning_effort.trim().toLowerCase() : '';
+      s.defaultEffort = typeof t.default_reasoning_effort === 'string' && EFFORT_LEVELS.includes(t.default_reasoning_effort.trim().toLowerCase())
+        ? t.default_reasoning_effort.trim().toLowerCase() : '';
+      s.effortLevels = Array.isArray(t.effort_levels) && t.effort_levels.length
+        ? t.effort_levels.map(x => String(x || '').trim().toLowerCase()).filter(x => EFFORT_LEVELS.includes(x))
+        : EFFORT_LEVELS.slice();
       s.phase = 'ready'; emit();
       await refreshArtifacts(true);
       await poll();
@@ -486,7 +587,8 @@ export function createChatSession({api, courseId, win = globalThis, storage = nu
     win.clearTimeout(timer);
     Object.assign(s, {phase: 'idle', error: '', slot: null, sessionId: null, rows: [], pending: [], running: false,
       awaiting: false, lock: null, notice: '', everRead: false, readError: '', known: null, inline: [],
-      model: null, defaultModel: null, stopping: false, stoppedTurn: false, generation: s.generation + 1});
+      model: null, defaultModel: null, reasoningEffort: '', defaultEffort: '', effortBusy: false,
+      stopping: false, stoppedTurn: false, generation: s.generation + 1});
     win.clearTimeout(stopTimer);
     emit();
     await bind(sessionId);
@@ -542,6 +644,13 @@ export function createChatSession({api, courseId, win = globalThis, storage = nu
     try {
       await api.post(paths.tutorModel(courseId), {slot_key: s.slot, model: target === s.defaultModel ? null : target});
       s.model = target;
+      const targetRow = s.models.find(m => m.id === target) || null;
+      if (!modelSupportsEffort(target, targetRow)) {
+        s.reasoningEffort = '';
+      } else {
+        const validLevels = modelEffortLevels(target, targetRow, s.effortLevels);
+        if (s.reasoningEffort && !validLevels.includes(s.reasoningEffort)) s.reasoningEffort = '';
+      }
       s.notice = `The tutor now answers with ${labelFor(target)}.`;
     } catch {
       try { await api.post(paths.slotModel(s.slot), {model: before}); } catch { /* the next resume restores it */ }
@@ -550,6 +659,50 @@ export function createChatSession({api, courseId, win = globalThis, storage = nu
     s.modelBusy = false;
     emit();
     return s.model === target;
+  }
+
+  /** Switch THIS conversation's thinking effort (reasoning_effort) through the host's own
+   * POST /api/chat/slots/{slot}/reasoning-effort endpoint and persist it for this course slot. */
+  async function setEffort(choice) {
+    const raw = typeof choice === 'string' ? choice.trim().toLowerCase() : '';
+    const target = raw && EFFORT_LEVELS.includes(raw) ? raw : '';
+    if (s.phase !== 'ready' || !s.slot || !s.model || target === (s.reasoningEffort || '') || busy()) return false;
+    const row = s.models.find(m => m.id === s.model) || null;
+    if (!modelSupportsEffort(s.model, row)) return false;
+    const allowed = modelEffortLevels(s.model, row, s.effortLevels);
+    if (target && !allowed.includes(target)) return false;
+    const before = s.reasoningEffort || '';
+    s.effortBusy = true; s.notice = ''; emit();
+    try {
+      const out = await api.post(paths.slotEffort(s.slot), {reasoning_effort: target});
+      if (out && out.ok === false) throw new ApiError('server', out.error || 'Thinking effort could not be changed.');
+    } catch (err) {
+      const status = Number(err?.status ?? err?.cause?.status) || 0;
+      s.effortBusy = false;
+      s.notice = status === 409 ? 'The tutor is still answering. Change thinking effort when it has finished.'
+        : status === 400 ? 'KiroCrew does not accept that thinking effort for this model.' : friendlyError(err);
+      emit();
+      return false;
+    }
+    try {
+      await api.post(paths.tutorEffort(courseId), {slot_key: s.slot, reasoning_effort: target || null});
+    } catch (err) {
+      const status = Number(err?.status ?? err?.cause?.status) || 0;
+      if (status !== 404) {
+        try { await api.post(paths.slotEffort(s.slot), {reasoning_effort: before}); } catch { /* ignore */ }
+        s.effortBusy = false;
+        s.notice = 'Thinking effort could not be saved for this course.';
+        emit();
+        return false;
+      }
+    }
+    s.reasoningEffort = target;
+    const rec = defaultEffortForModel(s.model, row, s.defaultEffort);
+    const word = target ? (EFFORT_LABELS[target] || target) : `Default (${EFFORT_LABELS[rec] || rec})`;
+    s.notice = `Thinking effort set to ${word} for ${labelFor(s.model)}.`;
+    s.effortBusy = false;
+    emit();
+    return true;
   }
 
   /** Answer the tutor's pending tool request from inside the app.
@@ -597,7 +750,7 @@ export function createChatSession({api, courseId, win = globalThis, storage = nu
     canSend,
     canStop,
     busy,
-    bind, poll, send, stop, reopen, startNew, loadModels, setModel, setTutorMode, decideApproval,
+    bind, poll, send, stop, reopen, startNew, loadModels, setModel, setEffort, setTutorMode, decideApproval,
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     setDraft(text) { s.draft = String(text ?? ''); writeDraft(storage, courseId, s.draft); },
     setActive(on) {

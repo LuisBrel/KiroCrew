@@ -293,8 +293,14 @@ def tutor_request(kind, topic, prompt, course, *, scope=None, styles_keys=None, 
         sentence = generators.deck_request(want, deck_size_keys, topic, focus)
         return (f'{sentence} and save it with save_practice_set (kind "{kind}"{where}), '
                 f'so it opens here in the chat.')
-    noun = "a deck of 10 flashcards" if kind == "flashcards" else "a short quiz of 5 questions with model answers"
-    return (f'Please write {noun} on "{topic}"{focus} from my course sources and save it with save_practice_set '
+    noun = ("a deck of 10 flashcards" if kind == "flashcards" else
+            "a six-question mixed assessment with one single_choice, multiple_select, matching, ordering, "
+            "numeric and open_response item")
+    contract = ("" if kind == "flashcards" else
+                ' Give every item a model answer and an assessment object: options/correct for choice types; '
+                'left/right/correct for matching; steps/correct_order for ordering; target/tolerance/unit '
+                'for numeric; rubric criteria with id, label, weight and observable evidence for open_response.')
+    return (f'Please write {noun} on "{topic}"{focus} from my course sources.{contract} Save it with save_practice_set '
             f'(kind "{kind}"{where}), so it opens here in the chat.')
 
 

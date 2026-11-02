@@ -18,6 +18,9 @@ import study_timer
 import content_routes
 import render_bridge
 import tutor_routes
+import assessment
+import study_loop
+import library
 from tutor_engine import STAGES
 
 from media import delete_media, list_jobs, list_media, review_media, video_bytes, video_file
@@ -55,7 +58,7 @@ def render_route(parts):
 def needs_hub(parts):
     """False for the F7 routes that never read the Learning Protocol, so the guide,
     practice and content studio answer before the protocol is configured."""
-    if content_routes.handles(parts) or render_route(parts):
+    if content_routes.handles(parts) or library.handles(parts) or render_route(parts) or (parts and parts[0] == "study-loop"):
         return False
     if parts[:1] == ["practice"] or parts[:2] == ["tutor", "proposals"] or parts == ["tutor", "settings"]:
         return False
@@ -84,11 +87,22 @@ def dispatch(hub, method, target, payload):
         parts.pop(0)
     if parts and parts[0] == "study":
         return dispatch_study(hub, method, parts[1:], payload, parsed.query)
+    if parts and parts[0] == "study-loop":
+        return study_loop.dispatch(method, parts, payload)
+    if parts == ["practice", "assessments", "grade"]:
+        if method != "POST":
+            raise KeyError("Unknown route")
+        if payload is None or set(payload) != {"course_id", "set_id", "card_id", "response"}:
+            raise ValueError("An assessment grade request needs course_id, set_id, card_id and response")
+        return assessment.grade_and_review(payload["course_id"], payload["set_id"],
+                                           payload["card_id"], payload["response"])
     # F7 (PLAN 5.3): each provider's dispatcher validates its own course, body and query.
     if tutor_routes.handles(parts):
         return tutor_routes.dispatch_tutor(hub, method, parts, payload, parsed.query)
     if content_routes.handles(parts):
         return content_routes.dispatch_content(hub, method, parts, payload, parsed.query)
+    if library.handles(parts):
+        return library.dispatch(method, parts, payload, parsed.query)
     if render_route(parts):
         return render_bridge.dispatch_render(hub, method, parts, payload, parsed.query)
     if parts == ["degree"] and method == "GET":
@@ -104,11 +118,27 @@ def dispatch(hub, method, target, payload):
         catalog = hub.catalog()
         rows = catalog.get("courses", []) if isinstance(catalog, dict) else catalog
         result = []
+        done_statuses = {"done", "complete", "completed", "mastered", "passed"}
         for row in rows:
             cid = row.get("id", row.get("course_id"))
             view = course_view(hub, cid)
+            outline = view.get("outline") or {}
+            if outline.get("state") != "ready":
+                outline = course_outline(cid)
+            units = outline.get("units") if isinstance(outline.get("units"), list) else []
+            sec_ids = [s.get("id") for u in units if isinstance(u, dict) for s in (u.get("sections") or []) if isinstance(s, dict) and s.get("id")]
+            topics_map = view.get("topics") if isinstance(view.get("topics"), dict) else {}
+            if sec_ids:
+                sec_total = len(sec_ids)
+                sec_done = sum(1 for sid in sec_ids if str((topics_map.get(sid) or {}).get("status") or "").lower() in done_statuses)
+            else:
+                leaf_topics = [t for t in topics_map.values() if isinstance(t, dict) and t.get("kind") != "unit"]
+                sec_total = len(leaf_topics)
+                sec_done = sum(1 for t in leaf_topics if str(t.get("status") or "").lower() in done_statuses)
             result.append({**row, "id": cid, "checkpoint": view["checkpoint"],
                 "current_topic": view["progress"].get("current_topic"),
+                "sections_done": sec_done,
+                "sections_total": sec_total,
                 "study": {k: view["study"][k] for k in ("all_time_minutes", "this_week_minutes", "last_studied_at", "completed_focus_sessions", "unverified_open_sessions", "reviews_overdue")},
                 "timer_active": bool(view["study"].get("timer")),
                 "source_status": "incomplete" if any(s["status"]=="missing" for s in view["sources"]) else ("available" if any(s["status"]=="registered" for s in view["sources"]) else "not registered"),

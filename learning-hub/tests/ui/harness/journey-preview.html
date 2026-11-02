@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Learning Hub guided study preview</title>
+  <link rel="stylesheet" href="../../../ui/app/lh.css">
+</head>
+<body>
+  <main id="app" class="lh-app"></main>
+  <script type="module">
+    import {createDialogs, createToaster} from '../../../ui/app/dom.mjs?journey=2';
+    import {mount} from '../../../ui/app/views/journey.mjs?journey=2';
+
+    const root = document.getElementById('app');
+    window.addEventListener('error', e => { root.dataset.previewError = String(e.error || e.message); });
+    window.addEventListener('unhandledrejection', e => { root.dataset.previewError = String(e.reason || 'rejected'); });
+    const loop = {
+      loop_id: 'loop-1111111111111111', course_id: 'computer-vision', scope: 'section:s-1-1',
+      title: 'Images as measurements', phase: 'warm_up', entered_at: '2026-10-31T12:00:00Z',
+      created_at: '2026-10-31T12:00:00Z', updated_at: '2026-10-31T12:00:00Z', events: [],
+      warmup: {completed: false, checked: false, correct: 0, total: 3, answers: {}, feedback: {}, exercise: {
+        left: [{id: 'l1', text: 'Pixel'}, {id: 'l2', text: 'Resolution'}, {id: 'l3', text: 'Colour channel'}],
+        right: [{id: 'r2', text: 'How many pixels fit across an image'},
+                {id: 'r1', text: 'One sample in the image grid'},
+                {id: 'r3', text: 'One component such as red, green or blue'}],
+        correct: {l1: 'r1', l2: 'r2', l3: 'r3'}}},
+      reading: {}, deep_dive: {turns: []}, quiz: {}, summary: null,
+    };
+    const state = {
+      route: {course: 'computer-vision', unit: 'unit-1', section: 'sec-1-1', view: 'tutor'},
+      courses: {list: [{id: 'computer-vision', title: 'Introduction to Computer Vision'}]},
+      course: {id: 'computer-vision', state: 'ready',
+        outline: {units: [{id: 'unit-1', title: 'Image foundations', sections: [{id: 'sec-1-1', title: 'Images as measurements'}]}]}},
+    };
+    const store = {
+      get: () => state,
+      subscribe: () => () => {},
+      set: patch => Object.assign(state, patch),
+    };
+    const api = {
+      paths: {studyLoop: () => '/study-loop/computer-vision',
+        studyLoopEvent: () => '/study-loop/computer-vision/loop-1111111111111111/event',
+        practice: () => '/courses/computer-vision/practice',
+        guide: () => '/guide/computer-vision'},
+      get: async path => path.includes('/study-loop/')
+        ? {status: 'ready', loop}
+        : path.includes('/guide/')
+          ? {guide: 'built', filename: 'Computer_Vision_Study_Guide.html', bytes: 756,
+            html: '<!doctype html><html><body style="font:16px/1.6 Georgia,serif;padding:24px"><h1>Images as measurements</h1><p>A pixel is one sample in an image grid. Resolution sets how many samples fit across the image.</p><h2>Key idea</h2><p>An image is a measurement of light, not a perfect copy of the scene.</p></body></html>'}
+        : {sets: [], guide: {state: 'ready', outline: [{id: 'u1', title: 'Images', scope: 'unit:u1',
+          sections: [{id: 's-1-1', title: 'Images as measurements', scope: 'section:s-1-1'}]}]}},
+      post: async (_path, body = {}) => {
+        if (body.event === 'warmup.checked' || body.event === 'warmup.completed') {
+          const correct = loop.warmup.exercise.correct;
+          const right = new Map(loop.warmup.exercise.right.map(row => [row.id, row.text]));
+          loop.warmup.checked = true;
+          loop.warmup.answers = {...body.answers};
+          loop.warmup.feedback = Object.fromEntries(loop.warmup.exercise.left.map(row => [row.id, {
+            correct: body.answers?.[row.id] === correct[row.id],
+            selected_id: body.answers?.[row.id],
+            correct_id: correct[row.id],
+            correct_text: right.get(correct[row.id]),
+          }]));
+          loop.warmup.correct = Object.entries(correct)
+            .filter(([left, right]) => body.answers?.[left] === right).length;
+          if (body.event === 'warmup.completed') {
+            loop.warmup.completed = true;
+            loop.phase = 'reading';
+            loop.entered_at = '2026-10-31T12:01:00Z';
+          }
+        } else if (body.event === 'reading.opened') {
+          loop.reading.opened_at ||= '2026-10-31T12:02:00Z';
+        } else if (body.event === 'reading.completed') {
+          loop.reading.completed = true;
+          loop.phase = 'deep_dive';
+          loop.entered_at = '2026-10-31T12:05:00Z';
+        } else if (body.event === 'discussion.started') {
+          loop.deep_dive.started_at ||= '2026-10-31T12:06:00Z';
+        }
+        return {status: 'updated', loop};
+      },
+    };
+    const ctx = {api, store, navigate: () => {}, render: text => document.createTextNode(String(text)),
+      dialog: createDialogs(root), toast: createToaster(root), chatSession: null};
+    mount(root, ctx);
+  </script>
+</body>
+</html>
