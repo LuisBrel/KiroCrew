@@ -174,9 +174,10 @@ def validate(decl: Any, app_name: str, agents: Iterable[str]) -> list[str]:
                           "(the app's own conductor) or 'kirocrew-conductor'")
         covered = [agent for agent in agents if agent != own_conductor]
         if len(covered) <= FULL_COVERAGE_MAX_AGENTS:
+            assigned = {agent for agent in seen.values() if isinstance(agent, str)}
             for agent in covered:
-                if seen.get(f"{team}/{agent}", "missing") != agent:
-                    errors.append(f"agent {agent!r} needs folder '{team}/{agent}' with that default_agent")
+                if agent not in assigned:
+                    errors.append(f"agent {agent!r} needs a folder inside {team!r} with that default_agent")
     return errors
 
 

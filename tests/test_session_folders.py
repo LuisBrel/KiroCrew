@@ -225,6 +225,21 @@ class Validation(unittest.TestCase):
         self.assertEqual(len(decl["folders"]), sf.MAX_FOLDERS)
         self.assertEqual(sf.validate(decl, "demo", agents + ["demo-conductor"]), [])
 
+    def test_a_grouped_folder_can_assign_an_agent_without_a_duplicate(self):
+        agents = ["alpha", "beta"]
+        decl = {
+            "schema": sf.SCHEMA,
+            "app": "demo",
+            "folders": [
+                {"path": "Team", "default_agent": None},
+                {"path": "Team/Conductor", "default_agent": "demo-conductor"},
+                {"path": "Team/Courses", "default_agent": None},
+                {"path": "Team/Courses/Alpha Course", "default_agent": "alpha"},
+                {"path": "Team/Courses/Beta Course", "default_agent": "beta"},
+            ],
+        }
+        self.assertEqual(sf.validate(decl, "demo", agents + ["demo-conductor"]), [])
+
     def test_listed_exception_is_the_apps_own_conductor(self):
         # SE-W1: software-engineering-control kept its existing conductor's name.
         app, lead = "software-engineering-control", "software-engineering-lead-swe"
