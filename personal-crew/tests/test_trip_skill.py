@@ -88,6 +88,13 @@ class RouterTests(unittest.TestCase):
     def test_the_check_command_is_documented_with_its_path(self) -> None:
         self.assertIn("skills/trip-planner/scripts/trip.py check", SKILL.read_text(encoding="utf-8"))
 
+    def test_the_shell_root_and_skill_loader_path_are_unambiguous(self) -> None:
+        text = flat(SKILL.read_text(encoding="utf-8"))
+        self.assertIn("The gateway resets the shell working directory between calls", text)
+        self.assertIn("Do not call a `Skill`, `skill_load` or `skill_search` tool", text)
+        self.assertIn("Do not import `tripdesk` modules", text)
+        self.assertIn("complete multi-phase plan is conductor-owned", text)
+
     def test_working_mode_is_honoured(self) -> None:
         self.assertIn("Teach me, Build with me, Execute and report", SKILL.read_text(encoding="utf-8"))
 

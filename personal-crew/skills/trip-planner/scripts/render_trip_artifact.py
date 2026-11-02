@@ -2082,7 +2082,10 @@ def render(
     if not (base / "request.json").is_file():
         # Writing the page would otherwise fail later and less clearly: the artifact's
         # first line is the destination and the dates, and there is nowhere to put it.
-        raise RenderError(f"no trip workspace for {slug!r} — `trip.py init {slug}` creates one")
+        raise RenderError(
+            f"no trip workspace for {slug!r} — "
+            f"`trip.py init {slug} --file <request.json>` creates one"
+        )
     if not _read_json(base / "request.json"):
         # The file is there and cannot be read as an intake: `check` refuses this workspace,
         # and the renderer used to publish a page for it — an artifact whose header read
@@ -2113,6 +2116,18 @@ def render(
 
     parties = request.get("party") if isinstance(request.get("party"), list) else []
     budget_request = _as_dict(request.get("budget"))
+    budget_line = (
+        "budget to be chosen from the researched price bands"
+        if (
+            budget_request.get("basis") == "research_first"
+            and budget_request.get("amount") in (None, "")
+        )
+        else (
+            f'budget {_esc(budget_request.get("amount"))} '
+            f'{_esc(budget_request.get("currency"))} '
+            f'({_esc(budget_request.get("basis"))})'
+        )
+    )
     date_line = (
         f'{_esc(request.get("date_start"))} → {_esc(request.get("date_end"))}'
         if request.get("date_kind") == "fixed"
@@ -2132,8 +2147,7 @@ def render(
         # A party the intake did not record as a list is not zero travellers: the page says
         # so and the gate's banner above gives the reason.
         f'{(str(len(parties)) + " traveller" + ("" if len(parties) == 1 else "s")) if parties else "party not recorded"} · '
-        f'budget {_esc(budget_request.get("amount"))} {_esc(budget_request.get("currency"))} '
-        f'({_esc(budget_request.get("basis"))})</p>'
+        f'{budget_line}</p>'
     )
     if pocket and not culture_only:
         route_stops = [

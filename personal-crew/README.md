@@ -1,6 +1,6 @@
 # Personal Crew
 
-Version 0.16.0 ([CHANGELOG.md](CHANGELOG.md)).
+Version 0.16.2 ([CHANGELOG.md](CHANGELOG.md)).
 
 A KiroCrew App Kit package that installs Luis's personal-assistant skills, four
 agents (`personal-assistant`, which performs general selected work, `travel-agent`,
@@ -40,13 +40,15 @@ external action.
 debugging or a deliberately isolated one-off task. It is not required for the
 normal workflow.
 
-`Personal/travel-agent` is the direct travel desk. It has a fixed read-only source
-set for flights and stays and is pinned to the local
+`Personal/travel-agent` is a direct bounded-research desk, not the normal entry
+point for a complete multi-phase trip. It has a fixed read-only source set for
+flights and stays and is pinned to the local
 `nemotron-3.5-bolt-74b-a9b`
 route. It never books, pays, holds or invents an unsupported comparison site.
 Each travel chat files itself under
 `Personal/travel-agent/<YYYY-MM>-<origin>-<destination>`; chats awaiting intake
 use `Personal/travel-agent/Unsorted`. Canary sessions do not stay at the top level.
+Full Trip Desk plans run in `Personal/Conductor`.
 
 Completed assistant canaries are filed under `Personal/Archive/Assistant runs`
 rather than left as top-level `New Session…` rows. The conductor uses ephemeral

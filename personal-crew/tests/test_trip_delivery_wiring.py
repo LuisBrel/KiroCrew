@@ -107,7 +107,7 @@ class DeliveryWiringTests(unittest.TestCase):
         self.assertIn("always-on", prompt)
         self.assertIn("Before using one site", prompt)
         self.assertIn("scripts/travel_scan.py", prompt)
-        self.assertIn("never hand-build Ego JavaScript", prompt)
+        self.assertIn("Never hand-build Ego JavaScript", prompt)
         self.assertIn("Personal/travel-agent/<YYYY-MM>-<origin>-<destination>", prompt)
         self.assertIn("Personal/travel-agent/Unsorted", prompt)
         self.assertIn(
@@ -122,6 +122,10 @@ class DeliveryWiringTests(unittest.TestCase):
         )
         self.assertIn("@kirocrew-dashboard/chat_folder_file_self", spec["tools"])
         self.assertIn("Do not call a skill_search tool", prompt)
+        self.assertIn("or Claude's Skill loader", prompt)
+        self.assertIn("complete multi-phase Trip Desk plan is conductor-owned", prompt)
+        self.assertIn("The gateway resets cwd between calls", prompt)
+        self.assertIn("Never loop a matrix of POI tags", prompt)
         self.assertIn("Never book, hold, freeze a price, pay", prompt)
         for caveat in (
             "Opodo normal versus Prime/member price",

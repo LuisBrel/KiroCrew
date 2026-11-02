@@ -18,6 +18,25 @@ The deliverable is a workspace plus a rendered plan whose every number carries a
 source and the day it was read. Read the reference the route table names before
 composing; this file is the router and the gate contract, not the manual.
 
+## Command root and hard limits
+
+The skills are mounted files. Do not call a `Skill`, `skill_load` or
+`skill_search` tool; open the installed `SKILL.md` and its references directly.
+The gateway resets the shell working directory between calls, so every shell
+call starts with:
+
+```sh
+cd "${KIROCREW_HOME:-$HOME/.kiro/crew}/apps/personal-crew" || exit 2
+```
+
+Then use `"${KIROCREW_RUNTIME_PYTHON:-python3}"` and a documented CLI command.
+Do not import `tripdesk` modules, write a heredoc, build an ad-hoc HTTP client or
+loop a matrix of endpoints. One bounded CLI call is one research action. If a
+command times out or is moved to the background, stop and report that result.
+
+A complete multi-phase plan is conductor-owned. A direct travel-agent chat is
+for one bounded research lane; it must not initialize and run the whole plan.
+
 ## Route the request
 
 | Need | Read next |
@@ -61,7 +80,10 @@ shortlist.
 ### Delivery phases and artifact gates
 
 0. **Intake.** Confirm departure, dates, party, budget, pace and constraints.
-   Stop after one compact recap.
+   Stop after one compact recap. If the owner explicitly wants price bands before
+   choosing a budget, record `budget.basis` as `research_first`; never invent an
+   amount. Create the workspace only through
+   `trip.py init <slug> --file <complete-request.json>`.
 1. **Plan shape.** Record the destination profile and a route skeleton. No HTML,
    PDF, evidence appendix or dashboard publication is produced in this phase.
 2. **Broad discovery.** Research every lane and build a candidate bank of cities,
@@ -256,7 +278,8 @@ The offline surface is `trip.py`: `init`, `profile`, `preferences`, `skeleton`,
 `render`, `fetch`, `media`, `retention`, `export`, `record`.
 Run every `trip.py` command with `"${KIROCREW_RUNTIME_PYTHON:-python3}"`.
 KiroCrew supplies Python 3.12; the macOS system `python3` may be 3.9 and cannot
-run this skill.
+run this skill. `init` requires a complete intake file and creates no workspace
+when required fields are missing.
 `render` writes the carried field guide by default; `render --edition full` writes
 the complete audit artifact only after approval. `compare` ranks the shortlist and
 records the choice with its reason; `stay` compares somewhere to sleep across kinds — a
@@ -316,7 +339,7 @@ profile with `unknown`: pass `--force` to mean it.
 anywhere else, `<dir>/<slug>/check` cannot be run until the copy is placed under a `trips/`.
 
 **Source-only until installed.** Nothing above runs from this folder alone: the app is
-installed and the gateway restarted first (`README.md` → Setup step 0). Until then, every
+installed and the gateway restarted first (the app README → Setup step 0). Until then, every
 command here is exercised from a checkout and nothing is registered with KiroCrew.
 
 ## Degradation, named
