@@ -286,6 +286,10 @@ ADVERTISED_MODELS = {
         "context": 262144,
         "name": "Occamy 1.0 35B A3B oQ6e MTP",
     },
+    "ternary-bonsai-2-27b": {
+        "context": 262144,
+        "name": "Ternary Bonsai 2 27B",
+    },
     "mtplx-bonsai-2-27b-optimized-speed": {
         "context": 262144,
         "name": "Ternary Bonsai 2 27B",

@@ -245,6 +245,20 @@ def test_every_advertised_local_route_resolves_with_a_positive_context() -> None
         assert facts["context"] > 0
 
 
+def test_bonsai_catalog_exposes_the_app_id_and_wire_alias() -> None:
+    assert "ternary-bonsai-2-27b" in supervisor_module.ADVERTISED_MODELS
+    assert "mtplx-bonsai-2-27b-optimized-speed" in supervisor_module.ADVERTISED_MODELS
+    supervisor = supervisor_module.Supervisor()
+    for model_id in (
+        "ternary-bonsai-2-27b",
+        "mtplx-bonsai-2-27b-optimized-speed",
+    ):
+        model, requested = supervisor.resolve(model_id)
+        assert model is not None
+        assert model.id == "ternary-bonsai-2-27b"
+        assert requested == model_id
+
+
 def test_qwen36_is_an_exclusive_route_without_a_wire_alias() -> None:
     model_id = "qwen3.6-35b-a3b-oq4e-mtp"
     assert supervisor_module.ALIASES[model_id] == supervisor_module.OMLX_OWNER
