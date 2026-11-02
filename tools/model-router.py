@@ -923,21 +923,34 @@ def _anthropic_to_openai(payload: dict, *, stream: bool = False) -> dict:
         out["chat_template_kwargs"] = template_kwargs
 
     messages: list[dict] = []
+    system_parts: list[str] = []
     system = payload.get("system")
     if isinstance(system, str) and system.strip():
-        messages.append({"role": "system", "content": system})
+        system_parts.append(system)
     elif isinstance(system, list):
         text = "".join(
             b.get("text", "") for b in system if isinstance(b, dict) and b.get("type") == "text"
         )
         if text:
-            messages.append({"role": "system", "content": text})
+            system_parts.append(text)
 
     for msg in payload.get("messages") or []:
         if not isinstance(msg, dict):
             continue
         role = msg.get("role", "user")
         content = msg.get("content")
+        if role == "system":
+            if isinstance(content, str) and content.strip():
+                system_parts.append(content)
+            elif isinstance(content, list):
+                text = "".join(
+                    block.get("text", "")
+                    for block in content
+                    if isinstance(block, dict) and block.get("type") == "text"
+                )
+                if text:
+                    system_parts.append(text)
+            continue
         if isinstance(content, str):
             messages.append({"role": role, "content": content})
             continue
@@ -1002,6 +1015,8 @@ def _anthropic_to_openai(payload: dict, *, stream: bool = False) -> dict:
                 assistant_message["reasoning_content"] = "".join(reasoning_parts)
             messages.append(assistant_message)
 
+    if system_parts:
+        messages.insert(0, {"role": "system", "content": "\n\n".join(system_parts)})
     out["messages"] = messages
     if payload.get("max_tokens") is not None:
         out["max_tokens"] = int(payload["max_tokens"])
@@ -1454,6 +1469,9 @@ class RouterHandler(BaseHTTPRequestHandler):
         finish_reason = "stop"
         output_tokens = 0
         input_tokens = 0
+        text_chars = 0
+        reasoning_chars = 0
+        tool_call_deltas = 0
 
         def close_block() -> None:
             nonlocal open_block
@@ -1535,6 +1553,7 @@ class RouterHandler(BaseHTTPRequestHandler):
 
             reasoning = delta.get("reasoning_content") or delta.get("reasoning")
             if isinstance(reasoning, str) and reasoning:
+                reasoning_chars += len(reasoning)
                 start_thinking_block()
                 self._write_sse(
                     "content_block_delta",
@@ -1547,6 +1566,7 @@ class RouterHandler(BaseHTTPRequestHandler):
 
             text = delta.get("content")
             if isinstance(text, str) and text:
+                text_chars += len(text)
                 start_text_block()
                 self._write_sse(
                     "content_block_delta",
@@ -1587,6 +1607,7 @@ class RouterHandler(BaseHTTPRequestHandler):
                             },
                         },
                     )
+                tool_call_deltas += 1
                 arguments = function.get("arguments")
                 if isinstance(arguments, str) and arguments:
                     self._write_sse(
@@ -1613,6 +1634,15 @@ class RouterHandler(BaseHTTPRequestHandler):
             },
         )
         self._write_sse("message_stop", {"type": "message_stop"})
+        if requested_model == "claude-qwen3.8-flash-next-local":
+            print(
+                "model-router: flash stream summary "
+                f"text_chars={text_chars} reasoning_chars={reasoning_chars} "
+                f"tool_call_deltas={tool_call_deltas} "
+                f"finish_reason={finish_reason}",
+                file=sys.stderr,
+                flush=True,
+            )
 
     def do_GET(self) -> None:
         path = self.path.split("?", 1)[0]
@@ -1783,11 +1813,21 @@ class RouterHandler(BaseHTTPRequestHandler):
                 headers.update(_lmstudio_headers())
                 if "x-api-key" not in headers:
                     headers["x-api-key"] = "lmstudio"
-                body = _json_bytes(
-                    _anthropic_to_openai(payload, stream=wants_stream)
-                    if route.get("openai_compatible") is True
-                    else payload
-                )
+                if route.get("openai_compatible") is True:
+                    outbound = _anthropic_to_openai(payload, stream=wants_stream)
+                    roles = [str(message.get("role") or "") for message in outbound.get("messages") or []]
+                    print(
+                        "model-router: flash request shape "
+                        f"messages={len(roles)} roles={','.join(roles)} "
+                        f"system_index={roles.index('system') if 'system' in roles else -1} "
+                        f"tools={len(outbound.get('tools') or [])} "
+                        f"max_tokens={outbound.get('max_tokens')} stream={wants_stream}",
+                        file=sys.stderr,
+                        flush=True,
+                    )
+                    body = _json_bytes(outbound)
+                else:
+                    body = _json_bytes(payload)
                 target = LMSTUDIO_MESSAGES
 
             timeout = int(

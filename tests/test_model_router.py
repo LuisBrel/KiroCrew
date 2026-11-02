@@ -162,6 +162,10 @@ class ModelRouterTests(unittest.TestCase):
             "system": "System stays first.",
             "messages": [
                 {
+                    "role": "user",
+                    "content": "Return the status.",
+                },
+                {
                     "role": "assistant",
                     "content": [
                         {
@@ -182,10 +186,17 @@ class ModelRouterTests(unittest.TestCase):
                         }
                     ],
                 },
+                {
+                    "role": "system",
+                    "content": [{"type": "text", "text": "Late system context."}],
+                },
             ],
         }
         converted = ROUTER._anthropic_to_openai(payload, stream=True)
-        self.assertEqual(converted["messages"][0], {"role": "system", "content": "System stays first."})
+        self.assertEqual(
+            converted["messages"][0],
+            {"role": "system", "content": "System stays first.\n\nLate system context."},
+        )
         self.assertNotIn("system", [message["role"] for message in converted["messages"][1:]])
 
     def test_flash_next_releases_idle_local_models_before_loading(self) -> None:
