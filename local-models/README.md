@@ -75,9 +75,17 @@ data, and `ensure` blocks until the exact requested model is loaded. `unload`
 frees one oMLX route; `stop` stops owner processes. Lifecycle actions are
 serialized, so a late stop confirmation cannot kill a newer server generation.
 The shared oMLX process serves Bolt, Lightning, Qwen3.6 oQ4e MTP, Occamy oQ6e
-MTP, and the Q4 and Q6 Solstice weights as independent routes. Before it loads
-a requested route, it unloads the other routes so they cannot consume memory at
-once; an in-flight sibling request blocks that eviction instead of being killed.
+MTP, and the Q4 and Q6 Solstice weights as independent routes. It keeps up to
+two compatible routes resident, subject to a 72 GB default weight budget, so
+two chats can use different models without one evicting the other. A third
+route unloads only the idle least-recently-used weight. An in-flight request is
+never killed; if active routes consume the remaining budget, the new request
+fails with an explicit capacity error instead.
+
+The machine-local router also exposes Qwen3.8 Flash Next (`q3_k_xl`, roughly
+91 GB) through LM Studio. That checkpoint is deliberately exclusive: it refuses
+to start while a Local Models request is active, and otherwise releases the
+oMLX owners before LM Studio begins its longer cold load.
 
 The Qwen3.6 route is the `Jundot/Qwen3.6-35B-A3B-oQ4e-mtp` mixed-precision MLX
 checkpoint at immutable Hub revision

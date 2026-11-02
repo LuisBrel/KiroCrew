@@ -310,6 +310,7 @@ def set_idle_ttl(owner: object, seconds: object) -> dict[str, Any]:
 
 def doctor() -> dict[str, Any]:
     checks: list[dict[str, Any]] = []
+    supervisor_status: dict[str, Any] | None = None
 
     def add(name: str, ok: bool, detail: str) -> None:
         checks.append({"name": name, "ok": ok, "detail": detail})
@@ -320,8 +321,40 @@ def doctor() -> dict[str, Any]:
     add("oMLX", Path("/opt/homebrew/opt/omlx/bin/omlx").is_file(), "Homebrew oMLX")
     if is_healthy():
         try:
-            current = _request_json("/status")
-            add("status", current.get("ok") is True, f"{len(current.get('models') or {})} owners")
+            supervisor_status = _request_json("/status")
+            add(
+                "status",
+                supervisor_status.get("ok") is True,
+                f"{len(supervisor_status.get('models') or {})} owners",
+            )
+            catalog = _request_json("/v1/models")
+            catalog_ids = {
+                str(item.get("id"))
+                for item in catalog.get("data") or []
+                if isinstance(item, dict) and item.get("id")
+            }
+            advertised_ids = {model["id"] for model in ADVERTISED_MODELS}
+            missing = sorted(advertised_ids - catalog_ids)
+            add(
+                "route catalog",
+                not missing,
+                f"{len(advertised_ids)} advertised routes"
+                if not missing
+                else f"missing: {', '.join(missing)}",
+            )
+            status_routes = supervisor_status.get("routes") or {}
+            missing_routes = sorted(
+                model["id"]
+                for model in ADVERTISED_MODELS
+                if model["id"] not in status_routes
+            )
+            add(
+                "route inventory",
+                not missing_routes,
+                "all advertised routes have status"
+                if not missing_routes
+                else f"missing status: {', '.join(missing_routes)}",
+            )
         except SupervisorError as exc:
             add("status", False, str(exc))
     return {"ok": all(item["ok"] for item in checks), "checks": checks}

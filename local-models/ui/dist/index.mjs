@@ -258,11 +258,11 @@ function LocalModels() {
       /* @__PURE__ */ jsxs(Card, { children: [
         /* @__PURE__ */ jsx("div", { className: "text-xs uppercase tracking-[0.12em] text-muted", children: "Memory policy" }),
         /* @__PURE__ */ jsxs("div", { className: "mt-2 text-sm text-text", children: [
-          "max ",
-          status?.policy?.max_resident ?? "unknown",
-          " server owners"
+          "up to ",
+          status?.policy?.omlx_max_resident_routes ?? "unknown",
+          " oMLX routes"
         ] }),
-        /* @__PURE__ */ jsx("div", { className: "mt-1 text-xs text-muted", children: "heavy models mutually exclusive" })
+        /* @__PURE__ */ jsx("div", { className: "mt-1 text-xs text-muted", children: status?.policy?.omlx_route_memory_budget_bytes ? `\u2264 ${Math.round(status.policy.omlx_route_memory_budget_bytes / 1e9)} GB resident weights; active routes are never evicted` : "active routes are never evicted" })
       ] })
     ] }),
     ttlControls.length > 0 && /* @__PURE__ */ jsxs(Card, { children: [
@@ -313,7 +313,7 @@ function LocalModels() {
       /* @__PURE__ */ jsxs("div", { className: "mb-4 flex flex-wrap items-start justify-between gap-3", children: [
         /* @__PURE__ */ jsxs("div", { children: [
           /* @__PURE__ */ jsx(CardTitle, { children: "Advertised routes" }),
-          /* @__PURE__ */ jsx("p", { className: "text-sm text-muted", children: "Loading is on demand. Bolt, Lightning, Qwen3.6, and Solstice share one oMLX owner." })
+          /* @__PURE__ */ jsx("p", { className: "text-sm text-muted", children: "Loading is on demand. Bolt, Lightning, Qwen3.6, Occamy, and Solstice share one oMLX owner. Two routes can stay resident so separate chats do not block or evict an active turn." })
         ] }),
         /* @__PURE__ */ jsxs(Badge, { variant: "muted", children: [
           models.length,

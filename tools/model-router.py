@@ -31,6 +31,8 @@ OPENROUTER_MESSAGES = "https://openrouter.ai/api/v1/messages"
 LMSTUDIO_MESSAGES = "http://127.0.0.1:1234/v1/messages"
 LMSTUDIO_MODELS_API = "http://127.0.0.1:1234/api/v1/models"
 LOCAL_MODELS_CHAT = "http://127.0.0.1:8199/v1/chat/completions"
+LOCAL_MODELS_STATUS = "http://127.0.0.1:8199/status"
+LOCAL_MODELS_STOP = "http://127.0.0.1:8199/stop"
 LOCAL_MODELS_CANCEL = "http://127.0.0.1:8199/__kirocrew/cancel"
 DEEPSEEK_CHAT = "https://api.deepseek.com/chat/completions"
 LONG_LOCAL_TIMEOUT = 1200
@@ -137,6 +139,20 @@ MODELS = {
         "max_output_tokens": 32_000,
         "omit_tool_choice": True,
     },
+    "claude-qwen3.8-flash-next-local": {
+        "provider": "lmstudio",
+        "target": "qwen3.8-flash-next-ud@q3_k_xl",
+        "display_name": "LM Studio · Qwen3.8 Flash Next",
+        "context_length": 262_144,
+        "max_output_tokens": 32_768,
+        "reasoning": {"kind": "toggle"},
+        "preserve_thinking": True,
+        # The 91 GB checkpoint cannot coexist with the resident oMLX weights.
+        # Refuse while a local-model request is active; otherwise release those
+        # owners before LM Studio begins its longer cold load.
+        "release_local_models": True,
+        "load_timeout_seconds": 900,
+    },
     "claude-local-nemotron-bolt": {
         "provider": "local",
         "target": "nemotron-3.5-bolt-74b-a9b",
@@ -175,6 +191,15 @@ MODELS = {
         "provider": "local",
         "target": "qwen3.6-35b-a3b-oq4e-mtp",
         "display_name": "Local Models · Qwen 3.6 35B A3B oQ4e MTP",
+        "context_length": 262_144,
+        "max_output_tokens": 32_768,
+        "reasoning": {"kind": "toggle"},
+        "preserve_thinking": True,
+    },
+    "claude-local-occamy": {
+        "provider": "local",
+        "target": "occamy-1.0-oq6e-mtp",
+        "display_name": "Local Models · Occamy 1.0 35B A3B oQ6e MTP",
         "context_length": 262_144,
         "max_output_tokens": 32_768,
         "reasoning": {"kind": "toggle"},
@@ -393,11 +418,16 @@ def _lmstudio_rest_unload(instance_id: str) -> None:
     )
 
 
-def _lmstudio_rest_load(model: str, context_length: int) -> None:
+def _lmstudio_rest_load(
+    model: str,
+    context_length: int,
+    *,
+    timeout: int = 180,
+) -> None:
     result = _lmstudio_rest(
         "/api/v1/models/load",
         {"model": model, "context_length": context_length},
-        timeout=180,
+        timeout=timeout,
     )
     if result.get("status") != "loaded":
         raise RuntimeError(f"LM Studio REST load did not confirm {model}")
@@ -475,7 +505,12 @@ def _unload_rest_loaded_model(model: str) -> None:
             _LMSTUDIO_REST_LOADED.discard(model)
 
 
-def _ensure_lmstudio_model(model: str, context_length: int) -> None:
+def _ensure_lmstudio_model(
+    model: str,
+    context_length: int,
+    *,
+    load_timeout_seconds: int = 180,
+) -> None:
     """Keep one foreground model and the optional background worker resident."""
     with _LMSTUDIO_LOAD_LOCK:
         loaded = _lmstudio_loaded_instances()
@@ -526,7 +561,7 @@ def _ensure_lmstudio_model(model: str, context_length: int) -> None:
                     text=True,
                     encoding="utf-8",
                     errors="replace",
-                    timeout=180,
+                    timeout=load_timeout_seconds,
                     check=False,
                 )
             except subprocess.TimeoutExpired:
@@ -543,7 +578,11 @@ def _ensure_lmstudio_model(model: str, context_length: int) -> None:
             return
 
         try:
-            _lmstudio_rest_load(model, context_length)
+            _lmstudio_rest_load(
+                model,
+                context_length,
+                timeout=load_timeout_seconds,
+            )
         except RuntimeError as exc:
             detail = "; ".join(
                 item for item in [cli_error, str(exc)] if item
@@ -556,15 +595,74 @@ def _ensure_lmstudio_model(model: str, context_length: int) -> None:
             raise RuntimeError(f"LM Studio loaded {model}, but resident model/context verification failed")
 
 
+def _release_local_models_for_lmstudio() -> None:
+    """Release oMLX weights only when no local-model request is active."""
+    try:
+        with urlopen(LOCAL_MODELS_STATUS, timeout=3) as response:
+            status = json.loads(response.read(256 * 1024))
+    except HTTPError as exc:
+        raise RuntimeError(
+            f"Local Models status refused the memory preflight: HTTP {exc.code}"
+        ) from None
+    except (URLError, TimeoutError, ValueError, json.JSONDecodeError):
+        raise RuntimeError("Local Models status is unavailable") from None
+    if not isinstance(status, dict):
+        raise RuntimeError("Local Models status returned an invalid response")
+    models = status.get("models") or {}
+    active = sum(
+        int(item.get("active_requests") or 0)
+        for item in models.values()
+        if isinstance(item, dict)
+    )
+    if active:
+        raise RuntimeError(
+            "Qwen3.8 Flash Next needs the local-model memory. "
+            f"{active} local-model request(s) are active; finish or stop them first."
+        )
+    request = Request(
+        LOCAL_MODELS_STOP,
+        data=_json_bytes({"model": "all"}),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urlopen(request, timeout=360) as response:
+            result = json.loads(response.read(64 * 1024))
+    except HTTPError as exc:
+        try:
+            detail = json.loads(exc.read(64 * 1024)).get("detail")
+        except (ValueError, OSError):
+            detail = None
+        raise RuntimeError(
+            f"Local Models could not free memory: {detail or f'HTTP {exc.code}'}"
+        ) from None
+    except (URLError, TimeoutError, ValueError, json.JSONDecodeError):
+        raise RuntimeError("Local Models did not confirm memory release") from None
+    if not isinstance(result, dict) or result.get("ok") is not True:
+        raise RuntimeError("Local Models did not confirm memory release")
+
+
 @contextmanager
-def _lmstudio_model_request(model: str, context_length: int):
+def _lmstudio_model_request(
+    model: str,
+    context_length: int,
+    *,
+    release_local_models: bool = False,
+    load_timeout_seconds: int = 180,
+):
     """Reserve the model for one live request without blocking same-model parallelism."""
     with _LMSTUDIO_STATE:
         while any(count for resident, count in _LMSTUDIO_ACTIVE_MODELS.items() if resident != model):
             _LMSTUDIO_STATE.wait()
         _LMSTUDIO_ACTIVE_MODELS[model] = _LMSTUDIO_ACTIVE_MODELS.get(model, 0) + 1
     try:
-        _ensure_lmstudio_model(model, context_length)
+        if release_local_models:
+            _release_local_models_for_lmstudio()
+        _ensure_lmstudio_model(
+            model,
+            context_length,
+            load_timeout_seconds=load_timeout_seconds,
+        )
         yield
     finally:
         with _LMSTUDIO_STATE:
@@ -1531,7 +1629,12 @@ class RouterHandler(BaseHTTPRequestHandler):
             )
             try:
                 lease = _lmstudio_model_request(
-                    target_id, int(route["context_length"])
+                    target_id,
+                    int(route["context_length"]),
+                    release_local_models=route.get("release_local_models") is True,
+                    load_timeout_seconds=int(
+                        route.get("load_timeout_seconds") or 180
+                    ),
                 ) if provider == "lmstudio" else nullcontext()
                 cancel_lease = (
                     _local_cancel_lease(cancel_token)

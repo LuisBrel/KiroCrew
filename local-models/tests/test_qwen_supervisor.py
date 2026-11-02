@@ -236,6 +236,15 @@ def test_solstice_quantizations_resolve_to_their_own_omlx_routes() -> None:
     ]
 
 
+def test_every_advertised_local_route_resolves_with_a_positive_context() -> None:
+    supervisor = supervisor_module.Supervisor()
+    for model_id, facts in supervisor_module.ADVERTISED_MODELS.items():
+        model, requested = supervisor.resolve(model_id)
+        assert model is not None, model_id
+        assert requested == model_id
+        assert facts["context"] > 0
+
+
 def test_qwen36_is_an_exclusive_route_without_a_wire_alias() -> None:
     model_id = "qwen3.6-35b-a3b-oq4e-mtp"
     assert supervisor_module.ALIASES[model_id] == supervisor_module.OMLX_OWNER
@@ -489,7 +498,7 @@ def test_ensure_loads_the_requested_omlx_route() -> None:
     assert load_paths == ["/v1/models/solstice-27b-oQ4e/load"]
 
 
-def test_ensure_evicts_sibling_omlx_weights_before_loading() -> None:
+def test_ensure_evicts_one_lru_route_at_capacity() -> None:
     supervisor = supervisor_module.Supervisor()
     state = {
         "nemotron-3.5-bolt-74b-a9b": True,
@@ -500,7 +509,12 @@ def test_ensure_evicts_sibling_omlx_weights_before_loading() -> None:
 
     def facts(_port):
         return {
-            mid: {"id": mid, "loaded": loaded, "is_loading": False}
+            mid: {
+                "id": mid,
+                "loaded": loaded,
+                "is_loading": False,
+                "last_access": 1.0 if mid == "nemotron-3.5-bolt-74b-a9b" else 2.0,
+            }
             for mid, loaded in state.items()
         }
 
@@ -518,25 +532,64 @@ def test_ensure_evicts_sibling_omlx_weights_before_loading() -> None:
         code, payload = supervisor.ensure("qwen3.8-27b-solstice-oq4e", 2)
 
     assert code == 200
-    assert payload["evicted_routes"] == [
-        "nemotron-3.5-bolt-74b-a9b",
-        "nemotron-3.5-lightning-30b-a3b-mtp",
-    ]
+    assert payload["evicted_routes"] == ["nemotron-3.5-bolt-74b-a9b"]
     assert paths == [
         "/v1/models/nemotron-3.5-bolt-74b-a9b/unload",
-        "/v1/models/nemotron-3.5-lightning-30b-a3b-mtp/unload",
         "/v1/models/solstice-27b-oQ4e/load",
     ]
     assert not state["nemotron-3.5-bolt-74b-a9b"]
-    assert not state["nemotron-3.5-lightning-30b-a3b-mtp"]
+    assert state["nemotron-3.5-lightning-30b-a3b-mtp"]
     assert state["solstice-27b-oQ4e"]
 
 
-def test_ensure_does_not_evict_a_sibling_route_with_an_active_request() -> None:
+def test_ensure_loads_a_second_route_beside_an_active_route() -> None:
     supervisor = supervisor_module.Supervisor()
     facts = {
         "nemotron-3.5-bolt-74b-a9b": {
             "id": "nemotron-3.5-bolt-74b-a9b",
+            "loaded": True,
+            "is_loading": False,
+            "estimated_size": 32_000_000_000,
+        },
+        "solstice-27b-oQ4e": {
+            "id": "solstice-27b-oQ4e",
+            "loaded": False,
+            "is_loading": False,
+            "estimated_size": 19_000_000_000,
+        },
+    }
+    with patch.object(supervisor_module, "_healthy", return_value=True):
+        assert supervisor.begin_request("nemotron-3.5-bolt-74b-a9b")
+
+    def post(_port, path, *, timeout):
+        assert path == "/v1/models/solstice-27b-oQ4e/load"
+        facts["solstice-27b-oQ4e"]["loaded"] = True
+        return 200, {"status": "ok"}
+
+    with (
+        patch.object(supervisor_module, "_healthy", return_value=True),
+        patch.object(supervisor_module, "_omlx_status", return_value=facts),
+        patch.object(supervisor_module, "_http_post_json", side_effect=post) as post_mock,
+        patch.object(supervisor_module, "ROUTE_EVICTION_GRACE_SECONDS", 0),
+    ):
+        code, payload = supervisor.ensure("qwen3.8-27b-solstice-oq4e", 2)
+
+    assert code == 200
+    assert payload["evicted_routes"] == []
+    post_mock.assert_called_once()
+    assert supervisor.models["nemotron-3.5-bolt-74b-a9b"].active_requests == 1
+
+
+def test_three_active_route_budget_returns_an_actionable_conflict() -> None:
+    supervisor = supervisor_module.Supervisor()
+    facts = {
+        "nemotron-3.5-bolt-74b-a9b": {
+            "id": "nemotron-3.5-bolt-74b-a9b",
+            "loaded": True,
+            "is_loading": False,
+        },
+        "nemotron-3.5-lightning-30b-a3b-mtp": {
+            "id": "nemotron-3.5-lightning-30b-a3b-mtp",
             "loaded": True,
             "is_loading": False,
         },
@@ -546,61 +599,77 @@ def test_ensure_does_not_evict_a_sibling_route_with_an_active_request() -> None:
             "is_loading": False,
         },
     }
-    with patch.object(supervisor_module, "_healthy", return_value=True):
-        assert supervisor.begin_request("nemotron-3.5-bolt-74b-a9b")
+    assert supervisor.begin_request("nemotron-3.5-bolt-74b-a9b")
+    assert supervisor.begin_request("nemotron-3.5-lightning-30b-a3b-mtp")
 
     with (
         patch.object(supervisor_module, "_healthy", return_value=True),
         patch.object(supervisor_module, "_omlx_status", return_value=facts),
         patch.object(supervisor_module, "_http_post_json") as post,
         patch.object(supervisor_module, "ROUTE_EVICTION_GRACE_SECONDS", 0),
-    ):
-        code, payload = supervisor.ensure("qwen3.8-27b-solstice-oq4e", 2)
-
-    assert code == 409
-    assert payload["error"] == "policy"
-    assert "active model route" in payload["detail"]
-    post.assert_not_called()
-
-
-def test_late_sibling_request_cannot_lose_its_lease_to_eviction() -> None:
-    supervisor = supervisor_module.Supervisor()
-    owner = supervisor.models["nemotron-3.5-bolt-74b-a9b"]
-    state = {
-        "nemotron-3.5-bolt-74b-a9b": True,
-        "solstice-27b-oQ4e": False,
-    }
-    first_check = [True]
-
-    def facts(_port):
-        return {
-            mid: {"id": mid, "loaded": loaded, "is_loading": False}
-            for mid, loaded in state.items()
-        }
-
-    def active(_model, _wire_id):
-        if first_check[0]:
-            first_check[0] = False
-            assert supervisor.begin_request("nemotron-3.5-bolt-74b-a9b")
-        return 0
-
-    with (
-        patch.object(supervisor_module, "_healthy", return_value=True),
-        patch.object(supervisor_module, "_omlx_status", side_effect=facts),
-        patch.object(supervisor_module, "_http_post_json") as post,
-        patch.object(supervisor, "_active_on_route", side_effect=active),
+        patch.object(supervisor_module, "OMLX_MAX_RESIDENT_ROUTES", 2),
     ):
         code, payload = supervisor.ensure("qwen3.8-27b-solstice-oq4e", 2)
 
     try:
         assert code == 409
         assert payload["error"] == "policy"
-        assert "active model route" in payload["detail"]
-        assert owner.active_requests == 1
-        assert owner.active_routes == {"nemotron-3.5-bolt-74b-a9b": 1}
+        assert "active model routes hold" in payload["detail"]
         post.assert_not_called()
     finally:
         supervisor.end_request("nemotron-3.5-bolt-74b-a9b")
+        supervisor.end_request("nemotron-3.5-lightning-30b-a3b-mtp")
+
+
+def test_memory_budget_evicts_the_least_recently_used_idle_route() -> None:
+    supervisor = supervisor_module.Supervisor()
+    facts = {
+        "nemotron-3.5-bolt-74b-a9b": {
+            "id": "nemotron-3.5-bolt-74b-a9b",
+            "loaded": True,
+            "is_loading": False,
+            "estimated_size": 25_000_000_000,
+            "last_access": 10.0,
+        },
+        "nemotron-3.5-lightning-30b-a3b-mtp": {
+            "id": "nemotron-3.5-lightning-30b-a3b-mtp",
+            "loaded": True,
+            "is_loading": False,
+            "estimated_size": 20_000_000_000,
+            "last_access": 20.0,
+        },
+        "solstice-27b-oQ4e": {
+            "id": "solstice-27b-oQ4e",
+            "loaded": False,
+            "is_loading": False,
+            "estimated_size": 18_000_000_000,
+        },
+    }
+    paths = []
+
+    def post(_port, path, *, timeout):
+        paths.append(path)
+        facts[path.split("/")[-2]]["loaded"] = path.endswith("/load")
+        return 200, {"status": "ok"}
+
+    with (
+        patch.object(supervisor_module, "_healthy", return_value=True),
+        patch.object(supervisor_module, "_omlx_status", return_value=facts),
+        patch.object(supervisor_module, "_http_post_json", side_effect=post),
+        patch.object(
+            supervisor_module,
+            "OMLX_ROUTE_MEMORY_BUDGET_BYTES",
+            55_000_000_000,
+        ),
+    ):
+        code, payload = supervisor.ensure("qwen3.8-27b-solstice-oq4e", 2)
+
+    assert code == 200
+    assert payload["evicted_routes"] == ["nemotron-3.5-bolt-74b-a9b"]
+    assert paths == [
+        "/v1/models/nemotron-3.5-bolt-74b-a9b/unload",
+        "/v1/models/solstice-27b-oQ4e/load",
+    ]
 
 
 def test_ensure_waits_for_a_cancelled_route_lease_before_evicting() -> None:
@@ -625,7 +694,8 @@ def test_ensure_waits_for_a_cancelled_route_lease_before_evicting() -> None:
         patch.object(supervisor_module, "_healthy", return_value=True),
         patch.object(supervisor_module, "_omlx_status", side_effect=facts),
         patch.object(supervisor_module, "_http_post_json", side_effect=post),
-        patch.object(supervisor, "_active_on_route", side_effect=[1, 0]),
+        patch.object(supervisor, "_active_on_route", side_effect=[1, 0, 0]),
+        patch.object(supervisor_module, "OMLX_MAX_RESIDENT_ROUTES", 1),
     ):
         code, payload = supervisor.ensure("qwen3.8-27b-solstice-oq4e", 2)
 
@@ -633,36 +703,28 @@ def test_ensure_waits_for_a_cancelled_route_lease_before_evicting() -> None:
     assert payload["evicted_routes"] == ["nemotron-3.5-bolt-74b-a9b"]
 
 
-def test_ensure_evicts_siblings_even_when_the_target_is_already_loaded() -> None:
+def test_ensure_keeps_an_idle_sibling_when_the_target_is_already_loaded() -> None:
     supervisor = supervisor_module.Supervisor()
     state = {
         "nemotron-3.5-bolt-74b-a9b": True,
         "solstice-27b-oQ4e": True,
     }
-    paths = []
-
     def facts(_port):
         return {
             mid: {"id": mid, "loaded": loaded, "is_loading": False}
             for mid, loaded in state.items()
         }
 
-    def post(_port, path, *, timeout):
-        paths.append(path)
-        wire_id = path.split("/")[-2]
-        state[wire_id] = path.endswith("/load")
-        return 200, {"status": "ok"}
-
     with (
         patch.object(supervisor_module, "_healthy", return_value=True),
         patch.object(supervisor_module, "_omlx_status", side_effect=facts),
-        patch.object(supervisor_module, "_http_post_json", side_effect=post),
+        patch.object(supervisor_module, "_http_post_json") as post,
     ):
         code, payload = supervisor.ensure("qwen3.8-27b-solstice-oq4e", 2)
 
     assert code == 200
-    assert payload["evicted_routes"] == ["nemotron-3.5-bolt-74b-a9b"]
-    assert paths == ["/v1/models/nemotron-3.5-bolt-74b-a9b/unload"]
+    assert payload["evicted_routes"] == []
+    post.assert_not_called()
 
 
 def test_ensure_reports_the_actual_omlx_load_refusal() -> None:

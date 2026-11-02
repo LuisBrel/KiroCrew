@@ -73,6 +73,20 @@ class _BlockingConnection:
         self.release.set()
 
 
+class _JsonResponse:
+    def __init__(self, payload: dict) -> None:
+        self.payload = ROUTER._json_bytes(payload)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_args) -> None:
+        return None
+
+    def read(self, _size: int) -> bytes:
+        return self.payload
+
+
 class ModelRouterTests(unittest.TestCase):
     def test_context_suffix_is_removed_without_changing_the_model(self) -> None:
         self.assertEqual(ROUTER._strip_context_suffix("claude-local-solstice[1m]"), "claude-local-solstice")
@@ -85,6 +99,7 @@ class ModelRouterTests(unittest.TestCase):
             "claude-local-solstice": 1_048_576,
             "claude-local-solstice-q6": 1_048_576,
             "claude-local-qwen36": 262_144,
+            "claude-local-occamy": 262_144,
             "claude-local-bonsai": 262_144,
         }
         self.assertEqual(
@@ -128,8 +143,59 @@ class ModelRouterTests(unittest.TestCase):
             self.assertTrue(first.is_set())
             self.assertTrue(second.is_set())
             self.assertFalse(other.is_set())
-
         self.assertEqual(ROUTER._LOCAL_CANCEL_REQUESTS, {})
+
+    def test_qwen38_flash_next_is_a_bounded_exclusive_lmstudio_route(self) -> None:
+        model = ROUTER.MODELS["claude-qwen3.8-flash-next-local"]
+        self.assertEqual(model["provider"], "lmstudio")
+        self.assertEqual(model["target"], "qwen3.8-flash-next-ud@q3_k_xl")
+        self.assertEqual(model["context_length"], 262_144)
+        self.assertEqual(model["max_output_tokens"], 32_768)
+        self.assertTrue(model["release_local_models"])
+        self.assertEqual(model["load_timeout_seconds"], 900)
+
+    def test_flash_next_releases_idle_local_models_before_loading(self) -> None:
+        responses = [
+            _JsonResponse(
+                {
+                    "ok": True,
+                    "models": {
+                        "nemotron-3.5-bolt-74b-a9b": {
+                            "state": "up",
+                            "active_requests": 0,
+                        }
+                    },
+                }
+            ),
+            _JsonResponse({"ok": True, "stopped": ["nemotron-3.5-bolt-74b-a9b"]}),
+        ]
+        with mock.patch.object(ROUTER, "urlopen", side_effect=responses) as opened:
+            ROUTER._release_local_models_for_lmstudio()
+
+        self.assertEqual(opened.call_count, 2)
+        stop_request = opened.call_args_list[1].args[0]
+        self.assertEqual(stop_request.full_url, ROUTER.LOCAL_MODELS_STOP)
+        self.assertEqual(stop_request.data, b'{"model":"all"}')
+
+    def test_flash_next_refuses_to_interrupt_an_active_local_request(self) -> None:
+        response = _JsonResponse(
+            {
+                "ok": True,
+                "models": {
+                    "nemotron-3.5-bolt-74b-a9b": {
+                        "state": "up",
+                        "active_requests": 2,
+                    }
+                },
+            }
+        )
+        with (
+            mock.patch.object(ROUTER, "urlopen", return_value=response) as opened,
+            self.assertRaisesRegex(RuntimeError, "2 local-model request"),
+        ):
+            ROUTER._release_local_models_for_lmstudio()
+
+        self.assertEqual(opened.call_count, 1)
 
     def test_client_disconnect_detects_the_session_cancel_signal(self) -> None:
         handler = object.__new__(ROUTER.RouterHandler)
@@ -810,8 +876,8 @@ class ModelRouterTests(unittest.TestCase):
             ):
                 ROUTER._ensure_lmstudio_model(model, 262_144)
 
-            rest_load.assert_called_once_with(model, 262_144)
-            self.assertEqual(rest_loaded, {model})
+        rest_load.assert_called_once_with(model, 262_144, timeout=180)
+        self.assertEqual(rest_loaded, {model})
 
     def test_rest_fallback_model_is_released_after_its_last_request(self) -> None:
         model = "lfm2.5-2.6b"

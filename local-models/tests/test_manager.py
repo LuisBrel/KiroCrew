@@ -169,3 +169,24 @@ def test_idle_ttl_targets_the_owner_config_endpoint() -> None:
         body={"owner": "qwen3.8-27b-solstice-oq6e", "seconds": 300.0},
         timeout=manager.STATUS_TIMEOUT,
     )
+
+
+def test_doctor_checks_every_advertised_route_in_the_live_catalog() -> None:
+    status = {
+        "ok": True,
+        "models": {"owner": {}},
+        "routes": {model["id"]: {"state": "unloaded"} for model in manager.ADVERTISED_MODELS},
+    }
+    catalog = {
+        "data": [{"id": model["id"]} for model in manager.ADVERTISED_MODELS]
+    }
+    with (
+        patch.object(manager, "is_healthy", return_value=True),
+        patch.object(manager, "_request_json", side_effect=[status, catalog]),
+    ):
+        result = manager.doctor()
+
+    checks = {item["name"]: item for item in result["checks"]}
+    assert checks["route catalog"]["ok"] is True
+    assert checks["route inventory"]["ok"] is True
+    assert checks["route catalog"]["detail"] == "7 advertised routes"

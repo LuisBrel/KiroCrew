@@ -255,10 +255,12 @@ export default function LocalModels() {
         <Card>
           <div className="text-xs uppercase tracking-[0.12em] text-muted">Memory policy</div>
           <div className="mt-2 text-sm text-text">
-            max {status?.policy?.max_resident ?? 'unknown'} server owners
+            up to {status?.policy?.omlx_max_resident_routes ?? 'unknown'} oMLX routes
           </div>
           <div className="mt-1 text-xs text-muted">
-            heavy models mutually exclusive
+            {status?.policy?.omlx_route_memory_budget_bytes
+              ? `≤ ${Math.round(status.policy.omlx_route_memory_budget_bytes / 1_000_000_000)} GB resident weights; active routes are never evicted`
+              : 'active routes are never evicted'}
           </div>
         </Card>
       </div>
@@ -315,7 +317,7 @@ export default function LocalModels() {
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
             <CardTitle>Advertised routes</CardTitle>
-            <p className="text-sm text-muted">Loading is on demand. Bolt, Lightning, Qwen3.6, and Solstice share one oMLX owner.</p>
+            <p className="text-sm text-muted">Loading is on demand. Bolt, Lightning, Qwen3.6, Occamy, and Solstice share one oMLX owner. Two routes can stay resident so separate chats do not block or evict an active turn.</p>
           </div>
           <Badge variant="muted">{models.length} routes</Badge>
         </div>

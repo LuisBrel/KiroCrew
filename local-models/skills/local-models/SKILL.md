@@ -17,6 +17,8 @@ turn has completed.
   Solstice Q6, and Bonsai.
 - Bolt, Lightning, Qwen3.6, and both Solstice routes share the oMLX server on
   port 8095, but each route has its own loaded/unloaded state.
+- Occamy also shares that owner. Up to two compatible routes can remain
+  resident; a third requires an idle LRU route to be released.
 - The oMLX owner is heavy; do not assume aliases are separately resident.
 - Load is complete only when the requested route reports `loaded: true`.
 - Unload model frees one route; stop all servers stops owner processes.
@@ -27,7 +29,9 @@ turn has completed.
 ## Safe operation
 
 1. Refresh the page and read the exact supervisor state.
-2. Load only the model the owner asked for, then wait for `ready`.
+2. Load only the model the owner asked for, then wait for `ready`. Loading a
+   second different route beside an active first route is supported while both
+   fit the route and memory budgets.
 3. Unload the route, or stop all owner servers when the owner asks to release memory.
 4. Use the doctor panel for a fault summary; use bounded logs only when a check
    fails.
@@ -36,3 +40,7 @@ turn has completed.
 Do not edit `~/.omlx/model_settings.json`, patch Homebrew packages, stop unrelated
 processes, or change KiroCrew provider configuration unless the owner explicitly
 asks for that separate maintenance action.
+
+Qwen3.8 Flash Next is an LM Studio-owned, approximately 91 GB route. It must
+run alone; the model router refuses to interrupt active Local Models requests
+and releases idle oMLX owners before attempting its cold load.

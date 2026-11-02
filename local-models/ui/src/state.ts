@@ -34,10 +34,17 @@ export type SupervisorStatus = {
     last_used?: number | null
     ttl?: number
     last_error?: string | null
+    estimated_size_bytes?: number | null
+    actual_size_bytes?: number | null
   }>
   advertised?: LocalModel[]
   runtime?: { workspace?: string; service?: string; proxy?: string }
-  policy?: { heavy_exclusive?: string[]; max_resident?: number }
+  policy?: {
+    heavy_exclusive?: string[]
+    max_resident?: number
+    omlx_max_resident_routes?: number
+    omlx_route_memory_budget_bytes?: number
+  }
 }
 
 export function modelState(status: SupervisorStatus | null, model: LocalModel) {

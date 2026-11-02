@@ -47,6 +47,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 DIR = os.path.dirname(os.path.abspath(__file__))
+#: 10 allows two bounded shared-oMLX routes to stay resident for parallel chats.
 #: 9 lets the router release one exact session lease by token, independent of
 #: a stalled proxy thread.
 #: 8 writes proxy streams non-blocking so a closed router releases its lease
@@ -54,7 +55,7 @@ DIR = os.path.dirname(os.path.abspath(__file__))
 #: 7 clears a resolved route-busy error when its last proxy request ends.
 #: 6 also cancels a proxy request when its downstream client disconnects during
 #: a long model prefill.
-VERSION = 9
+VERSION = 10
 LOG_MAX_BYTES = 2 * 1024 * 1024
 LOG_BACKUPS = 3
 LOOPBACK = "127.0.0.1"
@@ -103,6 +104,16 @@ STOP_CONFIRM_SECONDS = _env_num("QWEN_STOP_CONFIRM_SECONDS", 45)
 ROUTE_EVICTION_GRACE_SECONDS = _env_num("QWEN_ROUTE_EVICTION_GRACE_SECONDS", 3)
 PROBE_TIMEOUT = _env_num("QWEN_PROBE_TIMEOUT_SECONDS", 2.0)
 MAX_RESIDENT = 2
+#: Independent route weights that may remain resident in the shared oMLX
+#: process. Two ordinary chat models fit this host and keep a second chat from
+#: evicting or blocking an active first chat. A third route evicts one idle LRU
+#: route; active routes are never interrupted.
+OMLX_MAX_RESIDENT_ROUTES = max(
+    1, int(_env_num("QWEN_OMLX_MAX_RESIDENT_ROUTES", 2))
+)
+OMLX_ROUTE_MEMORY_BUDGET_BYTES = max(
+    0, int(_env_num("QWEN_OMLX_ROUTE_MEMORY_BUDGET_GB", 72) * 1_000_000_000)
+)
 MAX_PROXY_BODY_BYTES = 64 * 1024 * 1024
 
 # Fixed model table (ports / launchers / stop scripts per AUTONOMY-SPEC.md).
@@ -188,9 +199,9 @@ _apply_saved_idle_ttls()
 HEAVY_EXCLUSIVE = [OMLX_OWNER]
 
 #: Heavy routes inside the shared oMLX owner. They are separate resident model
-#: weights, not aliases: loading Bolt, Lightning and Solstice together consumed
-#: ~64 GiB while every route still reported "ready". Keep one resident route so
-#: a model switch frees the previous weights before loading the next one.
+#: weights, not aliases. Keep at most OMLX_MAX_RESIDENT_ROUTES inside the
+#: configured memory budget; an idle LRU route is freed before a third route
+#: loads, while an active route is never interrupted.
 EXCLUSIVE_ROUTES_BY_OWNER = {
     OMLX_OWNER: frozenset(
         {
@@ -779,6 +790,8 @@ class Supervisor:
                 "loaded": state == "ready",
                 "active_requests": active,
                 "last_used": (facts or {}).get("last_access") or operator_last_used,
+                "estimated_size_bytes": (facts or {}).get("estimated_size"),
+                "actual_size_bytes": (facts or {}).get("actual_size"),
                 "ttl": _num(PER_MODEL_TTL.get(m.id, IDLE_TTL)),
                 "last_error": m.last_error,
             }
@@ -793,6 +806,8 @@ class Supervisor:
             "policy": {
                 "heavy_exclusive": list(HEAVY_EXCLUSIVE),
                 "max_resident": MAX_RESIDENT,
+                "omlx_max_resident_routes": OMLX_MAX_RESIDENT_ROUTES,
+                "omlx_route_memory_budget_bytes": OMLX_ROUTE_MEMORY_BUDGET_BYTES,
             },
         }
 
@@ -851,7 +866,7 @@ class Supervisor:
             if (
                 m.active_requests == 0
                 and m.last_error
-                and m.last_error.startswith("active model route ")
+                and m.last_error.startswith("active model route")
             ):
                 m.last_error = None
 
@@ -1121,12 +1136,14 @@ class Supervisor:
         )
 
     def _route_policy(self, m: Model, requested: str) -> list[str]:
-        """Evict sibling oMLX weights before loading *requested*.
+        """Keep the shared oMLX owner within its route and memory budgets.
 
-        The shared oMLX process holds several independent model weights, so
-        process-level ``HEAVY_EXCLUSIVE`` did not prevent Bolt, Lightning and
-        Solstice from all remaining resident. Unload every other heavy route
-        first, but never disturb a route with an in-flight request.
+        Two ordinary local-model chats should not force each other to unload.
+        oMLX can keep multiple route weights resident, so capacity is enforced
+        by both count and estimated bytes. If the target is not resident, an
+        idle least-recently-used sibling is freed only when a third route or
+        the memory ceiling requires it. Active sibling requests are never
+        interrupted.
         """
         exclusive = EXCLUSIVE_ROUTES_BY_OWNER.get(m.id, frozenset())
         if not m.multi_model or not exclusive:
@@ -1136,26 +1153,80 @@ class Supervisor:
         snapshot = _omlx_status(m.port)
         if snapshot is None:
             raise PolicyError("oMLX model status is unavailable")
-        evicted = []
+
+        target_facts = snapshot.get(target_wire) or {}
+        target_size = int(
+            target_facts.get("estimated_size")
+            or target_facts.get("actual_size")
+            or 0
+        )
+        residents = []
         for wire_id in sorted(exclusive):
             if wire_id == target_wire:
                 continue
             facts = snapshot.get(wire_id) or {}
             if not (facts.get("loaded") or facts.get("is_loading")):
                 continue
-            active = self._active_on_route(m, wire_id)
-            if active:
-                deadline = time.monotonic() + ROUTE_EVICTION_GRACE_SECONDS
-                while active and time.monotonic() < deadline:
-                    time.sleep(0.1)
-                    active = self._active_on_route(m, wire_id)
-                if active:
-                    raise PolicyError(
-                        "active model route %s has %d request(s)" % (wire_id, active)
-                    )
-            # Reserve the route before checking for a late request. A new proxy
-            # request can otherwise acquire a lease after the check and have it
-            # erased by the unload confirmation below.
+            residents.append(
+                {
+                    "id": wire_id,
+                    "facts": facts,
+                    "size": int(
+                        facts.get("estimated_size")
+                        or facts.get("actual_size")
+                        or 0
+                    ),
+                    "last_used": float(facts.get("last_access") or 0.0),
+                }
+            )
+
+        needed_slots = 1
+
+        def over_budget(candidates) -> bool:
+            route_count = len(candidates) + needed_slots
+            total_size = sum(item["size"] for item in candidates) + target_size
+            return (
+                route_count > OMLX_MAX_RESIDENT_ROUTES
+                or (
+                    OMLX_ROUTE_MEMORY_BUDGET_BYTES > 0
+                    and total_size > OMLX_ROUTE_MEMORY_BUDGET_BYTES
+                )
+            )
+
+        if not over_budget(residents):
+            return []
+
+        # Give a simultaneous Stop/cancel a short chance to release the old
+        # lease before declaring the route conflict permanent.
+        deadline = time.monotonic() + ROUTE_EVICTION_GRACE_SECONDS
+        while over_budget(residents) and time.monotonic() < deadline:
+            if any(self._active_on_route(m, item["id"]) for item in residents):
+                time.sleep(0.1)
+                continue
+            break
+
+        evicted = []
+        while over_budget(residents):
+            idle = [
+                item
+                for item in residents
+                if self._active_on_route(m, item["id"]) == 0
+                and not item["facts"].get("is_loading")
+            ]
+            if not idle:
+                active = [
+                    "%s(%d)" % (item["id"], self._active_on_route(m, item["id"]))
+                    for item in residents
+                    if self._active_on_route(m, item["id"]) > 0
+                ]
+                detail = ", ".join(active) or "routes are loading"
+                raise PolicyError(
+                    "active model routes hold the remaining oMLX budget: %s" % detail
+                )
+            victim = min(idle, key=lambda item: item["last_used"])
+            wire_id = victim["id"]
+            # Reserve before the final lease check so a new request cannot slip
+            # in after validation and lose its accounting during unload.
             with self.lock:
                 active = self._active_on_route_locked(m, wire_id)
                 if active:
@@ -1165,10 +1236,6 @@ class Supervisor:
                 if wire_id in m.stopping_routes:
                     raise PolicyError("model route %s is already stopping" % wire_id)
                 m.stopping_routes.add(wire_id)
-            if facts.get("is_loading"):
-                with self.lock:
-                    m.stopping_routes.discard(wire_id)
-                raise PolicyError("model route %s is loading" % wire_id)
             code, payload = self._unload_route_locked(m, wire_id, reserved=True)
             if code != 200:
                 detail = payload.get("detail") or payload.get("error") or code
@@ -1176,10 +1243,11 @@ class Supervisor:
             _logevent(
                 "policy_evict_route",
                 m.id,
-                "reason=heavy_route_exclusive target=%s freed=%s" % (requested, wire_id),
+                "reason=shared_route_budget target=%s freed=%s" % (requested, wire_id),
                 logging.WARNING,
             )
             evicted.append(wire_id)
+            residents = [item for item in residents if item["id"] != wire_id]
         return evicted
 
     def _unload_route_locked(self, m: Model, requested: str, *, reserved: bool = False):
@@ -1329,14 +1397,15 @@ class Supervisor:
                         "detail": "model server did not start",
                     }
 
-            try:
-                evicted = self._route_policy(m, requested)
-            except PolicyError as exc:
-                with self.lock:
-                    m.last_error = str(exc)
-                _logevent("policy_refuse", m.id, str(exc), logging.WARNING)
-                return 409, {"ok": False, "error": "policy", "detail": str(exc)}
+            evicted = []
             if not self._route_loaded(m, requested):
+                try:
+                    evicted = self._route_policy(m, requested)
+                except PolicyError as exc:
+                    with self.lock:
+                        m.last_error = str(exc)
+                    _logevent("policy_refuse", m.id, str(exc), logging.WARNING)
+                    return 409, {"ok": False, "error": "policy", "detail": str(exc)}
                 loaded, detail = self._load_route(m, requested, deadline)
                 if not loaded:
                     with self.lock:
@@ -1577,7 +1646,7 @@ def _cancel_proxy_leases(token: str) -> int:
 # HTTP
 # --------------------------------------------------------------------------- #
 class Handler(BaseHTTPRequestHandler):
-    server_version = "qwen-supervisor/5"
+    server_version = f"qwen-supervisor/{VERSION}"
     protocol_version = "HTTP/1.1"
     supervisor = None  # set in main()
 
