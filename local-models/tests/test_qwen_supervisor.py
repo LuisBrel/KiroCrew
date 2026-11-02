@@ -594,7 +594,77 @@ def test_ensure_loads_a_second_route_beside_an_active_route() -> None:
     assert supervisor.models["nemotron-3.5-bolt-74b-a9b"].active_requests == 1
 
 
-def test_three_active_route_budget_returns_an_actionable_conflict() -> None:
+def test_three_active_route_budget_waits_then_loads() -> None:
+    supervisor = supervisor_module.Supervisor()
+    facts = {
+        "nemotron-3.5-bolt-74b-a9b": {
+            "id": "nemotron-3.5-bolt-74b-a9b",
+            "loaded": True,
+            "is_loading": False,
+            "estimated_size": 20_000_000_000,
+            "last_access": 10.0,
+        },
+        "nemotron-3.5-lightning-30b-a3b-mtp": {
+            "id": "nemotron-3.5-lightning-30b-a3b-mtp",
+            "loaded": True,
+            "is_loading": False,
+            "estimated_size": 20_000_000_000,
+            "last_access": 20.0,
+        },
+        "solstice-27b-oQ4e": {
+            "id": "solstice-27b-oQ4e",
+            "loaded": False,
+            "is_loading": False,
+            "estimated_size": 18_000_000_000,
+        },
+    }
+    assert supervisor.begin_request("nemotron-3.5-bolt-74b-a9b")
+    assert supervisor.begin_request("nemotron-3.5-lightning-30b-a3b-mtp")
+    result = {}
+
+    def load_third() -> None:
+        result["value"] = supervisor.ensure(
+            "qwen3.8-27b-solstice-oq4e",
+            2,
+            admission_wait=3,
+        )
+
+    def post(_port, path, *, timeout):
+        wire_id = path.split("/")[-2]
+        facts[wire_id]["loaded"] = path.endswith("/load")
+        return 200, {"status": "ok"}
+
+    with (
+        patch.object(supervisor_module, "_healthy", return_value=True),
+        patch.object(supervisor_module, "_omlx_status", return_value=facts),
+        patch.object(supervisor_module, "_http_post_json", side_effect=post),
+        patch.object(supervisor_module, "OMLX_MAX_RESIDENT_ROUTES", 2),
+    ):
+        worker = threading.Thread(target=load_third)
+        worker.start()
+        deadline = time.monotonic() + 2
+        while time.monotonic() < deadline:
+            capacity = supervisor.capacity_snapshot()
+            if capacity["queued_admissions"] == 1:
+                break
+            time.sleep(0.01)
+        else:
+            raise AssertionError("third route never entered the capacity queue")
+        assert supervisor.status()["capacity"]["state"] == "waiting"
+        supervisor.end_request("nemotron-3.5-lightning-30b-a3b-mtp")
+        worker.join(timeout=3)
+        assert not worker.is_alive()
+
+    code, payload = result["value"]
+    assert code == 200
+    assert payload["admission_waited"] > 0
+    assert payload["evicted_routes"] == ["nemotron-3.5-lightning-30b-a3b-mtp"]
+    assert facts["solstice-27b-oQ4e"]["loaded"] is True
+    supervisor.end_request("nemotron-3.5-bolt-74b-a9b")
+    assert supervisor.capacity_snapshot()["queued_admissions"] == 0
+
+
+def test_queued_capacity_request_can_be_cancelled() -> None:
     supervisor = supervisor_module.Supervisor()
     facts = {
         "nemotron-3.5-bolt-74b-a9b": {
@@ -615,24 +685,77 @@ def test_three_active_route_budget_returns_an_actionable_conflict() -> None:
     }
     assert supervisor.begin_request("nemotron-3.5-bolt-74b-a9b")
     assert supervisor.begin_request("nemotron-3.5-lightning-30b-a3b-mtp")
+    cancel = threading.Event()
+    result = {}
+
+    def load_third() -> None:
+        result["value"] = supervisor.ensure(
+            "qwen3.8-27b-solstice-oq4e",
+            5,
+            admission_wait=5,
+            cancel_event=cancel,
+        )
 
     with (
         patch.object(supervisor_module, "_healthy", return_value=True),
         patch.object(supervisor_module, "_omlx_status", return_value=facts),
         patch.object(supervisor_module, "_http_post_json") as post,
-        patch.object(supervisor_module, "ROUTE_EVICTION_GRACE_SECONDS", 0),
         patch.object(supervisor_module, "OMLX_MAX_RESIDENT_ROUTES", 2),
     ):
-        code, payload = supervisor.ensure("qwen3.8-27b-solstice-oq4e", 2)
-
-    try:
-        assert code == 409
-        assert payload["error"] == "policy"
-        assert "active model routes hold" in payload["detail"]
+        worker = threading.Thread(target=load_third)
+        worker.start()
+        deadline = time.monotonic() + 2
+        while time.monotonic() < deadline:
+            if supervisor.capacity_snapshot()["queued_admissions"] == 1:
+                break
+            time.sleep(0.01)
+        else:
+            raise AssertionError("third route never entered the capacity queue")
+        cancel.set()
+        worker.join(timeout=2)
+        assert not worker.is_alive()
         post.assert_not_called()
-    finally:
-        supervisor.end_request("nemotron-3.5-bolt-74b-a9b")
-        supervisor.end_request("nemotron-3.5-lightning-30b-a3b-mtp")
+
+    code, payload = result["value"]
+    assert code == 499
+    assert payload["error"] == "cancelled"
+    assert supervisor.capacity_snapshot()["queued_admissions"] == 0
+    supervisor.end_request("nemotron-3.5-bolt-74b-a9b")
+    supervisor.end_request("nemotron-3.5-lightning-30b-a3b-mtp")
+
+
+def test_route_larger_than_the_budget_is_an_explicit_impossible_capacity_error() -> None:
+    supervisor = supervisor_module.Supervisor()
+    facts = {
+        "solstice-27b-oQ4e": {
+            "id": "solstice-27b-oQ4e",
+            "loaded": False,
+            "is_loading": False,
+            "estimated_size": 100_000_000_000,
+        }
+    }
+
+    with (
+        patch.object(supervisor_module, "_healthy", return_value=True),
+        patch.object(supervisor_module, "_omlx_status", return_value=facts),
+        patch.object(supervisor_module, "_http_post_json") as post,
+        patch.object(
+            supervisor_module,
+            "OMLX_ROUTE_MEMORY_BUDGET_BYTES",
+            72_000_000_000,
+        ),
+    ):
+        code, payload = supervisor.ensure(
+            "qwen3.8-27b-solstice-oq4e",
+            1,
+            admission_wait=1,
+        )
+
+    assert code == 507
+    assert payload["error"] == "capacity_impossible"
+    assert "above the" in payload["detail"]
+    assert payload["capacity"]["state"] == "available"
+    post.assert_not_called()
 
 
 def test_memory_budget_evicts_the_least_recently_used_idle_route() -> None:

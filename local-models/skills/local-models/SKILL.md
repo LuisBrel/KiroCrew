@@ -31,7 +31,9 @@ turn has completed.
 1. Refresh the page and read the exact supervisor state.
 2. Load only the model the owner asked for, then wait for `ready`. Loading a
    second different route beside an active first route is supported while both
-   fit the route and memory budgets.
+   fit the route and memory budgets. If active work temporarily holds the
+   remaining budget, report the queued admission and let it finish rather than
+   cancelling an active turn.
 3. Unload the route, or stop all owner servers when the owner asks to release memory.
 4. Use the doctor panel for a fault summary; use bounded logs only when a check
    fails.
@@ -42,5 +44,5 @@ processes, or change KiroCrew provider configuration unless the owner explicitly
 asks for that separate maintenance action.
 
 Qwen3.8 Flash Next is an LM Studio-owned, approximately 91 GB route. It must
-run alone; the model router refuses to interrupt active Local Models requests
-and releases idle oMLX owners before attempting its cold load.
+run alone; the model router waits for active Local Models requests to finish,
+reserves exclusive memory, and only then releases idle oMLX owners.

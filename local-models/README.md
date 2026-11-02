@@ -79,13 +79,15 @@ MTP, and the Q4 and Q6 Solstice weights as independent routes. It keeps up to
 two compatible routes resident, subject to a 72 GB default weight budget, so
 two chats can use different models without one evicting the other. A third
 route unloads only the idle least-recently-used weight. An in-flight request is
-never killed; if active routes consume the remaining budget, the new request
-fails with an explicit capacity error instead.
+never killed. If active routes temporarily consume the remaining budget, the
+new request enters a bounded capacity queue and loads after one finishes. Status
+shows resident route/byte use, free capacity, active leases, and queued
+admissions; impossible routes return an explicit capacity error.
 
 The machine-local router also exposes Qwen3.8 Flash Next (`q3_k_xl`, roughly
-91 GB) through LM Studio. That checkpoint is deliberately exclusive: it refuses
-to start while a Local Models request is active, and otherwise releases the
-oMLX owners before LM Studio begins its longer cold load.
+91 GB) through LM Studio. That checkpoint is deliberately exclusive: it waits
+for active Local Models requests to finish, blocks new local-model calls while
+it owns memory, releases the oMLX owners, and then begins its longer cold load.
 
 The Qwen3.6 route is the `Jundot/Qwen3.6-35B-A3B-oQ4e-mtp` mixed-precision MLX
 checkpoint at immutable Hub revision

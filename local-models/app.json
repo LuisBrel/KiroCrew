@@ -1,6 +1,6 @@
 {
   "name": "local-models",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "displayName": "Local Models",
   "description": "Controls the private loopback Qwen model supervisor used by KiroCrew through Claude Code: model aliases, load and unload, idle lifecycle, memory policy, diagnostics, and logs.",
   "author": "luisbrel",
@@ -13,7 +13,7 @@
   ],
   "highlights": [
     "Load and unload the seven advertised Qwen-family routes",
-    "Keep two compatible oMLX routes resident so parallel chats can use different models",
+    "Keep two compatible oMLX routes resident and queue work when active chats temporarily fill capacity",
     "Expose one OpenAI-compatible loopback proxy on port 8199",
     "Edit persisted idle-unload policy and verify load/unload results"
   ],

@@ -355,6 +355,24 @@ def doctor() -> dict[str, Any]:
                 if not missing_routes
                 else f"missing status: {', '.join(missing_routes)}",
             )
+            capacity = supervisor_status.get("capacity")
+            capacity_ok = (
+                isinstance(capacity, dict)
+                and isinstance(capacity.get("max_resident_routes"), int)
+                and isinstance(capacity.get("resident_route_count"), int)
+                and isinstance(capacity.get("queued_admissions"), int)
+            )
+            add(
+                "capacity ledger",
+                capacity_ok,
+                (
+                    f"{capacity.get('resident_route_count')} resident, "
+                    f"{capacity.get('queued_admissions')} queued, "
+                    f"{capacity.get('remaining_route_slots')} slot(s) free"
+                    if capacity_ok
+                    else "supervisor did not return authoritative capacity"
+                ),
+            )
         except SupervisorError as exc:
             add("status", False, str(exc))
     return {"ok": all(item["ok"] for item in checks), "checks": checks}

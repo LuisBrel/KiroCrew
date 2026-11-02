@@ -17,7 +17,8 @@ function modelState(status, model) {
     ttl: route?.ttl ?? owner?.ttl,
     lastUsed: route?.last_used ?? owner?.last_used,
     activeRequests: route?.active_requests ?? owner?.active_requests ?? 0,
-    lastError: route?.last_error ?? owner?.last_error ?? ""
+    lastError: route?.last_error ?? owner?.last_error ?? "",
+    capacityWaiting: route?.capacity_waiting ?? ""
   };
 }
 function stateVariant(state) {
@@ -37,6 +38,10 @@ function age(value) {
   if (seconds < 60) return `${seconds}s ago`;
   if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
   return `${Math.floor(seconds / 3600)}h ago`;
+}
+function gigabytes(value) {
+  if (value == null) return "unknown";
+  return `${(value / 1e9).toFixed(value >= 1e10 ? 0 : 1)} GB`;
 }
 function validTTL(raw) {
   const value = Number(raw);
@@ -243,7 +248,7 @@ function LocalModels() {
         ]
       }
     ),
-    /* @__PURE__ */ jsxs("div", { className: "mb-4 grid gap-3 sm:grid-cols-3", children: [
+    /* @__PURE__ */ jsxs("div", { className: "mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4", children: [
       /* @__PURE__ */ jsxs(Card, { children: [
         /* @__PURE__ */ jsx("div", { className: "text-xs uppercase tracking-[0.12em] text-muted", children: "Supervisor" }),
         /* @__PURE__ */ jsxs("div", { className: "mt-2 flex items-center gap-2", children: [
@@ -256,13 +261,36 @@ function LocalModels() {
         /* @__PURE__ */ jsx("div", { className: "mt-2 truncate font-mono text-xs text-text", children: status?.runtime?.proxy || "unknown" })
       ] }),
       /* @__PURE__ */ jsxs(Card, { children: [
-        /* @__PURE__ */ jsx("div", { className: "text-xs uppercase tracking-[0.12em] text-muted", children: "Memory policy" }),
+        /* @__PURE__ */ jsx("div", { className: "text-xs uppercase tracking-[0.12em] text-muted", children: "Resident capacity" }),
         /* @__PURE__ */ jsxs("div", { className: "mt-2 text-sm text-text", children: [
-          "up to ",
-          status?.policy?.omlx_max_resident_routes ?? "unknown",
-          " oMLX routes"
+          status?.capacity?.resident_route_count ?? 0,
+          " / ",
+          status?.capacity?.max_resident_routes ?? status?.policy?.omlx_max_resident_routes ?? "unknown",
+          " routes"
         ] }),
-        /* @__PURE__ */ jsx("div", { className: "mt-1 text-xs text-muted", children: status?.policy?.omlx_route_memory_budget_bytes ? `\u2264 ${Math.round(status.policy.omlx_route_memory_budget_bytes / 1e9)} GB resident weights; active routes are never evicted` : "active routes are never evicted" })
+        /* @__PURE__ */ jsxs("div", { className: "mt-1 text-xs text-muted", children: [
+          gigabytes(status?.capacity?.resident_bytes),
+          " resident of ",
+          gigabytes(
+            status?.capacity?.max_bytes ?? status?.policy?.omlx_route_memory_budget_bytes
+          )
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxs(Card, { children: [
+        /* @__PURE__ */ jsx("div", { className: "text-xs uppercase tracking-[0.12em] text-muted", children: "Admissions" }),
+        /* @__PURE__ */ jsxs("div", { className: "mt-2 flex items-center gap-2", children: [
+          /* @__PURE__ */ jsx(Badge, { variant: status?.capacity?.state === "waiting" ? "warn" : status?.capacity?.state === "full" ? "warn" : "ok", children: status?.capacity?.state ?? "unknown" }),
+          /* @__PURE__ */ jsxs("span", { className: "text-sm text-text", children: [
+            status?.capacity?.active_requests ?? 0,
+            " active"
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxs("div", { className: "mt-1 text-xs text-muted", children: [
+          status?.capacity?.queued_admissions ?? 0,
+          " queued \xB7 ",
+          status?.capacity?.remaining_route_slots ?? 0,
+          " route slot(s) free"
+        ] })
       ] })
     ] }),
     ttlControls.length > 0 && /* @__PURE__ */ jsxs(Card, { children: [
@@ -313,7 +341,7 @@ function LocalModels() {
       /* @__PURE__ */ jsxs("div", { className: "mb-4 flex flex-wrap items-start justify-between gap-3", children: [
         /* @__PURE__ */ jsxs("div", { children: [
           /* @__PURE__ */ jsx(CardTitle, { children: "Advertised routes" }),
-          /* @__PURE__ */ jsx("p", { className: "text-sm text-muted", children: "Loading is on demand. Bolt, Lightning, Qwen3.6, Occamy, and Solstice share one oMLX owner. Two routes can stay resident so separate chats do not block or evict an active turn." })
+          /* @__PURE__ */ jsx("p", { className: "text-sm text-muted", children: "Loading is on demand. Bolt, Lightning, Qwen3.6, Occamy, and Solstice share one oMLX owner. Same-model chats run concurrently; a new model waits for route capacity instead of interrupting active work." })
         ] }),
         /* @__PURE__ */ jsxs(Badge, { variant: "muted", children: [
           models.length,
@@ -363,6 +391,10 @@ function LocalModels() {
               /* @__PURE__ */ jsx("div", { className: "uppercase tracking-[0.1em] text-muted", children: "Owner" }),
               /* @__PURE__ */ jsx("div", { className: "mt-1 text-text", children: current.state === "unloaded" ? "idle route" : "listening" })
             ] })
+          ] }),
+          !!current.capacityWaiting && /* @__PURE__ */ jsxs("div", { className: "mt-3 rounded-lg border border-warn/40 bg-warn/10 p-2.5 text-xs text-text", children: [
+            "Waiting for capacity: ",
+            current.capacityWaiting
           ] }),
           !!current.lastError && /* @__PURE__ */ jsxs("div", { className: "mt-3 break-words rounded-lg border border-warn/40 bg-warn/10 p-2.5 text-xs text-text", children: [
             "Owner last error: ",

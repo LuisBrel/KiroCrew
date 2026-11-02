@@ -20,6 +20,7 @@ import socket
 import subprocess
 import sys
 import threading
+import time
 from contextlib import contextmanager, nullcontext
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -37,6 +38,9 @@ LOCAL_MODELS_CANCEL = "http://127.0.0.1:8199/__kirocrew/cancel"
 DEEPSEEK_CHAT = "https://api.deepseek.com/chat/completions"
 LONG_LOCAL_TIMEOUT = 1200
 LMSTUDIO_LOAD_TTL_SECONDS = 600
+LMSTUDIO_MODEL_ADMISSION_TIMEOUT_SECONDS = 900
+LOCAL_MODELS_RELEASE_TIMEOUT_SECONDS = 900
+LOCAL_MODELS_RELEASE_POLL_SECONDS = 0.5
 TASK_CLASS_HEADER = "X-KiroCrew-Task-Class"
 BACKGROUND_TASK_CLASS = "background"
 #: KiroCrew's background worker. It may stay resident beside one foreground
@@ -46,7 +50,12 @@ LMSTUDIO_BACKGROUND_MODEL = "lfm2.5-2.6b"
 _LMSTUDIO_LOAD_LOCK = threading.Lock()
 _LMSTUDIO_STATE = threading.Condition()
 _LMSTUDIO_ACTIVE_MODELS: dict[str, int] = {}
+_LMSTUDIO_WAITERS = 0
 _LMSTUDIO_REST_LOADED: set[str] = set()
+_LOCAL_MEMORY_STATE = threading.Condition()
+_LOCAL_MODELS_ACTIVE = 0
+_LMSTUDIO_EXCLUSIVE_ACTIVE: dict[str, int] = {}
+_LOCAL_MEMORY_WAITERS = 0
 _REQUEST_PRIORITY = threading.Condition()
 _FOREGROUND_REQUESTS = 0
 _BACKGROUND_REQUESTS = 0
@@ -152,6 +161,7 @@ MODELS = {
         # owners before LM Studio begins its longer cold load.
         "release_local_models": True,
         "load_timeout_seconds": 900,
+        "request_timeout_seconds": 1_200,
     },
     "claude-local-nemotron-bolt": {
         "provider": "local",
@@ -595,30 +605,52 @@ def _ensure_lmstudio_model(
             raise RuntimeError(f"LM Studio loaded {model}, but resident model/context verification failed")
 
 
-def _release_local_models_for_lmstudio() -> None:
-    """Release oMLX weights only when no local-model request is active."""
-    try:
-        with urlopen(LOCAL_MODELS_STATUS, timeout=3) as response:
-            status = json.loads(response.read(256 * 1024))
-    except HTTPError as exc:
-        raise RuntimeError(
-            f"Local Models status refused the memory preflight: HTTP {exc.code}"
-        ) from None
-    except (URLError, TimeoutError, ValueError, json.JSONDecodeError):
-        raise RuntimeError("Local Models status is unavailable") from None
-    if not isinstance(status, dict):
-        raise RuntimeError("Local Models status returned an invalid response")
-    models = status.get("models") or {}
-    active = sum(
-        int(item.get("active_requests") or 0)
-        for item in models.values()
-        if isinstance(item, dict)
-    )
-    if active:
-        raise RuntimeError(
-            "Qwen3.8 Flash Next needs the local-model memory. "
-            f"{active} local-model request(s) are active; finish or stop them first."
+def _release_local_models_for_lmstudio(
+    *,
+    timeout_seconds: float = LOCAL_MODELS_RELEASE_TIMEOUT_SECONDS,
+    cancel_event: threading.Event | None = None,
+) -> None:
+    """Wait for Local Models to go idle, then release its oMLX weights."""
+    deadline = time.monotonic() + max(0.0, timeout_seconds)
+    last_active = 0
+    while True:
+        if cancel_event is not None and cancel_event.is_set():
+            raise RuntimeError(
+                "Qwen3.8 Flash Next admission was cancelled while waiting "
+                "for local-model memory"
+            )
+        try:
+            with urlopen(LOCAL_MODELS_STATUS, timeout=3) as response:
+                status = json.loads(response.read(256 * 1024))
+        except HTTPError as exc:
+            raise RuntimeError(
+                f"Local Models status refused the memory preflight: HTTP {exc.code}"
+            ) from None
+        except (URLError, TimeoutError, ValueError, json.JSONDecodeError):
+            raise RuntimeError("Local Models status is unavailable") from None
+        if not isinstance(status, dict):
+            raise RuntimeError("Local Models status returned an invalid response")
+        models = status.get("models") or {}
+        last_active = sum(
+            int(item.get("active_requests") or 0)
+            for item in models.values()
+            if isinstance(item, dict)
         )
+        if not last_active:
+            break
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise RuntimeError(
+                "Qwen3.8 Flash Next waited "
+                f"{timeout_seconds:.0f}s for local-model memory, but "
+                f"{last_active} Local Models request(s) remain active."
+            )
+        delay = min(LOCAL_MODELS_RELEASE_POLL_SECONDS, remaining)
+        if cancel_event is not None:
+            cancel_event.wait(delay)
+        else:
+            time.sleep(delay)
+
     request = Request(
         LOCAL_MODELS_STOP,
         data=_json_bytes({"model": "all"}),
@@ -643,27 +675,136 @@ def _release_local_models_for_lmstudio() -> None:
 
 
 @contextmanager
+def _local_model_memory_request(
+    *,
+    exclusive_model: str | None = None,
+    cancel_event: threading.Event | None = None,
+):
+    """Serialize the 91 GB Flash Next checkpoint against Local Models calls.
+
+    Local-model chats wait while an exclusive LM Studio checkpoint is loading or
+    active. Flash Next waits for active Local Models calls and then reserves the
+    memory before it unloads oMLX, closing the race where a new local chat could
+    start between the memory check and the LM Studio load.
+    """
+    global _LOCAL_MEMORY_WAITERS, _LOCAL_MODELS_ACTIVE
+    deadline = time.monotonic() + LMSTUDIO_MODEL_ADMISSION_TIMEOUT_SECONDS
+    exclusive_reserved = False
+
+    def release_exclusive_barrier() -> None:
+        nonlocal exclusive_reserved
+        if not exclusive_reserved or exclusive_model is None:
+            return
+        remaining = _LMSTUDIO_EXCLUSIVE_ACTIVE.get(exclusive_model, 0) - 1
+        if remaining > 0:
+            _LMSTUDIO_EXCLUSIVE_ACTIVE[exclusive_model] = remaining
+        else:
+            _LMSTUDIO_EXCLUSIVE_ACTIVE.pop(exclusive_model, None)
+        exclusive_reserved = False
+        _LOCAL_MEMORY_STATE.notify_all()
+
+    with _LOCAL_MEMORY_STATE:
+        _LOCAL_MEMORY_WAITERS += 1
+        try:
+            if exclusive_model is not None:
+                # Reserve the exclusivity barrier before draining Local Models.
+                # New local chats then wait too, instead of extending the live
+                # set while Flash Next is already queued.
+                _LMSTUDIO_EXCLUSIVE_ACTIVE[exclusive_model] = (
+                    _LMSTUDIO_EXCLUSIVE_ACTIVE.get(exclusive_model, 0) + 1
+                )
+                exclusive_reserved = True
+            while True:
+                if exclusive_model is None:
+                    blocked = bool(_LMSTUDIO_EXCLUSIVE_ACTIVE)
+                else:
+                    blocked = _LOCAL_MODELS_ACTIVE > 0 or any(
+                        resident != exclusive_model
+                        for resident in _LMSTUDIO_EXCLUSIVE_ACTIVE
+                    )
+                if not blocked:
+                    break
+                if cancel_event is not None and cancel_event.is_set():
+                    raise RuntimeError(
+                        "request cancelled while waiting for local model memory"
+                    )
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise RuntimeError(
+                        "timed out waiting for local model memory"
+                    )
+                _LOCAL_MEMORY_STATE.wait(min(0.5, remaining))
+            if exclusive_model is None:
+                _LOCAL_MODELS_ACTIVE += 1
+        except BaseException:
+            release_exclusive_barrier()
+            raise
+        finally:
+            _LOCAL_MEMORY_WAITERS -= 1
+    try:
+        yield
+    finally:
+        with _LOCAL_MEMORY_STATE:
+            if exclusive_model is None:
+                _LOCAL_MODELS_ACTIVE = max(0, _LOCAL_MODELS_ACTIVE - 1)
+            else:
+                release_exclusive_barrier()
+            _LOCAL_MEMORY_STATE.notify_all()
+
+
+@contextmanager
 def _lmstudio_model_request(
     model: str,
     context_length: int,
     *,
     release_local_models: bool = False,
     load_timeout_seconds: int = 180,
+    cancel_event: threading.Event | None = None,
 ):
     """Reserve the model for one live request without blocking same-model parallelism."""
+    global _LMSTUDIO_WAITERS
+    deadline = time.monotonic() + LMSTUDIO_MODEL_ADMISSION_TIMEOUT_SECONDS
     with _LMSTUDIO_STATE:
-        while any(count for resident, count in _LMSTUDIO_ACTIVE_MODELS.items() if resident != model):
-            _LMSTUDIO_STATE.wait()
+        _LMSTUDIO_WAITERS += 1
+        try:
+            while any(
+                count
+                for resident, count in _LMSTUDIO_ACTIVE_MODELS.items()
+                if resident != model
+            ):
+                if cancel_event is not None and cancel_event.is_set():
+                    raise RuntimeError(
+                        "LM Studio request cancelled while waiting for another model"
+                    )
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise RuntimeError(
+                        "timed out waiting for the active LM Studio model"
+                    )
+                _LMSTUDIO_STATE.wait(min(0.5, remaining))
+        finally:
+            _LMSTUDIO_WAITERS -= 1
         _LMSTUDIO_ACTIVE_MODELS[model] = _LMSTUDIO_ACTIVE_MODELS.get(model, 0) + 1
     try:
         if release_local_models:
-            _release_local_models_for_lmstudio()
-        _ensure_lmstudio_model(
-            model,
-            context_length,
-            load_timeout_seconds=load_timeout_seconds,
-        )
-        yield
+            with _local_model_memory_request(
+                exclusive_model=model,
+                cancel_event=cancel_event,
+            ):
+                _release_local_models_for_lmstudio(cancel_event=cancel_event)
+                _ensure_lmstudio_model(
+                    model,
+                    context_length,
+                    load_timeout_seconds=load_timeout_seconds,
+                )
+                yield
+        else:
+            _ensure_lmstudio_model(
+                model,
+                context_length,
+                load_timeout_seconds=load_timeout_seconds,
+            )
+            yield
     finally:
         with _LMSTUDIO_STATE:
             remaining = _LMSTUDIO_ACTIVE_MODELS[model] - 1
@@ -717,6 +858,26 @@ def _request_priority_snapshot() -> dict[str, object]:
             "background_requests": _BACKGROUND_REQUESTS,
             "background_preempted": _BACKGROUND_PREEMPT.is_set(),
         }
+
+
+def _local_memory_snapshot() -> dict[str, object]:
+    """Return content-free provider-memory admission diagnostics."""
+    with _LMSTUDIO_STATE:
+        lmstudio = {
+            "active_models": dict(_LMSTUDIO_ACTIVE_MODELS),
+            "waiting_requests": _LMSTUDIO_WAITERS,
+        }
+    with _LOCAL_MEMORY_STATE:
+        local_memory = {
+            "local_models_active_requests": _LOCAL_MODELS_ACTIVE,
+            "exclusive_lmstudio_models": dict(_LMSTUDIO_EXCLUSIVE_ACTIVE),
+            "waiting_requests": _LOCAL_MEMORY_WAITERS,
+        }
+    return {
+        "lmstudio": lmstudio,
+        "local_models": local_memory,
+        "admission_timeout_seconds": LMSTUDIO_MODEL_ADMISSION_TIMEOUT_SECONDS,
+    }
 
 
 def _anthropic_to_openai(payload: dict, *, stream: bool = False) -> dict:
@@ -1467,6 +1628,7 @@ class RouterHandler(BaseHTTPRequestHandler):
                     "local_reasoning_default": LOCAL_MODELS_REASONING_DEFAULT,
                     "lmstudio_background_model": LMSTUDIO_BACKGROUND_MODEL,
                     "request_priority": _request_priority_snapshot(),
+                    "model_memory": _local_memory_snapshot(),
                 },
             )
             return
@@ -1619,7 +1781,10 @@ class RouterHandler(BaseHTTPRequestHandler):
                 body = _json_bytes(payload)
                 target = LMSTUDIO_MESSAGES
 
-            timeout = LONG_LOCAL_TIMEOUT if provider == "local" else 180
+            timeout = int(
+                route.get("request_timeout_seconds")
+                or (LONG_LOCAL_TIMEOUT if provider == "local" else 180)
+            )
             response = None
             connection = None
             cancel_token = self.headers.get("X-KiroCrew-Cancel-Token", "").strip()
@@ -1628,60 +1793,68 @@ class RouterHandler(BaseHTTPRequestHandler):
                 == BACKGROUND_TASK_CLASS
             )
             try:
-                lease = _lmstudio_model_request(
-                    target_id,
-                    int(route["context_length"]),
-                    release_local_models=route.get("release_local_models") is True,
-                    load_timeout_seconds=int(
-                        route.get("load_timeout_seconds") or 180
-                    ),
-                ) if provider == "lmstudio" else nullcontext()
                 cancel_lease = (
                     _local_cancel_lease(cancel_token)
                     if provider in {"lmstudio", "local"}
                     else nullcontext(None)
                 )
-                with (
-                    _request_priority(is_background) as preempt_event,
-                    lease,
-                    cancel_lease as local_cancel,
-                ):
-                    self._background_preempt_event = preempt_event
-                    self._local_cancel_event = getattr(local_cancel, "event", None)
-                    if provider in {"lmstudio", "local"}:
-                        connection = http.client.HTTPConnection(
-                            "127.0.0.1",
-                            1234 if provider == "lmstudio" else 8199,
-                            timeout=timeout,
-                        )
-                        response = self._open_http_response(
-                            connection,
-                            "/v1/messages" if provider == "lmstudio" else "/v1/chat/completions",
-                            body,
-                            headers,
-                            on_connected=(
-                                local_cancel.attach if local_cancel is not None else None
-                            ),
-                        )
-                    else:
-                        request = Request(target, data=body, headers=headers, method="POST")
-                        response = urlopen(request, timeout=timeout)
-                    content_type = response.headers.get("Content-Type", "application/json")
-                    is_sse = "text/event-stream" in content_type.lower()
-                    if is_sse and wants_stream:
-                        if provider == "local":
-                            self._relay_openai_stream(response, requested)
+                with cancel_lease as local_cancel:
+                    cancel_event = getattr(local_cancel, "event", None)
+                    lease = _lmstudio_model_request(
+                        target_id,
+                        int(route["context_length"]),
+                        release_local_models=route.get("release_local_models") is True,
+                        load_timeout_seconds=int(
+                            route.get("load_timeout_seconds") or 180
+                        ),
+                        cancel_event=cancel_event,
+                    ) if provider == "lmstudio" else nullcontext()
+                    local_memory = (
+                        _local_model_memory_request(cancel_event=cancel_event)
+                        if provider == "local"
+                        else nullcontext()
+                    )
+                    with (
+                        _request_priority(is_background) as preempt_event,
+                        lease,
+                        local_memory,
+                    ):
+                        self._background_preempt_event = preempt_event
+                        self._local_cancel_event = cancel_event
+                        if provider in {"lmstudio", "local"}:
+                            connection = http.client.HTTPConnection(
+                                "127.0.0.1",
+                                1234 if provider == "lmstudio" else 8199,
+                                timeout=timeout,
+                            )
+                            response = self._open_http_response(
+                                connection,
+                                "/v1/messages" if provider == "lmstudio" else "/v1/chat/completions",
+                                body,
+                                headers,
+                                on_connected=(
+                                    local_cancel.attach if local_cancel is not None else None
+                                ),
+                            )
                         else:
-                            self._relay_anthropic_stream(response)
-                        return
-                    response_body = response.read()
-                    if (
-                        route["provider"] == "deepseek" and provider == "direct"
-                    ) or provider == "local":
-                        status, converted = _openai_to_anthropic(response_body, requested)
-                        self._send(status, converted)
-                    else:
-                        self._send(response.status, response_body, content_type.split("; ", 1)[0])
+                            request = Request(target, data=body, headers=headers, method="POST")
+                            response = urlopen(request, timeout=timeout)
+                        content_type = response.headers.get("Content-Type", "application/json")
+                        is_sse = "text/event-stream" in content_type.lower()
+                        if is_sse and wants_stream:
+                            if provider == "local":
+                                self._relay_openai_stream(response, requested)
+                            else:
+                                self._relay_anthropic_stream(response)
+                            return
+                        response_body = response.read()
+                        if (
+                            route["provider"] == "deepseek" and provider == "direct"
+                        ) or provider == "local":
+                            status, converted = _openai_to_anthropic(response_body, requested)
+                            self._send(status, converted)
+                        else:
+                            self._send(response.status, response_body, content_type.split("; ", 1)[0])
             finally:
                 if response is not None:
                     response.close()

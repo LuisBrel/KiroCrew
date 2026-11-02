@@ -55,6 +55,20 @@ describe('modelState', () => {
 
     expect(modelState(status, solstice).state).toBe('unknown')
   })
+
+  it('surfaces the exact capacity wait reason for a queued route', () => {
+    const status: SupervisorStatus = {
+      routes: {
+        [solstice.id]: {
+          state: 'unloaded',
+          loaded: false,
+          capacity_waiting: 'active model routes hold the remaining oMLX budget',
+        },
+      },
+    }
+
+    expect(modelState(status, solstice).capacityWaiting).toContain('active model routes')
+  })
 })
 
 describe('stateVariant', () => {

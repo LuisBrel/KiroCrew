@@ -176,6 +176,12 @@ def test_doctor_checks_every_advertised_route_in_the_live_catalog() -> None:
         "ok": True,
         "models": {"owner": {}},
         "routes": {model["id"]: {"state": "unloaded"} for model in manager.ADVERTISED_MODELS},
+        "capacity": {
+            "max_resident_routes": 2,
+            "resident_route_count": 0,
+            "remaining_route_slots": 2,
+            "queued_admissions": 0,
+        },
     }
     catalog = {
         "data": [{"id": model["id"]} for model in manager.ADVERTISED_MODELS]
@@ -189,4 +195,5 @@ def test_doctor_checks_every_advertised_route_in_the_live_catalog() -> None:
     checks = {item["name"]: item for item in result["checks"]}
     assert checks["route catalog"]["ok"] is True
     assert checks["route inventory"]["ok"] is True
+    assert checks["capacity ledger"]["ok"] is True
     assert checks["route catalog"]["detail"] == "7 advertised routes"
