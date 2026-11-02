@@ -162,6 +162,11 @@ MODELS = {
         "release_local_models": True,
         "load_timeout_seconds": 900,
         "request_timeout_seconds": 1_200,
+        # LM Studio's native Anthropic adapter can place a late system block
+        # after assistant/tool history. Flash Next's Jinja template rejects that
+        # shape. Route through LM Studio's OpenAI endpoint instead so the normal
+        # Anthropic-to-OpenAI conversion keeps system first.
+        "openai_compatible": True,
     },
     "claude-local-nemotron-bolt": {
         "provider": "local",
@@ -1778,7 +1783,11 @@ class RouterHandler(BaseHTTPRequestHandler):
                 headers.update(_lmstudio_headers())
                 if "x-api-key" not in headers:
                     headers["x-api-key"] = "lmstudio"
-                body = _json_bytes(payload)
+                body = _json_bytes(
+                    _anthropic_to_openai(payload, stream=wants_stream)
+                    if route.get("openai_compatible") is True
+                    else payload
+                )
                 target = LMSTUDIO_MESSAGES
 
             timeout = int(
@@ -1829,7 +1838,11 @@ class RouterHandler(BaseHTTPRequestHandler):
                             )
                             response = self._open_http_response(
                                 connection,
-                                "/v1/messages" if provider == "lmstudio" else "/v1/chat/completions",
+                            (
+                                "/v1/chat/completions"
+                                if provider == "local" or route.get("openai_compatible") is True
+                                else "/v1/messages"
+                            ),
                                 body,
                                 headers,
                                 on_connected=(
@@ -1842,7 +1855,7 @@ class RouterHandler(BaseHTTPRequestHandler):
                         content_type = response.headers.get("Content-Type", "application/json")
                         is_sse = "text/event-stream" in content_type.lower()
                         if is_sse and wants_stream:
-                            if provider == "local":
+                            if provider == "local" or route.get("openai_compatible") is True:
                                 self._relay_openai_stream(response, requested)
                             else:
                                 self._relay_anthropic_stream(response)
@@ -1850,7 +1863,7 @@ class RouterHandler(BaseHTTPRequestHandler):
                         response_body = response.read()
                         if (
                             route["provider"] == "deepseek" and provider == "direct"
-                        ) or provider == "local":
+                        ) or provider == "local" or route.get("openai_compatible") is True:
                             status, converted = _openai_to_anthropic(response_body, requested)
                             self._send(status, converted)
                         else:

@@ -154,6 +154,39 @@ class ModelRouterTests(unittest.TestCase):
         self.assertTrue(model["release_local_models"])
         self.assertEqual(model["load_timeout_seconds"], 900)
         self.assertEqual(model["request_timeout_seconds"], 1_200)
+        self.assertTrue(model["openai_compatible"])
+
+    def test_flash_next_uses_system_first_openai_translation(self) -> None:
+        payload = {
+            "model": "claude-qwen3.8-flash-next-local",
+            "system": "System stays first.",
+            "messages": [
+                {
+                    "role": "assistant",
+                    "content": [
+                        {
+                            "type": "tool_use",
+                            "id": "toolu_1",
+                            "name": "status",
+                            "input": {},
+                        }
+                    ],
+                },
+                {
+                    "role": "user",
+                    "content": [
+                        {
+                            "type": "tool_result",
+                            "tool_use_id": "toolu_1",
+                            "content": [{"type": "text", "text": "ok"}],
+                        }
+                    ],
+                },
+            ],
+        }
+        converted = ROUTER._anthropic_to_openai(payload, stream=True)
+        self.assertEqual(converted["messages"][0], {"role": "system", "content": "System stays first."})
+        self.assertNotIn("system", [message["role"] for message in converted["messages"][1:]])
 
     def test_flash_next_releases_idle_local_models_before_loading(self) -> None:
         responses = [
