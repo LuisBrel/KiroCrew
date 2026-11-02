@@ -99,7 +99,8 @@ def _require_workspace(slug: str) -> bool:
     if base.is_dir() and (base / "request.json").is_file():
         return True
     _emit({"ok": False, "slug": slug,
-           "error": f"no trip workspace for {slug!r} — `trip.py init {slug}` creates one"})
+           "error": f"no trip workspace for {slug!r} — "
+                    f"`trip.py init {slug} --file <request.json>` creates one"})
     return False
 
 
@@ -120,6 +121,22 @@ def cmd_init(args) -> int:
         request.setdefault("destination", args.destination)
     if args.route_shape:
         request.setdefault("route_shape", args.route_shape)
+    if request.get("slug") != args.slug:
+        _emit({
+            "ok": False,
+            "slug": args.slug,
+            "error": f"request.json slug must match {args.slug!r}",
+        })
+        return 2
+    intake_problems = workspace.request_problems(request)
+    if intake_problems:
+        _emit({
+            "ok": False,
+            "slug": args.slug,
+            "error": "intake is incomplete; initialize only with a complete request file",
+            "errors": intake_problems,
+        })
+        return 2
     base = workspace.dir_for(args.slug)
     # Every file a trip can hold, not just the three `init` writes: `--force` used to leave
     # `plan.json`, `options.json`, `sources.jsonl` and the artifact from the previous trip,
@@ -496,7 +513,7 @@ def cmd_fetch(args) -> int:
         claim = (
             f"Climate normals at {args.lat},{args.lon} over {args.start}–{args.end}: month {month} "
             f"mean temperature {summary['mean_temperature']} {units.get('temperature_2m_mean') or ''}, "
-            f"precipitation total {summary['precipitation_total']} {units.get('precipitation_sum') or ''} "
+            f"normal monthly precipitation {summary['precipitation_total']} {units.get('precipitation_sum') or ''} "
             f"across {summary['samples']} sample(s). A normal, not a forecast."
         )
         record = log.commit(claim=claim, url=url, source="open-meteo archive endpoint (keyless)",
@@ -906,7 +923,7 @@ def build_parser() -> argparse.ArgumentParser:
     init.add_argument("slug")
     init.add_argument("--destination")
     init.add_argument("--country", action="append")
-    init.add_argument("--route-shape", default="multi_city")
+    init.add_argument("--route-shape")
     init.add_argument("--file", help="a request.json to seed the intake")
     init.add_argument("--force", action="store_true",
                       help="start the trip over even though it already has an intake, profile or skeleton")

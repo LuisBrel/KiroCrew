@@ -288,6 +288,10 @@ def test_brief_tabs_keyboard_and_in_app_article_reader(pc):
     mode = {"error": False}
 
     def article(route):
+        # This fake fulfils the request before it reaches PanelServer, so record
+        # the browser's route usage here rather than letting the final coverage
+        # check mistake an intentionally intercepted endpoint for an untested one.
+        ROUTE_HITS.add(("GET", "/briefing/article"))
         if mode["error"]:
             route.fulfill(status=502, content_type="application/json", body=json.dumps({
                 "error": "The publisher refused this reader.", "code": "reader_unavailable",

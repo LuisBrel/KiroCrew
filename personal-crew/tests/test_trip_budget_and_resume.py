@@ -109,7 +109,16 @@ class ClockTests(unittest.TestCase):
                 return subprocess.run([sys.executable, "-B", str(CLI), *args],
                                       capture_output=True, text=True, env=env, cwd=str(APP))
 
-            self.assertEqual(run("init", "fresh-trip", "--destination", "Portugal").returncode, 0)
+            request_path = root / "fresh-trip.json"
+            request_path.write_text(json.dumps({
+                "slug": "fresh-trip", "departure": "Barcelona",
+                "date_kind": "fixed", "date_start": "2027-05-10", "date_end": "2027-05-17",
+                "party": [{"label": "adult 1"}],
+                "budget": {"amount": 2000, "currency": "EUR", "basis": "per_person"},
+                "destination_kind": "fixed", "destination": "Portugal",
+                "route_shape": "single_base", "vibe": "balanced",
+            }), encoding="utf-8")
+            self.assertEqual(run("init", "fresh-trip", "--file", str(request_path)).returncode, 0)
             request = json.loads((root / "data" / "trips" / "fresh-trip" / "request.json").read_text(encoding="utf-8"))
             self.assertTrue(request.get("created_at"), "init must stamp the run")
             clocked = run("clock", "fresh-trip")
@@ -127,7 +136,16 @@ class ClockTests(unittest.TestCase):
                 return subprocess.run([sys.executable, "-B", str(CLI), *args],
                                       capture_output=True, text=True, env=env, cwd=str(APP))
 
-            self.assertEqual(run("init", "slow-trip", "--destination", "Portugal").returncode, 0)
+            request_seed = root / "slow-trip.json"
+            request_seed.write_text(json.dumps({
+                "slug": "slow-trip", "departure": "Barcelona",
+                "date_kind": "fixed", "date_start": "2027-05-10", "date_end": "2027-05-17",
+                "party": [{"label": "adult 1"}],
+                "budget": {"amount": 2000, "currency": "EUR", "basis": "per_person"},
+                "destination_kind": "fixed", "destination": "Portugal",
+                "route_shape": "single_base", "vibe": "balanced",
+            }), encoding="utf-8")
+            self.assertEqual(run("init", "slow-trip", "--file", str(request_seed)).returncode, 0)
             request_path = root / "data" / "trips" / "slow-trip" / "request.json"
             request = json.loads(request_path.read_text(encoding="utf-8"))
             # The clock measures the run's window, which is `run_started_at`.

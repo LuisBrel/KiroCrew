@@ -3,6 +3,27 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.16.1 — 2026-11-02: reliable Trip Desk startup and climate research
+
+- Fixed climate-normal fetches against Open-Meteo's current API vocabulary. The
+  client now requests daily temperature and precipitation values and aggregates
+  them into calendar-month normals, rather than sending an invalid monthly
+  `precipitation_sum` request that returned HTTP 400.
+- Made `trip.py init` reject incomplete intake instead of creating an empty
+  workspace that could be mistaken for a ready trip. A numbered budget is still
+  required by default.
+- Added the explicit `budget.basis: research_first` mode for plans that must
+  present price bands before the owner chooses a budget.
+- Made the trip skill's command root and bounded-command rules explicit. Shell
+  cwd resets no longer strand relative commands, and agents must use the
+  documented CLI rather than inline Python, hand-built HTTP calls or endpoint
+  matrices.
+- Clarified that complete multi-phase plans belong to Personal Crew Conductor;
+  the travel agent is a bounded research worker. Removed the misleading Skill
+  loader path and shipped the missing Trip Desk README.
+- Kept the Daily brief source-note badge aligned with the overview wording so
+  the browser contract reads the same count on both surfaces.
+
 ## 0.16.0 — 2026-10-29: dedicated Daily brief reading room
 
 - Added **Daily brief** directly beneath Overview in the Personal Crew navigation.

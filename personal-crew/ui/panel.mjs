@@ -880,7 +880,7 @@ export function mountPanel(root, opts) {
       h('div', {class: 'pc-brief-meta'},
         h('div', null, h('strong', null, (SLOT_LABEL[d.slot] || d.slot || 'Brief') + ' brief'), h('span', null, ' · ' + fmtBriefDate(generated))),
         h('div', {class: 'pc-row'}, !hasGenerated ? pill('off', 'FRESHNESS UNKNOWN') : stale ? pill('warn', 'STALE · ' + age) : pill('ok', age),
-          pill(verified.dropped ? 'info' : 'ok', totalStories + ' current'), warnings.length ? pill('warn', warnings.length + (warnings.length === 1 ? ' note' : ' notes')) : null)),
+          pill(verified.dropped ? 'info' : 'ok', totalStories + ' current'), warnings.length ? pill('warn', warnings.length + (warnings.length === 1 ? ' source note' : ' source notes')) : null)),
       h('div', {class: 'pc-brief-summary'}, stat(totalStories, 'current stories'), stat(d.stats && d.stats.sources || 0, 'source feeds'),
         stat(verified.verified || 0, 'verified'), stat(updated, 'new or changed')),
       tablist,

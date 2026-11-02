@@ -19,12 +19,17 @@ HOLIDAY_PAYLOAD = json.dumps([
 ]).encode("utf-8")
 
 CLIMATE_PAYLOAD = json.dumps({
-    "temperature_2m_mean_units": "°C",
-    "precipitation_sum_units": "mm",
-    "monthly": {
-        "time": ["2015-01-01", "2015-03-01", "2016-01-01", "2016-03-01"],
-        "temperature_2m_mean": [11.5, 14.0, 12.5, 15.0],
-        "precipitation_sum": [100.0, 60.0, 120.0, 70.0],
+    "daily_units": {
+        "temperature_2m_mean": "°C",
+        "precipitation_sum": "mm",
+    },
+    "daily": {
+        "time": [
+            "2015-01-01", "2015-01-02", "2015-03-01",
+            "2016-01-01", "2016-01-02", "2016-03-01",
+        ],
+        "temperature_2m_mean": [10.0, 13.0, 14.0, 11.0, 14.0, 15.0],
+        "precipitation_sum": [50.0, 50.0, 60.0, 60.0, 60.0, 70.0],
     },
 }).encode("utf-8")
 
@@ -78,21 +83,30 @@ class HolidayTests(unittest.TestCase):
 
 
 class ClimateTests(unittest.TestCase):
-    def test_month_normals_average_the_years_asked_for(self) -> None:
+    def test_daily_observations_are_aggregated_into_month_normals(self) -> None:
         opener = FakeOpener([(200, CLIMATE_PAYLOAD)])
         normals = fetch.climate_normals(38.7, -9.1, "2015-01-01", "2016-12-31", opener=opener, sleep=lambda _s: None)
         january = fetch.month_summary(normals, 1)
         self.assertEqual(january["samples"], 2)
         self.assertEqual(january["mean_temperature"], 12.0)
-        self.assertEqual(january["precipitation_total"], 220.0)
+        self.assertEqual(january["precipitation_total"], 110.0)
         self.assertEqual(normals["units"]["temperature_2m_mean"], "°C")
+        self.assertEqual(normals["months"], ["2015-01", "2015-03", "2016-01", "2016-03"])
+
+    def test_the_request_uses_the_live_api_daily_vocabulary(self) -> None:
+        self.assertIn("daily=temperature_2m_mean,precipitation_sum", fetch.CLIMATE)
+        self.assertNotIn("monthly=", fetch.CLIMATE)
+        opener = FakeOpener([(200, CLIMATE_PAYLOAD)])
+        fetch.climate_normals(38.7, -9.1, "2015-01-01", "2016-12-31",
+                              opener=opener, sleep=lambda _s: None)
+        self.assertEqual(opener.calls, 1)
 
     def test_a_month_with_no_samples_says_so(self) -> None:
         opener = FakeOpener([(200, CLIMATE_PAYLOAD)])
         normals = fetch.climate_normals(38.7, -9.1, "2015-01-01", "2016-12-31", opener=opener, sleep=lambda _s: None)
         self.assertEqual(fetch.month_summary(normals, 7)["samples"], 0)
 
-    def test_a_missing_monthly_block_is_a_failure(self) -> None:
+    def test_a_missing_daily_block_is_a_failure(self) -> None:
         opener = FakeOpener([(200, b'{"latitude": 38.7}')])
         with self.assertRaises(fetch.FetchError):
             fetch.climate_normals(38.7, -9.1, "2015-01-01", "2016-12-31", opener=opener, sleep=lambda _s: None)

@@ -30,7 +30,8 @@ from typing import Any, Callable
 
 HOLIDAYS = "https://date.nager.at/api/v3/PublicHolidays/{year}/{country}"
 CLIMATE = ("https://archive-api.open-meteo.com/v1/archive?latitude={lat}&longitude={lon}"
-           "&start_date={start}&end_date={end}&monthly=temperature_2m_mean,precipitation_sum&timezone=auto")
+           "&start_date={start}&end_date={end}"
+           "&daily=temperature_2m_mean,precipitation_sum&timezone=auto")
 FX = "https://api.frankfurter.app/latest?from={base}&to={symbols}"
 WIKIVOYAGE = "https://{lang}.wikivoyage.org/api/rest_v1/page/summary/{title}"
 OVERPASS = "https://overpass-api.de/api/interpreter?data={query}"
@@ -177,25 +178,71 @@ def holidays(country: str, year: int, *, opener=None, sleep=time.sleep) -> list[
 
 def climate_normals(latitude: float, longitude: float, start: str, end: str, *,
                     opener=None, sleep=time.sleep) -> dict:
-    """Monthly means over the years asked for. A normal, not a forecast."""
+    """Monthly normals aggregated from the archive's daily observations.
+
+    Open-Meteo's monthly archive vocabulary rejects `precipitation_sum`, while
+    its daily endpoint provides both variables. Aggregate here so callers keep
+    the documented monthly shape.
+    """
     payload = get_json(
         CLIMATE.format(lat=float(latitude), lon=float(longitude), start=start, end=end),
         opener=opener, sleep=sleep,
     )
-    if not isinstance(payload, dict) or "monthly" not in payload:
-        raise FetchError("the climate endpoint did not return monthly data")
-    monthly = payload["monthly"]
+    if not isinstance(payload, dict) or not isinstance(payload.get("daily"), dict):
+        raise FetchError("the climate endpoint did not return daily data")
+    daily = payload["daily"]
+    times = daily.get("time") or []
+    temperatures = daily.get("temperature_2m_mean") or []
+    precipitation = daily.get("precipitation_sum") or []
+    if len(times) != len(temperatures) or len(times) != len(precipitation):
+        raise FetchError("the climate endpoint returned daily arrays of different lengths")
+
+    grouped: dict[str, dict[str, list[float]]] = {}
+    for index, stamp in enumerate(times):
+        month = str(stamp)[:7]
+        if len(month) != 7:
+            raise FetchError(f"the climate endpoint returned an invalid date: {stamp!r}")
+        bucket = grouped.setdefault(month, {"temperature": [], "precipitation": []})
+        temperature = temperatures[index]
+        rain = precipitation[index]
+        if temperature is not None:
+            bucket["temperature"].append(float(temperature))
+        if rain is not None:
+            bucket["precipitation"].append(float(rain))
+
+    months = []
+    mean_temperature = []
+    monthly_precipitation = []
+    for month in sorted(grouped):
+        bucket = grouped[month]
+        if not bucket["temperature"]:
+            continue
+        months.append(month)
+        mean_temperature.append(
+            round(sum(bucket["temperature"]) / len(bucket["temperature"]), 2)
+        )
+        monthly_precipitation.append(
+            round(sum(bucket["precipitation"]), 2)
+            if bucket["precipitation"] else None
+        )
+    if not months:
+        raise FetchError("the climate endpoint returned no usable daily observations")
+
+    daily_units = payload.get("daily_units") or {}
     return {
-        "units": {k: payload.get(k + "_units") for k in ("temperature_2m_mean", "precipitation_sum")},
-        "months": monthly.get("time") or [],
-        "mean_temperature": monthly.get("temperature_2m_mean") or [],
-        "precipitation": monthly.get("precipitation_sum") or [],
+        "units": {
+            "temperature_2m_mean": daily_units.get("temperature_2m_mean"),
+            "precipitation_sum": daily_units.get("precipitation_sum"),
+        },
+        "months": months,
+        "mean_temperature": mean_temperature,
+        "precipitation": monthly_precipitation,
         "window": {"start": start, "end": end},
     }
 
 
 def month_summary(normals: dict, month: int) -> dict:
-    """Mean temperature and total precipitation for one calendar month."""
+    """Normal temperature and normal monthly precipitation for one calendar month."""
     times = normals.get("months") or []
     temps = normals.get("mean_temperature") or []
     rain = normals.get("precipitation") or []
@@ -209,7 +256,7 @@ def month_summary(normals: dict, month: int) -> dict:
         "month": month,
         "samples": len(picked),
         "mean_temperature": round(sum(warm) / len(warm), 1) if warm else None,
-        "precipitation_total": round(sum(wet), 1) if wet else None,
+        "precipitation_total": round(sum(wet) / len(wet), 1) if wet else None,
     }
 
 

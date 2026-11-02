@@ -688,6 +688,14 @@ class HostileContentTests(unittest.TestCase):
         html = self._render()
         self.assertIn("about 2900, mostly quoted", html)
 
+    def test_a_research_first_budget_renders_as_a_choice_not_a_blank_amount(self) -> None:
+        request = json.loads((self.dir / "request.json").read_text(encoding="utf-8"))
+        request["budget"] = {"currency": "EUR", "basis": "research_first"}
+        (self.dir / "request.json").write_text(json.dumps(request), encoding="utf-8")
+        html = self._render()
+        self.assertIn("budget to be chosen from the researched price bands", html)
+        self.assertNotIn("budget  EUR", html)
+
     def test_a_recorded_image_whose_file_is_gone_keeps_its_credit_on_the_page(self) -> None:
         media_dir = self.dir / "media"
         media_dir.mkdir(parents=True, exist_ok=True)

@@ -10,7 +10,7 @@ stated out loud, never assumed silently.
 | Dates: fixed range, or a window with `must arrive by` / `must return by` | whether we price a grid of dates or one | a window centred on the user's stated month |
 | Duration (nights) | the skeleton's budget of nights | derived from the budget and the region |
 | Party: count and ages per traveller | fares, lodging capacity, child pricing, pace | 2 adults, stated as assumed |
-| Budget: amount and basis (total or per person) | which shortlist survives | none — a plan without a budget cannot rank options |
+| Budget: amount and basis (total or per person), or an explicit research-first choice | which shortlist survives | ask; if the owner wants price bands first, record `basis: research_first` and leave the amount unset |
 | Destination: fixed, free, or a named region | whether discovery is a research stage or a lookup | free, if the user said "anywhere" |
 | Vibe (chill / balanced / active) and pace | day shapes and how many stops a day | balanced |
 | Must-haves and deal-breakers | filters that can eliminate a destination | none |

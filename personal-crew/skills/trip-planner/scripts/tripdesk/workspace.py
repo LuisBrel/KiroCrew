@@ -118,6 +118,57 @@ def write(slug: str, name: str, data) -> Path:
     return target
 
 
+def request_problems(request: dict) -> list[str]:
+    """Intake fields the search needs, before any network research starts.
+
+    `init` and `check` share this contract. A research-first budget is the one
+    explicit exception to a numeric amount: it records that the owner wants
+    price bands before choosing a budget, rather than silently inventing one.
+    """
+    errors: list[str] = []
+    for key in REQUIRED_REQUEST:
+        if request.get(key) in (None, "", [], {}):
+            errors.append(f"request.json: {key} is missing")
+
+    party = request.get("party")
+    if not isinstance(party, list) or not party:
+        errors.append("request.json: party must be a non-empty list of travellers")
+    elif not all(isinstance(person, dict) for person in party):
+        errors.append("request.json: every traveller in party must be an object")
+
+    budget = request.get("budget")
+    if not isinstance(budget, dict):
+        if budget not in (None, "", {}, []):
+            errors.append("request.json: budget must be an object")
+        budget = {}
+    for key in ("currency", "basis"):
+        if budget.get(key) in (None, ""):
+            errors.append(f"request.json: budget.{key} is missing")
+    if (
+        budget.get("amount") in (None, "")
+        and budget.get("basis") != "research_first"
+    ):
+        errors.append("request.json: budget.amount is missing")
+
+    date_kind = request.get("date_kind")
+    if date_kind not in ("fixed", "window"):
+        errors.append(f"request.json: date_kind must be fixed or window, got {date_kind!r}")
+    elif date_kind == "fixed" and not (request.get("date_start") and request.get("date_end")):
+        errors.append("request.json: fixed dates need date_start and date_end")
+    elif date_kind == "window" and not (request.get("window_earliest") and request.get("window_latest")):
+        errors.append("request.json: a window needs window_earliest and window_latest")
+
+    for key in ("date_start", "date_end", "window_earliest", "window_latest"):
+        value = request.get(key)
+        if value in (None, ""):
+            continue
+        try:
+            datetime.strptime(str(value)[:10], "%Y-%m-%d")
+        except ValueError:
+            errors.append(f"request.json: {key} must be an ISO date (YYYY-MM-DD), got {value!r}")
+    return errors
+
+
 def _final_input_hashes(base: Path) -> dict[str, str | None]:
     return {
         name: hashlib.sha256((base / name).read_bytes()).hexdigest()
@@ -844,42 +895,7 @@ def check(slug: str) -> dict:
         errors.append("request.json is present but not readable as an intake"
                       if "request.json" in unreadable_files(slug) else "request.json is missing")
     else:
-        for key in REQUIRED_REQUEST:
-            if request.get(key) in (None, "", [], {}):
-                errors.append(f"request.json: {key} is missing")
-        party = request.get("party")
-        # A number here killed the renderer with `object of type 'int' has no len()`, and a
-        # string printed its *character count* as the party size ("20 travellers" for three).
-        if not isinstance(party, list) or not party:
-            errors.append("request.json: party must be a non-empty list of travellers")
-        elif not all(isinstance(person, dict) for person in party):
-            errors.append("request.json: every traveller in party must be an object")
-        budget = _dict(request.get("budget"))
-        if _wrong_type(request.get("budget"), dict, "request.json: budget", errors):
-            pass
-        for key in ("amount", "currency", "basis"):
-            if budget.get(key) in (None, ""):
-                errors.append(f"request.json: budget.{key} is missing")
-        date_kind = request.get("date_kind")
-        if date_kind not in ("fixed", "window"):
-            # An unknown value used to fall through both branches: `"date_kind": "someday"`
-            # passed with no dates at all and the page printed an empty range as fact.
-            errors.append(f"request.json: date_kind must be fixed or window, got {date_kind!r}")
-        elif date_kind == "fixed" and not (request.get("date_start") and request.get("date_end")):
-            errors.append("request.json: fixed dates need date_start and date_end")
-        elif date_kind == "window" and not (request.get("window_earliest") and request.get("window_latest")):
-            errors.append("request.json: a window needs window_earliest and window_latest")
-        # Presence is not a date: `date_start: "2026-13-45"` passed and the page published
-        # it in the header. Every downstream price, rule window and calendar claim hangs on
-        # these two fields.
-        for key in ("date_start", "date_end", "window_earliest", "window_latest"):
-            value = request.get(key)
-            if value in (None, ""):
-                continue
-            try:
-                datetime.strptime(str(value)[:10], "%Y-%m-%d")
-            except ValueError:
-                errors.append(f"request.json: {key} must be an ISO date (YYYY-MM-DD), got {value!r}")
+        errors.extend(request_problems(request))
 
     if not data["profile"]:
         broken = "profile.json" in unreadable_files(slug)

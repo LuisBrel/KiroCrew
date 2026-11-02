@@ -37,12 +37,56 @@ class CliTests(unittest.TestCase):
             cwd=str(APP),
         )
 
+    def write_request(self, slug: str, destination: str = "Portugal",
+                      budget: dict | None = None) -> Path:
+        path = self.root / f"{slug}-request.json"
+        path.write_text(json.dumps({
+            "slug": slug,
+            "departure": "Barcelona",
+            "date_kind": "fixed",
+            "date_start": "2027-05-10",
+            "date_end": "2027-05-17",
+            "party": [{"label": "adult 1"}, {"label": "adult 2"}],
+            "budget": budget or {
+                "amount": 3200,
+                "currency": "EUR",
+                "basis": "per_person",
+            },
+            "destination_kind": "fixed",
+            "destination": destination,
+            "route_shape": "single_base",
+            "vibe": "balanced",
+        }), encoding="utf-8")
+        return path
+
     def test_init_creates_a_workspace_and_reports_the_directory(self) -> None:
-        result = self.run_cli("init", "trip-one", "--destination", "Portugal", "--country", "PT")
+        request = self.write_request("trip-one")
+        result = self.run_cli("init", "trip-one", "--country", "PT", "--file", str(request))
         self.assertEqual(result.returncode, 0, result.stderr)
         payload = json.loads(result.stdout)
         self.assertTrue(Path(payload["dir"]).is_dir())
         self.assertEqual(self.run_cli("status", "trip-one").returncode, 0)
+
+    def test_init_refuses_an_incomplete_intake_without_creating_a_workspace(self) -> None:
+        result = self.run_cli("init", "half-trip", "--destination", "Portugal")
+        self.assertEqual(result.returncode, 2)
+        payload = json.loads(result.stdout)
+        self.assertIn("complete request file", payload["error"])
+        self.assertIn("request.json: departure is missing", payload["errors"])
+        self.assertFalse((self.root / "data" / "trips" / "half-trip").exists())
+
+    def test_init_accepts_an_explicit_research_first_budget(self) -> None:
+        request = self.write_request(
+            "open-budget",
+            budget={"currency": "EUR", "basis": "research_first"},
+        )
+        result = self.run_cli("init", "open-budget", "--file", str(request))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        written = json.loads(
+            (self.root / "data" / "trips" / "open-budget" / "request.json")
+            .read_text(encoding="utf-8")
+        )
+        self.assertEqual(written["budget"], {"currency": "EUR", "basis": "research_first"})
 
     def test_a_complete_fixture_passes_the_gate(self) -> None:
         tripfix.build(self.root)
@@ -141,14 +185,16 @@ class CliTests(unittest.TestCase):
         self.assertIn("unknown category", result.stderr)
 
     def test_init_refuses_to_replace_a_trip_already_under_way(self) -> None:
-        first = self.run_cli("init", "trip-one", "--destination", "Portugal", "--country", "PT")
+        first_request = self.write_request("trip-one")
+        first = self.run_cli("init", "trip-one", "--country", "PT", "--file", str(first_request))
         self.assertEqual(first.returncode, 0, first.stderr)
-        again = self.run_cli("init", "trip-one", "--destination", "Somewhere else")
+        second_request = self.write_request("trip-one", destination="Somewhere else")
+        again = self.run_cli("init", "trip-one", "--file", str(second_request))
         self.assertEqual(again.returncode, 2, again.stdout + again.stderr)
         self.assertIn("already exists", json.loads(again.stdout)["error"])
         request = json.loads((self.root / "data" / "trips" / "trip-one" / "request.json").read_text(encoding="utf-8"))
         self.assertEqual(request["destination"], "Portugal", "a refused init must change nothing")
-        forced = self.run_cli("init", "trip-one", "--destination", "Somewhere else", "--force")
+        forced = self.run_cli("init", "trip-one", "--file", str(second_request), "--force")
         self.assertEqual(forced.returncode, 0, forced.stdout + forced.stderr)
         request = json.loads((self.root / "data" / "trips" / "trip-one" / "request.json").read_text(encoding="utf-8"))
         self.assertEqual(request["destination"], "Somewhere else")
