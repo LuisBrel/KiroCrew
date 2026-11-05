@@ -1,6 +1,6 @@
 /** Modules uses the degree response with the complete handbook catalog supplied by
  * the test. Keeping the 50-row catalog in the source JSON avoids a second fixture copy. */
-import {DEGREE, STUDY, routes as degreeRoutes} from './degree.mjs';
+import {assessmentDegree, DEGREE, STUDY, routes as degreeRoutes} from './degree.mjs';
 
 export {DEGREE, STUDY};
 
@@ -20,6 +20,7 @@ const catalogRoute = {
         detail: 'The recorded handbook catalog could not be read (ValueError).',
       }};
     }
+    if (window.__lhHarness?.degreeAssessment) return assessmentDegree();
     const catalog = window.__lhHarness?.catalog;
     return catalog
       ? {...DEGREE, handbook: {...DEGREE.handbook, catalog}}

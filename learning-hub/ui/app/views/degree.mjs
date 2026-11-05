@@ -22,6 +22,12 @@ const MODULE_WORDS = Object.freeze({
   deferred: 'Deferred',
   unknown: 'Status unknown',
 });
+const ASSESSMENT_WORDS = Object.freeze({
+  planned: 'Assessment planned',
+  submitted: 'Submitted',
+  'awaiting-correction': 'Awaiting correction',
+  returned: 'Marks returned',
+});
 
 export const degreePath = () => '/apps/learning-hub/api/study/degree';
 export const studySummaryPath = () => '/apps/learning-hub/api/study/summary';
@@ -47,6 +53,11 @@ export function whole(value) {
 
 export function list(value) {
   return Array.isArray(value) ? value.filter(item => item && typeof item === 'object') : [];
+}
+
+export function assessmentLabel(module) {
+  const state = module?.assessment?.state;
+  return typeof state === 'string' ? ASSESSMENT_WORDS[state] || '' : '';
 }
 
 export function statusOf(data) {
@@ -204,6 +215,33 @@ function displayDate(value) {
   return d.toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'});
 }
 
+export function displayMoment(value) {
+  if (typeof value !== 'string') return '';
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(value);
+  if (!match) return '';
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const month = months[Number(match[2]) - 1];
+  if (!month) return '';
+  return `${Number(match[3])} ${month} ${match[1]}, ${match[4]}:${match[5]}`;
+}
+
+function assessmentLine(module, {withReference = false} = {}) {
+  const assessment = module?.assessment;
+  if (!assessment || typeof assessment !== 'object') return '';
+  const submitted = displayMoment(assessment.submitted_at);
+  const due = displayMoment(assessment.due_at);
+  const marks = displayMoment(assessment.marks_available_at);
+  const reference = withReference && assessment.submission_reference
+    ? ` · receipt ${assessment.submission_reference}` : '';
+  return [
+    assessmentLabel(module),
+    submitted ? `submitted ${submitted}` : '',
+    due ? `due ${due}` : '',
+    marks ? `marks available ${marks}` : '',
+  ].filter(Boolean).join(' · ') + reference;
+}
+
 function kicker(text) {
   return h('p', {class: 'lh-kicker', text});
 }
@@ -270,14 +308,17 @@ function moduleRows(data, kind, navigate) {
   if (!rows.length) return h('p', {class: 'lh-small', text: empty});
   return h('ul', {class: 'lh-degree-modules', dataset: {part: `${kind}-modules`}}, rows.map(module => {
     const courseId = isSafeId(module.learning_hub_course_id) ? module.learning_hub_course_id : '';
+    const assessment = assessmentLabel(module);
+    const detail = assessmentLine(module);
     return h('li', {dataset: {module: module.code}},
       h('div', {class: 'lh-degree-module-title'},
-        h('span', {class: `lh-badge${kind === 'enrolled' ? ' lh-tone-warning' : ''}`, text: MODULE_WORDS[module.status] || (kind === 'enrolled' ? 'Enrolled / current' : 'Pending')}),
+        h('span', {class: `lh-badge${kind === 'enrolled' || assessment ? ' lh-tone-warning' : ''}`, text: assessment || MODULE_WORDS[module.status] || (kind === 'enrolled' ? 'Enrolled / current' : 'Pending')}),
         h('strong', {text: module.title || 'Untitled module'})),
       h('div', {class: 'lh-row lh-between'},
         h('span', {class: 'lh-small', text: `${module.code} · ${whole(module.credits)} credits · Semester ${whole(module.semester)}${courseId ? ' · Learning Hub workspace available' : ' · Learning Hub workspace not available'}`}),
         courseId ? h('button', {type: 'button', class: 'lh-btn', dataset: {part: 'open-module'},
-          onClick: () => navigate({course: courseId, unit: null, section: null, view: 'study'})}, h('span', {text: 'Open course'})) : null));
+          onClick: () => navigate({course: courseId, unit: null, section: null, view: 'study'})}, h('span', {text: 'Open course'})) : null),
+      detail ? h('p', {class: 'lh-small', dataset: {part: 'assessment-status'}, text: detail}) : null);
   }));
 }
 

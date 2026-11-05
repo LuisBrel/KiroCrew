@@ -129,6 +129,44 @@ class DegreeProgressTests(unittest.TestCase):
         self.assertEqual((row["status"], row["grade"]), ("passed", "2,7"))
         self.assertTrue(dp.progress_path().is_file())
 
+    def test_submitted_assessment_is_distinct_from_pending_and_keeps_no_credit(self):
+        plan = user_plan()
+        row = next(module for module in plan["modules"] if module["code"] == "DLBCSIDM")
+        row["assessment"] = {
+            "state": "awaiting-correction",
+            "title": "Turnitin - Submission - November 2026 - Abgabe November",
+            "submitted_at": "2026-11-05T22:02:00+01:00",
+            "due_at": "2026-11-30T23:59:00+01:00",
+            "marks_available_at": "2027-01-11T00:00:00+01:00",
+            "submission_reference": "3081242849",
+            "source": "IU MyCampus / Turnitin digital receipt",
+        }
+        out = dp.update({"plan": plan}, as_of="2026-11-05")
+        module = next(module for module in out["modules"]["enrolled"]
+                      if module["code"] == "DLBCSIDM")
+        self.assertEqual(module["assessment"]["state"], "awaiting-correction")
+        self.assertEqual(module["assessment"]["submission_reference"], "3081242849")
+        self.assertEqual(out["totals"]["passed_credits"], 25)
+        self.assertEqual(out["next_actions"][0]["kind"], "await-assessment")
+        self.assertIn("marks are expected by 2027-01-11", out["next_actions"][0]["text"])
+        fresh = next(module for module in dp.load()["modules"] if module["code"] == "DLBCSIDM")
+        self.assertEqual(fresh["assessment"]["title"], row["assessment"]["title"])
+
+    def test_assessment_needs_an_offset_and_a_current_module_for_submission(self):
+        plan = user_plan()
+        row = next(module for module in plan["modules"] if module["code"] == "DLBCSIDM")
+        row["assessment"] = {
+            "state": "awaiting-correction",
+            "title": "Assessment",
+            "submitted_at": "2026-11-05T22:02:00",
+        }
+        with self.assertRaisesRegex(ValueError, "include a UTC offset"):
+            dp.update({"plan": plan})
+        row["assessment"]["submitted_at"] = "2026-11-05T22:02:00+01:00"
+        row["status"] = "pending"
+        with self.assertRaisesRegex(ValueError, "requires enrolled module status"):
+            dp.update({"plan": plan})
+
     def test_duplicate_operation_replays_without_rewriting(self):
         first = self.save_user()
         before = dp.progress_path().stat().st_mtime_ns

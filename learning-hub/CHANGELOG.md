@@ -2,6 +2,19 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.24.1 — 2026-11-05: submitted assessments have an honest lifecycle
+
+- **An enrolled module can now carry its assessment lifecycle separately from its
+  transcript status.** The optional block records submitted, awaiting-correction,
+  returned and planned states with submission and due timestamps, marks availability,
+  the Turnitin receipt and its source.
+- **A submitted paper is no longer described as work still to finish.** Degree next
+  actions name the assessment as awaiting correction and show the expected marks
+  date without awarding credit or changing the module to passed.
+- **The Modules catalogue shows the receipt and dates.** Assessment status, submitted
+  time, due time, marks-availability time and receipt are displayed only when the
+  learner's private plan contains them.
+
 ## 0.24.0 — 2026-10-31: inline Study Loop, linked Library files and learner-safe cards
 
 - **Guided Study is now one inline Tutor artifact.** Opening it no longer swaps

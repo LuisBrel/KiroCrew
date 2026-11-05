@@ -24,6 +24,7 @@ MAX_RECORD_BYTES = 256 * 1024
 MAX_HANDBOOK_BYTES = 256 * 1024
 MAX_MODULES = 128
 STATUSES = ("passed", "enrolled", "pending", "deferred", "unknown")
+ASSESSMENT_STATES = ("planned", "submitted", "awaiting-correction", "returned")
 _CODE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 _COURSE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 _OP_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
@@ -82,6 +83,20 @@ def _credits(value, field: str = "credits", *, required: bool = True):
     return value
 
 
+def _instant(value, field: str, *, required: bool = False):
+    if value in (None, "") and not required:
+        return None
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{field} must be an ISO-8601 timestamp")
+    try:
+        parsed = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+    except ValueError:
+        raise ValueError(f"{field} must be a real ISO-8601 timestamp") from None
+    if parsed.tzinfo is None:
+        raise ValueError(f"{field} must include a UTC offset")
+    return parsed.isoformat()
+
+
 def _code_list(value, field: str, limit: int = 32) -> list[str]:
     if value is None:
         return []
@@ -96,6 +111,54 @@ def _code_list(value, field: str, limit: int = 32) -> list[str]:
     return out
 
 
+def _assessment(raw, index: int) -> dict | None:
+    if raw in (None, {}):
+        return None
+    if not isinstance(raw, dict):
+        raise ValueError(f"modules[{index}].assessment must be an object")
+    allowed = {
+        "state", "title", "submitted_at", "due_at", "marks_available_at",
+        "submission_reference", "source",
+    }
+    if set(raw) - allowed:
+        raise ValueError(
+            "Unsupported assessment field: " + ", ".join(sorted(set(raw) - allowed))
+        )
+    state = raw.get("state")
+    if state not in ASSESSMENT_STATES:
+        raise ValueError(
+            f"modules[{index}].assessment.state must be one of "
+            + ", ".join(ASSESSMENT_STATES)
+        )
+    submitted = _instant(
+        raw.get("submitted_at"),
+        f"modules[{index}].assessment.submitted_at",
+        required=state in {"submitted", "awaiting-correction", "returned"},
+    )
+    return {
+        "state": state,
+        "title": _text(raw.get("title"), f"modules[{index}].assessment.title", 300),
+        "submitted_at": submitted,
+        "due_at": _instant(raw.get("due_at"), f"modules[{index}].assessment.due_at"),
+        "marks_available_at": _instant(
+            raw.get("marks_available_at"),
+            f"modules[{index}].assessment.marks_available_at",
+        ),
+        "submission_reference": _text(
+            raw.get("submission_reference"),
+            f"modules[{index}].assessment.submission_reference",
+            128,
+            required=False,
+        ),
+        "source": _text(
+            raw.get("source"),
+            f"modules[{index}].assessment.source",
+            200,
+            required=False,
+        ),
+    }
+
+
 def _module(raw: dict, index: int) -> dict:
     if not isinstance(raw, dict):
         raise ValueError(f"module {index + 1} must be an object")
@@ -103,6 +166,7 @@ def _module(raw: dict, index: int) -> dict:
         "code", "title", "credits", "status", "semester", "grade", "score",
         "completed_at", "learning_hub_course_id", "course_codes", "workload_hours",
         "exam_type", "prerequisite_codes", "prerequisite_groups", "source_pages", "module_type",
+        "assessment",
     }
     if unknown:
         raise ValueError("Unsupported module field: " + ", ".join(sorted(unknown)))
@@ -141,7 +205,13 @@ def _module(raw: dict, index: int) -> dict:
     ]
     if any(not group for group in clean_groups):
         raise ValueError(f"modules[{index}].prerequisite_groups cannot contain an empty group")
-    return {
+    assessment = _assessment(raw.get("assessment"), index)
+    if assessment and assessment["state"] in {"submitted", "awaiting-correction"} \
+            and status != "enrolled":
+        raise ValueError(
+            f"modules[{index}].assessment.state {assessment['state']} requires enrolled module status"
+        )
+    result = {
         "code": code,
         "title": _text(raw.get("title"), f"modules[{index}].title", 300),
         "credits": _credits(raw.get("credits", 5), f"modules[{index}].credits"),
@@ -159,6 +229,9 @@ def _module(raw: dict, index: int) -> dict:
         "source_pages": list(dict.fromkeys(source_pages)),
         "module_type": _text(raw.get("module_type"), f"modules[{index}].module_type", 64, required=False),
     }
+    if assessment:
+        result["assessment"] = assessment
+    return result
 
 
 def _dedupe_modules(modules: list[dict]) -> list[dict]:
@@ -197,6 +270,10 @@ def _dedupe_modules(modules: list[dict]) -> list[dict]:
             merged["prerequisite_groups"] = loser.get("prerequisite_groups", [])
         if merged.get("workload_hours") is None:
             merged["workload_hours"] = loser.get("workload_hours")
+        if merged.get("assessment") and loser.get("assessment") \
+                and merged["assessment"] != loser["assessment"]:
+            raise ValueError(f"Conflicting assessment for module {row['code']}")
+        merged["assessment"] = merged.get("assessment") or loser.get("assessment")
         by_code[row["code"]] = merged
     return sorted(by_code.values(), key=lambda m: (m["semester"], m["code"]))
 
@@ -405,7 +482,7 @@ def _update_locked(payload: dict, *, as_of: str | None = None) -> dict:
     if not isinstance(payload, dict):
         raise ValueError("degree update must be an object")
     allowed_top = {"plan", "module_code", "status", "grade", "score", "completed_at",
-                   "credits", "op_id"}
+                   "credits", "assessment", "op_id"}
     if set(payload) - allowed_top:
         raise ValueError("Unsupported degree update field: " + ", ".join(sorted(set(payload) - allowed_top)))
     op_id = payload.get("op_id")
@@ -426,7 +503,8 @@ def _update_locked(payload: dict, *, as_of: str | None = None) -> dict:
             raise ValueError("a full plan update accepts only plan and op_id")
         next_record = validate_record(payload["plan"])
     elif "module_code" in payload:
-        allowed = {"module_code", "status", "grade", "score", "completed_at", "credits", "op_id"}
+        allowed = {"module_code", "status", "grade", "score", "completed_at", "credits",
+                   "assessment", "op_id"}
         if set(payload) - allowed:
             raise ValueError("Unsupported module update field")
         code = _text(payload.get("module_code"), "module_code", 64)
@@ -436,7 +514,7 @@ def _update_locked(payload: dict, *, as_of: str | None = None) -> dict:
             copy = dict(row)
             if copy["code"] == code:
                 found = True
-                for key in ("status", "grade", "score", "completed_at", "credits"):
+                for key in ("status", "grade", "score", "completed_at", "credits", "assessment"):
                     if key in payload:
                         copy[key] = payload[key]
             rows.append(copy)
@@ -601,17 +679,37 @@ def view(record: dict | None = None, *, as_of: str | None = None) -> dict:
         row["actionable"] = all(any(code in passed_refs for code in group) for group in groups)
     available = [m for m in pending if m["actionable"]]
     next_actions = []
-    if enrolled:
+    awaiting = [
+        module for module in enrolled
+        if (module.get("assessment") or {}).get("state") == "awaiting-correction"
+    ]
+    if awaiting:
+        module = awaiting[0]
+        assessment = module["assessment"]
+        marks_by = (assessment.get("marks_available_at") or "")[:10]
+        next_actions.append({
+            "kind": "await-assessment",
+            "module_code": module["code"],
+            "text": (
+                f"{module['title']} is submitted and awaiting correction"
+                + (f"; marks are expected by {marks_by}." if marks_by else ".")
+            ),
+        })
+    elif enrolled:
         next_actions.append({
             "kind": "finish-enrolled",
             "module_code": enrolled[0]["code"],
             "text": f"Finish {enrolled[0]['title']} first; it is already on your record.",
         })
     if available:
+        transition = (
+            f"while {awaiting[0]['title']} is awaiting correction"
+            if awaiting else "after the enrolled module is secured"
+        )
         next_actions.append({
             "kind": "start-pending",
             "module_code": available[0]["code"],
-            "text": f"Start {available[0]['title']} after the enrolled module is secured.",
+            "text": f"Start {available[0]['title']} {transition}.",
         })
     next_actions.append({
         "kind": "log-session",

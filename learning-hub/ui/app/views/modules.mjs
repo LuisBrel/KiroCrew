@@ -6,7 +6,8 @@
  */
 import {h, replace, button, uid} from '../dom.mjs';
 import {friendlyError, isSafeId} from '../api.mjs';
-import {finite, list, loadDegree, whole} from './degree.mjs';
+import {assessmentLabel, displayMoment, finite, list, loadDegree, whole} from './degree.mjs';
+export {assessmentLabel, displayMoment};
 
 const SEMESTERS = Object.freeze([1, 2, 3, 4, 5, 6]);
 const STATUS_TONES = Object.freeze({
@@ -75,10 +76,11 @@ export function moduleStatus(data, module) {
   if (match) {
     const key = typeof match.row.status === 'string' && STATUS_LABELS[match.row.status]
       ? match.row.status : match.kind;
+    const assessment = assessmentLabel(match.row);
     return {
       key,
-      label: STATUS_LABELS[key],
-      tone: STATUS_TONES[key],
+      label: assessment || STATUS_LABELS[key],
+      tone: assessment ? 'warning' : STATUS_TONES[key],
       row: match.row,
     };
   }
@@ -124,6 +126,8 @@ export function recordedModuleCounts(data) {
   return {
     passed: count('passed'),
     enrolled: count('enrolled'),
+    awaitingCorrection: rows.filter(row =>
+      (row.assessment || {}).state === 'awaiting-correction').length,
     pending: count('pending'),
     deferred: count('deferred'),
     unknown: count('unknown'),
@@ -142,6 +146,8 @@ function moduleCard(data, module, navigate, recognition) {
   const sourcePages = Array.isArray(module.source_pages) ? module.source_pages.filter(Number.isInteger) : [];
   const route = typeof status.row?.exam_type === 'string' && status.row.exam_type.trim()
     ? status.row.exam_type.trim() : '';
+  const recordedAssessment = status.row?.assessment && typeof status.row.assessment === 'object'
+    ? status.row.assessment : null;
 
   return h('li', {
     class: `lh-modules-card${status.tone ? ` lh-modules-${status.tone}` : ''}`,
@@ -164,7 +170,17 @@ function moduleCard(data, module, navigate, recognition) {
     sourceCodes.length ? h('dt', {text: 'Course codes'}) : null,
     sourceCodes.length ? h('dd', null, h('code', {text: sourceCodes.join(', ')})) : null,
     route ? h('dt', {text: 'Recorded route'}) : null,
-    route ? h('dd', {text: route}) : null),
+    route ? h('dd', {text: route}) : null,
+    recordedAssessment ? h('dt', {text: 'Submission status'}) : null,
+    recordedAssessment ? h('dd', {dataset: {part: 'assessment-state'}, text: status.label}) : null,
+    recordedAssessment?.submitted_at ? h('dt', {text: 'Submitted'}) : null,
+    recordedAssessment?.submitted_at ? h('dd', {text: displayMoment(recordedAssessment.submitted_at)}) : null,
+    recordedAssessment?.due_at ? h('dt', {text: 'Assessment due'}) : null,
+    recordedAssessment?.due_at ? h('dd', {text: displayMoment(recordedAssessment.due_at)}) : null,
+    recordedAssessment?.marks_available_at ? h('dt', {text: 'Marks available'}) : null,
+    recordedAssessment?.marks_available_at ? h('dd', {text: displayMoment(recordedAssessment.marks_available_at)}) : null,
+    recordedAssessment?.submission_reference ? h('dt', {text: 'Submission receipt'}) : null,
+    recordedAssessment?.submission_reference ? h('dd', null, h('code', {text: recordedAssessment.submission_reference})) : null),
   recognition ? h('p', {class: 'lh-modules-recognition', dataset: {part: 'recognition'}},
     h('strong', {text: 'Recognised equivalent. '}),
     `${recognition.code} satisfies this requirement; no extra credits are added.`) : null,
@@ -188,7 +204,7 @@ function summaryCard(data, navigate, openSemester) {
     h('p', {class: 'lh-small', text: 'The supplied handbook fixes semesters 1–4. Semesters 5–6 are a catalogue of alternatives: appearing there does not mean the option was selected or completed.'}),
     h('div', {class: 'lh-modules-summary-grid'}, cards.map(([value, label]) =>
       h('div', {class: 'lh-degree-mini'}, h('strong', {text: value}), h('span', {class: 'lh-small', text: label})))),
-    h('p', {class: 'lh-small', text: `Recorded now: ${whole(recorded.passed)} passed, ${whole(recorded.enrolled)} enrolled/current and ${whole(recorded.pending)} pending core modules.${recorded.deferred || recorded.unknown ? ` Also recorded: ${whole(recorded.deferred)} deferred and ${whole(recorded.unknown)} with unknown status.` : ''} The later ${whole(stats.laterCredits)} CP selection is not archived in the supplied handbook.`}),
+    h('p', {class: 'lh-small', text: `Recorded now: ${whole(recorded.passed)} passed, ${whole(recorded.enrolled)} enrolled/current and ${whole(recorded.pending)} pending core modules.${recorded.awaitingCorrection ? ` ${whole(recorded.awaitingCorrection)} submitted assessment ${recorded.awaitingCorrection === 1 ? 'is' : 'are'} awaiting correction.` : ''}${recorded.deferred || recorded.unknown ? ` Also recorded: ${whole(recorded.deferred)} deferred and ${whole(recorded.unknown)} with unknown status.` : ''} The later ${whole(stats.laterCredits)} CP selection is not archived in the supplied handbook.`}),
     h('h3', {text: 'Jump to a semester'}),
     h('div', {class: 'lh-modules-jumps'}, groups.map(group =>
       button(`Semester ${group.semester} · ${group.rows.length}`, {

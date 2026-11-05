@@ -178,6 +178,24 @@ def test_deferred_modules_have_their_own_degree_group_and_credit(harness):
     assert h.app_errors() == []
 
 
+def test_degree_marks_a_submitted_assessment_as_awaiting_correction(harness):
+    h = harness()
+    page = h.open({**FIXTURES, 'degreeAssessment': True}, '#/math-analysis')
+    page.locator('#lh-tab-degree').click()
+    page.wait_for_selector('#lh-panel-degree[data-state="ready"]')
+    panel = page.locator('#lh-panel-degree')
+    current = panel.locator('[data-part="degree-current"]')
+    current.locator('summary').click()
+    row = current.locator('[data-part="enrolled-modules"] li[data-module="DLBCSIDM"]')
+    assert 'Awaiting correction' in row.inner_text()
+    assert 'submitted 5 Nov 2026, 22:02' in row.inner_text()
+    assert 'marks available 11 Jan 2027, 00:00' in row.inner_text()
+    actions = panel.locator('[data-part="next-actions"]')
+    assert 'submitted and awaiting correction' in actions.inner_text()
+    assert 'marks are expected by 2027-01-11' in actions.inner_text()
+    assert h.app_errors() == []
+
+
 def test_degree_failure_is_explicit_and_retryable(harness):
     h = harness()
     page = h.open({**FIXTURES, 'degreeFail': True}, '#/math-analysis')

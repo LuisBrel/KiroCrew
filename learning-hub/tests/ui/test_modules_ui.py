@@ -58,7 +58,8 @@ console.log(JSON.stringify({{
         "laterCredits": 60,
     }
     assert out["counts"] == {
-        "passed": 5, "enrolled": 4, "pending": 15, "deferred": 0, "unknown": 0,
+        "passed": 5, "enrolled": 4, "awaitingCorrection": 0,
+        "pending": 15, "deferred": 0, "unknown": 0,
     }
     assert out["statuses"] == [
         ["DLBDSEAIS1", "passed", "Passed"],
@@ -129,6 +130,50 @@ def test_modules_layout_stays_within_a_phone_viewport(harness):
     page.locator("#lh-tab-modules").click()
     page.wait_for_selector('#lh-panel-modules details[data-semester="1"]')
     assert page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1")
+    assert h.app_errors() == []
+
+
+def test_a_submitted_assessment_is_awaiting_correction_not_pending(run_node):
+    modules_url = (ROOT / "ui/app/views/modules.mjs").as_uri()
+    fixture_url = (ROOT / "tests/ui/harness/fixtures/degree.mjs").as_uri()
+    out = run_node(f"""
+import * as modules from {json.dumps(modules_url)};
+import {{assessmentDegree, DEGREE}} from {json.dumps(fixture_url)};
+const data = assessmentDegree();
+const module = data.modules.enrolled.find(row => row.code === 'DLBCSIDM');
+console.log(JSON.stringify({{
+  status: modules.moduleStatus(data, {{code: 'DLBCSIDM', scope: 'core'}}),
+  counts: modules.recordedModuleCounts(data),
+  defaults: modules.recordedModuleCounts(DEGREE),
+  submitted: modules.displayMoment(module.assessment.submitted_at),
+  marks: modules.displayMoment(module.assessment.marks_available_at),
+}}));
+""")
+    assert out["status"]["key"] == "enrolled"
+    assert out["status"]["label"] == "Awaiting correction"
+    assert out["status"]["tone"] == "warning"
+    assert out["counts"]["awaitingCorrection"] == 1
+    assert out["counts"]["pending"] == 15
+    assert out["defaults"]["awaitingCorrection"] == 0
+    assert out["submitted"] == "5 Nov 2026, 22:02"
+    assert out["marks"] == "11 Jan 2027, 00:00"
+
+
+def test_modules_tab_shows_submission_receipt_and_marks_date(harness):
+    h = harness()
+    page = h.open({**FIXTURES, "degreeAssessment": True}, "#/math-analysis")
+    page.locator("#lh-tab-modules").click()
+    page.wait_for_selector("#lh-panel-modules[data-state='ready']", timeout=15000)
+    page.locator('details[data-semester="2"] summary').click()
+    card = page.locator('details[data-semester="2"] li[data-module="DLBCSIDM"]')
+    text = card.inner_text()
+    assert "Awaiting correction" in text
+    assert "Submitted" in text and "5 Nov 2026, 22:02" in text
+    assert "Assessment due" in text and "30 Nov 2026, 23:59" in text
+    assert "Marks available" in text and "11 Jan 2027, 00:00" in text
+    assert "3081242849" in text
+    assert "1 submitted assessment is awaiting correction" in page.locator(
+        '[data-part="catalog-summary"]').inner_text()
     assert h.app_errors() == []
 
 

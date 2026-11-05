@@ -229,6 +229,31 @@ function deferredDegree() {
   };
 }
 
+export function assessmentDegree() {
+  const assessment = {
+    state: 'awaiting-correction',
+    title: 'Turnitin - Submission - November 2026 - Abgabe November',
+    submitted_at: '2026-11-05T22:02:00+01:00',
+    due_at: '2026-11-30T23:59:00+01:00',
+    marks_available_at: '2027-01-11T00:00:00+01:00',
+    submission_reference: '3081242849',
+    source: 'IU MyCampus / Turnitin digital receipt',
+  };
+  return {
+    ...DEGREE,
+    modules: {
+      ...DEGREE.modules,
+      enrolled: DEGREE.modules.enrolled.map(module =>
+        module.code === 'DLBCSIDM' ? {...module, assessment} : module),
+    },
+    next_actions: [
+      {kind: 'await-assessment', module_code: 'DLBCSIDM',
+        text: 'Intercultural and Ethical Decision-Making is submitted and awaiting correction; marks are expected by 2027-01-11.'},
+      ...DEGREE.next_actions.slice(1),
+    ],
+  };
+}
+
 function fail() {
   const e = new Error('HTTP 503: degree fixture unavailable');
   e.status = 503;
@@ -269,6 +294,7 @@ export const routes = [
     pattern: new RegExp(`^${API}/study/degree$`),
     handle: () => {
       if (window.__lhHarness?.degreeFail) fail();
+      if (window.__lhHarness?.degreeAssessment) return assessmentDegree();
       return window.__lhHarness?.degreeDeferred ? deferredDegree() : DEGREE;
     },
   },

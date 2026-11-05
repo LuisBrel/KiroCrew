@@ -62,6 +62,30 @@ or a single module update:
 The operation id makes an accidental retry idempotent. Reusing it for a different
 change is refused.
 
+## Assessment lifecycle
+
+Module status and assessment status are separate. An enrolled module can carry an
+optional `assessment` object without becoming passed or adding credit:
+
+```json
+{
+  "state": "awaiting-correction",
+  "title": "Turnitin - Submission - November 2026 - Abgabe November",
+  "submitted_at": "2026-11-05T22:02:00+01:00",
+  "due_at": "2026-11-30T23:59:00+01:00",
+  "marks_available_at": "2027-01-11T00:00:00+01:00",
+  "submission_reference": "3081242849",
+  "source": "IU MyCampus / Turnitin digital receipt"
+}
+```
+
+The supported states are `planned`, `submitted`, `awaiting-correction` and
+`returned`. Submitted or awaiting-correction assessments require an enrolled
+module and a submission timestamp with a UTC offset. The Degree screen uses the
+recorded lifecycle to avoid saying the learner still has to submit; it does not
+infer a result, grade or credit before the learner records one. Times are shown as
+the source recorded them rather than converted into a new timezone.
+
 ## Pace semantics
 
 The primary observed rate uses all passed transcript credits, including a
