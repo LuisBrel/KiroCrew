@@ -184,6 +184,24 @@ class DegreeProgressTests(unittest.TestCase):
         self.assertEqual(out["totals"]["passed_credits"], 25)
         self.assertNotIn("await-assessment", [a["kind"] for a in out["next_actions"]])
 
+    def test_completed_assessment_can_remain_on_a_passed_module(self):
+        plan = user_plan()
+        row = next(module for module in plan["modules"] if module["code"] == "DLBCSIDM")
+        row["assessment"] = {
+            "state": "completed",
+            "title": "Turnitin - Submission - November 2026 - Abgabe November",
+            "submitted_at": "2026-11-05T22:02:00+01:00",
+            "marks_available_at": "2027-01-11T00:00:00+01:00",
+            "submission_reference": "3081242849",
+        }
+        row.update(status="passed", completed_at="2026-11-05", grade="", score="")
+        out = dp.update({"plan": plan}, as_of="2026-11-05")
+        passed = next(module for module in out["modules"]["passed"]
+                      if module["code"] == "DLBCSIDM")
+        self.assertEqual(passed["assessment"]["state"], "completed")
+        self.assertEqual(passed["completed_at"], "2026-11-05")
+        self.assertEqual(out["totals"]["passed_credits"], 30)
+
     def test_duplicate_operation_replays_without_rewriting(self):
         first = self.save_user()
         before = dp.progress_path().stat().st_mtime_ns

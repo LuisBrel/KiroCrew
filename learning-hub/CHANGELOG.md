@@ -2,6 +2,12 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.24.3 — 2026-11-05: completed assessment may accompany a passed module
+
+- **A completed assessment can now remain attached when the learner marks the
+  module passed.** The assessment record keeps its submission and marks dates,
+  and the passed module adds its credit to the degree position.
+
 ## 0.24.2 — 2026-11-05: learner can close a submission for now
 
 - **A completed submission is distinct from a passed module.** The learner can mark

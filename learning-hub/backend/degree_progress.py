@@ -206,7 +206,7 @@ def _module(raw: dict, index: int) -> dict:
     if any(not group for group in clean_groups):
         raise ValueError(f"modules[{index}].prerequisite_groups cannot contain an empty group")
     assessment = _assessment(raw.get("assessment"), index)
-    if assessment and assessment["state"] in {"submitted", "awaiting-correction", "completed"} \
+    if assessment and assessment["state"] in {"submitted", "awaiting-correction"} \
             and status != "enrolled":
         raise ValueError(
             f"modules[{index}].assessment.state {assessment['state']} requires enrolled module status"

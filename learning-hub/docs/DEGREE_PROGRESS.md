@@ -82,8 +82,9 @@ optional `assessment` object without becoming passed or adding credit:
 The supported states are `planned`, `submitted`, `awaiting-correction`,
 `completed` and `returned`. `completed` records the learner's decision that the
 submission is done for now; it does not mean passed or graded. Submitted,
-awaiting-correction and completed assessments require an enrolled module and a
-submission timestamp with a UTC offset. The Degree screen uses the recorded
+awaiting-correction assessments require an enrolled module and a submission
+timestamp with a UTC offset; a completed assessment may accompany either an
+enrolled or a passed module. The Degree screen uses the recorded
 lifecycle to avoid saying the learner still has to submit; it does not infer a
 result, grade or credit before the learner records one. Times are shown as the
 source recorded them rather than converted into a new timezone.
