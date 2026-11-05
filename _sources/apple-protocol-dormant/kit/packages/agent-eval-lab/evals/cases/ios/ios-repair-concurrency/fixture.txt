@@ -1,5 +1,0 @@
-# Fixture output for ios-repair-concurrency
-objective: Repair actor isolation and cancellation
-evidence: actor
-evidence: Sendable
-evidence: Task.checkCancellation

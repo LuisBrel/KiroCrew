@@ -1,5 +1,0 @@
---- a/Sources/BrokenExample.txt
-+++ b/Sources/BrokenExample.txt
-@@
--@MainActor func load() { let data = try! Data(contentsOf: URL(string: "https://example.invalid")!) }
-+Move URLSession work into an async, cancellation-aware client and update UI state on MainActor.

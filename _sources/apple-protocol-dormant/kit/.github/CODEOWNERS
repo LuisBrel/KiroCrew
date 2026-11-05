@@ -1,6 +1,0 @@
-* @maintainers
-/packages/apple-agents-core/ @control-plane-owners
-/packages/secure-mcp-gateway/ @security-owners
-/packages/AppleProductUI/ @apple-ui-owners
-/packages/reference-backend/ @backend-owners
-/apps/golden-reference-product/ @apple-app-owners

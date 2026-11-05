@@ -27,9 +27,9 @@ this is not a gap-free security certification.
 ## Canonical skill parity
 
 Canonical source at the time: the since-retired `agents` repository, commit
-`5d3372602bb32cfd2543b46850a6cd139672ff21`. Today the only copy is
-`aws-operations/skills/aws-cli` in kirocrew_apps.
-The AWS Operations deployment mirror has exactly the same two edited Git blobs:
+`5d3372602bb32cfd2543b46850a6cd139672ff21`. The retired deployment mirror is
+preserved only in Git history; the current bounded review catalog is
+`venture-control/workspace/coverage.v1.json`.
 
 - `SKILL.md`: `34f53e2fa34c907a4757f9fd7f8422fd41bf13f8`
 - `references/aws-resource-coverage.md`: `73ccca57bf3b1a4c67b072b27d7459cf60d2d022`

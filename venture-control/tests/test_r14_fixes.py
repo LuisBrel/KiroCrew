@@ -32,15 +32,15 @@ def regs(without=()):
     return found
 
 
-def test_a_folder_under_an_unavailable_optional_role_is_a_layout_error_not_a_key_error():
+def test_a_folder_under_a_missing_required_role_is_a_layout_error_not_a_key_error():
     layout = copy.deepcopy(LAYOUT)
-    layout["nodes"].append({"key": "aws-child", "name": "Runbooks", "parent": "aws-deploy",
+    layout["nodes"].append({"key": "ops-child", "name": "Runbooks", "parent": "quality",
                             "app": "venture-control", "agent": "chief-of-staff"})
-    with pytest.raises(L.LayoutError, match="unavailable optional role"):
-        L.plan_layout([], layout, registered=regs(without={"aws-operations"}))
-    # With AWS available the same layout plans normally.
+    with pytest.raises(L.LayoutError, match="host registration missing"):
+        L.plan_layout([], layout, registered=regs(without={"venture-control"}))
+    # With the sole Venture package registered the same layout plans normally.
     plan = L.plan_layout([], layout, registered=regs())
-    assert any(change.get("key") == "aws-child" for change in plan["changes"])
+    assert any(change.get("key") == "ops-child" for change in plan["changes"])
 
 
 def test_unused_legacy_constant_is_gone():
@@ -79,7 +79,7 @@ def test_cancel_during_commit_still_finishes_the_write_and_pushes_once():
         state.release.set()
         with pytest.raises(asyncio.CancelledError):
             await task
-        assert state.writes == 1 and len(state.rows) == 21 and state.pushes == 1  # R21: 21 folders
+        assert state.writes == 1 and len(state.rows) == 20 and state.pushes == 1
     asyncio.run(run())
 
 

@@ -21,7 +21,7 @@ dispatch:
     session_send(<target>, <handoff>). Core dispatches by the agent's DECLARED
     `name` field, not by its file. An app agent's file is namespaced
     (`<app>--<agent>.json`) while the declared name inside stays the app's own
-    (`aws-operations-conductor`, `research-studio-conductor`, `learning-hub--<course>`); naming the file stem
+    (`venture-control-conductor`, `research-studio-conductor`, `learning-hub--<course>`); naming the file stem
     would not resolve and would fall back to the default agent. `host_agent` below
     is therefore the declared name, and `tools/route_work.py --verify-host`
     checks it against the names actually declared in `~/.kiro/agents`, so no
@@ -92,43 +92,6 @@ teams:
   - support-operations
   - privacy-compliance
   - platform-integration
-- id: apple-engineering-control
-  kind: app-local
-  scope: 'Apple platform engineering: Swift, Xcode, Apple OS families, Apple design language, App Store and TestFlight
-    release, StoreKit, Apple signing and notarization.'
-  conductor:
-    agent: ../apple-engineering-control/agents/apple-engineering-control-conductor.json
-    host_agent: apple-engineering-control-conductor
-    role: apple-engineering-control-conductor
-    display_name: Apple Engineering Conductor
-    status: declared
-    declared_in: apple-engineering-control/app.json
-  route_when:
-  - apple-platform-apis
-  - swift-language
-  - xcode-build
-  - apple-store-release
-  - apple-testflight
-  - apple-storekit-commerce
-  - apple-liquid-glass
-  - apple-signing-distribution
-  - apple-design-language
-  - apple-device-matrix
-  - apple-app-store-review
-  - apple-hardware-simulator
-  owns:
-  - apple-platform-apis
-  - swift-language
-  - xcode-build
-  - apple-store-release
-  - apple-testflight
-  - apple-storekit-commerce
-  - apple-liquid-glass
-  - apple-signing-distribution
-  - apple-design-language
-  - apple-device-matrix
-  - apple-app-store-review
-  - apple-hardware-simulator
 - id: venture-control
   kind: app-local
   scope: 'Venture and commercial lane: market validation, opportunity scoring, finance, growth, board and founder
@@ -163,27 +126,6 @@ teams:
   - content-production
   - client-delivery
   - policy-compliance
-- id: aws-operations
-  kind: app-local
-  scope: 'AWS account operations: IAM, infrastructure, cost governance.'
-  conductor:
-    agent: ../aws-operations/agents/aws-operations-conductor.json
-    host_agent: aws-operations-conductor
-    role: aws-operations-conductor
-    status: declared
-    declared_in: aws-operations/app.json
-    note: The conductor plans the work with the person and routes AWS execution to aws-agent. AWS writes
-      remain gated separately.
-  route_when:
-  - aws-account
-  - aws-iam
-  - aws-infrastructure
-  - aws-cost-governance
-  owns:
-  - aws-account
-  - aws-iam
-  - aws-infrastructure
-  - aws-cost-governance
 - id: research-studio
   kind: app-local
   scope: 'Persistent scientific research pipeline: question, evidence, methodology, publication.'
@@ -257,32 +199,6 @@ teams:
 app_local_role_instances:
   general_tree: software-engineering
   instances:
-  - team: apple-engineering-control
-    suffix: -ap
-    shared_roles:
-    - accessibility-specialist
-    - analytics-specialist
-    - backend-api-engineer
-    - build-test-engineer
-    - content-designer
-    - database-migration-engineer
-    - evaluation-engineer
-    - final-verification-agent
-    - incident-commander
-    - integration-engineer
-    - interaction-designer
-    - knowledge-curator
-    - mcp-security-engineer
-    - performance-reliability-engineer
-    - product-manager
-    - project-generator-maintainer
-    - release-coordinator
-    - security-privacy-reviewer
-    - specification-agent
-    - task-graph-planner
-    - technical-product-manager
-    - ui-accessibility-reviewer
-    - ux-researcher
   - team: venture-control
     suffix: ''
     shared_roles:

@@ -1,4 +1,0 @@
-source_id: postgresql-18-4
-title: PostgreSQL 18.4 release
-accessed: 2026-07-30
-status: metadata fixture only; downloaded content is not executed

@@ -30,14 +30,14 @@ class State:
  def push_slots_update(self):self.pushes+=1
 async def apply(state,p,**kw):return await L.apply_layout(state,p,layout=LAYOUT,registered=regs(),authorize=AsyncMock(return_value=True),**kw)
 
-def test_one_package_roles_and_shared_aws():
- assert {n['app'] for n in LAYOUT['nodes']}=={'venture-control','aws-operations'}
- assert len(LAYOUT['nodes'])==21  # R21: four new folders
+def test_one_package_roles():
+ assert {n['app'] for n in LAYOUT['nodes']}=={'venture-control'}
+ assert len(LAYOUT['nodes'])==20  # R21 folders minus the retired external AWS role
  assert next(n for n in LAYOUT['nodes'] if n['key']=='research')['app']=='venture-control'
 
 def test_empty_tree_has_one_root_and_explicit_defaults():
  p=plan([])
- assert len(p['after'])==21
+ assert len(p['after'])==20
  roots=[r for r in p['after'] if not r['parent_id']]
  assert len(roots)==1 and roots[0]['name']=='Venture'
  assert all(r['default_agent'] for r in p['after'])
@@ -101,7 +101,7 @@ def test_no_automatic_mounts_from_app_owner_alone():
  p=plan(rows)
  assert next(r for r in p['after'] if r['id']=='x')==rows[0]
 
-@pytest.mark.parametrize('owner',['learning-hub','apple-engineering-control','unrelated'])
+@pytest.mark.parametrize('owner',['learning-hub','unrelated'])
 def test_foreign_owner_cannot_be_anchored(owner):
  with pytest.raises(L.LayoutError,match='borrow'):plan([{'id':'x','name':'Venture','owner_app':owner}],anchors={'venture':'x'})
 
@@ -127,13 +127,6 @@ def test_malformed_snapshot_fails(value):
 @pytest.mark.parametrize('kw',[{'anchors':{'unknown':'x'}},{'anchors':{'research':'x','venture':'x'}},{'anchors':{'venture':'none'}},{'anchors':{'venture':'x'},'adoptions':{'venture':'x'}},{'anchors':{'venture':'x'},'mounts':{'x':'business'}}])
 def test_invalid_selections_fail(kw):
  with pytest.raises(L.LayoutError):plan([{'id':'x','name':'Venture'}],**kw)
-
-
-def test_optional_aws_does_not_force_another_venture_install():
- r=regs();r.pop('aws-operations')
- p=L.plan_layout([],LAYOUT,registered=r)
- assert len(p['after'])==20 and len(p['unavailable_optional_roles'])==1
- assert not any(row.get('default_agent')=='aws-agent' for row in p['after'])
 
 
 def test_missing_own_role_blocks():

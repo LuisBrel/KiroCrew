@@ -12,7 +12,6 @@ Venture
 │   ├── Backend & Data
 │   ├── Security & Privacy
 │   ├── Quality & Reliability
-│   └── AWS & Deployment          [aws-operations / aws-agent]
 ├── Business & Clients
 │   ├── Growth & Content
 │   ├── Sales
@@ -23,9 +22,8 @@ Venture
 ```
 
 `layout.v1.json` is the one workspace grouping definition. Research and Finance
-are internal modules of this package; AWS keeps its `aws-operations` ownership,
-agent and store. No duplicate AWS
-operator is registered by Venture Control. Existing legacy role files and captured
+are internal modules of this package. AWS remains a written Venture engineering
+plan; no external AWS operator is registered. Existing legacy role files and captured
 company indexes are preserved; the missing web, policy, client, sales, customer-success,
 legal & contracts and bookkeeping roles are registered
 through the explicit `company/workspace-extension.v1.json` source extension.
@@ -77,10 +75,9 @@ Even a complete submitted packet returns `ready-for-host-verification`, with
 `write_authorized: false` and receipt/inventory authenticity explicitly unverified.
 It does not call AWS, validate real credentials or authenticate receipts.
 
-The canonical matrix lives in the aws-operations app, `aws-operations/skills/aws-cli/references/`
-in the kirocrew_apps checkout.
-Canonical matrix source commit: `acc314f77559b6baa660450ff34bed245bd57afe`.
-Canonical/mirror Git blob: `9613c511beef1881b1a5435755a4b4df9b14e590`.
+The review matrix is maintained as a bounded planning catalog under
+`venture-control/workspace/coverage.v1.json`; it is not proof of account security
+or of an executed AWS operation.
 
 ## Source verification
 

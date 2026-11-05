@@ -103,17 +103,6 @@ class ValidatorReportsInsteadOfCrashing(unittest.TestCase):
         self.assertIn("conductor must not also be the independent reviewer", self._run().stdout)
 
 
-class DriftDigest(unittest.TestCase):
-    def test_crlf_checkout_hashes_like_lf(self):
-        # B16: a Windows autocrlf checkout made every recorded digest "changed".
-        drift = load_module("drift_t", APP / "tools/check_agent_system_drift.py")
-        with tempfile.TemporaryDirectory() as tmp:
-            lf, crlf = Path(tmp, "lf.md"), Path(tmp, "crlf.md")
-            lf.write_bytes(b"# x\nline\n")
-            crlf.write_bytes(b"# x\r\nline\r\n")
-            self.assertEqual(drift.digest(lf), drift.digest(crlf))
-
-
 class SourceIndex(unittest.TestCase):
     def setUp(self):
         self.mod = load_module("bsi_t", APP / "tools/build_source_index.py")

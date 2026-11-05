@@ -126,7 +126,7 @@ class AgentNaming(unittest.TestCase):
         def declared(app):
             return {load(p)["name"] for p in (REPO / app / "agents").glob("*.json")}
         swe = declared("software-engineering-control")
-        for sibling in ("apple-engineering-control", "venture-control"):
+        for sibling in ("venture-control",):
             other = declared(sibling)
             self.assertFalse(swe & other, f"agent name collision with {sibling}: {swe & other}")
 
@@ -144,8 +144,8 @@ class Routing(unittest.TestCase):
         # A routing entry must still grant nothing.
         self.assertIn("routing_grants_no_capability: true", text)
         self.assertIn("handoff_target_must_be_host_registered: true", text)
-        for neighbour in ("apple-engineering-control", "venture-control",
-                          "aws-operations", "research-studio"):
+        for neighbour in ("venture-control", "research-studio",
+                          "learning-hub", "agentic-voice-crew-bridge"):
             self.assertIn(neighbour, text)
 
     def test_every_declared_conductor_names_a_host_agent(self):
@@ -169,7 +169,7 @@ class Routing(unittest.TestCase):
         proc = subprocess.run([sys.executable, str(router), "--list-teams"],
                               capture_output=True, text=True, timeout=120)
         self.assertEqual(proc.returncode, 0, proc.stderr)
-        self.assertIn("apple-engineering-control", proc.stdout)
+        self.assertIn("venture-control", proc.stdout)
 
     def test_every_neighbour_routes_to_its_own_declared_conductor(self):
         import yaml
@@ -179,9 +179,6 @@ class Routing(unittest.TestCase):
         self.assertEqual(learning["status"], "declared")
         self.assertEqual(learning["agent"], "../learning-hub/agents/learning-hub-conductor.json")
         self.assertEqual(learning["host_agent"], "learning-hub-conductor")
-        apple = by_id["apple-engineering-control"]
-        self.assertEqual(apple["agent"], "../apple-engineering-control/agents/apple-engineering-control-conductor.json")
-        self.assertEqual(apple["host_agent"], "apple-engineering-control-conductor")
         candidates = learning.get("candidates") or []
         self.assertEqual(len(candidates), 8)
         for candidate in candidates:
@@ -189,12 +186,10 @@ class Routing(unittest.TestCase):
             self.assertTrue(candidate["role"])
         # Every neighbour app ships its own conductor, and the registry names exactly
         # that agent -- never an older single-agent contact (R24 A2: venture-control
-        # was engineering-platform-lead, aws-operations aws-agent, research-studio
+        # was engineering-platform-lead, research-studio
         # rs-supervisor, agentic-voice-crew-bridge no-target).
         own = {
-            "apple-engineering-control": "apple-engineering-control-conductor",
             "venture-control": "venture-control-conductor",
-            "aws-operations": "aws-operations-conductor",
             "research-studio": "research-studio-conductor",
             "learning-hub": "learning-hub-conductor",
             "agentic-voice-crew-bridge": "agentic-voice-crew-bridge-conductor",

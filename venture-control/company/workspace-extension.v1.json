@@ -288,7 +288,7 @@
         "thinking",
         "execute_bash"
       ],
-      "sourceAgentSha256": "2aa0099fdd44ebe2e4c1f39d5003580dc6373b704fcad8291b73ab383c0e7928"
+      "sourceAgentSha256": "32b7d074cc3fd5e9744867e5a9f44d6267a90afc265bdf6d00739e5b765c0f47"
     },
     {
       "agentId": "integration-engineer",
@@ -314,7 +314,7 @@
         "fs_write",
         "execute_bash"
       ],
-      "sourceAgentSha256": "f4d91e0ac4ee08fbde151f7de11dfe80f9149a5bae69ab47ec2093e371b196c3"
+      "sourceAgentSha256": "80f06e3066dfe0bf9b6572e8988547ead53a717c3c156246b758add3a1dce37d"
     }
   ]
 }

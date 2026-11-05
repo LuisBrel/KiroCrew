@@ -80,8 +80,7 @@ cd <kirocrew_apps checkout>/learning-hub && python -m pytest tests/ui -q -p no:c
 
 `learning-hub/ui` is zero-build (no package.json, vitest or TypeScript; see
 `learning-hub/ui/README.md`); its UI tests run under pytest as above. Its
-2026-09-28 vitest result (137 passed) is a dated record. `aws-operations/ui` now
-ships a `package.json` too; its suite has no recorded result here (NOT RUN).
+2026-09-28 vitest result (137 passed) is a dated record.
 `research-studio` has no `ui/package.json`; its UI is covered by the pytest suite.
 
 ## Per-app checkers (every app's own gate)
@@ -91,9 +90,7 @@ for this document. "Declares now" is read from `app.json` on 2026-10-08.
 
 | App | Command | Result |
 |---|---|---|
-| apple-engineering-control | `python3 apple-engineering-control/tests/verify_package.py` | PASS on 2026-09-28 at 32 agents, 35 skills, 16 workflows, 476 library files; declares now 33 agents, 36 skills, 16 SOPs (NOT RUN since) |
-| aws-operations | `cd aws-operations && AWS_CANONICAL_SKILL=<estate skill> python3 scripts/verify_package.py` | PASS — 20 read-only service groups; canonical mirrors match |
-| software-engineering-control | `cd software-engineering-control && python3 tools/validate_kit.py && python3 tools/check_agent_system_drift.py && python3 tools/build_source_index.py --check && python3 -m pytest tests skills/ui-designer/tests -q` (needs **pyyaml** and **pytest**) | current 0.9.12 gate; the previous reference was the 2026-09-28 pre-fold check |
+| software-engineering-control | `cd software-engineering-control && python3 tools/validate_kit.py && python3 tools/build_source_index.py --check && python3 -m pytest tests skills/ui-designer/tests -q` (needs **pyyaml** and **pytest**) | current 0.9.12 gate; the previous reference was the 2026-09-28 pre-fold check |
 | venture-control | `PYTHONPATH=venture-control pytest venture-control/tests` (3 aiohttp modules need the app's own deps) | 424 passed, 29 skipped |
 | learning-hub | see above | 191 passed |
 | research-studio | see above | 351 passed |

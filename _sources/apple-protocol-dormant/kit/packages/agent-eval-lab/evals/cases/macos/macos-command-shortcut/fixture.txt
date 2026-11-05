@@ -1,5 +1,0 @@
-# Fixture output for macos-command-shortcut
-objective: Add validated command and shortcut
-evidence: Commands
-evidence: keyboardShortcut
-evidence: disabled

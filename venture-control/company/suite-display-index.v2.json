@@ -26,7 +26,7 @@
         "@kirocrew-dashboard/session_create",
         "@kirocrew-dashboard/session_send"
       ],
-      "sourceSha256": "50a40c850974e40a996c9ca3fd9cfd350603573f5a3d2c3507e85a494590c863"
+      "sourceSha256": "5e56f7d23d1ac57ebff4b2da578fc7fc8c2411205abd0ba576c86688000b2202"
     },
     {
       "agentId": "accessibility-specialist",
@@ -55,7 +55,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "48ed030dd47e4cf1ee4209daf0247e50387c9006be3a06940115e2419c4460b6"
+      "sourceSha256": "d354ea95fac7e69e73a37aa18c7409beff7f13d191a31f6e19b570a371921ac9"
     },
     {
       "agentId": "analytics-specialist",
@@ -81,7 +81,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "6095df6fc60f8395eaffc3ce7b30fb5f297094a6728d64d5a03b0fa26e9b81c1"
+      "sourceSha256": "4dfb7aa5beddec2eb69292a905a3693876d8a3b967ff16c2d85370377ce33179"
     },
     {
       "agentId": "apple-backend-engineer",
@@ -112,7 +112,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "db34d28c17ac4fad13773eba89f25fcb4a62a10b62b9d19f488074fe740b6b97"
+      "sourceSha256": "f4f8e5d033336697ae5e44fde37de380435d652429085ae1924fad3d9d5ac0cf"
     },
     {
       "agentId": "apple-design-system-engineer",
@@ -141,7 +141,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "0a1ae29a8e66cca4e59bebed4c6186386e8196450ee9f26dabd66803ccf95aee"
+      "sourceSha256": "f37f101cc83d1d552e9d9370a2793b616f2ae237249dc7015d6a4b9a4196755a"
     },
     {
       "agentId": "apple-financial-planner",
@@ -170,7 +170,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "2f6c80c8772ff1d502ec9c30e0d7954631738b7d5f70ab40616f1264a38cbafa"
+      "sourceSha256": "f6ffeb4d9d8fa3f6c736f260f929cd0e6dba06c1a02025ac67f4cf7c0b103176"
     },
     {
       "agentId": "apple-frontend-engineer",
@@ -200,7 +200,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "6282928cd06412070ba5fa80606a7043247007c67302b8dc5b8dd815a406f464"
+      "sourceSha256": "91fba9cc70627a7c88e50c5b80b3c30e660eba39be40d48028563bbd7c10fac5"
     },
     {
       "agentId": "apple-market-researcher",
@@ -232,7 +232,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "38ff8b7d4e85e8364505eb73cf55e1ea89826c013be142b86a2a180cdc372bcb"
+      "sourceSha256": "dd1d2b7c5f27879818c52083517a2d49dd4c1c2dffafd8bd10369ea5e6f905a8"
     },
     {
       "agentId": "apple-planner",
@@ -262,7 +262,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "85c586694202dee3bc1d0b456f9e199fb0b536b4a74dfe291b741b95100b6081"
+      "sourceSha256": "198f5f2e6b35ecfb2bfb1955b5f908d1bff1a6ba14b76ac2af945120ffea20e3"
     },
     {
       "agentId": "apple-qa-release-engineer",
@@ -293,7 +293,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "8dbf049603b82ed785f6fb43a2a5f4a48ae53bf9dbd64d903a74228daa7eca84"
+      "sourceSha256": "6b86fec129ba3eef406721bd69ad911b5d33cdf38c0b1fd2f537bc424f32d857"
     },
     {
       "agentId": "apple-security-compliance",
@@ -323,7 +323,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "897cb2d718c7f5b9f49def284f1338085a27bb6bc2f9a3cf48b5f1f20702743e"
+      "sourceSha256": "6e5bde9fb17b4f7c2f3e4388bd06e5b0c1bbafb13c32dd835316617c56913b26"
     },
     {
       "agentId": "apple-ui-ux-designer",
@@ -350,7 +350,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "8b18e585928d386244e6ee8f68d4ec848ebff333ed50cb0224a8a1f98a9502b1"
+      "sourceSha256": "d0474acf09cc0baec5b3c4f5936542024fbce1ed2930f8b81330a870a746da1c"
     },
     {
       "agentId": "backend-api-engineer",
@@ -380,7 +380,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "6db63feca5f041e5c2f24fef7316149a15ee5b1e707c176cf7f449676fc84f86"
+      "sourceSha256": "af64a06504467859e24448c5cd96563f4c07df9071fc22738e0a883a1c2ef830"
     },
     {
       "agentId": "build-test-engineer",
@@ -409,7 +409,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "3205a9c7feafe9a6c410cd913e003fb289d844a59b5377bf810276183a2c1c6a"
+      "sourceSha256": "0063bf928fa3f4ce88c7a2f271d457c2a1f16d55d4138826d9d5fad92316911f"
     },
     {
       "agentId": "chief-of-staff",
@@ -440,7 +440,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "6947f51b6667a7107edfe50988cab896856112d4a94ee3fc41905f5783e49981"
+      "sourceSha256": "0b42b8cc0950cabc530e6765222988e67f5c05528784ed515ff6400d425d1408"
     },
     {
       "agentId": "content-designer",
@@ -468,7 +468,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "95a93a0c917bc1a06befbdd58e51a3e9796eeb22e6e6b58ad0f3d2d94c1e250f"
+      "sourceSha256": "c3af7606b0c27279e520f41b8c6e2186cb3bc976706625048b4eb0dae1114eae"
     },
     {
       "agentId": "content-production-lead",
@@ -532,7 +532,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "2cbbdf3ed69eb3d880f86f7a3cde7751d6dc6c822057d6f352025637f965ada4"
+      "sourceSha256": "fcd919735f0dfd0fe5caa072c4addf8c6457e694419df14b2aa29564ee2bdb69"
     },
     {
       "agentId": "engineering-platform-lead",
@@ -566,7 +566,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "2251d1771631db4814a512d3fc10e5dcdf507358dcee84e31ac80139facbdf14"
+      "sourceSha256": "983a3160ac7ec22e1860e2198dcc0bfabaa03c35bb089d8347355f7276a7c921"
     },
     {
       "agentId": "evaluation-engineer",
@@ -594,7 +594,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "2aa0099fdd44ebe2e4c1f39d5003580dc6373b704fcad8291b73ab383c0e7928"
+      "sourceSha256": "32b7d074cc3fd5e9744867e5a9f44d6267a90afc265bdf6d00739e5b765c0f47"
     },
     {
       "agentId": "final-verification-agent",
@@ -622,7 +622,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "85f03b8c9b349863e66b8214cea1b276fd553ed8902670c808bba4e465a84e7a"
+      "sourceSha256": "fbbef0ebbe080a7321d88af2f47a9120ae5b0df94bade8384d064332f697f333"
     },
     {
       "agentId": "growth-marketing-lead",
@@ -682,7 +682,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "b27747f29a745c5ddcba162a37d9e385b82dac327dfc862a5c11a342cfa6ad65"
+      "sourceSha256": "38f3986b0a7d9831dc04a4c10b25be324b8e2c267ec8a31ee9c7fa42b6fd3ed5"
     },
     {
       "agentId": "integration-engineer",
@@ -711,7 +711,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "f4d91e0ac4ee08fbde151f7de11dfe80f9149a5bae69ab47ec2093e371b196c3"
+      "sourceSha256": "80f06e3066dfe0bf9b6572e8988547ead53a717c3c156246b758add3a1dce37d"
     },
     {
       "agentId": "interaction-designer",
@@ -736,7 +736,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "3eba2d62ab29c1138daca9c2a61a925e4b3d2a26720932c84c276e7c79c234a2"
+      "sourceSha256": "1f5b30558315af8229efb9319e322432c605d044b3324978f69e124e3978911a"
     },
     {
       "agentId": "ios-engineer",
@@ -766,7 +766,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "005fc14fbccee85d980f6c10a05205d677687a6a81aa44fbc2dda91408f050a3"
+      "sourceSha256": "5f8e38e4315407812a0c9206422b21442f2aa5ebc387ee7f6b1616909be74d2f"
     },
     {
       "agentId": "ipados-engineer",
@@ -796,7 +796,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "b90a6fd347c8078e9d676619245e2577120faa33c1b6f8fd5ee864ebc6ef9ba1"
+      "sourceSha256": "8ac74c5c8054d330cffbd2d85a2542f484aa6c6bc22b76000fe49d1802ebefe6"
     },
     {
       "agentId": "knowledge-curator",
@@ -828,7 +828,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "d372935540b3c7c8f8f331c885f5963d54f4e4e729e93cba41d89683f87b3d87"
+      "sourceSha256": "5061d15d2df43fcc4356b04a53117b25f844fa6053d4f8350399c30e6ec784b3"
     },
     {
       "agentId": "macos-engineer",
@@ -858,7 +858,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "e7eff7c7da4f1598f49f37061524734fd75a24dff034bd2b7739b73139fd6b9c"
+      "sourceSha256": "9e9c5a52d7229ab12fc22073644322b7d3055620c7e434da928bac0db48dd012"
     },
     {
       "agentId": "mcp-security-engineer",
@@ -887,7 +887,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "863e7b5482077c4ba773b540b104f9dbab88d91456ce7fe76a7ac333b8e94d76"
+      "sourceSha256": "557351325a07b05aaee5782f0fcacd283bf638681eaaa0a2e263839e65ac5450"
     },
     {
       "agentId": "performance-reliability-engineer",
@@ -916,7 +916,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "5ac5069b975e3644c03d6087a46b4832bfd56cb82e71ae590a160cc955683cfe"
+      "sourceSha256": "6d0244657248faa1945272d9941b3bc0a86e9002015bd79cf3fddba524a6e604"
     },
     {
       "agentId": "principal-apple-architect",
@@ -947,7 +947,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "3215db485de5652a32c13da8907b577b0ade6a967cd3cde3097af0af9f5371d7"
+      "sourceSha256": "dfddcf1ee9968c14f0259c1c5fa7ce3b593cd27677da5ccbf05fffd3700af92e"
     },
     {
       "agentId": "product-manager",
@@ -975,7 +975,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "1de727edb73251a91607274498a8b6b6b7c77f7b371e55043e04092dd31f70c9"
+      "sourceSha256": "2d71314bea0118e9388b4d68c7195e1e5c9054b436a96430af0af1cf2b743a24"
     },
     {
       "agentId": "project-generator-maintainer",
@@ -1004,7 +1004,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "2dfd0229397d94849a31c604fc0093b18805559387a9c01b309b558e66e2b058"
+      "sourceSha256": "93bbb2010322a8f1bae5c604da504a0f8d74fab85c1c38ccd471cfe5bbdd6c79"
     },
     {
       "agentId": "release-coordinator",
@@ -1031,7 +1031,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "269ccb1395bea0e312bca4b57c52bc19e35a2388898a749caf87cc6cad7fa7fb"
+      "sourceSha256": "833a3d94daaea21e12e4aed9bc65e8b79eceecbb95c3b7474b4d7e664e7f202c"
     },
     {
       "agentId": "security-privacy-reviewer",
@@ -1059,7 +1059,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "a8138744b7e1e601f03d09901756d5a89ed6d91619e216852747320558e3947e"
+      "sourceSha256": "88a7da783d49b735ce5cf991d5a0415a82fc37d1e7d02a81a199f4cc1f77c0c4"
     },
     {
       "agentId": "specification-agent",
@@ -1086,7 +1086,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "9c653821a333a88e947209228cd6d7be9f09bc122052ea2459ea788cfb8993fd"
+      "sourceSha256": "44876b566fedd9a38cdcce0695984eeb641e93f9e40c9198a6ebf35515e2334b"
     },
     {
       "agentId": "swift-concurrency-reviewer",
@@ -1116,7 +1116,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "43e8af280d598e15551bf895213ccf52832f04abcce1bfd6ce89be22d3043f6a"
+      "sourceSha256": "a62f537efca66d06a8403a8c15ef9be99abc6b864c3339ccbe7260bfb645edc7"
     },
     {
       "agentId": "task-graph-planner",
@@ -1143,7 +1143,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "8bf13b05c55a0cb83209a424c268bdfbcca2745f69fb24d90c922ca692a73578"
+      "sourceSha256": "be23eb9035238d03669d2d940ee81aad0cf163038da9dac8303e81d64b021a98"
     },
     {
       "agentId": "technical-product-manager",
@@ -1170,7 +1170,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "25728e43541e77824ddafde157da874457c381d5b25dbad73457ea2d1f17fa4f"
+      "sourceSha256": "b9d4987cf0518ef0b813fb892b3e3203141ae23a0af52fa43c9aa6395a8dd6e2"
     },
     {
       "agentId": "ui-accessibility-reviewer",
@@ -1199,7 +1199,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "1b7ce69af210a28ef5108721dfc42cd09b771e3a2cbfeb3ba7c5bb441411afb6"
+      "sourceSha256": "24e823e87e7ce1cf0f8795fac7ad0387fb7d0ee8896183f3484982715ad2e041"
     },
     {
       "agentId": "ux-researcher",
@@ -1229,7 +1229,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "f50b0eb209df67cacc757c1b4373c8b9b39fc07a8846dae60e34b7f17d3aefd8"
+      "sourceSha256": "dbd928c06c376b5b279c35befb34dd0cbb61e5ac08ab91a028a7daf4a497ebae"
     },
     {
       "agentId": "visionos-engineer",
@@ -1259,7 +1259,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "4794ce961a242b96c0fdbe1e048e90edfe11f17d35bbf9f238302b8b0e058b12"
+      "sourceSha256": "84416b3cb921348be701024a5cf76bb8ef54421dbae49db5ce4a9c7e06ebf531"
     },
     {
       "agentId": "watchos-engineer",
@@ -1289,7 +1289,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "66da7f2ece1c8c94749ae1cefa3e2cc5c511c4b5e70228af8703f36e4c23e412"
+      "sourceSha256": "52803ea843fdc67972415d02c2f479982b5b4e3e5431b998a813638a9cc05ada"
     },
     {
       "agentId": "widget-app-intents-engineer",
@@ -1319,7 +1319,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "fc64553a9daa3be09bdb35f8d2ce824784b31c126a8376b6d54018e98aeaf4b9"
+      "sourceSha256": "31a180ad24bf0f9a85fa0e0ca1cfe1b329fdd084242919d89cdb30396a37ca4b"
     },
     {
       "agentId": "frontend-engineer",
@@ -1347,7 +1347,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "da1fc39bcd9662a56bad448ce57cbafb083341f816537115352be82322992fbd"
+      "sourceSha256": "429594668ea3d9c11e0bc3a4fa9709056d95be70aa940ea3616958b57b4bc1b2"
     },
     {
       "agentId": "policy-compliance-reviewer",
@@ -1374,7 +1374,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "4fb318d6b31c5f41490a69b8b5478739f047a3b39f40e52e146525e684809e39"
+      "sourceSha256": "7df60bcf5923b47fcd853de407e822463b3c89767626a56fc8fc92b05da20930"
     },
     {
       "agentId": "client-delivery-lead",
@@ -1401,7 +1401,7 @@
       ],
       "toolBindingState": "unbound",
       "targetStatus": "staged",
-      "sourceSha256": "4079a4eedea06b594fd9521579ef879e264953a7fa01dbb3b6bb211825cf5977"
+      "sourceSha256": "03ff28c21f7bac53c79a42f0c9b83adfde1e0bf1dd2daa79e3209d3981ec0745"
     },
     {
       "agentId": "research-opportunity-lead",

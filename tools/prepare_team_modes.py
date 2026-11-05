@@ -15,7 +15,7 @@ import re
 import subprocess
 
 APPS = frozenset({'venture-control',
-                  'aws-operations', 'apple-engineering-control', 'learning-hub',
+                  'learning-hub',
                   'software-engineering-control'})
 # The one canonical collaboration contract, committed in this repository (kirocrew_apps).
 # It moved here from nibelung-vault/agents on 2026-10-01; no other repository is read.
@@ -143,18 +143,10 @@ def plan(apps_root: Path, app: str) -> tuple[dict, dict[str, bytes]]:
             raise ValueError('Declared agent identities are missing or duplicated')
         identities.add(name)
         updated = copy.deepcopy(spec)
-        if app == 'aws-operations':
-            # aws-operations is the canonical source of aws-agent and its conductor; neither is re-projected here.
-            if name not in {'aws-agent', 'aws-operations-conductor'}:
-                raise ValueError('aws-operations must declare only the canonical aws-agent and aws-operations-conductor')
-            if contract.rstrip() not in spec.get('prompt', ''):
-                raise ValueError('Canonical AWS agent must carry the shared mode contract first')
-            after = before
-        else:
-            updated['prompt'] = project_prompt(spec.get('prompt'), contract)
-            after = (json.dumps(updated, indent=2, ensure_ascii=False) + '\n').encode()
-            if {k:v for k,v in updated.items() if k != 'prompt'} != {k:v for k,v in spec.items() if k != 'prompt'}:
-                raise ValueError('Mode projection cannot alter capabilities or identities')
+        updated['prompt'] = project_prompt(spec.get('prompt'), contract)
+        after = (json.dumps(updated, indent=2, ensure_ascii=False) + '\n').encode()
+        if {k:v for k,v in updated.items() if k != 'prompt'} != {k:v for k,v in spec.items() if k != 'prompt'}:
+            raise ValueError('Mode projection cannot alter capabilities or identities')
         files[relative] = after
         records.append({'path': relative, 'agent': name,
                         'before_sha256': hashlib.sha256(before).hexdigest(),

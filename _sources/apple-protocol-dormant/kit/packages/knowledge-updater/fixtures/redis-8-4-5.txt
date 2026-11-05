@@ -1,4 +1,0 @@
-source_id: redis-8-4-5
-title: Redis Open Source 8.4.5 release
-accessed: 2026-07-30
-status: metadata fixture only; downloaded content is not executed

@@ -1,8 +1,0 @@
-// Optional production-framework profile; copy to Package.swift only in a reviewed branch.
-// Vapor 4.121.4 is the stable pin verified on 2026-07-30; Vapor 5 remains pre-release.
-import PackageDescription
-let package = Package(
-    name: "ReferenceBackendVaporProfile",
-    dependencies: [.package(url: "https://github.com/vapor/vapor.git", exact: "4.121.4")],
-    targets: [.executableTarget(name: "ReferenceBackendVapor", dependencies: [.product(name: "Vapor", package: "vapor")])]
-)

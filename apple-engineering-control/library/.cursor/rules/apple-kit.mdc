@@ -1,7 +1,0 @@
----
-description: Scoped Apple capability module; defer to the parent protocol
-alwaysApply: true
----
-Read ../AGENTS.md, ../agent-system/CORE_CONTRACT.md and PROTOCOL_ADAPTER.md.
-This is a source capability module. Use the single parent skill discovery tree
-and explicitly selected product profile; do not duplicate or override parent rules.

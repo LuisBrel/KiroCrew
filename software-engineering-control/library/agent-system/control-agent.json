@@ -35,9 +35,7 @@
     "registry": "library/agent-system/registries/neighbour-teams.yaml",
     "rule": "lane first, general otherwise, never re-implement",
     "neighbours": [
-      "apple-engineering-control",
       "venture-control",
-      "aws-operations",
       "research-studio",
       "learning-hub",
       "agentic-voice-crew-bridge"

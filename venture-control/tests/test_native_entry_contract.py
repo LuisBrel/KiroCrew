@@ -35,7 +35,7 @@ def test_resource_and_api_changes_are_the_explicit_reviewed_scope():
   # R20 W3b: Venture's own owner-only web switch route.
   '/api/apps/venture-control/web-switch',
   # R20 W5: ONE Core read, the installed-agent list behind the Apple team app line.
-  '/api/agents/installed'}
+  }
  assert data['permissions']['events']==[]
  assert all(data['permissions'][k] is False for k in ('network','spawn','storage','cron'))
  assert data['permissions']['mcpTools']==[]

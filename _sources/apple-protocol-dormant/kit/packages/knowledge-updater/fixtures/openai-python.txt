@@ -1,4 +1,0 @@
-source_id: openai-python
-title: OpenAI Python SDK
-accessed: 2026-07-30
-status: metadata fixture only; downloaded content is not executed

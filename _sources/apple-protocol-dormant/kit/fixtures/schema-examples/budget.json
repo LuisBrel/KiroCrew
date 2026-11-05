@@ -1,8 +1,0 @@
-{
-  "amount": 25,
-  "currency": "USD",
-  "maximum_iterations": 20,
-  "maximum_retries": 3,
-  "maximum_tool_calls": 200,
-  "token_budget": 120000
-}

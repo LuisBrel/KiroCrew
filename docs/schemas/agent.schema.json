@@ -36,7 +36,7 @@
       "description": "Agent-level MCP servers. Framework-owned: rewritten at registration from the manifest and per-app policy. Every shipped agent that has it ships {}.",
       "type": "object"
     },
-    "skills": {"description": "Skill names the agent expects (aws-operations and personal-crew agents).", "type": "array", "items": {"type": "string"}},
+    "skills": {"description": "Skill names the agent expects.", "type": "array", "items": {"type": "string"}},
     "toolsSettings": {
       "description": "Per-tool settings, keyed by tool name. Shapes used here: shell.deniedCommands (regexes), write.deniedPaths (globs), web_fetch.blocked (regexes).",
       "type": "object",

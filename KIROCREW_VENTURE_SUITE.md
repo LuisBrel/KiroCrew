@@ -6,8 +6,8 @@ Research and Finance live in `venture-control/modules/`, not separate apps.
 
 KiroCrew Core retains agents, sessions, models, Tasks, Artifacts, Knowledge,
 permissions, approvals, schedules and audit authority. Internal modules do not
-introduce a second runtime. Existing AWS Operations supplies the one canonical
-AWS operator; Apple Engineering and Learning retain their established ownership.
+introduce a second runtime. Venture keeps Apple-platform and AWS work as written
+plans; Learning retains its established ownership.
 
 There is one Venture dashboard entry with internal tabs, and one Sessions root
 with explicitly selected existing IDs. Existing user-owned roots remain user-owned.

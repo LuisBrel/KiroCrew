@@ -104,7 +104,7 @@ Finance retain their original ownership; share the minimum approved evidence.
 
 Teach me, Build with me and Execute and report all use these same boundaries.
 Only Learning Protocol owns learner evidence; artifacts never self-award mastery.
-For AWS work, the canonical aws-agent/aws-cli still owns identity/account/Region,
+For AWS work, an external AWS app is retired. Venture engineering roles keep the plan local and require explicit identity/account/Region,
 plan/credit, cost, pre-write, resource coverage, rollout and recovery requirements.
 Using TaskRunner is not permission to bypass any of those gates.
 

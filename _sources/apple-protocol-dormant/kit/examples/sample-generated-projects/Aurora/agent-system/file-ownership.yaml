@@ -1,9 +1,0 @@
-ownership:
-  - task_id: APP-IMPLEMENTATION
-    mode: exclusive
-    paths:
-      - Apps/Aurora/**
-  - task_id: CORE-IMPLEMENTATION
-    mode: exclusive
-    paths:
-      - Packages/AuroraCore/**

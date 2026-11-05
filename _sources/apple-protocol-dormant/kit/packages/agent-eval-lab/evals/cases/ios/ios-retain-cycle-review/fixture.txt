@@ -1,5 +1,0 @@
-# Fixture output for ios-retain-cycle-review
-objective: Detect callback retain cycle
-evidence: capture
-evidence: teardown
-evidence: ownership

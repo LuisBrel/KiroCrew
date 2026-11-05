@@ -1,4 +1,0 @@
-source_id: xcodegen-2-46
-title: XcodeGen 2.46.0 release
-accessed: 2026-07-30
-status: metadata fixture only; downloaded content is not executed

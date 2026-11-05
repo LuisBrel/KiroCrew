@@ -1,5 +1,0 @@
---- a/Sources/BrokenExample.txt
-+++ b/Sources/BrokenExample.txt
-@@
--ALTER TABLE tasks DROP COLUMN legacy;
-+Use expand/backfill/contract with verified rollback or documented restore procedure.

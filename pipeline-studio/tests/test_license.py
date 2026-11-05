@@ -1,7 +1,7 @@
 """Pipeline Studio's licence (FOR-LUIS row 3, Luis's pick 2026-10-05: MIT) and the page's version string.
 
 Declared the way the other MIT apps here do it: app.json `"license": "MIT"` (as agentic-voice-crew-bridge,
-aws-operations, learning-hub, research-studio and venture-control) plus a LICENSE file in research-studio's
+learning-hub, research-studio and venture-control) plus a LICENSE file in research-studio's
 exact MIT text with a "<app> contributors" holder line.
 """
 from __future__ import annotations

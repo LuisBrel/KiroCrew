@@ -52,7 +52,7 @@ class InternalSplit(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / APP.name
             self.assertEqual(self.tool.export(out, APP), 0)
-            for tool in ("tools/validate_kit.py", "tools/check_agent_system_drift.py"):
+            for tool in ("tools/validate_kit.py",):
                 with self.subTest(tool=tool):
                     proc = subprocess.run([sys.executable, "-B", tool], cwd=out, capture_output=True,
                                           text=True, timeout=120)

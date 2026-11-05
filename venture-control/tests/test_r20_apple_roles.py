@@ -1,22 +1,11 @@
-"""R20 W5: Venture's 10 Apple builder copies are writer tier, and the conductor hands real
-Apple build, test and release work to the Apple team app only when Core shows its agents.
+"""R20 W5: Venture's 10 Apple builder copies are writer tier.
 
 Luis 2026-10-04 12:17 (root, pick 5): the 10 copies drop ``execute_bash`` and keep ``fs_write``;
 their prompts already said planning only. Nothing else in them changes except the prompt lines
 that implied running builds or tests.
 
-Detection is read from KiroCrew Core, never from files, a version or an install path:
-
-* the Venture page reads ``GET /api/agents/installed`` (Core: ``dashboard/routes/agents.py:29``,
-  handler ``dashboard/handlers/agents.py:1829`` ``api_agents_installed``), the installed-agent
-  list ``session_create`` resolves against. Core writes an app's agent as ``<app>--<agent>.json``
-  with its declared name (``apps/bridges.py:1034-1035``), so "present" needs the Apple
-  conductor's declared name in that app's own file. The tri-state itself is pure JS and is
-  covered with fakes in ``ui/tests/apple-team.test.mjs``;
-* the conductor's own start is refused ``agent_unresolved`` when the name does not resolve
-  (``dashboard/session_control.py:1849``), which the prompt reads as not present.
-
-Source contracts only: no live install, no live detection, no live hand-off.
+The separate Apple Engineering app is retired. These roles keep Apple-platform planning
+inside Venture and do not create, advertise or route to that old app surface.
 """
 from __future__ import annotations
 
@@ -32,9 +21,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 REPO = ROOT.parent
 CONDUCTOR = "venture-control-conductor"
-APPLE_APP = "apple-engineering-control"
-APPLE_CONDUCTOR = "apple-engineering-control-conductor"
-APPLE_FOLDER = "Apple Engineering/Conductor"
+RETIRED_APP = "apple-engineering-control"
 AGENT_LIST = "/api/agents/installed"
 TEN = [
     "apple-backend-engineer", "apple-frontend-engineer", "apple-qa-release-engineer", "apple-design-system-engineer",
@@ -110,7 +97,7 @@ KEPT = {
     'apple-backend-engineer': '3b31b35b1bc8626e1d66b5e96ebba3f5e52ffd8edb23b944687d05aa5984a88f',
     'apple-frontend-engineer': 'c8123dd7e56af0fff26ef4dc1649c8a0eee4a53be50f76245e368ebc62668a9f',
     # R20 W10: the description no longer claims to own quality gates or ship; re-pinned.
-    'apple-qa-release-engineer': 'db1d73d08d10cf4dd5e98ef4a6e9e75919526cebacc10523a87277449a07c480',
+    'apple-qa-release-engineer': 'e52e10f0a4f0089559e8ace806cd3c5cbe3425e7007f1fd51685b6ebefecbddb',
     'apple-design-system-engineer': '6749be2c152f7af94098612df252c63e2c8da9e7db040249955c189cdf999f86',
     'ios-engineer': 'd74b63ce50ae183ff73c05877990e89e321aef3013283b01ccc24fc464748d15',
     'ipados-engineer': '493c746ea60e964f333e9c64da254ee854facda058c48899725f0f95070e725b',
@@ -125,15 +112,14 @@ TOOLS_LINE = (
     "external effects as unknown until KiroCrew Core shows them; a missing capability blocks the claim that needs it."
 )
 APPLE_LINE = (
-    "Native Apple implementation, signing and App Store work belong to the apple-engineering-control team; load "
-    "apple-platform-skill-pack only for a task that targets an Apple platform. You plan and write files (plans, specs, "
-    "designs, test plans); real Apple build, test and release work goes to the Apple team app through the Venture "
-    "conductor when KiroCrew shows that app present, and otherwise stays a written plan in Venture."
+    "Native Apple implementation, signing and App Store work stay written plans inside Venture; load "
+    "apple-platform-skill-pack only for a task that targets an Apple platform. You plan and write files "
+    "(plans, specs, designs, test plans); no separate Apple team app is installed."
 )
 QA_MISSION = (
     "Mission: Apple QA and Release Engineer - teammate in the Apple Ecosystem Expert Team: plan quality gates and "
     "shipping (test plans, Xcode build, code signing, TestFlight, App Store Connect submissions, phased releases, "
-    "rollback) for the Apple team app to run."
+    "rollback) as written plans for Venture planning and owner review."
 )
 # R13-V-D4 tiers over the 54 shipped agents, after W5 (before: builder 18, writer 13) and W7 (+1 writer).
 # R21 2026-10-08: the three new department leads are writers (24 -> 27).
@@ -230,8 +216,8 @@ DESCRIPTION_CLAIMS = {
 QA_DESCRIPTION = (
     "Apple QA and Release Engineer - teammate in the Apple Ecosystem Expert Team: plan quality gates and release "
     "work (test plans, Xcode build, code signing, TestFlight, App Store Connect submissions, phased releases, "
-    "rollback) and write the plans and files; real build, test and release go to the Apple team app's conductor "
-    "(apple-engineering-control-conductor) when KiroCrew shows that app present."
+    "rollback) and write the plans and files; real build, test and release stay written plans inside Venture; "
+    "no separate Apple team app is installed."
 )
 
 
@@ -264,10 +250,10 @@ def test_the_claim_patterns_catch_claims_and_spare_plans(text, claims):
     assert description_claims(text) == sorted(claims)
 
 
-def test_qa_description_plans_and_hands_off():
+def test_qa_description_plans_inside_venture():
     s = spec("apple-qa-release-engineer")
     assert s["description"] == QA_DESCRIPTION
-    assert APPLE_CONDUCTOR in s["description"] and "plan" in s["description"]
+    assert "plan" in s["description"] and RETIRED_APP not in s["description"]
     assert "execute_bash" not in s["tools"] and "fs_write" in s["tools"]
 
 
@@ -320,96 +306,32 @@ def test_the_three_research_pins_are_untouched():
 # -- the conductor routes Apple build work -----------------------------------------------
 
 
-def conductor_prompt():
-    return spec(CONDUCTOR)["prompt"]
-
-
-def apple_block():
-    prompt = conductor_prompt()
-    head = "Apple build, test and release work."
-    assert head in prompt, "the conductor has no Apple routing paragraph"
-    return prompt.split(head, 1)[1].split("\n\n", 1)[0]
-
-
 def test_conductor_tools_are_unchanged_and_still_gated():
     s = spec(CONDUCTOR)
     assert (s["tools"], s["allowedTools"]) == BEFORE[CONDUCTOR]
     assert not {"@kirocrew-dashboard/session_create", "@kirocrew-dashboard/session_send"} & set(s["allowedTools"])
 
 
-def test_conductor_routing_text_names_the_three_states():
-    block = " ".join(apple_block().split())
-    for needle in (
-        "Apple team app: present / not present / unknown",
-        "KiroCrew Core's own agent list (GET /api/agents/installed)",
-        "names the Apple conductor exactly as Core reports it",
-        f"agent set to {APPLE_CONDUCTOR}, exactly the name the page shows",
-        f"folder {APPLE_FOLDER}",
-        "Wait for Luis's explicit yes",
-        "Not present or unknown: keep it as a plan inside Venture",
-        "Unknown counts as not present.",
-        "(agent_unresolved), treat the Apple team app as not present and keep it a plan",
-        "never try another name",
-        "Never decide from files on disk, a version number or an install path.",
-    ):
-        assert needle in block, needle
-
-
-def test_conductor_routing_maps_each_state_to_one_outcome():
-    # present -> a gated hand-off; not present and unknown -> a plan. Read from the prompt's own bullets.
-    bullets = [l for l in apple_block().split("\n") if l.startswith("- ")]
-    present = [b for b in bullets if b.startswith("- Present:")]
-    plan = [b for b in bullets if b.startswith("- Not present or unknown:")]
-    assert len(present) == 1 and "session_create" in present[0] and "explicit yes" in present[0]
-    assert len(plan) == 1 and "session_create" not in plan[0] and "plan" in plan[0]
-
-
-def test_conductor_routing_hardcodes_no_version_or_install_path():
-    block = apple_block()
-    assert not re.search(r"\b\d+\.\d+(\.\d+)?\b", block), "a version number"
-    for forbidden in ("~/", ".kiro", "apps/apple-engineering-control", "\\", "app.json", "AppData", "Toolbox"):
-        assert forbidden not in block, forbidden
-
-
-def test_conductor_routing_is_outside_the_team_list():
-    prompt = conductor_prompt()
-    assert prompt.index("Apple build, test and release work.") < prompt.index("Your team (agent -> folder: what it does):")
-    assert APPLE_CONDUCTOR not in prompt.split("Your team (agent -> folder: what it does):", 1)[1]
-
-
-def test_conductor_skill_and_readme_describe_the_hand_off():
-    skill = (ROOT / "skills/venture-control/SKILL.md").read_text(encoding="utf-8")
-    section = " ".join(skill.split("## Starting agent sessions", 1)[1].split("\n## ", 1)[0].split())
-    readme = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split("## Agents", 1)[1].split("\n## ", 1)[0].split())
-    for text in (section, readme):
-        for needle in ("Apple team app: present", "GET /api/agents/installed", APPLE_CONDUCTOR,
-                       "Apple Engineering/Conductor", "plan inside Venture"):
-            assert needle in text, needle
-    assert "agent_unresolved" in section
+def test_conductor_keeps_apple_work_inside_venture():
+    prompt = spec(CONDUCTOR)["prompt"]
+    assert "no separate Apple team app is installed" in prompt
+    assert "Apple work is not delegated to another app." in prompt
+    assert "That work stays a written plan inside Venture" in prompt
+    assert RETIRED_APP not in prompt
+    assert AGENT_LIST not in prompt
 
 
 # -- the one Core read, and the page that shows it -----------------------------------------
 
 
-def test_the_agent_list_is_the_one_new_core_read():
-    api = MANIFEST["permissions"]["api"]
-    assert api.count(AGENT_LIST) == 1
-    own = ("/api/apps/venture-control", "/apps/venture-control")
-    assert {p for p in api if not p.startswith(own)} == {"/api/app-projections/agents", "/api/sel/events", AGENT_LIST}
-
-
-def test_the_page_reads_the_agent_list_with_one_get_and_nothing_else():
+def test_the_retired_apple_app_api_and_detection_are_gone():
+    assert AGENT_LIST not in MANIFEST["permissions"]["api"]
+    assert not (ROOT / "ui/src/apple-team.mjs").exists()
+    assert not (ROOT / "ui/tests/apple-team.test.mjs").exists()
     overview = (ROOT / "ui/src/ControlOverview.tsx").read_text(encoding="utf-8")
-    module = (ROOT / "ui/src/apple-team.mjs").read_text(encoding="utf-8")
-    assert f"export const APPLE_TEAM_PATH = '{AGENT_LIST}'" in module
-    assert f"export const APPLE_CONDUCTOR = '{APPLE_CONDUCTOR}'" in module
-    assert overview.count("api.get(APPLE_TEAM_PATH)") == 1
-    for verb in ("api.raw(APPLE_TEAM_PATH", "api.post(APPLE_TEAM_PATH", "api.put(APPLE_TEAM_PATH", "api.delete(APPLE_TEAM_PATH"):
-        assert verb not in overview, verb
-    assert "appleTeamLine(appleTeam)" in overview
-    # Detection never reads another app's folder, a version or an install path.
-    for forbidden in (".kiro/", "apps/apple-engineering-control", "app.json", "version"):
-        assert forbidden not in module, forbidden
+    assert "APPLE_TEAM_PATH" not in overview
+    assert "appleTeamLine" not in overview
+    assert RETIRED_APP not in overview
 
 
 # -- the verifier --------------------------------------------------------------------------
@@ -453,10 +375,10 @@ def test_verifier_still_accepts_execute_bash_on_a_web_builder(monkeypatch):
     module.check(REPO)
 
 
-def test_verifier_api_scope_is_exactly_the_agent_list_more(monkeypatch):
+def test_verifier_api_scope_is_exact_and_excludes_the_retired_agent_list(monkeypatch):
     module = load_verifier()
     real = module.read
-    for change in (lambda api: [p for p in api if p != AGENT_LIST], lambda api: api + ["/api/agents"],
+    for change in (lambda api: api + [AGENT_LIST], lambda api: api + ["/api/agents"],
                    lambda api: api + ["/api/apps"], lambda api: api + ["/api/agents/catalog"]):
         def widened(path, change=change):
             data = real(path)

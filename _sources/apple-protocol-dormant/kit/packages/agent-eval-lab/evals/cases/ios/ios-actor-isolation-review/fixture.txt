@@ -1,5 +1,0 @@
-# Fixture output for ios-actor-isolation-review
-objective: Detect actor isolation violation
-evidence: MainActor
-evidence: race
-evidence: Sendable

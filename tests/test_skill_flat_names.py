@@ -2,10 +2,9 @@
 
 KiroCrew's ``apps/bridges.py`` links every app skill twice: namespaced at
 ``~/.kiro/crew/skills/<app>/<folder>`` and FLAT at ``~/.kiro/crew/skills/<folder>``. A later
-app whose skill folder has the same name replaces the flat link. apple-engineering-control's
-entry-skill folders therefore carry an ``apple-`` prefix (round 3, G12) so that none of its
-flat names is shared with another app. The one exemption is the session-folders installer
-skill, which every app vendors byte-identically by design.
+app whose skill folder has the same name replaces the flat link, so no app may share a flat
+skill name. The one exemption is the session-folders installer skill, which every app
+vendors byte-identically by design.
 """
 
 from __future__ import annotations
@@ -14,7 +13,6 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-APPLE = "apple-engineering-control"
 SHARED_BY_DESIGN = {"session-folders"}
 
 
@@ -31,19 +29,11 @@ def files_of(folder: Path) -> dict[str, bytes]:
             for p in sorted(folder.rglob("*")) if p.is_file() and "__pycache__" not in p.parts}
 
 
-def test_apple_flat_skill_names_are_not_shared_with_another_app() -> None:
+def test_flat_skill_names_are_not_shared_with_another_app() -> None:
     names = flat_names()
-    apple = sorted(n for n, apps in names.items() if APPLE in apps)
-    assert len(apple) == 36
-    shared = sorted(n for n in apple if len(names[n]) > 1 and n not in SHARED_BY_DESIGN)
+    shared = sorted(n for n, apps in names.items()
+                    if len(apps) > 1 and n not in SHARED_BY_DESIGN)
     assert shared == []
-
-
-def test_apple_entry_skill_folders_carry_the_app_prefix() -> None:
-    skills = json.loads((ROOT / APPLE / "app.json").read_text(encoding="utf-8"))["skills"]
-    entry = [Path(rel).name for rel in skills if rel.startswith("library/skills/")]
-    assert len(entry) == 34
-    assert [n for n in entry if not n.startswith("apple-")] == []
 
 
 def test_the_shared_session_folders_skill_is_byte_identical_in_every_app() -> None:

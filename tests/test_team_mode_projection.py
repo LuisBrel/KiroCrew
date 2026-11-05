@@ -24,12 +24,9 @@ def repos(tmp_path):
  git(apps,'remote','add','origin','https://github.com/nibelung-vault/kirocrew_apps.git')
  # The contract is committed in kirocrew_apps itself; no agents repository is read.
  (apps/'docs').mkdir();(apps/'docs/shared-team-working-modes.md').write_text(CONTRACT)
- # aws-operations is the canonical AWS agent source.
- aws={'name':'aws-agent','prompt':'AWS gates\n'+CONTRACT,'tools':['read-only-fixture'],'model':'auto'}
- awsraw=(json.dumps(aws)+'\n').encode()
  for app in M.APPS:
   r=apps/app;(r/'agents').mkdir(parents=True)
-  data=awsraw if app=='aws-operations' else json.dumps({'name':'lead','prompt':'Original domain rules','tools':[], 'model':'auto','resources':[]}).encode()
+  data=json.dumps({'name':'lead','prompt':'Original domain rules','tools':[], 'model':'auto','resources':[]}).encode()
   (r/'agents/lead.json').write_bytes(data)
   (r/'app.json').write_text(json.dumps({'name':app,'agents':['agents/lead.json'],'permissions':{'network':False,'spawn':False},'ui':{'entry':'dist/index.mjs'}}))
   (r/'.gitignore').write_text('.team-candidates/\ndata/private/\n')
@@ -77,19 +74,6 @@ def test_output_name_cannot_escape(repos,name):
 def test_dirty_app_source_is_not_packaged(repos):
  apps=repos;(apps/'venture-control/agents/lead.json').write_text('{}')
  with pytest.raises(ValueError,match='Commit'):M.plan(apps,'venture-control')
-
-
-def test_aws_agent_is_canonical_and_passes_through(repos):
- apps=repos;p=apps/'aws-operations/agents/lead.json'
- report,files=M.plan(apps,'aws-operations')
- assert files['agents/lead.json']==p.read_bytes()
- spec=json.loads(p.read_text());spec['prompt']='AWS gates only';p.write_text(json.dumps(spec)+'\n');commit(apps)
- with pytest.raises(ValueError,match='shared mode contract'):M.plan(apps,'aws-operations')
- spec['prompt']='AWS gates\n'+CONTRACT;spec['name']='other-agent';p.write_text(json.dumps(spec)+'\n');commit(apps)
- with pytest.raises(ValueError,match='canonical aws-agent'):M.plan(apps,'aws-operations')
- spec['name']='aws-agent';p.write_text(json.dumps(spec)+'\n');commit(apps)
- (apps/'docs/shared-team-working-modes.md').write_text('');commit(apps)
- with pytest.raises(ValueError,match='incomplete'):M.plan(apps,'aws-operations')
 
 
 def test_wrong_origin_and_unknown_app_refused(repos):

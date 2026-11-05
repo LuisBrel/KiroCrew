@@ -1,8 +1,0 @@
-name: generated-ci
-on: [push, pull_request]
-jobs:
-  swift:
-    runs-on: macos-26
-    steps:
-      - uses: actions/checkout@v4
-      - run: cd Packages/CompassCore && swift test

@@ -17,7 +17,7 @@ def test_existing_identity_no_new_permissions(name):
     assert 'execute_bash' not in spec['allowedTools'] and 'fs_write' not in spec['allowedTools']
     assert 'grants no tools' not in spec['prompt'] and 'Tools: ' in spec['prompt']
     assert 'cross-platform' in spec['prompt']
-    assert 'Native Apple implementation remains with the existing Apple team' in spec['prompt']
+    assert 'Native Apple implementation remains a written plan inside Venture' in spec['prompt']
 
 @pytest.mark.parametrize('name',['evaluation-engineer','integration-engineer'])
 def test_uses_native_work_not_legacy_authority(name):
@@ -32,7 +32,7 @@ def test_uses_native_work_not_legacy_authority(name):
 @pytest.mark.parametrize('name',['evaluation-engineer','integration-engineer'])
 def test_modes_privacy_and_aws_still_gated(name):
     p=json.loads((ROOT/'agents'/f'{name}.json').read_text())['prompt']
-    for term in ('Teach me','Build with me','Execute and report','private scope','scoped owner approval','canonical aws-agent','independent'):
+    for term in ('Teach me','Build with me','Execute and report','private scope','scoped owner approval','AWS execution remains outside Venture','independent'):
         assert term in p
     assert 'Do not copy journal' in p
     assert 'Assisted work is not independent learner mastery.' in p

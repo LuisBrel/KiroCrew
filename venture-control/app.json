@@ -1,6 +1,6 @@
 {
   "name": "venture-control",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "displayName": "Venture",
   "description": "One installable Venture package with Control, Research, Finance, engineering, business, operations, people and metrics departments.",
   "author": "luisbrel",
@@ -143,8 +143,7 @@
       "/api/apps/venture-control/workspace",
       "/api/apps/venture-control/permission-probe",
       "/api/apps/venture-control/web-switch",
-      "/api/sel/events",
-      "/api/agents/installed"
+      "/api/sel/events"
     ],
     "events": [],
     "network": false,

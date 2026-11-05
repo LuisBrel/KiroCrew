@@ -25,9 +25,9 @@ with sync_playwright() as p:
     html=(ROOT/'index.html').read_text()
     page.set_content(html,wait_until='load')
     check('offline mockup banner',page.get_by_text('INTERACTIVE MOCKUP · NOT LIVE').is_visible())
-    check('17 folders rendered',page.locator('#desktop-tree [data-node]').count()==17)
+    check('20 folders rendered',page.locator('#desktop-tree [data-node]').count()==20)
     check('one top-level Venture root',page.locator('#desktop-tree > ul > li > .tree-row > .node').all_text_contents()==['Venture'])
-    check('AWS has canonical owner in embedded catalog',page.evaluate("DATA.layout.nodes.find(n=>n.key==='aws-deploy').app")=='aws-operations')
+    check('every workspace node is Venture-owned',page.evaluate("DATA.layout.nodes.every(n=>n.app==='venture-control')") is True)
     check('resources are required by embedded catalog',page.evaluate('DATA.catalog.require_resource_inventory') is True)
     check('all tabs have real panels',page.evaluate("[...document.querySelectorAll('[role=tab]')].every(t=>!!document.getElementById(t.getAttribute('aria-controls')))") is True)
     page.locator('#tab-overview').focus();page.keyboard.press('ArrowRight')
@@ -48,7 +48,7 @@ with sync_playwright() as p:
     check('search empty state',page.locator('#desktop-tree').inner_text().startswith('No matching folders.'))
     page.locator('#folder-search').fill('')
     # Research and Finance are modules of the single venture-control package (layout.v1.json).
-    for key,owner in [('research','venture-control'),('finance','venture-control'),('aws-deploy','aws-operations')]:
+    for key,owner in [('research','venture-control'),('finance','venture-control'),('quality','venture-control')]:
         page.locator('#desktop-tree [data-node="'+key+'"]').click()
         check(key+' owner kept',owner in page.locator('#owner-line').inner_text())
         check(key+' selection focus kept',page.evaluate('document.activeElement.dataset.node')==key)

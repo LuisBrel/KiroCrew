@@ -1,5 +1,0 @@
-# Fixture output for design-missing-states
-objective: Detect missing empty/error/offline states
-evidence: empty
-evidence: error
-evidence: offline

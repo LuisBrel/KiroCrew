@@ -1,9 +1,0 @@
----
-description: Canonical Apple Protocol steering for this engineering workspace
-alwaysApply: true
----
-Read AGENTS.md and agent-system/CORE_CONTRACT.md before editing. Use the canonical
-role/skill registry and the explicit selected product profile. Load the 34 entry
-skills progressively; old specialist cards are references, not another team.
-Do not confuse reference tests, simulated runs or an imported library with a
-customer app's release evidence or permission to use external services.

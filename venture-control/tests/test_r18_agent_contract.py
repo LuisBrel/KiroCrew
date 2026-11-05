@@ -213,14 +213,9 @@ def test_folder_defaults_and_layout_agents_exist():
     shipped = names()
     for row in read(ROOT / "setup/session-folders.json")["folders"]:
         assert row["default_agent"] is None or row["default_agent"] in shipped, row
-    aws = CHECKOUT / "aws-operations" / "agents" / "aws-agent.json"
     for node in read(ROOT / "workspace/layout.v1.json")["nodes"]:
-        if node["app"] == APP:
-            assert node["agent"] in shipped, node
-        else:
-            assert node["app"] == "aws-operations" and node["agent"] == "aws-agent", node
-            if aws.is_file():
-                assert read(aws)["name"] == "aws-agent"
+        assert node["app"] == APP
+        assert node["agent"] in shipped, node
 
 
 def _team(text: str, heading: str) -> dict[str, str]:
@@ -317,7 +312,7 @@ def _roster_refs():
 
 def test_rosters_sops_and_coverage_name_only_shipped_agents():
     shipped = names()
-    ghosts = sorted({(where, who) for where, who in _roster_refs() if who not in shipped and who != "aws-agent"})
+    ghosts = sorted({(where, who) for where, who in _roster_refs() if who not in shipped})
     assert not ghosts, f"names with no agent file: {ghosts}"
 
 

@@ -26,7 +26,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 REPO = ROOT.parent
 UI = ROOT / "ui"
-CORE_READS = {"/api/app-projections/agents", "/api/sel/events", "/api/agents/installed"}  # R20 W5: + the agent list
+CORE_READS = {"/api/app-projections/agents", "/api/sel/events"}
 EXPECTED_API = {
     "/api/app-projections/agents",
     "/apps/venture-control/api/projection",
@@ -35,7 +35,6 @@ EXPECTED_API = {
     "/api/apps/venture-control/permission-probe",
     "/api/sel/events",
     "/api/apps/venture-control/web-switch",  # R20 W3b
-    "/api/agents/installed",  # R20 W5
 }
 LITERAL = re.compile(r"""['"`](/(?:api|apps)/[^'"`\s]*)""")
 

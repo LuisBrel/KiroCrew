@@ -115,11 +115,11 @@ def expand_resource_checks(
     for service in sorted(declared):
         # Pagination/access-denied/unsupported discovery must be evidenced, not
         # inferred from an empty list of resource objects.
-        add('inventory/' + service + '/enumeration-complete', 'aws-agent')
+        add('inventory/' + service + '/enumeration-complete', 'engineering-platform-lead')
         count += 1
     for resource in validated:
         for check in service_checks.get(resource['service'], []):
-            add('resource/' + resource['service'] + '/' + resource['id'] + '/' + check, 'aws-agent')
+            add('resource/' + resource['service'] + '/' + resource['id'] + '/' + check, 'engineering-platform-lead')
             count += 1
     return blockers, count
 
@@ -263,7 +263,7 @@ def assess(catalog: object, inventory: object, records: object, *, now: datetime
                     blockers.append(identity + ':unmapped-service:' + service)
                     continue
                 for check in catalog['services'][service]:
-                    add_required('service/' + service + '/' + check, 'aws-agent')
+                    add_required('service/' + service + '/' + check, 'engineering-platform-lead')
             resource_blockers, count = expand_resource_checks(
                 target, catalog['services'],
                 required=catalog.get('require_resource_inventory', False),

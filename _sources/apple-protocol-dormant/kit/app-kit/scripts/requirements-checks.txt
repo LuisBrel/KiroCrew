@@ -1,2 +1,0 @@
-# Local syntax checks only; tested on Python 3.13.5. Not a shipping app dependency.
-PyYAML==6.0.3

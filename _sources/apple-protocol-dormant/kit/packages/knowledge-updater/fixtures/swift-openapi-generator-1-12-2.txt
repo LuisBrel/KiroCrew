@@ -1,4 +1,0 @@
-source_id: swift-openapi-generator-1-12-2
-title: Swift OpenAPI Generator 1.12.2
-accessed: 2026-07-30
-status: metadata fixture only; downloaded content is not executed

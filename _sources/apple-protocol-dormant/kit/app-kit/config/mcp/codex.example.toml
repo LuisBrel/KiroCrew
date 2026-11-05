@@ -1,4 +1,0 @@
-# Opt-in template: merge after path/trust review.
-[mcp_servers.xcodebuildmcp]
-command = "/bin/bash"
-args = ["/ABS/KIT/scripts/mcp_server.sh", "/ABS/REPO"]

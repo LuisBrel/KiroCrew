@@ -1,4 +1,0 @@
-# Preserve the checksum-pinned Apple Protocol snapshot byte-for-byte. Many of
-# its Markdown reference cards intentionally use two trailing spaces as hard
-# line breaks, so imported files are exempt from repository whitespace checks.
-library/** whitespace=-trailing-space,-blank-at-eof

@@ -58,7 +58,7 @@ def agent_specs(app):
 def test_the_allowlists_name_real_apps():
     assert set(CONDUCTOR_EXCEPTIONS) <= set(APPS)
     assert set(NO_FOLDER_TOOLS) <= set(APPS)
-    assert len(APPS) >= 9
+    assert len(APPS) >= 8
 
 
 @pytest.mark.parametrize("app", APPS)

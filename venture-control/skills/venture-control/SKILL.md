@@ -44,17 +44,9 @@ target folder, seed text) for the person's `kirocrew-conductor` session.
 ### Apple build, test and release
 
 Venture's Apple roles plan and write files; none of them runs a build, a test,
-signing or a release. Real Apple build, test and release work goes to the Apple
-team app (`apple-engineering-control`) only when the Venture page shows
-`Apple team app: present`. That line reads Core's own agent list
-(`GET /api/agents/installed`) and needs the Apple conductor's declared name in the
-file Core writes for that app's agent; it never reads files on disk, a version or
-an install path. The start is then the same gated procedure, with `agent` set to
-`apple-engineering-control-conductor`, exactly as the page shows it, and `folder`
-set to `Apple Engineering/Conductor`, that app's own folder. `not present` and
-`unknown` both keep the work a plan inside Venture, owned by `apple-planner`. A
-`session_create` refusal with `agent_unresolved` means not present: keep it a plan
-and do not try another name.
+signing or a release. Native Apple build, test and release work stays a written
+plan inside Venture, owned by `apple-planner`; no separate Apple Engineering app
+is installed or queried.
 
 ## Required receipt fields
 

@@ -1,6 +1,6 @@
 # kirocrew_apps
 
-Source for ten installable KiroCrew apps. Each app is self-contained in its own
+Source for eight installable KiroCrew apps. Each app is self-contained in its own
 folder: its agents, skills, SOPs, UI, backend and setup files ship inside it.
 KiroCrew Core owns agents, sessions, models, Tasks, Artifacts, Knowledge,
 approvals and audit receipts; no app here holds shadow authority. A source
@@ -15,9 +15,7 @@ counts every entry the manifest lists, including `setup/session-folders`.
 | App | Version | What it is |
 |---|---|---|
 | [venture-control](venture-control/README.md) (Venture) | 0.9.0 | One installable Venture package with Control, Research, Finance, engineering and business departments: 57 agents (its conductor and 56 roles), 19 skills, 20 SOPs. Research and Finance are internal modules under `modules/`, not separate apps. Last read back installed: v0.7.1 (2026-09-24). |
-| [aws-operations](aws-operations/README.md) | 0.4.0 | Security-first AWS operator (`aws-agent`) and its conductor, the `aws-cli` skill, 2 SOPs, and a read-only posture, exposure, credential-age, guardrail and audit dashboard for the account and Regions set in its settings (no built-in account). Not proof of account security. Windows/macOS/Linux. |
 | [learning-hub](learning-hub/README.md) (Learning) | 0.23.7 | Handbook-backed degree position, six-semester module and assessment catalogue, study timer and German A1-to-B2 pace, responsive course workspaces, inline five-phase Guided Study in Tutor chat, six assessment formats, on-demand Course Radio, course-linked Library file import and grouped session folders for 9 courses: 11 agents (its conductor, a study coach and nine course tutors); skills `course-tutor`, `learning-protocol`, `study-pack` and `course-factory`; the bundled Learning Protocol under `learning-protocol/`. macOS/Linux/Windows. |
-| [apple-engineering-control](apple-engineering-control/README.md) | 0.2.2 | Chat-first Apple engineering team: its conductor and 32 skill-backed specialists, 36 skills (34 under `library/skills/`), 16 SOPs, owner-only signing and release. Generated from the dormant Apple Protocol kit in `_sources/` (below). |
 | [research-studio](research-studio/README.md) | 0.5.1 | Local research apprenticeship and bounded research harness: its conductor and 7 research roles, 13 skills. Model-backed review and other live workflows remain unverified. macOS/Linux/Windows. |
 | [personal-crew](personal-crew/README.md) | 0.9.1 | Personal-assistant skills (`apple`, `briefing`, `date-planner`, `trip-planner`, `household-finance`, `opportunity-alerts`, `google-workspace`, `personal-crew`, `personal-protocol`, `voice-brief`) behind one conductor and bounded app-owned workers. Travel includes clickable places, deep cultural guides and a readable pocket edition that preserves booking details, alternatives and cultural notes while keeping repeated source chips out of print. Private household finance and energy oversight includes local PDF/image OCR, review-before-import, bills, consumption, tariff/meter facts, expenses, debts, instalments and budgets, one stable owner-only HTML dashboard and a local-only analyst. The briefing engine has a reproducible app-owned Python dependency profile. Also transition-only alerts, session archiving, third-party `i-have-adhd`, vendor-managed `ego-browser` with the Pepe Energy read-only site pack, shared SOPs and the approved zero-model opportunity watcher. macOS only. |
 | [software-engineering-control](software-engineering-control/README.md) | 0.9.13 | Vendor-neutral engineering team: its lead (the app's conductor), eleven specialists, 21 skills written in the app's own words, routing and work-ledger integration, and generated Kiro CLI hard-deny rules for shell and file writes. |
@@ -107,16 +105,6 @@ before emitting a handoff. A routing entry grants no capability and transfers no
 approval; KiroCrew Core remains the only dispatcher. See
 [`ROUTING.md`](software-engineering-control/library/agent-system/ROUTING.md).
 
-## Dormant Apple engineering source
-
-[`_sources/apple-protocol-dormant/`](_sources/apple-protocol-dormant/README.md)
-is the Apple Protocol engineering kit (32 roles, entry skills, specialist
-references, release gates, reference product), moved here on 2026-09-27, nested
-inside apple-engineering-control on 2026-09-30 and moved out of every app root
-on 2026-10-08, so no app install copies it. `apple-engineering-control/library/`
-is its sealed copy. It is dormant source, not an app: no
-`app.json` at its root, nothing installed, enabled, registered or applied.
-
 ## Briefings
 
 Briefings is not an app. The read-only `briefings` reader was uninstalled with
@@ -134,7 +122,6 @@ supported workflow ([record](docs/archive/BRIEFINGS_RETIREMENT_20260924.md)).
 | Single dashboard | Locked build of the implemented tabs, matching compiled output and live UI/API checks |
 | Three modes | Build/install the five app candidates; verify Teach me / Build with me / Execute and report without extra grants |
 | Learning | Reviewed material, approved source hashes, private model/memory admission, live tutoring; new-family video support still absent (as last recorded) |
-| AWS | Approved read-only identity/account/Region/resource inventory, authenticated findings and separately approved remediation |
 | Business | Real permissioned discovery, delivery cost and buyer/pricing response; the internal offer remains unvalidated |
 | Native experiment connection | Bind managed execution and publication to native Tasks and actual owner Artifact/Knowledge ports; verify denial, cancellation, versions and retries |
 | Large/untrusted jobs | Kernel-enforced resource isolation, protected evaluator, in-worker GPU/MLX metrics, cross-study dependencies/pins and partial-operation recovery |

@@ -72,13 +72,6 @@
       "app": "venture-control"
     },
     {
-      "key": "aws-deploy",
-      "name": "AWS & Deployment",
-      "parent": "web-aws",
-      "agent": "aws-agent",
-      "app": "aws-operations"
-    },
-    {
       "key": "business",
       "name": "Business & Clients",
       "parent": "venture",

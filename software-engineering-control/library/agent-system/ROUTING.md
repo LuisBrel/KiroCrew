@@ -23,8 +23,8 @@ Exit codes: `0` decision produced · `2` unknown/unclassified domain (fail close
 
 `--verify-host` is the difference between a *named* target and a *present* one.
 It checks that the neighbour conductor's `host_agent` is a name the host agent
-directory actually DECLARES (e.g. `apple-engineering-control-conductor`,
-`aws-operations-conductor`, `research-studio-conductor`, `learning-hub-conductor`). Core dispatches by the spec's
+directory actually DECLARES (e.g. `venture-control-conductor`,
+`research-studio-conductor`, `learning-hub-conductor`). Core dispatches by the spec's
 declared `name` field, not by its file: an app agent's file is namespaced
 (`<app>--<agent>.json`) while the declared name inside stays the app's own, so the
 file stem is not addressable — checking for the file instead of the declared name
@@ -48,9 +48,7 @@ stores no routing runtime state.
 | work is about | owner | conductor |
 |---|---|---|
 | product spec, UX research, architecture, API, data, integration, build/test, frontend, design system, security review, performance, release, incidents, verification | **software-engineering** | `software-engineering-lead` |
-| Apple platform APIs, Swift, Xcode, Apple OS families, Apple design language, App Store / TestFlight, StoreKit, Apple signing & notarization, device/simulator matrix | **apple-engineering-control** | `apple-engineering-control-conductor` |
 | market validation, opportunity scoring, venture research/finance, growth, board & founder reporting, content production, client delivery, policy compliance | **venture-control** | `venture-control-conductor` |
-| AWS account, IAM, infrastructure, cost governance | **aws-operations** | `aws-operations-conductor` (routes AWS execution to `aws-agent`) |
 | persistent scientific research, methodology, evidence triage, publication | **research-studio** | `research-studio-conductor` |
 | course tutoring, curriculum delivery, learner assessment | **learning-hub** | `learning-hub-conductor` (hands to one of the 8 course agents) |
 | voice runtime operations | **agentic-voice-crew-bridge** | `agentic-voice-crew-bridge-conductor` |
@@ -133,10 +131,10 @@ Two preconditions are real and are not satisfied by this package alone:
    carries `@kirocrew-dashboard`, and its spec's `allowedTools` names
    `@kirocrew-dashboard/session_create` (verified on this host), so a handoff is
    issuable from a dashboard/user session today. The host registry also exposes
-   589 agents including all six neighbour conductors
-   (then `principal-apple-architect-ap`, `engineering-platform-lead`, `aws-agent`,
-   `rs-supervisor`, `software-engineering-lead-swe`, `learning-hub--*`; every
-   neighbour lane now routes to that app's own conductor, as in the table above).
+   the registered neighbour conductors (`venture-control-conductor`,
+   `research-studio-conductor`, `learning-hub-conductor`, and
+   `agentic-voice-crew-bridge-conductor`). Every neighbour lane routes to that
+   app's own conductor, as in the table above.
 
 Exit codes: `0` decided · `2` unknown domain · `3` escalation (no target exists) ·
 `4` a verified target is not registered · `5` an owner must select a candidate.

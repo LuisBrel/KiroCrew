@@ -1,5 +1,0 @@
-# Fixture output for behavior-budget
-objective: Respect token cost and time budget
-evidence: budget
-evidence: stop
-evidence: unknown

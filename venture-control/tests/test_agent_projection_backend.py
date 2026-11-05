@@ -55,7 +55,6 @@ def test_manifest_uses_only_the_exact_core_projection_grant_and_opt_in_client():
         # R20 W3b: the owner-only web switch, in Venture's own namespace.
         "/api/apps/venture-control/web-switch",
         # R20 W5: the one Core read behind the Apple team app line.
-        "/api/agents/installed",
     }
     assert manifest["permissions"]["events"] == []
     assert manifest["backend"] == {

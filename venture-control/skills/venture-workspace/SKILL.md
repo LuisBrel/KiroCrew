@@ -7,7 +7,7 @@ description: Coordinate Venture, web frontend, AWS handoffs, business/client del
 
 One main Venture folder contains Control, Product & Design, Web & AWS Engineering,
 Business & Clients, Research, Finance and Library. AWS remains owned by
-`aws-operations/aws-agent`; Research and Finance are internal modules with their own record tabs.
+`engineering-platform-lead`; Research and Finance are internal modules with their own record tabs.
 
 ## Native execution and deliverables
 
@@ -50,7 +50,7 @@ Route each request to one agent and start it in its folder from `setup/session-f
 - `operations-admin-lead` -> Venture/Operations & Admin: tools and subscriptions, account-access review, insurance renewals and company deadlines; never buys, cancels, changes access or files.
 - `people-contractors-lead` -> Venture/People & Contractors: contractor briefs, onboarding and offboarding checklists and the contractor register; never hires, offers, signs or grants access.
 - `data-metrics-lead` -> Venture/Data & Metrics: company KPIs (MRR, churn, pipeline, cash as reported) and the monthly metrics snapshot; never invents a figure or connects to a live system.
-- `principal-apple-architect`, `apple-planner`, `apple-market-researcher`, `apple-financial-planner`, `apple-ui-ux-designer`, `apple-design-system-engineer`, `apple-frontend-engineer`, `apple-backend-engineer`, `apple-qa-release-engineer`, `apple-security-compliance`, `ios-engineer`, `ipados-engineer`, `macos-engineer`, `watchos-engineer`, `visionos-engineer`, `widget-app-intents-engineer`, `swift-concurrency-reviewer` -> Venture/Product & Design/Apple: Apple-platform planning only; native Apple builds go to apple-engineering-control.
+- `principal-apple-architect`, `apple-planner`, `apple-market-researcher`, `apple-financial-planner`, `apple-ui-ux-designer`, `apple-design-system-engineer`, `apple-frontend-engineer`, `apple-backend-engineer`, `apple-qa-release-engineer`, `apple-security-compliance`, `ios-engineer`, `ipados-engineer`, `macos-engineer`, `watchos-engineer`, `visionos-engineer`, `widget-app-intents-engineer`, `swift-concurrency-reviewer` -> Venture/Product & Design/Apple: Apple-platform planning only; native build, signing and release work stays a written plan inside Venture.
 
 ## Start with the task, scope and mode
 
@@ -76,9 +76,10 @@ existing tokens and component system. Require realistic states, form errors,
 keyboard/focus semantics, text scaling, responsive behavior, reduced motion,
 recovery paths, behavioral tests and representative browser renders.
 
-For AWS load only the canonical `aws-agent` / `aws-cli` authority, with its plan,
-credits, identity, coverage, pre-write and website-specific gates. Never clone an
-AWS executor or bypass its denied/unknown result. No AWS call is made by this skill.
+For AWS keep the work a written plan owned by Venture engineering and security
+roles, with explicit credits, identity, coverage, pre-write and website-specific
+gates. Never clone or bypass an external AWS executor. No AWS call is made by
+this skill.
 
 ## Risk-based change route
 

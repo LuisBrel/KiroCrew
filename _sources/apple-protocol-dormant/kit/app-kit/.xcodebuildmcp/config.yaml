@@ -1,6 +1,0 @@
-# Optional developer tool profile. Does not install/start a server.
-# Relative paths/session defaults must be selected for the actual target repo.
-schemaVersion: 1
-sentryDisabled: true
-enabledWorkflows:
-  - simulator

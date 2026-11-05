@@ -16,7 +16,7 @@ from typing import Any
 SCHEMA = "venture.workspace-layout.v1"
 MAX_FOLDERS = 500
 MAX_BYTES = 2 * 1024 * 1024
-APPS = frozenset({"venture-control", "aws-operations"})
+APPS = frozenset({"venture-control"})
 
 
 class LayoutError(ValueError):
@@ -108,7 +108,7 @@ def _layout(value: object) -> list[dict[str, str]]:
     roots = [node for node in nodes if not node["parent"]]
     if len(roots) != 1 or roots[0]["key"] != "venture" or roots[0]["app"] != "venture-control":
         raise LayoutError("exactly one Venture root is required")
-    if not {"venture", "control", "research", "finance", "aws-deploy"} <= keys:
+    if not {"venture", "control", "research", "finance"} <= keys:
         raise LayoutError("layout is missing a required group")
     return copy.deepcopy(nodes)
 
@@ -171,10 +171,6 @@ def plan_layout(snapshot: object, layout: object, *, registered: Mapping[str, se
     for node in nodes:
         key, app, agent = node["key"], node["app"], node["agent"]
         if agent not in registered.get(app, set()):
-            if app == "aws-operations":
-                unavailable.append({"key": key, "app": app, "agent": agent,
-                                    "reason": "external AWS role not admitted"})
-                continue
             raise LayoutError(f"host registration missing for {app}/{agent}")
         matches = [r for r in after if r.get("workspace_key") == key and r.get("workspace_schema") == SCHEMA]
         if len(matches) > 1:

@@ -113,7 +113,7 @@ class RoutingContract(unittest.TestCase):
         cls._original = cls._originals['neighbour-teams.yaml']
         # the registry resolves neighbour conductors by relative path; link the
         # real sibling apps into the temp root so those refs resolve there too
-        for sibling in ('apple-engineering-control', 'venture-control', 'aws-operations',
+        for sibling in ('venture-control',
                         'research-studio', 'learning-hub', 'agentic-voice-crew-bridge'):
             link = Path(cls._tmp) / sibling
             if not link.exists():
@@ -261,16 +261,16 @@ class Router(unittest.TestCase):
         self.assertEqual(self.R.exit_code(d), 0)
 
     def test_neighbour_domain_is_routed_to_its_conductor(self):
-        d = self.R.decide(self.reg, ['apple-store-release'])
+        d = self.R.decide(self.reg, ['market-validation'])
         self.assertEqual(d['verdict'], 'route')
         entry = d['routed'][0]
-        self.assertEqual(entry['owner'], 'apple-engineering-control')
-        self.assertEqual(entry['conductor_role'], 'apple-engineering-control-conductor')
-        self.assertEqual(entry['conductor_host_agent'], 'apple-engineering-control-conductor')
+        self.assertEqual(entry['owner'], 'venture-control')
+        self.assertEqual(entry['conductor_role'], 'venture-control-conductor')
+        self.assertEqual(entry['conductor_host_agent'], 'venture-control-conductor')
         self.assertEqual(entry['conductor_status'], 'declared')
 
     def test_routed_item_is_never_done(self):
-        for domain in ('apple-store-release', 'market-validation', 'aws-iam'):
+        for domain in ('market-validation', 'course-tutoring', 'voice-runtime-operations'):
             d = self.R.decide(self.reg, [domain])
             self.assertEqual(d['routed'][0]['state'], 'routed-pending')
         self.assertTrue(d['policy']['never_record_a_routed_item_as_done'])
@@ -366,9 +366,9 @@ class Router(unittest.TestCase):
         self.assertEqual(d['verdict'], 'local', 'backend-api must be an alias of a local domain')
 
     def test_mixed_request_splits_correctly(self):
-        d = self.R.decide(self.reg, ['api-design', 'apple-store-release', 'course-tutoring'])
+        d = self.R.decide(self.reg, ['api-design', 'market-validation', 'course-tutoring'])
         self.assertEqual(sorted(d['local_domains']), ['api-design'])
-        self.assertEqual([r['domain'] for r in d['routed']], ['apple-store-release', 'course-tutoring'])
+        self.assertEqual([r['domain'] for r in d['routed']], ['course-tutoring', 'market-validation'])
         self.assertEqual(d['escalations'], [])
         self.assertEqual(d['owner_selections'], [])
 
@@ -381,7 +381,7 @@ class Router(unittest.TestCase):
 
     def test_cli_is_runnable(self):
         r = subprocess.run([sys.executable, str(ROOT / 'tools/route_work.py'),
-                            '--domain', 'apple-store-release'], capture_output=True, text=True, timeout=120)
+                            '--domain', 'market-validation'], capture_output=True, text=True, timeout=120)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn('routed-pending', r.stdout)
 

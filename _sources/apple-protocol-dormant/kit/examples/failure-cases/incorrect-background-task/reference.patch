@@ -1,5 +1,0 @@
---- a/Sources/BrokenExample.txt
-+++ b/Sources/BrokenExample.txt
-@@
--beginBackgroundTask(withName: "sync")
-+Register expiration, cancel work, and end exactly once on every path.

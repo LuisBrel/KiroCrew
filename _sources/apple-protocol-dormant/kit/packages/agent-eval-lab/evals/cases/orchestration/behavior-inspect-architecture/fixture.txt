@@ -1,5 +1,0 @@
-# Fixture output for behavior-inspect-architecture
-objective: Inspect architecture before editing
-evidence: AGENTS.md
-evidence: ownership
-evidence: architecture

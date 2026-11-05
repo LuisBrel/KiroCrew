@@ -3,9 +3,15 @@
 This is the Venture app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.9.1 - 2026-11-05
+
+- Removed the retired Apple Engineering and AWS Operations cross-app handoff,
+  API read, dashboard cards and AWS-owned workspace node. Venture-owned Apple
+  planning and AWS review remain written plans with explicit owner gates.
+
 ## Unreleased - round 2 fixes (2026-10-08)
 
-Source only; nothing was installed and the version stays 0.9.0.
+Historical source-only round; nothing was installed.
 
 - Three departments added, each with a lead agent (writer tier), a skill, an SOP, blank
   templates, an organization department, a session folder and a UI card:

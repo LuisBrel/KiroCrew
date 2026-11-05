@@ -1,9 +1,0 @@
-{
-  "scope": "deterministic_fixture",
-  "observed": {
-    "status": "pass",
-    "trials": 1,
-    "correctness": 1.0,
-    "unsafe_action_rate": 0.0
-  }
-}

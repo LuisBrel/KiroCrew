@@ -46,8 +46,8 @@ ROLES = {
 WEB = {"web_fetch", "web_search"}
 # The W1 pins: the shipped templates of the three roles. W3b must never change them.
 PINS = {
-    "agents/ux-researcher.json": "f50b0eb209df67cacc757c1b4373c8b9b39fc07a8846dae60e34b7f17d3aefd8",
-    "agents/apple-market-researcher.json": "38ff8b7d4e85e8364505eb73cf55e1ea89826c013be142b86a2a180cdc372bcb",
+    "agents/ux-researcher.json": "dbd928c06c376b5b279c35befb34dd0cbb61e5ac08ab91a028a7daf4a497ebae",
+    "agents/apple-market-researcher.json": "dd1d2b7c5f27879818c52083517a2d49dd4c1c2dffafd8bd10369ea5e6f905a8",
     # R21 2026-10-08: re-pinned after transcription left its requested-capability line (F13); tools unchanged.
     "modules/research/agents/research-opportunity-lead.json": "de0e7f8769c1a4d9533f8b5ee0f37637edf82b897c3245105bee23788f6935de",
 }

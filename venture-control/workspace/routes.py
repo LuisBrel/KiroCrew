@@ -48,8 +48,6 @@ def _registered(layout):
     for app, wanted in expected.items():
         info = get_app(app)
         if not info or info.get("enabled") is not True:
-            if app == "aws-operations":
-                continue  # Optional shared dependency, never another required Venture install.
             raise LayoutError("single Venture package is not enabled")
         if info.get("resources", "gateway") != "gateway":
             raise LayoutError("unsupported resource owner for " + app)

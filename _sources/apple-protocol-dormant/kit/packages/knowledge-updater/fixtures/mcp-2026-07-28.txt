@@ -1,4 +1,0 @@
-source_id: mcp-2026-07-28
-title: Model Context Protocol Specification 2026-07-28
-accessed: 2026-07-30
-status: metadata fixture only; downloaded content is not executed

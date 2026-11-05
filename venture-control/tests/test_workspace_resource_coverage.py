@@ -34,7 +34,7 @@ def evidence(inv):
     owners = {d['id']: d['owner'] for d in CATALOG['domains']}
     return [dict(target=g['target'], check=g['check'], candidate_sha=inv['candidate_sha'],
                  scope_sha256=C.sha(targets[g['target']]), status='PASS', observed_at=NOW.isoformat(),
-                 reviewer=owners.get(g['check'].split('/')[0], 'aws-agent'),
+                 reviewer=owners.get(g['check'].split('/')[0], 'engineering-platform-lead'),
                  implementer='separate-test-author', artifact_sha256='b'*64,
                  receipt='synthetic-test-receipt-not-authenticated', exception_reason='') for g in gaps]
 

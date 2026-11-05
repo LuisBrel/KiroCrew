@@ -32,7 +32,6 @@ def test_listed_skills_are_mapped_as_resources(app):
 
 # KiroCrew's own built-in skills, which every host ships; an app may map them.
 # Both ship in kiro_crew/builtin_skills/ (checked 2026-10-08 on KiroCrewInternal\current);
-# apple-engineering-control maps ios-simulator-preview since its round-2 G2 fix.
 HOST_BUILTIN_SKILLS = {"goal-conductor", "ios-simulator-preview"}
 APP_FILE = re.compile(r"skill://~/\.kiro/crew/apps/([^/]+)/(.+/SKILL\.md)")
 BUILTIN = re.compile(r"skill://~/\.kiro/crew/skills/([^/]+)/SKILL\.md")

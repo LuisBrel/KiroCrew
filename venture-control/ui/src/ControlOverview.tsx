@@ -5,7 +5,6 @@ import suiteOperatingIndex from '../../company/suite-display-index.v2.json'
 import { normalizeAppProjection } from './app-projection.mjs'
 import { WEB_PERMISSION_PATH, normalizeWebPermission, webPermissionLine, webPermissionTooltip, withObservedWebCalls } from './web-permission.mjs'
 import { WEB_ACTIVITY_PATH, WEB_ACTIVITY_SOURCE, WEB_MASK_NOTICE, normalizeWebActivity, observedWebAnswers, webActivityFailure, webActivityState, webActivitySummary } from './web-activity.mjs'
-import { APPLE_TEAM_PATH, appleTeamFailure, appleTeamLine, appleTeamState, appleTeamTooltip, normalizeAppleTeam } from './apple-team.mjs'
 import { WEB_SWITCH_PATH, WEB_SWITCH_SCOPE_NOTE, WEB_SWITCH_SESSION_NOTE, markWhileOff, normalizeWebSwitch, webSwitchAvailability, webSwitchBody, webSwitchFailure, webSwitchParse, webSwitchState, webWhileOffSummary } from './web-switch.mjs'
 
 type View = 'company' | 'agents' | 'blueprints' | 'web'
@@ -59,7 +58,6 @@ export default function ControlOverview() {
   const [webSwitch, setWebSwitch] = useState(() => webSwitchState('loading'))
   const [switchBusy, setSwitchBusy] = useState(false)
   const [switchNotice, setSwitchNotice] = useState('')
-  const [appleTeam, setAppleTeam] = useState(() => appleTeamState('loading'))
 
   const load = useCallback(async () => {
     const token = ++generation.current
@@ -82,12 +80,6 @@ export default function ControlOverview() {
     void api.get(WEB_SWITCH_PATH).then(
       (value) => { if (token === generation.current) setWebSwitch(normalizeWebSwitch(value)) },
       (error) => { if (token === generation.current) setWebSwitch(webSwitchFailure(error)) },
-    )
-    // KiroCrew Core's own installed-agent list: is the Apple team app's conductor there? Read again on every load.
-    setAppleTeam(appleTeamState('loading'))
-    void api.get(APPLE_TEAM_PATH).then(
-      (value) => { if (token === generation.current) setAppleTeam(normalizeAppleTeam(value)) },
-      (error) => { if (token === generation.current) setAppleTeam(appleTeamFailure(error)) },
     )
     try {
       const result = normalizeAppProjection(await api.get('/apps/venture-control/api/projection'), departmentForAgent)
@@ -137,20 +129,19 @@ export default function ControlOverview() {
       <section className="mb-5 rounded-2xl border border-border bg-bg-hover/40 p-3 shadow-sm" aria-live="polite">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3"><span className={`h-2.5 w-2.5 shrink-0 rounded-full ${readback === 'materialized' ? 'bg-emerald-400' : readback === 'empty' ? 'bg-amber-400' : readback === 'connecting' ? 'animate-pulse bg-blue-400' : 'bg-slate-400'}`} />
-            <div><div className="text-xs font-semibold uppercase tracking-[0.13em]">{readback === 'materialized' ? 'Materialized Venture agents' : readback === 'empty' ? 'Successful empty materialization' : readback === 'connecting' ? 'Connecting' : 'Projection unavailable'}</div><div className="text-[11px] text-muted">{note} · {info.name} v{info.version}</div><div className="text-[11px] text-muted" title={webPermissionTooltip(webAnswer)}>{webPermissionLine(webAnswer)}<span className="sr-only"> {webPermissionTooltip(webAnswer)}</span></div><div className="text-[11px] text-muted" title={appleTeamTooltip(appleTeam)}>{appleTeamLine(appleTeam)}<span className="sr-only"> {appleTeamTooltip(appleTeam)}</span></div></div>
+            <div><div className="text-xs font-semibold uppercase tracking-[0.13em]">{readback === 'materialized' ? 'Materialized Venture agents' : readback === 'empty' ? 'Successful empty materialization' : readback === 'connecting' ? 'Connecting' : 'Projection unavailable'}</div><div className="text-[11px] text-muted">{note} · {info.name} v{info.version}</div><div className="text-[11px] text-muted" title={webPermissionTooltip(webAnswer)}>{webPermissionLine(webAnswer)}<span className="sr-only"> {webPermissionTooltip(webAnswer)}</span></div><div className="text-[11px] text-muted">Apple platform work stays a written plan inside Venture.</div></div>
           </div>
           <div className="flex flex-wrap gap-2"><Btn onClick={() => void load()}>Refresh</Btn><Btn onClick={() => openChat({ message: 'Review the current Venture scope and choose the appropriate native folder. Do not infer tool grants, model state, or completed work from the Venture dashboard.' })}>Open KiroCrew chat</Btn></div>
         </div>
       </section>
 
-      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4"><StatCard label="Materialized agents" value={unknown ? 'unknown' : agents.length} accent /><StatCard label="Research lead" value={unknown ? 'unknown' : projectedResearch ? 'materialized' : 'not materialized'} /><StatCard label="Finance lead" value={unknown ? 'unknown' : projectedFinance ? 'materialized' : 'not materialized'} /><StatCard label="AWS operator" value="unavailable here" /></div>
+      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4"><StatCard label="Materialized agents" value={unknown ? 'unknown' : agents.length} accent /><StatCard label="Research lead" value={unknown ? 'unknown' : projectedResearch ? 'materialized' : 'not materialized'} /><StatCard label="Finance lead" value={unknown ? 'unknown' : projectedFinance ? 'materialized' : 'not materialized'} /><StatCard label="Platform work" value="planning only" /></div>
       <div className="mb-5 overflow-x-auto pb-1"><SegmentedControl segments={nav} value={view} onChange={(value) => setView(value as View)} /></div>
 
       {view === 'company' && <div className="space-y-5">
         <Card><div className="mb-4"><CardTitle>Venture folder routing</CardTitle><p className="mt-1 text-[12px] text-muted">This readback lists only Venture roles materialized by Core. A folder default is navigation configuration; it does not grant tools, cloud access, private data, or execution authority.</p></div>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{departments.map((department) => <div key={department.id} className="rounded-xl border border-border p-3"><div className="flex items-start justify-between gap-2"><div className="flex items-center gap-2"><span className={`h-2.5 w-2.5 rounded-full ${department.color}`} /><span className="text-sm font-medium">{department.name}</span></div><Badge variant="muted">{unknown ? 'unknown' : departmentCounts.get(department.id) || 0}</Badge></div><p className="mt-2 text-[11px] text-muted">{department.purpose}</p></div>)}</div>
         </Card>
-        <Card><div className="mb-3"><CardTitle>AWS & Deployment</CardTitle><p className="mt-1 text-[12px] text-muted">The existing <code>aws-agent</code> belongs to AWS Operations. Core’s app-scoped Venture projection cannot bind or display another app’s agent, so this dashboard reports it as unavailable rather than inventing an admission. Native folder routing remains separate; no AWS call is made.</p></div><Badge variant="warn">cross-app binding unavailable</Badge></Card>
         <Card><div className="mb-3"><CardTitle>What this surface does not expose</CardTitle><p className="text-[12px] text-muted">Events, handoffs, approvals, current task, model, token use, tool grants, and completed work are intentionally unavailable in this projection, except the research roles’ web calls under Web activity. Resolve approvals and execution receipts in KiroCrew’s native surfaces.</p></div></Card>
       </div>}
 
@@ -173,7 +164,7 @@ export default function ControlOverview() {
         <p className="mb-3 text-[11px] text-muted" role="note">{WEB_MASK_NOTICE}</p>
         {webMarked.rows.length ? <div className="overflow-x-auto"><table className="w-full text-left text-[12px]"><caption className="sr-only">Web calls by the three research roles, newest first</caption><thead><tr className="border-b border-border text-[11px] uppercase tracking-wide text-muted"><th scope="col" className="py-2 pr-3 font-medium">Time</th><th scope="col" className="py-2 pr-3 font-medium">Agent</th><th scope="col" className="py-2 pr-3 font-medium">Session</th><th scope="col" className="py-2 pr-3 font-medium">Tool</th><th scope="col" className="py-2 pr-3 font-medium">URL or query</th><th scope="col" className="py-2 font-medium">Result</th></tr></thead><tbody>{webMarked.rows.map((row) => <tr key={row.id} className="border-b border-border align-top"><td className="whitespace-nowrap py-2 pr-3">{row.timeLabel}</td><td className="py-2 pr-3">{row.agent}</td><td className="break-all py-2 pr-3 font-mono text-[11px]">{row.session}</td><td className="py-2 pr-3 font-mono text-[11px]">{row.tool}</td><td className="break-all py-2 pr-3 font-mono text-[11px]">{row.target}</td><td className="py-2"><Badge variant={row.variant}>{row.status}</Badge>{row.whileOff && <div className="mt-1"><Badge variant="warn">{row.whileOff}</Badge></div>}</td></tr>)}</tbody></table></div> : <EmptyState title={webActivitySummary(webActivity)} />}
       </Card>}
-      <footer className="mt-5 border-t border-border pt-3 text-[10px] text-muted">Runtime authority: KiroCrew Core · Projection origin: materialized app-agent configs · Last readback: {time(observedAt)} · External network: disabled · AWS: no cross-app binding</footer>
+      <footer className="mt-5 border-t border-border pt-3 text-[10px] text-muted">Runtime authority: KiroCrew Core · Projection origin: materialized app-agent configs · Last readback: {time(observedAt)} · External network: disabled</footer>
     </div>
   </div>
 }

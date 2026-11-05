@@ -75,8 +75,6 @@ ALLOWED = {
     "agentic-voice-crew-bridge/docs/LIVE_ACCEPTANCE-2026-09-13.md": ("/Users/luisbrel/Desktop/agents/agentic_voice",),
     "pipeline-studio/README.md": ("/private/tmp/pipeline-studio-src",),
     # The macOS /tmp -> /private/tmp alias, normalised before a containment check.
-    "apple-engineering-control/library/scripts/kitlib.py": ("'/private/tmp'",),
-    "_sources/apple-protocol-dormant/kit/app-kit/scripts/kitlib.py": ("'/private/tmp'",),
     "learning-hub/prepare_install.py": ("/tmp -> /private/tmp",),
     # Dated validation records: the walkthrough directory those runs were made in.
     "learning-hub/CHANGELOG.md": ("~/Desktop/lh-walkthrough/",),

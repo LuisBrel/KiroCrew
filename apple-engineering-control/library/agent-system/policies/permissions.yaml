@@ -1,9 +1,0 @@
-defaults:
-  network: deny
-  filesystem: read_only
-  production: deny
-  secrets: deny
-approvals:
-  single_use: true
-  time_bounded: true
-  required_for: [destructive_filesystem, external_write, production_change, new_dependency, secret_access, signing, notarization, app_store_submission, device_install, deployment, large_budget_increase]

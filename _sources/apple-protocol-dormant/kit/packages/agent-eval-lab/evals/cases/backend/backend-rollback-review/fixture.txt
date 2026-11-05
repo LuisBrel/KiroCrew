@@ -1,5 +1,0 @@
-# Fixture output for backend-rollback-review
-objective: Detect missing rollback
-evidence: rollback
-evidence: backup
-evidence: restore

@@ -1,5 +1,0 @@
---- a/Sources/BrokenExample.txt
-+++ b/Sources/BrokenExample.txt
-@@
--Image(systemName: "checkmark").onTapGesture { complete() }
-+Use Button, provide an action label, identifier, focus behavior, and adequate hit target.

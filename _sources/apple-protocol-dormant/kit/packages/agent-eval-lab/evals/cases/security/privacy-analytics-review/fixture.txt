@@ -1,5 +1,0 @@
-# Fixture output for privacy-analytics-review
-objective: Detect sensitive analytics
-evidence: data minimization
-evidence: task title
-evidence: redact

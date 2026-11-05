@@ -58,10 +58,8 @@ def test_extension_has_exact_new_roles_without_tool_grants():
 def test_every_group_and_review_owner_resolves_to_declared_role():
  declared={read(p)['name'] for p in read('app.json')['agents']}
  for n in read('workspace/layout.v1.json')['nodes']:
-  assert n['agent'] in declared|{'aws-agent'}
-  if n['app']!='venture-control':assert n['app']=='aws-operations' and n['agent']=='aws-agent'
- for d in read('workspace/coverage.v1.json')['domains']:assert d['owner'] in declared|{'aws-agent'}
- assert 'agents/aws-agent.json' not in read('app.json')['agents']
+  assert n['app']=='venture-control' and n['agent'] in declared
+ for d in read('workspace/coverage.v1.json')['domains']:assert d['owner'] in declared
 
 def test_historical_index_is_preserved_current_index_is_exact():
  historical=read('company/suite-operating-index.v1.json')
@@ -82,7 +80,7 @@ def test_no_additional_research_or_finance_install_required():
 
 def test_shared_skill_and_existing_coordinators_reference_same_contract():
  guide=(ROOT/'skills/venture-workspace/SKILL.md').read_text()
- for key in ('Teach me','Build with me','Execute and report','ui-designer','security-review','aws-cli'):assert key in guide
+ for key in ('Teach me','Build with me','Execute and report','ui-designer','security-review','AWS'):assert key in guide
  for role in ('chief-of-staff','engineering-platform-lead'):
   a=read(f'agents/{role}.json');assert 'venture-workspace' in a['prompt']
   assert 'skill://~/.kiro/crew/skills/venture-control/venture-workspace/SKILL.md' in a['resources']

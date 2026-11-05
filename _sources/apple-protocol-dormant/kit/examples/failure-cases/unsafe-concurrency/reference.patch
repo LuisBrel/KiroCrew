@@ -1,5 +1,0 @@
---- a/Sources/BrokenExample.txt
-+++ b/Sources/BrokenExample.txt
-@@
--final class Cache { var values: [String: String] = [:] }
-+Isolate mutable state in an actor and expose Sendable values.

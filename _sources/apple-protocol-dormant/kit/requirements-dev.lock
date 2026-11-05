@@ -1,5 +1,0 @@
--r requirements.lock
-pytest==9.0.2
-# ruff and mypy are required by CI; unavailable in the artifact-build registry.
-ruff==0.12.2
-mypy==1.17.0

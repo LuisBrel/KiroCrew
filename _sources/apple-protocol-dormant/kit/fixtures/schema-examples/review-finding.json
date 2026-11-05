@@ -1,9 +1,0 @@
-{
-  "evidence": "UI test could not identify selected date.",
-  "id": "FIND-1",
-  "rule_or_criterion": "AC-1",
-  "severity": "high",
-  "status": "open",
-  "summary": "Date control lacks an accessibility value.",
-  "task_id": "IOS-101"
-}

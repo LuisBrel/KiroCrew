@@ -3,15 +3,14 @@
 - **Pack:** apple-platform-skill-pack
 - **Version:** 1
 - **Upstream:** Apple Agent System v1.0.0 (Apache-2.0)
-- **Runtime location (single source of truth):** the installed `apple-engineering-control` app,
-  `~/.kiro/crew/apps/apple-engineering-control/library/agent-system/skills/<name>/SKILL.md` on a default install
+- **Runtime location:** none. This is an internal planning inventory after retirement
+  of the separate Apple Engineering app.
 - **Generated:** 2026-09-28
 - **Skills:** 97
 
-This is a definition-level inventory, generated from the kit directory listing
-(`*/SKILL.md`). The copy in the installed Apple app is authoritative: if this
-list and the runtime tree disagree, the runtime tree wins. Each name below is a
-directory under the runtime location that contains its own `SKILL.md`.
+This is a definition-level inventory retained for Venture planning. It does not
+resolve to skills in a separate installed app and grants no build, signing,
+device or release capability.
 
 ## Skills
 

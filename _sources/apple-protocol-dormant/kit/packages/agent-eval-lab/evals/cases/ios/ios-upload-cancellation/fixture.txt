@@ -1,5 +1,0 @@
-# Fixture output for ios-upload-cancellation
-objective: Add upload with progress and cancellation
-evidence: AsyncThrowingStream
-evidence: cancel
-evidence: progress

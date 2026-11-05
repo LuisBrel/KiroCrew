@@ -1,1 +1,0 @@
-@MainActor func load() { let data = try! Data(contentsOf: URL(string: "https://example.invalid")!) }

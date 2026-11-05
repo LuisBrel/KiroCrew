@@ -1,6 +1,6 @@
 # Venture
 
-Version 0.9.0 ([CHANGELOG.md](CHANGELOG.md)).
+Version 0.9.1 ([CHANGELOG.md](CHANGELOG.md)).
 
 Venture is one KiroCrew package (`venture-control`). Research and Finance are
 internal modules, not separate installations. The package ships 57 agents (its
@@ -23,12 +23,8 @@ each call. If KiroCrew refuses a start, the conductor writes a handoff for your
 `kirocrew-conductor` instead. The app's own backend still has no spawn permission.
 
 Real Apple build, test and release work is not done in Venture: its Apple roles
-plan and write files. The Overview line `Apple team app: present / not present /
-unknown` reads KiroCrew Core's own agent list (`GET /api/agents/installed`, the
-one Core read added for it). When it shows `Apple team app: present`, the
-conductor proposes a hand-off to `apple-engineering-control-conductor` in
-`Apple Engineering/Conductor`, with the same yes-first `session_create`;
-`not present` and `unknown` both keep the work a plan inside Venture.
+plan and write files. No separate Apple Engineering app is installed or queried;
+native build, signing and release work stays a written plan inside Venture.
 
 Every agent follows one pattern, the same one the other apps in this checkout use:
 
@@ -93,13 +89,13 @@ Venture's signed backend proxy. It shows only identities materialized for
 unknown is never shown as zero. It does not display current task, model, token
 use, tools, events, handoffs, approvals or completed work.
 
-The existing `aws-agent` stays owned by `aws-operations`; AWS & Deployment is
-explicitly unavailable in this projection. No AWS call is made by this app. The
-Web & AWS Engineering operating contract is `docs/WEB_AWS_ENGINEERING.md`.
+The separate AWS Operations app is retired. AWS remains a written Venture
+engineering plan; no AWS call is made by this app. The Web & AWS Engineering
+operating contract is `docs/WEB_AWS_ENGINEERING.md`.
 
 ## API and backend contract
 
-The browser calls seven surfaces. All but Core's agent list are owner-only:
+The browser calls six owner-only surfaces:
 
 - `/apps/venture-control/api/projection` through the gateway's signed reverse
   proxy. The backend verifies the Gateway HMAC (strict `timestamp:hex`
@@ -113,8 +109,6 @@ The browser calls seven surfaces. All but Core's agent list are owner-only:
   each web call, read from KiroCrew's own permission settings.
 - `/api/apps/venture-control/web-switch` (GET and POST): the per-role web switch.
 - Core's `/api/sel/events?limit=1000` (GET, owner-only in Core): the Web activity view.
-- Core's `/api/agents/installed` (GET; Core does not limit it to the owner): the
-  "Apple team app" line.
 
 `/api/app-projections/agents` is also in `permissions.api`; the page source does not
 call it. It is kept because the repo-level `tools/verify_single_venture.py` pins this exact
@@ -127,9 +121,7 @@ log). Writes require the dashboard owner, an enabled app and Core's origin check
 ## Sidebar folders
 
 `setup/session-folders.json` declares the Venture folder tree: Venture,
-Conductor and the department folders of `workspace/layout.v1.json`, except
-`Web & AWS Engineering/AWS & Deployment` (its agent, `aws-agent`, belongs to the
-aws-operations app). A
+Conductor and the department folders of `workspace/layout.v1.json`. A
 `kirocrew-conductor` chat creates them when you send
 `Set up session folders for venture-control.` It only creates missing folders
 and never moves or deletes anything. Then open Workspace setup in the app to

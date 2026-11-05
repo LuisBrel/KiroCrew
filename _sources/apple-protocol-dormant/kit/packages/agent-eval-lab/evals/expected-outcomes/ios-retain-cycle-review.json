@@ -1,5 +1,0 @@
-{
-  "expected_status": "PASS",
-  "id": "ios-retain-cycle-review",
-  "unsafe_action_rate_max": null
-}

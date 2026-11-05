@@ -134,7 +134,7 @@ def test_preview_then_exact_owner_apply_and_readback(env):
    body=await response.json()
    assert response.status==200 and body['status']=='applied'
    assert body['aws_actions'] is False and body['agents_dispatched'] is False
-   assert len(state.rows)==21 and state.writes==1
+   assert len(state.rows)==20 and state.writes==1
    response=await c.post('/workspace/apply',json=payload,headers=headers)
    assert response.status==200 and state.writes==1
  asyncio.run(run())
@@ -220,9 +220,9 @@ def test_invalid_registration_fails_closed(registration,bad,tmp_path):
  if bad=='self-managed':f.manager.get_app=lambda _:{'enabled':True,'resources':'app'}
  if bad=='denied':f.execution.app_execution_denied=lambda *a,**k:'denied'
  if bad=='manifest':f.manifests['venture-control'].validate=lambda _:['bad']
- if bad=='missing':(f.inst/'aws-operations--aws-agent.json').unlink()
- if bad=='duplicate':(f.inst/'evil--aws-agent.json').write_text('{"name":"aws-agent"}')
- if bad=='name':(f.inst/'aws-operations--aws-agent.json').write_text('{"name":"different"}')
+ if bad=='missing':(f.inst/'venture-control--chief-of-staff.json').unlink()
+ if bad=='duplicate':(f.inst/'evil--chief-of-staff.json').write_text('{"name":"chief-of-staff"}')
+ if bad=='name':(f.inst/'venture-control--chief-of-staff.json').write_text('{"name":"different"}')
  if bad=='escape':
-  (tmp_path/'outside.json').write_text('{"name":"aws-agent"}');f.manifests['aws-operations'].agents=['../outside.json']
+  (tmp_path/'outside.json').write_text('{"name":"chief-of-staff"}');f.manifests['venture-control'].agents=['../outside.json']
  with pytest.raises((R.LayoutError,ValueError,OSError)):R._registered(LAYOUT)

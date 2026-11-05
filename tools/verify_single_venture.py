@@ -34,10 +34,7 @@ def check(root: Path, *, require_build=False, core_root: Path|None=None):
   # GET /api/sel/events (owner-only in Core), behind the Web activity view. Never a write grant.
   '/api/apps/venture-control/permission-probe','/api/sel/events',
   # R20 W3b: the owner-only web switch (GET state, POST one role or all off), Venture's own namespace.
-  '/api/apps/venture-control/web-switch',
-  # R20 W5: ONE Core read, GET /api/agents/installed (Core's installed-agent list, GET only), behind
-  # the "Apple team app: present / not present / unknown" line. Never a write grant.
-  '/api/agents/installed'}
+      '/api/apps/venture-control/web-switch'}
  if set(manifest['permissions']['api'])!=expected_api:raise ValueError('unexpected API scope')
  if manifest.get('minKiroCrewVersion')!='0.8.0':raise ValueError('reviewed native API floor is missing')
  for k in ('network','spawn','cron','storage'):
@@ -95,7 +92,7 @@ def check(root: Path, *, require_build=False, core_root: Path|None=None):
   if row['app']!='venture-control' or row['toolBindingState']!='unbound' or row['declaredToolAccess']!=read(app/row['agentPath']).get('tools'):raise ValueError('roster invents runtime authority')
   if hashlib.sha256((app/row['agentPath']).read_bytes()).hexdigest()!=row['sourceSha256']:raise ValueError('roster digest drift')
  layout=read(app/'workspace/layout.v1.json')
- if {n['app'] for n in layout['nodes']}-{'venture-control','aws-operations'}:raise ValueError('layout still requires split Venture packages')
+ if {n['app'] for n in layout['nodes']}-{'venture-control'}:raise ValueError('layout still requires split Venture packages')
  if any(n['agent'] not in names for n in layout['nodes'] if n['app']=='venture-control'):raise ValueError('folder default absent from package')
  for module in ('research','finance'):
   if not (app/'modules'/module/'module-source-manifest.v0.json').is_file():raise ValueError('module provenance missing')

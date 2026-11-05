@@ -37,13 +37,13 @@ def evidence(inv):
  owner={d['id']:d['owner'] for d in CATALOG['domains']}
  return [dict(target=g['target'],check=g['check'],candidate_sha=inv['candidate_sha'],
               scope_sha256=C.sha(by_id[g['target']]),status='PASS',observed_at=NOW.isoformat(),
-              reviewer=owner.get(g['check'].split('/')[0],'aws-agent'),implementer='different-implementer',
+              reviewer=owner.get(g['check'].split('/')[0],'engineering-platform-lead'),implementer='different-implementer',
               artifact_sha256='b'*64,receipt='host-receipt-not-authenticated-in-tests',exception_reason='')
          for g in missing]
 
 def test_one_workspace_and_coverage_counts():
  # R21 2026-10-08: + Product & Design/Apple, Operations & Admin, People & Contractors, Data & Metrics.
- assert len(LAYOUT['nodes'])==21
+ assert len(LAYOUT['nodes'])==20
  assert [n['key'] for n in LAYOUT['nodes'] if not n['parent']]==['venture']
  assert len(CATALOG['domains'])==18
  assert sum(len(d['checks']) for d in CATALOG['domains'])==87
@@ -54,7 +54,7 @@ def test_one_workspace_and_coverage_counts():
 def test_empty_and_repeat_layout_are_deterministic():
  a=L.plan_layout([],LAYOUT,registered=registered())
  b=L.plan_layout([],LAYOUT,registered=registered())
- assert a==b and len(a['after'])==21
+ assert a==b and len(a['after'])==20
  c=L.plan_layout(a['after'],LAYOUT,registered=registered())
  assert c['after']==a['after'] and c['changes']==[]
  assert a['execution_authorized'] is False
@@ -63,15 +63,13 @@ def test_empty_and_repeat_layout_are_deterministic():
 def test_all_existing_roots_are_under_respective_group():
  before=[{'id':'r','name':'Venture Research','owner_app':'venture-research','parent_id':'','default_agent':'research-opportunity-lead','custom':'keep'},
          {'id':'f','name':'Venture Finance','owner_app':'venture-finance','parent_id':'','default_agent':'finance-lead'},
-         {'id':'a','name':'AWS operations','owner_app':'aws-operations','parent_id':'','default_agent':'aws-agent'},
          {'id':'c','name':'Prior venture control','owner_app':'venture-control','parent_id':'','default_agent':'chief-of-staff'},
          {'id':'child','name':'saved work','owner_app':'venture-research','parent_id':'r'}]
- p=L.plan_layout(before,LAYOUT,registered=registered(),anchors={'venture':'c','research':'r','finance':'f','aws-deploy':'a'})
+ p=L.plan_layout(before,LAYOUT,registered=registered(),anchors={'venture':'c','research':'r','finance':'f'})
  out={r['id']:r for r in p['after']}
  groups={r['workspace_key']:r['id'] for r in p['after'] if 'workspace_key' in r}
  assert groups['venture']=='c' and groups['research']=='r' and groups['finance']=='f'
  assert out['r']['parent_id']=='c' and out['f']['parent_id']=='c'
- assert out['a']['parent_id']==groups['web-aws']
  assert out['child']['parent_id']=='r' and out['r']['custom']=='keep'
  assert before[0]['parent_id']==''
 
@@ -82,7 +80,7 @@ def test_explicit_adoption_preserves_name_default_and_hidden_state():
  p=L.plan_layout(before,LAYOUT,registered=registered(),adoptions={'research':'r'})
  row=next(r for r in p['after'] if r['id']=='r')
  assert row['name']=='My market lab' and row['hidden'] is True and row['default_agent']==n['agent']
- assert len(p['after'])==21
+ assert len(p['after'])==20
 
 
 @pytest.mark.parametrize('bad',[None,{},[False],[{'id':[]}],[{'id':'x'},{'id':'x'}],[{'id':'x','parent_id':'missing'}],[{'id':'x','parent_id':'x'}]])
@@ -132,7 +130,7 @@ def test_apply_requires_native_approval_and_is_idempotent():
   assert state.rows==[]
   await apply(state,p,authorize=AsyncMock(return_value=True))
   await apply(state,p,authorize=AsyncMock(return_value=True))
-  assert state.writes==1 and len(state.rows)==21
+  assert state.writes==1 and len(state.rows)==20
  asyncio.run(run())
 
 

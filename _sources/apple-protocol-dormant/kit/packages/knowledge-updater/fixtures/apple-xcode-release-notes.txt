@@ -1,1 +1,0 @@
-Xcode release notes fixture\nOffline metadata fixture for deterministic tests. No remote prose is reproduced.\n

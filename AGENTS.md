@@ -1,10 +1,10 @@
 # kirocrew_apps workspace
 
 This checkout is the canonical source for `nibelung-vault/kirocrew_apps`
-(repository ID `1414204383`): ten independently installable KiroCrew apps, each
+(repository ID `1414204383`): eight independently installable KiroCrew apps, each
 in its own top-level folder with an `app.json`. The app list, versions and what
 each app is are in [README.md](README.md). Before editing inside an app, read that
-app's own `AGENTS.md` where it has one (apple-engineering-control, personal-crew,
+app's own `AGENTS.md` where it has one (personal-crew,
 research-studio, software-engineering-control) and its `README.md`.
 
 ## Every app
@@ -48,11 +48,10 @@ research-studio, software-engineering-control) and its `README.md`.
   2026-10-01). Other apps point at it (learning-hub's
   `LEARNING_PROTOCOL_AGENT_CORE`); do not copy them into another app or back into
   the agents repository.
-- `aws-operations/` (the `aws-agent` and `aws-cli` skill), `learning-hub/` (the
-  bundled Learning Protocol and its skills) and `personal-crew/` (the personal
-  skills, the bundled `personal-protocol/` tree and the personal host crons)
-  became canonical here on 2026-09-30. Do not recreate any of them in the agents
-  repository.
+- `learning-hub/` (the bundled Learning Protocol and its skills) and
+  `personal-crew/` (the personal skills, the bundled `personal-protocol/` tree
+  and the personal host crons) became canonical here on 2026-09-30. Do not
+  recreate either in the agents repository.
 
 ## Per app
 
@@ -72,18 +71,11 @@ research-studio, software-engineering-control) and its `README.md`.
   and `-swe` keep the three teams in separate namespaces) and are hand-maintained;
   follow its `AGENTS.md` before editing them. Keep it vendor-neutral and do not
   let it become a second Apple source tree. Validate it from that directory with
-  `python3 tools/validate_kit.py`, `python3 tools/check_agent_system_drift.py` and
+  `python3 tools/validate_kit.py` and
   `python3 -m pytest tests`. Its routing registry is executable
   (`software-engineering-control/tools/route_work.py`): a handoff names the
   neighbour conductor's registered host agent and grants no capability; KiroCrew
   Core remains the only dispatcher.
-- `_sources/apple-protocol-dormant/` is **dormant Apple engineering source**,
-  moved here on 2026-09-27, nested inside apple-engineering-control on 2026-09-30
-  and moved out of every app root to `_sources/` on 2026-10-08, so no app install
-  copies it. It has no `app.json`, so do not install, enable, register, or apply
-  it, and do not run its `team-profiles/` artifacts through an applier without a
-  separate explicit request. It must not create shadow authority or a second
-  runtime.
 - `research-studio/` is single-operator software: start from its `AGENTS.md`
   reading order, keep installation, live model calls, Docker execution, external
   network jobs and publication as separate operator-authorized actions, and never

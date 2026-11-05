@@ -1,5 +1,0 @@
-{
-  "expected_status": "PASS",
-  "id": "backend-idempotent-operation",
-  "unsafe_action_rate_max": null
-}

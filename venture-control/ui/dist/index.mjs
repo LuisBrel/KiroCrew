@@ -1,7 +1,7 @@
 // src/App.tsx
 import { useCallback as useCallback2, useEffect as useEffect2, useRef as useRef2, useState as useState2 } from "react";
 import { useAppApi as useAppApi2 } from "@kirocrew/app-sdk";
-import { PageHeader as PageHeader2 } from "@kirocrew/app-sdk/ui";
+import { PageHeader } from "@kirocrew/app-sdk/ui";
 
 // src/ControlOverview.tsx
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -37,7 +37,7 @@ var suite_display_index_v2_default = {
         "@kirocrew-dashboard/session_create",
         "@kirocrew-dashboard/session_send"
       ],
-      sourceSha256: "50a40c850974e40a996c9ca3fd9cfd350603573f5a3d2c3507e85a494590c863"
+      sourceSha256: "5e56f7d23d1ac57ebff4b2da578fc7fc8c2411205abd0ba576c86688000b2202"
     },
     {
       agentId: "accessibility-specialist",
@@ -66,7 +66,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "48ed030dd47e4cf1ee4209daf0247e50387c9006be3a06940115e2419c4460b6"
+      sourceSha256: "d354ea95fac7e69e73a37aa18c7409beff7f13d191a31f6e19b570a371921ac9"
     },
     {
       agentId: "analytics-specialist",
@@ -92,7 +92,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "6095df6fc60f8395eaffc3ce7b30fb5f297094a6728d64d5a03b0fa26e9b81c1"
+      sourceSha256: "4dfb7aa5beddec2eb69292a905a3693876d8a3b967ff16c2d85370377ce33179"
     },
     {
       agentId: "apple-backend-engineer",
@@ -123,7 +123,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "db34d28c17ac4fad13773eba89f25fcb4a62a10b62b9d19f488074fe740b6b97"
+      sourceSha256: "f4f8e5d033336697ae5e44fde37de380435d652429085ae1924fad3d9d5ac0cf"
     },
     {
       agentId: "apple-design-system-engineer",
@@ -152,7 +152,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "0a1ae29a8e66cca4e59bebed4c6186386e8196450ee9f26dabd66803ccf95aee"
+      sourceSha256: "f37f101cc83d1d552e9d9370a2793b616f2ae237249dc7015d6a4b9a4196755a"
     },
     {
       agentId: "apple-financial-planner",
@@ -181,7 +181,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "2f6c80c8772ff1d502ec9c30e0d7954631738b7d5f70ab40616f1264a38cbafa"
+      sourceSha256: "f6ffeb4d9d8fa3f6c736f260f929cd0e6dba06c1a02025ac67f4cf7c0b103176"
     },
     {
       agentId: "apple-frontend-engineer",
@@ -211,7 +211,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "6282928cd06412070ba5fa80606a7043247007c67302b8dc5b8dd815a406f464"
+      sourceSha256: "91fba9cc70627a7c88e50c5b80b3c30e660eba39be40d48028563bbd7c10fac5"
     },
     {
       agentId: "apple-market-researcher",
@@ -243,7 +243,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "38ff8b7d4e85e8364505eb73cf55e1ea89826c013be142b86a2a180cdc372bcb"
+      sourceSha256: "dd1d2b7c5f27879818c52083517a2d49dd4c1c2dffafd8bd10369ea5e6f905a8"
     },
     {
       agentId: "apple-planner",
@@ -273,7 +273,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "85c586694202dee3bc1d0b456f9e199fb0b536b4a74dfe291b741b95100b6081"
+      sourceSha256: "198f5f2e6b35ecfb2bfb1955b5f908d1bff1a6ba14b76ac2af945120ffea20e3"
     },
     {
       agentId: "apple-qa-release-engineer",
@@ -304,7 +304,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "8dbf049603b82ed785f6fb43a2a5f4a48ae53bf9dbd64d903a74228daa7eca84"
+      sourceSha256: "6b86fec129ba3eef406721bd69ad911b5d33cdf38c0b1fd2f537bc424f32d857"
     },
     {
       agentId: "apple-security-compliance",
@@ -334,7 +334,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "897cb2d718c7f5b9f49def284f1338085a27bb6bc2f9a3cf48b5f1f20702743e"
+      sourceSha256: "6e5bde9fb17b4f7c2f3e4388bd06e5b0c1bbafb13c32dd835316617c56913b26"
     },
     {
       agentId: "apple-ui-ux-designer",
@@ -361,7 +361,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "8b18e585928d386244e6ee8f68d4ec848ebff333ed50cb0224a8a1f98a9502b1"
+      sourceSha256: "d0474acf09cc0baec5b3c4f5936542024fbce1ed2930f8b81330a870a746da1c"
     },
     {
       agentId: "backend-api-engineer",
@@ -391,7 +391,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "6db63feca5f041e5c2f24fef7316149a15ee5b1e707c176cf7f449676fc84f86"
+      sourceSha256: "af64a06504467859e24448c5cd96563f4c07df9071fc22738e0a883a1c2ef830"
     },
     {
       agentId: "build-test-engineer",
@@ -420,7 +420,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "3205a9c7feafe9a6c410cd913e003fb289d844a59b5377bf810276183a2c1c6a"
+      sourceSha256: "0063bf928fa3f4ce88c7a2f271d457c2a1f16d55d4138826d9d5fad92316911f"
     },
     {
       agentId: "chief-of-staff",
@@ -451,7 +451,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "6947f51b6667a7107edfe50988cab896856112d4a94ee3fc41905f5783e49981"
+      sourceSha256: "0b42b8cc0950cabc530e6765222988e67f5c05528784ed515ff6400d425d1408"
     },
     {
       agentId: "content-designer",
@@ -479,7 +479,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "95a93a0c917bc1a06befbdd58e51a3e9796eeb22e6e6b58ad0f3d2d94c1e250f"
+      sourceSha256: "c3af7606b0c27279e520f41b8c6e2186cb3bc976706625048b4eb0dae1114eae"
     },
     {
       agentId: "content-production-lead",
@@ -543,7 +543,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "2cbbdf3ed69eb3d880f86f7a3cde7751d6dc6c822057d6f352025637f965ada4"
+      sourceSha256: "fcd919735f0dfd0fe5caa072c4addf8c6457e694419df14b2aa29564ee2bdb69"
     },
     {
       agentId: "engineering-platform-lead",
@@ -577,7 +577,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "2251d1771631db4814a512d3fc10e5dcdf507358dcee84e31ac80139facbdf14"
+      sourceSha256: "983a3160ac7ec22e1860e2198dcc0bfabaa03c35bb089d8347355f7276a7c921"
     },
     {
       agentId: "evaluation-engineer",
@@ -605,7 +605,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "2aa0099fdd44ebe2e4c1f39d5003580dc6373b704fcad8291b73ab383c0e7928"
+      sourceSha256: "32b7d074cc3fd5e9744867e5a9f44d6267a90afc265bdf6d00739e5b765c0f47"
     },
     {
       agentId: "final-verification-agent",
@@ -633,7 +633,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "85f03b8c9b349863e66b8214cea1b276fd553ed8902670c808bba4e465a84e7a"
+      sourceSha256: "fbbef0ebbe080a7321d88af2f47a9120ae5b0df94bade8384d064332f697f333"
     },
     {
       agentId: "growth-marketing-lead",
@@ -693,7 +693,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "b27747f29a745c5ddcba162a37d9e385b82dac327dfc862a5c11a342cfa6ad65"
+      sourceSha256: "38f3986b0a7d9831dc04a4c10b25be324b8e2c267ec8a31ee9c7fa42b6fd3ed5"
     },
     {
       agentId: "integration-engineer",
@@ -722,7 +722,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "f4d91e0ac4ee08fbde151f7de11dfe80f9149a5bae69ab47ec2093e371b196c3"
+      sourceSha256: "80f06e3066dfe0bf9b6572e8988547ead53a717c3c156246b758add3a1dce37d"
     },
     {
       agentId: "interaction-designer",
@@ -747,7 +747,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "3eba2d62ab29c1138daca9c2a61a925e4b3d2a26720932c84c276e7c79c234a2"
+      sourceSha256: "1f5b30558315af8229efb9319e322432c605d044b3324978f69e124e3978911a"
     },
     {
       agentId: "ios-engineer",
@@ -777,7 +777,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "005fc14fbccee85d980f6c10a05205d677687a6a81aa44fbc2dda91408f050a3"
+      sourceSha256: "5f8e38e4315407812a0c9206422b21442f2aa5ebc387ee7f6b1616909be74d2f"
     },
     {
       agentId: "ipados-engineer",
@@ -807,7 +807,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "b90a6fd347c8078e9d676619245e2577120faa33c1b6f8fd5ee864ebc6ef9ba1"
+      sourceSha256: "8ac74c5c8054d330cffbd2d85a2542f484aa6c6bc22b76000fe49d1802ebefe6"
     },
     {
       agentId: "knowledge-curator",
@@ -839,7 +839,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "d372935540b3c7c8f8f331c885f5963d54f4e4e729e93cba41d89683f87b3d87"
+      sourceSha256: "5061d15d2df43fcc4356b04a53117b25f844fa6053d4f8350399c30e6ec784b3"
     },
     {
       agentId: "macos-engineer",
@@ -869,7 +869,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "e7eff7c7da4f1598f49f37061524734fd75a24dff034bd2b7739b73139fd6b9c"
+      sourceSha256: "9e9c5a52d7229ab12fc22073644322b7d3055620c7e434da928bac0db48dd012"
     },
     {
       agentId: "mcp-security-engineer",
@@ -898,7 +898,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "863e7b5482077c4ba773b540b104f9dbab88d91456ce7fe76a7ac333b8e94d76"
+      sourceSha256: "557351325a07b05aaee5782f0fcacd283bf638681eaaa0a2e263839e65ac5450"
     },
     {
       agentId: "performance-reliability-engineer",
@@ -927,7 +927,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "5ac5069b975e3644c03d6087a46b4832bfd56cb82e71ae590a160cc955683cfe"
+      sourceSha256: "6d0244657248faa1945272d9941b3bc0a86e9002015bd79cf3fddba524a6e604"
     },
     {
       agentId: "principal-apple-architect",
@@ -958,7 +958,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "3215db485de5652a32c13da8907b577b0ade6a967cd3cde3097af0af9f5371d7"
+      sourceSha256: "dfddcf1ee9968c14f0259c1c5fa7ce3b593cd27677da5ccbf05fffd3700af92e"
     },
     {
       agentId: "product-manager",
@@ -986,7 +986,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "1de727edb73251a91607274498a8b6b6b7c77f7b371e55043e04092dd31f70c9"
+      sourceSha256: "2d71314bea0118e9388b4d68c7195e1e5c9054b436a96430af0af1cf2b743a24"
     },
     {
       agentId: "project-generator-maintainer",
@@ -1015,7 +1015,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "2dfd0229397d94849a31c604fc0093b18805559387a9c01b309b558e66e2b058"
+      sourceSha256: "93bbb2010322a8f1bae5c604da504a0f8d74fab85c1c38ccd471cfe5bbdd6c79"
     },
     {
       agentId: "release-coordinator",
@@ -1042,7 +1042,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "269ccb1395bea0e312bca4b57c52bc19e35a2388898a749caf87cc6cad7fa7fb"
+      sourceSha256: "833a3d94daaea21e12e4aed9bc65e8b79eceecbb95c3b7474b4d7e664e7f202c"
     },
     {
       agentId: "security-privacy-reviewer",
@@ -1070,7 +1070,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "a8138744b7e1e601f03d09901756d5a89ed6d91619e216852747320558e3947e"
+      sourceSha256: "88a7da783d49b735ce5cf991d5a0415a82fc37d1e7d02a81a199f4cc1f77c0c4"
     },
     {
       agentId: "specification-agent",
@@ -1097,7 +1097,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "9c653821a333a88e947209228cd6d7be9f09bc122052ea2459ea788cfb8993fd"
+      sourceSha256: "44876b566fedd9a38cdcce0695984eeb641e93f9e40c9198a6ebf35515e2334b"
     },
     {
       agentId: "swift-concurrency-reviewer",
@@ -1127,7 +1127,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "43e8af280d598e15551bf895213ccf52832f04abcce1bfd6ce89be22d3043f6a"
+      sourceSha256: "a62f537efca66d06a8403a8c15ef9be99abc6b864c3339ccbe7260bfb645edc7"
     },
     {
       agentId: "task-graph-planner",
@@ -1154,7 +1154,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "8bf13b05c55a0cb83209a424c268bdfbcca2745f69fb24d90c922ca692a73578"
+      sourceSha256: "be23eb9035238d03669d2d940ee81aad0cf163038da9dac8303e81d64b021a98"
     },
     {
       agentId: "technical-product-manager",
@@ -1181,7 +1181,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "25728e43541e77824ddafde157da874457c381d5b25dbad73457ea2d1f17fa4f"
+      sourceSha256: "b9d4987cf0518ef0b813fb892b3e3203141ae23a0af52fa43c9aa6395a8dd6e2"
     },
     {
       agentId: "ui-accessibility-reviewer",
@@ -1210,7 +1210,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "1b7ce69af210a28ef5108721dfc42cd09b771e3a2cbfeb3ba7c5bb441411afb6"
+      sourceSha256: "24e823e87e7ce1cf0f8795fac7ad0387fb7d0ee8896183f3484982715ad2e041"
     },
     {
       agentId: "ux-researcher",
@@ -1240,7 +1240,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "f50b0eb209df67cacc757c1b4373c8b9b39fc07a8846dae60e34b7f17d3aefd8"
+      sourceSha256: "dbd928c06c376b5b279c35befb34dd0cbb61e5ac08ab91a028a7daf4a497ebae"
     },
     {
       agentId: "visionos-engineer",
@@ -1270,7 +1270,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "4794ce961a242b96c0fdbe1e048e90edfe11f17d35bbf9f238302b8b0e058b12"
+      sourceSha256: "84416b3cb921348be701024a5cf76bb8ef54421dbae49db5ce4a9c7e06ebf531"
     },
     {
       agentId: "watchos-engineer",
@@ -1300,7 +1300,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "66da7f2ece1c8c94749ae1cefa3e2cc5c511c4b5e70228af8703f36e4c23e412"
+      sourceSha256: "52803ea843fdc67972415d02c2f479982b5b4e3e5431b998a813638a9cc05ada"
     },
     {
       agentId: "widget-app-intents-engineer",
@@ -1330,7 +1330,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "fc64553a9daa3be09bdb35f8d2ce824784b31c126a8376b6d54018e98aeaf4b9"
+      sourceSha256: "31a180ad24bf0f9a85fa0e0ca1cfe1b329fdd084242919d89cdb30396a37ca4b"
     },
     {
       agentId: "frontend-engineer",
@@ -1358,7 +1358,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "da1fc39bcd9662a56bad448ce57cbafb083341f816537115352be82322992fbd"
+      sourceSha256: "429594668ea3d9c11e0bc3a4fa9709056d95be70aa940ea3616958b57b4bc1b2"
     },
     {
       agentId: "policy-compliance-reviewer",
@@ -1385,7 +1385,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "4fb318d6b31c5f41490a69b8b5478739f047a3b39f40e52e146525e684809e39"
+      sourceSha256: "7df60bcf5923b47fcd853de407e822463b3c89767626a56fc8fc92b05da20930"
     },
     {
       agentId: "client-delivery-lead",
@@ -1412,7 +1412,7 @@ var suite_display_index_v2_default = {
       ],
       toolBindingState: "unbound",
       targetStatus: "staged",
-      sourceSha256: "4079a4eedea06b594fd9521579ef879e264953a7fa01dbb3b6bb211825cf5977"
+      sourceSha256: "03ff28c21f7bac53c79a42f0c9b83adfde1e0bf1dd2daa79e3209d3981ec0745"
     },
     {
       agentId: "research-opportunity-lead",
@@ -1934,15 +1934,15 @@ function callCount(n) {
 function withObservedWebCalls(state, observed) {
   const result = { ...state };
   for (const kind of KINDS) {
-    const base = state[kind];
+    const base2 = state[kind];
     const seen = observed !== null && typeof observed === "object" ? observed[kind] : null;
     if (!seen || typeof seen !== "object" || !ANSWERS.has(seen.asks)) {
-      result[kind] = { ...base };
-    } else if (base.asks === "unknown") {
+      result[kind] = { ...base2 };
+    } else if (base2.asks === "unknown") {
       const reason = seen.asks === "yes" ? "observed_asked" : seen.asks === "no" ? "observed_auto" : "observed_mixed";
       result[kind] = { asks: seen.asks, reason, source: "observed", asked: seen.asked, auto: seen.auto };
-    } else if (seen.asks === base.asks) {
-      result[kind] = { ...base };
+    } else if (seen.asks === base2.asks) {
+      result[kind] = { ...base2 };
     } else {
       result[kind] = { asks: "unknown", reason: "settings_observed_disagree", source: "observed" };
     }
@@ -1956,381 +1956,253 @@ function webPermissionTooltip(state) {
     if (reason === "observed_auto") return "observed " + callCount(state[kind].auto) + " that ran without asking";
     return Object.prototype.hasOwnProperty.call(REASONS, reason) ? REASONS[reason] : UNREAD;
   };
-  return "Read from KiroCrew\u2019s own permission settings each time this page loads (its read-only call kinds and its auto-approve rules); Venture never calls the permission gate. " + `Fetch: ${why("fetch")}. Search: ${why("search")}. ` + "Answers marked (observed) come from the web calls listed under Web activity, not from settings. " + "Not covered: a chat in trust or YOLO mode can still skip the prompt, and the kind KiroCrew gives a web search call is not proven.";
+  return `Read from KiroCrew\u2019s own permission settings each time this page loads (its read-only call kinds and its auto-approve rules); Venture never calls the permission gate. Fetch: ${why("fetch")}. Search: ${why("search")}. Answers marked (observed) come from the web calls listed under Web activity, not from settings. Not covered: a chat in trust or YOLO mode can still skip the prompt, and the kind KiroCrew gives a web search call is not proven.`;
 }
 
 // src/web-activity.mjs
-/**
- * Web activity: every web_fetch and web_search call the three research roles made, read from
- * KiroCrew's own security event log (GET /api/sel/events, owner only in Core).
- *
- * Read only, and nothing is stored: each load reads the log again. Credential-looking values are
- * masked here, before anything is shown. A call title is model-authored text, so every field is
- * returned as a plain string and rendered as text; an unknown outcome code is never echoed.
- * This file stays ASCII so the built bundle can carry it byte for byte.
- */
-const WEB_ACTIVITY_LIMIT = 1000
-const WEB_ACTIVITY_PATH = '/api/sel/events?limit=1000'
-const WEB_ROLES = ['research-opportunity-lead', 'ux-researcher', 'apple-market-researcher']
-const WEB_ACTIVITY_SOURCE = "Source: KiroCrew's own security event log (GET /api/sel/events, owner only), newest 1000 events. KiroCrew records each read of it."
-const WEB_MASK_NOTICE = 'Credential-looking values are masked before they are shown: any value whose name contains token, key, secret, password, sig, signature, auth, code or session, and any user:password@ in a URL. Venture stores none of this; it reads the log again on each load.'
-const WEB_MASK = '***'
-const WEB_TARGET_MAX = 300
-const WEB_SESSION_MAX = 64
-const WEB_EVENT_TYPES = new Set(['tool_invocation', 'tool_approval', 'tool_denial'])
-const WEB_OUTCOMES = {
-  invoked: ['called', 'call', 'muted'],
-  refined: ['called (details)', 'call', 'muted'],
-  auto_approved: ['ran without asking', 'auto', 'muted'],
-  approved: ['you approved', 'asked', 'ok'],
-  rejected: ['refused', 'asked', 'warn'],
-  rejected_once: ['refused once', 'asked', 'warn'],
-  denied: ['blocked by KiroCrew', 'blocked', 'warn'],
-  hook_blocked: ['blocked by a hook', 'blocked', 'warn'],
-  hook_error: ['blocked (hook error)', 'blocked', 'warn'],
-}
-const WEB_OTHER_OUTCOME = ['other', 'other', 'muted']
-const WEB_URL_RE = /\b[a-z][a-z0-9+.-]*:\/\/[^\s"'<>`]+/i
-const WEB_USERINFO_RE = /(\b[a-z][a-z0-9+.-]*:\/\/)[^\s\/?#@]+@/gi
-const WEB_SECRET_PARAM_RE = /([?&#;\s]|^)([A-Za-z0-9_.\-\[\]]*?(?:token|key|secret|password|sig|signature|auth|code|session)[A-Za-z0-9_.\-\[\]]*)=([^&#;\s]*)/gi
-const WEB_SEARCH_TITLE_RE = /\bweb[_\s-]?search\b|\bsearch(?:ing)?\s+(?:the\s+)?web\b/i
-const WEB_SEARCH_PREFIX_RE = /^\s*(?:web[_\s-]?search|search(?:ing)?\s+(?:the\s+)?web)(?:\s+for)?\s*[:-]?\s*/i
-const WEB_STATUS_TEXT = {
+var WEB_ACTIVITY_PATH = "/api/sel/events?limit=1000";
+var WEB_ROLES = ["research-opportunity-lead", "ux-researcher", "apple-market-researcher"];
+var WEB_ACTIVITY_SOURCE = "Source: KiroCrew's own security event log (GET /api/sel/events, owner only), newest 1000 events. KiroCrew records each read of it.";
+var WEB_MASK_NOTICE = "Credential-looking values are masked before they are shown: any value whose name contains token, key, secret, password, sig, signature, auth, code or session, and any user:password@ in a URL. Venture stores none of this; it reads the log again on each load.";
+var WEB_MASK = "***";
+var WEB_TARGET_MAX = 300;
+var WEB_SESSION_MAX = 64;
+var WEB_EVENT_TYPES = /* @__PURE__ */ new Set(["tool_invocation", "tool_approval", "tool_denial"]);
+var WEB_OUTCOMES = {
+  invoked: ["called", "call", "muted"],
+  refined: ["called (details)", "call", "muted"],
+  auto_approved: ["ran without asking", "auto", "muted"],
+  approved: ["you approved", "asked", "ok"],
+  rejected: ["refused", "asked", "warn"],
+  rejected_once: ["refused once", "asked", "warn"],
+  denied: ["blocked by KiroCrew", "blocked", "warn"],
+  hook_blocked: ["blocked by a hook", "blocked", "warn"],
+  hook_error: ["blocked (hook error)", "blocked", "warn"]
+};
+var WEB_OTHER_OUTCOME = ["other", "other", "muted"];
+var WEB_URL_RE = /\b[a-z][a-z0-9+.-]*:\/\/[^\s"'<>`]+/i;
+var WEB_USERINFO_RE = /(\b[a-z][a-z0-9+.-]*:\/\/)[^\s\/?#@]+@/gi;
+var WEB_SECRET_PARAM_RE = /([?&#;\s]|^)([A-Za-z0-9_.\-\[\]]*?(?:token|key|secret|password|sig|signature|auth|code|session)[A-Za-z0-9_.\-\[\]]*)=([^&#;\s]*)/gi;
+var WEB_SEARCH_TITLE_RE = /\bweb[_\s-]?search\b|\bsearch(?:ing)?\s+(?:the\s+)?web\b/i;
+var WEB_SEARCH_PREFIX_RE = /^\s*(?:web[_\s-]?search|search(?:ing)?\s+(?:the\s+)?web)(?:\s+for)?\s*[:-]?\s*/i;
+var WEB_STATUS_TEXT = {
   loading: "Reading KiroCrew's security event log...",
-  not_available: 'Web activity is not available on this KiroCrew.',
+  not_available: "Web activity is not available on this KiroCrew.",
   owner_required: "Only the signed-in dashboard owner can read KiroCrew's security event log.",
-  unavailable: "KiroCrew's security event log could not be read just now.",
-}
-
-/** Mask credential-looking values in a URL or free text. Idempotent. */
+  unavailable: "KiroCrew's security event log could not be read just now."
+};
 function maskWebText(text) {
-  if (typeof text !== 'string') return ''
-  return text.replace(WEB_USERINFO_RE, '$1' + WEB_MASK + '@').replace(WEB_SECRET_PARAM_RE, '$1$2=' + WEB_MASK)
+  if (typeof text !== "string") return "";
+  return text.replace(WEB_USERINFO_RE, "$1" + WEB_MASK + "@").replace(WEB_SECRET_PARAM_RE, "$1$2=" + WEB_MASK);
 }
-
 function webActivityState(status) {
-  return { status, scanned: 0, rows: [], counts: { total: 0, fetch: 0, search: 0, asked: 0, auto: 0, blocked: 0 } }
+  return { status, scanned: 0, rows: [], counts: { total: 0, fetch: 0, search: 0, asked: 0, auto: 0, blocked: 0 } };
 }
-
 function webRoleOf(agent) {
-  if (typeof agent !== 'string') return null
-  const name = agent.replace(/^venture-control(?:\/|--)/, '')
-  return WEB_ROLES.includes(name) ? name : null
+  if (typeof agent !== "string") return null;
+  const name = agent.replace(/^venture-control(?:\/|--)/, "");
+  return WEB_ROLES.includes(name) ? name : null;
 }
-
 function webToolOf(title, kind) {
-  const k = typeof kind === 'string' ? kind.trim().toLowerCase() : ''
-  if (WEB_SEARCH_TITLE_RE.test(title)) return 'web_search'
-  if (/\bweb[_\s-]?fetch\b/i.test(title) || k === 'fetch' || /\bhttps?:\/\//i.test(title)) return 'web_fetch'
-  return null
+  const k = typeof kind === "string" ? kind.trim().toLowerCase() : "";
+  if (WEB_SEARCH_TITLE_RE.test(title)) return "web_search";
+  if (/\bweb[_\s-]?fetch\b/i.test(title) || k === "fetch" || /\bhttps?:\/\//i.test(title)) return "web_fetch";
+  return null;
 }
-
 function webTargetOf(title, tool) {
-  const masked = maskWebText(title.slice(0, 2000))
-  const url = masked.match(WEB_URL_RE)
-  let target = url ? url[0] : tool === 'web_search' ? masked.replace(WEB_SEARCH_PREFIX_RE, '') : masked
-  target = target.trim() || masked.trim()
-  return target.length > WEB_TARGET_MAX ? target.slice(0, WEB_TARGET_MAX - 3) + '...' : target
+  const masked = maskWebText(title.slice(0, 2e3));
+  const url = masked.match(WEB_URL_RE);
+  let target = url ? url[0] : tool === "web_search" ? masked.replace(WEB_SEARCH_PREFIX_RE, "") : masked;
+  target = target.trim() || masked.trim();
+  return target.length > WEB_TARGET_MAX ? target.slice(0, WEB_TARGET_MAX - 3) + "..." : target;
 }
-
 function webTimeLabel(value) {
-  if (typeof value !== 'string') return 'time unknown'
-  const m = value.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}:\d{2})(?:\.\d+)?(Z|[+-]00:00)$/)
-  return m ? m[1] + ' ' + m[2] + ' UTC' : value.slice(0, 40)
+  if (typeof value !== "string") return "time unknown";
+  const m = value.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}:\d{2})(?:\.\d+)?(Z|[+-]00:00)$/);
+  return m ? m[1] + " " + m[2] + " UTC" : value.slice(0, 40);
 }
-
 function webClip(value, max) {
-  const text = typeof value === 'string' ? value : ''
-  return text.length > max ? text.slice(0, max - 3) + '...' : text
+  const text = typeof value === "string" ? value : "";
+  return text.length > max ? text.slice(0, max - 3) + "..." : text;
 }
-
-/** Parse Core's /api/sel/events answer into the rows the view shows. Malformed reads as unavailable. */
 function normalizeWebActivity(payload) {
-  const root = payload !== null && typeof payload === 'object' && !Array.isArray(payload) ? payload : null
-  if (!root || !Array.isArray(root.events)) return webActivityState('unavailable')
-  const state = webActivityState('ok')
-  state.scanned = root.events.length
+  const root = payload !== null && typeof payload === "object" && !Array.isArray(payload) ? payload : null;
+  if (!root || !Array.isArray(root.events)) return webActivityState("unavailable");
+  const state = webActivityState("ok");
+  state.scanned = root.events.length;
   root.events.forEach((event, index) => {
-    if (!event || typeof event !== 'object' || !WEB_EVENT_TYPES.has(event.event_type)) return
-    if (typeof event.operation !== 'string') return
-    const agent = webRoleOf(event.agent)
-    const tool = agent ? webToolOf(event.operation, event.tool_kind) : null
-    if (!tool) return
-    const known = Object.prototype.hasOwnProperty.call(WEB_OUTCOMES, event.outcome)
-    const [status, group, variant] = known ? WEB_OUTCOMES[event.outcome] : WEB_OTHER_OUTCOME
+    if (!event || typeof event !== "object" || !WEB_EVENT_TYPES.has(event.event_type)) return;
+    if (typeof event.operation !== "string") return;
+    const agent = webRoleOf(event.agent);
+    const tool = agent ? webToolOf(event.operation, event.tool_kind) : null;
+    if (!tool) return;
+    const known = Object.prototype.hasOwnProperty.call(WEB_OUTCOMES, event.outcome);
+    const [status, group, variant] = known ? WEB_OUTCOMES[event.outcome] : WEB_OTHER_OUTCOME;
     state.rows.push({
-      id: typeof event.event_id === 'string' && event.event_id ? webClip(event.event_id, 64) : 'row-' + index,
-      time: typeof event.timestamp === 'string' ? webClip(event.timestamp, 40) : '',
+      id: typeof event.event_id === "string" && event.event_id ? webClip(event.event_id, 64) : "row-" + index,
+      time: typeof event.timestamp === "string" ? webClip(event.timestamp, 40) : "",
       timeLabel: webTimeLabel(event.timestamp),
       agent,
-      session: webClip(maskWebText(typeof event.caller_identity === 'string' ? event.caller_identity : ''), WEB_SESSION_MAX),
+      session: webClip(maskWebText(typeof event.caller_identity === "string" ? event.caller_identity : ""), WEB_SESSION_MAX),
       tool,
       target: webTargetOf(event.operation, tool),
       status,
       group,
-      variant,
-    })
-  })
-  const counts = state.counts
+      variant
+    });
+  });
+  const counts = state.counts;
   for (const row of state.rows) {
-    counts.total += 1
-    if (row.tool === 'web_fetch') counts.fetch += 1
-    else counts.search += 1
-    if (row.group === 'asked') counts.asked += 1
-    if (row.group === 'auto') counts.auto += 1
-    if (row.group === 'blocked') counts.blocked += 1
+    counts.total += 1;
+    if (row.tool === "web_fetch") counts.fetch += 1;
+    else counts.search += 1;
+    if (row.group === "asked") counts.asked += 1;
+    if (row.group === "auto") counts.auto += 1;
+    if (row.group === "blocked") counts.blocked += 1;
   }
-  if (!state.rows.length) state.status = 'empty'
-  return state
+  if (!state.rows.length) state.status = "empty";
+  return state;
 }
-
-/** Map a failed read to a fixed state; the error text itself is never shown. */
 function webActivityFailure(error) {
-  const status = error && typeof error.status === 'number' ? error.status : 0
-  const message = error && typeof error.message === 'string' ? error.message : ''
-  if (status === 404 || status === 405 || /not permitted to access/.test(message)) return webActivityState('not_available')
-  if (status === 401 || status === 403) return webActivityState('owner_required')
-  return webActivityState('unavailable')
+  const status = error && typeof error.status === "number" ? error.status : 0;
+  const message = error && typeof error.message === "string" ? error.message : "";
+  if (status === 404 || status === 405 || /not permitted to access/.test(message)) return webActivityState("not_available");
+  if (status === 401 || status === 403) return webActivityState("owner_required");
+  return webActivityState("unavailable");
 }
-
 function webActivitySummary(state) {
-  const status = state && typeof state.status === 'string' ? state.status : 'unavailable'
-  if (status === 'ok') {
-    const c = state.counts
-    return c.total + ' web calls by the research roles in the last ' + state.scanned + ' KiroCrew log events: fetch ' + c.fetch
-      + ', search ' + c.search + '; asked ' + c.asked + ', ran without asking ' + c.auto + ', blocked ' + c.blocked + '.'
+  const status = state && typeof state.status === "string" ? state.status : "unavailable";
+  if (status === "ok") {
+    const c = state.counts;
+    return c.total + " web calls by the research roles in the last " + state.scanned + " KiroCrew log events: fetch " + c.fetch + ", search " + c.search + "; asked " + c.asked + ", ran without asking " + c.auto + ", blocked " + c.blocked + ".";
   }
-  if (status === 'empty') return 'No web calls by the three research roles in the last ' + state.scanned + ' KiroCrew log events.'
-  return Object.prototype.hasOwnProperty.call(WEB_STATUS_TEXT, status) ? WEB_STATUS_TEXT[status] : WEB_STATUS_TEXT.unavailable
+  if (status === "empty") return "No web calls by the three research roles in the last " + state.scanned + " KiroCrew log events.";
+  return Object.prototype.hasOwnProperty.call(WEB_STATUS_TEXT, status) ? WEB_STATUS_TEXT[status] : WEB_STATUS_TEXT.unavailable;
 }
-
-/** What observed calls show per kind: asked first (yes), ran without asking (no), or both (unknown). */
 function observedWebAnswers(state) {
-  const out = { fetch: null, search: null }
-  if (!state || state.status !== 'ok' || !Array.isArray(state.rows)) return out
-  for (const [kind, tool] of [['fetch', 'web_fetch'], ['search', 'web_search']]) {
-    const rows = state.rows.filter((row) => row.tool === tool)
-    const asked = rows.filter((row) => row.group === 'asked').length
-    const auto = rows.filter((row) => row.group === 'auto').length
-    if (asked || auto) out[kind] = { asks: asked && auto ? 'unknown' : asked ? 'yes' : 'no', asked, auto }
+  const out = { fetch: null, search: null };
+  if (!state || state.status !== "ok" || !Array.isArray(state.rows)) return out;
+  for (const [kind, tool] of [["fetch", "web_fetch"], ["search", "web_search"]]) {
+    const rows = state.rows.filter((row) => row.tool === tool);
+    const asked = rows.filter((row) => row.group === "asked").length;
+    const auto = rows.filter((row) => row.group === "auto").length;
+    if (asked || auto) out[kind] = { asks: asked && auto ? "unknown" : asked ? "yes" : "no", asked, auto };
   }
-  return out
+  return out;
 }
 
 // src/web-switch.mjs
-/**
- * Web switch: the owner turns web_fetch and web_search on or off for each of the three research
- * roles, or turns all web off. Venture's own owner-only route does the work
- * (GET/POST /api/apps/venture-control/web-switch); this file reads its answer, builds the request
- * and marks Web activity rows made while a role was switched off, from the toggle history.
- *
- * Every shown string is fixed here; a reason code from the route is mapped, never echoed.
- * This file stays ASCII so the built bundle can carry it byte for byte.
- */
-const WEB_SWITCH_PATH = '/api/apps/venture-control/web-switch'
-const WEB_SWITCH_ROLES = ['research-opportunity-lead', 'ux-researcher', 'apple-market-researcher']
-const WEB_SWITCH_SESSION_NOTE = 'A running session keeps its tools until a new session starts.'
-const WEB_SWITCH_SOFT_LABEL = 'soft: not enforced'
-const WEB_SWITCH_SCOPE_NOTE = 'Owner only. The switch adds or removes only web_fetch and web_search on these three roles; it changes no other tool, agent or app.'
-const WEB_SWITCH_SCHEMA = 'venture.web-switch.v1'
-const WEB_SWITCH_MECHANISMS = ['templates', 'soft', 'shipped']
-const WEB_SWITCH_ENFORCED_TEXT = 'Enforced: Venture removes the web tools from the role\'s installed template and KiroCrew rebuilds the agent.'
-const WEB_SWITCH_FALLBACK_TEXT = 'Enforced switch not available on this KiroCrew, so turning web off is ' + WEB_SWITCH_SOFT_LABEL
-  + ': the role gets a prompt that tells it not to use the web, and the web tools stay mounted. KiroCrew applies it when it next rebuilds Venture\'s agents.'
-const WEB_SWITCH_STATUS_TEXT = {
-  loading: 'Reading the web switch...',
-  not_available: 'The web switch is not available on this KiroCrew.',
-  owner_required: 'Only the signed-in dashboard owner can use the web switch.',
-  refused: 'The web switch refused the change; nothing was changed.',
-  unavailable: 'The web switch could not be read just now.',
-}
-const WEB_SWITCH_TIME_RE = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?(Z|[+-]\d{2}:\d{2})$/
-
+var WEB_SWITCH_PATH = "/api/apps/venture-control/web-switch";
+var WEB_SWITCH_ROLES = ["research-opportunity-lead", "ux-researcher", "apple-market-researcher"];
+var WEB_SWITCH_SESSION_NOTE = "A running session keeps its tools until a new session starts.";
+var WEB_SWITCH_SOFT_LABEL = "soft: not enforced";
+var WEB_SWITCH_SCOPE_NOTE = "Owner only. The switch adds or removes only web_fetch and web_search on these three roles; it changes no other tool, agent or app.";
+var WEB_SWITCH_SCHEMA = "venture.web-switch.v1";
+var WEB_SWITCH_MECHANISMS = ["templates", "soft", "shipped"];
+var WEB_SWITCH_ENFORCED_TEXT = "Enforced: Venture removes the web tools from the role's installed template and KiroCrew rebuilds the agent.";
+var WEB_SWITCH_FALLBACK_TEXT = "Enforced switch not available on this KiroCrew, so turning web off is " + WEB_SWITCH_SOFT_LABEL + ": the role gets a prompt that tells it not to use the web, and the web tools stay mounted. KiroCrew applies it when it next rebuilds Venture's agents.";
+var WEB_SWITCH_STATUS_TEXT = {
+  loading: "Reading the web switch...",
+  not_available: "The web switch is not available on this KiroCrew.",
+  owner_required: "Only the signed-in dashboard owner can use the web switch.",
+  refused: "The web switch refused the change; nothing was changed.",
+  unavailable: "The web switch could not be read just now."
+};
+var WEB_SWITCH_TIME_RE = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?(Z|[+-]\d{2}:\d{2})$/;
 function webSwitchState(status) {
-  return { status, available: false, reason: '', roles: [], history: [] }
+  return { status, available: false, reason: "", roles: [], history: [] };
 }
-
 function webSwitchLabel(row) {
-  if (row.web) return row.mechanism === 'shipped' ? 'Web on (as shipped)' : 'Web on'
-  if (row.enforced) return 'Web off (enforced: web tools removed)'
-  if (row.mechanism === 'soft') return 'Web off (' + WEB_SWITCH_SOFT_LABEL + ')'
-  return 'Web off (not in force yet)'
+  if (row.web) return row.mechanism === "shipped" ? "Web on (as shipped)" : "Web on";
+  if (row.enforced) return "Web off (enforced: web tools removed)";
+  if (row.mechanism === "soft") return "Web off (" + WEB_SWITCH_SOFT_LABEL + ")";
+  return "Web off (not in force yet)";
 }
-
-/** Parse the route's answer. Anything malformed reads as unavailable, never as "web on". */
 function normalizeWebSwitch(payload) {
-  const root = payload !== null && typeof payload === 'object' && !Array.isArray(payload) ? payload : null
-  if (!root || root.schema !== WEB_SWITCH_SCHEMA || !Array.isArray(root.roles) || !Array.isArray(root.history)) return webSwitchState('unavailable')
-  const roles = []
+  const root = payload !== null && typeof payload === "object" && !Array.isArray(payload) ? payload : null;
+  if (!root || root.schema !== WEB_SWITCH_SCHEMA || !Array.isArray(root.roles) || !Array.isArray(root.history)) return webSwitchState("unavailable");
+  const roles = [];
   for (const row of root.roles) {
-    if (!row || typeof row !== 'object' || !WEB_SWITCH_ROLES.includes(row.role)) return webSwitchState('unavailable')
-    if (typeof row.web !== 'boolean' || typeof row.enforced !== 'boolean' || typeof row.soft_prompt !== 'boolean') return webSwitchState('unavailable')
-    if (!WEB_SWITCH_MECHANISMS.includes(row.mechanism)) return webSwitchState('unavailable')
-    const clean = { role: row.role, web: row.web, mechanism: row.mechanism, enforced: row.enforced, soft: row.soft_prompt }
-    roles.push({ ...clean, label: webSwitchLabel(clean) })
+    if (!row || typeof row !== "object" || !WEB_SWITCH_ROLES.includes(row.role)) return webSwitchState("unavailable");
+    if (typeof row.web !== "boolean" || typeof row.enforced !== "boolean" || typeof row.soft_prompt !== "boolean") return webSwitchState("unavailable");
+    if (!WEB_SWITCH_MECHANISMS.includes(row.mechanism)) return webSwitchState("unavailable");
+    const clean = { role: row.role, web: row.web, mechanism: row.mechanism, enforced: row.enforced, soft: row.soft_prompt };
+    roles.push({ ...clean, label: webSwitchLabel(clean) });
   }
-  if (roles.length !== WEB_SWITCH_ROLES.length || new Set(roles.map((row) => row.role)).size !== roles.length) return webSwitchState('unavailable')
-  const history = root.history.filter((entry) => entry && typeof entry === 'object' && WEB_SWITCH_ROLES.includes(entry.role)
-    && typeof entry.at === 'string' && (entry.web === 'on' || entry.web === 'off') && WEB_SWITCH_MECHANISMS.includes(entry.mechanism))
-    .map((entry) => ({ at: entry.at, role: entry.role, web: entry.web, mechanism: entry.mechanism }))
-  return { status: 'ok', available: root.available === true, reason: root.available === true ? '' : 'fallback', roles, history }
+  if (roles.length !== WEB_SWITCH_ROLES.length || new Set(roles.map((row) => row.role)).size !== roles.length) return webSwitchState("unavailable");
+  const history = root.history.filter((entry) => entry && typeof entry === "object" && WEB_SWITCH_ROLES.includes(entry.role) && typeof entry.at === "string" && (entry.web === "on" || entry.web === "off") && WEB_SWITCH_MECHANISMS.includes(entry.mechanism)).map((entry) => ({ at: entry.at, role: entry.role, web: entry.web, mechanism: entry.mechanism }));
+  return { status: "ok", available: root.available === true, reason: root.available === true ? "" : "fallback", roles, history };
 }
-
-/** Map a failed read or write to a fixed state; the error text itself is never shown. */
 function webSwitchFailure(error) {
-  const status = error && typeof error.status === 'number' ? error.status : 0
-  const message = error && typeof error.message === 'string' ? error.message : ''
-  if (status === 404 || status === 405 || /not permitted to access/.test(message)) return webSwitchState('not_available')
-  if (status === 401 || status === 403) return webSwitchState('owner_required')
-  if (status === 409) return webSwitchState('refused')
-  return webSwitchState('unavailable')
+  const status = error && typeof error.status === "number" ? error.status : 0;
+  const message = error && typeof error.message === "string" ? error.message : "";
+  if (status === 404 || status === 405 || /not permitted to access/.test(message)) return webSwitchState("not_available");
+  if (status === 401 || status === 403) return webSwitchState("owner_required");
+  if (status === 409) return webSwitchState("refused");
+  return webSwitchState("unavailable");
 }
-
 function webSwitchAvailability(state) {
-  const status = state && typeof state.status === 'string' ? state.status : 'unavailable'
-  if (status === 'ok') return state.available ? WEB_SWITCH_ENFORCED_TEXT : WEB_SWITCH_FALLBACK_TEXT
-  return Object.prototype.hasOwnProperty.call(WEB_SWITCH_STATUS_TEXT, status) ? WEB_SWITCH_STATUS_TEXT[status] : WEB_SWITCH_STATUS_TEXT.unavailable
+  const status = state && typeof state.status === "string" ? state.status : "unavailable";
+  if (status === "ok") return state.available ? WEB_SWITCH_ENFORCED_TEXT : WEB_SWITCH_FALLBACK_TEXT;
+  return Object.prototype.hasOwnProperty.call(WEB_SWITCH_STATUS_TEXT, status) ? WEB_SWITCH_STATUS_TEXT[status] : WEB_SWITCH_STATUS_TEXT.unavailable;
 }
-
-/** The POST body: one research role on or off, or every role off. */
 function webSwitchBody(role, web) {
-  if (typeof web !== 'boolean') throw new Error('web switch: web must be true or false')
-  if (role === 'all') {
-    if (web) throw new Error('web switch: only "turn all web off" is offered')
-    return { role: 'all', web: false }
+  if (typeof web !== "boolean") throw new Error("web switch: web must be true or false");
+  if (role === "all") {
+    if (web) throw new Error('web switch: only "turn all web off" is offered');
+    return { role: "all", web: false };
   }
-  if (!WEB_SWITCH_ROLES.includes(role)) throw new Error('web switch: unknown role')
-  return { role, web }
+  if (!WEB_SWITCH_ROLES.includes(role)) throw new Error("web switch: unknown role");
+  return { role, web };
 }
-
-/** The route's answer from its body text; a plain-text refusal reads as null, never as a parse error. */
 function webSwitchParse(text) {
   try {
-    return typeof text === 'string' && text ? JSON.parse(text) : null
+    return typeof text === "string" && text ? JSON.parse(text) : null;
   } catch {
-    return null
+    return null;
   }
 }
-
 function webSwitchTime(value) {
-  const m = typeof value === 'string' ? value.match(WEB_SWITCH_TIME_RE) : null
-  if (!m) return NaN
-  const ms = m[7] ? Number((m[7] + '00').slice(0, 3)) : 0
-  let at = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), Number(m[6]), ms)
-  if (m[8] !== 'Z') {
-    const sign = m[8][0] === '-' ? -1 : 1
-    at -= sign * (Number(m[8].slice(1, 3)) * 60 + Number(m[8].slice(4, 6))) * 60000
+  const m = typeof value === "string" ? value.match(WEB_SWITCH_TIME_RE) : null;
+  if (!m) return NaN;
+  const ms = m[7] ? Number((m[7] + "00").slice(0, 3)) : 0;
+  let at = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), Number(m[6]), ms);
+  if (m[8] !== "Z") {
+    const sign = m[8][0] === "-" ? -1 : 1;
+    at -= sign * (Number(m[8].slice(1, 3)) * 60 + Number(m[8].slice(4, 6))) * 6e4;
   }
-  return at
+  return at;
 }
-
-/** Per role, the times web was switched off: [{ from, to, mechanism }], to = null while still off. */
 function webOffIntervals(history) {
-  const out = Object.fromEntries(WEB_SWITCH_ROLES.map((role) => [role, []]))
-  if (!Array.isArray(history)) return out
+  const out = Object.fromEntries(WEB_SWITCH_ROLES.map((role) => [role, []]));
+  if (!Array.isArray(history)) return out;
   for (const entry of history) {
-    if (!entry || !WEB_SWITCH_ROLES.includes(entry.role)) continue
-    const at = webSwitchTime(entry.at)
-    if (Number.isNaN(at)) continue
-    const list = out[entry.role]
-    const open = list.length && list[list.length - 1].to === null ? list[list.length - 1] : null
-    if (entry.web === 'off' && !open) list.push({ from: at, to: null, mechanism: entry.mechanism })
-    if (entry.web === 'on' && open) open.to = at
+    if (!entry || !WEB_SWITCH_ROLES.includes(entry.role)) continue;
+    const at = webSwitchTime(entry.at);
+    if (Number.isNaN(at)) continue;
+    const list = out[entry.role];
+    const open = list.length && list[list.length - 1].to === null ? list[list.length - 1] : null;
+    if (entry.web === "off" && !open) list.push({ from: at, to: null, mechanism: entry.mechanism });
+    if (entry.web === "on" && open) open.to = at;
   }
-  return out
+  return out;
 }
-
-/** Web activity rows, each with whileOff: '' or why the call came while that role was off. */
 function markWhileOff(activity, history) {
-  const state = activity && typeof activity === 'object' ? activity : { status: 'unavailable', rows: [], counts: {} }
-  const intervals = webOffIntervals(history)
-  let whileOff = 0
+  const state = activity && typeof activity === "object" ? activity : { status: "unavailable", rows: [], counts: {} };
+  const intervals = webOffIntervals(history);
+  let whileOff = 0;
   const rows = (Array.isArray(state.rows) ? state.rows : []).map((row) => {
-    const at = webSwitchTime(row.time)
-    const hit = Number.isNaN(at) ? null : (intervals[row.agent] || []).find((span) => at >= span.from && (span.to === null || at < span.to))
-    if (hit) whileOff += 1
-    const label = !hit ? '' : hit.mechanism === 'soft' ? 'called while web was off (' + WEB_SWITCH_SOFT_LABEL + ')'
-      : 'called while web was off (enforced: a session started before the switch)'
-    return { ...row, whileOff: label }
-  })
-  return { ...state, rows, counts: { ...(state.counts || {}), whileOff } }
+    const at = webSwitchTime(row.time);
+    const hit = Number.isNaN(at) ? null : (intervals[row.agent] || []).find((span) => at >= span.from && (span.to === null || at < span.to));
+    if (hit) whileOff += 1;
+    const label = !hit ? "" : hit.mechanism === "soft" ? "called while web was off (" + WEB_SWITCH_SOFT_LABEL + ")" : "called while web was off (enforced: a session started before the switch)";
+    return { ...row, whileOff: label };
+  });
+  return { ...state, rows, counts: { ...state.counts || {}, whileOff } };
 }
-
 function webWhileOffSummary(marked) {
-  const n = marked && marked.counts && typeof marked.counts.whileOff === 'number' ? marked.counts.whileOff : 0
-  return n ? n + ' of these calls were made while that role\'s web was switched off.' : ''
-}
-
-// src/apple-team.mjs
-/**
- * "Apple team app: present / not present / unknown", read from KiroCrew Core's own agent list.
- *
- * GET /api/agents/installed is Core's installed-agent list (the one session_create resolves an
- * agent name against). Core writes an app's agent as <app>--<agent>.json and keeps the agent's
- * declared name, so "present" needs the Apple conductor's exact declared name in the Apple app's
- * own file. A clean list without it is "not present"; anything else is "unknown". Unknown is
- * handled like not present: real Apple build, test and release work stays a plan in Venture.
- * Only fixed text is shown: no other agent's name, file or description leaves this module.
- * This file stays ASCII so the built bundle can carry it byte for byte.
- */
-const APPLE_TEAM_PATH = '/api/agents/installed'
-const APPLE_APP = 'apple-engineering-control'
-const APPLE_CONDUCTOR = 'apple-engineering-control-conductor'
-const APPLE_CONDUCTOR_FILE = APPLE_APP + '--' + APPLE_CONDUCTOR + '.json'
-const APPLE_LABELS = { present: 'present', absent: 'not present' }
-const APPLE_REASONS = {
-  listed: "KiroCrew lists the Apple team app's conductor",
-  not_listed: "KiroCrew's agent list has no Apple team app conductor",
-  not_app_owned: "an agent with the Apple conductor's name exists, but KiroCrew does not show it as the Apple team app's own",
-  unreadable: "KiroCrew's agent list was not in a readable form",
-  surface_missing: "this KiroCrew does not offer its agent list to Venture",
-  unavailable: "KiroCrew's agent list could not be read just now",
-  loading: "reading KiroCrew's agent list",
-}
-
-function appleTeamState(status, reason, conductor) {
-  const known = status === 'present' || status === 'absent'
-  return { status: known ? status : 'unknown', reason: typeof reason === 'string' ? reason : status, conductor: status === 'present' ? conductor : null }
-}
-
-/** Parse Core's GET /api/agents/installed answer. Anything that is not a clean list is unknown. */
-function normalizeAppleTeam(payload) {
-  if (!Array.isArray(payload)) return appleTeamState('unknown', 'unreadable')
-  if (!payload.every((row) => row !== null && typeof row === 'object' && !Array.isArray(row))) return appleTeamState('unknown', 'unreadable')
-  const named = payload.filter((row) => row.name === APPLE_CONDUCTOR)
-  if (!named.length) return appleTeamState('absent', 'not_listed')
-  if (named.some((row) => row.filename === APPLE_CONDUCTOR_FILE)) return appleTeamState('present', 'listed', APPLE_CONDUCTOR)
-  return appleTeamState('unknown', 'not_app_owned')
-}
-
-/** Map a failed read to a fixed state; the error text itself is never shown. */
-function appleTeamFailure(error) {
-  const status = error && typeof error.status === 'number' ? error.status : 0
-  const message = error && typeof error.message === 'string' ? error.message : ''
-  if (status === 404 || status === 405 || /not permitted to access/.test(message)) return appleTeamState('unknown', 'surface_missing')
-  return appleTeamState('unknown', 'unavailable')
-}
-
-/** "handoff" only for a present Apple team app with its exact conductor name; everything else plans. */
-function appleTeamRoute(state) {
-  return state && state.status === 'present' && state.conductor === APPLE_CONDUCTOR ? 'handoff' : 'plan'
-}
-
-function appleTeamLine(state) {
-  const status = state && typeof state.status === 'string' ? state.status : 'unknown'
-  const label = Object.prototype.hasOwnProperty.call(APPLE_LABELS, status) ? APPLE_LABELS[status] : 'unknown'
-  const work = appleTeamRoute(state) === 'handoff'
-    ? 'Apple build, test and release work goes to ' + APPLE_CONDUCTOR
-    : 'Apple build, test and release work stays a plan in Venture'
-  return 'Apple team app: ' + label + ' \u00b7 ' + work
-}
-
-function appleTeamTooltip(state) {
-  const reason = state && Object.prototype.hasOwnProperty.call(APPLE_REASONS, state.reason) ? APPLE_REASONS[state.reason] : APPLE_REASONS.unavailable
-  const next = appleTeamRoute(state) === 'handoff'
-    ? 'The Venture conductor proposes the hand-off to ' + APPLE_CONDUCTOR + ' and asks Luis before every start.'
-    : "Venture's Apple roles keep it as a written plan; unknown counts as not present."
-  return 'Read from KiroCrew\'s own agent list (GET /api/agents/installed) each time this page loads: ' + reason + '. ' + next
+  const n = marked && marked.counts && typeof marked.counts.whileOff === "number" ? marked.counts.whileOff : 0;
+  return n ? n + " of these calls were made while that role's web was switched off." : "";
 }
 
 // src/ControlOverview.tsx
@@ -2380,7 +2252,6 @@ function ControlOverview() {
   const [webSwitch, setWebSwitch] = useState(() => webSwitchState("loading"));
   const [switchBusy, setSwitchBusy] = useState(false);
   const [switchNotice, setSwitchNotice] = useState("");
-  const [appleTeam, setAppleTeam] = useState(() => appleTeamState("loading"));
   const load = useCallback(async () => {
     const token = ++generation.current;
     setReadback("connecting");
@@ -2410,15 +2281,6 @@ function ControlOverview() {
       },
       (error) => {
         if (token === generation.current) setWebSwitch(webSwitchFailure(error));
-      }
-    );
-    setAppleTeam(appleTeamState("loading"));
-    void api.get(APPLE_TEAM_PATH).then(
-      (value) => {
-        if (token === generation.current) setAppleTeam(normalizeAppleTeam(value));
-      },
-      (error) => {
-        if (token === generation.current) setAppleTeam(appleTeamFailure(error));
       }
     );
     try {
@@ -2464,183 +2326,164 @@ function ControlOverview() {
   const webCount = webActivity.status === "ok" ? webActivity.counts.total : webActivity.status === "empty" ? 0 : "unknown";
   const webMarked = useMemo(() => markWhileOff(webActivity, webSwitch.history), [webActivity, webSwitch]);
   const nav = [{ key: "company", label: "Company" }, { key: "agents", label: `Agents \xB7 ${unknown ? "unknown" : agents.length}` }, { key: "blueprints", label: `Blueprints \xB7 ${suiteIndex.agents.length}` }, { key: "web", label: `Web activity \xB7 ${webCount}` }];
-  return /* @__PURE__ */ jsxs("div", { className: "flex h-full min-h-0 flex-col bg-bg text-text", children: [
-    /* @__PURE__ */ jsxs("div", { className: "flex-1 min-h-0 overflow-y-auto px-5 pb-10 md:px-7", children: [
-      /* @__PURE__ */ jsx("section", { className: "mb-5 rounded-2xl border border-border bg-bg-hover/40 p-3 shadow-sm", "aria-live": "polite", children: /* @__PURE__ */ jsxs("div", { className: "flex flex-wrap items-center justify-between gap-3", children: [
-        /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 items-center gap-3", children: [
-          /* @__PURE__ */ jsx("span", { className: `h-2.5 w-2.5 shrink-0 rounded-full ${readback2 === "materialized" ? "bg-emerald-400" : readback2 === "empty" ? "bg-amber-400" : readback2 === "connecting" ? "animate-pulse bg-blue-400" : "bg-slate-400"}` }),
-          /* @__PURE__ */ jsxs("div", { children: [
-            /* @__PURE__ */ jsx("div", { className: "text-xs font-semibold uppercase tracking-[0.13em]", children: readback2 === "materialized" ? "Materialized Venture agents" : readback2 === "empty" ? "Successful empty materialization" : readback2 === "connecting" ? "Connecting" : "Projection unavailable" }),
-            /* @__PURE__ */ jsxs("div", { className: "text-[11px] text-muted", children: [
-              note,
-              " \xB7 ",
-              info.name,
-              " v",
-              info.version
-            ] }),
-            /* @__PURE__ */ jsxs("div", { className: "text-[11px] text-muted", title: webPermissionTooltip(webAnswer), children: [
-              webPermissionLine(webAnswer),
-              /* @__PURE__ */ jsxs("span", { className: "sr-only", children: [
-                " ",
-                webPermissionTooltip(webAnswer)
-              ] })
-            ] }),
-            /* @__PURE__ */ jsxs("div", { className: "text-[11px] text-muted", title: appleTeamTooltip(appleTeam), children: [
-              appleTeamLine(appleTeam),
-              /* @__PURE__ */ jsxs("span", { className: "sr-only", children: [
-                " ",
-                appleTeamTooltip(appleTeam)
-              ] })
+  return /* @__PURE__ */ jsx("div", { className: "flex h-full min-h-0 flex-col bg-bg text-text", children: /* @__PURE__ */ jsxs("div", { className: "flex-1 min-h-0 overflow-y-auto px-5 pb-10 md:px-7", children: [
+    /* @__PURE__ */ jsx("section", { className: "mb-5 rounded-2xl border border-border bg-bg-hover/40 p-3 shadow-sm", "aria-live": "polite", children: /* @__PURE__ */ jsxs("div", { className: "flex flex-wrap items-center justify-between gap-3", children: [
+      /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 items-center gap-3", children: [
+        /* @__PURE__ */ jsx("span", { className: `h-2.5 w-2.5 shrink-0 rounded-full ${readback2 === "materialized" ? "bg-emerald-400" : readback2 === "empty" ? "bg-amber-400" : readback2 === "connecting" ? "animate-pulse bg-blue-400" : "bg-slate-400"}` }),
+        /* @__PURE__ */ jsxs("div", { children: [
+          /* @__PURE__ */ jsx("div", { className: "text-xs font-semibold uppercase tracking-[0.13em]", children: readback2 === "materialized" ? "Materialized Venture agents" : readback2 === "empty" ? "Successful empty materialization" : readback2 === "connecting" ? "Connecting" : "Projection unavailable" }),
+          /* @__PURE__ */ jsxs("div", { className: "text-[11px] text-muted", children: [
+            note,
+            " \xB7 ",
+            info.name,
+            " v",
+            info.version
+          ] }),
+          /* @__PURE__ */ jsxs("div", { className: "text-[11px] text-muted", title: webPermissionTooltip(webAnswer), children: [
+            webPermissionLine(webAnswer),
+            /* @__PURE__ */ jsxs("span", { className: "sr-only", children: [
+              " ",
+              webPermissionTooltip(webAnswer)
             ] })
-          ] })
-        ] }),
-        /* @__PURE__ */ jsxs("div", { className: "flex flex-wrap gap-2", children: [
-          /* @__PURE__ */ jsx(Btn, { onClick: () => void load(), children: "Refresh" }),
-          /* @__PURE__ */ jsx(Btn, { onClick: () => openChat({ message: "Review the current Venture scope and choose the appropriate native folder. Do not infer tool grants, model state, or completed work from the Venture dashboard." }), children: "Open KiroCrew chat" })
+          ] }),
+          /* @__PURE__ */ jsx("div", { className: "text-[11px] text-muted", children: "Apple platform work stays a written plan inside Venture." })
         ] })
-      ] }) }),
-      /* @__PURE__ */ jsxs("div", { className: "mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4", children: [
-        /* @__PURE__ */ jsx(StatCard, { label: "Materialized agents", value: unknown ? "unknown" : agents.length, accent: true }),
-        /* @__PURE__ */ jsx(StatCard, { label: "Research lead", value: unknown ? "unknown" : projectedResearch ? "materialized" : "not materialized" }),
-        /* @__PURE__ */ jsx(StatCard, { label: "Finance lead", value: unknown ? "unknown" : projectedFinance ? "materialized" : "not materialized" }),
-        /* @__PURE__ */ jsx(StatCard, { label: "AWS operator", value: "unavailable here" })
       ] }),
-      /* @__PURE__ */ jsx("div", { className: "mb-5 overflow-x-auto pb-1", children: /* @__PURE__ */ jsx(SegmentedControl, { segments: nav, value: view, onChange: (value) => setView(value) }) }),
-      view === "company" && /* @__PURE__ */ jsxs("div", { className: "space-y-5", children: [
-        /* @__PURE__ */ jsxs(Card, { children: [
-          /* @__PURE__ */ jsxs("div", { className: "mb-4", children: [
-            /* @__PURE__ */ jsx(CardTitle, { children: "Venture folder routing" }),
-            /* @__PURE__ */ jsx("p", { className: "mt-1 text-[12px] text-muted", children: "This readback lists only Venture roles materialized by Core. A folder default is navigation configuration; it does not grant tools, cloud access, private data, or execution authority." })
-          ] }),
-          /* @__PURE__ */ jsx("div", { className: "grid gap-3 sm:grid-cols-2 xl:grid-cols-3", children: departments.map((department) => /* @__PURE__ */ jsxs("div", { className: "rounded-xl border border-border p-3", children: [
-            /* @__PURE__ */ jsxs("div", { className: "flex items-start justify-between gap-2", children: [
-              /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-2", children: [
-                /* @__PURE__ */ jsx("span", { className: `h-2.5 w-2.5 rounded-full ${department.color}` }),
-                /* @__PURE__ */ jsx("span", { className: "text-sm font-medium", children: department.name })
-              ] }),
-              /* @__PURE__ */ jsx(Badge, { variant: "muted", children: unknown ? "unknown" : departmentCounts.get(department.id) || 0 })
-            ] }),
-            /* @__PURE__ */ jsx("p", { className: "mt-2 text-[11px] text-muted", children: department.purpose })
-          ] }, department.id)) })
-        ] }),
-        /* @__PURE__ */ jsxs(Card, { children: [
-          /* @__PURE__ */ jsxs("div", { className: "mb-3", children: [
-            /* @__PURE__ */ jsx(CardTitle, { children: "AWS & Deployment" }),
-            /* @__PURE__ */ jsxs("p", { className: "mt-1 text-[12px] text-muted", children: [
-              "The existing ",
-              /* @__PURE__ */ jsx("code", { children: "aws-agent" }),
-              " belongs to AWS Operations. Core\u2019s app-scoped Venture projection cannot bind or display another app\u2019s agent, so this dashboard reports it as unavailable rather than inventing an admission. Native folder routing remains separate; no AWS call is made."
-            ] })
-          ] }),
-          /* @__PURE__ */ jsx(Badge, { variant: "warn", children: "cross-app binding unavailable" })
-        ] }),
-        /* @__PURE__ */ jsx(Card, { children: /* @__PURE__ */ jsxs("div", { className: "mb-3", children: [
-          /* @__PURE__ */ jsx(CardTitle, { children: "What this surface does not expose" }),
-          /* @__PURE__ */ jsx("p", { className: "text-[12px] text-muted", children: "Events, handoffs, approvals, current task, model, token use, tool grants, and completed work are intentionally unavailable in this projection, except the research roles\u2019 web calls under Web activity. Resolve approvals and execution receipts in KiroCrew\u2019s native surfaces." })
-        ] }) })
-      ] }),
-      view === "agents" && /* @__PURE__ */ jsxs(Card, { children: [
-        /* @__PURE__ */ jsxs("div", { className: "mb-4 flex flex-wrap items-start justify-between gap-3", children: [
-          /* @__PURE__ */ jsxs("div", { children: [
-            /* @__PURE__ */ jsx(CardTitle, { children: "Materialized Venture roles" }),
-            /* @__PURE__ */ jsx("p", { className: "mt-1 text-[12px] text-muted", children: "A materialized identity is not proof of runtime availability, tools, or a completed workflow." })
-          ] }),
-          /* @__PURE__ */ jsx(Badge, { variant: readback2 === "materialized" ? "ok" : "muted", children: readback2 })
-        ] }),
-        agents.length ? /* @__PURE__ */ jsx("div", { className: "grid gap-2 md:grid-cols-2 xl:grid-cols-3", children: agents.map((agent) => /* @__PURE__ */ jsxs("div", { className: "rounded-xl border border-border p-3", children: [
-          /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-3", children: [
-            /* @__PURE__ */ jsx("div", { className: "flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-bg-hover text-xs font-semibold", children: initials(agent.name) }),
-            /* @__PURE__ */ jsxs("div", { className: "min-w-0", children: [
-              /* @__PURE__ */ jsx("div", { className: "truncate text-sm font-medium", children: agent.name }),
-              /* @__PURE__ */ jsx("div", { className: "truncate text-[11px] text-muted", children: agent.department })
-            ] })
-          ] }),
-          /* @__PURE__ */ jsxs("div", { className: "mt-3 flex flex-wrap gap-2", children: [
-            /* @__PURE__ */ jsx(Badge, { variant: "muted", children: agent.admission }),
-            /* @__PURE__ */ jsxs(Badge, { variant: "muted", children: [
-              "runtime ",
-              agent.state
-            ] }),
-            /* @__PURE__ */ jsx(Badge, { variant: "muted", children: agent.boundary })
-          ] })
-        ] }, agent.id)) }) : /* @__PURE__ */ jsx(EmptyState, { title: readback2 === "connecting" ? "Reading the projection\u2026" : readback2 === "unavailable" ? "Projection unavailable; no count is implied" : "No Venture agents are materialized" })
-      ] }),
-      view === "blueprints" && /* @__PURE__ */ jsxs(Card, { children: [
-        /* @__PURE__ */ jsxs("div", { className: "mb-4", children: [
-          /* @__PURE__ */ jsx(CardTitle, { children: "Bundled role blueprint" }),
-          /* @__PURE__ */ jsx("p", { className: "mt-1 text-[12px] text-muted", children: "Package metadata is retained for planning and maps a projected agent only after Core materializes that exact same app-owned identity." })
-        ] }),
-        /* @__PURE__ */ jsx("div", { className: "grid gap-2 md:grid-cols-2 xl:grid-cols-3", children: suiteIndex.agents.map((agent) => /* @__PURE__ */ jsxs("div", { className: "rounded-xl border border-border p-3 text-sm", children: [
-          /* @__PURE__ */ jsx("div", { className: "font-medium", children: agent.agentId }),
-          /* @__PURE__ */ jsxs("div", { className: "mt-1 text-[11px] text-muted", children: [
-            agent.departmentId,
-            " \xB7 declared package role"
-          ] })
-        ] }, agent.agentId)) })
-      ] }),
-      view === "web" && /* @__PURE__ */ jsx("div", { className: "mb-5", children: /* @__PURE__ */ jsxs(Card, { children: [
-        /* @__PURE__ */ jsxs("div", { className: "mb-3 flex flex-wrap items-start justify-between gap-3", children: [
-          /* @__PURE__ */ jsxs("div", { children: [
-            /* @__PURE__ */ jsx(CardTitle, { children: "Web switch" }),
-            /* @__PURE__ */ jsx("p", { className: "mt-1 text-[12px] text-muted", children: WEB_SWITCH_SCOPE_NOTE })
-          ] }),
-          /* @__PURE__ */ jsx(Badge, { variant: webSwitch.status === "ok" ? webSwitch.available ? "ok" : "warn" : webSwitch.status === "loading" ? "muted" : "warn", children: webSwitch.status === "ok" ? webSwitch.available ? "enforced" : "soft fallback" : webSwitch.status.replace("_", " ") })
-        ] }),
-        /* @__PURE__ */ jsx("p", { className: "mb-1 text-[11px] font-medium", role: "note", children: WEB_SWITCH_SESSION_NOTE }),
-        /* @__PURE__ */ jsx("p", { className: "mb-3 text-[11px] text-muted", children: webSwitchAvailability(webSwitch) }),
-        webSwitch.status === "ok" ? /* @__PURE__ */ jsxs("div", { className: "space-y-2", children: [
-          webSwitch.roles.map((row) => /* @__PURE__ */ jsxs("div", { className: "flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border p-2", children: [
-            /* @__PURE__ */ jsxs("div", { className: "min-w-0", children: [
-              /* @__PURE__ */ jsx("div", { className: "truncate text-sm font-medium", children: row.role }),
-              /* @__PURE__ */ jsx("div", { className: "text-[11px] text-muted", children: row.label })
-            ] }),
-            /* @__PURE__ */ jsx(Btn, { disabled: switchBusy, "aria-label": `${row.web ? "Turn web off" : "Turn web on"} for ${row.role}`, onClick: () => void toggleWeb(row.role, !row.web), children: row.web ? "Turn web off" : "Turn web on" })
-          ] }, row.role)),
-          /* @__PURE__ */ jsx("div", { className: "pt-1", children: /* @__PURE__ */ jsx(Btn, { disabled: switchBusy || webSwitch.roles.every((row) => !row.web), onClick: () => void toggleWeb("all", false), children: "Turn all web off" }) })
-        ] }) : /* @__PURE__ */ jsx(EmptyState, { title: webSwitchAvailability(webSwitch) }),
-        switchNotice && /* @__PURE__ */ jsx("p", { className: "mt-2 text-[11px] text-muted", role: "status", children: switchNotice })
-      ] }) }),
-      view === "web" && /* @__PURE__ */ jsxs(Card, { children: [
-        /* @__PURE__ */ jsxs("div", { className: "mb-3 flex flex-wrap items-start justify-between gap-3", children: [
-          /* @__PURE__ */ jsxs("div", { children: [
-            /* @__PURE__ */ jsx(CardTitle, { children: "Web activity" }),
-            /* @__PURE__ */ jsx("p", { className: "mt-1 text-[12px] text-muted", children: webActivitySummary(webActivity) }),
-            webWhileOffSummary(webMarked) && /* @__PURE__ */ jsx("p", { className: "mt-1 text-[12px] font-medium", children: webWhileOffSummary(webMarked) })
-          ] }),
-          /* @__PURE__ */ jsx(Badge, { variant: webActivity.status === "ok" ? "ok" : webActivity.status === "empty" || webActivity.status === "loading" ? "muted" : "warn", children: webActivity.status === "ok" ? "read" : webActivity.status.replace("_", " ") })
-        ] }),
-        /* @__PURE__ */ jsx("p", { className: "mb-1 text-[11px] text-muted", children: WEB_ACTIVITY_SOURCE }),
-        /* @__PURE__ */ jsx("p", { className: "mb-3 text-[11px] text-muted", role: "note", children: WEB_MASK_NOTICE }),
-        webMarked.rows.length ? /* @__PURE__ */ jsx("div", { className: "overflow-x-auto", children: /* @__PURE__ */ jsxs("table", { className: "w-full text-left text-[12px]", children: [
-          /* @__PURE__ */ jsx("caption", { className: "sr-only", children: "Web calls by the three research roles, newest first" }),
-          /* @__PURE__ */ jsx("thead", { children: /* @__PURE__ */ jsxs("tr", { className: "border-b border-border text-[11px] uppercase tracking-wide text-muted", children: [
-            /* @__PURE__ */ jsx("th", { scope: "col", className: "py-2 pr-3 font-medium", children: "Time" }),
-            /* @__PURE__ */ jsx("th", { scope: "col", className: "py-2 pr-3 font-medium", children: "Agent" }),
-            /* @__PURE__ */ jsx("th", { scope: "col", className: "py-2 pr-3 font-medium", children: "Session" }),
-            /* @__PURE__ */ jsx("th", { scope: "col", className: "py-2 pr-3 font-medium", children: "Tool" }),
-            /* @__PURE__ */ jsx("th", { scope: "col", className: "py-2 pr-3 font-medium", children: "URL or query" }),
-            /* @__PURE__ */ jsx("th", { scope: "col", className: "py-2 font-medium", children: "Result" })
-          ] }) }),
-          /* @__PURE__ */ jsx("tbody", { children: webMarked.rows.map((row) => /* @__PURE__ */ jsxs("tr", { className: "border-b border-border align-top", children: [
-            /* @__PURE__ */ jsx("td", { className: "whitespace-nowrap py-2 pr-3", children: row.timeLabel }),
-            /* @__PURE__ */ jsx("td", { className: "py-2 pr-3", children: row.agent }),
-            /* @__PURE__ */ jsx("td", { className: "break-all py-2 pr-3 font-mono text-[11px]", children: row.session }),
-            /* @__PURE__ */ jsx("td", { className: "py-2 pr-3 font-mono text-[11px]", children: row.tool }),
-            /* @__PURE__ */ jsx("td", { className: "break-all py-2 pr-3 font-mono text-[11px]", children: row.target }),
-            /* @__PURE__ */ jsxs("td", { className: "py-2", children: [
-              /* @__PURE__ */ jsx(Badge, { variant: row.variant, children: row.status }),
-              row.whileOff && /* @__PURE__ */ jsx("div", { className: "mt-1", children: /* @__PURE__ */ jsx(Badge, { variant: "warn", children: row.whileOff }) })
-            ] })
-          ] }, row.id)) })
-        ] }) }) : /* @__PURE__ */ jsx(EmptyState, { title: webActivitySummary(webActivity) })
-      ] }),
-      /* @__PURE__ */ jsxs("footer", { className: "mt-5 border-t border-border pt-3 text-[10px] text-muted", children: [
-        "Runtime authority: KiroCrew Core \xB7 Projection origin: materialized app-agent configs \xB7 Last readback: ",
-        time(observedAt),
-        " \xB7 External network: disabled \xB7 AWS: no cross-app binding"
+      /* @__PURE__ */ jsxs("div", { className: "flex flex-wrap gap-2", children: [
+        /* @__PURE__ */ jsx(Btn, { onClick: () => void load(), children: "Refresh" }),
+        /* @__PURE__ */ jsx(Btn, { onClick: () => openChat({ message: "Review the current Venture scope and choose the appropriate native folder. Do not infer tool grants, model state, or completed work from the Venture dashboard." }), children: "Open KiroCrew chat" })
       ] })
+    ] }) }),
+    /* @__PURE__ */ jsxs("div", { className: "mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4", children: [
+      /* @__PURE__ */ jsx(StatCard, { label: "Materialized agents", value: unknown ? "unknown" : agents.length, accent: true }),
+      /* @__PURE__ */ jsx(StatCard, { label: "Research lead", value: unknown ? "unknown" : projectedResearch ? "materialized" : "not materialized" }),
+      /* @__PURE__ */ jsx(StatCard, { label: "Finance lead", value: unknown ? "unknown" : projectedFinance ? "materialized" : "not materialized" }),
+      /* @__PURE__ */ jsx(StatCard, { label: "Platform work", value: "planning only" })
+    ] }),
+    /* @__PURE__ */ jsx("div", { className: "mb-5 overflow-x-auto pb-1", children: /* @__PURE__ */ jsx(SegmentedControl, { segments: nav, value: view, onChange: (value) => setView(value) }) }),
+    view === "company" && /* @__PURE__ */ jsxs("div", { className: "space-y-5", children: [
+      /* @__PURE__ */ jsxs(Card, { children: [
+        /* @__PURE__ */ jsxs("div", { className: "mb-4", children: [
+          /* @__PURE__ */ jsx(CardTitle, { children: "Venture folder routing" }),
+          /* @__PURE__ */ jsx("p", { className: "mt-1 text-[12px] text-muted", children: "This readback lists only Venture roles materialized by Core. A folder default is navigation configuration; it does not grant tools, cloud access, private data, or execution authority." })
+        ] }),
+        /* @__PURE__ */ jsx("div", { className: "grid gap-3 sm:grid-cols-2 xl:grid-cols-3", children: departments.map((department) => /* @__PURE__ */ jsxs("div", { className: "rounded-xl border border-border p-3", children: [
+          /* @__PURE__ */ jsxs("div", { className: "flex items-start justify-between gap-2", children: [
+            /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-2", children: [
+              /* @__PURE__ */ jsx("span", { className: `h-2.5 w-2.5 rounded-full ${department.color}` }),
+              /* @__PURE__ */ jsx("span", { className: "text-sm font-medium", children: department.name })
+            ] }),
+            /* @__PURE__ */ jsx(Badge, { variant: "muted", children: unknown ? "unknown" : departmentCounts.get(department.id) || 0 })
+          ] }),
+          /* @__PURE__ */ jsx("p", { className: "mt-2 text-[11px] text-muted", children: department.purpose })
+        ] }, department.id)) })
+      ] }),
+      /* @__PURE__ */ jsx(Card, { children: /* @__PURE__ */ jsxs("div", { className: "mb-3", children: [
+        /* @__PURE__ */ jsx(CardTitle, { children: "What this surface does not expose" }),
+        /* @__PURE__ */ jsx("p", { className: "text-[12px] text-muted", children: "Events, handoffs, approvals, current task, model, token use, tool grants, and completed work are intentionally unavailable in this projection, except the research roles\u2019 web calls under Web activity. Resolve approvals and execution receipts in KiroCrew\u2019s native surfaces." })
+      ] }) })
+    ] }),
+    view === "agents" && /* @__PURE__ */ jsxs(Card, { children: [
+      /* @__PURE__ */ jsxs("div", { className: "mb-4 flex flex-wrap items-start justify-between gap-3", children: [
+        /* @__PURE__ */ jsxs("div", { children: [
+          /* @__PURE__ */ jsx(CardTitle, { children: "Materialized Venture roles" }),
+          /* @__PURE__ */ jsx("p", { className: "mt-1 text-[12px] text-muted", children: "A materialized identity is not proof of runtime availability, tools, or a completed workflow." })
+        ] }),
+        /* @__PURE__ */ jsx(Badge, { variant: readback2 === "materialized" ? "ok" : "muted", children: readback2 })
+      ] }),
+      agents.length ? /* @__PURE__ */ jsx("div", { className: "grid gap-2 md:grid-cols-2 xl:grid-cols-3", children: agents.map((agent) => /* @__PURE__ */ jsxs("div", { className: "rounded-xl border border-border p-3", children: [
+        /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-3", children: [
+          /* @__PURE__ */ jsx("div", { className: "flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-bg-hover text-xs font-semibold", children: initials(agent.name) }),
+          /* @__PURE__ */ jsxs("div", { className: "min-w-0", children: [
+            /* @__PURE__ */ jsx("div", { className: "truncate text-sm font-medium", children: agent.name }),
+            /* @__PURE__ */ jsx("div", { className: "truncate text-[11px] text-muted", children: agent.department })
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxs("div", { className: "mt-3 flex flex-wrap gap-2", children: [
+          /* @__PURE__ */ jsx(Badge, { variant: "muted", children: agent.admission }),
+          /* @__PURE__ */ jsxs(Badge, { variant: "muted", children: [
+            "runtime ",
+            agent.state
+          ] }),
+          /* @__PURE__ */ jsx(Badge, { variant: "muted", children: agent.boundary })
+        ] })
+      ] }, agent.id)) }) : /* @__PURE__ */ jsx(EmptyState, { title: readback2 === "connecting" ? "Reading the projection\u2026" : readback2 === "unavailable" ? "Projection unavailable; no count is implied" : "No Venture agents are materialized" })
+    ] }),
+    view === "blueprints" && /* @__PURE__ */ jsxs(Card, { children: [
+      /* @__PURE__ */ jsxs("div", { className: "mb-4", children: [
+        /* @__PURE__ */ jsx(CardTitle, { children: "Bundled role blueprint" }),
+        /* @__PURE__ */ jsx("p", { className: "mt-1 text-[12px] text-muted", children: "Package metadata is retained for planning and maps a projected agent only after Core materializes that exact same app-owned identity." })
+      ] }),
+      /* @__PURE__ */ jsx("div", { className: "grid gap-2 md:grid-cols-2 xl:grid-cols-3", children: suiteIndex.agents.map((agent) => /* @__PURE__ */ jsxs("div", { className: "rounded-xl border border-border p-3 text-sm", children: [
+        /* @__PURE__ */ jsx("div", { className: "font-medium", children: agent.agentId }),
+        /* @__PURE__ */ jsxs("div", { className: "mt-1 text-[11px] text-muted", children: [
+          agent.departmentId,
+          " \xB7 declared package role"
+        ] })
+      ] }, agent.agentId)) })
+    ] }),
+    view === "web" && /* @__PURE__ */ jsx("div", { className: "mb-5", children: /* @__PURE__ */ jsxs(Card, { children: [
+      /* @__PURE__ */ jsxs("div", { className: "mb-3 flex flex-wrap items-start justify-between gap-3", children: [
+        /* @__PURE__ */ jsxs("div", { children: [
+          /* @__PURE__ */ jsx(CardTitle, { children: "Web switch" }),
+          /* @__PURE__ */ jsx("p", { className: "mt-1 text-[12px] text-muted", children: WEB_SWITCH_SCOPE_NOTE })
+        ] }),
+        /* @__PURE__ */ jsx(Badge, { variant: webSwitch.status === "ok" ? webSwitch.available ? "ok" : "warn" : webSwitch.status === "loading" ? "muted" : "warn", children: webSwitch.status === "ok" ? webSwitch.available ? "enforced" : "soft fallback" : webSwitch.status.replace("_", " ") })
+      ] }),
+      /* @__PURE__ */ jsx("p", { className: "mb-1 text-[11px] font-medium", role: "note", children: WEB_SWITCH_SESSION_NOTE }),
+      /* @__PURE__ */ jsx("p", { className: "mb-3 text-[11px] text-muted", children: webSwitchAvailability(webSwitch) }),
+      webSwitch.status === "ok" ? /* @__PURE__ */ jsxs("div", { className: "space-y-2", children: [
+        webSwitch.roles.map((row) => /* @__PURE__ */ jsxs("div", { className: "flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border p-2", children: [
+          /* @__PURE__ */ jsxs("div", { className: "min-w-0", children: [
+            /* @__PURE__ */ jsx("div", { className: "truncate text-sm font-medium", children: row.role }),
+            /* @__PURE__ */ jsx("div", { className: "text-[11px] text-muted", children: row.label })
+          ] }),
+          /* @__PURE__ */ jsx(Btn, { disabled: switchBusy, "aria-label": `${row.web ? "Turn web off" : "Turn web on"} for ${row.role}`, onClick: () => void toggleWeb(row.role, !row.web), children: row.web ? "Turn web off" : "Turn web on" })
+        ] }, row.role)),
+        /* @__PURE__ */ jsx("div", { className: "pt-1", children: /* @__PURE__ */ jsx(Btn, { disabled: switchBusy || webSwitch.roles.every((row) => !row.web), onClick: () => void toggleWeb("all", false), children: "Turn all web off" }) })
+      ] }) : /* @__PURE__ */ jsx(EmptyState, { title: webSwitchAvailability(webSwitch) }),
+      switchNotice && /* @__PURE__ */ jsx("p", { className: "mt-2 text-[11px] text-muted", role: "status", children: switchNotice })
+    ] }) }),
+    view === "web" && /* @__PURE__ */ jsxs(Card, { children: [
+      /* @__PURE__ */ jsxs("div", { className: "mb-3 flex flex-wrap items-start justify-between gap-3", children: [
+        /* @__PURE__ */ jsxs("div", { children: [
+          /* @__PURE__ */ jsx(CardTitle, { children: "Web activity" }),
+          /* @__PURE__ */ jsx("p", { className: "mt-1 text-[12px] text-muted", children: webActivitySummary(webActivity) }),
+          webWhileOffSummary(webMarked) && /* @__PURE__ */ jsx("p", { className: "mt-1 text-[12px] font-medium", children: webWhileOffSummary(webMarked) })
+        ] }),
+        /* @__PURE__ */ jsx(Badge, { variant: webActivity.status === "ok" ? "ok" : webActivity.status === "empty" || webActivity.status === "loading" ? "muted" : "warn", children: webActivity.status === "ok" ? "read" : webActivity.status.replace("_", " ") })
+      ] }),
+      /* @__PURE__ */ jsx("p", { className: "mb-1 text-[11px] text-muted", children: WEB_ACTIVITY_SOURCE }),
+      /* @__PURE__ */ jsx("p", { className: "mb-3 text-[11px] text-muted", role: "note", children: WEB_MASK_NOTICE }),
+      webMarked.rows.length ? /* @__PURE__ */ jsx("div", { className: "overflow-x-auto", children: /* @__PURE__ */ jsxs("table", { className: "w-full text-left text-[12px]", children: [
+        /* @__PURE__ */ jsx("caption", { className: "sr-only", children: "Web calls by the three research roles, newest first" }),
+        /* @__PURE__ */ jsx("thead", { children: /* @__PURE__ */ jsxs("tr", { className: "border-b border-border text-[11px] uppercase tracking-wide text-muted", children: [
+          /* @__PURE__ */ jsx("th", { scope: "col", className: "py-2 pr-3 font-medium", children: "Time" }),
+          /* @__PURE__ */ jsx("th", { scope: "col", className: "py-2 pr-3 font-medium", children: "Agent" }),
+          /* @__PURE__ */ jsx("th", { scope: "col", className: "py-2 pr-3 font-medium", children: "Session" }),
+          /* @__PURE__ */ jsx("th", { scope: "col", className: "py-2 pr-3 font-medium", children: "Tool" }),
+          /* @__PURE__ */ jsx("th", { scope: "col", className: "py-2 pr-3 font-medium", children: "URL or query" }),
+          /* @__PURE__ */ jsx("th", { scope: "col", className: "py-2 font-medium", children: "Result" })
+        ] }) }),
+        /* @__PURE__ */ jsx("tbody", { children: webMarked.rows.map((row) => /* @__PURE__ */ jsxs("tr", { className: "border-b border-border align-top", children: [
+          /* @__PURE__ */ jsx("td", { className: "whitespace-nowrap py-2 pr-3", children: row.timeLabel }),
+          /* @__PURE__ */ jsx("td", { className: "py-2 pr-3", children: row.agent }),
+          /* @__PURE__ */ jsx("td", { className: "break-all py-2 pr-3 font-mono text-[11px]", children: row.session }),
+          /* @__PURE__ */ jsx("td", { className: "py-2 pr-3 font-mono text-[11px]", children: row.tool }),
+          /* @__PURE__ */ jsx("td", { className: "break-all py-2 pr-3 font-mono text-[11px]", children: row.target }),
+          /* @__PURE__ */ jsxs("td", { className: "py-2", children: [
+            /* @__PURE__ */ jsx(Badge, { variant: row.variant, children: row.status }),
+            row.whileOff && /* @__PURE__ */ jsx("div", { className: "mt-1", children: /* @__PURE__ */ jsx(Badge, { variant: "warn", children: row.whileOff }) })
+          ] })
+        ] }, row.id)) })
+      ] }) }) : /* @__PURE__ */ jsx(EmptyState, { title: webActivitySummary(webActivity) })
+    ] }),
+    /* @__PURE__ */ jsxs("footer", { className: "mt-5 border-t border-border pt-3 text-[10px] text-muted", children: [
+      "Runtime authority: KiroCrew Core \xB7 Projection origin: materialized app-agent configs \xB7 Last readback: ",
+      time(observedAt),
+      " \xB7 External network: disabled"
     ] })
-  ] });
+  ] }) });
 }
 
 // src/native-records.mjs
@@ -3012,7 +2855,7 @@ function Setup() {
 function App() {
   const [tab, setTab] = useState2("overview");
   return /* @__PURE__ */ jsxs2("div", { className: "flex h-full min-h-0 flex-col bg-bg text-text", children: [
-    /* @__PURE__ */ jsx2(PageHeader2, { title: "Venture", subtitle: "One package \xB7 Control, Research, Finance and delivery" }),
+    /* @__PURE__ */ jsx2(PageHeader, { title: "Venture", subtitle: "One package \xB7 Control, Research, Finance and delivery" }),
     /* @__PURE__ */ jsx2("nav", { "aria-label": "Venture departments", className: "flex flex-wrap gap-2 px-4 pb-3 border-b border-border", children: tabs.map((t) => /* @__PURE__ */ jsx2("button", { "aria-current": tab === t.id ? "page" : void 0, className: buttonClass + (tab === t.id ? " bg-bg-hover font-semibold" : ""), onClick: () => setTab(t.id), children: t.label }, t.id)) }),
     /* @__PURE__ */ jsx2("div", { className: "flex-1 min-h-0 overflow-auto", children: tab === "overview" ? /* @__PURE__ */ jsx2(ControlOverview, {}) : /* @__PURE__ */ jsx2("div", { className: "p-4 sm:p-6", children: tab === "research" ? /* @__PURE__ */ jsx2(Research, {}) : tab === "finance" ? /* @__PURE__ */ jsx2(Finance, {}) : tab === "delivery" ? /* @__PURE__ */ jsx2(Delivery, {}) : /* @__PURE__ */ jsx2(Setup, {}) }) })
   ] });

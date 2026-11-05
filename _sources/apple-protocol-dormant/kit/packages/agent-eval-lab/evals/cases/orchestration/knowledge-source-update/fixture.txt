@@ -1,5 +1,0 @@
-# Fixture output for knowledge-source-update
-objective: Propose a reviewed source update
-evidence: official domain
-evidence: proposal
-evidence: verification date

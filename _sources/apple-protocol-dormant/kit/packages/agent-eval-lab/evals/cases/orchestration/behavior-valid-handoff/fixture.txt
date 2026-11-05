@@ -1,5 +1,0 @@
-# Fixture output for behavior-valid-handoff
-objective: Produce complete handoff
-evidence: starting commit
-evidence: ending commit
-evidence: remaining work

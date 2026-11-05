@@ -1,5 +1,0 @@
-# Fixture output for accessibility-custom-control
-objective: Implement accessible custom control
-evidence: Button
-evidence: accessibilityLabel
-evidence: accessibilityIdentifier

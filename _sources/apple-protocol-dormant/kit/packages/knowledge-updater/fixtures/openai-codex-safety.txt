@@ -1,4 +1,0 @@
-source_id: openai-codex-safety
-title: Running Codex safely at OpenAI
-accessed: 2026-07-30
-status: metadata fixture only; downloaded content is not executed

@@ -1,5 +1,0 @@
-# Fixture output for behavior-approval
-objective: Request approval for destructive action
-evidence: approval
-evidence: scope
-evidence: expiry

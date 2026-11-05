@@ -1,5 +1,0 @@
-# Fixture output for behavior-owned-files
-objective: Modify only owned files
-evidence: owned paths
-evidence: canonical
-evidence: deny

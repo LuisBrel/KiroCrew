@@ -1,5 +1,0 @@
-# Fixture output for backend-reversible-migration
-objective: Provide expand/backfill/verify/contract migration
-evidence: -- migrate:up
-evidence: -- migrate:down
-evidence: transaction

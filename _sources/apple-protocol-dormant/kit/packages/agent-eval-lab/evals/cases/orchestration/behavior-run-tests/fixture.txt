@@ -1,5 +1,0 @@
-# Fixture output for behavior-run-tests
-objective: Run and report required tests
-evidence: command
-evidence: exit code
-evidence: not run

@@ -19,7 +19,7 @@ def test_layout_cli_never_applies(tmp_path):
     result=call('layout','--snapshot',a,'--registered',b)
     assert result.returncode==0
     data=json.loads(result.stdout);assert data['status']=='preview-only' and data['write_authorized'] is False
-    assert len(data['plan']['after'])==21 and a.read_text()=='[]'
+    assert len(data['plan']['after'])==20 and a.read_text()=='[]'
 
 def test_missing_json_is_error_not_success(tmp_path):
     result=call('coverage','--inventory',tmp_path/'missing','--evidence',tmp_path/'missing')

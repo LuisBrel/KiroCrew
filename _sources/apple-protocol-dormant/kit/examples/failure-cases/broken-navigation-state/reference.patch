@@ -1,5 +1,0 @@
---- a/Sources/BrokenExample.txt
-+++ b/Sources/BrokenExample.txt
-@@
--path.append(.project(staleID))
-+Validate restored identifiers against current data and fall back to a stable route.

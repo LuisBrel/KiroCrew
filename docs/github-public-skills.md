@@ -98,8 +98,7 @@ commit or a licence.
 | venture-control | none (`github-public-skills/graphify` was dropped on 2026-10-08: it needed a command runner and a PyPI install at run time) |
 | software-engineering-control | none (the former mattpocock and SkillSpector copies were retired on 2026-10-21; their methods live in app-owned skills written in the app's own words, with `PROVENANCE.md` where appropriate) |
 | learning-hub | none (`github-public-skills/book-to-skill` was dropped on 2026-10-08) |
-| aws-operations, research-studio, pipeline-studio, agentic-voice-crew-bridge | none |
-| apple-engineering-control | none (the Apple Protocol library is the owner's own Apache-2.0 kit) |
+| research-studio, pipeline-studio, agentic-voice-crew-bridge | none |
 | personal-crew | `github-public-skills/i-have-adhd` (ayghri/i-have-adhd, `MIT`); vendor-managed: `vendor-skills/ego-browser` (Ego Lite, `MIT` per citrolabs/ego-lite; installer-delivered) |
 
 ## History moved from the agents repository (2026-10-01)

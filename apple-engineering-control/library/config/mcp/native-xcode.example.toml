@@ -1,4 +1,0 @@
-# Alternative only. Compatible Xcode, active project and owner trust required.
-[mcp_servers.xcode_native]
-command = "/usr/bin/xcrun"
-args = ["mcpbridge"]

@@ -156,16 +156,14 @@ the glossary and proposed for renaming).
 
 ## One owner per domain
 
-This is the **general** engineering team. Apple, venture, AWS, research and
-learning already own their lanes, so this app does not re-implement them. The
+This is the **general** engineering team. Venture, research and learning own
+their established lanes, so this app does not re-implement them. The
 conductor's first decision is *which team owns this*.
 
 | Lane | Owner | Conductor |
 |---|---|---|
 | general engineering | **software-engineering** (this app) | `software-engineering-lead-swe` |
-| Apple platform, Xcode, App Store/TestFlight, StoreKit, Apple signing and design language | apple-engineering-control | `apple-engineering-control-conductor` |
 | market validation, opportunity scoring, venture finance/research, growth, reporting, client delivery | venture-control | `venture-control-conductor` |
-| AWS account, IAM, infrastructure, cost | aws-operations | `aws-operations-conductor` (routes AWS execution to `aws-agent`) |
 | persistent scientific research | research-studio | `research-studio-conductor` |
 | course tutoring and curriculum | learning-hub | `learning-hub-conductor` (hands to one of 8 course agents) |
 | voice runtime operations | agentic-voice-crew-bridge | `agentic-voice-crew-bridge-conductor` |
@@ -226,9 +224,8 @@ back to the default agent, so the enable message alone is not acceptance.
 ## Why agents are named `<role>-swe`
 
 KiroCrew dispatches agents by their **declared `name`**, and several roles here
-share a role name with `venture-control` or `apple-engineering-control`. The
-`-swe` suffix mirrors `apple-engineering-control`'s `-ap` convention, so the three
-teams occupy separate namespaces (`tests/test_app_package.py` checks it).
+share a role name with `venture-control`. The `-swe` suffix keeps the teams in
+separate namespaces (`tests/test_app_package.py` checks it).
 
 ## Validate
 
@@ -236,27 +233,14 @@ From this folder (needs `pyyaml` and `pytest`):
 
 ```sh
 python3 tools/validate_kit.py                 # personas, skills, routing registry
-python3 tools/check_agent_system_drift.py     # library skill cards vs the Apple kit
 python3 tools/build_source_index.py --check   # source index is current
 python3 -m pytest tests skills/ui-designer/tests -q
 ```
 
-## Derivation (2026-09-28)
+## Provenance
 
-The library was derived from `../_sources/apple-protocol-dormant/kit`,
-not copied wholesale. Kept: the persona template and contract structure,
-policies, prompts, adapters, `product-ux`, `backend-platform`,
-`quality-security-release`, schemas and the product-neutral skill bodies.
-Generalised: the nine Apple roles became five general roles
-(`software-architect`, `application-engineer`, `design-system-engineer`,
-`concurrency-reviewer`, `platform-integration-engineer`), Apple capabilities were
-renamed (`swiftui-frontend` → `frontend-implementation`, `swift-architecture` →
-`software-architecture`, `appstore-release` → `release-engineering`, …), and the
-organisation overlay, device matrix, example profiles, platform enums and source
-catalogue were neutralised. Not carried over: the observability dashboard, the
-persona avatar set, the Node/npm toolchain, the vendor app-kit and runtime
-packages, and 25 vendor-only skills. `library/agent-system/skills` stays a
-reviewed subset of the Apple kit (`tools/check_agent_system_drift.py`).
+The vendor-neutral library is maintained in this app. It has no dependency on a
+retired platform source tree; changes are reviewed and tested here directly.
 
 ## Boundaries
 

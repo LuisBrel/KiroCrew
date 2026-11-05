@@ -1,7 +1,0 @@
-version: '3'
-tasks:
-  doctor: {cmds: ["python scripts/doctor.py"]}
-  test: {cmds: ["python -m pytest -q"]}
-  validate: {cmds: ["python scripts/validate_repository.py"]}
-  demo: {cmds: ["python -m apple_agents_cli demo"]}
-  package: {cmds: ["python scripts/build_packages.py"]}

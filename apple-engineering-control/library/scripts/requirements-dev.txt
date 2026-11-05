@@ -1,5 +1,0 @@
-# Optional example-report generation; not needed for the app or kit checks.
-# reportlab 4.4.3 built examples/SAMPLE_JOB_REPORT.pdf on 2026-10-02 (Python 3.13.5).
-# --require-hashes needs PyPI: generate the hashes on the Mac (R14-X2 runbook).
--r requirements-checks.txt
-reportlab==4.4.3

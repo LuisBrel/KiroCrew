@@ -1,9 +1,0 @@
-{
-  "id": "RISK-1",
-  "impact": "medium",
-  "likelihood": "possible",
-  "mitigation": "show in-app due state and settings guidance",
-  "owner": "product-manager",
-  "status": "open",
-  "title": "Notification permission denied"
-}

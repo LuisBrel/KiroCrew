@@ -1,5 +1,0 @@
-# Fixture output for mcp-path-traversal-review
-objective: Detect path traversal
-evidence: canonicalize
-evidence: root escape
-evidence: symlink

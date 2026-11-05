@@ -1,4 +1,4 @@
-"""R18 V5: the 16 same-name twins of apple-engineering-control use R13 #31's cross-platform pattern.
+"""R18 V5: the 16 same-name twins use R13 #31's cross-platform pattern.
 
 V4 found these Venture roles filed in web, data, quality and security folders while their
 prompts and resources still loaded apple-platform-skill-pack first. They now follow
@@ -20,9 +20,9 @@ ROOT = Path(__file__).resolve().parents[1]
 URI = "skill://~/.kiro/crew/skills/venture-control/{}/SKILL.md"
 SKILLS = ["venture-workspace", "software-delivery", "venture-security-review", "apple-platform-skill-pack"]
 OLD_LINE = (
-    "Native Apple implementation, signing and App Store work belong to the apple-engineering-control "
-    "team; load apple-platform-skill-pack only for a task that targets an Apple platform and hand "
-    "native Apple builds to that team."
+    "Native Apple implementation, signing and App Store work stay written plans inside Venture; load "
+    "apple-platform-skill-pack only for a task that targets an Apple platform; native build, signing and "
+    "release work stays a written plan inside Venture."
 )
 
 # Tools as they stood before V5: this change must not grant or auto-approve anything new.
@@ -84,6 +84,7 @@ def test_twin_prompt_carries_the_cross_platform_line(name):
     p = spec(name)["prompt"]
     assert cross_platform_line() in p.split("\n")
     assert OLD_LINE not in p
+    assert "apple-engineering-control" not in p
     assert p.count("apple-platform-skill-pack only for a task that targets an Apple platform") == 1
 
 

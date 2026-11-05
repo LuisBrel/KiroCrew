@@ -9,12 +9,12 @@ Provide a reusable engineering operating contract for websites, web applications
 
 This team composes existing canonical capabilities rather than cloning them:
 
-- AWS: the `aws-operations` app in this repository (`aws-agent` + `aws-cli` skill).
+- AWS: a written deployment and review plan owned by Venture engineering and security roles.
 - Web UI: the `ui-designer` skill of the `software-engineering-control` app.
 - Security: shared security-review capability and independent review.
 - Data: shared database/data capability.
 - Browser evidence: the scoped verification task on an available, authorized browser. The Browser QA skill was removed; report missing coverage.
-- Apple-native work: the `apple-engineering-control` app.
+- Apple-native work: a written plan owned by Venture's Apple platform roles.
 
 ## Change route
 
@@ -37,7 +37,7 @@ Do not invoke every specialist mechanically. Low-risk changes receive bounded re
 
 ## AWS authority
 
-The `aws-cli` skill in `aws-operations/` is the only AWS skill source; no copy exists elsewhere. Every AWS task loads it; every write follows its identity/account/Region, plan/credits, coverage, readiness, operations, cost/blast-radius, rollback and approval requirements. Public web/API/DNS/CDN/origin changes also use the website-deployment reference.
+An external AWS operator app is retired. Every AWS plan still records identity/account/Region, plan/credits, coverage, readiness, operations, cost/blast-radius, rollback and owner approval requirements. Public web/API/DNS/CDN/origin changes keep the website-deployment review gates.
 
 ## Frontend authority
 

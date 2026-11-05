@@ -1,4 +1,0 @@
-source_id: vapor-4-121-4
-title: Vapor 4.121.4 release
-accessed: 2026-07-30
-status: metadata fixture only; downloaded content is not executed
