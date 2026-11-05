@@ -26,6 +26,7 @@ const ASSESSMENT_WORDS = Object.freeze({
   planned: 'Assessment planned',
   submitted: 'Submitted',
   'awaiting-correction': 'Awaiting correction',
+  completed: 'Completed for now',
   returned: 'Marks returned',
 });
 

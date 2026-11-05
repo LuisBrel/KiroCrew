@@ -24,7 +24,7 @@ MAX_RECORD_BYTES = 256 * 1024
 MAX_HANDBOOK_BYTES = 256 * 1024
 MAX_MODULES = 128
 STATUSES = ("passed", "enrolled", "pending", "deferred", "unknown")
-ASSESSMENT_STATES = ("planned", "submitted", "awaiting-correction", "returned")
+ASSESSMENT_STATES = ("planned", "submitted", "awaiting-correction", "completed", "returned")
 _CODE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 _COURSE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 _OP_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
@@ -133,7 +133,7 @@ def _assessment(raw, index: int) -> dict | None:
     submitted = _instant(
         raw.get("submitted_at"),
         f"modules[{index}].assessment.submitted_at",
-        required=state in {"submitted", "awaiting-correction", "returned"},
+        required=state in {"submitted", "awaiting-correction", "completed", "returned"},
     )
     return {
         "state": state,
@@ -206,7 +206,7 @@ def _module(raw: dict, index: int) -> dict:
     if any(not group for group in clean_groups):
         raise ValueError(f"modules[{index}].prerequisite_groups cannot contain an empty group")
     assessment = _assessment(raw.get("assessment"), index)
-    if assessment and assessment["state"] in {"submitted", "awaiting-correction"} \
+    if assessment and assessment["state"] in {"submitted", "awaiting-correction", "completed"} \
             and status != "enrolled":
         raise ValueError(
             f"modules[{index}].assessment.state {assessment['state']} requires enrolled module status"

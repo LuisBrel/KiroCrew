@@ -167,6 +167,23 @@ class DegreeProgressTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "requires enrolled module status"):
             dp.update({"plan": plan})
 
+    def test_completed_for_now_closes_the_submission_without_awarding_credit(self):
+        plan = user_plan()
+        row = next(module for module in plan["modules"] if module["code"] == "DLBCSIDM")
+        row["assessment"] = {
+            "state": "completed",
+            "title": "Turnitin - Submission - November 2026 - Abgabe November",
+            "submitted_at": "2026-11-05T22:02:00+01:00",
+            "marks_available_at": "2027-01-11T00:00:00+01:00",
+            "submission_reference": "3081242849",
+        }
+        out = dp.update({"plan": plan}, as_of="2026-11-05")
+        module = next(module for module in out["modules"]["enrolled"]
+                      if module["code"] == "DLBCSIDM")
+        self.assertEqual(module["assessment"]["state"], "completed")
+        self.assertEqual(out["totals"]["passed_credits"], 25)
+        self.assertNotIn("await-assessment", [a["kind"] for a in out["next_actions"]])
+
     def test_duplicate_operation_replays_without_rewriting(self):
         first = self.save_user()
         before = dp.progress_path().stat().st_mtime_ns

@@ -2,6 +2,14 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.24.2 — 2026-11-05: learner can close a submission for now
+
+- **A completed submission is distinct from a passed module.** The learner can mark
+  an enrolled module's assessment `completed` for now while it remains ungraded;
+  the Degree view shows “Completed for now” and keeps the marks date.
+- **Completion awards no credit.** The module stays enrolled until a real result is
+  recorded, so a submission decision cannot silently increase completed credits.
+
 ## 0.24.1 — 2026-11-05: submitted assessments have an honest lifecycle
 
 - **An enrolled module can now carry its assessment lifecycle separately from its

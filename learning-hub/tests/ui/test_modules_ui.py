@@ -147,6 +147,7 @@ console.log(JSON.stringify({{
   defaults: modules.recordedModuleCounts(DEGREE),
   submitted: modules.displayMoment(module.assessment.submitted_at),
   marks: modules.displayMoment(module.assessment.marks_available_at),
+  completed: modules.assessmentLabel({{assessment: {{state: 'completed'}}}}),
 }}));
 """)
     assert out["status"]["key"] == "enrolled"
@@ -157,6 +158,7 @@ console.log(JSON.stringify({{
     assert out["defaults"]["awaitingCorrection"] == 0
     assert out["submitted"] == "5 Nov 2026, 22:02"
     assert out["marks"] == "11 Jan 2027, 00:00"
+    assert out["completed"] == "Completed for now"
 
 
 def test_modules_tab_shows_submission_receipt_and_marks_date(harness):
