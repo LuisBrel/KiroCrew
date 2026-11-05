@@ -211,5 +211,30 @@ class HolidayYearTests(unittest.TestCase):
         self.assertIsNone(month.default, "no month means the whole year")
 
 
+class ClimateWindowTests(unittest.TestCase):
+    def test_future_end_is_clamped_to_the_archive_lag(self) -> None:
+        import datetime as dt
+        start, end = fetch.clamp_archive_window(
+            "2015-01-01", "2026-12-31", today=dt.date(2026, 11, 5))
+        self.assertEqual((start, end), ("2015-01-01", "2026-10-29"))
+
+    def test_past_window_is_untouched(self) -> None:
+        import datetime as dt
+        self.assertEqual(
+            fetch.clamp_archive_window("2015-01-01", "2024-12-31", today=dt.date(2026, 11, 5)),
+            ("2015-01-01", "2024-12-31"))
+
+    def test_window_wholly_in_the_future_is_refused_clearly(self) -> None:
+        import datetime as dt
+        with self.assertRaises(fetch.FetchError):
+            fetch.clamp_archive_window("2027-05-01", "2027-05-31", today=dt.date(2026, 11, 5))
+
+    def test_climate_normals_sends_the_clamped_end(self) -> None:
+        opener = FakeOpener([(200, CLIMATE_PAYLOAD)])
+        fetch.climate_normals(38.7, -9.1, "2015-01-01", "2999-12-31",
+                              opener=opener, sleep=lambda _s: None)
+        self.assertNotIn("end_date=2999", str(opener.__dict__))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

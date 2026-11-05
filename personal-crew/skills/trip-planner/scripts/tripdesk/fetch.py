@@ -20,6 +20,7 @@ a failure is reported rather than swallowed.
 
 from __future__ import annotations
 
+import datetime as _dt
 import json
 import math
 import time
@@ -176,14 +177,43 @@ def holidays(country: str, year: int, *, opener=None, sleep=time.sleep) -> list[
     ]
 
 
+#: The archive trails the calendar by several days and answers HTTP 400 for any
+#: window reaching past its newest day, so a request is clamped to this lag.
+ARCHIVE_LAG_DAYS = 7
+
+
+def clamp_archive_window(start: str, end: str, *, today: _dt.date | None = None) -> tuple[str, str]:
+    """Clamp ``end`` to the newest day the archive can serve.
+
+    A future window (e.g. normals for next year's May) is a normal request; the
+    caller wants a historical baseline, so ask for the observed past instead of
+    letting the archive refuse the whole call.
+    """
+    newest = (today or _dt.date.today()) - _dt.timedelta(days=ARCHIVE_LAG_DAYS)
+    try:
+        last = _dt.date.fromisoformat(str(end))
+        first = _dt.date.fromisoformat(str(start))
+    except ValueError as exc:
+        raise FetchError(f"climate window needs ISO dates: {exc}") from exc
+    if first > newest:
+        raise FetchError(
+            f"climate window starts {start}, after the newest archive day {newest}; "
+            "use a past window for normals"
+        )
+    return start, min(last, newest).isoformat()
+
+
 def climate_normals(latitude: float, longitude: float, start: str, end: str, *,
                     opener=None, sleep=time.sleep) -> dict:
     """Monthly normals aggregated from the archive's daily observations.
+
+    ``end`` is clamped to the newest archive day (see :func:`clamp_archive_window`).
 
     Open-Meteo's monthly archive vocabulary rejects `precipitation_sum`, while
     its daily endpoint provides both variables. Aggregate here so callers keep
     the documented monthly shape.
     """
+    start, end = clamp_archive_window(start, end)
     payload = get_json(
         CLIMATE.format(lat=float(latitude), lon=float(longitude), start=start, end=end),
         opener=opener, sleep=sleep,
