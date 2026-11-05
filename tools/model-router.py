@@ -1121,6 +1121,10 @@ def _openai_to_anthropic(body: bytes, requested_model: str) -> tuple[int, dict]:
     stop_reason = {"stop": "end_turn", "length": "max_tokens", "tool_calls": "tool_use"}.get(
         finish, "end_turn"
     )
+    if finish == "stop" and any(b.get("type") == "tool_use" for b in content):
+        # Local OpenAI-compatible servers (oMLX, llama.cpp) often finish a tool turn
+        # with "stop"; without tool_use Claude Code ends the turn and never runs it.
+        stop_reason = "tool_use"
 
     usage = data.get("usage") or {}
     return 200, {
@@ -1466,6 +1470,7 @@ class RouterHandler(BaseHTTPRequestHandler):
         block_index = -1
         open_block: str | None = None
         tool_blocks: dict[int, int] = {}
+        tool_ids: dict[int, str] = {}
         finish_reason = "stop"
         output_tokens = 0
         input_tokens = 0
@@ -1584,6 +1589,14 @@ class RouterHandler(BaseHTTPRequestHandler):
                 if not isinstance(tool_call, dict):
                     continue
                 tool_key = int(tool_call.get("index") or 0)
+                call_id = tool_call.get("id")
+                if isinstance(call_id, str) and call_id:
+                    # Some local servers omit ``index`` (or repeat 0) for parallel
+                    # calls; a new id is a new call, never more arguments for the old.
+                    known = tool_ids.get(tool_key)
+                    if known is not None and known != call_id:
+                        tool_key = max(tool_ids) + 1
+                    tool_ids[tool_key] = call_id
                 function = (
                     tool_call.get("function")
                     if isinstance(tool_call.get("function"), dict)
@@ -1619,12 +1632,17 @@ class RouterHandler(BaseHTTPRequestHandler):
                         },
                     )
 
+        if block_index == -1:
+            # An empty upstream reply must still be a well-formed message.
+            start_text_block()
         close_block()
         stop_reason = {
             "stop": "end_turn",
             "length": "max_tokens",
             "tool_calls": "tool_use",
         }.get(finish_reason, "end_turn")
+        if tool_blocks and stop_reason == "end_turn":
+            stop_reason = "tool_use"
         self._write_sse(
             "message_delta",
             {

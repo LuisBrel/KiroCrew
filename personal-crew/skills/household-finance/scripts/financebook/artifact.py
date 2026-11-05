@@ -673,6 +673,16 @@ def publish(
     run = runner or subprocess.run
     executable = shutil.which("kirocrew") or os.environ.get("KIROCREW_CLI", "")
     if not executable:
+        for candidate in (
+            os.path.expanduser("~/.local/bin/kirocrew"),
+            "/Applications/KiroCrew.app/Contents/Resources/backend-dist/kirocrew-backend/bin/kirocrew",
+        ):
+            if os.path.isfile(candidate) and os.access(candidate, os.X_OK):
+                executable = candidate
+                break
+    if not executable and runner is not None:
+        executable = "kirocrew"
+    if not executable:
         raise ArtifactError("the KiroCrew local artifact CLI is unavailable")
 
     def invoke(args: list[str]) -> subprocess.CompletedProcess:

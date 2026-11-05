@@ -127,6 +127,22 @@ class RecordTests(unittest.TestCase):
         self.assertIn(rid, {r["id"] for r in self.records()})
         self.assertEqual(self.run_cli("sources", SLUG).returncode, 0)
 
+    def test_record_accepts_valid_from_and_valid_to(self) -> None:
+        result = self.run_cli(
+            "record", SLUG,
+            "--claim", "Holiday season fare schedule",
+            "--url", "https://example.org/fares/holiday",
+            "--kind", "official-doc",
+            "--valid-from", "2027-03-01",
+            "--valid-to", "2027-04-15",
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertTrue(payload["ok"])
+        record = self.records()[-1]
+        self.assertEqual(record["valid_from"], "2027-03-01")
+        self.assertEqual(record["valid_to"], "2027-04-15")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

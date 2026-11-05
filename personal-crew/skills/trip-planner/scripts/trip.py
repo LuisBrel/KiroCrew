@@ -854,7 +854,8 @@ def cmd_record(args) -> int:
         record = log.commit(
             claim=args.claim, url=args.url, source=args.source or "", kind=args.kind,
             trust=args.trust, retrieved_at=args.retrieved_at, status=args.status, price=price,
-            fact=args.fact,
+            fact=args.fact, valid_from=getattr(args, "valid_from", None),
+            valid_to=getattr(args, "valid_to", None),
         )
     except evidence_mod.EvidenceError as exc:
         _emit({"ok": False, "error": str(exc)})
@@ -1077,6 +1078,8 @@ def build_parser() -> argparse.ArgumentParser:
     record.add_argument("--trust", default="not-applicable", choices=evidence_mod.TRUST)
     record.add_argument("--status", default="read", choices=evidence_mod.STATUS)
     record.add_argument("--retrieved-at", dest="retrieved_at")
+    record.add_argument("--valid-from", dest="valid_from")
+    record.add_argument("--valid-to", dest="valid_to")
     record.add_argument("--price-amount", dest="price_amount", type=float)
     record.add_argument("--price-currency", dest="price_currency")
     record.add_argument("--price-as-of", dest="price_as_of")

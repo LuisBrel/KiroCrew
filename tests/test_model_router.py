@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import os
 import socket
 import subprocess
@@ -631,6 +632,53 @@ class ModelRouterTests(unittest.TestCase):
         deltas = [payload["delta"]["type"] for name, payload in events if name == "content_block_delta"]
         self.assertEqual(starts, ["thinking", "text"])
         self.assertEqual(deltas, ["thinking_delta", "signature_delta", "text_delta"])
+
+    def _relay(self, lines: list[bytes]) -> list[tuple[str, dict]]:
+        handler = object.__new__(ROUTER.RouterHandler)
+        events: list[tuple[str, dict]] = []
+        handler._start_stream = mock.Mock()
+        handler._write_sse = lambda event, payload: events.append((event, payload))
+        handler._iter_upstream_lines = lambda _response: iter(lines)
+        handler._relay_openai_stream(object(), "claude-local-occamy")
+        return events
+
+    def test_stream_tool_call_with_stop_finish_reports_tool_use(self) -> None:
+        events = self._relay(
+            [
+                b'data: {"choices":[{"delta":{"tool_calls":[{"index":0,"id":"c1",'
+                b'"function":{"name":"Bash","arguments":"{}"}}]},"finish_reason":"stop"}]}\n',
+                b"data: [DONE]\n",
+            ]
+        )
+        delta = next(p for n, p in events if n == "message_delta")
+        self.assertEqual(delta["delta"]["stop_reason"], "tool_use")
+
+    def test_stream_parallel_tool_calls_without_index_stay_separate(self) -> None:
+        events = self._relay(
+            [
+                b'data: {"choices":[{"delta":{"tool_calls":[{"id":"a","function":'
+                b'{"name":"Read","arguments":"{\\"x\\":1}"}}]}}]}\n',
+                b'data: {"choices":[{"delta":{"tool_calls":[{"id":"b","function":'
+                b'{"name":"Read","arguments":"{\\"x\\":2}"}}]}}]}\n',
+                b"data: [DONE]\n",
+            ]
+        )
+        starts = [p for n, p in events if n == "content_block_start"]
+        self.assertEqual([s["content_block"]["id"] for s in starts], ["a", "b"])
+        self.assertEqual([s["index"] for s in starts], [0, 1])
+
+    def test_stream_empty_reply_emits_an_empty_text_block(self) -> None:
+        events = self._relay([b"data: [DONE]\n"])
+        starts = [p["content_block"]["type"] for n, p in events if n == "content_block_start"]
+        self.assertEqual(starts, ["text"])
+
+    def test_nonstream_tool_call_with_stop_finish_reports_tool_use(self) -> None:
+        body = json.dumps(
+            {"choices": [{"message": {"tool_calls": [{"id": "c", "function": {
+                "name": "Bash", "arguments": "{}"}}]}, "finish_reason": "stop"}]}
+        ).encode()
+        _status, response = ROUTER._openai_to_anthropic(body, "claude-local-occamy")
+        self.assertEqual(response["stop_reason"], "tool_use")
 
     def test_byte_stream_stops_its_reader_when_the_consumer_closes(self) -> None:
         handler = object.__new__(ROUTER.RouterHandler)
