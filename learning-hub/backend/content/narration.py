@@ -32,6 +32,7 @@ import json
 import math
 import os
 import re
+import shutil
 import sys
 import wave
 from pathlib import Path
@@ -509,6 +510,7 @@ class Narration:
                     # second local directory the worker must be handed (it cannot resolve it
                     # offline). Everything else in a preset is not a knob this engine has.
                     extra += ["--codec", audio.higgs_codec(), "--temperature", str(knobs["temperature"])]
+                shutil.rmtree(folder, ignore_errors=True)
                 result = self.run([python, lp.worker(engine), "--model", model, "--scenes", request,
                                    "--out-dir", folder, flag, target, "--language", language, *extra],
                                   timeout=timeout)

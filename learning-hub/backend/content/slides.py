@@ -211,7 +211,7 @@ class NarratedSlides:
                     "review_status": "candidate-requires-watching"}
         (out / "slides.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
                                          encoding="utf-8", newline="\n")
-        return {"video": f"{KIND}.mp4", "subtitles": f"{KIND}.srt", "audio": "narration.wav",
+        return {"video": f"{KIND}.mp4", "subtitles": f"{KIND}.srt", "audio": audio["audio"],
                 "manifest": "slides.json"}
 
     def _silent(self, spec, out_dir):

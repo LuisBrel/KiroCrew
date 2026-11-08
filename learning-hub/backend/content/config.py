@@ -19,6 +19,7 @@ import math
 import os
 import re
 import shutil
+import threading
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -29,6 +30,7 @@ from .base import ContentError
 APP_ROOT = Path(__file__).resolve().parents[2]
 MAX_CONFIG_BYTES = 64 * 1024
 IMAGE_SIZES = (512, 768, 1024, 1328)
+_LOCK = threading.RLock()
 ENGINE_ALIASES = {"macos-say": "macos-say", "say": "macos-say",
                   "windows-sapi": "windows-sapi", "sapi": "windows-sapi",
                   "qwen3-tts": "qwen3-tts-local", "qwen3-tts-local": "qwen3-tts-local",
@@ -316,37 +318,36 @@ def save(patch: dict) -> dict:
     """
     if not isinstance(patch, dict):
         raise ContentError("settings must be an object")
-    path = config_path()
-    stored = {}
-    if path.is_file():
-        if path.stat().st_size > MAX_CONFIG_BYTES:
-            raise ContentError("data/content/config.json is larger than 64 KB")
-        try:
-            data = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, UnicodeDecodeError, ValueError) as exc:
-            raise ContentError(f"data/content/config.json is not valid JSON ({exc})") from None
-        if not isinstance(data, dict):
-            raise ContentError("data/content/config.json must hold an object")
-        stored = data
-    for section, values in patch.items():
-        if section not in DEFAULTS:
-            raise ContentError(f"Unknown setting section {section!r}")
-        if not isinstance(values, dict):
-            raise ContentError(f"Setting section {section!r} must be an object")
-        target = stored.setdefault(section, {})
-        for key, value in values.items():
-            if key not in DEFAULTS[section]:
-                raise ContentError(f"Unknown setting {section}.{key}")
-            target[key] = value
-    merged = copy.deepcopy(DEFAULTS)
-    for section, values in stored.items():
-        merged[section].update(values)
-    merged = _validate(merged)
-    clean = {section: {key: merged[section][key] for key in values} for section, values in stored.items()}
-    if not clean:
+    from . import jobs
+    with _LOCK:
+        path = config_path()
+        stored = {}
+        if path.is_file():
+            if path.stat().st_size > MAX_CONFIG_BYTES:
+                raise ContentError("data/content/config.json is larger than 64 KB")
+            try:
+                data = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, UnicodeDecodeError, ValueError) as exc:
+                raise ContentError(f"data/content/config.json is not valid JSON ({exc})") from None
+            if not isinstance(data, dict):
+                raise ContentError("data/content/config.json must hold an object")
+            stored = data
+        for section, values in patch.items():
+            if section not in DEFAULTS:
+                raise ContentError(f"Unknown setting section {section!r}")
+            if not isinstance(values, dict):
+                raise ContentError(f"Setting section {section!r} must be an object")
+            target = stored.setdefault(section, {})
+            for key, value in values.items():
+                if key not in DEFAULTS[section]:
+                    raise ContentError(f"Unknown setting {section}.{key}")
+                target[key] = value
+        merged = copy.deepcopy(DEFAULTS)
+        for section, values in stored.items():
+            merged[section].update(values)
+        merged = _validate(merged)
+        clean = {section: {key: merged[section][key] for key in values} for section, values in stored.items()}
+        if not clean:
+            return load()
+        jobs.write_json(path, clean)
         return load()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    scratch = path.with_name(path.name + ".tmp")
-    scratch.write_text(json.dumps(clean, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    os.replace(scratch, path)
-    return load()

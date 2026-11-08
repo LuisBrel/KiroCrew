@@ -20,6 +20,7 @@ import shutil
 import sys
 from pathlib import Path
 
+from . import config
 from .base import ContentError, png_size
 
 #: A slow, careful pace. A still that moves too fast reads as a lurch, not as a camera.
@@ -164,8 +165,10 @@ def supported() -> tuple[bool, str]:
     """Whether motion can run here, and the sentence to show when it cannot."""
     if sys.platform != "darwin":
         return False, "Animated SVG frames need macOS sips; elsewhere use PNG frames and ffmpeg."
-    if not shutil.which("sips"):
+    has_sips = bool(shutil.which("sips") or Path("/usr/bin/sips").is_file())
+    if not has_sips:
         return False, "sips is missing, so an SVG cannot be turned into frames on this machine."
-    if not shutil.which("ffmpeg"):
+    has_ffmpeg = bool(shutil.which("ffmpeg") or config.find_tool(config.load(), "ffmpeg"))
+    if not has_ffmpeg:
         return False, "ffmpeg is missing, so the frames could not be encoded into a video."
     return True, ""

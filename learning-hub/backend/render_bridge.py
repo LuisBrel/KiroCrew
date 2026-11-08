@@ -604,6 +604,8 @@ def _read_view(path: Path):
     key = ("file", str(path), path.stat().st_mtime_ns)
     with _LOCK:
         if key not in _VIEWS:
+            if len(_VIEWS) >= 2 * len(COURSES):
+                _VIEWS.clear()
             if path.stat().st_size > MAX_VIEW_BYTES:
                 raise ValueError(f"{path.name} is larger than expected; refusing to read it")
             _VIEWS[key] = json.loads(path.read_text(encoding="utf-8"))
@@ -626,6 +628,8 @@ def _contract_view(course: str, root, eng: dict):
     key = ("contract", str(path), path.stat().st_mtime_ns, id(lv))
     with _LOCK:
         if key not in _VIEWS:
+            if len(_VIEWS) >= 2 * len(COURSES):
+                _VIEWS.clear()
             if path.stat().st_size > MAX_VIEW_BYTES:
                 raise ValueError(f"{path.name} is larger than expected; refusing to read it")
             _VIEWS[key] = lv.learner_view(json.loads(path.read_text(encoding="utf-8")))

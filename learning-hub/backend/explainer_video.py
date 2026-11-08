@@ -129,6 +129,7 @@ def render(spec, out_dir, run=None) -> dict:
     # road map sat 33 pixels down a 234-pixel frame while a 194-pixel one sat at 13, so the drawing
     # climbed 20 pixels between two steps), and it never gets to resize anything this way either.
     canvas = (max(width for width, _ in sizes), max(height for _, height in sizes))
+    canvas = ((canvas[0] + 1) // 2 * 2, (canvas[1] + 1) // 2 * 2)
 
     run = run or runner.run_command
     frames = []

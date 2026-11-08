@@ -3,6 +3,7 @@
 from __future__ import annotations
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
@@ -28,8 +29,9 @@ def app_version():
 def schema(properties=None, required=None):
     return {"type": "object", "properties": properties or {}, "required": required or [], "additionalProperties": False}
 
+ID_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
 STR = {"type": "string", "maxLength": 16000}
-ID = {"type": "string", "maxLength": 128}
+ID = {"type": "string", "maxLength": 128, "pattern": ID_PATTERN}
 TOOLS = [
     {"name":"list_course_videos", "description":"List only this course registered video titles, ids and candidate/reviewed status. Reuse a clip only if it fits the current learning objective; metadata does not certify its teaching accuracy.", "inputSchema":schema()},
     {"name":"request_video", "description":"Generated video is retired: this tool refuses every new clip (no video model is installed), so never promise one. Reuse a fitting registered clip from list_course_videos, or offer the interactive story or a narrated-slides explainer through the content tools instead. Does not assess mastery.", "inputSchema":schema({"artifact_id":ID},["artifact_id"])},
@@ -71,8 +73,11 @@ def validate_arguments(tool, arguments):
         if "enum" in rule and value not in rule["enum"]:
             raise ValueError("Unsupported argument value")
         kind=rule.get("type")
-        if kind=="string" and (not isinstance(value,str) or len(value)>rule.get("maxLength",16000)):
-            raise ValueError("Invalid or oversized string")
+        if kind=="string":
+            if not isinstance(value,str) or len(value)>rule.get("maxLength",16000):
+                raise ValueError("Invalid or oversized string")
+            if "pattern" in rule and not re.fullmatch(rule["pattern"], value):
+                raise ValueError("Invalid identifier")
         if kind=="boolean" and type(value) is not bool:
             raise ValueError("Expected a boolean")
         if kind=="integer" and (type(value) is not int or value<rule.get("minimum",0) or value>rule.get("maximum",1000000)):

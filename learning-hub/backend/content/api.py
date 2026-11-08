@@ -283,24 +283,25 @@ def _render_line(engine, language, text, voice):
     delivery -- so there is no second command line left to drift, and a preview refuses exactly what
     a render refuses.
     """
-    cfg = config.load()
-    root = config.content_root() / PREVIEW_ROOT
-    root.mkdir(parents=True, exist_ok=True)
-    work = Path(tempfile.mkdtemp(prefix="line-", dir=root))
-    try:
-        spoken = narration.Narration().speak([{"id": "preview", "text": text, "voice": voice}],
-                                            language, work, engine=engine,
-                                            rate=cfg["narration"]["rate"], tail_silence=0,
-                                            stem="preview", joined="preview")
-        cue = next((row for row in spoken.get("cues") or [] if isinstance(row, dict)), None)
-        clip = work / str((cue or {}).get("audio_path") or "preview.wav")
-        if not clip.is_file() or clip.stat().st_size == 0:
-            raise ContentError("The engine returned no audio for the preview")
-        return {"content_type": "audio/wav", "name": "preview.wav", "data": clip.read_bytes(),
-                "engine": engine, "voice": voice, "language": language,
-                "seconds": (cue or {}).get("seconds"), "model_id": (cue or {}).get("model_id")}
-    finally:
-        shutil.rmtree(work, ignore_errors=True)
+    with _PREVIEW_LOCK:
+        cfg = config.load()
+        root = config.content_root() / PREVIEW_ROOT
+        root.mkdir(parents=True, exist_ok=True)
+        work = Path(tempfile.mkdtemp(prefix="line-", dir=root))
+        try:
+            spoken = narration.Narration().speak([{"id": "preview", "text": text, "voice": voice}],
+                                                language, work, engine=engine,
+                                                rate=cfg["narration"]["rate"], tail_silence=0,
+                                                stem="preview", joined="preview")
+            cue = next((row for row in spoken.get("cues") or [] if isinstance(row, dict)), None)
+            clip = work / str((cue or {}).get("audio_path") or "preview.wav")
+            if not clip.is_file() or clip.stat().st_size == 0:
+                raise ContentError("The engine returned no audio for the preview")
+            return {"content_type": "audio/wav", "name": "preview.wav", "data": clip.read_bytes(),
+                    "engine": engine, "voice": voice, "language": language,
+                    "seconds": (cue or {}).get("seconds"), "model_id": (cue or {}).get("model_id")}
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
 
 
 def preview(payload):
@@ -355,6 +356,14 @@ def _prune_previews(root):
     entries = [path for path in root.iterdir() if path.is_dir() and PREVIEW_ID.fullmatch(path.name)]
     entries.sort(key=lambda path: path.stat().st_mtime, reverse=True)
     for stale in entries[PREVIEW_KEEP:]:
+        state_file = stale / "state.json"
+        if state_file.is_file():
+            try:
+                data = json.loads(state_file.read_text(encoding="utf-8"))
+                if data.get("state") == "running":
+                    continue
+            except Exception:
+                pass
         shutil.rmtree(stale, ignore_errors=True)
 
 

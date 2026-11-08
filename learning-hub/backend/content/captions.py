@@ -34,7 +34,7 @@ AUDIO_NAMES = {"narration": ("narration.wav", "narration.m4a"),
                "podcast": ("podcast.wav", "podcast.m4a")}
 SETUP_FIX = ("On the Mac, set captions.python, captions.model_dir (and optionally captions.aligner_dir) "
              "in data/content/config.json to the ASR runtime and a local recogniser.")
-WORD = re.compile(r"[a-z0-9']+")
+WORD = re.compile(r"[^\W_]+(?:'[^\W_]+)?", re.UNICODE)
 #: Spelling differences that sound identical are not mis-read words. Both sides are folded onto one
 #: form for the comparison only; the report still prints the words exactly as they were said.
 _SPELLING = ((re.compile(r"our$"), "or"), (re.compile(r"ise$"), "ize"), (re.compile(r"isation$"), "ization"),
@@ -198,8 +198,14 @@ def check(course_id, job_id, *, run=None):
     script_path.write_text(json.dumps(script, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     if out_path.exists():
         out_path.unlink()
+    spec_data = {}
+    try:
+        spec_data = jobs.read_spec(record)
+    except Exception:
+        pass
+    language = spec_data.get("language") or record.get("language") or "en"
     command = [python, "-B", str(WORKER), "--audio", str(audio), "--script", str(script_path),
-               "--out", str(out_path), "--language", record.get("language") or "en", "--model", model_dir]
+               "--out", str(out_path), "--language", language, "--model", model_dir]
     if aligner_dir:
         command += ["--aligner", aligner_dir]
     try:
@@ -229,6 +235,12 @@ def check(course_id, job_id, *, run=None):
     if srt:
         outputs["captions_srt"] = f"{course_id}/{job_id}/{CAPTIONS_SRT}"
     record["outputs"] = outputs
+    sha_map = dict(record.get("sha256") or {})
+    if (folder / CAPTIONS_JSON).is_file():
+        sha_map["captions"] = jobs.sha256(folder / CAPTIONS_JSON)
+    if srt and (folder / CAPTIONS_SRT).is_file():
+        sha_map["captions_srt"] = jobs.sha256(folder / CAPTIONS_SRT)
+    record["sha256"] = sha_map
     record["updated_at"] = now_iso()
     jobs.save(record, "captions")
     return {"job_id": job_id, "checked": True, "summary": summary, "recogniser": report["recogniser"],

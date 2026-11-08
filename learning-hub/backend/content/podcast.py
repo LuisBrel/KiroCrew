@@ -11,6 +11,8 @@ it was before.
 from __future__ import annotations
 
 import json
+import re
+import shutil
 from pathlib import Path
 
 from . import config, lp, registry, runner
@@ -69,6 +71,10 @@ class Podcast:
             state, detail, fix, model_id = engine_probe(ENGINE_DIA)
             if state != "ready":
                 return make_status(self.name, ENGINE_DIA, state, detail, fix, model_id)
+            if not config.find_tool(config.load(), "ffmpeg"):
+                return make_status(self.name, ENGINE_DIA, "not-configured",
+                                   f"ffmpeg is required for a podcast ({ffmpeg_fix()}).",
+                                   ffmpeg_fix(), model_id)
             return make_status(self.name, ENGINE_DIA, "ready",
                                "Dia renders both hosts in one pass from the script's [S1] and [S2] "
                                "tags; no voice pair is needed. English only.", None, model_id)
@@ -123,13 +129,37 @@ class Podcast:
         language = spec["language"]
         if language not in audio.DIA_LANGUAGES:
             raise ContentError("Dia is English only; it cannot narrate " + repr(language))
-        tagged = " ".join(f"[{'S1' if turn['speaker'] == 'A' else 'S2'}] {' '.join(turn['text'].split())}"
-                          for turn in spec["turns"])
+        def _clean_dia(text):
+            # Replace unescaped brackets so Dia's speaker parser doesn't crash on text like a[0] or [1]
+            return re.sub(r"\[(?!(?:S1|S2)\])", "(", text).replace("]", ")")
+        cleaned_turns = [
+            f"[{'S1' if turn['speaker'] == 'A' else 'S2'}] {' '.join(_clean_dia(turn['text']).split())}"
+            for turn in spec["turns"]
+        ]
+        tagged = " ".join(cleaned_turns)
         # What the learner reads never shows a tag: the tags are the model's direction, not words
         # (verified by re-transcribing a Dia take, which returns the sentences and no tags at all).
         spoken = " ".join(" ".join(turn["text"].split()) for turn in spec["turns"])
         scenes = [{"id": "dialogue", "narration": tagged}]
-        summary = audio._run_dia_worker(scenes, language, out)
+        python, model = audio.dia_python(), audio.dia_model()
+        dia_worker = lp.worker(ENGINE_DIA)
+        missing = [path for path in (python, model, str(dia_worker)) if not Path(path).exists()]
+        if missing:
+            raise ContentError(
+                "Dia narration engine unavailable -- missing: " + ", ".join(missing)
+                + ". Set LEARNING_DIA_PYTHON / LEARNING_DIA_MODEL."
+            )
+        work = out / "engine"
+        shutil.rmtree(work, ignore_errors=True)
+        work.mkdir(parents=True, exist_ok=True)
+        scenes_path = out / "scenes.request.json"
+        scenes_path.write_text(json.dumps(scenes, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        cfg = config.load()
+        timeout = int(cfg.get("jobs", {}).get("timeout", 1800))
+        command = [python, dia_worker, "--model", model, "--scenes", str(scenes_path),
+                   "--out-dir", str(work), "--language", language]
+        result = runner.run_command(command, timeout=timeout)
+        summary = runner.last_json(result.stdout, ENGINE_DIA)
         source = out / "engine" / "scene-001.wav"
         if not source.is_file():
             raise ContentError("The Dia worker wrote no audio for this dialogue")
