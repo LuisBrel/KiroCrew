@@ -1,9 +1,35 @@
+# Local persistent state and candidates
 /data/
+/.team-candidates/
+.team-candidates/
+*.zip
+*.tar.gz
+
+# Python bytecode & cache
 __pycache__/
+*.py[cod]
+*$py.class
 .pytest_cache/
+
+# UI & frontend runtime
 ui/node_modules/
 ui/coverage/
-
 .playwright-cli/
+preview/
+.build/
 
+# Learning protocol generated assets & heavy authoring inputs
 /output/
+learning-protocol/output/
+learning-protocol/input/
+learning-protocol/examples/
+learning-protocol/docs/history/
+learning-protocol/docs/reports/
+learning-protocol/knowledge/**/morphology-migration-journal.json
+
+# OS and editor files
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db

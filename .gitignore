@@ -24,6 +24,10 @@ learning-hub/learning-protocol/output/
 .pytest_cache/
 *.egg-info/
 
+# Archives and export packages
+*.zip
+*.tar.gz
+
 # Playwright CLI page snapshots are disposable test/debug output.
 .playwright-cli/
 
