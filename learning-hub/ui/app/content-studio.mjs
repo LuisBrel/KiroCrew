@@ -863,7 +863,7 @@ export function mount(el, ctx) {
     // session the Tutor view answers, so the learner never has to leave the flow.
     const approvalText = h('span', {class: 'lh-small'});
     const approvalApprove = button('Approve', {primary: true, onClick: () => decideApproval('approved')});
-    const approvalDeny = button('Decline', {onClick: () => decideApproval('denied')});
+    const approvalDeny = button('Decline', {onClick: () => decideApproval('rejected')});
     const approvalBox = h('div', {class: 'lh-banner', hidden: true, dataset: {part: 'studio-script-approval'},
       attrs: {role: 'alert'}},
       h('div', {class: 'lh-stack'}, approvalText, h('div', {class: 'lh-row'}, approvalApprove, approvalDeny)));

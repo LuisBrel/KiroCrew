@@ -49,14 +49,16 @@ function option(value, label, selected) {
 /** A slider that shows its own value and the recommended one, so a number is never hidden.
  *  A range input is the right control here: the backend validates a range, and dragging
  *  back to the recommended value is how a bad-sounding setting gets undone. */
-function sliderRow(key, label, min, max, step, current) {
+function sliderRow(key, label, min, max, step, current, onChange) {
   const value = Number.isFinite(Number(current)) ? Number(current) : RECOMMENDED[key];
   const out = h('span', {class: 'lh-voice-value', text: String(value)});
   const hint = h('span', {class: 'lh-small', text: `recommended ${RECOMMENDED[key]}`});
   const input = h('input', {type: 'range', class: 'lh-voice-slider', min: String(min), max: String(max),
                             step: String(step), value: String(value), attrs: {'aria-label': label}});
   input.addEventListener('input', () => { out.textContent = input.value; });
-  input.addEventListener('change', () => choose('narration', key, Number(input.value)));
+  input.addEventListener('change', () => {
+    if (typeof onChange === 'function') onChange(Number(input.value));
+  });
   return h('label', {class: 'lh-voice-row'}, h('span', {class: 'lh-small', text: label}),
            h('div', {class: 'lh-voice-slide', dataset: {part: `voice-${key}`}},
              h('div', {class: 'lh-voice-slidehead'}, out, hint), input));
@@ -213,11 +215,11 @@ export function openVoiceSettings(ctx, {kind = 'narration', onSaved = null} = {}
     }
 
     stage.appendChild(sliderRow('tail_silence', 'Pause after each line (seconds)', 0, 3, 0.1,
-                                narration.tail_silence));
+                                narration.tail_silence, val => choose('narration', 'tail_silence', val)));
 
     for (const [key, label, min, max, step] of CONTROLS) {
       if (!(engine && engine.controls || []).includes(key)) continue;
-      stage.appendChild(sliderRow(key, label, min, max, step, narration[key]));
+      stage.appendChild(sliderRow(key, label, min, max, step, narration[key], val => choose('narration', key, val)));
     }
 
     // A control whose value is a sentence rather than a number (Qwen3-TTS's style direction).
@@ -334,6 +336,7 @@ export function openVoiceSettings(ctx, {kind = 'narration', onSaved = null} = {}
       notice.textContent = 'Voices saved. New jobs use them.';
       if (toast) toast('Voices saved');
       if (typeof onSaved === 'function') onSaved(saved.settings);
+      try { (ctx.win || window).dispatchEvent(new CustomEvent('learning-hub:voice-settings-changed', {detail: saved})); } catch { /* ignore */ }
       render();
     } catch (error) {
       notice.textContent = friendlyError(error, 'The voices could not be saved.');

@@ -10,9 +10,10 @@ import {findSection, nextSection, READING_WIDTHS, DEFAULT_READING_WIDTH, setRead
 import {friendlyError} from '../api.mjs';
 import {sanitize, ensureStyles} from '../render-client.mjs';
 import {openGuide, createGuideDock} from '../guide.mjs';
-import {askTutor} from '../quiz.mjs';
+import {askTutor, recordReview, GRADES} from '../quiz.mjs';
 
 const DONE_KEY = 'learning-hub:study-done:v1:';
+const RECALL_KEY = 'learning-hub:study-recall:v1:';
 const CACHE_MAX = 40;
 const PRIORITY = [[/^high|critical|foundational/i, 'High priority', 'danger'], [/^med/i, 'Medium priority', 'warning'], [/^low/i, 'Lower priority', '']];
 
@@ -61,6 +62,22 @@ export function readDone(storage, course) {
 }
 export function writeDone(storage, course, set) {
   try { storage?.setItem(DONE_KEY + course, JSON.stringify(Array.from(set).slice(0, 2000))); return true; } catch { return false; }
+}
+
+export function readRecallProgress(storage, course, sectionId) {
+  try {
+    const raw = JSON.parse(storage?.getItem(RECALL_KEY + course) || '{}');
+    return raw && typeof raw === 'object' ? (raw[sectionId] || {}) : {};
+  } catch { return {}; }
+}
+
+export function writeRecallProgress(storage, course, sectionId, progress) {
+  try {
+    const raw = JSON.parse(storage?.getItem(RECALL_KEY + course) || '{}');
+    const updated = {...(raw && typeof raw === 'object' ? raw : {}), [sectionId]: progress};
+    storage?.setItem(RECALL_KEY + course, JSON.stringify(updated));
+    return true;
+  } catch { return false; }
 }
 
 /** The outline with local ticks applied; the same object when nothing changes. */
@@ -134,6 +151,9 @@ export function mount(el, ctx, {win = window} = {}) {
   const isFileHarness = win.location?.protocol === 'file:';
   let seq = 0, shownKey = '', speaking = false, speakRunId = 0, activeAudio = null;
   let narrationReady = null, voiceCfgCache = null, disposed = false, pop = null, data = null;
+
+  const onVoiceChanged = () => { voiceCfgCache = null; narrationReady = null; };
+  try { win.addEventListener?.('learning-hub:voice-settings-changed', onVoiceChanged); } catch { /* ignore */ }
 
   const listen = button('Listen', {attrs: {'aria-pressed': 'false', title: 'Read this section aloud with live text highlighting'}, onClick: toggleListen});
   if (!speech && isFileHarness) listen.disabled = true;
@@ -362,7 +382,10 @@ export function mount(el, ctx, {win = window} = {}) {
       try { voiceCfgCache = await api.get(api.paths.contentSettings()); } catch { voiceCfgCache = null; }
     }
     const settings = voiceCfgCache?.settings?.narration;
-    const engines = voiceCfgCache?.engines || {};
+    const rawEngines = voiceCfgCache?.engines;
+    const engines = Array.isArray(rawEngines)
+      ? Object.fromEntries(rawEngines.map(row => [row.engine, row]))
+      : (rawEngines || {});
     if (settings) {
       const eng = settings.engine;
       const v = lang === 'de' ? settings.voice_de : settings.voice_en;
@@ -611,6 +634,10 @@ export function mount(el, ctx, {win = window} = {}) {
   /** Interactive "Start Recalling" flashcard/question deck for every Recall / Practice section. */
   function enhanceRecallSections(hit) {
     const sectionTitle = hit?.section?.title || '';
+    const sectionId = hit?.section?.id || '';
+    const courseId = store.get()?.course?.id || '';
+    const saved = readRecallProgress(storage, courseId, sectionId);
+
     for (const sec of reader.querySelectorAll('section.practice')) {
       if (sec.querySelector('[data-part="recall-launcher"]')) continue;
       const qas = Array.from(sec.querySelectorAll(':scope > .qa'));
@@ -618,6 +645,8 @@ export function mount(el, ctx, {win = window} = {}) {
       const heading = sec.querySelector(':scope > h4');
       const headingText = flat(heading?.textContent || 'Recall');
       const deck = qas.map((qa, idx) => {
+        const cardId = practiceItemId(qa) || `q-${idx}`;
+        const prior = saved[cardId] || {};
         const qClone = (qa.querySelector('.qline .q') || qa.querySelector('.qline'))?.cloneNode(true) || h('span', {text: `Question ${idx + 1}`});
         qClone.querySelectorAll?.('.qid').forEach(n => n.remove());
         const typeLabel = practiceType(qa) || flat(qa.querySelector('.tags .tag .v')?.textContent || '');
@@ -626,10 +655,50 @@ export function mount(el, ctx, {win = window} = {}) {
         const hintBody = hintEl ? Array.from(hintEl.children).filter(c => c.localName !== 'summary').map(c => c.cloneNode(true)) : [];
         const ansEl = qa.querySelector('details.answer, details.solution');
         const ansNodes = ansEl ? Array.from(ansEl.children).filter(c => c.localName !== 'summary').map(c => c.cloneNode(true)) : [];
-        return {qa, idx, qClone, typeLabel, choices, hintBody, ansNodes, verdict: null, revealed: false, pickedChoice: -1, scratch: ''};
+        return {
+          qa,
+          idx,
+          cardId,
+          qClone,
+          typeLabel,
+          choices,
+          hintBody,
+          ansNodes,
+          verdict: prior.verdict ?? null,
+          revealed: !!prior.revealed,
+          pickedChoice: prior.pickedChoice ?? -1,
+          scratch: prior.scratch ?? '',
+        };
       });
 
-      let currentIdx = 0;
+      function persistDeck() {
+        const prog = {};
+        for (const d of deck) {
+          if (d.verdict !== null || d.revealed || d.pickedChoice !== -1 || d.scratch) {
+            prog[d.cardId] = {
+              verdict: d.verdict,
+              revealed: d.revealed,
+              pickedChoice: d.pickedChoice,
+              scratch: d.scratch,
+            };
+          }
+        }
+        writeRecallProgress(storage, courseId, sectionId, prog);
+      }
+
+      async function markVerdict(item, verdict) {
+        item.verdict = verdict;
+        persistDeck();
+        renderCard();
+        if (item.cardId && ctx?.api) {
+          const grade = verdict === 'right' ? GRADES.good : GRADES.again;
+          try { await recordReview(ctx.api, item.cardId, grade); } catch { /* ignore offline/preview */ }
+        }
+      }
+
+      let currentIdx = deck.findIndex(d => d.verdict === null);
+      if (currentIdx < 0) currentIdx = 0;
+
       const player = h('div', {class: 'lh-recall-player', hidden: true, dataset: {part: 'recall-player'}});
       const startBtn = button('Start Recalling', {icon: 'cards', primary: true,
         attrs: {'data-part': 'start-recall', 'aria-expanded': 'false'},
@@ -669,13 +738,13 @@ export function mount(el, ctx, {win = window} = {}) {
                 type: 'button',
                 class: 'lh-recall-choice',
                 attrs: {'aria-pressed': String(item.pickedChoice === cIdx)},
-                onClick: () => { item.pickedChoice = cIdx; item.revealed = true; renderCard(); },
+                onClick: () => { item.pickedChoice = cIdx; item.revealed = true; persistDeck(); renderCard(); },
               }, h('strong', {text: `${String.fromCharCode(65 + cIdx)}.`}), h('span', {text: cText})))))
           : h('textarea', {
               class: 'lh-input lh-recall-scratch',
               placeholder: 'Write or think through your answer before checking…',
               value: item.scratch,
-              onInput: e => { item.scratch = e.target.value; },
+              onInput: e => { item.scratch = e.target.value; persistDeck(); },
             });
 
         const hintBox = item.hintBody.length
@@ -685,7 +754,7 @@ export function mount(el, ctx, {win = window} = {}) {
         const revealBtn = !item.revealed
           ? h('div', {class: 'lh-row'},
               button('Check answer & explanation', {icon: 'check', primary: true, attrs: {'data-part': 'recall-reveal'},
-                onClick: () => { item.revealed = true; renderCard(); }}),
+                onClick: () => { item.revealed = true; persistDeck(); renderCard(); }}),
               button('Ask the tutor for a hint', {icon: 'chat', attrs: {'data-part': 'recall-tutor-hint'},
                 onClick: () => askTutor(ctx, store.get().course.id, practiceAskText(item.qa, sectionTitle))}))
           : null;
@@ -697,9 +766,9 @@ export function mount(el, ctx, {win = window} = {}) {
               : 'Did your answer match the key idea?'}),
             h('div', {class: 'lh-row'},
               button('I got it right', {icon: 'check', primary: item.verdict === 'right', attrs: {'data-part': 'recall-right'},
-                onClick: () => { item.verdict = 'right'; renderCard(); }}),
+                onClick: () => markVerdict(item, 'right')}),
               button('I got it wrong · Explain why', { primary: item.verdict === 'wrong', attrs: {'data-part': 'recall-wrong'},
-                onClick: () => { item.verdict = 'wrong'; renderCard(); }}))),
+                onClick: () => markVerdict(item, 'wrong')}))),
           h('div', {class: 'lh-recall-explain'},
             ...item.ansNodes.map(n => n.cloneNode(true))),
           h('div', {class: 'lh-row'},
@@ -712,7 +781,8 @@ export function mount(el, ctx, {win = window} = {}) {
           currentIdx + 1 < deck.length
             ? button('Next question', {icon: 'arrow', primary: item.revealed, onClick: () => { currentIdx += 1; renderCard(); }})
             : button('Restart deck', {icon: 'retry', onClick: () => {
-                deck.forEach(d => { d.verdict = null; d.revealed = false; d.pickedChoice = -1; });
+                deck.forEach(d => { d.verdict = null; d.revealed = false; d.pickedChoice = -1; d.scratch = ''; });
+                persistDeck();
                 currentIdx = 0;
                 renderCard();
               }}));
@@ -817,6 +887,7 @@ export function mount(el, ctx, {win = window} = {}) {
   onState(store.get(), null);
   return () => {
     disposed = true; unsubscribe(); stopSpeaking({clearDone: true}); closePop(); guideDock.dispose();
+    try { win.removeEventListener?.('learning-hub:voice-settings-changed', onVoiceChanged); } catch { /* ignore */ }
     el.ownerDocument.removeEventListener('keydown', onKey);
     el.ownerDocument.removeEventListener('click', onDocClick);
   };

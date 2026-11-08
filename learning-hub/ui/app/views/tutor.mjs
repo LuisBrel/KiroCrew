@@ -33,7 +33,7 @@ import {mountVoice} from './tutor-voice.mjs';
 import {mountSessionPack} from './tutor-pack.mjs';
 import {mount as mountJourney} from './journey.mjs';
 
-function safeSession(win) { try { return win.sessionStorage || null; } catch { return null; } }
+function safeStorage(win) { try { return win.localStorage || null; } catch { return null; } }
 const TUTOR_SURFACE_KEY = 'learning-hub:tutor-surface:v1:';
 const GUIDED_OPEN_KEY = 'learning-hub:tutor-guided:v1:';
 const DEFAULT = '__course_default__';
@@ -127,7 +127,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
   const {api, store, dialog, toast} = ctx;
   ensureStyles(el);
   const render = createRenderClient(api, {win});
-  const storage = safeSession(win);
+  const storage = safeStorage(win);
   const logId = uid('lh-log'), modelNoteId = uid('lh-model-note');
   let session = null, unsubscribe = null, items = new Map(), cards = new Map(), visible = false, courseId = null;
   let guidedOpen = false, journeyDispose = null, guidedAlignTimer = 0, guidedAlignUntil = 0;

@@ -335,8 +335,10 @@ export function historyFrom(detail) {
 
 /** One course's tutor session: bind, poll, send, drafts, delivery lock, artifacts. */
 export function createChatSession({api, courseId, win = globalThis, storage = null, now = () => Date.now(), onDetail = null}) {
+  let currentStorage = storage || (win ? (() => { try { return win.localStorage || null; } catch { return null; } })() : null);
+  let currentOnDetail = onDetail;
   const s = {courseId, phase: 'idle', error: '', slot: null, sessionId: null, rows: [], running: false, pending: [],
-    awaiting: false, awaitSince: 0, sending: false, lock: null, notice: '', draft: readDraft(storage, courseId),
+    awaiting: false, awaitSince: 0, sending: false, lock: null, notice: '', draft: readDraft(currentStorage, courseId),
     everRead: false, readError: '', known: null, inline: [], reading: false,
     model: null, defaultModel: null, models: [], modelsState: 'idle', modelBusy: false,
     reasoningEffort: '', defaultEffort: '', effortLevels: EFFORT_LEVELS.slice(), effortBusy: false,
@@ -373,7 +375,7 @@ export function createChatSession({api, courseId, win = globalThis, storage = nu
         for (const artifact of fresh) s.inline.push({anchor, artifact});
       }
     }
-    if (onDetail) onDetail(courseId, detail);
+    if (currentOnDetail) currentOnDetail(courseId, detail);
     emit();
     return detail;
   }
@@ -405,7 +407,7 @@ export function createChatSession({api, courseId, win = globalThis, storage = nu
         s.notice = 'Your message reached the tutor.';
       } else s.notice = 'Your message did not reach the tutor. It is still in the box below; send it again when you are ready.';
       s.lock = null;
-      writeDraft(storage, courseId, s.draft);
+      writeDraft(currentStorage, courseId, s.draft);
     }
     let ended = false;
     if (s.awaiting && !s.pending.length && turnFinished(rows, running)) {
@@ -514,7 +516,7 @@ export function createChatSession({api, courseId, win = globalThis, storage = nu
     const p = {id: (nextId += 1), content: message, baseline: s.rows.filter(r => r.role === 'user').length};
     epoch += 1; // any read already in flight began before this send
     s.pending.push(p); s.awaiting = true; s.awaitSince = now(); s.sending = true; s.notice = ''; s.stoppedTurn = false;
-    s.draft = ''; writeDraft(storage, courseId, '');
+    s.draft = ''; writeDraft(currentStorage, courseId, '');
     emit();
     // true only when the send was accepted: Create (tutor-create.mjs) trusts it to say "your tutor is
     // writing it", and a refused send used to read as sent, so a card waited 20 minutes (R17 K5).
@@ -539,7 +541,7 @@ export function createChatSession({api, courseId, win = globalThis, storage = nu
         epoch += 1;
         s.notice = 'Delivery not confirmed. Checking the conversation before you can send again.';
       }
-      writeDraft(storage, courseId, s.draft);
+      writeDraft(currentStorage, courseId, s.draft);
     }
     emit();
     schedule(0);
@@ -752,7 +754,16 @@ export function createChatSession({api, courseId, win = globalThis, storage = nu
     busy,
     bind, poll, send, stop, reopen, startNew, loadModels, setModel, setEffort, setTutorMode, decideApproval,
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
-    setDraft(text) { s.draft = String(text ?? ''); writeDraft(storage, courseId, s.draft); },
+    setDraft(text) { s.draft = String(text ?? ''); writeDraft(currentStorage, courseId, s.draft); },
+    setOnDetail(fn) { currentOnDetail = fn; },
+    setStorage(strg) {
+      if (strg) {
+        currentStorage = strg;
+        if (!s.draft) {
+          s.draft = readDraft(currentStorage, courseId);
+        }
+      }
+    },
     setActive(on) {
       active = !!on;
       if (active && s.phase === 'idle') bind();
@@ -772,8 +783,19 @@ const REGISTRY = new WeakMap();
 export function chatSession(api, courseId, options = {}) {
   let byCourse = REGISTRY.get(api);
   if (!byCourse) { byCourse = new Map(); REGISTRY.set(api, byCourse); }
-  if (!byCourse.has(courseId)) byCourse.set(courseId, createChatSession({api, courseId, ...options}));
-  return byCourse.get(courseId);
+  let session = byCourse.get(courseId);
+  if (!session) {
+    session = createChatSession({api, courseId, ...options});
+    byCourse.set(courseId, session);
+  } else {
+    if (typeof options.onDetail === 'function' && typeof session.setOnDetail === 'function') {
+      session.setOnDetail(options.onDetail);
+    }
+    if (options.storage && typeof session.setStorage === 'function') {
+      session.setStorage(options.storage);
+    }
+  }
+  return session;
 }
 export function disposeChatSessions(api) {
   const byCourse = REGISTRY.get(api);

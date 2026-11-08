@@ -23,10 +23,12 @@ BROWSER_ARGS = ['--allow-file-access-from-files', '--no-sandbox']
 
 @pytest.fixture(scope='session')
 def node_bin():
-    path = shutil.which('node')
+    path = shutil.which('node') or shutil.which('node', path='/opt/homebrew/bin:/usr/local/bin:/usr/bin')
+    if not path and pathlib.Path('/opt/homebrew/bin/node').exists():
+        path = '/opt/homebrew/bin/node'
     if not path:
         pytest.skip('node is not installed; the pure-module tests need node >= 20')
-    return path
+    return str(path)
 
 
 @pytest.fixture(scope='session')
