@@ -2,6 +2,13 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.24.4 — 2026-11-08: audit hardening across backend, content pipeline, UI and learning protocol
+
+- **Backend core and state stores hardened.** Empty and root API requests safely return HTTP 404 rather than 503; resume endpoints handle omitted active topic identifiers without crashing; progress updates run atomically across concurrency boundaries; media streaming validates seek parameters; job records guarantee monotonic transitions.
+- **Content pipeline, captions, and media generation aligned.** Captions engine transcribes audio using spec-declared languages with full Unicode character awareness; job outputs record cryptographic SHA-256 digests; worker subprocesses enforce exit status checks.
+- **Frontend architecture and reactive stores fortified.** Offline UI avoids empty segment lookups, manages lazy-mounted view lifecycles safely, and handles dynamic slot notifications.
+- **Learning Protocol, course factory, and method cards verified.** Guide HTML generator renders multiple method cards per section without dropping cards; verify mode flags unbuilt checks and lab drift; course intake and factory gracefully handle archive media sidecars and partial PDF extractions; session lifecycle enforces journal locking and spaced review seeding; multi-engine audio dispatch supports Dia.
+
 ## 0.24.3 — 2026-11-05: completed assessment may accompany a passed module
 
 - **A completed assessment can now remain attached when the learner marks the
