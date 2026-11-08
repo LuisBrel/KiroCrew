@@ -151,10 +151,17 @@ def _blueprint(template, exam_id, items, minutes, exposures) -> dict:
     rows = []
     for item in items:
         rubric = {"answer": item.get("answer") or ""}
-        if item.get("choices"):
-            rubric["choices"] = list(item["choices"])
-            if type(item.get("correct")) is int:
-                rubric["correct"] = item["correct"]
+        choices = item.get("choices")
+        correct = item.get("correct")
+        asm = item.get("assessment")
+        if not choices and isinstance(asm, dict) and asm.get("type") == "single_choice":
+            opts = asm.get("options")
+            if isinstance(opts, list):
+                choices = [o.get("text", "") if isinstance(o, dict) else str(o) for o in opts]
+            correct = asm.get("correct")
+        if choices and type(correct) is int and 0 <= correct < len(choices):
+            rubric["choices"] = list(choices)
+            rubric["correct"] = correct
         rows.append({**copy.deepcopy(shape), "id": item["card_id"], "outcome_id": item.get("topic_id") or "",
                      "evidence_stage": shape.get("evidence_stage") or "independent-execution",
                      "prompt": item["prompt"], "answer_or_rubric": rubric, "hint_policy": HINT_POLICY,

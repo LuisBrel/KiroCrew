@@ -46,7 +46,7 @@ BOLD_DEF = re.compile(r"^\s*(?:[-*+]\s+|\d+[.)]\s+)?\*\*([^*\n]{2,80})\*\*\s*(?:
 OPERATIONAL = re.compile(
     r"(?:\bscript[ _-]?id\b|\bjob[ _-]?id\b|\bcs-[0-9a-f]{8,}\b|\bcg-[0-9a-f]{8,}\b|"
     r"\bnothing was rendered\b|\bfind it in the library\b|\bcreated 20\d{2}-\d{2}-\d{2}\b|"
-    r"\bcandidate\b|\bcontent studio\b)",
+    r"\bcandidate(?:\s+video|\s+artifact|\s+review|-requires-watching)\b|\bcontent studio\b)",
     re.IGNORECASE,
 )
 WORD = re.compile(r"[^\W_]+", re.UNICODE)

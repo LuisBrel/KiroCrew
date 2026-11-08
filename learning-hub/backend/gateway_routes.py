@@ -347,6 +347,8 @@ async def resume(request, ctx=None):
         saved_effort = await asyncio.to_thread(read_effort_choice, key)
         if saved_effort is not None and not getattr(slot, "running", False) and getattr(slot, "reasoning_effort", "") != saved_effort:
             slot.reasoning_effort = saved_effort
+            from kiro_crew.dashboard.chat_persistence import save_slot_off_loop
+            await save_slot_off_loop(_state, slot, force=True, best_effort=False)
         await asyncio.to_thread(hub.bind_session, course, session_id, slot.key, verified["agent"])
         return web.json_response({"slot_key": slot.key, "session_id": session_id, "agent": verified["agent"], "status": "ready",
                                   "model": getattr(slot, "model", "") or verified.get("model", ""),
@@ -378,6 +380,9 @@ async def send(request, ctx=None):
             raise IsolationError("Stale or foreign course session")
         verified = await asyncio.to_thread(with_model_choice, verified, body["slot_key"])
         state, slot = await _slot(request, course, verified, body["slot_key"], create=False)
+        saved_effort = await asyncio.to_thread(read_effort_choice, slot.key)
+        if saved_effort is not None and not slot.running and getattr(slot, "reasoning_effort", "") != saved_effort:
+            slot.reasoning_effort = saved_effort
         if slot.running:
             raise IsolationError("Tutor is responding; wait before sending another message")
         context = json.dumps(record, ensure_ascii=False)
@@ -462,6 +467,8 @@ async def effort(request, ctx=None):
         if slot.running:
             raise IsolationError("Wait for the tutor's answer before changing thinking effort")
         slot.reasoning_effort = target
+        from kiro_crew.dashboard.chat_persistence import save_slot_off_loop
+        await save_slot_off_loop(_state, slot, force=True, best_effort=False)
         await asyncio.to_thread(write_effort_choice, course, body["slot_key"], target or None)
         return web.json_response({
             "status": "ready",

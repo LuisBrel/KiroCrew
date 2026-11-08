@@ -6,11 +6,13 @@ from pathlib import Path, PurePosixPath
 import re
 import shutil
 import stat
+import threading
 import time
 import uuid
 
 MAX_VIDEO = 25 * 1024 * 1024
 ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
+_CATALOG_LOCK = threading.RLock()
 
 
 def _open_nofollow(path):
@@ -232,35 +234,36 @@ def review_media(config, course, identifier, decision, note=None):
     if decision not in REVIEW_DECISIONS: raise ValueError("Unknown review decision")
     if note is not None and (not isinstance(note, str) or len(note) > 500):
         raise ValueError("Invalid review note")
-    root, rows = catalog(config, course)
-    item = next((row for row in rows if row["id"] == identifier), None)
-    if item is None: raise KeyError("No video registered in this course")
-    # Bind the decision to the reviewed bytes: this raises when the file no
-    # longer matches the registered digest, so a stale review cannot be taken.
-    video_bytes(config, course, identifier)
-    path = root / "catalog.json"
-    data = parse_catalog(read_file(root, "catalog.json", 128 * 1024))
-    if not isinstance(data, dict): raise ValueError("Invalid media catalogue")
-    catalog_items = data.get("items") if isinstance(data.get("items"), list) else []
-    target = next((row for row in catalog_items if isinstance(row, dict) and row.get("id") == identifier), None)
-    if target is None: raise KeyError("No video registered in this course")
-    receipt = {
-        "decision": decision,
-        "by": "owner",
-        "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "video_sha256": item["sha256"],
-    }
-    if note: receipt["note"] = note
-    if target.get("status") == decision and target.get("review", {}).get("video_sha256") == item["sha256"]:
-        return {"id": identifier, "status": decision, "review": target["review"], "unchanged": True}
-    backup = path.with_name(f"catalog.json.bak-review-{int(time.time())}")
-    shutil.copy2(path, backup)
-    target["status"] = decision
-    target["review"] = receipt
-    tmp = path.with_name(f"catalog.json.{os.getpid()}-{uuid.uuid4().hex[:8]}.tmp-review")
-    tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
-    os.replace(tmp, path)
-    return {"id": identifier, "status": decision, "review": receipt, "backup": str(backup)}
+    with _CATALOG_LOCK:
+        root, rows = catalog(config, course)
+        item = next((row for row in rows if row["id"] == identifier), None)
+        if item is None: raise KeyError("No video registered in this course")
+        # Bind the decision to the reviewed bytes: this raises when the file no
+        # longer matches the registered digest, so a stale review cannot be taken.
+        video_bytes(config, course, identifier)
+        path = root / "catalog.json"
+        data = parse_catalog(read_file(root, "catalog.json", 128 * 1024))
+        if not isinstance(data, dict): raise ValueError("Invalid media catalogue")
+        catalog_items = data.get("items") if isinstance(data.get("items"), list) else []
+        target = next((row for row in catalog_items if isinstance(row, dict) and row.get("id") == identifier), None)
+        if target is None: raise KeyError("No video registered in this course")
+        receipt = {
+            "decision": decision,
+            "by": "owner",
+            "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "video_sha256": item["sha256"],
+        }
+        if note: receipt["note"] = note
+        if target.get("status") == decision and target.get("review", {}).get("video_sha256") == item["sha256"]:
+            return {"id": identifier, "status": decision, "review": target["review"], "unchanged": True}
+        backup = path.with_name(f"catalog.json.bak-review-{int(time.time())}")
+        shutil.copy2(path, backup)
+        target["status"] = decision
+        target["review"] = receipt
+        tmp = path.with_name(f"catalog.json.{os.getpid()}-{uuid.uuid4().hex[:8]}.tmp-review")
+        tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+        os.replace(tmp, path)
+        return {"id": identifier, "status": decision, "review": receipt, "backup": str(backup)}
 
 
 def delete_media(config, course, identifier):
@@ -274,44 +277,45 @@ def delete_media(config, course, identifier):
     """
     if not ID.fullmatch(identifier):
         raise ValueError("Invalid video identifier")
-    root, rows = catalog(config, course)
-    item = next((row for row in rows if row["id"] == identifier), None)
-    if item is None:
-        raise KeyError("No video registered in this course")
-    path = root / "catalog.json"
-    data = parse_catalog(read_file(root, "catalog.json", 128 * 1024))
-    if not isinstance(data, dict):
-        raise ValueError("Invalid media catalogue")
-    catalog_items = data.get("items") if isinstance(data.get("items"), list) else []
-    target = next((row for row in catalog_items if isinstance(row, dict) and row.get("id") == identifier), None)
-    if target is None:
-        raise KeyError("No video registered in this course")
-    folder = root / identifier
-    if _is_link(folder):
-        raise ValueError("Media symlinks are not allowed")
-    trashed_to = None
-    if folder.is_dir():
-        trash_root = root / f".trash-{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}"
-        trash_root.mkdir(parents=True, exist_ok=True)
-        destination = trash_root / identifier
-        if destination.exists():
-            # A second delete inside the same second must not clobber the first.
-            destination = trash_root / f"{identifier}-{uuid.uuid4().hex[:8]}"
-        shutil.move(str(folder), str(destination))
-        trashed_to = str(destination)
-    backup = path.with_name(f"catalog.json.bak-delete-{int(time.time())}")
-    shutil.copy2(path, backup)
-    data["items"] = [row for row in catalog_items
-                     if not (isinstance(row, dict) and row.get("id") == identifier)]
-    tmp = path.with_name(f"catalog.json.{os.getpid()}-{uuid.uuid4().hex[:8]}.tmp-delete")
-    tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
-    os.replace(tmp, path)
-    return {
-        "id": identifier,
-        "removed": True,
-        "title": item.get("title"),
-        "trashed_to": trashed_to,
-        "backup": str(backup),
-        "recoverable": True,
-        "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-    }
+    with _CATALOG_LOCK:
+        root, rows = catalog(config, course)
+        item = next((row for row in rows if row["id"] == identifier), None)
+        if item is None:
+            raise KeyError("No video registered in this course")
+        path = root / "catalog.json"
+        data = parse_catalog(read_file(root, "catalog.json", 128 * 1024))
+        if not isinstance(data, dict):
+            raise ValueError("Invalid media catalogue")
+        catalog_items = data.get("items") if isinstance(data.get("items"), list) else []
+        target = next((row for row in catalog_items if isinstance(row, dict) and row.get("id") == identifier), None)
+        if target is None:
+            raise KeyError("No video registered in this course")
+        folder = root / identifier
+        if _is_link(folder):
+            raise ValueError("Media symlinks are not allowed")
+        trashed_to = None
+        if folder.is_dir():
+            trash_root = root / f".trash-{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}"
+            trash_root.mkdir(parents=True, exist_ok=True)
+            destination = trash_root / identifier
+            if destination.exists():
+                # A second delete inside the same second must not clobber the first.
+                destination = trash_root / f"{identifier}-{uuid.uuid4().hex[:8]}"
+            shutil.move(str(folder), str(destination))
+            trashed_to = str(destination)
+        backup = path.with_name(f"catalog.json.bak-delete-{int(time.time())}")
+        shutil.copy2(path, backup)
+        data["items"] = [row for row in catalog_items
+                         if not (isinstance(row, dict) and row.get("id") == identifier)]
+        tmp = path.with_name(f"catalog.json.{os.getpid()}-{uuid.uuid4().hex[:8]}.tmp-delete")
+        tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+        os.replace(tmp, path)
+        return {
+            "id": identifier,
+            "removed": True,
+            "title": item.get("title"),
+            "trashed_to": trashed_to,
+            "backup": str(backup),
+            "recoverable": True,
+            "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        }

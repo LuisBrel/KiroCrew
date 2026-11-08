@@ -58,6 +58,8 @@ def render_route(parts):
 def needs_hub(parts):
     """False for the F7 routes that never read the Learning Protocol, so the guide,
     practice and content studio answer before the protocol is configured."""
+    if not parts:
+        return False
     if content_routes.handles(parts) or library.handles(parts) or render_route(parts) or (parts and parts[0] == "study-loop"):
         return False
     if parts[:1] == ["practice"] or parts[:2] == ["tutor", "proposals"] or parts == ["tutor", "settings"]:
@@ -165,7 +167,9 @@ def dispatch(hub, method, target, payload):
         selected=payload.get("session_id")
         if "topic_id" in payload:
             hub.select_topic(cid,payload["topic_id"],"Continue the selected topic and check prerequisites before advancing.")
-        topic=payload.get("topic_id",progress["active_topic_id"])
+        topic = payload.get("topic_id") or progress.get("active_topic_id")
+        if not isinstance(topic, str) or not topic.strip():
+            raise ValueError("Course checkpoint has no active topic; supply topic_id or re-initialize this course")
         if selected:
             session=next((s for s in sessions if s["id"]==selected),None)
             if session is None:raise ValueError("Session does not belong to this course")
@@ -185,11 +189,13 @@ def dispatch(hub, method, target, payload):
             raise ValueError("Confirmation has no assessment overrides")
         return call(hub,cid,"confirm_attempt",{"attempt_id":parts[3]})
     if method == "POST" and action == "close" and len(parts) == 3:
-        return hub.close_session(cid,**payload)
+        return call(hub, cid, "close_session", payload)
     if method == "POST" and action == "resolve-review" and len(parts) == 3:
-        return hub.resolve_review(cid,**payload)
+        return call(hub, cid, "resolve_review", payload)
     if method == "GET" and action == "artifact-reviews" and len(parts) == 3:
-        return list_reviews(cid)
+        view = course_view(hub, cid)
+        artifacts = view.get("artifacts") if isinstance(view, dict) else None
+        return list_reviews(cid, artifacts=artifacts)
     if method == "POST" and action == "artifacts" and len(parts) == 5 and parts[4] == "review":
         # The artifact is looked up in the course record first, so a decision can
         # only ever bind to something that exists in THIS course; the store then
@@ -330,7 +336,7 @@ class Handler(BaseHTTPRequestHandler):
                 if method == "GET" and len(parts) == 4:
                     self.respond(200, media_job(config, cid, "status", parts[3])); return
                 raise KeyError("Unknown video-job route")
-            if parts[0] == "courses" and len(parts) >= 3 and parts[2] == "media":
+            if len(parts) >= 3 and parts[0] == "courses" and parts[2] == "media":
                 cid = course_id(parts[1])
                 if urlsplit(self.path).query: raise ValueError("Media query parameters are not supported")
                 if method == "GET" and len(parts) == 3:

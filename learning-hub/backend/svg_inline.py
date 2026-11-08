@@ -134,7 +134,7 @@ def _declarations(body: str, color: str) -> list[tuple[str, str]]:
         if found:
             rest = _RGBA.sub("", value).strip()
             if rest:
-                return out          # a shorthand we cannot split without guessing: skip it
+                continue          # a shorthand we cannot split without guessing: skip it
             if found.group(4) is None or float(found.group(4)) >= 1:
                 out.append((prop, _hex(found.groups()[:3])))
             else:
@@ -220,8 +220,11 @@ def rasterisable(svg: str, *, color: str = INK, background: str = PAPER,
             # No rule touches this element, but an attribute may still say ``currentColor``, which
             # a rasteriser without a stylesheet resolves to black. Resolve it here as well.
             return element.replace("currentColor", color)
+        res_opened = opened
+        for name in values:
+            res_opened = re.sub(rf'\s+{re.escape(name)}\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)', '', res_opened)
         attrs = "".join(f' {name}="{value}"' for name, value in values.items())
-        return f"{opened}{attrs}{slash}>".replace("currentColor", color)
+        return f"{res_opened}{attrs}{slash}>".replace("currentColor", color)
 
     body = _TEXT.sub(_line_by_line, body)
     body = _ELEMENT.sub(restyle, body)
@@ -231,10 +234,17 @@ def rasterisable(svg: str, *, color: str = INK, background: str = PAPER,
     root_values["color"] = color
     if font:
         root_values.setdefault("font-family", font)
-    root_attrs = " ".join(f'{name}="{value}"' for name, value in root_values.items())
     plate = f'<rect x="0" y="0" {plate_size} fill="{background}"/>'
-    return re.sub(r"<svg\b([^>]*)>",
-                  lambda m: f"<svg{m.group(1)} {root_attrs}>{plate}", body, count=1)
+
+    def _replace_root(m):
+        existing = m.group(1)
+        for name in root_values:
+            existing = re.sub(rf'\s+{re.escape(name)}\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)', '', existing)
+        root_attrs = " ".join(f'{name}="{value}"' for name, value in root_values.items())
+        sep = " " if root_attrs else ""
+        return f"<svg{existing}{sep}{root_attrs}>{plate}"
+
+    return re.sub(r"<svg\b([^>]*)>", _replace_root, body, count=1)
 
 
 def styled(svg: str) -> bool:

@@ -70,16 +70,19 @@ def call(hub, course, operation, payload=None):
     if "course_id" in p or "course" in p or "root" in p or "path" in p:
         raise ValueError("Course and workspace are bound by the route")
     operations = {
-        "resume": hub.resume,
-        "start_session": hub.start_session,
-        "checkpoint": hub.checkpoint,
-        "record_attempt": hub.record_attempt,
-        "confirm_attempt": hub.confirm_attempt,
-        "search_sources": hub.search_sources,
+        "resume": getattr(hub, "resume", None),
+        "start_session": getattr(hub, "start_session", None),
+        "checkpoint": getattr(hub, "checkpoint", None),
+        "record_attempt": getattr(hub, "record_attempt", None),
+        "confirm_attempt": getattr(hub, "confirm_attempt", None),
+        "search_sources": getattr(hub, "search_sources", None),
+        "close_session": getattr(hub, "close_session", None),
+        "resolve_review": getattr(hub, "resolve_review", None),
     }
-    if operation not in operations:
+    func = operations.get(operation)
+    if func is None:
         raise ValueError("Unknown operation")
-    return operations[operation](course, **p)
+    return func(course, **p)
 
 
 def course_catalog(hub):
@@ -333,10 +336,11 @@ def media_job(config, course, operation, identifier):
     root = Path(config["protocol_root"]).resolve(strict=True)
     script = root / "scripts/learning_media_jobs.py"
     if not script.is_file(): raise ConfigurationError("The local narrated-video worker is not installed yet.")
-    if str(root / "scripts") not in sys.path: sys.path.insert(0, str(root / "scripts"))
-    spec = importlib.util.spec_from_file_location("learning_hub_media_jobs", script)
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
-    spec.loader.exec_module(module)
+    with _ADAPTER_LOAD_LOCK:
+        if str(root / "scripts") not in sys.path: sys.path.insert(0, str(root / "scripts"))
+        spec = importlib.util.spec_from_file_location("learning_hub_media_jobs", script)
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = module
+        spec.loader.exec_module(module)
     function = module.create_job if operation == "create" else module.job_status
     return function(config, course, identifier)

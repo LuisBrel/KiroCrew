@@ -63,11 +63,19 @@ SCOPE_RE = re.compile(r"^(course|unit:u[0-9]{1,3}|section:s-[A-Za-z0-9-]{1,40})$
 ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$")
 CARD_RE = re.compile(r"^c-[0-9a-f]{20}$")
 SET_RE = re.compile(r"^ps-[0-9a-f]{20}$")
-INTERNAL_REFERENCE_RE = re.compile(
-    r"(?i)(?:\bscriptid\s+cs-[0-9a-f]{24}\b|\bfind it in the library\b|"
-    r"\bnothing was rendered\b|\bcontent job\s+cg-[0-9a-f]{24}\b|"
-    r"\bartifact-[0-9a-f]{24}\b)"
+_OPERATIONAL_CARD = re.compile(
+    r"(?:\bscript[ _-]?id\b|\bjob[ _-]?id\b|\bcs-[0-9a-f]{8,}\b|\bcg-[0-9a-f]{8,}\b|"
+    r"\bnothing was rendered\b|\bfind it in the library\b|\bcreated 20\d{2}-\d{2}-\d{2}\b|"
+    r"\bartifact-[0-9a-f]{8,}\b|\bcontent job\s+cg-[0-9a-f]{8,}\b)",
+    re.IGNORECASE,
 )
+INTERNAL_REFERENCE_RE = _OPERATIONAL_CARD
+
+
+def _operational_card_text(value) -> bool:
+    return isinstance(value, str) and bool(_OPERATIONAL_CARD.search(value))
+
+
 # One lock for every read and replace of the store's whole-file JSON (sets here, and
 # tutor_engine's config.json and weak-areas.json). On Windows ``os.replace`` fails with
 # PermissionError while another thread has the target open, and a read during a replace
@@ -692,6 +700,8 @@ def _tutor_items(items):
             if not isinstance(choices, list) or not 2 <= len(choices) <= 10:
                 raise ValueError("choices must be a list of 2..10 options")
             item["choices"] = [_clean_text(c, "choice", 500) for c in choices]
+            if raw.get("correct") is None:
+                raise ValueError("An item with choices must supply a correct choice index")
         if raw.get("correct") is not None:
             if type(raw["correct"]) is not int or not 0 <= raw["correct"] < len(item.get("choices", [])):
                 raise ValueError("correct must index one of the choices")
@@ -710,9 +720,10 @@ def _tutor_items(items):
 
 
 def _require_learning_answer(item):
-    """Refuse a card whose 'answer' is really internal navigation or job metadata."""
+    """Refuse a card whose 'prompt' or 'answer' is really internal navigation or job metadata."""
     answer = str(item.get("answer") or "")
-    if INTERNAL_REFERENCE_RE.search(answer):
+    prompt = str(item.get("prompt") or "")
+    if _operational_card_text(answer) or _operational_card_text(prompt):
         raise ValueError("A practice answer must teach the idea, not point to an internal record")
 
 
@@ -955,16 +966,6 @@ def list_sets(course_id, scope=None, *, package=None, root=None, now=None) -> di
         result["guide"]["outline"] = _outline(index)
     return result
 
-
-_OPERATIONAL_CARD = re.compile(
-    r"(?:\bscript[ _-]?id\b|\bjob[ _-]?id\b|\bcs-[0-9a-f]{8,}\b|\bcg-[0-9a-f]{8,}\b|"
-    r"\bnothing was rendered\b|\bfind it in the library\b|\bcreated 20\d{2}-\d{2}-\d{2}\b)",
-    re.IGNORECASE,
-)
-
-
-def _operational_card_text(value) -> bool:
-    return isinstance(value, str) and bool(_OPERATIONAL_CARD.search(value))
 
 
 # ------------------------------------------------------------- SM-2 cards
@@ -1432,9 +1433,7 @@ def due_forecast(course_id, days, *, now=None, learn=None, grade=FORECAST_GRADE)
     def offset(epoch):
         return (local_day(epoch) - today).days
 
-    def at(day):  # review time on a day: now for today, else local noon (so +n days lands n dates later)
-        if day == 0:
-            return moment
+    def at(day):  # review time on a day: local noon (so +n days lands n dates later regardless of time-of-day or DST)
         when = today + timedelta(days=day)
         return datetime(when.year, when.month, when.day, 12).astimezone(timezone.utc)
 
@@ -1455,7 +1454,9 @@ def due_forecast(course_id, days, *, now=None, learn=None, grade=FORECAST_GRADE)
         for card in dict.fromkeys(cards):
             if card not in states:
                 state = sm2(None, quality, at(day))
-                starts.append((offset(study_timer.parse_iso(state["due_at"])), state))
+                first_due = offset(study_timer.parse_iso(state["due_at"]))
+                if first_due < days:
+                    starts.append((first_due, state))
     for day, state in starts:
         while day < days:
             counts[day] += 1
