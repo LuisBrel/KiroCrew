@@ -93,9 +93,14 @@ def build(data: dict, contract: dict, *, write: bool = False) -> dict:
         if not r.get("ok"):
             bad = [f"{c['text']!r}: {c.get('why')}" for c in r.get("claims") or [] if not c.get("ok")]
             probs.append(f"{chk['id']}: " + (r.get("error") or "; ".join(bad) or "failed"))
-        if chk.get("output") is not None and chk.get("code_sha256") == ov.code_sha(chk["code"]) \
-                and chk["output"] != r.get("stdout") and not write:
-            probs.append(f"{chk['id']}: output changed since the last recorded build")
+        if not write:
+            cur_sha = ov.code_sha(chk["code"])
+            if chk.get("output") is None:
+                probs.append(f"{chk['id']}: check has not been built yet (missing recorded output)")
+            elif chk.get("code_sha256") != cur_sha:
+                probs.append(f"{chk['id']}: code modified since last build (code sha mismatch)")
+            elif chk.get("output") != r.get("stdout"):
+                probs.append(f"{chk['id']}: output changed since the last recorded build")
         errors += probs
         rows.append({"id": chk["id"], "ok": not probs, "stdout": r.get("stdout", ""), "claims": r.get("claims", [])})
         if write:
@@ -105,6 +110,7 @@ def build(data: dict, contract: dict, *, write: bool = False) -> dict:
             chk["result"] = [{"var": c["var"], "text": c["text"], "ok": c.get("ok"), "computed": c.get("computed")}
                              for c in r.get("claims") or []]
     labs = []
+    recorded_labs = {x["key"]: x for x in (data.get("labs") or [])}
     for it in items:
         if it["mode"] != "lab":
             continue
@@ -113,6 +119,15 @@ def build(data: dict, contract: dict, *, write: bool = False) -> dict:
         status = "ok" if r.get("ok") else (f"skipped: {skip}" if skip else "failed")
         if status == "failed":
             errors.append(f"{it['key']}: {r.get('error') or 'failed'}")
+        if not write and data.get("run_labs"):
+            rec = recorded_labs.get(it["key"])
+            cur_sha = ov.code_sha(it["code"])
+            if not rec:
+                errors.append(f"{it['key']}: lab has not been recorded in build")
+            elif rec.get("code_sha256") != cur_sha:
+                errors.append(f"{it['key']}: lab code modified since last build")
+            elif rec.get("status") == "ok" and status == "ok" and rec.get("stdout") != r.get("stdout"):
+                errors.append(f"{it['key']}: lab output changed since last build")
         labs.append({"key": it["key"], "n": it["n"], "code_sha256": ov.code_sha(it["code"]), "status": status,
                      "stdout": r.get("stdout", "")})
     if write:

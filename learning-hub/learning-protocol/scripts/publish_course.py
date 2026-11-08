@@ -163,7 +163,7 @@ def _teaching_adapter(course_type: str) -> str:
     }.get(course_type, "universal-mastery")
 
 
-def _build_runtime(package: dict[str, Any], slug: str, source_ids: list[str]) -> tuple[dict[str, Any], dict[str, Any], list[str]]:
+def _build_runtime(package: dict[str, Any], slug: str, source_ids: list[str], content_path: Path | None = None) -> tuple[dict[str, Any], dict[str, Any], list[str]]:
     now = utc_now()
     meta = package.get("meta", {})
     title = meta.get("course_name") or slug.replace("_", " ").title()
@@ -224,7 +224,11 @@ def _build_runtime(package: dict[str, Any], slug: str, source_ids: list[str]) ->
             "source_locators": [ref for section in unit.get("sections", []) for ref in section.get("source_refs", [])[:1]],
         })
 
-    version = f"contract-{sha256_file(ROOT / 'input' / slug / 'study_package.json')[:12]}"
+    content_file = content_path or (ROOT / "input" / slug / "study_package.json")
+    if content_file.is_file():
+        version = f"contract-{sha256_file(content_file)[:12]}"
+    else:
+        version = f"contract-{hashlib.sha256(json.dumps(package, sort_keys=True).encode('utf-8')).hexdigest()[:12]}"
     curriculum = {
         "schema_version": "1.0",
         "curriculum_id": f"curriculum:{slug}",
@@ -428,7 +432,7 @@ def _copy_artifacts(slug: str, workspace: Path) -> list[Path]:
     destination = workspace / "artifacts" / slug
     destination.mkdir(parents=True, exist_ok=True)
     copied: list[Path] = []
-    for name in ("Study_Guide.docx",):
+    for name in ("Study_Guide.docx", "Study_Guide.html"):
         src = source / name
         if src.is_file():
             dst = destination / name
@@ -470,7 +474,7 @@ def main() -> int:
 
     source_entries = _make_source_entries(args.course_slug, course_dir, package, book_skill_dir)
     source_ids = [entry["id"] for entry in source_entries]
-    curriculum, roadmap, sequence = _build_runtime(package, args.course_slug, source_ids)
+    curriculum, roadmap, sequence = _build_runtime(package, args.course_slug, source_ids, content_path=content)
     if args.learner_id:
         roadmap["learner_id"] = args.learner_id
 

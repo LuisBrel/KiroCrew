@@ -56,7 +56,8 @@ ENGINES = (ENGINE_MACOS_SAY, ENGINE_QWEN3_TTS, ENGINE_KOKORO, ENGINE_CHATTERBOX,
 ENGINE = ENGINE_MACOS_SAY  # backward-compatible alias for the original baseline
 DEFAULT_VOICES = {ENGINE_MACOS_SAY: "Samantha", ENGINE_QWEN3_TTS: "Ryan",
                   ENGINE_KOKORO: "af_heart", ENGINE_CHATTERBOX: "house-female",
-                  ENGINE_HIGGS: "house-female", ENGINE_VOXCPM: "house-female"}
+                  ENGINE_HIGGS: "house-female", ENGINE_VOXCPM: "house-female",
+                  ENGINE_DIA: "dia"}
 
 # Host-local Qwen3-TTS engine paths, rooted at $HOME so no personal path is baked
 # into the package (the validator flags a hard-coded /Users/<name> token). Override
@@ -576,6 +577,10 @@ def synthesize(scenes, voice, language, output_dir, tail_silence=0.6, rate=165, 
         if not reference or not Path(reference).is_file():
             raise ValueError("VoxCPM2 clones a reference clip; pass reference=<a local WAV>")
         rate = None
+    elif engine == ENGINE_DIA:
+        if language not in DIA_LANGUAGES:
+            raise ValueError("The Dia engine is qualified for English selection only")
+        rate = None
     else:
         if language != "en":
             raise ValueError("The Kokoro engine is qualified for explicit en selection only")
@@ -590,7 +595,7 @@ def synthesize(scenes, voice, language, output_dir, tail_silence=0.6, rate=165, 
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
         raise ValueError("ffmpeg is required; no audio fallback is configured")
-    if engine in (ENGINE_QWEN3_TTS, ENGINE_KOKORO, ENGINE_CHATTERBOX, ENGINE_HIGGS, ENGINE_VOXCPM):
+    if engine in (ENGINE_QWEN3_TTS, ENGINE_KOKORO, ENGINE_CHATTERBOX, ENGINE_HIGGS, ENGINE_VOXCPM, ENGINE_DIA):
         if engine == ENGINE_QWEN3_TTS:
             engine_python, engine_model, engine_worker = qwen_tts_python(), qwen_tts_model(), QWEN_TTS_WORKER
             engine_label, engine_env = "Qwen3-TTS", "LEARNING_QWEN_TTS_PYTHON / LEARNING_QWEN_TTS_MODEL"
@@ -606,6 +611,10 @@ def synthesize(scenes, voice, language, output_dir, tail_silence=0.6, rate=165, 
             engine_worker = HIGGS_WORKER
             engine_label, engine_env = "Higgs", ("LEARNING_HIGGS_PYTHON / LEARNING_HIGGS_MODEL / "
                                                  "LEARNING_HIGGS_CODEC")
+        elif engine == ENGINE_DIA:
+            engine_python, engine_model = dia_python(), dia_model()
+            engine_worker = DIA_WORKER
+            engine_label, engine_env = "Dia", "LEARNING_DIA_PYTHON / LEARNING_DIA_MODEL"
         else:
             engine_python, engine_model = voxcpm_python(), voxcpm_model()
             engine_worker = VOXCPM_WORKER
@@ -631,6 +640,8 @@ def synthesize(scenes, voice, language, output_dir, tail_silence=0.6, rate=165, 
         engine_batch = _run_higgs_worker(scenes, voice, language, out, reference)
     elif engine == ENGINE_VOXCPM:
         engine_batch = _run_voxcpm_worker(scenes, voice, language, out, reference)
+    elif engine == ENGINE_DIA:
+        engine_batch = _run_dia_worker(scenes, language, out)
     else:
         engine_batch = None
     cues, cursor = [], 0
@@ -683,6 +694,18 @@ def synthesize(scenes, voice, language, output_dir, tail_silence=0.6, rate=165, 
         if engine == ENGINE_QWEN3_TTS:
             receipt["worker_sha256"] = sha256(QWEN_TTS_WORKER)
             batch_model_id, batch_model_dir = QWEN_TTS_MODEL_ID, qwen_tts_model()
+        elif engine == ENGINE_CHATTERBOX:
+            receipt["worker_sha256"] = sha256(CHATTERBOX_WORKER)
+            batch_model_id, batch_model_dir = CHATTERBOX_MODEL_ID, chatterbox_model()
+        elif engine == ENGINE_HIGGS:
+            receipt["worker_sha256"] = sha256(HIGGS_WORKER)
+            batch_model_id, batch_model_dir = HIGGS_MODEL_ID, higgs_model()
+        elif engine == ENGINE_VOXCPM:
+            receipt["worker_sha256"] = sha256(VOXCPM_WORKER)
+            batch_model_id, batch_model_dir = VOXCPM_MODEL_ID, voxcpm_model()
+        elif engine == ENGINE_DIA:
+            receipt["worker_sha256"] = sha256(DIA_WORKER)
+            batch_model_id, batch_model_dir = DIA_MODEL_ID, dia_model()
         else:
             receipt["worker_sha256"] = sha256(KOKORO_WORKER)
             batch_model_id, batch_model_dir = KOKORO_MODEL_ID, kokoro_model()

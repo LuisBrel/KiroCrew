@@ -12,7 +12,7 @@ from pathlib import Path
 
 from . import GATES
 
-READ = {"extracted", "expanded_archive"}
+READ = {"extracted", "expanded_archive", "partial_extraction"}
 
 COMMON = [
     "Write ONE JSON file, input/{slug}/study_package.json, to tools/schemas/study_package.schema.json "

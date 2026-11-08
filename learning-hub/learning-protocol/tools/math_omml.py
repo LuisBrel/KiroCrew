@@ -13,8 +13,11 @@ from dataclasses import dataclass
 import re
 from typing import Iterable
 
-from docx.oxml import OxmlElement
-from docx.oxml.ns import qn
+try:
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+except ImportError:
+    OxmlElement = qn = None
 
 
 GREEK = {

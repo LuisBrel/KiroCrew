@@ -32,6 +32,17 @@ from pathlib import Path
 
 from _common import atomic_write_json, load_json, require_workspace, utc_now
 
+try:
+    from portable_fs import flock, LOCK_EX
+except ImportError:
+    try:
+        import fcntl
+        def flock(f, op): fcntl.flock(f, op)
+        LOCK_EX = fcntl.LOCK_EX
+    except Exception:
+        def flock(f, op): pass
+        LOCK_EX = 0
+
 STATES = ("active", "submitted", "evaluated", "completed", "abandoned")
 EVALUATIONS = ("provisional", "confirmed", "rejected")
 RESULTS = ("passed", "partial", "not_passed")
@@ -41,9 +52,9 @@ MIN_SCORE, PARTIAL_FLOOR, PASS_FLOOR = 0.0, 0.30, 0.60
 
 # Outcome-based review seeding (bridges to review_scheduler.py's SM-2 queue).
 SEED_DUE_IN = {"not_passed": 1.0, "partial": 2.0}
-STRONG_PASS_BASE_DAYS = {"recall": 7.0, "explanation": 7.0,
+STRONG_PASS_BASE_DAYS = {"recognition": 4.0, "recall": 7.0, "explanation": 7.0,
                          "guided-execution": 14.0, "independent-execution": 14.0,
-                         "transfer": 21.0}
+                         "transfer": 21.0, "delayed-retention": 30.0}
 
 
 def _now() -> str:
@@ -88,23 +99,26 @@ def append_event(ws: Path, etype: str, data: dict) -> dict:
     """Append one hash-chained event; rebuild the derived snapshot."""
     path = journal_path(ws)
     path.parent.mkdir(parents=True, exist_ok=True)
-    prev_hash = ""
-    seq = 0
-    if path.exists():
-        lines = [ln for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()]
-        if lines:
-            last = json.loads(lines[-1])
-            prev_hash, seq = last["hash"], int(last["seq"])
-        seq += 1
-    event = {"seq": seq, "ts": _now(), "type": etype,
-             "data": json.loads(json.dumps(data, ensure_ascii=False)),
-             "prev_hash": prev_hash}
-    event["hash"] = _sha256(f"{seq}|{event['ts']}|{etype}|"
-                            f"{json.dumps(event['data'], sort_keys=True, ensure_ascii=False)}|{prev_hash}")
-    with path.open("a", encoding="utf-8") as fh:
-        fh.write(json.dumps(event, ensure_ascii=False) + "\n")
-    rebuild_state(ws)
-    return event
+    lock_path = ws / "ledger" / ".journal.lock"
+    with lock_path.open("a+", encoding="utf-8") as lk:
+        flock(lk, LOCK_EX)
+        prev_hash = ""
+        seq = 0
+        if path.exists():
+            lines = [ln for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+            if lines:
+                last = json.loads(lines[-1])
+                prev_hash, seq = last["hash"], int(last["seq"])
+            seq += 1
+        event = {"seq": seq, "ts": _now(), "type": etype,
+                 "data": json.loads(json.dumps(data, ensure_ascii=False)),
+                 "prev_hash": prev_hash}
+        event["hash"] = _sha256(f"{seq}|{event['ts']}|{etype}|"
+                                f"{json.dumps(event['data'], sort_keys=True, ensure_ascii=False)}|{prev_hash}")
+        with path.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(event, ensure_ascii=False) + "\n")
+        rebuild_state(ws)
+        return event
 
 
 def read_events(ws: Path) -> list[dict]:
@@ -330,6 +344,8 @@ def cmd_confirm(ws: Path, args) -> int:
         if (ev["result"] == "passed" and stage in rank
                 and rank.index(stage) > rank.index(topic["highest_evidence_stage"])):
             topic["highest_evidence_stage"] = stage
+        if topic.get("status") == "not-started":
+            topic["status"] = "in-progress"
         p["updated_at"] = _now()
         atomic_write_json(prog_path, p)
     # Seed a spaced-review item based on outcome (SM-2 queue stays authoritative).

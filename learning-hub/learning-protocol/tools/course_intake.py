@@ -399,7 +399,14 @@ def build_intake(slug: str, output_dir: Path, *, pdf_backend: str = "native") ->
                 if transcript:
                     _source_within(transcript, (course_dir, output_dir / "archive_members"))
                     text, extra = _extract_text(transcript)
-                    entry["transcript"] = transcript.relative_to(course_dir).as_posix()
+                    try:
+                        entry["transcript"] = transcript.resolve().relative_to(course_dir.resolve()).as_posix()
+                    except ValueError:
+                        try:
+                            archive_root = (output_dir / "archive_members").resolve()
+                            entry["transcript"] = transcript.resolve().relative_to(archive_root).as_posix()
+                        except ValueError:
+                            entry["transcript"] = transcript.name
                     entry["transcript_sha256"] = sha256(transcript)
                 else:
                     text, extra = "", {}
@@ -498,7 +505,7 @@ def main() -> int:
         print(f"Missing library: {library} (needed for {', '.join(formats)}; {count} source(s) not read). "
               "Nothing was installed.")
     print(out)
-    return 1 if summary["errors"] or summary["partial_extractions"] or summary["missing_dependencies"] else 0
+    return 1 if summary["errors"] or summary["missing_dependencies"] else 0
 
 
 if __name__ == "__main__":

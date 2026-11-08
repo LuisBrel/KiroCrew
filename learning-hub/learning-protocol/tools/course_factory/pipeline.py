@@ -96,7 +96,7 @@ def stage_intake(run: Run) -> int:
         print(f"  Missing library: {library} (needed for {', '.join(formats)}). Nothing was installed; "
               "those sources go to meta.unresolved_sources.")
     for entry in manifest["sources"]:
-        if entry["status"] not in {"extracted", "expanded_archive"}:
+        if entry["status"] not in {"extracted", "expanded_archive", "partial_extraction"}:
             print(f"  {entry['status']}: {entry['path']} - {entry.get('note') or entry.get('error') or ''}".rstrip(" -"))
     if s["errors"]:
         run.record("intake", "fail", line, "repair the sources listed as error, then re-run intake")

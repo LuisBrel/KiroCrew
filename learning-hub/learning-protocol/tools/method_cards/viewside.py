@@ -69,13 +69,17 @@ def shown_examples(view: dict) -> dict:
 
 
 def index(data: dict | None) -> dict:
-    """{"cards": {section title: card}, "checks": {(section, example): check}, "labs": {key: lab}}."""
+    """{"cards": {section title: [card, ...]}, "checks": {(section, example): check}, "labs": {key: lab}}."""
     if not data:
         return {"cards": {}, "checks": {}, "labs": {}}
     cards = {}
     for c in data.get("cards") or []:
+        seen_secs = set()
         for key in c.get("covers") or []:
-            cards.setdefault(key.split("#", 1)[0], c)
+            sec = key.split("#", 1)[0]
+            if sec not in seen_secs:
+                seen_secs.add(sec)
+                cards.setdefault(sec, []).append(c)
     checks = {(k["section"], k["example"]): k for k in data.get("checks") or []}
     return {"cards": cards, "checks": checks, "labs": {x["key"]: x for x in data.get("labs") or []}}
 
