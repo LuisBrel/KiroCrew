@@ -1,0 +1,23 @@
+{
+  "schema": "venture.consent-log-template.v1",
+  "template": "consent-log",
+  "status": "blank-template-not-pipeline-evidence",
+  "record_schema": "venture.consent-log.v1",
+  "data": {
+    "entries": []
+  },
+  "row_shapes": {
+    "entries": {
+      "who": null,
+      "contact": null,
+      "agreed_to": null,
+      "channels": [],
+      "text_shown": null,
+      "when": null,
+      "how": null,
+      "proof_ref": null,
+      "withdrawn": null
+    }
+  },
+  "external_effects_authorized": false
+}

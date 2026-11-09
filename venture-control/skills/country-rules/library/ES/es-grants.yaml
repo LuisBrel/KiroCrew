@@ -1,0 +1,16 @@
+id: es-grants
+country: ES
+topic: grants
+applies_when: "looking for a grant for a client's digital project in Spain"
+rule: "Kit Digital has no open call (Oct 2026). No grant is assumed until its official page is found and checked."
+official: []
+explainer:
+  - "https://taxdown.es/informacion-autonomos/kit-digital-autonomos-ayudas"
+to_verify: []
+checked: 2026-11-08
+next_check: 2026-12-08
+status: in-force
+owner: knowledge-curator
+used_by:
+  - "situation-advice"
+ask_a_professional: "the regional business agency"

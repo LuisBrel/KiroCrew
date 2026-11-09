@@ -1,0 +1,18 @@
+id: eu-cyber-resilience-act
+country: EU
+topic: product-security
+applies_when: "delivering software or a device that is placed on the EU market as a product"
+rule: "Manufacturers report actively exploited vulnerabilities and severe incidents since 11 Sep 2026; most other duties (security by design, security updates, documentation) apply from 11 Dec 2027. Whether custom software for one client is in scope is decided case by case."
+official:
+  - "https://digital-strategy.ec.europa.eu/en/policies/cra-reporting"
+  - "https://digital-strategy.ec.europa.eu/en/policies/cra-summary"
+explainer: []
+to_verify: []
+checked: 2026-11-08
+next_check: 2026-12-08
+status: in-force
+owner: knowledge-curator
+used_by:
+  - "swe-handoff"
+  - "incident-escalation"
+ask_a_professional: "whenever the business or its client could be the manufacturer of a product in scope"

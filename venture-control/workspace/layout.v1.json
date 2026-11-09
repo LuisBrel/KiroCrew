@@ -1,0 +1,19 @@
+{
+  "schema": "venture.workspace-layout.v1",
+  "nodes": [
+    {
+      "key": "venture",
+      "name": "Venture",
+      "parent": "",
+      "agent": "venture-control-conductor",
+      "app": "venture-control"
+    },
+    {
+      "key": "conductor",
+      "name": "Conductor",
+      "parent": "venture",
+      "agent": "venture-control-conductor",
+      "app": "venture-control"
+    }
+  ]
+}

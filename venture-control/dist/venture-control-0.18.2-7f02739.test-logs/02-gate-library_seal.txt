@@ -1,0 +1,7 @@
+{
+  "checksums_current": true,
+  "capture_current": true,
+  "mirror_drift": [],
+  "mirror_missing": []
+}
+start=22:06:48Z end=22:06:49Z rc=0

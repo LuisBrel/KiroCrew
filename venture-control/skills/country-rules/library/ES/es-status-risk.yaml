@@ -1,0 +1,21 @@
+id: es-status-risk
+country: ES
+topic: status-risk
+applies_when: "most work comes from one client, or a client directs the work like an employer"
+rule: "Bogus self-employment (falso autonomo) is judged on the facts of dependence and direction. At least 75% of work and business income from one client makes the autonomo economically dependent (TRADE, Ley 20/2007 art. 11), with its own registered contract. The law counts salary in that income, so a full-time salary makes TRADE unlikely."
+official: []
+explainer:
+  - "https://www.infoautonomos.com/seguridad-social/trabajadores-autonomos-economicamente-dependientes/"
+  - "https://www.infoautonomos.com/seguridad-social/que-es-el-falso-autonomo/"
+  - "https://www.iberley.es/legislacion/articulo-11-ley-estatuto-trabajo-autonomo"
+to_verify: []
+checked: 2026-11-08
+next_check: 2026-12-08
+status: in-force
+owner: knowledge-curator
+used_by:
+  - "situation-advice"
+  - "contract-review"
+  - "contracts-and-ndas"
+  - "company-setup"
+ask_a_professional: "the gestor, to confirm the TRADE count"

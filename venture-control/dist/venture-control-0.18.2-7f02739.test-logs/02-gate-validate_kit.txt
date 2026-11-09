@@ -1,0 +1,2 @@
+PASS personas=28 skills=66 persona_docs=28 neighbour_teams=3 domains=69 status=active app.json=yes ui=no
+start=22:06:08Z end=22:06:08Z rc=0

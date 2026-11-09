@@ -1,0 +1,19 @@
+id: eu-clients-outside-eu
+country: EU
+topic: vat
+applies_when: "invoicing a client outside the EU"
+rule: "Services to a business client outside the EU are usually taxed where the client is, so no home-country VAT is charged; keep proof that the client is a business. Consumers outside the EU usually pay home-country VAT. A US payer may ask for form W-8BEN (a person) or W-8BEN-E (a company); Form 8233 is only for work done in the US. The country packs carry the invoice notes."
+official:
+  - "https://irs.gov/instructions/iw8ben"
+explainer: []
+to_verify: []
+checked: 2026-11-08
+next_check: 2026-12-08
+status: in-force
+owner: knowledge-curator
+used_by:
+  - "monthly-close"
+  - "situation-advice"
+  - "client-checks"
+  - "invoicing-and-collections"
+ask_a_professional: "always before the first invoice to a client outside the EU"

@@ -1,0 +1,21 @@
+id: de-marketing
+country: DE
+topic: marketing
+applies_when: "contacting a possible client in Germany to advertise"
+rule: "Advertising by email, SMS or social-media direct message needs prior express consent (UWG 7(2); a DM counts as email, OLG Hamm 2023), except the existing-client rule of UWG 7(3) (own similar offers, the address obtained at a sale, a clear way to object in every message). A call to a business needs at least presumed consent, a concrete reason to think it is wanted; a call to a consumer needs prior express consent. Letters are allowed unless the person objected. Keep proof of consent (double opt-in, BGH I ZR 164/09)."
+official:
+  - "https://www.gesetze-im-internet.de/uwg_2004/__7.html"
+explainer:
+  - "https://www.haendlerbund.de/de/news/aktuelles/wissenssnack/kaltakquise-b2b"
+  - "https://lexetius.com/2011,4717"
+to_verify: []
+checked: 2026-11-08
+next_check: 2026-12-08
+status: in-force
+owner: knowledge-curator
+used_by:
+  - "outreach-planning"
+  - "sales-pipeline"
+  - "lead-finding"
+  - "outreach-campaign"
+ask_a_professional: "before any call campaign"

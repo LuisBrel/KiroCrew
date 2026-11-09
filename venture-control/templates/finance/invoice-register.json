@@ -1,0 +1,48 @@
+{
+  "schema": "venture.finance-template.v1",
+  "template": "invoice-register",
+  "status": "blank-template-not-finance-evidence",
+  "record_schema": "venture.invoice-register.v1",
+  "data": {
+    "client": null,
+    "home_country": null,
+    "series": null,
+    "invoices": []
+  },
+  "row_shapes": {
+    "invoices": {
+      "number": null,
+      "date": null,
+      "project": null,
+      "template": null,
+      "contract_ref": null,
+      "deposit_or_final": null,
+      "net": null,
+      "tax_rate": null,
+      "tax": null,
+      "withholding_rate": null,
+      "withholding": null,
+      "total": null,
+      "currency": null,
+      "exchange_rate": null,
+      "due_date": null,
+      "status": "draft",
+      "sent_on": null,
+      "paid": [],
+      "reminders": [],
+      "credit_note_for": null,
+      "evidence_refs": []
+    },
+    "paid": {
+      "date": null,
+      "amount": null,
+      "statement_ref": null
+    },
+    "reminders": {
+      "level": null,
+      "drafted": null,
+      "sent_on": null
+    }
+  },
+  "external_effects_authorized": false
+}

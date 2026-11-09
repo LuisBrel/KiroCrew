@@ -1,0 +1,13 @@
+{
+  "source_package": "venture-control",
+  "version": "0.18.2",
+  "agents": 23,
+  "skills": 30,
+  "sops": 34,
+  "python_files_parsed": 116,
+  "built_entry_checked": true,
+  "installed_acceptance": false,
+  "agent_permissions_proven": false,
+  "native_source_contract_checked": false
+}
+start=22:09:09Z end=22:09:10Z rc=0

@@ -1,0 +1,22 @@
+id: de-side-job
+country: DE
+topic: side-job
+applies_when: "running the business next to a job"
+rule: "A side business needs no approval, but tell the employer when its interests can be touched; no competing with the employer (HGB 60, duty of loyalty); combined working hours stay within 8 hours a day (10 with balancing); no paid work that defeats statutory leave (BUrlG 8) or slows recovery while off sick. The employment contract may add rules."
+official: []
+explainer:
+  - "https://www.ihk.de/regensburg/fachthemen/recht/arbeitsrecht/rechte-und-pflichten-arbeitsverhaeltnis/nebentaetigkeit-und-wettbewerbsverbot-1321440"
+to_verify:
+  - "https://www.gesetze-im-internet.de/hgb/__60.html"
+  - "https://www.gesetze-im-internet.de/burlg/__8.html"
+  - "https://www.gesetze-im-internet.de/arbzg/__3.html"
+checked: 2026-11-08
+next_check: 2026-12-08
+status: in-force
+owner: knowledge-curator
+used_by:
+  - "company-setup"
+  - "code-of-conduct"
+  - "outreach-planning"
+  - "outreach-campaign"
+ask_a_professional: "an employment lawyer, when the client works in the employer's field"

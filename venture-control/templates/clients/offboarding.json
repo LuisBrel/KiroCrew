@@ -1,0 +1,29 @@
+{
+  "schema": "venture.client-template.v1",
+  "template": "offboarding",
+  "status": "blank-template-not-client-evidence",
+  "record_schema": "venture.offboarding.v1",
+  "data": {
+    "client": null,
+    "project": null,
+    "handover_ref": null,
+    "client_data_returned": null,
+    "access_revoked": [],
+    "final_invoice": null,
+    "final_invoice_paid": null,
+    "open_tickets": [],
+    "archived_on": null,
+    "offsite_copy": null,
+    "retention_started": null,
+    "closed_on": null
+  },
+  "row_shapes": {
+    "access_revoked": {
+      "system": null,
+      "access": null,
+      "revoked_on": null,
+      "confirmed_by": null
+    }
+  },
+  "external_effects_authorized": false
+}

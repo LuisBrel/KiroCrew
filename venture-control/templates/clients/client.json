@@ -1,0 +1,30 @@
+{
+  "schema": "venture.client-template.v1",
+  "template": "client",
+  "status": "blank-template-not-client-evidence",
+  "record_schema": "venture.client.v1",
+  "data": {
+    "client": null,
+    "legal_name": null,
+    "trading_name": null,
+    "country": null,
+    "client_type": null,
+    "vat_id": null,
+    "register_number": null,
+    "registry": null,
+    "address": null,
+    "contacts": [],
+    "languages": [],
+    "lead_source": null,
+    "consent": {
+      "what": null,
+      "when": null,
+      "where_logged": null
+    },
+    "may_show_name": "ask",
+    "client_share": null,
+    "status": "active",
+    "created": null
+  },
+  "external_effects_authorized": false
+}

@@ -1,0 +1,17 @@
+id: de-authorities
+country: DE
+topic: authorities
+applies_when: "finding who is responsible in Germany"
+rule: "Finanzamt (tax, through ELSTER), BZSt (VAT ID and the EU sales list), DRV (pension and status checks), IHK (trade businesses), Gewerbeamt (trade registration) and the data protection authority of the Land."
+official: []
+explainer: []
+to_verify:
+  - "https://www.elster.de/"
+  - "https://www.bzst.de/"
+checked: null
+next_check: 2026-12-08
+status: pending
+owner: knowledge-curator
+used_by:
+  - "company-setup"
+ask_a_professional: "never; this is a list of places"

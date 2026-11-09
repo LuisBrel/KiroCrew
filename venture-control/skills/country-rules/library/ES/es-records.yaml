@@ -1,0 +1,19 @@
+id: es-records
+country: ES
+topic: records
+applies_when: "keeping business records in Spain"
+rule: "Keep books, invoices and business papers 6 years (Codigo de Comercio art. 30). The tax audit window is 4 years, up to 10 for some tax credits."
+official:
+  - "https://sede.agenciatributaria.gob.es/Sede/impuesto-sobre-sociedades/gestion-impuesto-sobre-sociedades/obligaciones-contables-registrales/conservacion-libros.html"
+explainer: []
+to_verify: []
+checked: 2026-11-08
+next_check: 2026-12-08
+status: in-force
+owner: knowledge-curator
+used_by:
+  - "client-folders"
+  - "monthly-close"
+  - "company-setup"
+  - "client-offboarding"
+ask_a_professional: "the gestor, before deleting tax records"

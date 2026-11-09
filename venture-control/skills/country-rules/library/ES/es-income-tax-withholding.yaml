@@ -1,0 +1,18 @@
+id: es-income-tax-withholding
+country: ES
+topic: income-tax-withholding
+applies_when: "an autonomo in a professional activity invoices a Spanish business or professional client"
+rule: "The invoice carries 15% IRPF withholding, or 7% in the year of starting and the two years after; the client pays it to Hacienda for the autonomo."
+official: []
+explainer:
+  - "https://www.finlai.es/autonomos/retenciones-irpf-facturas"
+to_verify: []
+checked: 2026-11-08
+next_check: 2026-12-08
+status: in-force
+owner: knowledge-curator
+used_by:
+  - "monthly-close"
+  - "company-setup"
+  - "invoicing-and-collections"
+ask_a_professional: "the gestor, when the activity is not a professional one"

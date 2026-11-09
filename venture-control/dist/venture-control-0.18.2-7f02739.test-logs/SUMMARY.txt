@@ -1,0 +1,15 @@
+stand-in zip+CHECKS placed in venture-control/dist/
+01-root rc=0 22:04:42Z-22:06:05Z ram_before=23GiB
+02-gate-validate_kit rc=0 22:06:08Z-22:06:08Z ram_before=23GiB
+02-gate-check_agent_system_drift rc=0 22:06:10Z-22:06:10Z ram_before=24GiB
+02-gate-gen_deny_rules rc=0 22:06:12Z-22:06:46Z ram_before=24GiB
+02-gate-library_seal rc=0 22:06:48Z-22:06:50Z ram_before=23GiB
+02-gate-export_app rc=0 22:06:51Z-22:06:57Z ram_before=23GiB
+02-gate-agent_groups rc=0 22:06:59Z-22:06:59Z ram_before=23GiB
+03a-swe-venture-readers rc=0 22:07:00Z-22:07:13Z ram_before=24GiB
+04-venture-full rc=0 22:07:14Z-22:08:57Z ram_before=24GiB
+05-venture-ui rc=0 22:08:59Z-22:08:59Z ram_before=25GiB
+06-venture-preview rc=0 22:09:01Z-22:09:08Z ram_before=25GiB
+10-venture-verifier rc=0 22:09:09Z-22:09:10Z ram_before=25GiB
+stand-in removed
+DONE

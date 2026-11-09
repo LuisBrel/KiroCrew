@@ -1,0 +1,54 @@
+PASS light-1280 Pipeline: no page-wide horizontal overflow (0px)
+PASS light-1280 Approvals: no page-wide horizontal overflow (0px)
+PASS light-1280 Calendar: no page-wide horizontal overflow (0px)
+PASS light-1280 Library: no page-wide horizontal overflow (0px)
+PASS light-1280 Research: no page-wide horizontal overflow (0px)
+PASS light-1280 Finance: no page-wide horizontal overflow (0px)
+PASS light-1280 Tasks & Artifacts: no page-wide horizontal overflow (0px)
+PASS light-1280 Workspace setup: no page-wide horizontal overflow (0px)
+PASS light-1280: no failed load except the host CSS fonts (2 font files; relative path in the host CSS) []
+PASS light-1280: no console or page errors []
+PASS light-1280: no network requests []
+PASS light-390 Pipeline: no page-wide horizontal overflow (0px)
+PASS light-390 Approvals: no page-wide horizontal overflow (0px)
+PASS light-390 Calendar: no page-wide horizontal overflow (0px)
+PASS light-390 Library: no page-wide horizontal overflow (0px)
+PASS light-390 Research: no page-wide horizontal overflow (0px)
+PASS light-390 Finance: no page-wide horizontal overflow (0px)
+PASS light-390 Tasks & Artifacts: no page-wide horizontal overflow (0px)
+PASS light-390 Workspace setup: no page-wide horizontal overflow (0px)
+PASS light-390: no failed load except the host CSS fonts (2 font files; relative path in the host CSS) []
+PASS light-390: no console or page errors []
+PASS light-390: no network requests []
+PASS dark-1280 Pipeline: no page-wide horizontal overflow (0px)
+PASS dark-1280 Approvals: no page-wide horizontal overflow (0px)
+PASS dark-1280 Calendar: no page-wide horizontal overflow (0px)
+PASS dark-1280 Library: no page-wide horizontal overflow (0px)
+PASS dark-1280 Research: no page-wide horizontal overflow (0px)
+PASS dark-1280 Finance: no page-wide horizontal overflow (0px)
+PASS dark-1280 Tasks & Artifacts: no page-wide horizontal overflow (0px)
+PASS dark-1280 Workspace setup: no page-wide horizontal overflow (0px)
+PASS dark-1280: no failed load except the host CSS fonts (2 font files; relative path in the host CSS) []
+PASS dark-1280: no console or page errors []
+PASS dark-1280: no network requests []
+PASS dark-390 Pipeline: no page-wide horizontal overflow (0px)
+PASS dark-390 Approvals: no page-wide horizontal overflow (0px)
+PASS dark-390 Calendar: no page-wide horizontal overflow (0px)
+PASS dark-390 Library: no page-wide horizontal overflow (0px)
+PASS dark-390 Research: no page-wide horizontal overflow (0px)
+PASS dark-390 Finance: no page-wide horizontal overflow (0px)
+PASS dark-390 Tasks & Artifacts: no page-wide horizontal overflow (0px)
+PASS dark-390 Workspace setup: no page-wide horizontal overflow (0px)
+PASS dark-390: no failed load except the host CSS fonts (2 font files; relative path in the host CSS) []
+PASS dark-390: no console or page errors []
+PASS dark-390: no network requests []
+PASS status bar counts 21 of 23 installed
+PASS ArrowRight selects the next tab
+PASS End selects the last tab
+PASS setup step 3 reports the folder readable
+PASS folder setup opens in a new tab (/api/apps/venture-control/workspace, _blank)
+PASS an invalid Artifact name gets a message
+PASS finance shows the runway in months
+PASS Go to Workspace setup switches tab
+PASS setup marks agents and Business folder as to do
+PASS an unreadable agent list shows unknown, never zero

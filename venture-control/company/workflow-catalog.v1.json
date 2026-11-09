@@ -1,0 +1,224 @@
+{
+  "app": "venture-control",
+  "schema": "kirocrew.venture-suite.workflow-catalog.v1",
+  "status": "staged-not-scheduled",
+  "workflows": [
+    {
+      "id": "daily-operations",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/daily-operations.md",
+      "sourceTrigger": "schedule:daily",
+      "targetStatus": "staged"
+    },
+    {
+      "id": "linkedin-publishing",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/linkedin-publishing.md",
+      "sourceTrigger": "task:approved_post_brief",
+      "targetStatus": "staged"
+    },
+    {
+      "id": "ritual:incident-escalation",
+      "scheduleState": "not-created",
+      "sopPath": "sops/rituals/incident-escalation.md",
+      "sourceTrigger": "manual-founder-or-approved-task",
+      "targetStatus": "staged"
+    },
+    {
+      "id": "ritual:morning-brief",
+      "scheduleState": "not-created",
+      "sopPath": "sops/rituals/morning-brief.md",
+      "sourceTrigger": "manual-founder-or-approved-task",
+      "targetStatus": "staged"
+    },
+    {
+      "id": "sales-pipeline",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/sales-pipeline.md",
+      "sourceTrigger": "task:approved_offer_work",
+      "targetStatus": "staged"
+    },
+    {
+      "id": "weekly-board",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/weekly-board.md",
+      "sourceTrigger": "schedule:weekly",
+      "targetStatus": "staged"
+    },
+    {
+      "id": "customer-support",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/customer-support.md",
+      "sourceTrigger": "task:support_request",
+      "targetStatus": "staged"
+    },
+    {
+      "id": "contract-review",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/contract-review.md",
+      "sourceTrigger": "task:contract_review_request",
+      "targetStatus": "staged"
+    },
+    {
+      "id": "data-subject-request",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/data-subject-request.md",
+      "sourceTrigger": "task:data_subject_request",
+      "targetStatus": "staged"
+    },
+    {
+      "id": "vendor-review",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/vendor-review.md",
+      "sourceTrigger": "schedule:quarterly",
+      "targetStatus": "staged"
+    },
+    {
+      "id": "monthly-close",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/monthly-close.md",
+      "sourceTrigger": "schedule:monthly",
+      "targetStatus": "staged"
+    },
+    {
+      "id": "client-delivery",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/client-delivery.md",
+      "sourceTrigger": "task:client_engagement",
+      "targetStatus": "staged"
+    },
+    {
+      "id": "operations-review",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/operations-review.md",
+      "sourceTrigger": "schedule:monthly",
+      "targetStatus": "staged"
+    },
+    {
+      "id": "contractor-engagement",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/contractor-engagement.md",
+      "sourceTrigger": "task:contractor_engagement",
+      "targetStatus": "staged"
+    },
+    {
+      "id": "metrics-review",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/metrics-review.md",
+      "sourceTrigger": "schedule:monthly",
+      "targetStatus": "staged"
+    },
+    {
+      "id": "situation-advice",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/situation-advice.md",
+      "sourceTrigger": "task:situation_advice",
+      "targetStatus": "staged"
+    },
+    {
+      "id": "library-refresh",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/library-refresh.md",
+      "sourceTrigger": "schedule:monthly",
+      "targetStatus": "staged"
+    },
+    {
+      "id": "company-setup",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/company-setup.md",
+      "sourceTrigger": "task:company_setup",
+      "targetStatus": "staged"
+    },
+    {
+      "id": "offer-design",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/offer-design.md",
+      "sourceTrigger": "task:offer_design",
+      "targetStatus": "staged"
+    },
+    {
+      "id": "discovery-call",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/discovery-call.md",
+      "sourceTrigger": "task:discovery_call",
+      "targetStatus": "staged"
+    },
+    {
+      "id": "proposal",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/proposal.md",
+      "sourceTrigger": "task:proposal",
+      "targetStatus": "staged"
+    },
+    {
+      "id": "nda",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/nda.md",
+      "sourceTrigger": "task:nda_request",
+      "targetStatus": "staged"
+    },
+    {
+      "id": "client-onboarding",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/client-onboarding.md",
+      "sourceTrigger": "task:client_onboarding",
+      "targetStatus": "staged"
+    },
+    {
+      "id": "change-request",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/change-request.md",
+      "sourceTrigger": "task:change_request",
+      "targetStatus": "staged"
+    },
+    {
+      "id": "lead-finding",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/lead-finding.md",
+      "sourceTrigger": "task:lead_finding",
+      "targetStatus": "staged"
+    },
+    {
+      "id": "outreach-campaign",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/outreach-campaign.md",
+      "sourceTrigger": "task:outreach_campaign",
+      "targetStatus": "staged"
+    },
+    {
+      "id": "tax-calendar",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/tax-calendar.md",
+      "sourceTrigger": "schedule:monthly",
+      "targetStatus": "staged"
+    },
+    {
+      "id": "acceptance-and-invoice",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/acceptance-and-invoice.md",
+      "sourceTrigger": "task:acceptance_and_invoice",
+      "targetStatus": "staged"
+    },
+    {
+      "id": "collections",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/collections.md",
+      "sourceTrigger": "schedule:weekly",
+      "targetStatus": "staged"
+    },
+    {
+      "id": "retainers-and-referrals",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/retainers-and-referrals.md",
+      "sourceTrigger": "schedule:monthly",
+      "targetStatus": "staged"
+    },
+    {
+      "id": "client-offboarding",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/client-offboarding.md",
+      "sourceTrigger": "task:client_offboarding",
+      "targetStatus": "staged"
+    }
+  ]
+}

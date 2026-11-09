@@ -1,0 +1,15 @@
+id: de-grants
+country: DE
+topic: grants
+applies_when: "looking for a grant for a client's digital project"
+rule: "The federal go-digital program has ended; regional programs of the Laender may exist. No grant is assumed until its official page is found and checked."
+official: []
+explainer: []
+to_verify: []
+checked: null
+next_check: 2026-12-08
+status: pending
+owner: knowledge-curator
+used_by:
+  - "situation-advice"
+ask_a_professional: "the regional business development agency"

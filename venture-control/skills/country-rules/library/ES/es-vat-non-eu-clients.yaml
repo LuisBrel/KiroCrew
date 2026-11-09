@@ -1,0 +1,18 @@
+id: es-vat-non-eu-clients
+country: ES
+topic: vat
+applies_when: "a Spanish business invoices a business client outside the EU"
+rule: "The service is not subject to Spanish VAT (LIVA art. 69.Uno.1); the invoice says \"operacion no sujeta ... art. 69.Uno.1 Ley 37/1992\", no modelo 349 is filed, and the art. 70 exceptions are checked. Consumers outside the EU usually pay Spanish VAT."
+official: []
+explainer:
+  - "https://www.iberley.es/legislacion/articulo-69-ley-impuesto-sobre-valor-anadido-iva"
+  - "https://www.fube.es/noticias/facturar-servicios-cliente-fuera-union-europea-sin-iva"
+to_verify: []
+checked: 2026-11-08
+next_check: 2026-12-08
+status: in-force
+owner: knowledge-curator
+used_by:
+  - "monthly-close"
+  - "invoicing-and-collections"
+ask_a_professional: "the gestor, for the first such invoice"

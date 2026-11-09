@@ -1,0 +1,17 @@
+id: es-social-security
+country: ES
+topic: social-security
+applies_when: "a self-employed person in Spain"
+rule: "RETA contributions follow real net income in bands. A new autonomo pays a flat EUR 80 a month for the first 12 months, which can be extended when income stays low."
+official:
+  - "https://portal.seg-social.gob.es/wps/portal/importass/importass/Categorias/Altas,+bajas+y+modificaciones/Altas+y+afiliacion+de+trabajadores/Alta_trabajo_autonomo"
+explainer:
+  - "https://gestoria247.com/blog/tarifa-plana-autonomos-2026"
+to_verify: []
+checked: 2026-11-08
+next_check: 2026-12-08
+status: in-force
+owner: knowledge-curator
+used_by:
+  - "company-setup"
+ask_a_professional: "the gestor, to forecast the yearly adjustment"

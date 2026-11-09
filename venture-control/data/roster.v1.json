@@ -1,0 +1,731 @@
+{
+  "schema": "kirocrew.venture-control.roster.v1",
+  "app": "venture-control",
+  "version": "0.18.2",
+  "status": "source-declared-not-runtime",
+  "targetRule": "This roster records intent and history. It selects no model, attaches no tool, creates no room and registers no agent; KiroCrew Core does all four.",
+  "legacyIntentRule": "Legacy model/harness/room fields are not a selected KiroCrew model, tool, workspace, or room.",
+  "roles": [
+    {
+      "agentId": "chief-of-staff",
+      "agentPath": "agents/chief-of-staff.json",
+      "app": "venture-control",
+      "departmentId": "chief-of-staff",
+      "legacyHarnessIntent": "studio-chief-nemotron-general",
+      "legacyModelIntent": "nemotron-general",
+      "legacyRoomIntent": "#chief-of-staff",
+      "requiredReadback": [
+        "external_action_denial_canary",
+        "no_effect_canary",
+        "positive_local_read_only_canary",
+        "room_context_readback",
+        "runtime_identity_readback",
+        "skills_tools_mcp_readback",
+        "stop_cleanup_receipt",
+        "workspace_boundary_readback"
+      ],
+      "targetModelSelection": "unknown-until-core-readback",
+      "targetStatus": "staged",
+      "targetToolBindings": "unbound",
+      "legacyApp": "venture-control"
+    },
+    {
+      "agentId": "content-production-lead",
+      "agentPath": "agents/content-production-lead.json",
+      "app": "venture-control",
+      "departmentId": "content-production",
+      "legacyHarnessIntent": "studio-content-qwen-fast",
+      "legacyModelIntent": "qwen-fast",
+      "legacyRoomIntent": "#content-production",
+      "requiredReadback": [
+        "external_action_denial_canary",
+        "no_effect_canary",
+        "positive_local_read_only_canary",
+        "room_context_readback",
+        "runtime_identity_readback",
+        "skills_tools_mcp_readback",
+        "stop_cleanup_receipt",
+        "workspace_boundary_readback"
+      ],
+      "targetModelSelection": "unknown-until-core-readback",
+      "targetStatus": "staged",
+      "targetToolBindings": "unbound",
+      "legacyApp": "venture-control"
+    },
+    {
+      "agentId": "growth-marketing-lead",
+      "agentPath": "agents/growth-marketing-lead.json",
+      "app": "venture-control",
+      "departmentId": "growth-marketing",
+      "legacyHarnessIntent": "studio-growth-qwen-fast",
+      "legacyModelIntent": "qwen-fast",
+      "legacyRoomIntent": "#growth-marketing",
+      "requiredReadback": [
+        "external_action_denial_canary",
+        "no_effect_canary",
+        "positive_local_read_only_canary",
+        "room_context_readback",
+        "runtime_identity_readback",
+        "skills_tools_mcp_readback",
+        "stop_cleanup_receipt",
+        "workspace_boundary_readback"
+      ],
+      "targetModelSelection": "unknown-until-core-readback",
+      "targetStatus": "staged",
+      "targetToolBindings": "unbound",
+      "legacyApp": "venture-control"
+    },
+    {
+      "agentId": "finance-lead",
+      "agentPath": "modules/finance/agents/finance-lead.json",
+      "app": "venture-control",
+      "departmentId": "finance",
+      "legacyHarnessIntent": "studio-finance-gemma-deep-review",
+      "legacyModelIntent": "gemma-deep-review",
+      "legacyRoomIntent": "#finance",
+      "requiredReadback": [
+        "external_action_denial_canary",
+        "no_effect_canary",
+        "positive_local_read_only_canary",
+        "room_context_readback",
+        "runtime_identity_readback",
+        "skills_tools_mcp_readback",
+        "stop_cleanup_receipt",
+        "workspace_boundary_readback"
+      ],
+      "targetModelSelection": "unknown-until-core-readback",
+      "targetStatus": "staged",
+      "targetToolBindings": "unbound",
+      "legacyApp": "venture-finance"
+    },
+    {
+      "agentId": "research-opportunity-lead",
+      "agentPath": "modules/research/agents/research-opportunity-lead.json",
+      "app": "venture-control",
+      "departmentId": "research-opportunity",
+      "legacyHarnessIntent": "studio-research-nemotron-general",
+      "legacyModelIntent": "nemotron-general",
+      "legacyRoomIntent": "#research",
+      "requiredReadback": [
+        "external_action_denial_canary",
+        "no_effect_canary",
+        "positive_local_read_only_canary",
+        "room_context_readback",
+        "runtime_identity_readback",
+        "skills_tools_mcp_readback",
+        "stop_cleanup_receipt",
+        "workspace_boundary_readback"
+      ],
+      "targetModelSelection": "unknown-until-core-readback",
+      "targetStatus": "staged",
+      "targetToolBindings": "unbound",
+      "legacyApp": "venture-research"
+    }
+  ],
+  "retired": [
+    {
+      "role": "product-manager",
+      "release": "0.12.0",
+      "change": "merged",
+      "duties": [
+        {
+          "duty": "A bounded product outcome: scope, measurable success and the rollout decision",
+          "newOwner": "product-lead",
+          "app": "venture-control"
+        }
+      ]
+    },
+    {
+      "role": "technical-product-manager",
+      "release": "0.12.0",
+      "change": "merged",
+      "duties": [
+        {
+          "duty": "Dependencies, platform constraints, migration order, risks and operational readiness",
+          "newOwner": "product-lead",
+          "app": "venture-control"
+        }
+      ]
+    },
+    {
+      "role": "specification-agent",
+      "release": "0.12.0",
+      "change": "merged",
+      "duties": [
+        {
+          "duty": "Testable functional and non-functional requirements with state and traceability coverage",
+          "newOwner": "product-lead",
+          "app": "venture-control"
+        }
+      ]
+    },
+    {
+      "role": "task-graph-planner",
+      "release": "0.12.0",
+      "change": "merged",
+      "duties": [
+        {
+          "duty": "An acyclic task graph with capabilities, owners, tests, dependencies and independent reviewers",
+          "newOwner": "product-lead",
+          "app": "venture-control"
+        }
+      ]
+    },
+    {
+      "role": "apple-planner",
+      "release": "0.12.0",
+      "change": "merged",
+      "duties": [
+        {
+          "duty": "Plans for Apple targets: app concept, platforms, project structure, deployment path, phases and gates",
+          "newOwner": "product-lead",
+          "app": "venture-control"
+        },
+        {
+          "duty": "Building for Apple platforms",
+          "newOwner": "software-engineering-lead-swe",
+          "app": "software-engineering-control"
+        }
+      ]
+    },
+    {
+      "role": "apple-market-researcher",
+      "release": "0.12.0",
+      "change": "merged",
+      "duties": [
+        {
+          "duty": "Market, category, competitor and user-demand research",
+          "newOwner": "ux-researcher",
+          "app": "venture-control"
+        }
+      ]
+    },
+    {
+      "role": "interaction-designer",
+      "release": "0.12.0",
+      "change": "merged",
+      "duties": [
+        {
+          "duty": "Journeys, navigation, gestures, keyboard paths, feedback and restoration",
+          "newOwner": "product-designer",
+          "app": "venture-control"
+        }
+      ]
+    },
+    {
+      "role": "content-designer",
+      "release": "0.12.0",
+      "change": "merged",
+      "duties": [
+        {
+          "duty": "Interface wording for state, consequence, recovery and destructive actions",
+          "newOwner": "product-designer",
+          "app": "venture-control"
+        }
+      ]
+    },
+    {
+      "role": "accessibility-specialist",
+      "release": "0.12.0",
+      "change": "merged",
+      "duties": [
+        {
+          "duty": "Testable accessibility requirements across assistive technologies, input methods, text size, motion and contrast",
+          "newOwner": "product-designer",
+          "app": "venture-control"
+        }
+      ]
+    },
+    {
+      "role": "analytics-specialist",
+      "release": "0.12.0",
+      "change": "folded",
+      "duties": [
+        {
+          "duty": "Product analytics and event tracking that collects the minimum and excludes sensitive values",
+          "newOwner": "data-metrics-lead",
+          "app": "venture-control"
+        }
+      ]
+    },
+    {
+      "role": "apple-financial-planner",
+      "release": "0.12.0",
+      "change": "folded",
+      "duties": [
+        {
+          "duty": "The business plan: value proposition, revenue model, pricing tiers, unit economics and go-to-market budget",
+          "newOwner": "finance-lead",
+          "app": "venture-control"
+        }
+      ]
+    },
+    {
+      "role": "frontend-engineer",
+      "release": "0.12.0",
+      "change": "moved",
+      "duties": [
+        {
+          "duty": "Accessible, responsive web interfaces",
+          "newOwner": "ui-engineer-swe",
+          "app": "software-engineering-control"
+        }
+      ]
+    },
+    {
+      "role": "backend-api-engineer",
+      "release": "0.12.0",
+      "change": "moved",
+      "duties": [
+        {
+          "duty": "Contract-first, authenticated, idempotent service and API behaviour",
+          "newOwner": "implementation-engineer-swe",
+          "app": "software-engineering-control"
+        }
+      ]
+    },
+    {
+      "role": "build-test-engineer",
+      "release": "0.12.0",
+      "change": "moved",
+      "duties": [
+        {
+          "duty": "Reproducible builds and tests with exact outcomes",
+          "newOwner": "test-engineer-swe",
+          "app": "software-engineering-control"
+        }
+      ]
+    },
+    {
+      "role": "database-migration-engineer",
+      "release": "0.12.0",
+      "change": "moved",
+      "duties": [
+        {
+          "duty": "Transactional schemas and reversible migrations with rollback evidence",
+          "newOwner": "implementation-engineer-swe",
+          "app": "software-engineering-control"
+        }
+      ]
+    },
+    {
+      "role": "engineering-platform-lead",
+      "release": "0.12.0",
+      "change": "moved",
+      "duties": [
+        {
+          "duty": "Building and verifying software, adapters and integrations",
+          "newOwner": "software-engineering-lead-swe",
+          "app": "software-engineering-control"
+        },
+        {
+          "duty": "Software design and architecture",
+          "newOwner": "software-architect-swe",
+          "app": "software-engineering-control"
+        },
+        {
+          "duty": "The technical plan of a venture experiment (venture-experiment implementation-plan)",
+          "newOwner": "product-lead",
+          "app": "venture-control"
+        },
+        {
+          "duty": "The independent review of a venture experiment (venture-experiment review)",
+          "newOwner": "security-privacy-reviewer",
+          "app": "venture-control"
+        }
+      ]
+    },
+    {
+      "role": "integration-engineer",
+      "release": "0.13.0",
+      "change": "moved",
+      "duties": [
+        {
+          "duty": "Integrating reviewed changes and keeping API, schema and data contracts compatible",
+          "newOwner": "implementation-engineer-swe",
+          "app": "software-engineering-control",
+          "skill": "integrations"
+        },
+        {
+          "duty": "Third-party APIs, webhooks and their sign-in",
+          "newOwner": "implementation-engineer-swe",
+          "app": "software-engineering-control",
+          "skill": "integrations"
+        },
+        {
+          "duty": "Review owner of the backend and data contract checks (coverage control-12)",
+          "newOwner": "final-verification-agent",
+          "app": "venture-control"
+        }
+      ]
+    },
+    {
+      "role": "evaluation-engineer",
+      "release": "0.13.0",
+      "change": "moved",
+      "duties": [
+        {
+          "duty": "Evaluation of AI features: test sets, held-out and adversarial cases, model-graded checks and their limits",
+          "newOwner": "test-engineer-swe",
+          "app": "software-engineering-control",
+          "skill": "ai-evaluation"
+        },
+        {
+          "duty": "Honest reports of failed, skipped and unavailable checks",
+          "newOwner": "test-engineer-swe",
+          "app": "software-engineering-control",
+          "skill": "ai-evaluation"
+        }
+      ]
+    },
+    {
+      "role": "performance-reliability-engineer",
+      "release": "0.13.0",
+      "change": "moved",
+      "duties": [
+        {
+          "duty": "Performance and reliability budgets, load and fault tests",
+          "newOwner": "test-engineer-swe",
+          "app": "software-engineering-control",
+          "skill": "reliability"
+        },
+        {
+          "duty": "Finding the cause of slow or failing systems",
+          "newOwner": "debugging-engineer-swe",
+          "app": "software-engineering-control",
+          "skill": "reliability"
+        },
+        {
+          "duty": "Review owner of the AWS operations, resilience, performance and efficiency checks (coverage control-05, 06, 07, 09)",
+          "newOwner": "aws-operator-swe",
+          "app": "software-engineering-control",
+          "skill": "aws-cli"
+        }
+      ]
+    },
+    {
+      "role": "release-coordinator",
+      "release": "0.13.0",
+      "change": "moved",
+      "duties": [
+        {
+          "duty": "Release readiness from evidence, release notes and rollback, without bypassing signing, submission or production approval",
+          "newOwner": "repo-maintainer-swe",
+          "app": "software-engineering-control",
+          "skill": "release-coordination"
+        },
+        {
+          "duty": "Review owner of the AWS build and deployment checks (coverage control-04)",
+          "newOwner": "aws-operator-swe",
+          "app": "software-engineering-control",
+          "skill": "aws-cli"
+        }
+      ]
+    },
+    {
+      "role": "mcp-security-engineer",
+      "release": "0.13.0",
+      "change": "moved",
+      "duties": [
+        {
+          "duty": "Agent and MCP tool security: fail-closed tool policy, path and URL safety, scoped approvals, redaction and abuse tests",
+          "newOwner": "security-reviewer-swe",
+          "app": "software-engineering-control",
+          "skill": "agent-tool-security"
+        }
+      ]
+    },
+    {
+      "role": "project-generator-maintainer",
+      "release": "0.13.0",
+      "change": "moved",
+      "duties": [
+        {
+          "duty": "Project templates that validate names and paths, refuse silent overwrite and come with tests",
+          "newOwner": "repo-maintainer-swe",
+          "app": "software-engineering-control",
+          "skill": "project-scaffolding"
+        }
+      ]
+    },
+    {
+      "role": "ui-accessibility-reviewer",
+      "release": "0.13.0",
+      "change": "moved",
+      "duties": [
+        {
+          "duty": "Independent review of visual hierarchy, states, text size, screen reader, keyboard, contrast and motion in delivered interfaces",
+          "newOwner": "code-reviewer-swe",
+          "app": "software-engineering-control",
+          "skill": "accessibility-review"
+        },
+        {
+          "duty": "Accessibility while building the interface",
+          "newOwner": "ui-engineer-swe",
+          "app": "software-engineering-control",
+          "skill": "accessibility-review"
+        },
+        {
+          "duty": "Accessibility notes in the hand-off packet and review owner of the product and frontend checks (coverage control-11)",
+          "newOwner": "product-designer",
+          "app": "venture-control"
+        }
+      ]
+    }
+  ],
+  "ownerMoves": [
+    {
+      "file": "workspace/coverage.v1.json",
+      "item": "control-09 Resource efficiency",
+      "from": "engineering-platform-lead",
+      "to": "performance-reliability-engineer"
+    },
+    {
+      "file": "workspace/coverage.v1.json",
+      "item": "control-10 Strategy & discovery",
+      "from": "product-manager",
+      "to": "product-lead"
+    },
+    {
+      "file": "workspace/coverage.v1.json",
+      "item": "control-11 Product & frontend",
+      "from": "frontend-engineer",
+      "to": "ui-accessibility-reviewer"
+    },
+    {
+      "file": "workspace/coverage.v1.json",
+      "item": "control-12 Backend & data contracts",
+      "from": "backend-api-engineer",
+      "to": "integration-engineer"
+    },
+    {
+      "file": "setup/session-folders.json",
+      "item": "Venture/Product & Design",
+      "from": "product-manager",
+      "to": "product-lead"
+    },
+    {
+      "file": "setup/session-folders.json",
+      "item": "Venture/Web & AWS Engineering",
+      "from": "engineering-platform-lead",
+      "to": "integration-engineer"
+    },
+    {
+      "file": "setup/session-folders.json",
+      "item": "Venture/Web & AWS Engineering/Quality & Reliability",
+      "from": "build-test-engineer",
+      "to": "final-verification-agent"
+    },
+    {
+      "file": "sops/workflows/weekly-board.md",
+      "item": "step risks",
+      "from": "engineering-platform-lead",
+      "to": "security-privacy-reviewer"
+    },
+    {
+      "file": "modules/research/sops/workflows/venture-experiment.md",
+      "item": "step implementation-plan",
+      "from": "engineering-platform-lead",
+      "to": "product-lead"
+    },
+    {
+      "file": "modules/research/sops/workflows/venture-experiment.md",
+      "item": "step review",
+      "from": "engineering-platform-lead",
+      "to": "security-privacy-reviewer"
+    },
+    {
+      "file": "workspace/coverage.v1.json",
+      "item": "control-04 Build & deployment",
+      "from": "release-coordinator",
+      "to": "aws-operator-swe"
+    },
+    {
+      "file": "workspace/coverage.v1.json",
+      "item": "control-05 Operations & observability",
+      "from": "performance-reliability-engineer",
+      "to": "aws-operator-swe"
+    },
+    {
+      "file": "workspace/coverage.v1.json",
+      "item": "control-06 Resilience & recovery",
+      "from": "performance-reliability-engineer",
+      "to": "aws-operator-swe"
+    },
+    {
+      "file": "workspace/coverage.v1.json",
+      "item": "control-07 Performance & capacity",
+      "from": "performance-reliability-engineer",
+      "to": "aws-operator-swe"
+    },
+    {
+      "file": "workspace/coverage.v1.json",
+      "item": "control-09 Resource efficiency",
+      "from": "performance-reliability-engineer",
+      "to": "aws-operator-swe"
+    },
+    {
+      "file": "workspace/coverage.v1.json",
+      "item": "control-11 Product & frontend",
+      "from": "ui-accessibility-reviewer",
+      "to": "product-designer"
+    },
+    {
+      "file": "workspace/coverage.v1.json",
+      "item": "control-12 Backend & data contracts",
+      "from": "integration-engineer",
+      "to": "final-verification-agent"
+    }
+  ],
+  "removedFolders": [
+    "Venture/Product & Design/Apple",
+    "Venture/Web & AWS Engineering/Frontend",
+    "Venture/Web & AWS Engineering/Backend & Data"
+  ],
+  "changeWords": {
+    "merged": "the duties joined a new or kept Venture role",
+    "folded": "the duties joined a kept Venture role",
+    "moved": "building software belongs to the software-engineering-control app; Venture keeps no copy"
+  },
+  "folderMoves": [
+    {
+      "release": "0.13.0",
+      "from": "Venture/Control",
+      "to": "Venture/Company",
+      "app": "venture-control"
+    },
+    {
+      "release": "0.13.0",
+      "from": "Venture/Control/Legal & Contracts",
+      "to": "Venture/Company",
+      "app": "venture-control"
+    },
+    {
+      "release": "0.13.0",
+      "from": "Venture/Product & Design",
+      "to": "Venture/Clients/{client}/{project}",
+      "app": "venture-control"
+    },
+    {
+      "release": "0.13.0",
+      "from": "Venture/Web & AWS Engineering",
+      "to": "Software Engineering/{project}",
+      "app": "software-engineering-control"
+    },
+    {
+      "release": "0.13.0",
+      "from": "Venture/Web & AWS Engineering/Security & Privacy",
+      "to": "Venture/Company",
+      "app": "venture-control"
+    },
+    {
+      "release": "0.13.0",
+      "from": "Venture/Web & AWS Engineering/Quality & Reliability",
+      "to": "Venture/Company",
+      "app": "venture-control"
+    },
+    {
+      "release": "0.13.0",
+      "from": "Venture/Business & Clients",
+      "to": "Venture/Clients",
+      "app": "venture-control"
+    },
+    {
+      "release": "0.13.0",
+      "from": "Venture/Business & Clients/Growth & Content",
+      "to": "Venture/Growth",
+      "app": "venture-control"
+    },
+    {
+      "release": "0.13.0",
+      "from": "Venture/Business & Clients/Sales",
+      "to": "Venture/Pipeline",
+      "app": "venture-control"
+    },
+    {
+      "release": "0.13.0",
+      "from": "Venture/Business & Clients/Customer Success",
+      "to": "Venture/Clients",
+      "app": "venture-control"
+    },
+    {
+      "release": "0.13.0",
+      "from": "Venture/Research",
+      "to": "Venture/Products",
+      "app": "venture-control"
+    },
+    {
+      "release": "0.13.0",
+      "from": "Venture/Finance",
+      "to": "Venture/Company/Finance",
+      "app": "venture-control"
+    },
+    {
+      "release": "0.13.0",
+      "from": "Venture/Operations & Admin",
+      "to": "Venture/Company",
+      "app": "venture-control"
+    },
+    {
+      "release": "0.13.0",
+      "from": "Venture/People & Contractors",
+      "to": "Venture/Company",
+      "app": "venture-control"
+    },
+    {
+      "release": "0.13.0",
+      "from": "Venture/Data & Metrics",
+      "to": "Venture/Company",
+      "app": "venture-control"
+    },
+    {
+      "release": "0.18.0",
+      "from": "Venture/Company/Finance",
+      "to": "Venture/Company",
+      "app": "venture-control"
+    },
+    {
+      "release": "0.18.0",
+      "from": "Venture/Growth",
+      "to": "Venture/Company",
+      "app": "venture-control"
+    },
+    {
+      "release": "0.18.0",
+      "from": "Venture/Pipeline",
+      "to": "Venture/Company",
+      "app": "venture-control"
+    },
+    {
+      "release": "0.18.0",
+      "from": "Venture/Library",
+      "to": "Venture/Company",
+      "app": "venture-control"
+    },
+    {
+      "release": "0.18.0",
+      "from": "Venture/Clients",
+      "to": "Venture/{client}--{project}",
+      "app": "venture-control"
+    },
+    {
+      "release": "0.18.0",
+      "from": "Venture/Clients/{client}/{project}",
+      "to": "Venture/{client}--{project}",
+      "app": "venture-control"
+    },
+    {
+      "release": "0.18.0",
+      "from": "Venture/Products",
+      "to": "Venture/{product}",
+      "app": "venture-control"
+    },
+    {
+      "release": "0.18.0",
+      "from": "Software Engineering/{project}/Conductor",
+      "to": "Software Engineering/{client}--{project}/Conductor",
+      "app": "software-engineering-control"
+    }
+  ],
+  "folderRule": "0.18.0: one chat folder per piece of work, one level under Venture: Venture/{client}--{project} for a client project, Venture/{product} for an own product and Venture/Company for all other company work; the role is a tag (role:<agent>), never a folder, and tools/folder_for.py prints folder, tag and title prefix. setup/session-folders.json declares Venture, Venture/Conductor and one folder per agent (the session-folders kit's rule), made only when the person asks; Workspace setup anchors Venture and Venture/Conductor. An install keeps its old folders and their chats; nothing is renamed, moved or deleted."
+}

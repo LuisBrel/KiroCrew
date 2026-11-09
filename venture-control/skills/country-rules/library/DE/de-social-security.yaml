@@ -1,0 +1,18 @@
+id: de-social-security
+country: DE
+topic: social-security
+applies_when: "a self-employed person in Germany"
+rule: "Health and long-term care insurance are compulsory (statutory or private). Pension insurance is compulsory only for some self-employed, among them those who work mainly for one client (about five sixths or more of the self-employed income from one client; only self-employed income counts). A small self-employed activity up to EUR 603 a month (2026) is free of that duty (SGB VI section 5(2)); founders can be exempted for up to 3 years."
+official:
+  - "https://www.deutsche-rentenversicherung.de/DRV/DE/Experten/Arbeitgeber-und-Steuerberater/summa-summarum/Lexikon/S/selbstaendige_mit_nur_einem_auftraggeber"
+  - "https://www.gesetze-im-internet.de/sgb_6/__5.html"
+explainer: []
+to_verify: []
+checked: 2026-11-08
+next_check: 2026-12-08
+status: in-force
+owner: knowledge-curator
+used_by:
+  - "company-setup"
+  - "situation-advice"
+ask_a_professional: "the DRV or a Rentenberater, when one client brings most of the income"

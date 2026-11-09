@@ -1,0 +1,16 @@
+id: eu-services-abroad
+country: EU
+topic: register
+applies_when: "working for a client in another EU country, from home or there"
+rule: "Temporary services in another EU country mostly need no registration there; some regulated professions and the posting of workers have their own rules. Check the country's point of single contact before working on site."
+official:
+  - "https://europa.eu/youreurope/business/selling-in-eu/selling-goods-services/provide-services-abroad/index_en.htm"
+explainer: []
+to_verify: []
+checked: 2026-11-08
+next_check: 2026-12-08
+status: in-force
+owner: knowledge-curator
+used_by:
+  - "situation-advice"
+ask_a_professional: "before working on site in another country"

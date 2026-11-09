@@ -1,0 +1,3 @@
+apple kit=102 vendor-neutral kit=75 shared=75 identical=0 diverged=75 apple-only=27
+agent-system drift: ok
+start=22:06:10Z end=22:06:10Z rc=0

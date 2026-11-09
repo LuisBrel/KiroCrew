@@ -1,0 +1,16 @@
+id: es-legal-notice
+country: ES
+topic: legal-notice
+applies_when: "a business website in Spain"
+rule: "An aviso legal is needed (LSSI art. 10): name, address, email, register data, NIF, prices with or without taxes, and any codes of conduct the business follows."
+official: []
+explainer:
+  - "https://www.conceptosjuridicos.com/articulos/ley-servicios-sociedad-informacion-articulo-10/"
+to_verify: []
+checked: 2026-11-08
+next_check: 2026-12-08
+status: in-force
+owner: knowledge-curator
+used_by:
+  - "company-setup"
+ask_a_professional: "when the site sells to consumers"

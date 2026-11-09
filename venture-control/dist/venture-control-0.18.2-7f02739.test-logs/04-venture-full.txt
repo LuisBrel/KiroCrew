@@ -1,0 +1,95 @@
+....s................................................................... [  3%]
+....ssss................................................................ [  6%]
+.........................................s.............................. [  9%]
+..s.s................................................................... [ 13%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+....................................s...............ssssssssssssssssssss [ 22%]
+ssss.ssss..s.sss........................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 39%]
+........................................................................ [ 42%]
+........................................................................ [ 45%]
+........................................................................ [ 48%]
+........................................................................ [ 52%]
+.................................s.......s.............................. [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+........................................................................ [ 65%]
+........................................................................ [ 68%]
+........................................................................ [ 71%]
+........................................................................ [ 74%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 88%]
+........................................................................ [ 91%]
+........................................................................ [ 94%]
+.............................................................................. [ 98%]
+...........s.s.............................                              [100%]
+============================== warnings summary ===============================
+venture-control/tests/test_r14_scan_fixes.py: 5 warnings
+venture-control/tests/test_single_package_records.py: 54 warnings
+  C:\Users\luisfcm\.aki\worktrees\kca-venture-0182\venture-control\tests\test_single_package_records.py:70: NotAppKeyWarning: It is recommended to use web.AppKey instances for keys.
+  https://docs.aiohttp.org/en/stable/web_advanced.html#application-s-config
+    app=web.Application(middlewares=[auth]);app['state']={'test':'state'}
+
+venture-control/tests/test_r14_scan_fixes.py::test_all_reads_every_venture_tag_once
+  C:\Users\luisfcm\.aki\worktrees\kca-venture-0182\venture-control\tests\test_single_package_records.py:64: NotAppKeyWarning: It is recommended to use web.RequestKey instances for keys.
+  https://docs.aiohttp.org/en/stable/web_advanced.html#request-s-storage
+    if request.headers.get('Test-User'):request['user']=request.headers['Test-User']
+
+venture-control/tests/test_r14_scan_fixes.py::test_all_reads_every_venture_tag_once
+  C:\Users\luisfcm\.aki\worktrees\kca-venture-0182\venture-control\tests\test_single_package_records.py:67: NotAppKeyWarning: It is recommended to use web.RequestKey instances for keys.
+  https://docs.aiohttp.org/en/stable/web_advanced.html#request-s-storage
+    request['unchanged-claim']='sentinel'
+
+venture-control/tests/test_r14_scan_fixes.py: 1 warning
+venture-control/tests/test_single_package_workspace_routes.py: 19 warnings
+  C:\Users\luisfcm\.aki\worktrees\kca-venture-0182\venture-control\tests\test_single_package_workspace_routes.py:55: NotAppKeyWarning: It is recommended to use web.AppKey instances for keys.
+  https://docs.aiohttp.org/en/stable/web_advanced.html#application-s-config
+    app=web.Application(middlewares=[auth]);app['state']=state
+
+venture-control/tests/test_r20_permission_probe.py::test_owner_reads_the_answer_uncached
+venture-control/tests/test_r20_permission_probe.py::test_non_owners_are_refused_before_anything_is_read[anonymous-401]
+venture-control/tests/test_r20_permission_probe.py::test_non_owners_are_refused_before_anything_is_read[app-403]
+venture-control/tests/test_r20_permission_probe.py::test_non_owners_are_refused_before_anything_is_read[other-app-403]
+venture-control/tests/test_r20_permission_probe.py::test_non_owners_are_refused_before_anything_is_read[internal-403]
+venture-control/tests/test_r20_permission_probe.py::test_non_owners_are_refused_before_anything_is_read[other-user-403]
+venture-control/tests/test_r20_permission_probe.py::test_agent_session_and_internal_headers_are_refused[X-Session-Key-chat-1]
+venture-control/tests/test_r20_permission_probe.py::test_agent_session_and_internal_headers_are_refused[X-Internal-Secret-x]
+venture-control/tests/test_r20_permission_probe.py::test_disabled_app_is_refused
+  C:\Users\luisfcm\.aki\worktrees\kca-venture-0182\venture-control\tests\test_r20_permission_probe.py:366: NotAppKeyWarning: It is recommended to use web.AppKey instances for keys.
+  https://docs.aiohttp.org/en/stable/web_advanced.html#application-s-config
+    result["state"] = gateway["state"]
+
+venture-control/tests/test_r20_permission_probe.py::test_non_owners_are_refused_before_anything_is_read[app-403]
+  C:\Users\luisfcm\.aki\worktrees\kca-venture-0182\venture-control\tests\test_r20_permission_probe.py:357: NotAppKeyWarning: It is recommended to use web.RequestKey instances for keys.
+  https://docs.aiohttp.org/en/stable/web_advanced.html#request-s-storage
+    request["app"] = "venture-control"
+
+venture-control/tests/test_r20_permission_probe.py::test_non_owners_are_refused_before_anything_is_read[internal-403]
+  C:\Users\luisfcm\.aki\worktrees\kca-venture-0182\venture-control\tests\test_r20_permission_probe.py:361: NotAppKeyWarning: It is recommended to use web.RequestKey instances for keys.
+  https://docs.aiohttp.org/en/stable/web_advanced.html#request-s-storage
+    request["internal_auth"] = True
+
+venture-control/tests/test_r20_web_switch.py: 44 warnings
+  C:\Users\luisfcm\AppData\Roaming\Python\Python313\site-packages\aiohttp\web_urldispatcher.py:193: DeprecationWarning: Bare functions are deprecated, use async ones
+    warnings.warn(
+
+venture-control/tests/test_v0170_views.py: 23 warnings
+  C:\Users\luisfcm\.aki\worktrees\kca-venture-0182\venture-control\tests\test_v0170_views.py:176: NotAppKeyWarning: It is recommended to use web.AppKey instances for keys.
+  https://docs.aiohttp.org/en/stable/web_advanced.html#application-s-config
+    result["state"] = State(rows)
+
+venture-control/tests/test_workspace_routes.py: 21 warnings
+venture-control/tests/test_workspace_routes_hardening.py: 5 warnings
+  C:\Users\luisfcm\.aki\worktrees\kca-venture-0182\venture-control\tests\test_workspace_routes.py:64: NotAppKeyWarning: It is recommended to use web.AppKey instances for keys.
+  https://docs.aiohttp.org/en/stable/web_advanced.html#application-s-config
+    result=web.Application(middlewares=[claims]);result['state']=state or State()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+2164 passed, 50 skipped, 185 warnings, 138 subtests passed in 99.52s (0:01:39)
+start=22:07:14Z end=22:08:57Z rc=0

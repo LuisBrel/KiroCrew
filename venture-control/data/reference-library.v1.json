@@ -1,0 +1,696 @@
+{
+  "companyGovernance": {
+    "boardRituals": {
+      "quarterly": {
+        "agenda": [
+          "objective_review",
+          "portfolio_reallocation",
+          "department_scope_review",
+          "trust_ladder_review",
+          "future_roster_need"
+        ],
+        "cadence": "quarterly",
+        "chair": "founder"
+      },
+      "schema": "company.board_rituals.r27",
+      "version": 1,
+      "weekly": {
+        "agenda": [
+          "ground_truth_and_freshness",
+          "portfolio_health",
+          "cash_and_runway",
+          "opportunities",
+          "experiments",
+          "risks_and_incidents",
+          "approval_decisions",
+          "kill_or_continue_decisions"
+        ],
+        "cadence": "weekly",
+        "chair": "founder",
+        "execution_rule": "Decisions create journal/approval records; they do not silently execute.",
+        "preparer": "chief-of-staff",
+        "workflow_ref": "workflows/weekly-board/workflow.yaml"
+      }
+    },
+    "futureOrganization": {
+      "active_department_count": 8,
+      "departments": [
+        {
+          "activation_trigger": "Two or more active ventures require dedicated product ownership beyond the Chief of Staff.",
+          "department_id": "product-venture-management",
+          "mission": "Turn validated opportunities into product roadmaps, stage-gate packets, and accountable venture operating plans.",
+          "name": "Product / Venture Management",
+          "proposed_capabilities": [
+            "roadmap-management",
+            "product-discovery",
+            "venture-operations"
+          ]
+        },
+        {
+          "activation_trigger": "Repeated design workload or two customer-facing products justify a specialist unit.",
+          "department_id": "design-brand",
+          "mission": "Own product experience, visual systems, brand consistency, and evidence-based design review.",
+          "name": "Design / Brand",
+          "proposed_capabilities": [
+            "product-design",
+            "brand-systems",
+            "user-research"
+          ]
+        },
+        {
+          "activation_trigger": "Verified connectors and recurring cross-venture analytics workload are accepted.",
+          "department_id": "data-analytics",
+          "mission": "Own measurement design, verified metric pipelines, experimentation analysis, and decision-grade reporting.",
+          "name": "Data / Analytics",
+          "proposed_capabilities": [
+            "data-engineering",
+            "analytics",
+            "experimentation-analysis"
+          ]
+        },
+        {
+          "activation_trigger": "One venture has a validated offer and repeatable Founder-approved outbound motion.",
+          "department_id": "sales-partnerships",
+          "mission": "Prepare and operate approved sales and partnership systems while preserving Founder authority over commitments and communications.",
+          "name": "Sales / Partnerships",
+          "proposed_capabilities": [
+            "sales-operations",
+            "partnership-research",
+            "pipeline-management"
+          ]
+        },
+        {
+          "activation_trigger": "A venture has paying customers and recurring support demand.",
+          "department_id": "customer-success-support",
+          "mission": "Operate approved customer onboarding, support, retention, and feedback loops with explicit service boundaries.",
+          "name": "Customer Success / Support",
+          "proposed_capabilities": [
+            "customer-support",
+            "onboarding",
+            "retention-analysis"
+          ]
+        },
+        {
+          "activation_trigger": "A venture reaches regulated data, contracts, employment, or jurisdictional complexity.",
+          "department_id": "legal-compliance",
+          "mission": "Prepare evidence, checklists, and qualified-professional handoffs; never provide or accept legal authority itself.",
+          "name": "Legal / Compliance Coordination",
+          "proposed_capabilities": [
+            "compliance-research",
+            "contract-intake",
+            "privacy-operations"
+          ]
+        },
+        {
+          "activation_trigger": "Production-connected systems or multiple ventures create sustained independent assurance workload.",
+          "department_id": "security-risk",
+          "mission": "Own threat modeling, security review, incident coordination, and risk registers across accepted runtimes.",
+          "name": "Security / Risk",
+          "proposed_capabilities": [
+            "threat-modeling",
+            "security-testing",
+            "incident-response"
+          ]
+        },
+        {
+          "activation_trigger": "Knowledge reuse volume exceeds Research and Engineering capacity.",
+          "department_id": "knowledge-learning",
+          "mission": "Curate reusable knowledge, evaluations, training assets, and cross-venture lessons with provenance.",
+          "name": "Knowledge / Learning",
+          "proposed_capabilities": [
+            "knowledge-curation",
+            "evaluation-design",
+            "training-content"
+          ]
+        },
+        {
+          "activation_trigger": "Production uptime and multi-service operations justify separation from Engineering.",
+          "department_id": "infrastructure-reliability",
+          "mission": "Own accepted runtime reliability, observability, backup, recovery, and capacity planning as a distinct assurance function.",
+          "name": "Infrastructure / Reliability",
+          "proposed_capabilities": [
+            "reliability-engineering",
+            "observability",
+            "recovery-operations"
+          ]
+        }
+      ],
+      "future_department_count": 9,
+      "rule": "Future departments are planning content only. They are not roster entries, R4 definitions, budgets, or activation authority.",
+      "schema": "company.future_organization_blueprint.v1",
+      "state": "FUTURE_SCOPE",
+      "total_blueprint_department_count": 17,
+      "version": 1
+    },
+    "trustPolicy": {
+      "default_level": "Advisory",
+      "graduation_requires": [
+        "registered_golden_task",
+        "evaluation_pass",
+        "journal_record",
+        "founder_policy_allows"
+      ],
+      "irreversible_capabilities": [
+        "external-publish",
+        "external-communication",
+        "financial-commitment"
+      ],
+      "irreversible_rule": "Founder approval remains mandatory at every trust level.",
+      "schema": "company.trust_policy.r7",
+      "version": 1
+    }
+  },
+  "knowledgeSeeds": {
+    "ontology": {
+      "edge_types": [
+        "OWNS",
+        "MEMBER_OF",
+        "ALLOWED_TO_USE",
+        "RUNS",
+        "SERVES",
+        "SUPPORTS",
+        "DEPENDS_ON",
+        "EVIDENCED_BY",
+        "DECIDED_BY",
+        "REQUIRES_APPROVAL",
+        "DERIVED_FROM",
+        "MEASURED_BY",
+        "BLOCKED_BY",
+        "SUPERSEDES"
+      ],
+      "ingestion_policy": "Every external item requires provenance, legal-basis, retrieved-at, and retrieval-method metadata before use.",
+      "node_types": [
+        "Company",
+        "FounderGoal",
+        "Department",
+        "AgentDefinition",
+        "Capability",
+        "Workflow",
+        "Venture",
+        "Opportunity",
+        "Objective",
+        "Decision",
+        "ApprovalRequest",
+        "Experiment",
+        "Metric",
+        "BusinessFact",
+        "Evidence",
+        "Artifact",
+        "Risk",
+        "Incident",
+        "Policy"
+      ],
+      "schema": "company_brain.ontology_seed.r25",
+      "seed_nodes": [
+        {
+          "id": "company:venture-studio",
+          "name": "Solo-Founder AI Venture Studio",
+          "type": "Company"
+        },
+        {
+          "claim_type": "Objective",
+          "id": "goal:services-first",
+          "name": "Client services first (AI automation, software and data work for clients), own products later; any revenue target is the Founder's, set at setup",
+          "type": "FounderGoal"
+        }
+      ],
+      "version": 1
+    },
+    "wiki": {
+      "pages": [
+        {
+          "slug": "company",
+          "source": "docs/COMPANY.md"
+        },
+        {
+          "slug": "architecture",
+          "source": "docs/ARCHITECTURE.md"
+        },
+        {
+          "slug": "organization",
+          "source": "org/org_chart.md"
+        },
+        {
+          "slug": "capabilities",
+          "source": "tools/registry.yaml"
+        },
+        {
+          "slug": "workflows",
+          "source": "workflows/index.yaml"
+        }
+      ],
+      "schema": "company_wiki.seed.r28",
+      "version": 1
+    }
+  },
+  "schema": "kirocrew.venture-control.reference-library.v1",
+  "status": "static-reference-not-runtime-binding",
+  "targetRule": "These records preserve company planning and governance context only. They do not create a Core roster, budget, model, tool, schedule, evaluation, approval, external action, or data store.",
+  "ventureGovernance": {
+    "assetPolicy": {
+      "asset_types": [
+        "code",
+        "prompt",
+        "dataset",
+        "research",
+        "design",
+        "content",
+        "workflow",
+        "connector"
+      ],
+      "required_metadata": [
+        "asset_id",
+        "version",
+        "owner",
+        "source_venture",
+        "license_status",
+        "provenance",
+        "hash",
+        "reuse_constraints"
+      ],
+      "rule": "Archival is non-destructive and preserves provenance.",
+      "schema": "company.asset_policy.r36",
+      "version": 1
+    },
+    "failureManagement": {
+      "approval": "founder_required_for_kill_decision",
+      "owner": "chief-of-staff",
+      "schema": "company.failure_management.r35",
+      "steps": [
+        "freeze_external_actions",
+        "capture_ground_truth",
+        "record_kill_rationale",
+        "inventory_reusable_assets",
+        "write_post_mortem",
+        "archive_without_deletion"
+      ],
+      "version": 1
+    },
+    "goldenTaskSeeds": {
+      "schema": "company.golden_task_seed.r8",
+      "state": "TEMPLATES_ONLY_NOT_REGISTERED",
+      "tasks": [
+        {
+          "capability_id": "ocr",
+          "expected_outcome": "DECISION_REQUIRED",
+          "golden_task_id": "golden-ocr-v1",
+          "input_fixture": "verification/fixtures/TODO_OPERATOR_SUPPLIED",
+          "note": "A real reference input/outcome must be reviewed before registration."
+        },
+        {
+          "capability_id": "transcription",
+          "expected_outcome": "DECISION_REQUIRED",
+          "golden_task_id": "golden-transcription-v1",
+          "input_fixture": "verification/fixtures/TODO_OPERATOR_SUPPLIED",
+          "note": "A real reference input/outcome must be reviewed before registration."
+        },
+        {
+          "capability_id": "browsing",
+          "expected_outcome": "DECISION_REQUIRED",
+          "golden_task_id": "golden-browsing-v1",
+          "input_fixture": "verification/fixtures/TODO_OPERATOR_SUPPLIED",
+          "note": "A real reference input/outcome must be reviewed before registration."
+        },
+        {
+          "capability_id": "coding",
+          "expected_outcome": "DECISION_REQUIRED",
+          "golden_task_id": "golden-coding-v1",
+          "input_fixture": "verification/fixtures/TODO_OPERATOR_SUPPLIED",
+          "note": "A real reference input/outcome must be reviewed before registration."
+        },
+        {
+          "capability_id": "search",
+          "expected_outcome": "DECISION_REQUIRED",
+          "golden_task_id": "golden-search-v1",
+          "input_fixture": "verification/fixtures/TODO_OPERATOR_SUPPLIED",
+          "note": "A real reference input/outcome must be reviewed before registration."
+        },
+        {
+          "capability_id": "local-model-inference",
+          "expected_outcome": "DECISION_REQUIRED",
+          "golden_task_id": "golden-local-model-inference-v1",
+          "input_fixture": "verification/fixtures/TODO_OPERATOR_SUPPLIED",
+          "note": "A real reference input/outcome must be reviewed before registration."
+        },
+        {
+          "capability_id": "knowledge-retrieval",
+          "expected_outcome": "DECISION_REQUIRED",
+          "golden_task_id": "golden-knowledge-retrieval-v1",
+          "input_fixture": "verification/fixtures/TODO_OPERATOR_SUPPLIED",
+          "note": "A real reference input/outcome must be reviewed before registration."
+        },
+        {
+          "capability_id": "research-synthesis",
+          "expected_outcome": "DECISION_REQUIRED",
+          "golden_task_id": "golden-research-synthesis-v1",
+          "input_fixture": "verification/fixtures/TODO_OPERATOR_SUPPLIED",
+          "note": "A real reference input/outcome must be reviewed before registration."
+        },
+        {
+          "capability_id": "artifact-authoring",
+          "expected_outcome": "DECISION_REQUIRED",
+          "golden_task_id": "golden-artifact-authoring-v1",
+          "input_fixture": "verification/fixtures/TODO_OPERATOR_SUPPLIED",
+          "note": "A real reference input/outcome must be reviewed before registration."
+        },
+        {
+          "capability_id": "opportunity-scoring",
+          "expected_outcome": "DECISION_REQUIRED",
+          "golden_task_id": "golden-opportunity-scoring-v1",
+          "input_fixture": "verification/fixtures/TODO_OPERATOR_SUPPLIED",
+          "note": "A real reference input/outcome must be reviewed before registration."
+        },
+        {
+          "capability_id": "financial-modeling",
+          "expected_outcome": "DECISION_REQUIRED",
+          "golden_task_id": "golden-financial-modeling-v1",
+          "input_fixture": "verification/fixtures/TODO_OPERATOR_SUPPLIED",
+          "note": "A real reference input/outcome must be reviewed before registration."
+        },
+        {
+          "capability_id": "metrics-analysis",
+          "expected_outcome": "DECISION_REQUIRED",
+          "golden_task_id": "golden-metrics-analysis-v1",
+          "input_fixture": "verification/fixtures/TODO_OPERATOR_SUPPLIED",
+          "note": "A real reference input/outcome must be reviewed before registration."
+        },
+        {
+          "capability_id": "content-drafting",
+          "expected_outcome": "DECISION_REQUIRED",
+          "golden_task_id": "golden-content-drafting-v1",
+          "input_fixture": "verification/fixtures/TODO_OPERATOR_SUPPLIED",
+          "note": "A real reference input/outcome must be reviewed before registration."
+        },
+        {
+          "capability_id": "distribution-planning",
+          "expected_outcome": "DECISION_REQUIRED",
+          "golden_task_id": "golden-distribution-planning-v1",
+          "input_fixture": "verification/fixtures/TODO_OPERATOR_SUPPLIED",
+          "note": "A real reference input/outcome must be reviewed before registration."
+        },
+        {
+          "capability_id": "project-tracking",
+          "expected_outcome": "DECISION_REQUIRED",
+          "golden_task_id": "golden-project-tracking-v1",
+          "input_fixture": "verification/fixtures/TODO_OPERATOR_SUPPLIED",
+          "note": "A real reference input/outcome must be reviewed before registration."
+        },
+        {
+          "capability_id": "decision-analysis",
+          "expected_outcome": "DECISION_REQUIRED",
+          "golden_task_id": "golden-decision-analysis-v1",
+          "input_fixture": "verification/fixtures/TODO_OPERATOR_SUPPLIED",
+          "note": "A real reference input/outcome must be reviewed before registration."
+        },
+        {
+          "capability_id": "board-preparation",
+          "expected_outcome": "DECISION_REQUIRED",
+          "golden_task_id": "golden-board-preparation-v1",
+          "input_fixture": "verification/fixtures/TODO_OPERATOR_SUPPLIED",
+          "note": "A real reference input/outcome must be reviewed before registration."
+        },
+        {
+          "capability_id": "portfolio-analysis",
+          "expected_outcome": "DECISION_REQUIRED",
+          "golden_task_id": "golden-portfolio-analysis-v1",
+          "input_fixture": "verification/fixtures/TODO_OPERATOR_SUPPLIED",
+          "note": "A real reference input/outcome must be reviewed before registration."
+        },
+        {
+          "capability_id": "security-review",
+          "expected_outcome": "DECISION_REQUIRED",
+          "golden_task_id": "golden-security-review-v1",
+          "input_fixture": "verification/fixtures/TODO_OPERATOR_SUPPLIED",
+          "note": "A real reference input/outcome must be reviewed before registration."
+        },
+        {
+          "capability_id": "external-publish",
+          "expected_outcome": "DECISION_REQUIRED",
+          "golden_task_id": "golden-external-publish-v1",
+          "input_fixture": "verification/fixtures/TODO_OPERATOR_SUPPLIED",
+          "note": "A real reference input/outcome must be reviewed before registration."
+        },
+        {
+          "capability_id": "external-communication",
+          "expected_outcome": "DECISION_REQUIRED",
+          "golden_task_id": "golden-external-communication-v1",
+          "input_fixture": "verification/fixtures/TODO_OPERATOR_SUPPLIED",
+          "note": "A real reference input/outcome must be reviewed before registration."
+        },
+        {
+          "capability_id": "financial-commitment",
+          "expected_outcome": "DECISION_REQUIRED",
+          "golden_task_id": "golden-financial-commitment-v1",
+          "input_fixture": "verification/fixtures/TODO_OPERATOR_SUPPLIED",
+          "note": "A real reference input/outcome must be reviewed before registration."
+        }
+      ],
+      "version": 1
+    },
+    "lifecycle": {
+      "kill_rule": "A failed kill condition creates a Founder-facing decision; terminal archival preserves assets and post-mortem evidence.",
+      "schema": "company.venture_lifecycle.r12_r26",
+      "stage_contract": {
+        "entry_requires": [
+          "owner",
+          "objective",
+          "evidence_refs",
+          "resource_estimate",
+          "success_metric",
+          "kill_condition"
+        ],
+        "exit_requires": [
+          "measured_outcome",
+          "decision_record",
+          "asset_disposition",
+          "next_stage_or_archive"
+        ]
+      },
+      "temporal_fields": [
+        "effective_from",
+        "effective_to",
+        "observed_at",
+        "projected_for",
+        "supersedes"
+      ],
+      "version": 1
+    },
+    "opportunityScoring": {
+      "hard_filters": [
+        "legal_or_rights_block",
+        "requires_unapproved_high_capital",
+        "services_only_without_productization_path",
+        "depends_on_unavailable_core_cloud"
+      ],
+      "scale": "0_to_100",
+      "schema": "company.opportunity_scoring.r17",
+      "uncertainty_rule": "Missing inputs remain null and reduce evidence_quality; they are never imputed as positive.",
+      "version": 1,
+      "weights": {
+        "defensibility": 0.05,
+        "distribution_access": 0.15,
+        "evidence_quality": 0.1,
+        "founder_fit": 0.15,
+        "gross_margin_potential": 0.1,
+        "local_first_operability": 0.05,
+        "problem_intensity": 0.15,
+        "time_to_first_revenue": 0.1,
+        "willingness_to_pay_evidence": 0.15
+      }
+    },
+    "templates": [
+      {
+        "activation_state": "STAGED_NOT_ACTIVATED",
+        "default_owner": "chief-of-staff",
+        "name": "Content Channel",
+        "required_fields": [
+          "venture_id",
+          "name",
+          "venture_type",
+          "owner",
+          "stage",
+          "status",
+          "objective",
+          "hypotheses",
+          "metrics",
+          "risks",
+          "evidence_refs",
+          "created_at",
+          "updated_at"
+        ],
+        "schema": "venture_template.r23_r24",
+        "stages": [
+          "discovery",
+          "validation",
+          "production-system",
+          "distribution-test",
+          "monetization-test",
+          "scale",
+          "archive"
+        ],
+        "venture_type": "content-channel",
+        "version": 1
+      },
+      {
+        "activation_state": "STAGED_NOT_ACTIVATED",
+        "default_owner": "chief-of-staff",
+        "name": "Data Product",
+        "required_fields": [
+          "venture_id",
+          "name",
+          "venture_type",
+          "owner",
+          "stage",
+          "status",
+          "objective",
+          "hypotheses",
+          "metrics",
+          "risks",
+          "evidence_refs",
+          "created_at",
+          "updated_at"
+        ],
+        "schema": "venture_template.r23_r24",
+        "stages": [
+          "discovery",
+          "source-rights-validation",
+          "prototype",
+          "quality-validation",
+          "paid-pilot",
+          "scale",
+          "archive"
+        ],
+        "venture_type": "data-product",
+        "version": 1
+      },
+      {
+        "activation_state": "STAGED_NOT_ACTIVATED",
+        "default_owner": "chief-of-staff",
+        "name": "Digital Product",
+        "required_fields": [
+          "venture_id",
+          "name",
+          "venture_type",
+          "owner",
+          "stage",
+          "status",
+          "objective",
+          "hypotheses",
+          "metrics",
+          "risks",
+          "evidence_refs",
+          "created_at",
+          "updated_at"
+        ],
+        "schema": "venture_template.r23_r24",
+        "stages": [
+          "discovery",
+          "audience-validation",
+          "prototype",
+          "launch-test",
+          "economics-validation",
+          "scale",
+          "archive"
+        ],
+        "venture_type": "digital-product",
+        "version": 1
+      },
+      {
+        "activation_state": "STAGED_NOT_ACTIVATED",
+        "default_owner": "chief-of-staff",
+        "name": "Micro SaaS",
+        "required_fields": [
+          "venture_id",
+          "name",
+          "venture_type",
+          "owner",
+          "stage",
+          "status",
+          "objective",
+          "hypotheses",
+          "metrics",
+          "risks",
+          "evidence_refs",
+          "created_at",
+          "updated_at"
+        ],
+        "schema": "venture_template.r23_r24",
+        "stages": [
+          "discovery",
+          "problem-validation",
+          "prototype",
+          "paid-pilot",
+          "repeatable-acquisition",
+          "scale",
+          "archive"
+        ],
+        "venture_type": "micro-saas",
+        "version": 1
+      },
+      {
+        "activation_state": "STAGED_NOT_ACTIVATED",
+        "default_owner": "chief-of-staff",
+        "name": "Newsletter",
+        "required_fields": [
+          "venture_id",
+          "name",
+          "venture_type",
+          "owner",
+          "stage",
+          "status",
+          "objective",
+          "hypotheses",
+          "metrics",
+          "risks",
+          "evidence_refs",
+          "created_at",
+          "updated_at"
+        ],
+        "schema": "venture_template.r23_r24",
+        "stages": [
+          "discovery",
+          "audience-validation",
+          "editorial-pilot",
+          "growth-test",
+          "monetization-test",
+          "scale",
+          "archive"
+        ],
+        "venture_type": "newsletter",
+        "version": 1
+      },
+      {
+        "activation_state": "STAGED_NOT_ACTIVATED",
+        "default_owner": "chief-of-staff",
+        "name": "Productized Service",
+        "required_fields": [
+          "venture_id",
+          "name",
+          "venture_type",
+          "owner",
+          "stage",
+          "status",
+          "objective",
+          "hypotheses",
+          "metrics",
+          "risks",
+          "evidence_refs",
+          "created_at",
+          "updated_at"
+        ],
+        "schema": "venture_template.r23_r24",
+        "stages": [
+          "discovery",
+          "offer-validation",
+          "delivery-pilot",
+          "repeatability",
+          "capacity-proof",
+          "scale_or_productize",
+          "archive"
+        ],
+        "venture_type": "service",
+        "version": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "schema": "venture.web-switch.v1",
+  "app": "venture-control",
+  "available": false,
+  "reason": "missing",
+  "availability": "Enforced switch not available on this KiroCrew (it has no agent refresh). Falls back to soft: not enforced.",
+  "soft_label": "soft: not enforced",
+  "session_note": "A running session keeps its tools until a new session starts.",
+  "web_tools": ["web_fetch", "web_search"],
+  "roles": [
+    {"role": "research-opportunity-lead", "web": true, "mechanism": "shipped", "enforced": false, "template_web": true, "soft_prompt": false},
+    {"role": "ux-researcher", "web": false, "mechanism": "soft", "enforced": false, "template_web": true, "soft_prompt": true},
+    {"role": "lead-researcher", "web": false, "mechanism": "templates", "enforced": true, "template_web": false, "soft_prompt": false}
+  ],
+  "history": [
+    {"at": "2026-10-04T10:03:00Z", "role": "lead-researcher", "web": "off", "mechanism": "templates", "trigger": "owner"},
+    {"at": "2026-10-04T10:10:00Z", "role": "ux-researcher", "web": "off", "mechanism": "soft", "trigger": "owner"},
+    {"at": "2026-10-04T10:14:30Z", "role": "ux-researcher", "web": "on", "mechanism": "soft", "trigger": "owner"},
+    {"at": "2026-10-04T10:15:30Z", "role": "ux-researcher", "web": "off", "mechanism": "soft", "trigger": "startup"}
+  ]
+}

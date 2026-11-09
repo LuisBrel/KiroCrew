@@ -1,0 +1,16 @@
+id: es-insurance
+country: ES
+topic: insurance
+applies_when: "choosing insurance for IT work in Spain"
+rule: "Liability insurance is not compulsory for IT work; it is recommended, and clients may require it."
+official: []
+explainer:
+  - "https://www.bbva.com/es/empresas/que-es-y-cuanto-cuesta-un-seguro-de-responsabilidad-civil-para-autonomos-coberturas-obligatoriedad-y-precios/"
+to_verify: []
+checked: 2026-11-08
+next_check: 2026-12-08
+status: in-force
+owner: knowledge-curator
+used_by:
+  - "company-setup"
+ask_a_professional: "an insurance broker, for the cover a client's contract demands"

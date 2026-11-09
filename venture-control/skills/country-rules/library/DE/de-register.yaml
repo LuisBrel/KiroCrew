@@ -1,0 +1,19 @@
+id: de-register
+country: DE
+topic: register
+applies_when: "starting self-employed work in Germany, as a side business too"
+rule: "Tell the Finanzamt through ELSTER within one month of starting (the tax registration questionnaire). A liberal profession (Freiberufler, EStG 18) needs no trade registration; a trade (Gewerbe) registers at the Gewerbeamt and pays trade tax above the EUR 24,500 allowance. Software work is freelance when it is engineering-like (BFH XI R 9/03); the Finanzamt decides."
+official: []
+explainer:
+  - "https://tribeworks.de/blog/anmeldung-freiberufler-finanzamt-status-steuern/"
+  - "https://www.maier-steuerberater.de/softwareentwicklung-freiberuflich-oder-gewerblich/"
+to_verify:
+  - "https://www.gesetze-im-internet.de/ao_1977/__138.html"
+  - "https://www.gesetze-im-internet.de/estg/__18.html"
+checked: 2026-11-08
+next_check: 2026-12-08
+status: in-force
+owner: knowledge-curator
+used_by:
+  - "company-setup"
+ask_a_professional: "the Steuerberater, when the work mixes freelance and trade activities"

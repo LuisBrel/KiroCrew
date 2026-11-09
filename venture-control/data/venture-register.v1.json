@@ -1,0 +1,160 @@
+{
+  "schema": "kirocrew.venture-control.venture-register.v1",
+  "sourceRegistryState": "PROPOSED",
+  "status": "staged-proposed",
+  "targetRule": "No venture record establishes runtime work, financial authority, or an external action.",
+  "scopeRule": "Client projects are not ventures: they live only under Business/Clients/ (client-folders skill). This register holds own-product ventures only.",
+  "ventures": [
+    {
+      "externalActions": "denied",
+      "financialCommitment": "denied",
+      "id": "eu-sme-ai-literacy-safe-use-evidence-pack",
+      "runtimeBinding": "none",
+      "sourceRecord": {
+        "activation_state": "STAGED_NOT_ACTIVATED",
+        "boundary": {
+          "local_only": true,
+          "shareable": false,
+          "source_class": "synthetic_or_founder_supplied_rights_cleared_local"
+        },
+        "created_at": "2026-08-30",
+        "document_state": "PROPOSED",
+        "dossier_id": "first-venture-eu-sme-ai-literacy-v1",
+        "effective_from": null,
+        "effective_to": null,
+        "evidence_refs": [
+          "candidates/eu-sme-ai-literacy-safe-use-evidence-pack.md"
+        ],
+        "hypotheses": [
+          {
+            "claim_type": "Hypothesis",
+            "confidence": 0.65,
+            "evidence_refs": [
+              "candidates/eu-sme-ai-literacy-safe-use-evidence-pack.md"
+            ],
+            "statement": "A repeatable safe-use evidence pack can be prepared locally for fictional SME roles."
+          },
+          {
+            "claim_type": "Observation",
+            "confidence": 0.8,
+            "evidence_refs": [
+              "candidates/eu-sme-ai-literacy-safe-use-evidence-pack.md"
+            ],
+            "statement": "EU small-enterprise AI use is rising and creates a relevant readiness problem."
+          },
+          {
+            "claim_type": "Unknown",
+            "confidence": 0.0,
+            "evidence_refs": [
+              "candidates/eu-sme-ai-literacy-safe-use-evidence-pack.md"
+            ],
+            "statement": "Willingness to pay and distribution access are not yet tested."
+          }
+        ],
+        "kill_condition": "Archive if the pack needs external access or cannot remain synthetic and review-only.",
+        "name": "EU SME AI-literacy and safe-use evidence pack",
+        "niche": "EU small firms adopting low-risk internal AI assistance.",
+        "objective": "Produce one local review-only evidence pack for three fictional SME roles.",
+        "observed_at": "2026-08-30",
+        "owner": "Luis",
+        "pilot": {
+          "rollback_disposition": "Archive the local proposal with no external output.",
+          "window_end_utc": null,
+          "window_start_utc": null
+        },
+        "projected_for": null,
+        "resource_estimate": "Two founder hours using synthetic local material only.",
+        "review": {
+          "decision": "FOUNDER_REVIEW_REQUIRED",
+          "disclosure": "internal_review_only",
+          "shareable": false
+        },
+        "schema": "first_venture_pilot_dossier.v1",
+        "scoring": {
+          "model": "company.opportunity_scoring.r17",
+          "total": 60.75,
+          "values": {
+            "defensibility": {
+              "evidence_refs": [
+                "candidates/eu-sme-ai-literacy-safe-use-evidence-pack.md"
+              ],
+              "value": 45
+            },
+            "distribution_access": {
+              "evidence_refs": [
+                "candidates/eu-sme-ai-literacy-safe-use-evidence-pack.md"
+              ],
+              "value": 25
+            },
+            "evidence_quality": {
+              "evidence_refs": [
+                "candidates/eu-sme-ai-literacy-safe-use-evidence-pack.md"
+              ],
+              "value": 80
+            },
+            "founder_fit": {
+              "evidence_refs": [
+                "candidates/eu-sme-ai-literacy-safe-use-evidence-pack.md"
+              ],
+              "value": 75
+            },
+            "gross_margin_potential": {
+              "evidence_refs": [
+                "candidates/eu-sme-ai-literacy-safe-use-evidence-pack.md"
+              ],
+              "value": 80
+            },
+            "local_first_operability": {
+              "evidence_refs": [
+                "candidates/eu-sme-ai-literacy-safe-use-evidence-pack.md"
+              ],
+              "value": 95
+            },
+            "problem_intensity": {
+              "evidence_refs": [
+                "candidates/eu-sme-ai-literacy-safe-use-evidence-pack.md"
+              ],
+              "value": 70
+            },
+            "time_to_first_revenue": {
+              "evidence_refs": [
+                "candidates/eu-sme-ai-literacy-safe-use-evidence-pack.md"
+              ],
+              "value": 70
+            },
+            "willingness_to_pay_evidence": {
+              "evidence_refs": [
+                "candidates/eu-sme-ai-literacy-safe-use-evidence-pack.md"
+              ],
+              "value": 35
+            }
+          }
+        },
+        "stage": "discovery",
+        "status": "proposed",
+        "success_metric": "Two reviewers reach 90 percent agreement on synthetic scenarios and next actions.",
+        "supersedes": null,
+        "updated_at": "2026-08-30",
+        "venture_id": "eu-sme-ai-literacy-safe-use-evidence-pack",
+        "venture_type": "service",
+        "version": 1
+      },
+      "sourceRegistryEntry": {
+        "activation_state": "STAGED_NOT_ACTIVATED",
+        "budget_authority": "NONE",
+        "evidence_paths": [
+          "ventures/first-venture-pilot/candidates/eu-sme-ai-literacy-safe-use-evidence-pack.md"
+        ],
+        "external_actions": "DENIED",
+        "lifecycle_state": "PROPOSED",
+        "local_only": true,
+        "record_path": "ventures/first-venture-pilot/proposed-eu-sme-ai-literacy-safe-use-evidence-pack.yaml",
+        "review_state": "FOUNDATION_REVIEW_REQUIRED",
+        "runtime_binding": "NONE",
+        "shareable": false,
+        "venture_id": "eu-sme-ai-literacy-safe-use-evidence-pack"
+      },
+      "targetStatus": "proposed"
+    }
+  ]
+}

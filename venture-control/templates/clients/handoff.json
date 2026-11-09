@@ -1,0 +1,25 @@
+{
+  "schema": "venture.client-template.v1",
+  "template": "handoff",
+  "status": "blank-template-not-client-evidence",
+  "record_schema": "venture.swe-handoff.v1",
+  "data": {
+    "project": null,
+    "client_ref": null,
+    "version": 1,
+    "goal": null,
+    "in_scope": [],
+    "out_of_scope": [],
+    "acceptance_criteria": [],
+    "deadline": null,
+    "target": null,
+    "constraints": [],
+    "data_rule": "test data only",
+    "accessibility_notes": null,
+    "ai_transparency_notes": null,
+    "language": "en",
+    "exchange_folder": null,
+    "venture_owner": "product-lead"
+  },
+  "external_effects_authorized": false
+}

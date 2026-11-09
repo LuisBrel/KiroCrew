@@ -1,0 +1,17 @@
+id: de-legal-notice
+country: DE
+topic: legal-notice
+applies_when: "a business website or a business profile on a platform such as LinkedIn"
+rule: "An Impressum is needed: name, address, email and a fast way to reach the business, plus register and VAT numbers when there are any (DDG 5, which replaced TMG 5 in 2024). A business LinkedIn profile needs one too."
+official: []
+explainer:
+  - "https://easyrechtssicher.de/blog/linkedin-impressum"
+to_verify:
+  - "https://www.gesetze-im-internet.de/ddg/__5.html"
+checked: 2026-11-08
+next_check: 2026-12-08
+status: in-force
+owner: knowledge-curator
+used_by:
+  - "company-setup"
+ask_a_professional: "when the business uses a trade name"

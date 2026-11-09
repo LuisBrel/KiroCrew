@@ -1,0 +1,19 @@
+{
+  "schema": "venture.do-not-contact-template.v1",
+  "template": "do-not-contact",
+  "status": "blank-template-not-pipeline-evidence",
+  "record_schema": "venture.do-not-contact.v1",
+  "data": {
+    "entries": []
+  },
+  "row_shapes": {
+    "entries": {
+      "who": null,
+      "identifiers": [],
+      "channels": [],
+      "date": null,
+      "how": null
+    }
+  },
+  "external_effects_authorized": false
+}

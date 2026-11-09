@@ -1,0 +1,42 @@
+{
+  "name": "venture-research",
+  "version": "0.5.0",
+  "displayName": "Venture Research",
+  "description": "A bounded KiroCrew research workspace for questions, sources, evidence, and handoffs.",
+  "author": "luisbrel",
+  "license": "MIT",
+  "minKiroCrewVersion": "0.6.0",
+  "tags": ["venture", "research", "evidence", "sources"],
+  "highlights": [
+    "Separate staged question records from evidence and receipts",
+    "Keep source, citation, freshness, and provenance visible",
+    "Hand evidence back to Venture Control without owning approvals"
+  ],
+  "agents": [
+    "agents/research-opportunity-lead.json"
+  ],
+  "skills": [
+    "skills/opportunity-research",
+    "skills/opportunity-scoring",
+    "skills/venture-research"
+  ],
+  "sops": [
+    "sops/workflows/opportunity-discovery.md",
+    "sops/workflows/research-brief.md",
+    "sops/workflows/venture-experiment.md"
+  ],
+  "ui": {
+    "entry": "dist/index.mjs",
+    "pages": [{ "route": "/apps/venture-research", "label": "Research records", "icon": "Search" }],
+    "sidebar": { "section": "Venture", "order": 30 }
+  },
+  "permissions": {
+    "api": [],
+    "events": [],
+    "network": false,
+    "spawn": false,
+    "cron": false,
+    "storage": false,
+    "mcpTools": []
+  }
+}

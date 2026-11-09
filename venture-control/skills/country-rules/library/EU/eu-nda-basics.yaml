@@ -1,0 +1,18 @@
+id: eu-nda-basics
+country: EU
+topic: contracts
+applies_when: "a client or partner asks for a non-disclosure agreement"
+rule: "An NDA names the parties, what counts as confidential, what does not, the purpose the information may be used for, how long the duty lasts, the return or deletion of materials and the law that applies; mutual when both sides share information."
+official:
+  - "https://intellectual-property-helpdesk.ec.europa.eu/document/download/4ed05406-4bca-46df-9696-951063368726_en?filename=Fact-Sheet-Non-Disclosure-Agreement.pdf"
+explainer: []
+to_verify: []
+checked: 2026-11-08
+next_check: 2026-12-08
+status: in-force
+owner: knowledge-curator
+used_by:
+  - "contract-review"
+  - "contracts-and-ndas"
+  - "nda"
+ask_a_professional: "when the NDA carries a penalty clause or no end date"

@@ -1,0 +1,21 @@
+id: eu-reverse-charge-vies
+country: EU
+topic: vat
+applies_when: "invoicing a business client in another EU country"
+rule: "The client accounts for the VAT (reverse charge). The invoice shows both VAT numbers and a reverse-charge note and no VAT amount. Check the client's VAT number in VIES before invoicing and keep the dated result; report the sale in the EU sales list (DE: Zusammenfassende Meldung; ES: modelo 349)."
+official:
+  - "https://europa.eu/youreurope/business/taxation/vat/check-vat-number-vies/index_en.htm"
+explainer:
+  - "https://norman.finance/de/blog/eu-b2b-rechnung-freelancer"
+to_verify: []
+checked: 2026-11-08
+next_check: 2026-12-08
+status: in-force
+owner: knowledge-curator
+used_by:
+  - "monthly-close"
+  - "situation-advice"
+  - "client-checks"
+  - "invoicing-and-collections"
+  - "acceptance-and-invoice"
+ask_a_professional: "when the client gives no valid VAT number"

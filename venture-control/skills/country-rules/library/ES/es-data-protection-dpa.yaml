@@ -1,0 +1,16 @@
+id: es-data-protection-dpa
+country: ES
+topic: data-protection
+applies_when: "a Spanish client asks for a processing contract (contrato de encargo)"
+rule: "The AEPD lists what the contract must hold, following GDPR Art. 28: subject, duration, nature and purpose, data types, the controller's rights and duties, and the processor's duties, sub-processors included."
+official:
+  - "https://www.aepd.es/preguntas-frecuentes/2-tus-obligaciones-como-responsable-del-tratamiento/8-responsable-y-encargado-del-tratamiento/FAQ-0238-cual-seria-el-contenido-del-contrato-de-encargo-de-tratamiento"
+explainer: []
+to_verify: []
+checked: 2026-11-08
+next_check: 2026-12-08
+status: in-force
+owner: knowledge-curator
+used_by:
+  - "venture-security-review"
+ask_a_professional: "when the client's own template is used"

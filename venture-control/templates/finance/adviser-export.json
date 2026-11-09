@@ -1,0 +1,58 @@
+{
+  "schema": "venture.finance-template.v1",
+  "template": "adviser-export",
+  "status": "blank-template-not-finance-evidence",
+  "record_schema": "venture.adviser-export.v1",
+  "data": {
+    "period": null,
+    "home_country": null,
+    "adviser": null,
+    "invoices_issued": [],
+    "payments_received": [],
+    "expenses": [],
+    "time_totals": [],
+    "open_items": [],
+    "questions": [],
+    "sent_on": null
+  },
+  "row_shapes": {
+    "invoices_issued": {
+      "number": null,
+      "client": null,
+      "net": null,
+      "tax": null,
+      "withholding": null,
+      "total": null,
+      "currency": null,
+      "note": null
+    },
+    "payments_received": {
+      "invoice": null,
+      "date": null,
+      "amount": null,
+      "statement_ref": null
+    },
+    "expenses": {
+      "date": null,
+      "supplier": null,
+      "net": null,
+      "tax": null,
+      "receipt_ref": null
+    },
+    "time_totals": {
+      "project": null,
+      "hours": null,
+      "billable_hours": null
+    },
+    "open_items": {
+      "invoice": null,
+      "due_date": null,
+      "reminder_level": null
+    },
+    "questions": {
+      "question": null,
+      "entry_id": null
+    }
+  },
+  "external_effects_authorized": false
+}

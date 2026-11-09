@@ -1,0 +1,23 @@
+{
+  "schema": "venture.finance-template.v1",
+  "template": "time-log",
+  "status": "blank-template-not-finance-evidence",
+  "record_schema": "venture.time-log.v1",
+  "data": {
+    "client": null,
+    "project": null,
+    "contract_type": null,
+    "entries": []
+  },
+  "row_shapes": {
+    "entries": {
+      "date": null,
+      "hours": null,
+      "task": null,
+      "billable": null,
+      "invoice": null,
+      "job_hours_that_day": null
+    }
+  },
+  "external_effects_authorized": false
+}

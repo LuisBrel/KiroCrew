@@ -1,0 +1,185 @@
+{
+  "name": "venture-control",
+  "version": "0.18.2",
+  "displayName": "Venture",
+  "description": "One installable Venture package for a one-person services company, with Control, Quality & Risk, Research, Finance, business, operations, people and metrics departments.",
+  "author": "luisbrel",
+  "license": "MIT",
+  "minKiroCrewVersion": "0.8.0",
+  "tags": [
+    "venture",
+    "company-control",
+    "agents",
+    "observability",
+    "governance"
+  ],
+  "highlights": [
+    "See the company map by department and station",
+    "Keep staged package metadata distinct from agent state, model intent, token usage, elapsed time, and task",
+    "Read native Tasks, Artifacts and Knowledge through owner-only readback",
+    "Read only this app's Core-materialized agent identities without a second team authority",
+    "Pipeline, approvals, calendar and library views that read your Business folder; the app sends nothing"
+  ],
+  "platform": {
+    "os": [
+      "macos",
+      "linux",
+      "windows"
+    ]
+  },
+  "agents": [
+    "agents/venture-control-conductor.json",
+    "agents/chief-of-staff.json",
+    "agents/content-production-lead.json",
+    "agents/final-verification-agent.json",
+    "agents/growth-marketing-lead.json",
+    "agents/incident-commander.json",
+    "agents/knowledge-curator.json",
+    "agents/security-privacy-reviewer.json",
+    "agents/ux-researcher.json",
+    "agents/policy-compliance-reviewer.json",
+    "agents/client-delivery-lead.json",
+    "modules/research/agents/research-opportunity-lead.json",
+    "modules/finance/agents/finance-lead.json",
+    "agents/sales-lead.json",
+    "agents/customer-success-lead.json",
+    "agents/legal-contracts-reviewer.json",
+    "agents/bookkeeping-lead.json",
+    "agents/operations-admin-lead.json",
+    "agents/people-contractors-lead.json",
+    "agents/data-metrics-lead.json",
+    "agents/product-lead.json",
+    "agents/product-designer.json",
+    "agents/lead-researcher.json"
+  ],
+  "skills": [
+    "skills/apple-platform-skill-pack",
+    "skills/weekly-rituals",
+    "skills/content-production",
+    "skills/outreach-planning",
+    "skills/goal-decomposition",
+    "skills/venture-security-review",
+    "skills/swe-handoff",
+    "skills/venture-control",
+    "skills/venture-workspace",
+    "modules/research/skills/opportunity-research",
+    "modules/research/skills/opportunity-scoring",
+    "modules/research/skills/venture-research",
+    "modules/finance/skills/financial-analysis",
+    "modules/finance/skills/venture-finance",
+    "setup/session-folders",
+    "skills/company-setup",
+    "skills/contractor-management",
+    "skills/company-metrics",
+    "skills/code-of-conduct",
+    "skills/rules-library",
+    "skills/country-rules",
+    "skills/situation-advice",
+    "skills/client-folders",
+    "skills/offer-design",
+    "skills/proposal-writing",
+    "skills/contracts-and-ndas",
+    "skills/client-checks",
+    "skills/client-communication",
+    "skills/lead-finding",
+    "skills/invoicing-and-collections"
+  ],
+  "sops": [
+    "sops/rituals/incident-escalation.md",
+    "sops/rituals/morning-brief.md",
+    "sops/workflows/daily-operations.md",
+    "sops/workflows/linkedin-publishing.md",
+    "sops/workflows/sales-pipeline.md",
+    "sops/workflows/weekly-board.md",
+    "sops/workflows/customer-support.md",
+    "sops/workflows/contract-review.md",
+    "sops/workflows/data-subject-request.md",
+    "sops/workflows/vendor-review.md",
+    "modules/research/sops/workflows/opportunity-discovery.md",
+    "modules/research/sops/workflows/research-brief.md",
+    "modules/research/sops/workflows/venture-experiment.md",
+    "sops/workflows/monthly-close.md",
+    "sops/workflows/client-delivery.md",
+    "sops/workflows/operations-review.md",
+    "sops/workflows/contractor-engagement.md",
+    "sops/workflows/metrics-review.md",
+    "sops/workflows/situation-advice.md",
+    "sops/workflows/library-refresh.md",
+    "sops/workflows/company-setup.md",
+    "sops/workflows/offer-design.md",
+    "sops/workflows/discovery-call.md",
+    "sops/workflows/proposal.md",
+    "sops/workflows/nda.md",
+    "sops/workflows/client-onboarding.md",
+    "sops/workflows/change-request.md",
+    "sops/workflows/lead-finding.md",
+    "sops/workflows/outreach-campaign.md",
+    "sops/workflows/tax-calendar.md",
+    "sops/workflows/acceptance-and-invoice.md",
+    "sops/workflows/collections.md",
+    "sops/workflows/retainers-and-referrals.md",
+    "sops/workflows/client-offboarding.md"
+  ],
+  "ui": {
+    "entry": "dist/index.mjs",
+    "pages": [
+      {
+        "route": "/apps/venture-control",
+        "label": "Venture",
+        "icon": "Orbit"
+      }
+    ],
+    "sidebar": {
+      "section": "Venture",
+      "order": 20
+    }
+  },
+  "permissions": {
+    "api": [
+      "/api/app-projections/agents",
+      "/apps/venture-control/api/projection",
+      "/api/apps/venture-control/records",
+      "/api/apps/venture-control/workspace",
+      "/api/apps/venture-control/permission-probe",
+      "/api/apps/venture-control/web-switch",
+      "/api/apps/venture-control/views",
+      "/api/sel/events",
+      "/api/agents/installed"
+    ],
+    "events": [],
+    "network": true,
+    "spawn": false,
+    "cron": false,
+    "storage": false,
+    "mcpTools": [
+      "chat_tag_assign",
+      "chat_tag_create",
+      "session_create",
+      "session_send"
+    ]
+  },
+  "contributes": {
+    "commands": [
+      {
+        "id": "open-venture-control",
+        "title": "Open Venture Control",
+        "subtitle": "Company overview, Research, Finance and native work",
+        "icon": "Orbit",
+        "prompt": "Open Venture Control and explain what it shows and what I can do next."
+      }
+    ]
+  },
+  "backend": {
+    "entryPoint": "backend/server.py",
+    "port": "auto",
+    "healthCheck": "/health",
+    "routes": "/api/apps/venture-control",
+    "type": "python",
+    "gatewayClient": "app-token-v1",
+    "hooks": {
+      "routes": "suite_routes:register_routes",
+      "on_startup": "suite_routes:on_startup"
+    }
+  },
+  "workspaceRevision": "2026-09-22.app-projection.1"
+}

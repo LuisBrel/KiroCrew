@@ -1,0 +1,19 @@
+id: de-vat-small-business
+country: DE
+topic: vat
+applies_when: "choosing the VAT status of a German business"
+rule: "Kleinunternehmer (UStG 19): no VAT is charged when last year's turnover was at most EUR 25,000 and this year's is expected to stay at most EUR 100,000; the invoice says the exemption applies. Opting out binds for 5 years."
+official: []
+explainer:
+  - "https://buergerservice.info/kleinunternehmer-regelung/"
+to_verify:
+  - "https://www.gesetze-im-internet.de/ustg_1980/__19.html"
+checked: 2026-11-08
+next_check: 2026-12-08
+status: in-force
+owner: knowledge-curator
+used_by:
+  - "company-setup"
+  - "monthly-close"
+  - "invoicing-and-collections"
+ask_a_professional: "the Steuerberater, before opting out"

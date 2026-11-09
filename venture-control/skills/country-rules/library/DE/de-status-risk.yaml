@@ -1,0 +1,21 @@
+id: de-status-risk
+country: DE
+topic: status-risk
+applies_when: "most work comes from one client, or a client controls when, where and how the work is done"
+rule: "Bogus self-employment (Scheinselbststaendigkeit) is judged on the facts: working to the client's instructions, fixed hours and place, being part of its team and having no own business risk point to employment. The DRV offers a self-check and a formal status procedure."
+official:
+  - "https://www.deutsche-rentenversicherung.de/DRV/DE/Rente/Arbeitnehmer-und-Selbststaendige/03_Selbststaendige/selbstcheck-erwerbsstatus"
+  - "https://www.deutsche-rentenversicherung.de/DRV/DE/Rente/Arbeitnehmer-und-Selbststaendige/03_Selbststaendige/statusfeststellungsverfahren.html"
+explainer:
+  - "https://foundingfits.de/scheinselbststaendigkeit"
+to_verify: []
+checked: 2026-11-08
+next_check: 2026-12-08
+status: in-force
+owner: knowledge-curator
+used_by:
+  - "situation-advice"
+  - "contract-review"
+  - "contracts-and-ndas"
+  - "company-setup"
+ask_a_professional: "a lawyer or the DRV status procedure, before a long engagement"

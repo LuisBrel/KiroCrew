@@ -1,0 +1,18 @@
+id: es-vat
+country: ES
+topic: vat
+applies_when: "choosing the VAT status of a Spanish business"
+rule: "IVA applies to services, generally at 21%. Spain has no small-business VAT exemption in force; one has been promised but is not law (watch list)."
+official: []
+explainer:
+  - "https://www.infoautonomos.com/blog/entrada-vigor-iva-franquiciado/"
+to_verify: []
+checked: 2026-11-08
+next_check: 2026-12-08
+status: in-force
+owner: knowledge-curator
+used_by:
+  - "company-setup"
+  - "monthly-close"
+  - "invoicing-and-collections"
+ask_a_professional: "the gestor, for the quarterly returns"

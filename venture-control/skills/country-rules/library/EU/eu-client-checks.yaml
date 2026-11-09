@@ -1,0 +1,20 @@
+id: eu-client-checks
+country: EU
+topic: client-checks
+applies_when: "before a proposal is signed with a new business client"
+rule: "Check the client in its business register (the EU search covers national registers) and against the EU sanctions lists, and keep the dated results in the client's 00-checks folder. A sanctions match stops the work until a lawyer has looked at it."
+official:
+  - "https://e-justice.europa.eu/topics/registers-business-insolvency-land/business-registers-search-company-eu/general-information-find-company_en"
+  - "https://finance.ec.europa.eu/eu-and-world/sanctions-restrictive-measures/overview-sanctions-and-related-resources_en"
+explainer: []
+to_verify: []
+checked: 2026-11-08
+next_check: 2026-12-08
+status: in-force
+owner: knowledge-curator
+used_by:
+  - "client-folders"
+  - "situation-advice"
+  - "client-checks"
+  - "client-onboarding"
+ask_a_professional: "on any sanctions match"

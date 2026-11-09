@@ -1,0 +1,19 @@
+id: eu-marketing-consent
+country: EU
+topic: marketing
+applies_when: "sending advertising by email, SMS or a similar electronic message to a person"
+rule: "The EU minimum (ePrivacy Directive 2002/58/EC, Art. 13) is prior consent, with an exception for a business's own existing customers and similar products, where the person can object easily in every message. Each country may be stricter, and the stricter of the sender's and the recipient's rules applies."
+official: []
+explainer: []
+to_verify:
+  - "https://eur-lex.europa.eu/eli/dir/2002/58/oj/eng"
+checked: null
+next_check: 2026-12-08
+status: pending
+owner: knowledge-curator
+used_by:
+  - "outreach-planning"
+  - "sales-pipeline"
+  - "lead-finding"
+  - "outreach-campaign"
+ask_a_professional: "when a campaign targets several countries at once"

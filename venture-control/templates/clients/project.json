@@ -1,0 +1,20 @@
+{
+  "schema": "venture.client-template.v1",
+  "template": "project",
+  "status": "blank-template-not-client-evidence",
+  "record_schema": "venture.project.v1",
+  "data": {
+    "project": null,
+    "client": null,
+    "title": null,
+    "scope": null,
+    "start": null,
+    "target_date": null,
+    "budget": null,
+    "contract_ref": null,
+    "swe_project": null,
+    "mode": "none",
+    "status": "proposed"
+  },
+  "external_effects_authorized": false
+}

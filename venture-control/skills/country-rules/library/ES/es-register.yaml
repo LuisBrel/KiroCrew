@@ -1,0 +1,17 @@
+id: es-register
+country: ES
+topic: register
+applies_when: "starting self-employed work in Spain, as a side business too"
+rule: "Before starting, register with Hacienda (census declaration, modelo 036) and with Social Security in the self-employed scheme (RETA), online through Importass."
+official:
+  - "https://portal.seg-social.gob.es/wps/portal/importass/importass/Categorias/Altas,+bajas+y+modificaciones/Altas+y+afiliacion+de+trabajadores/Alta_trabajo_autonomo"
+explainer:
+  - "https://gestoria247.com/blog/como-darse-de-alta-como-autonomo-2026"
+to_verify: []
+checked: 2026-11-08
+next_check: 2026-12-08
+status: in-force
+owner: knowledge-curator
+used_by:
+  - "company-setup"
+ask_a_professional: "the gestor, for the activity code (IAE)"

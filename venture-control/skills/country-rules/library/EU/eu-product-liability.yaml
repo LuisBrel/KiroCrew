@@ -1,0 +1,16 @@
+id: eu-product-liability
+country: EU
+topic: product-liability
+applies_when: "delivering software that people use"
+rule: "The new Product Liability Directive (EU) 2024/2853 counts software as a product; national laws apply it to products placed on the market from 9 Dec 2026. It covers damage to people (injury, their private property and their non-professional data), not a business client's own losses, and that liability cannot be excluded by contract."
+official:
+  - "https://single-market-economy.ec.europa.eu/single-market/goods/free-movement-sectors/liability-defective-products_en"
+explainer: []
+to_verify: []
+checked: 2026-11-08
+next_check: 2026-12-08
+status: in-force
+owner: knowledge-curator
+used_by:
+  - "situation-advice"
+ask_a_professional: "when a contract's liability clause is drafted for software consumers will use"

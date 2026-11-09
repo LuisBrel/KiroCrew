@@ -1,0 +1,16 @@
+id: eu-vida
+country: EU
+topic: vat
+applies_when: "planning VAT and invoicing for the coming years"
+rule: "VAT in the Digital Age (ViDA) was adopted on 11 Mar 2025: a single EU VAT registration from 1 Jul 2028, digital reporting for cross-border B2B sales from 1 Jul 2030, national systems aligned by 1 Jan 2035."
+official:
+  - "https://taxation-customs.ec.europa.eu/taxation/vat/vat-digital-age-vida_en"
+explainer: []
+to_verify: []
+checked: 2026-11-08
+next_check: 2026-12-08
+status: announced
+owner: knowledge-curator
+used_by:
+  - "monthly-close"
+ask_a_professional: "when a date gets close"

@@ -1,0 +1,690 @@
+{
+  "agents": [
+    {
+      "agentId": "bookkeeping-lead",
+      "agentPath": "agents/bookkeeping-lead.json",
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "thinking",
+        "fs_write"
+      ],
+      "departmentId": "finance",
+      "requestedCapabilityIds": [
+        "artifact-authoring",
+        "external-communication",
+        "financial-modeling",
+        "knowledge-retrieval",
+        "project-tracking"
+      ],
+      "skillRefs": [
+        "code-of-conduct",
+        "venture-workspace",
+        "venture-finance",
+        "rules-library",
+        "country-rules",
+        "client-folders",
+        "invoicing-and-collections"
+      ],
+      "targetStatus": "staged",
+      "toolBindingState": "unbound"
+    },
+    {
+      "agentId": "chief-of-staff",
+      "agentPath": "agents/chief-of-staff.json",
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "thinking"
+      ],
+      "departmentId": "chief-of-staff",
+      "requestedCapabilityIds": [
+        "artifact-authoring",
+        "board-preparation",
+        "decision-analysis",
+        "knowledge-retrieval",
+        "portfolio-analysis",
+        "project-tracking",
+        "search"
+      ],
+      "skillRefs": [
+        "code-of-conduct",
+        "venture-workspace",
+        "goal-decomposition",
+        "weekly-rituals",
+        "situation-advice",
+        "rules-library",
+        "client-folders"
+      ],
+      "targetStatus": "staged",
+      "toolBindingState": "unbound"
+    },
+    {
+      "agentId": "client-delivery-lead",
+      "agentPath": "agents/client-delivery-lead.json",
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "thinking",
+        "fs_write"
+      ],
+      "departmentId": "business-clients",
+      "requestedCapabilityIds": [
+        "artifact-authoring",
+        "content-drafting",
+        "external-communication",
+        "knowledge-retrieval",
+        "project-tracking"
+      ],
+      "skillRefs": [
+        "code-of-conduct",
+        "venture-workspace",
+        "client-folders",
+        "contracts-and-ndas",
+        "client-communication",
+        "invoicing-and-collections"
+      ],
+      "targetStatus": "staged",
+      "toolBindingState": "unbound"
+    },
+    {
+      "agentId": "content-production-lead",
+      "agentPath": "agents/content-production-lead.json",
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "thinking",
+        "fs_write"
+      ],
+      "departmentId": "content-production",
+      "requestedCapabilityIds": [
+        "artifact-authoring",
+        "board-preparation",
+        "browsing",
+        "content-drafting",
+        "distribution-planning",
+        "knowledge-retrieval",
+        "ocr",
+        "project-tracking",
+        "research-synthesis",
+        "search"
+      ],
+      "skillRefs": [
+        "code-of-conduct",
+        "content-production",
+        "weekly-rituals",
+        "outreach-planning"
+      ],
+      "targetStatus": "staged",
+      "toolBindingState": "unbound"
+    },
+    {
+      "agentId": "customer-success-lead",
+      "agentPath": "agents/customer-success-lead.json",
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "thinking",
+        "fs_write"
+      ],
+      "departmentId": "customer-success",
+      "requestedCapabilityIds": [
+        "artifact-authoring",
+        "content-drafting",
+        "external-communication",
+        "knowledge-retrieval",
+        "project-tracking"
+      ],
+      "skillRefs": [
+        "code-of-conduct",
+        "venture-workspace",
+        "content-production",
+        "client-folders",
+        "client-communication",
+        "invoicing-and-collections"
+      ],
+      "targetStatus": "staged",
+      "toolBindingState": "unbound"
+    },
+    {
+      "agentId": "data-metrics-lead",
+      "agentPath": "agents/data-metrics-lead.json",
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "thinking",
+        "fs_write"
+      ],
+      "departmentId": "data-metrics",
+      "requestedCapabilityIds": [
+        "artifact-authoring",
+        "decision-analysis",
+        "knowledge-retrieval",
+        "metrics-analysis",
+        "project-tracking"
+      ],
+      "skillRefs": [
+        "code-of-conduct",
+        "venture-workspace",
+        "company-metrics"
+      ],
+      "targetStatus": "staged",
+      "toolBindingState": "unbound"
+    },
+    {
+      "agentId": "final-verification-agent",
+      "agentPath": "agents/final-verification-agent.json",
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "code",
+        "thinking",
+        "execute_bash"
+      ],
+      "departmentId": "quality-risk",
+      "requestedCapabilityIds": [
+        "decision-analysis",
+        "knowledge-retrieval"
+      ],
+      "skillRefs": [
+        "code-of-conduct",
+        "venture-workspace",
+        "rules-library",
+        "situation-advice",
+        "swe-handoff",
+        "venture-security-review",
+        "proposal-writing",
+        "contracts-and-ndas"
+      ],
+      "targetStatus": "staged",
+      "toolBindingState": "unbound"
+    },
+    {
+      "agentId": "finance-lead",
+      "agentPath": "modules/finance/agents/finance-lead.json",
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "thinking"
+      ],
+      "departmentId": "finance",
+      "requestedCapabilityIds": [
+        "artifact-authoring",
+        "financial-commitment",
+        "financial-modeling",
+        "knowledge-retrieval",
+        "metrics-analysis",
+        "portfolio-analysis",
+        "project-tracking"
+      ],
+      "skillRefs": [
+        "code-of-conduct",
+        "financial-analysis",
+        "venture-finance",
+        "rules-library",
+        "country-rules",
+        "situation-advice",
+        "offer-design",
+        "invoicing-and-collections"
+      ],
+      "targetStatus": "staged",
+      "toolBindingState": "unbound"
+    },
+    {
+      "agentId": "growth-marketing-lead",
+      "agentPath": "agents/growth-marketing-lead.json",
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "thinking"
+      ],
+      "departmentId": "growth-marketing",
+      "requestedCapabilityIds": [
+        "browsing",
+        "content-drafting",
+        "distribution-planning",
+        "external-communication",
+        "external-publish",
+        "knowledge-retrieval",
+        "metrics-analysis",
+        "project-tracking",
+        "research-synthesis",
+        "search"
+      ],
+      "skillRefs": [
+        "code-of-conduct",
+        "content-production",
+        "outreach-planning"
+      ],
+      "targetStatus": "staged",
+      "toolBindingState": "unbound"
+    },
+    {
+      "agentId": "incident-commander",
+      "agentPath": "agents/incident-commander.json",
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "code",
+        "thinking",
+        "execute_bash"
+      ],
+      "departmentId": "quality-risk",
+      "requestedCapabilityIds": [
+        "knowledge-retrieval",
+        "project-tracking"
+      ],
+      "skillRefs": [
+        "code-of-conduct",
+        "venture-workspace",
+        "situation-advice",
+        "swe-handoff",
+        "venture-security-review"
+      ],
+      "targetStatus": "staged",
+      "toolBindingState": "unbound"
+    },
+    {
+      "agentId": "knowledge-curator",
+      "agentPath": "agents/knowledge-curator.json",
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "thinking",
+        "fs_write"
+      ],
+      "departmentId": "library",
+      "requestedCapabilityIds": [
+        "artifact-authoring",
+        "knowledge-retrieval",
+        "opportunity-scoring",
+        "project-tracking",
+        "research-synthesis"
+      ],
+      "skillRefs": [
+        "code-of-conduct",
+        "venture-workspace",
+        "rules-library",
+        "country-rules",
+        "opportunity-research",
+        "opportunity-scoring"
+      ],
+      "targetStatus": "staged",
+      "toolBindingState": "unbound"
+    },
+    {
+      "agentId": "lead-researcher",
+      "agentPath": "agents/lead-researcher.json",
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "thinking",
+        "web_fetch",
+        "web_search"
+      ],
+      "departmentId": "sales",
+      "requestedCapabilityIds": [
+        "browsing",
+        "knowledge-retrieval",
+        "research-synthesis",
+        "search"
+      ],
+      "skillRefs": [
+        "code-of-conduct",
+        "venture-workspace",
+        "outreach-planning",
+        "venture-security-review",
+        "offer-design",
+        "client-checks",
+        "lead-finding"
+      ],
+      "targetStatus": "staged",
+      "toolBindingState": "unbound"
+    },
+    {
+      "agentId": "legal-contracts-reviewer",
+      "agentPath": "agents/legal-contracts-reviewer.json",
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "thinking",
+        "fs_write"
+      ],
+      "departmentId": "legal-contracts",
+      "requestedCapabilityIds": [
+        "artifact-authoring",
+        "decision-analysis",
+        "knowledge-retrieval",
+        "security-review"
+      ],
+      "skillRefs": [
+        "code-of-conduct",
+        "venture-workspace",
+        "venture-security-review",
+        "rules-library",
+        "country-rules",
+        "situation-advice",
+        "contracts-and-ndas"
+      ],
+      "targetStatus": "staged",
+      "toolBindingState": "unbound"
+    },
+    {
+      "agentId": "operations-admin-lead",
+      "agentPath": "agents/operations-admin-lead.json",
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "thinking",
+        "fs_write"
+      ],
+      "departmentId": "operations-admin",
+      "requestedCapabilityIds": [
+        "artifact-authoring",
+        "decision-analysis",
+        "knowledge-retrieval",
+        "project-tracking",
+        "security-review"
+      ],
+      "skillRefs": [
+        "code-of-conduct",
+        "venture-workspace",
+        "company-setup",
+        "rules-library",
+        "country-rules",
+        "invoicing-and-collections"
+      ],
+      "targetStatus": "staged",
+      "toolBindingState": "unbound"
+    },
+    {
+      "agentId": "people-contractors-lead",
+      "agentPath": "agents/people-contractors-lead.json",
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "thinking",
+        "fs_write"
+      ],
+      "departmentId": "people-contractors",
+      "requestedCapabilityIds": [
+        "artifact-authoring",
+        "content-drafting",
+        "decision-analysis",
+        "knowledge-retrieval",
+        "project-tracking"
+      ],
+      "skillRefs": [
+        "code-of-conduct",
+        "venture-workspace",
+        "contractor-management",
+        "contracts-and-ndas"
+      ],
+      "targetStatus": "staged",
+      "toolBindingState": "unbound"
+    },
+    {
+      "agentId": "policy-compliance-reviewer",
+      "agentPath": "agents/policy-compliance-reviewer.json",
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "code",
+        "thinking",
+        "execute_bash"
+      ],
+      "departmentId": "chief-of-staff",
+      "requestedCapabilityIds": [
+        "decision-analysis",
+        "knowledge-retrieval",
+        "security-review"
+      ],
+      "skillRefs": [
+        "code-of-conduct",
+        "venture-workspace",
+        "venture-security-review",
+        "rules-library",
+        "country-rules",
+        "situation-advice",
+        "client-checks",
+        "outreach-planning"
+      ],
+      "targetStatus": "staged",
+      "toolBindingState": "unbound"
+    },
+    {
+      "agentId": "product-designer",
+      "agentPath": "agents/product-designer.json",
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "thinking",
+        "fs_write"
+      ],
+      "departmentId": "product-design",
+      "requestedCapabilityIds": [
+        "artifact-authoring",
+        "content-drafting",
+        "decision-analysis",
+        "knowledge-retrieval",
+        "security-review"
+      ],
+      "skillRefs": [
+        "code-of-conduct",
+        "venture-workspace",
+        "swe-handoff",
+        "venture-security-review",
+        "apple-platform-skill-pack"
+      ],
+      "targetStatus": "staged",
+      "toolBindingState": "unbound"
+    },
+    {
+      "agentId": "product-lead",
+      "agentPath": "agents/product-lead.json",
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "thinking",
+        "fs_write"
+      ],
+      "departmentId": "product-design",
+      "requestedCapabilityIds": [
+        "apple-control-plane",
+        "apple-engineering",
+        "decision-analysis",
+        "knowledge-retrieval",
+        "project-tracking",
+        "secure-mcp-gateway"
+      ],
+      "skillRefs": [
+        "code-of-conduct",
+        "venture-workspace",
+        "swe-handoff",
+        "venture-security-review",
+        "client-folders",
+        "proposal-writing",
+        "apple-platform-skill-pack"
+      ],
+      "targetStatus": "staged",
+      "toolBindingState": "unbound"
+    },
+    {
+      "agentId": "research-opportunity-lead",
+      "agentPath": "modules/research/agents/research-opportunity-lead.json",
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "thinking",
+        "web_fetch",
+        "web_search"
+      ],
+      "departmentId": "research-opportunity",
+      "requestedCapabilityIds": [
+        "artifact-authoring",
+        "browsing",
+        "knowledge-retrieval",
+        "ocr",
+        "opportunity-scoring",
+        "project-tracking",
+        "research-synthesis",
+        "search"
+      ],
+      "skillRefs": [
+        "code-of-conduct",
+        "venture-research",
+        "opportunity-research",
+        "opportunity-scoring",
+        "rules-library"
+      ],
+      "targetStatus": "staged",
+      "toolBindingState": "unbound"
+    },
+    {
+      "agentId": "sales-lead",
+      "agentPath": "agents/sales-lead.json",
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "thinking",
+        "fs_write"
+      ],
+      "departmentId": "sales",
+      "requestedCapabilityIds": [
+        "artifact-authoring",
+        "content-drafting",
+        "distribution-planning",
+        "external-communication",
+        "financial-modeling",
+        "knowledge-retrieval",
+        "metrics-analysis",
+        "project-tracking"
+      ],
+      "skillRefs": [
+        "code-of-conduct",
+        "venture-workspace",
+        "outreach-planning",
+        "financial-analysis",
+        "client-folders",
+        "offer-design",
+        "proposal-writing",
+        "contracts-and-ndas",
+        "client-checks",
+        "client-communication",
+        "lead-finding"
+      ],
+      "targetStatus": "staged",
+      "toolBindingState": "unbound"
+    },
+    {
+      "agentId": "security-privacy-reviewer",
+      "agentPath": "agents/security-privacy-reviewer.json",
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "code",
+        "thinking",
+        "execute_bash"
+      ],
+      "departmentId": "quality-risk",
+      "requestedCapabilityIds": [
+        "knowledge-retrieval",
+        "security-review"
+      ],
+      "skillRefs": [
+        "code-of-conduct",
+        "venture-workspace",
+        "rules-library",
+        "client-folders",
+        "swe-handoff",
+        "venture-security-review"
+      ],
+      "targetStatus": "staged",
+      "toolBindingState": "unbound"
+    },
+    {
+      "agentId": "ux-researcher",
+      "agentPath": "agents/ux-researcher.json",
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "thinking",
+        "web_fetch",
+        "web_search"
+      ],
+      "departmentId": "product-design",
+      "requestedCapabilityIds": [
+        "apple-control-plane",
+        "apple-engineering",
+        "browsing",
+        "knowledge-retrieval",
+        "research-synthesis",
+        "search",
+        "secure-mcp-gateway"
+      ],
+      "skillRefs": [
+        "code-of-conduct",
+        "venture-workspace",
+        "swe-handoff",
+        "venture-security-review",
+        "apple-platform-skill-pack"
+      ],
+      "targetStatus": "staged",
+      "toolBindingState": "unbound"
+    },
+    {
+      "agentId": "venture-control-conductor",
+      "agentPath": "agents/venture-control-conductor.json",
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "thinking",
+        "execute_bash",
+        "@kirocrew-dashboard/session_create",
+        "@kirocrew-dashboard/session_send",
+        "@kirocrew-dashboard/chat_tag_assign",
+        "@kirocrew-dashboard/chat_tag_create"
+      ],
+      "departmentId": "chief-of-staff",
+      "requestedCapabilityIds": [],
+      "skillRefs": [
+        "code-of-conduct",
+        "venture-control",
+        "venture-workspace",
+        "weekly-rituals",
+        "goal-decomposition",
+        "situation-advice",
+        "rules-library",
+        "client-folders"
+      ],
+      "targetStatus": "staged",
+      "toolBindingState": "unbound"
+    }
+  ],
+  "app": "venture-control",
+  "schema": "kirocrew.venture-suite.agent-wiring.v1",
+  "status": "staged-unbound-regenerated-from-agent-files"
+}

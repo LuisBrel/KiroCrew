@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "app": "venture-control",
+  "folders": [
+    {"path": "Venture", "default_agent": null},
+    {"path": "Venture/Conductor", "default_agent": "venture-control-conductor"},
+    {"path": "Venture/chief-of-staff", "default_agent": "chief-of-staff"},
+    {"path": "Venture/content-production-lead", "default_agent": "content-production-lead"},
+    {"path": "Venture/final-verification-agent", "default_agent": "final-verification-agent"},
+    {"path": "Venture/growth-marketing-lead", "default_agent": "growth-marketing-lead"},
+    {"path": "Venture/incident-commander", "default_agent": "incident-commander"},
+    {"path": "Venture/knowledge-curator", "default_agent": "knowledge-curator"},
+    {"path": "Venture/security-privacy-reviewer", "default_agent": "security-privacy-reviewer"},
+    {"path": "Venture/ux-researcher", "default_agent": "ux-researcher"},
+    {"path": "Venture/policy-compliance-reviewer", "default_agent": "policy-compliance-reviewer"},
+    {"path": "Venture/client-delivery-lead", "default_agent": "client-delivery-lead"},
+    {"path": "Venture/research-opportunity-lead", "default_agent": "research-opportunity-lead"},
+    {"path": "Venture/finance-lead", "default_agent": "finance-lead"},
+    {"path": "Venture/sales-lead", "default_agent": "sales-lead"},
+    {"path": "Venture/customer-success-lead", "default_agent": "customer-success-lead"},
+    {"path": "Venture/legal-contracts-reviewer", "default_agent": "legal-contracts-reviewer"},
+    {"path": "Venture/bookkeeping-lead", "default_agent": "bookkeeping-lead"},
+    {"path": "Venture/operations-admin-lead", "default_agent": "operations-admin-lead"},
+    {"path": "Venture/people-contractors-lead", "default_agent": "people-contractors-lead"},
+    {"path": "Venture/data-metrics-lead", "default_agent": "data-metrics-lead"},
+    {"path": "Venture/product-lead", "default_agent": "product-lead"},
+    {"path": "Venture/product-designer", "default_agent": "product-designer"},
+    {"path": "Venture/lead-researcher", "default_agent": "lead-researcher"}
+  ]
+}

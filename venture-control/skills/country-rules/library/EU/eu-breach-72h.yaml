@@ -1,0 +1,17 @@
+id: eu-breach-72h
+country: EU
+topic: data-protection
+applies_when: "personal data was lost, sent to the wrong person, exposed or changed without permission"
+rule: "A controller tells its data protection authority within 72 hours of becoming aware, unless the breach is unlikely to put anyone at risk, and tells the people affected without undue delay when the risk to them is high (GDPR Art. 33 and 34). A processor tells its client, the controller, without undue delay. Every breach is written down, notified or not."
+official: []
+explainer: []
+to_verify:
+  - "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng"
+checked: null
+next_check: 2026-12-08
+status: pending
+owner: knowledge-curator
+used_by:
+  - "incident-escalation"
+  - "situation-advice"
+ask_a_professional: "always when deciding that a breach is not notifiable"

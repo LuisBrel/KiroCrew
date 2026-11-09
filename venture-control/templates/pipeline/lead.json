@@ -1,0 +1,58 @@
+{
+  "schema": "venture.lead-template.v1",
+  "template": "lead",
+  "status": "blank-template-not-pipeline-evidence",
+  "record_schema": "venture.lead.v1",
+  "data": {
+    "lead": null,
+    "business_name": null,
+    "sector": null,
+    "country": null,
+    "address": null,
+    "website": null,
+    "public_contact": null,
+    "sources": [],
+    "register_check": null,
+    "website_findings": [],
+    "signals": [],
+    "score": {
+      "sector_fit": null,
+      "size": null,
+      "signal": null,
+      "budget": null,
+      "distance": null,
+      "total": null
+    },
+    "route": {
+      "allowed": [],
+      "blocked": [],
+      "notice": null,
+      "checked": null
+    },
+    "stage": "found",
+    "tasks": [],
+    "last_contact": null,
+    "delete_after": null,
+    "created": null
+  },
+  "row_shapes": {
+    "sources": {
+      "item": null,
+      "source": null,
+      "url": null,
+      "date": null
+    },
+    "website_findings": {
+      "check": null,
+      "result": null,
+      "url": null,
+      "date": null
+    },
+    "tasks": {
+      "task": null,
+      "due": null,
+      "done": null
+    }
+  },
+  "external_effects_authorized": false
+}

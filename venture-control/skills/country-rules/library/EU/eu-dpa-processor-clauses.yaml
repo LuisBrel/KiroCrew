@@ -1,0 +1,21 @@
+id: eu-dpa-processor-clauses
+country: EU
+topic: data-protection
+applies_when: "the business handles personal data for a client, or a provider handles personal data for the business"
+rule: "A written contract with the GDPR Art. 28 terms is needed. The EU standard contractual clauses between controllers and processors (Commission Implementing Decision (EU) 2021/915) can serve as that contract. Venture's annex lists every AI tool and service allowed to touch the data, its region and how long it keeps data; a tool not in the annex is not used for that client."
+official:
+  - "https://eur-lex.europa.eu/legal-content/EN/AUTO/?uri=celex:32021D0915"
+explainer: []
+to_verify:
+  - "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng"
+checked: 2026-11-08
+next_check: 2026-12-08
+status: in-force
+owner: knowledge-curator
+used_by:
+  - "venture-security-review"
+  - "vendor-review"
+  - "situation-advice"
+  - "contracts-and-ndas"
+  - "outreach-planning"
+ask_a_professional: "when the client's data includes special categories (health, beliefs and the like) or leaves the EU"

@@ -1,0 +1,17 @@
+id: eu-e-invoice-standard
+country: EU
+topic: e-invoices
+applies_when: "issuing or receiving structured e-invoices"
+rule: "The European e-invoice standard is EN 16931. A 2026 version replaced the 2017 one in May 2026; the 2017 version stays compliant while national systems migrate."
+official:
+  - "https://www.ec.europa.eu/digital-building-blocks/sites/display/DIGITAL/European+Standard+and+Specifications"
+explainer: []
+to_verify: []
+checked: 2026-11-08
+next_check: 2026-12-08
+status: in-force
+owner: knowledge-curator
+used_by:
+  - "monthly-close"
+  - "invoicing-and-collections"
+ask_a_professional: "when invoicing software is chosen"

@@ -1,0 +1,16 @@
+# Template entry. Copy library/_template/ to library/<CC>/, rename this file to <cc>-register.yaml and
+# set id and country. The entry answers: where and when to register a self-employed business, freelance or trade.
+id: xx-register
+country: XX
+topic: register
+applies_when: null
+rule: null
+official: []
+explainer: []
+to_verify: []
+checked: null
+next_check: null
+status: pending
+owner: knowledge-curator
+used_by: []
+ask_a_professional: null

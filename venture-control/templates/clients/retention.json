@@ -1,0 +1,62 @@
+{
+  "schema": "venture.client-template.v1",
+  "template": "retention",
+  "status": "blank-template-not-client-evidence",
+  "record_schema": "venture.retention.v1",
+  "data": {
+    "client": null,
+    "home_country": null,
+    "rows": [
+      {
+        "document_type": "checks",
+        "folder": "00-checks",
+        "rule_id": null,
+        "keep_until": null,
+        "status": "keep"
+      },
+      {
+        "document_type": "sales notes and proposals",
+        "folder": "01-sales",
+        "rule_id": null,
+        "keep_until": null,
+        "status": "keep"
+      },
+      {
+        "document_type": "contracts and signed copies",
+        "folder": "02-contracts",
+        "rule_id": null,
+        "keep_until": null,
+        "status": "keep"
+      },
+      {
+        "document_type": "sent messages",
+        "folder": "03-communication",
+        "rule_id": null,
+        "keep_until": null,
+        "status": "keep"
+      },
+      {
+        "document_type": "project files",
+        "folder": "04-projects",
+        "rule_id": null,
+        "keep_until": null,
+        "status": "keep"
+      },
+      {
+        "document_type": "invoices and payments",
+        "folder": "05-finance",
+        "rule_id": null,
+        "keep_until": null,
+        "status": "keep"
+      },
+      {
+        "document_type": "support tickets",
+        "folder": "06-support",
+        "rule_id": null,
+        "keep_until": null,
+        "status": "keep"
+      }
+    ]
+  },
+  "external_effects_authorized": false
+}

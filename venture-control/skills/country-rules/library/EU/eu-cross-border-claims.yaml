@@ -1,0 +1,19 @@
+id: eu-cross-border-claims
+country: EU
+topic: late-payment
+applies_when: "a client in another EU country does not pay"
+rule: "The European small claims procedure covers civil and commercial claims up to EUR 5,000 in writing, without a lawyer; the European order for payment covers uncontested civil and commercial claims of any amount."
+official:
+  - "https://e-justice.europa.eu/content_small_claims-42-en.do"
+  - "https://e-justice.europa.eu/topics/taking-legal-action/online-forms/european-payment-order-forms_en"
+explainer: []
+to_verify: []
+checked: 2026-11-08
+next_check: 2026-12-08
+status: in-force
+owner: knowledge-curator
+used_by:
+  - "situation-advice"
+  - "invoicing-and-collections"
+  - "collections"
+ask_a_professional: "when the client disputes the claim"

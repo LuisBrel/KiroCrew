@@ -1,0 +1,20 @@
+id: eu-gdpr-art14-notice
+country: EU
+topic: data-protection
+applies_when: "personal data came from somewhere other than the person, for example a lead found in a public register"
+rule: "Tell the person who holds the data, why, where it came from, how long it is kept and their rights, within one month at the latest, and at the first contact when the data is used to contact them (GDPR Art. 14)."
+official: []
+explainer:
+  - "https://dsgvo-gesetz.de/art-14-dsgvo/"
+to_verify:
+  - "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng"
+checked: 2026-11-08
+next_check: 2026-12-08
+status: in-force
+owner: knowledge-curator
+used_by:
+  - "data-subject-request"
+  - "outreach-planning"
+  - "lead-finding"
+  - "outreach-campaign"
+ask_a_professional: "when telling each person would take a disproportionate effort and the exception is relied on"

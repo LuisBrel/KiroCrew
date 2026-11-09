@@ -1,0 +1,1 @@
+{"schema":"venture.operations-template.v1","template":"access-review","status":"blank-template-not-company-evidence","data":{"accounts":[],"row":{"system":null,"people_with_access":null,"mfa_reported":null,"last_reviewed":null,"finding":null}},"external_effects_authorized":false}

@@ -1,0 +1,114 @@
+# Apple Platform Engineering — Skill Pack Manifest
+
+- **Pack:** apple-platform-skill-pack
+- **Version:** 1
+- **Upstream:** Apple Agent System v1.0.0 (Apache-2.0)
+- **Runtime location (single source of truth):** the sealed Apple library of the installed
+  `software-engineering-control` app, `~/.kiro/crew/apps/software-engineering-control/apple/library/agent-system/skills/<name>/SKILL.md` on a default install
+- **Generated:** 2026-09-28
+- **Skills:** 97
+
+This is a definition-level inventory, generated from the kit directory listing
+(`*/SKILL.md`). The copy in the installed software-engineering-control app is authoritative: if this
+list and the runtime tree disagree, the runtime tree wins. Each name below is a
+directory under the runtime location that contains its own `SKILL.md`.
+
+## Skills
+
+- accessibility-audit
+- actor-isolation-review
+- agent-evaluation-design
+- analytics-event-planning
+- animation-design-review
+- app-intents
+- app-store-review-preparation
+- appkit-interoperability
+- architecture-decision-records
+- authentication-session-security
+- authorization
+- background-tasks
+- backup-and-restore
+- budget-enforcement
+- checkpoint-resume
+- component-api-review
+- context-summarization
+- database-schema-design
+- deep-link-routing
+- dependency-injection
+- dependency-review
+- design-token-governance
+- drag-and-drop
+- dynamic-type
+- edge-case-inventory
+- empty-loading-error-states
+- error-modeling
+- fault-injection
+- feature-flag-rollout-planning
+- file-ownership
+- file-photo-handling
+- form-validation-ux
+- handoff-validation
+- haptics
+- idempotency
+- incident-response
+- increased-contrast
+- independent-review
+- integration-testing
+- ipad-multitasking
+- jobs-queues
+- keychain
+- knowledge-source-update-review
+- localization
+- long-string-review
+- macos-commands-menus-toolbars-windows
+- mcp-permission-review
+- modularization
+- navigation-architecture
+- observability
+- offline-first-synchronization
+- openapi-contract-design
+- pagination
+- performance-testing
+- persistence-migration
+- platform-adaptation-review
+- pointer-hover
+- privacy-data-mapping
+- privacy-manifest-review
+- product-brief-creation
+- progress-delta-measurement
+- prompt-injection-handling
+- push-notification-integration
+- rate-limiting
+- redis-patterns
+- reduced-motion
+- release-rollback
+- reversible-migrations
+- rtl-review
+- screenshot-image-diff-review
+- search
+- secret-scanning
+- sendability-review
+- signing-notarization
+- snapshot-testing
+- state-management
+- state-modeling
+- storekit-2
+- structured-concurrency
+- swift-api-design
+- swift-package-design
+- swiftui-component-construction
+- switch-control-keyboard-access
+- task-graph-generation
+- testflight-readiness
+- threat-modeling
+- ui-testing
+- uikit-interoperability
+- unit-test-design
+- uploads
+- user-journey-mapping
+- user-story-acceptance-criteria-quality
+- visual-hierarchy-review
+- voiceover
+- watchos-interaction-constraints
+- widgets-and-timelines
+- worktree-isolation

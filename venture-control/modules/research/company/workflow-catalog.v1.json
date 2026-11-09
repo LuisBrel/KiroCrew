@@ -1,0 +1,28 @@
+{
+  "app": "venture-research",
+  "schema": "kirocrew.venture-suite.workflow-catalog.v1",
+  "status": "staged-not-scheduled",
+  "workflows": [
+    {
+      "id": "opportunity-discovery",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/opportunity-discovery.md",
+      "sourceTrigger": "schedule:weekly_or_founder_request",
+      "targetStatus": "staged"
+    },
+    {
+      "id": "research-brief",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/research-brief.md",
+      "sourceTrigger": "task:research_request",
+      "targetStatus": "staged"
+    },
+    {
+      "id": "venture-experiment",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/venture-experiment.md",
+      "sourceTrigger": "task:approved_experiment",
+      "targetStatus": "staged"
+    }
+  ]
+}

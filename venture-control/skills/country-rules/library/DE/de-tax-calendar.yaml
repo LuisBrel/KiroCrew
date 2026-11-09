@@ -1,0 +1,22 @@
+id: de-tax-calendar
+country: DE
+topic: tax-calendar
+applies_when: "a business registered in Germany plans its tax dates"
+rule: "VAT pre-return and payment by the 10th day after each period (UStG 18): the quarter by default, the month when last year's VAT was over EUR 9,000; the tax office may waive pre-returns at EUR 2,000 or less. A new business files monthly in its first two years, except that for 2021 to 2026 the expected tax decides (watch list). EU sales list for services to EU businesses by the 25th day after each quarter, to the BZSt (UStG 18a). Income tax prepayments on 10 March, 10 June, 10 September and 10 December (EStG 37). Annual returns seven months after the year end, later when an adviser files (AO 149). A small business under UStG 19 files no VAT pre-returns."
+official:
+  - "https://www.gesetze-im-internet.de/ustg_1980/__18.html"
+  - "https://www.gesetze-im-internet.de/ustg_1980/__18a.html"
+  - "https://www.gesetze-im-internet.de/estg/__37.html"
+  - "https://www.gesetze-im-internet.de/ao_1977/__149.html"
+explainer: []
+to_verify:
+  - "https://www.gesetze-im-internet.de/ustg_1980/__19.html"
+checked: 2026-11-08
+next_check: 2026-12-08
+status: in-force
+owner: knowledge-curator
+used_by:
+  - "invoicing-and-collections"
+  - "tax-calendar"
+  - "operations-review"
+ask_a_professional: "the Steuerberater, for the filing period, the extension and the annual deadlines that apply"

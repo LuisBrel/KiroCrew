@@ -1,0 +1,19 @@
+id: eu-late-payment
+country: EU
+topic: late-payment
+applies_when: "a business client pays late"
+rule: "The Late Payment Directive 2011/7/EU sets 30 days when no date was agreed and 60 days at most between businesses unless longer is expressly agreed and not grossly unfair, interest of at least the ECB rate plus 8 points, and at least EUR 40 compensation per invoice. National law may be stricter."
+official: []
+explainer: []
+to_verify:
+  - "https://eur-lex.europa.eu/eli/dir/2011/7/oj/eng"
+checked: null
+next_check: 2026-12-08
+status: pending
+owner: knowledge-curator
+used_by:
+  - "situation-advice"
+  - "contracts-and-ndas"
+  - "invoicing-and-collections"
+  - "collections"
+ask_a_professional: "before a formal claim"

@@ -1,0 +1,20 @@
+id: es-verifactu
+country: ES
+topic: e-invoices
+applies_when: "invoicing software used by a Spanish business"
+rule: "Invoicing software must meet the Verifactu rules: by law from 1 Jan 2027 for companies and 1 Jul 2027 for autonomos (RDL 15/2025). A delay to Oct 2028 was announced on 5 Oct 2026 and is not yet in the BOE."
+official:
+  - "https://sede.agenciatributaria.gob.es/Sede/iva/sistemas-informaticos-facturacion-verifactu/nota-informativa-ampliacion-plazo-adaptacion-facturacion.html"
+explainer:
+  - "https://www.infoautonomos.com/blog/hacienda-retrasa-entrada-vigor-verifactu/"
+  - "https://web.icam.es/se-retrasa-al-2027-la-entrada-en-vigor-de-verifactu-la-nueva-normativa-de-facturacion-electronica/"
+to_verify: []
+checked: 2026-11-08
+next_check: 2026-12-08
+status: pending
+owner: knowledge-curator
+used_by:
+  - "monthly-close"
+  - "company-setup"
+  - "invoicing-and-collections"
+ask_a_professional: "the gestor, once the BOE publishes the delay"

@@ -1,0 +1,10 @@
+{
+  "commitments": [],
+  "importedFinancialFacts": 0,
+  "knownMonthlyCost": "unknown",
+  "knownRunway": "unknown",
+  "scenarios": [],
+  "schema": "kirocrew.venture-finance.finance-register.v1",
+  "status": "unknown-by-default",
+  "targetRule": "No account, payment, commitment, or financial approval is admitted by this record."
+}

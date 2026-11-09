@@ -1,0 +1,25 @@
+{
+  "schema": "venture.finance-template.v1",
+  "template": "expenses",
+  "status": "blank-template-not-finance-evidence",
+  "record_schema": "venture.expenses.v1",
+  "data": {
+    "client": null,
+    "project": null,
+    "entries": []
+  },
+  "row_shapes": {
+    "entries": {
+      "date": null,
+      "supplier": null,
+      "what": null,
+      "net": null,
+      "tax": null,
+      "currency": null,
+      "receipt_ref": null,
+      "rebillable": null,
+      "status": null
+    }
+  },
+  "external_effects_authorized": false
+}

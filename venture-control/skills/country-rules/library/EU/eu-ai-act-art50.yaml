@@ -1,0 +1,22 @@
+id: eu-ai-act-art50
+country: EU
+topic: ai-transparency
+applies_when: "a chatbot or other AI system talks to people, or AI-made images, audio, video or public text are published"
+rule: "Since 2 Aug 2026 people must be told they are dealing with an AI system unless it is obvious; deepfakes are labelled; AI-generated text published to inform the public is disclosed unless a person reviewed it and took editorial responsibility. Generative systems mark their output in a machine-readable way (grace to 2 Dec 2026 for systems already on the market). The Digital Omnibus (Reg. 2026/1744) left Art. 50 unchanged."
+official:
+  - "https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-50"
+  - "https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng"
+explainer:
+  - "https://www.bakerbotts.com/thought-leadership/publications/2026/september/eu-ai-act-article-50-transparency-obligations-go-live"
+to_verify: []
+checked: 2026-11-08
+next_check: 2026-12-08
+status: in-force
+owner: knowledge-curator
+used_by:
+  - "code-of-conduct"
+  - "swe-handoff"
+  - "customer-support"
+  - "client-communication"
+  - "proposal-writing"
+ask_a_professional: "when a client's system makes decisions about people (it may be high-risk, not only Art. 50)"

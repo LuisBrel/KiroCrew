@@ -1,0 +1,20 @@
+id: es-tax-calendar
+country: ES
+topic: tax-calendar
+applies_when: "an autonomo registered in Spain plans its tax dates"
+rule: "Quarterly modelo 303 (IVA) and modelo 130 (IRPF prepayment) from the 1st to the 20th of April, July and October, and to 30 January for the fourth quarter; a direct debit closes on the 15th (in January a few days before the end). Modelo 349 (EU operations) in the same windows, monthly when EU operations pass EUR 50,000 in a quarter. Annual IVA summary modelo 390 in January. Income tax return modelo 100 from April to the end of June. A deadline on a non-working day moves to the next working day, as the AEAT calendar shows."
+official: []
+explainer:
+  - "https://gestoria247.com/blog/calendario-fiscal-autonomo-2026"
+to_verify:
+  - "https://sede.agenciatributaria.gob.es/Sede/presentacion-declaraciones-calendario-contribuyente.html"
+  - "https://sede.agenciatributaria.gob.es/Sede/procedimientoini/G414.shtml"
+checked: 2026-11-08
+next_check: 2026-12-08
+status: in-force
+owner: knowledge-curator
+used_by:
+  - "invoicing-and-collections"
+  - "tax-calendar"
+  - "operations-review"
+ask_a_professional: "the gestor, for whether modelo 130 is due when clients already withhold IRPF, and for the yearly calendar"

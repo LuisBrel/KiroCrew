@@ -1,0 +1,16 @@
+id: eu-sme-vat-exemption
+country: EU
+topic: vat
+applies_when: "a small business wants to use a small-business VAT exemption"
+rule: "Each country sets its own small-business exemption. Since 1 Jan 2025 a small business may also use another EU country's exemption under that country's conditions when its EU-wide turnover is at most EUR 100,000 and it registered for this in its home country first."
+official:
+  - "https://europa.eu/youreurope/business/taxation/vat/vat-exemptions/index_en.htm"
+explainer: []
+to_verify: []
+checked: 2026-11-08
+next_check: 2026-12-08
+status: in-force
+owner: knowledge-curator
+used_by:
+  - "company-setup"
+ask_a_professional: "before choosing or leaving an exemption"

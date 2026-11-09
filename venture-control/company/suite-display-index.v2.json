@@ -1,0 +1,1067 @@
+{
+  "schema": "venture.current-roster.v2",
+  "status": "source-declared-not-runtime",
+  "agents": [
+    {
+      "agentId": "venture-control-conductor",
+      "agentPath": "agents/venture-control-conductor.json",
+      "app": "venture-control",
+      "sourceApp": "venture-control",
+      "departmentId": "chief-of-staff",
+      "requestedCapabilityIds": [],
+      "toolBindingState": "unbound",
+      "targetStatus": "staged",
+      "skillRefs": [
+        "code-of-conduct",
+        "venture-control",
+        "venture-workspace",
+        "weekly-rituals",
+        "goal-decomposition",
+        "situation-advice",
+        "rules-library",
+        "client-folders"
+      ],
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "thinking",
+        "execute_bash",
+        "@kirocrew-dashboard/session_create",
+        "@kirocrew-dashboard/session_send",
+        "@kirocrew-dashboard/chat_tag_assign",
+        "@kirocrew-dashboard/chat_tag_create"
+      ],
+      "sourceSha256": "eb980f0be09e9812b8132bd63f9ed46165eac24713706f0ca1019c94333fdfa9"
+    },
+    {
+      "agentId": "chief-of-staff",
+      "agentPath": "agents/chief-of-staff.json",
+      "app": "venture-control",
+      "sourceApp": "venture-control",
+      "departmentId": "chief-of-staff",
+      "requestedCapabilityIds": [
+        "artifact-authoring",
+        "board-preparation",
+        "decision-analysis",
+        "knowledge-retrieval",
+        "portfolio-analysis",
+        "project-tracking",
+        "search"
+      ],
+      "toolBindingState": "unbound",
+      "targetStatus": "staged",
+      "skillRefs": [
+        "code-of-conduct",
+        "venture-workspace",
+        "goal-decomposition",
+        "weekly-rituals",
+        "situation-advice",
+        "rules-library",
+        "client-folders"
+      ],
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "thinking"
+      ],
+      "sourceSha256": "3cc192b5dff238c99db3ca54a571273902db9d685a8e7a5f029b52a5aa0790b8"
+    },
+    {
+      "agentId": "content-production-lead",
+      "agentPath": "agents/content-production-lead.json",
+      "app": "venture-control",
+      "sourceApp": "venture-control",
+      "departmentId": "content-production",
+      "requestedCapabilityIds": [
+        "artifact-authoring",
+        "board-preparation",
+        "browsing",
+        "content-drafting",
+        "distribution-planning",
+        "knowledge-retrieval",
+        "ocr",
+        "project-tracking",
+        "research-synthesis",
+        "search"
+      ],
+      "toolBindingState": "unbound",
+      "targetStatus": "staged",
+      "skillRefs": [
+        "code-of-conduct",
+        "content-production",
+        "weekly-rituals",
+        "outreach-planning"
+      ],
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "thinking",
+        "fs_write"
+      ],
+      "sourceSha256": "746a08f01ad4b723fe0d0bf1210e89d218986e673a06391b76fc2086cf249403"
+    },
+    {
+      "agentId": "final-verification-agent",
+      "agentPath": "agents/final-verification-agent.json",
+      "app": "venture-control",
+      "sourceApp": "venture-control",
+      "departmentId": "quality-risk",
+      "requestedCapabilityIds": [
+        "decision-analysis",
+        "knowledge-retrieval"
+      ],
+      "toolBindingState": "unbound",
+      "targetStatus": "staged",
+      "skillRefs": [
+        "code-of-conduct",
+        "venture-workspace",
+        "rules-library",
+        "situation-advice",
+        "swe-handoff",
+        "venture-security-review",
+        "proposal-writing",
+        "contracts-and-ndas"
+      ],
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "code",
+        "thinking",
+        "execute_bash"
+      ],
+      "sourceSha256": "5ace9f1bc46c31a37301c37ee4479fe17f71cdf8ca03f6a67efe94b9a4ce1cee"
+    },
+    {
+      "agentId": "growth-marketing-lead",
+      "agentPath": "agents/growth-marketing-lead.json",
+      "app": "venture-control",
+      "sourceApp": "venture-control",
+      "departmentId": "growth-marketing",
+      "requestedCapabilityIds": [
+        "browsing",
+        "content-drafting",
+        "distribution-planning",
+        "external-communication",
+        "external-publish",
+        "knowledge-retrieval",
+        "metrics-analysis",
+        "project-tracking",
+        "research-synthesis",
+        "search"
+      ],
+      "toolBindingState": "unbound",
+      "targetStatus": "staged",
+      "skillRefs": [
+        "code-of-conduct",
+        "content-production",
+        "outreach-planning"
+      ],
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "thinking"
+      ],
+      "sourceSha256": "06015a86cd1ff599fd470937ae8021f01eea9ff4ea9a4d21a75bac29353f6a4d"
+    },
+    {
+      "agentId": "incident-commander",
+      "agentPath": "agents/incident-commander.json",
+      "app": "venture-control",
+      "sourceApp": "venture-control",
+      "departmentId": "quality-risk",
+      "requestedCapabilityIds": [
+        "knowledge-retrieval",
+        "project-tracking"
+      ],
+      "toolBindingState": "unbound",
+      "targetStatus": "staged",
+      "skillRefs": [
+        "code-of-conduct",
+        "venture-workspace",
+        "situation-advice",
+        "swe-handoff",
+        "venture-security-review"
+      ],
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "code",
+        "thinking",
+        "execute_bash"
+      ],
+      "sourceSha256": "f263e6db11a0ec272d0a263ff5f3bfafed395f669e7dbc2092e3d7ac65977522"
+    },
+    {
+      "agentId": "knowledge-curator",
+      "agentPath": "agents/knowledge-curator.json",
+      "app": "venture-control",
+      "sourceApp": "venture-control",
+      "departmentId": "library",
+      "requestedCapabilityIds": [
+        "artifact-authoring",
+        "knowledge-retrieval",
+        "opportunity-scoring",
+        "project-tracking",
+        "research-synthesis"
+      ],
+      "toolBindingState": "unbound",
+      "targetStatus": "staged",
+      "skillRefs": [
+        "code-of-conduct",
+        "venture-workspace",
+        "rules-library",
+        "country-rules",
+        "opportunity-research",
+        "opportunity-scoring"
+      ],
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "thinking",
+        "fs_write"
+      ],
+      "sourceSha256": "63cc45c819d724fd79c849953aaa6da55359585c7236fe88c8419314a9723a8b"
+    },
+    {
+      "agentId": "security-privacy-reviewer",
+      "agentPath": "agents/security-privacy-reviewer.json",
+      "app": "venture-control",
+      "sourceApp": "venture-control",
+      "departmentId": "quality-risk",
+      "requestedCapabilityIds": [
+        "knowledge-retrieval",
+        "security-review"
+      ],
+      "toolBindingState": "unbound",
+      "targetStatus": "staged",
+      "skillRefs": [
+        "code-of-conduct",
+        "venture-workspace",
+        "rules-library",
+        "client-folders",
+        "swe-handoff",
+        "venture-security-review"
+      ],
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "code",
+        "thinking",
+        "execute_bash"
+      ],
+      "sourceSha256": "0414cfb58aa0bdf2df81e66149993d6f00e34cd3b06406057e06700c694e8eb6"
+    },
+    {
+      "agentId": "ux-researcher",
+      "agentPath": "agents/ux-researcher.json",
+      "app": "venture-control",
+      "sourceApp": "venture-control",
+      "departmentId": "product-design",
+      "requestedCapabilityIds": [
+        "apple-control-plane",
+        "apple-engineering",
+        "browsing",
+        "knowledge-retrieval",
+        "research-synthesis",
+        "search",
+        "secure-mcp-gateway"
+      ],
+      "toolBindingState": "unbound",
+      "targetStatus": "staged",
+      "skillRefs": [
+        "code-of-conduct",
+        "venture-workspace",
+        "swe-handoff",
+        "venture-security-review",
+        "apple-platform-skill-pack"
+      ],
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "thinking",
+        "web_fetch",
+        "web_search"
+      ],
+      "sourceSha256": "727cb9e74cdf2d3c7179a380b0a2c9e2f06e9166d47979867474e867e6774db0"
+    },
+    {
+      "agentId": "policy-compliance-reviewer",
+      "agentPath": "agents/policy-compliance-reviewer.json",
+      "app": "venture-control",
+      "sourceApp": "venture-control",
+      "departmentId": "chief-of-staff",
+      "requestedCapabilityIds": [
+        "decision-analysis",
+        "knowledge-retrieval",
+        "security-review"
+      ],
+      "toolBindingState": "unbound",
+      "targetStatus": "staged",
+      "skillRefs": [
+        "code-of-conduct",
+        "venture-workspace",
+        "venture-security-review",
+        "rules-library",
+        "country-rules",
+        "situation-advice",
+        "client-checks",
+        "outreach-planning"
+      ],
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "code",
+        "thinking",
+        "execute_bash"
+      ],
+      "sourceSha256": "8bbe4c1dca387b25d1b018ceed17ffa731e19910b9a83c21fbe14a689e388557"
+    },
+    {
+      "agentId": "client-delivery-lead",
+      "agentPath": "agents/client-delivery-lead.json",
+      "app": "venture-control",
+      "sourceApp": "venture-control",
+      "departmentId": "business-clients",
+      "requestedCapabilityIds": [
+        "artifact-authoring",
+        "content-drafting",
+        "external-communication",
+        "knowledge-retrieval",
+        "project-tracking"
+      ],
+      "toolBindingState": "unbound",
+      "targetStatus": "staged",
+      "skillRefs": [
+        "code-of-conduct",
+        "venture-workspace",
+        "client-folders",
+        "contracts-and-ndas",
+        "client-communication",
+        "invoicing-and-collections"
+      ],
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "thinking",
+        "fs_write"
+      ],
+      "sourceSha256": "b6ec7b4a22bbdec85d204d8d48ebd6e3e603ad29df376f24ae33a38c12ca3d14"
+    },
+    {
+      "agentId": "research-opportunity-lead",
+      "agentPath": "modules/research/agents/research-opportunity-lead.json",
+      "app": "venture-control",
+      "sourceApp": "venture-control",
+      "departmentId": "research-opportunity",
+      "requestedCapabilityIds": [
+        "artifact-authoring",
+        "browsing",
+        "knowledge-retrieval",
+        "ocr",
+        "opportunity-scoring",
+        "project-tracking",
+        "research-synthesis",
+        "search"
+      ],
+      "toolBindingState": "unbound",
+      "targetStatus": "staged",
+      "skillRefs": [
+        "code-of-conduct",
+        "venture-research",
+        "opportunity-research",
+        "opportunity-scoring",
+        "rules-library"
+      ],
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "thinking",
+        "web_fetch",
+        "web_search"
+      ],
+      "sourceSha256": "bf01d93cce88796d44095a444752e2e0668d891cdc5aa07b34252a5c55b0604c"
+    },
+    {
+      "agentId": "finance-lead",
+      "agentPath": "modules/finance/agents/finance-lead.json",
+      "app": "venture-control",
+      "sourceApp": "venture-control",
+      "departmentId": "finance",
+      "requestedCapabilityIds": [
+        "artifact-authoring",
+        "financial-commitment",
+        "financial-modeling",
+        "knowledge-retrieval",
+        "metrics-analysis",
+        "portfolio-analysis",
+        "project-tracking"
+      ],
+      "toolBindingState": "unbound",
+      "targetStatus": "staged",
+      "skillRefs": [
+        "code-of-conduct",
+        "financial-analysis",
+        "venture-finance",
+        "rules-library",
+        "country-rules",
+        "situation-advice",
+        "offer-design",
+        "invoicing-and-collections"
+      ],
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "thinking"
+      ],
+      "sourceSha256": "86e0c00adcce2460771c495d3e143d2f49d9ed4e5d05dc9294258aca92e7e02e"
+    },
+    {
+      "agentId": "sales-lead",
+      "agentPath": "agents/sales-lead.json",
+      "app": "venture-control",
+      "sourceApp": "venture-control",
+      "departmentId": "sales",
+      "requestedCapabilityIds": [
+        "artifact-authoring",
+        "content-drafting",
+        "distribution-planning",
+        "external-communication",
+        "financial-modeling",
+        "knowledge-retrieval",
+        "metrics-analysis",
+        "project-tracking"
+      ],
+      "toolBindingState": "unbound",
+      "targetStatus": "staged",
+      "skillRefs": [
+        "code-of-conduct",
+        "venture-workspace",
+        "outreach-planning",
+        "financial-analysis",
+        "client-folders",
+        "offer-design",
+        "proposal-writing",
+        "contracts-and-ndas",
+        "client-checks",
+        "client-communication",
+        "lead-finding"
+      ],
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "thinking",
+        "fs_write"
+      ],
+      "sourceSha256": "8569b82431a4c896f58e68edf3a66dfa9600b0c8032931a9ba6885a7cd17ebce"
+    },
+    {
+      "agentId": "customer-success-lead",
+      "agentPath": "agents/customer-success-lead.json",
+      "app": "venture-control",
+      "sourceApp": "venture-control",
+      "departmentId": "customer-success",
+      "requestedCapabilityIds": [
+        "artifact-authoring",
+        "content-drafting",
+        "external-communication",
+        "knowledge-retrieval",
+        "project-tracking"
+      ],
+      "toolBindingState": "unbound",
+      "targetStatus": "staged",
+      "skillRefs": [
+        "code-of-conduct",
+        "venture-workspace",
+        "content-production",
+        "client-folders",
+        "client-communication",
+        "invoicing-and-collections"
+      ],
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "thinking",
+        "fs_write"
+      ],
+      "sourceSha256": "11ef09b49118ea73032e28cf4e26fff79073aafeb6954c22a544c6240b40bd8d"
+    },
+    {
+      "agentId": "legal-contracts-reviewer",
+      "agentPath": "agents/legal-contracts-reviewer.json",
+      "app": "venture-control",
+      "sourceApp": "venture-control",
+      "departmentId": "legal-contracts",
+      "requestedCapabilityIds": [
+        "artifact-authoring",
+        "decision-analysis",
+        "knowledge-retrieval",
+        "security-review"
+      ],
+      "toolBindingState": "unbound",
+      "targetStatus": "staged",
+      "skillRefs": [
+        "code-of-conduct",
+        "venture-workspace",
+        "venture-security-review",
+        "rules-library",
+        "country-rules",
+        "situation-advice",
+        "contracts-and-ndas"
+      ],
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "thinking",
+        "fs_write"
+      ],
+      "sourceSha256": "d593a845d9c03a30fd462b081bb45d9e87babc349509bf3ad53adac97687579d"
+    },
+    {
+      "agentId": "bookkeeping-lead",
+      "agentPath": "agents/bookkeeping-lead.json",
+      "app": "venture-control",
+      "sourceApp": "venture-control",
+      "departmentId": "finance",
+      "requestedCapabilityIds": [
+        "artifact-authoring",
+        "external-communication",
+        "financial-modeling",
+        "knowledge-retrieval",
+        "project-tracking"
+      ],
+      "toolBindingState": "unbound",
+      "targetStatus": "staged",
+      "skillRefs": [
+        "code-of-conduct",
+        "venture-workspace",
+        "venture-finance",
+        "rules-library",
+        "country-rules",
+        "client-folders",
+        "invoicing-and-collections"
+      ],
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "thinking",
+        "fs_write"
+      ],
+      "sourceSha256": "bf5b5eff8df68de84e755457ee9998037ad1ccc79480157762064ff98d8b0e46"
+    },
+    {
+      "agentId": "operations-admin-lead",
+      "agentPath": "agents/operations-admin-lead.json",
+      "app": "venture-control",
+      "sourceApp": "venture-control",
+      "departmentId": "operations-admin",
+      "requestedCapabilityIds": [
+        "artifact-authoring",
+        "decision-analysis",
+        "knowledge-retrieval",
+        "project-tracking",
+        "security-review"
+      ],
+      "toolBindingState": "unbound",
+      "targetStatus": "staged",
+      "skillRefs": [
+        "code-of-conduct",
+        "venture-workspace",
+        "company-setup",
+        "rules-library",
+        "country-rules",
+        "invoicing-and-collections"
+      ],
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "thinking",
+        "fs_write"
+      ],
+      "sourceSha256": "46c2e05a193af6feeeff60d5e607e45632ab8b3753151f82e5c8461648b818a7"
+    },
+    {
+      "agentId": "people-contractors-lead",
+      "agentPath": "agents/people-contractors-lead.json",
+      "app": "venture-control",
+      "sourceApp": "venture-control",
+      "departmentId": "people-contractors",
+      "requestedCapabilityIds": [
+        "artifact-authoring",
+        "content-drafting",
+        "decision-analysis",
+        "knowledge-retrieval",
+        "project-tracking"
+      ],
+      "toolBindingState": "unbound",
+      "targetStatus": "staged",
+      "skillRefs": [
+        "code-of-conduct",
+        "venture-workspace",
+        "contractor-management",
+        "contracts-and-ndas"
+      ],
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "thinking",
+        "fs_write"
+      ],
+      "sourceSha256": "ec9523678af06c19641f3b93c1385774e30a5478b4ceb7daf045dbea278aa00d"
+    },
+    {
+      "agentId": "data-metrics-lead",
+      "agentPath": "agents/data-metrics-lead.json",
+      "app": "venture-control",
+      "sourceApp": "venture-control",
+      "departmentId": "data-metrics",
+      "requestedCapabilityIds": [
+        "artifact-authoring",
+        "decision-analysis",
+        "knowledge-retrieval",
+        "metrics-analysis",
+        "project-tracking"
+      ],
+      "toolBindingState": "unbound",
+      "targetStatus": "staged",
+      "skillRefs": [
+        "code-of-conduct",
+        "venture-workspace",
+        "company-metrics"
+      ],
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "thinking",
+        "fs_write"
+      ],
+      "sourceSha256": "0ccdff986f879071bdc5e380960f8df29259e17695ccc391b76661b1acd9d9d0"
+    },
+    {
+      "agentId": "product-lead",
+      "agentPath": "agents/product-lead.json",
+      "app": "venture-control",
+      "sourceApp": "venture-control",
+      "departmentId": "product-design",
+      "requestedCapabilityIds": [
+        "apple-control-plane",
+        "apple-engineering",
+        "decision-analysis",
+        "knowledge-retrieval",
+        "project-tracking",
+        "secure-mcp-gateway"
+      ],
+      "toolBindingState": "unbound",
+      "targetStatus": "staged",
+      "skillRefs": [
+        "code-of-conduct",
+        "venture-workspace",
+        "swe-handoff",
+        "venture-security-review",
+        "client-folders",
+        "proposal-writing",
+        "apple-platform-skill-pack"
+      ],
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "thinking",
+        "fs_write"
+      ],
+      "sourceSha256": "ae8339232c6c34d9a26559d8fe2044032270345b4bcee9fc443e479502600ccd"
+    },
+    {
+      "agentId": "product-designer",
+      "agentPath": "agents/product-designer.json",
+      "app": "venture-control",
+      "sourceApp": "venture-control",
+      "departmentId": "product-design",
+      "requestedCapabilityIds": [
+        "artifact-authoring",
+        "content-drafting",
+        "decision-analysis",
+        "knowledge-retrieval",
+        "security-review"
+      ],
+      "toolBindingState": "unbound",
+      "targetStatus": "staged",
+      "skillRefs": [
+        "code-of-conduct",
+        "venture-workspace",
+        "swe-handoff",
+        "venture-security-review",
+        "apple-platform-skill-pack"
+      ],
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "thinking",
+        "fs_write"
+      ],
+      "sourceSha256": "66f35f01100fc5f54486096ae81c50dfc8992742bf624a0bc352ee5f2fef66f8"
+    },
+    {
+      "agentId": "lead-researcher",
+      "agentPath": "agents/lead-researcher.json",
+      "app": "venture-control",
+      "sourceApp": "venture-control",
+      "departmentId": "sales",
+      "requestedCapabilityIds": [
+        "browsing",
+        "knowledge-retrieval",
+        "research-synthesis",
+        "search"
+      ],
+      "toolBindingState": "unbound",
+      "targetStatus": "staged",
+      "skillRefs": [
+        "code-of-conduct",
+        "venture-workspace",
+        "outreach-planning",
+        "venture-security-review",
+        "offer-design",
+        "client-checks",
+        "lead-finding"
+      ],
+      "declaredToolAccess": [
+        "fs_read",
+        "grep",
+        "glob",
+        "thinking",
+        "web_fetch",
+        "web_search"
+      ],
+      "sourceSha256": "ce7a9762492c2a3bbb617b8d38d85703a9e732d003ee12700a1af975419859c9"
+    }
+  ],
+  "workflows": [
+    {
+      "app": "venture-control",
+      "id": "daily-operations",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/daily-operations.md",
+      "sourceTrigger": "schedule:daily",
+      "targetStatus": "staged",
+      "sourceApp": "venture-control"
+    },
+    {
+      "app": "venture-control",
+      "id": "linkedin-publishing",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/linkedin-publishing.md",
+      "sourceTrigger": "task:approved_post_brief",
+      "targetStatus": "staged",
+      "sourceApp": "venture-control"
+    },
+    {
+      "app": "venture-control",
+      "id": "ritual:incident-escalation",
+      "scheduleState": "not-created",
+      "sopPath": "sops/rituals/incident-escalation.md",
+      "sourceTrigger": "manual-founder-or-approved-task",
+      "targetStatus": "staged",
+      "sourceApp": "venture-control"
+    },
+    {
+      "app": "venture-control",
+      "id": "ritual:morning-brief",
+      "scheduleState": "not-created",
+      "sopPath": "sops/rituals/morning-brief.md",
+      "sourceTrigger": "manual-founder-or-approved-task",
+      "targetStatus": "staged",
+      "sourceApp": "venture-control"
+    },
+    {
+      "app": "venture-control",
+      "id": "sales-pipeline",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/sales-pipeline.md",
+      "sourceTrigger": "task:approved_offer_work",
+      "targetStatus": "staged",
+      "sourceApp": "venture-control"
+    },
+    {
+      "app": "venture-control",
+      "id": "weekly-board",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/weekly-board.md",
+      "sourceTrigger": "schedule:weekly",
+      "targetStatus": "staged",
+      "sourceApp": "venture-control"
+    },
+    {
+      "app": "venture-control",
+      "id": "customer-support",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/customer-support.md",
+      "sourceTrigger": "task:support_request",
+      "targetStatus": "staged",
+      "sourceApp": "venture-control"
+    },
+    {
+      "app": "venture-control",
+      "id": "contract-review",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/contract-review.md",
+      "sourceTrigger": "task:contract_review_request",
+      "targetStatus": "staged",
+      "sourceApp": "venture-control"
+    },
+    {
+      "app": "venture-control",
+      "id": "data-subject-request",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/data-subject-request.md",
+      "sourceTrigger": "task:data_subject_request",
+      "targetStatus": "staged",
+      "sourceApp": "venture-control"
+    },
+    {
+      "app": "venture-control",
+      "id": "vendor-review",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/vendor-review.md",
+      "sourceTrigger": "schedule:quarterly",
+      "targetStatus": "staged",
+      "sourceApp": "venture-control"
+    },
+    {
+      "app": "venture-control",
+      "id": "opportunity-discovery",
+      "scheduleState": "not-created",
+      "sopPath": "modules/research/sops/workflows/opportunity-discovery.md",
+      "sourceTrigger": "schedule:weekly_or_founder_request",
+      "targetStatus": "staged",
+      "sourceApp": "venture-research"
+    },
+    {
+      "app": "venture-control",
+      "id": "research-brief",
+      "scheduleState": "not-created",
+      "sopPath": "modules/research/sops/workflows/research-brief.md",
+      "sourceTrigger": "task:research_request",
+      "targetStatus": "staged",
+      "sourceApp": "venture-research"
+    },
+    {
+      "app": "venture-control",
+      "id": "venture-experiment",
+      "scheduleState": "not-created",
+      "sopPath": "modules/research/sops/workflows/venture-experiment.md",
+      "sourceTrigger": "task:approved_experiment",
+      "targetStatus": "staged",
+      "sourceApp": "venture-research"
+    },
+    {
+      "app": "venture-control",
+      "id": "monthly-close",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/monthly-close.md",
+      "sourceTrigger": "schedule:monthly",
+      "targetStatus": "staged",
+      "sourceApp": "venture-control"
+    },
+    {
+      "app": "venture-control",
+      "id": "client-delivery",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/client-delivery.md",
+      "sourceTrigger": "task:client_engagement",
+      "targetStatus": "staged",
+      "sourceApp": "venture-control"
+    },
+    {
+      "app": "venture-control",
+      "id": "operations-review",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/operations-review.md",
+      "sourceTrigger": "schedule:monthly",
+      "targetStatus": "staged",
+      "sourceApp": "venture-control"
+    },
+    {
+      "app": "venture-control",
+      "id": "contractor-engagement",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/contractor-engagement.md",
+      "sourceTrigger": "task:contractor_engagement",
+      "targetStatus": "staged",
+      "sourceApp": "venture-control"
+    },
+    {
+      "app": "venture-control",
+      "id": "metrics-review",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/metrics-review.md",
+      "sourceTrigger": "schedule:monthly",
+      "targetStatus": "staged",
+      "sourceApp": "venture-control"
+    },
+    {
+      "app": "venture-control",
+      "id": "situation-advice",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/situation-advice.md",
+      "sourceTrigger": "task:situation_advice",
+      "targetStatus": "staged",
+      "sourceApp": "venture-control"
+    },
+    {
+      "app": "venture-control",
+      "id": "library-refresh",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/library-refresh.md",
+      "sourceTrigger": "schedule:monthly",
+      "targetStatus": "staged",
+      "sourceApp": "venture-control"
+    },
+    {
+      "app": "venture-control",
+      "id": "company-setup",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/company-setup.md",
+      "sourceTrigger": "task:company_setup",
+      "targetStatus": "staged",
+      "sourceApp": "venture-control"
+    },
+    {
+      "app": "venture-control",
+      "id": "offer-design",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/offer-design.md",
+      "sourceTrigger": "task:offer_design",
+      "targetStatus": "staged",
+      "sourceApp": "venture-control"
+    },
+    {
+      "app": "venture-control",
+      "id": "discovery-call",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/discovery-call.md",
+      "sourceTrigger": "task:discovery_call",
+      "targetStatus": "staged",
+      "sourceApp": "venture-control"
+    },
+    {
+      "app": "venture-control",
+      "id": "proposal",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/proposal.md",
+      "sourceTrigger": "task:proposal",
+      "targetStatus": "staged",
+      "sourceApp": "venture-control"
+    },
+    {
+      "app": "venture-control",
+      "id": "nda",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/nda.md",
+      "sourceTrigger": "task:nda_request",
+      "targetStatus": "staged",
+      "sourceApp": "venture-control"
+    },
+    {
+      "app": "venture-control",
+      "id": "client-onboarding",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/client-onboarding.md",
+      "sourceTrigger": "task:client_onboarding",
+      "targetStatus": "staged",
+      "sourceApp": "venture-control"
+    },
+    {
+      "app": "venture-control",
+      "id": "change-request",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/change-request.md",
+      "sourceTrigger": "task:change_request",
+      "targetStatus": "staged",
+      "sourceApp": "venture-control"
+    },
+    {
+      "app": "venture-control",
+      "id": "lead-finding",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/lead-finding.md",
+      "sourceTrigger": "task:lead_finding",
+      "targetStatus": "staged",
+      "sourceApp": "venture-control"
+    },
+    {
+      "app": "venture-control",
+      "id": "outreach-campaign",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/outreach-campaign.md",
+      "sourceTrigger": "task:outreach_campaign",
+      "targetStatus": "staged",
+      "sourceApp": "venture-control"
+    },
+    {
+      "app": "venture-control",
+      "id": "tax-calendar",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/tax-calendar.md",
+      "sourceTrigger": "schedule:monthly",
+      "targetStatus": "staged",
+      "sourceApp": "venture-control"
+    },
+    {
+      "app": "venture-control",
+      "id": "acceptance-and-invoice",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/acceptance-and-invoice.md",
+      "sourceTrigger": "task:acceptance_and_invoice",
+      "targetStatus": "staged",
+      "sourceApp": "venture-control"
+    },
+    {
+      "app": "venture-control",
+      "id": "collections",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/collections.md",
+      "sourceTrigger": "schedule:weekly",
+      "targetStatus": "staged",
+      "sourceApp": "venture-control"
+    },
+    {
+      "app": "venture-control",
+      "id": "retainers-and-referrals",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/retainers-and-referrals.md",
+      "sourceTrigger": "schedule:monthly",
+      "targetStatus": "staged",
+      "sourceApp": "venture-control"
+    },
+    {
+      "app": "venture-control",
+      "id": "client-offboarding",
+      "scheduleState": "not-created",
+      "sopPath": "sops/workflows/client-offboarding.md",
+      "sourceTrigger": "task:client_offboarding",
+      "targetStatus": "staged",
+      "sourceApp": "venture-control"
+    }
+  ],
+  "runtimeStateSource": "KiroCrew native team readback"
+}

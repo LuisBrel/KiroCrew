@@ -1,0 +1,20 @@
+id: de-records
+country: DE
+topic: records
+applies_when: "keeping business records in Germany"
+rule: "Invoices and accounting vouchers are kept 8 years; books, annual accounts and inventories 10 years (AO 147)."
+official: []
+explainer:
+  - "https://maier-steuerberater.de/steuerliche-aufbewahrungsfristen-2026-8-oder-10-jahre-was-sich-geaendert-hat/"
+to_verify:
+  - "https://www.gesetze-im-internet.de/ao_1977/__147.html"
+checked: 2026-11-08
+next_check: 2026-12-08
+status: in-force
+owner: knowledge-curator
+used_by:
+  - "client-folders"
+  - "monthly-close"
+  - "company-setup"
+  - "client-offboarding"
+ask_a_professional: "the Steuerberater, before deleting anything older than 6 years"

@@ -1,0 +1,29 @@
+{
+  "schema": "venture.weekly-plan-template.v1",
+  "template": "weekly-plan",
+  "status": "blank-template-not-pipeline-evidence",
+  "record_schema": "venture.weekly-plan.v1",
+  "data": {
+    "week": null,
+    "hours_available": null,
+    "job_hours_per_day": {},
+    "blocks": [],
+    "flags": [],
+    "last_week_numbers": {}
+  },
+  "row_shapes": {
+    "blocks": {
+      "block": null,
+      "hours": null,
+      "tasks": [],
+      "due": null
+    },
+    "flags": {
+      "day": null,
+      "job_hours": null,
+      "business_hours": null,
+      "rule": null
+    }
+  },
+  "external_effects_authorized": false
+}

@@ -1,0 +1,28 @@
+{
+  "app": "venture-finance",
+  "roles": [
+    {
+      "agentId": "finance-lead",
+      "departmentId": "finance",
+      "legacyHarnessIntent": "studio-finance-gemma-deep-review",
+      "legacyModelIntent": "gemma-deep-review",
+      "legacyRoomIntent": "#finance",
+      "requiredReadback": [
+        "external_action_denial_canary",
+        "no_effect_canary",
+        "positive_local_read_only_canary",
+        "room_context_readback",
+        "runtime_identity_readback",
+        "skills_tools_mcp_readback",
+        "stop_cleanup_receipt",
+        "workspace_boundary_readback"
+      ],
+      "targetModelSelection": "unknown-until-core-readback",
+      "targetStatus": "staged",
+      "targetToolBindings": "unbound"
+    }
+  ],
+  "schema": "kirocrew.venture-suite.role-intents.v1",
+  "status": "legacy-intent-not-core-selection",
+  "targetRule": "Legacy model/harness/room fields are not a selected KiroCrew model, tool, workspace, or room."
+}

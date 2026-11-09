@@ -1,0 +1,18 @@
+id: de-vat-non-eu-clients
+country: DE
+topic: vat
+applies_when: "a German business invoices a business client outside the EU"
+rule: "The service is taxed where the client is (UStG 3a(2)), so no German VAT is charged; the invoice notes that the recipient owes the tax, and the business keeps proof that the client is a business."
+official: []
+explainer:
+  - "https://www.ihk.de/darmstadt/produktmarken/international/steuern-im-aussenwirtschaftsverkehr/steuern-drittlaender/besteuerung-von-dienstleistungen-an-unternehmenskunden-im-dritt-2539618"
+to_verify:
+  - "https://www.gesetze-im-internet.de/ustg_1980/__3a.html"
+checked: 2026-11-08
+next_check: 2026-12-08
+status: in-force
+owner: knowledge-curator
+used_by:
+  - "monthly-close"
+  - "invoicing-and-collections"
+ask_a_professional: "the Steuerberater, for the first such invoice"

@@ -1,0 +1,17 @@
+id: eu-accessibility-act
+country: EU
+topic: accessibility
+applies_when: "building or running a consumer-facing website, app, shop or service in the EU"
+rule: "Since 28 Jun 2025 listed consumer products and services (online shops, banking, e-books, passenger transport and others) must be accessible. A microenterprise providing services (fewer than 10 people and turnover or balance sheet up to EUR 2 million) is exempt for its own services, but a client's service may still be in scope, and the packet then carries accessibility criteria."
+official:
+  - "https://eur-lex.europa.eu/EN/legal-content/summary/accessibility-of-products-and-services.html"
+explainer:
+  - "https://accessible.org/counts-as-microenterprise-under-eaa/"
+to_verify: []
+checked: 2026-11-08
+next_check: 2026-12-08
+status: in-force
+owner: knowledge-curator
+used_by:
+  - "swe-handoff"
+ask_a_professional: "when the client is not sure its service is on the list"

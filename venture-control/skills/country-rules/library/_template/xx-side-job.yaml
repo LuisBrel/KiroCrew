@@ -1,0 +1,16 @@
+# Template entry. Copy library/_template/ to library/<CC>/, rename this file to <cc>-side-job.yaml and
+# set id and country. The entry answers: running the business next to a job: employer, hours, leave, social security.
+id: xx-side-job
+country: XX
+topic: side-job
+applies_when: null
+rule: null
+official: []
+explainer: []
+to_verify: []
+checked: null
+next_check: null
+status: pending
+owner: knowledge-curator
+used_by: []
+ask_a_professional: null

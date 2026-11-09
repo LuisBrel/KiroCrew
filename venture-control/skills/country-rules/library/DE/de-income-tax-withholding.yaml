@@ -1,0 +1,17 @@
+id: de-income-tax-withholding
+country: DE
+topic: income-tax-withholding
+applies_when: "invoicing a German client"
+rule: "No income tax is withheld on the invoice. The business pays income tax itself, by the advance payments the Finanzamt sets, and sets money aside for them."
+official: []
+explainer: []
+to_verify:
+  - "https://www.gesetze-im-internet.de/estg/__37.html"
+checked: null
+next_check: 2026-12-08
+status: pending
+owner: knowledge-curator
+used_by:
+  - "monthly-close"
+  - "company-setup"
+ask_a_professional: "the Steuerberater, for the size of the reserve"

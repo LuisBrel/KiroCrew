@@ -1,0 +1,17 @@
+id: es-authorities
+country: ES
+topic: authorities
+applies_when: "finding who is responsible in Spain"
+rule: "AEAT (tax), TGSS through Importass (Social Security), SEPE (employment) and AEPD (data protection)."
+official:
+  - "https://portal.seg-social.gob.es/wps/portal/importass/importass/Categorias/Altas,+bajas+y+modificaciones/Altas+y+afiliacion+de+trabajadores/Alta_trabajo_autonomo"
+  - "https://www.aepd.es/derechos-y-deberes/cumple-tus-deberes/directrices-de-aplicacion/pymes"
+explainer: []
+to_verify: []
+checked: 2026-11-08
+next_check: 2026-12-08
+status: in-force
+owner: knowledge-curator
+used_by:
+  - "company-setup"
+ask_a_professional: "never; this is a list of places"

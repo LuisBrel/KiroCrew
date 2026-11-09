@@ -55,6 +55,14 @@ research-studio) and its `README.md`.
 
 ## Per app
 
+- `venture-control/` is ONE installable package (display name Venture) with
+  Research and Finance as internal modules under `modules/`. The package ships
+  23 agents (its conductor and 22 specialist roles), 30 skills and 34 SOPs.
+
+-  is ONE installable package (display name Venture) with
+  Research and Finance as internal modules under . The package ships
+  23 agents (its conductor and 22 specialist roles), 30 skills and 34 SOPs.
+
 - `research-studio/` is single-operator software: start from its `AGENTS.md`
   reading order, keep installation, live model calls, Docker execution, external
   network jobs and publication as separate operator-authorized actions, and never

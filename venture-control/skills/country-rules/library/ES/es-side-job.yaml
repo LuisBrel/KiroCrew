@@ -1,0 +1,18 @@
+id: es-side-job
+country: ES
+topic: side-job
+applies_when: "running the business next to a job in Spain"
+rule: "Allowed. Register in RETA even with a job (pluriactividad); excess contributions are refunded at 50%; sick-pay cover in RETA is optional; choose either the flat rate or the pluriactividad benefits. The employer may forbid unfair competition, and a full-dedication pact only against extra pay (ET art. 21)."
+official:
+  - "https://portal.seg-social.gob.es/wps/portal/importass/importass/Colectivos/Trabajo+Autonomo/guia"
+explainer:
+  - "https://www.conceptosjuridicos.com/articulos/estatuto-de-los-trabajadores-articulo-21/"
+to_verify: []
+checked: 2026-11-08
+next_check: 2026-12-08
+status: in-force
+owner: knowledge-curator
+used_by:
+  - "company-setup"
+  - "code-of-conduct"
+ask_a_professional: "an employment lawyer, when a clause limits side work"

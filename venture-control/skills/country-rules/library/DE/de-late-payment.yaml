@@ -1,0 +1,22 @@
+id: de-late-payment
+country: DE
+topic: late-payment
+applies_when: "a German business client pays late"
+rule: "The client is in default 30 days after the due date and receipt of the invoice at the latest; default interest is the base rate plus 9 points (10.52% since 1 Jul 2026, base rate 1.52%), plus a EUR 40 flat fee."
+official: []
+explainer:
+  - "https://kostenlose-erechnung.de/ratgeber/verzugszinsen-b2b-40-euro-pauschale/"
+  - "https://www.ihk.de/darmstadt/produktmarken/beraten-und-informieren/festigung-wachstum/geschaeftsbeziehungen/forderung-und-mahnung/aktueller-verzugszinssatz-2553288"
+to_verify:
+  - "https://www.gesetze-im-internet.de/bgb/__286.html"
+  - "https://www.gesetze-im-internet.de/bgb/__288.html"
+checked: 2026-11-08
+next_check: 2026-12-08
+status: in-force
+owner: knowledge-curator
+used_by:
+  - "situation-advice"
+  - "contracts-and-ndas"
+  - "invoicing-and-collections"
+  - "collections"
+ask_a_professional: "a lawyer, before a court order for payment (Mahnbescheid)"
