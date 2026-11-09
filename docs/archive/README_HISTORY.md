@@ -21,7 +21,7 @@ installed acceptance remains a future gate.
 
 The implementation kit (`tools/venture_single_package/`) has since been removed
 from this repository, because its payload is applied; the source verifier
-[`tools/verify_single_venture.py`](../../tools/verify_single_venture.py) remains. The
+[`tools/verify_single_venture.py`](#) remains. The
 **[local completion handoff](SINGLE_VENTURE_LOCAL_HANDOFF.md)** records how the kit
 was pulled, built, published and migrated.
 
@@ -75,7 +75,7 @@ checkouts. Being ignored inside Git is no longer sufficient. The managed referen
 entry automatically includes this app checkout's root in its boundary checks.
 No existing user file was automatically moved, cleaned or deleted.
 
-The [Venture Research component](../../venture-control/modules/research/research_improvement/README.md)
+The [Venture Research component](#)
 now has storage reservations/quotas/headroom checks; finite managed execution;
 CPU/RSS/I/O and optional GPU telemetry; sealed file/source/timeline identities;
 protected baseline/finalist pins; and exact-plan quarantine, restore and purge.

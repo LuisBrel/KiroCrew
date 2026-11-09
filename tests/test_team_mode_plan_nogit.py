@@ -108,7 +108,7 @@ def test_exclusion_is_exact_and_learning_hub_only():
     assert not M.excluded('learning-hub', PurePosixPath('learning-protocol/inputs/a.json'))
     assert not M.excluded('learning-hub', PurePosixPath(JOURNAL + '.bak'))
     assert not M.excluded('learning-hub', PurePosixPath('learning-protocol/knowledge/german-a1-b2/lexicon.json'))
-    assert not M.excluded('venture-control', PurePosixPath('learning-protocol/input/a.json'))
+    assert not M.excluded('software-engineering-control', PurePosixPath('learning-protocol/input/a.json'))
 
 
 def test_exclusions_mirror_the_learning_hub_install_candidate():
@@ -134,7 +134,7 @@ def _link_dir(target, link, monkeypatch):
 
 
 def test_candidate_never_writes_into_the_apps_agents_folder(monkeypatch, tmp_path):
-    root = tmp_path / 'venture-control'
+    root = tmp_path / 'learning-hub'
     (root / 'agents').mkdir(parents=True)
     (root / 'agents/lead.json').write_bytes(b'{}\n')
     before = sorted(p.relative_to(root).as_posix() for p in root.rglob('*'))
@@ -144,7 +144,7 @@ def test_candidate_never_writes_into_the_apps_agents_folder(monkeypatch, tmp_pat
         {'file_modes': {}}, {'agents/lead.json': b'PROJECTED\n', 'app.json': b'{}\n'}))
     try:
         with pytest.raises(ValueError, match='symlink or junction'):
-            M.prepare(tmp_path, 'venture-control', 'candidate')
+            M.prepare(tmp_path, 'learning-hub', 'candidate')
         after = sorted(p.relative_to(root).as_posix() for p in (root / 'agents').rglob('*'))
         assert after == ['agents/lead.json'] and (root / 'agents/lead.json').read_bytes() == b'{}\n'
         assert before == ['agents', 'agents/lead.json']
@@ -184,9 +184,9 @@ def test_the_shipped_software_engineering_control_prompts_project(fake):
 
 
 def test_an_empty_contract_is_refused(fake):
-    fake(Tree('venture-control', {
-        'app.json': json.dumps({'name': 'venture-control', 'agents': ['agents/lead.json']}).encode(),
+    fake(Tree('learning-hub', {
+        'app.json': json.dumps({'name': 'learning-hub', 'agents': ['agents/lead.json']}).encode(),
         'agents/lead.json': agent('lead', 'Lead rules'),
     }, contract=''))
     with pytest.raises(ValueError, match='incomplete'):
-        M.plan(APPS, 'venture-control')
+        M.plan(APPS, 'learning-hub')

@@ -72,7 +72,6 @@ ALLOWED = {
     "docs/archive/candidate-apps.md": ("~/Desktop/agents", "~/Desktop/CONTENT_PIPELINE_MASTER_PLAN.md"),
     "docs/archive/LOCAL_TEST_RUNS_2026-09-28_journal.md": ("~/Desktop/agents",),
     "docs/archive/SINGLE_VENTURE_LOCAL_HANDOFF.md": ("/Users/luisbrel/kirocrew-build",),
-    "agentic-voice-crew-bridge/docs/LIVE_ACCEPTANCE-2026-09-13.md": ("/Users/luisbrel/Desktop/agents/agentic_voice",),
     "pipeline-studio/README.md": ("/private/tmp/pipeline-studio-src",),
     # The macOS /tmp -> /private/tmp alias, normalised before a containment check.
     "learning-hub/prepare_install.py": ("/tmp -> /private/tmp",),

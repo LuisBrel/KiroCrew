@@ -68,15 +68,11 @@ They need Node and each app's `ui/node_modules` (`node_modules/` is gitignored,
 so commit nothing from them).
 
 ```sh
-cd <kirocrew_apps checkout>/agentic-voice-crew-bridge/ui && npm test   # vitest run
-cd <kirocrew_apps checkout>/venture-control/ui         && node --test tests/*.test.mjs
 cd <kirocrew_apps checkout>/learning-hub && python -m pytest tests/ui -q -p no:cacheprovider
 ```
 
 | UI suite | Result (2026-09-28) |
 |---|---|
-| `agentic-voice-crew-bridge/ui` (vitest, 1 file) | **24 passed, 0 failed** |
-| `venture-control/ui` (node --test, 2 files) | **27 passed, 0 failed** |
 
 `learning-hub/ui` is zero-build (no package.json, vitest or TypeScript; see
 `learning-hub/ui/README.md`); its UI tests run under pytest as above. Its
@@ -91,10 +87,8 @@ for this document. "Declares now" is read from `app.json` on 2026-10-08.
 | App | Command | Result |
 |---|---|---|
 | software-engineering-control | `cd software-engineering-control && python3 tools/validate_kit.py && python3 tools/build_source_index.py --check && python3 -m pytest tests skills/ui-designer/tests -q` (needs **pyyaml** and **pytest**) | current 0.9.12 gate; the previous reference was the 2026-09-28 pre-fold check |
-| venture-control | `PYTHONPATH=venture-control pytest venture-control/tests` (3 aiohttp modules need the app's own deps) | 424 passed, 29 skipped |
 | learning-hub | see above | 191 passed |
 | research-studio | see above | 351 passed |
-| agentic-voice-crew-bridge | `python3 agentic-voice-crew-bridge/scripts/verify_bridge_contract.py` | runs clean (exit 0) and reports one item as **BLOCKED**, not passed: no authoritative provider usage receipt, so cost and global cap enforcement are unavailable |
 | personal-crew | `python3 -m pytest personal-crew/tests -q -p no:cacheprovider` | NOT RUN here; no recorded result |
 | pipeline-studio | `python3 -m pytest pipeline-studio/tests -q -p no:cacheprovider` | NOT RUN here; no recorded result |
 

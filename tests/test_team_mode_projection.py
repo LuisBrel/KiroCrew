@@ -57,7 +57,7 @@ def test_projection_is_idempotent_and_refuses_discarding_later_text():
 
 
 def test_preview_writes_nothing_and_output_never_overwrites(repos):
- apps=repos;app='venture-control'
+ apps=repos;app='learning-hub'
  assert M.prepare(apps,app)['status']=='preview-only'
  assert not (apps/app/'.team-candidates').exists()
  report=M.prepare(apps,app,'test-candidate');path=Path(report['candidate'])
@@ -68,37 +68,37 @@ def test_preview_writes_nothing_and_output_never_overwrites(repos):
 
 @pytest.mark.parametrize('name',['../escape','/absolute','UPPER','','a/b'])
 def test_output_name_cannot_escape(repos,name):
- with pytest.raises(ValueError):M.prepare(repos,'venture-control',name)
+ with pytest.raises(ValueError):M.prepare(repos,'learning-hub',name)
 
 
 def test_dirty_app_source_is_not_packaged(repos):
- apps=repos;(apps/'venture-control/agents/lead.json').write_text('{}')
- with pytest.raises(ValueError,match='Commit'):M.plan(apps,'venture-control')
+ apps=repos;(apps/'learning-hub/agents/lead.json').write_text('{}')
+ with pytest.raises(ValueError,match='Commit'):M.plan(apps,'learning-hub')
 
 
 def test_wrong_origin_and_unknown_app_refused(repos):
  apps=repos
  with pytest.raises(ValueError):M.plan(apps,'new-dashboard')
  git(apps,'remote','set-url','origin','https://github.com/other/kirocrew_apps.git')
- with pytest.raises(ValueError,match='origin'):M.plan(apps,'venture-control')
+ with pytest.raises(ValueError,match='origin'):M.plan(apps,'learning-hub')
 
 
 @pytest.mark.skipif(sys.platform=='win32',reason='Windows: creating a symlink needs the '
  'SeCreateSymbolicLinkPrivilege (WinError 1314) that a normal user session lacks')
 def test_symlinked_source_is_not_copied(repos,tmp_path):
- apps=repos;(apps/'venture-control/linked').symlink_to(tmp_path);commit(apps)
- with pytest.raises(ValueError,match='link'):M.plan(apps,'venture-control')
+ apps=repos;(apps/'learning-hub/linked').symlink_to(tmp_path);commit(apps)
+ with pytest.raises(ValueError,match='link'):M.plan(apps,'learning-hub')
 
 
 def test_duplicate_agent_names_refused(repos):
- apps=repos;r=apps/'venture-control';(r/'agents/second.json').write_bytes((r/'agents/lead.json').read_bytes())
+ apps=repos;r=apps/'learning-hub';(r/'agents/second.json').write_bytes((r/'agents/lead.json').read_bytes())
  p=r/'app.json';m=json.loads(p.read_text());m['agents'].append('agents/second.json');p.write_text(json.dumps(m));commit(apps)
- with pytest.raises(ValueError,match='duplicated'):M.plan(apps,'venture-control')
+ with pytest.raises(ValueError,match='duplicated'):M.plan(apps,'learning-hub')
 
 
 @pytest.mark.skipif(sys.platform=='win32',reason='Windows: NTFS has no POSIX permission '
  'bits, so chmod(0o755) cannot set or preserve the executable mode')
 def test_executable_mode_preserved(repos):
- apps=repos;p=apps/'venture-control/script.sh';p.write_text('#!/bin/sh\nexit 0\n');p.chmod(0o755);commit(apps)
- result=M.prepare(apps,'venture-control','executable-test')
+ apps=repos;p=apps/'learning-hub/script.sh';p.write_text('#!/bin/sh\nexit 0\n');p.chmod(0o755);commit(apps)
+ result=M.prepare(apps,'learning-hub','executable-test')
  assert Path(result['candidate'],'script.sh').stat().st_mode & 0o777 == 0o755

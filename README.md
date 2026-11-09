@@ -14,12 +14,10 @@ counts every entry the manifest lists, including `setup/session-folders`.
 
 | App | Version | What it is |
 |---|---|---|
-| [venture-control](venture-control/README.md) (Venture) | 0.9.0 | One installable Venture package with Control, Research, Finance, engineering and business departments: 57 agents (its conductor and 56 roles), 19 skills, 20 SOPs. Research and Finance are internal modules under `modules/`, not separate apps. Last read back installed: v0.7.1 (2026-09-24). |
 | [learning-hub](learning-hub/README.md) (Learning) | 0.24.4 | Handbook-backed degree position, six-semester module and assessment catalogue, study timer and German A1-to-B2 pace, responsive course workspaces, inline five-phase Guided Study in Tutor chat, six assessment formats, on-demand Course Radio, course-linked Library file import and grouped session folders for 9 courses: 11 agents (its conductor, a study coach and nine course tutors); skills `course-tutor`, `learning-protocol`, `study-pack` and `course-factory`; the bundled Learning Protocol under `learning-protocol/`. macOS/Linux/Windows. |
 | [research-studio](research-studio/README.md) | 0.5.1 | Local research apprenticeship and bounded research harness: its conductor and 7 research roles, 13 skills. Model-backed review and other live workflows remain unverified. macOS/Linux/Windows. |
 | [personal-crew](personal-crew/README.md) | 0.9.1 | Personal-assistant skills (`apple`, `briefing`, `date-planner`, `trip-planner`, `household-finance`, `opportunity-alerts`, `google-workspace`, `personal-crew`, `personal-protocol`, `voice-brief`) behind one conductor and bounded app-owned workers. Travel includes clickable places, deep cultural guides and a readable pocket edition that preserves booking details, alternatives and cultural notes while keeping repeated source chips out of print. Private household finance and energy oversight includes local PDF/image OCR, review-before-import, bills, consumption, tariff/meter facts, expenses, debts, instalments and budgets, one stable owner-only HTML dashboard and a local-only analyst. The briefing engine has a reproducible app-owned Python dependency profile. Also transition-only alerts, session archiving, third-party `i-have-adhd`, vendor-managed `ego-browser` with the Pepe Energy read-only site pack, shared SOPs and the approved zero-model opportunity watcher. macOS only. |
 | [software-engineering-control](software-engineering-control/README.md) | 0.9.13 | Vendor-neutral engineering team: its lead (the app's conductor), eleven specialists, 21 skills written in the app's own words, routing and work-ledger integration, and generated Kiro CLI hard-deny rules for shell and file writes. |
-| [agentic-voice-crew-bridge](agentic-voice-crew-bridge/README.md) | 0.3.8 | The Wanda voice chip and page: per-chat voice and bounded loops behind KiroCrew's own approval and auto-nudge authorities, with its conductor. macOS/Linux. |
 | [pipeline-studio](pipeline-studio/README.md) | 2.2.0 | The whole video studio in one app: the video-pipeline repository read live (program ledger, ComfyUI workflows as node graphs, rendered previews) plus the studio that plans, quotes, approves, runs, retakes and reviews. 18 agents (its conductor and 17 studio roles), 33 skills, network on; the engine is bundled and the repository path is optional. Run controls need Mac/Linux; elsewhere they answer 501 and every view still reads. |
 | [local-models](local-models/README.md) | 0.3.0 | The private local-model lifecycle used through KiroCrew's normal Claude Code ACP transport: supervisor, eight advertised routes including native Qwen-family MTP and Thinklite 27B MLX 4-bit + MTP, verified per-route load/unload state, serialized lifecycle, route-level heavy-model eviction, idle TTL, loopback OpenAI-compatible proxy, diagnostics and bounded logs. Its conductor explains state but owns no KiroCrew session, approval or provider authority. macOS only. |
 
@@ -48,44 +46,6 @@ Sessions folder tree from `setup/session-folders.json`
   generated reports belong in an explicitly initialized runtime directory
   outside every source checkout; being ignored by Git is not enough.
 - Treat unavailable host telemetry as `unknown`; never fall back to fixture data.
-
-## Venture
-
-The owner selected ONE installable `venture-control` package (display name
-Venture), with Research and Finance as internal modules. The split
-Research/Finance packages are retired; do not rerun the converter, install split
-packages or recreate retired repository archives. See
-[the migration and acceptance contract](docs/SINGLE_VENTURE_MIGRATION.md),
-[`KIROCREW_VENTURE_SUITE.md`](KIROCREW_VENTURE_SUITE.md) and
-[`CUTOVER_ACCEPTANCE.md`](CUTOVER_ACCEPTANCE.md).
-
-One Venture dashboard with internal tabs is the presentation target (Overview &
-agents, Research, Finance, Tasks & Artifacts, Workspace setup, in
-`venture-control/ui/src/App.tsx`); live UI/API acceptance remains pending.
-The Research role covers user-selected subjects (literature review, methods,
-design comparison, replication, experiments), not only AI; it saves through
-native Artifacts and Knowledge, and local exports are proposals, not saved
-artifacts. The [Venture Research component](venture-control/modules/research/research_improvement/README.md)
-documents its storage, execution and evidence safeguards.
-
-The manifest declares 57 agent files (its conductor and 56 roles) and 20 SOPs,
-not 57 operational or admitted agents. Its grants, as the source files hold them:
-
-- `research-opportunity-lead`, `ux-researcher` and `apple-market-researcher` hold `web_fetch`
-  and `web_search` in `tools` only, never in `allowedTools`; KiroCrew's own permission system
-  decides each call. No other Venture agent holds a web tool.
-- `venture-control-conductor` holds `@kirocrew-dashboard/session_create` and
-  `@kirocrew-dashboard/session_send` in `tools` only, never in `allowedTools`; its prompt waits
-  for the owner's explicit yes before every start.
-- The 10 Venture Apple builder copies (`apple-backend-engineer`, `apple-frontend-engineer`,
-  `apple-qa-release-engineer`, `apple-design-system-engineer`, `ios-engineer`, `ipados-engineer`,
-  `macos-engineer`, `watchos-engineer`, `visionos-engineer`, `widget-app-intents-engineer`) had
-  `execute_bash` removed: writer tier, with `fs_write` in `tools` only.
-- R20 added four `permissions.api` entries: KiroCrew Core's `/api/sel/events` and
-  `/api/agents/installed` (the page only reads them, with GET), and Venture's own
-  `/api/apps/venture-control/permission-probe` (GET) and `/api/apps/venture-control/web-switch`
-  (GET and POST). `network`, `spawn`, `cron` and `storage` stay `false`; `mcpTools` and `events`
-  stay empty.
 
 ## Software engineering
 
@@ -137,7 +97,6 @@ supported workflow ([record](docs/archive/BRIEFINGS_RETIREMENT_20260924.md)).
 - [docs/kirocrew-app-kit/](docs/kirocrew-app-kit/README.md), [docs/kirocrew-specs/](docs/kirocrew-specs/CORE_LINKS.md), [docs/kirocrew-rfcs/](docs/kirocrew-rfcs/CORE_LINKS.md): vendored KiroCrew Core platform contracts, left as Core wrote them; local deviations are in each folder's `LOCAL_NOTES.md` where one exists.
 - [docs/research/EXPERIMENT_LAYERS.md](docs/research/EXPERIMENT_LAYERS.md): model versus agent research.
 - [learning-hub/docs/FAMILY_ADMISSION.md](learning-hub/docs/FAMILY_ADMISSION.md): private tutor/source gates.
-- [venture-control/maintenance/verify_coordination_source.py](venture-control/maintenance/verify_coordination_source.py): native coordination source check.
 - [tools/repository_retirement/README.md](tools/repository_retirement/README.md) and [retirement status](docs/consolidation/retirement/STATUS.md): the finished 2026-09-20 repository retirement and AI-Venture's recovery recipe.
 - [docs/archive/](docs/archive/README.md): dated records, including this README's [earlier dated sections](docs/archive/README_HISTORY.md).
 

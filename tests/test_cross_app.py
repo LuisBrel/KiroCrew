@@ -29,17 +29,16 @@ APPS = sorted(p.parent.name for p in ROOT.glob("*/app.json"))
 CONDUCTOR_EXCEPTIONS = {"software-engineering-control": "software-engineering-lead-swe"}  # R13-W-D7
 NO_FOLDER_TOOLS = {  # R13-W-R2 does not apply; the decision that says so
     "research-studio": "R13-RS-D3: the conductor has no tools; the release gate requires it",
-    "venture-control": "R13-V-D3: kirocrew-conductor runs Venture's folder setup (W-D8 grants hold)",
 }
 FOLDER_TOOLS = ("@kirocrew-dashboard/chat_folder_tree", "@kirocrew-dashboard/chat_folder_create")
 # R18 V2: dashboard refs a NO_FOLDER_TOOLS conductor may still hold (none are folder tools).
-SESSION_TOOLS = {"venture-control": {"@kirocrew-dashboard/session_create", "@kirocrew-dashboard/session_send"}}
+SESSION_TOOLS = {}
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 # Repository-level documents whose relative links must resolve in this checkout.
 # docs/kirocrew-{app-kit,rfcs,specs} are vendored KiroCrew Core text that links
 # into Core's own tree, so they are not part of this check. Instead, each of their
 # folders that holds such a link carries a one-line CORE_LINKS.md (D-L1, tested below).
-ROOT_DOCS = ("README.md", "AGENTS.md", "CUTOVER_ACCEPTANCE.md", "KIROCREW_VENTURE_SUITE.md", "tools/README.md")
+ROOT_DOCS = ("README.md", "AGENTS.md", "CUTOVER_ACCEPTANCE.md", "tools/README.md")
 
 
 def manifest(app):
@@ -58,7 +57,7 @@ def agent_specs(app):
 def test_the_allowlists_name_real_apps():
     assert set(CONDUCTOR_EXCEPTIONS) <= set(APPS)
     assert set(NO_FOLDER_TOOLS) <= set(APPS)
-    assert len(APPS) >= 8
+    assert len(APPS) >= 6
 
 
 @pytest.mark.parametrize("app", APPS)

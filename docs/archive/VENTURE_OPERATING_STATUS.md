@@ -55,7 +55,7 @@ one or impersonate another app's scoped API context to work around that boundary
   those two roles. The dashboard repair helper applies them only to existing,
   manifest-declared own roles; it cannot claim tools or live activation. Its source
   preflight checks actual role hashes. The historical captured index is retained.
-- A concrete [permissioned knowledge-assistant pilot offer](../../venture-control/docs/offers/permissioned-knowledge-pilot.md)
+- A concrete [permissioned knowledge-assistant pilot offer](#)
   now defines a candidate customer problem, scope, deliverables, evaluation and
   pricing-validation process. It is an internal unvalidated offer, not customer
   evidence, a quote, an accepted contract or a promise of realized value.

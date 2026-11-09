@@ -55,14 +55,6 @@ research-studio, software-engineering-control) and its `README.md`.
 
 ## Per app
 
-- `venture-control/` is ONE installable package (display name Venture) with
-  Research and Finance as internal modules under `modules/`. The conversion kit
-  was applied and released; it is historical provenance, not a setup procedure.
-  Do not rerun the converter, install split packages, or recreate retired
-  repository archives. See `docs/SINGLE_VENTURE_MIGRATION.md`. Venture stays the
-  main entry; do not register another Business Studio, web/cloud control plane or
-  AI Venture dashboard. Read `docs/archive/DRAFT_RECONCILIATION_20260918.md`
-  before reviving the old draft structures.
 - `software-engineering-control/` is the vendor-neutral engineering team,
   maintained source and installable app in one tree: on 2026-10-02 the separate
   `software-engineering/` source tree was folded into it and its importer was
@@ -81,9 +73,6 @@ research-studio, software-engineering-control) and its `README.md`.
   network jobs and publication as separate operator-authorized actions, and never
   weaken its identity, approval, path or learner gates to make a demo pass. Its
   manifest permissions are not an OS sandbox; never claim otherwise.
-- `agentic-voice-crew-bridge/` adds the Wanda voice chip and page. It must not
-  become a second task, scheduler, approval or credential authority: tool
-  proposals stay exact one-time KiroCrew approvals and voice never self-approves.
 - `pipeline-studio/` bundles the video-pipeline engine in `engine/`; a setting
   can point it at another checkout. It replaces the retired
   `video-pipeline-control` app: do not recreate that app. Run controls are

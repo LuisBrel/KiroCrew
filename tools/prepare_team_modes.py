@@ -14,8 +14,7 @@ from pathlib import Path, PurePosixPath
 import re
 import subprocess
 
-APPS = frozenset({'venture-control',
-                  'learning-hub',
+APPS = frozenset({                  'learning-hub',
                   'software-engineering-control'})
 # The one canonical collaboration contract, committed in this repository (kirocrew_apps).
 # It moved here from nibelung-vault/agents on 2026-10-01; no other repository is read.
