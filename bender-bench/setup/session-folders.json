@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "app": "bender-bench",
+  "folders": [
+    {
+      "path": "Bender-Bench",
+      "default_agent": null
+    },
+    {
+      "path": "Bender-Bench/Conductor",
+      "default_agent": "bender-bench-conductor"
+    },
+    {
+      "path": "Bender-Bench/Proto-Nemotron-RSI",
+      "default_agent": "bender-bench-conductor"
+    }
+  ]
+}

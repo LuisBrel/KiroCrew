@@ -1,0 +1,74 @@
+{
+  "name": "bender-bench",
+  "version": "0.1.0",
+  "displayName": "Bender-Bench",
+  "description": "Autonomous Weight-Space Programming, 4-Cohort Parallel RSI Swarm, 15-Suite MLX Benchmark Runner, and Neural Surgery Cockpit on Apple Silicon.",
+  "author": "luisbrel",
+  "license": "MIT",
+  "tags": [
+    "bender-bench",
+    "mlx",
+    "rsi",
+    "weight-surgery",
+    "nemotron",
+    "benchmarks"
+  ],
+  "highlights": [
+    "Monitor live 4-Cohort Parallel RSI Swarm generations and pipeline token throughput",
+    "Switch between Proto (Nemotron 3.5 Lightning) and Jimmy (Gemma-4) research campaigns",
+    "Execute ~2ms physical safetensors surgical kernels (SVD, Procrustes, Sinkhorn, Hybrid)",
+    "Inspect 50-sample Zero-Regression tournament scorecards and organized reports"
+  ],
+  "iconPath": "ui/icon.svg",
+  "minKiroCrewVersion": "0.12.0",
+  "agents": [
+    "agents/bender-bench-conductor.json"
+  ],
+  "skills": [
+    "skills/bender-bench",
+    "setup/session-folders"
+  ],
+  "ui": {
+    "entry": "dist/index.mjs",
+    "pages": [
+      {
+        "route": "/apps/bender-bench",
+        "label": "Bender-Bench",
+        "icon": "Activity"
+      }
+    ],
+    "sidebar": {
+      "section": "Apps",
+      "order": 35
+    }
+  },
+  "backend": {
+    "entryPoint": "backend/server.py",
+    "port": "auto",
+    "healthCheck": "/health",
+    "routes": "/apps/bender-bench/api",
+    "type": "python",
+    "signedPrincipal": true
+  },
+  "permissions": {
+    "api": [
+      "/apps/bender-bench/api"
+    ],
+    "mcpTools": [
+      "@kirocrew-dashboard/chat_folder_tree",
+      "@kirocrew-dashboard/chat_folder_create"
+    ],
+    "storage": true,
+    "network": false,
+    "spawn": true
+  },
+  "platform": {
+    "os": [
+      "macos"
+    ]
+  },
+  "configuration": [
+    "Connects to the loopback Bender-Bench Cockpit daemon at http://127.0.0.1:8420.",
+    "Supports KiroCrew tunnel access via signed principal proxy verification."
+  ]
+}
