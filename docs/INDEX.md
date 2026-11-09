@@ -7,7 +7,7 @@ app's own folder. Dated records are in [`archive/`](archive/README.md).
 
 | Document | What it is |
 |---|---|
-| [SINGLE_VENTURE_MIGRATION.md](SINGLE_VENTURE_MIGRATION.md) | The single Venture package's migration and acceptance contract. |
+| SINGLE_VENTURE_MIGRATION.md (retired) | The single Venture package's migration and acceptance contract. |
 | [TEAM_MODE_ROLLOUT.md](TEAM_MODE_ROLLOUT.md) | How the five specialist apps get the shared three-mode contract. |
 | [shared-team-working-modes.md](shared-team-working-modes.md) | That contract (Teach me / Build with me / Execute and report); canonical input to `tools/prepare_team_modes.py`. |
 | [github-public-skills.md](github-public-skills.md) | Where third-party and vendor-managed skills live, and how to add one. |

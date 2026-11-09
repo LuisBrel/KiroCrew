@@ -1,3 +1,0 @@
-# Backend Platform Agent Guide
-
-Scope: reference API, contract, migrations, local infrastructure, reliability fixtures, observability, and runbooks. The OpenAPI contract is the compatibility boundary. Use parameterized queries, transactions, request IDs, bounded input, safe retries, idempotency, authentication, authorization, redaction, rate limits, health/readiness, migration locks, and reversible procedures. Do not access production systems, credentials, or externally hosted services without scoped approval. Run package tests and contract/schema checks; Docker tests are conditional on Docker availability. Handoffs include migration up/down evidence, compatibility diff, fault cases, logs without sensitive data, and rollback criteria.

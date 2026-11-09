@@ -5,7 +5,7 @@ This checkout is the canonical source for `nibelung-vault/kirocrew_apps`
 in its own top-level folder with an `app.json`. The app list, versions and what
 each app is are in [README.md](README.md). Before editing inside an app, read that
 app's own `AGENTS.md` where it has one (personal-crew,
-research-studio, software-engineering-control) and its `README.md`.
+research-studio) and its `README.md`.
 
 ## Every app
 
@@ -55,19 +55,6 @@ research-studio, software-engineering-control) and its `README.md`.
 
 ## Per app
 
-- `software-engineering-control/` is the vendor-neutral engineering team,
-  maintained source and installable app in one tree: on 2026-10-02 the separate
-  `software-engineering/` source tree was folded into it and its importer was
-  retired. Do not recreate `software-engineering/`. Its agents are declared
-  `<role>-swe` (KiroCrew dispatches by declared name; `-ap` Apple, plain Venture
-  and `-swe` keep the three teams in separate namespaces) and are hand-maintained;
-  follow its `AGENTS.md` before editing them. Keep it vendor-neutral and do not
-  let it become a second Apple source tree. Validate it from that directory with
-  `python3 tools/validate_kit.py` and
-  `python3 -m pytest tests`. Its routing registry is executable
-  (`software-engineering-control/tools/route_work.py`): a handoff names the
-  neighbour conductor's registered host agent and grants no capability; KiroCrew
-  Core remains the only dispatcher.
 - `research-studio/` is single-operator software: start from its `AGENTS.md`
   reading order, keep installation, live model calls, Docker execution, external
   network jobs and publication as separate operator-authorized actions, and never

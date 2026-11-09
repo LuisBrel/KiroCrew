@@ -1,9 +1,0 @@
-matrix:
-  appearance: [light, dark]
-  content_size: [default, accessibility_large]
-  language: [en, es, de, ar, ja]
-  conditions: [normal, offline, slow_network, expired_session, server_500, empty_database, large_dataset, reduced_motion, increased_contrast]
-  devices: [small_iphone, current_standard_iphone, large_iphone, ipad, ipad_split_view, mac]
-strategy: pairwise
-full_matrix_opt_in: true
-resolve_destinations_dynamically: true

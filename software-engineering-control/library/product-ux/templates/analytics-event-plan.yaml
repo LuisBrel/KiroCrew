@@ -1,2 +1,0 @@
-events: []
-prohibited_properties: [email, free_text, access_token, attachment_contents]

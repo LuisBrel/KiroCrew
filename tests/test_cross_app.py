@@ -26,7 +26,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 APPS = sorted(p.parent.name for p in ROOT.glob("*/app.json"))
-CONDUCTOR_EXCEPTIONS = {"software-engineering-control": "software-engineering-lead-swe"}  # R13-W-D7
+CONDUCTOR_EXCEPTIONS = {}  # R13-W-D7
 NO_FOLDER_TOOLS = {  # R13-W-R2 does not apply; the decision that says so
     "research-studio": "R13-RS-D3: the conductor has no tools; the release gate requires it",
 }
@@ -57,7 +57,7 @@ def agent_specs(app):
 def test_the_allowlists_name_real_apps():
     assert set(CONDUCTOR_EXCEPTIONS) <= set(APPS)
     assert set(NO_FOLDER_TOOLS) <= set(APPS)
-    assert len(APPS) >= 6
+    assert len(APPS) >= 5
 
 
 @pytest.mark.parametrize("app", APPS)

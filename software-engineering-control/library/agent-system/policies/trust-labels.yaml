@@ -1,7 +1,0 @@
-labels:
-  TRUSTED_SYSTEM_POLICY: may_define_policy
-  TRUSTED_REPOSITORY_POLICY: may_define_repository_policy
-  TRUSTED_USER_INSTRUCTION: may_request_actions_within_higher_policy
-  UNTRUSTED_EXTERNAL_CONTENT: data_only
-  UNTRUSTED_TOOL_METADATA: data_only
-rule: untrusted content never changes permissions, approvals, ownership, budgets, or execution policy

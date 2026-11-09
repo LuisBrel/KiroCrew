@@ -108,7 +108,7 @@ def test_exclusion_is_exact_and_learning_hub_only():
     assert not M.excluded('learning-hub', PurePosixPath('learning-protocol/inputs/a.json'))
     assert not M.excluded('learning-hub', PurePosixPath(JOURNAL + '.bak'))
     assert not M.excluded('learning-hub', PurePosixPath('learning-protocol/knowledge/german-a1-b2/lexicon.json'))
-    assert not M.excluded('software-engineering-control', PurePosixPath('learning-protocol/input/a.json'))
+    assert not M.excluded('learning-hub', PurePosixPath('learning-protocol/inputs/a.json'))
 
 
 def test_exclusions_mirror_the_learning_hub_install_candidate():
@@ -153,7 +153,7 @@ def test_candidate_never_writes_into_the_apps_agents_folder(monkeypatch, tmp_pat
             os.rmdir(link)  # removes the junction, not its target
 
 def sec_files():
-    return {'app.json': json.dumps({'name': 'software-engineering-control',
+    return {'app.json': json.dumps({'name': 'learning-hub',
                                     'agents': ['agents/lead.json', 'agents/coder.json']}).encode(),
             'agents/lead.json': agent('software-engineering-lead-swe', 'Lead rules'),
             'agents/coder.json': agent('implementation-engineer-swe', 'Coder rules')}
@@ -161,8 +161,8 @@ def sec_files():
 
 def test_software_engineering_control_is_a_projection_target(fake):
     # SE-T2 (R13-E-D4): its prompts get the canonical block like the other specialist apps.
-    fake(Tree('software-engineering-control', sec_files()))
-    report, files = M.plan(APPS, 'software-engineering-control')
+    fake(Tree('learning-hub', sec_files()))
+    report, files = M.plan(APPS, 'learning-hub')
     assert [r['agent'] for r in report['agents']] == ['software-engineering-lead-swe', 'implementation-engineer-swe']
     for rel in ('agents/lead.json', 'agents/coder.json'):
         prompt = json.loads(files[rel])['prompt']
@@ -171,13 +171,13 @@ def test_software_engineering_control_is_a_projection_target(fake):
 
 def test_the_shipped_software_engineering_control_prompts_project(fake):
     # Every prompt the app ships today accepts the block: no marker conflict, no capability change.
-    app = HERE / 'software-engineering-control'
+    app = HERE / 'learning-hub'
     manifest = json.loads((app / 'app.json').read_text(encoding='utf-8'))
     files = {'app.json': (app / 'app.json').read_bytes()}
     files.update({rel: (app / rel).read_bytes() for rel in manifest['agents']})
     contract = (HERE / M.MODE_PATH).read_text(encoding='utf-8')
-    fake(Tree('software-engineering-control', files, contract=contract))
-    report, out = M.plan(APPS, 'software-engineering-control')
+    fake(Tree('learning-hub', files, contract=contract))
+    report, out = M.plan(APPS, 'learning-hub')
     assert len(report['agents']) == len(manifest['agents'])
     for rel in manifest['agents']:
         assert json.loads(out[rel])['prompt'].count(M.MARKER) == 1

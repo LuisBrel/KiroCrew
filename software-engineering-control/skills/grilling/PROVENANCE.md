@@ -1,7 +1,0 @@
-# Provenance: grilling
-
-Rewritten in the owner's own words on 2026-10-21. It replaces an earlier version
-derived from mattpocock/skills (MIT), which was deleted rather than edited: the
-behaviour it asks for is the same, and the wording is new.
-Checked on 2026-10-21: it shares no run of 8 or more words with the text it
-replaces.
