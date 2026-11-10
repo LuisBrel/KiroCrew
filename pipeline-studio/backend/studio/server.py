@@ -112,6 +112,8 @@ STRUCTURED_HELPER_ACTIONS = frozenset(
         "optical-shaders-apply",
         "voice-profiles-list",
         "multiplane-tiers-list",
+        "visemes-catalog",
+        "episode-manifest-template",
     }
 )
 # R31 P10: publishing. The upload route is OFF unless data/config.json holds exactly
@@ -1731,6 +1733,14 @@ class Handler(BaseHTTPRequestHandler):
                 if urllib.parse.urlsplit(self.path).query or "?" in self.path:
                     raise _invalid("multiplane-tiers takes no query")
                 self._send_json(200, invoke_helper("multiplane-tiers-list", {}))
+            elif route == "/studio/visemes-catalog":
+                if urllib.parse.urlsplit(self.path).query or "?" in self.path:
+                    raise _invalid("visemes-catalog takes no query")
+                self._send_json(200, invoke_helper("visemes-catalog", {}))
+            elif route == "/studio/episode-manifest-template":
+                if urllib.parse.urlsplit(self.path).query or "?" in self.path:
+                    raise _invalid("episode-manifest-template takes no query")
+                self._send_json(200, invoke_helper("episode-manifest-template", {}))
             elif route == "/studio/gates":
                 if urllib.parse.urlsplit(self.path).query or "?" in self.path:
                     raise _invalid("gates takes no query")
