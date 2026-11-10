@@ -400,6 +400,13 @@ Physical optical emulation (bi-harmonic gate weave, stepped shutter flicker on t
 - `POST /studio/optical-shaders/apply` `{video, preset, output?, fps?}` (signed, one-shot) runs `optical-shaders-apply`
   to post-process video through the optical shader pipeline.
 
+### Neural Acting & Multiplane Layers (2.2.0)
+
+- `GET /studio/voice-profiles` (signed, no query, not gated) answers the engine's read-only
+  `voice-profiles-list` helper action, called directly with payload `{}`: `{profiles: {...}}`.
+- `GET /studio/multiplane-tiers` (signed, no query, not gated) answers the engine's read-only
+  `multiplane-tiers-list` helper action, called directly with payload `{}`: `{tiers: [...]}`.
+
 ### Gates and the A/V review queue (2.1.0, R31)
 
 These replace the video-pipeline repo's FastAPI dashboard (`/api/gate/*`,

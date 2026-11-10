@@ -110,6 +110,8 @@ STRUCTURED_HELPER_ACTIONS = frozenset(
         "analytics-normalize",
         "optical-shaders-list",
         "optical-shaders-apply",
+        "voice-profiles-list",
+        "multiplane-tiers-list",
     }
 )
 # R31 P10: publishing. The upload route is OFF unless data/config.json holds exactly
@@ -1721,6 +1723,14 @@ class Handler(BaseHTTPRequestHandler):
                 if urllib.parse.urlsplit(self.path).query or "?" in self.path:
                     raise _invalid("optical-shaders takes no query")
                 self._send_json(200, invoke_helper("optical-shaders-list", {}))
+            elif route == "/studio/voice-profiles":
+                if urllib.parse.urlsplit(self.path).query or "?" in self.path:
+                    raise _invalid("voice-profiles takes no query")
+                self._send_json(200, invoke_helper("voice-profiles-list", {}))
+            elif route == "/studio/multiplane-tiers":
+                if urllib.parse.urlsplit(self.path).query or "?" in self.path:
+                    raise _invalid("multiplane-tiers takes no query")
+                self._send_json(200, invoke_helper("multiplane-tiers-list", {}))
             elif route == "/studio/gates":
                 if urllib.parse.urlsplit(self.path).query or "?" in self.path:
                     raise _invalid("gates takes no query")
