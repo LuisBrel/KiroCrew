@@ -9,7 +9,7 @@
 #
 # Usage:
 #   qwenctl status                       show model routes (state/pid/last_used/ttl)
-#   qwenctl ensure  <model|bolt|lightning|solstice|solstice-q6|qwen36|bonsai> load a model
+#   qwenctl ensure  <model|bolt|lightning|solstice|solstice-q6|qwen36|bonsai|thinklite> load a model
 #   qwenctl unload  <model>              unload one oMLX route
 #   qwenctl stop    <model|all>          stop owner servers
 #   qwenctl ttl                          show idle TTL + how to change it
@@ -22,6 +22,7 @@
 #          qwen36    -> qwen3.6-35b-a3b-oq4e-mtp
 #          occamy    -> occamy-1.0-oq6e-mtp
 #          bonsai    -> ternary-bonsai-2-27b
+#          thinklite -> thinklite-27b-mlx-mtp
 #
 # bolt/lightning/solstice/qwen36/occamy share ONE oMLX process on :8095. `ensure`
 # starts that server and loads the exact requested route. `unload` frees just
@@ -41,6 +42,7 @@ SOLSTICE_Q6="qwen3.8-27b-solstice-oq6e"
 QWEN36="qwen3.6-35b-a3b-oq4e-mtp"
 OCCAMY="occamy-1.0-oq6e-mtp"
 BONSAI="ternary-bonsai-2-27b"
+THINKLITE="thinklite-27b-mlx-mtp"
 
 # Resolve an id or a friendly alias to a canonical model id ("" if unknown).
 alias_for() {
@@ -52,6 +54,7 @@ alias_for() {
     qwen36|qwen3.6-35b-a3b|qwen3.6-35b-a3b-oq4e-mtp) echo "$QWEN36" ;;
     occamy|occamy-q6|occamy-1.0-oq6e-mtp)          echo "$OCCAMY" ;;
     bonsai|ternary-bonsai-2-27b)                    echo "$BONSAI" ;;
+    thinklite|thinklite-mtp|thinklite-27b-mlx-mtp)   echo "$THINKLITE" ;;
     *)                                              echo "" ;;
   esac
 }
@@ -101,11 +104,11 @@ for mid, m in (routes or models).items():
 cmd_ensure() {
   local raw="${1:-}" model wait resp code body
   if [ -z "$raw" ]; then
-    echo "usage: qwenctl ensure <model|bolt|lightning|solstice|solstice-q6|qwen36|occamy|bonsai>" >&2; return 2
+    echo "usage: qwenctl ensure <model|bolt|lightning|solstice|solstice-q6|qwen36|occamy|bonsai|thinklite>" >&2; return 2
   fi
   model="$(alias_for "$raw")"
   if [ -z "$model" ]; then
-    echo "qwenctl: unknown model '$raw' (try: bolt|lightning|solstice|solstice-q6|qwen36|occamy|bonsai)" >&2; return 2
+    echo "qwenctl: unknown model '$raw' (try: bolt|lightning|solstice|solstice-q6|qwen36|occamy|bonsai|thinklite)" >&2; return 2
   fi
   wait=60
   echo "loading $model (up to ${wait}s)…"
@@ -138,7 +141,7 @@ print("%s: %s (%s after %.1fs)" % (
 cmd_unload() {
   local raw="${1:-}" target resp code body
   if [ -z "$raw" ]; then
-    echo "usage: qwenctl unload <model|bolt|lightning|solstice|solstice-q6|qwen36|occamy|bonsai>" >&2; return 2
+    echo "usage: qwenctl unload <model|bolt|lightning|solstice|solstice-q6|qwen36|occamy|bonsai|thinklite>" >&2; return 2
   fi
   target="$(alias_for "$raw")"
   if [ -z "$target" ]; then
@@ -172,7 +175,7 @@ cmd_stop() {
   else
     target="$(alias_for "$raw")"
     if [ -z "$target" ]; then
-      echo "qwenctl: unknown model '$raw' (try: bolt|lightning|solstice|solstice-q6|qwen36|occamy|bonsai|all)" >&2; return 2
+      echo "qwenctl: unknown model '$raw' (try: bolt|lightning|solstice|solstice-q6|qwen36|occamy|bonsai|thinklite|all)" >&2; return 2
     fi
   fi
   resp="$(curl -sS --max-time "$STOP_TIMEOUT" -w '\n%{http_code}' \

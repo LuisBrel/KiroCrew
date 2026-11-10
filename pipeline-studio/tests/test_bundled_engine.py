@@ -29,9 +29,9 @@ APP = Path(__file__).resolve().parents[1]
 ENGINE = APP / "engine"
 BUNDLE = APP / "engine.bundle"
 # The shipped engine: E1's R32 build of video-pipeline (main = the R31 integration head).
-ENGINE_HEAD = "e84f421babeb3b1ce9de2ae69ccaae568d452f31"
-ENGINE_TREE = "99c6a4d869b2223e3491916fffb119849f0ed399"
-ENGINE_COMMITS = 82
+ENGINE_HEAD = "7000870a7693cccc1f775c2933d1824f4fbb8b6e"
+ENGINE_TREE = "d0ad15ec91926ef6bf78b7d28b5d792603fd17b7"
+ENGINE_COMMITS = 87
 ENGINE_REFS = {
     "HEAD": ENGINE_HEAD,
     "refs/heads/main": ENGINE_HEAD,

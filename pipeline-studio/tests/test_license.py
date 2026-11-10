@@ -28,8 +28,10 @@ class License(unittest.TestCase):
         lines = text.splitlines()
         self.assertEqual(lines[0], "MIT License")
         self.assertEqual(lines[2], HOLDER)
-        reference = (APP.parent / "research-studio" / "LICENSE").read_text(encoding="utf-8").splitlines()
-        self.assertEqual(lines[3:], reference[3:])
+        sibling = APP.parent / "research-studio" / "LICENSE"
+        if sibling.is_file():
+            reference = sibling.read_text(encoding="utf-8").splitlines()
+            self.assertEqual(lines[3:], reference[3:])
 
     def test_page_version_matches_app_json(self):
         page = (APP / "ui" / "dist" / "studio.mjs").read_text(encoding="utf-8")

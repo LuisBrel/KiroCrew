@@ -1,7 +1,7 @@
 # Local Models
 
-Local Models owns the private Qwen-family lifecycle that used to require a
-KiroCrew core fork. KiroCrew reaches the Qwen provider through its configured
+Local Models owns the private local-model lifecycle that used to require a
+KiroCrew core fork. KiroCrew reaches the local provider through its configured
 ACP harness, Claude Code, at:
 
 ```text
@@ -36,7 +36,7 @@ a cold model load.
 - App runtime: `${KIROCREW_HOME:-$HOME/.kiro/crew}/apps/local-models/data/runtime`.
 - Shared models: the existing `$HOME/models` tree.
 - Supervisor: `127.0.0.1:8199`.
-- Active model servers: loopback ports 8095 and 8097.
+- Active model servers: loopback ports 8095, 8097, and 8098.
 
 The runtime directory is copied from the app bundle by the service installer and
 keeps logs and pidfiles only. Model files, oMLX, MTPLX, and llama.cpp remain
@@ -62,6 +62,7 @@ qwenctl status
 qwenctl ensure lightning
 qwenctl unload solstice
 qwenctl ensure solstice-q6
+qwenctl ensure thinklite
 qwenctl stop all
 qwenctl doctor --check
 qwenctl logs 80
@@ -104,6 +105,16 @@ Qwen3.6's 262,144-token context, vision tower, and embedded MTP layer. The route
 uses the upstream sampling defaults, a bounded 2,048-token thinking budget, and
 adaptive MTP depth 3; visual MTP remains off because the community card does not
 validate image input through the speculative path.
+
+The Thinklite route is a dedicated `mlx_vlm` server on loopback port 8098. It
+serves the affine 4-bit MLX conversion at
+`$HOME/Models/llm/thinklite-27b-mlx-4bit` and uses the MTP head extracted from
+the same Thinklite release at `$HOME/Models/llm/thinklite-27b-mtp-4bit`.
+The route uses a 65,536-token KV cache, native MTP block size 3, and one
+inference slot. Its automatic prefix cache is bounded to 4 GB in memory and
+4 GB on disk so Claude Code can reuse the large system/tool prefix between
+turns. It is separate from the existing LM Studio GGUF route so the known-good
+Q4_K_M model remains available.
 
 The shared oMLX owner defaults to a one-hour idle TTL so a short pause does not
 discard its warm model memory and prompt cache. Override it with

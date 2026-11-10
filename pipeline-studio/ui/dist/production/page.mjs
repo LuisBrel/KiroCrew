@@ -430,6 +430,50 @@ function modelChoiceLabel(row) {
   if (!row.runnable) parts.push(String(row.reason || "not runnable"));
   return parts.filter(Boolean).join(" · ");
 }
+let opticalShadersCache = null;
+function useOpticalShaders() {
+  const api = useAppApi();
+  const [shaders, setShaders] = useState(opticalShadersCache), [error, setError] = useState("");
+  useEffect(() => {
+    if (shaders) return undefined;
+    let live = true;
+    api.get(API + "/optical-shaders").then((value) => {
+      if (!live) return;
+      opticalShadersCache = value;
+      setShaders(value);
+    }).catch((reason) => { if (live) setError(String((reason && reason.message) || reason)); });
+    return () => { live = false; };
+  }, [api, shaders]);
+  return { shaders, error };
+}
+
+function OpticalShaderPicker({ current = "none", onSelect }) {
+  const { shaders, error } = useOpticalShaders();
+  const presets = (shaders && shaders.presets) || {};
+  return h("div", { className: "optical-shader-rack", style: { margin: "8px 0", padding: "10px", background: "var(--surface-sunken, #eeede7)", borderRadius: "8px" } },
+    h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" } },
+      h("strong", { style: { fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.05em", color: "#506344" } }, "Tactile Physical Optics & Cadence"),
+      h("span", { style: { fontSize: "11px", color: "#656b63" } }, Object.keys(presets).length + " styles available")
+    ),
+    h("div", { style: { display: "flex", flexWrap: "wrap", gap: "6px" } },
+      h("button", {
+        type: "button",
+        className: "pill-badge",
+        style: { padding: "4px 10px", borderRadius: "99px", border: "1px solid " + (current === "none" ? "#506344" : "#dadcd3"), background: current === "none" ? "#506344" : "#f7f6f2", color: current === "none" ? "#ffffff" : "#242824", cursor: "pointer", fontSize: "12px" },
+        onClick: () => onSelect && onSelect("none")
+      }, "Standard Clean (Off)"),
+      Object.entries(presets).map(([key, cfg]) => h("button", {
+        key,
+        type: "button",
+        className: "pill-badge",
+        style: { padding: "4px 10px", borderRadius: "99px", border: "1px solid " + (current === key ? "#506344" : "#dadcd3"), background: current === key ? "#506344" : "#f7f6f2", color: current === key ? "#ffffff" : "#242824", cursor: "pointer", fontSize: "12px" },
+        onClick: () => onSelect && onSelect(key),
+        title: `Subject: ${cfg.subject_fps}fps | Camera: ${cfg.camera_fps}fps | Weave: ${cfg.gate_weave_px}px | Flicker: ${Math.round(cfg.shutter_flicker*100)}% | Halation: ${Math.round(cfg.halation_strength*100)}%`
+      }, cfg.name))
+    )
+  );
+}
+
 function useModelOptions() {
   const api = useAppApi();
   const [options, setOptions] = useState(modelOptionsCache), [error, setError] = useState("");
@@ -865,14 +909,19 @@ function parseProposal(text, workflow) {
   const edits = Array.isArray(payload) ? payload : payload && payload.edits;
   if (!Array.isArray(edits) || !edits.length) throw new Error("Proposal must contain a non-empty edits array.");
   const ids = new Set(arr(workflow.nodes).map((node) => String(node.id)));
+  const seenNodes = new Set();
   return edits.map((item, index) => {
     const row = obj(item), nodeId = String(row.node_id || "");
-    if (Object.keys(row).some((key) => !["node_id", "prompt", "parameters", "voice_profile_id"].includes(key))) throw new Error("Proposal edit " + (index + 1) + " contains unsupported fields.");
+    if (Object.keys(row).some((key) => !["node_id", "prompt", "parameters", "voice_profile_id", "workflow_id", "settings"].includes(key))) throw new Error("Proposal edit " + (index + 1) + " contains unsupported fields.");
     if (!ids.has(nodeId)) throw new Error("Proposal edit " + (index + 1) + " names an unknown node.");
+    if (seenNodes.has(nodeId)) throw new Error("Proposal edit " + (index + 1) + " duplicates node " + nodeId + ".");
+    seenNodes.add(nodeId);
     const next = { node_id: nodeId };
     if ("prompt" in row) { if (typeof row.prompt !== "string") throw new Error("Proposal prompts must be strings."); next.prompt = row.prompt; }
     if ("parameters" in row) { if (!row.parameters || typeof row.parameters !== "object" || Array.isArray(row.parameters)) throw new Error("Proposal parameters must be objects."); next.parameters = row.parameters; }
     if ("voice_profile_id" in row) { if (typeof row.voice_profile_id !== "string") throw new Error("Proposal voice profile IDs must be strings."); next.voice_profile_id = row.voice_profile_id; }
+    if ("workflow_id" in row) { if (typeof row.workflow_id !== "string" || !row.workflow_id.trim()) throw new Error("Proposal workflow_id must be a non-empty string."); next.workflow_id = row.workflow_id; }
+    if ("settings" in row) { if (!row.settings || typeof row.settings !== "object" || Array.isArray(row.settings)) throw new Error("Proposal settings must be objects."); next.settings = row.settings; }
     if (Object.keys(next).length === 1) throw new Error("Proposal edit " + (index + 1) + " is empty.");
     return next;
   });
@@ -1011,7 +1060,7 @@ export default function VideoPipelineControlPage() {
 
   const refresh = useCallback(async (quiet) => {
     if (loadingRef.current) return;
-    loadingRef.current = true; if (!quiet) setLoading(true);
+    loadingRef.current = true; if (!quiet) { setLoading(true); modelOptionsCache = null; }
     try {
       const value = await apiRef.current.get(API + "/snapshot");
       if (!value || typeof value !== "object") throw new Error("Snapshot response is not an object.");
@@ -1184,7 +1233,8 @@ export default function VideoPipelineControlPage() {
       && requestOf(node).capability === "narrated_sequence"
       && ["ffmpeg.narrated_visual_sequence.v2", "ffmpeg.narrated_sound_sequence.v3"].includes(requestOf(node).workflow_id);
     const retained = node && node.provider === "retained_media" && requestOf(node).capability === "retained_media" && requestOf(node).workflow_id === "retained_media.file.v1" && (requestOf(node).parameters || {}).media_type === "video";
-    if (!draft || !run || !node || (!retained && !editor && requestOf(node).capability !== "text_to_speech" && requestOf(node).retake_mode !== "visual")) return;
+    const freeze = Boolean(node && node.studio_control && node.studio_control.background_freeze && node.studio_control.background_freeze.enabled === true);
+    if (!draft || !run || !node || (!retained && !editor && !freeze && requestOf(node).capability !== "text_to_speech" && requestOf(node).retake_mode !== "visual" && requestOf(node).retake_mode !== "still")) return;
     setBusy("retake");
     try {
       const request = { source_run_id: String(run.id), draft_id: String(draft.id), selected_node_id: String(node.id) };

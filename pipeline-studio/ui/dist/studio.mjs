@@ -377,8 +377,8 @@ export function mountPipelineStudio(root, options = {}) {
     renderNav();
     renderView();
     focusTitle();
-    if (view === 'assets' && state.assets.state === 'idle') loadAssets(true);
-    if (view === 'publish' && state.publish.state === 'idle') loadPublish(true);
+    if (view === 'assets' && state.assets.state !== 'loading') loadAssets(true);
+    if (view === 'publish' && state.publish.state !== 'loading') loadPublish(true);
   }
   function focusTitle() {
     if (state.view === 'production' && prodSlot) { prodSlot.focus({preventScroll: false}); return; }

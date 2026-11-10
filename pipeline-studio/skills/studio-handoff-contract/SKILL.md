@@ -26,6 +26,7 @@ The repository root is the `repo` value in Pipeline Studio's `data/config.json`.
 | `confidence` | `high`, `medium` or `low`, with one reason |
 | `gates_checked` | the gate labels this output touches (see approval-gates), or `none` |
 | `not_checked` | everything you could not verify, or `nothing` |
+| `supersedes` | prior `<item-id>` this retake or revision replaces, or `none` |
 | `next_action` | the concrete next step and which role owns it |
 
 Then the body: the deliverable itself, or a short summary pointing at `artifact_refs`.

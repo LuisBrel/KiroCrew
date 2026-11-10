@@ -42,6 +42,9 @@ MODEL_ALIASES = {
     "occamy-1.0-oq6e-mtp": "occamy-1.0-oq6e-mtp",
     "bonsai": "ternary-bonsai-2-27b",
     "ternary-bonsai-2-27b": "ternary-bonsai-2-27b",
+    "thinklite": "thinklite-27b-mlx-mtp",
+    "thinklite-mtp": "thinklite-27b-mlx-mtp",
+    "thinklite-27b-mlx-mtp": "thinklite-27b-mlx-mtp",
 }
 
 ADVERTISED_MODELS = [
@@ -93,6 +96,13 @@ ADVERTISED_MODELS = [
         "owner": "ternary-bonsai-2-27b",
         "context": 262_144,
         "weight": "light",
+    },
+    {
+        "id": "thinklite-27b-mlx-mtp",
+        "label": "Thinklite 27B MLX 4-bit + MTP",
+        "owner": "thinklite-27b-mlx-mtp",
+        "context": 65_536,
+        "weight": "dedicated-MLX",
     },
 ]
 

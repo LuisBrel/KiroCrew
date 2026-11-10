@@ -391,6 +391,15 @@ network. He places a YouTube Studio CSV export in the configured checkout's
 The Production studio's Analytics tab (`ui/dist/production/analytics.mjs`) lists the exports and
 normalizes one with its Normalize button, a run control (Mac/Linux only, like every gated write).
 
+### Optical Shaders & Physical Optics (2.2.0)
+
+Physical optical emulation (bi-harmonic gate weave, stepped shutter flicker on twos, red halation, 35mm grain):
+
+- `GET /studio/optical-shaders` (signed, no query, not gated) answers the engine's read-only
+  `optical-shaders-list` helper action, called directly with payload `{}`: `{presets: {...}}`.
+- `POST /studio/optical-shaders/apply` `{video, preset, output?, fps?}` (signed, one-shot) runs `optical-shaders-apply`
+  to post-process video through the optical shader pipeline.
+
 ### Gates and the A/V review queue (2.1.0, R31)
 
 These replace the video-pipeline repo's FastAPI dashboard (`/api/gate/*`,

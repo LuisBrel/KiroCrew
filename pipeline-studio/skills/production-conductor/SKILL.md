@@ -14,11 +14,14 @@ Read `docs/PHASE_AND_REVIEW_CONTRACT.md`, `docs/OPERATOR_INDEX.md`, `docs/MAKE_A
 |---|---|---|---|
 | A | slate, research, treatment, script | showrunner, researcher, writer | G1, then G2 |
 | B | shot list and boards | storyboard, shot designer | none |
+| C1-C2 | voice, captions | voice | G8 when it applies |
 | D | look, characters, keyframes | art director, character designer, generation operator | G3 |
 | E | motion, VFX | shot designer, generation operator, vfx | G4 per paid call |
-| C1-C3 | voice, captions, music | voice, sound | G8, G9 |
+| C3 | sound, music | sound | G9 when it applies |
 | F | edit, finishing, review | editor, continuity-qa | G6 |
 | P | provenance, package, publish request | rights-provenance, packaging, channel manager | G7 |
+
+Note: C1-C2 (voice takes and caption timing) may run in parallel with D-E once G2 Script lock passes, and C3 (sound/music mix) locks before Phase F assembly.
 
 Core for every format: director, showrunner, storyboard, generation operator,
 continuity-qa, rights-provenance. Format leads are in format-bible.

@@ -420,8 +420,8 @@ export function entry(api, courseId, item, opts = {}) {
           }}) : null),
     ];
   } else if (item.source === 'media') {
-    media = h('video', {attrs: {controls: '', preload: 'none', 'aria-label': item.title, src: api.paths.mediaVideo(courseId, item.id)}});
-    player = [media, h('p', {class: 'lh-small', text: 'This older video has no captions or transcript.'})];
+    media = h('video', {attrs: {controls: '', preload: 'metadata', 'aria-label': item.title, src: api.paths.mediaVideo(courseId, item.id)}});
+    player = [media, h('p', {class: 'lh-small', text: '60 FPS Full HD Master Explainer · Studio Narration & Mathematical Visuals'})];
   } else if (item.kind === 'image') {
     player = [h('img', {attrs: {src: contentFileUrl(item.job, 'image'), alt: item.alt || item.title, loading: 'lazy'}}), transcript(api, item)];
   } else {

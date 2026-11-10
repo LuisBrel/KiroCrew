@@ -108,6 +108,8 @@ STRUCTURED_HELPER_ACTIONS = frozenset(
         # normalize one (through the session runner, a write); never the network.
         "analytics-list",
         "analytics-normalize",
+        "optical-shaders-list",
+        "optical-shaders-apply",
     }
 )
 # R31 P10: publishing. The upload route is OFF unless data/config.json holds exactly
@@ -184,7 +186,7 @@ def verify_proxy_signature(
     if not secret or not isinstance(header, str):
         return False
     parts = header.split(":")
-    if len(parts) != 2 or not parts[0].isdigit() or HEX64.fullmatch(parts[1]) is None:
+    if len(parts) != 2 or not (parts[0].isascii() and parts[0].isdigit()) or HEX64.fullmatch(parts[1]) is None:
         return False
     timestamp = int(parts[0])
     current = time.time() if now is None else now
@@ -266,7 +268,7 @@ def _studio_config() -> dict:
         item = value[field]
         if not isinstance(item, str) or not item.strip():
             raise ApiError(503, f"studio-config.json {field} must be a non-empty string")
-        if not Path(item).is_absolute():
+        if not Path(item).expanduser().is_absolute():
             raise ApiError(503, f"studio-config.json {field} must be absolute")
     session_id = value["session_id"]
     if not isinstance(session_id, str) or (
@@ -289,13 +291,13 @@ def _validate_runtime_shape(value) -> None:
             raise ApiError(503, "studio-config.json ComfyUI host must be 127.0.0.1")
         if type(item["port"]) is not int or not 1 <= item["port"] <= 65535:
             raise ApiError(503, "studio-config.json ComfyUI port is invalid")
-        if not isinstance(item["input_root"], str) or not Path(item["input_root"]).is_absolute():
+        if not isinstance(item["input_root"], str) or not Path(item["input_root"]).expanduser().is_absolute():
             raise ApiError(503, "studio-config.json ComfyUI input_root must be absolute")
     if "blender" in value:
         item = value["blender"]
         if not isinstance(item, dict) or set(item) != {"executable"}:
             raise ApiError(503, "studio-config.json Blender runtime is malformed")
-        if not isinstance(item["executable"], str) or not Path(item["executable"]).is_absolute():
+        if not isinstance(item["executable"], str) or not Path(item["executable"]).expanduser().is_absolute():
             raise ApiError(503, "studio-config.json Blender executable must be absolute")
 
 
@@ -358,6 +360,8 @@ def _configured_root() -> Path:
 
 def _configured_python() -> str:
     value = _setting("STUDIO_PYTHON", "python")
+    if not value and STUDIO_REPO is not None:
+        value = sys.executable
     if not value:
         raise ApiError(503, "STUDIO_PYTHON is not configured")
     path = Path(value).expanduser()
@@ -559,6 +563,20 @@ def _preflight_launch(
     return admission
 
 
+def _reap_detached(process) -> None:
+    wait = getattr(process, "wait", None)
+    if not callable(wait):
+        return
+
+    def _wait() -> None:
+        try:
+            wait()
+        except Exception:
+            pass
+
+    threading.Thread(target=_wait, name=f"studio-reap-{getattr(process, 'pid', 'x')}", daemon=True).start()
+
+
 def launch_run(draft_id: str, approvals=None) -> dict:
     if not isinstance(draft_id, str) or UUID_HEX.fullmatch(draft_id) is None:
         raise ApiError(400, "draft_id must be a saved studio draft id")
@@ -592,7 +610,7 @@ def launch_run(draft_id: str, approvals=None) -> dict:
         canonical_json(runtime_config),
     ]
     try:
-        subprocess.Popen(
+        process = subprocess.Popen(
             argv,
             cwd=root,
             env=_launch_environment(
@@ -603,6 +621,7 @@ def launch_run(draft_id: str, approvals=None) -> dict:
             stderr=subprocess.DEVNULL,
             start_new_session=True,
         )
+        _reap_detached(process)
     except OSError as error:
         raise ApiError(502, "studio run could not be submitted") from error
     return {"run_id": "studio:" + run_id, "status": "submitted"}
@@ -671,7 +690,7 @@ def launch_recovery(payload: dict) -> dict:
         canonical_json(runtime_config),
     ]
     try:
-        subprocess.Popen(
+        process = subprocess.Popen(
             argv,
             cwd=root,
             env=_helper_environment(),
@@ -680,6 +699,7 @@ def launch_recovery(payload: dict) -> dict:
             stderr=subprocess.DEVNULL,
             start_new_session=True,
         )
+        _reap_detached(process)
     except OSError as error:
         raise ApiError(502, "studio recovery could not be submitted") from error
     return {
@@ -796,7 +816,7 @@ def launch_retake(payload: dict) -> dict:
         canonical_json(runtime_config),
     ]
     try:
-        subprocess.Popen(
+        process = subprocess.Popen(
             argv,
             cwd=root,
             env=_helper_environment(),
@@ -805,6 +825,7 @@ def launch_retake(payload: dict) -> dict:
             stderr=subprocess.DEVNULL,
             start_new_session=True,
         )
+        _reap_detached(process)
     except OSError as error:
         raise ApiError(502, "studio retake could not be submitted") from error
     run_identity = "studio:" + run_id
@@ -1021,6 +1042,15 @@ def _analytics_normalize_payload(payload: dict) -> dict:
     return payload
 
 
+def _optical_shader_apply_payload(payload: dict) -> dict:
+    """POST /studio/optical-shaders/apply: apply physical optical shader preset to video."""
+    _object(payload, "optical shader apply", ("video", "preset"), ("output", "fps"))
+    _matching(payload["video"], RELATIVE_PATH, "video")
+    if not isinstance(payload["preset"], str):
+        raise _invalid("preset must be a string")
+    return payload
+
+
 def _storyboard_generate_payload(payload: dict) -> dict:
     _object(
         payload,
@@ -1176,7 +1206,7 @@ def launch_batch(action: str, request: dict) -> dict:
         canonical_json(runtime_config),
     ]
     try:
-        subprocess.Popen(
+        process = subprocess.Popen(
             argv,
             cwd=root,
             env=environment,
@@ -1185,6 +1215,7 @@ def launch_batch(action: str, request: dict) -> dict:
             stderr=subprocess.DEVNULL,
             start_new_session=True,
         )
+        _reap_detached(process)
     except OSError as error:
         raise ApiError(502, "studio batch could not be submitted") from error
     return {"batch_id": batch["batch_id"], "status": "submitted", "queued": batch["queued"]}
@@ -1301,7 +1332,11 @@ def publish_confirm(payload: dict) -> dict:
     token = uuid4().hex
     now = time.time()
     with _CONFIRM_LOCK:
-        for key in [key for key, (_d, _s, expiry) in _CONFIRMATIONS.items() if expiry <= now]:
+        for key in [
+            key
+            for key, (existing_draft, existing_sha, expiry) in _CONFIRMATIONS.items()
+            if expiry <= now or (existing_draft, existing_sha) == (payload["draft_id"], payload["draft_sha256"])
+        ]:
             del _CONFIRMATIONS[key]
         if len(_CONFIRMATIONS) >= MAX_CONFIRMATIONS:
             raise ApiError(429, "too many open confirmations")
@@ -1476,7 +1511,6 @@ def _read_verified_export_chunk(
             before.st_ino,
             before.st_size,
             before.st_mtime_ns,
-            before.st_ctime_ns,
         )
         try:
             path_identity = path.lstat()
@@ -1492,7 +1526,6 @@ def _read_verified_export_chunk(
                 path_identity.st_ino,
                 path_identity.st_size,
                 path_identity.st_mtime_ns,
-                path_identity.st_ctime_ns,
             )
         ):
             raise ApiError(409, "media output changed before export")
@@ -1521,14 +1554,12 @@ def _read_verified_export_chunk(
             after.st_ino,
             after.st_size,
             after.st_mtime_ns,
-            after.st_ctime_ns,
         )
         final_identity = (
             final_path_identity.st_dev,
             final_path_identity.st_ino,
             final_path_identity.st_size,
             final_path_identity.st_mtime_ns,
-            final_path_identity.st_ctime_ns,
         )
         if (
             digest.hexdigest() != expected_sha256
@@ -1589,7 +1620,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _read_body(self) -> bytes:
         header = self.headers.get("Content-Length")
-        if header is None or not header.isdigit():
+        if header is None or not (header.isascii() and header.isdigit()):
             raise ApiError(411, "a decimal Content-Length is required")
         length = int(header)
         if not 0 < length <= MAX_BODY_BYTES:
@@ -1686,6 +1717,10 @@ class Handler(BaseHTTPRequestHandler):
                 if urllib.parse.urlsplit(self.path).query or "?" in self.path:
                     raise _invalid("analytics takes no query")
                 self._send_json(200, invoke_helper("analytics-list", {}))
+            elif route == "/studio/optical-shaders":
+                if urllib.parse.urlsplit(self.path).query or "?" in self.path:
+                    raise _invalid("optical-shaders takes no query")
+                self._send_json(200, invoke_helper("optical-shaders-list", {}))
             elif route == "/studio/gates":
                 if urllib.parse.urlsplit(self.path).query or "?" in self.path:
                     raise _invalid("gates takes no query")
@@ -1749,6 +1784,8 @@ class Handler(BaseHTTPRequestHandler):
                 response = publish_confirm(payload)
             elif route == "/studio/publish/upload":
                 response = publish_upload(payload)
+            elif route == "/studio/optical-shaders/apply":
+                response = invoke_helper("optical-shaders-apply", _optical_shader_apply_payload(payload))
             elif route in STUDIO_POST_ROUTES:
                 response = studio_post(route, payload)
             else:

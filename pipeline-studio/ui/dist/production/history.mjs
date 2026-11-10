@@ -8,9 +8,14 @@ const h = React.createElement;
 const { useState, useRef, useEffect } = React;
 const API = "/apps/pipeline-studio/api/studio";
 const CSS = `
-.history{max-width:1400px;margin:auto;padding:24px;color:var(--ps-text);background:var(--ps-card);min-height:100%;font:14px/1.5 system-ui,sans-serif}.history *{box-sizing:border-box}.history h1{font-size:26px;margin:0}.history h2{font-size:18px}.history h3{font-size:15px}.history p{color:var(--ps-muted)}.history section,.history article{padding:18px;border:1px solid var(--ps-border);border-radius:12px;background:var(--ps-soft);margin:16px 0}.history label{display:block;margin:10px 0;color:var(--ps-text)}.history input,.history select,.history textarea{font:inherit;width:100%;padding:9px;color:var(--ps-text);background:var(--ps-card);border:1px solid var(--ps-border);border-radius:6px}.history textarea{resize:vertical;min-height:84px}.history button{padding:9px 14px;margin:6px 8px 6px 0;background:color-mix(in srgb,var(--ps-info) 16%,var(--ps-card));color:white;border:1px solid var(--ps-info);border-radius:6px;cursor:pointer;font:inherit}.history button:disabled{opacity:.45;cursor:not-allowed}.history :focus-visible{outline:2px solid var(--ps-accent);outline-offset:2px}.history .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}.history pre{white-space:pre-wrap;overflow:auto;max-height:320px;word-break:break-word;background:var(--ps-card);padding:12px;font:12px/1.5 monospace}.history .warning{color:var(--ps-warning)}.history .error{padding:12px;background:var(--ps-soft);color:var(--ps-danger);border-radius:6px}.history table{width:100%;border-collapse:collapse}.history td,.history th{text-align:left;padding:8px;border-bottom:1px solid var(--ps-border);vertical-align:top}.history video,.history img{max-width:100%;max-height:540px;display:block;margin:auto}.history audio{width:100%}.history a{color:var(--ps-info)}.history small{color:var(--ps-muted);display:block;overflow-wrap:anywhere}.history .bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.history progress{width:100%}@media(max-width:700px){.history{padding:12px}.history table{font-size:12px}.history td,.history th{padding:5px}}
+.history{max-width:1400px;margin:auto;padding:24px;color:var(--ps-text);background:var(--ps-card);min-height:100%;font:14px/1.5 system-ui,sans-serif}.history *{box-sizing:border-box}.history h1{font-size:26px;margin:0}.history h2{font-size:18px}.history h3{font-size:15px}.history p{color:var(--ps-muted)}.history section,.history article{padding:18px;border:1px solid var(--ps-border);border-radius:12px;background:var(--ps-soft);margin:16px 0}.history label{display:block;margin:10px 0;color:var(--ps-text)}.history input,.history select,.history textarea{font:inherit;width:100%;padding:9px;color:var(--ps-text);background:var(--ps-card);border:1px solid var(--ps-border);border-radius:6px}.history textarea{resize:vertical;min-height:84px}.history button{padding:9px 14px;margin:6px 8px 6px 0;background:color-mix(in srgb,var(--ps-info) 16%,var(--ps-card));color:var(--ps-text);border:1px solid var(--ps-info);border-radius:6px;cursor:pointer;font:inherit}.history button:disabled{opacity:.45;cursor:not-allowed}.history :focus-visible{outline:2px solid var(--ps-accent);outline-offset:2px}.history .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}.history pre{white-space:pre-wrap;overflow:auto;max-height:320px;word-break:break-word;background:var(--ps-card);padding:12px;font:12px/1.5 monospace}.history .warning{color:var(--ps-warning)}.history .error{padding:12px;background:var(--ps-soft);color:var(--ps-danger);border-radius:6px}.history table{width:100%;border-collapse:collapse}.history td,.history th{text-align:left;padding:8px;border-bottom:1px solid var(--ps-border);vertical-align:top}.history video,.history img{max-width:100%;max-height:540px;display:block;margin:auto}.history audio{width:100%}.history a{color:var(--ps-info)}.history small{color:var(--ps-muted);display:block;overflow-wrap:anywhere}.history .bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.history progress{width:100%}@media(max-width:700px){.history{padding:12px}.history table{font-size:12px}.history td,.history th{padding:5px}}
 `;
-const errorText = error => error instanceof Error ? error.message : String(error);
+const errorText = error => {
+  if (error && typeof error === "object" && typeof error.body === "string") {
+    try { const parsed = JSON.parse(error.body); if (parsed && typeof (parsed.detail || parsed.error) === "string") return parsed.detail || parsed.error; } catch {}
+  }
+  return error instanceof Error ? error.message : String(error);
+};
 const pretty = value => JSON.stringify(value, null, 2);
 const list = value => Array.isArray(value) ? value : [];
 
@@ -68,14 +73,14 @@ export default function HistoryWorkflowPage() {
       if (!mounted.current || !task.current() || id !== selectedRun.current) return;
       if (value?.id !== id) throw new Error("Run inspection returned a different run identity.");
       runStatus.current = value.status; setRun(value);
-    } catch (reason) { if (mounted.current && task.current()) setError(errorText(reason)); }
+    } catch (reason) { if (mounted.current && task.current()) { runStatus.current = "error"; setError(errorText(reason)); } }
     finally { if (polling.current === task) polling.current = null; }
   }
   useEffect(() => {
     if (!runId) return;
     inspect(runId);
     const timer = setInterval(() => {
-      if (!["candidate_complete", "failed"].includes(runStatus.current)) inspect(runId);
+      if (!["candidate_complete", "failed", "error"].includes(runStatus.current)) inspect(runId);
     }, 6000);
     return () => clearInterval(timer);
   }, [runId]);

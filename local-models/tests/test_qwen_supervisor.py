@@ -279,6 +279,21 @@ def test_occamy_is_an_exclusive_route_without_a_wire_alias() -> None:
     assert supervisor_module.ADVERTISED_MODELS[model_id]["context"] == 262_144
 
 
+def test_thinklite_uses_a_dedicated_mlx_process_and_checkpoint_path() -> None:
+    model_id = "thinklite-27b-mlx-mtp"
+    supervisor = supervisor_module.Supervisor()
+    model, requested = supervisor.resolve(model_id)
+    assert model is not None
+    assert requested == model_id
+    assert model.id == model_id
+    assert model.port == 8098
+    assert model.multi_model is False
+    assert supervisor_module.WIRE_IDS[model_id] == (
+        "/Users/luisbrel/Models/llm/thinklite-27b-mlx-4bit"
+    )
+    assert supervisor_module.ADVERTISED_MODELS[model_id]["context"] == 65_536
+
+
 def test_proxy_connection_failure_releases_the_request_lease() -> None:
     handler = _handler()
     model = handler.supervisor.models["nemotron-3.5-bolt-74b-a9b"]

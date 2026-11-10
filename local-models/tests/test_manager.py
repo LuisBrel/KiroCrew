@@ -25,6 +25,8 @@ import manager  # noqa: E402
         ("qwen3.6-35b-a3b", "qwen3.6-35b-a3b-oq4e-mtp"),
         ("occamy", "occamy-1.0-oq6e-mtp"),
         ("occamy-q6", "occamy-1.0-oq6e-mtp"),
+        ("thinklite", "thinklite-27b-mlx-mtp"),
+        ("thinklite-mtp", "thinklite-27b-mlx-mtp"),
     ],
 )
 def test_canonical_model_preserves_compatibility_aliases(value: str, expected: str) -> None:
@@ -108,6 +110,26 @@ def test_advertised_occamy_uses_the_q6_mtp_checkpoint() -> None:
     assert model["context"] == 262_144
     assert model["owner"] == "nemotron-3.5-bolt-74b-a9b"
     assert model["weight"] == "shared-oMLX"
+
+
+def test_advertised_thinklite_uses_the_dedicated_mlx_mtp_route() -> None:
+    advertised = {model["id"]: model for model in manager.ADVERTISED_MODELS}
+    model = advertised["thinklite-27b-mlx-mtp"]
+    assert model["context"] == 65_536
+    assert model["owner"] == "thinklite-27b-mlx-mtp"
+    assert model["weight"] == "dedicated-MLX"
+
+
+def test_thinklite_launcher_pins_the_native_mlx_mtp_configuration() -> None:
+    launcher = (
+        APP_ROOT / "runtime" / "qwen" / "launchers" / "thinklite-mlx-server.sh"
+    ).read_text(encoding="utf-8")
+    assert "--draft-kind mtp" in launcher
+    assert "--draft-block-size 3" in launcher
+    assert "--max-kv-size 65536" in launcher
+    assert "--max-num-seqs 1" in launcher
+    assert "APC_ENABLED=1" in launcher
+    assert "APC_DISK_MAX_GB" in launcher
 
 
 def test_stack_doctor_requires_reasoning_to_remain_enabled() -> None:
@@ -196,4 +218,4 @@ def test_doctor_checks_every_advertised_route_in_the_live_catalog() -> None:
     assert checks["route catalog"]["ok"] is True
     assert checks["route inventory"]["ok"] is True
     assert checks["capacity ledger"]["ok"] is True
-    assert checks["route catalog"]["detail"] == "7 advertised routes"
+    assert checks["route catalog"]["detail"] == "8 advertised routes"

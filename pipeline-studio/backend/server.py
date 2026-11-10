@@ -171,8 +171,19 @@ def _finite_float(token: str) -> float | None:
 def _read_json(path: Path) -> Any:
     # NaN, Infinity and overflowing floats such as 1e400 are read as null: echoed
     # back, they would make the response invalid JSON and blank the whole listing.
-    return json.loads(path.read_text(encoding="utf-8"), parse_constant=lambda _token: None,
-                      parse_float=_finite_float)
+    raw_text = path.read_text(encoding="utf-8")
+    try:
+        return json.loads(raw_text, parse_constant=lambda _token: None,
+                          parse_float=_finite_float)
+    except json.JSONDecodeError:
+        candidate_rel = raw_text.strip()
+        if "\n" not in candidate_rel and candidate_rel.endswith(".json"):
+            target = (path.parent / candidate_rel).resolve()
+            if target.is_relative_to(REPO.resolve()) and target.is_file() and target != path.resolve():
+                return json.loads(target.read_text(encoding="utf-8"),
+                                  parse_constant=lambda _token: None,
+                                  parse_float=_finite_float)
+        raise
 
 
 def _dicts(value: Any) -> list[dict[str, Any]]:
@@ -341,6 +352,7 @@ def _workflow_summary(path: Path) -> dict[str, Any]:
                         "to_index": node_id_to_index[node["id"]],
                     }
                 )
+    perf = raw.get("_perf") if isinstance(raw.get("_perf"), dict) else None
     return {
         "id": path.stem,
         "name": path.stem.replace("workflow_", "").replace("_", " "),
@@ -350,6 +362,7 @@ def _workflow_summary(path: Path) -> dict[str, Any]:
         "node_count": len(nodes),
         "edge_count": len(edges),
         "analysis": _analysis(nodes),
+        **({"perf": perf} if perf else {}),
     }
 
 

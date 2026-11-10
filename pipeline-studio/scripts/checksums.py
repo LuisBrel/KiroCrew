@@ -25,6 +25,7 @@ from pathlib import Path
 
 APP = Path(__file__).resolve().parents[1]
 SUMS = "SHA256SUMS.txt"
+SKIP_FILES = {SUMS, ".DS_Store", "Thumbs.db", "desktop.ini"}
 SKIP_DIRS = {"data", "__pycache__", ".pytest_cache"}
 SKIP_TOP = {"engine"}
 
@@ -37,7 +38,7 @@ def inventory(root: Path = APP) -> dict[str, str]:
         for name in sorted(files):
             path = Path(current) / name
             rel = path.relative_to(root).as_posix()
-            if rel == SUMS or name.endswith(".pyc"):
+            if rel == SUMS or name in SKIP_FILES or name.startswith("._") or name.endswith(".pyc"):
                 continue
             if path.is_symlink():
                 raise SystemExit(f"refusing a link in the package: {rel}")

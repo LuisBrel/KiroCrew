@@ -15,13 +15,14 @@ writes a studio hand-off; each step's output is the next step's data.
 | 2 | slate and treatment | studio-showrunner | slate, treatment | draft | G1 Greenlight |
 | 3 | script | studio-writer (+ researcher sign-off) | locked script | draft | G2 Script lock |
 | 4 | shot list and boards | studio-storyboard | shot list, board prompts | draft | none |
-| 5 | look and characters | studio-art-director, studio-character-designer | look bible, view sets | draft | G3 Look and character lock |
-| 6 | shot specs | studio-shot-designer | one spec per shot | draft | none |
-| 7 | keyframes and motion | studio-generation-operator, studio-vfx | run requests, receipts, takes | run tab | G4 Paid call per cloud call |
-| 8 | voice, captions, sound | studio-voice, studio-sound | takes plan, subtitles, mix plan | draft | G8, G9 when they apply |
-| 9 | edit and review | studio-editor, studio-continuity-qa | fine cut, review note | draft | G6 Final cut |
-| 10 | provenance and package | studio-rights-provenance, studio-packaging | GenAI log, disclosure sheet, package | draft | none |
-| 11 | publish request | studio-channel-manager | publish checklist for Luis | irreversible, Luis acts | G7 Publish |
+| 5 | voice and captions (C1-C2) | studio-voice | takes plan, subtitles | draft | G8 when it applies |
+| 6 | look and characters | studio-art-director, studio-character-designer | look bible, view sets | draft | G3 Look and character lock |
+| 7 | shot specs | studio-shot-designer | one spec per shot | draft | none |
+| 8 | keyframes and motion | studio-generation-operator, studio-vfx | run requests, receipts, takes | run tab | G4 Paid call per cloud call |
+| 9 | sound and music (C3) | studio-sound | mix plan, licensed cue sheet | draft | G9 when it applies |
+| 10 | edit and review | studio-editor, studio-continuity-qa | fine cut, review note | draft | G6 Final cut |
+| 11 | provenance and package | studio-rights-provenance, studio-packaging | GenAI log, disclosure sheet, package | draft | none |
+| 12 | publish request | studio-channel-manager | publish checklist for Luis | irreversible, Luis acts | G7 Publish |
 
 The publish step keeps Venture's three conditions: the package is accepted
 (`P0_ACCEPTED`), Luis approved it (`APPROVAL_ROUTER_ACCEPTED`), and the credentials stay

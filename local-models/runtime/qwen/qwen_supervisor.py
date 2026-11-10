@@ -141,6 +141,16 @@ MODEL_TABLE = {
         "weight": "LIGHT",
         "weight_detail": "LIGHT(~11.4 GiB)",
     },
+    "thinklite-27b-mlx-mtp": {
+        "port": 8098,
+        "launch": ["launchers/thinklite-mlx-server.sh"],
+        "stop": ["launchers/thinklite-mlx-stop.sh"],
+        "pidfile": "thinklite-mlx.pid",
+        "stdio": "thinklite-mlx.log",
+        "blocking_launch": False,
+        "weight": "MEDIUM",
+        "weight_detail": "MEDIUM(~17 GiB)",
+    },
     "nemotron-3.5-bolt-74b-a9b": {
         "port": 8095,
         "launch": ["launchers/bolt-server.sh"],
@@ -258,6 +268,9 @@ WIRE_IDS = {
     "nemotron-3.5-lightning-30b-a3b": "nemotron-3.5-lightning-30b-a3b-mtp",
     "qwen3.8-27b-solstice-oq4e": "solstice-27b-oQ4e",
     "qwen3.8-27b-solstice-oq6e": "solstice-27b-oQ6e",
+    # mlx_vlm accepts the loaded local checkpoint path; an arbitrary
+    # directory basename is treated as a Hugging Face repository id.
+    "thinklite-27b-mlx-mtp": "/Users/luisbrel/Models/llm/thinklite-27b-mlx-4bit",
 }
 
 #: OpenAI-compatible catalog served by GET /v1/models. KiroCrew advertises these
@@ -303,6 +316,10 @@ ADVERTISED_MODELS = {
     "mtplx-bonsai-2-27b-optimized-speed": {
         "context": 262144,
         "name": "Ternary Bonsai 2 27B",
+    },
+    "thinklite-27b-mlx-mtp": {
+        "context": 65536,
+        "name": "Thinklite 27B MLX 4-bit + MTP",
     },
 }
 
@@ -592,6 +609,7 @@ class Supervisor:
         labels = {
             OMLX_OWNER: "Shared oMLX routes",
             "ternary-bonsai-2-27b": "Ternary Bonsai 2",
+            "thinklite-27b-mlx-mtp": "Thinklite 27B MLX MTP",
         }
         models = {
             OMLX_OWNER: [
@@ -603,6 +621,7 @@ class Supervisor:
                 "occamy-1.0-oq6e-mtp",
             ],
             "ternary-bonsai-2-27b": ["ternary-bonsai-2-27b"],
+            "thinklite-27b-mlx-mtp": ["thinklite-27b-mlx-mtp"],
         }
         advertised_owners = {
             ALIASES.get(model_id, model_id) for model_id in ADVERTISED_MODELS

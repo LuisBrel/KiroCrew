@@ -75,16 +75,24 @@ export default function PipelineStudio() {
     // A locked control does nothing: stop the event before it reaches React's handlers.
     const stop = event => {
       if (!RC.blockedRunControl(event.target)) return;
+      if (event.type === 'keydown' && event.key !== 'Enter' && event.key !== ' ') return;
       event.preventDefault();
       event.stopPropagation();
     };
     slot.addEventListener('click', stop, true);
+    slot.addEventListener('change', stop, true);
+    slot.addEventListener('beforeinput', stop, true);
+    slot.addEventListener('keydown', stop, true);
 
     return () => {
       clearTimeout(timer);
       unsubscribe();
       observer.disconnect();
       slot.removeEventListener('click', stop, true);
+      slot.removeEventListener('change', stop, true);
+      slot.removeEventListener('beforeinput', stop, true);
+      slot.removeEventListener('keydown', stop, true);
+      RC.resetRunCapabilities();
       link.onload = null;
       link.onerror = null;
       // Give the production element back to this component's tree before the page clears its own.

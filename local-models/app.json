@@ -1,18 +1,21 @@
 {
   "name": "local-models",
-  "version": "0.2.7",
+  "version": "0.3.0",
   "displayName": "Local Models",
-  "description": "Controls the private loopback Qwen model supervisor used by KiroCrew through Claude Code: model aliases, load and unload, idle lifecycle, memory policy, diagnostics, and logs.",
+  "description": "Controls the private loopback local-model supervisor used by KiroCrew through Claude Code: model aliases, load and unload, idle lifecycle, memory policy, diagnostics, and logs.",
   "author": "luisbrel",
   "license": "MIT",
   "tags": [
     "local-models",
     "qwen",
+    "thinklite",
+    "mtp",
     "claude-code",
     "runtime"
   ],
   "highlights": [
-    "Load and unload the seven advertised Qwen-family routes",
+    "Load and unload the eight advertised local routes",
+    "Run Thinklite 27B MLX 4-bit with its native MTP draft head",
     "Keep two compatible oMLX routes resident and queue work when active chats temporarily fill capacity",
     "Expose one OpenAI-compatible loopback proxy on port 8199",
     "Edit persisted idle-unload policy and verify load/unload results"
@@ -66,7 +69,7 @@
     ]
   },
   "configuration": [
-    "KiroCrew reaches the OpenAI-compatible Qwen supervisor only at http://127.0.0.1:8199/v1.",
+    "KiroCrew reaches the OpenAI-compatible local-model supervisor only at http://127.0.0.1:8199/v1.",
     "KiroCrew's configured ACP harness is Claude Code; this app does not register a second KiroCrew provider route.",
     "Model weights and oMLX/MTPLX runtimes stay in their existing shared stores and are never copied into app storage."
   ]

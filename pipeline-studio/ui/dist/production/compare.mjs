@@ -15,7 +15,7 @@ const API = "/apps/pipeline-studio/api/studio";
 const POLL_MS = 4000;
 const MAX_MODELS = 8;
 const MAX_SEED = 2147483647;
-const TEXT_LIMIT = 16000;
+const TEXT_LIMIT = 4000;
 const PROJECT_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
 export const NOTICE = "Picking a take is not approval to publish.";
 export const COMPARE_JOBS = Object.freeze([["t2i", "Text to image"], ["edit", "Image edit"], ["i2v", "Image to video"], ["t2v", "Text to video"]]);
@@ -61,7 +61,7 @@ function parseSeed(text) {
 export function planRequest(form, models) {
   if (!JOB_LABEL[form.job]) return { why: "Pick a job." };
   if (!String(form.prompt).trim()) return { why: "Write a prompt." };
-  if (String(form.prompt).length > TEXT_LIMIT || String(form.negative).length > TEXT_LIMIT) return { why: "Prompt and negative prompt: at most 16000 characters each." };
+  if (String(form.prompt).length > TEXT_LIMIT || String(form.negative).length > TEXT_LIMIT) return { why: "Prompt and negative prompt: at most 4000 characters each." };
   const seed = parseSeed(form.seed);
   if (seed === null) return { why: "Enter a whole seed from 0 to 2147483647." };
   const needsReference = REFERENCE_JOBS.has(form.job), chosen = obj(form.refs[form.refKey]);

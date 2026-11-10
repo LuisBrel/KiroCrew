@@ -40,7 +40,7 @@ def verify_proxy_request(
     if not key or not header_value or ":" not in header_value:
         return False
     timestamp, _, signature = header_value.partition(":")
-    if not timestamp.isdigit() or not signature:
+    if not (timestamp.isascii() and timestamp.isdigit()) or not signature:
         return False
     clock = time.time() if now is None else now
     if abs(clock - int(timestamp)) > MAX_SKEW_SECONDS:
