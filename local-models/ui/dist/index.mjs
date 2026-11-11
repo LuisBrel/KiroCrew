@@ -261,7 +261,7 @@ function LocalModels() {
         /* @__PURE__ */ jsx("div", { className: "mt-2 truncate font-mono text-xs text-text", children: status?.runtime?.proxy || "unknown" })
       ] }),
       /* @__PURE__ */ jsxs(Card, { children: [
-        /* @__PURE__ */ jsx("div", { className: "text-xs uppercase tracking-[0.12em] text-muted", children: "Resident capacity" }),
+        /* @__PURE__ */ jsx("div", { className: "text-xs uppercase tracking-[0.12em] text-muted", children: "oMLX route capacity" }),
         /* @__PURE__ */ jsxs("div", { className: "mt-2 text-sm text-text", children: [
           status?.capacity?.resident_route_count ?? 0,
           " / ",
@@ -274,7 +274,8 @@ function LocalModels() {
           gigabytes(
             status?.capacity?.max_bytes ?? status?.policy?.omlx_route_memory_budget_bytes
           )
-        ] })
+        ] }),
+        /* @__PURE__ */ jsx("div", { className: "mt-1 text-xs text-muted", children: "Exclusive owners are tracked on their route cards." })
       ] }),
       /* @__PURE__ */ jsxs(Card, { children: [
         /* @__PURE__ */ jsx("div", { className: "text-xs uppercase tracking-[0.12em] text-muted", children: "Admissions" }),
@@ -293,6 +294,27 @@ function LocalModels() {
         ] })
       ] })
     ] }),
+    (() => {
+      const refusals = Object.entries(status?.models || {}).filter(([, m]) => m.last_error);
+      const full = status?.capacity?.state === "full";
+      if (!refusals.length && !full) return null;
+      return /* @__PURE__ */ jsxs(Card, { children: [
+        /* @__PURE__ */ jsxs("div", { className: "mb-3", children: [
+          /* @__PURE__ */ jsx(CardTitle, { children: "Why a load was refused" }),
+          full && /* @__PURE__ */ jsxs("p", { className: "mt-1 text-sm text-muted", children: [
+            "oMLX capacity is full (",
+            status?.capacity?.resident_route_count ?? 0,
+            "/",
+            status?.capacity?.max_resident_routes ?? 0,
+            " routes). An exclusive model must wait for the resident route to finish and go idle \u2014 active requests are never interrupted."
+          ] })
+        ] }),
+        /* @__PURE__ */ jsx("ul", { className: "space-y-2 text-sm", children: refusals.map(([name, m]) => /* @__PURE__ */ jsxs("li", { className: "rounded-lg border border-warn/40 bg-warn/10 px-3 py-2", children: [
+          /* @__PURE__ */ jsx("span", { className: "font-mono text-xs text-text-strong", children: name }),
+          /* @__PURE__ */ jsx("div", { className: "mt-1 text-muted", children: m.last_error })
+        ] }, name)) })
+      ] });
+    })(),
     ttlControls.length > 0 && /* @__PURE__ */ jsxs(Card, { children: [
       /* @__PURE__ */ jsxs("div", { className: "mb-4", children: [
         /* @__PURE__ */ jsx(CardTitle, { children: "Idle unload policy" }),

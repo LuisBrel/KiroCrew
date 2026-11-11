@@ -258,7 +258,7 @@ export default function LocalModels() {
           <div className="mt-2 truncate font-mono text-xs text-text">{status?.runtime?.proxy || 'unknown'}</div>
         </Card>
         <Card>
-          <div className="text-xs uppercase tracking-[0.12em] text-muted">Resident capacity</div>
+          <div className="text-xs uppercase tracking-[0.12em] text-muted">oMLX route capacity</div>
           <div className="mt-2 text-sm text-text">
             {status?.capacity?.resident_route_count ?? 0} / {status?.capacity?.max_resident_routes ?? status?.policy?.omlx_max_resident_routes ?? 'unknown'} routes
           </div>
@@ -267,6 +267,7 @@ export default function LocalModels() {
               status?.capacity?.max_bytes ?? status?.policy?.omlx_route_memory_budget_bytes,
             )}
           </div>
+          <div className="mt-1 text-xs text-muted">Exclusive owners are tracked on their route cards.</div>
         </Card>
         <Card>
           <div className="text-xs uppercase tracking-[0.12em] text-muted">Admissions</div>
@@ -286,6 +287,34 @@ export default function LocalModels() {
           </div>
         </Card>
       </div>
+
+      {(() => {
+        const refusals = Object.entries(status?.models || {}).filter(([, m]) => m.last_error)
+        const full = status?.capacity?.state === 'full'
+        if (!refusals.length && !full) return null
+        return (
+          <Card>
+            <div className="mb-3">
+              <CardTitle>Why a load was refused</CardTitle>
+              {full && (
+                <p className="mt-1 text-sm text-muted">
+                  oMLX capacity is full ({status?.capacity?.resident_route_count ?? 0}/
+                  {status?.capacity?.max_resident_routes ?? 0} routes). An exclusive model must wait for the
+                  resident route to finish and go idle — active requests are never interrupted.
+                </p>
+              )}
+            </div>
+            <ul className="space-y-2 text-sm">
+              {refusals.map(([name, m]) => (
+                <li key={name} className="rounded-lg border border-warn/40 bg-warn/10 px-3 py-2">
+                  <span className="font-mono text-xs text-text-strong">{name}</span>
+                  <div className="mt-1 text-muted">{m.last_error}</div>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        )
+      })()}
 
       {ttlControls.length > 0 && (
         <Card>

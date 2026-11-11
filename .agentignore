@@ -1,0 +1,16 @@
+# Context bombs — never index or read these by default
+Research AI/
+_DOCUMENTATION/
+Coding-Repositories/*/node_modules/
+**/node_modules/
+**/.venv/
+**/dist/
+**/build/
+**/*.bundle
+**/preview.html
+**/*.bak
+**/*.bak-*
+**/*.old
+**/*.log
+**/*.zip
+**/.DS_Store
