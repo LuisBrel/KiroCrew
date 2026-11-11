@@ -119,6 +119,18 @@ def _text_of(block: str, *names: str) -> str | None:
 
 
 def _xml_unescape(value: str) -> str:
+    """Decode one XML text node, including a CDATA-wrapped one.
+
+    iCloud sometimes returns ``calendar-data`` inside ``<![CDATA[ ... ]]>``
+    (seen 2026-11-11 on a freshly created event). The old parser kept the
+    wrapper, so the first line read ``<![CDATA[BEGIN:VCALENDAR`` and every
+    cancel/restore/update failed with caldav_component_not_found while the read
+    paths kept working. CDATA is literal: no entity decoding inside it.
+    """
+    if "<![CDATA[" in value:
+        parts = re.findall(r"<!\[CDATA\[(.*?)\]\]>", value, re.S)
+        if parts:
+            return "".join(parts)
     return (value.replace("&lt;", "<").replace("&gt;", ">")
                  .replace("&quot;", '"').replace("&apos;", "'")
                  .replace("&#13;", "").replace("&amp;", "&"))

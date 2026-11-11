@@ -17,6 +17,14 @@ Secret-safety contract (do not weaken):
 Groups: gmail | drive | cal | tasks | docs | sheets | slides | contacts |
         forms | yt | raw | status
 Output is JSON (machine-readable). Run `gapi <group> -h` for options.
+
+Gmail write verbs (each previews without --confirm):
+  gmail trash <ids...>            move to Trash (recoverable, up to 100 per call)
+  gmail untrash <ids...>          move out of Trash
+  gmail archive <ids...>          remove INBOX (up to 1000 per call, batchModify)
+  gmail batch <ids...> --add A --remove B
+  gmail delete                    refused: no permanent deletion from this CLI
+  gmail modify <id> --add/--remove   one message, single label change
 """
 
 import argparse
@@ -138,6 +146,32 @@ def keychain():
     return macOS.Keyring()
 
 
+def _normalize_credential_blob(info):
+    """Accept both credential shapes found in the Keychain, without secrets.
+
+    Two writers exist: google-auth's ``Credentials.to_json()`` (keys ``token``,
+    ``scopes`` as a list) and an older token-response blob (``access_token``,
+    ``expires_in``, ``scopes`` as one space-delimited string). google-auth
+    iterates ``scopes``, so a string there becomes one scope per CHARACTER and
+    every refresh dies with ``invalid_scope``; a missing ``token`` key makes a
+    still-valid cached token look absent. Both are normalized here.
+    """
+    if not isinstance(info, dict):
+        return info
+    info = dict(info)
+    if not info.get("token") and info.get("access_token"):
+        info["token"] = info["access_token"]
+    scopes = info.get("scopes")
+    if isinstance(scopes, str):
+        info["scopes"] = scopes.split()
+    elif isinstance(scopes, list) and len(scopes) == 1 and isinstance(scopes[0], str) and " " in scopes[0]:
+        info["scopes"] = scopes[0].split()
+    if isinstance(info.get("expiry"), str) and not info["expiry"].endswith("Z"):
+        # naive ISO timestamp written by the older blob: treat it as UTC
+        info["expiry"] = info["expiry"] + "Z"
+    return info
+
+
 def creds():
     global _CREDS
     if _CREDS is not None:
@@ -163,6 +197,8 @@ def creds():
         info = json.loads(raw)
     except Exception:
         die("stored credentials are not valid JSON")
+
+    info = _normalize_credential_blob(info)
 
     _register_secret(info.get("client_secret"))
     _register_secret(info.get("refresh_token"))
@@ -375,6 +411,127 @@ def cmd_gmail_modify(a):
         die("nothing to do: pass --add and/or --remove (e.g. --remove UNREAD, --remove INBOX to archive)")
     r = run(svc.users().messages().modify(userId="me", id=a.message_id, body=body))
     jprint({"id": r.get("id"), "labelIds": r.get("labelIds")})
+
+
+# Bulk mail actions. Gmail has no batch trash/untrash method, so those loop one
+# message at a time and report every id; label changes go through the single
+# documented batchModify endpoint instead of N modify calls.
+_MAX_MAIL_TRASH = 100
+_MAX_MAIL_BATCH = 1000
+
+
+def _mail_ids(values):
+    """Message ids from repeated or comma/space separated arguments."""
+    if isinstance(values, str):
+        values = [values]
+    out, seen = [], set()
+    for chunk in values or []:
+        for part in str(chunk).replace(",", " ").split():
+            if part and part not in seen:
+                seen.add(part)
+                out.append(part)
+    return out
+
+
+def _mail_ids_checked(values, cap):
+    ids = _mail_ids(values)
+    if not ids:
+        die("nothing to do: pass at least one message id")
+    if len(ids) > cap:
+        die("too many message ids in one call: %s (max %s)" % (len(ids), cap))
+    return ids
+
+
+def _label_ids(svc, spec):
+    return [_gmail_label_id(svc, part.strip()) for part in (spec or "").split(",") if part.strip()]
+
+
+def _gmail_trash_like(a, verb):
+    ids = _mail_ids_checked(getattr(a, "message_ids", None), _MAX_MAIL_TRASH)
+    if not a.confirm:
+        jprint(
+            {
+                "mode": "preview",
+                "note": "nothing sent; add --confirm to execute",
+                "action": verb,
+                "count": len(ids),
+                "ids": ids,
+            }
+        )
+        return
+    svc = api("gmail")
+    results = []
+    for mid in ids:
+        try:
+            r = getattr(svc.users().messages(), verb)(userId="me", id=mid).execute()
+            results.append({"id": mid, "ok": True, "labelIds": r.get("labelIds")})
+        except Exception as e:  # one bad id must not hide the others
+            results.append({"id": mid, "ok": False, "error": clean_error(e)[:300]})
+    done = sum(1 for r in results if r["ok"])
+    jprint({"action": verb, "count": len(ids), "ok_count": done,
+            "failed_count": len(ids) - done, "results": results})
+    if done != len(ids):
+        sys.exit(1)
+
+
+def cmd_gmail_trash(a):
+    _gmail_trash_like(a, "trash")
+
+
+def cmd_gmail_untrash(a):
+    _gmail_trash_like(a, "untrash")
+
+
+def cmd_gmail_archive(a):
+    ids = _mail_ids_checked(getattr(a, "message_ids", None), _MAX_MAIL_BATCH)
+    _gmail_batch_modify(a, ids, remove="INBOX", verb="archive")
+
+
+def cmd_gmail_batch(a):
+    ids = _mail_ids_checked(a.ids, _MAX_MAIL_BATCH)
+    if not (a.add or a.remove):
+        die("nothing to do: pass --add and/or --remove (--remove INBOX archives)")
+    _gmail_batch_modify(a, ids, verb="batch")
+
+
+def _gmail_batch_modify(a, ids, verb, add=None, remove=None):
+    add_spec = add if add is not None else (getattr(a, "add", None) or "")
+    remove_spec = remove if remove is not None else (getattr(a, "remove", None) or "")
+    if not a.confirm:
+        jprint(
+            {
+                "mode": "preview",
+                "note": "nothing sent; add --confirm to execute",
+                "action": verb,
+                "count": len(ids),
+                "ids": ids,
+                "add": [p.strip() for p in add_spec.split(",") if p.strip()],
+                "remove": [p.strip() for p in remove_spec.split(",") if p.strip()],
+            }
+        )
+        return
+    svc = api("gmail")
+    body = {"ids": ids}
+    if add_spec:
+        body["addLabelIds"] = _label_ids(svc, add_spec)
+    if remove_spec:
+        body["removeLabelIds"] = _label_ids(svc, remove_spec)
+    try:
+        run(svc.users().messages().batchModify(userId="me", body=body))
+    except SystemExit:
+        raise
+    except Exception as e:
+        die(clean_error(e))
+    jprint({"action": verb, "count": len(ids), "ok_count": len(ids), "failed_count": 0,
+            "addLabelIds": body.get("addLabelIds", []),
+            "removeLabelIds": body.get("removeLabelIds", [])})
+
+
+def cmd_gmail_delete(a):
+    die(
+        "permanent deletion is not supported by this CLI: use `gapi gmail trash` "
+        "(recoverable) or `gapi gmail archive`. Emptying Trash stays a human action."
+    )
 
 
 def cmd_gmail_label_create(a):
@@ -689,6 +846,15 @@ def cmd_drive_ls(a):
 
 
 def cmd_drive_download(a):
+    # Validate the flags before anything else: a bad --format must fail without
+    # touching the API or leaving a partial file behind.
+    if a.format and a.mime:
+        die("pass either --format or --mime, not both")
+    if a.format:
+        fmt = a.format.lower().lstrip(".")
+        if fmt not in FORMAT_MIME:
+            die("unknown format %r (choose %s)" % (a.format, ", ".join(sorted(FORMAT_MIME))))
+        a.format = fmt
     svc = api("drive")
     meta = run(svc.files().get(fileId=a.file_id, fields="id,name,mimeType"))
     if a.out:
@@ -697,13 +863,18 @@ def cmd_drive_download(a):
         name = (meta.get("name") or a.file_id).replace("/", "_").replace("\\", "_").strip() or a.file_id
         if name.startswith("."):
             name = "_" + name  # a shared file named .zshrc must not land on a dotfile
+        if a.format and not os.path.splitext(name)[1]:
+            name = "%s.%s" % (name, a.format.lower().lstrip("."))
         out = os.path.join(os.getcwd(), name)
         if os.path.exists(out):
             die("%s already exists: pass --out PATH to choose where to save it" % out)
     from googleapiclient.http import MediaIoBaseDownload
 
     if meta["mimeType"].startswith("application/vnd.google-apps"):
-        mime = a.mime or EXPORT_MAP.get(meta["mimeType"], "application/pdf")
+        if a.format:
+            mime = FORMAT_MIME[a.format]
+        else:
+            mime = a.mime or EXPORT_MAP.get(meta["mimeType"], "application/pdf")
         req = svc.files().export_media(fileId=a.file_id, mimeType=mime)
     else:
         req = svc.files().get_media(fileId=a.file_id)
@@ -762,6 +933,71 @@ def cmd_drive_trash(a):
         return
     r = run(api("drive").files().update(fileId=a.file_id, body={"trashed": True}, fields="id,name,trashed"))
     jprint({"trashed": True, "id": r.get("id"), "name": r.get("name")})
+
+
+def cmd_drive_untrash(a):
+    if not a.confirm:
+        jprint({"mode": "preview", "note": "nothing changed - add --confirm to restore from trash",
+                "file_id": a.file_id})
+        return
+    r = run(api("drive").files().update(fileId=a.file_id, body={"trashed": False},
+                                        fields="id,name,trashed"))
+    jprint({"trashed": False, "restored": True, "id": r.get("id"), "name": r.get("name")})
+
+
+FORMAT_MIME = {
+    "pdf": "application/pdf",
+    "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    "csv": "text/csv",
+    "tsv": "text/tab-separated-values",
+    "txt": "text/plain",
+    "md": "text/markdown",
+    "html": "text/html",
+}
+
+
+def cmd_drive_revisions(a):
+    # Revisions and comments only exist in the Drive v2 surface (v3 dropped them).
+    r = run(api("drive", "v2").revisions().list(
+        fileId=a.file_id,
+        fields="items(id,modifiedDate,fileSize,lastModifyingUser(displayName))"))
+    out = [{"id": rev.get("id"), "modifiedTime": rev.get("modifiedDate"),
+            "by": (rev.get("lastModifyingUser") or {}).get("displayName"),
+            "size": rev.get("fileSize")} for rev in r.get("items", [])]
+    jprint({"file_id": a.file_id, "api": "drive/v2", "count": len(out), "revisions": out})
+
+
+def cmd_drive_comments(a):
+    r = run(api("drive", "v2").comments().list(
+        fileId=a.file_id,
+        fields="items(commentId,content,author(displayName),createdDate,status)"))
+    out = [{"id": c.get("commentId"), "content": (c.get("content") or "")[:500],
+            "by": (c.get("author") or {}).get("displayName"),
+            "createdTime": c.get("createdDate"),
+            "resolved": (c.get("status") or "") == "resolved"}
+           for c in r.get("items", [])]
+    jprint({"file_id": a.file_id, "api": "drive/v2", "count": len(out), "comments": out})
+
+
+def cmd_drive_update(a):
+    """Replace a file's bytes in place: same id, link and permissions."""
+    path = os.path.expanduser(a.path)
+    if not os.path.isfile(path):
+        die("no such file: %s" % path)
+    if not a.confirm:
+        jprint({"mode": "preview", "note": "nothing sent - add --confirm to replace the content",
+                "file_id": a.file_id, "path": os.path.abspath(path),
+                "bytes": os.path.getsize(path)})
+        return
+    from googleapiclient.http import MediaFileUpload
+
+    media = MediaFileUpload(path, mimetype=a.mime or "application/octet-stream", resumable=False)
+    r = run(api("drive").files().update(fileId=a.file_id, media_body=media,
+                                        fields="id,name,modifiedTime,size"))
+    jprint({"updated": True, "id": r.get("id"), "name": r.get("name"),
+            "modifiedTime": r.get("modifiedTime"), "size": r.get("size")})
 
 
 # ---------------------------------------------------------------------------
@@ -1668,6 +1904,20 @@ def build_parser():
     x.add_argument("message_id")
     x.add_argument("--add", default=None, help="comma list of labels/ids to add")
     x.add_argument("--remove", default=None, help="comma list of labels/ids to remove")
+    for _verb, _help in (("trash", "move messages to Trash (recoverable)"),
+                         ("untrash", "move messages out of Trash"),
+                         ("archive", "remove INBOX from messages (archive)")):
+        x = gs.add_parser(_verb, help=_help)
+        x.add_argument("message_ids", nargs="+", help="one or more message ids")
+        x.add_argument("--confirm", action="store_true",
+                       help="execute; otherwise print the plan")
+    x = gs.add_parser("batch", help="batchModify: add/remove labels on many messages")
+    x.add_argument("ids", nargs="+", help="one or more message ids (commas allowed)")
+    x.add_argument("--add", default=None, help="comma list of labels/ids to add")
+    x.add_argument("--remove", default=None, help="comma list of labels/ids to remove (INBOX archives)")
+    x.add_argument("--confirm", action="store_true", help="execute; otherwise print the plan")
+    x = gs.add_parser("delete", help="refused: permanent deletion is not supported")
+    x.add_argument("message_ids", nargs="*")
     x = gs.add_parser("label-create")
     x.add_argument("name")
     x = gs.add_parser("drafts")
@@ -1695,6 +1945,8 @@ def build_parser():
     x.add_argument("file_id")
     x.add_argument("--out", default=None)
     x.add_argument("--mime", default=None)
+    x.add_argument("--format", default=None,
+                   help="export a Google-native file as pdf|docx|xlsx|pptx|csv|tsv|txt|md|html")
     x = ds.add_parser("upload")
     x.add_argument("path")
     x.add_argument("--parent", default=None)
@@ -1705,6 +1957,18 @@ def build_parser():
     x.add_argument("--parent", default=None)
     x = ds.add_parser("trash")
     x.add_argument("file_id")
+    x.add_argument("--confirm", action="store_true")
+    x = ds.add_parser("untrash", help="restore a trashed file (trashed: false)")
+    x.add_argument("file_id")
+    x.add_argument("--confirm", action="store_true")
+    x = ds.add_parser("revisions", help="list a file's revisions")
+    x.add_argument("file_id")
+    x = ds.add_parser("comments", help="list a file's comments")
+    x.add_argument("file_id")
+    x = ds.add_parser("update", help="replace a file's content in place (same id and permissions)")
+    x.add_argument("file_id")
+    x.add_argument("path")
+    x.add_argument("--mime", default=None)
     x.add_argument("--confirm", action="store_true")
     x = ds.add_parser("info")
     x.add_argument("file_id")
@@ -1957,6 +2221,11 @@ HANDLERS = {
     "gmail.draft": cmd_gmail_draft,
     "gmail.attach": cmd_gmail_attach,
     "gmail.modify": cmd_gmail_modify,
+    "gmail.trash": cmd_gmail_trash,
+    "gmail.untrash": cmd_gmail_untrash,
+    "gmail.archive": cmd_gmail_archive,
+    "gmail.batch": cmd_gmail_batch,
+    "gmail.delete": cmd_gmail_delete,
     "gmail.label-create": cmd_gmail_label_create,
     "gmail.drafts": cmd_gmail_drafts,
     "gmail.draft-send": cmd_gmail_draft_send,
@@ -1968,6 +2237,10 @@ HANDLERS = {
     "drive.upload": cmd_drive_upload,
     "drive.mkdir": cmd_drive_mkdir,
     "drive.trash": cmd_drive_trash,
+    "drive.untrash": cmd_drive_untrash,
+    "drive.revisions": cmd_drive_revisions,
+    "drive.comments": cmd_drive_comments,
+    "drive.update": cmd_drive_update,
     "drive.info": cmd_drive_info,
     "drive.move": cmd_drive_move,
     "drive.cp": cmd_drive_cp,

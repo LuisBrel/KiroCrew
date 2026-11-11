@@ -79,6 +79,12 @@ Healthy looks like: `auth OK`, `gmail OK`, `drive OK`, `calendar OK`,
 needs an id to probe"). Any `FAIL` row names the exact cause -- see
 Troubleshooting in `references/operations.md`.
 
+## Drive
+
+Browser pack first, `gapi drive` for scripted work, and the external `gdrive` CLI
+only as a reference when it is already installed. Which tool for which job, and
+why they must not be merged: [`references/drive.md`](references/drive.md).
+
 ## Write-path gates (read this twice)
 
 Commands that MUTATE state print a dry preview unless `--confirm` is added:
@@ -107,6 +113,15 @@ interpret the absence of a CLI gate as permission to act:
 The known quirks of each command are in `references/operations.md`.
 
 Recoverability: the curated `drive trash` operation moves to Trash.
+`drive untrash <file_id>` restores it (`trashed: false`), so a wrong trash is
+reversible without the raw escape hatch.
+Mail has curated verbs, so an agent never needs `raw` for the ordinary cases:
+`gapi gmail trash <ids...>` (recoverable, up to 100 per call),
+`gapi gmail untrash <ids...>`, `gapi gmail archive <ids...>` (removes INBOX via
+batchModify, up to 1000), `gapi gmail batch <ids...> --add L --remove L`, and
+`gapi gmail labels` to list label names. `gapi gmail delete` is refused: there is
+no permanent deletion, and emptying Trash stays a human action. Gmail "move" is
+a label change - there are no folders.
 `gmail.users.messages.trash` via `raw` is also a trash operation. Do not treat
 the general raw-API route as a prohibition on permanent deletion: it exposes
 mutating API methods behind its separate gate. Never use raw methods to bypass

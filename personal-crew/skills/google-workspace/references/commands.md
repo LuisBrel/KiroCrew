@@ -37,6 +37,8 @@ Gmail query syntax works in `-q`: `is:unread newer_than:2d`,
 gapi drive about
 gapi drive ls [--query Q] [--max 20] [--page TOKEN]
 gapi drive download FILE_ID [--out PATH] [--mime MIME]   # Google-native files export (pdf default); without --out it never overwrites
+gapi drive download FILE_ID --format FMT [--out PATH]     # named format instead of a mime:
+                                                          # pdf|docx|xlsx|pptx|csv|tsv|txt|md|html
 gapi drive upload PATH [--parent FOLDER_ID] [--name N] [--mime M]
 gapi drive mkdir NAME [--parent FOLDER_ID]
 gapi drive trash FILE_ID [--confirm]                      # recoverable trash, preview unless --confirm
@@ -48,6 +50,10 @@ gapi drive share FILE_ID --user EMAIL [--role reader|commenter|writer] [--quiet]
 gapi drive share FILE_ID --anyone [--role reader|commenter|writer] [--confirm]   # public link: preview unless --confirm
 gapi drive perms FILE_ID
 gapi drive unshare FILE_ID PERMISSION_ID [--confirm]
+gapi drive untrash FILE_ID [--confirm]                    # restore from trash (trashed: false)
+gapi drive revisions FILE_ID                              # Drive v2 (v3 has no revisions)
+gapi drive comments FILE_ID                               # Drive v2 (v3 has no comments)
+gapi drive update FILE_ID PATH [--mime M] [--confirm]     # replace content in place; same id and permissions
 ```
 Drive query syntax (use with `--query`): `name contains 'report'`,
 `mimeType='application/vnd.google-apps.spreadsheet'`, `'me' in owners`,

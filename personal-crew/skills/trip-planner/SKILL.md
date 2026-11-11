@@ -67,12 +67,32 @@ for one bounded research lane; it must not initialize and run the whole plan.
 | The workspace on disk and what the checker enforces | [`references/state-schema.md`](references/state-schema.md) |
 | Reusable iMessage alerts for fares, tickets or availability | the `opportunity-alerts` skill |
 | Venue facts (hours, address, price, booking, constraints) | [`../../sops/venue-verification.md`](../../sops/venue-verification.md) |
-| Fixed multi-site flight or stay scan | the always-on `travel-scan` skill |
+| Fixed multi-site flight or stay scan | the always-on `travel-scan` skill (`travel_scan.py all --dry-run`; `--currency`, `--region`, `--property-type`, `--children` narrow the same five links) |
 | Driving a website, a search box, a booking page | the `ego-browser` skill and its site packs |
 
 Standard run: **Intake → Profile → Broad discovery → Informed probes → Three route
 hypotheses → Selected-route research → Compose → Check → Present.** The existing
-stages are completed with `trip.py advance <slug> --stage <stage>`. Two checkpoints
+stages are completed with `trip.py advance <slug> --stage <stage>`, and the CLI has
+exactly eight tokens, so a step maps as follows:
+
+| Step in the run | `--stage` token |
+|---|---|
+| Intake | `intake` |
+| Profile | `profile` |
+| Broad discovery | `research` |
+| Informed probes | `research` |
+| Three route hypotheses | `research` |
+| Selected-route research | `shortlist` |
+| Compose | `compose` |
+| Check | `check` |
+| Present | `present` |
+
+Never invent a token: `advance` rejects anything outside the eight.
+
+A country-scale or multi-country request also needs the full-route comparison gate.
+Seed it at intake with `comparison_mode: "full_routes"` in the request file (or
+`trip.py init <slug> --comparison-mode full_routes`); without it the ten-lane gate
+is not required and a shortlist can pass as a complete comparison. Two checkpoints
 are mandatory and stop for the user: the intake confirmation, and the choice from a
 priced shortlist. One further probe round follows discovery and precedes the
 shortlist.
@@ -163,8 +183,10 @@ not replace the plan or its citation spine.
    click is the user's. Payment details are never handled by an agent.
 4. **Every price and every fact has a source and a date** (`references/provenance.md`).
    A fetched price older than 24 h, an owner-read price older than 72 h, an
-   advisory older than 7 days, or a venue fact older than 14 days is re-checked or
-   labelled. Never a fixture, never a number from a snippet.
+   advisory older than 7 days, a venue fact older than 14 days, or background
+   context older than 30 days is re-checked or labelled. These are the five
+   `FRESHNESS_HOURS` the engine enforces; do not restate a different set. Never a
+   fixture, never a number from a snippet.
 5. **A page we could not read is reported as blocked**, with the link, and never
    becomes a number. No login, CAPTCHA or bot-check is ever worked around: hand the
    page to the user. There is no CAPTCHA solving, no stealth patching, no proxy
@@ -354,8 +376,12 @@ Two of the three are *derived* by `render` and always printed at the top of the 
 and written to `render.json`: `heuristic-only` from a card whose own trust says so (and
 how many), and `partial` when a `PARTIAL.md` is in the workspace. The third is about the
 host, not the workspace — whether Ego Lite is installed and connected cannot be read out
-of the files — so the agent that knows declares it:
-`trip.py render <slug> --degradation browser-unavailable`. `render.json` also carries
+of the files — so the agent that knows declares it with
+`trip.py render <slug> --degradation browser-unavailable`.
+
+That agent is the Personal Crew Conductor, which owns the pipeline; the travel agent is
+a bounded worker and never renders. A worker that finds the browser unusable returns
+`browser-unavailable` in its findings, and the Conductor renders with the flag. `render.json` also carries
 `pages_driven` (how many pages went through the quarantine pipeline) and a sentence when
 none did, so a reader can tell keyless reads from driven pages.
 

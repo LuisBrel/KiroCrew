@@ -11,6 +11,7 @@ app's own folder. Dated records are in [`archive/`](archive/README.md).
 | [TEAM_MODE_ROLLOUT.md](TEAM_MODE_ROLLOUT.md) | How the five specialist apps get the shared three-mode contract. |
 | [shared-team-working-modes.md](shared-team-working-modes.md) | That contract (Teach me / Build with me / Execute and report); canonical input to `tools/prepare_team_modes.py`. |
 | [github-public-skills.md](github-public-skills.md) | Where third-party and vendor-managed skills live, and how to add one. |
+| [CONSOLIDATION_20261111.md](CONSOLIDATION_20261111.md) | Personal Crew mail/calendar/drive consolidation: what was broken, what changed, how each claim was verified, and what is still open ([mail write path](MAIL_WRITE_PATH.md), [travel gaps](TRAVEL_GAPS_20261111.md)). |
 | [LOCAL_TEST_RUNS.md](LOCAL_TEST_RUNS.md) | How to run the app suites locally, with the last observed results. |
 | [CLAUDE_ONLY_HARNESS_20261029.md](CLAUDE_ONLY_HARNESS_20261029.md) | Claude-only harness migration, Local Models policy repair, observed speeds, cleanup evidence, and rollback. |
 | [research/EXPERIMENT_LAYERS.md](research/EXPERIMENT_LAYERS.md) | Model versus agent research guidance ([evidence](research/evidence/model-cycle-v1.json)). |

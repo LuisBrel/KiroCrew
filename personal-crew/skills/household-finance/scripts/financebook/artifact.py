@@ -497,7 +497,7 @@ for {_e(latest.get("period_start") or "unavailable")} to {_e(latest.get("period_
 
 <section aria-labelledby="actions">
 <h2 id="actions">Action queue</h2>
-<ul class="actions">{queue_html or "<li class=\"action blocked\"><strong>BLOCKED</strong> No action is available.</li>"}</ul>
+<ul class="actions">{queue_html or _BLOCKED_ACTION_HTML}</ul>
 </section>
 
 <section aria-labelledby="risk">
@@ -516,6 +516,9 @@ for {_e(latest.get("period_start") or "unavailable")} to {_e(latest.get("period_
 </body>
 </html>
 """
+
+
+_BLOCKED_ACTION_HTML = '<li class="action blocked"><strong>BLOCKED</strong> No action is available.</li>'
 
 
 def _dashboard_dir(root: str | Path | None) -> Path:

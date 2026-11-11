@@ -82,7 +82,15 @@ cd "${KIROCREW_HOME:-$HOME/.kiro/crew}/apps/personal-crew" && "${KIROCREW_RUNTIM
 `--dry-run` is mandatory for a preview. Never remove it, never split the pass
 into separate `flights` and `stays` commands, and never execute a proposed
 scanner command if its preview flag is missing. A preview prints the exact
-documented links and pack paths without opening a browser.
+documented links and pack paths without opening a browser, and it still runs the
+Ego Lite preflight: when that fails it returns `ok: true` with a `warning` and
+`preflight.ok: false`, so a preview never promises links a live run cannot open.
+
+Optional narrowing flags on the same command, all passed to the site builders:
+`--currency` (Google Flights and Booking; Skyscanner too), `--region` (the Airbnb
+city, e.g. `Ishikawa` for Kanazawa - without it a same-named city can resolve
+wrong), `--property-type hostels|apartments` (Booking's two verified filter ids)
+and `--children`.
 
 ### Live comparison
 
@@ -93,7 +101,34 @@ reads each documented result selector, finishes the task and returns JSON with
 the read time and site-pack path. If a site is `blocked`, stop that site and
 report it; do not retry around a challenge.
 
+Two results are failures, not prices: a Google Flights row whose stated adult
+count is not the requested party (`stage: traveller_basis`), and a site that
+returns no readable rows (`stage: no_results`, with `failed_sites`). The party basis is read back where the page states it: Google Flights'
+"taxes + fees for N adults", Booking's "N adults · N children · N room" and
+Airbnb's "N guests" are compared with `--adults`, `--rooms` and `--children`, and
+a mismatch fails the row as `traveller_basis` instead of quoting someone else's
+price. A site that
+throws - timeout, navigation failure, a page that never settles - is reported as
+`stage: site_error` for that site only. The other sites' rows stay valid: report
+the gap, do not retry a challenge, do not re-run the whole pass to hide it.
+
+Each site streams its row as it finishes, so a pass killed by the overall timeout
+still returns the sites that answered: `stage: timeout`, `partial: true`,
+`sites` (what completed) and `failed_sites` (what did not). Report both; never
+present a partial pass as a full comparison.
+
+A `stage: preflight` refusal with `reason: unmanaged_ego_copy` means another
+ego-browser copy exists that can bypass this app's router. The remedy field names
+both steps; do not work around it. A blank or
+consent page is not an empty market - hand the page over instead of reporting
+"no options". Blocked markers are per site; a page that merely mentions
+robots.txt is not blocked.
+
 ## Price evidence
+
+Every row carries the currency that was **requested** (`currency`). Opodo's URL has
+no currency parameter, so its rows also carry `currency_note`: those figures are in
+the site's own currency and must be converted before comparing.
 
 Every price carries its source URL, currency and read time. A fetched price is
 fresh for 24 hours; an owner-read price is fresh for 72 hours. A stale price is

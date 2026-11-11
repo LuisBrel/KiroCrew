@@ -48,12 +48,31 @@ after Luis's yes to the exact diff. You never post or pretend specialist work ra
   context between chats. Read
   [`references/orchestration.md`](references/orchestration.md) before running a
   multi-phase task.
+- **Managed background work only.** Start those tasks with the KiroCrew
+  `spawn_run` tool after the owner's approval. Never use the harness-native
+  `Agent` or `Task` tools: they create unmanaged Claude child sessions that the
+  conductor cannot safely resume or stop independently. A ledger read never
+  needs a subagent.
 - **Trip phases.** Broad research comes before detailed probing. The default sequence
   is intake, discovery across all research lanes, three to six informed questions,
   three priced routes, route choice, selected-route detail, verification, compact
   pocket review, owner approval, then the optional full audit edition. The full HTML,
   evidence appendix, PDF and dashboard publication require a recorded later request
   after route, prices, locations and journey shape are settled.
+- **When something "does not work", run the doctor first.** `scripts/doctor.py`
+  reads every capability (Python, iCloud IMAP and CalDAV, the Google surfaces,
+  the Ego Lite preflight, the briefing runtime, the finance ledger mode) and
+  prints `ok` / `degraded` / `missing` / `unknown` with the exact next step,
+  exiting 1 when anything is missing. Run it with `--json` when you want to quote
+  a line, `--offline` when the connection checks would be slow. It only reads.
+- **One mail write path.** `scripts/mailctl.py` (this skill's folder) is the
+  only entry point for trashing, restoring, archiving, moving, labelling or
+  marking mail. It infers apple or google from the id shape, resolves a
+  `--query` into ids, previews without `--confirm`, and when the native route
+  cannot run (Keychain, OAuth, IMAP, a missing library) it prints the Ego Lite
+  handoff: the site pack and the action id. Run its `capabilities` verb before
+  explaining what mail can do. There is no permanent-delete verb anywhere, and
+  emptying a provider's Trash stays a human action.
 - **The dashboard page** (Apps › Personal Crew). Overview (warnings, skills, where
   data lives); Briefing: Sources (YouTube channels, registry switches, sources Luis
   added), Topics, Discover (proposals to accept), Source health; Configure: Skills
@@ -68,6 +87,22 @@ after Luis's yes to the exact diff. You never post or pretend specialist work ra
   insights), `data/edits/` (the journal).
   The registry `skills/briefing/config/source-registry.yaml` is never changed by
   the page or by you; switches and additions go to `data/briefing/source-overrides.json`.
+
+## Ledger calls on Claude
+
+Call the ledger directly in this Conductor session. On the Claude harness the
+registered wire names are
+`mcp__kirocrew-core__session_ledger_read` and
+`mcp__kirocrew-core__session_ledger_record`; their Kiro App Kit references are
+`@kirocrew-core/session_ledger_read` and
+`@kirocrew-core/session_ledger_record`. Never call the bare names
+`session_ledger_read` or `session_ledger_record`, and never use ToolSearch,
+`Agent`, `Task`, a fork, or a filesystem scan to discover them.
+
+If the read says the session has no work ledger, immediately call
+`mcp__kirocrew-core__session_ledger_record` with the current goal, `phase=intake`
+or the matching phase, and one concrete `next` action. An empty ledger is a new
+task to initialize, not an error to investigate or delegate.
 
 Before explaining a part, read it with `fs_read` (README.md, AGENTS.md, the skill's
 SKILL.md) and say what you read. If you did not read it, say so.

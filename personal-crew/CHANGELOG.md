@@ -3,6 +3,222 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.17.14 — 2026-11-11: the vendor is current and the whole suite is green
+
+- Refreshed the vendored ego-browser skill 2.1.0 -> 2.2.0 from the installer's
+  canonical store (`tools/refresh_ego_browser.py --from ~/.local/share/ego/ego-skills`);
+  the router, site packs, LinkedIn desk and posting controls were untouched, and
+  `UPSTREAM.md` now records the new version, sha256 and refresh.
+- The three discovery links the Ego Lite installer writes (`~/.agents/skills`,
+  `~/.claude/skills`, `~/.kiro/skills`) now point at this guarded router instead of
+  the raw vendor folder. That is the one alias the preflight accepts, so
+  `travel_scan.py` and the browser path run again; originals are recorded in
+  `~/.ego-browser-links-backup-20261111/`.
+- The panel and browser suites were never failing - they were missing
+  dependencies. With `pytest pyyaml aiohttp jsonschema playwright pydantic httpx`
+  installed, **1,197 pass, 6 skip, 0 fail** (the browser suite drives the local
+  Google Chrome, no Playwright download). The recipe is in
+  `docs/LOCAL_TEST_RUNS.md`.
+- `doctor` now runs the preflight with its connection check (and accepts a usable
+  preflight by exit code, so `installed` is not mistaken for missing), and gained
+  a `travel-model` check: the travel agent's pinned route must still be advertised
+  in `local-models/models.yaml` (loadability is not tested).
+- Every scan row now carries the currency that was requested; Opodo rows also
+  carry `currency_note`, because its URL has no currency parameter and its figures
+  stay in the site's own currency.
+
+## 0.17.13 — 2026-11-11: Drive gets the parts it was missing, once
+
+- Added `gapi drive revisions`, `drive comments` (both read the Drive **v2**
+  surface, because v3 dropped them) and `drive update` (replace a file's bytes in
+  place, same id, link and permissions; previews without `--confirm`).
+- Export is now `drive download --format pdf|docx|xlsx|pptx|csv|tsv|txt|md|html`
+  instead of a second command. I wrote a separate `drive export` verb first and
+  removed it on the spot: `download` already exported Google-native files, and
+  shipping both would have been the exact duplication this app keeps auditing
+  out. A bad `--format` now fails before the API is touched.
+- Documented the three Drive surfaces in `google-workspace/SKILL.md` - browser
+  site pack, `gapi drive`, and the external `gdrive` CLI from the Gemini plugin -
+  with an explicit rule: reference the external CLI, never vendor it, never
+  install it on Luis's behalf, and never copy its `auth.json` (this app keeps
+  Google secrets in the Keychain only).
+- Verified live: export to xlsx (197,795 B) and csv (4,043 B), 75 revisions on a
+  real Sheet, comments list, and an in-place update (size 5 -> 28) on a file that
+  was then trashed.
+
+## 0.17.12 — 2026-11-11: the conductor runs the doctor first
+
+- The conductor rulebook and its prompt now say to run
+  `skills/personal-crew/scripts/doctor.py` before explaining or retrying any
+  capability that "does not work": it names the failing surface (iCloud, Google,
+  the Ego Lite preflight, the briefing runtime, the ledger mode) and the fix, and
+  exits 1 when something is missing.
+
+## 0.17.11 — 2026-11-11: one command that says what actually works
+
+- Added `skills/personal-crew/scripts/doctor.py`. It reads Python, the iCloud IMAP
+  and CalDAV credentials, every Google surface through `gapi status`, the Ego Lite
+  preflight (with the unmanaged-copy case named), the briefing runtime and the
+  finance ledger mode. Each line carries `ok` / `degraded` / `missing` / `unknown`
+  plus the exact next step; `--json` for machines and `--offline` to skip the
+  connection checks. It reads only - nothing is written, sent or changed.
+- Exit code 1 when anything is missing, so an agent or a shell can gate on it.
+
+## 0.17.10 — 2026-11-11: a killed scan keeps what it already read
+
+- Each site streams its row the moment it finishes. If the overall timeout kills
+  the pass, the scanner now returns `stage: timeout`, `partial: true`, the sites
+  that answered and the ones that did not, instead of losing everything to a
+  generic error.
+- A `stage: preflight` refusal caused by unmanaged ego-browser copies now carries
+  `reason: unmanaged_ego_copy` and a two-step `remedy`, so the fix is in the
+  output rather than in someone's memory.
+
+## 0.17.9 — 2026-11-11: the stay search checks the party it priced
+
+- Booking.com and Airbnb now state their occupancy in the scan row ("2 adults ·
+  0 children · 1 room", "2 guests"), and the run compares it with `--adults`,
+  `--rooms` and `--children`. A mismatch fails that row as `traveller_basis`, the
+  same way a Google Flights one-adult fare already did. Captured from the live
+  pages on 2026-11-11.
+- The number match refuses the tail of a longer number, so a year like "2027
+  Guests" is not read as a guest count.
+- Documented the occupancy read-back in the `travel-scan` contract.
+
+## 0.17.8 — 2026-11-11: verify where the mail actually is
+
+- Added `mailctl.py verify <id> --expect inbox|trash|archived`. It reads the real
+  state for Gmail (labelIds) and iCloud (INBOX vs the resolved Trash mailbox) and
+  exits 1 on a mismatch, so a browser attempt cannot be reported as done on the
+  strength of a click.
+- Measured the Gmail toolbar honestly: `[title="Archive"]` resolves to one
+  visible node and the click reports success, but the message keeps `INBOX`; same
+  for `[title="Mark as unread"]`. The reading pane renders in an iframe, which is
+  the likely reason the dispatch does not reach Gmail's handler. Recorded in
+  `docs/MAIL_WRITE_PATH.md`; the recipe still stops before acting.
+
+## 0.17.7 — 2026-11-11: the browser fallback stops instead of guessing
+
+- `mailctl.py browser` now returns an executable recipe: it searches, reads a
+  snapshot, resolves the conversation row's ref, opens it, prints a full-page
+  snapshot and stops before any destructive click. Run live against Gmail on
+  2026-11-11 (row ref resolved, thread opened).
+- `--execute` refuses with `browser_action_unverified` (exit 3) instead of
+  clicking. Measured on the same day: the packs' `"<ref: Archive button>"` is
+  agent shorthand, not a selector (`Invalid selector` from `page.click`), and the
+  thread toolbar was absent from a full-page snapshot while the only
+  `[aria-label="Archive"]` node had a zero-size box. A blind click there acts on
+  the wrong mail, so the CLI hands the confirmed ref decision to the agent.
+- Recorded both findings in `docs/MAIL_WRITE_PATH.md`; the travel notes now say
+  the preflight problem is skill routing, not a broken runner.
+
+## 0.17.6 — 2026-11-11: the app compiles on the Python version it claims
+
+- Fixed two renderers that only compiled on Python 3.12: they used PEP 701
+  syntax (a nested quote and a backslash inside an f-string expression). On a
+  3.11 runtime - the documented minimum - `financebook/artifact.py` and
+  `render_trip_artifact.py` failed with a SyntaxError before any code ran, so the
+  finance dashboard and the trip render were dead on 3.11 while every other check
+  was green.
+- `trip.py` and `finance.py` now explain an old interpreter in one line instead
+  of raising an ImportError traceback when macOS `python3` (3.9) is used.
+- Added a test that compiles the whole app with `python3.11` when that
+  interpreter exists, and asserts both CLI guards.
+- Gave `browser-unavailable` an owner: the Conductor renders with
+  `--degradation`, the travel worker only reports it. The skill said "the agent
+  that knows" while the travel agent is told never to render.
+
+## 0.17.5 — 2026-11-11: one broken site no longer discards the run
+
+- Each site in the scan script now runs inside its own try/catch. A timeout or a
+  navigation failure becomes a row with `stage: site_error` for that site instead
+  of aborting the pass and losing the rows already read. The partial result is
+  returned with `ok: false`, `failed_sites` and the surviving sites intact.
+- Documented `site_error` in the `travel-scan` contract next to `traveller_basis`
+  and `no_results`.
+- Verified live the last untested mail verb: Gmail move (label + remove INBOX),
+  then reversed it and deleted the test label.
+
+## 0.17.4 — 2026-11-11: a browser fallback you can inspect before it runs
+
+- Added `mailctl.py browser` for Gmail. Without `--execute` it prints the exact
+  Ego Lite recipe: the Gmail search URL, the documented click targets from
+  `references/sites/gmail.md`, and the pack path. With `--execute --confirm` it
+  drives `run_ego.py`, reads the page back and verifies with a native search,
+  reporting `verified: true|false|null` instead of claiming success.
+- Three gates: the Ego Lite preflight must pass, `--execute` must be explicit, and
+  `--confirm` must accompany it. While the preflight fails (unmanaged ego-browser
+  copies on this host), it refuses and prints the handoff.
+- Apple is refused for the browser path: iCloud Mail has no curated site pack.
+
+## 0.17.3 — 2026-11-11: one definition per rule
+
+- The trip renderer now reads the ten research lanes from
+  `tripdesk/full_comparison.py` instead of keeping a second copy that had already
+  drifted ("Availability and booking" vs "Availability and booking routes").
+- The skill's freshness gate lists all five windows the engine enforces, adding
+  the 30-day background bound it had dropped, and says outright not to restate a
+  different set.
+- The plans wording matches the gate: three complete plans by default, 3-4
+  accepted, with the legacy 2-4 alternative shortlist named as legacy.
+- Parity tests now fail when a second copy of these rules reappears.
+
+## 0.17.2 — 2026-11-11: calendar and drive writes verified end-to-end
+
+- Fixed Apple calendar writes on CDATA responses. iCloud sometimes returns
+  `calendar-data` inside `<![CDATA[ ... ]]>`; the parser kept the wrapper, so
+  `cancel`, `restore` and `update` failed with `caldav_component_not_found` while
+  every read still worked. A freshly created event reproduced it exactly.
+- Added `gapi drive untrash <file_id>` next to `drive trash`, so a wrong trash is
+  reversible from the CLI instead of through `raw`.
+- Verified live, then restored or removed: Google calendar create -> delete,
+  Apple calendar create -> cancel -> restore -> cancel, Drive mkdir -> trash ->
+  untrash -> trash, Gmail label create -> apply -> remove -> delete.
+
+## 0.17.1 — 2026-11-11: the travel scanner stops overstating its read
+
+- Threaded the scan parameters that only reached the URL builders by hand:
+  `--currency` now reaches Google Flights and Booking, `--region` disambiguates
+  the Airbnb city (a same-named city could resolve to the wrong place), and
+  `--property-type hostels|apartments` plus `--children` reach Booking. Skyscanner
+  still receives its own currency parameter; Opodo has none.
+- Replaced the single union blocked-regex with a per-site pattern. The old one
+  contained a bare `robot`, so any page mentioning robots.txt read as blocked.
+- A dry run now runs the Ego Lite preflight and reports it. It previously printed
+  five links with no check, so a preview could promise links a live run could not
+  open. The preview stays `ok: true` and carries a `warning` when the preflight
+  fails.
+- Documented both in the `travel-scan` contract, including the two failure stages
+  a live run reports instead of a price (`traveller_basis`, `no_results`).
+
+## 0.17.0 — 2026-11-11: mail writes that actually land
+
+- Fixed Gmail dying after the cached access token expired. The Keychain blob
+  written by the older auth path stores `access_token` (not `token`) and one
+  space-delimited `scopes` string; google-auth iterated the string per character
+  and every refresh failed with `invalid_scope`. `gapi` now normalizes both
+  shapes before building the credentials, so refresh works again.
+- Added curated Gmail write verbs instead of sending the agent through `raw`:
+  `gmail trash <ids...>`, `gmail untrash <ids...>`, `gmail archive <ids...>`
+  (batchModify, up to 1000) and `gmail batch <ids...> --add/--remove`. Each
+  previews without `--confirm`, reports every id, and exits 1 on a partial
+  failure. `gmail delete` is refused: there is no permanent deletion.
+- Added iCloud bulk and restore to `mail_manage.py`: `--uids` (up to 25 per
+  call), the `restore` mode (Trash back to INBOX or `--to`), a read-only
+  `trash-name` mode, per-message results, and `new_uid` - the UID a message
+  receives in its destination after a MOVE, so a later restore no longer uses a
+  UID that no longer exists.
+- Fixed subject search on iCloud: the server answers `SUBJECT`/`HEADER Subject`
+  with nothing even when the header matches. `mail_search.py` now asks for
+  `TEXT` candidates and confirms the subject on those headers, bounded to 40
+  candidates.
+- Added `skills/personal-crew/scripts/mailctl.py`: one mail path over both
+  providers. It infers apple or google from the id shape, resolves
+  `--query` selections, previews without `--confirm`, and when the native route
+  is unusable (Keychain, OAuth, IMAP, missing library) prints the exact Ego Lite
+  site pack and action id to fall back to, exiting 3. `capabilities` prints the
+  provider matrix. There is no permanent-delete verb anywhere.
+
 ## 0.16.2 — 2026-11-02: accurate Trip Desk stage reporting
 
 - Fixed `trip.py advance` reporting the history before the stage it had just

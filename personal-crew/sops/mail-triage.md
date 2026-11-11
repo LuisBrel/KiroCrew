@@ -75,6 +75,24 @@ caps; avoid permanent deletion. Some gapi commands write immediately: never use
 absence of a CLI preview as permission. A `--confirm` flag is an execution latch,
 not an independent human approval or replay-protection receipt.
 
+### One write path: `mailctl.py`
+
+Every mail change goes through `skills/personal-crew/scripts/mailctl.py`
+(`trash`, `untrash`, `archive`, `move`, `label`, `mark-read`, `mark-unread`).
+Do not hand-build a `mail_manage.py` or `gapi gmail ...` command for a normal
+inbox change, and never use `gapi raw` when a curated verb exists.
+
+1. Preview and show the exact ids/messages: `mailctl.py <verb> ...` without
+   `--confirm` calls no provider and prints the plan.
+2. After the owner's yes to that plan, re-run with `--confirm`.
+3. If the native route is unusable (Keychain, OAuth, IMAP, missing library),
+   `mailctl.py` prints a `handoff` block naming the Ego Lite site pack and the
+   action id, and exits 3. Run the browser path only after the preflight and the
+   owner's yes on the exact site, action and payload. Never invent a browser step.
+4. Trash is recoverable: `trash` then `untrash`. A move changes the message's
+   UID, so restore with the reported `new_uid`, or search the Trash mailbox.
+   There is no permanent delete and no empty-trash.
+
 Follow-ups may be proposed and, when specifically authorized, stored in the
 existing Apple Reminders or Google Tasks provider. Do not manufacture a new
 mail queue, initialize a replacement ledger, or move existing private mailstate

@@ -3,19 +3,25 @@
 | Field | Value |
 |---|---|
 | Upstream repository | `https://github.com/citrolabs/ego-lite`, folder `skills/ego-browser/`. The 2.1.0 copy was imported from the Ego Lite installer's canonical skill directory on 2026-10-23; the vendor file is a short bootstrap that delegates to `ego-browser skill`. |
-| Pinned commit | `unverified` (none recorded; vendor version `2.1.0`, dated 2026-10-08 in its front matter) |
-| Upstream version | `2.1.0` |
-| Vendored on | `2026-10-23` (refreshed from the installed Ego Lite application bundle) |
+| Pinned commit | `unverified` (none recorded; vendor version `2.2.0`, dated 2026-10-16 in its front matter) |
+| Upstream version | `2.2.0` |
+| Vendored on | `2026-11-11` (refreshed 2.1.0 -> 2.2.0 from the installer's canonical skill directory, `~/.local/share/ego/ego-skills`) |
 | Licence (SPDX) | `MIT` for the repository's contents, per its README and `LICENSE` ("Copyright (c) 2026 CitroLabs"), read 2026-10-01; the Ego Lite browser itself is a separate free download. The agents catalog had recorded `Proprietary-installer`; Luis decided on 2026-10-01 to record MIT (E9-D3). No `LICENSE` file ships in this folder yet: it is copied from upstream by hand on the Mac (round-11 runbook R11-G.1). |
 | Upstream copyright | `Copyright (c) 2026 CitroLabs` (upstream `LICENSE`, read 2026-10-01) |
-| Vendor `SKILL.md` sha256 | `ae3ebd9a80c882793e7e6a52821a1ca093fdfa792460d5f62cd8d35c5f39df89` (`references/vendor-SKILL.md`) |
+| Vendor `SKILL.md` sha256 | `589717e56074b50440d6c6f4da4d81a7c807f3b81ae22431df9d2c1940eb76b1` (`references/vendor-SKILL.md`) |
 
 The folder stays under `vendor-skills/` because the Ego Lite installer, not git,
 delivers and upgrades it, and `tools/refresh_ego_browser.py` imports each upgrade.
 
 On 2026-10-23 the vendor skill, install reference and installer script were
-refreshed from Ego Lite 2.1.0. The local router, site packs, LinkedIn desk,
-posting controls and private records were preserved.
+refreshed from Ego Lite 2.1.0. On 2026-11-11 the vendor files were refreshed to
+2.2.0 with `tools/refresh_ego_browser.py --from ~/.local/share/ego/ego-skills`
+(`references/vendor-SKILL.md` and `references/install.md` changed; the router,
+site packs, LinkedIn desk, posting controls and private records were preserved).
+The same day the three discovery links the Ego Lite installer creates
+(`~/.agents/skills`, `~/.claude/skills`, `~/.kiro/skills`) were repointed from the
+raw vendor folder to this guarded router, which is the one alias the preflight
+accepts; the originals are recorded in `~/.ego-browser-links-backup-20261111/`.
 
 ## Where it came from
 

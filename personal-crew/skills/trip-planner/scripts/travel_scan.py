@@ -12,6 +12,7 @@ import base64
 import importlib.util
 import json
 import os
+import re
 import selectors
 import shutil
 import subprocess
@@ -35,10 +36,15 @@ SITE_PACKS = {
     "airbnb": EGO_ROOT / "references" / "sites" / "airbnb.md",
 }
 
-BLOCKED = (
-    "unusual traffic|not a robot|captcha|verify you are human|access denied|"
-    "sospechoso|robot|press and hold"
-)
+# Per-site markers. The old single union regex contained a bare "robot", so a
+# page that merely mentioned robots.txt read as blocked on every site.
+BLOCKED = {
+    "google-flights": "unusual traffic|not a robot|captcha|verify you are human|access denied|sospechoso",
+    "skyscanner": "unusual traffic|captcha|verify you are human|access denied|press and hold",
+    "opodo": "unusual traffic|captcha|verify you are human|access denied|sospechoso",
+    "booking": "unusual traffic|captcha|verify you are human|access denied|press and hold",
+    "airbnb": "unusual traffic|captcha|verify you are human|access denied|press and hold|robot check",
+}
 
 EXTRACTORS = {
     "google-flights": """
@@ -73,6 +79,7 @@ EXTRACTORS = {
         .map((r) => (r.innerText || "").replace(/\\s+/g, " ").trim().slice(0, 240))
         .filter(Boolean);
       const totalsSeen = (text.match(/€\\s?\\d[\\d.,]*/g) || []).slice(0, 8);
+      const occupancy = (text.match(/\\b\\d{1,2}\\s+guests?\\b/i) || [])[0] || "";
 """,
 }
 
@@ -103,7 +110,9 @@ def build_urls(args) -> list[tuple[str, str]]:
             [
                 (
                     "google-flights",
-                    urls.google_flights_search(*common, ret=args.return_date),
+                    urls.google_flights_search(
+                        *common, ret=args.return_date, currency=args.currency
+                    ),
                 ),
                 (
                     "skyscanner",
@@ -135,7 +144,9 @@ def build_urls(args) -> list[tuple[str, str]]:
                         args.checkout,
                         adults=args.adults,
                         rooms=args.rooms,
+                        children=getattr(args, "children", 0),
                         currency=args.currency,
+                        property_type=getattr(args, "property_type", None),
                     ),
                 ),
                 (
@@ -146,6 +157,7 @@ def build_urls(args) -> list[tuple[str, str]]:
                         args.checkin,
                         args.checkout,
                         adults=args.adults,
+                        region=getattr(args, "region", None),
                     ),
                 ),
             ]
@@ -397,6 +409,7 @@ def browser_script(space: str, sites: list[tuple[str, str]], adults: int) -> str
   }});
   await page.waitForTimeout(4500);
 """
+        blocked_pattern = BLOCKED[site]
         extract_js = f"""(() => {{
   const text = (document.body.innerText || "").replace(/\\s+/g, " ");
   {EXTRACTORS[site]}
@@ -409,20 +422,31 @@ def browser_script(space: str, sites: list[tuple[str, str]], adults: int) -> str
     occupancy: typeof occupancy === "undefined" ? "" : occupancy,
     numericInputs: typeof numericInputs === "undefined" ? [] : numericInputs,
     totalsSeen: typeof totalsSeen === "undefined" ? [] : totalsSeen,
-    blocked: /{BLOCKED}/i.test(text)
+    blocked: /{blocked_pattern}/i.test(text)
   }};
 }})()"""
         blocks.append(
             f"""
 async function {fn}() {{
   const site = {json.dumps(site)};
-  const pages = await task.pages();
-  const page = pages[0] || task.page("p1");
-  await reuseOrGoto(page, {json.dumps(url)}, {{ timeout: 30_000, waitUntil: "domcontentloaded" }});
-  await page.waitForTimeout({WAITS[site]});
+  // One slow or broken site must not discard the sites that already answered:
+  // a throw becomes a row with an error, never a lost run.
+  try {{
+    const pages = await task.pages();
+    const page = pages[0] || task.page("p1");
+    await reuseOrGoto(page, {json.dumps(url)}, {{ timeout: 30_000, waitUntil: "domcontentloaded" }});
+    await page.waitForTimeout({WAITS[site]});
 {setup}
-  const out = await page.evaluate({json.dumps(extract_js)});
-  results.push({{ site, ...out }});
+    const out = await page.evaluate({json.dumps(extract_js)});
+    results.push({{ site, ...out }});
+    // Streamed as it lands: if a later site hangs and the run is killed, the
+    // caller can still read what was already true.
+    console.log("TRAVEL_ROW=" + JSON.stringify({{ site, ...out }}));
+  }} catch (err) {{
+    const failedRow = {{ site, error: String((err && err.message) || err), rows: [], blocked: false }};
+    results.push(failedRow);
+    console.log("TRAVEL_ROW=" + JSON.stringify(failedRow));
+  }}
 }}
 """
         )
@@ -432,6 +456,27 @@ async function {fn}() {{
     )
     blocks.append("await task.finish({ keep: [] });")
     return "\n".join(blocks)
+
+
+def parse_partial(stdout: str) -> list[dict]:
+    """Rows streamed before the run ended, newest per site.
+
+    Used when the pass is killed by the timeout: the sites that already answered
+    keep their rows instead of being discarded with the run.
+    """
+    found: dict[str, dict] = {}
+    marker = "TRAVEL_ROW="
+    for line in (stdout or "").splitlines():
+        index = line.find(marker)
+        if index < 0:
+            continue
+        try:
+            row, _ = json.JSONDecoder().raw_decode(line[index + len(marker):].lstrip())
+        except ValueError:
+            continue
+        if isinstance(row, dict) and row.get("site"):
+            found[str(row["site"])] = row
+    return list(found.values())
 
 
 def parse_results(stdout: str) -> list[dict]:
@@ -460,6 +505,101 @@ def parse_results(stdout: str) -> list[dict]:
     raise RuntimeError("browser returned no travel scan result")
 
 
+def _adults_read(travellers: str) -> int | None:
+    """The adult count the RESULTS PAGE says its fares are based on."""
+    match = re.search(r"(\d+)\s+adult", travellers or "", re.IGNORECASE)
+    return int(match.group(1)) if match else None
+
+
+def _stated(occupancy: str, label: str) -> int | None:
+    # (?<!\d) refuses the tail of a longer number: "2027 Guests" is a year.
+    match = re.search(r"(?<!\d)(\d{1,2})\s*" + label, occupancy or "", re.IGNORECASE)
+    return int(match.group(1)) if match else None
+
+
+def _basis_mismatch(row: dict, adults: int, rooms: int | None, children: int | None) -> str:
+    """Compare the party the page states with the party that was asked for."""
+    site = row.get("site")
+    if site == "google-flights":
+        read = _adults_read(row.get("travellers", ""))
+        if adults > 1 and read is not None and read != adults:
+            return ("the page states fares for %d adult(s) but %d were requested; "
+                    "the figure is not the party total" % (read, adults))
+        return ""
+    if site in ("booking", "airbnb"):
+        occupancy = row.get("occupancy", "")
+        if site == "airbnb":
+            guests = _stated(occupancy, "guests?")
+            if guests is not None and guests != adults:
+                return ("the page states %d guest(s) but %d adult(s) were requested"
+                        % (guests, adults))
+            return ""
+        mismatches = []
+        said_adults = _stated(occupancy, "adults?")
+        said_rooms = _stated(occupancy, "rooms?")
+        said_children = _stated(occupancy, "children")
+        if said_adults is not None and said_adults != adults:
+            mismatches.append("%d adult(s) vs %d requested" % (said_adults, adults))
+        if children is not None and said_children is not None and said_children != children:
+            mismatches.append("%d child(ren) vs %d requested" % (said_children, children))
+        if rooms is not None and said_rooms is not None and said_rooms != rooms:
+            mismatches.append("%d room(s) vs %d requested" % (said_rooms, rooms))
+        if mismatches:
+            return "the page states " + "; ".join(mismatches)
+    return ""
+
+
+def finalise_rows(rows: list[dict], adults: int, rooms: int | None = None,
+                  children: int | None = None) -> tuple[bool, list[dict], str]:
+    """Apply the two honesty gates a live scan needs before it is reported.
+
+    1. Party basis: Google Flights states "taxes + fees for N adults". If that N
+       is not the requested party, the quoted figure is a per-adult fare, not the
+       party total, so the row is failed instead of being reported as a price.
+    2. Empty results: a page that yields no rows (blank, consent wall, localised
+       layout) is not a successful read. Only a real blocked marker used to fail
+       a run, so a zero-row page reported ok:true with exit 0.
+    """
+    empty = []
+    failed = []
+    for row in rows:
+        if row.get("error") and not row.get("blocked"):
+            row["blocked"] = True
+            row["stage"] = "site_error"
+            row["reason"] = str(row["error"])[:300]
+            failed.append(row["site"])
+            continue
+        basis = _basis_mismatch(row, adults, rooms, children)
+        if basis:
+            row["blocked"] = True
+            row["stage"] = "traveller_basis"
+            row["reason"] = basis
+        if not row.get("blocked") and not row.get("rows"):
+            empty.append(row["site"])
+    if failed:
+        return False, rows, "site_error:%s" % ",".join(sorted(failed))
+    if empty:
+        return False, rows, "no_results:%s" % ",".join(sorted(empty))
+    return all(not row.get("blocked") for row in rows), rows, ""
+
+
+def _preflight() -> dict:
+    """Run the Ego Lite preflight once and return {"ok", "detail"}."""
+    try:
+        proc = subprocess.run(
+            [sys.executable, str(PREFLIGHT)],
+            cwd=EGO_ROOT,
+            text=True,
+            capture_output=True,
+            timeout=30,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        return {"ok": False, "detail": "%s: %s" % (type(exc).__name__, exc)}
+    detail = (proc.stdout + proc.stderr).strip()[:2000]
+    return {"ok": proc.returncode == 0, "detail": detail}
+
+
 def scan(args) -> dict:
     session_filing = file_session(args)
     if session_filing.get("attempted") and not session_filing.get("ok"):
@@ -470,11 +610,15 @@ def scan(args) -> dict:
         }
     sites = build_urls(args)
     if args.dry_run:
-        return {
+        # A preview that promises five links while Ego Lite is absent is a lie the
+        # live run then has to correct. Preflight here too and say so.
+        dry_preflight = _preflight()
+        out = {
             "ok": True,
             "dry_run": True,
             "suite": args.suite,
             "session_filing": session_filing,
+            "preflight": dry_preflight,
             "sites": [
                 {
                     "site": site,
@@ -485,40 +629,81 @@ def scan(args) -> dict:
                 for site, url in sites
             ],
         }
+        if not dry_preflight.get("ok"):
+            out["warning"] = (
+                "Ego Lite preflight failed, so a live run cannot open a browser now: "
+                + dry_preflight.get("detail", "")[:300]
+            )
+        return out
 
-    preflight = subprocess.run(
-        [sys.executable, str(PREFLIGHT)],
-        cwd=EGO_ROOT,
-        text=True,
-        capture_output=True,
-        timeout=30,
-        check=False,
-    )
-    if preflight.returncode != 0:
-        return {
-            "ok": False,
-            "stage": "preflight",
-            "exit": preflight.returncode,
-            "detail": (preflight.stdout + preflight.stderr).strip()[:2000],
-        }
+    preflight = _preflight()
+    if not preflight.get("ok"):
+        detail = preflight.get("detail", "")
+        out = {"ok": False, "stage": "preflight", "detail": detail}
+        # The common failure is not "Ego Lite missing" but an unmanaged copy that
+        # can bypass this app's router. Name the two steps that fix it.
+        if "unmanaged ego-browser copy" in detail:
+            out["reason"] = "unmanaged_ego_copy"
+            out["remedy"] = [
+                "Move the other ego-browser copies aside (owner's yes required).",
+                "Then refresh this app's copy: python3 tools/refresh_ego_browser.py --from <path>",
+            ]
+        return out
 
     script = browser_script(args.space, sites, args.adults)
-    proc = subprocess.run(
-        [
-            sys.executable,
-            str(RUN_EGO),
-            "--helpers",
-            "--idempotent",
-            "--timeout",
-            str(args.timeout),
-        ],
-        cwd=EGO_ROOT,
-        input=script,
-        text=True,
-        capture_output=True,
-        timeout=args.timeout + 15,
-        check=False,
-    )
+    try:
+        proc = subprocess.run(
+            [
+                sys.executable,
+                str(RUN_EGO),
+                "--helpers",
+                "--idempotent",
+                "--timeout",
+                str(args.timeout),
+            ],
+            cwd=EGO_ROOT,
+            input=script,
+            text=True,
+            capture_output=True,
+            timeout=args.timeout + 15,
+            check=False,
+        )
+        output = proc.stdout + "\n" + proc.stderr
+        code = proc.returncode
+    except subprocess.TimeoutExpired as exc:
+        # Keep what the page already answered. The sites that did not finish are
+        # named; the ones that did are still usable evidence.
+        output = "\n".join(
+            part.decode("utf-8", "replace") if isinstance(part, bytes) else (part or "")
+            for part in (exc.stdout, exc.stderr)
+        )
+        code = 124
+
+    partial = parse_partial(output)
+    if code != 0:
+        read_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+        for row in partial:
+            row["site_pack"] = str(SITE_PACKS.get(row.get("site"), ""))
+            row["read_at"] = read_at
+        done = {str(row.get("site")) for row in partial}
+        missing = sorted({site for site, _url in sites} - done)
+        result = {
+            "ok": False,
+            "stage": "timeout" if code == 124 else "browser",
+            "exit": code,
+            "partial": bool(partial),
+            "failed_sites": missing,
+            "detail": (
+                ("the run was killed at %ss; " % args.timeout)
+                + ("these sites had already answered: %s. " % ", ".join(sorted(done)) if done else "")
+                + ("these did not finish: %s." % ", ".join(missing) if missing else "")
+            ).strip(),
+        }
+        if partial:
+            result["sites"] = partial
+            result["read_at"] = read_at
+        return result
+
     read_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
     if proc.returncode != 0:
         return {
@@ -530,26 +715,51 @@ def scan(args) -> dict:
     try:
         # ego-browser has forwarded script console output on stderr in some
         # releases, so the marker is accepted from either stream.
-        rows = parse_results(proc.stdout + "\n" + proc.stderr)
+        rows = parse_results(output)
     except (RuntimeError, ValueError) as exc:
         return {
             "ok": False,
             "stage": "parse",
             "detail": str(exc),
-            "output_head": (proc.stdout + proc.stderr)[:2000],
-            "output_tail": (proc.stdout + proc.stderr)[-4000:],
+            "output_head": output[:2000],
+            "output_tail": output[-4000:],
         }
     for row in rows:
         row["site_pack"] = str(SITE_PACKS[row["site"]])
         row["read_at"] = read_at
-    return {
-        "ok": all(not row.get("blocked") for row in rows),
+        # Every price carries the currency that was ASKED for. Opodo's URL builder
+        # has no currency parameter, so its figures stay in the site's own currency;
+        # saying so is the difference between a labelled price and a wrong one.
+        row["currency"] = args.currency
+        if row["site"] == "opodo":
+            row["currency_note"] = ("Opodo is read in its own currency; --currency does not "
+                                    "reach it. Convert before comparing.")
+    ok, rows, problem = finalise_rows(rows, args.adults, getattr(args, "rooms", None),
+                                      getattr(args, "children", None))
+    out = {
+        "ok": ok,
         "dry_run": False,
         "suite": args.suite,
         "session_filing": session_filing,
         "read_at": read_at,
         "sites": rows,
     }
+    if problem.startswith(("no_results:", "site_error:")):
+        out["stage"], out["failed_sites"] = problem.split(":", 1)
+        out["failed_sites"] = out["failed_sites"].split(",")
+        if out["stage"] == "site_error":
+            out["detail"] = (
+                "these sites threw instead of answering: %s. The other sites' rows are "
+                "still valid; report the gap for these and do not retry a challenge."
+                % ", ".join(out["failed_sites"])
+            )
+        else:
+            out["detail"] = (
+                "these sites returned no readable rows: %s. A blank or consent page is "
+                "not an empty market; hand the page over instead of reporting no options."
+                % ", ".join(out["failed_sites"])
+            )
+    return out
 
 
 def parser() -> argparse.ArgumentParser:
@@ -566,6 +776,11 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--adults", type=int, default=2)
     p.add_argument("--rooms", type=int, default=1)
     p.add_argument("--currency", default="EUR")
+    p.add_argument("--region", default=None,
+                   help="disambiguate the Airbnb city (e.g. Ishikawa for Kanazawa)")
+    p.add_argument("--property-type", default=None,
+                   help="Booking property filter: hostels or apartments (verified ids only)")
+    p.add_argument("--children", type=int, default=0)
     p.add_argument("--space", default="travel-scan")
     p.add_argument("--timeout", type=float, default=240)
     p.add_argument("--dry-run", action="store_true")

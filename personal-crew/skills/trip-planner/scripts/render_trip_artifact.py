@@ -26,7 +26,7 @@ from pathlib import Path
 from urllib.parse import quote, urlsplit
 
 from render_route_svg import route_svg, route_stops_with_date_windows
-from tripdesk import media, paths, workspace
+from tripdesk import full_comparison, media, paths, workspace
 
 
 class RenderError(RuntimeError):
@@ -1103,18 +1103,10 @@ def _research_coverage(plan: dict, records: dict[str, dict]) -> str:
     coverage = _as_dict(research.get("coverage"))
     if not coverage:
         return ""
-    labels = {
-        "getting_there": "Getting there",
-        "intercity_transport": "Between cities",
-        "lodging": "Lodging",
-        "activities": "Things to do",
-        "events": "Events and tickets",
-        "food": "Food and reservations",
-        "local_transport": "Local transport",
-        "entry_and_money": "Entry and money",
-        "safety_health_access": "Safety, health and access",
-        "availability_booking": "Availability and booking",
-    }
+    # One definition of the ten lanes, in tripdesk/full_comparison.py: the copy
+    # that used to live here said "Availability and booking" where the gate says
+    # "Availability and booking routes", and neither reader could tell.
+    labels = full_comparison.COVERAGE_CATEGORIES
     cards = []
     for key, label in labels.items():
         entry = _as_dict(coverage.get(key))
@@ -1880,8 +1872,10 @@ def _day_swaps(day: dict, records: dict[str, dict], day_number: int) -> str:
             f'<p class="meta"><b>{_esc(swap.get("place") or "Elsewhere")}</b></p>'
             + _prose_html(swap.get("summary"), "meta prose-block")
             + (
-                f'<div class="timeline">{_timeline(items, records, f"Day {day_number} · "
-                f"{day.get('date')} · {swap.get('place') or 'whole-day swap'}")}</div>'
+                '<div class="timeline">'
+                + _timeline(items, records, f"Day {day_number} · {day.get('date')} · "
+                                            f"{swap.get('place') or 'whole-day swap'}")
+                + "</div>"
             )
             + (f'<div class="meta day-swap-sources">source: {evidence}</div>' if evidence else "")
             + "</article>"
@@ -2589,7 +2583,10 @@ def render(
         out.append(
             '<div class="day-program"><div class="program-label">'
             '<h3>Recommended programme</h3><span class="meta">balanced pace</span></div>'
-            f'<div class="timeline">{_timeline(balanced, records, f"Day {day_number} · {day.get('date')} · {day.get('place')}")}</div></div>'
+            '<div class="timeline">'
+            + _timeline(balanced, records,
+                        f"Day {day_number} · {day.get('date')} · {day.get('place')}")
+            + "</div></div>"
         )
         out.append(_day_swaps(day, records, day_number))
         pace_keys = ("chill", "active")

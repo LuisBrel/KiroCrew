@@ -14,6 +14,16 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+# The CLIs import modules that use `datetime.UTC` and 3.11+ typing. macOS
+# /usr/bin/python3 is 3.9, so a fallback needs a clear message, not a traceback.
+if sys.version_info < (3, 11):
+    sys.stderr.write(
+        "ERROR: %s needs Python 3.11 or newer (found %d.%d). Run it with "
+        "\"${KIROCREW_RUNTIME_PYTHON:-python3}\" from a KiroCrew session.\n"
+        % ("finance.py", sys.version_info[0], sys.version_info[1])
+    )
+    raise SystemExit(2)
+
 HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))

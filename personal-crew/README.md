@@ -1,6 +1,6 @@
 # Personal Crew
 
-Version 0.16.2 ([CHANGELOG.md](CHANGELOG.md)).
+Version 0.17.14 ([CHANGELOG.md](CHANGELOG.md)).
 
 A KiroCrew App Kit package that installs Luis's personal-assistant skills, four
 agents (`personal-assistant`, which performs general selected work, `travel-agent`,
@@ -84,6 +84,8 @@ own capability-specific dependency profiles.
 | `agents/travel-agent.json` | Read-only multi-site Trip Desk worker for flights, stays, routes and price comparisons. It is pinned to the local Bolt route; its deterministic scanner files dashboard sessions into the trip folder before scanning, reads the installed travel packs before answering, and refuses unsupported sites or booking actions | Advertised local `local-models/nemotron-3.5-bolt-74b-a9b` |
 | `agents/finance-analyst.json` | Local-only private finance and energy analyst. It uses the deterministic finance CLI and refuses cloud fallback for sensitive interpretation | Advertised local `qwen::qwen3.8-27b-solstice-oq4e`. The Conductor uses `finance.py review-local`, which verifies the loopback oMLX route itself |
 | `skills/session-hygiene` | Files idle Personal Crew canaries under `Personal/Archive/Assistant runs`, protects substantive/running/linked chats and closes only exact empty or explicitly named sessions | Requires the conductor's approval-gated session lifecycle tools |
+| `skills/personal-crew/scripts/doctor.py` | One read-only health check over every capability: Python, iCloud IMAP and CalDAV, the Google surfaces, the Ego Lite preflight, the briefing runtime and the finance ledger mode. Each line carries a status and the exact next step; `--json` for machines, `--offline` to skip the connection checks | Any host |
+| `skills/personal-crew/scripts/mailctl.py` | The one mail write path: provider inference (iCloud UIDs vs Gmail ids), batch trash/untrash/archive/move/label/mark, preview without `--confirm`, and an Ego Lite site-pack handoff when the native route cannot run. `capabilities` prints the provider matrix; there is no permanent-delete verb | Any host; Google needs its OAuth venv, apple needs the Keychain |
 | `skills/personal-crew` | The conductor's own skill: how the app works, the first-run setup (who does each step) and every `backend/configure.py` action with its arguments. Read-only on the page and to `skill.save`, so the conductor cannot loosen its own posting guard; `tests/test_conductor_coverage.py` fails when an action is missing from it | Any host |
 | `agents/personal-crew-conductor.json` | Single front door: owns phases, starts bounded app-owned background tasks, records progress in KiroCrew's session ledger, explains the app and configures it through `backend/configure.py` after a diff and Luis's yes | — |
 | `ui/` (`index.mjs`, `panel.mjs`, `panel.css`) | The dashboard page **Apps › Personal Crew**: an Overview with a latest-edition preview, a dedicated **Daily brief** page directly beneath it, background run status, tabbed Overview/News/Weather/Changes/Evidence reading, an in-app public-source story reader, history, readiness and setup shortcuts; plus brief sources and channels, Discover, skills, parameters, LinkedIn (read-only posting safety) and the edit journal | Any host with the KiroCrew dashboard; no build step |

@@ -22,6 +22,16 @@ import math
 import sys
 from pathlib import Path
 
+# The CLIs import modules that use `datetime.UTC` and 3.11+ typing. macOS
+# /usr/bin/python3 is 3.9, so a fallback needs a clear message, not a traceback.
+if sys.version_info < (3, 11):
+    sys.stderr.write(
+        "ERROR: %s needs Python 3.11 or newer (found %d.%d). Run it with "
+        "\"${KIROCREW_RUNTIME_PYTHON:-python3}\" from a KiroCrew session.\n"
+        % ("trip.py", sys.version_info[0], sys.version_info[1])
+    )
+    raise SystemExit(2)
+
 HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
@@ -121,6 +131,10 @@ def cmd_init(args) -> int:
         request.setdefault("destination", args.destination)
     if args.route_shape:
         request.setdefault("route_shape", args.route_shape)
+    if getattr(args, "comparison_mode", None):
+        # full_comparison.is_full() reads request.comparison_mode; nothing used to
+        # write it, so the ten-lane gate could only be triggered by a hand-edited file.
+        request["comparison_mode"] = args.comparison_mode
     if request.get("slug") != args.slug:
         _emit({
             "ok": False,
@@ -926,6 +940,8 @@ def build_parser() -> argparse.ArgumentParser:
     init.add_argument("--country", action="append")
     init.add_argument("--route-shape")
     init.add_argument("--file", help="a request.json to seed the intake")
+    init.add_argument("--comparison-mode", choices=("full_routes",),
+                      help="require the full-route comparison gate (country-scale trips)")
     init.add_argument("--force", action="store_true",
                       help="start the trip over even though it already has an intake, profile or skeleton")
     init.set_defaults(func=cmd_init)

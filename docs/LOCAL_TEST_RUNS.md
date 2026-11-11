@@ -101,3 +101,26 @@ Every path an `app.json` declares must resolve, in every discovered app: `agents
 `skills/*/SKILL.md`, `sops/*`, `ui.entry` (relative to `ui/`), UI pages, session
 controls, `backend.entryPoint`, `iconPath` and `iconPathDark`.
 `tests/test_cross_app.py::test_every_path_app_json_names_exists` enforces it.
+
+## Personal Crew (2026-11-11): green with these packages
+
+The 42 "failures" that showed up under a bare `python3 -m pytest` were **missing
+test dependencies**, not app bugs: `aiohttp` (panel routes), `jsonschema` (channel
+contract fixtures), `playwright` (the page suite drives the local Google Chrome),
+`pydantic` and `httpx` (Agent Core quarantine and the LLM client).
+
+```sh
+/opt/homebrew/bin/python3.13 -m venv /tmp/pc-tests
+/tmp/pc-tests/bin/pip install pytest pyyaml aiohttp jsonschema playwright pydantic httpx
+cd personal-crew && /tmp/pc-tests/bin/python -B -m pytest tests -q
+```
+
+Result: **1,196 passed, 6 skipped, 0 failed, 1,511 subtests passed** (2026-11-11).
+
+Notes:
+- `tests/browser` does **not** need `playwright install chromium`: its harness
+  launches the local Chrome it finds (`/Applications/Google Chrome.app/...`), and
+  `PC_TEST_CHROME` overrides it.
+- Run the suite with the venv interpreter, not the system one, or the panel and
+  browser suites fail on imports while everything else passes.
+
