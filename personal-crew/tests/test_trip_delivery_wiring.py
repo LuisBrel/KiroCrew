@@ -91,7 +91,7 @@ class DeliveryWiringTests(unittest.TestCase):
         spec = spec_named("travel-agent")
         prompt = flat(spec["prompt"])
         self.assertEqual(
-            spec["model"], "local-models/nemotron-3.5-bolt-74b-a9b"
+            spec["model"], "local-models/occamy-1.0-oq6e-mtp"
         )
         self.assertEqual(
             set(spec["skills"]), {"trip-planner", "travel-scan", "ego-browser"}

@@ -42,7 +42,7 @@ and is covered by a test; "open" means it still stands.
    each site is now isolated, but there is no incremental output while it runs.
 4. **`browser-unavailable` now has a named owner**: the skill says the Conductor
    renders with the flag and the travel worker only reports it (0.17.6).
-5. **Pinned model loadability is unverified.** `local-models/nemotron-3.5-bolt-74b-a9b`
+5. **Pinned model loadability is unverified.** `local-models/occamy-1.0-oq6e-mtp`
    is advertised in `~/.kiro/crew/config.json`; whether it loads for a spawn is not
    recorded in `render.json`.
 6. **`datetime.UTC` needs Python 3.11+**, while the documented fallback is

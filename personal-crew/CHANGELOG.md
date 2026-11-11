@@ -3,6 +3,18 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.17.15 — 2026-11-11: the travel agent runs on Occamy
+
+- Repinned `travel-agent` from `local-models/nemotron-3.5-bolt-74b-a9b` to
+  `local-models/occamy-1.0-oq6e-mtp` (Occamy 1.0 35B A3B oQ6e MTP, 262k context,
+  advertised in `local-models/models.yaml` as `claude-local-occamy`). A 35B A3B
+  MoE is a much cheaper base for the bounded, read-only scan lanes than a 74B
+  dense model, and the pin is now checked instead of assumed.
+- `doctor`'s `travel-model` check validates the new pin against
+  `models.yaml`; it reports `occamy-1.0-oq6e-mtp is advertised`.
+- Updated the README, the travel notes and the wiring test that pinned the old
+  route.
+
 ## 0.17.14 — 2026-11-11: the vendor is current and the whole suite is green
 
 - Refreshed the vendored ego-browser skill 2.1.0 -> 2.2.0 from the installer's
