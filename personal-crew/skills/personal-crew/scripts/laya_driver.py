@@ -108,34 +108,48 @@ def classify_email(
     res = enc.predict(
         probe[:1600],
         {
-            "bucket": {
-                "type": "choice",
-                "instructions": "Classify this email into the single best triage category.",
-                "criteria": list(MAIL_CRITERIA.keys()),
-            },
-            "delete_ok": {
+            "human_reply": {
                 "type": "noul",
-                "instructions": "Is this purely harmless promotional spam safe to move to trash?",
+                "instructions": "Is a specific real person waiting for my personal reply or scheduling answer?",
+            },
+            "promo_auto": {
+                "type": "noul",
+                "instructions": "Is this an automated broadcast, marketing offer, newsletter, event blast, or notification?",
+            },
+            "receipt": {
+                "type": "noul",
+                "instructions": "Is this a payment receipt, invoice, or booking confirmation?",
             },
         },
     )
-    b = res["answers"]["bucket"]
-    bucket = MAIL_CRITERIA[b["choice"]]
-    conf = float(b.get("answer_confidence") or 0.0)
-    del_score = float(res["answers"]["delete_ok"].get("noul") or 0.0)
+    ans = res["answers"]
+    hr = float(ans["human_reply"].get("noul") or 0.0)
+    pa = float(ans["promo_auto"].get("noul") or 0.0)
+    rc = float(ans["receipt"].get("noul") or 0.0)
 
-    if bucket == "NOISE" and not is_sensitive:
-        action = "trash" if (has_unsub or (del_score >= 0.60 and conf >= 0.40)) else "archive"
-    elif bucket == "READ":
-        action = "archive"
+    if rc >= hr and rc >= pa:
+        bucket, target_folder = "READ", "Receipts"
+        action = "move"
+        conf = max(0.75, rc)
+    elif pa >= hr and pa >= rc:
+        if has_unsub and not is_sensitive:
+            bucket, target_folder, action = "NOISE", "Newsletters", "trash"
+        else:
+            bucket, target_folder, action = "READ", "Notifications", "move"
+        conf = max(0.75, pa)
+    elif (hr - max(pa, rc)) < 0.05 and not is_sensitive:
+        bucket, target_folder, action = "READ", "Notifications", "move"
+        conf = 0.55
     else:
-        action = "none"
+        bucket, target_folder, action = "REPLY-SOON", "", "none"
+        conf = max(0.70, hr)
 
     return {
         "bucket": bucket,
         "recommended_action": action,
+        "target_folder": target_folder,
         "confidence": round(conf, 3),
-        "reason": f"laya:{bucket.lower()} (conf={conf:.2f})",
+        "reason": f"laya:3noul(hr={hr:.2f},pa={pa:.2f},rc={rc:.2f})",
         "classifier": f"laya:{MODEL_ID}",
     }
 

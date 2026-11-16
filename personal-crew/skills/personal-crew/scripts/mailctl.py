@@ -1008,6 +1008,7 @@ def cmd_classify(args) -> dict:
             **env,
             "bucket": cls["bucket"],
             "recommended_action": action,
+            "target_folder": cls.get("target_folder") or "",
             "confidence": cls["confidence"],
             "reason": cls["reason"],
             "classifier": cls["classifier"],
@@ -1028,7 +1029,7 @@ def cmd_apply_plan(args) -> dict:
     if not getattr(args, "plan", ""):
         raise UsageError("apply-plan needs --plan <plan.json>")
     plan = json.loads(Path(args.plan).read_text(encoding="utf-8"))
-    allowed = set((getattr(args, "actions", "") or "archive,mark-read,trash").split(","))
+    allowed = set((getattr(args, "actions", "") or "archive,move,mark-read,trash").split(","))
     items = [it for it in (plan.get("items") or []) if it.get("recommended_action") in allowed and it.get("recommended_action") != "none"]
 
     if not args.confirm:
@@ -1049,26 +1050,27 @@ def cmd_apply_plan(args) -> dict:
         }
 
     results = []
-    # Group Apple mutations by (mailbox, action)
-    apple_groups: dict[tuple[str, str], list[str]] = {}
+    # Group Apple mutations by (mailbox, action, target_folder)
+    apple_groups: dict[tuple[str, str, str], list[str]] = {}
     google_items: list[dict] = []
     for it in items:
         if it.get("provider") == "apple":
-            key = (it.get("mailbox") or "INBOX", it["recommended_action"])
+            to_folder = str(it.get("target_folder") or "") if it["recommended_action"] == "move" else ""
+            key = (it.get("mailbox") or "INBOX", it["recommended_action"], to_folder)
             apple_groups.setdefault(key, []).append(str(it["uid_or_id"]))
         elif it.get("provider") == "google":
             google_items.append(it)
 
-    for (mailbox, action), uids in apple_groups.items():
+    for (mailbox, action, to_folder), uids in apple_groups.items():
         for i in range(0, len(uids), APPLE_MAX_BULK):
             chunk = uids[i:i + APPLE_MAX_BULK]
-            a_args = argparse.Namespace(mailbox=mailbox, to="", confirm=True)
+            a_args = argparse.Namespace(mailbox=mailbox, to=to_folder, confirm=True)
             results.append(_apple(a_args, action, chunk))
 
     batch_subjects: dict[str, list[str]] = {}
     for it in google_items:
         uid = str(it.get("uid_or_id") or "")
-        action = it["recommended_action"]
+        action = "archive" if it["recommended_action"] == "move" else it["recommended_action"]
         if GMAIL_ID.match(uid):
             g_args = argparse.Namespace(add="", remove="", label="", confirm=True)
             res = _google(g_args, action, [uid])
@@ -1166,7 +1168,7 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--in", dest="in_file", default="", help="classify: input envelopes JSON")
     parser.add_argument("--out", default="", help="fetch-triage/classify: output JSON path")
     parser.add_argument("--plan", default="", help="apply-plan: classified plan JSON path")
-    parser.add_argument("--actions", default="archive,mark-read,trash", help="apply-plan: comma-separated actions to run")
+    parser.add_argument("--actions", default="archive,move,mark-read,trash", help="apply-plan: comma-separated actions to run")
     parser.add_argument("--model", default="", help="classify: local model id on 127.0.0.1:8095")
     parser.add_argument("--classifier", choices=("auto", "laya", "llm"), default="auto", help="classify engine: auto (Laya+Qwen hybrid), laya, or llm")
     parser.add_argument("--passes", type=int, default=1, help="auto-triage: multi-pass inbox sweep count")
