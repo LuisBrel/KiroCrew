@@ -3,6 +3,17 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.19.7 — 2026-11-16: Canonical Folder/Label Routing & Reliable Ego Lite Gmail Moves
+
+- Upgraded `laya_driver.py` 4-`noul` relative-margin classifier and `mailctl.py` Stage-0
+  routing to categorize and move mail directly into canonical folders/labels
+  (`Receipts & Bills`, `Orders & Travel`, `Notifications`, `Newsletters`, `Work & Contracts`).
+- Fixed `_apple()` in `mailctl.py` to forward `--mailbox` on `move`, `archive`, `mark-read`,
+  and `mark-unread` so non-INBOX Apple Mail folders (e.g. `Archive`) resolve UIDs accurately.
+- Fixed `_ego_gmail_batch_mutate()` in `mailctl.py` to clear stale selection checkboxes,
+  pass single-object `page.evaluate` arguments, and use real `page.click(...)` calls on
+  Gmail's `"Move to"` menu and toolbar buttons.
+
 ## 0.19.4 — 2026-11-16: Privacy-Isolated Local `auto-triage` & High-Coverage Laya Routing
 
 - Added `mailctl.py auto-triage` which fetches, classifies via Laya + Stage-0 Rules

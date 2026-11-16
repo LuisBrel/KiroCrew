@@ -272,6 +272,8 @@ def _apple(args, verb: str, ids: list[str]) -> dict:
             return {"ok": False, "error": "too_many_ids"}
         argv = [py, str(APPLE / "mail_manage.py"), "move", "--uids", ",".join(ids),
                 "--to", "Archive"]
+        if getattr(args, "mailbox", "") and args.mailbox != "INBOX":
+            argv += ["--mailbox", args.mailbox]
         if args.confirm:
             argv.append("--confirm")
     elif verb == "move":
@@ -279,10 +281,14 @@ def _apple(args, verb: str, ids: list[str]) -> dict:
             raise UsageError("move needs --to <mailbox>")
         argv = [py, str(APPLE / "mail_manage.py"), "move", "--uids", ",".join(ids),
                 "--to", args.to]
+        if getattr(args, "mailbox", "") and args.mailbox != "INBOX":
+            argv += ["--mailbox", args.mailbox]
         if args.confirm:
             argv.append("--confirm")
     elif verb in ("mark-read", "mark-unread"):
         argv = [py, str(APPLE / "mail_manage.py"), verb, "--uids", ",".join(ids)]
+        if getattr(args, "mailbox", "") and args.mailbox != "INBOX":
+            argv += ["--mailbox", args.mailbox]
         if args.confirm:
             argv.append("--confirm")
     else:
@@ -714,13 +720,14 @@ await task.finish({{ keep: [] }});
     return payload
 
 
-def _ego_gmail_batch_mutate(action: str, subjects: list[str], query: str = "in:inbox") -> dict:
-    """Batch-select and mutate multiple Gmail inbox rows in one Ego Lite browser pass."""
-    if action not in BROWSER_STEPS:
+def _ego_gmail_batch_mutate(action: str, subjects: list[str], query: str = "in:inbox", target_folder: str = "") -> dict:
+    """Batch-select and mutate (or Move-to-Label) multiple Gmail inbox rows in one Ego Lite pass."""
+    eff_action = "archive" if (action == "move" and not target_folder) else action
+    if eff_action not in BROWSER_STEPS and eff_action != "move":
         return {"ok": False, "error": "unsupported_browser_action"}
     if not subjects:
         return {"ok": True, "matched": 0}
-    selector, label = BROWSER_STEPS[action]
+    selector, label = BROWSER_STEPS.get(eff_action, ("", "move"))
     url = _search_url(query or "in:inbox")
     clean_subs = [s.strip().lower()[:60] for s in subjects if s and s.strip()]
     script = f"""
@@ -729,9 +736,13 @@ const page = await task.page("p1");
 await page.goto({json.dumps(url)}, {{ timeout: 35_000, waitUntil: "domcontentloaded" }});
 await page.waitForSelector("div[role='main'] tr.zA", {{ timeout: 15_000 }}).catch(() => {{}});
 await new Promise(r => setTimeout(r, 1500));
-const prep = await page.evaluate((targets, actName) => {{
+const prep = await page.evaluate(({{ targets, actName }}) => {{
   const totalLabel = (document.querySelector(".Dj")?.innerText || "").replace(/\\s+/g, " ").trim();
   const rows = [...document.querySelectorAll("div[role='main'] tr.zA")];
+  for (const row of rows) {{
+    const cb0 = row.querySelector("div[role='checkbox']");
+    if (cb0 && cb0.getAttribute("aria-checked") === "true") cb0.click();
+  }}
   let matched = 0;
   for (const row of rows) {{
     if (actName === "mark-read" && !row.classList.contains("zE")) continue;
@@ -739,39 +750,78 @@ const prep = await page.evaluate((targets, actName) => {{
     const txt = (subjEl ? subjEl.innerText : row.innerText || "").toLowerCase();
     if (targets.some((t) => t && txt.includes(t.slice(0, 22)))) {{
       const cb = row.querySelector("div[role='checkbox']");
-      if (cb && cb.getAttribute("aria-checked") !== "true") {{ cb.click(); matched++; }}
+      if (cb) {{
+        if (cb.getAttribute("aria-checked") !== "true") cb.click();
+        matched++;
+      }}
     }}
   }}
   return {{ ok: true, matched, totalRows: rows.length, totalLabel }};
-}}, {json.dumps(clean_subs)}, {json.dumps(action)});
-if (prep.matched === 0) {{ console.log(JSON.stringify({{ ok: true, action: {json.dumps(action)}, matched: 0, beforeRows: prep.totalRows, afterRows: prep.totalRows, beforeTotal: prep.totalLabel, afterTotal: prep.totalLabel }})); return; }}
+}}, {{ targets: {json.dumps(clean_subs)}, actName: {json.dumps(eff_action)} }});
+if (prep.matched === 0) {{ console.log(JSON.stringify({{ ok: true, action: {json.dumps(eff_action)}, matched: 0, beforeRows: prep.totalRows, afterRows: prep.totalRows, beforeTotal: prep.totalLabel, afterTotal: prep.totalLabel }})); return; }}
 await new Promise(r => setTimeout(r, 700));
-const clicked = await page.evaluate((sel, actName) => {{
-  let btn = document.querySelector(sel);
-  if (!btn || btn.offsetParent === null) {{
-    const map = {{ archive: "Archive", trash: "Delete", "mark-read": "Mark as read", "mark-unread": "Mark as unread" }};
-    const lbl = map[actName];
-    if (lbl) {{
-      btn = [...document.querySelectorAll("div[role='button'], button")].find((el) => {{
-        const a = el.getAttribute("aria-label") || "";
-        const d = el.getAttribute("data-tooltip") || "";
-        return (a === lbl || d === lbl || a.startsWith(lbl + " ") || d.startsWith(lbl + " ")) && el.offsetParent !== null;
-      }});
+const folder = {json.dumps(target_folder)};
+let movedToFolder = false;
+if ({json.dumps(eff_action)} === "move" && folder) {{
+  const hasMoveBtn = await page.evaluate(() => {{
+    document.querySelectorAll("[data-ego-move-btn]").forEach(el => el.removeAttribute("data-ego-move-btn"));
+    const btn = [...document.querySelectorAll("div[role='button'], button")].find((el) => {{
+      const a = el.getAttribute("aria-label") || "";
+      const d = el.getAttribute("data-tooltip") || "";
+      return (a === "Move to" || d === "Move to") && el.offsetParent !== null;
+    }});
+    if (!btn) return false;
+    btn.setAttribute("data-ego-move-btn", "1");
+    return true;
+  }});
+  if (hasMoveBtn) {{
+    await page.click("[data-ego-move-btn='1']");
+    await new Promise(r => setTimeout(r, 800));
+    const hasMenuTarget = await page.evaluate((lbl) => {{
+      document.querySelectorAll("[data-ego-move-target]").forEach(el => el.removeAttribute("data-ego-move-target"));
+      const items = [...document.querySelectorAll("div[role='menuitem'], div[role='menuitemcheckbox']")].filter(el => el.offsetParent !== null);
+      const match = items.find((el) => (el.innerText || "").trim().toLowerCase() === lbl.toLowerCase());
+      if (match) {{ match.setAttribute("data-ego-move-target", "1"); return true; }}
+      return false;
+    }}, folder);
+    if (hasMenuTarget) {{
+      await page.click("[data-ego-move-target='1']");
+      movedToFolder = true;
     }}
   }}
-  if (!btn) return false;
-  btn.dispatchEvent(new MouseEvent("mousedown", {{ bubbles: true, cancelable: true }}));
-  btn.dispatchEvent(new MouseEvent("mouseup", {{ bubbles: true, cancelable: true }}));
-  btn.click();
-  return true;
-}}, {json.dumps(selector)}, {json.dumps(action)});
+}}
+let clicked = movedToFolder;
+if (!clicked) {{
+  const hasToolbarBtn = await page.evaluate(({{ sel, actName }}) => {{
+    document.querySelectorAll("[data-ego-toolbar-target]").forEach(el => el.removeAttribute("data-ego-toolbar-target"));
+    let btn = sel ? document.querySelector(sel) : null;
+    if (!btn || btn.offsetParent === null) {{
+      const map = {{ archive: "Archive", move: "Archive", trash: "Delete", "mark-read": "Mark as read", "mark-unread": "Mark as unread" }};
+      const lbl = map[actName];
+      if (lbl) {{
+        btn = [...document.querySelectorAll("div[role='button'], button")].find((el) => {{
+          const a = el.getAttribute("aria-label") || "";
+          const d = el.getAttribute("data-tooltip") || "";
+          return (a === lbl || d === lbl || a.startsWith(lbl + " ") || d.startsWith(lbl + " ")) && el.offsetParent !== null;
+        }});
+      }}
+    }}
+    if (!btn) return false;
+    btn.setAttribute("data-ego-toolbar-target", "1");
+    return true;
+  }}, {{ sel: {json.dumps(selector)}, actName: {json.dumps(eff_action)} }});
+  if (hasToolbarBtn) {{
+    await page.click("[data-ego-toolbar-target='1']");
+    clicked = true;
+  }}
+}}
 if (!clicked) {{ console.log(JSON.stringify({{ ok: false, error: "toolbar_button_not_found", matched: prep.matched }})); return; }}
 await new Promise(r => setTimeout(r, 2500));
 const after = await page.evaluate(() => ({{
   afterRows: document.querySelectorAll("div[role='main'] tr.zA").length,
   afterTotal: (document.querySelector(".Dj")?.innerText || "").replace(/\\s+/g, " ").trim(),
 }}));
-console.log(JSON.stringify({{ ok: true, action: {json.dumps(action)}, matched: prep.matched, beforeRows: prep.totalRows, beforeTotal: prep.totalLabel, ...after }}));
+console.log(JSON.stringify({{ ok: true, action: {json.dumps(eff_action)}, folder, movedToFolder, matched: prep.matched, beforeRows: prep.totalRows, beforeTotal: prep.totalLabel, ...after }}));
 """
     wrapped = f"(async () => {{\n{script}\n}})().catch((e) => {{ console.error(e); process.exit(1); }});"
     code, out, err = _run(["ego-browser", "nodejs", "-e", wrapped], timeout=75.0)
@@ -958,7 +1008,8 @@ def cmd_classify(args) -> dict:
         elif (has_unsub or is_bulk or _AUTO_PROMO_OR_NOREPLY_RE.search(text_probe)) and not _URGENT_OR_SECURITY_RE.search(text_probe):
             cls = {
                 "bucket": "NOISE",
-                "recommended_action": "trash" if (has_unsub and is_bulk) else "archive",
+                "recommended_action": "trash" if (has_unsub and is_bulk) else "move",
+                "target_folder": "" if (has_unsub and is_bulk) else ("Newsletters" if (has_unsub or is_bulk) else "Notifications"),
                 "confidence": 0.96,
                 "reason": "deterministic bulk/promo/noreply newsletter without transactional/security terms",
                 "classifier": "rule",
@@ -1067,20 +1118,21 @@ def cmd_apply_plan(args) -> dict:
             a_args = argparse.Namespace(mailbox=mailbox, to=to_folder, confirm=True)
             results.append(_apple(a_args, action, chunk))
 
-    batch_subjects: dict[str, list[str]] = {}
+    batch_subjects: dict[tuple[str, str], list[str]] = {}
     for it in google_items:
         uid = str(it.get("uid_or_id") or "")
-        action = "archive" if it["recommended_action"] == "move" else it["recommended_action"]
+        act = it["recommended_action"]
+        folder = str(it.get("target_folder") or "") if act == "move" else ""
         if GMAIL_ID.match(uid):
             g_args = argparse.Namespace(add="", remove="", label="", confirm=True)
-            res = _google(g_args, action, [uid])
+            res = _google(g_args, "archive" if act == "move" else act, [uid])
             if res.get("ok"):
                 results.append(res)
                 continue
-        batch_subjects.setdefault(action, []).append(it.get("subject") or "")
+        batch_subjects.setdefault((act, folder), []).append(it.get("subject") or "")
 
-    for action, subs in batch_subjects.items():
-        results.append(_ego_gmail_batch_mutate(action, subs))
+    for (action, folder), subs in batch_subjects.items():
+        results.append(_ego_gmail_batch_mutate(action, subs, target_folder=folder))
 
     all_ok = all(r.get("ok") for r in results) if results else True
     return {"ok": all_ok, "executed": len(items), "results": results}

@@ -118,7 +118,11 @@ def classify_email(
             },
             "receipt": {
                 "type": "noul",
-                "instructions": "Is this a payment receipt, invoice, or booking confirmation?",
+                "instructions": "Is this a payment receipt, invoice, factura, utility bill, or bank statement?",
+            },
+            "orders_travel": {
+                "type": "noul",
+                "instructions": "Is this an Amazon/online shopping order, package delivery, flight ticket, or hotel booking?",
             },
         },
     )
@@ -126,18 +130,22 @@ def classify_email(
     hr = float(ans["human_reply"].get("noul") or 0.0)
     pa = float(ans["promo_auto"].get("noul") or 0.0)
     rc = float(ans["receipt"].get("noul") or 0.0)
+    ot = float(ans["orders_travel"].get("noul") or 0.0)
 
-    if rc >= hr and rc >= pa:
-        bucket, target_folder = "READ", "Receipts"
-        action = "move"
+    top_non_human = max(pa, rc, ot)
+    if ot >= hr and ot >= rc and ot >= pa:
+        bucket, target_folder, action = "READ", "Orders & Travel", "move"
+        conf = max(0.75, ot)
+    elif rc >= hr and rc >= pa and rc >= ot:
+        bucket, target_folder, action = "READ", "Receipts & Bills", "move"
         conf = max(0.75, rc)
-    elif pa >= hr and pa >= rc:
+    elif pa >= hr and pa >= rc and pa >= ot:
         if has_unsub and not is_sensitive:
             bucket, target_folder, action = "NOISE", "Newsletters", "trash"
         else:
             bucket, target_folder, action = "READ", "Notifications", "move"
         conf = max(0.75, pa)
-    elif (hr - max(pa, rc)) < 0.05 and not is_sensitive:
+    elif (hr - top_non_human) < 0.05 and not is_sensitive:
         bucket, target_folder, action = "READ", "Notifications", "move"
         conf = 0.55
     else:
@@ -149,7 +157,7 @@ def classify_email(
         "recommended_action": action,
         "target_folder": target_folder,
         "confidence": round(conf, 3),
-        "reason": f"laya:3noul(hr={hr:.2f},pa={pa:.2f},rc={rc:.2f})",
+        "reason": f"laya:4noul(hr={hr:.2f},pa={pa:.2f},rc={rc:.2f},ot={ot:.2f})",
         "classifier": f"laya:{MODEL_ID}",
     }
 
