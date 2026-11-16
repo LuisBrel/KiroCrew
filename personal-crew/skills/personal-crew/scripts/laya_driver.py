@@ -33,6 +33,10 @@ EGO_STOP_RE = re.compile(
     r"button is disabled|privacy policy url|terms of service url)",
     re.I,
 )
+WRITE_ACTION_RE = re.compile(
+    r"\b(send|pay|place\s+your?\s*order|purchase|publish|delete|remove|submit\s+payment)\b",
+    re.I,
+)
 
 MAIL_CRITERIA = {
     "promotional newsletter, marketing sale, or broadcast spam needing no reply": "NOISE",
@@ -156,6 +160,7 @@ def decide_ego_step(
     page_state: str,
     candidates: list[str],
     *,
+    allow_writes: bool = False,
     agent: Any = None,
 ) -> dict:
     """Choose next Ego Lite browser action using safety rules, target matching, and Laya."""
@@ -173,6 +178,13 @@ def decide_ego_step(
 
     direct = _match_goal_candidate(goal_norm, candidates)
     if direct:
+        if not allow_writes and WRITE_ACTION_RE.search(direct):
+            return {
+                "action": stop_cand,
+                "confidence": 1.0,
+                "decision_source": "rule:write_gate",
+                "escalate_to_llm": False,
+            }
         return {
             "action": direct,
             "confidence": 0.95,
@@ -193,12 +205,59 @@ def decide_ego_step(
     )
     ans = res["answers"]["next_action"]
     conf = float(ans.get("answer_confidence") or 0.0)
+    chosen = ans["choice"]
+    if not allow_writes and WRITE_ACTION_RE.search(chosen):
+        return {
+            "action": stop_cand,
+            "confidence": 1.0,
+            "decision_source": "rule:write_gate",
+            "escalate_to_llm": False,
+        }
     return {
-        "action": ans["choice"],
+        "action": chosen,
         "confidence": round(conf, 3),
         "decision_source": f"laya:{MODEL_ID}",
         "escalate_to_llm": conf < 0.45,
     }
+
+
+def run_ego_loop(
+    goal: str,
+    steps: list[dict],
+    *,
+    max_steps: int = 8,
+    allow_writes: bool = False,
+    agent: Any = None,
+) -> dict:
+    """Run a context-isolated local browser loop so raw DOM snapshots never enter main LLM context."""
+    trace: list[dict] = []
+    raw_dom_chars = 0
+    stopped_for_human = False
+    escalated = False
+
+    for idx, step in enumerate(steps[:max_steps], 1):
+        raw_state = str(step.get("state") or step.get("dom") or "")
+        raw_dom_chars += len(raw_state)
+        cands = [str(c) for c in (step.get("candidates") or ["stop_and_ask_human"])]
+        dec = decide_ego_step(goal, raw_state, cands, allow_writes=allow_writes, agent=agent)
+        trace.append({"step": idx, "action": dec["action"], "source": dec["decision_source"], "conf": dec["confidence"]})
+        if "stop" in dec["action"].lower():
+            stopped_for_human = True
+            break
+        if dec["escalate_to_llm"]:
+            escalated = True
+            break
+
+    summary = {
+        "ok": not escalated,
+        "steps_executed": len(trace),
+        "stopped_for_human": stopped_for_human,
+        "escalate_to_llm": escalated,
+        "action_trace": trace,
+        "raw_dom_tokens_kept_out": round(raw_dom_chars / 4),
+    }
+    summary["summary_tokens_returned"] = round(len(json.dumps(summary, ensure_ascii=False)) / 4)
+    return summary
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -214,13 +273,24 @@ def main(argv: list[str] | None = None) -> int:
     p_ego.add_argument("--goal", required=True)
     p_ego.add_argument("--state", required=True)
     p_ego.add_argument("--candidates", nargs="+", required=True)
+    p_ego.add_argument("--allow-writes", action="store_true")
+
+    p_loop = sub.add_parser("run-loop", help="Run context-isolated Laya browser loop over DOM steps JSON")
+    p_loop.add_argument("--goal", required=True)
+    p_loop.add_argument("--steps-json", required=True)
+    p_loop.add_argument("--max-steps", type=int, default=8)
+    p_loop.add_argument("--allow-writes", action="store_true")
 
     args = ap.parse_args(argv)
     if args.cmd == "email":
         print(json.dumps(classify_email(args.sender, args.subject, args.snippet), ensure_ascii=False))
         return 0
     if args.cmd == "ego-step":
-        print(json.dumps(decide_ego_step(args.goal, args.state, args.candidates), ensure_ascii=False))
+        print(json.dumps(decide_ego_step(args.goal, args.state, args.candidates, allow_writes=args.allow_writes), ensure_ascii=False))
+        return 0
+    if args.cmd == "run-loop":
+        steps = json.loads(args.steps_json)
+        print(json.dumps(run_ego_loop(args.goal, steps, max_steps=args.max_steps, allow_writes=args.allow_writes), ensure_ascii=False))
         return 0
     return 2
 

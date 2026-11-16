@@ -49,7 +49,7 @@ class MultiSiteContractTests(unittest.TestCase):
         self.assertIn("never claim you read a file without one", prompt)
 
     def test_travel_capable_assistant_is_pinned_to_the_verified_local_route(self) -> None:
-        self.assertEqual(AGENT["model"], "local-models/qwen3.8-27b-solstice-oq4e")
+        self.assertEqual(AGENT["model"], "local-models/occamy-1.0-oq6e-mtp")
 
 
 if __name__ == "__main__":

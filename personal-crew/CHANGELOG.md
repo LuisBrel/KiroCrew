@@ -3,6 +3,14 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.19.2 — 2026-11-16: Occamy PA Switch & Context-Isolated Laya Loop
+
+- Switched `agents/personal-assistant.json` from `local-models/qwen3.8-27b-solstice-oq4e`
+  to `local-models/occamy-1.0-oq6e-mtp` (updated `tests/test_trip_multisite.py`).
+- Added `run_ego_loop()` + `WRITE_ACTION_RE` write gate (`--allow-writes`) to
+  `skills/personal-crew/scripts/laya_driver.py` and documented System-1 context isolation
+  in `.agents/skills/ego-browser/SKILL.md` so raw DOM snapshots stay out of main LLM context.
+
 ## 0.19.1 — 2026-11-16: Laya System-1 Driver, Mail Security Gate & Trip PDF Upgrades
 
 - Added `skills/personal-crew/scripts/laya_driver.py` (`aac6fef/laya-typed-decisions-mlx`)

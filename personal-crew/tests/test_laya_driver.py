@@ -60,6 +60,17 @@ class LayaDriverTests(unittest.TestCase):
         self.assertEqual(res["recommended_action"], "none")
         self.assertTrue(res["injection_flagged"])
 
+    def test_write_gate_blocks_unapproved_send_and_loop_isolates_tokens(self) -> None:
+        steps = [
+            {"state": "Inbox loaded " + ("x" * 4000), "candidates": ["[1: Search mail] click", "stop_and_ask_human"]},
+            {"state": "Compose ready " + ("y" * 4000), "candidates": ["[1: Send] click", "stop_and_ask_human"]},
+        ]
+        summary = ld.run_ego_loop("Search mail and click Send", steps, allow_writes=False, agent=_FakeAgent(choice="[1: Send] click"))
+        self.assertTrue(summary["stopped_for_human"])
+        self.assertEqual(summary["action_trace"][-1]["source"], "rule:write_gate")
+        self.assertGreater(summary["raw_dom_tokens_kept_out"], 1800)
+        self.assertLess(summary["summary_tokens_returned"], 150)
+
 
 if __name__ == "__main__":
     unittest.main()
