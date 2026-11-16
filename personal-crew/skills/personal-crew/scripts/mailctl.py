@@ -326,6 +326,8 @@ def _preflight() -> dict:
 
 
 def _search_url(query: str) -> str:
+    if (query or "").strip().lower() in ("", "in:inbox", "inbox"):
+        return "https://mail.google.com/mail/u/0/#inbox"
     spec = importlib.util.spec_from_file_location("ego_site_urls_mail", URLS)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
