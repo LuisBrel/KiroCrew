@@ -728,29 +728,36 @@ const prep = await page.evaluate((targets, actName) => {{
     if (actName === "mark-read" && !row.classList.contains("zE")) continue;
     const subjEl = row.querySelector(".bog, .y6");
     const txt = (subjEl ? subjEl.innerText : row.innerText || "").toLowerCase();
-    if (targets.some((t) => t && txt.includes(t.slice(0, 32)))) {{
+    if (targets.some((t) => t && txt.includes(t.slice(0, 22)))) {{
       const cb = row.querySelector("div[role='checkbox']");
       if (cb && cb.getAttribute("aria-checked") !== "true") {{ cb.click(); matched++; }}
     }}
   }}
   return {{ ok: true, matched, totalRows: rows.length }};
 }}, {json.dumps(clean_subs)}, {json.dumps(action)});
-if (prep.matched === 0) {{ console.log(JSON.stringify({{ ok: true, action: {json.dumps(action)}, matched: 0, note: "none_visible_on_page" }})); await task.finish({{ keep: [] }}); return; }}
+if (prep.matched === 0) {{ console.log(JSON.stringify({{ ok: true, action: {json.dumps(action)}, matched: 0, beforeRows: prep.totalRows, afterRows: prep.totalRows }})); await task.finish({{ keep: [] }}); return; }}
 await new Promise(r => setTimeout(r, 700));
 const clicked = await page.evaluate((sel, actName) => {{
   let btn = document.querySelector(sel);
   if (!btn) {{
     const map = {{ archive: "Archive", trash: "Delete", "mark-read": "Mark as read", "mark-unread": "Mark as unread" }};
     const lbl = map[actName];
-    if (lbl) btn = document.querySelector(`[gh='mtb'] [aria-label*='${{lbl}}'], [gh='mtb'] [data-tooltip*='${{lbl}}']`);
+    if (lbl) {{
+      btn = [...document.querySelectorAll("div[role='button'], button")].find((el) => {{
+        const a = el.getAttribute("aria-label") || "";
+        const d = el.getAttribute("data-tooltip") || "";
+        return (a === lbl || d === lbl || a.startsWith(lbl + " ") || d.startsWith(lbl + " ")) && el.offsetParent !== null;
+      }});
+    }}
   }}
   if (!btn) return false;
   btn.click();
   return true;
 }}, {json.dumps(selector)}, {json.dumps(action)});
 if (!clicked) {{ console.log(JSON.stringify({{ ok: false, error: "toolbar_button_not_found", matched: prep.matched }})); await task.finish({{ keep: [] }}); return; }}
-await new Promise(r => setTimeout(r, 2000));
-console.log(JSON.stringify({{ ok: true, action: {json.dumps(action)}, matched: prep.matched }}));
+await new Promise(r => setTimeout(r, 2500));
+const afterRows = await page.evaluate(() => document.querySelectorAll("div[role='main'] tr.zA").length);
+console.log(JSON.stringify({{ ok: true, action: {json.dumps(action)}, matched: prep.matched, beforeRows: prep.totalRows, afterRows }}));
 await task.finish({{ keep: [] }});
 """
     wrapped = f"(async () => {{\n{script}\n}})().catch((e) => {{ console.error(e); process.exit(1); }});"
