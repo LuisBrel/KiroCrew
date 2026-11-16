@@ -625,7 +625,6 @@ const rows = await page.evaluate((maxRows) => {{
   }});
 }}, {int(limit)});
 console.log(JSON.stringify({{ ok: true, count: rows.length, rows }}));
-await task.finish({{ keep: [] }});
 """
     wrapped = f"(async () => {{\n{script}\n}})().catch((e) => {{ console.error(e); process.exit(1); }});"
     code, out, err = _run(["ego-browser", "nodejs", "-e", wrapped], timeout=60.0)
@@ -718,12 +717,13 @@ def _ego_gmail_batch_mutate(action: str, subjects: list[str], query: str = "in:i
     url = _search_url(query or "in:inbox")
     clean_subs = [s.strip().lower()[:60] for s in subjects if s and s.strip()]
     script = f"""
-const task = await taskSpace("mail-apply");
+const task = await taskSpace("mail-triage-fetch");
 const page = await task.page("p1");
 await page.goto({json.dumps(url)}, {{ timeout: 35_000, waitUntil: "domcontentloaded" }});
 await page.waitForSelector("div[role='main'] tr.zA", {{ timeout: 15_000 }}).catch(() => {{}});
 await new Promise(r => setTimeout(r, 1500));
 const prep = await page.evaluate((targets, actName) => {{
+  const totalLabel = (document.querySelector(".Dj")?.innerText || "").replace(/\\s+/g, " ").trim();
   const rows = [...document.querySelectorAll("div[role='main'] tr.zA")];
   let matched = 0;
   for (const row of rows) {{
@@ -735,13 +735,13 @@ const prep = await page.evaluate((targets, actName) => {{
       if (cb && cb.getAttribute("aria-checked") !== "true") {{ cb.click(); matched++; }}
     }}
   }}
-  return {{ ok: true, matched, totalRows: rows.length }};
+  return {{ ok: true, matched, totalRows: rows.length, totalLabel }};
 }}, {json.dumps(clean_subs)}, {json.dumps(action)});
-if (prep.matched === 0) {{ console.log(JSON.stringify({{ ok: true, action: {json.dumps(action)}, matched: 0, beforeRows: prep.totalRows, afterRows: prep.totalRows }})); await task.finish({{ keep: [] }}); return; }}
+if (prep.matched === 0) {{ console.log(JSON.stringify({{ ok: true, action: {json.dumps(action)}, matched: 0, beforeRows: prep.totalRows, afterRows: prep.totalRows, beforeTotal: prep.totalLabel, afterTotal: prep.totalLabel }})); return; }}
 await new Promise(r => setTimeout(r, 700));
 const clicked = await page.evaluate((sel, actName) => {{
   let btn = document.querySelector(sel);
-  if (!btn) {{
+  if (!btn || btn.offsetParent === null) {{
     const map = {{ archive: "Archive", trash: "Delete", "mark-read": "Mark as read", "mark-unread": "Mark as unread" }};
     const lbl = map[actName];
     if (lbl) {{
@@ -753,14 +753,18 @@ const clicked = await page.evaluate((sel, actName) => {{
     }}
   }}
   if (!btn) return false;
+  btn.dispatchEvent(new MouseEvent("mousedown", {{ bubbles: true, cancelable: true }}));
+  btn.dispatchEvent(new MouseEvent("mouseup", {{ bubbles: true, cancelable: true }}));
   btn.click();
   return true;
 }}, {json.dumps(selector)}, {json.dumps(action)});
-if (!clicked) {{ console.log(JSON.stringify({{ ok: false, error: "toolbar_button_not_found", matched: prep.matched }})); await task.finish({{ keep: [] }}); return; }}
+if (!clicked) {{ console.log(JSON.stringify({{ ok: false, error: "toolbar_button_not_found", matched: prep.matched }})); return; }}
 await new Promise(r => setTimeout(r, 2500));
-const afterRows = await page.evaluate(() => document.querySelectorAll("div[role='main'] tr.zA").length);
-console.log(JSON.stringify({{ ok: true, action: {json.dumps(action)}, matched: prep.matched, beforeRows: prep.totalRows, afterRows }}));
-await task.finish({{ keep: [] }});
+const after = await page.evaluate(() => ({{
+  afterRows: document.querySelectorAll("div[role='main'] tr.zA").length,
+  afterTotal: (document.querySelector(".Dj")?.innerText || "").replace(/\\s+/g, " ").trim(),
+}}));
+console.log(JSON.stringify({{ ok: true, action: {json.dumps(action)}, matched: prep.matched, beforeRows: prep.totalRows, beforeTotal: prep.totalLabel, ...after }}));
 """
     wrapped = f"(async () => {{\n{script}\n}})().catch((e) => {{ console.error(e); process.exit(1); }});"
     code, out, err = _run(["ego-browser", "nodejs", "-e", wrapped], timeout=75.0)
