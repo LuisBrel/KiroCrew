@@ -14,6 +14,7 @@ in `../SKILL.md`; read them first.
 | Reminder lists (real) | `python3 scripts/reminders_app.py lists` |
 | Reminders search (real) | `python3 scripts/reminders_app.py find -q "text" [--list "NAME"]` |
 | Reminders list dump (real, open + due dates) | `python3 scripts/reminders_app.py list --list "Daily To-Do's"` |
+| Completed reminders in a list | `python3 scripts/reminders_app.py list --list "Daily To-Do's" --completed` |
 | Reminders regression gate (run after ANY script change) | `python3 tests/test_applescript_gate.py` (static, no bridge calls) |
 | Calendar cancel caveat (real, recurring series) | `--uid` targets one VEVENT; RECURRING instances share one uid -> cancelling it cancels the WHOLE series (CalDAV semantics). Probed on a disposable event 2026-09-23; a disposable write test also needs explicit authorization. `restore --uid` undoes a cancel (proven). |
 | Reminders due (legacy CalDAV only) | `python3 scripts/reminders.py today` -- see the caveat in `references/reminders.md` |
@@ -34,8 +35,18 @@ Every command below refuses without `--confirm`; the rule is in `../SKILL.md`
 | Goal | Command |
 |---|---|
 | Reminders due-date update (real, non-destructive) | `python3 scripts/reminders_app.py due --title-match "TEXT" --list "NAME" (--due YYYY-MM-DD or --due-at ISO-DATETIME) --confirm`; partial due/alarm writes report an error for inspection |
-| Create reminder (real list) | `python3 scripts/reminders_app.py add --title "..." [--list "Reminders"] [--due 2026-09-20 \| --due-at 2026-09-20T17:00] [--notes ...] --confirm` |
-| Complete reminder (real list) | `python3 scripts/reminders_app.py complete --title-match "..." [--list X] --confirm` |
+| Create reminder (real list) | `python3 scripts/reminders_app.py add --title "..." [--list "Reminders"] [--due 2026-09-20 \| --due-at 2026-09-20T17:00] [--notes ...] [--priority 0-9] [--flag] --confirm` |
+| Edit reminder metadata | `python3 scripts/reminders_app.py update --title-match "..." [--list X] [--name NEW] [--notes B] [--priority P] [--flag \| --unflag] [--all] --confirm` |
+| Complete reminder (real list) | `python3 scripts/reminders_app.py complete --title-match "..." [--list X] [--all] --confirm` |
+| Reopen a completed reminder | `python3 scripts/reminders_app.py reopen --title-match "..." --list X [--all] --confirm` |
+| Reopen every completed item | `python3 scripts/reminders_app.py reopen --completed --list X --confirm` |
+| Delete reminders (PERMANENT) | `python3 scripts/reminders_app.py delete --title-match "..." --list X [--all] --confirm` |
+| Delete every completed item | `python3 scripts/reminders_app.py delete --completed --list X --confirm` |
+| Move reminders between lists | `python3 scripts/reminders_app.py move --title-match "..." --from A --to B [--all] --confirm` |
+| Reorder inside a list | `python3 scripts/reminders_app.py order --title-match "..." --list X --to top\|bottom --confirm` |
+| Create a reminder list | `python3 scripts/reminders_app.py create-list --name "..." [--color "#FF0000"] --confirm` |
+| Rename / recolour a list | `python3 scripts/reminders_app.py update-list --list "..." [--name NEW] [--color "#00FF00"] --confirm` |
+| Delete a list (PERMANENT) | `python3 scripts/reminders_app.py delete-list --list "..." [--force] --confirm` |
 | Create reminder (legacy CalDAV) | `python3 scripts/reminders.py create ... --confirm` -- writes a list the app never shows, see `references/reminders.md` |
 | Complete reminder | `python3 scripts/reminders.py complete --id <uid> --confirm` (or `--list X --title-match "..."`) |
 | Cancel reminder | `python3 scripts/reminders.py cancel --id <uid> --confirm` → STATUS:CANCELLED, reversible |
@@ -76,3 +87,28 @@ amounts into a note (`notes.py create`).
 
 **Capture:** anything the user says "remember" → `notes.py create` (folder
 "Inbox") or `reminders_app.py add` for reminders (the real list).
+
+## Reminders (app store): write semantics and limits
+
+Reads (`lists`, `list`, `find`) are safe and unbounded by approval. Every write
+refuses without `--confirm` and runs exactly once (`retries=0`).
+
+- **Dry runs are real.** `delete` and `delete-list` without `--confirm` do a
+  read-only count and print it, so the exact blast radius is visible first.
+- **Destructive verbs are permanent.** `delete` and `delete-list` have no undo:
+  Reminders keeps no Recently Deleted. `complete` is the reversible option and
+  `reopen` undoes it.
+- **Bulk is bounded and refuses rather than truncates.** `--all` / `--completed`
+  act on one list at a time, are capped by `--limit` (default 25, max 100) and
+  return `too_many_matches` when the match set is larger.
+- **Targets are single-predicate.** A text match and a state filter are never
+  combined (compound `whose` is pathologically slow). `--completed` therefore
+  means "every completed item in the list", not "completed items matching X".
+- **`reopen` and `move` require explicit list arguments**, so neither can sweep
+  every list by accident. `delete` always requires `--list`.
+- **`delete-list` refuses a non-empty list** unless `--force` is also passed.
+- **Apple does not script these reminder properties** (probed on
+  Reminders.sdef, 2026-11-14): tags, URL, recurrence, sections/columns,
+  attachments, sub-tasks, and an alert time independent of the due time
+  (`remind me date` mirrors `due date`). Lists can be renamed/recoloured but
+  not reordered; reminders can be reordered with `order`.

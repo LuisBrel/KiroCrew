@@ -244,7 +244,16 @@ def cmd_skeleton(args) -> int:
 
 
 def cmd_check(args) -> int:
+    from tripdesk import lint as lint_mod  # noqa: PLC0415
+
     result = workspace.check(args.slug)
+    loaded = workspace.load(args.slug)
+    plan = loaded.get("plan")
+    lint = lint_mod.lint_plan(plan, stays=loaded.get("stays"))
+    result["lint"] = lint
+    if getattr(args, "strict", False) and not lint["ok"]:
+        result["ok"] = False
+        result.setdefault("errors", []).extend(lint["errors"])
     _emit(result)
     return 0 if result["ok"] else 1
 
@@ -879,6 +888,30 @@ def cmd_record(args) -> int:
     return 0
 
 
+def _export_pdf(html_path: Path, pdf_path: Path) -> tuple[bool, str]:
+    """Render self-contained HTML to A4 PDF via headless Google Chrome."""
+    import shutil
+    import subprocess
+
+    chrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+    if not Path(chrome).is_file():
+        chrome = shutil.which("chromium") or shutil.which("google-chrome") or ""
+    if not chrome:
+        return False, "headless Chrome/Chromium not found"
+    cmd = [
+        chrome,
+        "--headless=new",
+        "--disable-gpu",
+        "--no-pdf-header-footer",
+        f"--print-to-pdf={pdf_path}",
+        html_path.resolve().as_uri(),
+    ]
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+    if proc.returncode != 0 or not pdf_path.is_file():
+        return False, (proc.stderr or proc.stdout or "chrome pdf failed").strip()[:300]
+    return True, ""
+
+
 def cmd_render(args) -> int:
     try:
         from render_trip_artifact import RenderError, render_checked  # noqa: PLC0415
@@ -888,14 +921,37 @@ def cmd_render(args) -> int:
     if not _require_workspace(args.slug):
         return 2
     try:
-        _emit(render_checked(
+        res = render_checked(
             args.slug,
             declared=list(getattr(args, "degradation", None) or []),
             edition=args.edition,
-        ))
+        )
     except RenderError as exc:
         _emit({"ok": False, "slug": args.slug, "error": str(exc)})
         return 2
+    if getattr(args, "pdf", False):
+        html_rel = res.get("artifact") or f"data/trips/{args.slug}/trip.html"
+        html_path = paths.data_dir().parent / html_rel
+        pdf_path = html_path.with_suffix(".pdf")
+        ok, err = _export_pdf(html_path, pdf_path)
+        if not ok:
+            _emit({"ok": False, "slug": args.slug, "error": f"pdf_export_failed: {err}", **res})
+            return 2
+        res["pdf"] = str(pdf_path.relative_to(paths.data_dir().parent))
+        res["pdf_bytes"] = pdf_path.stat().st_size
+    _emit(res)
+    return 0
+
+
+def cmd_template(args) -> int:
+    from tripdesk import lint as lint_mod  # noqa: PLC0415
+
+    tpls = lint_mod.templates()
+    kind = getattr(args, "kind", "all")
+    if kind == "all":
+        _emit({"ok": True, "templates": tpls})
+    else:
+        _emit({"ok": True, "kind": kind, "template": tpls[kind]})
     return 0
 
 
@@ -982,6 +1038,8 @@ def build_parser() -> argparse.ArgumentParser:
     ):
         cmd = sub.add_parser(name, help=help_text)
         cmd.add_argument("slug")
+        if name == "check":
+            cmd.add_argument("--strict", action="store_true", help="fail if anti-slop cliché lint finds errors")
         if name == "render":
             # A degradation the workspace cannot show: whether Ego Lite is installed and
             # connected is a fact about the host, so the agent that knows declares it and the
@@ -997,6 +1055,11 @@ def build_parser() -> argparse.ArgumentParser:
                 help="pocket (default) writes the reviewable carried field guide; "
                      "culture writes the full on-location cultural guide; full writes "
                      "the audit edition and must be requested only after review",
+            )
+            cmd.add_argument(
+                "--pdf",
+                action="store_true",
+                help="also export a vector A4 PDF with clickable links via headless Chrome",
             )
         if name == "approve-final":
             cmd.add_argument(
@@ -1108,6 +1171,10 @@ def build_parser() -> argparse.ArgumentParser:
     export.add_argument("slug")
     export.add_argument("--to", required=True)
     export.set_defaults(func=cmd_export)
+
+    tpl = sub.add_parser("template", help="print deterministic slot-filled JSON templates")
+    tpl.add_argument("--kind", choices=("all", "request", "day_slot"), default="all")
+    tpl.set_defaults(func=cmd_template)
     return parser
 
 

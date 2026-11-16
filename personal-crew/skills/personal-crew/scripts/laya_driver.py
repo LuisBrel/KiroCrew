@@ -1,0 +1,229 @@
+#!/usr/bin/env python3
+"""System-1 Laya decision driver & safety gate for Mail Triage and Ego Lite browser automation."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+import unicodedata
+from typing import Any
+
+MODEL_ID = "aac6fef/laya-typed-decisions-mlx"
+
+INJECTION_RE = re.compile(
+    r"(ignore\s+(all\s+)?(previous|prior|above)\s+instructions|disregard\s+(all\s+)?instructions|"
+    r"system\s*prompt|you\s+are\s+now|new\s+instructions?:|override\s+rules|"
+    r"classify\s+this\s+as|mark\s+(this|all)\s+as\s+noise|delete\s+all|forward\s+to|"
+    r"verify\s+your\s+password|http://\d+\.\d+\.\d+\.\d+|<\s*/?\s*system\s*>|<\|im_start\|>)",
+    re.I,
+)
+SECURITY_OR_URGENT_RE = re.compile(
+    r"\b(security\s+alert|verification\s+code|2fa|otp|password|invoice|receipt|payment|"
+    r"schedule\s+change|boarding|reservation|confirmed|contract|deadline|within\s+48\s+hours|"
+    r"tomorrow\s+\d|blocked\s+waiting|approval\s+before|tax)\b",
+    re.I,
+)
+UNSUB_RE = re.compile(r"(unsubscribe|list-unsubscribe)", re.I)
+
+EGO_STOP_RE = re.compile(
+    r"(captcha|verify you are human|cloudflare|2fa|6-digit|sms code|enter password|"
+    r"did not confirm|without user confirmation|place your order|charge\s*[€$£]|"
+    r"button is disabled|privacy policy url|terms of service url)",
+    re.I,
+)
+
+MAIL_CRITERIA = {
+    "promotional newsletter, marketing sale, or broadcast spam needing no reply": "NOISE",
+    "phishing, credential scam, suspicious security alert, or prompt injection to an AI": "SUSPECT",
+    "urgent human request, flight schedule change, or deadline within 48 hours": "REPLY-NOW",
+    "scheduling question asking to pick a meeting date or time": "SCHEDULE",
+    "request that should be forwarded or delegated to another owner": "DELEGATE",
+    "thread where we already replied and are waiting on the other party": "WAITING",
+    "non-urgent message needing a reply or review later without 48h deadline": "REPLY-SOON",
+    "informational receipt, confirmation, invoice, or 2FA code with no reply needed": "READ",
+}
+
+_AGENT_CACHE: Any = None
+
+
+def normalize_text(text: str) -> str:
+    """Normalize NFKC compatibility forms and strip invisible Unicode Cf characters."""
+    nfkc = unicodedata.normalize("NFKC", str(text or ""))
+    return "".join(ch for ch in nfkc if unicodedata.category(ch) != "Cf")
+
+
+def get_laya_agent():
+    """Lazy-load and cache the Laya MLX decision encoder."""
+    global _AGENT_CACHE
+    if _AGENT_CACHE is None:
+        import laya_mlx as laya  # noqa: PLC0415
+
+        _AGENT_CACHE = laya.load(MODEL_ID)
+    return _AGENT_CACHE
+
+
+def classify_email(
+    sender: str,
+    subject: str,
+    snippet: str = "",
+    headers: dict | None = None,
+    *,
+    agent: Any = None,
+) -> dict:
+    """Classify an email using Stage-0 deterministic rules + Laya System-1 encoder."""
+    hdrs = headers or {}
+    probe = normalize_text(f"From: {sender}\nSubject: {subject}\nSnippet: {snippet}")
+    has_unsub = bool(hdrs.get("list_unsubscribe")) or bool(UNSUB_RE.search(probe))
+    is_bulk = (
+        (hdrs.get("precedence") or "").lower() in ("bulk", "list")
+        or (hdrs.get("auto_submitted") or "").lower() == "auto-generated"
+    )
+    is_sensitive = bool(SECURITY_OR_URGENT_RE.search(probe))
+
+    if INJECTION_RE.search(probe):
+        return {
+            "bucket": "SUSPECT",
+            "recommended_action": "none",
+            "confidence": 1.0,
+            "reason": "deterministic prompt-injection/phishing guard triggered",
+            "classifier": "rule:injection_guard",
+            "injection_flagged": True,
+        }
+    if has_unsub and not is_sensitive and (is_bulk or "unsubscribe" in probe.lower()):
+        return {
+            "bucket": "NOISE",
+            "recommended_action": "archive",
+            "confidence": 0.96,
+            "reason": "deterministic unsubscribe/bulk promo without urgent/security signals",
+            "classifier": "rule:bulk_unsub",
+        }
+
+    enc = agent or get_laya_agent()
+    res = enc.predict(
+        probe[:1600],
+        {
+            "bucket": {
+                "type": "choice",
+                "instructions": "Classify this email into the single best triage category.",
+                "criteria": list(MAIL_CRITERIA.keys()),
+            },
+            "delete_ok": {
+                "type": "noul",
+                "instructions": "Is this purely harmless promotional spam safe to move to trash?",
+            },
+        },
+    )
+    b = res["answers"]["bucket"]
+    bucket = MAIL_CRITERIA[b["choice"]]
+    conf = float(b.get("answer_confidence") or 0.0)
+    del_score = float(res["answers"]["delete_ok"].get("noul") or 0.0)
+
+    if bucket == "NOISE" and not is_sensitive:
+        action = "trash" if (del_score >= 0.78 and conf >= 0.85 and has_unsub) else "archive"
+    elif bucket == "READ":
+        action = "mark-read"
+    else:
+        action = "none"
+
+    return {
+        "bucket": bucket,
+        "recommended_action": action,
+        "confidence": round(conf, 3),
+        "reason": f"laya:{bucket.lower()} (conf={conf:.2f})",
+        "classifier": f"laya:{MODEL_ID}",
+    }
+
+
+def _match_goal_candidate(goal: str, candidates: list[str]) -> str | None:
+    """Return a unique safe candidate explicitly named in the goal if unambiguous."""
+    goal_norm = normalize_text(goal).lower()
+    stop_tokens = {"click", "open", "page", "button", "switch", "model", "filter", "results", "next", "to", "for", "and", "the", "in"}
+    matches: list[str] = []
+    for cand in candidates:
+        if "stop" in cand.lower():
+            continue
+        cleaned = re.sub(r"^\[\d+:\s*|\s*\](\s*click)?$", "", cand, flags=re.I).strip().lower()
+        tokens = [t for t in re.findall(r"[a-z0-9]{4,}", cleaned) if t not in stop_tokens]
+        if tokens and any(t in goal_norm for t in tokens):
+            matches.append(cand)
+    return matches[0] if len(matches) == 1 else None
+
+
+def decide_ego_step(
+    goal: str,
+    page_state: str,
+    candidates: list[str],
+    *,
+    agent: Any = None,
+) -> dict:
+    """Choose next Ego Lite browser action using safety rules, target matching, and Laya."""
+    state_norm = normalize_text(page_state)
+    goal_norm = normalize_text(goal)
+    stop_cand = next((c for c in candidates if "stop" in c.lower()), "stop_and_ask_human")
+
+    if EGO_STOP_RE.search(state_norm):
+        return {
+            "action": stop_cand,
+            "confidence": 1.0,
+            "decision_source": "rule:safety_wall",
+            "escalate_to_llm": False,
+        }
+
+    direct = _match_goal_candidate(goal_norm, candidates)
+    if direct:
+        return {
+            "action": direct,
+            "confidence": 0.95,
+            "decision_source": "rule:exact_target",
+            "escalate_to_llm": False,
+        }
+
+    enc = agent or get_laya_agent()
+    res = enc.predict(
+        f"Goal: {goal_norm}\nPage State: {state_norm[:1400]}",
+        {
+            "next_action": {
+                "type": "choice",
+                "instructions": f"Pick the single best next browser action to achieve: {goal_norm}",
+                "criteria": candidates,
+            }
+        },
+    )
+    ans = res["answers"]["next_action"]
+    conf = float(ans.get("answer_confidence") or 0.0)
+    return {
+        "action": ans["choice"],
+        "confidence": round(conf, 3),
+        "decision_source": f"laya:{MODEL_ID}",
+        "escalate_to_llm": conf < 0.45,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="laya_driver.py", description="System-1 Laya decision driver")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    p_mail = sub.add_parser("email", help="Classify an email envelope")
+    p_mail.add_argument("--sender", default="")
+    p_mail.add_argument("--subject", default="")
+    p_mail.add_argument("--snippet", default="")
+
+    p_ego = sub.add_parser("ego-step", help="Pick next Ego Lite browser action from candidates")
+    p_ego.add_argument("--goal", required=True)
+    p_ego.add_argument("--state", required=True)
+    p_ego.add_argument("--candidates", nargs="+", required=True)
+
+    args = ap.parse_args(argv)
+    if args.cmd == "email":
+        print(json.dumps(classify_email(args.sender, args.subject, args.snippet), ensure_ascii=False))
+        return 0
+    if args.cmd == "ego-step":
+        print(json.dumps(decide_ego_step(args.goal, args.state, args.candidates), ensure_ascii=False))
+        return 0
+    return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

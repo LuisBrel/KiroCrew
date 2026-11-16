@@ -95,6 +95,42 @@ class BrowserCheckTests(unittest.TestCase):
             self.assertEqual(D.check_browser()["status"], D.OK)
 
 
+class RemindersCheckTests(unittest.TestCase):
+    def _root(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        ra = root / "skills" / "apple" / "scripts" / "reminders_app.py"
+        ra.parent.mkdir(parents=True)
+        ra.write_text("# stub")
+        return root
+
+    def test_a_healthy_bridge_reports_the_list_count(self) -> None:
+        payload = json.dumps({"ok": True, "count": 8, "lists": []})
+        with mock.patch.object(D, "APP_ROOT", self._root()), \
+                mock.patch.object(D, "_run", return_value=(0, payload, "")):
+            out = D.check_apple_reminders()
+        self.assertEqual(out["status"], D.OK)
+        self.assertIn("8 list", out["detail"])
+
+    def test_a_stalled_bridge_is_degraded_with_the_real_error(self) -> None:
+        payload = json.dumps({"ok": False, "error": "bridge_timeout after 30s. The Shortcuts service"})
+        with mock.patch.object(D, "APP_ROOT", self._root()), \
+                mock.patch.object(D, "_run", return_value=(1, "", payload)):
+            out = D.check_apple_reminders()
+        self.assertEqual(out["status"], D.DEGRADED)
+        self.assertIn("bridge_timeout", out["detail"])
+        self.assertIn("60 s", out["remedy"])
+
+    def test_a_missing_script_is_missing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.object(D, "APP_ROOT", Path(tmp)):
+                self.assertEqual(D.check_apple_reminders()["status"], D.MISSING)
+
+    def test_the_report_lists_the_reminders_capability(self) -> None:
+        self.assertIn("apple-reminders", D.CHECKS)
+
+
 class PathCheckTests(unittest.TestCase):
     def test_briefing_missing_then_ok(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

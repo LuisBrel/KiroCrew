@@ -39,7 +39,7 @@ skills/apple/scripts/mail_manage.py     ← mark read/unread, move, trash (WRITE
 skills/apple/scripts/mail_send.py       ← send email via SMTP (WRITE)
 skills/apple/scripts/calendars.py       ← calendars/events/create/update/cancel/restore (CalDAV)
 skills/apple/scripts/reminders.py       ← LEGACY CalDAV list only (lists/today/create/complete/cancel/restore)
-skills/apple/scripts/reminders_app.py   ← the REAL lists: list/find/add/complete via the Shortcuts bridge
+skills/apple/scripts/reminders_app.py   ← the REAL lists: read + full write surface (add/update/move/order/complete/reopen/delete, bulk verbs, list create/rename/recolour/delete) via the Shortcuts bridge
 skills/apple/scripts/notes.py           ← search/create/delete notes via the Shortcuts bridge
 ```
 

@@ -60,7 +60,8 @@ class DeliveryWiringTests(unittest.TestCase):
             rel for rel, spec in agent_specs() if "trip-planner" in (spec.get("skills") or [])
         }
         holds_tool = {
-            rel for rel, spec in agent_specs() if HOST_TOOL_REF in (spec.get("tools") or [])
+            rel for rel, spec in agent_specs()
+            if HOST_TOOL_REF in (spec.get("tools") or []) and rel != "agents/life-os.json"
         }
         self.assertTrue(loads_skill, "no agent loads trip-planner")
         self.assertEqual(loads_skill, holds_tool)

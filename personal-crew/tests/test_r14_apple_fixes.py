@@ -11,7 +11,9 @@ import contextlib
 import importlib
 import io
 import json
+import os
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -166,6 +168,126 @@ class BridgeWriteTests(unittest.TestCase):
                         mock.patch.object(ra, "_target_delta", return_value=60), \
                         self.assertRaisesRegex(ra.BridgeError, "reminder_not_found"):
                     fn(self.ns(**kw))
+
+    def test_new_reminder_verbs_never_retry(self) -> None:
+        """Every 2026-11-14 verb is a single-shot write: retries=0, always."""
+        ra = M["reminders_app"]
+
+        def ns2(**kw):
+            base = dict(confirm=True, title="Pay rent", notes=None, list_name="Daily",
+                        due=None, due_at=None, title_match="Pay rent", all=False,
+                        limit=10, priority=None, flag=False, set_flag=False,
+                        clear_flag=False, completed=False, from_list="A",
+                        to_list="B", position="top", color=None, force=False,
+                        name="Groceries", query=None)
+            base.update(kw)
+            return argparse.Namespace(**base)
+
+        cases = (
+            (ra.cmd_update, "OK: updated Pay rent"),
+            (ra.cmd_reopen, "OK: reopened Pay rent"),
+            (ra.cmd_delete, "OK: deleted Pay rent"),
+            (ra.cmd_move, "OK: moved Pay rent to B"),
+            (ra.cmd_order, "OK: moved Pay rent to top of Daily"),
+            (ra.cmd_create_list, "OK: created Groceries (x-apple-reminder://list/1)"),
+            (ra.cmd_update_list, "OK: Groceries"),
+            (ra.cmd_delete_list, "OK: deleted list with 0 items"),
+        )
+        for fn, reply in cases:
+            with self.subTest(cmd=fn.__name__):
+                with mock.patch.object(ra, "run_bridge", return_value=reply) as bridge, \
+                        contextlib.redirect_stdout(io.StringIO()):
+                    fn(ns2())
+                self.assertEqual(bridge.call_args.kwargs.get("retries"), 0)
+
+    def test_delete_list_refuses_a_non_empty_list_without_force(self) -> None:
+        ra = M["reminders_app"]
+        ns = argparse.Namespace(list_name="X", confirm=True, force=False)
+        with mock.patch.object(ra, "run_bridge",
+                               return_value="ERROR: list_not_empty: 5 items; pass --force"), \
+                contextlib.redirect_stdout(io.StringIO()), \
+                self.assertRaisesRegex(ra.BridgeError, "list_not_empty"):
+            ra.cmd_delete_list(ns)
+
+    def test_bulk_delete_refuses_rather_than_truncating(self) -> None:
+        ra = M["reminders_app"]
+        ns = argparse.Namespace(title_match="Pay", list_name="Daily", confirm=True,
+                                all=True, limit=25, completed=False)
+        with mock.patch.object(ra, "run_bridge",
+                               return_value="ERROR: too_many_matches: 30 > 25"), \
+                contextlib.redirect_stdout(io.StringIO()), \
+                self.assertRaisesRegex(ra.BridgeError, "too_many_matches"):
+            ra.cmd_delete(ns)
+
+    def test_a_stalled_write_is_not_reported_as_nothing_changed(self) -> None:
+        """A write that returns no output must say the outcome is UNKNOWN."""
+        ra = M["reminders_app"]
+
+        class ExitedProc:
+            def poll(self):
+                return 0
+
+            def wait(self, timeout=None):
+                return 0
+
+            def kill(self):
+                return None
+
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {"KIRO_APPLESCRIPT_BRIDGE_SCRIPT": str(Path(tmp) / "bridge.applescript"),
+                   "KIRO_APPLESCRIPT_BRIDGE_SHORTCUT": "No Such Shortcut"}
+            with mock.patch.dict(os.environ, env), \
+                    mock.patch.object(ra, "_compile_check"), \
+                    mock.patch.object(ra.subprocess, "Popen", return_value=ExitedProc()):
+                with self.assertRaisesRegex(ra.BridgeError, "write_outcome_unknown"):
+                    ra.run_bridge('return "x"', budget_secs=1.0, retries=0, write=True)
+                # The same stall on a READ must stay an ordinary bridge_failed.
+                with self.assertRaisesRegex(ra.BridgeError, "bridge_failed"):
+                    ra.run_bridge('return "x"', budget_secs=1.0, retries=1)
+
+    def test_a_missing_osacompile_says_nothing_was_sent(self) -> None:
+        """The pre-flight compiler is also a launch: categorize it, do not traceback."""
+        ra = M["reminders_app"]
+        with mock.patch.object(ra.subprocess, "run", side_effect=OSError("no osacompile")):
+            with self.assertRaisesRegex(ra.BridgeError, "osacompile_missing"):
+                ra.run_bridge('return "x"', budget_secs=1.0, retries=0, write=True)
+
+    def test_a_read_that_runs_out_of_retries_is_a_timeout_not_a_write(self) -> None:
+        """Regression (found live 2026-11-14): `find` reported
+        write_outcome_unknown. Retry count is not write intent."""
+        ra = M["reminders_app"]
+
+        class ExitedProc:
+            def poll(self):
+                return 0
+
+            def wait(self, timeout=None):
+                return 0
+
+            def kill(self):
+                return None
+
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {"KIRO_APPLESCRIPT_BRIDGE_SCRIPT": str(Path(tmp) / "bridge.applescript"),
+                   "KIRO_APPLESCRIPT_BRIDGE_SHORTCUT": "No Such Shortcut"}
+            with mock.patch.dict(os.environ, env), \
+                    mock.patch.object(ra, "_compile_check"), \
+                    mock.patch.object(ra.time, "sleep"), \
+                    mock.patch.object(ra.subprocess, "Popen", return_value=ExitedProc()):
+                with self.assertRaisesRegex(ra.BridgeError, "^bridge_failed") as caught:
+                    ra.run_bridge('return "x"', budget_secs=1.0, retries=1)
+                self.assertNotIn("write_outcome_unknown", str(caught.exception))
+
+    def test_a_bridge_that_never_launched_says_nothing_was_sent(self) -> None:
+        ra = M["reminders_app"]
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {"KIRO_APPLESCRIPT_BRIDGE_SCRIPT": str(Path(tmp) / "bridge.applescript"),
+                   "KIRO_APPLESCRIPT_BRIDGE_SHORTCUT": "No Such Shortcut"}
+            with mock.patch.dict(os.environ, env), \
+                    mock.patch.object(ra, "_compile_check"), \
+                    mock.patch.object(ra.subprocess, "Popen", side_effect=OSError("no shortcuts")):
+                with self.assertRaisesRegex(ra.BridgeError, "shortcut_launch_failed"):
+                    ra.run_bridge('return "x"', budget_secs=1.0, retries=0, write=True)
 
     def test_notes_writes_never_retry_and_delete_skips_recently_deleted(self) -> None:
         notes = M["notes"]

@@ -86,6 +86,32 @@ def check_apple_mail() -> list[dict]:
                    "detail": "%s calendar(s)" % payload.get("count", "?"), "remedy": ""}]
 
 
+def check_apple_reminders() -> dict:
+    """Read-only probe of the REAL Reminders store (Shortcuts bridge).
+
+    Reminders is the one Apple surface with a second, misleading path: the
+    legacy CalDAV list answers but never reaches the app. This check runs the
+    app bridge itself so a stalled Shortcuts service, a missing bridge shortcut
+    or a lost automation permission is named here instead of surfacing as a
+    mysterious empty list later.
+    """
+    ra = APP_ROOT / "skills" / "apple" / "scripts" / "reminders_app.py"
+    if not ra.is_file():
+        return {"capability": "apple-reminders", "status": MISSING,
+                "detail": "reminders_app.py is not installed", "remedy": "reinstall the app"}
+    code, out, err = _run([sys.executable, str(ra), "lists"], timeout=120)
+    if code != 0:
+        payload = _tail_json(err) or _tail_json(out) or {}
+        detail = payload.get("error") or (err or out).strip()[:300] or "no output"
+        return {"capability": "apple-reminders", "status": DEGRADED, "detail": detail,
+                "remedy": ("accept the Shortcuts -> Reminders prompt; if the bridge is "
+                           "wedged wait ~60 s and retry (skills/apple/references/reminders.md)")}
+    payload = _tail_json(out) or {}
+    return {"capability": "apple-reminders", "status": OK,
+            "detail": "%s list(s) through the app bridge" % payload.get("count", "?"),
+            "remedy": ""}
+
+
 def _gapi_argv() -> list[str]:
     found = shutil.which("gapi")
     if found:
@@ -231,11 +257,11 @@ def _tail_json(text: str):
     return None
 
 
-CHECKS = ("python", "apple-mail", "apple-calendar", "google", "browser", "briefing", "finance")
+CHECKS = ("python", "apple-mail", "apple-calendar", "apple-reminders", "google", "browser", "briefing", "finance")
 
 
 def run_checks(offline: bool = False) -> list[dict]:
-    results = [check_python(), *check_apple_mail()]
+    results = [check_python(), *check_apple_mail(), check_apple_reminders()]
     results.append(check_google(offline))
     results.extend([check_browser(), check_briefing(), check_travel_model(), check_finance()])
     return results

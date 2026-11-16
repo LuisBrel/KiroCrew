@@ -320,7 +320,7 @@ class GateTests(unittest.TestCase):
 
 PLANTS = {
     # name: (old text in gmail.md, new text, expected code)
-    "unknown verb": ('await page.click("<ref: Archive button>"', 'await page.tap("<ref: Archive button>"', "P010"),
+    "unknown verb": ('await page.click("<ref: Move to Inbox button>"', 'await page.tap("<ref: Move to Inbox button>"', "P010"),
     "unknown helper": ('await reuseOrGoto(page, "<urls.py gmail_view spam>");', 'await openSpam(page);', "P010"),
     "missing tier": ("### gmail.star - Star or unstar\nTier: T1\n", "### gmail.star - Star or unstar\n", "P004"),
     "tier mismatch": ("### gmail.send - Send a draft, reply or forward\nTier: T2",

@@ -89,6 +89,8 @@ exactly eight tokens, so a step maps as follows:
 
 Never invent a token: `advance` rejects anything outside the eight.
 
+**Deterministic Slot Mode (mandatory for local/smaller models or new destinations):** run `trip.py template` first and fill the JSON slots (`request`, `day_slot`, `stay_group` with `2 adults · private en-suite toilet` + 2 URL-backed alternatives, `car_rental`, and `booking_countdown`) instead of writing free-form Markdown prose; `trip.py check --strict` and `trip.py render --pdf` enforce anti-slop and schema gates.
+
 A country-scale or multi-country request also needs the full-route comparison gate.
 Seed it at intake with `comparison_mode: "full_routes"` in the request file (or
 `trip.py init <slug> --comparison-mode full_routes`); without it the ten-lane gate
@@ -297,7 +299,7 @@ credential.
 The offline surface is `trip.py`: `init`, `profile`, `preferences`, `skeleton`,
 `check`, `status`, `sources`, `compare`, `passmath`, `stay`, `rules`, `pricecards`,
 `advance`, `clock`, `approve-final`,
-`render`, `fetch`, `media`, `retention`, `export`, `record`.
+`render`, `fetch`, `media`, `retention`, `export`, `record`, `template`.
 Run every `trip.py` command with `"${KIROCREW_RUNTIME_PYTHON:-python3}"`.
 KiroCrew supplies Python 3.12; the macOS system `python3` may be 3.9 and cannot
 run this skill. `init` requires a complete intake file and creates no workspace
@@ -341,7 +343,11 @@ deleted, and an upcoming trip is never a candidate.
 writes the full `trip-culture.html` reading artifact for selected-city history,
 people, customs, details, stories and phrases without the itinerary appendices.
 `render <slug> --edition full` writes the later complete `trip.html` audit
-artifact after explicit approval.
+artifact after explicit approval. Pass `--pdf` on `render` (after owner approval
+for `full` or `pocket`) to export a vector A4 PDF with clickable links via
+headless Chrome. Use `trip.py template [--kind request|day_slot]` to emit
+deterministic slot-filled JSON skeletons so weaker models fill structured fields
+without prose slop; `check --strict` enforces the anti-slop cliché linter.
 The pocket page carries the route, stay decisions, daily programme and compact
 source markers, hides only the repeated comparison and full-claim appendix, and
 does not fork or re-research the plan. It links back to the full edition only

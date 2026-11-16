@@ -35,13 +35,13 @@ class RenderError(RuntimeError):
 EDITIONS = ("full", "pocket", "culture")
 LABEL_UNVERIFIED = "⚠ unverified — call first"
 CSS = """
-:root{color-scheme:light dark;--ink:#1c1c1e;--dim:#5a5a60;--line:#d8d8dd;--bg:#fbfbfd;--card:#fff;--accent:#2f6f4f;--warn:#8a5a00}
-@media (prefers-color-scheme:dark){:root{--ink:#e9e9ee;--dim:#a0a0a8;--line:#3a3a42;--bg:#131316;--card:#1b1b20;--warn:#e0b060}}
+:root{color-scheme:light dark;--ink:#242824;--dim:#656b63;--line:#dadcd3;--bg:#f7f6f2;--card:#ffffff;--subtle:#eeede7;--sage:#dce3d4;--accent:#506344;--warn:#8a5a00}
+@media (prefers-color-scheme:dark){:root{--ink:#f4f4e9;--dim:#b5bbb2;--line:#3a4138;--bg:#20251f;--card:#282e27;--subtle:#242a23;--sage:#2e382b;--accent:#7a946b;--warn:#e0b060}}
 *{box-sizing:border-box}
-body{margin:0;padding:24px;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+body{margin:0;padding:24px;background:var(--bg);color:var(--ink);font:16px/1.55 Arial,Helvetica,-apple-system,sans-serif;font-variant-numeric:tabular-nums}
 main{max-width:1040px;margin:0 auto}
-h1{font-size:1.6rem;margin:0 0 4px}
-h2{font-size:1.15rem;margin:28px 0 8px;border-bottom:1px solid var(--line);padding-bottom:6px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:1.75rem;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-family:Georgia,"Times New Roman",serif;font-size:1.25rem;margin:28px 0 10px;border-bottom:1px solid var(--line);padding-bottom:6px}
 h3{font-size:1rem;margin:18px 0 6px}
 .meta{color:var(--dim);font-size:.92rem}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:10px 0}
@@ -247,6 +247,19 @@ figure{margin:10px 0}
 .stay-table th:nth-child(3){width:16%}
 .stay-table th:nth-child(4){width:24%}
 .stay-table th:nth-child(5){width:22%}
+.badge-red{display:inline-block;border-radius:999px;padding:2px 9px;font-size:.74rem;font-weight:800;background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5}
+.badge-honey{display:inline-block;border-radius:999px;padding:2px 9px;font-size:.74rem;font-weight:800;background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+.cover-page{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px;margin:12px 0 20px}
+.cover-hero{border-radius:12px;overflow:hidden;border:1px solid var(--line);margin-bottom:14px;background:linear-gradient(135deg,#eeede7 0%,#dce3d4 55%,#f5e6c8 100%);padding:22px 24px;position:relative}
+.cover-hero-kicker{font-size:.74rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#506344;margin-bottom:4px}
+.cover-hero-title{font-family:Georgia,"Times New Roman",serif;font-size:1.55rem;font-weight:700;color:#242824;margin:0 0 6px}
+.cover-hero-sub{font-size:.92rem;color:#656b63;margin:0}
+.legend-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.toc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.toc-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);text-decoration:none;color:var(--ink);font-size:.86rem;font-weight:650}
+.toc-item b{color:var(--accent);font-family:monospace}
+@media(max-width:700px){.toc-grid{grid-template-columns:1fr}}
+@media print{.cover-page{page-break-after:always;break-after:page}}
 @media(max-width:860px){.plan-grid,.route-stop-grid,.leg-grid{grid-template-columns:1fr}.coverage-grid{grid-template-columns:1fr}.city-grid{grid-template-columns:1fr}.travel-brief{grid-template-columns:1fr}.trip-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.pace-grid{grid-template-columns:1fr}.evidence-table{min-width:760px}.table-wrap table:not(.responsive-table):not(.schedule-overview){min-width:520px}}
 @media(max-width:700px){.responsive-table{display:block;width:100%;min-width:0;table-layout:auto}.table-wrap table.responsive-table{min-width:0}.responsive-table tr{display:block;border:1px solid var(--line);border-radius:12px;background:var(--card);margin:10px 0;padding:8px 12px}.responsive-table tr:first-child{display:none}.responsive-table td{display:grid;grid-template-columns:minmax(88px,30%) minmax(0,1fr);gap:12px;border-bottom:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere}.responsive-table td:last-child{border-bottom:0;padding-bottom:2px}.responsive-table td::before{content:attr(data-label);color:var(--dim);font-size:.76rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase}.responsive-table td>.cell-value{grid-column:2;min-width:0}.responsive-table td>.cell-value .meta{margin-top:3px}}
 @media(max-width:520px){.booking-facts div{grid-template-columns:1fr}.reason-card{grid-template-columns:1fr}.reason-index{font-size:.78rem}.period-block{grid-template-columns:1fr;gap:3px}.period-heading{padding-top:0}.schedule-overview{min-width:0}}
@@ -262,7 +275,8 @@ def _esc(value) -> str:
 PRINT_OVERRIDES = """
 @media print{
   @page{size:A4;margin:10mm}
-  body{font-size:11pt;line-height:1.42}
+  body{font-size:11pt;line-height:1.42;background:#ffffff !important;color:#242824 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  a[href]::after{content:none !important}
   .decision-board>h2,.decision-board>.decision-intro{display:none}
   .plan-card{page-break-before:always;break-before:page;page-break-inside:avoid;break-inside:avoid}
   .route-stop-card,.leg-card,.custom-choice,.dependency-card,.pocket-stay-card,.trip-summary{
@@ -904,6 +918,34 @@ def _route_stop_cards(
     return f'<div class="route-stop-grid">{"".join(cards)}</div>' if cards else ""
 
 
+def _format_destination(raw: Any, fallback: str = "Trip") -> str:
+    """Format request destination whether string or {primary, secondary} dict."""
+    if isinstance(raw, dict):
+        primary = str(raw.get("primary") or "").strip()
+        secondary = str(raw.get("secondary") or "").strip()
+        if secondary and primary:
+            return f"{secondary} → {primary}"
+        return primary or secondary or fallback
+    text = str(raw or "").strip()
+    return text or fallback
+
+
+def _human_ts(value) -> str:
+    """Format ISO timestamps or dates into clean human-readable strings."""
+    text = str(value or "").strip()
+    if not text:
+        return "not recorded"
+    try:
+        dt = datetime.fromisoformat(text)
+        if "T" in text:
+            tz = dt.tzname() or ""
+            tz_str = f" ({tz})" if tz and not tz.startswith("UTC") else (f" ({text[-6:]})" if len(text) > 19 and text[-6] in "+-" else "")
+            return dt.strftime("%a %-d %b %Y · %H:%M") + tz_str
+        return dt.strftime("%a %-d %b %Y")
+    except ValueError:
+        return text
+
+
 def _route_leg_cards(legs: list[dict], records: dict[str, dict]) -> str:
     cards = []
     for index, leg in enumerate(legs, 1):
@@ -919,16 +961,18 @@ def _route_leg_cards(legs: list[dict], records: dict[str, dict]) -> str:
                 f'{" · " + _esc(price.get("terms")) if price.get("terms") else ""}</p>'
             )
         source = ", ".join(_link(rid, records) for rid in _ids(leg))
+        mode = str(leg.get("mode") or "transfer").lower()
+        mode_cls = "badge-red" if mode in ("air", "flight") else "pill"
         cards.append(
             f'<article class="leg-card">'
             f'<div class="kicker">Leg {index}</div>'
             f'<h3>{_esc(leg.get("from"))} → {_esc(leg.get("to"))}</h3>'
-            f'<p class="pills"><span class="pill">{_esc(leg.get("mode") or "transfer")}</span>'
+            f'<p class="pills"><span class="{mode_cls}">{_esc(leg.get("mode") or "transfer")}</span>'
             f'<span class="pill">{_esc(duration)}</span>'
-            f'{"<span class=pill>travel day</span>" if leg.get("travel_day") else ""}</p>'
-            f'<p class="meta">Departs {_esc(leg.get("depart") or "not recorded")} · '
-            f'arrives {_esc(leg.get("arrive") or "not recorded")}</p>'
-            f'<p class="meta">{_esc(leg.get("arrival_date") or "date not recorded")} '
+            f'{"<span class=badge-honey>travel day</span>" if leg.get("travel_day") else ""}</p>'
+            f'<p class="meta"><b>Departs:</b> {_esc(_human_ts(leg.get("depart")))}<br>'
+            f'<b>Arrives:</b> {_esc(_human_ts(leg.get("arrive")))}</p>'
+            f'<p class="meta">{_esc(_human_ts(leg.get("arrival_date")))} '
             f'{_esc(leg.get("tz_offset") or "")}</p>'
             f'{price_line}'
             f'{f"<p class=meta>{source}</p>" if source else ""}'
@@ -1074,26 +1118,50 @@ def _pocket_stays(
         url = _safe_url(choice.get("book_url") or choice.get("url"))
         link = f' <a href="{_esc(url)}">Open listing</a>' if url else ""
         evidence = ", ".join(_link(rid, records) for rid in _ids(choice))
+        cond = choice.get("conditions") or group.get("conditions") or "2 adults · Private en-suite toilet"
+        nights_num = max(1, int(group.get("nights") or 1))
+        per_night = (
+            f" (~{round(float(total) / nights_num)} {currency}/night)"
+            if isinstance(total, (int, float)) and currency
+            else ""
+        )
+        alt_rows = []
+        for alt_item in [a for a in _as_list(group.get("alternatives") or group.get("candidates")) if isinstance(a, dict)][:2]:
+            alt_eff = _as_dict(alt_item.get("effective"))
+            alt_total = alt_eff.get("total") if alt_eff.get("total") is not None else alt_item.get("total")
+            alt_cur = alt_eff.get("currency") or alt_item.get("currency") or currency or "EUR"
+            alt_price = f"{alt_total} {alt_cur}" if alt_total is not None else "rate band"
+            alt_url = _safe_url(alt_item.get("book_url") or alt_item.get("url"))
+            alt_link = f' · <a href="{_esc(alt_url)}">Link</a>' if alt_url else ""
+            alt_cond = alt_item.get("conditions") or cond
+            alt_rows.append(
+                f'<li><b>{_esc(alt_item.get("kind") or "Alternative")}:</b> {_esc(alt_item.get("name"))} '
+                f'— <b>{_esc(alt_price)}</b> <span class="meta">({_esc(alt_cond)})</span>'
+                + (f' <span class="meta">{_esc(alt_item.get("tradeoff") or "")}</span>' if alt_item.get("tradeoff") else "")
+                + f'{alt_link}</li>'
+            )
+        alts_html = f'<ul class="meta" style="margin-top:6px">{"".join(alt_rows)}</ul>' if alt_rows else ""
         cards.append(
             '<article class="pocket-stay-card">'
             f'<div><h3>{_esc(group.get("city") or group.get("place"))}</h3>'
-            f'<p class="meta">{_esc(group.get("checkin") or "date not recorded")} → '
-            f'{_esc(group.get("checkout") or "date not recorded")} · '
-            f'{_esc(group.get("nights") or "?")} night(s)</p></div>'
+            f'<p class="meta">{_esc(_human_ts(group.get("checkin")) or "date not recorded")} → '
+            f'{_esc(_human_ts(group.get("checkout")) or "date not recorded")} · '
+            f'{_esc(group.get("nights") or "?")} night(s)</p>'
+            f'<p class="badge-honey" style="display:inline-block;margin-top:4px">{_esc(cond)}</p></div>'
             f'<div><p><b>{_esc(choice.get("kind"))}: {_esc(choice.get("name"))}</b> · '
-            f'{_esc(total_line)}</p>'
+            f'<span class="badge-red">{_esc(total_line)}{_esc(per_night)}</span></p>'
             f'<p class="meta">{_esc(completeness)} · '
             f'{_esc(choice.get("cancellation") or "cancellation not read")}{link}</p>'
+            + alts_html
             + (f'<p class="meta pocket-stay-source">{evidence}</p>' if evidence else "")
             + "</div></article>"
         )
     if not cards:
         return ""
     return (
-        '<section class="pocket-stays"><h2>Stay decisions</h2>'
-        '<p class="meta">The complete candidate comparison and rejected stays remain in '
-        + _full_edition_marker(full_edition_available, label="the full edition")
-        + ".</p>"
+        '<section class="pocket-stays"><h2 id="sec-stays">Places to stay, by city</h2>'
+        '<p class="meta">Filtered for <b>2 adults · private en-suite toilet &amp; bathroom</b>, '
+        'showing selected stays, scanned total/nightly rates, cancellation rules, and 2 alternatives per base.</p>'
         + f'<div class="pocket-stay-list">{"".join(cards)}</div></section>'
     )
 
@@ -2135,8 +2203,9 @@ def render(
         for stop in _as_list(skeleton.get("stops"))
         if isinstance(stop, dict)
     )
+    dest_title = _format_destination(request.get("destination"), slug)
     out.append(
-        f'<h1>{_esc(request.get("destination", slug))}</h1>'
+        f'<h1>{_esc(dest_title)}</h1>'
         f'<p class="meta culture-page-meta">from {_esc(request.get("departure"))} · {date_line} · '
         # A party the intake did not record as a list is not zero travellers: the page says
         # so and the gate's banner above gives the reason.
@@ -2204,8 +2273,45 @@ def render(
         [alt for alt in _as_list(options.get("alternatives")) if isinstance(alt, dict)],
         plan,
     )
+    if not culture_only:
+        dest_label = _esc(request.get("destination") or "Trip")
+        if isinstance(request.get("destination"), dict):
+            d = request["destination"]
+            dest_label = _esc(f"{d.get('secondary', '')} → {d.get('primary', '')}".strip(" →"))
+        hero_banner = (
+            '<div class="cover-hero">'
+            '<div class="cover-hero-kicker">Field Guide &amp; Itinerary</div>'
+            f'<div class="cover-hero-title">{dest_label}</div>'
+            '<p class="cover-hero-sub">GPS Terrain Map · Daily &amp; Weekly Programme · Landmarks &amp; Workshops · Alternatives · Costs</p>'
+            '</div>'
+        )
+        toc_items = [
+            ("#sec-summary", "01", "Trip Overview & Brief"),
+            ("#sec-map", "02", "GPS Terrain Map & Bases"),
+            ("#sec-legs", "03", "Flights, Trains & Transfers"),
+            ("#sec-programme", "04", "Daily & Weekly Programme"),
+            ("#sec-stays", "05", "Places to Stay"),
+            ("#sec-budget", "06", "Budget & Costs"),
+        ]
+        toc_html = "".join(
+            f'<a class="toc-item" href="{href}"><b>{num}</b><span>{label}</span></a>'
+            for href, num, label in toc_items
+        )
+        out.append(
+            '<section class="cover-page" id="sec-intro">'
+            f'{hero_banner}'
+            '<p class="meta"><b>How to read this guide:</b> Each day includes timed slots, short activity descriptions, '
+            'verified landmarks/workshops, and concrete alternatives.</p>'
+            '<div class="legend-row">'
+            '<span class="badge-red">Critical time / flight / timed booking</span>'
+            '<span class="badge-honey">Travel day / tip / alternative swap</span>'
+            '<span class="pill">Confirmed rail / standard slot</span>'
+            '</div>'
+            f'<div class="toc-grid">{toc_html}</div>'
+            '</section>'
+        )
     if summary:
-        out.append(summary)
+        out.append(f'<div id="sec-summary">{summary}</div>')
     customization = _customization_section(plan)
     if customization:
         out.append(customization)
@@ -2330,28 +2436,66 @@ def render(
         ))
         out.append(_research_coverage(plan, records))
 
-    out.append("<h2>Selected route in detail</h2>")
+    out.append('<h2 id="sec-map">Selected route in detail</h2>')
     # No `_esc` here: `route_svg` escapes its own caption, and escaping twice printed
     # `A&amp;B &quot;x&quot;` for a destination named `A&B "x"`.
-    out.append(f"<figure>{route_svg(skeleton, title=str(request.get('destination') or ''))}</figure>")
+    out.append(f"<figure>{route_svg(skeleton, title=dest_title)}</figure>")
     skeleton_stops = route_stops_with_date_windows(skeleton)
     if skeleton_stops:
         out.append(
-            "<h3>City-by-city route ledger</h3>"
+            '<details class="card"><summary><b>City-by-city route details &amp; day trips</b></summary>'
             '<p class="meta">Each base shows its date window, theme and researched day trips; '
             'the map above stays schematic and never invents a travel time.</p>'
             + _route_stop_cards(
                 skeleton_stops,
                 culture_by_place=culture_by_place,
             )
+            + "</details>"
         )
     if _as_list(plan.get("legs")):
         legs = [leg for leg in _as_list(plan.get("legs")) if isinstance(leg, dict)]
         out.append(
-            "<h3>How the route connects</h3>"
+            '<h3 id="sec-legs">How the route connects</h3>'
             + _route_leg_cards(legs, records)
         )
-    out.append(_schedule_overview(plan))
+    car_segments = [c for c in _as_list(plan.get("car_rental")) if isinstance(c, dict)]
+    if isinstance(plan.get("car_rental"), dict):
+        car_segments = [plan["car_rental"]]
+    if car_segments:
+        car_cards = []
+        for seg in car_segments:
+            seg_url = _safe_url(seg.get("url"))
+            seg_link = f' · <a href="{_esc(seg_url)}">Rental search</a>' if seg_url else ""
+            waypoints = " → ".join(str(w) for w in _as_list(seg.get("waypoints")) if w)
+            car_cards.append(
+                '<article class="card">'
+                f'<p><span class="badge-honey">Strategic Car Rental</span> '
+                f'<b>{_esc(seg.get("title") or seg.get("route") or "Scenic driving segment")}</b></p>'
+                f'<p class="meta"><b>Pickup → Drop-off:</b> {_esc(seg.get("pickup"))} → {_esc(seg.get("dropoff"))} · '
+                f'{_esc(_human_ts(seg.get("start")))} → {_esc(_human_ts(seg.get("end")))}</p>'
+                + (f'<p class="meta"><b>Scenic route:</b> {_esc(waypoints)}</p>' if waypoints else "")
+                + f'<p class="meta"><b>Vehicle &amp; Cost:</b> {_esc(seg.get("vehicle") or "Compact automatic")} · '
+                f'<span class="badge-red">{_esc(seg.get("cost") or "EUR/JPY band")}</span></p>'
+                f'<p class="meta"><b>Driving Requirements:</b> {_esc(seg.get("requirements") or "1949 Geneva IDP + physical licence + passport + ETC card")}{seg_link}</p>'
+                + (f'<p>{_esc(seg.get("why"))}</p>' if seg.get("why") else "")
+                + "</article>"
+            )
+        out.append("<h3>Strategic Car-Rental &amp; Scenic Drive Segment</h3>" + "".join(car_cards))
+    countdown = [c for c in _as_list(plan.get("booking_countdown")) if isinstance(c, dict)]
+    if countdown:
+        cd_rows = "".join(
+            f'<tr><td><span class="badge-red">{_esc(row.get("window"))}</span></td>'
+            f'<td><b>{_esc(row.get("item"))}</b></td>'
+            f'<td>{_esc(row.get("action"))}</td></tr>'
+            for row in countdown
+        )
+        out.append(
+            "<h3>Pre-Departure Booking Countdown &amp; Digital Handshake</h3>"
+            '<div class="table-wrap"><table>'
+            '<tr><th>Trigger</th><th>Booking / Setup</th><th>Critical Rule &amp; Action</th></tr>'
+            f"{cd_rows}</table></div>"
+        )
+    out.append(f'<div id="sec-programme">{_schedule_overview(plan)}</div>')
 
     images = media.licensed_images(paths.data_dir(), slug)
     missing_media = media.missing_images(paths.data_dir(), slug)
@@ -2455,7 +2599,7 @@ def render(
             raise RenderError(
                 "stays.json is not a city comparison list — repair it or re-run `trip.py stay`")
         out.append('<section class="stay-section">')
-        out.append("<h2>Places to stay, by city</h2>")
+        out.append('<h2 id="sec-stays">Places to stay, by city</h2>')
         out.append(
             '<p class="meta">Every type is put on the same total-for-this-stay footing. '
             'The cheapest is not automatically the best: the tradeoffs and links stay beside it.</p>'
@@ -2576,6 +2720,12 @@ def render(
             + f'<div class="day-facts">{"".join(f"<span class=day-fact>{_esc(fact)}</span>" for fact in facts if fact)}</div>'
             + (f'<p class="day-safety"><b>Emergency numbers</b> {_esc(emergency)}</p>' if emergency else "")
             + _prose_html(f"{note} — {weather_reason}.", "meta prose-block")
+            + '<div class="day-facts" style="margin-top:6px">'
+            '<a class="day-fact" href="#sec-intro">↑ Index</a>'
+            '<a class="day-fact" href="#sec-map">Map</a>'
+            '<a class="day-fact" href="#sec-stays">Stays</a>'
+            '<a class="day-fact" href="#sec-budget">Budget</a>'
+            '</div>'
             + "</header>"
         )
         variants = _as_dict(day.get("variants"))
@@ -2638,7 +2788,7 @@ def render(
 
     budget = _as_dict(plan.get("budget"))
     if budget:
-        out.append("<h2>Budget</h2>")
+        out.append('<h2 id="sec-budget">Budget</h2>')
         rows = "".join(
             f'<tr><td>{_esc(line.get("category"))}</td><td>{_esc(line.get("amount"))} {_esc(line.get("currency"))}'
             + (f'<div class="meta">{"read " + _esc(_date_of(line, records)) if _date_of(line, records) else "estimate"}</div>')
@@ -2669,6 +2819,7 @@ def render(
         out.append(
             '<div class="unknown-spend"><b>Not knowable from here</b>'
             + _prose_html(budget.get("unknown_spend"), "meta prose-block")
+            + (f'<p class="meta" style="margin-top:6px"><b>Recommended Contingency Buffer:</b> {_esc(budget.get("contingency"))}</p>' if budget.get("contingency") else "")
             + "</div>"
         )
 

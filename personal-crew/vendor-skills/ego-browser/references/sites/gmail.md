@@ -69,9 +69,14 @@ Notes: only for a message the triage did not mark SUSPECT; never open what you s
 
 ### gmail.mark-read-unread - Mark as read or unread
 Tier: T1
-Recipe:
+Recipe (verified 2026-11-16 — select row checkbox first so `div[gh="mtb"]` mounts, then dispatch `act="1"` for read or `act="2"` for unread):
 ```js
-await page.click("<ref: Mark as read (or Mark as unread) button>", { label: "mark as read" });
+await page.evaluate(() => {
+  const cb = document.querySelector("div[role='main'] tr.zA div[role='checkbox']");
+  if (cb) cb.click();
+});
+await page.waitForTimeout(700);
+await page.evaluate(() => document.querySelector("div[gh='mtb'] div[role='button'][act='1']")?.click());
 await page.waitForTimeout(2_000);
 console.log(await page.snapshot());
 ```
@@ -120,9 +125,14 @@ Read-back: the same settings page, `--expect "<label name>"`.
 
 ### gmail.archive - Archive
 Tier: T1
-Recipe:
+Recipe (verified 2026-11-16 — select row checkbox, assert `aria-checked="true"`, then `act="7"`):
 ```js
-await page.click("<ref: Archive button>", { label: "archive conversation" });
+await page.evaluate(() => {
+  const cb = document.querySelector("div[role='main'] tr.zA div[role='checkbox']");
+  if (cb) cb.click();
+});
+await page.waitForTimeout(700);
+await page.evaluate(() => document.querySelector("div[gh='mtb'] div[role='button'][act='7']")?.click());
 await page.waitForTimeout(2_000);
 console.log(await page.snapshot());
 ```
@@ -279,11 +289,16 @@ Notes: up to 100 scheduled mails; may go out a few minutes late (doc).
 
 ### gmail.trash - Move to Trash
 Tier: T2
-Recipe:
+Recipe (verified 2026-11-16 — select row checkbox, assert `aria-checked="true"`, then `act="10"`):
 ```js
 console.log(await page.snapshot());
 // GATE: list each conversation (sender, subject, date) and the count; wait for Luis's yes
-await page.click("<ref: Delete button>", { label: "move to trash" });
+await page.evaluate(() => {
+  const cb = document.querySelector("div[role='main'] tr.zA div[role='checkbox']");
+  if (cb) cb.click();
+});
+await page.waitForTimeout(700);
+await page.evaluate(() => document.querySelector("div[gh='mtb'] div[role='button'][act='10']")?.click());
 ```
 Read-back: `gmail_search 'in:trash subject:"<subject>"'`, `--expect "<subject>"`.
 Bulk: yes

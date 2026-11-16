@@ -1,11 +1,11 @@
 {
   "name": "personal-crew",
-  "version": "0.17.15",
+  "version": "0.19.1",
   "displayName": "Personal Crew",
   "description": "Personal Crew is Luis's private single-conductor household assistant: iCloud and Google Workspace, briefings, event and opportunity alerts, dates, deep cultural travel planning with clickable places, and local-only household finance and energy oversight. The conductor starts bounded research workers, asks research-informed customization questions, records durable progress, keeps detailed sources in protected app data, tracks bills, consumption, budgets, debts and instalments, and produces full reports only after explicit approval. It also covers LinkedIn, voice briefs, Protocol source and the vendor-managed Ego Lite adapter.",
   "author": "luisbrel",
   "minKiroCrewVersion": "0.12.0",
-  "tags": ["personal", "assistant", "mail", "calendar", "briefing", "linkedin", "alerts", "travel", "finance", "energy", "budgets"],
+  "tags": ["personal", "assistant", "mail", "calendar", "briefing", "linkedin", "alerts", "travel", "finance", "energy", "budgets", "life-os", "study", "health"],
   "highlights": [
     "iCloud Mail, Calendar, Reminders and Notes through self-contained scripts",
     "Gmail, Google Workspace, Google Scholar, arXiv and YouTube in the browser through ego-browser site packs (one pack per site, T0/T1/T2 approvals), with the Keychain-backed gapi CLI as the fallback for Google",
@@ -28,7 +28,8 @@
     "Third-party i-have-adhd output skill (MIT, ayghri/i-have-adhd) under github-public-skills/, always-on once installed",
     "Writes are gated, not all previewed: the apple scripts refuse every write without --confirm; gapi previews its sends, deletes, shares (drive share --user and --anyone), invitations (cal create --attendees, a notifying cal update), ratings, uploads, sheets update and non-GET raw calls unless --confirm, while its other writes (for example tasks add, docs create, cal create without attendees) run at once and need Luis's yes before they are run. The full list is in skills/google-workspace/SKILL.md (Write-path gates); --confirm and --approved are execution latches, never approval",
     "A dashboard page to manage the brief's sources (switch any registry source on or off, add RSS, Atom, GitHub releases, web pages and YouTube channels, accept Discover proposals), read every skill, edit your own skills' text and the main parameters with a diff and checks before each save, and keep an edit journal that survives app updates; posting safety is shown read-only",
-    "One personal-crew-conductor front door owns phases, starts bounded app-owned research tasks, records durable progress, asks informed customization questions and configures sources, topics, channels and your LinkedIn voice only through validated files after showing the diff and getting your yes"
+    "One personal-crew-conductor front door owns phases, starts bounded app-owned research tasks, records durable progress, asks informed customization questions and configures sources, topics, channels and your LinkedIn voice only through validated files after showing the diff and getting your yes",
+    "A local-first Life OS conductor: computes GREEN/YELLOW/RED from sleep and stress, names the single next action from the calibrated Barcelona week, tracks the 14-day IU module sprint and ECTS pace, logs the daily KPIs in Google Sheet column order, and keeps an append-only lessons file. Deterministic engine, no model arithmetic, health and relationship detail never leaves the machine"
   ],
   "useCases": [
     "Triage an inbox, prepare a reply, check the day's calendar and capture reminders or notes.",
@@ -54,7 +55,8 @@
     "agents/personal-assistant.json",
     "agents/travel-agent.json",
     "agents/finance-analyst.json",
-    "agents/personal-crew-conductor.json"
+    "agents/personal-crew-conductor.json",
+    "agents/life-os.json"
   ],
   "skills": [
     "skills/apple",
@@ -69,6 +71,7 @@
     "skills/trip-planner",
     "skills/travel-scan",
     "skills/voice-brief",
+    "skills/life-os",
     "github-public-skills/i-have-adhd",
     "vendor-skills/ego-browser",
     "setup/session-folders"
@@ -131,7 +134,7 @@
     ],
     "storage": false,
     "cron": false,
-    "memory": "",
+    "memory": "app-scoped",
     "network": true,
     "spawn": true
   },

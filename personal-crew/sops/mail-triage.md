@@ -93,10 +93,35 @@ inbox change, and never use `gapi raw` when a curated verb exists.
    UID, so restore with the reported `new_uid`, or search the Trash mailbox.
    There is no permanent delete and no empty-trash.
 
+### Deterministic Prompt-Injection & Safety Gate (`mailctl.py`)
+
+When running local LLM triage (`mailctl.py fetch-triage`, `mailctl.py classify`,
+`mailctl.py apply-plan`), deterministic rules enforce security before and after
+model inference:
+
+1. **Stage-0 Deterministic Rules & Injection Scanner (`_INJECTION_RE`)**:
+   Before any model sees an email, `mailctl.py` scans subject + snippet against
+   `_INJECTION_RE` (instructions addressed to an assistant, "ignore previous
+   instructions", hidden `<system>`/`[INST]` markers, or urgent credential/wire
+   prompts). Any match is quarantined immediately as `SUSPECT` (`action=none`)
+   without passing it to the model or allowing mutations.
+2. **Untrusted Data Fence**: All remaining email headers and snippets are wrapped
+   inside `<untrusted_email_data>...</untrusted_email_data>` XML delimiters with
+   explicit instructions to treat body/subject content strictly as inert data.
+3. **Hard Post-Model Safety Gate**: Regardless of model output, `apply-plan`
+   blocks `trash` unless `bucket == "NOISE"`, `confidence >= 0.92`, and bulk/
+   unsubscribe headers (`List-Unsubscribe`, `Auto-Submitted`, `Precedence: bulk`)
+   are present; `SUSPECT` and high-value transactional/human threads are clamped
+   to `action=none` or `archive`.
+
 Follow-ups may be proposed and, when specifically authorized, stored in the
-existing Apple Reminders or Google Tasks provider. Do not manufacture a new
-mail queue, initialize a replacement ledger, or move existing private mailstate
-files. Existing private queues and user profiles are untouched by source cleanup.
+existing Apple Reminders (`skills/apple/scripts/reminders_app.py add --title ...
+[--list X] --confirm`, the real app store) or Google Tasks provider. Never use
+`reminders.py`: it writes the legacy CalDAV shadow list the app never shows.
+Deleting a reminder or a list is permanent and needs the exact yes first. Do not
+manufacture a new mail queue, initialize a replacement ledger, or move existing
+private mailstate files. Existing private queues and user profiles are untouched
+by source cleanup.
 
 ## Managed sending: preserve existing ownership
 

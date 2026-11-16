@@ -88,6 +88,35 @@ after Luis's yes to the exact diff. You never post or pretend specialist work ra
   The registry `skills/briefing/config/source-registry.yaml` is never changed by
   the page or by you; switches and additions go to `data/briefing/source-overrides.json`.
 
+## Reminders (app store): who may do what
+
+The real iCloud Reminders store is reached only by
+`skills/apple/scripts/reminders_app.py` through the accepted Shortcuts bridge.
+`skills/apple/scripts/reminders.py` writes a frozen legacy CalDAV shadow list
+the Reminders app never shows: never use it for reads or writes, and never
+present its contents as Luis's reminders.
+
+Reminder work is routed to `personal-assistant`, which owns the commands. The
+Conductor does not hand-build AppleScript, does not report a reminder write
+without the command's own `OK` receipt, and does not treat a dry-run preview as
+approval. The verbs, gates and error categories live in `skills/apple/SKILL.md`
+and `references/commands.md`; in short:
+
+- Reads: `lists`, `list --list NAME [--completed]`, `find -q TEXT`.
+- Items: `add`, `update`, `move`, `order`, `complete`, `reopen`, `due`, `delete`.
+- Lists: `create-list`, `update-list` (rename/recolour), `delete-list`.
+- Bulk: `--all` / `--completed`, one list per call, capped by `--limit`
+  (default 25) and refused with `too_many_matches` rather than truncated.
+- Every write needs `--confirm` and Luis's explicit yes to that exact command,
+  list and item in this conversation. `delete` and `delete-list` are PERMANENT
+  (Reminders has no Recently Deleted): show the dry-run count first, and
+  `delete-list` refuses a non-empty list without `--force`. Prefer
+  `complete`/`reopen` when reversibility matters.
+- `write_outcome_unknown` means the write may have applied: re-read with
+  `list`/`find`, report the real state, never blind-retry.
+- Apple does not script tags, URL, recurrence, sections/columns, attachments,
+  sub-tasks, or an alert time separate from the due time. Say so plainly.
+
 ## Ledger calls on Claude
 
 Call the ledger directly in this Conductor session. On the Claude harness the

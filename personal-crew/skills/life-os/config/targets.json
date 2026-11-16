@@ -1,0 +1,21 @@
+{
+  "_note": "Operational targets. Master parameters win over the Deep Research PDF where they differ (PDF: 2450 kcal / 210 g protein / 234 g carbs / 75 g fat is rationale only).",
+  "kcal": 2400,
+  "protein_g": 200,
+  "carbs_g": 220,
+  "fat_g": 80,
+  "walk_km": 3.1,
+  "book_pages": 20,
+  "german_min": 20,
+  "violin_min": 25,
+  "iu_weekday_min": 50,
+  "iu_weekend_min": 180,
+  "sleep_target_h": 7.5,
+  "weight_kg_target": [90, 92],
+  "waist_cm_target": 92,
+  "ects_remaining": 150,
+  "ects_total": 180,
+  "graduation": "2028-03-17",
+  "sprint_days": 14,
+  "ects_per_module": 5
+}

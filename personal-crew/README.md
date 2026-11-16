@@ -5,7 +5,7 @@ Version 0.17.15 ([CHANGELOG.md](CHANGELOG.md)).
 A KiroCrew App Kit package that installs Luis's personal-assistant skills, four
 agents (`personal-assistant`, which performs general selected work, `travel-agent`,
 which performs the read-only multi-site Trip Desk work, `finance-analyst`, which
-handles private household money and energy locally, and `personal-crew-conductor`,
+handles private household money and energy locally, `life-os` (`agents/life-os.json`), which computes the daily GREEN/YELLOW/RED state and sprint pace, and `personal-crew-conductor`,
 the single front door that runs phases, starts bounded background tasks, records
 durable state and configures the app), and the
 mail-triage and venue-verification SOPs the skills share. It has a dashboard page (`ui/`) whose routes run
@@ -77,6 +77,7 @@ own capability-specific dependency profiles.
 | `data/finance/` | Private household ledger, attached evidence, imports and append-only versioned analysis artifacts. Directories are mode 0700 and files 0600. Structured imports reject credentials, IBANs, card numbers and full account numbers; a raw bill/contract can still contain them, so it is stored only after an exact file-level confirmation. | Preserved app data |
 | `skills/voice-brief` | The spoken "Wanda" status brief for the voice agent | Ships `scripts/voice_brief.py` (the gatherer); a host may replace it with its own copy, and without a working gatherer `scripts/run_voice_brief.py` says the brief is unavailable and stops |
 | `skills/personal-protocol` | Routes Protocol, LifeOS-engine and knowledge-library work to the bundled tree below | — |
+| `skills/life-os` | Daily operating conductor: GREEN/YELLOW/RED state from sleep and stress, the single next action from the calibrated Barcelona week, the 14-day IU module sprint and ECTS pace, the KPI log in Google Sheet column order, and an append-only lessons file. The deterministic engine (`scripts/lifeos.py`) owns every number; health, relationship and therapy detail stay on this machine | Portable source; writes only `data/life-os/` |
 | `personal-protocol/` | Bundled source: the Buzz Protocol runtime (`protocol/`, launch paths retired), the sealed LifeOS engine (`lifeos-engine/`), the knowledge library (`knowledge/`) and the sealed release trail (`releases/`) | Engine preflight and tests run from source; see its README |
 | `personal/` | Import alias so `personal.protocol.*` resolves to `personal-protocol/protocol/` without a symlink | — |
 | `lib/` | Shared libraries: Agent Core, sloplib and source verification, moved from the agents repository's `tools/` on 2026-10-01; see [`lib/README.md`](lib/README.md) | Portable source; used by the briefing engine, managed mail sending and learning-hub's PDF intake |
@@ -103,6 +104,26 @@ own capability-specific dependency profiles.
 `platform.os` is `["macos"]` because two of the skills cannot work anywhere
 else. The others would run on Linux from source, but the app is not
 advertised there.
+
+### Life OS
+
+The `life-os` agent is the daily driver: one conductor, one deterministic engine,
+six reference files, no model arithmetic. On first use it seeds
+`data/life-os/` (preserved across updates) with the active sprint, the sprint
+queue and an empty lesson log; `scripts/lifeos.py status|log|plan|sprint|review|learn`
+do the rest. The four check-in crons are agent-mode and are registered on the host
+with the exact commands in `skills/life-os/references/06-checkins.md` — they are
+deliberately not declared in `app.json`, so an app update cannot create a
+scheduled job silently.
+
+Memory is layered on purpose: KiroCrew's episodic store captures the
+conversation, `data/life-os/memory.md` holds the durable lessons, and
+`data/life-os/daily/*.json` is the authoritative record. The files never leave
+the machine; the model route does, so the agent sends only the fields an answer
+needs and keeps relationship and therapy detail out of briefs and artifacts.
+The spec ships pinned to `claude-deepseek-v4-flash` because the local qwen route
+was not serving on 2026-11-13; set `model` back to a `local-models/...` id when
+the local runtime is up.
 
 ## Setup
 

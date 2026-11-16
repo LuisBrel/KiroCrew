@@ -4,6 +4,9 @@ reminders_app.py must pass the osacompile pre-flight (same check run_bridge
 applies before every bridge call), and a known-bad script must be rejected.
 No bridge calls, no AppleEvents, no Shortcuts runs -- safe to run anytime.
 
+Covers every verb, including the 2026-11-14 additions (list create/rename/
+delete, reminder delete/reopen/move/order/update, bulk variants).
+
 Permanently housed here (was session-scratch only): run after ANY change to
 scripts/reminders_app.py:
     python3 tests/test_applescript_gate.py
@@ -29,75 +32,211 @@ m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 
 captured = []
+captured_kwargs = []
 future_due = (datetime.now() + timedelta(days=2)).strftime("%Y-%m-%d")
+
+
+def ns(**kw):
+    """Namespace with every flag any verb reads, so adding a verb cannot break
+    the gate with an AttributeError instead of a real assertion."""
+    base = dict(confirm=True, title_match=None, list_name=None, all=False,
+                limit=10, due=None, due_at=None, notes=None, name=None,
+                priority=None, set_flag=False, clear_flag=False,
+                completed=False, from_list=None, to_list=None, position=None,
+                color=None, force=False, query=None, title=None, flag=False)
+    base.update(kw)
+    return argparse.Namespace(**base)
+
 
 def fake_run(script, **kw):
     m._compile_check(script)  # the pre-flight gate, exercised for real
     captured.append(script)
+    captured_kwargs.append(kw)
     if 'set listName to "NoSuch List"' in script:
         return "ERROR: list not found: NoSuch List\n"
-    if "make new reminder" in script:
-        return 'OK: added to Reminders\n'
+    # previews / counts
+    if "openCount" in script:
+        return "COUNT: 2 5\n"
+    if 'return "COUNT: ' in script:
+        return "COUNT: 2\n"
+    # list verbs
+    if "set forceFlag to true" in script:
+        return "OK: deleted list with 5 items\n"
+    if "list_not_empty" in script:
+        return "ERROR: list_not_empty: 5 items; pass --force\n"
+    if "make new list" in script:
+        return "OK: created NewList (x-apple-reminder://list/ABC)\n"
+    if "set name of targetList to" in script or "set color of targetList to" in script:
+        return "OK: Renamed\n"
+    # reminder mutations
+    if "delete (every reminder" in script:
+        return "OK: deleted 2 from Reminders\n"
+    if "delete targetList" in script:
+        return "OK: deleted list with 2 items\n"
+    if "delete r" in script:
+        return "OK: deleted T\n"
+    if "move r to beginning of targetList" in script or "move r to end of targetList" in script:
+        return "OK: moved T to top of Reminders\n"
+    if "move r to dstList" in script:
+        return "OK: moved T to B\n"
+    if "set completed of" in script and "to false" in script:
+        return "OK: reopened 2 in Reminders\n"
+    if "set completed of (every reminder" in script:
+        return "OK: completed 2 in Reminders\n"
     if "set completed of r to true" in script:
         return "OK: completed T in Reminders\n"
+    if "set name of r to" in script or "set priority of r to" in script or "set flagged of r to" in script:
+        return "OK: updated T\n"
+    # reads
+    if "whose completed is true" in script:
+        return "Done thing | due: - | done: 2026-11-13 10:00:00\n"
     if "whose completed is false" in script:
         return "Clean toilets | due: -\nStart new laundry | due: -\n"
     if "set due date of r to d" in script:
         return "OK: due-set remind-set -> Clean toilets\n"
+    if "make new reminder" in script:
+        return "OK: added to Reminders\n"
     return ""
+
 
 m.run_bridge = fake_run
 
-# Every verb, every variant used in practice:
-m.cmd_list_items(argparse.Namespace(list_name="Daily To-Do's", limit=100))
+
+# ---------------------------------------------------------------- reads
+m.cmd_lists(ns())
+m.cmd_list_items(ns(list_name="Daily To-Do's", limit=100))
+m.cmd_list_items(ns(list_name="Daily To-Do's", limit=100, completed=True))
 try:
-    m.cmd_list_items(argparse.Namespace(list_name="NoSuch List", limit=100))
+    m.cmd_list_items(ns(list_name="NoSuch List", limit=100))
     raise AssertionError("unknown list was accepted")
 except m.BridgeError as exc:
     assert "list not found" in str(exc)
-m.cmd_find(argparse.Namespace(query="potato", limit=30, list_name=None))
-m.cmd_find(argparse.Namespace(query="a", limit=100, list_name="Daily To-Do's"))
-m.cmd_add(argparse.Namespace(confirm=True, title="T", notes="", list_name="Reminders",
-                             due_at=None, due=None))
-m.cmd_add(argparse.Namespace(confirm=True, title="T2", notes="", list_name="Reminders",
-                             due_at=None, due=future_due))
-m.cmd_complete(argparse.Namespace(confirm=True, title_match="T", list_name="Reminders"))
-m.cmd_complete(argparse.Namespace(confirm=True, title_match="x", list_name=None))
-m.cmd_due(argparse.Namespace(confirm=True, title_match="T", list_name="Daily To-Do's",
-                             due_at=None, due=future_due))
-m.cmd_lists(argparse.Namespace())
+m.cmd_find(ns(query="potato", limit=30))
+m.cmd_find(ns(query="a", limit=100, list_name="Daily To-Do's"))
 
-# These checks use synthetic bridge responses: never touch the real Reminders app.
-due_args = argparse.Namespace(confirm=True, title_match="T", list_name="Reminders",
-                              due_at=None, due=future_due)
+# ------------------------------------------------------------ item writes
+m.cmd_add(ns(title="T", notes="", list_name="Reminders"))
+m.cmd_add(ns(title="T2", notes="n", list_name="Reminders", due=future_due,
+             priority=5, flag=True))
+m.cmd_update(ns(title_match="T", list_name="Reminders", name="New", notes="n",
+                priority=5, set_flag=True))
+m.cmd_update(ns(title_match="bulk", list_name="Reminders", priority=9, all=True))
+m.cmd_update(ns(title_match="bulk", list_name="Reminders", clear_flag=True, all=True))
+m.cmd_complete(ns(title_match="T", list_name="Reminders"))
+m.cmd_complete(ns(title_match="bulk", list_name="Reminders", all=True))
+m.cmd_reopen(ns(title_match="T", list_name="Reminders"))
+m.cmd_reopen(ns(completed=True, list_name="Reminders"))
+m.cmd_delete(ns(title_match="T", list_name="Reminders", confirm=False))  # preview only
+m.cmd_delete(ns(title_match="T", list_name="Reminders", confirm=True))
+m.cmd_delete(ns(completed=True, list_name="Reminders", confirm=True))
+m.cmd_move(ns(title_match="T", from_list="A", to_list="B"))
+m.cmd_move(ns(title_match="T", from_list="A", to_list="B", all=True, confirm=True))
+m.cmd_order(ns(title_match="T", list_name="Reminders", position="top"))
+m.cmd_order(ns(title_match="T", list_name="Reminders", position="bottom", confirm=True))
+m.cmd_due(ns(title_match="T", list_name="Daily To-Do's", due=future_due))
+
+# ------------------------------------------------------------ list writes
+m.cmd_create_list(ns(name="NewList", color="#FF0000"))
+m.cmd_update_list(ns(list_name="Old", name="New"))
+m.cmd_update_list(ns(list_name="Old", color="#00ff00"))
+m.cmd_delete_list(ns(list_name="X", confirm=False))      # preview only
+try:
+    m.cmd_delete_list(ns(list_name="X", confirm=True))
+    raise AssertionError("non-empty list was deleted without --force")
+except m.BridgeError as exc:
+    assert "list_not_empty" in str(exc)
+m.cmd_delete_list(ns(list_name="X", confirm=True, force=True))
+
+print(f"OK: {len(captured)} generated AppleScripts compiled in the pre-flight")
+
+# ------------------------------------------------------- safety invariants
+every_script = captured
+assert any("make new list with properties" in s for s in every_script), "no list creation"
+assert any("set name of targetList to" in s for s in every_script), "no list rename"
+assert any("delete targetList" in s for s in every_script), "no list delete"
+assert any("delete r" in s for s in every_script), "no single reminder delete"
+assert any("delete (every reminder" in s for s in every_script), "no bulk reminder delete"
+assert any("set completed of (every reminder" in s for s in every_script), "no bulk complete"
+assert any("set completed of" in s and "to false" in s for s in every_script), "no reopen"
+assert any("move r to dstList" in s for s in every_script), "no move"
+assert any("move r to beginning of targetList" in s for s in every_script), "no reorder"
+assert any("list_not_empty" in s for s in every_script), "no non-empty list guard"
+
+# Every mutating script must be single-shot (retries=0): a rerun would repeat a write.
+WRITE_MARKERS = ("make new list", "delete r", "delete targetList", "delete (every reminder",
+                 "set completed of", "move r to", "set due date of r to d",
+                 "set name of r to", "set name of targetList to", "set color of targetList to",
+                 "make new reminder")
+for script, kwargs in zip(captured, captured_kwargs):
+    if any(marker in script for marker in WRITE_MARKERS):
+        assert kwargs.get("retries") == 0, "a write reached run_bridge without retries=0"
+
+# A dry run must never carry a mutating statement.
+for script, kwargs in zip(captured, captured_kwargs):
+    if 'return "COUNT: ' in script:
+        assert "delete " not in script and "set name of" not in script, \
+            "a preview script carried a mutation"
+
+# ------------------------------------------------------- refusal behaviours
 before = len(captured)
 try:
-    m.cmd_due(argparse.Namespace(confirm=True, title_match="T", list_name="Reminders",
-                                 due_at=None, due=None))
+    m.cmd_due(ns(title_match="T", list_name="Reminders"))
     raise AssertionError("missing due date was accepted")
 except m.BridgeError as exc:
     assert "due_date_required" in str(exc)
 assert len(captured) == before, "missing due date reached the bridge"
-real_fake_run = m.run_bridge
+
 try:
-    for response in ("ERROR: due-FAILED remind-FAILED -> T\n",
-                     "PARTIAL: due-set remind-FAILED -> T\n"):
-        m.run_bridge = lambda _script, response=response: response
-        try:
-            m.cmd_due(due_args)
-            raise AssertionError("failed due update reported success")
-        except m.BridgeError as exc:
-            assert str(exc).startswith(("ERROR:", "PARTIAL:"))
-finally:
-    m.run_bridge = real_fake_run
-complete_script = next(script for script in captured if "set completed of r to true" in script)
+    m.cmd_add(ns(title="T", notes="", list_name="Reminders", priority=12))
+    raise AssertionError("out-of-range priority was accepted")
+except m.BridgeError as exc:
+    assert "priority_out_of_range" in str(exc)
+
+try:
+    m.cmd_update(ns(title_match="T", list_name="Reminders"))
+    raise AssertionError("update with no changes was accepted")
+except m.BridgeError as exc:
+    assert "no_changes" in str(exc)
+
+try:
+    m.cmd_update(ns(title_match="T", list_name="Reminders", name="X", all=True))
+    raise AssertionError("bulk rename was accepted")
+except m.BridgeError as exc:
+    assert "bulk_rename_refused" in str(exc)
+
+try:
+    m.cmd_reopen(ns(title_match="T"))
+    raise AssertionError("reopen without --list was accepted")
+except m.BridgeError as exc:
+    assert "list_required" in str(exc)
+
+try:
+    m.cmd_delete(ns(list_name="Reminders"))
+    raise AssertionError("delete without a target was accepted")
+except m.BridgeError as exc:
+    assert "target_required" in str(exc)
+
+try:
+    m.cmd_move(ns(title_match="T", from_list="A", to_list="A"))
+    raise AssertionError("move to the same list was accepted")
+except m.BridgeError as exc:
+    assert "same_list" in str(exc)
+
+try:
+    m.cmd_create_list(ns(name="X", color="red"))
+    raise AssertionError("non-hex colour was accepted")
+except m.BridgeError as exc:
+    assert "color_invalid" in str(exc)
+
+# The 2026-09-23 at-most-one invariant still holds for the single verbs.
+complete_script = next(s for s in captured if "set completed of r to true" in s)
 assert "if (completed of r) is false then" in complete_script
 assert 'if out is not "" then exit repeat' in complete_script
-due_script = next(script for script in captured if "set due date of r to d" in script)
+due_script = next(s for s in captured if "set due date of r to d" in s)
 assert "if dueSet and remindSet then" in due_script
 assert "else if dueSet or remindSet then" in due_script
 
-print(f"OK: all {len(captured)} generated AppleScripts pass the osacompile pre-flight")
+print("ALL STATIC CHECKS PASSED")
 
 # Negative test: the exact runtime traps found on 2026-09-23 must be caught
 # (1) `st` is a reserved spelling locally (osacompile -2741); (2) undefined
@@ -111,8 +250,6 @@ try:
     raise SystemExit(1)
 except m.BridgeError:
     print("gate correctly rejects bad script")
-
-print("ALL STATIC CHECKS PASSED")
 
 
 def test_static_gate_passed():

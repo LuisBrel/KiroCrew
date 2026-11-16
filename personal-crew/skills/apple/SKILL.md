@@ -6,13 +6,16 @@ description: >-
   Current app Reminders require the accepted Shortcuts bridge; the legacy CalDAV shadow is not the app store. Mail uses IMAP/SMTP.
   Notes via a signed Shortcuts bridge (AppleEvents are refused by the
   KiroCrew sandbox). Read tools are direct;
-  every write script requires an explicit --confirm flag. Deletes are
-  recoverable (trash / cancel), never permanent. Bulk capped. Covers day
-  briefs, mail search/triage/send/move/trash, calendar events, reminders,
-  notes, and receipt scanning. Use when the user asks about their iCloud mail,
-  Apple Calendar, Reminders or Notes: a day brief, finding or triaging mail,
-  sending or filing a message, adding or completing a reminder, creating or
-  cancelling an event, or capturing a note. macOS only.
+  every write script requires an explicit --confirm flag. Mail trash, calendar
+  cancel and note delete are recoverable; deleting a reminder or a whole
+  reminder list is PERMANENT and separately gated. Bulk capped. Covers day
+  briefs, mail search/triage/send/move/trash, calendar events, reminders read
+  and write (add, edit, due, move, order, complete, reopen, delete, list
+  create/rename/recolour/delete), notes, and receipt scanning. Use when the
+  user asks about their iCloud mail, Apple Calendar, Reminders or Notes: a day
+  brief, finding or triaging mail, sending or filing a message, adding,
+  editing, moving, completing or deleting a reminder, creating or removing a
+  reminder list, creating or cancelling an event, or capturing a note. macOS only.
 metadata:
   version: "3.2.0"
   author: luisbrel
@@ -58,23 +61,31 @@ Every write command, and which list or calendar it lands in: `references/command
 
 ## Safety invariants (hardcoded, non-negotiable)
 
-- **No permanent destruction anywhere.** `caldav_lib` exposes **no DELETE
-  verb** for events or reminders; mail has no EXPUNGE. Removing something for
-  good stays a human action in Apple's own apps.
-  - Calendar / Reminders → `cancel` sets `STATUS:CANCELLED` and `restore`
-    undoes it. Fully reversible; the item is never destroyed by this skill.
+- **One deliberate exception: app Reminders can now be deleted.**
+  `reminders_app.py delete` / `delete-list` remove items for good (Reminders
+  has no Recently Deleted and the script has no undo). They are the ONLY
+  destructive verbs here, they need an explicit target plus `--confirm`,
+  a dry run reports the exact match count first, bulk deletion is refused
+  above `--limit`, and `delete-list` refuses a non-empty list without
+  `--force`. Everything else stays non-destructive:
+  - Calendar / legacy CalDAV reminders → `cancel` sets `STATUS:CANCELLED` and
+    `restore` undoes it (`caldav_lib` exposes no DELETE verb).
+  - App reminders → prefer `complete`; `reopen` undoes it.
   - Mail `trash` → moves to the Trash mailbox via IMAP UID MOVE (RFC 6851);
     iCloud purges it on its own retention schedule, not from here. `restore`
     moves it back out of Trash (to INBOX, or `--to`). A MOVE assigns a new UID
     in the destination, so a single-message trash/move also returns `new_uid`:
     pass THAT to a later restore, or search the Trash mailbox for the message.
   - Notes `delete` → the app's Recently Deleted (~30 days).
-  There is no "empty trash", no "delete forever", no bulk delete.
+  For mail, notes and calendar there is no "empty trash", no "delete forever"
+  and no bulk destroy; the reminder verbs are the exception described above.
 - **Writes preserve what they don't touch.** Updates read the existing item and
   change only the named properties, so alarms (VALARM), recurrence (RRULE)
   and attendees survive an edit.
 - **Bulk caps:** mail 25 results, notes 50, reminders 100, events 100,
-  recipients 10. Every delete/trash/cancel acts on **one** item at a time.
+  recipients 10. Mail delete/trash/cancel acts on one item per call; app
+  reminder bulk verbs (`--all` / `--completed`) are capped by `--limit`
+  (default 25) and refuse rather than truncate a larger match set.
 - **Mail takes UIDs in bulk:** `mail_manage.py` accepts `--uids a,b,c` (at most
   25) and reports every message, so one bad UID does not abort the rest.
 - **Bodies bounded:** mail body ≤20k chars, only with `--body`; snippets ≤600.
@@ -86,7 +97,8 @@ Every write command, and which list or calendar it lands in: `references/command
   flag is only an execution latch; exact user approval is still required.
 - **Credentials never printed:** read from the Keychain, used in-process only.
 - **Error categories stable:** `calendar_auth_failed`, `caldav_unreachable`,
-  `tcc_permission_denied`, `mail_credentials_missing`, `confirm_required`, …
+  `tcc_permission_denied`, `mail_credentials_missing`, `confirm_required`, plus
+  the app Reminders error categories in `references/reminders.md`.
 
 ## Reminders: the app's lists are the real ones
 
@@ -96,9 +108,14 @@ as "the user's reminders". Why, and the bridge rules: `references/reminders.md`.
 
 ## Not possible from this skill (tell the user plainly)
 
-- **Permanent deletion / empty-trash / EXPUNGE** — by design; see above.
-- **Creating or removing calendars / reminder lists** — the verbs here work
-  inside existing collections. New lists are a human action in Apple's apps.
+- **Permanent deletion / empty-trash / EXPUNGE for mail, notes and calendar** —
+  by design; see above. (Reminder and reminder-list deletion ARE supported.)
+- **Creating, renaming or removing calendars** — those verbs stay inside
+  existing collections. Reminder LISTS are different: `create-list`,
+  `update-list` (rename / recolour) and `delete-list` are supported.
+- **Reminders properties Apple does not script** — tags, URL, recurrence,
+  sections, attachments, sub-tasks, separate alert offset, reordering lists
+  (`references/reminders.md`).
 - **Mail rules engine** — iCloud server-side rules live in iCloud web
   settings (Mail → Settings → Rules); this skill can't edit them.
 - **Contacts and Messages** — commands for these services are not implemented

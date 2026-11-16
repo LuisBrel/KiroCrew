@@ -138,9 +138,9 @@ browser steps are in `references/linkedin/browser-ops.md`.
 
 ## References
 
-- `references/install.md`: install and connection, macOS only; its install
-  path is stale: run `sh scripts/install.sh` from this folder.
+- `references/install.md`: macOS install/connection (`sh scripts/install.sh`).
 - `references/clearing-state.md`: what each clear reaches.
 - `references/linkedin/`: the LinkedIn desk (section 8).
 - `references/sites/README.md`: the site packs (Gmail, Google Workspace, Scholar, arXiv, YouTube, GitHub, SJ and other sites; LinkedIn: section 8) and the `common.md` §9 capture procedure.
 - `UPSTREAM.md`: provenance, local changes and refresh steps.
+- `laya_driver.py ego-step`: System-1 Laya DOM selector/safety gate.

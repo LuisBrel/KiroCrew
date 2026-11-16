@@ -55,6 +55,36 @@ def _duration(minutes: int) -> str:
     return f"{rest} min"
 
 
+def _geo_frame(pairs: list[tuple[float, float]]):
+    """Return a padded (proj_fn, lat_mid, lon_mid) so coastlines & Japan islands remain zoomed out."""
+    lats = [lat for lat, _ in pairs]
+    lons = [lon for _, lon in pairs]
+    raw_lat_span = max(lats) - min(lats)
+    raw_lon_span = max(lons) - min(lons)
+    lat_pad = max(1.8, raw_lat_span * 0.35)
+    west_pad = max(1.6, raw_lon_span * 0.12)
+    east_pad = max(3.6, raw_lon_span * 0.22)
+    min_lat = min(lats) - lat_pad
+    max_lat = max(lats) + lat_pad
+    min_lon = min(lons) - west_pad
+    max_lon = max(lons) + east_pad
+    mean_lat = math.radians((min_lat + max_lat) / 2)
+    cos_lat = math.cos(mean_lat)
+    span_x = (max_lon - min_lon) * cos_lat
+    span_y = max_lat - min_lat
+    scale = min(
+        (MAP_W - 18) / span_x if span_x > 1e-12 else float("inf"),
+        (MAP_H - 18) / span_y if span_y > 1e-12 else float("inf"),
+    )
+    x0 = MAP_X + (MAP_W - span_x * scale) / 2
+    y0 = MAP_Y + (MAP_H - span_y * scale) / 2
+
+    def proj(lat: float, lon: float) -> tuple[float, float]:
+        return (x0 + (lon - min_lon) * cos_lat * scale, y0 + (max_lat - lat) * scale)
+
+    return proj, (min(lats) + max(lats)) / 2, (min(lons) + max(lons)) / 2
+
+
 def _project(stops: list[dict]) -> tuple[list[tuple[float, float]], bool]:
     """Project coordinates with one scale, preserving approximate map shape."""
     coords = [stop.get("coords") for stop in stops]
@@ -68,26 +98,90 @@ def _project(stops: list[dict]) -> tuple[list[tuple[float, float]], bool]:
         pairs = [(float(pair[0]), float(pair[1])) for pair in coords]
     except (TypeError, ValueError):
         return _project([{**stop, "coords": None} for stop in stops])
+    if max(lat for lat, _ in pairs) - min(lat for lat, _ in pairs) <= 1e-12 and max(lon for _, lon in pairs) - min(lon for _, lon in pairs) <= 1e-12:
+        return [(MAP_X + MAP_W / 2, MAP_Y + MAP_H / 2) for _ in stops], False
+    proj, _, _ = _geo_frame(pairs)
+    return [proj(lat, lon) for lat, lon in pairs], True
 
-    lats = [lat for lat, _ in pairs]
-    lons = [lon for _, lon in pairs]
-    mean_lat = math.radians(sum(lats) / len(lats))
-    xs = [(lon - min(lons)) * math.cos(mean_lat) for _, lon in pairs]
-    ys = [max(lats) - lat for lat, _ in pairs]
-    span_x = max(xs) - min(xs)
-    span_y = max(ys) - min(ys)
-    if span_x <= 1e-12 and span_y <= 1e-12:
-        points = [(MAP_X + MAP_W / 2, MAP_Y + MAP_H / 2) for _ in stops]
-        return points, False
-    scale = min(
-        (MAP_W - 18) / span_x if span_x > 1e-12 else float("inf"),
-        (MAP_H - 18) / span_y if span_y > 1e-12 else float("inf"),
+
+# Coarse offline vector coastlines (lat, lon) so maps have genuine geographic terrain
+# without network tiles. Projected through the exact stop bounding box and clipped.
+_LANDMASSES: tuple[tuple[tuple[float, float], ...], ...] = (
+    # Japan: Honshu + Kyushu + Shikoku simplified coastline
+    (
+        (41.5, 140.9), (40.5, 141.6), (38.3, 141.0), (36.5, 140.6), (35.5, 140.8),
+        (34.9, 139.9), (35.5, 139.7), (34.6, 138.9), (34.7, 137.4), (34.3, 136.9),
+        (33.5, 135.8), (34.4, 135.3), (34.7, 134.8), (34.4, 133.2), (33.9, 130.9),
+        (32.8, 130.6), (31.4, 130.5), (32.5, 131.7), (33.5, 131.6), (34.0, 130.8),
+        (34.9, 132.0), (35.5, 133.2), (35.7, 135.2), (36.6, 136.6), (37.4, 137.3),
+        (37.9, 139.0), (39.7, 140.0), (41.2, 140.3),
+    ),
+    # Japan: Hokkaido
+    (
+        (41.5, 140.2), (42.3, 141.0), (43.0, 144.4), (44.1, 145.2), (45.4, 141.9),
+        (43.2, 140.4), (42.0, 139.9),
+    ),
+    # Eastern China / Beijing-Bohai-Shandong-Shanghai corridor
+    (
+        (42.0, 112.0), (42.0, 124.0), (40.0, 124.3), (38.9, 121.6), (40.0, 119.8),
+        (39.0, 117.7), (37.5, 122.1), (36.0, 120.3), (34.5, 119.3), (31.2, 121.9),
+        (29.0, 121.8), (29.0, 112.0),
+    ),
+    # Iberian Peninsula
+    (
+        (43.7, -9.3), (43.5, -1.8), (42.4, 3.3), (41.3, 2.2), (39.5, -0.3),
+        (36.7, -2.2), (36.0, -5.6), (37.0, -8.9), (38.7, -9.5), (41.2, -8.7),
+    ),
+)
+
+
+def _terrain_layer(stops: list[dict], clip_id: str) -> str:
+    """Render offline GPS coastline, elevation contours, and lat/lon graticule."""
+    coords = [s.get("coords") for s in stops]
+    if not all(isinstance(pair, (list, tuple)) and len(pair) == 2 for pair in coords):
+        return ""
+    try:
+        pairs = [(float(pair[0]), float(pair[1])) for pair in coords]
+    except (TypeError, ValueError):
+        return ""
+    if max(lat for lat, _ in pairs) - min(lat for lat, _ in pairs) <= 1e-12 and max(lon for _, lon in pairs) - min(lon for _, lon in pairs) <= 1e-12:
+        return ""
+    proj, lat_mid, lon_mid = _geo_frame(pairs)
+
+    polys = []
+    for ring in _LANDMASSES:
+        pts = [proj(lat, lon) for lat, lon in ring]
+        d = " ".join(f"{px:.1f},{py:.1f}" for px, py in pts)
+        polys.append(
+            f'<polygon points="{d}" fill="color-mix(in srgb,var(--sage,#dce3d4) 68%,var(--card))" '
+            'stroke="color-mix(in srgb,var(--accent,#506344) 38%,var(--line))" stroke-width="1.2"/>'
+        )
+    # Subtle topographic contour arcs around route stops
+    contours = []
+    for lat, lon in pairs:
+        cx, cy = proj(lat, lon)
+        for r, op in ((38, ".22"), (62, ".14")):
+            contours.append(
+                f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="{r * 1.35:.1f}" ry="{r:.1f}" '
+                f'fill="none" stroke="var(--accent,#506344)" stroke-width=".8" '
+                f'stroke-dasharray="3 3" opacity="{op}"/>'
+            )
+    # Graticule lat/lon labels
+    grat = (
+        f'<text x="{MAP_X + 10}" y="{MAP_Y + MAP_H / 2 - 4:.1f}" font-size="8.5" '
+        f'font-family="monospace" fill="currentColor" opacity=".48">{lat_mid:.1f}°N</text>'
+        f'<text x="{MAP_X + MAP_W / 2 + 4:.1f}" y="{MAP_Y + 14}" font-size="8.5" '
+        f'font-family="monospace" fill="currentColor" opacity=".48">{lon_mid:.1f}°E</text>'
     )
-    drawn_w = span_x * scale
-    drawn_h = span_y * scale
-    x0 = MAP_X + (MAP_W - drawn_w) / 2
-    y0 = MAP_Y + (MAP_H - drawn_h) / 2
-    return [(x0 + x * scale, y0 + y * scale) for x, y in zip(xs, ys)], True
+    return (
+        f'<g clip-path="url(#{clip_id})">'
+        f'<rect x="{MAP_X}" y="{MAP_Y}" width="{MAP_W}" height="{MAP_H}" '
+        'fill="color-mix(in srgb,#8fb3be 16%,var(--card))"/>'
+        + "".join(polys)
+        + "".join(contours)
+        + grat
+        + "</g>"
+    )
 
 
 def _leg_for(stops: list[dict], legs: list[dict], start: dict, end: dict) -> dict:
@@ -225,10 +319,17 @@ def _city_labels(points: list[tuple[float, float]], stops: list[dict]) -> str:
         positions = (
             (x - width / 2, y - 46),
             (x - width / 2, y + 22),
-            (x - width / 2, y - 78),
-            (x - width / 2, y + 54),
             (x + 24, y - height / 2),
             (x - width - 24, y - height / 2),
+            (x - width / 2, y - 78),
+            (x - width / 2, y + 54),
+            (x - width - 36, y - 46),
+            (x - width - 36, y + 22),
+            (x - width - 90, y - 78),
+            (x - width - 90, y + 54),
+            (x - width - 150, y - height / 2),
+            (x - width - 150, y - 42),
+            (x - width - 150, y + 26),
         )
         chosen = None
         for raw_x, raw_y in positions:
@@ -426,9 +527,11 @@ def route_svg(skeleton: dict, *, title: str = "Route") -> str:
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {height}" width="100%" '
         f'role="img" aria-label="{_esc(aria)}">'
         f'<title>{_esc(title)}</title>'
-        f'<defs><marker id="{marker_id}" viewBox="0 0 10 10" refX="8" refY="5" '
+        f'<defs>'
+        f'<clipPath id="{marker_id}-clip"><rect x="{MAP_X}" y="{MAP_Y}" width="{MAP_W}" height="{MAP_H}" rx="18"/></clipPath>'
+        f'<marker id="{marker_id}" viewBox="0 0 10 10" refX="8" refY="5" '
         'markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">'
-        '<path d="M 0 0 L 10 5 L 0 10 z" fill="#2f6f4f" opacity=".62"/>'
+        '<path d="M 0 0 L 10 5 L 0 10 z" fill="#506344" opacity=".78"/>'
         "</marker></defs>"
         f'<text x="{MAP_X}" y="25" font-size="13" font-weight="750" fill="currentColor">'
         f"{_esc(title)}</text>"
@@ -436,19 +539,20 @@ def route_svg(skeleton: dict, *, title: str = "Route") -> str:
         f"{stop_text} · {nights_total} nights · "
         f"{day_trip_text}</text>"
         f'<text x="{WIDTH - MAP_X}" y="25" text-anchor="end" font-size="10" '
-        f'font-weight="750" fill="#2f6f4f">ENTRY · {entry}</text>'
+        f'font-weight="750" fill="#506344">ENTRY · {entry}</text>'
         f'<text x="{WIDTH - MAP_X}" y="43" text-anchor="end" font-size="10" '
-        f'font-weight="750" fill="#2f6f4f">EXIT · {exit_}</text>'
-        f'<rect x="{MAP_X}" y="{MAP_Y}" width="{MAP_W}" height="{MAP_H}" rx="18" '
-        'fill="color-mix(in srgb,var(--accent) 5%,var(--card))" stroke="var(--line)"/>'
+        f'font-weight="750" fill="#506344">EXIT · {exit_}</text>'
+        + _terrain_layer(stops, f"{marker_id}-clip")
+        + f'<rect x="{MAP_X}" y="{MAP_Y}" width="{MAP_W}" height="{MAP_H}" rx="18" '
+        'fill="none" stroke="var(--line)"/>'
         + grid
         + "".join(lines)
         + "".join(leg_labels)
         + "".join(pins)
         + city_labels
         + (
-            f'<text x="{MAP_X + 14}" y="{MAP_Y + MAP_H - 14}" font-size="9.5" '
-            'fill="currentColor" opacity=".62">Schematic geographic view · transfer times in the ledger</text>'
+            f'<text x="{MAP_X + 4}" y="{MAP_Y + MAP_H + 15}" font-size="9.5" '
+            'fill="currentColor" opacity=".62">Schematic geographic view · GPS terrain · transfer times in leg cards below</text>'
             if from_coords else ""
         )
         + (

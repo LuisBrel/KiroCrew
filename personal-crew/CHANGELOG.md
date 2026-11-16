@@ -3,6 +3,49 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.19.1 — 2026-11-16: Laya System-1 Driver, Mail Security Gate & Trip PDF Upgrades
+
+- Added `skills/personal-crew/scripts/laya_driver.py` (`aac6fef/laya-typed-decisions-mlx`)
+  plus `tests/test_laya_driver.py`: deterministic safety-wall + System-1 Laya selector
+  for Ego Lite browser steps (`12/12`, `13.3 ms/step`) and fast email triage, wired into
+  `vendor-skills/ego-browser/SKILL.md` (`8,138` bytes) and `mailctl.py --classifier auto`.
+- Hardened `mailctl.py` + `sops/mail-triage.md` + `skills/apple/scripts/mail_search.py`
+  (`--snippet`, NFKC + Unicode `Cf` invisible-char stripping, `_INJECTION_RE`, random hex
+  nonce `<untrusted_email_data_{nonce}>` fences, transactional keyword veto, and Ego Lite
+  Gmail fallback).
+- Upgraded `skills/trip-planner` (`render_route_svg.py`, `render_trip_artifact.py`,
+  `travel_scan.py`, `trip.py`, `tripdesk/lint.py`, `SKILL.md`): zoomed-out GPS terrain/
+  coastline maps, cover/index page, mobile micro-nav pills, Bold Red / Honey-Yellow
+  highlights, human-readable timestamps, `Pre-Departure Booking Countdown`, `car_rental`
+  scenic drive cards, `car` scan suite, 2-adult private en-suite stay cards with scanned
+  alternatives, and deterministic anti-slop + stay linters (`lint_plan`, `lint_stays`).
+- Bumped `app.json` to `0.19.1` and verified `1,203 passed, 1 skipped, 1,552 subtests passed`.
+
+## 0.18.0 — 2026-11-13: the Life OS conductor
+
+- New `life-os` agent (pinned to `claude-deepseek-v4-flash`; the local qwen route
+  was not serving at deployment, and a local model can be swapped back in from
+  the agent editor or the spec's `model` field) with `skills/life-os`: the calibrated
+  week, the three alert states, the potato-base nutrition matrix, the 4-day
+  upper/lower split, the 14-day IU sprint protocol and the behavioural guardrails
+  are reference files, read only when a question needs them.
+- `skills/life-os/scripts/lifeos.py` owns every number: GREEN/YELLOW/RED from
+  sleep and stress, the current block and next action in Europe/Madrid, sprint
+  day and days-per-unit, ECTS pace to 2028-03-17, 7-day weight trend, the
+  never-zero streak, and a `kpi.csv` in the exact Google Sheet column order.
+- Memory is layered: KiroCrew's episodic store captures the conversation,
+  `data/life-os/memory.md` keeps durable lessons (`lifeos.py learn`), and
+  `data/life-os/daily/*.json` is the authoritative record. Health, relationship
+  and therapy detail never goes to a cloud model.
+- `personal-crew-conductor` routes daily check-ins to the new skill instead of
+  improvising a state or a schedule.
+- `permissions.memory` moves from `""` to `"app-scoped"` (advisory today).
+- The four check-in crons are documented in
+  `skills/life-os/references/06-checkins.md` and deliberately not declared in
+  `app.json`, so an app update cannot create a scheduled job silently.
+- New `tests/test_life_os.py` (11 tests) covers the state thresholds, plan
+  fallback, sprint math, partial-log merge, JSON flag, lessons and the streak.
+
 ## 0.17.15 — 2026-11-11: the travel agent runs on Occamy
 
 - Repinned `travel-agent` from `local-models/nemotron-3.5-bolt-74b-a9b` to

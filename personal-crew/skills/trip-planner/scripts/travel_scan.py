@@ -44,6 +44,8 @@ BLOCKED = {
     "opodo": "unusual traffic|captcha|verify you are human|access denied|sospechoso",
     "booking": "unusual traffic|captcha|verify you are human|access denied|press and hold",
     "airbnb": "unusual traffic|captcha|verify you are human|access denied|press and hold|robot check",
+    "trainline": "unusual traffic|captcha|verify you are human|access denied|cloudflare",
+    "seat61": "access denied|captcha",
 }
 
 EXTRACTORS = {
@@ -81,6 +83,36 @@ EXTRACTORS = {
       const totalsSeen = (text.match(/€\\s?\\d[\\d.,]*/g) || []).slice(0, 8);
       const occupancy = (text.match(/\\b\\d{1,2}\\s+guests?\\b/i) || [])[0] || "";
 """,
+    "trainline": """
+      const rows = [...document.querySelectorAll("[data-test*='journey'], [data-testid*='journey'], li")]
+        .map((r) => (r.innerText || "").replace(/\\s+/g, " ").trim().slice(0, 240))
+        .filter((s) => /€|£|\\$|min|h\\b/i.test(s))
+        .slice(0, 12);
+""",
+    "seat61": """
+      const rows = [...document.querySelectorAll("a, p")]
+        .map((r) => (r.innerText || "").replace(/\\s+/g, " ").trim().slice(0, 240))
+        .filter(Boolean)
+        .slice(0, 10);
+""",
+    "toyota-rent": """
+      const rows = [...document.querySelectorAll(".car-item, .plan-item, li, tr")]
+        .map((r) => (r.innerText || "").replace(/\\s+/g, " ").trim().slice(0, 240))
+        .filter((s) => /¥|JPY|EUR|compact|hybrid|class/i.test(s))
+        .slice(0, 12);
+""",
+    "nippon-rent": """
+      const rows = [...document.querySelectorAll(".car-item, .plan-item, li, tr")]
+        .map((r) => (r.innerText || "").replace(/\\s+/g, " ").trim().slice(0, 240))
+        .filter((s) => /¥|JPY|EUR|compact|hybrid|class/i.test(s))
+        .slice(0, 12);
+""",
+    "times-car": """
+      const rows = [...document.querySelectorAll(".car-item, .plan-item, li, tr")]
+        .map((r) => (r.innerText || "").replace(/\\s+/g, " ").trim().slice(0, 240))
+        .filter((s) => /¥|JPY|EUR|compact|hybrid|class/i.test(s))
+        .slice(0, 12);
+""",
 }
 
 WAITS = {
@@ -89,6 +121,11 @@ WAITS = {
     "opodo": 12_000,
     "booking": 8_000,
     "airbnb": 9_000,
+    "trainline": 8_000,
+    "seat61": 6_000,
+    "toyota-rent": 7_000,
+    "nippon-rent": 7_000,
+    "times-car": 7_000,
 }
 
 
@@ -162,6 +199,22 @@ def build_urls(args) -> list[tuple[str, str]]:
                 ),
             ]
         )
+    if args.suite == "rail":
+        from urllib.parse import quote_plus
+        orig = quote_plus(args.from_airport)
+        dest = quote_plus(args.to_airport)
+        out.extend([
+            ("trainline", f"https://www.thetrainline.com/book/results?origin={orig}&destination={dest}&outwardDate={args.depart}T09:00:00"),
+            ("seat61", f"https://www.seat61.com/search.htm?q={orig}+to+{dest}"),
+        ])
+    if args.suite == "car":
+        from urllib.parse import quote_plus
+        hub = quote_plus(args.destination or args.from_airport or "Japan")
+        out.extend([
+            ("toyota-rent", f"https://rent.toyota.co.jp/eng/search/?keyword={hub}"),
+            ("nippon-rent", f"https://www.nipponrentacar.co.jp/en/search/?keyword={hub}"),
+            ("times-car", f"https://www.timescar-rental.com/en/search/?keyword={hub}"),
+        ])
     return out
 
 
@@ -623,7 +676,7 @@ def scan(args) -> dict:
                 {
                     "site": site,
                     "url": url,
-                    "site_pack": str(SITE_PACKS[site]),
+                    "site_pack": str(SITE_PACKS.get(site, "")),
                     "wait_ms": WAITS[site],
                 }
                 for site, url in sites
@@ -764,15 +817,15 @@ def scan(args) -> dict:
 
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="Read-only fixed-site travel scan")
-    p.add_argument("suite", choices=("flights", "stays", "all"))
+    p.add_argument("suite", choices=("flights", "stays", "rail", "car", "all"))
     p.add_argument("--from-airport", default="BCN")
     p.add_argument("--to-airport", default="LIS")
     p.add_argument("--depart", required=True)
     p.add_argument("--return-date")
     p.add_argument("--destination", default="Lisbon")
     p.add_argument("--country", default="Portugal")
-    p.add_argument("--checkin", required=True)
-    p.add_argument("--checkout", required=True)
+    p.add_argument("--checkin", default="")
+    p.add_argument("--checkout", default="")
     p.add_argument("--adults", type=int, default=2)
     p.add_argument("--rooms", type=int, default=1)
     p.add_argument("--currency", default="EUR")

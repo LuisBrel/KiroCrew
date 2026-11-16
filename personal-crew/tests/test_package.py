@@ -14,7 +14,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = json.loads((ROOT / "app.json").read_text(encoding="utf-8"))
 # linkedin was merged into ego-browser on 2026-10-01 (round 9) and is no longer a skill name.
-SKILL_NAMES = {"apple", "briefing", "date-planner", "ego-browser", "google-workspace", "household-finance", "i-have-adhd", "opportunity-alerts", "personal-protocol", "session-hygiene", "trip-planner", "travel-scan", "voice-brief",
+SKILL_NAMES = {"apple", "briefing", "date-planner", "ego-browser", "google-workspace", "household-finance", "i-have-adhd", "life-os", "opportunity-alerts", "personal-protocol", "session-hygiene", "trip-planner", "travel-scan", "voice-brief",
                "session-folders",  # session-folders: W's setup skill (setup/session-folders), round 13
                "personal-crew"}  # personal-crew: the conductor's own skill (skills/personal-crew), r15 G6
 MAX_TEXT_BYTES = 2 * 1024 * 1024

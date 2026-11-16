@@ -97,6 +97,9 @@ class OneOwnerTests(unittest.TestCase):
                 self.assertIn("ego-browser", agent.get("skills", []))
                 self.assertNotIn("every LinkedIn task", agent["prompt"])
                 continue
+            if agent["name"] == "life-os":
+                # Life OS is Luis's daily operating conductor and does not own LinkedIn work.
+                continue
             owners += 1
             self.assertIn("ego-browser", agent["skills"])
             self.assertIn("every LinkedIn task", agent["prompt"])

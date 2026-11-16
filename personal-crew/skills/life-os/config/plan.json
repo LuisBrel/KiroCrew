@@ -1,0 +1,49 @@
+{
+  "_note": "Machine-readable day architecture. GREEN/YELLOW/RED are the three operating states from the master parameters. Weekend has one shape; a YELLOW or RED weekend falls back to the GREEN list and the agent trims it by hand.",
+  "weekday": {
+    "GREEN": [
+      { "start": "05:00", "end": "05:15", "id": "spine",     "label": "Spinal decompression + stretch", "note": "No phone. Decline traction, cat-cow, 90/90 openers, couch stretch, incline prayer, glute bridges." },
+      { "start": "05:15", "end": "05:45", "id": "hygiene",   "label": "Shower, dress, auto-cook",       "note": "600 g baby potatoes in at 200 C for 22 min; eggs on; pack tupperware." },
+      { "start": "05:45", "end": "08:15", "id": "iu1",       "label": "IU deep block 1 (3 x 45 min)",   "note": "Phone in another room. Single active module only." },
+      { "start": "07:55", "end": "08:10", "id": "meal1",     "label": "Meal 1",                        "note": "Potatoes + 2 eggs + 250 ml whites + lomo + tomatoes." },
+      { "start": "08:15", "end": "08:55", "id": "walk",      "label": "Walk 3.1 km to Pallars 196",    "note": "Mon/Fri: 30 min IU audio + 10 min German. Tue-Thu: headphones off, with girlfriend." },
+      { "start": "09:00", "end": "13:30", "id": "work",      "label": "Office",                        "note": "Two 20-min micro-study blocks in lulls." },
+      { "start": "13:30", "end": "14:15", "id": "lunch",     "label": "Lunch + 20 pages",              "note": "Phone in backpack while reading." },
+      { "start": "15:30", "end": "15:50", "id": "german",    "label": "German 20 min",                 "note": "10 min Anki + 10 min DW Nicos Weg or Easy German." },
+      { "start": "16:45", "end": "17:00", "id": "meal3",     "label": "Meal 3",                        "note": "500 g queso fresco 0% + fruit + 10 g almonds." },
+      { "start": "17:10", "end": "18:00", "id": "iu2",       "label": "IU block 2 (worked examples)",  "note": "Tue-Thu at the office desk while waiting; Mon at home 17:45-18:30." },
+      { "start": "18:00", "end": "18:35", "id": "commute",   "label": "Commute home",                  "note": "Tue-Thu with girlfriend; Mon/Fri tram or bike." },
+      { "start": "18:35", "end": "19:20", "id": "lift",      "label": "Home lift (40 min)",            "note": "Mon Upper A, Tue Lower A, Thu Upper B. Friday is violin class instead." },
+      { "start": "19:25", "end": "19:50", "id": "violin",    "label": "Violin 25 min",                 "note": "Unmuted, finished before the 21:00 neighbour line." },
+      { "start": "20:00", "end": "21:15", "id": "dinner",    "label": "Meal 4 + partner time",         "note": "Salmon or lean meat + potatoes + greens." },
+      { "start": "21:15", "end": "21:30", "id": "dock",      "label": "Phone docks in the kitchen",    "note": "Lights out 21:30." }
+    ],
+    "YELLOW": [
+      { "start": "06:00", "end": "06:05", "id": "hang",      "label": "Wake + 5 min decline hang",     "note": "Slept 5.5-6.4 h or stress 6-7." },
+      { "start": "06:30", "end": "08:00", "id": "iu1",       "label": "IU deep block 1 (90 min)",      "note": "Two 45-min sprints." },
+      { "start": "08:15", "end": "08:55", "id": "walk",      "label": "Walk 3.1 km",                   "note": "Mandatory. Calm audio or nothing." },
+      { "start": "09:00", "end": "17:10", "id": "work",      "label": "Office",                        "note": "10 pages at lunch + 10 min German at 15:30." },
+      { "start": "17:10", "end": "17:45", "id": "iu2",       "label": "IU block 2 (35 min)",           "note": "Three worked examples, no new theory." },
+      { "start": "18:35", "end": "19:00", "id": "lift",      "label": "A-series only (20 min)",        "note": "Main superset pair, two hard sets each." },
+      { "start": "19:05", "end": "19:15", "id": "violin",    "label": "Violin 10 min",                 "note": "Open strings, one scale, slow bars." },
+      { "start": "20:00", "end": "21:15", "id": "dinner",    "label": "Dinner + early dock",           "note": "Lights out 21:30 or earlier." }
+    ],
+    "RED": [
+      { "start": "07:15", "end": "07:20", "id": "reset",     "label": "Wake + 2 min box breathing",    "note": "500 ml water. Slept < 5.5 h, stress >= 8, or a fight." },
+      { "start": "08:15", "end": "08:55", "id": "walk",      "label": "Walk 3.1 km",                   "note": "100% mandatory. Zero study audio: optic flow only." },
+      { "start": "09:00", "end": "17:10", "id": "work",      "label": "Office",                        "note": "5 pages at lunch, 5 min German." },
+      { "start": "17:10", "end": "17:25", "id": "iu2",       "label": "One worked example",            "note": "15 minutes, by hand. That is the whole academic day." },
+      { "start": "18:35", "end": "18:50", "id": "lift",      "label": "2 sets push-ups",               "note": "Plus 5 min muted violin." },
+      { "start": "20:00", "end": "21:00", "id": "dinner",    "label": "Early dinner",                  "note": "Tell partner: Red Alert day, quiet hug, early sleep. Phone in backpack all evening." }
+    ]
+  },
+  "weekend": {
+    "GREEN": [
+      { "start": "07:30", "end": "07:45", "id": "spine",   "label": "Wake + mobility",                "note": "Saturday: 3 h IU from 08:30, Lower B at 11:30 if not done Friday." },
+      { "start": "08:30", "end": "11:30", "id": "iu",      "label": "Saturday IU 3 h",                "note": "Sunday 09:30-11:30 consolidation + Anki." },
+      { "start": "11:30", "end": "12:15", "id": "lift",    "label": "Lower B (40 min)",               "note": "Saturday only." },
+      { "start": "12:30", "end": "19:00", "id": "outing",  "label": "Out with girlfriend",            "note": "Saturday. Sunday 12:00-16:00 lazy, 16:00-17:30 AI sandbox, 17:30 batch prep." },
+      { "start": "19:00", "end": "19:30", "id": "violin",  "label": "Violin 30 min",                  "note": "Then date night. Bed 22:30 Saturday, 21:30 Sunday." }
+    ]
+  }
+}

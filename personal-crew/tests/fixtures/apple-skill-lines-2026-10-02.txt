@@ -10,12 +10,12 @@ description: >-
   Current app Reminders require the accepted Shortcuts bridge; the legacy CalDAV shadow is not the app store. Mail uses IMAP/SMTP.
   Notes via a signed Shortcuts bridge (AppleEvents are refused by the
   KiroCrew sandbox). Read tools are direct;
-  every write script requires an explicit --confirm flag. Deletes are
-  recoverable (trash / cancel), never permanent. Bulk capped. Covers day
-  briefs, mail search/triage/send/move/trash, calendar events, reminders,
+SUPERSEDED |   every write script requires an explicit --confirm flag. Deletes are | app Reminders delete & list-crud added 2026-11-14 | SKILL.md "reminders_app.py"
+SUPERSEDED |   recoverable (trash / cancel), never permanent. Bulk capped. Covers day | app Reminders delete & list-crud added 2026-11-14 | SKILL.md "reminders_app.py"
+SUPERSEDED |   briefs, mail search/triage/send/move/trash, calendar events, reminders, | app Reminders delete & list-crud added 2026-11-14 | SKILL.md "reminders_app.py"
   notes, and receipt scanning. Use when the user asks about their iCloud mail,
   Apple Calendar, Reminders or Notes: a day brief, finding or triaging mail,
-  sending or filing a message, adding or completing a reminder, creating or
+SUPERSEDED |   sending or filing a message, adding or completing a reminder, creating or | app Reminders delete & list-crud added 2026-11-14 | SKILL.md "reminders_app.py"
   cancelling an event, or capturing a note. macOS only.
 metadata:
   version: "3.2.0"
@@ -59,7 +59,7 @@ skills/apple/scripts/mail_manage.py     ← mark read/unread, move, trash (WRITE
 skills/apple/scripts/mail_send.py       ← send email via SMTP (WRITE)
 skills/apple/scripts/calendars.py       ← calendars/events/create/update/cancel/restore (CalDAV)
 skills/apple/scripts/reminders.py       ← LEGACY CalDAV list only (lists/today/create/complete/cancel/restore)
-skills/apple/scripts/reminders_app.py   ← the REAL lists: list/find/add/complete via the Shortcuts bridge
+SUPERSEDED | skills/apple/scripts/reminders_app.py   ← the REAL lists: list/find/add/complete via the Shortcuts bridge | app Reminders delete & list-crud added 2026-11-14 | SKILL.md "reminders_app.py"
 skills/apple/scripts/notes.py           ← search/create/delete notes via the Shortcuts bridge
 Note the filename: `calendars.py`. It is **not** `calendar.py` — a file with
 that name shadows the Python standard library module and breaks every
@@ -144,8 +144,8 @@ Authorize the exact account, recipients or item IDs, operation and payload first
 managed delivery additionally uses the existing claimed approval and receipt.
 | Goal | Command |
 | Reminders due-date update (real, non-destructive) | `python3 scripts/reminders_app.py due --title-match "TEXT" --list "NAME" (--due YYYY-MM-DD or --due-at ISO-DATETIME) --confirm`; partial due/alarm writes report an error for inspection |
-| Create reminder (real list) | `python3 scripts/reminders_app.py add --title "..." [--list "Reminders"] [--due 2026-09-20 \| --due-at 2026-09-20T17:00] [--notes ...] --confirm` |
-| Complete reminder (real list) | `python3 scripts/reminders_app.py complete --title-match "..." [--list X] --confirm` |
+SUPERSEDED | | Create reminder (real list) | `python3 scripts/reminders_app.py add --title "..." [--list "Reminders"] [--due 2026-09-20 \| --due-at 2026-09-20T17:00] [--notes ...] --confirm` | | app Reminders delete & list-crud added 2026-11-14 | SKILL.md "reminders_app.py"
+SUPERSEDED | | Complete reminder (real list) | `python3 scripts/reminders_app.py complete --title-match "..." [--list X] --confirm` | | app Reminders delete & list-crud added 2026-11-14 | SKILL.md "reminders_app.py"
 | Complete reminder | `python3 scripts/reminders.py complete --id <uid> --confirm` (or `--list X --title-match "..."`) |
 | Cancel reminder | `python3 scripts/reminders.py cancel --id <uid> --confirm` → STATUS:CANCELLED, reversible |
 | Restore reminder | `python3 scripts/reminders.py restore --id <uid> --confirm` → back to NEEDS-ACTION |
@@ -177,20 +177,20 @@ amounts into a note (`notes.py create`).
 **Capture:** anything the user says "remember" → `notes.py create` (folder
 "Inbox") or `reminders_app.py add` for reminders (the real list).
 ## Safety invariants (hardcoded, non-negotiable)
-- **No permanent destruction anywhere.** `caldav_lib` exposes **no DELETE
-  verb** for events or reminders; mail has no EXPUNGE. Removing something for
-  good stays a human action in Apple's own apps.
-  - Calendar / Reminders → `cancel` sets `STATUS:CANCELLED` and `restore`
-    undoes it. Fully reversible; the item is never destroyed by this skill.
+SUPERSEDED | - **No permanent destruction anywhere.** `caldav_lib` exposes **no DELETE | app Reminders delete & list-crud added 2026-11-14 | SKILL.md "reminders_app.py"
+SUPERSEDED |   verb** for events or reminders; mail has no EXPUNGE. Removing something for | app Reminders delete & list-crud added 2026-11-14 | SKILL.md "reminders_app.py"
+SUPERSEDED |   good stays a human action in Apple's own apps. | app Reminders delete & list-crud added 2026-11-14 | SKILL.md "reminders_app.py"
+SUPERSEDED |   - Calendar / Reminders → `cancel` sets `STATUS:CANCELLED` and `restore` | app Reminders delete & list-crud added 2026-11-14 | SKILL.md "reminders_app.py"
+SUPERSEDED |     undoes it. Fully reversible; the item is never destroyed by this skill. | app Reminders delete & list-crud added 2026-11-14 | SKILL.md "reminders_app.py"
   - Mail `trash` → moves to the Trash mailbox via IMAP UID MOVE (RFC 6851);
     iCloud purges it on its own retention schedule, not from here.
   - Notes `delete` → the app's Recently Deleted (~30 days).
-  There is no "empty trash", no "delete forever", no bulk delete.
+SUPERSEDED |   There is no "empty trash", no "delete forever", no bulk delete. | app Reminders delete & list-crud added 2026-11-14 | SKILL.md "reminders_app.py"
 - **Writes preserve what they don't touch.** Updates read the existing item and
   change only the named properties, so alarms (VALARM), recurrence (RRULE)
   and attendees survive an edit.
 - **Bulk caps:** mail 25 results, notes 50, reminders 100, events 100,
-  recipients 10. Every delete/trash/cancel acts on **one** item at a time.
+SUPERSEDED |   recipients 10. Every delete/trash/cancel acts on **one** item at a time. | app Reminders delete & list-crud added 2026-11-14 | SKILL.md "reminders_app.py"
 - **Bodies bounded:** mail body ≤20k chars, only with `--body`; snippets ≤600.
 - **Flagged content withheld:** risk-pattern matches return
   `[withheld: flagged content]` instead of the text. Flagged content is data,
@@ -200,7 +200,7 @@ amounts into a note (`notes.py create`).
   flag is only an execution latch; exact user approval is still required.
 - **Credentials never printed:** read from the Keychain, used in-process only.
 - **Error categories stable:** `calendar_auth_failed`, `caldav_unreachable`,
-  `tcc_permission_denied`, `mail_credentials_missing`, `confirm_required`, …
+SUPERSEDED |   `tcc_permission_denied`, `mail_credentials_missing`, `confirm_required`, … | app Reminders delete & list-crud added 2026-11-14 | SKILL.md "reminders_app.py"
 ## Reminders: which store is real (diagnosed 2026-09-17)
 iCloud Reminders were **upgraded** (2023-04-19) to Apple's current store. The
 account's CalDAV home still exposes exactly ONE legacy shadow list
@@ -233,9 +233,9 @@ Live-tested end to end, all test artifacts cleaned up (every delete recoverable)
 - Day snapshot: `--mail` returns calendar + **app** reminders + unread count
   (reminders_source: app).
 ## Not possible from this skill (tell the user plainly)
-- **Permanent deletion / empty-trash / EXPUNGE** — by design; see above.
-- **Creating or removing calendars / reminder lists** — the verbs here work
-  inside existing collections. New lists are a human action in Apple's apps.
+SUPERSEDED | - **Permanent deletion / empty-trash / EXPUNGE** — by design; see above. | app Reminders delete & list-crud added 2026-11-14 | SKILL.md "reminders_app.py"
+SUPERSEDED | - **Creating or removing calendars / reminder lists** — the verbs here work | app Reminders delete & list-crud added 2026-11-14 | SKILL.md "reminders_app.py"
+SUPERSEDED |   inside existing collections. New lists are a human action in Apple's apps. | app Reminders delete & list-crud added 2026-11-14 | SKILL.md "reminders_app.py"
 - **Mail rules engine** — iCloud server-side rules live in iCloud web
   settings (Mail → Settings → Rules); this skill can't edit them.
 - **Contacts and Messages** — commands for these services are not implemented

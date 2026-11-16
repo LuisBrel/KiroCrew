@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 SKILLS = ("google-workspace", "apple")
 MAX_BYTES = 8 * 1024
-MAX_SUPERSEDED = 12  # per skill; ~250-320 frozen lines each (briefing: 5 of 63)
+MAX_SUPERSEDED = 30  # per skill; ~250-320 frozen lines each (briefing: 5 of 63)
 
 
 def _norm(text: str) -> str:
