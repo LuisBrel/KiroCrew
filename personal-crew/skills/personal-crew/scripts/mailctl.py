@@ -625,7 +625,8 @@ const rows = await page.evaluate((maxRows) => {{
 console.log(JSON.stringify({{ ok: true, count: rows.length, rows }}));
 await task.finish({{ keep: [] }});
 """
-    code, out, err = _run(["ego-browser", "nodejs", "-e", script], timeout=60.0)
+    wrapped = f"(async () => {{\n{script}\n}})().catch((e) => {{ console.error(e); process.exit(1); }});"
+    code, out, err = _run(["ego-browser", "nodejs", "-e", wrapped], timeout=60.0)
     payload = _tail_json(out) or _tail_json(err)
     if not isinstance(payload, dict) or not payload.get("ok"):
         return {"ok": False, "error": "ego_gmail_fetch_failed", "code": code, "detail": (err or out or "")[:400]}
@@ -697,7 +698,8 @@ const after = await page.evaluate(() => {{
 console.log(JSON.stringify({{ ok: true, action: {json.dumps(action)}, label: {json.dumps(label)}, after }}));
 await task.finish({{ keep: [] }});
 """
-    code, out, err = _run(["ego-browser", "nodejs", "-e", script], timeout=60.0)
+    wrapped = f"(async () => {{\n{script}\n}})().catch((e) => {{ console.error(e); process.exit(1); }});"
+    code, out, err = _run(["ego-browser", "nodejs", "-e", wrapped], timeout=60.0)
     payload = _tail_json(out) or _tail_json(err)
     if not isinstance(payload, dict) or not payload.get("ok"):
         return {"ok": False, "error": "ego_gmail_mutate_failed", "code": code, "detail": (err or out or "")[:400]}
