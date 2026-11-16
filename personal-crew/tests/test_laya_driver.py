@@ -71,6 +71,15 @@ class LayaDriverTests(unittest.TestCase):
         self.assertGreater(summary["raw_dom_tokens_kept_out"], 1800)
         self.assertLess(summary["summary_tokens_returned"], 150)
 
+    def test_route_site_pack_covers_all_saved_sites(self) -> None:
+        self.assertEqual(len(ld.SITE_PACKS), 16)
+        r1 = ld.route_site_pack("Check Kanazawa private bathroom hotels", url="https://www.booking.com/", agent=_FakeAgent())
+        self.assertEqual(r1["site_pack"], "booking")
+        r2 = ld.route_site_pack("Download my Pepe Energy invoice", agent=_FakeAgent())
+        self.assertEqual(r2["site_pack"], "pepe-energy")
+        r3 = ld.route_site_pack("Check generic docs page", agent=_FakeAgent(choice="generic-site: Any other general website"))
+        self.assertEqual(r3["site_pack"], "generic-site")
+
 
 if __name__ == "__main__":
     unittest.main()

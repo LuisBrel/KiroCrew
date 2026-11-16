@@ -260,6 +260,60 @@ def run_ego_loop(
     return summary
 
 
+SITE_PACKS: list[dict[str, Any]] = [
+    {"id": "gmail", "pack": "references/sites/gmail.md", "desc": "Gmail email inbox search read compose send archive trash", "keywords": ("mail.google.com", "gmail", "inbox", "draft", "compose email")},
+    {"id": "google-drive-docs", "pack": "references/sites/google-drive-docs.md", "desc": "Google Drive Docs Sheets Slides files export share", "keywords": ("drive.google.com", "docs.google.com", "sheets.google.com", "slides.google.com", "google drive", "google doc", "spreadsheet", "slides")},
+    {"id": "google-calendar-tasks-contacts-forms", "pack": "references/sites/google-calendar-tasks-contacts-forms.md", "desc": "Google Calendar events Tasks Contacts Forms", "keywords": ("calendar.google.com", "tasks.google.com", "contacts.google.com", "google calendar", "google tasks", "google contacts", "google form")},
+    {"id": "google-scholar", "pack": "references/sites/google-scholar.md", "desc": "Google Scholar academic citations papers", "keywords": ("scholar.google.com", "google scholar", "citation")},
+    {"id": "arxiv", "pack": "references/sites/arxiv.md", "desc": "arXiv preprints scientific papers PDF", "keywords": ("arxiv.org", "arxiv", "preprint")},
+    {"id": "youtube", "pack": "references/sites/youtube.md", "desc": "YouTube videos transcripts channel YouTube Studio", "keywords": ("youtube.com", "youtu.be", "studio.youtube.com", "youtube")},
+    {"id": "sj", "pack": "references/sites/sj.md", "desc": "SJ Swedish rail train tickets sj.se", "keywords": ("sj.se", "swedish rail")},
+    {"id": "github", "pack": "references/sites/github.md", "desc": "GitHub repositories issues pull requests releases", "keywords": ("github.com", "github", "pull request", "repo")},
+    {"id": "linkedin", "pack": "references/linkedin/desk.md", "desc": "LinkedIn posts comments profile job application", "keywords": ("linkedin.com", "linkedin")},
+    {"id": "google-flights", "pack": "references/sites/google-flights.md", "desc": "Google Flights airfare routes dates", "keywords": ("google.com/travel/flights", "google flights")},
+    {"id": "skyscanner", "pack": "references/sites/skyscanner.md", "desc": "Skyscanner flight comparison", "keywords": ("skyscanner",)},
+    {"id": "opodo", "pack": "references/sites/opodo.md", "desc": "Opodo flight agency booking comparison", "keywords": ("opodo",)},
+    {"id": "booking", "pack": "references/sites/booking.md", "desc": "Booking.com hotels stays ryokan rooms cancellation", "keywords": ("booking.com", "booking")},
+    {"id": "airbnb", "pack": "references/sites/airbnb.md", "desc": "Airbnb apartments homes stays", "keywords": ("airbnb",)},
+    {"id": "pepe-energy", "pack": "references/sites/pepe-energy.md", "desc": "Pepe Energy electricity bills usage invoices", "keywords": ("pepeenergy", "pepe energy", "electricity bill")},
+    {"id": "generic-site", "pack": "references/sites/generic-site.md", "desc": "Any other general website or unknown web page", "keywords": ()},
+]
+
+
+def route_site_pack(goal: str, url: str = "", *, agent: Any = None) -> dict:
+    """Route a browser goal/URL to one saved Ego Lite site pack via deterministic match + Laya."""
+    probe = normalize_text(f"{url} {goal}").lower()
+    for sp in SITE_PACKS:
+        if any(kw in probe for kw in sp["keywords"]):
+            return {
+                "site_pack": sp["id"],
+                "pack_path": sp["pack"],
+                "decision_source": "rule:site_keyword",
+                "use_laya_loop": True,
+            }
+    enc = agent or get_laya_agent()
+    criteria = [f"{sp['id']}: {sp['desc']}" for sp in SITE_PACKS]
+    res = enc.predict(
+        probe[:800],
+        {
+            "site_pack": {
+                "type": "choice",
+                "instructions": "Select the single best saved browser site pack for this task.",
+                "criteria": criteria,
+            }
+        },
+    )
+    picked_id = res["answers"]["site_pack"]["choice"].split(":", 1)[0].strip()
+    sp = next((s for s in SITE_PACKS if s["id"] == picked_id), SITE_PACKS[-1])
+    return {
+        "site_pack": sp["id"],
+        "pack_path": sp["pack"],
+        "confidence": round(float(res["answers"]["site_pack"].get("answer_confidence") or 0.0), 3),
+        "decision_source": f"laya:{MODEL_ID}",
+        "use_laya_loop": True,
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="laya_driver.py", description="System-1 Laya decision driver")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -281,6 +335,10 @@ def main(argv: list[str] | None = None) -> int:
     p_loop.add_argument("--max-steps", type=int, default=8)
     p_loop.add_argument("--allow-writes", action="store_true")
 
+    p_route = sub.add_parser("route-site", help="Route a browser goal/URL to one saved Ego Lite site pack")
+    p_route.add_argument("--goal", required=True)
+    p_route.add_argument("--url", default="")
+
     args = ap.parse_args(argv)
     if args.cmd == "email":
         print(json.dumps(classify_email(args.sender, args.subject, args.snippet), ensure_ascii=False))
@@ -291,6 +349,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "run-loop":
         steps = json.loads(args.steps_json)
         print(json.dumps(run_ego_loop(args.goal, steps, max_steps=args.max_steps, allow_writes=args.allow_writes), ensure_ascii=False))
+        return 0
+    if args.cmd == "route-site":
+        print(json.dumps(route_site_pack(args.goal, args.url), ensure_ascii=False))
         return 0
     return 2
 

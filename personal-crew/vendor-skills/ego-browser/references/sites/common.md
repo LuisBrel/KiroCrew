@@ -41,6 +41,16 @@ was written; read the snapshot rather than trusting them.
   keyboard shortcut. Gmail and Calendar shortcuts work only when switched on in
   their Settings, and switching them on is a T2 settings change.
 
+## 3a. Mandatory System-1 Laya Gate & Site-Pack Router
+
+- **Route before reading:** run `laya_driver.py route-site --goal "<task>" [--url <url>]`
+  to select the single matching site pack instead of loading all 16 packs into the main LLM.
+- **Keep raw DOM out of the main LLM:** use `laya_driver.py run-loop` (or `ego-step`) so
+  Rules + Laya (`aac6fef/laya-typed-decisions-mlx`) handles element clicks, filters,
+  pagination, CAPTCHA/2FA walls, and unapproved T1/T2 write stops locally (~13 ms/step,
+  ~96.8% context token savings); escalate to `Occamy` / `Antigravity` only on
+  `escalate_to_llm: true`, `stop_and_ask_human`, or free-form text typing.
+
 ## 4. Safety tiers
 
 `python3 tools/sites/tiers.py <site>.<action>` prints an action's tier;

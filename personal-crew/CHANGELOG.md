@@ -3,6 +3,15 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.19.3 — 2026-11-16: Laya Site-Pack Router Across All 16 Ego Lite Sites
+
+- Added `route_site_pack()` (`laya_driver.py route-site`) covering all 16 saved Ego Lite
+  site packs (`gmail`, `google-drive-docs`, `google-calendar-tasks-contacts-forms`,
+  `google-scholar`, `arxiv`, `youtube`, `sj`, `github`, `linkedin`, `google-flights`,
+  `skyscanner`, `opodo`, `booking`, `airbnb`, `pepe-energy`, `generic-site`).
+- Enforced mandatory System-1 Laya routing + context-isolated execution in
+  `vendor-skills/ego-browser/references/sites/common.md` and `.agents/skills/ego-browser/`.
+
 ## 0.19.2 — 2026-11-16: Occamy PA Switch & Context-Isolated Laya Loop
 
 - Switched `agents/personal-assistant.json` from `local-models/qwen3.8-27b-solstice-oq4e`
