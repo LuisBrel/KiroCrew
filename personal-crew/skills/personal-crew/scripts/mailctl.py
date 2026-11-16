@@ -358,12 +358,17 @@ const verifyChecked = await page.evaluate(() => {{
   return cb ? cb.getAttribute("aria-checked") : null;
 }});
 if (verifyChecked !== "true") throw new Error("checkbox_not_checked: " + verifyChecked);
-const clicked = await page.evaluate((sel) => {{
-  const btn = document.querySelector(sel);
+const clicked = await page.evaluate((sel, actName) => {{
+  let btn = document.querySelector(sel);
+  if (!btn) {{
+    const map = {{ archive: "Archive", trash: "Delete", "mark-read": "Mark as read", "mark-unread": "Mark as unread" }};
+    const lbl = map[actName];
+    if (lbl) btn = document.querySelector(`[gh='mtb'] [aria-label*='${{lbl}}'], [gh='mtb'] [data-tooltip*='${{lbl}}']`);
+  }}
   if (!btn) return false;
   btn.click();
   return true;
-}}, {json.dumps(selector)});
+}}, {json.dumps(selector)}, {json.dumps(action)});
 if (!clicked) throw new Error("toolbar_button_not_found: " + {json.dumps(selector)});
 await new Promise(r => setTimeout(r, 2000));
 const remaining = await page.evaluate(() => document.querySelectorAll("div[role='main'] tr.zA").length);
@@ -641,20 +646,20 @@ def _ego_gmail_mutate_by_subject(action: str, subject: str, sender: str = "") ->
     url = _search_url(query)
     script = f"""
 const task = await taskSpace("mail-apply");
-const pages = await task.pages();
-const page = pages[0] || task.page("p1");
+const page = await task.page("p1");
 await page.goto({json.dumps(url)}, {{ timeout: 30_000, waitUntil: "domcontentloaded" }});
 await page.waitForSelector("div[role='main'] tr.zA", {{ timeout: 15_000 }}).catch(() => {{}});
 await new Promise(r => setTimeout(r, 1500));
 const prep = await page.evaluate(() => {{
   const row = document.querySelector("div[role='main'] tr.zA");
   if (!row) return {{ ok: false, error: "no_matching_row" }};
+  if ({json.dumps(action)} === "mark-read" && !row.classList.contains("zE")) return {{ ok: true, already_read: true }};
   const cb = row.querySelector("div[role='checkbox']");
   if (!cb) return {{ ok: false, error: "no_row_checkbox" }};
   cb.click();
   return {{ ok: true }};
 }});
-if (!prep.ok) {{ console.log(JSON.stringify(prep)); await task.finish({{ keep: [] }}); return; }}
+if (!prep.ok || prep.already_read) {{ console.log(JSON.stringify(prep)); await task.finish({{ keep: [] }}); return; }}
 await new Promise(r => setTimeout(r, 700));
 const checked = await page.evaluate(() => {{
   const cb = document.querySelector("div[role='main'] tr.zA div[role='checkbox']");
@@ -665,12 +670,17 @@ if (checked !== "true") {{
   await task.finish({{ keep: [] }});
   return;
 }}
-const clicked = await page.evaluate((sel) => {{
-  const btn = document.querySelector(sel);
+const clicked = await page.evaluate((sel, actName) => {{
+  let btn = document.querySelector(sel);
+  if (!btn) {{
+    const map = {{ archive: "Archive", trash: "Delete", "mark-read": "Mark as read", "mark-unread": "Mark as unread" }};
+    const lbl = map[actName];
+    if (lbl) btn = document.querySelector(`[gh='mtb'] [aria-label*='${{lbl}}'], [gh='mtb'] [data-tooltip*='${{lbl}}']`);
+  }}
   if (!btn) return false;
   btn.click();
   return true;
-}}, {json.dumps(selector)});
+}}, {json.dumps(selector)}, {json.dumps(action)});
 if (!clicked) {{
   console.log(JSON.stringify({{ ok: false, error: "toolbar_button_not_found" }}));
   await task.finish({{ keep: [] }});
@@ -702,7 +712,7 @@ def cmd_fetch_triage(args) -> dict:
     envelopes: list[dict] = []
     sources: dict[str, dict] = {}
     unread = bool(getattr(args, "unread", False))
-    limit = max(1, min(int(args.limit or 20), 25))
+    limit = max(1, min(int(args.limit or 20), 200))
 
     if "apple" in providers:
         apple_args = argparse.Namespace(
