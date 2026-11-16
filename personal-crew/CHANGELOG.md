@@ -3,6 +3,15 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.19.4 — 2026-11-16: Privacy-Isolated Local `auto-triage` & High-Coverage Laya Routing
+
+- Added `mailctl.py auto-triage` which fetches, classifies via Laya + Stage-0 Rules
+  (with `0.35` 8-way softmax escalation threshold to local `qwen3.6-35b-a3b-oq4e-mtp`),
+  and applies archive/mark-read/trash locally, saving itemized details only to
+  `data/mail-triage-latest.json` while returning PII-free aggregate counts to stdout.
+- Enforced `laya_driver.py route-site` + `run-loop` and `mailctl.py auto-triage` in
+  `agents/personal-assistant.json` (`local-models/occamy-1.0-oq6e-mtp`).
+
 ## 0.19.3 — 2026-11-16: Laya Site-Pack Router Across All 16 Ego Lite Sites
 
 - Added `route_site_pack()` (`laya_driver.py route-site`) covering all 16 saved Ego Lite

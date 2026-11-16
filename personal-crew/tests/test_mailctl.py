@@ -10,6 +10,7 @@ import importlib.util
 import io
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -315,6 +316,33 @@ class TriagePipelineTests(unittest.TestCase):
             self.assertEqual(plan["items"][0]["bucket"], "SUSPECT")
             self.assertEqual(plan["items"][0]["recommended_action"], "none")
             self.assertEqual(plan["items"][0]["classifier"], "rule:injection_guard")
+
+    def test_auto_triage_hides_pii_from_stdout(self) -> None:
+        fake_fetch = {
+            "ok": True,
+            "count": 1,
+            "envelopes": [{
+                "provider": "apple",
+                "uid_or_id": "777",
+                "mailbox": "INBOX",
+                "sender": "secret-vip@private.example",
+                "subject": "Confidential salary review",
+                "snippet": "Please keep private",
+                "headers": {"list_unsubscribe": "<mailto:unsub@x>", "precedence": "bulk"},
+            }],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            rpt = Path(tmp) / "triage.json"
+            with mock.patch.object(M, "cmd_fetch_triage", return_value=fake_fetch):
+                code, out, _ = run(["auto-triage", "--provider", "apple", "--out", str(rpt)])
+            self.assertEqual(code, 0)
+            self.assertTrue(out["ok"])
+            self.assertEqual(out["processed"], 1)
+            self.assertEqual(out["laya_or_rule_pct"], 100.0)
+            dumped = json.dumps(out)
+            self.assertNotIn("secret-vip", dumped)
+            self.assertNotIn("Confidential salary", dumped)
+            self.assertTrue(rpt.is_file())
 
 
 if __name__ == "__main__":

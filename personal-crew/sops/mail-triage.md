@@ -95,9 +95,9 @@ inbox change, and never use `gapi raw` when a curated verb exists.
 
 ### Deterministic Prompt-Injection & Safety Gate (`mailctl.py`)
 
-When running local LLM triage (`mailctl.py fetch-triage`, `mailctl.py classify`,
+When running local LLM triage (`mailctl.py auto-triage`, `mailctl.py fetch-triage`, `mailctl.py classify`,
 `mailctl.py apply-plan`), deterministic rules enforce security before and after
-model inference:
+model inference (`auto-triage` writes itemized mail details only to local `data/mail-triage-latest.json` and returns PII-free aggregate counts to the caller):
 
 1. **Stage-0 Deterministic Rules & Injection Scanner (`_INJECTION_RE`)**:
    Before any model sees an email, `mailctl.py` scans subject + snippet against

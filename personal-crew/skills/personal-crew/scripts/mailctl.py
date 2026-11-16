@@ -891,8 +891,8 @@ def cmd_classify(args) -> dict:
                     )
                 except Exception:
                     cls = None
-            if cls is None or (mode == "auto" and float(cls.get("confidence") or 0.0) < 0.60 and mode != "laya"):
-                if mode == "llm" or cls is None or float(cls.get("confidence") or 0.0) < 0.60:
+            if cls is None or (mode == "auto" and float(cls.get("confidence") or 0.0) < 0.35 and mode != "laya"):
+                if mode == "llm" or cls is None or float(cls.get("confidence") or 0.0) < 0.35:
                     try:
                         cls = _classify_one_llm(env, model)
                     except Exception as exc:
@@ -993,11 +993,63 @@ def cmd_apply_plan(args) -> dict:
     return {"ok": all_ok, "executed": len(items), "results": results}
 
 
+def cmd_auto_triage(args) -> dict:
+    """Fetch, classify via Laya+Rules (+local LLM escalation), and apply actions locally without leaking PII."""
+    import time  # noqa: PLC0415
+
+    t0 = time.time()
+    report_path = Path(
+        getattr(args, "out", "") or (Path(__file__).resolve().parents[3] / "data" / "mail-triage-latest.json")
+    )
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+
+    c_args = argparse.Namespace(**vars(args))
+    c_args.in_file = ""
+    c_args.out = str(report_path)
+    plan_payload = cmd_classify(c_args)
+
+    items = plan_payload.get("items") or []
+    clf_breakdown: dict[str, int] = {}
+    laya_or_rule = 0
+    for it in items:
+        c_name = str(it.get("classifier") or "unknown")
+        bucket_key = "rule" if c_name.startswith("rule") else ("laya" if c_name.startswith("laya") else "llm")
+        clf_breakdown[bucket_key] = clf_breakdown.get(bucket_key, 0) + 1
+        if bucket_key in ("rule", "laya"):
+            laya_or_rule += 1
+
+    a_args = argparse.Namespace(
+        plan=str(report_path),
+        actions=getattr(args, "actions", "archive,mark-read,trash"),
+        confirm=bool(getattr(args, "confirm", False)),
+    )
+    apply_res = cmd_apply_plan(a_args)
+
+    action_counts: dict[str, int] = {}
+    for it in items:
+        act = str(it.get("recommended_action") or "none")
+        if act in {a.strip() for a in a_args.actions.split(",") if a.strip()}:
+            action_counts[act] = action_counts.get(act, 0) + 1
+
+    return {
+        "ok": bool(plan_payload.get("ok")) and (apply_res.get("mode") == "preview" or bool(apply_res.get("ok"))),
+        "mode": "applied" if a_args.confirm else "preview",
+        "processed": len(items),
+        "counts_by_bucket": plan_payload.get("counts") or {},
+        "classifier_breakdown": clf_breakdown,
+        "laya_or_rule_pct": round(100.0 * laya_or_rule / len(items), 1) if items else 100.0,
+        "action_counts": action_counts,
+        "executed": apply_res.get("executed", 0),
+        "report_path": str(report_path),
+        "elapsed_ms": round((time.time() - t0) * 1000.0, 1),
+    }
+
+
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("verb", choices=sorted(WRITE_VERBS | {
         "search", "capabilities", "browser", "verify",
-        "fetch-triage", "classify", "apply-plan",
+        "fetch-triage", "classify", "apply-plan", "auto-triage",
     }))
     parser.add_argument("ids", nargs="*")
     parser.add_argument("--ids", dest="ids_flag", action="append", default=[])
@@ -1051,6 +1103,11 @@ def main(argv: list[str]) -> int:
         payload = cmd_apply_plan(args)
         emit(payload)
         return 0 if payload.get("mode") == "preview" or payload.get("ok") else 1
+
+    if args.verb == "auto-triage":
+        payload = cmd_auto_triage(args)
+        emit(payload)
+        return 0 if payload.get("ok") else 1
 
     if args.verb == "search":
         if args.provider == "auto":
