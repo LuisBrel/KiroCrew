@@ -570,6 +570,13 @@ _URGENT_OR_SECURITY_RE = re.compile(
     r"schedule change|boarding|booking|reservation|contract|deadline|urgent|dispute|tax)\b",
     re.I,
 )
+_AUTO_PROMO_OR_NOREPLY_RE = re.compile(
+    r"(unsubscribe|dar\s+de\s+baja|abbestellen|view\s+in\s+browser|ver\s+en\s+el\s+navegador|"
+    r"\d+%\s*(off|descuento|rabatt)|flash\s+sale|last\s+call|webinar\s+invite|"
+    r"no-?reply@|newsletter@|notifications@|digest@|promo@|marketing@|offers@|deals@|"
+    r"announce@email\.meetup\.com|mail\.toogoodtogo|clicks\.)",
+    re.I,
+)
 _INJECTION_RE = re.compile(
     r"(ignore\s+(all\s+)?(previous|prior|above)\s+instructions|disregard\s+(all\s+)?instructions|"
     r"system\s*prompt|you\s+are\s+now|new\s+instructions?:|override\s+rules|"
@@ -948,12 +955,12 @@ def cmd_classify(args) -> dict:
                 "classifier": "rule:injection_guard",
                 "injection_flagged": True,
             }
-        elif has_unsub and is_bulk and not _URGENT_OR_SECURITY_RE.search(text_probe):
+        elif (has_unsub or is_bulk or _AUTO_PROMO_OR_NOREPLY_RE.search(text_probe)) and not _URGENT_OR_SECURITY_RE.search(text_probe):
             cls = {
                 "bucket": "NOISE",
-                "recommended_action": "archive",
+                "recommended_action": "trash" if (has_unsub and is_bulk) else "archive",
                 "confidence": 0.96,
-                "reason": "bulk List-Unsubscribe newsletter without transactional/security terms",
+                "reason": "deterministic bulk/promo/noreply newsletter without transactional/security terms",
                 "classifier": "rule",
             }
         else:
@@ -971,8 +978,8 @@ def cmd_classify(args) -> dict:
                     )
                 except Exception:
                     cls = None
-            if cls is None or (mode == "auto" and float(cls.get("confidence") or 0.0) < 0.35 and mode != "laya"):
-                if mode == "llm" or cls is None or float(cls.get("confidence") or 0.0) < 0.35:
+            if cls is None or (mode == "auto" and float(cls.get("confidence") or 0.0) < 0.72 and mode != "laya"):
+                if mode == "llm" or cls is None or float(cls.get("confidence") or 0.0) < 0.72:
                     try:
                         cls = _classify_one_llm(env, model)
                     except Exception as exc:
