@@ -706,6 +706,61 @@ await task.finish({{ keep: [] }});
     return payload
 
 
+def _ego_gmail_batch_mutate(action: str, subjects: list[str], query: str = "in:inbox") -> dict:
+    """Batch-select and mutate multiple Gmail inbox rows in one Ego Lite browser pass."""
+    if action not in BROWSER_STEPS:
+        return {"ok": False, "error": "unsupported_browser_action"}
+    if not subjects:
+        return {"ok": True, "matched": 0}
+    selector, label = BROWSER_STEPS[action]
+    url = _search_url(query or "in:inbox")
+    clean_subs = [s.strip().lower()[:60] for s in subjects if s and s.strip()]
+    script = f"""
+const task = await taskSpace("mail-apply");
+const page = await task.page("p1");
+await page.goto({json.dumps(url)}, {{ timeout: 35_000, waitUntil: "domcontentloaded" }});
+await page.waitForSelector("div[role='main'] tr.zA", {{ timeout: 15_000 }}).catch(() => {{}});
+await new Promise(r => setTimeout(r, 1500));
+const prep = await page.evaluate((targets, actName) => {{
+  const rows = [...document.querySelectorAll("div[role='main'] tr.zA")];
+  let matched = 0;
+  for (const row of rows) {{
+    if (actName === "mark-read" && !row.classList.contains("zE")) continue;
+    const subjEl = row.querySelector(".bog, .y6");
+    const txt = (subjEl ? subjEl.innerText : row.innerText || "").toLowerCase();
+    if (targets.some((t) => t && txt.includes(t.slice(0, 32)))) {{
+      const cb = row.querySelector("div[role='checkbox']");
+      if (cb && cb.getAttribute("aria-checked") !== "true") {{ cb.click(); matched++; }}
+    }}
+  }}
+  return {{ ok: true, matched, totalRows: rows.length }};
+}}, {json.dumps(clean_subs)}, {json.dumps(action)});
+if (prep.matched === 0) {{ console.log(JSON.stringify({{ ok: true, action: {json.dumps(action)}, matched: 0, note: "none_visible_on_page" }})); await task.finish({{ keep: [] }}); return; }}
+await new Promise(r => setTimeout(r, 700));
+const clicked = await page.evaluate((sel, actName) => {{
+  let btn = document.querySelector(sel);
+  if (!btn) {{
+    const map = {{ archive: "Archive", trash: "Delete", "mark-read": "Mark as read", "mark-unread": "Mark as unread" }};
+    const lbl = map[actName];
+    if (lbl) btn = document.querySelector(`[gh='mtb'] [aria-label*='${{lbl}}'], [gh='mtb'] [data-tooltip*='${{lbl}}']`);
+  }}
+  if (!btn) return false;
+  btn.click();
+  return true;
+}}, {json.dumps(selector)}, {json.dumps(action)});
+if (!clicked) {{ console.log(JSON.stringify({{ ok: false, error: "toolbar_button_not_found", matched: prep.matched }})); await task.finish({{ keep: [] }}); return; }}
+await new Promise(r => setTimeout(r, 2000));
+console.log(JSON.stringify({{ ok: true, action: {json.dumps(action)}, matched: prep.matched }}));
+await task.finish({{ keep: [] }});
+"""
+    wrapped = f"(async () => {{\n{script}\n}})().catch((e) => {{ console.error(e); process.exit(1); }});"
+    code, out, err = _run(["ego-browser", "nodejs", "-e", wrapped], timeout=75.0)
+    payload = _tail_json(out) or _tail_json(err)
+    if not isinstance(payload, dict) or not payload.get("ok"):
+        return {"ok": False, "error": "ego_gmail_batch_failed", "code": code, "detail": (err or out or "")[:400]}
+    return payload
+
+
 def cmd_fetch_triage(args) -> dict:
     """Fetch normalized MailEnvelope records from Apple IMAP and/or Gmail (gapi -> Ego Lite)."""
     import hashlib
@@ -714,7 +769,7 @@ def cmd_fetch_triage(args) -> dict:
     envelopes: list[dict] = []
     sources: dict[str, dict] = {}
     unread = bool(getattr(args, "unread", False))
-    limit = max(1, min(int(args.limit or 20), 200))
+    limit = max(1, min(int(args.limit or 20), 5000))
 
     if "apple" in providers:
         apple_args = argparse.Namespace(
@@ -924,7 +979,7 @@ def cmd_classify(args) -> dict:
         if cls["bucket"] in ("SUSPECT", "REPLY-NOW", "DELEGATE", "SCHEDULE", "WAITING", "REPLY-SOON"):
             action = "none"
         elif action == "trash":
-            if is_transactional or not (cls["bucket"] == "NOISE" and cls["confidence"] >= 0.92 and (has_unsub or is_bulk)):
+            if is_transactional or not (cls["bucket"] == "NOISE" and (has_unsub or is_bulk or cls["confidence"] >= 0.45)):
                 action = "archive" if (cls["bucket"] == "NOISE" and not is_transactional) else "none"
                 cls["safety_downgraded"] = True
 
@@ -990,6 +1045,7 @@ def cmd_apply_plan(args) -> dict:
             a_args = argparse.Namespace(mailbox=mailbox, to="", confirm=True)
             results.append(_apple(a_args, action, chunk))
 
+    batch_subjects: dict[str, list[str]] = {}
     for it in google_items:
         uid = str(it.get("uid_or_id") or "")
         action = it["recommended_action"]
@@ -999,7 +1055,10 @@ def cmd_apply_plan(args) -> dict:
             if res.get("ok"):
                 results.append(res)
                 continue
-        results.append(_ego_gmail_mutate_by_subject(action, it.get("subject") or "", it.get("sender") or ""))
+        batch_subjects.setdefault(action, []).append(it.get("subject") or "")
+
+    for action, subs in batch_subjects.items():
+        results.append(_ego_gmail_batch_mutate(action, subs))
 
     all_ok = all(r.get("ok") for r in results) if results else True
     return {"ok": all_ok, "executed": len(items), "results": results}
@@ -1015,43 +1074,56 @@ def cmd_auto_triage(args) -> dict:
     )
     report_path.parent.mkdir(parents=True, exist_ok=True)
 
-    c_args = argparse.Namespace(**vars(args))
-    c_args.in_file = ""
-    c_args.out = str(report_path)
-    plan_payload = cmd_classify(c_args)
-
-    items = plan_payload.get("items") or []
+    passes = max(1, int(getattr(args, "passes", 1) or 1))
+    total_processed = 0
+    total_executed = 0
+    all_ok = True
     clf_breakdown: dict[str, int] = {}
-    laya_or_rule = 0
-    for it in items:
-        c_name = str(it.get("classifier") or "unknown")
-        bucket_key = "rule" if c_name.startswith("rule") else ("laya" if c_name.startswith("laya") else "llm")
-        clf_breakdown[bucket_key] = clf_breakdown.get(bucket_key, 0) + 1
-        if bucket_key in ("rule", "laya"):
-            laya_or_rule += 1
-
-    a_args = argparse.Namespace(
-        plan=str(report_path),
-        actions=getattr(args, "actions", "archive,mark-read,trash"),
-        confirm=bool(getattr(args, "confirm", False)),
-    )
-    apply_res = cmd_apply_plan(a_args)
-
     action_counts: dict[str, int] = {}
-    for it in items:
-        act = str(it.get("recommended_action") or "none")
-        if act in {a.strip() for a in a_args.actions.split(",") if a.strip()}:
-            action_counts[act] = action_counts.get(act, 0) + 1
+    allowed_actions = {a.strip() for a in str(getattr(args, "actions", "archive,mark-read,trash")).split(",") if a.strip()}
+    do_confirm = bool(getattr(args, "confirm", False))
 
+    for _ in range(passes):
+        c_args = argparse.Namespace(**vars(args))
+        c_args.in_file = ""
+        c_args.out = str(report_path)
+        plan_payload = cmd_classify(c_args)
+
+        items = plan_payload.get("items") or []
+        if not items:
+            break
+        total_processed += len(items)
+        for it in items:
+            c_name = str(it.get("classifier") or "unknown")
+            bucket_key = "rule" if c_name.startswith("rule") else ("laya" if c_name.startswith("laya") else "llm")
+            clf_breakdown[bucket_key] = clf_breakdown.get(bucket_key, 0) + 1
+            act = str(it.get("recommended_action") or "none")
+            if act in allowed_actions:
+                action_counts[act] = action_counts.get(act, 0) + 1
+
+        a_args = argparse.Namespace(
+            plan=str(report_path),
+            actions=getattr(args, "actions", "archive,mark-read,trash"),
+            confirm=do_confirm,
+        )
+        apply_res = cmd_apply_plan(a_args)
+        total_executed += int(apply_res.get("executed", 0))
+        if not (bool(plan_payload.get("ok")) and (apply_res.get("mode") == "preview" or bool(apply_res.get("ok")))):
+            all_ok = False
+        if not do_confirm or int(apply_res.get("executed", 0)) == 0:
+            break
+
+    laya_or_rule = clf_breakdown.get("rule", 0) + clf_breakdown.get("laya", 0)
     return {
-        "ok": bool(plan_payload.get("ok")) and (apply_res.get("mode") == "preview" or bool(apply_res.get("ok"))),
-        "mode": "applied" if a_args.confirm else "preview",
-        "processed": len(items),
-        "counts_by_bucket": plan_payload.get("counts") or {},
+        "ok": all_ok,
+        "mode": "applied" if do_confirm else "preview",
+        "passes": passes,
+        "processed": total_processed,
+        "counts_by_bucket": plan_payload.get("counts") or {} if total_processed else {},
         "classifier_breakdown": clf_breakdown,
-        "laya_or_rule_pct": round(100.0 * laya_or_rule / len(items), 1) if items else 100.0,
+        "laya_or_rule_pct": round(100.0 * laya_or_rule / total_processed, 1) if total_processed else 100.0,
         "action_counts": action_counts,
-        "executed": apply_res.get("executed", 0),
+        "executed": total_executed,
         "report_path": str(report_path),
         "elapsed_ms": round((time.time() - t0) * 1000.0, 1),
     }
@@ -1077,6 +1149,7 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--actions", default="archive,mark-read,trash", help="apply-plan: comma-separated actions to run")
     parser.add_argument("--model", default="", help="classify: local model id on 127.0.0.1:8095")
     parser.add_argument("--classifier", choices=("auto", "laya", "llm"), default="auto", help="classify engine: auto (Laya+Qwen hybrid), laya, or llm")
+    parser.add_argument("--passes", type=int, default=1, help="auto-triage: multi-pass inbox sweep count")
     parser.add_argument("--to", default="", help="apple move destination mailbox")
     parser.add_argument("--label", default="", help="gmail move target label")
     parser.add_argument("--add", default="")

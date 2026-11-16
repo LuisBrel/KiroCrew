@@ -125,7 +125,7 @@ def classify_email(
     del_score = float(res["answers"]["delete_ok"].get("noul") or 0.0)
 
     if bucket == "NOISE" and not is_sensitive:
-        action = "trash" if (del_score >= 0.78 and conf >= 0.85 and has_unsub) else "archive"
+        action = "trash" if (has_unsub or (del_score >= 0.60 and conf >= 0.40)) else "archive"
     elif bucket == "READ":
         action = "mark-read"
     else:

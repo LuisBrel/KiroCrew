@@ -39,7 +39,7 @@ ENROLL_COMMANDS = {
 }
 
 # Hard safety caps (inherited from the retired MCP design)
-MAX_MAIL_RESULTS = 200
+MAX_MAIL_RESULTS = 5000
 MAX_NOTE_RESULTS = 50
 MAX_REMINDER_RESULTS = 100
 MAX_EVENT_RESULTS = 100
