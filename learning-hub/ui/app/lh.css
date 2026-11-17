@@ -784,3 +784,27 @@
 
 .lh-reader .role-howto { margin: 18px 0; padding: 16px 18px; border: 1px solid var(--lh-border); border-left: 4px solid var(--lh-accent); border-radius: var(--lh-r-md); background: var(--lh-bg); }
 .lh-reader .role-howto .lst { margin-top: 10px; }
+.lh-reader .role-recognition,
+.lh-reader .role-alternatives,
+.lh-reader .role-notes,
+.lh-reader .role-exam-phrasing {
+  margin: 18px 0;
+  padding: 16px 18px;
+  border: 1px solid var(--lh-border);
+  border-left: 4px solid var(--lh-accent);
+  border-radius: var(--lh-r-md);
+  background: var(--lh-bg);
+}
+.lh-reader .role-recognition .lst,
+.lh-reader .role-alternatives .lst,
+.lh-reader .role-exam-phrasing .lst {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--lh-border);
+}
+.lh-reader .role-recognition .lst:first-of-type,
+.lh-reader .role-alternatives .lst:first-of-type,
+.lh-reader .role-exam-phrasing .lst:first-of-type {
+  border-top: none;
+  padding-top: 0;
+}

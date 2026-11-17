@@ -201,7 +201,59 @@
           "title": "How to apply commutativity, associativity, and distributivity without altering expression value",
           "steps": []
         }
-      ]
+      ],
+      "recognition_signals": [
+        {
+          "clue": "Chained +, -, ×, ÷ without variables",
+          "meaning": "Pure arithmetic evaluation",
+          "action": "Check operation hierarchy and use distributive splits for mental speed"
+        },
+        {
+          "clue": "Words like 'in total', 'difference', 'per item', 'split equally'",
+          "meaning": "Arithmetic translation from context",
+          "action": "Write units on every quantity before computing"
+        },
+        {
+          "clue": "Compare numbers or place on $\\mathbb{N}, \\mathbb{Z}, \\mathbb{Q}, \\mathbb{R}$",
+          "meaning": "Number-set classification & ordering",
+          "action": "Check sign, fraction/decimal form, and non-terminating/non-repeating decimals"
+        }
+      ],
+      "alternative_methods": [
+        {
+          "method": "Distributive mental split",
+          "formula": "$a(b+c) = ab + ac$",
+          "when_to_use": "Multiplying 2-digit numbers mentally (e.g. $24 \\times 15 = 24 \\times 10 + 24 \\times 5$)",
+          "vs_other": "Faster and less error-prone than stacked long multiplication"
+        },
+        {
+          "method": "Compensation / rounding",
+          "formula": "$a + 99 = a + 100 - 1$",
+          "when_to_use": "Numbers near a power of 10",
+          "vs_other": "Avoids carry-digit slips"
+        }
+      ],
+      "notes": [
+        "Always check reasonableness by estimating order of magnitude first.",
+        "Division by $0$ is strictly undefined in all of $\\mathbb{R}$."
+      ],
+      "exam_phrasing_guide": {
+        "easy": {
+          "sample_phrasing": "Compute $24 \\times 15 - 180 \\div 6$ without a calculator.",
+          "what_they_ask": "Exact arithmetic value using order & distributive splits.",
+          "expected_steps": "Evaluate $24 \\times 15 = 360$ and $180 \\div 6 = 30$, then subtract: $330$."
+        },
+        "medium": {
+          "sample_phrasing": "Classify $-\\frac{12}{4}, \\sqrt{5}, 0.333\\dots$ into $\\mathbb{N}, \\mathbb{Z}, \\mathbb{Q}, \\mathbb{R}$ and order them.",
+          "what_they_ask": "Simplify first, then place in nested number sets.",
+          "expected_steps": "$-12/4 = -3 \\in \\mathbb{Z} \\subset \\mathbb{Q} \\subset \\mathbb{R}$; $0.\\overline{3} = 1/3 \\in \\mathbb{Q}$; $\\sqrt{5} \\in \\mathbb{R} \\setminus \\mathbb{Q}$."
+        },
+        "hard": {
+          "sample_phrasing": "Show that for $0 < a < b$, $\\frac{1}{a} > \\frac{1}{b} > 0$, and use it to bound $\\frac{1}{n+1} < \\frac{1}{n}$.",
+          "what_they_ask": "Justify reciprocal inequality reversal for Analysis sequences.",
+          "expected_steps": "Divide $0 < a < b$ by $ab > 0$ to obtain $\\frac{1}{b} < \\frac{1}{a}$."
+        }
+      }
     },
     {
       "id": "P0.2",
@@ -389,7 +441,59 @@
           "title": "How to substitute negative numbers or algebraic expressions into functions using protective parentheses",
           "steps": []
         }
-      ]
+      ],
+      "recognition_signals": [
+        {
+          "clue": "Long expression with mixed $+, -, \\times, \\div$, exponents, and brackets",
+          "meaning": "Strict PEMDAS/BODMAS hierarchy",
+          "action": "Evaluate innermost grouping first, then exponents, then $\\times/\\div$ left-to-right, then $+/-$ left-to-right"
+        },
+        {
+          "clue": "Fraction bar $\\frac{A+B}{C+D}$ or radical $\\sqrt{A+B}$",
+          "meaning": "Implicit grouping symbols",
+          "action": "Wrap numerator, denominator, and radicand in invisible parentheses before simplifying"
+        },
+        {
+          "clue": "$-a^2$ vs $(-a)^2$",
+          "meaning": "Exponent binds tighter than unary minus",
+          "action": "Evaluate $a^2$ first for $-a^2$; include the minus sign inside the base only when parenthesized"
+        }
+      ],
+      "alternative_methods": [
+        {
+          "method": "Tree / underline pass",
+          "formula": "$(G) \\to E \\to (\\times,\\div)_{L\\to R} \\to (+,-)_{L\\to R}$",
+          "when_to_use": "Nested expressions with 4+ operations",
+          "vs_other": "Prevents left-to-right tie-break errors on $\\div$ before $\\times$"
+        },
+        {
+          "method": "Explicit parenthesis insertion",
+          "formula": "$-x^2 = -(x^2)$",
+          "when_to_use": "Substituting negative numbers into $f(x)$ or sequences $a_{n+1}$",
+          "vs_other": "Eliminates the #1 substitution sign bug"
+        }
+      ],
+      "notes": [
+        "$\\times$ and $\\div$ have EQUAL priority — always go left to right.",
+        "When substituting $x = -2$ into $x^2 - 3x$, ALWAYS write $(-2)^2 - 3(-2)$."
+      ],
+      "exam_phrasing_guide": {
+        "easy": {
+          "sample_phrasing": "Evaluate $18 - 6 \\div 2 \\times 3 + 4$.",
+          "what_they_ask": "Test left-to-right tie-break between $\\div$ and $\\times$.",
+          "expected_steps": "$6 \\div 2 = 3 \\to 3 \\times 3 = 9 \\to 18 - 9 + 4 = 13$."
+        },
+        "medium": {
+          "sample_phrasing": "Evaluate $\\frac{3(-2)^2 - (-2)^3}{4 - 2 \\cdot 3}$.",
+          "what_they_ask": "Implicit fraction-bar grouping + negative powers.",
+          "expected_steps": "Numerator: $3(4) - (-8) = 20$. Denominator: $4 - 6 = -2$. Quotient: $-10$."
+        },
+        "hard": {
+          "sample_phrasing": "Substitute $n+1$ into $a_n = \\frac{2n-1}{n^2+1}$ and simplify.",
+          "what_they_ask": "Parenthesizing $n+1$ everywhere $n$ appears.",
+          "expected_steps": "$a_{n+1} = \\frac{2(n+1)-1}{(n+1)^2+1} = \\frac{2n+1}{n^2+2n+2}$."
+        }
+      }
     },
     {
       "id": "P0.3",
@@ -598,7 +702,59 @@
           "title": "How to bound sums in Analysis limit proofs using the Triangle Inequality $|a + b| \\le |a| + |b|$",
           "steps": []
         }
-      ]
+      ],
+      "recognition_signals": [
+        {
+          "clue": "Subtracting a negative $a - (-b)$ or minus before a bracket $-(x - y)$",
+          "meaning": "Additive inverse / sign distribution",
+          "action": "Flip every term's sign inside the bracket: $-x + y$"
+        },
+        {
+          "clue": "Absolute value $|x - L| < \\varepsilon$",
+          "meaning": "Distance / neighborhood around $L$",
+          "action": "Unpack into $L - \\varepsilon < x < L + \\varepsilon$"
+        },
+        {
+          "clue": "Alternating sign $(-1)^n$",
+          "meaning": "Parity-dependent sign oscillation",
+          "action": "Split into even $n=2k$ ($+1$) and odd $n=2k+1$ ($-1$) cases"
+        }
+      ],
+      "alternative_methods": [
+        {
+          "method": "Number-line distance",
+          "formula": "$d(a,b) = |a-b|$",
+          "when_to_use": "Inequalities $|x - c| < r$",
+          "vs_other": "Faster and more intuitive than piecewise case-splitting"
+        },
+        {
+          "method": "Piecewise definition",
+          "formula": "$|u| = u \\text{ if } u \\ge 0, \\text{ else } -u$",
+          "when_to_use": "Algebraic equations or integrals involving $|x|$",
+          "vs_other": "Required when $u$ changes sign inside the domain"
+        }
+      ],
+      "notes": [
+        "Triangle inequality $|a + b| \\le |a| + |b|$ is used in almost every Analysis convergence proof.",
+        "Even number of negatives in a product $\\implies +$; odd number $\\implies -$."
+      ],
+      "exam_phrasing_guide": {
+        "easy": {
+          "sample_phrasing": "Evaluate $-3^2 + (-3)^2 - (-4)$.",
+          "what_they_ask": "Distinguish $-3^2$ from $(-3)^2$ and double negative.",
+          "expected_steps": "$-9 + 9 + 4 = 4$."
+        },
+        "medium": {
+          "sample_phrasing": "Solve $|2x - 5| < 3$ and express the solution as an interval.",
+          "what_they_ask": "Unpack absolute value inequality.",
+          "expected_steps": "$-3 < 2x - 5 < 3 \\implies 2 < 2x < 8 \\implies (1, 4)$."
+        },
+        "hard": {
+          "sample_phrasing": "Show that $|a_n - L| < \\varepsilon$ implies $|a_n| < |L| + \\varepsilon$.",
+          "what_they_ask": "Apply the triangle inequality to bound a convergent sequence.",
+          "expected_steps": "$|a_n| = |(a_n - L) + L| \\le |a_n - L| + |L| < \\varepsilon + |L|$."
+        }
+      }
     },
     {
       "id": "P0.4",
@@ -802,7 +958,54 @@
             "Verify: Divide your LCM by each original denominator to confirm that every quotient is a clean whole number or polynomial with no leftover fraction."
           ]
         }
-      ]
+      ],
+      "recognition_signals": [
+        {
+          "clue": "Large fraction $\\frac{84}{126}$ or common denominator needed",
+          "meaning": "GCF / LCM via prime factorization",
+          "action": "Factor numerator and denominator into primes or use divisibility rules"
+        },
+        {
+          "clue": "Polynomial or integer factor pairs $ab = c$",
+          "meaning": "Factor decomposition",
+          "action": "List factor pairs systematically from $1$ up to $\\sqrt{c}$"
+        }
+      ],
+      "alternative_methods": [
+        {
+          "method": "Prime-factorization GCF/LCM",
+          "formula": "$\\gcd$ = min powers; $\\text{lcm}$ = max powers",
+          "when_to_use": "2 or more medium/large integers",
+          "vs_other": "More reliable than guessing common divisors"
+        },
+        {
+          "method": "Euclidean algorithm",
+          "formula": "$\\gcd(a,b) = \\gcd(b, a \\bmod b)$",
+          "when_to_use": "Large numbers that are hard to factor",
+          "vs_other": "Finds $\\gcd$ in a few divisions without factoring"
+        }
+      ],
+      "notes": [
+        "Divisibility by $3$ or $9$: sum of digits is divisible by $3$ or $9$.",
+        "Always check $\\gcd(a,b) \\cdot \\text{lcm}(a,b) = a \\cdot b$."
+      ],
+      "exam_phrasing_guide": {
+        "easy": {
+          "sample_phrasing": "Find $\\gcd(36, 48)$ and $\\text{lcm}(36, 48)$.",
+          "what_they_ask": "Prime factorize and extract min/max exponents.",
+          "expected_steps": "$36 = 2^2 \\cdot 3^2$, $48 = 2^4 \\cdot 3 \\implies \\gcd = 12, \\text{lcm} = 144$."
+        },
+        "medium": {
+          "sample_phrasing": "Reduce $\\frac{210}{315}$ to lowest terms.",
+          "what_they_ask": "Cancel shared prime factors.",
+          "expected_steps": "$210 = 2 \\cdot 3 \\cdot 5 \\cdot 7$, $315 = 3^2 \\cdot 5 \\cdot 7 \\implies \\frac{2}{3}$."
+        },
+        "hard": {
+          "sample_phrasing": "Combine $\\frac{1}{12n} + \\frac{1}{18n^2}$ over its least common denominator.",
+          "what_they_ask": "Extend integer LCM to algebraic terms.",
+          "expected_steps": "$\\text{lcm}(12n, 18n^2) = 36n^2 \\implies \\frac{3n + 2}{36n^2}$."
+        }
+      }
     },
     {
       "id": "P0.5",
@@ -1007,7 +1210,54 @@
             "Verify: Confirm that no remaining factor on top shares a divisor with any remaining factor on the bottom."
           ]
         }
-      ]
+      ],
+      "recognition_signals": [
+        {
+          "clue": "Sum or difference of fractions $\\frac{A}{B} \\pm \\frac{C}{D}$",
+          "meaning": "Common denominator required",
+          "action": "Find LCD, scale numerators, combine over single denominator, then simplify"
+        },
+        {
+          "clue": "Expression $\\frac{x+a}{x}$",
+          "meaning": "Sum in numerator, NOT a product",
+          "action": "NEVER cancel $x$; split as $1 + \\frac{a}{x}$ if needed"
+        }
+      ],
+      "alternative_methods": [
+        {
+          "method": "LCD scaling",
+          "formula": "Scale each fraction to $\\text{lcm}(b,d)$",
+          "when_to_use": "Denominators share factors (e.g. $6$ and $8$)",
+          "vs_other": "Keeps numbers smaller than cross-multiplying $bd$"
+        },
+        {
+          "method": "Cross-multiplication shortcut",
+          "formula": "$\\frac{a}{b} \\pm \\frac{c}{d} = \\frac{ad \\pm bc}{bd}$",
+          "when_to_use": "Symbolic algebraic fractions $\\frac{1}{n} - \\frac{1}{n+1}$",
+          "vs_other": "Instant and clean for coprime denominators"
+        }
+      ],
+      "notes": [
+        "Cancel FACTORS only, NEVER terms separated by $+$ or $-$.",
+        "For multiplying fractions, cross-cancel BEFORE multiplying."
+      ],
+      "exam_phrasing_guide": {
+        "easy": {
+          "sample_phrasing": "Compute $\\frac{5}{6} - \\frac{3}{8}$ in lowest terms.",
+          "what_they_ask": "Find LCD ($24$) and subtract.",
+          "expected_steps": "$\\frac{20}{24} - \\frac{9}{24} = \\frac{11}{24}$."
+        },
+        "medium": {
+          "sample_phrasing": "Simplify $\\frac{1}{n} - \\frac{1}{n+1}$ into a single fraction.",
+          "what_they_ask": "Telescoping difference used in Unit 1 series.",
+          "expected_steps": "$\\frac{(n+1) - n}{n(n+1)} = \\frac{1}{n(n+1)}$."
+        },
+        "hard": {
+          "sample_phrasing": "Simplify $\\frac{x^2 - 9}{x^2 - 3x}$ and state the excluded values of $x$.",
+          "what_they_ask": "Factor numerator & denominator first, state domain before cancelling.",
+          "expected_steps": "$\\frac{(x-3)(x+3)}{x(x-3)} = \\frac{x+3}{x}$ for $x \\neq 0, 3$."
+        }
+      }
     },
     {
       "id": "P0.5.division",
@@ -1213,7 +1463,54 @@
             "Verify: Confirm you multiplied EVERY term (including whole numbers that didn't originally have a fraction bar) by the LCD."
           ]
         }
-      ]
+      ],
+      "recognition_signals": [
+        {
+          "clue": "Division $\\frac{a}{b} \\div \\frac{c}{d}$ or tall stacked fraction $\\frac{A/B}{C/D}$",
+          "meaning": "Fraction division / compound fraction",
+          "action": "Multiply by the reciprocal of the divisor (check divisor $\\neq 0$)"
+        },
+        {
+          "clue": "Difference quotient $\\frac{\\frac{1}{x+h} - \\frac{1}{x}}{h}$",
+          "meaning": "Compound fraction in Calculus derivatives",
+          "action": "Multiply top and bottom by the global LCD $x(x+h)$"
+        }
+      ],
+      "alternative_methods": [
+        {
+          "method": "Keep-Change-Flip",
+          "formula": "$\\frac{a}{b} \\div \\frac{c}{d} = \\frac{a}{b} \\cdot \\frac{d}{c}$",
+          "when_to_use": "Single fraction divided by single fraction",
+          "vs_other": "Simplest 1-step transformation"
+        },
+        {
+          "method": "Global LCD clearing",
+          "formula": "Multiply numerator & denominator by $\\text{lcm}$ of inner denominators",
+          "when_to_use": "Difference quotients $\\frac{1/(x+h) - 1/x}{h}$ with sums/differences",
+          "vs_other": "Clears all inner fractions in one line"
+        }
+      ],
+      "notes": [
+        "Always verify fraction division by multiplying your answer back by the divisor.",
+        "Never flip the FIRST fraction—only flip the divisor."
+      ],
+      "exam_phrasing_guide": {
+        "easy": {
+          "sample_phrasing": "Compute $\\frac{3}{4} \\div \\frac{1}{2}$ and check your answer.",
+          "what_they_ask": "Reciprocal multiplication + inverse check.",
+          "expected_steps": "$\\frac{3}{4} \\cdot 2 = \\frac{3}{2}$. Check: $\\frac{3}{2} \\cdot \\frac{1}{2} = \\frac{3}{4}$."
+        },
+        "medium": {
+          "sample_phrasing": "Simplify the compound fraction $\\frac{\\frac{2}{3} + \\frac{1}{6}}{\\frac{5}{4}}$.",
+          "what_they_ask": "Combine numerator first, then divide by $\\frac{5}{4}$.",
+          "expected_steps": "Numerator $= \\frac{5}{6}$; $\\frac{5}{6} \\cdot \\frac{4}{5} = \\frac{2}{3}$."
+        },
+        "hard": {
+          "sample_phrasing": "Simplify $\\frac{\\frac{1}{a+h} - \\frac{1}{a}}{h}$ for $h \\neq 0$.",
+          "what_they_ask": "Unit 3 derivative limit preparation.",
+          "expected_steps": "Multiply top/bottom by $a(a+h)$: $\\frac{a - (a+h)}{h a(a+h)} = \\frac{-1}{a(a+h)}$."
+        }
+      }
     },
     {
       "id": "P0.5.mixed",
@@ -1424,7 +1721,53 @@
             "Verify: Test with $n = 1$: $1 - \\frac{1}{1+1} = 1 - \\frac{1}{2} = \\frac{1}{2}$, which matches $\\frac{1}{1+1} = \\frac{1}{2}$."
           ]
         }
-      ]
+      ],
+      "recognition_signals": [
+        {
+          "clue": "Mixed number $2\\frac{3}{4}$ inside multiplication/division/powers",
+          "meaning": "Mixed notation hides an addition $2 + \\frac{3}{4}$",
+          "action": "Convert to improper fraction $\\frac{11}{4}$ BEFORE multiplying, dividing, or squaring"
+        },
+        {
+          "clue": "Integer plus fraction $k \\pm \\frac{a}{b}$",
+          "meaning": "Write $k = \\frac{k}{1}$",
+          "action": "Rewrite as $\\frac{kb \\pm a}{b}$"
+        }
+      ],
+      "alternative_methods": [
+        {
+          "method": "Improper conversion first",
+          "formula": "$a\\frac{b}{c} = \\frac{ac+b}{c}$",
+          "when_to_use": "Multiplication, division, or exponents",
+          "vs_other": "Avoids the $(2 + 3/4)^2 \\neq 4 + 9/16$ trap"
+        },
+        {
+          "method": "Whole + fraction split",
+          "formula": "$a\\frac{b}{c} + d\\frac{e}{f} = (a+d) + (\\frac{b}{c} + \\frac{e}{f})$",
+          "when_to_use": "Adding/subtracting large mixed numbers",
+          "vs_other": "Keeps numbers small"
+        }
+      ],
+      "notes": [
+        "In university Calculus/Analysis, ALWAYS work in improper fractions, never mixed numbers."
+      ],
+      "exam_phrasing_guide": {
+        "easy": {
+          "sample_phrasing": "Convert $3\\frac{2}{5}$ to an improper fraction and compute $3\\frac{2}{5} \\times \\frac{5}{17}$.",
+          "what_they_ask": "Convert before multiplying.",
+          "expected_steps": "$\\frac{17}{5} \\times \\frac{5}{17} = 1$."
+        },
+        "medium": {
+          "sample_phrasing": "Evaluate $(1 + \\frac{1}{2})^2 - 2\\frac{1}{4}$.",
+          "what_they_ask": "Improper fraction squaring.",
+          "expected_steps": "$(\\frac{3}{2})^2 - \\frac{9}{4} = \\frac{9}{4} - \\frac{9}{4} = 0$."
+        },
+        "hard": {
+          "sample_phrasing": "Simplify $1 - \\frac{1}{1 + \\frac{1}{x}}$ for $x \\neq 0, -1$.",
+          "what_they_ask": "Continued fraction simplification.",
+          "expected_steps": "$1 + \\frac{1}{x} = \\frac{x+1}{x}$, reciprocal is $\\frac{x}{x+1}$, $1 - \\frac{x}{x+1} = \\frac{1}{x+1}$."
+        }
+      }
     },
     {
       "id": "P0.6",
@@ -1613,7 +1956,53 @@
           "title": "How to compute and re-normalize expressions in scientific notation $m \\times 10^k$",
           "steps": []
         }
-      ]
+      ],
+      "recognition_signals": [
+        {
+          "clue": "Very large or very small numbers ($0.00042$, $3.5 \\times 10^{-4}$)",
+          "meaning": "Scientific notation / decimal place shift",
+          "action": "Count decimal shifts carefully: left $\\to$ positive exponent, right $\\to$ negative exponent"
+        },
+        {
+          "clue": "Repeating decimal $0.\\overline{3}$ or $0.\\overline{27}$",
+          "meaning": "Rational number / geometric series",
+          "action": "Use $10^k x - x$ trick to convert to exact fraction"
+        }
+      ],
+      "alternative_methods": [
+        {
+          "method": "Exact fraction conversion",
+          "formula": "$0.125 = \\frac{125}{1000} = \\frac{1}{8}$",
+          "when_to_use": "Exact algebraic/limit proofs",
+          "vs_other": "Prevents rounding drift in multi-step derivations"
+        },
+        {
+          "method": "Power-of-10 shift",
+          "formula": "$a \\times 10^k$",
+          "when_to_use": "Comparing magnitudes or multiplying decimals",
+          "vs_other": "Keeps decimal point alignment clean"
+        }
+      ],
+      "notes": [
+        "Keep exact fractions ($1/3$, $1/7$) in Analysis; only round decimals at the final step if asked."
+      ],
+      "exam_phrasing_guide": {
+        "easy": {
+          "sample_phrasing": "Convert $0.075$ to a reduced fraction and to scientific notation.",
+          "what_they_ask": "Place value + reduction.",
+          "expected_steps": "$\\frac{75}{1000} = \\frac{3}{40}$; $7.5 \\times 10^{-2}$."
+        },
+        "medium": {
+          "sample_phrasing": "Express $0.\\overline{27}$ as a reduced fraction.",
+          "what_they_ask": "Algebraic geometric-series trick.",
+          "expected_steps": "$100x - x = 27 \\implies 99x = 27 \\implies x = \\frac{3}{11}$."
+        },
+        "hard": {
+          "sample_phrasing": "Write $0.\\overline{9} = \\sum_{k=1}^{\\infty} 9 \\cdot 10^{-k}$ and show its sum is $1$.",
+          "what_they_ask": "Bridge repeating decimals to Unit 1 infinite geometric series.",
+          "expected_steps": "$\\frac{0.9}{1 - 0.1} = \\frac{0.9}{0.9} = 1$."
+        }
+      }
     },
     {
       "id": "P0.7",
@@ -1805,7 +2194,47 @@
           "title": "How to recover an unknown original value from a post-change total (reverse percentage)",
           "steps": []
         }
-      ]
+      ],
+      "recognition_signals": [
+        {
+          "clue": "'Increased by $p\\%$' or 'decreased by $p\\%$' twice in a row",
+          "meaning": "Successive multiplicative factors",
+          "action": "Multiply factors $(1 + p_1/100)(1 + p_2/100)$ — NEVER add percentages"
+        },
+        {
+          "clue": "'After a $20\\%$ discount, the price is $80$' (finding original)",
+          "meaning": "Reverse percentage",
+          "action": "Divide by the multiplier $0.80$, do NOT add $20\\%$ of $80$"
+        }
+      ],
+      "alternative_methods": [
+        {
+          "method": "Growth/decay multiplier",
+          "formula": "$\\text{New} = \\text{Old} \\cdot (1 \\pm r)$",
+          "when_to_use": "Sequential percent changes or exponential growth",
+          "vs_other": "Directly bridges to exponential functions $a^t$ in Unit 2"
+        }
+      ],
+      "notes": [
+        "$+20\\%$ followed by $-20\\%$ gives $1.2 \\times 0.8 = 0.96$ (a $4\\%$ net drop, NOT $0\\%$!)."
+      ],
+      "exam_phrasing_guide": {
+        "easy": {
+          "sample_phrasing": "Find $15\\%$ of $240$.",
+          "what_they_ask": "Basic decimal multiplier.",
+          "expected_steps": "$0.15 \\times 240 = 36$."
+        },
+        "medium": {
+          "sample_phrasing": "A quantity increases by $25\\%$ then decreases by $20\\%$. What is the net percentage change?",
+          "what_they_ask": "Compound multiplier check.",
+          "expected_steps": "$1.25 \\times 0.80 = 1.00 \\implies 0\\%$ net change."
+        },
+        "hard": {
+          "sample_phrasing": "Show that $(1 + \\frac{r}{n})^n$ models $n$-step compounding and identify its base in Unit 1.",
+          "what_they_ask": "Connect multipliers to Euler's number $e$.",
+          "expected_steps": "As $n \\to \\infty$ with $r=1$, $(1+1/n)^n \\to e$."
+        }
+      }
     },
     {
       "id": "P0.8",
@@ -2013,7 +2442,53 @@
           "title": "How to translate between exponential equations $b^y = x$ and logarithmic form $y = \\log_b(x)$ and apply the three log laws",
           "steps": []
         }
-      ]
+      ],
+      "recognition_signals": [
+        {
+          "clue": "Negative exponent $x^{-n}$ or base in denominator $\\frac{1}{x^n}$",
+          "meaning": "Reciprocal power",
+          "action": "Flip across the fraction bar and make exponent positive (check base $\\neq 0$)"
+        },
+        {
+          "clue": "$(a + b)^2$ or $(x + h)^2$",
+          "meaning": "Power of a sum",
+          "action": "Expand $(a+b)(a+b) = a^2 + 2ab + b^2$ — NEVER distribute the exponent over $+$"
+        },
+        {
+          "clue": "$2^{n+1}$ vs $2^n$",
+          "meaning": "Index-shifted power in sequences/series",
+          "action": "Split $2^{n+1} = 2 \\cdot 2^n$ to cancel $2^n$"
+        }
+      ],
+      "alternative_methods": [
+        {
+          "method": "Convert to negative exponents",
+          "formula": "$\\frac{1}{x^n} = x^{-n}$",
+          "when_to_use": "Before differentiating with the Power Rule in Unit 3",
+          "vs_other": "Avoids needing the Quotient Rule on simple reciprocals"
+        }
+      ],
+      "notes": [
+        "A negative exponent NEVER makes a positive base negative: $2^{-3} = \\frac{1}{8} > 0$.",
+        "For $a > 0$, $\\log_b(a^k) = k \\log_b(a)$ (used in Unit 2 & growth rates)."
+      ],
+      "exam_phrasing_guide": {
+        "easy": {
+          "sample_phrasing": "Simplify $(2x^{-2})^3 \\cdot x^4$ with positive exponents.",
+          "what_they_ask": "Power-of-product and product laws.",
+          "expected_steps": "$8x^{-6} \\cdot x^4 = 8x^{-2} = \\frac{8}{x^2}$."
+        },
+        "medium": {
+          "sample_phrasing": "Simplify $\\frac{3^{n+1} - 3^n}{3^n}$.",
+          "what_they_ask": "Factor common exponential $3^n$ before cancelling.",
+          "expected_steps": "$\\frac{3^n(3 - 1)}{3^n} = 2$."
+        },
+        "hard": {
+          "sample_phrasing": "Evaluate $\\lim_{n \\to \\infty} \\frac{2^{n+1} + 5}{3 \\cdot 2^n - 1}$.",
+          "what_they_ask": "Divide numerator and denominator by dominant exponential $2^n$.",
+          "expected_steps": "$\\frac{2 + 5/2^n}{3 - 1/2^n} \\to \\frac{2}{3}$."
+        }
+      }
     },
     {
       "id": "P0.9",
@@ -2212,7 +2687,52 @@
           "title": "How to factor out the highest power $n^k$ from inside a radical $\\sqrt{a n^2 + b n + c}$ keeping $\\sqrt{n^2} = |n|$",
           "steps": []
         }
-      ]
+      ],
+      "recognition_signals": [
+        {
+          "clue": "$\\sqrt{x^2}$",
+          "meaning": "Principal square root of a square",
+          "action": "Write $|x|$, NOT $x$ (unless $x \\ge 0$ is given)"
+        },
+        {
+          "clue": "Difference of roots $\\sqrt{a} - \\sqrt{b}$ in $0/0$ limit or denominator",
+          "meaning": "Conjugate pair opportunity",
+          "action": "Multiply top and bottom by $\\sqrt{a} + \\sqrt{b}$ to use $(u-v)(u+v)=u^2-v^2$"
+        },
+        {
+          "clue": "Even root $\\sqrt{g(x)}$",
+          "meaning": "Domain restriction",
+          "action": "Set Step 0 condition $g(x) \\ge 0$"
+        }
+      ],
+      "alternative_methods": [
+        {
+          "method": "Fractional exponents",
+          "formula": "$\\sqrt[n]{x^m} = x^{m/n}$",
+          "when_to_use": "Combining nested roots or preparing for Calculus derivatives/integrals",
+          "vs_other": "Turns radical algebra into standard exponent addition"
+        }
+      ],
+      "notes": [
+        "$\\sqrt{a + b} \\neq \\sqrt{a} + \\sqrt{b}$! Test with $\\sqrt{9 + 16} = 5 \\neq 3 + 4 = 7$."
+      ],
+      "exam_phrasing_guide": {
+        "easy": {
+          "sample_phrasing": "Evaluate $27^{-2/3}$ and simplify $\\sqrt{48}$.",
+          "what_they_ask": "Fractional/negative exponent and perfect-square factoring.",
+          "expected_steps": "$27^{-2/3} = (3)^{-2} = \\frac{1}{9}$; $\\sqrt{16 \\cdot 3} = 4\\sqrt{3}$."
+        },
+        "medium": {
+          "sample_phrasing": "Find the natural domain of $f(x) = \\frac{1}{\\sqrt{2x - 6}}$.",
+          "what_they_ask": "Combine even-root ($\\ge 0$) and nonzero denominator ($\\neq 0$).",
+          "expected_steps": "$2x - 6 > 0 \\implies x > 3$, domain $(3, \\infty)$."
+        },
+        "hard": {
+          "sample_phrasing": "Rationalize the numerator of $\\frac{\\sqrt{x+h} - \\sqrt{x}}{h}$ for $h \\neq 0$.",
+          "what_they_ask": "Conjugate multiplication for Unit 3 derivative of $\\sqrt{x}$.",
+          "expected_steps": "Multiply by $\\frac{\\sqrt{x+h}+\\sqrt{x}}{\\sqrt{x+h}+\\sqrt{x}} \\implies \\frac{1}{\\sqrt{x+h}+\\sqrt{x}}$."
+        }
+      }
     },
     {
       "id": "P0.10",
@@ -2421,7 +2941,47 @@
           "title": "How to expand, re-index, and evaluate Sigma summations $\\sum_{k=m}^{n} a_k$ (including telescoping sums)",
           "steps": []
         }
-      ]
+      ],
+      "recognition_signals": [
+        {
+          "clue": "$\\sum_{k=1}^n a_k$",
+          "meaning": "Sigma summation notation",
+          "action": "Write out the first 3 terms ($k=1,2,3$) and last term ($k=n$) to see the pattern"
+        },
+        {
+          "clue": "Letters $a, c, k$ alongside variable $x$ or $n$",
+          "meaning": "Parameters vs active variable",
+          "action": "Treat parameters as fixed constants when solving for $x$ or taking $n \\to \\infty$"
+        }
+      ],
+      "alternative_methods": [
+        {
+          "method": "Expand-first inspection",
+          "formula": "$\\sum_{k=1}^n (f(k)-f(k+1)) = f(1) - f(n+1)$",
+          "when_to_use": "Unfamiliar sigma sums",
+          "vs_other": "Reveals telescoping cancellations immediately"
+        }
+      ],
+      "notes": [
+        "Like terms must have the EXACT same variable and exponent ($3x^2$ and $5x^2$ combine; $3x^2$ and $5x$ do not)."
+      ],
+      "exam_phrasing_guide": {
+        "easy": {
+          "sample_phrasing": "Expand and evaluate $\\sum_{k=1}^4 (2k - 1)$.",
+          "what_they_ask": "Read sigma bounds and sum terms.",
+          "expected_steps": "$1 + 3 + 5 + 7 = 16$."
+        },
+        "medium": {
+          "sample_phrasing": "Combine like terms in $3x^2 - 2(x - x^2) + 5x$.",
+          "what_they_ask": "Distribute $-2$ carefully, then group powers of $x$.",
+          "expected_steps": "$3x^2 - 2x + 2x^2 + 5x = 5x^2 + 3x$."
+        },
+        "hard": {
+          "sample_phrasing": "Evaluate $\\sum_{k=1}^n \\left(\\frac{1}{k} - \\frac{1}{k+1}\\right)$.",
+          "what_they_ask": "Telescoping sum (Unit 1 Series).",
+          "expected_steps": "$(1 - \\frac{1}{2}) + (\\frac{1}{2} - \\frac{1}{3}) + \\dots + (\\frac{1}{n} - \\frac{1}{n+1}) = 1 - \\frac{1}{n+1}$."
+        }
+      }
     },
     {
       "id": "P0.11",
@@ -2623,7 +3183,58 @@
           "title": "How to complete the square on $ax^2 + bx + c$ for vertex optimization, inverse functions, and integration",
           "steps": []
         }
-      ]
+      ],
+      "recognition_signals": [
+        {
+          "clue": "Common factor in every term (e.g. $2x^3 - 6x^2$)",
+          "meaning": "GCF factoring",
+          "action": "ALWAYS pull out the GCF first before trying anything else"
+        },
+        {
+          "clue": "$A^2 - B^2$",
+          "meaning": "Difference of squares",
+          "action": "Factor immediately as $(A - B)(A + B)$"
+        },
+        {
+          "clue": "$x^2 + bx + c$",
+          "meaning": "Quadratic trinomial",
+          "action": "Look for two numbers with sum $b$ and product $c$, or complete the square"
+        }
+      ],
+      "alternative_methods": [
+        {
+          "method": "GCF + Difference of Squares",
+          "formula": "$A^2 - B^2 = (A-B)(A+B)$",
+          "when_to_use": "Binomials with minus between two squares",
+          "vs_other": "Instant compared to Quadratic Formula"
+        },
+        {
+          "method": "Completing the square",
+          "formula": "$x^2 + bx = (x + \\frac{b}{2})^2 - (\\frac{b}{2})^2$",
+          "when_to_use": "Integrating $\\frac{1}{x^2+bx+c}$ or finding vertex/bounds",
+          "vs_other": "Reveals minimum/maximum and shifts directly"
+        }
+      ],
+      "notes": [
+        "Sum of squares $x^2 + a^2$ ($a > 0$) does NOT factor over $\\mathbb{R}$."
+      ],
+      "exam_phrasing_guide": {
+        "easy": {
+          "sample_phrasing": "Expand $(2x - 3)^2$ and factor $x^2 - 16$.",
+          "what_they_ask": "Binomial square and difference of squares.",
+          "expected_steps": "$4x^2 - 12x + 9$; $(x-4)(x+4)$."
+        },
+        "medium": {
+          "sample_phrasing": "Factor completely: $3x^3 - 12x$.",
+          "what_they_ask": "2-step factoring (GCF then difference of squares).",
+          "expected_steps": "$3x(x^2 - 4) = 3x(x-2)(x+2)$."
+        },
+        "hard": {
+          "sample_phrasing": "Evaluate $\\lim_{x \\to 3} \\frac{x^2 - 9}{x^2 - x - 6}$ by factoring.",
+          "what_they_ask": "Cancel $0/0$ removable factor $(x-3)$.",
+          "expected_steps": "$\\frac{(x-3)(x+3)}{(x-3)(x+2)} \\to \\frac{6}{5}$."
+        }
+      }
     },
     {
       "id": "P0.12",
@@ -2834,7 +3445,58 @@
           "title": "How to solve linear, quadratic, and rational inequalities using a critical-point sign chart",
           "steps": []
         }
-      ]
+      ],
+      "recognition_signals": [
+        {
+          "clue": "Product equal to zero: $(x-2)(x+5) = 0$",
+          "meaning": "Zero-Product Property",
+          "action": "Set each factor $= 0$ (NEVER expand it back out!)"
+        },
+        {
+          "clue": "Variable $x$ in denominator or under $\\sqrt{\\cdot}$",
+          "meaning": "Risk of extraneous roots",
+          "action": "State domain first, solve, and plug every candidate back into the ORIGINAL equation"
+        },
+        {
+          "clue": "Quadratic $ax^2 + bx + c = 0$ that doesn't factor cleanly",
+          "meaning": "General quadratic",
+          "action": "Check discriminant $\\Delta = b^2 - 4ac$ and apply Quadratic Formula"
+        }
+      ],
+      "alternative_methods": [
+        {
+          "method": "Factoring (Zero-Product)",
+          "formula": "$AB = 0 \\iff A=0 \\text{ or } B=0$",
+          "when_to_use": "Equation factors easily over integers",
+          "vs_other": "Fastest and avoids arithmetic errors under radicals"
+        },
+        {
+          "method": "Quadratic Formula",
+          "formula": "$x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$",
+          "when_to_use": "Non-integer roots or finding $\\Delta$ sign",
+          "vs_other": "Works universally for every quadratic"
+        }
+      ],
+      "notes": [
+        "NEVER divide both sides of an equation by a variable expression like $x$ (you silently lose the root $x=0$!). Move terms to one side and factor instead."
+      ],
+      "exam_phrasing_guide": {
+        "easy": {
+          "sample_phrasing": "Solve $3(x - 2) = x + 4$.",
+          "what_they_ask": "Linear isolation + verification.",
+          "expected_steps": "$3x - 6 = x + 4 \\implies 2x = 10 \\implies x = 5$."
+        },
+        "medium": {
+          "sample_phrasing": "Solve $x^2 = 5x$ and $2x^2 - 5x - 3 = 0$.",
+          "what_they_ask": "Factoring without losing $x=0$.",
+          "expected_steps": "$x(x-5)=0 \\implies x \\in \\{0,5\\}$; $(2x+1)(x-3)=0 \\implies x \\in \\{-1/2, 3\\}$."
+        },
+        "hard": {
+          "sample_phrasing": "Find all $x \\in \\mathbb{R}$ satisfying $\\sqrt{x+2} = x$.",
+          "what_they_ask": "Domain + squaring + rejecting extraneous root.",
+          "expected_steps": "$x \\ge 0$ required; $x+2=x^2 \\implies (x-2)(x+1)=0 \\implies x=2$ (reject $x=-1$)."
+        }
+      }
     },
     {
       "id": "P0.13",
@@ -3039,7 +3701,47 @@
           "title": "How to eliminate a secondary variable in Calculus optimization and solid-of-revolution formulas using geometric constraints",
           "steps": []
         }
-      ]
+      ],
+      "recognition_signals": [
+        {
+          "clue": "'Express $y$ in terms of $x$' or 'Solve for $r$'",
+          "meaning": "Formula rearrangement",
+          "action": "Clear denominators, move all target-variable terms to one side, factor out target if it appears twice"
+        },
+        {
+          "clue": "Target variable inside $\\ln(\\cdot)$ or exponent $e^{kt}$",
+          "meaning": "Inverse exponential/logarithm isolation",
+          "action": "Isolate the exponential/log first, then apply $\\ln$ or $e^{(\\cdot)}$"
+        }
+      ],
+      "alternative_methods": [
+        {
+          "method": "Group-and-factor",
+          "formula": "$ay + by = c \\implies y = \\frac{c}{a+b}$",
+          "when_to_use": "Target variable appears in two or more terms",
+          "vs_other": "Only reliable way to isolate a repeated variable"
+        }
+      ],
+      "notes": [
+        "Always note when you divide by a symbolic factor (e.g. $a+b \\neq 0$)."
+      ],
+      "exam_phrasing_guide": {
+        "easy": {
+          "sample_phrasing": "Solve $y = 3x - 7$ for $x$.",
+          "what_they_ask": "2-step inverse function prep.",
+          "expected_steps": "$x = \\frac{y+7}{3}$."
+        },
+        "medium": {
+          "sample_phrasing": "Rearrange $y = \\frac{2x + 1}{x - 3}$ to express $x$ in terms of $y$.",
+          "what_they_ask": "Unit 2 inverse of a rational function.",
+          "expected_steps": "$y(x-3) = 2x+1 \\implies x(y-2) = 3y+1 \\implies x = \\frac{3y+1}{y-2}$ ($y \\neq 2$)."
+        },
+        "hard": {
+          "sample_phrasing": "Solve $\\frac{1}{n^2 + 1} < \\varepsilon$ for $n \\in \\mathbb{N}$ ($\u000barepsilon > 0$).",
+          "what_they_ask": "Reciprocal inequality rearrangement for Unit 1 $N(\\varepsilon)$ proofs.",
+          "expected_steps": "$n^2 + 1 > \\frac{1}{\\varepsilon} \\implies n > \\sqrt{\\frac{1}{\\varepsilon} - 1}$ (for $\\varepsilon < 1$)."
+        }
+      }
     },
     {
       "id": "P0.14",
@@ -3249,7 +3951,52 @@
           "title": "How to convert degrees to radians and evaluate exact trigonometric values on the unit circle",
           "steps": []
         }
-      ]
+      ],
+      "recognition_signals": [
+        {
+          "clue": "Given $f(x)$, asked for $f(a+h)$ or $f(g(x))$",
+          "meaning": "Function composition / difference quotient",
+          "action": "Replace every $x$ with an empty pair of parentheses $()$ first, then drop the input inside"
+        },
+        {
+          "clue": "Two points $(x_1, y_1), (x_2, y_2)$",
+          "meaning": "Linear slope & secant line",
+          "action": "Compute $m = \\frac{y_2 - y_1}{x_2 - x_1}$ (check $x_2 \\neq x_1$)"
+        },
+        {
+          "clue": "Trig angle in degrees or radians",
+          "meaning": "Unit 2 Calculus convention",
+          "action": "ALWAYS convert to radians ($\\pi \\text{ rad} = 180^\\circ$) before differentiating or integrating"
+        }
+      ],
+      "alternative_methods": [
+        {
+          "method": "Point-slope form",
+          "formula": "$y - y_0 = m(x - x_0)$",
+          "when_to_use": "Writing tangent lines in Unit 3 Differential Calculus",
+          "vs_other": "Faster than solving for $b$ in $y = mx + b$"
+        }
+      ],
+      "notes": [
+        "Natural domain checks: (1) denominators $\\neq 0$, (2) even roots $\\ge 0$, (3) log arguments $> 0$."
+      ],
+      "exam_phrasing_guide": {
+        "easy": {
+          "sample_phrasing": "Find the slope and equation of the line through $(1, 3)$ and $(4, 9)$.",
+          "what_they_ask": "Slope formula + point-slope.",
+          "expected_steps": "$m = \\frac{9-3}{4-1} = 2$; $y - 3 = 2(x - 1) \\implies y = 2x + 1$."
+        },
+        "medium": {
+          "sample_phrasing": "For $f(x) = x^2 - 3x$, simplify $\\frac{f(x+h) - f(x)}{h}$ ($h \\neq 0$).",
+          "what_they_ask": "Unit 3 difference quotient.",
+          "expected_steps": "$\\frac{(x^2+2xh+h^2-3x-3h) - (x^2-3x)}{h} = 2x + h - 3$."
+        },
+        "hard": {
+          "sample_phrasing": "Find the natural domain of $f(x) = \\ln(4 - x^2)$.",
+          "what_they_ask": "Strict log domain + quadratic inequality sign chart.",
+          "expected_steps": "$4 - x^2 > 0 \\implies (2-x)(2+x) > 0 \\implies (-2, 2)$."
+        }
+      }
     },
     {
       "id": "P0.15",
@@ -3446,7 +4193,42 @@
           "title": "How to execute a full Step-0 Domain & Sign Audit before simplifying limits, difference quotients, or differential equations",
           "steps": []
         }
-      ]
+      ],
+      "recognition_signals": [
+        {
+          "clue": "Multi-step expression mixing fractions, roots, exponents, and equations",
+          "meaning": "Synthesis / exam-readiness problem",
+          "action": "Run Step 0 domain check, simplify inner groupings, isolate/factor, and verify the result"
+        }
+      ],
+      "alternative_methods": [
+        {
+          "method": "4-Stage Exam Checklist",
+          "formula": "Step 0 Domain $\\to$ Simplify $\\to$ Solve/Factor $\\to$ Inverse Check",
+          "when_to_use": "Any unfamiliar multi-part Calculus or Analysis problem",
+          "vs_other": "Prevents skipped conditions and lost points"
+        }
+      ],
+      "notes": [
+        "Full-credit exam sheets show ONE legal operation per line and box the final answer with domain conditions."
+      ],
+      "exam_phrasing_guide": {
+        "easy": {
+          "sample_phrasing": "Simplify $\\frac{x^2 - 4}{x^2 + 2x} \\div \\frac{x - 2}{x}$ and state excluded values.",
+          "what_they_ask": "Factor + fraction division + domain.",
+          "expected_steps": "$\\frac{(x-2)(x+2)}{x(x+2)} \\cdot \\frac{x}{x-2} = 1$ for $x \\neq 0, -2, 2$."
+        },
+        "medium": {
+          "sample_phrasing": "Solve for $n$: $\\frac{3n + 1}{n + 2} > 2.99$.",
+          "what_they_ask": "Unit 1 sequence convergence threshold $N(\\varepsilon)$.",
+          "expected_steps": "$3n + 1 > 2.99n + 5.98 \\implies 0.01n > 4.98 \\implies n > 498$."
+        },
+        "hard": {
+          "sample_phrasing": "Evaluate $\\lim_{x \\to 4} \\frac{\\sqrt{x} - 2}{x^2 - 16}$ step by step.",
+          "what_they_ask": "Combine conjugate rationalization + difference of squares factoring.",
+          "expected_steps": "Multiply by $\\sqrt{x}+2$ and factor $(x-4)(x+4)$: $\\frac{1}{(x+4)(\\sqrt{x}+2)} \\to \\frac{1}{8 \\cdot 4} = \\frac{1}{32}$."
+        }
+      }
     }
   ]
 }

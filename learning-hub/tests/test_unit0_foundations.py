@@ -30,6 +30,12 @@ def test_unit0_rich_json_covers_all_17_topics():
         assert len(t["worked_examples"]) >= 4, tid
         assert len(t["watch_out"]) >= 2, tid
         assert len(t["exercises"]) >= 5, tid
+        assert len(t.get("recognition_signals", [])) >= 1, tid
+        assert len(t.get("alternative_methods", [])) >= 1, tid
+        assert len(t.get("notes", [])) >= 1, tid
+        guide = t.get("exam_phrasing_guide") or {}
+        for tier in ("easy", "medium", "hard"):
+            assert isinstance(guide.get(tier), dict) and guide[tier].get("sample_phrasing"), f"{tid} missing {tier}"
 
 
 def test_math_analysis_outline_has_unit0_and_units_1_to_5():
@@ -54,5 +60,9 @@ def test_all_17_unit0_sections_render_with_mathml_worked_and_recall():
         assert "<math " in html, f"{tid} should render MathML"
         assert '<section class="defs">' in html, tid
         assert '<section class="grp role-formulas">' in html, tid
+        assert '<section class="grp role-recognition">' in html, tid
+        assert '<section class="grp role-alternatives">' in html, tid
+        assert '<section class="grp role-notes">' in html, tid
+        assert '<section class="grp role-exam-phrasing">' in html, tid
         assert '<section class="grp role-worked">' in html, tid
         assert '<section class="practice">' in html, tid

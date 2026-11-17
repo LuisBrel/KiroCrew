@@ -734,6 +734,10 @@ def _render_unit0_fragment(topic: dict, index: int, total: int, eng=None) -> str
     formulas = [f for f in (topic.get("formulas") or []) if isinstance(f, dict)]
     procedure = [st for st in (topic.get("procedure") or []) if st]
     how_to = [g for g in (topic.get("how_to_guides") or []) if isinstance(g, dict)]
+    recognition = [r for r in (topic.get("recognition_signals") or []) if isinstance(r, dict)]
+    alternatives = [a for a in (topic.get("alternative_methods") or []) if isinstance(a, dict)]
+    notes = [n for n in (topic.get("notes") or []) if n]
+    exam_guide = topic.get("exam_phrasing_guide") if isinstance(topic.get("exam_phrasing_guide"), dict) else {}
     worked = [w for w in (topic.get("worked_examples") or []) if isinstance(w, dict)]
     mistakes = [m for m in (topic.get("watch_out") or []) if isinstance(m, dict)]
     exercises = [q for q in (topic.get("exercises") or []) if isinstance(q, dict)]
@@ -773,6 +777,52 @@ def _render_unit0_fragment(topic: dict, index: int, total: int, eng=None) -> str
                 f'<p class="kv fmeaning text">{fmt(f.get("meaning", ""))}</p></div>'
             )
         parts.append(f'<section class="grp role-formulas"><h4>Formulas</h4>{"".join(fcards)}</section>')
+
+    if recognition:
+        rcards = "".join(
+            f'<div class="lst">'
+            f'<p><strong>Signal:</strong> {fmt(r.get("clue", ""))}</p>'
+            f'<p><strong>Meaning:</strong> {fmt(r.get("meaning", ""))}</p>'
+            f'<p><strong>Action:</strong> {fmt(r.get("action", ""))}</p>'
+            f'</div>'
+            for r in recognition
+        )
+        parts.append(f'<section class="grp role-recognition"><h4>How to recognize &amp; identify what is asked</h4>{rcards}</section>')
+
+    if alternatives:
+        acards = []
+        for a in alternatives:
+            formula_html = f'<div class="expr math">{fmt(a.get("formula", ""))}</div>' if a.get("formula") else ''
+            vs_html = f'<p><strong>Compared to standard:</strong> {fmt(a.get("vs_other", ""))}</p>' if a.get("vs_other") else ''
+            acards.append(
+                f'<div class="lst"><h5 class="subhead">{_esc_u0(a.get("method", "Alternative method"))}</h5>'
+                f'{formula_html}'
+                f'<p><strong>When to use:</strong> {fmt(a.get("when_to_use", ""))}</p>'
+                f'{vs_html}</div>'
+            )
+        parts.append(f'<section class="grp role-alternatives"><h4>Alternative methods &amp; when to use</h4>{"".join(acards)}</section>')
+
+    if notes:
+        parts.append(
+            '<section class="grp role-notes"><h4>Study notes &amp; mental models</h4><ul>'
+            + "".join(f'<li>{fmt(n)}</li>' for n in notes)
+            + '</ul></section>'
+        )
+
+    if exam_guide:
+        ecards = []
+        for tier in ("easy", "medium", "hard"):
+            entry = exam_guide.get(tier)
+            if not isinstance(entry, dict):
+                continue
+            ecards.append(
+                f'<div class="lst"><h5 class="subhead">{_esc_u0(tier.capitalize())} exam question</h5>'
+                f'<p><strong>Sample phrasing:</strong> {fmt(entry.get("sample_phrasing", ""))}</p>'
+                f'<p><strong>What they ask:</strong> {fmt(entry.get("what_they_ask", ""))}</p>'
+                f'<p><strong>Expected steps:</strong> {fmt(entry.get("expected_steps", ""))}</p></div>'
+            )
+        if ecards:
+            parts.append(f'<section class="grp role-exam-phrasing"><h4>How Easy / Medium / Hard exam questions look &amp; what they ask</h4>{"".join(ecards)}</section>')
 
     if worked:
         wcards = []

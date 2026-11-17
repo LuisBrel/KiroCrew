@@ -2,6 +2,11 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.25.3 — 2026-11-17: Unit 0 recognition signals, alternative methods, exam-phrasing guides & universal tutor Exam-Sheet Protocol
+
+- **Unit 0 comprehensive methodology (`setup/unit0-math-foundations.json` + `backend/render_bridge.py` + `ui/app/lh.css`).** Added `recognition_signals` (clue → meaning → action), `alternative_methods` (when to use & comparison), `notes` (mental models), and `exam_phrasing_guide` (Easy / Medium / Hard exam phrasing, what they ask, and expected steps) across all 17 Unit 0 topics, rendered in MathML with styled `.role-recognition`, `.role-alternatives`, `.role-notes`, and `.role-exam-phrasing` sections.
+- **Course tutor upgrade (`agents/*.json`).** Added the `EXAM-SHEET & METHOD-RECOGNITION PROTOCOL` across all 9 course tutors so they teach from zero, train signal recognition, and format Easy/Medium/Hard exam-phrased exercises.
+
 ## 0.25.2 — 2026-11-17: Unit 0 Argon High gap audit, inequality/trig/log/sigma bridges & MathML how-to titles
 
 - **Unit 0 gap audit & alignment.** Fixed shifted `how_to_guides` across topics and added missing Analysis prerequisites (inequality & reciprocal flipping, sign charts, triangle inequality & $|x-L|<\varepsilon$, sigma notation, log/exp laws, trig unit circle, and quadratic/factoring bridges).
