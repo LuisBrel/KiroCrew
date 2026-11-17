@@ -564,6 +564,30 @@ def _as_date(value: str) -> date:
     return datetime.fromisoformat(value).date()
 
 
+def _grade_value(text):
+    """Parse a German-scale grade such as ``3,7`` or ``2.3``; None if not numeric (1.0-5.0)."""
+    try:
+        value = float(str(text or "").strip().replace(",", "."))
+    except ValueError:
+        return None
+    return value if 1.0 <= value <= 5.0 else None
+
+
+def grade_summary(passed: list) -> dict:
+    """Credit-weighted average over passed modules that carry a numeric grade."""
+    rows = [(m, _grade_value(m.get("grade"))) for m in passed]
+    graded = [(m, g) for m, g in rows if g is not None and m["credits"] > 0]
+    credits = sum(m["credits"] for m, _ in graded)
+    average = round(sum(m["credits"] * g for m, g in graded) / credits, 2) if credits else None
+    return {
+        "weighted_average": average,
+        "graded_modules": len(graded),
+        "graded_credits": credits,
+        "ungraded_passed_modules": len(passed) - len(graded),
+        "scale": "German 1.0 (best) to 4.0 pass; weighted by ECTS credits",
+    }
+
+
 def _pace(credits: float, days: float) -> dict:
     if days <= 0:
         per_day = 0.0 if credits == 0 else None
@@ -737,6 +761,7 @@ def view(record: dict | None = None, *, as_of: str | None = None) -> dict:
             "credits": "Only modules explicitly marked passed count toward completed credits.",
             "curriculum": "The supplied IU handbook fixes semesters 1-4 but does not identify the selected semester-5/6 modules or the learner's individualized curriculum.",
         },
+        "grades": grade_summary(passed),
         "totals": {
             "total_credits": program["total_credits"],
             "passed_credits": passed_credits,

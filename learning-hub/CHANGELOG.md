@@ -2,6 +2,41 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.25.1 — 2026-11-17: enriched Unit 0 how-to recipes, exam-bridge examples & Math Analysis tutor playbook
+
+- **Enriched Unit 0 (`setup/unit0-math-foundations.json` — 303 KB).** Added from-scratch intuitive explanations, step-by-step how-to recipes (`section.grp.role-howto` rendered with native MathML), Exam-bridge worked examples, and extra trap/exam-bridge exercises across all 17 Unit 0 topics.
+- **Math Analysis tutor playbook (`agents/math-analysis.json`).** Added the Unit 0 Foundations Playbook (diagnostic check, concrete-before-symbols, Step 0 safety checks, I-do/We-do/You-do, inverse verification, and exam-style exercise formatting).
+
+## 0.25.0 — 2026-11-17: complete Unit 0 Math Foundations curriculum with MathML rendering
+
+- **Full Unit 0 curriculum (`setup/unit0-math-foundations.json`).** Added complete from-zero-to-Analysis lessons for all 17 Unit 0 topics (`P0.1`–`P0.15`, `P0.5.division`, `P0.5.mixed`) covering intuition, key points, step-by-step procedures, definitions, formulas, 3 graded worked examples per topic, watch-out traps/fixes, and 3–4 recall/exam exercises per topic.
+- **Native MathML rendering & responsive Study tabs.** `backend/render_bridge.py` renders all Unit 0 LaTeX via the guide renderer into native MathML (`<math>`) and A3 sections, and `.lh-study-tabs` wraps cleanly on narrow widths.
+
+## 0.24.9 — 2026-11-17: fix normalizeWeakAreas().weak in Gemini Live voice prompt
+
+- **Voice prompt weak-area fix.** `ui/app/voice-prompt.mjs` now reads `normalizeWeakAreas(weak).weak` instead of calling `.filter()` on the returned summary object.
+
+## 0.24.8 — 2026-11-16: preserve unit numbers through normalizeOutline for Unit 0 + Units 1–5
+
+- **Unit 0 + Units 1–5 numbering.** `ui/app/api.mjs` (`normalizeOutline`) now preserves `unit.number` (`0` for Unit 0 · Math Foundations, `1`–`5` for Units 1–5), and bumping to `0.24.8` refreshes browser `?v=0.24.8` module cache.
+
+## 0.24.7 — 2026-11-16: Unit 0 Math Foundations, segmented Study workspace, exam exercises & deterministic Gemini Live modal
+
+- **Unit 0 · Math Foundations in `math-analysis`.** `backend/render_bridge.py` (`augment_course_view`) and `backend/service.py` now prepend Unit 0 (`P0.1`–`P0.15`, `P0.5.division`, `P0.5.mixed`) with structured foundation bridges, worked examples, watch-out traps, and recall checks linked straight into Unit 1.
+- **Segmented Study workspace & exam-style exercises.** `ui/app/views/study.mjs` partitions worked examples (`section.grp.role-worked`) and exercises/recall (`section.practice`) out of the plain lesson body into **Lesson**, **Worked examples**, and **Exercises & Recall** tabs, adds an inline **Exam-Style Exercises** board (with math symbol chips, question copy, and tutor checking) and mobile iPhone 17e CSS (`44px` touch targets, `16px` inputs).
+- **Deterministic Gemini Live modal.** `ui/app/voice-prompt.mjs` opens `ctx.dialog` synchronously on click with instant store context, mode tabs, live API enrichment, and synchronous WKWebView-safe clipboard copying.
+
+## 0.24.6 — 2026-11-16: tutor containment, expand chat, MCP tool boundary & Gemini Live voice prompts
+
+- **Tutor chat containment & approval fixes.** Fixed horizontal overflow in the approval banner (`.lh-banner-body`, `.lh-approval-input`) and `.lh-tutor`/`.lh-chat`; added a `resolvedApprovals` tombstone in `ui/app/chat.mjs` to prevent poll resurrection, reset state on `reopen()`, eager-loaded models in `bind()`, and added an in-view **Expand chat / Collapse chat** toggle in `ui/app/views/tutor.mjs`.
+- **Tutor MCP tool boundary & outline discovery.** Added `get_course_outline` and a 2 MiB stdin limit to `mcp/course.py`, strengthened all 9 `agents/*.json` prompts to forbid shell/filesystem commands, added a **Decline & use course tools** action on non-course tool approvals, and fixed DST drift in `backend/german_pace.py`.
+- **Gemini Live voice prompt.** Added `ui/app/voice-prompt.mjs` and one-click copy buttons in Tutor, Study, and the Home German card (with adaptive A1–B2 German immersion and error-correction coaching).
+
+## 0.24.5 — 2026-11-16: exam grades with credit-weighted average, and a consistent layout
+
+- **Grades and weighted average.** The Degree view records an exam result (module, grade, score, date, passed) and shows the ECTS-credit-weighted grade average on the German scale; `grade_summary` in `backend/degree_progress.py` accepts `3,7` or `3.7` and leaves ungraded passed modules out of the average.
+- **Layout fixes everywhere.** Paired cards share one row height, a lone last card spans the row, tile rows wrap and grow instead of stranding a tile, Home keeps its left cards in one column beside the German rail, and Owner tools keep the short form in view beside the long review list.
+
 ## 0.24.4 — 2026-11-08: audit hardening across backend, content pipeline, UI and learning protocol
 
 - **Backend core and state stores hardened.** Empty and root API requests safely return HTTP 404 rather than 503; resume endpoints handle omitted active topic identifiers without crashing; progress updates run atomically across concurrency boundaries; media streaming validates seek parameters; job records guarantee monotonic transitions.

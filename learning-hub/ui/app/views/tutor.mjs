@@ -21,7 +21,8 @@ import {icon} from '../icons.mjs';
 import {findSection} from '../store.mjs';
 import {friendlyError, plainTitle} from '../api.mjs';
 import {chatSession, disposeChatSessions, createScrollFollower, mergeTranscript, rowKeys, SPEAKERS,
-  EFFORT_LABELS, modelSupportsEffort, modelEffortLevels, defaultEffortForModel} from '../chat.mjs';
+  EFFORT_LABELS, modelSupportsEffort, modelEffortLevels, defaultEffortForModel, isOwnCourseTool} from '../chat.mjs';
+import {copyGeminiLivePrompt} from '../voice-prompt.mjs';
 import {createRenderClient, ensureStyles, enhanceCode} from '../render-client.mjs';
 import {createComposer, createModelMenu, attachPopover} from '../composer.mjs';
 import {formatClock} from '../timer.mjs';
@@ -130,7 +131,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
   const storage = safeStorage(win);
   const logId = uid('lh-log'), modelNoteId = uid('lh-model-note');
   let session = null, unsubscribe = null, items = new Map(), cards = new Map(), visible = false, courseId = null;
-  let guidedOpen = false, journeyDispose = null, guidedAlignTimer = 0, guidedAlignUntil = 0;
+  let guidedOpen = false, chatExpanded = false, journeyDispose = null, guidedAlignTimer = 0, guidedAlignUntil = 0;
   let generation = -1, practiceModel = null;
   // Add-on state for the open conversation (R16 hook contract).
   let hookKey = '', hookMods = [], hookLife = null, replySubs = new Set(), replyBaseline = null, fired = new Set(), extras = [];
@@ -144,18 +145,25 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     const a = s && s.approval;
     if (!a) return null;
     const answerable = a.origin === 'native' && a.requestId && a.requestMid;
-    const what = a.tool || a.toolKind || 'a step';
+    const rawWhat = String(a.tool || a.toolKind || 'a step').trim();
+    const shortWhat = rawWhat.length > 72 ? `${rawWhat.slice(0, 69)}…` : rawWhat;
+    const ownTool = isOwnCourseTool(rawWhat);
     const detail = a.toolInput ? h('pre', {class: 'lh-approval-input', text: String(a.toolInput).slice(0, 600)}) : null;
     return h('section', {class: 'lh-banner', attrs: {role: 'alert'}, dataset: {state: 'tutor-approval', part: 'approval'}},
       icon('alert'),
-      h('div', null,
+      h('div', {class: 'lh-banner-body'},
         h('h2', {text: 'Your tutor is waiting for your approval'}),
-        h('p', {text: `It wants to use ${what}. Nothing happens until you choose.`}),
+        h('p', null, 'It wants to use ', h('code', {text: shortWhat}), '. Nothing happens until you choose.'),
+        !ownTool ? h('p', {class: 'lh-small', text: 'Course tutors should use course tools, not shell or filesystem commands.'}) : null,
         detail,
         answerable
           ? h('div', {class: 'lh-row'},
             button('Approve', {icon: 'check', primary: true, onClick: () => session.decideApproval('approved')}),
-            button('Decline', {icon: 'close', onClick: () => session.decideApproval('rejected')}))
+            button('Decline', {icon: 'close', onClick: () => session.decideApproval('rejected')}),
+            !ownTool ? button('Decline & use course tools', {icon: 'swap', onClick: async () => {
+              await session.decideApproval('rejected');
+              if (session.canSend()) session.send('Do not run shell or filesystem commands. Use your @learning-hub course MCP tools (resume_learning, get_course_outline, search_course_sources, read_course_source) instead.');
+            }}) : null)
           : h('p', {class: 'lh-small', text: 'Answer this one in KiroCrew — Learning Hub can only show it.'})));
   }
 
@@ -224,6 +232,16 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     title: 'Open the saved five-phase Study Loop inside this chat'}});
   guidedBtn.dataset.part = 'guided-study-button';
   guidedBtn.addEventListener('click', () => (guidedOpen ? closeGuided({focus: true}) : openGuided({focus: true})));
+  const expandBtn = button('Expand chat', {icon: 'swap', attrs: {
+    'aria-expanded': 'false', 'aria-pressed': 'false',
+    title: 'Expand or collapse the tutor chat inside this view',
+  }});
+  expandBtn.dataset.part = 'expand-chat-button';
+  expandBtn.addEventListener('click', () => setChatExpanded(!chatExpanded, {focus: true}));
+  const liveVoiceBtn = button('Gemini Live prompt', {icon: 'mic', attrs: {
+    title: 'Copy a live-voice study prompt for Gemini Live (tailored to this course and section)',
+  }, onClick: () => copyGeminiLivePrompt(ctx)});
+  liveVoiceBtn.dataset.part = 'gemini-live-prompt';
   const settingsSlot = h('div', {class: 'lh-settings-slot', dataset: {part: 'settings-slot'}});
   const settingsBtn = button('Tutor settings', {icon: 'tools', attrs: {'aria-haspopup': 'dialog'}});
   settingsBtn.dataset.part = 'tutor-settings-button';
@@ -232,12 +250,13 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
   const settings = attachPopover(settingsBtn, settingsPanel);
   const head = h('div', {class: 'lh-chat-head'},
     h('div', null, h('h2', {text: 'Course tutor'}), h('p', {class: 'lh-small', text: 'Your tutor knows this course and your recent practice. Formulas, tables, code and diagrams are shown properly.'})),
-    h('div', {class: 'lh-chat-tools'}, headerSlot, guidedBtn,
+    h('div', {class: 'lh-chat-tools'}, headerSlot, guidedBtn, expandBtn, liveVoiceBtn,
       h('span', {class: 'lh-pop-anchor'}, settingsBtn, settingsPanel), fullChat, newChat));
   const actions = h('div', {class: 'lh-chat-actions', attrs: {role: 'group', 'aria-label': 'Quick actions'}, dataset: {part: 'actions'}},
     button('Quiz me', {icon: 'target', onClick: () => practise('quiz')}),
     button('Flashcards', {icon: 'note', onClick: () => practise('flashcards')}),
     button('Worked solution', {icon: 'check', onClick: () => fill(ACTION_TEXT.worked(topicTitle()))}),
+    button('Exam exercise', {icon: 'sparkle', onClick: () => fill(`Give me 2 university exam-style exercises for "${topicTitle()}" phrased exactly like an exam (with points and command verbs like Prove, Determine, or Show that). Wait for my solution before revealing the answer.`)}),
     button('Explain it differently', {icon: 'swap', onClick: () => fill(ACTION_TEXT.differently(topicTitle()))}),
     button('My weak areas', {icon: 'chart', onClick: () => showWeakAreas()}));
   const chips = h('div', {class: 'lh-prompts', dataset: {part: 'prompts'}});
@@ -260,7 +279,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
   const side = h('aside', {class: 'lh-stack', attrs: {'aria-label': 'Ideas and conversations'}},
     h('div', {class: 'lh-card'}, h('h2', {text: 'Ideas to ask'}), h('p', {class: 'lh-small', text: 'Pick one to put it in the message box. You can change it before sending.'}), chips),
     h('div', {class: 'lh-card'}, h('h2', {text: 'Your conversations'}), h('p', {class: 'lh-small', text: 'Reopen an earlier conversation with this course’s tutor.'}), history));
-  const tutorLayout = h('div', {class: 'lh-tutor', dataset: {guidedOpen: 'false'}}, chat, side);
+  const tutorLayout = h('div', {class: 'lh-tutor', dataset: {guidedOpen: 'false', expanded: 'false'}}, chat, side);
   el.appendChild(tutorLayout);
   const follower = createScrollFollower(log, {onChange: following => { if (following) jump.hidden = true; }});
   const stopGuidedAutoAlign = () => { guidedAlignUntil = 0; };
@@ -269,6 +288,29 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
   log.addEventListener('touchstart', stopGuidedAutoAlign, {passive: true});
 
   const pin = () => { if (follower.following()) log.scrollTop = log.scrollHeight; else jump.hidden = false; };
+
+  const EXPANDED_KEY = 'learning-hub:tutor-expanded:v1:';
+  function storedExpanded(id) {
+    try { return storage?.getItem(EXPANDED_KEY + id) === 'true'; } catch { return false; }
+  }
+  function syncTutorLayout() {
+    const fullWidth = guidedOpen || chatExpanded;
+    tutorLayout.dataset.guidedOpen = guidedOpen ? 'true' : 'false';
+    tutorLayout.dataset.expanded = chatExpanded ? 'true' : 'false';
+    side.hidden = fullWidth;
+    expandBtn.setAttribute('aria-expanded', chatExpanded ? 'true' : 'false');
+    expandBtn.setAttribute('aria-pressed', chatExpanded ? 'true' : 'false');
+    expandBtn.lastChild.textContent = chatExpanded ? 'Collapse chat' : 'Expand chat';
+  }
+  function setChatExpanded(next, {focus = false, remember = true} = {}) {
+    chatExpanded = !!next;
+    syncTutorLayout();
+    pin();
+    if (focus) expandBtn.focus({preventScroll: true});
+    if (remember && courseId) {
+      try { storage?.setItem(EXPANDED_KEY + courseId, chatExpanded ? 'true' : 'false'); } catch { /* storage denied */ }
+    }
+  }
 
   function storedGuidedOpen(id) {
     try {
@@ -322,7 +364,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     guidedBtn.setAttribute('aria-expanded', 'true');
     guidedBtn.setAttribute('aria-pressed', 'true');
     tutorLayout.dataset.guidedOpen = 'true';
-    side.hidden = true;
+    syncTutorLayout();
     if (session) session.setActive(visible);
     mountGuided();
     placeGuided();
@@ -342,7 +384,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     guidedBtn.setAttribute('aria-expanded', 'false');
     guidedBtn.setAttribute('aria-pressed', 'false');
     tutorLayout.dataset.guidedOpen = 'false';
-    side.hidden = false;
+    syncTutorLayout();
     disposeJourney();
     guidedShell.remove();
     if (session) session.setActive(visible);
@@ -754,6 +796,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       closeGuided({remember: false});
       follower.toBottom();
     }
+    setChatExpanded(storedExpanded(id), {remember: false});
   }
 
   function onState(st, prev) {

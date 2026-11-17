@@ -676,6 +676,184 @@ def _glossary(view: dict, fragment: str) -> dict:
     return out
 
 
+
+UNIT0_ID = "unit-0-foundations"
+UNIT0_TITLE = "Unit 0 · Math Foundations"
+_UNIT0_CACHE = {}
+
+
+def _esc_u0(text: object) -> str:
+    import html
+    return html.escape(str(text or ""), quote=True)
+
+
+def _load_unit0_rich(root=None) -> dict:
+    base = Path(root) if root else APP_ROOT
+    path = base / "setup" / "unit0-math-foundations.json"
+    if not path.is_file():
+        return {}
+    try:
+        st = path.stat()
+        key = (str(path), st.st_mtime_ns, st.st_size)
+        cached = _UNIT0_CACHE.get(key)
+        if cached is not None:
+            return cached
+        data = json.loads(path.read_text(encoding="utf-8"))
+        out = {row["id"]: row for row in (data.get("topics") or []) if isinstance(row, dict) and row.get("id")}
+        _UNIT0_CACHE.clear()
+        _UNIT0_CACHE[key] = out
+        return out
+    except (OSError, ValueError):
+        return {}
+
+
+def _render_unit0_fragment(topic: dict, index: int, total: int, eng=None) -> str:
+    render_mod = (eng or {}).get("render")
+    tex_inst = None
+    if render_mod is not None and hasattr(render_mod, "Renderer"):
+        try:
+            tex_inst = render_mod.Renderer({"units": []}, eng)
+        except Exception:
+            tex_inst = None
+
+    def fmt(val: object) -> str:
+        text = str(val or "")
+        if tex_inst is not None:
+            try:
+                return tex_inst.inner({"kind": "plain", "text": text})
+            except Exception:
+                pass
+        return _esc_u0(text)
+
+    tid = _esc_u0(topic.get("id", ""))
+    title = _esc_u0(topic.get("title", tid))
+    summary = fmt(topic.get("summary") or f"Foundation fluency for {topic.get('title', tid)} before university-level Analysis.")
+    intuition = fmt(topic.get("intuitive_explanation") or "")
+    key_points = [kp for kp in (topic.get("key_points") or []) if kp]
+    defs = [d for d in (topic.get("definitions") or []) if isinstance(d, dict)]
+    formulas = [f for f in (topic.get("formulas") or []) if isinstance(f, dict)]
+    procedure = [st for st in (topic.get("procedure") or []) if st]
+    how_to = [g for g in (topic.get("how_to_guides") or []) if isinstance(g, dict)]
+    worked = [w for w in (topic.get("worked_examples") or []) if isinstance(w, dict)]
+    mistakes = [m for m in (topic.get("watch_out") or []) if isinstance(m, dict)]
+    exercises = [q for q in (topic.get("exercises") or []) if isinstance(q, dict)]
+
+    parts = [
+        f'<section class="sec-body" data-topic-id="{tid}">',
+        f'<h3><span class="num title" data-atom="number">{tid}</span> <span class="ttl title" data-atom="title">{title}</span></h3>',
+        f'<div class="focus"><h5>Foundation Bridge ({index + 1} of {total})</h5><p>{summary}</p>',
+    ]
+    if intuition:
+        parts.append(f'<h5>Why it works from scratch</h5><p>{intuition}</p>')
+    if key_points:
+        parts.append('<h5>Key points</h5><ul>' + "".join(f'<li>{fmt(kp)}</li>' for kp in key_points) + '</ul>')
+    if procedure:
+        parts.append('<h5>Step-by-step procedure</h5><ol class="steps">' + "".join(f'<li>{fmt(st)}</li>' for st in procedure) + '</ol>')
+    parts.append('</div>')
+
+    if how_to:
+        guides_html = "".join(
+            f'<div class="lst"><h5>{_esc_u0(g.get("title", "How to"))}</h5><ol>'
+            + "".join(f'<li>{fmt(st)}</li>' for st in (g.get("steps") or []))
+            + '</ol></div>'
+            for g in how_to
+        )
+        parts.append(f'<section class="grp role-howto"><h4>How-to recipes</h4>{guides_html}</section>')
+
+    if defs:
+        dl = "".join(f'<dt>{fmt(d.get("term"))}</dt><dd>{fmt(d.get("meaning"))}</dd>' for d in defs)
+        parts.append(f'<section class="defs"><h4>Definitions</h4><dl>{dl}</dl></section>')
+
+    if formulas:
+        fcards = []
+        for f in formulas:
+            fcards.append(
+                f'<div class="formula fcard"><h5 class="fname subhead">{_esc_u0(f.get("name", "Formula"))}</h5>'
+                f'<div class="expr math">{fmt(f.get("expression", ""))}</div>'
+                f'<p class="kv fmeaning text">{fmt(f.get("meaning", ""))}</p></div>'
+            )
+        parts.append(f'<section class="grp role-formulas"><h4>Formulas</h4>{"".join(fcards)}</section>')
+
+    if worked:
+        wcards = []
+        for ex in worked:
+            steps = ex.get("steps") or []
+            steps_li = "".join(f'<li class="rstep">{fmt(st)}</li>' for st in steps)
+            knowns = ex.get("knowns") or []
+            knowns_html = f'<div class="lst"><h5>Knowns</h5><ul>{"".join(f"<li class=\"item\">{fmt(k)}</li>" for k in knowns)}</ul></div>' if knowns else ''
+            plan_html = f'<p><strong>Exam plan</strong> {fmt(ex.get("exam_plan"))}</p>' if ex.get("exam_plan") else ''
+            tip_html = f'<p><strong>Exam tip</strong> {fmt(ex.get("exam_tip"))}</p>' if ex.get("exam_tip") else ''
+            wcards.append(
+                f'<div class="worked"><h5 class="subhead">{_esc_u0(ex.get("title", "Worked example"))}</h5>'
+                f'<p class="tags"><span class="kv tag tag"><b class="k">Difficulty</b> <span class="v">{_esc_u0(ex.get("difficulty", "Foundation"))}</span></span></p>'
+                f'<p class="q question">{fmt(ex.get("question", ""))}</p>'
+                f'{knowns_html}{plan_html}'
+                f'<details class="solution"><summary>Worked solution · {len(steps)} steps</summary><ol class="reveal-steps">{steps_li}</ol></details>'
+                f'{tip_html}</div>'
+            )
+        parts.append(f'<section class="grp role-worked"><h4>Worked examples</h4>{"".join(wcards)}</section>')
+
+    if mistakes:
+        tcards = "".join(
+            f'<div class="trap"><p class="mistake"><strong>Watch out:</strong> {fmt(m.get("mistake", ""))}</p>'
+            f'<p class="fix"><strong>How to fix it:</strong> {fmt(m.get("fix", ""))}</p></div>'
+            for m in mistakes
+        )
+        parts.append(f'<section class="caution trap-cards role-mistake"><h4>Watch out</h4>{tcards}</section>')
+
+    if exercises:
+        qcards = []
+        for idx_q, q in enumerate(exercises, start=1):
+            qid = _esc_u0(f"{topic.get('id')}.q{idx_q}")
+            qtype = _esc_u0(q.get("type", "foundation"))
+            qcards.append(
+                f'<div class="qa" data-atom="{tid}" data-topic-id="{tid}">'
+                f'<div class="qline"><span class="qid">{qid}</span> <span class="q">{fmt(q.get("question", ""))}</span></div>'
+                f'<div class="tags"><span class="tag"><span class="k">Type</span> <span class="v">{qtype}</span></span></div>'
+                f'<details class="hint"><summary>Hint</summary><p>{fmt(q.get("hint", ""))}</p></details>'
+                f'<details class="answer"><summary>Answer</summary><p>{fmt(q.get("answer", ""))}</p></details>'
+                f'</div>'
+            )
+        parts.append(f'<section class="practice"><h4>Recall</h4>{"".join(qcards)}</section>')
+
+    parts.append('</section>')
+    return "\n".join(parts)
+
+
+def augment_course_view(course: str, view: dict | None, *, root=None, eng=None) -> dict | None:
+    """Prepend Unit 0 (17 P0.* foundation topics) to math-analysis from catalog.json + setup/unit0-math-foundations.json."""
+    if course != "math-analysis" or not isinstance(view, dict):
+        return view
+    units = list(view.get("units") or [])
+    if any(isinstance(u, dict) and u.get("id") == UNIT0_ID for u in units):
+        return view
+    base = Path(root) if root else APP_ROOT
+    cat_path = base / "learning-protocol" / "knowledge" / "learning-hub" / "catalog.json"
+    if not cat_path.is_file():
+        return view
+    try:
+        catalog = json.loads(cat_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return view
+    rows = catalog.get("courses", []) if isinstance(catalog, dict) else catalog
+    course_row = next((c for c in rows if isinstance(c, dict) and c.get("id") == "math-analysis"), {})
+    p0_topics = [t for t in (course_row.get("topics") or []) if isinstance(t, dict) and isinstance(t.get("id"), str) and t["id"].startswith("P0.")]
+    if not p0_topics:
+        return view
+    rich = _load_unit0_rich(root=root)
+    sections = []
+    for idx, t in enumerate(p0_topics):
+        merged = {**t, **rich.get(t["id"], {})}
+        sections.append({
+            "id": t["id"],
+            "topic_id": t["id"],
+            "title": f"{t['id']} · {merged.get('title') or t['id']}",
+            "priority": "high",
+            "_unit0_html": _render_unit0_fragment(merged, idx, len(p0_topics), eng=eng),
+        })
+    return {**view, "units": [{"id": UNIT0_ID, "number": 0, "title": UNIT0_TITLE, "sections": sections}, *units]}
+
+
 def study_section(course: str, section_id: str, *, root=None, data_root=None, engines=None) -> dict:
     """``GET courses/<id>/study/<section_id>``: one section as the guide shows it."""
     if course not in COURSES:
@@ -684,6 +862,7 @@ def study_section(course: str, section_id: str, *, root=None, data_root=None, en
         raise ValueError("That section id is not valid")
     eng = load_engines(root) if engines is None else engines
     view, source = guide_view(course, root=root, data_root=data_root, engines=eng)
+    view = augment_course_view(course, view, root=root, eng=eng)
     if view is None:
         return {"state": "not-available", "course_id": course, "section_id": section_id,
                 "detail": "This course's study guide is not published yet."}
@@ -691,11 +870,15 @@ def study_section(course: str, section_id: str, *, root=None, data_root=None, en
     index = next((i for i, (_, s) in enumerate(rows) if s["id"] == section_id), None)
     if index is None:
         raise KeyError("No such section in this course guide")
-    renderer = eng.get("render")
-    if renderer is None:
-        return {"state": "not-available", "course_id": course, "section_id": section_id,
-                "detail": "The study guide renderer is not installed with this copy of Learning Hub."}
-    fragment = renderer.render_section(view, section_id)
+    unit_sec = rows[index][1]
+    if "_unit0_html" in unit_sec:
+        fragment = unit_sec["_unit0_html"]
+    else:
+        renderer = eng.get("render")
+        if renderer is None:
+            return {"state": "not-available", "course_id": course, "section_id": section_id,
+                    "detail": "The study guide renderer is not installed with this copy of Learning Hub."}
+        fragment = renderer.render_section(view, section_id)
     if not safe_fragment(fragment):
         return {"state": "not-available", "course_id": course, "section_id": section_id,
                 "detail": "This section could not be shown safely, so it is not displayed."}

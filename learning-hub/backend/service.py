@@ -162,7 +162,10 @@ def _outline_units(view):
             continue
         sections = [{"id": s["id"], "title": str(s.get("title") or ""), "priority": str(s.get("priority") or "")}
                     for s in _block_rows(unit, "sections") if isinstance(s, dict) and isinstance(s.get("id"), str)]
-        units.append({"id": unit["id"], "title": str(unit.get("title") or ""), "sections": sections})
+        row = {"id": unit["id"], "title": str(unit.get("title") or ""), "sections": sections}
+        if unit.get("number") is not None:
+            row["number"] = unit["number"]
+        units.append(row)
     return units
 
 
@@ -195,6 +198,8 @@ def published_outline(course):
             view = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, UnicodeDecodeError, ValueError):
             return _no_outline(course, "The published study guide could not be read; publish it again.")
+        import render_bridge
+        view = render_bridge.augment_course_view(course, view)
         cached = _PUBLISHED[course] = (key, _outline_units(view))
     if not any(u["sections"] for u in cached[1]):
         return _no_outline(course, "The published study guide has no sections.")
@@ -215,6 +220,7 @@ def course_outline(course):
         view, source = render_bridge.guide_view(course)
     except Exception as exc:  # noqa: BLE001 - a broken guide engine is a labelled state, not a 404/503
         return _no_outline(course, f"The course guide could not be read ({type(exc).__name__}).")
+    view = render_bridge.augment_course_view(course, view)
     units = _outline_units(view) if source == "contract" and isinstance(view, dict) else []
     if not any(u["sections"] for u in units):
         return published

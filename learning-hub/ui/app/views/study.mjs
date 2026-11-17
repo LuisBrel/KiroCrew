@@ -11,9 +11,12 @@ import {friendlyError} from '../api.mjs';
 import {sanitize, ensureStyles} from '../render-client.mjs';
 import {openGuide, createGuideDock} from '../guide.mjs';
 import {askTutor, recordReview, GRADES} from '../quiz.mjs';
+import {copyGeminiLivePrompt} from '../voice-prompt.mjs';
 
 const DONE_KEY = 'learning-hub:study-done:v1:';
 const RECALL_KEY = 'learning-hub:study-recall:v1:';
+const EXAM_EX_KEY = 'learning-hub:study-exam-ex:v1:';
+const MATH_CHIPS = ['lim', '∞', '→', '≤', '≥', '∀', '∃', '∑', '∈', 'ℝ', '≠', '√'];
 const CACHE_MAX = 40;
 const PRIORITY = [[/^high|critical|foundational/i, 'High priority', 'danger'], [/^med/i, 'Medium priority', 'warning'], [/^low/i, 'Lower priority', '']];
 
@@ -271,18 +274,27 @@ export function mount(el, ctx, {win = window} = {}) {
   const width = widthControl(store);
   width.sync(store.get().reading?.width);
   const meta = h('div', {class: 'lh-meta', dataset: {part: 'meta'}});
+  const tabBar = h('div', {class: 'lh-study-tabs', attrs: {role: 'tablist', 'aria-label': 'Study workspace sections'}});
+  const paneLesson = h('div', {class: 'lh-study-pane', dataset: {pane: 'lesson'}});
+  const paneWorked = h('div', {class: 'lh-study-pane', dataset: {pane: 'worked'}, hidden: true});
+  const paneExercises = h('div', {class: 'lh-study-pane', dataset: {pane: 'exercises'}, hidden: true});
+  let activeStudyTab = 'lesson';
   const listenNote = h('p', {class: 'lh-small lh-listen-note', hidden: true, dataset: {part: 'listen-note'}});
   const reader = h('div', {class: 'lh-reader', attrs: {tabindex: '-1', 'aria-live': 'off'}, dataset: {part: 'reader'}});
   const nav = h('nav', {class: 'lh-reader-nav', attrs: {'aria-label': 'Previous and next section'}});
   const status = h('div', {attrs: {role: 'status', 'aria-live': 'polite'}, dataset: {part: 'status'}});
   const card = h('article', {class: 'lh-card', attrs: {'aria-label': 'Study'}},
-    h('div', {class: 'lh-toolbar'}, h('div', {class: 'lh-row'}, listen, preview, dockToggle), h('div', {class: 'lh-row'}, width.el, tick)), listenNote, meta, status, reader, nav);
+    h('div', {class: 'lh-toolbar'}, h('div', {class: 'lh-row'}, listen, preview, dockToggle), h('div', {class: 'lh-row'}, width.el, tick)), listenNote, meta, tabBar, status, reader, nav);
   const upNext = h('div', {class: 'lh-card', dataset: {part: 'up-next'}});
   const practise = h('div', {class: 'lh-card'}, h('h2', {text: 'Practise this section'}),
     h('p', {class: 'lh-small', text: 'Questions and cards built from this section, or a question of your own for the tutor.'}),
     h('div', {class: 'lh-stack'},
       button('Practice this section', {icon: 'target', primary: true, onClick: () => navigate({view: 'practice'})}),
-      button('Ask the tutor about it', {icon: 'chat', onClick: () => navigate({view: 'tutor'})})));
+      button('Exam-style exercises', {icon: 'sparkle', onClick: () => { setStudyTab('exercises'); card.scrollIntoView({behavior: 'smooth', block: 'start'}); }}),
+      button('Ask the tutor about it', {icon: 'chat', onClick: () => navigate({view: 'tutor'})}),
+      button('Practise aloud in Gemini Live', {icon: 'mic', attrs: {'data-part': 'study-live-prompt',
+        title: 'Open and copy a Gemini Live voice-tutor prompt for this exact section'},
+        onClick: () => copyGeminiLivePrompt(ctx)})));
   const side = h('aside', {class: 'lh-study-side', attrs: {'aria-label': 'Next steps'}}, practise, upNext);
   studyWrap.append(card, guideDock.el, side);
   el.appendChild(studyWrap);
@@ -603,11 +615,171 @@ export function mount(el, ctx, {win = window} = {}) {
   }
 
 
+  function setStudyTab(nextTab) {
+    activeStudyTab = nextTab;
+    stopSpeech();
+    paneLesson.hidden = activeStudyTab !== 'lesson';
+    paneWorked.hidden = activeStudyTab !== 'worked';
+    paneExercises.hidden = activeStudyTab !== 'exercises';
+    for (const btn of tabBar.querySelectorAll('[role="tab"]')) {
+      const sel = btn.dataset.tab === activeStudyTab;
+      btn.setAttribute('aria-selected', String(sel));
+      btn.classList.toggle('is-active', sel);
+    }
+  }
+
+  function copySync(text, msg = 'Copied.') {
+    const val = String(text || '').trim();
+    if (!val) return false;
+    const doc = el.ownerDocument;
+    const navObj = doc?.defaultView?.navigator;
+    if (navObj?.clipboard?.writeText) {
+      try { navObj.clipboard.writeText(val).catch(() => {}); } catch { /* ignore */ }
+    }
+    const ta = doc.createElement('textarea');
+    ta.value = val;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;font-size:16px';
+    doc.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = doc.execCommand('copy'); } catch { ok = false; }
+    ta.remove();
+    toast?.(ok ? msg : 'Select the text to copy.');
+    return ok;
+  }
+
+  function readExamScratch(courseId, sectionId) {
+    try {
+      const raw = JSON.parse(storage?.getItem(EXAM_EX_KEY + courseId) || '{}');
+      return Array.isArray(raw?.[sectionId]) ? raw[sectionId] : [];
+    } catch { return []; }
+  }
+  function writeExamScratch(courseId, sectionId, list) {
+    try {
+      const raw = JSON.parse(storage?.getItem(EXAM_EX_KEY + courseId) || '{}');
+      storage?.setItem(EXAM_EX_KEY + courseId, JSON.stringify({...(raw || {}), [sectionId]: list}));
+    } catch { /* ignore */ }
+  }
+
+  function buildExamBoard(hit) {
+    const courseId = store.get().course.id;
+    const sectionId = hit.section.id;
+    const sectionTitle = hit.section.title;
+    let items = readExamScratch(courseId, sectionId);
+    const board = h('section', {class: 'lh-exam-board', dataset: {part: 'exam-board'}});
+    const listWrap = h('div', {class: 'lh-exam-list'});
+    let adding = false;
+
+    function renderBoard() {
+      const addForm = adding ? (() => {
+        const qIn = h('textarea', {class: 'lh-input lh-exam-attempt', rows: 2, placeholder: 'Paste or type an exam-style exercise from the tutor…'});
+        return h('div', {class: 'lh-exam-ex-card'},
+          qIn,
+          h('div', {class: 'lh-row', style: {'margin-top': '8px'}},
+            button('Save exercise', {primary: true, onClick: () => {
+              const p = qIn.value.trim();
+              if (!p) return;
+              items = [{id: `${sectionId}.ex.${Date.now()}`, prompt: p, attempt: '', verdict: ''}, ...items].slice(0, 15);
+              writeExamScratch(courseId, sectionId, items);
+              adding = false;
+              renderBoard();
+            }}),
+            button('Cancel', {onClick: () => { adding = false; renderBoard(); }})));
+      })() : null;
+
+      replace(listWrap, addForm, ...(items.length ? items.map((ex, idx) => {
+        const ta = h('textarea', {
+          class: 'lh-input lh-exam-attempt', rows: 3,
+          placeholder: 'Write your step-by-step working or final answer…',
+          value: ex.attempt || '',
+          onInput: e => { ex.attempt = e.target.value; writeExamScratch(courseId, sectionId, items); },
+        });
+        const chips = h('div', {class: 'lh-math-chips'}, MATH_CHIPS.map(sym => h('button', {
+          type: 'button', class: 'lh-math-chip', text: sym,
+          onClick: () => {
+            const st = ta.selectionStart ?? ta.value.length;
+            const en = ta.selectionEnd ?? ta.value.length;
+            ta.value = ta.value.slice(0, st) + sym + ta.value.slice(en);
+            ex.attempt = ta.value;
+            ta.focus();
+            try { ta.setSelectionRange(st + sym.length, st + sym.length); } catch { /* ignore */ }
+            writeExamScratch(courseId, sectionId, items);
+          },
+        })));
+        return h('article', {class: 'lh-exam-ex-card', dataset: {verdict: ex.verdict || ''}},
+          h('div', {class: 'lh-exam-ex-head'},
+            h('span', {class: 'lh-badge lh-tone-success', text: `Exercise ${idx + 1}`}),
+            button('Copy', {icon: 'copy', onClick: () => copySync(ex.prompt, 'Exercise copied.')})),
+          h('p', {class: 'lh-exam-prompt', text: ex.prompt}),
+          ta, chips,
+          h('div', {class: 'lh-exam-ex-actions'},
+            button('Check with Tutor', {icon: 'chat', primary: true, onClick: () => {
+              const ans = flat(ex.attempt);
+              const msg = ans
+                ? `Exam exercise (${sectionTitle}): "${ex.prompt}"\n\nMy solution:\n${ex.attempt}\n\nPlease check every step against exam grading standards and show what to fix.`
+                : `Exam exercise (${sectionTitle}): "${ex.prompt}"\n\nGuide me through the first step without giving the final answer.`;
+              askTutor(ctx, courseId, msg);
+            }}),
+            button('Remove', {onClick: () => {
+              items = items.filter(x => x.id !== ex.id);
+              writeExamScratch(courseId, sectionId, items);
+              renderBoard();
+            }})));
+      }) : [h('p', {class: 'lh-small', text: 'Ask the tutor for exam-style exercises or add one here to solve inline (also synced on iPhone).'})]));
+
+      replace(board,
+        h('div', {class: 'lh-exam-board-head'},
+          h('div', null,
+            h('h4', {text: 'Exam-Style Exercises'}),
+            h('p', {class: 'lh-small', text: 'Request exam-phrased problems from the tutor, solve inline, or copy questions.'})),
+          h('div', {class: 'lh-row lh-exam-controls'},
+            button('Ask tutor for exam exercises', {icon: 'sparkle', primary: true, onClick: () => {
+              askTutor(ctx, courseId, `Give me 3 university exam-style exercises for "${sectionTitle}" (section ${sectionId}) phrased exactly like an exam (with points and command verbs like Prove, Determine, or Show that). Wait for my attempt before revealing the full solutions.`);
+            }}),
+            button('Add / paste exercise', {icon: 'note', onClick: () => { adding = !adding; renderBoard(); }}))),
+        listWrap);
+    }
+    renderBoard();
+    return board;
+  }
+
   function showSection(s, hit, result) {
     data = result;
     status.replaceChildren();
-    reader.replaceChildren(sanitize(result.html, el.ownerDocument));
+    const frag = sanitize(result.html, el.ownerDocument);
+    const workedNodes = Array.from(frag.querySelectorAll('section.grp.role-worked'));
+    workedNodes.forEach(n => n.remove());
+    const practiceNodes = Array.from(frag.querySelectorAll('section.practice'));
+    practiceNodes.forEach(n => n.remove());
+
+    const workedCount = workedNodes.reduce((acc, sec) => acc + Math.max(1, sec.querySelectorAll('.ex, article').length), 0);
+    const recallCount = practiceNodes.reduce((acc, sec) => acc + sec.querySelectorAll('.qa').length, 0);
+
+    paneLesson.replaceChildren(frag);
+    if (workedCount > 0 || recallCount > 0) {
+      paneLesson.appendChild(h('div', {class: 'lh-lesson-bridge'},
+        workedCount > 0 ? button(`Worked examples (${workedCount})`, {icon: 'arrow', onClick: () => setStudyTab('worked')}) : null,
+        button(`Exercises & Recall (${recallCount})`, {icon: 'target', primary: workedCount === 0, onClick: () => setStudyTab('exercises')})));
+    }
+    paneWorked.replaceChildren(...(workedNodes.length
+      ? workedNodes
+      : [h('div', {class: 'lh-empty'}, h('p', {text: 'No worked examples in this section yet.'}),
+          button('Open Exercises & Recall', {primary: true, onClick: () => setStudyTab('exercises')}))]));
+    paneExercises.replaceChildren(buildExamBoard(hit), ...practiceNodes);
+    reader.replaceChildren(paneLesson, paneWorked, paneExercises);
     reader.dataset.source = result.source || '';
+
+    replace(tabBar,
+      h('button', {type: 'button', role: 'tab', class: 'lh-study-tab is-active', dataset: {tab: 'lesson'}, attrs: {'aria-selected': 'true'}, onClick: () => setStudyTab('lesson')},
+        h('span', {text: 'Lesson'})),
+      h('button', {type: 'button', role: 'tab', class: 'lh-study-tab', dataset: {tab: 'worked'}, attrs: {'aria-selected': 'false'}, onClick: () => setStudyTab('worked')},
+        h('span', {text: 'Worked examples'}),
+        workedCount > 0 ? h('span', {class: 'lh-tab-pill', text: String(workedCount)}) : null),
+      h('button', {type: 'button', role: 'tab', class: 'lh-study-tab', dataset: {tab: 'exercises'}, attrs: {'aria-selected': 'false'}, onClick: () => setStudyTab('exercises')},
+        h('span', {text: 'Exercises & Recall'}),
+        recallCount > 0 ? h('span', {class: 'lh-tab-pill', text: String(recallCount)}) : null));
+    setStudyTab('lesson');
     addPracticeAsk(hit);
     enhanceRecallSections(hit);
     replace(meta, priorityBadge(result.section?.priority),
@@ -625,7 +797,8 @@ export function mount(el, ctx, {win = window} = {}) {
       const ask = button('Ask the tutor', {icon: 'chat',
         attrs: {'data-part': 'practice-ask', 'aria-label': practiceAskLabel(qa)},
         onClick: () => askTutor(ctx, store.get().course.id, practiceAskText(qa, title))});
-      const row = h('div', {class: 'lh-row', style: {'margin-top': '8px'}}, ask);
+      const cp = button('Copy', {icon: 'copy', onClick: () => copySync(flat(qa.querySelector('.qline, .q')?.textContent || qa.textContent), 'Question copied.')});
+      const row = h('div', {class: 'lh-row', style: {'margin-top': '8px'}}, ask, cp);
       const fold = qa.querySelector('details.answer');
       if (fold) fold.after(row); else qa.appendChild(row);
     }

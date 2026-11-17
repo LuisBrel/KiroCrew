@@ -264,6 +264,7 @@ export function normalizeOutline(raw) {
   const src = raw?.outline && typeof raw.outline === 'object' ? raw.outline : raw;
   const units = (Array.isArray(src?.units) ? src.units : []).filter(u => u && isSafeId(u.id)).map((u, i) => ({
     id: u.id, title: plainTitle(u.title, `Unit ${i + 1}`),
+    ...(servedNumber(u.number) ? {number: Number(u.number)} : {}),
     sections: (Array.isArray(u.sections) ? u.sections : []).filter(s => s && isSafeId(s.id))
       .map((s, j) => ({id: s.id, title: plainTitle(s.title, `Section ${j + 1}`), done: isDone(s),
         priority: String(s.priority || ''), ...(servedNumber(s.number) ? {number: String(s.number).trim()} : {})})),

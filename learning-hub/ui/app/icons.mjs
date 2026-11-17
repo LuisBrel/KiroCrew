@@ -27,6 +27,8 @@ const SHAPES = {
   alert: [['circle', {cx: 12, cy: 12, r: 8.5}], ['path', {d: 'M12 7.5v5.5'}], ['path', {d: 'M12 16.2v.3'}]],
   close: [['path', {d: 'M6 6l12 12M18 6 6 18'}]],
   swap: [['path', {d: 'M7 7h12l-3.5-3.5'}], ['path', {d: 'M17 17H5l3.5 3.5'}]],
+  mic: [['rect', {x: 9, y: 3.5, width: 6, height: 10, rx: 3}], ['path', {d: 'M6 10.5a6 6 0 0 0 12 0'}], ['path', {d: 'M12 16.5v4M9 20.5h6'}]],
+  copy: [['rect', {x: 9, y: 9, width: 11, height: 11, rx: 2}], ['path', {d: 'M5 15H4a1.5 1.5 0 0 1-1.5-1.5V4A1.5 1.5 0 0 1 4 2.5h9.5A1.5 1.5 0 0 1 15 4v1'}]],
 };
 
 export const ICON_NAMES = Object.freeze(Object.keys(SHAPES));

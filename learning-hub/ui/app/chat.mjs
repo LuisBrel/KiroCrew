@@ -224,11 +224,11 @@ export function approvalFrom(data) {
  *  minutes and then be declined. These, and ONLY these, are answered by the app —
  *  host tools (spawn_run, cron_*, computer_*, bash, …) still ask the learner. */
 export const TUTOR_TOOL_NAMES = Object.freeze([
-  'close_learning_session', 'content_job_status', 'get_weak_areas', 'link_variant',
-  'list_course_videos', 'read_course_source', 'record_attempt', 'request_content',
-  'request_video', 'resume_learning', 'save_checkpoint', 'save_content_script',
-  'save_practice_set', 'save_teaching_artifact', 'search_course_sources',
-  'start_learning_session', 'video_job_status',
+  'close_learning_session', 'content_job_status', 'get_course_outline', 'get_weak_areas',
+  'link_variant', 'list_course_videos', 'read_course_source', 'record_attempt',
+  'request_content', 'request_video', 'resume_learning', 'save_checkpoint',
+  'save_content_script', 'save_practice_set', 'save_teaching_artifact',
+  'search_course_sources', 'start_learning_session', 'video_job_status',
 ]);
 
 /** True when *name* is one of the course server's own tools. */
@@ -344,7 +344,7 @@ export function createChatSession({api, courseId, win = globalThis, storage = nu
     reasoningEffort: '', defaultEffort: '', effortLevels: EFFORT_LEVELS.slice(), effortBusy: false,
     history: [], generation: 0,
     stopping: false, stoppedTurn: false, tutorMode: 'default', approval: null, approvalBusy: false,
-    autoApproved: new Set()};
+    autoApproved: new Set(), resolvedApprovals: new Set()};
   const listeners = new Set();
   let epoch = 0, timer = 0, active = false, disposed = false, nextId = 0, pushTimer = 0, lastPush = -Infinity, stopTimer = 0;
   const emit = () => { for (const fn of Array.from(listeners)) { try { fn(s); } catch (e) { queueMicrotask(() => { throw e; }); } } };
@@ -390,14 +390,15 @@ export function createChatSession({api, courseId, win = globalThis, storage = nu
     }
     // The host projects any pending tool approval on this same slot row; the learner answers it
     // from here (tutor view) instead of having to find the conversation in KiroCrew.
-    s.approval = approvalFrom(data);
+    const nextApproval = approvalFrom(data);
+    const approvalKey = nextApproval ? (nextApproval.requestId || nextApproval.requestMid || nextApproval.tool) : '';
+    s.approval = approvalKey && s.resolvedApprovals.has(approvalKey) ? null : nextApproval;
     // The tutor's OWN course tools are the one class the app may answer without a human: its
     // sessionApproval grant exists for this, and an unattended creation would otherwise wait
     // three minutes and have the whole batch declined. Host tools never auto-approve.
     if (s.approval && isOwnCourseTool(s.approval.tool)) {
-      const id = s.approval.requestId || s.approval.requestMid || s.approval.tool;
-      if (id && !s.autoApproved.has(id)) {
-        s.autoApproved.add(id);
+      if (approvalKey && !s.autoApproved.has(approvalKey)) {
+        s.autoApproved.add(approvalKey);
         queueMicrotask(() => { decideApproval('approved').catch(() => {}); });
       }
     }
@@ -498,6 +499,7 @@ export function createChatSession({api, courseId, win = globalThis, storage = nu
         ? t.effort_levels.map(x => String(x || '').trim().toLowerCase()).filter(x => EFFORT_LEVELS.includes(x))
         : EFFORT_LEVELS.slice();
       s.phase = 'ready'; emit();
+      if (s.model) loadModels();
       await refreshArtifacts(true);
       await poll();
     } catch (err) {
@@ -590,7 +592,8 @@ export function createChatSession({api, courseId, win = globalThis, storage = nu
     Object.assign(s, {phase: 'idle', error: '', slot: null, sessionId: null, rows: [], pending: [], running: false,
       awaiting: false, lock: null, notice: '', everRead: false, readError: '', known: null, inline: [],
       model: null, defaultModel: null, reasoningEffort: '', defaultEffort: '', effortBusy: false,
-      stopping: false, stoppedTurn: false, generation: s.generation + 1});
+      stopping: false, stoppedTurn: false, tutorMode: 'default', approval: null, approvalBusy: false,
+      generation: s.generation + 1});
     win.clearTimeout(stopTimer);
     emit();
     await bind(sessionId);
@@ -602,7 +605,7 @@ export function createChatSession({api, courseId, win = globalThis, storage = nu
     if (disposed || s.phase === 'binding' || busy()) return false;
     try {
       const detail = await api.course(courseId);
-      const topic = detail?.progress?.active_topic_id;
+      const topic = detail?.progress?.active_topic_id || detail?.course?.topics?.[0]?.id;
       if (!isSafeId(topic)) { s.notice = 'This course has no current topic yet, so a new conversation cannot start.'; emit(); return false; }
       const out = await api.post(paths.sessions(courseId), {topic_id: topic, title: 'Tutor conversation'});
       if (!isSafeId(out?.session?.id)) throw new ApiError('server', 'No conversation was started.');
@@ -722,8 +725,10 @@ export function createChatSession({api, courseId, win = globalThis, storage = nu
     if (a.origin !== 'native' || !a.requestId || !a.requestMid) return false;
     s.approvalBusy = true; s.notice = ''; emit();
     try {
+      const approvalKey = a.requestId || a.requestMid || a.tool;
       await api.post(paths.slotApprove(s.slot),
         {action, origin: 'native', request_id: a.requestId, request_mid: a.requestMid});
+      if (approvalKey) s.resolvedApprovals.add(approvalKey);
       s.notice = action === 'approved' ? 'Approved. Your tutor will carry on.' : 'Declined. Your tutor will not do that.';
       s.approval = null;
     } catch (err) {

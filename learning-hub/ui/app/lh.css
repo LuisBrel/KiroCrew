@@ -217,6 +217,9 @@
 .lh-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 21px; align-items: start; }
 .lh-stack { display: grid; gap: 20px; align-content: start; min-width: 0; }
 .lh-home { grid-template-columns: minmax(0, 1fr); }
+.lh-home-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 21px; }
+.lh-home-main, .lh-home-side { min-width: 0; }
+.lh-home-side:empty, .lh-home-main:empty { display: none; }
 .lh-progress-rest, .lh-practice-body, .lh-owner { align-content: start; }
 .lh-mobile-toggle { display: none !important; }
 /* ===== COMPONENTS ===== */
@@ -482,18 +485,6 @@
    single-column source order remains the phone/tablet baseline, and the rules below
    only decide where those existing sections sit when there is room for two columns. */
 @container (min-width: 700px) {
-  .lh-home {
-    grid-template-columns: minmax(0, 1.35fr) minmax(330px, .95fr);
-    align-items: start;
-  }
-  .lh-home > [data-part="career-status"] { grid-column: 1 / -1; grid-row: 1; }
-  .lh-home > [data-part="next"] { grid-column: 1; grid-row: 2; }
-  .lh-home > [data-part="german-b2"] { grid-column: 2; grid-row: 2 / span 2; }
-  .lh-home > [data-part="plan"] { grid-column: 1; }
-  .lh-home > .lh-two { display: contents; }
-  .lh-home > .lh-two > [data-part="progress"] { grid-column: 1; }
-  .lh-home > .lh-two > [data-part="weak"] { grid-column: 1 / -1; }
-  .lh-home > .lh-howto { grid-column: 1 / -1; }
   .lh-progress-rest {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start;
   }
@@ -681,4 +672,112 @@
   .lh-sidebar, .lh-topbar, .lh-tabs, .lh-skip, .lh-toast { display: none !important; }
   .lh-shell { display: block; }
   .lh-card { box-shadow: none; break-inside: avoid; }
+}
+
+/* ===== LAYOUT HARMONISATION (v0.24.5) =====
+   Paired cards share one row height so the shorter card never leaves a blank hole
+   beneath it; a lone last card spans the row; one 20px rhythm everywhere. */
+.lh-grid, .lh-two { align-items: stretch; gap: 20px; }
+.lh-two > .lh-card, .lh-grid > .lh-card { height: 100%; }
+.lh-two > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.lh-home-cols { gap: 20px; }
+@container (min-width: 700px) {
+  .lh-progress-rest, .lh-practice-body, .lh-studio-view { align-items: stretch; }
+  .lh-progress-rest > .lh-card, .lh-practice-body > .lh-card, .lh-studio-view > .lh-card { height: 100%; }
+  .lh-practice-body > [data-part="steps-card"],
+  .lh-progress-rest > [data-part="sessions"],
+  .lh-progress-rest > [data-part="degree"],
+  .lh-app .lh-studio > :last-child:nth-child(odd),
+  .lh-app .lh-sets > :last-child:nth-child(odd),
+  .lh-progress-rest > :last-child:nth-child(odd),
+  .lh-studio-view > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  /* Owner tools: a short form beside a long review list stays in view instead of leaving a void. */
+  .lh-owner > :nth-child(2) { position: sticky; top: 12px; align-self: start; }
+  /* Home: the German card is a sticky side rail beside the main column. */
+  .lh-home-side { align-self: start; }
+}
+/* Tile rows wrap and grow, so a 4th/odd tile fills its row instead of stranding beside empty slots. */
+.lh-stats, .lh-degree-two, .lh-modules-summary-grid, .lh-german-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+.lh-stats > *, .lh-degree-two > *, .lh-modules-summary-grid > *, .lh-german-grid > * { flex: 1 1 150px; min-width: 0; }
+.lh-degree-two { gap: 12px; }
+.lh-degree input[type="number"] { max-width: 160px; }
+
+/* Home: two columns only when the main column keeps a readable width; Library: masonry flow so
+   tall picture cards never stretch their neighbours into blank space. */
+@container (min-width: 960px) {
+  .lh-home-cols { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(330px, .95fr); gap: 20px; align-items: start; }
+  .lh-home-side { position: sticky; top: 12px; align-self: start; }
+}
+@container (min-width: 700px) {
+  .lh-app ul.lh-lib { display: block; column-count: 2; column-gap: 12px; }
+  .lh-app ul.lh-lib > li { break-inside: avoid; margin: 0 0 12px; }
+}
+@container (min-width: 700px) {
+  .lh-tabs { flex-wrap: wrap; overflow-x: visible; gap: 2px 4px; }
+  .lh-app .lh-tabs [role="tab"] { padding: 8px 10px; }
+}
+.lh-grade-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.lh-grade-form select { flex: 1 1 260px; min-width: 200px; }
+.lh-grade-form input[aria-label="Grade"] { flex: 0 1 130px; min-width: 110px; }
+.lh-grade-form input[aria-label="Score"] { flex: 0 1 150px; min-width: 120px; }
+.lh-grade-form input[type="date"] { flex: 0 1 165px; min-width: 145px; }
+
+/* ===== TUTOR CONTAINMENT, EXPANDED CHAT & APPROVAL OVERFLOW FIX (v0.24.6) ===== */
+.lh-app .lh-tutor { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; min-width: 0; }
+.lh-app .lh-tutor[data-guided-open="true"],
+.lh-app .lh-tutor[data-expanded="true"] { grid-template-columns: minmax(0, 1fr); }
+.lh-app .lh-chat { min-width: 0; overflow: hidden; grid-template-columns: minmax(0, 1fr); height: clamp(560px, 68svh, 820px); }
+.lh-app .lh-tutor[data-expanded="true"] .lh-chat {
+  height: clamp(560px, calc(100svh - var(--lh-embed-offset, 100px) - 120px), 1080px);
+  max-height: calc(100svh - var(--lh-embed-offset, 100px) - 24px);
+}
+.lh-app .lh-chat-body { grid-template-columns: minmax(0, 1fr); min-width: 0; min-height: 0; overflow-y: auto; }
+.lh-app [data-part="tutor-status"] { min-width: 0; }
+.lh-banner-body { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.lh-approval-input {
+  max-width: 100%; max-height: 148px; margin: 0 0 10px; padding: 8px 10px;
+  overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere;
+  border: 1px solid var(--lh-border); border-radius: var(--lh-r-sm);
+  background: var(--lh-card); color: var(--lh-text); font: 12px/1.5 var(--lh-mono);
+}
+@container (max-width: 1120px) { .lh-app .lh-tutor { grid-template-columns: minmax(0, 1fr); } }
+@container (max-width: 620px) { .lh-dialog { margin: 0; } }
+
+/* ===== SEGMENTED STUDY TABS, EXAM EXERCISE BOARD, GEMINI LIVE MODAL & IPHONE 17E MOBILE (v0.24.7) ===== */
+.lh-study-tabs {
+  display: flex; align-items: center; gap: 6px; padding: 6px; margin: 12px 0 16px;
+  background: var(--lh-bg); border: 1px solid var(--lh-border); border-radius: var(--lh-r-md);
+  flex-wrap: wrap; position: sticky; top: 8px; z-index: 12;
+}
+.lh-study-tabs::-webkit-scrollbar { display: none; }
+.lh-study-tab {
+  flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 38px; padding: 6px 12px; border: 0; border-radius: 8px; background: transparent;
+  color: var(--lh-muted); font: 600 13px/1.3 var(--lh-sans); white-space: nowrap; cursor: pointer;
+}
+.lh-study-tab.is-active { background: var(--lh-card); color: var(--lh-accent); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.lh-tab-pill { padding: 1px 7px; border-radius: 999px; font-size: 11px; background: var(--lh-soft); color: var(--lh-accent); }
+.lh-exam-board { border: 1px solid var(--lh-border); border-radius: var(--lh-r-md); padding: 16px; margin-bottom: 20px; background: var(--lh-card); }
+.lh-exam-board-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.lh-exam-ex-card { border: 1px solid var(--lh-border); border-left: 4px solid var(--lh-accent); border-radius: var(--lh-r-md); padding: 14px; margin-top: 12px; background: var(--lh-bg); }
+.lh-exam-ex-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.lh-exam-prompt { font-size: 15px; line-height: 1.55; margin: 8px 0 10px; }
+.lh-exam-attempt, .lh-live-prompt-ta { width: 100%; min-height: 84px; resize: vertical; }
+.lh-math-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
+.lh-math-chip {
+  min-width: 34px; min-height: 32px; padding: 2px 8px; border: 1px solid var(--lh-border);
+  border-radius: 6px; background: var(--lh-card); color: var(--lh-text); font: 13px/1 var(--lh-mono); cursor: pointer;
+}
+.lh-exam-ex-actions, .lh-lesson-bridge { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+@container (max-width: 620px) {
+  .lh-study-tabs { top: 0; margin: 8px -8px 14px; border-radius: 0; border-left: 0; border-right: 0; padding: 6px 8px; }
+  .lh-study-tab { min-height: 44px; padding: 8px 10px; }
+  .lh-exam-controls, .lh-exam-ex-actions { width: 100%; flex-direction: column; align-items: stretch; }
+  .lh-exam-controls > button, .lh-exam-ex-actions > button { width: 100%; min-height: 44px; justify-content: center; }
+  .lh-exam-attempt, .lh-live-prompt-ta { font-size: 16px !important; }
+  .lh-reader math[display="block"], .lh-reader table { display: block; overflow-x: auto; max-width: 100%; }
+}
+@media (max-width: 620px) {
+  .lh-study-tab { min-height: 44px; }
+  .lh-exam-attempt, .lh-live-prompt-ta { font-size: 16px !important; }
 }

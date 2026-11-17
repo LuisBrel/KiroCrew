@@ -12,7 +12,7 @@ from functools import lru_cache
 import json
 import math
 import time
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import study_timer
@@ -125,7 +125,10 @@ def guide_summary(view=None) -> dict:
 
 
 def _last_seven_minutes(entries, reference: float) -> float:
-    start = study_timer._local_midnight(reference) - 6 * 86400
+    today_local = date.fromisoformat(study_timer.local_date(datetime.fromtimestamp(reference, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")))
+    start_day = today_local - timedelta(days=6)
+    start_ts = datetime(start_day.year, start_day.month, start_day.day).astimezone().timestamp()
+    start = start_ts
     seconds = 0.0
     for entry in entries:
         if not isinstance(entry, dict) or entry.get("kind") != "session":

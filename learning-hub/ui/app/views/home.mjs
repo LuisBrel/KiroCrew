@@ -6,6 +6,7 @@ import {normalizeWeakAreas} from '../api.mjs';
 import {termRows} from '../quiz.mjs';
 import {todayCard, normalizePlan} from '../exam-plan.mjs';
 import {degreePulse, loadDegree} from './degree.mjs';
+import {copyGeminiLivePrompt} from '../voice-prompt.mjs';
 
 const ID_TOKEN = /\b(?=[\w.-]*\d)[A-Za-z0-9]+(?:[._-][A-Za-z0-9]+)+\b/g;
 
@@ -165,8 +166,11 @@ export function mount(el, ctx) {
   const planHead = uid('lh-home-plan');
   const planCard = h('section', {class: 'lh-card', hidden: true, attrs: {'aria-labelledby': planHead}, dataset: {part: 'plan', state: 'loading'}});
   const plans = new Map(), planSeq = new Map();
-  el.appendChild(h('div', {class: 'lh-stack lh-home'}, degreeCard, germanCard, nextCard, modesCard, planCard,
-    h('div', {class: 'lh-two'}, progressCard, weakCard), howto));
+  el.appendChild(h('div', {class: 'lh-stack lh-home'}, degreeCard,
+    h('div', {class: 'lh-home-cols'},
+      h('div', {class: 'lh-stack lh-home-main'}, nextCard, modesCard, planCard, progressCard),
+      h('div', {class: 'lh-stack lh-home-side'}, germanCard)),
+    weakCard, howto));
 
   function go(unit, section, view) { navigate({unit: unit.id, section: section.id, view}); }
 
@@ -309,6 +313,9 @@ export function mount(el, ctx) {
       h('div', {class: 'lh-row lh-german-actions'},
         button('Open German', {icon: 'book', primary: true,
           onClick: () => navigate({course: 'german', unit: null, section: null, view: 'home'})}),
+        button('Gemini Live German coach', {icon: 'mic', attrs: {'data-part': 'german-live-prompt',
+          title: 'Copy a tailored German A1-B2 live-voice prompt for Gemini Live'},
+          onClick: () => copyGeminiLivePrompt(ctx, {courseId: 'german'})}),
         button('Open Degree metrics', {icon: 'cap', onClick: () => navigate({view: 'degree'})})));
   }
 

@@ -52,6 +52,7 @@ TOOLS += [
     {"name": "save_content_script", "description": "Save a script you wrote from this course's sources for local rendering, and get its script_id for request_content. narration {title?, language, scenes:[{id, narration, pause? 0-3 seconds of silence after that scene, delivery? calm|warm|lively}] 1-50}; podcast {title, language, concept?, names?:{A,B}, turns:[{speaker A|B, text, pause? 0-3 seconds, delivery? calm|warm|lively}] 2-80}; image-brief {prompt, alt, negative_prompt?, caption?, size?, seed?}; slides {title, language, slides:[{id, narration, image?: {job_id}|{color:#rrggbb}}] 1-30}. The optional pause and delivery hints shape the spoken rhythm: use a delivery for a scene OR A TURN that should land differently from the rest (a two-host episode whose turns all carry the same temperature is the thing to avoid), and a pause where a listener needs to think. An engine that reads no delivery knob ignores the hint. No unknown fields, paths or URLs.", "inputSchema": schema({"kind": {"enum": list(SCRIPT_KINDS)}, "payload": {"type": "object"}}, ["kind", "payload"])},
     {"name": "request_content", "description": "Render one saved script of this course on a local backend: narration, podcast, image or narrated-slides. When the backend is not ready the answer says why and how to fix it, and nothing starts. Output is a candidate until the learner reviews it; do not claim completion.", "inputSchema": schema({"script_id": ID, "backend": {"enum": RENDER_BACKENDS}}, ["script_id", "backend"])},
     {"name": "content_job_status", "description": "Read one content job of this course. Poll sparingly; completed means a candidate, not reviewed content or mastery.", "inputSchema": schema({"job_id": ID}, ["job_id"])},
+    {"name": "get_course_outline", "description": "Read this course's units, section IDs, titles, and guide outline without touching the filesystem.", "inputSchema": schema()},
     {"name": "link_variant", "description": "Link an 'explain it differently' variant you saved to the artifact it re-explains, with its style: " + ", ".join(STYLES) + ". Nothing is rendered.", "inputSchema": schema({"original_id": ID, "variant_id": ID, "style": {"enum": list(STYLES)}}, ["original_id", "variant_id", "style"])},
 ]
 # Tools served by app providers (F6), not by the Learning Protocol adapter.
@@ -59,7 +60,7 @@ PROVIDER_TOOLS = {"get_weak_areas": "tutor_engine.weak_areas", "save_practice_se
                   "save_content_script": "content.save_script", "request_content": "content.request",
                   "content_job_status": "content.job_status", "link_variant": "content.link_variant"}
 BOUND_KEYS = {"course_id", "course", "root", "path", "workspace", "state_root", "protocol_root"}
-OPERATIONS = {"list_course_videos":"list_media","request_video":"create", "video_job_status":"status","close_learning_session":"close_session","resume_learning":"resume", "start_learning_session":"start_session", "save_checkpoint":"checkpoint", "record_attempt":"record_attempt", "search_course_sources":"search_sources", "read_course_source":"read_source", "save_teaching_artifact":"save_artifact", **PROVIDER_TOOLS}
+OPERATIONS = {"list_course_videos":"list_media","request_video":"create", "video_job_status":"status","close_learning_session":"close_session","resume_learning":"resume", "start_learning_session":"start_session", "save_checkpoint":"checkpoint", "record_attempt":"record_attempt", "search_course_sources":"search_sources", "read_course_source":"read_source", "save_teaching_artifact":"save_artifact","get_course_outline":"course_outline", **PROVIDER_TOOLS}
 
 
 def validate_arguments(tool, arguments):
@@ -104,6 +105,8 @@ def invoke(hub, course, name, arguments, config=None):
     if tool is None:
         raise ValueError("Tool is not available to tutors")
     validate_arguments(tool,arguments)
+    if name == "get_course_outline":
+        return __import__("service").course_outline(course)
     if name == "list_course_videos":
         if config is None: raise ValueError("Owner media configuration is unavailable")
         return list_media(config, course)
@@ -137,9 +140,10 @@ def invoke_provider(hub, course, name, arguments):
 
 
 def serve(course):
-    for raw in iter(lambda: sys.stdin.readline(131073), ""):
-        if len(raw)>131072:
-            return
+    for raw in iter(lambda: sys.stdin.readline(2_097_153), ""):
+        if len(raw) > 2_097_152:
+            print(json.dumps({"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Request exceeds 2 MiB limit"}}), flush=True)
+            continue
         request=None
         try:
             request=json.loads(raw)

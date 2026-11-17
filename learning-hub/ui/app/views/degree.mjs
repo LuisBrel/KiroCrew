@@ -279,6 +279,33 @@ function rateRows(data, summary) {
       `${rate(row.required, 3)} credits/${row.unit}`)));
 }
 
+function gradeCard(data, onSave, state) {
+  const g = data.grades || {};
+  const options = ['enrolled', 'pending', 'deferred', 'unknown', 'passed']
+    .flatMap(kind => list(data.modules?.[kind]));
+  const sel = h('select', {class: 'lh-input', attrs: {'aria-label': 'Module', id: 'lh-exam-module'}},
+    options.map(m => h('option', {value: m.code, text: `${m.code} · ${m.title}${m.status === 'passed' ? ' (edit)' : ''}`})));
+  const grade = h('input', {class: 'lh-input', attrs: {type: 'text', inputmode: 'decimal', placeholder: 'Grade e.g. 3,7', 'aria-label': 'Grade'}});
+  const score = h('input', {class: 'lh-input', attrs: {type: 'text', placeholder: 'Score e.g. 60 / 100', 'aria-label': 'Score'}});
+  const day = h('input', {class: 'lh-input', attrs: {type: 'date', 'aria-label': 'Exam date'}});
+  day.value = new Date().toISOString().slice(0, 10);
+  const passedBox = h('input', {attrs: {type: 'checkbox', 'aria-label': 'Passed'}});
+  passedBox.checked = true;
+  return h('section', {class: 'lh-card', dataset: {part: 'degree-grades'}},
+    h('h2', {text: 'Grades and weighted average'}),
+    h('p', {class: 'lh-degree-percent-num', dataset: {part: 'weighted-average'},
+      text: g.weighted_average == null ? 'No graded modules yet' : g.weighted_average.toFixed(2).replace('.', ',')}),
+    h('p', {class: 'lh-small', text: g.weighted_average == null ? 'Record a result below.'
+      : `${whole(g.graded_modules)} graded modules · ${whole(g.graded_credits)} ECTS weighted${g.ungraded_passed_modules ? ` · ${g.ungraded_passed_modules} passed without a grade` : ''}. ${g.scale}`}),
+    h('h3', {text: 'Mark an exam as done'}),
+    h('div', {class: 'lh-grade-form'}, sel, grade, score, day,
+      h('label', {class: 'lh-small'}, passedBox, ' Passed'),
+      button(state.busy ? 'Saving…' : 'Save result', {primary: true, onClick: () => onSave({
+        module_code: sel.value, grade: grade.value.trim(), score: score.value.trim(),
+        status: passedBox.checked ? 'passed' : 'pending', completed_at: passedBox.checked ? day.value : null})})),
+    state.error ? h('p', {class: 'lh-small', attrs: {role: 'alert'}, text: state.error}) : null);
+}
+
 function passedRows(data) {
   const rows = list(data.modules?.passed);
   if (!rows.length) return h('p', {class: 'lh-small', text: 'No completed modules are recorded yet.'});
@@ -473,6 +500,18 @@ export function mount(el, ctx) {
   let summary = null, summaryLoading = true, summaryError = '', summaryRequest = 0;
   let goalDraft = '', goalDirty = false, goalBusy = false, goalError = '', goalSaved = '';
   let currentOpen = false;
+  const gradeState = {busy: false, error: ''};
+  async function saveResult(body) {
+    if (!body.module_code) return;
+    gradeState.busy = true; gradeState.error = ''; render();
+    try {
+      data = await api.post(degreePath(), body);
+      toast?.('Exam result saved.');
+    } catch (err) {
+      gradeState.error = friendlyError(err, 'The result was not saved.');
+    }
+    gradeState.busy = false; render();
+  }
   const headId = uid('lh-degree-head');
   const goalId = uid('lh-daily-goal');
   const root = h('div', {class: 'lh-stack lh-degree'});
@@ -669,7 +708,7 @@ export function mount(el, ctx) {
       hero, credits, h('div', {class: 'lh-two lh-degree-overview'}, next, accountability),
       goal, pace,
       h('div', {class: 'lh-two'}, scenarios, hours),
-      passed, recognition, handbook, current, details);
+      gradeCard(data, saveResult, gradeState), passed, recognition, handbook, current, details);
   }
 
   const offStore = store.subscribe((s, prev) => {

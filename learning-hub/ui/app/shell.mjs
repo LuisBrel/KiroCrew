@@ -11,9 +11,17 @@ const TAB_VIEWS = VIEWS.filter(v => v.placement === 'tab');
 const SIDE_VIEWS = VIEWS.filter(v => v.placement === 'side');
 const APPEARANCE = [['light', 'Light', 'sun'], ['dark', 'Dark', 'moon'], ['auto', 'Auto', 'auto']];
 
+export function unitNumber(unit, index) {
+  if (typeof unit?.number === 'number' && Number.isFinite(unit.number)) return unit.number;
+  const m = /^(?:unit|chapter|module|part|lesson)\s+(\d+)\b/i.exec(String(unit?.title || ''));
+  if (m) return Number(m[1]);
+  const idm = /^u(\d+)$/i.exec(String(unit?.id || ''));
+  return idm ? Number(idm[1]) : index + 1;
+}
+
 /** "Unit 2 · Continuity", unless the course already numbers its units. */
 export function unitLabel(unit, index) {
-  return /^(unit|chapter|module|part|lesson)\b/i.test(unit.title) ? unit.title : `Unit ${index + 1} · ${unit.title}`;
+  return /^(unit|chapter|module|part|lesson)\b/i.test(unit.title) ? unit.title : `Unit ${unitNumber(unit, index)} · ${unit.title}`;
 }
 
 const PRIORITY = [[/^\s*(high|critical|foundational|core|essential)/i, 'high', 'High'], [/^\s*med/i, 'medium', 'Medium'], [/^\s*low/i, 'low', 'Low']];
@@ -23,7 +31,7 @@ const PRIORITY = [[/^\s*(high|critical|foundational|core|essential)/i, 'high', '
 export function sectionNumber(unit, unitIndex, section, sectionIndex) {
   if (/^\d+(\.\d+)*[.)]?\s/.test(String(section?.title || ''))) return '';
   if (section?.number) return String(section.number);
-  return `${unit?.number ? String(unit.number) : unitIndex + 1}.${sectionIndex + 1}`;
+  return `${unitNumber(unit, unitIndex)}.${sectionIndex + 1}`;
 }
 
 /** {key, label} for a contract priority such as "HIGH"; null when absent or unknown. */
@@ -191,7 +199,7 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
     if (!ready) { replace(tree); return; }
     const units = s.course.outline.units;
     if (s.route.unit) openUnits.add(s.route.unit);
-    if (!openUnits.size && units[0]) openUnits.add(units[0].id);
+    if (!openUnits.size && units.length) openUnits.add((units[0].id === 'unit-0-foundations' && units[1] ? units[1] : units[0]).id);
     replace(tree, units.map((unit, i) => {
       const done = unit.sections.filter(x => x.done).length, pct = percent(done, unit.sections.length);
       const summary = h('summary', null, h('span', {class: 'lh-unit-title', text: unitLabel(unit, i)}),
@@ -338,12 +346,13 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
     }
     const items = name ? [name] : [];
     if (hit) {
-      items.push(`Unit ${hit.unitIndex + 1}`);
+      const uNum = unitNumber(hit.unit, hit.unitIndex);
+      items.push(`Unit ${uNum}`);
       if (hit.section) {
-        kicker.textContent = `Unit ${hit.unitIndex + 1} · Section ${hit.sectionIndex + 1} of ${hit.unit.sections.length}`;
+        kicker.textContent = `Unit ${uNum} · Section ${hit.sectionIndex + 1} of ${hit.unit.sections.length}`;
         title.textContent = hit.section.title;
         items.push(hit.section.title);
-      } else { kicker.textContent = `Unit ${hit.unitIndex + 1}`; title.textContent = hit.unit.title; items[items.length - 1] = unitLabel(hit.unit, hit.unitIndex); }
+      } else { kicker.textContent = `Unit ${uNum}`; title.textContent = hit.unit.title; items[items.length - 1] = unitLabel(hit.unit, hit.unitIndex); }
     } else {
       kicker.textContent = s.route.view === 'home' ? 'Course home' : view.label;
       title.textContent = name || 'Learning Hub';
