@@ -753,7 +753,7 @@ def _render_unit0_fragment(topic: dict, index: int, total: int, eng=None) -> str
 
     if how_to:
         guides_html = "".join(
-            f'<div class="lst"><h5>{_esc_u0(g.get("title", "How to"))}</h5><ol>'
+            f'<div class="lst"><h5>{fmt(g.get("title", "How to"))}</h5><ol>'
             + "".join(f'<li>{fmt(st)}</li>' for st in (g.get("steps") or []))
             + '</ol></div>'
             for g in how_to

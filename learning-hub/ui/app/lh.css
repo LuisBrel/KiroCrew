@@ -781,3 +781,6 @@
   .lh-study-tab { min-height: 44px; }
   .lh-exam-attempt, .lh-live-prompt-ta { font-size: 16px !important; }
 }
+
+.lh-reader .role-howto { margin: 18px 0; padding: 16px 18px; border: 1px solid var(--lh-border); border-left: 4px solid var(--lh-accent); border-radius: var(--lh-r-md); background: var(--lh-bg); }
+.lh-reader .role-howto .lst { margin-top: 10px; }

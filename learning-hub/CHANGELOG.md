@@ -2,6 +2,11 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.25.2 — 2026-11-17: Unit 0 Argon High gap audit, inequality/trig/log/sigma bridges & MathML how-to titles
+
+- **Unit 0 gap audit & alignment.** Fixed shifted `how_to_guides` across topics and added missing Analysis prerequisites (inequality & reciprocal flipping, sign charts, triangle inequality & $|x-L|<\varepsilon$, sigma notation, log/exp laws, trig unit circle, and quadratic/factoring bridges).
+- **MathML how-to titles & tutor prompt.** Rendered `how_to_guides` titles via MathML, styled `.lh-reader .role-howto`, and updated `agents/math-analysis.json` with Unit 1–5 Step 0 checks and `$$...$$` display math.
+
 ## 0.25.1 — 2026-11-17: enriched Unit 0 how-to recipes, exam-bridge examples & Math Analysis tutor playbook
 
 - **Enriched Unit 0 (`setup/unit0-math-foundations.json` — 303 KB).** Added from-scratch intuitive explanations, step-by-step how-to recipes (`section.grp.role-howto` rendered with native MathML), Exam-bridge worked examples, and extra trap/exam-bridge exercises across all 17 Unit 0 topics.
